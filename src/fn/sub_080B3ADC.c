@@ -3,9 +3,8 @@
 #include "scene_actor_reset.h"
 
 // confidence=low: dispatches response, pursuit, and retreat actions from context flags.
-#define SceneActor_DispatchContextAction sub_080B3ADC
 extern const u8 gUnk_0824E230[];
-void sub_080B3110(void *, u32, const u8 *, u32);
+void Vorn_BeginResponsePursuit(void *, u32, const u8 *, u32);
 void Vorn_BeginPursuitRoute(void *, u32);
 void Vorn_SelectRetreatRoute(void *, u32);
 void Vorn_SelectRecoveryAction(void *, const u8 *, u32);
@@ -52,7 +51,7 @@ u32 SceneActor_DispatchContextAction(struct SceneActorRegistryResetView *p0, u32
             asm("" : "+r"(mask));
             q->flags6D4 = mask | q->flags6D4;
         }
-        sub_080B3110(p, reset, gUnk_0824E230, 0x60B);
+        Vorn_BeginResponsePursuit(p, reset, gUnk_0824E230, 0x60B);
         return 1;
     }
     {

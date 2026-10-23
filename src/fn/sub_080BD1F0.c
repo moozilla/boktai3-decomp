@@ -3,7 +3,7 @@
 #include "script_utility.h"
 
 /* Skeleton defeat state (tentative). On entry: releases attachments, clears the route and,
- * for categories 6/7, emits a bone burst through sub_08127590. Then three outcomes:
+ * for categories 6/7, emits a bone burst through SpriteProjectile_Create. Then three outcomes:
  * flag 0x4000 (no reward) sparks and idles; while the context is not finished it switches to
  * SceneActorReaction_TickHiddenTimeout (revival, with the rank 20000 reward); otherwise the
  * full defeat: script, reward, kill counters per category (saturating at 9999, plus one
@@ -18,8 +18,9 @@ void GameState_SetEventFlag(void *);
 void SceneActorBehavior_CallTerrainScript(void *);
 void SceneActorPlacement_PlayCategoryEventSound(void *);
 void SparkParticle_Spawn(const void *, s32, const void *, s32, s32, s32, s32, s32);
-void sub_08127590(void *, void *, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32);
-void sub_08159164(u32);
+void SpriteProjectile_Create(void *, void *, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32,
+                             u32, u32);
+void Player_AddExperience(u32);
 void Player_RefreshLifeState(u32, u32);
 void Skeleton_InitializeCategoryProfile(void *);
 void Skeleton_InitVariantMotion(void *);
@@ -133,7 +134,8 @@ static inline void Polar(struct ContactPosition *v, s32 angle, s32 radius)
         pos = actor->position;                                                                     \
         pos.y += 200;                                                                              \
         vec.y = 54;                                                                                \
-        sub_08127590(&pos, &vec, 0xD45E, 0x1DC3, kind, 0x1A, 2, 0, 0x13C, 0, 0, 0, 0, 0, 0);       \
+        SpriteProjectile_Create(&pos, &vec, 0xD45E, 0x1DC3, kind, 0x1A, 2, 0, 0x13C, 0, 0, 0, 0,   \
+                                0, 0);                                                             \
     } while (0)
 #define FLAG_COUNTS()                                                                              \
     {                                                                                              \
@@ -448,10 +450,10 @@ notHidden:
             if (!Masked16(flags2D4, 0x4000) && (u32)(actor->category - 11) > 2)
                 GameState_SetEventFlag(
                     BestiaryDisplay_GetEntryForActor(actor->category, actor->paletteOffset));
-            sub_08159164(context->rewardHigh);
+            Player_AddExperience(context->rewardHigh);
             Player_RefreshLifeState(actor->field2D8, *((u8 *)actor + 0xA1));
         } else {
-            sub_08159164(context->rewardLow);
+            Player_AddExperience(context->rewardLow);
         }
         {
             u32 m = 0x10;
@@ -489,7 +491,7 @@ notHidden:
         if (!Masked16(flags2D4, 0x4000) && (u32)(*categoryp - 11) > 2)
             GameState_SetEventFlag(
                 BestiaryDisplay_GetEntryForActor(*categoryp, actor->paletteOffset));
-        sub_08159164(context->rewardHigh);
+        Player_AddExperience(context->rewardHigh);
         Player_RefreshLifeState(actor->field2D8, *((u8 *)actor + 0xA1));
         COUNT(0x87C);
         COUNT(0x538);

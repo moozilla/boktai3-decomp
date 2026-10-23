@@ -1,6 +1,5 @@
 #include "global.h"
 // MATCHING_CONCESSION: register-pinning
-#define Weather_Initialize sub_08018028
 #include "background_controller.h"
 struct WeatherState {
     u8 task[0x20];

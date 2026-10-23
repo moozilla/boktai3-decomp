@@ -22,7 +22,7 @@ static inline void Dog_SetMovementBits(struct SceneActorRegistryResetView *actor
     *flags |= mask;
 }
 void Dog_UpdateArrivalAnimation(void);
-u8 sub_0812F3CC(struct SceneActorRegistryResetView *);
+u8 SceneActorReaction_BeginContactResponse(struct SceneActorRegistryResetView *);
 void Dog_ResumeRoute(struct SceneActorRegistryResetView *a)
 {
     u8 *group = (u8 *)&a->group;
@@ -31,7 +31,7 @@ void Dog_ResumeRoute(struct SceneActorRegistryResetView *a)
         Chase_SetCtl(a, Dog_UpdateArrivalAnimation, 10);
     if ((u8)Callback_InvokeActor(a, a->update270))
         return;
-    if (sub_0812F3CC(a))
+    if (SceneActorReaction_BeginContactResponse(a))
         return;
     if (a->field2B0) {
         if (!Chase_TryRoute(a, *(void **)(group + 0x1FC), &a->position,

@@ -20,7 +20,6 @@ static inline s32 optionalValue(void)
 }
 // confidence=low: spawns a bouncing object from script keywords p (position), a (shot,
 // category), v (velocity), l and n, and sets flag 1 at 0x134.
-#define BouncingObject_SpawnFromScript sub_080697C8
 void BouncingObject_SpawnFromScript(void)
 {
     struct PackedVec pos;

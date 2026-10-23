@@ -54,7 +54,6 @@ struct PackedVector {
     u32 x : 16, y : 16, z : 16, pad : 16;
 };
 // confidence=low: initializes the six trail sprites and two projectile colliders.
-#define VanargandProjectile_Initialize sub_081B6888
 s32 VanargandProjectile_Initialize(struct VanargandProjectilePool *pool,
                                    struct VanargandProjectile *p, s32 index)
 {
@@ -103,5 +102,5 @@ s32 VanargandProjectile_Initialize(struct VanargandProjectilePool *pool,
     Collider_SetAttackProperties(c, pool->attack, 30, 16, 0, 15);
 }
 #else
-INCLUDE_ASM("asm/nonmatching", sub_081B6888);
+INCLUDE_ASM("asm/nonmatching", VanargandProjectile_Initialize);
 #endif

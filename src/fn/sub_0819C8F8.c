@@ -1,7 +1,6 @@
 #include "global.h"
 
 // confidence=low: projects a cosine-scaled speed opposite the actor side.
-#define Hresvelgr_SetCosineScaledVelocity sub_0819C8F8
 struct BurstVector {
     s16 x, y, z, pad;
 };
@@ -49,5 +48,5 @@ void Hresvelgr_SetCosineScaledVelocity(struct BurstActor *actor, s32 radius, s32
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_0819C8F8);
+INCLUDE_ASM("asm/nonmatching", Hresvelgr_SetCosineScaledVelocity);
 #endif

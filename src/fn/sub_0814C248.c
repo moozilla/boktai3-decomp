@@ -6,7 +6,6 @@
 // Remaining differences: projection temporaries, repeated flag test and register allocation.
 // confidence=low: chooses the nearest visible list entry within a fixed squared-distance limit.
 // MATCHING_CONCESSION: register-pinning
-#define Player_FindNearestVisibleTarget sub_0814C248
 struct TargetPosition {
     s16 x, y, z;
 };
@@ -102,5 +101,5 @@ struct MotionTarget *Player_FindNearestVisibleTarget(struct Player *arg)
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_0814C248);
+INCLUDE_ASM("asm/nonmatching", Player_FindNearestVisibleTarget);
 #endif

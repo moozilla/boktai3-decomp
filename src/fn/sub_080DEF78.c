@@ -8,7 +8,6 @@ u8 sub_0812E118(s32, s32, s32, s32);
 // fuzzy: 66.8%
 // Branch layout, pointer lifetimes and register allocation still differ.
 // confidence=low: searches along the facing direction and starts a reachable route.
-#define Dog_TryFacingRoute sub_080DEF78
 u8 Dog_TryFacingRoute(struct SceneActorRegistryResetView *a, u32 saved)
 {
     struct ContactPosition target;
@@ -105,5 +104,5 @@ u8 Dog_TryFacingRoute(struct SceneActorRegistryResetView *a, u32 saved)
     return 0;
 }
 #else
-INCLUDE_ASM("asm/nonmatching", sub_080DEF78);
+INCLUDE_ASM("asm/nonmatching", Dog_TryFacingRoute);
 #endif

@@ -30,7 +30,6 @@ void Collider_SetPosition(void *, void *, u32);
 void Collider_Refresh(void *);
 extern u32 gUnk_03003A50;
 // confidence=low: dispatches two effect pools and advances live collision-effect positions.
-#define ScenePanelEffect_UpdatePool sub_0818ECFC
 void ScenePanelEffect_UpdatePool(struct PanelEffectPool *pool)
 {
     struct PanelEffectSlot *small = pool->small;
@@ -80,5 +79,5 @@ void ScenePanelEffect_UpdatePool(struct PanelEffectPool *pool)
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_0818ECFC);
+INCLUDE_ASM("asm/nonmatching", ScenePanelEffect_UpdatePool);
 #endif

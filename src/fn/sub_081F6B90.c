@@ -100,7 +100,6 @@ static inline void setupPalette(struct Palette *p, u8 mode, u32 duration, u8 rat
         p->value = zero;
 }
 // confidence=low: dispatches queued scene-message commands to Ratatosk states and effects.
-#define Ratatosk_DispatchSceneCommands sub_081F6B90
 void Ratatosk_DispatchSceneCommands(u8 *p)
 {
     struct Actor *q = (void *)p;
@@ -271,5 +270,5 @@ void Ratatosk_DispatchSceneCommands(u8 *p)
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_081F6B90);
+INCLUDE_ASM("asm/nonmatching", Ratatosk_DispatchSceneCommands);
 #endif

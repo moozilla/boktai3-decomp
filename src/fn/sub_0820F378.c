@@ -3,7 +3,6 @@
 #include "display_animation.h"
 #include "scene_vec.h"
 // confidence=low: handles collision damage, defeat effects, palette flashing and animation.
-#define OrangeSpine_UpdateDamageState sub_0820F378
 #ifdef NONMATCHING
 // fuzzy: 83.6%
 // Remaining: burst-vector packing, pointer lifetimes and animation register allocation.
@@ -15,7 +14,7 @@ void Collider_SetPosition(void *, void *, u32);
 void DamageNumberDisplay_Show(void *, s32, s32, void *, void *, s32);
 void SceneHud_SetTimedState(void *, s32, s32, s32, s32, s32);
 void TerrainModifiers_UnregisterCell(void *);
-void sub_08014634(s32, s32, void *, void *, void *, s32, s32);
+void ParticleGroup_SpawnBouncing(s32, s32, void *, void *, void *, s32, s32);
 void Anim_RestartSequence(void *, void *, u32, u32, u32);
 void AnimData_SelectPaletteBank(void *, s32);
 void OrangeSpine_UpdateDefeatEffect(u8 *);
@@ -179,7 +178,8 @@ s32 OrangeSpine_UpdateDamageState(u8 *p)
             spread.a.lo = 24;
             spread.a.hi = (RandomFrom(table) & 7) + 3;
             spread.b.lo = 24;
-            sub_08014634((RandomFrom(table) & 3) + 4, 13, &center, &velocity, &spread, 15, 15);
+            ParticleGroup_SpawnBouncing((RandomFrom(table) & 3) + 4, 13, &center, &velocity,
+                                        &spread, 15, 15);
             smoke = *(struct SceneVec *)(p + 0x40);
             smoke.y += 128;
             Explosion_CreateAt(&smoke, 16, 0, 0, 0, 60, 0, 0);
@@ -226,5 +226,5 @@ s32 OrangeSpine_UpdateDamageState(u8 *p)
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_0820F378);
+INCLUDE_ASM("asm/nonmatching", OrangeSpine_UpdateDamageState);
 #endif

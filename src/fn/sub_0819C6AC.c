@@ -1,7 +1,6 @@
 #include "global.h"
 
 // confidence=low: stores a randomized elevated travel point in the actor.
-#define Hresvelgr_SetRandomTravelTarget sub_0819C6AC
 struct BurstVector {
     s16 x, y, z, pad;
 };
@@ -59,5 +58,5 @@ void Hresvelgr_SetRandomTravelTarget(struct BurstActor *actor)
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_0819C6AC);
+INCLUDE_ASM("asm/nonmatching", Hresvelgr_SetRandomTravelTarget);
 #endif

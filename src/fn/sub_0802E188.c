@@ -51,7 +51,6 @@ static inline s32 PlayerKind(void)
     return player[offset];
 }
 // confidence=low: highlights the nearest eligible actor and invokes its script on input.
-#define SceneActorAnimation_UpdateInteractionCue sub_0802E188
 void SceneActorAnimation_UpdateInteractionCue(struct Context *input)
 {
     struct Context *context = input;
@@ -202,5 +201,5 @@ selected:
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatching", sub_0802E188);
+INCLUDE_ASM("asm/nonmatching", SceneActorAnimation_UpdateInteractionCue);
 #endif

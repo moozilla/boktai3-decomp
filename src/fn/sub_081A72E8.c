@@ -1,7 +1,7 @@
 // MATCHING_CONCESSION: register-pinning
 #include "route_sprite_playback.h"
 void Vanargand_UpdatePartCollision(void *boss, void *part);
-void sub_081A7204(void *part);
+void Vanargand_ApplyPartDamage(void *part);
 void SceneAnimation_SelectSequence(void *, s32, s32, s32);
 void Vanargand_UpdatePartAnimation(void *boss, struct RouteSpriteActor *part)
 {
@@ -13,7 +13,7 @@ void Vanargand_UpdatePartAnimation(void *boss, struct RouteSpriteActor *part)
         const volatile u16 *command;
         u32 ended, duration, flags;
         *(u32 *)((u8 *)part + 0x100) = 0;
-        sub_081A7204(part);
+        Vanargand_ApplyPartDamage(part);
         if (*(u16 *)((u8 *)part + 0x104)) {
             state = &part->sequence;
             {

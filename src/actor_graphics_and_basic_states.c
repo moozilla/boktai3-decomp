@@ -55,7 +55,6 @@ void SceneActorGraphics_SelectResource(u8 *p)
 #ifdef NONMATCHING
 // fuzzy: 84.5%
 // Remaining: contact-store scheduling, field-address lifetimes, and registers.
-#define SceneActorGraphics_OnDamageContact sub_08021F4C
 extern u8 *gUnk_02000580;
 extern u32 gUnk_030053F4;
 void Collision_CalculateDamageResponse(void *, void *);
@@ -155,7 +154,7 @@ void SceneActorGraphics_OnDamageContact(u8 *source, u8 *contactArg, u8 *actorArg
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatching", sub_08021F4C);
+INCLUDE_ASM("asm/nonmatching", SceneActorGraphics_OnDamageContact);
 #endif
 
 void SceneActorGraphics_InitBodyNoOp(void)
@@ -196,7 +195,7 @@ void SceneActorGraphics_InitializeBody(struct StateActor *p)
     }
 }
 
-void sub_08021F4C(u8 *, u8 *, u8 *);
+void SceneActorGraphics_OnDamageContact(u8 *, u8 *, u8 *);
 
 void SceneActorGraphics_InitializeOverlay(struct StateActor *p, int resource)
 {
@@ -210,7 +209,7 @@ void SceneActorGraphics_InitializeOverlay(struct StateActor *p, int resource)
     rotation.z = 0;
     Collider_Init(drawable, 0, 0x5101, 0, 16, &scale, &rotation);
     Collider_SetPosition(drawable, &p->worldPosition, 0);
-    Collider_SetCallback(drawable, sub_08021F4C, p);
+    Collider_SetCallback(drawable, SceneActorGraphics_OnDamageContact, p);
     Collider_SetBodyProperties(drawable, resource, 0x802, 1);
     Collider_Refresh(drawable);
 }
@@ -528,7 +527,6 @@ fail:
 }
 
 // confidence=low: chooses the next action phase from the reaction kind and flash state.
-#define SceneActorState_SelectReactionPhase sub_08022DBC
 // MATCHING_CONCESSION: register-pinning
 static inline s32 phaseValue(u8 *p)
 {
@@ -601,7 +599,6 @@ set: {
 }
 
 // confidence=low: reaction-kind selector controls the far-point mode and motion timer.
-#define SceneActorState_SnapReactionPosition sub_08022EA4
 // MATCHING_CONCESSION: register-pinning
 void Path_SnapToRandomFarPoint(void *, void *, u32, u32);
 struct SnapVector {
@@ -1617,7 +1614,7 @@ static inline u8 enter_08023E24(State_08023E24 *p)
     return 0;
 }
 
-void sub_08022EA4(u8 *, struct SnapVector *);
+void SceneActorState_SnapReactionPosition(u8 *, struct SnapVector *);
 
 void SceneActorState_WaitForDelayedAction(Actor_08023E24 *p)
 {
@@ -1632,7 +1629,7 @@ void SceneActorState_WaitForDelayedAction(Actor_08023E24 *p)
         }
     }
     if (s->elapsed > p->delay && SceneActorState_StepTableByKind(p)) {
-        sub_08022EA4(p, (u8 *)p + 0x9c4);
+        SceneActorState_SnapReactionPosition(p, (u8 *)p + 0x9c4);
         {
             u32 one = 1;
             u32 zero;
@@ -1680,7 +1677,7 @@ static inline u8 enter_08023EC0(State_08023EC0 *p)
     return 0;
 }
 
-void sub_08022DBC(u8 *);
+void SceneActorState_SelectReactionPhase(u8 *);
 
 void SceneActorState_UpdateVariantActionPlayback(Actor_08023EC0 *p)
 {
@@ -1690,7 +1687,7 @@ void SceneActorState_UpdateVariantActionPlayback(Actor_08023EC0 *p)
         SceneActorState_SetValueClampedWhenInactive(p, 4);
     if (s->finished) {
         if (p->base.state != 3) {
-            sub_08022DBC(p);
+            SceneActorState_SelectReactionPhase(p);
             p->delay = 60;
             return;
         } else {
@@ -2283,7 +2280,6 @@ void SceneActorState_UpdateLongRecovery(struct S_080247AC *p)
 }
 
 // confidence=low: variant-dependent recovery animations and timed return to the default action.
-#define SceneActorState_UpdateVariantRecovery sub_0802483C
 // MATCHING_CONCESSION: register-pinning
 struct VariantRecoveryActor {
     u8 pad0[0xaa];

@@ -1,6 +1,5 @@
 #include "global.h"
 // confidence=low: fills a particle group with randomized polar velocities.
-#define ParticleGroup_SpawnRadial sub_080148CC
 struct Vec {
     s16 x, y, z, pad;
 };
@@ -219,5 +218,5 @@ s32 ParticleGroup_SpawnRadial(s32 count, s32 options, struct Vec *position, s32 
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_080148CC);
+INCLUDE_ASM("asm/nonmatching", ParticleGroup_SpawnRadial);
 #endif

@@ -1,7 +1,6 @@
 #include "global.h"
 // MATCHING_CONCESSION: register-pinning
 // confidence=low: trigonometric offsets position the main and four paired part colliders.
-#define Armor_UpdateOrbitingColliders sub_080F20AC
 #ifdef NONMATCHING
 // fuzzy: 94.7%
 // The loop pointer transfer and register allocation still differ.
@@ -89,5 +88,5 @@ void Armor_UpdateOrbitingColliders(struct ArmorOrbitActor *actor)
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_080F20AC);
+INCLUDE_ASM("asm/nonmatching", Armor_UpdateOrbitingColliders);
 #endif

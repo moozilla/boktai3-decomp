@@ -11,7 +11,7 @@ struct EffectGroup {
     u8 unknown4[8];
     struct EffectGroupEntry entries[4];
 };
-void sub_08014634(u32, u32, u32, u32, u32, u32, u32);
+void ParticleGroup_SpawnBouncing(u32, u32, u32, u32, u32, u32, u32);
 s32 EffectGroup_SpawnPart(struct EffectGroup *group, u32 a, u32 b, u32 c, u32 d, u32 e, u32 f)
 {
     struct EffectGroupEntry *entry;
@@ -28,7 +28,7 @@ s32 EffectGroup_SpawnPart(struct EffectGroup *group, u32 a, u32 b, u32 c, u32 d,
             entry->fadeTimer = 10;
             entry->frame = zero;
             spawned = 1;
-            sub_08014634(a, group->mode, b, c, d, e, f);
+            ParticleGroup_SpawnBouncing(a, group->mode, b, c, d, e, f);
             break;
         }
     }

@@ -86,7 +86,7 @@ extern const u8 gUnk_0824E230[];
 // confidence=low: routes toward the current target after a reaction.
 
 u8 SceneActor_DispatchContextAction(void *, u32);
-void sub_080B3110(void *, u32, const void *, u32);
+void Vorn_BeginResponsePursuit(void *, u32, const void *, u32);
 static inline u32 MotionFlags(struct SceneActorRegistryResetView *p, u32 mask)
 {
     return p->flags2D4 & mask;
@@ -114,7 +114,7 @@ void Vorn_BeginTargetPursuit(struct SceneActorRegistryResetView *actor)
     struct RouteLink *point;
     ClearRouteBits((void *)((u8 *)actor->context + 0x6d4), 8);
     if (NeedsResponse(actor->context)) {
-        sub_080B3110(actor, 1, gUnk_0824E230, 0x29a);
+        Vorn_BeginResponsePursuit(actor, 1, gUnk_0824E230, 0x29a);
         return;
     }
     if (MotionFlags(actor, 0x100))

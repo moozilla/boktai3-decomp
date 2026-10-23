@@ -4,7 +4,6 @@
 #ifdef NONMATCHING
 // fuzzy: 70.4%
 // confidence=low: coordinates paired animations with an offset motion track.
-#define Vanargand_UpdateMovingPairAttack sub_081A93A0
 struct MovingPairActor {
     u8 pad0[0x54];
     s16 position[4];
@@ -129,5 +128,5 @@ void Vanargand_UpdateMovingPairAttack(struct MovingPairActor *p)
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatching", sub_081A93A0);
+INCLUDE_ASM("asm/nonmatching", Vanargand_UpdateMovingPairAttack);
 #endif

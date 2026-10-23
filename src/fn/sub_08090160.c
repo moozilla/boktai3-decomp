@@ -2,7 +2,6 @@
 #include "global.h"
 
 // confidence=low: emits three debris particles during the Slime death reaction.
-#define Slime_EmitDeathDebris sub_08090160
 
 struct Position {
     s16 x, y, z, pad;
@@ -16,7 +15,8 @@ struct Actor {
 extern u32 gUnk_03005308;
 extern const u16 gUnk_0203B400[];
 extern const s16 gUnk_086149C4[];
-void sub_08127590(void *, void *, u32, u32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+void SpriteProjectile_Create(void *, void *, u32, u32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
+                             s32, s32);
 static inline s32 Scale(s32 x)
 {
     if (x >= 0)
@@ -61,18 +61,18 @@ void Slime_EmitDeathDebris(struct Actor *input)
     {
         u32 sum = *a + *b;
         pos = (u8 *)p + 0x5C;
-        sub_08127590(pos, &v, 0xB96C, 0xA929, 6, 0x18, 0x200, 0, sum, 0, 0, 0, 0, 0, 0);
+        SpriteProjectile_Create(pos, &v, 0xB96C, 0xA929, 6, 0x18, 0x200, 0, sum, 0, 0, 0, 0, 0, 0);
     }
     BURST(v)
     v.y = 0x25;
     {
         u32 sum = *a + *b;
-        sub_08127590(pos, &v, 0xB96C, 0xA929, 7, 0x18, 0x200, 0, sum, 0, 0, 0, 0, 0, 0);
+        SpriteProjectile_Create(pos, &v, 0xB96C, 0xA929, 7, 0x18, 0x200, 0, sum, 0, 0, 0, 0, 0, 0);
     }
     BURST(v)
     v.y = 0x20;
     {
         u32 sum = *a + *b;
-        sub_08127590(pos, &v, 0xB96C, 0xA929, 7, 0x18, 0x200, 0, sum, 1, 0, 0, 0, 0, 0);
+        SpriteProjectile_Create(pos, &v, 0xB96C, 0xA929, 7, 0x18, 0x200, 0, sum, 1, 0, 0, 0, 0, 0);
     }
 }

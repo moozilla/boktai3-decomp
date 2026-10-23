@@ -1,5 +1,4 @@
 #include "global.h"
-#define PlayerAttackEffect_Initialize sub_081625C0
 void AnimData_Load(u8 *, u32);
 void AnimData_SelectPaletteBank(u8 *, u32);
 void Sprite_Init(u8 *, u8 *, u32);

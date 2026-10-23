@@ -266,7 +266,6 @@ void Sound_PlaySong(u32);
 void Bat_TickDelayedScript(void *);
 
 // confidence=low: hit flags select pursuit recovery, animation, and control callbacks.
-#define Ghoul_ResumeBehaviorAfterHit sub_0808B3EC
 static inline void BeginContactAnimation(struct SceneActorRegistryResetView *actor)
 {
     if (actor->field5CA == 0 && (actor->field2E6 & 8)) {
@@ -359,5 +358,5 @@ failed:
     return 0;
 }
 #else
-INCLUDE_ASM("asm/nonmatching", sub_0808B3EC);
+INCLUDE_ASM("asm/nonmatching", Ghoul_ResumeBehaviorAfterHit);
 #endif

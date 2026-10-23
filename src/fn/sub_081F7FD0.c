@@ -100,7 +100,6 @@ static inline u32 flag(void *p, u32 mask)
     return WORD(p, 0x20) & mask;
 }
 // confidence=low: draws the player into a midpoint orbit before releasing movement.
-#define Ratatosk_UpdatePlayerOrbitAttack sub_081F7FD0
 void Ratatosk_UpdatePlayerOrbitAttack(struct Actor *p)
 {
     struct Actor *q = p;
@@ -224,5 +223,5 @@ void Ratatosk_UpdatePlayerOrbitAttack(struct Actor *p)
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_081F7FD0);
+INCLUDE_ASM("asm/nonmatching", Ratatosk_UpdatePlayerOrbitAttack);
 #endif

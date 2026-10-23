@@ -1,7 +1,6 @@
 #include "global.h"
 // MATCHING_CONCESSION: register-pinning
 // confidence=low: disables contact and sequences bursts before recording a defeat event.
-#define Ivy_UpdateDefeatBurst sub_080F421C
 #ifdef NONMATCHING
 // fuzzy: 68.7%
 // Complete defeat flow; child-loop induction and local allocation still differ.
@@ -39,7 +38,7 @@ struct IvyBurstChild {
 };
 extern const s16 gUnk_086149C4[];
 void TargetMotion_UpdateFlashingExit(void);
-void sub_08159164(u32);
+void Player_AddExperience(u32);
 void Player_RefreshLifeState(void *, s32);
 void ScaledShadow_Disable(void *);
 s32 SparkParticle_Spawn(const void *, u8, const void *, s32, s32, s32, s32, u32);
@@ -103,7 +102,7 @@ void Ivy_UpdateDefeatBurst(struct IvyBurstPrefix *actor)
         ((u8 *)actor)[0xD5F] = 0;
         actor->flash = 0;
         actor->bursts = 30;
-        sub_08159164(actor->lifeValue);
+        Player_AddExperience(actor->lifeValue);
         Player_RefreshLifeState(*(void **)(((u8 *)actor) + 0xD60), actor->lifeParameter);
         ((u8 *)actor)[0xD54] = 1;
     }
@@ -182,5 +181,5 @@ void Ivy_UpdateDefeatBurst(struct IvyBurstPrefix *actor)
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_080F421C);
+INCLUDE_ASM("asm/nonmatching", Ivy_UpdateDefeatBurst);
 #endif

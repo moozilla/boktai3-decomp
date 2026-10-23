@@ -1,7 +1,6 @@
 #include "global.h"
 // MATCHING_CONCESSION: register-pinning
 // confidence=low: approaches the scene anchor, then restores retarget control on expiry.
-#define Ivy_UpdateAnchorApproach sub_080F2538
 struct IvyAnchorScene {
     u8 unknown0[0x30];
     u16 x, y, z;

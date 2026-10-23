@@ -8,7 +8,6 @@ static inline s32 scale(s32 n)
     return n >= 0 ? n >> 12 : -((-n) >> 12);
 }
 // confidence=low: heading-based velocity and impact variant initialize the moving particle task.
-#define PlayerOrbitEffect_InitMovingParticle sub_08238110
 s32 PlayerOrbitEffect_InitMovingParticle(u8 *p, void *position, u32 angle, s32 speed, s32 a, s32 b,
                                          s32 c, s32 d, s32 e, u32 f)
 {

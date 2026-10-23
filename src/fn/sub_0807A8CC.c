@@ -12,7 +12,7 @@ struct SceneActorRegistryResetView;
 void SceneActorReaction_SinkAndRemove(struct SceneActorRegistryResetView *, s32);
 void Obj_StepPosition(void *);
 void NavMesh_UpdateProbe(u16 *, u32);
-void sub_0821DE30(struct SceneActorRegistryControlGroup *);
+void Trap_UpdateProbeContacts(struct SceneActorRegistryControlGroup *);
 static inline u32 ReadMotionFlags(struct SceneActorMotionView *actor, u32 mask)
 {
     register u32 offset asm("r6") = (u8 *)&actor->flags2D0 - (u8 *)actor;
@@ -753,7 +753,7 @@ refresh: {
         ticks = (void *)((u8 *)actor + offset);
         ++*ticks;
     }
-    sub_0821DE30((void *)cache.group);
+    Trap_UpdateProbeContacts((void *)cache.group);
     {
         register u32 offset asm("r6") = (u8 *)&actor->previousPosition - (u8 *)actor;
         register struct ContactPosition *previous asm("r2");

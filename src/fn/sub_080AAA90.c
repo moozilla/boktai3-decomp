@@ -47,7 +47,6 @@ static inline s32 half(s32 v)
     return v >= 0 ? v >> 1 : -((-v) >> 1);
 }
 // confidence=low: adds per-segment impulses and halves their signed components.
-#define TentacleActor_UpdateSegmentImpulses sub_080AAA90
 void TentacleActor_UpdateSegmentImpulses(struct SceneActorRegistryResetView *p)
 {
     struct Group *g;
@@ -75,5 +74,5 @@ void TentacleActor_UpdateSegmentImpulses(struct SceneActorRegistryResetView *p)
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_080AAA90);
+INCLUDE_ASM("asm/nonmatching", TentacleActor_UpdateSegmentImpulses);
 #endif

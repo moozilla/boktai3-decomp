@@ -188,7 +188,6 @@ static inline void Project(struct EmergenceProjection *out, struct SceneVec *pos
     out->z = sum + height;
 }
 // confidence=low: reveals the controller and moves its part outward after two keyframe tracks.
-#define Vanargand_UpdatePartEmergence sub_081B562C
 void Vanargand_UpdatePartEmergence(u8 *boss, struct VanargandPart *p)
 {
     struct EmergenceProjection projected;
@@ -284,5 +283,5 @@ void Vanargand_UpdatePartEmergence(u8 *boss, struct VanargandPart *p)
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_081B562C);
+INCLUDE_ASM("asm/nonmatching", Vanargand_UpdatePartEmergence);
 #endif

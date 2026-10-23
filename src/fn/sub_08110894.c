@@ -8,7 +8,7 @@ u32 Script_GetPc(void);
 s32 Script_GetKeywordValue(u32, s32);
 void Bg_ClearTilemap(s32);
 void LinkScorePanel_LoadBackground(u8 *);
-void sub_081100A0(u8 *);
+void LinkScorePanel_UpdateDisplayedScore(u8 *);
 void LinkScorePanel_InitGlyphFrames(u8 *);
 void RecordList_InitializeSprites(u8 *);
 void LinkMenu_LoadSelectionSprite(u8 *);
@@ -53,7 +53,7 @@ s32 sub_08110894(u8 *p)
     Bg_ClearTilemap(1);
     Bg_ClearTilemap(0);
     LinkScorePanel_LoadBackground(p);
-    sub_081100A0(p);
+    LinkScorePanel_UpdateDisplayedScore(p);
     LinkScorePanel_InitGlyphFrames(p);
     RecordList_InitializeSprites(p);
     LinkMenu_LoadSelectionSprite(p);

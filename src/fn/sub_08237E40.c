@@ -11,7 +11,7 @@ struct SpriteBurst {
     u16 variant;
 };
 void ActorGlyphTrail_InitSprite(struct SpriteBurst *);
-void sub_082377B8(struct SpriteBurst *);
+void ActorGlyphTrail_UpdateAnchor(struct SpriteBurst *);
 void SpriteBurst_InitParticles(struct SpriteBurst *);
 void ActorGlyphTrail_Update(void);
 void ActorGlyphTrail_SetState(struct SpriteBurst *, void (*)(void));
@@ -22,7 +22,7 @@ s32 SpriteBurst_Init(struct SpriteBurst *p, u32 parameter, u32 value, u32 varian
     p->variant = variant;
     p->state = 0;
     ActorGlyphTrail_InitSprite(p);
-    sub_082377B8(p);
+    ActorGlyphTrail_UpdateAnchor(p);
     SpriteBurst_InitParticles(p);
     ActorGlyphTrail_SetState(p, ActorGlyphTrail_Update);
     return 0;

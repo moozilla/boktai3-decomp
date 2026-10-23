@@ -20,7 +20,7 @@ static inline u32 HasFinishedControl(struct SceneActorRegistryResetView *actor)
     field = (u8 *)actor + offset;
     return *field;
 }
-u8 sub_0812F3CC(struct SceneActorRegistryResetView *);
+u8 SceneActorReaction_BeginContactResponse(struct SceneActorRegistryResetView *);
 static inline void BeginControl(struct SceneActorRegistryResetView *actor, void *control, u32 kind,
                                 u32 zero)
 {
@@ -65,7 +65,6 @@ static inline void BeginControlZero(struct SceneActorRegistryResetView *actor, v
     }
     actor->word104 = zero;
 }
-#define SceneActorControl_UpdateEntryTransition sub_0812F8F4
 void SceneActorControl_UpdateEntryTransition(struct SceneActorRegistryResetView *actor)
 {
     u8 result;
@@ -74,7 +73,7 @@ void SceneActorControl_UpdateEntryTransition(struct SceneActorRegistryResetView 
         BeginControlZero(actor, actor->entryTarget224, 2);
     }
     if (!(u8)Callback_InvokeActor(actor, actor->update270)) {
-        result = sub_0812F3CC(actor);
+        result = SceneActorReaction_BeginContactResponse(actor);
         if (!result) {
             if (HasFinishedControl(actor)) {
                 SceneActorAnimation_SelectDirectionalEntry(actor, 0);

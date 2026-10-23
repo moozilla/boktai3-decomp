@@ -4,7 +4,7 @@
 #include "scene_actor_control_phase.h"
 u8 SceneActor_IsFacingNearbyTarget(struct SceneActorRegistryResetView *);
 s32 Callback_InvokeActor(void *, void *);
-u8 sub_0812F3CC(struct SceneActorRegistryResetView *);
+u8 SceneActorReaction_BeginContactResponse(struct SceneActorRegistryResetView *);
 void SceneActorPhase_SelectLinkedAnimation(void);
 void Anim_SetDurationScale(void *, u32);
 void Anim_SetFrameDurationScale(void *, u32);
@@ -68,7 +68,7 @@ void Vorn_UpdateRouteApproach(struct SceneActorRegistryResetView *actor)
         actor->field2B1 = 0;
     if ((u8)Callback_InvokeActor(actor, actor->update270))
         return;
-    if (sub_0812F3CC(actor))
+    if (SceneActorReaction_BeginContactResponse(actor))
         return;
     SceneActorAnimation_SelectDirectionalEntry(actor, 1);
     speed = Callback_InvokeActor(actor, FIELD(actor, 0x260, void *));

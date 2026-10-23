@@ -1,7 +1,6 @@
 // MATCHING_CONCESSION: register-pinning
 #include "scene_particle_burst.h"
 // confidence=low: spawns pooled particles with optional velocity ranges and position jitter.
-#define SceneParticleBurst_CreateWithRanges sub_08067E3C
 #ifdef NONMATCHING
 // fuzzy: 61.6%
 // Remaining: packed velocity temporaries, loop and pointer/register lifetimes.
@@ -87,5 +86,5 @@ s32 SceneParticleBurst_CreateWithRanges(const struct ContactPosition *position,
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_08067E3C);
+INCLUDE_ASM("asm/nonmatching", SceneParticleBurst_CreateWithRanges);
 #endif

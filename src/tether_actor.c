@@ -335,7 +335,7 @@ s32 DisplayAnimation_SetPalette(struct DisplayAnimation *, u32, u32, u32);
 
 void Player_EnterKindFour(struct Player *);
 
-void sub_0821DE30(void *);
+void Trap_UpdateProbeContacts(void *);
 
 void SceneBody_Unregister(void *);
 
@@ -1173,10 +1173,10 @@ void TetherActor_BeginAuxiliaryState(struct TetherActor *input)
     z = position->z >> 8;
     do {
         if ((((x < 0) || (z < 0)) || (((u32)x) >= gUnk_030052F8)) || (((u32)z) >= gUnk_030052FC)) {
-        cell = 0;
+            cell = 0;
         } else {
-        u32 row = gUnk_030052F4->rows[z];
-        cell = row + x;
+            u32 row = gUnk_030052F4->rows[z];
+            cell = row + x;
         }
     } while (0);
     properties = TerrainModifiers_FindCellOverride(cell, 1);
@@ -4147,7 +4147,7 @@ s32 TetherActor_Tick(struct TetherActor *actor)
     TetherActor_UpdateEffects(actor);
     TetherActor_UpdateSecondaryColliderValues(actor);
     actor->interactionProbe.position = &actor->position;
-    sub_0821DE30(&actor->interactionProbe.bodyId);
+    Trap_UpdateProbeContacts(&actor->interactionProbe.bodyId);
     if (actor->destroyRequested)
         Task_Kill(actor);
     return 0;

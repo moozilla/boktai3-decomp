@@ -38,7 +38,6 @@ static inline void ChangeAction(u8 *p, u32 action)
     *(u32 *)(p + 0x168) = zero;
 }
 // confidence=low: initializes the controller resources and its two embedded halves.
-#define Vanargand_InitializePartController sub_081B5EA4
 s32 Vanargand_InitializePartController(u8 *boss, s32 arg, u8 *palettes, s32 mode)
 {
     u8 *resource;
@@ -126,5 +125,5 @@ s32 Vanargand_InitializePartController(u8 *boss, s32 arg, u8 *palettes, s32 mode
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_081B5EA4);
+INCLUDE_ASM("asm/nonmatching", Vanargand_InitializePartController);
 #endif

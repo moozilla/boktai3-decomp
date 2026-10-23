@@ -55,7 +55,6 @@ static inline void Facing(u8 *p, u32 value)
     U8(p, 0x19) = ((value + 96) >> 6) & 3;
 }
 // confidence=low: tracks a target facing and enables contact response when positions and angles agree.
-#define SceneActorAnimation_UpdateTargetFacing sub_0802F298
 void SceneActorAnimation_UpdateTargetFacing(struct Context *ctx, u8 *p)
 {
     struct Vec *pos = (void *)P(p, 0x68);
@@ -132,5 +131,5 @@ void SceneActorAnimation_UpdateTargetFacing(struct Context *ctx, u8 *p)
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_0802F298);
+INCLUDE_ASM("asm/nonmatching", SceneActorAnimation_UpdateTargetFacing);
 #endif

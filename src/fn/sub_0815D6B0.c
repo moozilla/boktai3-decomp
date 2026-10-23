@@ -66,7 +66,7 @@ void PlayerCue_Refresh(u8 *);
 void PlayerCue_OverlaySet(u8 *, s32);
 void PlayerCue_OverlayOn(u8 *, s32);
 void PlayerCue_OverlayOff(u8 *);
-void sub_0815C73C(u8 *, s32, s32, s32);
+void Player_ConfigureAttachmentEffect(u8 *, s32, s32, s32);
 
 void PlayerCue_Dispatch(u8 *p)
 {
@@ -332,11 +332,11 @@ void PlayerCue_Dispatch(u8 *p)
                         case 6:
                         case 7:
                         case 8:
-                            sub_0815C73C(p, m[4], 0, 0);
+                            Player_ConfigureAttachmentEffect(p, m[4], 0, 0);
                             break;
                         case 4:
                         case 5:
-                            sub_0815C73C(p, m[4], m[5], m[6]);
+                            Player_ConfigureAttachmentEffect(p, m[4], m[5], m[6]);
                             break;
                     }
                     PlayerCue_BeginAcknowledgement(p);

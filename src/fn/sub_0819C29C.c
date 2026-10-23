@@ -1,7 +1,7 @@
 #include "grid_attack_actor.h"
 void DamageNumberDisplay_Show(void *, int, int, void *, void *, int);
 void ActorReaction_BeginCollisionPhase(void *);
-void sub_081A1D18(void *);
+void Hresvelgr_UpdateFlaggedMotionBurst(void *);
 void sub_081A14FC(void *);
 static inline void SetState(struct GridAttackActor *p, void (*fn)(void *), int id)
 {
@@ -52,7 +52,7 @@ int Hresvelgr_BeginDamageReaction(struct GridAttackActor *p, int kind, int damag
             p->action = id;
             p->actionTimer = zero;
             p->entered = one;
-            SetState(p, sub_081A1D18, 0x25);
+            SetState(p, Hresvelgr_UpdateFlaggedMotionBurst, 0x25);
         } break;
         case 1: {
             int one = 1;

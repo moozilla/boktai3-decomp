@@ -115,7 +115,7 @@ void Vec16_Lerp(void *, void *, void *, int, int);
 void BoardPiece_SetFacingAnim(struct GroupObjects *, struct GroupPiece *, int);
 int sub_0800FC28(struct GroupObjects *, struct GroupQueue *, struct GroupCommand *);
 int sub_0800FE98(struct GroupObjects *, struct GroupQueue *, struct GroupCommand *);
-int sub_0801010C(struct GroupObjects *, struct GroupQueue *, struct GroupCommand *);
+int BoardPieces_StartConvergence(struct GroupObjects *, struct GroupQueue *, struct GroupCommand *);
 int sub_08010298(struct GroupObjects *, struct GroupQueue *, struct GroupCommand *);
 
 static inline int randomValue(void)

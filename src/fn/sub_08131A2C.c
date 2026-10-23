@@ -1,8 +1,7 @@
 #include "global.h"
 #include "scene_actor_control_phase.h"
-u8 sub_0812F3CC(struct SceneActorRegistryResetView *);
+u8 SceneActorReaction_BeginContactResponse(struct SceneActorRegistryResetView *);
 // confidence=low: restores saved control, then enters route behavior two after sixty ticks.
-#define SceneActorRoute_UpdateDelayedEntry sub_08131A2C
 static inline void BeginControlZero(struct SceneActorRegistryResetView *actor, void *control,
                                     u32 kind)
 {
@@ -41,7 +40,7 @@ void SceneActorRoute_UpdateDelayedEntry(struct SceneActorRegistryResetView *acto
         BeginControlZero(actor, actor->savedTarget, 0);
     if ((u8)Callback_InvokeActor(actor, actor->update270))
         return;
-    result = sub_0812F3CC(actor);
+    result = SceneActorReaction_BeginContactResponse(actor);
     if (result)
         return;
     if ((s32)actor->counter2AC > 59)

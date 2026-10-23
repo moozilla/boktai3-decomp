@@ -1,9 +1,8 @@
 #include "global.h"
 
 // confidence=low: interpolates from the saved origin to a scripted endpoint.
-#define Player_UpdateInterpolatedMotion sub_08145254
-#define H(n)                            (*(u16 *)(p + (n)))
-#define S(n)                            (*(s16 *)(p + (n)))
+#define H(n) (*(u16 *)(p + (n)))
+#define S(n) (*(s16 *)(p + (n)))
 struct MotionPosition {
     s16 x, y, z, pad;
 };

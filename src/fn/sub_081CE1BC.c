@@ -92,7 +92,7 @@ void Actor_OnIdleUpdate(void);
 void Actor_OnHiddenIdleUpdate(void);
 void Actor_OnConfiguredAnimationUpdate(void);
 void StateActor_SimpleStep(void);
-void sub_081CC1B4(void);
+void StateActor_UpdateTargetTurn(void);
 void StateActor_StartAnimStep(void);
 void StateActor_StartKind5Animation9AndAttach(void);
 void StateActor_StartAndMaybeFinishAnim(void);
@@ -325,7 +325,7 @@ void SceneCharacter_PlaceFromScript(void)
                 npc->mode = mode;
                 npc->field14 = 0;
                 npc->field8 = 1;
-                updates[1] = sub_081CC1B4;
+                updates[1] = StateActor_UpdateTargetTurn;
                 npc->state = 0x5E;
                 npc->update = updates[1];
                 npc->field10 = 0;

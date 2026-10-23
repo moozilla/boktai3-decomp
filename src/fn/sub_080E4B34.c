@@ -113,7 +113,7 @@ invoke:
 done:
     return 0;
 }
-u8 sub_0812F3CC(struct SceneActorRegistryResetView *);
+u8 SceneActorReaction_BeginContactResponse(struct SceneActorRegistryResetView *);
 void Dog_BeginDelayedRouteRecovery(struct SceneActorRegistryResetView *a)
 {
     u8 *group = (u8 *)&a->group;
@@ -128,7 +128,7 @@ void Dog_BeginDelayedRouteRecovery(struct SceneActorRegistryResetView *a)
     }
     if ((u8)Callback_InvokeActor(a, a->update270))
         return;
-    if (sub_0812F3CC(a))
+    if (SceneActorReaction_BeginContactResponse(a))
         return;
     if ((s32)a->counter2AC > 20) {
         {

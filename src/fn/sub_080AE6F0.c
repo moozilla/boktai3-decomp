@@ -7,7 +7,7 @@
 extern const u8 gUnk_0824E20C[];
 u8 Vorn_HasActiveResponse(void *);
 u8 SceneActor_DispatchContextAction(void *, u32);
-void sub_080B3110(void *, u32, const u8 *, u32);
+void Vorn_BeginResponsePursuit(void *, u32, const u8 *, u32);
 void Vorn_SendMessage(void *);
 void SceneBody_StartRoute(void *, void *, u32, u32, u32);
 static inline void StartRoute(struct SceneActorRegistryResetView *a, u8 *group)
@@ -66,7 +66,7 @@ void Vorn_ResumeReactionRoute(struct SceneActorRegistryResetView *actor)
             s32 mask = ~3;
             *f &= mask;
         }
-        sub_080B3110(actor, 1, gUnk_0824E20C, 0x39F);
+        Vorn_BeginResponsePursuit(actor, 1, gUnk_0824E20C, 0x39F);
     } else if (!SceneActor_DispatchContextAction(context, 1)) {
         struct SceneActorReactionMotion *motion;
         struct SceneActorRegistryControl *control;

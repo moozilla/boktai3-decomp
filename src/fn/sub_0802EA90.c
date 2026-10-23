@@ -78,7 +78,6 @@ static inline int height(struct Vec *pos)
     return (*cell(index) & 15) << 8;
 }
 // confidence=low: advances toward the scripted position using the current movement angle.
-#define SceneActorAnimation_UpdateWalkToPosition sub_0802EA90
 void SceneActorAnimation_UpdateWalkToPosition(void *unused, struct Actor *arg)
 {
     register struct Actor *p asm("r5") = arg;
@@ -159,5 +158,5 @@ void SceneActorAnimation_UpdateWalkToPosition(void *unused, struct Actor *arg)
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatching", sub_0802EA90);
+INCLUDE_ASM("asm/nonmatching", SceneActorAnimation_UpdateWalkToPosition);
 #endif

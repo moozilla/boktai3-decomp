@@ -1,6 +1,5 @@
 #include "global.h"
 // confidence=low: attempts a grab on the active animation frames and positions its target.
-#define Ivy_UpdateGrabAttempt sub_080ED4E0
 #ifdef NONMATCHING
 // fuzzy: 75.1%
 // Full grab and fallback flow; animation and reset-field lifetimes still differ.
@@ -117,5 +116,5 @@ void Ivy_UpdateGrabAttempt(struct SceneActorRegistryResetView *actor)
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_080ED4E0);
+INCLUDE_ASM("asm/nonmatching", Ivy_UpdateGrabAttempt);
 #endif

@@ -5,7 +5,6 @@
 // fuzzy: 72.1%
 // Remaining differences: vector alias lifetimes, timer/track spills and register allocation.
 // confidence=low: starts a target-directed motion track and emits afterimages.
-#define Vanargand_UpdateTargetDash sub_081A9178
 struct DashActor {
     u8 pad0[0x54];
     s16 position[4];
@@ -141,5 +140,5 @@ void Vanargand_UpdateTargetDash(struct DashActor *p)
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatching", sub_081A9178);
+INCLUDE_ASM("asm/nonmatching", Vanargand_UpdateTargetDash);
 #endif

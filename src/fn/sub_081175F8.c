@@ -88,7 +88,6 @@ u8 LinkParticipant_IsLocallySelected(void *);
 void Character_UpdateLoopingSound(void *);
 // confidence=low: rises while showing a stopping cue, then slows its launch.
 // confidence=low: runs launch ascent and slowdown before the stopping handler.
-#define Glove_UpdateLaunchSlowdown sub_081175F8
 void Glove_UpdateLaunchSlowdown(struct Glove *p)
 {
     struct Obj *self = &p->motion;
@@ -191,5 +190,5 @@ void Glove_UpdateLaunchSlowdown(struct Glove *p)
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_081175F8);
+INCLUDE_ASM("asm/nonmatching", Glove_UpdateLaunchSlowdown);
 #endif

@@ -20,7 +20,7 @@ struct ArmorScriptArgs {
 extern u32 gUnk_030053F4, gUnk_030053F0, gUnk_02000560;
 extern u8 *gUnk_02000710;
 extern const u8 gUnk_0824F004[];
-void sub_08159164(s32);
+void Player_AddExperience(s32);
 void GameState_SetEventFlag(u32);
 void Script_Call(u32, struct ArmorScriptArgs *);
 void Task_Kill(void *);
@@ -38,7 +38,7 @@ void Armor_FinalizeDefeat(struct Armor *p)
     if (!((gUnk_030053F4 | gUnk_030053F0) & mask) && !Armor_TestDefeatBlocked()) {
         s32 v;
         u32 script;
-        sub_08159164(p->rewardId);
+        Player_AddExperience(p->rewardId);
         H(gUnk_02000710, 0x87c) =
             H(gUnk_02000710, 0x87c) < 9999 ? H(gUnk_02000710, 0x87c) + 1 : 9999;
         H(gUnk_02000710, 0x538) =

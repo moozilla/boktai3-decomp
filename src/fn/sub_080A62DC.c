@@ -5,7 +5,7 @@
 #define SPIN(b) (*((u8 *)(b) + 0x875))
 extern const s16 gUnk_086149C4[];
 s32 Div(s32, s32);
-void sub_080A9DB0(void *, s32, s32);
+void TentacleActor_UpdateSegmentPositions(void *, s32, s32);
 struct TentacleSegment {
     u8 unknown0[0x1C];
     u16 posX;
@@ -114,7 +114,7 @@ void TentacleBody_UpdateSpreadWindup(struct SceneActorRegistryResetView *actor)
         angle = (actor->direction + 128) & 255;
         actor->motion.x += Shift(gUnk_086149C4[(angle + 64) & 255] * speed, 12);
         actor->motion.z += Shift(gUnk_086149C4[angle] * speed, 12);
-        sub_080A9DB0(actor, 14, 12000);
+        TentacleActor_UpdateSegmentPositions(actor, 14, 12000);
         n = 0;
         for (i = 0; i < body->segmentCount; i++) {
             if (Test(&body->segments[i], 2) && !Test(&body->segments[i], 5)) {

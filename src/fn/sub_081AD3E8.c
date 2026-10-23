@@ -5,7 +5,6 @@
 // fuzzy: 85.6%
 // Remaining differences: temporary registers for field offsets and target coordinate loads.
 // confidence=low: advances presentation and caches bearings and planar target distances.
-#define Vanargand_UpdateAnimationAndTargets sub_081AD3E8
 struct TargetVec {
     s16 x, y, z, pad;
 };
@@ -115,5 +114,5 @@ void Vanargand_UpdateAnimationAndTargets(struct VanargandTargets *p)
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_081AD3E8);
+INCLUDE_ASM("asm/nonmatching", Vanargand_UpdateAnimationAndTargets);
 #endif

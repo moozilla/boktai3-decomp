@@ -134,7 +134,6 @@ static inline void StepAnimation(struct DisplaySequenceState *s, struct Projecti
     }
 }
 // confidence=low: updates ten scripted projectile slots and their launch delays.
-#define SceneProjectile_UpdatePool sub_081FCA44
 s32 SceneProjectile_UpdatePool(struct ProjectilePool *pool)
 {
     struct ProjectileSlot *p = pool->slots;
@@ -247,5 +246,5 @@ s32 SceneProjectile_UpdatePool(struct ProjectilePool *pool)
     return 0;
 }
 #else
-INCLUDE_ASM("asm/nonmatching", sub_081FCA44);
+INCLUDE_ASM("asm/nonmatching", SceneProjectile_UpdatePool);
 #endif

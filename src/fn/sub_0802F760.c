@@ -126,7 +126,6 @@ static inline struct Motion *MotionOf(u8 *p)
 }
 
 // confidence=low: walks toward the navigation target while the animation permits a fixed motion step.
-#define SceneActorAnimation_UpdateNavigationStep sub_0802F760
 void SceneActorAnimation_UpdateNavigationStep(void *unused, u8 *arg)
 {
     u8 *p = arg;

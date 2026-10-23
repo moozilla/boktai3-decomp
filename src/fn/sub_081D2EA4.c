@@ -1,7 +1,6 @@
 // MATCHING_CONCESSION: register-pinning
 #include "global.h"
 // confidence=low: moves one frost particle, steps playback and hides it on expiry.
-#define FrostEmitter_UpdateParticle sub_081D2EA4
 struct FrostVec {
     u16 x, y, z, pad;
 };

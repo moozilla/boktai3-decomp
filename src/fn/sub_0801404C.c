@@ -1,7 +1,6 @@
 #include "global.h"
 // MATCHING_CONCESSION: register-pinning
 // confidence=low: integrates group particles and bounces them against terrain.
-#define ParticleGroup_UpdateBouncing sub_0801404C
 struct Vec {
     s16 x, y, z, pad;
 };

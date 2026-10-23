@@ -4,7 +4,6 @@
 
 // MATCHING_CONCESSION: register-pinning
 // confidence=low: refreshes collider flags and response category from player state.
-#define Player_RefreshBodyCollision sub_0813B7C4
 void Collider_SetBodyProperties(void *, u32, u32, u32);
 
 static inline s32 IsSpecialScene(struct Player *p)

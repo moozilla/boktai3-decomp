@@ -13,7 +13,7 @@ struct ActorActionSequence {
     u8 unknownC8[0x100 - 0xC8];
     void (*callback)(void);
 };
-void sub_081A1D18(void);
+void Hresvelgr_UpdateFlaggedMotionBurst(void);
 static inline u8 ConsumeEntry(struct ActorActionSequence *p)
 {
     if (p->entered) {
@@ -41,7 +41,7 @@ void ActorAction_WaitThenChangeBehavior(struct ActorActionSequence *p)
         *timer = zero;
         p->entered = one;
         {
-            void (*callback)(void) = sub_081A1D18;
+            void (*callback)(void) = Hresvelgr_UpdateFlaggedMotionBurst;
             u32 animation = 0x25;
             u32 offset = 0xAB;
             *((u8 *)p + offset) = animation;

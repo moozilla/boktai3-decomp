@@ -40,7 +40,6 @@ static inline u32 ReadBlockFlag(u32 mask)
     return gUnk_02000560 & mask;
 }
 // confidence=low: allocates a falling effect with attack/body colliders and an initially disabled shadow.
-#define Nidhoggr_CreateFallingAttackEffect sub_0818FA54
 void Nidhoggr_CreateFallingAttackEffect(u8 *owner, struct NidhoggrEffectVector *anchor,
                                         struct NidhoggrEffectVector *offset, u8 *boss)
 {

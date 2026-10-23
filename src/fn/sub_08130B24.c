@@ -1,6 +1,6 @@
 #include "global.h"
 #include "scene_actor_reset.h"
-void sub_0812F3CC(struct SceneActorRegistryResetView *);
+void SceneActorReaction_BeginContactResponse(struct SceneActorRegistryResetView *);
 static inline u8 SceneActor_IsDetached(struct SceneActorRegistryResetView *actor)
 {
     if (!actor->object)
@@ -11,6 +11,6 @@ void SceneActor_RunControlAndFallback(struct SceneActorRegistryResetView *actor)
 {
     if (!(u8)Callback_InvokeActor(actor, actor->update270)) {
         if (!SceneActor_IsDetached(actor))
-            sub_0812F3CC(actor);
+            SceneActorReaction_BeginContactResponse(actor);
     }
 }

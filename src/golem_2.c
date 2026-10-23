@@ -299,7 +299,7 @@ s32 Callback_InvokeActor(void *, void *);
 s32 Nav_IsPositionInMesh(void *, struct ContactPosition *, struct ContactPosition *);
 s32 Terrain_ApplyBlocked(void *, struct ContactPosition *, struct ContactPosition *);
 void sub_0807E334(struct SceneActorRegistryResetView *);
-u8 sub_0812F3CC(void *);
+u8 SceneActorReaction_BeginContactResponse(void *);
 void SceneActorReaction_RestoreAfterDelay(void *);
 
 void Sound_PlaySong(u32);
@@ -591,7 +591,7 @@ void Golem_ResumeDelayedRoute(struct SceneActorRegistryResetView *actor)
         actor->field2B1 = 0;
     if ((u8)Callback_InvokeActor(actor, actor->update270))
         return;
-    zero = (u8)sub_0812F3CC(actor);
+    zero = (u8)SceneActorReaction_BeginContactResponse(actor);
     if (zero)
         return;
     if ((s32)actor->counter2AC <= 60)

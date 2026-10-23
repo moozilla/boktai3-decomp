@@ -57,7 +57,7 @@ static inline void Select(struct SceneActorAnimationView *actor, u32 selection, 
 void TentacleBody_GetDirectionFrame(u8, u32 *, u32 *);
 void TentacleBody_ResetDirectionalAnimations(void *, s32);
 void TentacleBody_RefreshDirectionalAnimations(void *, s32);
-void sub_080A9DB0(void *, s32, s32);
+void TentacleActor_UpdateSegmentPositions(void *, s32, s32);
 void TentacleBody_UpdateAttackRecovery(void);
 void SceneActor_AimArcAtPlayer(void *);
 void ActorTrail_ApplyAngularOffsets(void *, s32, s32, s32);

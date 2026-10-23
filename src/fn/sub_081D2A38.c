@@ -100,7 +100,7 @@ void TaggedSceneNpc_OnBehaviorUpdate(void);
 void SceneNpc_TickStateAndPalette(void);
 void TaggedSceneNpc_OnVisibilityUpdate(void);
 void TaggedSceneNpc_DispatchReceiverCallback(void);
-void sub_081D1A44(void);
+void SceneNpc_EnterIdleFacing(void);
 void TaggedSceneNpc_UpdateState17AnimationA(void);
 u8 SceneCharacter_GetPathNodeState(struct SceneNpc *);
 static inline void setHandler(void *fn, void **slot)
@@ -210,7 +210,7 @@ void TaggedSceneNpc_Create(u32 tag)
             npc->mode = one;
             npc->field14 = 0;
             npc->field8 = 1;
-            updates[1] = sub_081D1A44;
+            updates[1] = SceneNpc_EnterIdleFacing;
             npc->state = 2;
             npc->update = updates[1];
             npc->field10 = 0;

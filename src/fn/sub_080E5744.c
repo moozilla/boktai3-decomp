@@ -76,13 +76,13 @@ extern const u8 gUnk_086108B0[];
 void sub_0807DB34(void);
 void sub_0807F130(void);
 void sub_0807F81C(void);
-void sub_0807FCA8(void);
-void sub_08080BE0(void);
-void sub_0808170C(void);
+void SceneActorControl_UpdateContactRelease(void);
+void SceneActorReaction_SetMotionMode(void);
+void SceneActorReaction_SettleDisplacement(void);
 void sub_080DE6E0(void);
 void sub_080DFC34(void);
 void sub_080E0750(void);
-void sub_081363F4(void);
+void SceneActorReaction_ResolvePlacementDamage(void);
 struct ResourceCopy {
     u32 words[8];
 };
@@ -260,7 +260,7 @@ static inline void InitializeCallbacks(struct SceneActorRegistryResetView *a)
     PTR(a, 0x250) = (void *)gUnk_086108B0;
     PTR(a, 0x26C) = (void *)Dog_ResolvePendingObject;
     PTR(a, 0x238) = (void *)SceneActorReaction_SinkAndRemove;
-    PTR(a, 0x264) = (void *)sub_081363F4;
+    PTR(a, 0x264) = (void *)SceneActorReaction_ResolvePlacementDamage;
     PTR(a, 0x268) = (void *)SceneActorPlacement_ResetStateThree;
     PTR(a, 0x248) = 0;
     PTR(a, 0x240) = 0;
@@ -278,12 +278,12 @@ static inline void InitializeCallbacks(struct SceneActorRegistryResetView *a)
     PTR(a, 0x43C) = (void *)Dog_ResumeAfterReaction;
     PTR(a, 0x618) = (void *)sub_0807DB34;
     PTR(a, 0x5F0) = (void *)SceneActorReaction_RestoreAfterTurns;
-    PTR(a, 0x60C) = (void *)sub_0807FCA8;
+    PTR(a, 0x60C) = (void *)SceneActorControl_UpdateContactRelease;
     PTR(a, 0x604) = (void *)Dog_OnSecondaryReactionCleanup;
     PTR(a, 0x614) = (void *)SceneActorReaction_TurnBackToRoute;
     PTR(a, 0x444) = (void *)sub_0807F130;
     PTR(a, 0x41C) = (void *)SceneActorReaction_UpdateAnimationGate;
-    PTR(a, 0x5DC) = (void *)sub_0808170C;
+    PTR(a, 0x5DC) = (void *)SceneActorReaction_SettleDisplacement;
     PTR(a, 0x5E0) = (void *)SceneActorReaction_ResumeAfterAnimation;
     PTR(a, 0x5E4) = (void *)SceneActorReaction_TryResumeRoute;
     PTR(a, 0x610) = (void *)SceneActorReaction_BeginReactionSound;
@@ -345,7 +345,6 @@ static inline void InitializeCallbacks(struct SceneActorRegistryResetView *a)
         U16(a, 0x13A) &= ~0x100;
 }
 // confidence=low: Dog_Create calls this drawable, script, route and behavior initializer.
-#define Dog_Init sub_080E5744
 s32 Dog_Init(struct SceneActorRegistryResetView *a)
 {
     u32 fill;
@@ -528,7 +527,8 @@ s32 Dog_Init(struct SceneActorRegistryResetView *a)
         route[0xD + (route[0xF] ^ 1)] = 0;
     }
     if (Test(a->flags2C0, 0x200))
-        TargetRegistry_RegisterActor((u8 *)a + 0x404, (u8 *)a + 0x50, sub_08080BE0);
+        TargetRegistry_RegisterActor((u8 *)a + 0x404, (u8 *)a + 0x50,
+                                     SceneActorReaction_SetMotionMode);
     SceneBody_SetSprite((u8 *)a + 0x50, a->drawableKind ? 0 : a->drawable);
     if (a->category == 0x15)
         SceneBody_SetMovementProbe((u8 *)a + 0x50, (u8 *)a + 0x40, 60, 60);
@@ -604,5 +604,5 @@ s32 Dog_Init(struct SceneActorRegistryResetView *a)
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_080E5744);
+INCLUDE_ASM("asm/nonmatching", Dog_Init);
 #endif

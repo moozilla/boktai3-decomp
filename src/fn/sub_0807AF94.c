@@ -340,7 +340,6 @@ static inline u8 SameLevel(s32 cell, s32 level)
     return 1;
 }
 // confidence=low: finds a cardinal recovery destination and resumes route movement.
-#define SceneActorMovement_SelectRecoveryRoute sub_0807AF94
 u8 SceneActorMovement_SelectRecoveryRoute(struct SceneActorRegistryResetView *actor)
 {
     u8 *group = (u8 *)&actor->group;
@@ -456,5 +455,5 @@ found:
     return 0;
 }
 #else
-INCLUDE_ASM("asm/nonmatching", sub_0807AF94);
+INCLUDE_ASM("asm/nonmatching", SceneActorMovement_SelectRecoveryRoute);
 #endif

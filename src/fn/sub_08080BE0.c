@@ -1,6 +1,5 @@
 #include "global.h"
 // confidence=low: switches between reaction setup and directed secondary motion.
-#define SceneActorReaction_SetMotionMode sub_08080BE0
 #ifdef NONMATCHING
 // fuzzy: 92.8%
 // Flag-width, expression ordering and register allocation differences remain.
@@ -140,5 +139,5 @@ u32 SceneActorReaction_SetMotionMode(struct ReactionOwner *owner, s32 mode, s32 
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_08080BE0);
+INCLUDE_ASM("asm/nonmatching", SceneActorReaction_SetMotionMode);
 #endif

@@ -44,7 +44,6 @@ static inline u16 Blend(u16 source, const u16 *base, const u8 *brightnessPtr, s3
     return (b << 10) | (g << 5) | r;
 }
 // confidence=low: blends palette channels, preserving selected entries for the primary form.
-#define LinkPlayer_BlendPalette sub_08239848
 void LinkPlayer_BlendPalette(struct LinkPlayerPalette *p, const u16 *source, s32 sourceWeight,
                              s32 baseWeight, s32 shift)
 {
@@ -78,5 +77,5 @@ void LinkPlayer_BlendPalette(struct LinkPlayerPalette *p, const u16 *source, s32
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatching", sub_08239848);
+INCLUDE_ASM("asm/nonmatching", LinkPlayer_BlendPalette);
 #endif

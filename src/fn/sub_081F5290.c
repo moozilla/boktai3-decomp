@@ -102,7 +102,7 @@ static inline void sum(struct Vec *d, struct Vec *a, struct Vec *b)
 }
 void Ratatosk_InitAnimatedParticleParams(void *);
 void Ratatosk_ConfigureAnimatedParticle(void *, s32, s32, u8, s32, s32, s32);
-void sub_081FC26C(void *, struct Vec *);
+void Ratatosk_SpawnAnimatedParticle(void *, struct Vec *);
 void Ratatosk_UpdateDirectionalAnimation(void);
 void Ratatosk_UpdateDefeatSequence(void);
 static inline void decay(u16 *v)
@@ -123,7 +123,6 @@ static inline void setState(struct Actor *p, void (*update)(void), u8 state)
     p->modeTime = 0;
 }
 // confidence=low: recovers from knockback, choosing defeat when health is depleted.
-#define Ratatosk_UpdateKnockbackRecovery sub_081F5290
 void Ratatosk_UpdateKnockbackRecovery(struct Actor *p, s32 elapsed)
 {
     register s32 tick asm("r8") = elapsed;
@@ -197,7 +196,7 @@ void Ratatosk_UpdateKnockbackRecovery(struct Actor *p, s32 elapsed)
             Ratatosk_InitAnimatedParticleParams(params);
             Ratatosk_ConfigureAnimatedParticle(params, (randomA() & 31) + 52, speed, angle, 1,
                                                variant, drift);
-            sub_081FC26C(params, position);
+            Ratatosk_SpawnAnimatedParticle(params, position);
         }
         {
             u32 mask = 1;
@@ -207,5 +206,5 @@ void Ratatosk_UpdateKnockbackRecovery(struct Actor *p, s32 elapsed)
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_081F5290);
+INCLUDE_ASM("asm/nonmatching", Ratatosk_UpdateKnockbackRecovery);
 #endif

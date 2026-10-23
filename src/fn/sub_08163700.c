@@ -17,7 +17,6 @@ s32 Script_SeekToKeyword(s32);
 const u8 *Script_GetTextSourcePc(void);
 s32 Script_GetValue(void);
 // confidence=low: initializes the transition panel and reads optional text, timing and mode parameters.
-#define GameOver_Initialize sub_08163700
 s32 GameOver_Initialize(struct GameOver *p)
 {
     s32 present;

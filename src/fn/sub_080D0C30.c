@@ -1,6 +1,5 @@
 #include "global.h"
 // confidence=low: records attack contacts and queues a timed reaction.
-#define Mummy_OnAttackCollision sub_080D0C30
 #ifdef NONMATCHING
 // fuzzy: 88.9%
 // Remaining differences: attack-kind lifetime, response-copy addressing and allocation.
@@ -109,5 +108,5 @@ void Mummy_OnAttackCollision(u8 *unused, u8 *obj, u8 *input)
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_080D0C30);
+INCLUDE_ASM("asm/nonmatching", Mummy_OnAttackCollision);
 #endif

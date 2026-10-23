@@ -12,8 +12,8 @@
 #define gShakeRandomIndex gUnk_03005308
 extern const u16 gUnk_0203B400[];
 extern u32 gUnk_03005308;
-void sub_08014634(u32, u32, struct SceneExtent *, struct SceneExtent *, struct SceneExtent *, u32,
-                  u32);
+void ParticleGroup_SpawnBouncing(u32, u32, struct SceneExtent *, struct SceneExtent *,
+                                 struct SceneExtent *, u32, u32);
 static inline void ClearVector(void *dest, u32 *zero)
 {
     *zero = 0;
@@ -42,7 +42,8 @@ void CallbackPool_SpawnHitParticles(struct CallbackPoolEntry *entry)
         count &= three;
         count += 2;
         entry = (struct CallbackPoolEntry *)((u8 *)entry + 0x1c);
-        sub_08014634(count, 17, (struct SceneExtent *)entry, velocity, &spread, 12, 15);
+        ParticleGroup_SpawnBouncing(count, 17, (struct SceneExtent *)entry, velocity, &spread, 12,
+                                    15);
     }
 }
 #else

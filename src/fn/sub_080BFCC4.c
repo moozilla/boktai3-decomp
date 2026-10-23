@@ -7,7 +7,7 @@
 // Skeleton (tentative): delayed recovery and route-home response.
 // Remaining differences: random-turn allocation, PRE spill-slot order, and the
 // destination-offset register in MoveToDestination.
-u8 sub_0812F3CC(void *);
+u8 SceneActorReaction_BeginContactResponse(void *);
 void SceneActorAttachment_ReplaceResponseSlot(void *, u32, u32, u32);
 void sub_0807E334(void *);
 void SceneActorControl_OnIdle(void);
@@ -327,7 +327,7 @@ void sub_080BFCC4(struct SceneActorRegistryResetView *actor)
         actor->direction = actor->fieldE9;
     if ((u8)Callback_InvokeActor(actor, actor->update270))
         return;
-    if (sub_0812F3CC(actor))
+    if (SceneActorReaction_BeginContactResponse(actor))
         return;
     if ((s32)actor->counter2AC > 60) {
         u16 blocked = MaskFlags(actor, 0x80);

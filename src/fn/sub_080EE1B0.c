@@ -3,7 +3,7 @@
 #include "script_utility.h"
 
 /* Ivy defeat state (tentative), a variant of Skeleton_UpdateDefeat (Skeleton_UpdateDefeat). On entry:
- * hides the actor, launches a particle burst through sub_08127590 and either plays cue 0xE5
+ * hides the actor, launches a particle burst through SpriteProjectile_Create and either plays cue 0xE5
  * (context flag 0x10) or runs the context's defeat script. After 20 frames, without flag 0x10
  * it revives (restores health, SceneActorReaction_PlayHiddenCue); otherwise the full defeat:
  * cue or six-spark burst, terrain and position scripts, event flag, kill counters per
@@ -18,8 +18,9 @@ void GameState_SetEventFlag(void *);
 void SceneActorBehavior_CallTerrainScript(void *);
 void SceneActorPlacement_PlayCategoryEventSound(void *);
 void SparkParticle_Spawn(const void *, s32, const void *, s32, s32, s32, s32, s32);
-void sub_08127590(void *, void *, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32);
-void sub_08159164(u32);
+void SpriteProjectile_Create(void *, void *, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32,
+                             u32, u32);
+void Player_AddExperience(u32);
 void Player_RefreshLifeState(u32, u32);
 void SceneActorRecord_RecordPair(u32, u32);
 extern u32 gUnk_03005308;
@@ -310,8 +311,8 @@ void Ivy_UpdateDefeat(struct SceneActorRegistryResetView *actor, s32 frame)
         ClearPos(&vec, (vu32 *)&buf.zero);
         Polar(&vec, actor->field2B6, Rand() & 0x1F);
         vec.y = (Rand() & 0x1F) + 0x30;
-        sub_08127590(&actor->position, &vec, 0xD638, 0x99DD, 10, 0x1E, 2, 0, 0x12A, 0, 0, 0, 0, 0,
-                     0);
+        SpriteProjectile_Create(&actor->position, &vec, 0xD638, 0x99DD, 10, 0x1E, 2, 0, 0x12A, 0, 0,
+                                0, 0, 0, 0);
         hidden = actor->field2DC & 0x10;
         if (hidden)
             Sound_PlaySong(0xE5);
@@ -418,7 +419,7 @@ void Ivy_UpdateDefeat(struct SceneActorRegistryResetView *actor, s32 frame)
     COUNT(0x87C);
     COUNT(0x538);
     RecordKill(actor, categoryp);
-    sub_08159164(*(u32 *)((u8 *)actor + 0xAC));
+    Player_AddExperience(*(u32 *)((u8 *)actor + 0xAC));
     Player_RefreshLifeState(actor->field2D8, *((u8 *)actor + 0xA1));
     if (!Test(gUnk_030053F4, 0x4800) && !Flag(actor, 0x800, 0x2D0))
         SceneActorRecord_RecordPair(gUnk_030039F0, (u16)actor->id);

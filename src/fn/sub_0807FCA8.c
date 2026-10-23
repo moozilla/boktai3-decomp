@@ -5,7 +5,6 @@
 // MATCHING_CONCESSION: register-pinning
 #include "scene_actor_control_phase.h"
 // confidence=low: animate contact release, then resume the saved actor callback.
-#define SceneActorControl_UpdateContactRelease sub_0807FCA8
 s32 Math_Atan2(s32, s32);
 void SceneActorEffect_PlayCategorySound(u32, u32, u32);
 void TetherActor_StartInteractionEffect(void);
@@ -71,5 +70,5 @@ void SceneActorControl_UpdateContactRelease(struct SceneActorRegistryResetView *
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_0807FCA8);
+INCLUDE_ASM("asm/nonmatching", SceneActorControl_UpdateContactRelease);
 #endif

@@ -17,7 +17,8 @@ struct SceneScriptBurstObject {
     u16 counter;
 };
 extern u32 gUnk_03005308;
-void sub_08127590(void *, void *, u32, u32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+void SpriteProjectile_Create(void *, void *, u32, u32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
+                             s32, s32);
 void Task_Kill(void *);
 static inline s32 Sample(u32 table, u32 index)
 {
@@ -67,9 +68,9 @@ void SceneScriptObject_UpdateBurst(struct SceneScriptBurstObject *object)
             index = (index + 1) & mask;
             gRandomIndex = index;
             threshold = ((Sample(table, index) >> 4) & 0x7f) + 0x20;
-            sub_08127590(position, &velocity, 0x83A6, 0x99CB, *statePtr, threshold, kind, zero,
-                         PaletteIndex(*statePtr, *parameterPtr), zero, i & 1, zero, zero, zero,
-                         zero);
+            SpriteProjectile_Create(position, &velocity, 0x83A6, 0x99CB, *statePtr, threshold, kind,
+                                    zero, PaletteIndex(*statePtr, *parameterPtr), zero, i & 1, zero,
+                                    zero, zero, zero);
             i++;
         } while (i <= 3);
     }

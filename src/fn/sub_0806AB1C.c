@@ -3,7 +3,6 @@
 #include "scene_actor_terrain.h"
 
 // confidence=low: animation controller with terrain bounce and intermittent gravity.
-#define SpriteEffectController_UpdateBouncing sub_0806AB1C
 void Heap_Free(void *);
 static inline struct ContactPosition *AddVelocity(struct ContactPosition *position,
                                                   struct ContactPosition *velocity)

@@ -4,7 +4,6 @@
 // fuzzy: 85.0%
 // Remaining differences: turn-loop allocation, PRE spills, and contact flag addressing.
 // confidence=low: selects and pursues a contact or restores the delayed response.
-#define Mummy_ProcessContactPursuit sub_080D7568
 #include "scene_actor_chase.h"
 #include "scene_actor_contacts.h"
 s32 Mummy_CanPassMovementThreshold(void *);
@@ -219,5 +218,5 @@ restore:
     return 0;
 }
 #else
-INCLUDE_ASM("asm/nonmatching", sub_080D7568);
+INCLUDE_ASM("asm/nonmatching", Mummy_ProcessContactPursuit);
 #endif

@@ -2,7 +2,7 @@
 
 extern const u8 gUnk_0824E20C[];
 s32 SceneActor_TryLaunchSelectedItem(u8 *);
-void sub_080B3110(u8 *, u32, const u8 *, u32);
+void Vorn_BeginResponsePursuit(u8 *, u32, const u8 *, u32);
 
 void Vorn_OnScriptActionRequest(u32 a, u32 b, u8 *p)
 {
@@ -11,7 +11,7 @@ void Vorn_OnScriptActionRequest(u32 a, u32 b, u8 *p)
         case 0:
             *(u16 *)(q + 0x682) = 1;
         case 1:
-            sub_080B3110(p, 1, gUnk_0824E20C, 0x4a);
+            Vorn_BeginResponsePursuit(p, 1, gUnk_0824E20C, 0x4a);
             break;
     }
 }

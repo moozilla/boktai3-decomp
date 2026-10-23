@@ -3,7 +3,6 @@
 #ifdef NONMATCHING
 // fuzzy: 70.9%
 // confidence=low: updates attack particles and advances their animation or lifetime.
-#define PlayerAttackEffect_UpdateParticles sub_0816233C
 // Open: inactive-path sharing, animation-step allocation, and spiral-vector temporaries.
 #include "contact_swarm.h"
 extern void (*const gUnk_08610E2C[])(u8 *);
@@ -206,5 +205,5 @@ void PlayerAttackEffect_UpdateParticles(struct ParticleEffect *p)
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_0816233C);
+INCLUDE_ASM("asm/nonmatching", PlayerAttackEffect_UpdateParticles);
 #endif

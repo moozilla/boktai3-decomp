@@ -6,7 +6,7 @@ struct SceneActorTargetWaitState {
     s16 targetMissFrames;
 };
 s32 Ivy_FindAdjacentTarget(struct SceneActorRegistryResetView *, s32);
-void sub_080ED4E0(void);
+void Ivy_UpdateGrabAttempt(void);
 static inline void ClearFlags(u16 *p, u32 mask)
 {
     *p = mask & *p;
@@ -36,7 +36,7 @@ static inline void BeginTargetControl(struct SceneActorRegistryResetView *actor,
     field = (u8 *)actor + stateOffset;
     *field = 1;
     {
-        void *callback = sub_080ED4E0;
+        void *callback = Ivy_UpdateGrabAttempt;
         stateOffset += 1;
         *((u8 *)actor + stateOffset) = 1;
         phaseOffset = 0x2B0;

@@ -68,7 +68,7 @@ extern const struct Vec gUnk_0824FDF0;
 struct Vec *Ratatosk_GetRandomMovementPoint(void *);
 s32 Player_IsSlotInActionTwelveOrThirtyEight(s32);
 void Ratatosk_UpdateDefeatSequence(void);
-void sub_081F5290(void);
+void Ratatosk_UpdateKnockbackRecovery(void);
 void DamageNumberDisplay_Show(void *, s32, s32, void *, void *, s32);
 void SparkParticle_Spawn(void *, s32, void *, s32, s32, s32, s32, s32);
 void Sound_PlaySongChecked(u32);
@@ -78,7 +78,6 @@ static inline u32 randomB(void)
     return gUnk_0203B400[gUnk_03005308];
 }
 // confidence=low: consumes queued damage and transitions to recoil or defeat.
-#define Ratatosk_ApplyQueuedDamage sub_081F6428
 s32 Ratatosk_ApplyQueuedDamage(struct Actor *p)
 {
     volatile struct Vec spawn;
@@ -150,7 +149,7 @@ s32 Ratatosk_ApplyQueuedDamage(struct Actor *p)
             p2->savedExtra = W(0x180);
             p->flags |= one;
             p->animationId = 18;
-            p->update = sub_081F5290;
+            p->update = Ratatosk_UpdateKnockbackRecovery;
             p->timer = zero;
             p->changed = one;
             p->mode = zero;
@@ -163,5 +162,5 @@ s32 Ratatosk_ApplyQueuedDamage(struct Actor *p)
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_081F6428);
+INCLUDE_ASM("asm/nonmatching", Ratatosk_ApplyQueuedDamage);
 #endif

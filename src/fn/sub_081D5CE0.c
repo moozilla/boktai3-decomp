@@ -184,7 +184,6 @@ void BestiaryDisplay_SetEntry(void *, u32);
 void BestiaryDisplay_DrawEntryDetails(void *);
 void BestiaryFlags_Update(void *);
 // confidence=low: redraws the selected monster-book list or detail page.
-#define MonsterBook_RefreshPage sub_081D5CE0
 void MonsterBook_RefreshPage(struct MonsterBook *p)
 {
     switch (p->mode) {

@@ -30,7 +30,6 @@ static inline s32 ShiftAnchor(s32 coordinate, u32 random)
     return shifted + (random & 1023);
 }
 // confidence=low: scatters particle anchors horizontally and raises them by sixteen units.
-#define PlayerParticleCloud_ScatterAnchors sub_081D3620
 s32 PlayerParticleCloud_ScatterAnchors(void)
 {
     struct CloudTask *p = gUnk_02000298;
@@ -52,5 +51,5 @@ s32 PlayerParticleCloud_ScatterAnchors(void)
     return 0;
 }
 #else
-INCLUDE_ASM("asm/nonmatching", sub_081D3620);
+INCLUDE_ASM("asm/nonmatching", PlayerParticleCloud_ScatterAnchors);
 #endif

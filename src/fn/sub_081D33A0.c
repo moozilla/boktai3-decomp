@@ -62,7 +62,6 @@ static inline s32 Truncate(s32 value)
     return -((-value) >> 12);
 }
 // confidence=low: initializes forty particles around the player, with one of two sheets.
-#define PlayerParticleCloud_Initialize sub_081D33A0
 s32 PlayerParticleCloud_Initialize(struct CloudTask *p, const union CloudPackedPosition *input,
                                    s32 mode)
 {
@@ -134,5 +133,5 @@ s32 PlayerParticleCloud_Initialize(struct CloudTask *p, const union CloudPackedP
     return 0;
 }
 #else
-INCLUDE_ASM("asm/nonmatching", sub_081D33A0);
+INCLUDE_ASM("asm/nonmatching", PlayerParticleCloud_Initialize);
 #endif

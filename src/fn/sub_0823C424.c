@@ -29,7 +29,6 @@ static inline u32 FullFlag(u8 *p)
 // Remaining differences: boolean materialization belongs to the flag predicate rather than the state predicate.
 
 // confidence=low: flags and active modifiers choose and shorten the linked action delay.
-#define Player_ComputeLinkedActionDelay sub_0823C424
 s32 Player_ComputeLinkedActionDelay(u8 *p)
 {
     s32 n, t;
@@ -54,5 +53,5 @@ s32 Player_ComputeLinkedActionDelay(u8 *p)
     return n;
 }
 #else
-INCLUDE_ASM("asm/nonmatching", sub_0823C424);
+INCLUDE_ASM("asm/nonmatching", Player_ComputeLinkedActionDelay);
 #endif

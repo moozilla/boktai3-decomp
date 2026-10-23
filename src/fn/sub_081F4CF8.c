@@ -101,7 +101,7 @@ static inline void sum(struct Vec *d, struct Vec *a, struct Vec *b)
 }
 void Ratatosk_InitAnimatedParticleParams(void *);
 void Ratatosk_ConfigureAnimatedParticle(void *, s32, s32, u8, s32, s32, s32);
-void sub_081FC26C(void *, struct Vec *);
+void Ratatosk_SpawnAnimatedParticle(void *, struct Vec *);
 // confidence=low: defeat role inferred from event flag 0x51 and persistent counters.
 struct Map {
     u32 pad;
@@ -118,7 +118,7 @@ void SceneActors_RunFirstEventScript(void *, void *);
 void SceneActors_RunSecondEventScript(void *, void *);
 void PlayerClone_BeginActiveReactions(void);
 void SunOrb_FadeOutAll(void *);
-void sub_08159164(u16);
+void Player_AddExperience(u16);
 void GameState_SetEventFlag(s32);
 s32 Mod(s32, s32);
 static inline s32 cellAt(struct Vec *v)
@@ -215,14 +215,14 @@ void Ratatosk_UpdateDefeatSequence(struct Actor *p, s32 tick)
             Ratatosk_InitAnimatedParticleParams(params);
             Ratatosk_ConfigureAnimatedParticle(params, (randomA() & 31) + 292, speed, angle, 1,
                                                variant, drift);
-            sub_081FC26C(params, position);
+            Ratatosk_SpawnAnimatedParticle(params, position);
         } while (--i >= 0);
     }
     if (tick == 440) {
         if (!p->locked) {
             s32 value;
             SceneActors_RunSecondEventScript(p, &p2->anchor);
-            sub_08159164(U(0xed2));
+            Player_AddExperience(U(0xed2));
             GameState_SetEventFlag(0x51);
             increment((u16 *)(gUnk_02000710 + 0x87c));
             increment((u16 *)(gUnk_02000710 + 0x538));

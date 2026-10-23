@@ -52,7 +52,6 @@ void Collider_SetPosition(void *, void *, u32);
 void Collider_SetAttackProperties(void *, s32, s32, s32, s32, s32);
 void Collider_SetBodyProperties(void *, s32, s32, s32);
 // confidence=low: the extra source position is retained for the approach-launch state.
-#define VanargandProjectile_CreateWithSource sub_081B71D4
 s32 VanargandProjectile_CreateWithSource(struct VanargandProjectilePool *pool,
                                          struct ProjectilePosition *position,
                                          struct ProjectilePosition *target,
@@ -110,5 +109,5 @@ s32 VanargandProjectile_CreateWithSource(struct VanargandProjectilePool *pool,
     return 0;
 }
 #else
-INCLUDE_ASM("asm/nonmatching", sub_081B71D4);
+INCLUDE_ASM("asm/nonmatching", VanargandProjectile_CreateWithSource);
 #endif

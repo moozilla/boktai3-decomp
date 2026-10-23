@@ -1,7 +1,6 @@
 // MATCHING_CONCESSION: register-pinning
 #include "global.h"
 // confidence=low: projects the source and positions a timed icon around the screen center.
-#define ScreenOrbitEffect_UpdateTrackingSlot sub_08232A70
 #ifdef NONMATCHING
 // fuzzy: 77.0%
 // Remaining: projection and sprite-pointer lifetimes, branch layout and registers.
@@ -81,5 +80,5 @@ void ScreenOrbitEffect_UpdateTrackingSlot(struct OrbitOwner *context, struct Orb
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_08232A70);
+INCLUDE_ASM("asm/nonmatching", ScreenOrbitEffect_UpdateTrackingSlot);
 #endif

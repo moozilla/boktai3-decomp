@@ -8,7 +8,6 @@ struct DrawablePart {
 };
 #define FIELD(p, n, t) (*(t *)((u8 *)(p) + (n)))
 // confidence=low: hides the drawable and moves the actor above the active field.
-#define SceneActorControl_HideOffscreen sub_081304C8
 static inline u8 TakeReset(struct SceneActorRegistryResetView *a)
 {
     if (a->field2B1) {

@@ -19,7 +19,6 @@ static inline s32 Random(void)
     return table[*cursor];
 }
 // confidence=low: emits a radial effect around the actor tag's position.
-#define StateActor_SpawnRadialEffect sub_081C8EC0
 void StateActor_SpawnRadialEffect(struct StateActor *actor)
 {
     struct StateActorPos velocity;
@@ -40,5 +39,5 @@ void StateActor_SpawnRadialEffect(struct StateActor *actor)
                                   frames, 0, 0, 0, 0, -4, -4);
 }
 #else
-INCLUDE_ASM("asm/nonmatching", sub_081C8EC0);
+INCLUDE_ASM("asm/nonmatching", StateActor_SpawnRadialEffect);
 #endif

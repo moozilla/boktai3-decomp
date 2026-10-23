@@ -218,7 +218,6 @@ static inline void placeBody(struct Vanargand *p)
     pos[2] = xz;
 }
 // confidence=low: initializes the script-selected Vanargand components and starting mode.
-#define Vanargand_Init sub_081AE0C0
 s32 Vanargand_Init(struct Vanargand *p, void *arg)
 {
     struct Vanargand *self = p;
@@ -444,5 +443,5 @@ s32 Vanargand_Init(struct Vanargand *p, void *arg)
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_081AE0C0);
+INCLUDE_ASM("asm/nonmatching", Vanargand_Init);
 #endif

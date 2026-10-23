@@ -2,7 +2,7 @@
 void ContactSequenceActor_SetState(struct ContactSequenceActor *, u32);
 void Collision_CalculateDamageResponse(void *, void *);
 void PlayerStats_AddContactHundredths(void *, void *, u32);
-void sub_080148CC(u32, u32, void *, u32, u32, u32, u32, u32, u32, u32, u32);
+void ParticleGroup_SpawnRadial(u32, u32, void *, u32, u32, u32, u32, u32, u32, u32, u32);
 void DamageNumberDisplay_Show(void *, u32, s32, void *, const struct ContactPackedVector *, u32);
 void ContactSequenceActor_ApplyHealthContact(struct ContactCollider *source,
                                              struct ContactCollider *other,
@@ -23,7 +23,7 @@ void ContactSequenceActor_ApplyHealthContact(struct ContactCollider *source,
             ContactSequenceActor_SetState(actor, 3);
         }
         position = &saved->position;
-        sub_080148CC(2, 14, position, 64, 256, 12, 8, 8, 8, 30, 30);
+        ParticleGroup_SpawnRadial(2, 14, position, 64, 256, 12, 8, 8, 8, 30, 30);
         size.x = 16;
         size.y = 0;
         size.z = 16;

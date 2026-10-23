@@ -119,7 +119,7 @@ done:
 #include "scene_actor_animation.h"
 void Sound_PlaySong(u32);
 u8 Dog_IsActionTimerExpired(struct SceneActorRegistryResetView *);
-u8 sub_080DEF78(struct SceneActorRegistryResetView *, u32);
+u8 Dog_TryFacingRoute(struct SceneActorRegistryResetView *, u32);
 void SceneActorControl_OnIdle(void);
 
 static inline void StartReactionAnimation(struct SceneActorRegistryResetView *a)
@@ -205,7 +205,7 @@ s32 Dog_ChooseReactionBehavior(struct SceneActorRegistryResetView *a)
             u32 direction = a->direction;
             a->direction = (((direction + 0xA0) & 255) >> 6) << 6;
             context[0x6A8] = 90;
-            return (u8)sub_080DEF78(a, direction) ? 1 : 0;
+            return (u8)Dog_TryFacingRoute(a, direction) ? 1 : 0;
         }
     } else {
         StartReactionAnimation(a);

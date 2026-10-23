@@ -1,7 +1,7 @@
 #include "global.h"
 #include "scene_actor_control_phase.h"
 /* Dog_UpdateActionPhase: queues control 2 once, runs the callback while the action timer has expired, else switches phase */
-u8 sub_0812F3CC(struct SceneActorRegistryResetView *);
+u8 SceneActorReaction_BeginContactResponse(struct SceneActorRegistryResetView *);
 static inline void SelectControl(struct SceneActorRegistryResetView *p, void *control, u32 kind)
 {
     p->field2B2 = 1;
@@ -27,7 +27,7 @@ void Dog_UpdateActionPhase(struct SceneActorRegistryResetView *p)
     if (Dog_IsActionTimerExpired(p)) {
         if ((u8)Callback_InvokeActor(p, p->update270))
             return;
-        if (sub_0812F3CC(p))
+        if (SceneActorReaction_BeginContactResponse(p))
             return;
     }
     if (p->field2B0) {

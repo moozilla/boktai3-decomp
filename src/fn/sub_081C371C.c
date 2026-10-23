@@ -63,7 +63,6 @@ static inline void SetCallback(void (*callback)(void), void (**slot)(void))
 }
 
 // confidence=low: initializes linear world movement and a scale ramp without a motion track.
-#define ContactImpactEffect_BeginInterpolatedPosition sub_081C371C
 #ifdef NONMATCHING
 // fuzzy: 93.9%
 // Full reconstruction; destination/origin pointer copies and projection registers still differ.
@@ -105,5 +104,5 @@ void ContactImpactEffect_BeginInterpolatedPosition(struct ContactImpactEffect *i
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatching", sub_081C371C);
+INCLUDE_ASM("asm/nonmatching", ContactImpactEffect_BeginInterpolatedPosition);
 #endif

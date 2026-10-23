@@ -3,7 +3,7 @@
 // fuzzy: 77.6%
 // Remaining differences: reset scheduling, saved zero values, and group-address lifetimes.
 void sub_080B1FA8(void *);
-void sub_080ADB90(void);
+void Vorn_UpdatePursuitWait(void);
 void SceneBody_StartRoute(void *, void *, u32, u32, u32);
 static inline u8 Test(u16 *p, u32 mask)
 {
@@ -49,7 +49,6 @@ static inline void ResetContext(struct SceneActorRegistryResetView *a)
     a->field5DA = 255;
 }
 // confidence=low: prepares context response state and starts pursuit.
-#define Vorn_BeginResponsePursuit sub_080B3110
 void Vorn_BeginResponsePursuit(struct SceneActorRegistryResetView *a, u32 reset, const void *unused,
                                u32 unused2)
 {
@@ -83,7 +82,7 @@ void Vorn_BeginResponsePursuit(struct SceneActorRegistryResetView *a, u32 reset,
     }
     Chase_SetBehavior(a, 15);
     Chase_SetCtl(a, *(void **)((u8 *)a + 0x22C), 0);
-    a->word104 = (u32)sub_080ADB90;
+    a->word104 = (u32)Vorn_UpdatePursuitWait;
     a->word108 = 0;
     a->word10C = 0;
     a->word110 = 35;
@@ -100,5 +99,5 @@ void Vorn_BeginResponsePursuit(struct SceneActorRegistryResetView *a, u32 reset,
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_080B3110);
+INCLUDE_ASM("asm/nonmatching", Vorn_BeginResponsePursuit);
 #endif

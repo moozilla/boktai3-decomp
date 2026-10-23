@@ -81,7 +81,6 @@ static inline void *CurrentCallback(struct S *p)
     }
 }
 // confidence=low: turns toward a scene target and refreshes its attachment animation.
-#define StateActor_UpdateTargetTurn sub_081CC1B4
 void StateActor_UpdateTargetTurn(void *a, struct S *p)
 {
     u32 r;

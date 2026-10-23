@@ -1,7 +1,6 @@
 #include "scene_actor_placement.h"
 
 // confidence=low: resumes the actor drawable and shadow, then restores its reset control.
-#define SceneActorPlacement_ResumeResetControl sub_08136D40
 
 void SceneActorTerrain_ResumeDrawable(void *);
 void ActorShadow_Enable(void *);

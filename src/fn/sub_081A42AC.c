@@ -5,7 +5,6 @@
 #ifdef NONMATCHING
 // fuzzy: 90.7%
 // Remaining differences: second flip-flag pointer lifetime and animation-mask allocation.
-#define MotionEntry_UpdateFalling sub_081A42AC
 struct MotionEntry {
     u32 flags;
     u8 unknown4[0xC];
@@ -167,5 +166,5 @@ void MotionEntry_UpdateFalling(struct MotionEntry *input)
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_081A42AC);
+INCLUDE_ASM("asm/nonmatching", MotionEntry_UpdateFalling);
 #endif

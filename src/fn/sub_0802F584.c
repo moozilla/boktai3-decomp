@@ -118,7 +118,6 @@ static inline void Polar(struct Vec *v, s32 angle, s32 speed)
     v->z = Scale(speed * gUnk_086149C4[angle]);
 }
 // confidence=low: advances a navigation probe toward its target at animation frame boundaries.
-#define SceneActorAnimation_UpdateNavigationWalk sub_0802F584
 void SceneActorAnimation_UpdateNavigationWalk(void *unused, u8 *p)
 {
     struct Motion *motion = (void *)P(p, 0x5C);
@@ -190,5 +189,5 @@ void SceneActorAnimation_UpdateNavigationWalk(void *unused, u8 *p)
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_0802F584);
+INCLUDE_ASM("asm/nonmatching", SceneActorAnimation_UpdateNavigationWalk);
 #endif

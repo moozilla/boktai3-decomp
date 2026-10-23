@@ -2,7 +2,7 @@
 #include "global.h"
 #include "scene_actor_control_phase.h"
 s32 SceneActorRoute_GetStepDuration(void *);
-u8 sub_0812F3CC(void *);
+u8 SceneActorReaction_BeginContactResponse(void *);
 void SceneActorRoute_AdvanceActorPoint(void *, void *);
 void SceneActorRoute_UpdateWaitPhase(struct SceneActorRegistryResetView *actor)
 {
@@ -23,7 +23,7 @@ void SceneActorRoute_UpdateWaitPhase(struct SceneActorRegistryResetView *actor)
         actor->word104 = zero;
     }
     if (!(u8)Callback_InvokeActor(actor, actor->update270)) {
-        u32 zero = sub_0812F3CC(actor);
+        u32 zero = SceneActorReaction_BeginContactResponse(actor);
         if (!zero) {
             u32 kind = (*(u8 **)(route + 8))[6] >> 4;
             if (kind == 1) {

@@ -67,7 +67,6 @@ static inline void ApplyOffset(u16 *field, s32 random, s32 range)
     *field += offset;
 }
 // confidence=low: projects the fixed world position and adds a growing random shake.
-#define ContactImpactEffect_UpdateShakingPosition sub_081C3B04
 #ifdef NONMATCHING
 // fuzzy: 75.9%
 // Full reconstruction; RNG/table lifetimes, growing range spill, and pointer allocation differ.
@@ -100,5 +99,5 @@ void ContactImpactEffect_UpdateShakingPosition(struct ContactImpactEffect *effec
     ++*timer;
 }
 #else
-INCLUDE_ASM("asm/nonmatching", sub_081C3B04);
+INCLUDE_ASM("asm/nonmatching", ContactImpactEffect_UpdateShakingPosition);
 #endif

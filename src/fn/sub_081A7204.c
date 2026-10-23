@@ -1,7 +1,5 @@
 #include "global.h"
 
-#define Vanargand_ApplyPartDamage sub_081A7204
-
 void SceneAnimation_SelectSequence(void *, s32, s32, s32);
 void Sound_PlaySong(s32);
 void AnimData_SelectPaletteBank(void *, s32);

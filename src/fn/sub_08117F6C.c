@@ -111,7 +111,6 @@ void Character_SetLowResourceColorEffect(void *, void *);
 #ifdef NONMATCHING
 // fuzzy: 82.9%
 // confidence=low: restores appearance and resources after defeat recovery.
-#define Glove_UpdateRecoveryFlash sub_08117F6C
 static inline u32 LinkMode(u32 mask)
 {
     return (gUnk_030053F4 | gUnk_030053F0) & mask;
@@ -246,5 +245,5 @@ void Glove_UpdateRecoveryFlash(struct Glove *p)
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatching", sub_08117F6C);
+INCLUDE_ASM("asm/nonmatching", Glove_UpdateRecoveryFlash);
 #endif

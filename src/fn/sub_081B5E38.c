@@ -8,7 +8,6 @@ void ScaledShadow_Destroy(void *);
 void SceneLink_RemoveNode(void *);
 extern void *gUnk_02000254;
 // confidence=low: removes the controller animation and both embedded part records.
-#define Vanargand_DestroyPartController sub_081B5E38
 void Vanargand_DestroyPartController(u8 *controller)
 {
     u8 *node, *shadow, *collider, *sprite;

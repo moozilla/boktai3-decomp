@@ -4,7 +4,6 @@
 // fuzzy: 66.1%
 // MATCHING_CONCESSION: register-pinning
 // confidence=low: allocates one of sixteen attack particle slots and initializes its animation.
-#define PlayerAttackEffect_AllocateParticle sub_081606C0
 // Open: slot pointer reuse, angle truncation, and animation-step register allocation.
 #include "contact_swarm.h"
 struct Vec {
@@ -176,5 +175,5 @@ s32 PlayerAttackEffect_AllocateParticle(u8 *arg, struct Vec *pos, s32 lifetime, 
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_081606C0);
+INCLUDE_ASM("asm/nonmatching", PlayerAttackEffect_AllocateParticle);
 #endif

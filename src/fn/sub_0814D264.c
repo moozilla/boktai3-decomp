@@ -6,9 +6,8 @@
 // Remaining differences: shared geometry tails, trigonometric table lifetimes and field scheduling.
 // MATCHING_CONCESSION: register-pinning
 // confidence=low: selects sweep, vertical-arc or radial reach from the active attack animation.
-#define Player_UpdateAttackColliderMotion sub_0814D264
-#define PH(n)                             (*(u16 *)((u8 *)p + (n)))
-#define PS(n)                             (*(s16 *)((u8 *)p + (n)))
+#define PH(n) (*(u16 *)((u8 *)p + (n)))
+#define PS(n) (*(s16 *)((u8 *)p + (n)))
 struct AttackMotionContext {
     u8 unknown0[0x48];
     u8 collider[0x54];
@@ -143,5 +142,5 @@ void Player_UpdateAttackColliderMotion(struct Player *p, s32 forced)
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_0814D264);
+INCLUDE_ASM("asm/nonmatching", Player_UpdateAttackColliderMotion);
 #endif

@@ -1,6 +1,5 @@
 // MATCHING_CONCESSION: register-pinning
 #include "global.h"
-#define Ratatosk_UpdateAnimatedParticlePool sub_081FBF2C
 #include "contact_swarm.h"
 struct Particle {
     u32 age;

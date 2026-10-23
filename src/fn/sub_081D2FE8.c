@@ -14,8 +14,8 @@ struct FrostEmitter {
     u32 f3a4;
 };
 
-void sub_081D2EA4(struct FrostParticle *);
-void sub_081D2D78(struct FrostEmitter *);
+void FrostEmitter_UpdateParticle(struct FrostParticle *);
+void FrostEmitter_SpawnParticle(struct FrostEmitter *);
 
 void FrostEmitter_Step(struct FrostEmitter *p)
 {
@@ -23,7 +23,7 @@ void FrostEmitter_Step(struct FrostEmitter *p)
     s32 i;
     for (i = 0; i < 12; i++) {
         if (p->particles[i].active != 0)
-            sub_081D2EA4(&p->particles[i]);
+            FrostEmitter_UpdateParticle(&p->particles[i]);
         else
             idle++;
     }
@@ -33,6 +33,6 @@ void FrostEmitter_Step(struct FrostEmitter *p)
             p->f3a4 = 0;
         }
     } else if ((p->f3a4 & 3) == 0)
-        sub_081D2D78(p);
+        FrostEmitter_SpawnParticle(p);
     p->f3a4++;
 }

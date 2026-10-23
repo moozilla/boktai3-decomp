@@ -2,9 +2,8 @@
 #include "global.h"
 #include "scene_actor_control_phase.h"
 void SceneActorControl_OnIdle(void);
-#define FIELD(p,n,t) (*(t *)((u8 *)(p)+(n)))
+#define FIELD(p, n, t) (*(t *)((u8 *)(p) + (n)))
 // confidence=low: starts the actor callback at 0x234 then consumes its trigger.
-#define SceneActorControl_UpdateCallbackTrigger sub_08130994
 #ifdef NONMATCHING
 // fuzzy: 76.2%
 /* Control argument placement, state offsets and zero lifetimes still differ. */
@@ -52,7 +51,8 @@ static inline void BeginControlZero(struct SceneActorRegistryResetView *actor, v
     }
     actor->word104 = zero;
 }
-static inline void SetState(struct SceneActorRegistryResetView *actor, u32 state, u32 zero, u8 byteZero)
+static inline void SetState(struct SceneActorRegistryResetView *actor, u32 state, u32 zero,
+                            u8 byteZero)
 {
     actor->state2A8 = state;
     actor->phase2A9 = byteZero;
@@ -85,5 +85,5 @@ void SceneActorControl_UpdateCallbackTrigger(struct SceneActorRegistryResetView 
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_08130994);
+INCLUDE_ASM("asm/nonmatching", SceneActorControl_UpdateCallbackTrigger);
 #endif

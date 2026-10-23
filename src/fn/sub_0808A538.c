@@ -1,7 +1,7 @@
 #include "global.h"
 #include "scene_actor_reset.h"
 s32 Callback_InvokeActor(void *, void *);
-u8 sub_0812F3CC(void *);
+u8 SceneActorReaction_BeginContactResponse(void *);
 static inline u8 TakePrepared(u8 *field)
 {
     if (*field) {
@@ -36,7 +36,7 @@ void Ghoul_WaitForRouteResult(struct SceneActorRegistryResetView *actor)
     }
     busy = Callback_InvokeActor(actor, actor->update270);
     if (!busy) {
-        zero = sub_0812F3CC(actor);
+        zero = SceneActorReaction_BeginContactResponse(actor);
         if (!zero) {
             if (actor->field2B0) {
                 u32 state = 5;

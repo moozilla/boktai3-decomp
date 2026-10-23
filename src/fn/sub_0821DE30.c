@@ -72,7 +72,6 @@ static inline s32 Remove(struct TrapProbe *p, s32 count, const u32 *serial, vola
     return 0;
 }
 // confidence=low: reconciles a probe's ten tracked trap serials and dispatches enter/stay/leave events.
-#define Trap_UpdateProbeContacts sub_0821DE30
 void Trap_UpdateProbeContacts(struct TrapProbe *probe)
 {
     volatile s32 index = 0;
@@ -109,5 +108,5 @@ void Trap_UpdateProbeContacts(struct TrapProbe *probe)
     probe->count = count;
 }
 #else
-INCLUDE_ASM("asm/nonmatching", sub_0821DE30);
+INCLUDE_ASM("asm/nonmatching", Trap_UpdateProbeContacts);
 #endif

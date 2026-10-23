@@ -1,7 +1,6 @@
 #include "global.h"
 
 // confidence=low: alternates the displayed frame between zero and one on staggered timers.
-#define RegistryF3E4_UpdateBlinkFrame sub_081C3950
 struct BlinkEffect {
     u8 unknown0[0x34];
     u32 flags;

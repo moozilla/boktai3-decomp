@@ -9,7 +9,7 @@
 void SceneActorRecord_RecordPair(u16, u16);
 void Player_NotifyFirstSelectedSlot(u32, u32);
 void Player_RefreshLifeState(u32, u32);
-void sub_08159164(u32);
+void Player_AddExperience(u32);
 void SceneActorAttachment_ReplaceResponseSlot(void *, u32, u32, u32);
 void SceneActorEffects_AdvanceSteps(void *, u32);
 void Sound_PlaySong(u32);
@@ -417,7 +417,7 @@ void Mummy_UpdateBurnDamage(struct SceneActorRegistryResetView *actor)
                 }
             }
         }
-        sub_08159164(*(u32 *)((u8 *)actor + 0xAC));
+        Player_AddExperience(*(u32 *)((u8 *)actor + 0xAC));
         Player_RefreshLifeState(actor->field2D8, *((u8 *)actor + 0xA1));
     }
 

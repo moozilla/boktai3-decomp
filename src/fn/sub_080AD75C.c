@@ -49,7 +49,6 @@ static inline u32 Random4(void)
     return v + 1;
 }
 // confidence=low: converges stagger motion before selecting delayed recovery or pursuit.
-#define Vorn_UpdateStaggerRecovery sub_080AD75C
 void Vorn_UpdateStaggerRecovery(struct SceneActorRegistryResetView *actor, s32 tick)
 {
     u8 *ctx = actor->context;
@@ -155,5 +154,5 @@ void Vorn_UpdateStaggerRecovery(struct SceneActorRegistryResetView *actor, s32 t
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_080AD75C);
+INCLUDE_ASM("asm/nonmatching", Vorn_UpdateStaggerRecovery);
 #endif

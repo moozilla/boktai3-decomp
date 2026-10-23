@@ -33,7 +33,6 @@ static inline u32 TestMask(u32 *p, u32 mask)
     return *p & mask;
 }
 // confidence=low: blinks an indicator for the selected player's active mode.
-#define SceneStatusIndicator_UpdateBlink sub_081266B4
 void SceneStatusIndicator_UpdateBlink(void *owner, struct StatusSlot *input)
 {
     struct StatusSlot *p = input;

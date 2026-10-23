@@ -43,7 +43,6 @@ static inline s32 WidenAngle(s32 offset)
     return offset;
 }
 // confidence=low: advances four orbiting glyphs and hides each after fourteen frames.
-#define ActorGlyphTrail_UpdateParticles sub_08237938
 void ActorGlyphTrail_UpdateParticles(struct GlyphTrail *p)
 {
     register s32 direction asm("r10") = ((p->direction + 5) & 7) << 5;
@@ -67,5 +66,5 @@ void ActorGlyphTrail_UpdateParticles(struct GlyphTrail *p)
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatching", sub_08237938);
+INCLUDE_ASM("asm/nonmatching", ActorGlyphTrail_UpdateParticles);
 #endif

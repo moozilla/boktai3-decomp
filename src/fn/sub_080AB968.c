@@ -7,7 +7,7 @@
 
 void TentacleBody_UpdateChargeSpread(void);
 void TentacleActor_SelectWanderRoute(void *);
-void sub_080A9DB0(void *, s32, s32);
+void TentacleActor_UpdateSegmentPositions(void *, s32, s32);
 void TentacleActor_UpdateOscillation(void *, s32, s32);
 #define B(o) (*(u8 *)(p + (o)))
 #define H(o) (*(u16 *)(p + (o)))
@@ -54,7 +54,7 @@ static inline void Advance(void *p, s32 x, s32 z)
 
     register s32 k asm("r2") = 0x6400;
     asm("" : "+r"(k));
-    sub_080A9DB0(p, 4, k);
+    TentacleActor_UpdateSegmentPositions(p, 4, k);
 }
 void TentacleActor_UpdateRetraction(struct SceneActorRegistryResetView *input)
 {

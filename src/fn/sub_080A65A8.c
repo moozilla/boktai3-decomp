@@ -5,7 +5,7 @@
 #define SPIN(b) (*((u8 *)(b) + 0x875))
 extern const s16 gUnk_086149C4[];
 s32 Div(s32, s32);
-void sub_080A9DB0(void *, s32, s32);
+void TentacleActor_UpdateSegmentPositions(void *, s32, s32);
 struct TentacleSegment {
     u16 posX;
     u8 pad2[2];
@@ -113,5 +113,5 @@ void TentacleBody_UpdateSpreadRelease(struct SceneActorRegistryResetView *actor,
             }
         }
     } else
-        sub_080A9DB0(actor, 64, 0xFFFF);
+        TentacleActor_UpdateSegmentPositions(actor, 64, 0xFFFF);
 }

@@ -95,7 +95,7 @@ void Anim_SetDurationScale(void *, u32);
 void Anim_SetFrameDurationScale(void *, u32);
 void TentacleActor_SelectWanderRoute(void *);
 void TentacleActor_AdvanceMotionPhase(void *, s32);
-void sub_080A9DB0(void *, s32, s32);
+void TentacleActor_UpdateSegmentPositions(void *, s32, s32);
 void TentacleActor_UpdateOscillation(void *, s32, s32);
 static inline u8 Approach(struct SceneActorRegistryResetView *actor, struct SavedMotion *saved,
                           s32 speed)
@@ -164,10 +164,10 @@ void TentacleBody_UpdateRetreat(struct SceneActorRegistryResetView *actor)
     {
         u16 *p = (void *)(body + 0x8E4);
         if (*p) {
-            sub_080A9DB0(actor, 18, 0x1000);
+            TentacleActor_UpdateSegmentPositions(actor, 18, 0x1000);
             --*p;
         } else
-            sub_080A9DB0(actor, 20, 0x6400);
+            TentacleActor_UpdateSegmentPositions(actor, 20, 0x6400);
     }
     TentacleActor_UpdateOscillation(actor, 120, 10);
     if ((s32)actor->counter2AC > 80) {

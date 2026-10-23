@@ -8,7 +8,7 @@ struct Weather {
 extern int (*const gUnk_08604C80[])(struct Weather *);
 extern u8 *gUnk_02000710;
 extern int gUnk_02000088, gUnk_02000478;
-void sub_08017510(void *);
+void Weather_UpdateTilemapScroll(void *);
 void WeatherParticles_Update(void *);
 int Weather_Update(struct Weather *p)
 {
@@ -16,7 +16,7 @@ int Weather_Update(struct Weather *p)
     if (f)
         f(p);
     if (p->state > 1)
-        sub_08017510(p);
+        Weather_UpdateTilemapScroll(p);
     if (p->state == 3) {
         *(s16 *)(gUnk_02000710 + 0x87a) = 32767;
         gUnk_02000088 = 1;

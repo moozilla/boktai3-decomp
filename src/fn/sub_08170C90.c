@@ -2,7 +2,7 @@
 #include "global.h"
 #include "scene_hud_display.h"
 void SceneHud_SetWidgetPalette(struct SceneInputWidget *, u16);
-void sub_08170D78(void *);
+void PauseInventory_RefreshConsumableIcons(void *);
 void SceneHud_LayoutAlternateActionGrid(struct SceneHudState *s)
 {
     struct SceneVec pos;
@@ -21,7 +21,7 @@ void SceneHud_LayoutAlternateActionGrid(struct SceneHudState *s)
         s->categoryWidgets[i + 10].position.x += (i & 3) * 24;
         s->categoryWidgets[i + 10].position.y += (i >> 2) * 24;
     }
-    sub_08170D78(s);
+    PauseInventory_RefreshConsumableIcons(s);
     ((struct SceneInputWidget *)((u8 *)s + 0x2560))->flags &= ~1;
     ((struct SceneInputWidget *)((u8 *)s + 0x25c0))->flags &= ~1;
     {

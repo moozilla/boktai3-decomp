@@ -83,7 +83,7 @@ void TerrainModifiers_UnregisterCell(void *);
 void Anim_RestartSequence(void *, void *, u32, u32, u32);
 s32 Callback_InvokeActor(void *arg, void *function);
 void SceneHud_SetTimedState(void *, int, int, int, int, int);
-void sub_08014634(s32, s32, void *, void *, void *, s32, s32);
+void ParticleGroup_SpawnBouncing(s32, s32, void *, void *, void *, s32, s32);
 void EnemyF426_UpdateDeath(void);
 static inline u32 TestPair(u32 mask, u32 *a, u32 *b)
 {
@@ -148,7 +148,8 @@ u32 EnemyF426_UpdateDamageState(struct S *p)
                 r = (r + 1) & 0x3ff;
                 gUnk_03005308 = r;
                 sample = table[r];
-                sub_08014634((sample & 3) + 4, 3, &center, &velocity, &spread, 15, 15);
+                ParticleGroup_SpawnBouncing((sample & 3) + 4, 3, &center, &velocity, &spread, 15,
+                                            15);
                 Anim_RestartSequence(&p->seq, p->resource, 1, p->facing, 0);
                 AnimData_SelectPaletteBank(p->anim, 0x1b7);
                 p->ptr5c = gUnk_030042E4 + 0x44a0;

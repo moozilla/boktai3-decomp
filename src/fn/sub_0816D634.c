@@ -1,7 +1,6 @@
 #include "global.h"
 // MATCHING_CONCESSION: register-pinning
 // confidence=low: applies the selected storage item effects and clears its menu slot.
-#define PauseMenu_ApplyItemSlot sub_0816D634
 struct ItemDef {
     u16 unknown0;
     u16 actionKind;

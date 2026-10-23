@@ -1,6 +1,5 @@
 #include "global.h"
 // confidence=low: refreshes inventory icons and equipped-slot markers.
-#define PauseInventory_RefreshConsumableIcons sub_08170D78
 #ifdef NONMATCHING
 // fuzzy: 61.8%
 // Remaining: loop induction, marker pointers and register allocation.
@@ -67,5 +66,5 @@ void PauseInventory_RefreshConsumableIcons(u8 *p)
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_08170D78);
+INCLUDE_ASM("asm/nonmatching", PauseInventory_RefreshConsumableIcons);
 #endif

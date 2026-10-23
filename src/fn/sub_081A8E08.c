@@ -5,7 +5,6 @@
 // fuzzy: 76.4%
 // Remaining differences: stack-vector aliases, zero lifetimes and constant scheduling.
 // confidence=low: selects a player-mode collision copy and completes a position request.
-#define Vanargand_UpdateCaptureSetup sub_081A8E08
 struct CaptureTarget {
     u8 pad0[0x418];
     u8 mode;
@@ -92,5 +91,5 @@ void Vanargand_UpdateCaptureSetup(struct CaptureActor *p)
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_081A8E08);
+INCLUDE_ASM("asm/nonmatching", Vanargand_UpdateCaptureSetup);
 #endif

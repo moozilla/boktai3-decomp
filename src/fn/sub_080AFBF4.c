@@ -2,7 +2,7 @@
 #include "scene_actor_chase.h"
 // confidence=low: repeats delayed animations before dispatching a context script.
 extern const u8 gUnk_0824E224[];
-void sub_080B3110(void *, u32, const u8 *, u32);
+void Vorn_BeginResponsePursuit(void *, u32, const u8 *, u32);
 void SceneActor_UpdateDelayedAnimation(void);
 static inline u32 RetryDuration(void)
 {
@@ -48,7 +48,7 @@ void Vorn_UpdateAnimationRetries(struct SceneActorRegistryResetView *actor)
             u16 *flags = (void *)((u8 *)actor->context + 0x6D4);
             s32 mask = ~3;
             *flags &= mask;
-            sub_080B3110(actor, 1, gUnk_0824E224, 0x41);
+            Vorn_BeginResponsePursuit(actor, 1, gUnk_0824E224, 0x41);
         }
     } else
         actor->counter2AC++;

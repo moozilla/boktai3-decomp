@@ -1,7 +1,6 @@
 #include "global.h"
 
 // confidence=low: enters state 29 and consumes the pending transition trigger.
-#define Vanargand_BeginExitTransition sub_081A76C8
 /* Tentative ScenePanel family; names describe observed state and sprite operations. */
 struct ScenePanelTimedExit {
     u8 pad0[0xAA];

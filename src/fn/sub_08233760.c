@@ -18,7 +18,7 @@ struct Unk08233760Object {
 extern u32 gUnk_03005308;
 void sub_0823350C(struct Unk08233760Object *);
 s32 Collider_Refresh(void *);
-void sub_08014634(u32, u32, void *, void *, void *, u32, u32);
+void ParticleGroup_SpawnBouncing(u32, u32, void *, void *, void *, u32, u32);
 
 static inline u32 TerrainHeight(struct ContactPosition *position)
 {
@@ -84,7 +84,7 @@ void ChargedBurst_EmitTerminalDebris(struct Unk08233760Object *object)
             extent.x = 5;
             extent.y = 10;
             extent.z = 5;
-            sub_08014634(4, 2, (u8 *)object + 0x8C, &velocity, &extent, 60, 60);
+            ParticleGroup_SpawnBouncing(4, 2, (u8 *)object + 0x8C, &velocity, &extent, 60, 60);
         }
         Task_Kill(object);
     }

@@ -5,7 +5,8 @@ extern const u16 gUnk_0203B400[];
 extern const s16 gUnk_086149C4[];
 u32 Slime_GetRandomVariantFlags(void *);
 s32 Math_Atan2(s32, s32);
-void sub_08127590(void *, void *, u32, u32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+void SpriteProjectile_Create(void *, void *, u32, u32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
+                             s32, s32);
 static inline u16 Random(void)
 {
     const u16 *table = gUnk_0203B400;
@@ -67,8 +68,8 @@ void Slime_EmitScatteredReactionBurst(struct SceneActorRegistryResetView *input)
         value = &actor->fieldC6;
         v = *value;
         position = &actor->position;
-        sub_08127590(position, &velocity, 0xB96C, 0xA929, 6, 24, 0, 0, sum, 0, 0, attack, response,
-                     bits, v);
+        SpriteProjectile_Create(position, &velocity, 0xB96C, 0xA929, 6, 24, 0, 0, sum, 0, 0, attack,
+                                response, bits, v);
     }
     jitter = Random() & 15;
     angle = Random() & 255;
@@ -80,8 +81,8 @@ void Slime_EmitScatteredReactionBurst(struct SceneActorRegistryResetView *input)
         u32 response = *parameter;
         u32 bits = *flags | variant;
         u32 v = *value;
-        sub_08127590(position, &velocity, 0xB96C, 0xA929, 7, 24, 0, 0, sum, 0, 0, attack, response,
-                     bits, v);
+        SpriteProjectile_Create(position, &velocity, 0xB96C, 0xA929, 7, 24, 0, 0, sum, 0, 0, attack,
+                                response, bits, v);
     }
     jitter = Random() & 15;
     angle = Random() & 255;
@@ -93,8 +94,8 @@ void Slime_EmitScatteredReactionBurst(struct SceneActorRegistryResetView *input)
         u32 response = *parameter;
         u32 bits = *flags | variant;
         u32 v = *value;
-        sub_08127590(position, &velocity, 0xB96C, 0xA929, 6, 24, 0, 0, sum, 1, 0, attack, response,
-                     bits, v);
+        SpriteProjectile_Create(position, &velocity, 0xB96C, 0xA929, 6, 24, 0, 0, sum, 1, 0, attack,
+                                response, bits, v);
     }
 }
 

@@ -10,7 +10,7 @@ void ResourceHeader_Relocate(struct BlobAE *, struct BlobAE *);
 void Widget_InitLinked(u8 *, struct BlobAE *, u32, u32, u32, u32, u32, void *);
 s32 Script_SeekToKeyword(u32);
 s32 Script_GetValue(void);
-void sub_08238238(u8 *);
+void Player_UpdateActionFacingSide(u8 *);
 void Anim_SetKeyframes(u8 *, struct BlobAE *, u32, u32, u32);
 void sub_0823AE5C(u8 *p)
 {
@@ -32,7 +32,7 @@ void sub_0823AE5C(u8 *p)
             p[0x548] = found;
         p[0x3a4] = p[0x548];
         zero = 0;
-        sub_08238238(p);
+        Player_UpdateActionFacingSide(p);
         *(u16 *)(p + 0x3a0) = zero;
         Anim_SetKeyframes(object, copy, p[0x3a2], 1, zero);
         if (p[0x3a3])

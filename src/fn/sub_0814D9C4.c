@@ -6,9 +6,8 @@
 // Remaining differences: register allocation; reviewed body has no structural differences.
 // MATCHING_CONCESSION: register-pinning
 // confidence=low: table-driven weapon cue and combo phases drive the attack collider.
-#define Player_UpdateWeaponCueCombo sub_0814D9C4
-#define H(n)                        (*(u16 *)(p + (n)))
-#define B(n)                        (*(p + (n)))
+#define H(n) (*(u16 *)(p + (n)))
+#define B(n) (*(p + (n)))
 struct PlayerActionCueInfo {
     u8 unknown0[0x15];
     u8 cueIndex;
@@ -36,7 +35,7 @@ void Player_InitializeActionContact(void *);
 s32 Player_UpdateStatThreshold(void *);
 s32 Player_IsActionCueReady(void *);
 s32 Player_HasWeaponComboEntry(void *);
-void sub_0814D264(void *, s32);
+void Player_UpdateAttackColliderMotion(void *, s32);
 void ActorSequence_Begin(void *, u32, u32);
 static inline void SetHistorySentinel(u8 *p)
 {
@@ -119,7 +118,7 @@ void Player_UpdateWeaponCueCombo(u8 *p)
                 } else
                     Player_SetActionPhase(p, 4);
             }
-            sub_0814D264(p, forced);
+            Player_UpdateAttackColliderMotion(p, forced);
             break;
         }
         case 4: {
@@ -149,5 +148,5 @@ void Player_UpdateWeaponCueCombo(u8 *p)
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_0814D9C4);
+INCLUDE_ASM("asm/nonmatching", Player_UpdateWeaponCueCombo);
 #endif

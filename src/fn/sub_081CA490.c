@@ -22,7 +22,7 @@ extern const u16 gUnk_0203B400[];
 extern void *gUnk_02000580[];
 void Sound_PlaySong(u32);
 u8 Callback_InvokeActor(void *, u32);
-void sub_080148CC(s32, s32, void *, s32, s32, s32, s32, s32, s32, s32, s32);
+void ParticleGroup_SpawnRadial(s32, s32, void *, s32, s32, s32, s32, s32, s32, s32, s32);
 void PlayerCue_BeginModeSeven(void *, s32);
 struct Vec {
     s16 x, y, z, pad;
@@ -38,7 +38,6 @@ static inline s32 RandomFrom(const u16 *table)
     return table[gUnk_03005308];
 }
 // confidence=low: emits two four-direction effect groups during a two-stage animation.
-#define StateActor_UpdateEightWayBurst sub_081CA490
 void StateActor_UpdateEightWayBurst(u32 a, struct S *p, s32 tick)
 {
     u32 r;
@@ -104,15 +103,23 @@ void StateActor_UpdateEightWayBurst(u32 a, struct S *p, s32 tick)
         struct Vec position = *(struct Vec *)((u8 *)p + 0x68);
         *(volatile s16 *)&position += 200;
         table = gUnk_0203B400;
-        sub_080148CC(4, 0x26, &position, 0, RandomFrom(table) & 63, twelve, ten, 5, 8, 8, 5);
-        sub_080148CC(4, 0x26, &position, 64, RandomFrom(table) & 63, twelve, ten, 5, 8, 8, 5);
-        sub_080148CC(4, 0x26, &position, 128, RandomFrom(table) & 63, twelve, ten, 5, 8, 8, 5);
-        sub_080148CC(4, 0x26, &position, 192, RandomFrom(table) & 63, twelve, ten, 5, 8, 8, 5);
+        ParticleGroup_SpawnRadial(4, 0x26, &position, 0, RandomFrom(table) & 63, twelve, ten, 5, 8,
+                                  8, 5);
+        ParticleGroup_SpawnRadial(4, 0x26, &position, 64, RandomFrom(table) & 63, twelve, ten, 5, 8,
+                                  8, 5);
+        ParticleGroup_SpawnRadial(4, 0x26, &position, 128, RandomFrom(table) & 63, twelve, ten, 5,
+                                  8, 8, 5);
+        ParticleGroup_SpawnRadial(4, 0x26, &position, 192, RandomFrom(table) & 63, twelve, ten, 5,
+                                  8, 8, 5);
         fourteen = 14;
-        sub_080148CC(2, 0x26, &position, 0, RandomFrom(table) & 63, ten, 4, 4, 4, fourteen, 4);
-        sub_080148CC(2, 0x26, &position, 64, RandomFrom(table) & 63, ten, 4, 4, 4, fourteen, 4);
-        sub_080148CC(2, 0x26, &position, 128, RandomFrom(table) & 63, ten, 4, 4, 4, fourteen, 4);
-        sub_080148CC(2, 0x26, &position, 192, RandomFrom(table) & 63, ten, 4, 4, 4, fourteen, 4);
+        ParticleGroup_SpawnRadial(2, 0x26, &position, 0, RandomFrom(table) & 63, ten, 4, 4, 4,
+                                  fourteen, 4);
+        ParticleGroup_SpawnRadial(2, 0x26, &position, 64, RandomFrom(table) & 63, ten, 4, 4, 4,
+                                  fourteen, 4);
+        ParticleGroup_SpawnRadial(2, 0x26, &position, 128, RandomFrom(table) & 63, ten, 4, 4, 4,
+                                  fourteen, 4);
+        ParticleGroup_SpawnRadial(2, 0x26, &position, 192, RandomFrom(table) & 63, ten, 4, 4, 4,
+                                  fourteen, 4);
         PlayerCue_BeginModeSeven(gUnk_02000580[0], 2);
     }
     if (DisplayAnimation_TestFinished(p->d4)) {
@@ -169,5 +176,5 @@ void StateActor_UpdateEightWayBurst(u32 a, struct S *p, s32 tick)
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_081CA490);
+INCLUDE_ASM("asm/nonmatching", StateActor_UpdateEightWayBurst);
 #endif

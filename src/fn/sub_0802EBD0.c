@@ -39,7 +39,6 @@ struct Actor {
 
 int Actor_PlayAnimationEntry(struct Actor *, int, int, int, int);
 // confidence=low: turns toward a scripted angle and signals completion when aligned.
-#define SceneActorAnimation_UpdateTurnToAngle sub_0802EBD0
 void SceneActorAnimation_UpdateTurnToAngle(void *unused, struct Actor *p)
 {
     if (p->entered) {
@@ -74,5 +73,5 @@ void SceneActorAnimation_UpdateTurnToAngle(void *unused, struct Actor *p)
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatching", sub_0802EBD0);
+INCLUDE_ASM("asm/nonmatching", SceneActorAnimation_UpdateTurnToAngle);
 #endif

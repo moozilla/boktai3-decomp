@@ -119,7 +119,6 @@ static inline void RestartState(u8 *item, u32 state, u32 zero)
 
 // confidence=low: per-frame update of one occupied scene-pool actor slot: state dispatch, motion integration,
 // spatial-index placement, proximity/damage effects and marker visibility.
-#define ScenePool_UpdateOccupiedActor sub_0803C114
 void ScenePool_UpdateOccupiedActor(u8 *pool, u8 *slot, u8 *item, u32 index)
 {
     struct WirelessSceneActor *a = (struct WirelessSceneActor *)slot;
@@ -333,5 +332,5 @@ void ScenePool_UpdateOccupiedActor(u8 *pool, u8 *slot, u8 *item, u32 index)
     FIELD(item, 0x14, struct Vec16) = FIELD(actor, 0x10, struct Vec16);
 }
 #else
-INCLUDE_ASM("asm/nonmatching", sub_0803C114);
+INCLUDE_ASM("asm/nonmatching", ScenePool_UpdateOccupiedActor);
 #endif

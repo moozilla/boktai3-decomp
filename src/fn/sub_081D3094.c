@@ -1,6 +1,5 @@
 // MATCHING_CONCESSION: register-pinning
 #include "global.h"
-#define FrostEmitter_Initialize sub_081D3094
 struct FrostVec {
     u16 x, y, z, pad;
 };

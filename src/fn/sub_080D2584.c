@@ -309,7 +309,6 @@ static inline u8 RetryTarget(struct SceneActorRegistryResetView *actor, u8 *grou
                           &((struct ChaseTarget *)actor->fieldDC)->position);
 }
 // confidence=low: recoil easing completes into a route or chase recovery state.
-#define Mummy_UpdateDisplacementRecovery sub_080D2584
 void Mummy_UpdateDisplacementRecovery(struct SceneActorRegistryResetView *actor, s32 frame)
 {
     struct RecoveryAnimation *anim = (void *)((u8 *)actor->drawable + 0x48);
@@ -449,5 +448,5 @@ failed:
     Callback_InvokeActor(actor, *(void **)(group + 0x224));
 }
 #else
-INCLUDE_ASM("asm/nonmatching", sub_080D2584);
+INCLUDE_ASM("asm/nonmatching", Mummy_UpdateDisplacementRecovery);
 #endif

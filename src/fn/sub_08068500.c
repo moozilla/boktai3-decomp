@@ -1,6 +1,5 @@
 #include "scene_particle_pool.h"
 // confidence=low: spawns pooled particles with optional velocity ranges and position jitter.
-#define SceneParticle_CreateAnchoredRanges sub_08068500
 #ifdef NONMATCHING
 // fuzzy: 63.9%
 // Remaining: packed velocity temporaries, loop and pointer/register lifetimes.
@@ -86,5 +85,5 @@ s32 SceneParticle_CreateAnchoredRanges(const struct ContactPosition *position,
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_08068500);
+INCLUDE_ASM("asm/nonmatching", SceneParticle_CreateAnchoredRanges);
 #endif

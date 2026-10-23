@@ -2,12 +2,11 @@
 #include "global.h"
 #include "scene_actor_control_phase.h"
 #include "scene_actor_control_motion.h"
-u8 sub_0812F3CC(struct SceneActorRegistryResetView *);
+u8 SceneActorReaction_BeginContactResponse(struct SceneActorRegistryResetView *);
 s32 NavMesh_ConsumeProbeEvent(void *);
 u8 SceneActorBehavior_AccelerateTowardDescriptor(void *, void *, u32, u32, u32);
 u8 SceneActorBehavior_RequestDescriptorTurn(void *, void *, u32, u32, u32);
 // confidence=low: selects control behavior after a route descriptor completes.
-#define SceneActorRoute_UpdateRouteCompletion sub_08131044
 
 static inline void BeginControlZero(struct SceneActorRegistryResetView *actor, void *control,
                                     u32 kind)
@@ -93,7 +92,7 @@ void SceneActorRoute_UpdateRouteCompletion(struct SceneActorRegistryResetView *a
     }
     if ((u8)Callback_InvokeActor(actor, actor->update270))
         return;
-    if ((u8)sub_0812F3CC(actor))
+    if ((u8)SceneActorReaction_BeginContactResponse(actor))
         return;
     SceneActorAnimation_SelectDirectionalEntry(actor, 1);
     speed = Callback_InvokeActor(actor, *(void **)((u8 *)actor + 0x260));

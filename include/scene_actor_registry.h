@@ -151,7 +151,7 @@ struct SceneActorRegistryManager {
 };
 extern struct SceneActorRegistryManager *gUnk_020004A8;
 extern struct SceneActorRegistryNode *gUnk_020004AC;
-void sub_08070FA8(struct SceneActorRegistryManager *);
+void SceneActorRegistry_UpdateActors(struct SceneActorRegistryManager *);
 void SceneActorRegistry_DestroyActors(void);
 void SceneActorRegistry_AdvanceInactiveActors(struct SceneActorRegistryManager *);
 void SceneActorRegistry_ResetRouteAndColliders(struct SceneActorRegistryActor *);

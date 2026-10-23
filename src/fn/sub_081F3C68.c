@@ -138,7 +138,6 @@ static inline void clampSpawn(struct Vec *spawn)
         spawn->z = 3030;
 }
 // confidence=low: surrounds the player with homing projectiles or clone actors.
-#define Ratatosk_UpdateRadialSummonAttack sub_081F3C68
 void Ratatosk_UpdateRadialSummonAttack(struct Actor *p, s32 tick)
 {
     u8 projectile[0x20], clone[0x20];
@@ -233,5 +232,5 @@ void Ratatosk_UpdateRadialSummonAttack(struct Actor *p, s32 tick)
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_081F3C68);
+INCLUDE_ASM("asm/nonmatching", Ratatosk_UpdateRadialSummonAttack);
 #endif

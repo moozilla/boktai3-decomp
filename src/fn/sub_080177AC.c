@@ -1,6 +1,5 @@
 #include "global.h"
 // confidence=low: creates weather particles with two terrain-adjusted endpoints.
-#define Weather_SpawnTerrainParticles sub_080177AC
 struct Vec {
     s16 x, y, z, pad;
 };
@@ -145,5 +144,5 @@ s32 Weather_SpawnTerrainParticles(struct Weather *p, s32 count, s32 delay, s32 d
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_080177AC);
+INCLUDE_ASM("asm/nonmatching", Weather_SpawnTerrainParticles);
 #endif

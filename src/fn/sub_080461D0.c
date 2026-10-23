@@ -4,7 +4,7 @@ void ContactSequenceActor_SetFlags(struct ContactSequenceActor *, u32);
 void ContactSequenceActor_Deactivate(struct ContactSequenceOwner *, struct ContactSequenceActor *);
 s32 TransientSpriteEffects_Spawn(u32, u32, const struct ContactPosition *,
                                  const struct ContactPosition *, u32, u32);
-void sub_080148CC(u32, u32, void *, u32, u32, u32, u32, u32, u32, u32, u32);
+void ParticleGroup_SpawnRadial(u32, u32, void *, u32, u32, u32, u32, u32, u32, u32, u32);
 struct ContactSequenceScriptArgs {
     u32 count : 16;
     u32 unused : 16;
@@ -125,7 +125,7 @@ void ContactSequenceActor_UpdateDying(struct ContactSequenceOwner *parent,
             scatterPosition->z = sampleZ;
         }
         TransientSpriteEffects_Spawn(0, 0x1004, scatterPosition, 0, 256, 256);
-        sub_080148CC(4, 14, position, 64, 256, 12, 8, 8, 8, 30, 30);
+        ParticleGroup_SpawnRadial(4, 14, position, 64, 256, 12, 8, 8, 8, 30, 30);
         {
             s32 health = actor->health;
             if (health <= 0 && parent->script) {

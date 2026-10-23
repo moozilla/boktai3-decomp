@@ -149,7 +149,6 @@ static inline void Fill(u32 *zero, void *dst)
 }
 
 // confidence=low: expanded scene-actor hit processing with route and collider cleanup.
-#define SceneActorReaction_ResolvePlacementDamage sub_081363F4
 u8 SceneActorReaction_ApplyLinkedAreaDamage(void *);
 u8 SceneActorReaction_TryBeginControl29(void *);
 void SceneActorPlacement_BeginDestinationJump(void *);
@@ -330,5 +329,5 @@ u8 SceneActorReaction_ResolvePlacementDamage(struct SceneActorRegistryResetView 
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatching", sub_081363F4);
+INCLUDE_ASM("asm/nonmatching", SceneActorReaction_ResolvePlacementDamage);
 #endif

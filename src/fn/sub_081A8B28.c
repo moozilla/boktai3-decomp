@@ -1,7 +1,6 @@
 #include "global.h"
 
 // confidence=low: enters state 25 and requests mode 13 when active.
-#define Vanargand_UpdateMode25Transition sub_081A8B28
 struct VanargandMode25 {
     u8 pad0[0xAA];
     u8 state;

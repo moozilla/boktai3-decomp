@@ -26,7 +26,7 @@ static inline u8 Test16(u16 *field, u32 mask)
 s32 NavMesh_ConsumeProbeEvent(void *);
 u8 SceneActorBehavior_RequestDescriptorTurn(void *, void *, s32, s32, s32);
 u8 SceneActorBehavior_AccelerateTowardDescriptor(void *, void *, s32, s32, s32);
-u8 sub_0807AF94(void *);
+u8 SceneActorMovement_SelectRecoveryRoute(void *);
 u8 Mummy_RequestStraightRoute(void *);
 static inline u32 Mummy_RandomBits(u32 mask)
 {
@@ -93,7 +93,7 @@ void Mummy_UpdateProbeNavigation(struct SceneActorRegistryResetView *actor)
                                                       speed))
             goto increment;
         if (!Test16((u16 *)(group + 0x40), 4)) {
-            if (sub_0807AF94(actor))
+            if (SceneActorMovement_SelectRecoveryRoute(actor))
                 return;
             if (Test16((u16 *)(group + 0x40), 1)) {
                 u32 saved = ((((u8 *)actor)[0x3cd] + 5) & 7) << 5;

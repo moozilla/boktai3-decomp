@@ -64,7 +64,6 @@ static inline s32 ParticipantStat(s32 slot)
     return p[0x5C + slot];
 }
 // confidence=low: updates spatial entries, local presentation and resource recovery.
-#define Glove_UpdatePostState sub_0811A158
 void Glove_UpdatePostState(u8 *p)
 {
     u8 *self = p + 0x18;
@@ -163,5 +162,5 @@ void Glove_UpdatePostState(u8 *p)
         U32(p, 0x900)++;
 }
 #else
-INCLUDE_ASM("asm/nonmatching", sub_0811A158);
+INCLUDE_ASM("asm/nonmatching", Glove_UpdatePostState);
 #endif

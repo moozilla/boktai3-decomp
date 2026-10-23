@@ -16,7 +16,6 @@ static inline u32 ReadFlags(struct ContactCostCollider *source, u32 mask)
     return flags;
 }
 // confidence=low: selects contact response mode and scales cost by one of six player attributes.
-#define PlayerContact_ComputeCost sub_0815E034
 void PlayerContact_ComputeCost(u8 *player, struct ContactCostCollider *input,
                                struct ContactCostCollider *inputTarget)
 {

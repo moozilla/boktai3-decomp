@@ -3,7 +3,6 @@
 // fuzzy: 69.3%
 // MATCHING_CONCESSION: register-pinning
 // confidence=low: contact healing updates health feedback and selects a recovery phase.
-#define SceneActorControl_ApplyRecoveryContact sub_08082648
 // Open: saturating-health temporaries, inline flag tests, and phase-reset pointer lifetimes.
 #include "scene_actor_control_phase.h"
 #include "scene_actor_reaction.h"
@@ -193,5 +192,5 @@ void SceneActorControl_ApplyRecoveryContact(struct SceneActorBehaviorContactView
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_08082648);
+INCLUDE_ASM("asm/nonmatching", SceneActorControl_ApplyRecoveryContact);
 #endif

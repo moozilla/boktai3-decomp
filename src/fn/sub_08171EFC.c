@@ -1,7 +1,6 @@
 // MATCHING_CONCESSION: register-pinning
 #include "global.h"
 // confidence=low: bounces the discard icon before entering consumable discard selection.
-#define PauseInventory_UpdateDiscardBounce sub_08171EFC
 void Sound_PlaySong(u32);
 void PauseInventory_BeginConsumableDiscardSelection(u8 *, u32);
 struct S08171EFC {

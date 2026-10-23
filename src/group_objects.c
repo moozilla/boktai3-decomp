@@ -282,7 +282,6 @@ struct PackedVec {
 };
 
 // confidence=low: converges the board pieces on the command origin at a scaled speed.
-#define BoardPieces_StartConvergence sub_0801010C
 int BoardPieces_StartConvergence(struct GroupObjects *m, struct GroupQueue *q,
                                  struct GroupCommand *cmd)
 {
@@ -428,7 +427,7 @@ int BoardPieces_DispatchCommands(struct GroupObjects *manager)
                     Trigger_ConsumePending(&manager->queue, 1);
                     break;
                 case 11:
-                    sub_0801010C(manager, queue, cmd);
+                    BoardPieces_StartConvergence(manager, queue, cmd);
                     Trigger_ConsumePending(&manager->queue, 1);
                     break;
             }

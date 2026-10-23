@@ -2,7 +2,7 @@
 // MATCHING_CONCESSION: register-pinning
 s32 Callback_InvokeActor(void *arg, void *function);
 s32 Route_GetCurrentPointNodeId(void *);
-u8 sub_0812F3CC(void *);
+u8 SceneActorReaction_BeginContactResponse(void *);
 void SceneActorRoute_AdvanceActorPoint(void *, void *);
 static inline u32 tst(u32 *a, u32 m)
 {
@@ -64,7 +64,7 @@ void sub_08130F60(u8 *s)
         *(u32 *)(s + 0x104) = zero;
     }
     if (!(u8)Callback_InvokeActor(s, *(void **)(s + 0x270))) {
-        if (!sub_0812F3CC(s)) {
+        if (!SceneActorReaction_BeginContactResponse(s)) {
             u8 c = s[0x2B0];
             u32 *f = (u32 *)(s + 0x2D0);
             if (c)

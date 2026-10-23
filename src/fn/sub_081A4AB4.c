@@ -5,7 +5,6 @@
 #ifdef NONMATCHING
 // fuzzy: 71.0%
 // Remaining differences: RNG mask/register lifetimes and offset scheduling.
-#define Hresvelgr_EmitImpactExplosions sub_081A4AB4
 struct ImpactPosition {
     s16 x, y, z, pad;
 };
@@ -52,5 +51,5 @@ void Hresvelgr_EmitImpactExplosions(struct ImpactActor *actor)
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_081A4AB4);
+INCLUDE_ASM("asm/nonmatching", Hresvelgr_EmitImpactExplosions);
 #endif

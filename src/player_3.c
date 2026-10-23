@@ -151,7 +151,6 @@ void sub_0813C9B4(struct Player *, const u16 *, s32, s32, s32);
 s32 WirelessGame_GetSelectedEquipmentEffect(s32);
 s32 Player_GetUsableEnchantment(struct Player *);
 // MATCHING_CONCESSION: register-pinning
-#define Player_UpdateVisualPalette sub_0813CB8C
 
 static inline s32 Player_GetPalettePulseWeight(const u16 *timer)
 {
@@ -259,7 +258,6 @@ void Player_UpdateVisualPalette(struct Player *p, u32 requestedMode)
 
 // MATCHING_CONCESSION: register-pinning
 // confidence=low: alternate overlay ramp, pulse and fade modes.
-#define Player_UpdateAlternateVisualPalette sub_0813CE20
 
 void Player_UpdateAlternateVisualPalette(struct Player *p, u32 requestedMode)
 {
@@ -474,8 +472,6 @@ void Player_InitVisualState(struct Player *p)
     p->visualObject->parameters = (u32)p->visualParameters;
     Player_UpdateVisualPalette(p, 0);
 }
-
-#define SceneActor_StartRandomizedEffect sub_0813D3B0
 
 void EffectGroup_FadeFirstActive(void *);
 void EffectGroup_SpawnPart(void *, s32, struct SceneVec *, struct SceneVec *, struct SceneVec *,
@@ -797,7 +793,6 @@ s32 Player_SelectTimedVisualMode(struct Player *p, s32 mode)
 }
 
 // MATCHING_CONCESSION: register-pinning
-#define Player_SelectFlashingVisualMode sub_0813DB60
 
 s32 Player_SelectFlashingVisualMode(struct Player *arg, s32 inputMode)
 {
@@ -844,7 +839,6 @@ static inline void Player_DecayVisualSlowdown(struct Player *p, u32 zero)
     }
 }
 // confidence=low: applies visual status flags and ramps the paired speed scales.
-#define Player_UpdateStatusVisuals sub_0813DB98
 
 void Player_UpdateStatusVisuals(void *actor)
 {
@@ -910,7 +904,7 @@ s32 SceneActor_SelectEffectDisplayMode(struct Player *, s32);
 
 s32 Player_SelectFlashingVisualMode(struct Player *, s32);
 
-void sub_0813CE20(struct Player *, u32);
+void Player_UpdateAlternateVisualPalette(struct Player *, u32);
 
 void sub_0813B950(void *);
 
@@ -931,7 +925,7 @@ void SceneActor_UpdateVisualEffects(struct Player *p)
     mode = SceneActor_SelectEffectDisplayMode(p, mode);
     mode = Player_SelectFlashingVisualMode(p, mode);
     if (p->kind == 2 && p->tetherMode != 10 && p->tetherMode != 11)
-        sub_0813CE20(p, mode);
+        Player_UpdateAlternateVisualPalette(p, mode);
     else
         Player_UpdateVisualPalette(p, mode);
     sub_0813B950(p);
@@ -1536,7 +1530,7 @@ void Player_ConfigureActionCollider(struct Player *);
 
 void Player_UpdateAttachedAttackCharge(void);
 
-void sub_0814D9C4(void);
+void Player_UpdateWeaponCueCombo(void);
 
 void ActorSequence_Begin(struct Player *, s32, s32);
 
@@ -1564,7 +1558,7 @@ void Player_BeginDescriptorAction(struct Player *p, u32 entry)
     if (p->statModifierContext.actionKind == 0x30)
         p->actionCallback = Player_UpdateAttachedAttackCharge;
     else
-        p->actionCallback = sub_0814D9C4;
+        p->actionCallback = Player_UpdateWeaponCueCombo;
     p->actionResetCounter = 0;
     Player_ConfigureActionCollider(p);
     if (p->tetherMode == 3)
@@ -1578,11 +1572,11 @@ void Player_BeginDescriptorAction(struct Player *p, u32 entry)
 
 extern const struct PlayerIndexedAction gUnk_08E60F4C[];
 
-void sub_0814A9D4(void);
+void Player_UpdateSelectedSpinAttack(void);
 
-void sub_0814EEE0(void);
+void Player_UpdateSustainedSpinAttack(void);
 
-void sub_0814E990(void);
+void Player_UpdateAttachedChargeTiers(void);
 
 void Player_UpdateSelectedAttackCharge(void);
 
@@ -1604,11 +1598,11 @@ void Player_BeginIndexedAction(struct Player *p, s32 action)
     p->statModifierContext.actionDuration = descriptor->duration;
     p->statModifierContext.statBOverrideEnabled = 4;
     if (p->actionMode == 6)
-        p->actionCallback = sub_0814A9D4;
+        p->actionCallback = Player_UpdateSelectedSpinAttack;
     else if (p->statModifierContext.actionKind == 11)
-        p->actionCallback = sub_0814EEE0;
+        p->actionCallback = Player_UpdateSustainedSpinAttack;
     else if (p->statModifierContext.actionKind == 8)
-        p->actionCallback = sub_0814E990;
+        p->actionCallback = Player_UpdateAttachedChargeTiers;
     else
         p->actionCallback = Player_UpdateSelectedAttackCharge;
     Player_ConfigureActionCollider(p);
@@ -1672,7 +1666,6 @@ void Player_ConsumeActionCharge(struct Player *p)
 void Player_RefreshEquipmentWithOptions(struct Player *p, s32 unused, s32 flag);
 
 // confidence=low: rebuilds equipment-derived stat and action flags.
-#define PlayerAction_RefreshFlagState sub_0813EDDC
 struct EquipmentFlagState {
     u8 unknown0[6];
     u16 bonus[3];
@@ -2195,7 +2188,6 @@ static inline void SetModeFlag(struct Player *p)
 
 // Preserved owner/request registers differ; one exit reloads the mode.
 // MATCHING_CONCESSION: register-pinning
-#define Player_SelectRequestedActionMode sub_0813F8F8
 
 s32 Player_SelectRequestedActionMode(struct Player *p)
 {

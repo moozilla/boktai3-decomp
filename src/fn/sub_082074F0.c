@@ -7,7 +7,7 @@ void VulcanCannon_UpdateDefeatEffects(void);
 void DamageNumberDisplay_Show(void *, s32, s32, void *, void *, s32);
 void SceneHud_SetTimedState(void *, s32, s32, s32, s32, s32);
 void TerrainModifiers_UnregisterCell(void *);
-void sub_08014634(s32, s32, void *, void *, void *, s32, s32);
+void ParticleGroup_SpawnBouncing(s32, s32, void *, void *, void *, s32, s32);
 void Explosion_CreateAt(void *, s32, s32, s32, s32, s32, s32, s32);
 void Anim_RestartSequence(void *, void *, u32, u32, u32);
 void *ActorAttachment_UpdateFromDescriptor(void *, void *, s32, s32, s32, s32, s32, s32);
@@ -89,7 +89,8 @@ s32 VulcanCannon_UpdateDamageState(struct VulcanCannon *p)
             spread.a.lo = 24;
             spread.a.hi = (CannonRandom(table) & 7) + 3;
             spread.b.lo = 24;
-            sub_08014634((CannonRandom(table) & 3) + 4, 13, &center, &velocity, &spread, 15, 15);
+            ParticleGroup_SpawnBouncing((CannonRandom(table) & 3) + 4, 13, &center, &velocity,
+                                        &spread, 15, 15);
             CopyPosition(&smoke, &p->display.spatial.position);
             CannonEffectOffset(&smoke);
             {

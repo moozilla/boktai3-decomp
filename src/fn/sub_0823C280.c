@@ -4,14 +4,13 @@
 extern const u8 gUnk_08E6290C[];
 void Player_InitializeActionState(void *, const void *);
 void CellObject_Init(void *, void *);
-void sub_08238238(void *);
+void Player_UpdateActionFacingSide(void *);
 u32 ActorVariant_GetTableValue(u32, u32);
 void Player_SetAnimationIndex(void *, u32, u32);
 void Player_SetTetherMode(void *, u32, u32);
 #define H(o) (*(u16 *)((u8 *)p + (o)))
 #define B(o) (*(u8 *)((u8 *)p + (o)))
 // confidence=low: restores saved position and resource values while resetting the linked action state.
-#define Player_RestoreLinkedActionState sub_0823C280
 void Player_RestoreLinkedActionState(struct Player *p)
 {
     u8 *mode = (u8 *)p + 0x418;
@@ -51,7 +50,7 @@ void Player_RestoreLinkedActionState(struct Player *p)
         u32 facing = B(0x548);
         B(0x3A4) = facing;
     }
-    sub_08238238(p);
+    Player_UpdateActionFacingSide(p);
     Player_SetAnimationIndex(p, ActorVariant_GetTableValue(*mode, 0), 64);
     Player_SetTetherMode(p, 0, 0);
 }

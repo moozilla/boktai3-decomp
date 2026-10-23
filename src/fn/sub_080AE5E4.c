@@ -2,7 +2,7 @@
 #include "scene_actor_reaction.h"
 extern const u8 gUnk_0824E20C[];
 u8 Vorn_HasActiveResponse(void *);
-void sub_080B3110(void *, u32, const u8 *, u32);
+void Vorn_BeginResponsePursuit(void *, u32, const u8 *, u32);
 static inline void Resume_SetControl(struct SceneActorRegistryResetView *actor, u32 kind,
                                      void *control)
 {
@@ -44,7 +44,7 @@ void SceneActorReaction_ResumeOrRunScript(struct SceneActorRegistryResetView *ac
             u16 *flags = &context->flags;
             s32 mask = ~3;
             *flags &= mask;
-            sub_080B3110(actor, 1, gUnk_0824E20C, 0x367);
+            Vorn_BeginResponsePursuit(actor, 1, gUnk_0824E20C, 0x367);
         } else {
             {
                 u32 mask = 16;

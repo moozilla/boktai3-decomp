@@ -101,7 +101,7 @@ static inline void sum(struct Vec *d, struct Vec *a, struct Vec *b)
 }
 void Ratatosk_InitAnimatedParticleParams(void *);
 void Ratatosk_ConfigureAnimatedParticle(void *, s32, s32, u8, s32, s32, s32);
-void sub_081FC26C(void *, struct Vec *);
+void Ratatosk_SpawnAnimatedParticle(void *, struct Vec *);
 // confidence=low: staged attack animation culminates in a three-projectile volley.
 struct Vec *Player_GetEffectivePosition(s32);
 void Projectile_InitParameters(void *);

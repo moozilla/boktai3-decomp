@@ -62,7 +62,6 @@ static inline u32 TestFlag(u32 mask, u32 *flags)
 {
     return *flags & mask;
 }
-#define Ratatosk_ProcessDefeatState sub_081F79F8
 s32 Ratatosk_ProcessDefeatState(struct Actor *p)
 {
     if (p->health <= 0 && p->damageEvent) {

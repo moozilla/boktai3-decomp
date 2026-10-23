@@ -5,9 +5,8 @@
 // Remaining differences: flag-load scheduling and reset-address reuse.
 void Vorn_ClearRouteResumeFlag(void *);
 void SceneActorMovement_ResolveRoutePosition(void *);
-u8 sub_0812F3CC(void *);
+u8 SceneActorReaction_BeginContactResponse(void *);
 // confidence=low: restores route control and movement after an action completes.
-#define Vorn_RestoreRouteMovement sub_080B0038
 void Vorn_RestoreRouteMovement(struct SceneActorRegistryResetView *a)
 {
     u8 *context = a->context;
@@ -19,7 +18,7 @@ void Vorn_RestoreRouteMovement(struct SceneActorRegistryResetView *a)
         a->field2B1 = 0;
     if ((u8)Callback_InvokeActor(a, a->update270))
         return;
-    result = sub_0812F3CC(a);
+    result = SceneActorReaction_BeginContactResponse(a);
     if (result)
         return;
     if (a->field2B0) {
@@ -62,5 +61,5 @@ void Vorn_RestoreRouteMovement(struct SceneActorRegistryResetView *a)
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_080B0038);
+INCLUDE_ASM("asm/nonmatching", Vorn_RestoreRouteMovement);
 #endif

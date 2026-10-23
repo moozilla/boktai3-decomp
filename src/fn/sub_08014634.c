@@ -1,6 +1,5 @@
 #include "global.h"
 // confidence=low: fills the first inactive group with randomized bouncing particles.
-#define ParticleGroup_SpawnBouncing sub_08014634
 struct Vec {
     s16 x, y, z, pad;
 };
@@ -181,5 +180,5 @@ s32 ParticleGroup_SpawnBouncing(s32 count, s32 options, struct Vec *position, st
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_08014634);
+INCLUDE_ASM("asm/nonmatching", ParticleGroup_SpawnBouncing);
 #endif

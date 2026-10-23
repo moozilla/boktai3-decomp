@@ -2,7 +2,7 @@
 // MATCHING_CONCESSION: register-pinning
 #define FIELD(p, o, T) (*(T *)((u8 *)(p) + (o)))
 extern const s16 gUnk_086149C4[];
-void sub_080A9DB0(void *, s32, s32);
+void TentacleActor_UpdateSegmentPositions(void *, s32, s32);
 void TentacleActor_SelectWanderRoute(void *);
 static inline u8 TakeEntry(struct SceneActorRegistryResetView *p)
 {
@@ -53,7 +53,7 @@ void TentacleActor_UpdateKnockbackSlide(struct SceneActorRegistryResetView *p)
         FIELD(p, 0x2ee, u16) = 0x20;
         FIELD(p, 0x2e8, u16) = 2;
     }
-    sub_080A9DB0(p, 6, 0x1000);
+    TentacleActor_UpdateSegmentPositions(p, 6, 0x1000);
     {
         u32 mask = 16;
         if (p->flags2D0 & mask) {

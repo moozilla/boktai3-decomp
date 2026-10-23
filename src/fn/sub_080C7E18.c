@@ -8,7 +8,7 @@ s32 Callback_InvokeActor(void *, void *);
 s32 Nav_IsPositionInMesh(void *, struct ContactPosition *, struct ContactPosition *);
 s32 Terrain_ApplyBlocked(void *, struct ContactPosition *, struct ContactPosition *);
 void sub_0807E334(struct SceneActorRegistryResetView *);
-u8 sub_0812F3CC(void *);
+u8 SceneActorReaction_BeginContactResponse(void *);
 void SceneActorAttachment_ReplaceResponseSlot(void *, u32, u32, u32);
 void Sound_PlaySong(u32);
 extern u8 *gUnk_02000580[4];

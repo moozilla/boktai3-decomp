@@ -64,7 +64,6 @@ static inline s32 magnitude(struct Vec *v)
     return sum;
 }
 // confidence=low: advances marked segments and bridges gaps along the chain.
-#define TentacleActor_UpdateSegmentPositions sub_080A9DB0
 void TentacleActor_UpdateSegmentPositions(struct Actor *p, s32 argDivisor, s32 threshold)
 {
     register s32 divisor asm("r8") = argDivisor;
@@ -124,5 +123,5 @@ void TentacleActor_UpdateSegmentPositions(struct Actor *p, s32 argDivisor, s32 t
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_080A9DB0);
+INCLUDE_ASM("asm/nonmatching", TentacleActor_UpdateSegmentPositions);
 #endif

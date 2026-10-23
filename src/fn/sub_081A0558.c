@@ -25,7 +25,7 @@ struct ActorActionSequence {
 void Hresvelgr_SetAnimation(void *, void *, void *, s32, s32, s32);
 void Sound_PlaySong(u32);
 s32 Callback_InvokeActor(void *, void *);
-void sub_0819C6AC(struct ActorActionSequence *);
+void Hresvelgr_SetRandomTravelTarget(struct ActorActionSequence *);
 void Hresvelgr_SteerTowardTarget(struct ActorActionSequence *);
 s32 SceneMover_IsNearTarget(void *, s32);
 static inline void Clear(void *dest, u32 *zero)
@@ -57,7 +57,7 @@ void Hresvelgr_UpdateTargetMotion(struct ActorActionSequence *p)
             p->direction8 = direction;
         }
         Hresvelgr_SetAnimation(p, p->animation, p->animationResource, 0, 1, 0);
-        sub_0819C6AC(p);
+        Hresvelgr_SetRandomTravelTarget(p);
     }
     if ((u8)Callback_InvokeActor(p, p->callback))
         return;
@@ -67,8 +67,8 @@ void Hresvelgr_UpdateTargetMotion(struct ActorActionSequence *p)
         Hresvelgr_SteerTowardTarget(p);
         if (++p->timer > 0x40) {
             p->timer = 1;
-            sub_0819C6AC(p);
+            Hresvelgr_SetRandomTravelTarget(p);
         }
     } else
-        sub_0819C6AC(p);
+        Hresvelgr_SetRandomTravelTarget(p);
 }

@@ -11,7 +11,7 @@ void Sound_PlaySong(u32);
 void Collider_SetPosition(void *, void *, u32);
 void DamageNumberDisplay_Show(void *, s32, u32, void *, void *, u32);
 void SceneHud_SetTimedState(void *, s32, s32, s32, u32, s32);
-void sub_08014634(s32, s32, void *, void *, void *, s32, s32);
+void ParticleGroup_SpawnBouncing(s32, s32, void *, void *, void *, s32, s32);
 void sub_082086B8(void);
 void CannonTurret_FireAimedVolley(void);
 void Anim_SetDurationScale(void *, u16);
@@ -232,7 +232,7 @@ s32 CannonTurret_UpdateCombat(u8 *p)
             size.y = (RandomFrom(table) & 7) + 3;
             size.z = 24;
             count = (RandomFrom(table) & 3) + 4;
-            sub_08014634(count, 2, &position, &velocity, &size, 15, 15);
+            ParticleGroup_SpawnBouncing(count, 2, &position, &velocity, &size, 15, 15);
             Anim_RestartSequence(p + 0x10c, *(void **)(p + 0x164), 10, 0, 0);
             AnimData_SelectPaletteBank(p + 0x50, 0x1bc);
             H(0x128) = 0;

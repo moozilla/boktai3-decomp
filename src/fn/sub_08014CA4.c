@@ -1,6 +1,5 @@
 #include "global.h"
 // confidence=low: allocates a fragment group with randomized direction and lifetime.
-#define FragmentGroup_SpawnRadial sub_08014CA4
 struct Vec {
     s16 x, y, z, pad;
 };
@@ -169,5 +168,5 @@ s32 FragmentGroup_SpawnRadial(s32 count, s32 type, struct Vec *position, s32 rad
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_08014CA4);
+INCLUDE_ASM("asm/nonmatching", FragmentGroup_SpawnRadial);
 #endif

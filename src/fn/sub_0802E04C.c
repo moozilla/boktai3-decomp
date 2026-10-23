@@ -57,7 +57,6 @@ static inline u32 Flag(u16 *field, u32 mask)
     return *field & mask;
 }
 // confidence=low: emits toward flagged nearby actors using an outward radial offset.
-#define SceneActorAnimation_EmitTowardNearbyActors sub_0802E04C
 void SceneActorAnimation_EmitTowardNearbyActors(struct Emitter *emitter)
 {
     struct Actor *actor;
@@ -94,5 +93,5 @@ void SceneActorAnimation_EmitTowardNearbyActors(struct Emitter *emitter)
     } while (actor);
 }
 #else
-INCLUDE_ASM("asm/nonmatching", sub_0802E04C);
+INCLUDE_ASM("asm/nonmatching", SceneActorAnimation_EmitTowardNearbyActors);
 #endif

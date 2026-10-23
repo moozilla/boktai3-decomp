@@ -1,7 +1,6 @@
 #include "global.h"
 
 // confidence=low: enters state 1, consumes its trigger, and advances the counter.
-#define Vanargand_UpdateIdleTransition sub_081A7760
 /* Tentative ScenePanel family; names describe observed state and sprite operations. */
 struct ScenePanelTimedExit {
     u8 pad0[0xAA];

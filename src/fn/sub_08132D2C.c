@@ -5,7 +5,7 @@ void SceneActorRecord_RecordPair(u16, u16);
 void SceneActorContacts_ReleaseNode(void *);
 void Player_NotifyFirstSelectedSlot(u32, u32);
 void Player_RefreshLifeState(u32, u32);
-void sub_08159164(u32);
+void Player_AddExperience(u32);
 extern u16 gUnk_030039F0;
 #define STATS   ((u8 *)gUnk_02000710)
 #define H(p, n) (*(s16 *)((p) + (n)))
@@ -234,7 +234,7 @@ u32 SceneActorReaction_DefeatRecordStats(struct SceneActorRegistryResetView *act
                     }
                 }
             }
-            sub_08159164(*(u32 *)((u8 *)actor + 0xAC));
+            Player_AddExperience(*(u32 *)((u8 *)actor + 0xAC));
             Player_RefreshLifeState(actor->field2D8, *((u8 *)actor + 0xA1));
         }
     record:

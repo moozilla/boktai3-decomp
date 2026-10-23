@@ -10,7 +10,7 @@ struct Message {
 extern u8 *gUnk_02000710;
 void Script_Call(u32, struct Message *);
 void GameState_SetEventFlag(s32);
-void sub_08159164(s32);
+void Player_AddExperience(s32);
 #define H(p, n) (*(s16 *)((p) + (n)))
 #define W(p, n) (*(u32 *)((p) + (n)))
 static inline s32 clamp(s32 v)
@@ -42,7 +42,7 @@ void PinkSpine_RecordDefeat(u8 *p)
     }
     GameState_SetEventFlag(2);
     if (W(p, 0x144) & 1) {
-        sub_08159164(H(p, 0x13C));
+        Player_AddExperience(H(p, 0x13C));
         H(gUnk_02000710, 0x87C) =
             H(gUnk_02000710, 0x87C) < 9999 ? H(gUnk_02000710, 0x87C) + 1 : 9999;
         H(gUnk_02000710, 0x538) =

@@ -17,7 +17,6 @@ void Sound_PlaySong(u32);
 #ifdef NONMATCHING
 // fuzzy: 73.0%
 // confidence=low: selects player attachment descriptors and associated sound effects.
-#define Player_ConfigureAttachmentEffect sub_0815C73C
 void Player_ConfigureAttachmentEffect(u8 *p, u32 action, s32 value, s32 arg)
 {
     switch (action) {
@@ -59,5 +58,5 @@ void Player_ConfigureAttachmentEffect(u8 *p, u32 action, s32 value, s32 arg)
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatching", sub_0815C73C);
+INCLUDE_ASM("asm/nonmatching", Player_ConfigureAttachmentEffect);
 #endif

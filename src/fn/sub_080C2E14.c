@@ -2,7 +2,7 @@
 #include "scene_actor_control_phase.h"
 u8 SceneActorReaction_IsRangeReady(struct SceneActorRegistryResetView *);
 s32 Callback_InvokeActor(void *, void *);
-u8 sub_0812F3CC(struct SceneActorRegistryResetView *);
+u8 SceneActorReaction_BeginContactResponse(struct SceneActorRegistryResetView *);
 static inline void SetControl(struct SceneActorRegistryResetView *actor, void *control, u32 kind)
 {
     actor->field2B2 = 1;
@@ -35,7 +35,7 @@ void SceneActorControl_UpdateEntryPhase(struct SceneActorRegistryResetView *acto
     if (SceneActorReaction_IsRangeReady(actor)) {
         if ((u8)Callback_InvokeActor(actor, actor->update270))
             return;
-        if (sub_0812F3CC(actor))
+        if (SceneActorReaction_BeginContactResponse(actor))
             return;
     }
     if (actor->field2B0) {

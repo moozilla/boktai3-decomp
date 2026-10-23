@@ -30,7 +30,6 @@ static inline u32 held(u8 *p, u32 mask)
     return W(0x20) & mask;
 }
 // confidence=low: sibling of timed charge action with reversed hold gating and a pulsing overlay.
-#define Player_UpdateTimedChargePulse sub_08155D58
 void Player_UpdateTimedChargePulse(u8 *actor)
 {
     register u8 *p asm("r4") = actor;
@@ -176,5 +175,5 @@ end:
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_08155D58);
+INCLUDE_ASM("asm/nonmatching", Player_UpdateTimedChargePulse);
 #endif

@@ -4,7 +4,7 @@
 #include "scene_actor_chase.h"
 
 void Dog_UpdateAnimationFourteenReaction(void);
-u8 sub_0812F3CC(struct SceneActorRegistryResetView *);
+u8 SceneActorReaction_BeginContactResponse(struct SceneActorRegistryResetView *);
 void SceneActorAttachment_ReplaceResponseSlot(void *, u32, u32, u32);
 
 struct DogAnim {
@@ -37,7 +37,7 @@ void Dog_ChasePlayer(struct SceneActorRegistryResetView *actor)
         Chase_SetCtl(actor, Dog_UpdateAnimationFourteenReaction, 0x28);
     if ((u8)Callback_InvokeActor(actor, actor->update270))
         return;
-    if (sub_0812F3CC(actor))
+    if (SceneActorReaction_BeginContactResponse(actor))
         return;
     {
         struct DogAnim *anim;

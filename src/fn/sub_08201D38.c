@@ -171,7 +171,6 @@ static inline void StepSequence(struct ScriptCombatActorState *owner)
 }
 
 // confidence=low: runs the actor action, damage response, palette timers and sprite playback.
-#define ScriptCombatActor_UpdateState sub_08201D38
 u32 ScriptCombatActor_UpdateState(struct ScriptCombatActorState *p)
 {
     register struct ActorColliderView *c asm("r4");

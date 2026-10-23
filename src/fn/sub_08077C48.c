@@ -7,7 +7,8 @@ struct SceneActorEmissionPhase {
     s8 amplitudeStep;
     u16 timer;
 };
-s32 sub_080148CC(s32, s32, const struct ContactPosition *, u32, s32, s32, s32, s32, s32, s32, s32);
+s32 ParticleGroup_SpawnRadial(s32, s32, const struct ContactPosition *, u32, s32, s32, s32, s32,
+                              s32, s32, s32);
 void SceneActorPlacement_EmitTimedParticles(struct SceneActorPlacementView *actor)
 {
     struct SceneActorEmissionPhase *phase = (void *)actor;
@@ -81,8 +82,8 @@ void SceneActorPlacement_EmitTimedParticles(struct SceneActorPlacementView *acto
                             value += 6;
                             duration = value;
                         }
-                        sub_080148CC(count, 9, &position.position, angle, 8, duration, 4, 10, 8, 5,
-                                     10);
+                        ParticleGroup_SpawnRadial(count, 9, &position.position, angle, 8, duration,
+                                                  4, 10, 8, 5, 10);
                     }
                 }
                 {
@@ -104,7 +105,8 @@ void SceneActorPlacement_EmitTimedParticles(struct SceneActorPlacementView *acto
                         value += 6;
                         duration = value;
                     }
-                    sub_080148CC(3, 9, &position.position, direction, 8, duration, 4, 14, 4, 6, 10);
+                    ParticleGroup_SpawnRadial(3, 9, &position.position, direction, 8, duration, 4,
+                                              14, 4, 6, 10);
                     asm("" : : : "r9");
                     {
                         register u32 index asm("r1");
@@ -128,8 +130,8 @@ void SceneActorPlacement_EmitTimedParticles(struct SceneActorPlacementView *acto
                             value += 4;
                             duration = value;
                         }
-                        sub_080148CC(count, 9, &position.position, direction, 8, duration, 2, 6, 3,
-                                     5, 10);
+                        ParticleGroup_SpawnRadial(count, 9, &position.position, direction, 8,
+                                                  duration, 2, 6, 3, 5, 10);
                     }
                 }
             } else {
@@ -180,8 +182,8 @@ void SceneActorPlacement_EmitTimedParticles(struct SceneActorPlacementView *acto
                             value += 6;
                             duration = value;
                         }
-                        sub_080148CC(count, 10, &position.position, angle, 8, duration, 4, 10, 8, 5,
-                                     10);
+                        ParticleGroup_SpawnRadial(count, 10, &position.position, angle, 8, duration,
+                                                  4, 10, 8, 5, 10);
                     }
                 }
                 {
@@ -203,8 +205,8 @@ void SceneActorPlacement_EmitTimedParticles(struct SceneActorPlacementView *acto
                         value += 6;
                         duration = value;
                     }
-                    sub_080148CC(3, 10, &position.position, direction, 8, duration, 4, 14, 4, 6,
-                                 10);
+                    ParticleGroup_SpawnRadial(3, 10, &position.position, direction, 8, duration, 4,
+                                              14, 4, 6, 10);
                     asm("" : : : "r8", "r9");
                     {
                         register u32 index asm("r1");
@@ -228,8 +230,8 @@ void SceneActorPlacement_EmitTimedParticles(struct SceneActorPlacementView *acto
                             value += 4;
                             duration = value;
                         }
-                        sub_080148CC(count, 10, &position.position, direction, 8, duration, 2, 6, 3,
-                                     5, 10);
+                        ParticleGroup_SpawnRadial(count, 10, &position.position, direction, 8,
+                                                  duration, 2, 6, 3, 5, 10);
                     }
                 }
             }
@@ -284,8 +286,8 @@ void SceneActorPlacement_EmitTimedParticles(struct SceneActorPlacementView *acto
                             value += 6;
                             duration = value;
                         }
-                        sub_080148CC(count, 11, &position.position, angle, 8, duration, 4, 10, 8, 5,
-                                     10);
+                        ParticleGroup_SpawnRadial(count, 11, &position.position, angle, 8, duration,
+                                                  4, 10, 8, 5, 10);
                     }
                 }
                 {
@@ -307,8 +309,8 @@ void SceneActorPlacement_EmitTimedParticles(struct SceneActorPlacementView *acto
                         value += 6;
                         duration = value;
                     }
-                    sub_080148CC(3, 11, &position.position, direction, 8, duration, 4, 14, 4, 6,
-                                 10);
+                    ParticleGroup_SpawnRadial(3, 11, &position.position, direction, 8, duration, 4,
+                                              14, 4, 6, 10);
                     asm("" : : : "r8");
                     {
                         register u32 index asm("r1");
@@ -332,8 +334,8 @@ void SceneActorPlacement_EmitTimedParticles(struct SceneActorPlacementView *acto
                             value += 4;
                             duration = value;
                         }
-                        sub_080148CC(count, 11, &position.position, direction, 8, duration, 2, 6, 3,
-                                     5, 10);
+                        ParticleGroup_SpawnRadial(count, 11, &position.position, direction, 8,
+                                                  duration, 2, 6, 3, 5, 10);
                     }
                 }
             }

@@ -108,7 +108,7 @@ void sub_0810BB4C(void *, s32);
 void sub_0810BB90(void *, s32);
 s32 Mod(s32, s32);
 void ActorParticles_EmitOffsetBurst(struct Obj *);
-void sub_08117F6C(struct Glove *);
+void Glove_UpdateRecoveryFlash(struct Glove *);
 void Glove_OnActionComplete(struct Glove *);
 static inline void ClearFlags(u16 *p, s32 mask)
 {
@@ -312,7 +312,7 @@ void Glove_UpdateDefeatEffects(struct Glove *p)
         u32 zero;
         u32 mask = 0x800;
         if (((gUnk_030053F4 | gUnk_030053F0) & mask) || IsRecoveryEnabled(0x100)) {
-            callback = (void (*)(void *))sub_08117F6C;
+            callback = (void (*)(void *))Glove_UpdateRecoveryFlash;
             zero = 0;
         } else {
             callback = (void (*)(void *))Glove_OnActionComplete;

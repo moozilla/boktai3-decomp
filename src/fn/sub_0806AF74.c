@@ -3,7 +3,6 @@
 #include "scene_actor_terrain.h"
 
 // confidence=low: animation controller with terrain bounce and intermittent gravity.
-#define SpriteEffectController_UpdateTileBounce sub_0806AF74
 void Heap_Free(void *);
 #ifdef NONMATCHING
 // fuzzy: 90.8%
@@ -246,5 +245,5 @@ void SpriteEffectController_UpdateTileBounce(struct SpriteEffectControllerPool *
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_0806AF74);
+INCLUDE_ASM("asm/nonmatching", SpriteEffectController_UpdateTileBounce);
 #endif

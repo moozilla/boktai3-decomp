@@ -74,7 +74,6 @@ void Ratatosk_ConfigureParticle(void *, s32, s32, s32, s32, s32);
 void SceneParticles_SpawnAtPosition(void *, struct Vec *);
 s32 Callback_InvokeActor(void *, void *);
 // confidence=low: emits particles around the anchor during a timed pose.
-#define Ratatosk_UpdateOrbitingParticlePose sub_081F55B0
 void Ratatosk_UpdateOrbitingParticlePose(struct Actor *p)
 {
     u8 params[0x18];

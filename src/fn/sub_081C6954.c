@@ -50,11 +50,10 @@ void StateActor_OnUpdateState(void);
 void StateActor_OnRender(void);
 void StateActor_OnUnregisterReceiver(void);
 void Actor_OnHiddenIdleUpdate(void);
-void sub_0802F298(void);
+void SceneActorAnimation_UpdateTargetFacing(void);
 
 // MATCHING_CONCESSION: register-pinning
 // confidence=low: creates a state actor from script keywords (k variant, p position, d angle, b, i behavior).
-#define StateActor_CreateFromScriptEntry sub_081C6954
 s32 StateActor_CreateFromScriptEntry(void *manager, void *name)
 {
     s32 model;
@@ -164,7 +163,7 @@ s32 StateActor_CreateFromScriptEntry(void *manager, void *name)
             npc->field14 = 0;
             one = 1;
             npc->field8 = one;
-            fn = sub_0802F298;
+            fn = SceneActorAnimation_UpdateTargetFacing;
             npc->state = ten;
             o6 += 0xB0;
             *(void **)((u8 *)npc + o6) = fn;

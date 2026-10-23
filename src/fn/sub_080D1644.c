@@ -17,7 +17,6 @@ static inline void SetHalf(struct SceneActorRegistryResetView *a, u32 mask)
 }
 // MATCHING_CONCESSION: register-pinning
 // confidence=low: waits for the recovery timer before restoring route animation.
-#define Mummy_UpdateRecoveryWait sub_080D1644
 void Mummy_UpdateRecoveryWait(struct SceneActorRegistryResetView *a)
 {
     u8 *group = (u8 *)&a->group;

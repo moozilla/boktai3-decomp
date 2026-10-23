@@ -3,7 +3,7 @@
 #include "scene_actor_control_phase.h"
 u8 SceneActorReaction_IsRangeReady(struct SceneActorRegistryResetView *);
 s32 Callback_InvokeActor(void *, void *);
-u8 sub_0812F3CC(struct SceneActorRegistryResetView *);
+u8 SceneActorReaction_BeginContactResponse(struct SceneActorRegistryResetView *);
 void Bat_UpdateProbeReaction(void);
 void Anim_SetDurationScale(void *, u32);
 void Anim_SetFrameDurationScale(void *, u32);
@@ -70,7 +70,7 @@ void Ghoul_UpdateProbeApproach(struct SceneActorRegistryResetView *actor)
             ClearBit((u16 *)(control + 0x628));
             return;
         }
-        if (sub_0812F3CC(actor)) {
+        if (SceneActorReaction_BeginContactResponse(actor)) {
             ClearBit((u16 *)(control + 0x628));
             return;
         }

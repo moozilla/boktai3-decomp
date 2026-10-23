@@ -4,7 +4,6 @@
 // fuzzy: 72.0%
 // Open: retained link pointers, flag masks and branch tail sharing still differ.
 // confidence=low: refreshes map navigation arrows and their destination indices.
-#define MapMenu_RefreshNavigationArrows sub_0816BC54
 struct NavigationArrow {
     u32 flags;
     u8 unknown4[0x5C];
@@ -118,5 +117,5 @@ void MapMenu_RefreshNavigationArrows(struct NavigationMenu *menu)
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatching", sub_0816BC54);
+INCLUDE_ASM("asm/nonmatching", MapMenu_RefreshNavigationArrows);
 #endif

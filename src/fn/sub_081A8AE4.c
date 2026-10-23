@@ -1,6 +1,5 @@
 #include "global.h"
 
-#define Vanargand_UpdateMode24Transition sub_081A8AE4
 /* Tentative ScenePanel family; names describe observed state and sprite operations. */
 struct ScenePanelTimedExit {
     u8 pad0[0xAA];

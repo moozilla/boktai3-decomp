@@ -299,7 +299,7 @@ done:
 
 // MATCHING_CONCESSION: register-pinning
 // confidence=low: waits sixty updates, then restores chase or saved-route behavior after a response change.
-u8 sub_0812F3CC(struct SceneActorRegistryResetView *);
+u8 SceneActorReaction_BeginContactResponse(struct SceneActorRegistryResetView *);
 struct GhoulResumeAction {
     u8 pad[8];
     u8 state, phase, behavior, padB;
@@ -331,7 +331,7 @@ void Ghoul_ResumeDelayedChase(struct SceneActorRegistryResetView *actor)
     }
     if ((u8)Callback_InvokeActor(actor, *(void **)((u8 *)actor + 0x270)))
         return;
-    if (sub_0812F3CC(actor))
+    if (SceneActorReaction_BeginContactResponse(actor))
         return;
     if ((s32)actor->counter2AC <= 60)
         goto increment;

@@ -1,7 +1,7 @@
 #include "scene_actor_chase.h"
 #define FIELD(p, n, T) (*(T *)((u8 *)(p) + (n)))
 extern const u8 gUnk_0824E2A8[];
-u8 sub_080DEF78(struct SceneActorRegistryResetView *, u32);
+u8 Dog_TryFacingRoute(struct SceneActorRegistryResetView *, u32);
 u8 Dog_IsActionTimerExpired(struct SceneActorRegistryResetView *);
 u8 SceneActorTarget_TrySelectNearestParticipant(struct SceneActorRegistryResetView *);
 void SceneActorMotion_TestTargetTransition(void);
@@ -15,7 +15,7 @@ void Dog_SelectRetreatOrChase(struct SceneActorRegistryResetView *a)
             if (FIELD(context, 0x6A7, u8) <= 3) {
                 u32 saved = a->direction;
                 a->direction = a->fieldE9 + 128;
-                if (sub_080DEF78(a, saved)) {
+                if (Dog_TryFacingRoute(a, saved)) {
                     Chase_SetCtl(a, SceneActorControl_OnIdle, 0x10);
                     Chase_SetBehavior(a, 17);
                 }

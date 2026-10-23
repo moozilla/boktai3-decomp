@@ -24,7 +24,7 @@ void Sound_PlaySong(u32);
 void Collider_SetPosition(void *, void *, u32);
 void DamageNumberDisplay_Show(void *, s32, u32, void *, void *, u32);
 void SceneHud_SetTimedState(void *, s32, s32, s32, u32, s32);
-void sub_08014634(s32, s32, void *, void *, void *, s32, s32);
+void ParticleGroup_SpawnBouncing(s32, s32, void *, void *, void *, s32, s32);
 void Anim_RestartSequence(void *, void *, u32, u32, u32);
 void sub_0820B2AC(void);
 #define H(o) (*(s16 *)(p + (o)))
@@ -195,7 +195,7 @@ s32 DragonPuppy_UpdateCombat(u8 *p)
                     count = (table[r] & three) + 4;
                 }
             }
-            sub_08014634(count, 0x16, &position, &velocity, &size, 15, 15);
+            ParticleGroup_SpawnBouncing(count, 0x16, &position, &velocity, &size, 15, 15);
             Anim_RestartSequence(p + 0x10c, *(void **)(p + 0x170), 5, B(0x132), 0);
             AnimData_SelectPaletteBank(p + 0x50, 0x1b9);
             H(0x130) = 0;

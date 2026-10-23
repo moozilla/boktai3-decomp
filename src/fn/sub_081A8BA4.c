@@ -13,7 +13,7 @@ struct ActorSoundPhase {
     s32 attachment;
 };
 void Vanargand_StopActionSequence(void *);
-void sub_08159164(s32);
+void Player_AddExperience(s32);
 void ScenePanel_ApplyPairTransition(void *);
 static inline u8 chk(struct ActorSoundPhase *p)
 {
@@ -34,7 +34,7 @@ void ActorSoundPhase_EnterPhase21(struct ActorSoundPhase *p)
             Vanargand_StopActionSequence((u8 *)p + 0x21c);
             p->st = v;
         }
-        sub_08159164(q->attachment);
+        Player_AddExperience(q->attachment);
     }
     p->c4++;
 }

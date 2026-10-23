@@ -97,7 +97,6 @@ static inline void choose(struct Actor *p, struct Actor *q, struct ChoiceTable *
     }
 }
 // confidence=low: runs the active callback and chooses attacks according to health phase and interrupts.
-#define Ratatosk_UpdateAttackSelection sub_081F92C8
 void Ratatosk_UpdateAttackSelection(struct Actor *p)
 {
     struct Actor *q = p;
@@ -215,5 +214,5 @@ void Ratatosk_UpdateAttackSelection(struct Actor *p)
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_081F92C8);
+INCLUDE_ASM("asm/nonmatching", Ratatosk_UpdateAttackSelection);
 #endif

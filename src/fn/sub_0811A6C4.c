@@ -97,8 +97,8 @@ s32 Script_GetKeywordValue(u32, s32);
 void sub_081169A8(void *);
 void ActorSprite_InitPartDrawings(void *, void *, u32);
 void FieldHud_InitializeWidgets(void *, void *, void *, u32, void *);
-void sub_081175F8(void *);
-void sub_081172C4(void *);
+void Glove_UpdateLaunchSlowdown(void *);
+void Glove_UpdateRisingCue(void *);
 void Glove_UpdateStopping(void *);
 void CharacterPreview_InitializePalette(void *, void *, u32);
 void ActorRecoil_InitCollisionVolumes(void *);
@@ -205,7 +205,7 @@ s32 Glove_InitFromScript(struct Glove *p)
             FieldHud_InitializeWidgets((u8 *)self + 0x5c, &p->height, (u8 *)self + 0x58,
                                        U16(self, 0x5a), optional);
         }
-        SetCallback(p, sub_081175F8, 0);
+        SetCallback(p, Glove_UpdateLaunchSlowdown, 0);
     } else {
         s32 ready;
         FieldHud_InitializeWidgets((u8 *)self + 0x5c, &p->height, (u8 *)self + 0x58,
@@ -214,7 +214,7 @@ s32 Glove_InitFromScript(struct Glove *p)
         if (ready)
             SetCallback(p, (void (*)(void *))Glove_UpdateStopping, 0);
         else
-            SetCallback(p, sub_081172C4, ready);
+            SetCallback(p, Glove_UpdateRisingCue, ready);
     }
     CharacterPreview_InitializePalette((u8 *)self + 0x68, p->model, U8(self, 0x4b));
     ActorRecoil_InitCollisionVolumes(p);

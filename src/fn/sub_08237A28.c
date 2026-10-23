@@ -43,7 +43,6 @@ static inline s32 WidenAngle(s32 offset)
     return offset;
 }
 // confidence=low: activates the next glyph with a random angular offset and radius.
-#define ActorGlyphTrail_EmitParticle sub_08237A28
 void ActorGlyphTrail_EmitParticle(struct GlyphTrail *p)
 {
     s32 angle;

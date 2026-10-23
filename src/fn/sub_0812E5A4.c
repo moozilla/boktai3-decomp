@@ -7,8 +7,8 @@
 #define gRandomTableIndex gUnk_03005308
 #define gRandomTable      gUnk_0203B400
 u32 ActorMode_SelectOddStateVariant(struct SceneActorRegistryResetView *);
-void sub_08014634(u32, u32, struct SceneExtent *, struct SceneExtent *, struct SceneExtent *, u32,
-                  u32);
+void ParticleGroup_SpawnBouncing(u32, u32, struct SceneExtent *, struct SceneExtent *,
+                                 struct SceneExtent *, u32, u32);
 static inline u16 ActorParticles_NextRandom(void)
 {
     const u16 *table = gUnk_0203B400;
@@ -32,8 +32,8 @@ void ActorParticles_SpawnBurst(struct SceneActorRegistryResetView *actor)
     spread.y = (ActorParticles_NextRandom() & 7) + 15;
     spread.z = (ActorParticles_NextRandom() & 3) + 15;
     count = (ActorParticles_NextRandom() & 3) + 4;
-    sub_08014634(count, ActorMode_SelectOddStateVariant(actor),
-                 (struct SceneExtent *)&actor->position, &velocity, &spread, 45, 31);
+    ParticleGroup_SpawnBouncing(count, ActorMode_SelectOddStateVariant(actor),
+                                (struct SceneExtent *)&actor->position, &velocity, &spread, 45, 31);
 }
 #else
 INCLUDE_ASM("asm/nonmatching", ActorParticles_SpawnBurst);

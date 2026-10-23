@@ -1,6 +1,5 @@
 #include "global.h"
 // confidence=low: consumes a nearby stimulus and attempts a tagged-position route.
-#define Mummy_TryStimulusRoute sub_080D453C
 #ifdef NONMATCHING
 // fuzzy: 58.2%
 // Full control flow recovered; guard, helper lifetimes and flag ordering still differ.
@@ -114,5 +113,5 @@ u32 Mummy_TryStimulusRoute(struct SceneActorRegistryResetView *a)
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_080D453C);
+INCLUDE_ASM("asm/nonmatching", Mummy_TryStimulusRoute);
 #endif

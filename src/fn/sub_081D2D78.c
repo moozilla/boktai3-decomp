@@ -1,5 +1,4 @@
 #include "global.h"
-#define FrostEmitter_SpawnParticle sub_081D2D78
 #ifdef NONMATCHING
 // fuzzy: 69.3%
 // Remaining: free-slot search, RNG scheduling and vector/register lifetimes.
@@ -75,5 +74,5 @@ void FrostEmitter_SpawnParticle(struct FrostEmitter *p)
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_081D2D78);
+INCLUDE_ASM("asm/nonmatching", FrostEmitter_SpawnParticle);
 #endif

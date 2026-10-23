@@ -194,7 +194,6 @@ void MonsterBook_UpdateHighlightPulse(void *);
 void ScrollingDialogue_Step(void *);
 #define BOOK_FIELD(p, off, type) (*(type *)((u8 *)(p) + (off)))
 // confidence=low: processes list/detail navigation and page-close input.
-#define MonsterBook_UpdateNavigation sub_081D61C0
 u32 MonsterBook_UpdateNavigation(struct MonsterBook *p)
 {
     u32 changed = 0;

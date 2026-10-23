@@ -1,7 +1,6 @@
 // MATCHING_CONCESSION: register-pinning
 #include "global.h"
 // confidence=low: creates a pooled projectile with optional spin and collider.
-#define SpriteProjectile_Create sub_08127590
 #ifdef NONMATCHING
 // fuzzy: 84.4%
 // Remaining differences: guard evaluation order, animation temporaries and register allocation.
@@ -250,5 +249,5 @@ struct Projectile *SpriteProjectile_Create(struct ParticleVector *position0,
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_08127590);
+INCLUDE_ASM("asm/nonmatching", SpriteProjectile_Create);
 #endif

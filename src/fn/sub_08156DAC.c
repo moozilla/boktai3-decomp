@@ -32,7 +32,6 @@ done:
 // fuzzy: 89.5%
 // Remaining differences: heading allocation and CSE across the reversing-facing tail.
 // confidence=low: compares nearby terrain height and input heading before reversing facing.
-#define Player_CheckFacingTerrainClearance sub_08156DAC
 s32 Player_CheckFacingTerrainClearance(u8 *p)
 {
     struct FacingPosition pos;
@@ -64,5 +63,5 @@ s32 Player_CheckFacingTerrainClearance(u8 *p)
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_08156DAC);
+INCLUDE_ASM("asm/nonmatching", Player_CheckFacingTerrainClearance);
 #endif

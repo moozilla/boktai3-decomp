@@ -47,7 +47,6 @@ static inline s32 Truncate(s32 value)
     return -((-value) >> 12);
 }
 // confidence=low: initializes sixteen radial particles around the attached player.
-#define PlayerBurst_InitializeParticles sub_08160108
 void PlayerBurst_InitializeParticles(struct PlayerBurstTask *p)
 {
     const u16 *table = (const u16 *)RANDOM_TABLE_ADDR;
@@ -89,5 +88,5 @@ void PlayerBurst_InitializeParticles(struct PlayerBurstTask *p)
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatching", sub_08160108);
+INCLUDE_ASM("asm/nonmatching", PlayerBurst_InitializeParticles);
 #endif

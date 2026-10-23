@@ -59,7 +59,6 @@ static inline s32 Scaled(s32 value, s32 speed)
     return Truncate(sample * magnitude);
 }
 // confidence=low: creates a randomized radial spark with optional palette selection.
-#define BurstSpark_Create sub_08126AD4
 s32 BurstSpark_Create(const struct SparkPosition *position, s32 priority, s32 delay, s32 direction,
                       s32 speed, s32 mode, s32 palette)
 {

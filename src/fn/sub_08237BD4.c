@@ -11,9 +11,9 @@ struct GlyphTrail {
     u16 timer;
 };
 void Task_Kill(void *);
-void sub_082377B8(void *);
-void sub_08237938(void *);
-void sub_08237A28(void *);
+void ActorGlyphTrail_UpdateAnchor(void *);
+void ActorGlyphTrail_UpdateParticles(void *);
+void ActorGlyphTrail_EmitParticle(void *);
 void ActorGlyphTrail_HideParticles(void *);
 void ActorGlyphTrail_SetState(void *, void (*)(void));
 void TimedSprite_UpdateMotion(void);
@@ -26,7 +26,7 @@ void ActorGlyphTrail_Update(struct GlyphTrail *p)
         Task_Kill(p);
         return;
     }
-    sub_082377B8(p);
+    ActorGlyphTrail_UpdateAnchor(p);
     if (p->owner[0x458] == 5) {
         ActorGlyphTrail_HideParticles(p);
         p->flags &= ~1;
@@ -34,13 +34,13 @@ void ActorGlyphTrail_Update(struct GlyphTrail *p)
         ActorGlyphTrail_SetState(p, TimedSprite_UpdateMotion);
         return;
     }
-    sub_08237938(p);
+    ActorGlyphTrail_UpdateParticles(p);
     if (p->owner[0x458] == 2) {
         u16 *tmp = &p->timer;
         state &= *tmp;
         tp = tmp;
         if (state == 3)
-            sub_08237A28(p);
+            ActorGlyphTrail_EmitParticle(p);
         q = &p->p6f;
         *q = 0;
         dp = q;

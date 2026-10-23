@@ -49,7 +49,7 @@ static inline void setCallback(struct Hresvelgr *p, void (*callback)(void), u32 
     p->modeTime = 0;
 }
 void sub_081A14FC(void);
-void sub_081A0FF0(void);
+void Hresvelgr_UpdateOscillatingMotionBurst(void);
 void Hresvelgr_UpdateTimedPose(void);
 void Hresvelgr_UpdateMotionPhase(void);
 static inline void Request(struct Hresvelgr *p, u32 kind)
@@ -77,7 +77,7 @@ s32 Hresvelgr_TryStartReaction(struct Hresvelgr *p)
     if (p->flags & 1) {
         q->savedState = p->changed;
         setState(p, 1, 0, 0);
-        setCallback(p, sub_081A0FF0, 34);
+        setCallback(p, Hresvelgr_UpdateOscillatingMotionBurst, 34);
         return 1;
     }
     if (p->flags & 0x10000000) {

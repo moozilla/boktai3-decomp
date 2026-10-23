@@ -13,7 +13,7 @@ struct Actor {
     u8 padac[0x28];
     u32 drawable;
 };
-void sub_0821DE30(void *);
+void Trap_UpdateProbeContacts(void *);
 int DisplayAnimation_SetFlags(void *, int);
 int DisplayAnimation_ClearFlags(void *, int);
 int Actor_DisableShadow(struct Actor *);
@@ -23,7 +23,7 @@ int Actor_UpdateVisibilityAndShadow(void *unused, struct Actor *p)
     int result;
     p->linkId = p->id;
     p->linkPos = p->pos;
-    sub_0821DE30(&p->linkId);
+    Trap_UpdateProbeContacts(&p->linkId);
     {
         u32 mask = 0x100;
         if (p->flags & mask) {

@@ -1,8 +1,8 @@
 #include "global.h"
 
-void sub_0802F298(void);
+void SceneActorAnimation_UpdateTargetFacing(void);
 
 void SceneCharacter_FaceSceneTarget(void)
 {
-    sub_0802F298();
+    SceneActorAnimation_UpdateTargetFacing();
 }

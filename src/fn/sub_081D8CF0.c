@@ -140,7 +140,6 @@ struct Pos8 {
 void Anim_RestartSequence(void *, void *, u16, u8, u8);
 void Projectile_SetCollisionSize(void *, s32, s32, s32);
 // confidence=low: grow an impact and switch its animation after playback ends.
-#define Task4E01_UpdateGrowingImpact sub_081D8CF0
 s32 Task4E01_UpdateGrowingImpact(u8 *p)
 {
     u8 *config = p + 0x18;
@@ -161,5 +160,5 @@ s32 Task4E01_UpdateGrowingImpact(u8 *p)
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_081D8CF0);
+INCLUDE_ASM("asm/nonmatching", Task4E01_UpdateGrowingImpact);
 #endif

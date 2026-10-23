@@ -10,7 +10,6 @@ struct BriefAnimation {
 #ifdef NONMATCHING
 // fuzzy: 84.0%
 // Remaining differences: increment lifetime and repeated byte truncation across the timer branch.
-#define SpriteEffect_UpdateBriefAnimation sub_082386DC
 void SpriteEffect_UpdateBriefAnimation(struct BriefAnimation *p)
 {
     if (p->active) {
@@ -24,5 +23,5 @@ void SpriteEffect_UpdateBriefAnimation(struct BriefAnimation *p)
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_082386DC);
+INCLUDE_ASM("asm/nonmatching", SpriteEffect_UpdateBriefAnimation);
 #endif

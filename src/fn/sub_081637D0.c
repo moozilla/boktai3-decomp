@@ -2,7 +2,7 @@
 
 void *Task_Create(s32, s32);
 void Task_SetCallbacks(void *, void *, void *);
-s32 sub_08163700(void *);
+s32 GameOver_Initialize(void *);
 void Task_Kill(void *);
 void GameOver_OnUpdate(void);
 void GameOver_OnDestroy(void);
@@ -16,7 +16,7 @@ void *GameOver_Create(void)
         q = Task_Create(0xb, 0x354);
         if (q != 0) {
             Task_SetCallbacks(q, GameOver_OnUpdate, GameOver_OnDestroy);
-            if (sub_08163700(q) < 0) {
+            if (GameOver_Initialize(q) < 0) {
                 Task_Kill(q);
                 return 0;
             }

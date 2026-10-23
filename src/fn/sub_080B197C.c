@@ -4,7 +4,7 @@
 // fuzzy: 80.0%
 // Remaining differences: motion-pointer lifetime and state reset scheduling.
 extern const u8 gUnk_0824E230[];
-void sub_080B3110(void *, u32, const void *, u32);
+void Vorn_BeginResponsePursuit(void *, u32, const void *, u32);
 u8 SceneActor_DispatchContextAction(void *, u32);
 static inline u8 HasFlag(u32 value, u32 mask)
 {
@@ -29,7 +29,6 @@ static inline void SetMotion(struct SceneActorReactionMotion *m, u32 mask)
     m->flags = mask | m->flags;
 }
 // confidence=low: selects a response script or idle control from context state.
-#define Vorn_SelectReactionControl sub_080B197C
 void Vorn_SelectReactionControl(struct SceneActorRegistryResetView *a)
 {
     u8 *ctx = a->context;
@@ -39,7 +38,7 @@ void Vorn_SelectReactionControl(struct SceneActorRegistryResetView *a)
     asm("" : "+r"(value));
     *flags = value;
     if (ShouldReact(ctx, value)) {
-        sub_080B3110(a, 1, gUnk_0824E230, 0x279);
+        Vorn_BeginResponsePursuit(a, 1, gUnk_0824E230, 0x279);
         SetMotion((void *)&a->fieldDC, 8);
         {
             u32 mask = 0x80;
@@ -64,5 +63,5 @@ void Vorn_SelectReactionControl(struct SceneActorRegistryResetView *a)
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_080B197C);
+INCLUDE_ASM("asm/nonmatching", Vorn_SelectReactionControl);
 #endif

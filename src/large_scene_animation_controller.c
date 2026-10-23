@@ -1427,7 +1427,7 @@ void Nidhoggr_UpdateSuspendedObject(struct Nidhoggr *t)
     }
 }
 
-/* Companion to sub_0819494C (part index 1): on bgMode, calls Nidhoggr_ChangeCompletedPartState for
+/* Companion to Nidhoggr_RestoreSecondPartRanges (part index 1): on bgMode, calls Nidhoggr_ChangeCompletedPartState for
  * part 0 or 1, copies two 8-byte blobs from gUnk_0824F544/4C or gUnk_0824F554/5C into collider and
  * altCollider fields +0x14/+0x1c (unknown collider sub-fields), then unconditionally sets or clears
  * a flag bit on colliders[0]/altColliders[0]/partExtra[0] based on `active`. First attempt (literal
@@ -1452,7 +1452,6 @@ static inline void SetExtra(struct PartExtraView *p, u32 mask)
     p->flags |= mask;
 }
 // confidence=low: restores first-part collider ranges after the completion state.
-#define Nidhoggr_RestoreFirstPartRanges sub_08194858
 void Nidhoggr_RestoreFirstPartRanges(struct Nidhoggr *p)
 {
     struct PartColliderView *c;
@@ -1493,12 +1492,11 @@ void Nidhoggr_RestoreFirstPartRanges(struct Nidhoggr *p)
     }
 }
 
-/* Companion to sub_08194858 (part index 0); same shape, operating on parts 1/0 and
- * colliders[0]/[1] respectively. See sub_08194858's note. */
+/* Companion to Nidhoggr_RestoreFirstPartRanges (part index 0); same shape, operating on parts 1/0 and
+ * colliders[0]/[1] respectively. See Nidhoggr_RestoreFirstPartRanges's note. */
 
 extern const struct CopyPair gUnk_0824F564, gUnk_0824F56C, gUnk_0824F574, gUnk_0824F57C;
 // confidence=low: restores second-part collider ranges after the completion state.
-#define Nidhoggr_RestoreSecondPartRanges sub_0819494C
 void Nidhoggr_RestoreSecondPartRanges(struct Nidhoggr *p)
 {
     struct PartColliderView *c;
@@ -1693,7 +1691,7 @@ void Nidhoggr_PlayNearbyRandomSound(struct Vec08194CB8 *pos)
 /* Tentative: called once per frame from Nidhoggr_Update, drives a death-flash effect while
  * t->flags[1] (0x724D) counts down (Blend_SetAlpha from a fade table gUnk_0824F588, toggling
  * bg blend bits in gUnk_03004BD8, and refreshing t->altColliders[0] at 0x5DFC), otherwise
- * sets bits in t->flags[2] (0x724E); also calls sub_08194858/sub_0819494C (part completion)
+ * sets bits in t->flags[2] (0x724E); also calls Nidhoggr_RestoreFirstPartRanges/Nidhoggr_RestoreSecondPartRanges (part completion)
  * further down. 564 bytes; not attempted byte-for-byte this pass. confidence=low. */
 
 extern const u8 gUnk_0824F584[];
@@ -1728,13 +1726,13 @@ void Nidhoggr_UpdateDamageFlashAndPartAnimations(struct Nidhoggr *t)
         t->flags[2] &= ~1;
         Nidhoggr_StartFirstPartAction(t);
     } else {
-        sub_08194858(t);
+        Nidhoggr_RestoreFirstPartRanges(t);
     }
     if (t->flags[2] & 8) {
         t->flags[2] &= ~2;
         Nidhoggr_StartSecondPartAction(t);
     } else {
-        sub_0819494C(t);
+        Nidhoggr_RestoreSecondPartRanges(t);
     }
     if (t->flags[2] & 0x10) {
         Nidhoggr_SetPart23SpecialAnimation((u32)t);
@@ -2960,7 +2958,7 @@ void Hud_SetMode(u32);
 
 void ScreenTransition_SendCommand(u32, u32, u32, u32, u32, u32, u32);
 
-void sub_08159164(u32);
+void Player_AddExperience(u32);
 
 void GameState_SetEventFlag(u32);
 
@@ -3012,7 +3010,7 @@ void Nidhoggr_UpdateDepartureTransition(struct Nidhoggr *t)
             break;
         }
         case 3:
-            sub_08159164(t->optionE);
+            Player_AddExperience(t->optionE);
             GameState_SetEventFlag(0x41);
             if (t->script)
                 Script_Call(t->script, 0);
@@ -3102,7 +3100,7 @@ void Nidhoggr_CheckActivationTriggers(struct Nidhoggr *p)
     }
 }
 
-void sub_0818ECFC(void *);
+void ScenePanelEffect_UpdatePool(void *);
 
 void sub_081940F8(void *);
 
@@ -3125,7 +3123,7 @@ s32 Nidhoggr_Update(struct Nidhoggr *t)
     Nidhoggr_UpdateSuspendedObject(t);
     Nidhoggr_UpdateBackgroundScroll(t);
     Nidhoggr_UpdatePartMotion(t);
-    sub_0818ECFC(t->effectPool);
+    ScenePanelEffect_UpdatePool(t->effectPool);
     Nidhoggr_ApproachCameraTarget(t);
     if (t->targetMode)
         Camera_SetPosition(&t->cameraPos);

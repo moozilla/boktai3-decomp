@@ -31,7 +31,6 @@ static inline void State(struct SceneActorRegistryResetView *a, u32 k)
 
 // confidence=low: Spider callback; plays a footstep sound on an animation frame and begins contact after n ticks.
 // confidence=low: windup emits a contact cue before entering the pursuit phase.
-#define Spider_UpdateContactWindup sub_080A28A8
 void Spider_UpdateContactWindup(struct SceneActorRegistryResetView *a, s32 n)
 {
     u8 *anim = (u8 *)a->drawable + 0x48;

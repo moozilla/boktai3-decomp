@@ -36,7 +36,6 @@ static inline void Polar(struct Vec *v, u32 angle, s32 speed)
     v->z = Scale(gUnk_086149C4[angle] * speed);
 }
 // confidence=low: turns toward a target and stops inside its squared-distance threshold.
-#define StateActor_UpdateTargetApproach sub_081C7024
 void StateActor_UpdateTargetApproach(void *context, struct StateActor *input)
 {
     register struct StateActor *p asm("r5") = input;
@@ -139,5 +138,5 @@ void StateActor_UpdateTargetApproach(void *context, struct StateActor *input)
     Actor_PlayFootstepSound(p, 3);
 }
 #else
-INCLUDE_ASM("asm/nonmatching", sub_081C7024);
+INCLUDE_ASM("asm/nonmatching", StateActor_UpdateTargetApproach);
 #endif

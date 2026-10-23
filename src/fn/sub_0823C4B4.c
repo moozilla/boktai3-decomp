@@ -10,7 +10,6 @@ struct PlayerSmoothHistory {
 };
 
 // confidence=low: alternate action handlers smooth four history entries around the current heading.
-#define Player_GetLinkedSmoothedDirection sub_0823C4B4
 s32 Player_GetLinkedSmoothedDirection(struct PlayerSmoothHistory *arg)
 {
     struct PlayerSmoothHistory *p = arg;
@@ -44,5 +43,5 @@ s32 Player_GetLinkedSmoothedDirection(struct PlayerSmoothHistory *arg)
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_0823C4B4);
+INCLUDE_ASM("asm/nonmatching", Player_GetLinkedSmoothedDirection);
 #endif

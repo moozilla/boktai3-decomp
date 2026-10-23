@@ -31,7 +31,6 @@ static inline s32 Primary(s32 value)
     return result;
 }
 // confidence=low: offsets a trail anchor to either side of its owner and sets its velocity.
-#define ActorGlyphTrail_UpdateAnchor sub_082377B8
 void ActorGlyphTrail_UpdateAnchor(struct GlyphTrail *p)
 {
     struct GlyphOwner *owner = p->owner;

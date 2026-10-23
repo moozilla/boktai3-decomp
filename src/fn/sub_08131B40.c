@@ -11,7 +11,6 @@ static inline u32 HasOverride(void)
     u32 mask = 4;
     return gUnk_02000560 & mask;
 }
-#define SceneActorBehavior_DispatchTable284OrEnterState2 sub_08131B40
 void SceneActorBehavior_DispatchTable284OrEnterState2(struct SceneActorRegistryResetView *actor)
 {
     if (IsSuspended() || HasOverride()) {

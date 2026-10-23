@@ -15,7 +15,6 @@ struct GameOver {
     s16 scale;
     s16 scaleY;
 };
-#define GameOver_UpdateLetterTransforms sub_08163020
 void GameOver_UpdateLetterTransforms(struct GameOver *p)
 {
     s32 i;

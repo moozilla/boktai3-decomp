@@ -36,7 +36,6 @@ typedef struct {
     u32 a, b;
 } Point;
 // confidence=low: restores the saved position while applying a decreasing shake.
-#define Ratatosk_UpdateDecayingShake sub_081F5E60
 void Ratatosk_UpdateDecayingShake(ActorAnimation *p, int tick)
 {
     ActorAnimation *p2 = p;

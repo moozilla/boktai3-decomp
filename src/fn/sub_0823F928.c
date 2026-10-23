@@ -21,7 +21,7 @@ void Collider_SetPosition(void *, void *, u32);
 void Collider_Refresh(void *);
 
 void Player_SetDirectionalVelocity_08238300(void *, u32);
-void sub_08238238(void *);
+void Player_UpdateActionFacingSide(void *);
 void DirectionalEffect_PlaceSprite(void *, u32, void *);
 void SceneParticleBurst_CreateWithPause(void *, void *, void *, u32, u32, u32);
 static inline s32 scale(s32 v)
@@ -151,7 +151,7 @@ void Player_UpdateChargedSpinAttack(u8 *p)
             Collider_Refresh(p + 0xB8C);
             ((struct Player *)p)->facing =
                 ((0x10F - ((struct Player *)p)->statModifierContext.contactTimer) & 255) >> 5;
-            sub_08238238(p);
+            Player_UpdateActionFacingSide(p);
             Player_SetAnimationIndex(p, ActorVariant_GetTableValue(B(0x418), 0x25), 0x40);
             if (!(H(0x45A) & 15))
                 Player_PlayLocalSong(W(0x18), 0x204);

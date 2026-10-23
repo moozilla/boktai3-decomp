@@ -1,8 +1,6 @@
 #include "global.h"
 #include "actor_animation_controller.h"
 
-#define Actor_UpdateIdleWait sub_081E42C4
-
 // Provisional name: ActorPalette_BeginFade
 
 void AnimData_SelectPaletteBank(void *, s32);
@@ -3040,7 +3038,7 @@ s32 Mod(s32, s32);
 
 void AnimatedParticles_EmitBurst(void *, s32, s32, s32, s32, s32, s32, s32);
 
-void sub_080148CC(s32, s32, void *, s32, s32, s32, s32, s32, s32, s32, s32);
+void ParticleGroup_SpawnRadial(s32, s32, void *, s32, s32, s32, s32, s32, s32, s32, s32);
 
 // MATCHING_CONCESSION: register-pinning
 void Actor_UpdateBlinkBurstDisappearance(struct ActorAnimController *p)
@@ -3127,14 +3125,22 @@ void Actor_UpdateBlinkBurstDisappearance(struct ActorAnimController *p)
             AnimatedParticles_EmitBurst((u8 *)p + 0xdf8, 1, 512, 48, 8, 8, 8, 4);
             AnimatedParticles_EmitBurst((u8 *)p + 0xdf8, 1, 512, 48, 8, 8, 8, 4);
             AnimatedParticles_EmitBurst((u8 *)p + 0xdf8, 1, 512, 48, 8, 8, 8, 4);
-            sub_080148CC(1, 3, (u8 *)p + 0xdf8, 32, 60, duration, 3, duration, 5, 60, duration);
-            sub_080148CC(1, 3, (u8 *)p + 0xdf8, 64, 60, duration, 3, duration, 5, 60, duration);
-            sub_080148CC(1, 3, (u8 *)p + 0xdf8, 96, 60, duration, 3, duration, 5, 60, duration);
-            sub_080148CC(1, 3, (u8 *)p + 0xdf8, 128, 60, duration, 3, duration, 5, 60, duration);
-            sub_080148CC(1, 3, (u8 *)p + 0xdf8, 160, 60, duration, 3, duration, 5, 60, duration);
-            sub_080148CC(1, 3, (u8 *)p + 0xdf8, 192, 60, duration, 3, duration, 5, 60, duration);
-            sub_080148CC(1, 3, (u8 *)p + 0xdf8, 224, 60, duration, 3, duration, 5, 60, duration);
-            sub_080148CC(1, 3, (u8 *)p + 0xdf8, 256, 60, duration, 3, duration, 5, 60, duration);
+            ParticleGroup_SpawnRadial(1, 3, (u8 *)p + 0xdf8, 32, 60, duration, 3, duration, 5, 60,
+                                      duration);
+            ParticleGroup_SpawnRadial(1, 3, (u8 *)p + 0xdf8, 64, 60, duration, 3, duration, 5, 60,
+                                      duration);
+            ParticleGroup_SpawnRadial(1, 3, (u8 *)p + 0xdf8, 96, 60, duration, 3, duration, 5, 60,
+                                      duration);
+            ParticleGroup_SpawnRadial(1, 3, (u8 *)p + 0xdf8, 128, 60, duration, 3, duration, 5, 60,
+                                      duration);
+            ParticleGroup_SpawnRadial(1, 3, (u8 *)p + 0xdf8, 160, 60, duration, 3, duration, 5, 60,
+                                      duration);
+            ParticleGroup_SpawnRadial(1, 3, (u8 *)p + 0xdf8, 192, 60, duration, 3, duration, 5, 60,
+                                      duration);
+            ParticleGroup_SpawnRadial(1, 3, (u8 *)p + 0xdf8, 224, 60, duration, 3, duration, 5, 60,
+                                      duration);
+            ParticleGroup_SpawnRadial(1, 3, (u8 *)p + 0xdf8, 256, 60, duration, 3, duration, 5, 60,
+                                      duration);
             ActorShadow_Disable(p->p2);
             p->obj.flags |= 1;
             p->oldMode = p->mode;

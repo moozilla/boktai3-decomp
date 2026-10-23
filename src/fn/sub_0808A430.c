@@ -3,7 +3,7 @@
 // confidence=low: restarts saved control or advances behavior after callbacks complete.
 #include "scene_actor_control_phase.h"
 #include "engine.h"
-u8 sub_0812F3CC(struct SceneActorRegistryResetView *);
+u8 SceneActorReaction_BeginContactResponse(struct SceneActorRegistryResetView *);
 void SceneActorControl_RestartOrAdvance(struct SceneActorRegistryResetView *input)
 {
     struct SceneActorRegistryResetView *actor = input;
@@ -49,7 +49,7 @@ void SceneActorControl_RestartOrAdvance(struct SceneActorRegistryResetView *inpu
                     flags = (void *)((u8 *)control + offset);
                 }
             } else {
-                if (!sub_0812F3CC(actor))
+                if (!SceneActorReaction_BeginContactResponse(actor))
                     goto fieldCheck;
                 {
                     u32 offset = 0x628;

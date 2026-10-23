@@ -1,6 +1,5 @@
 #include "global.h"
 
-#define Vanargand_UpdateMode23Transition sub_081A8A0C
 struct Vanargand {
     u8 pad0[0xAA];
     u8 state, phase, ac, ad, nextState, finished, entered;

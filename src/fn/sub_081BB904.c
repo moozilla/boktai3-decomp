@@ -31,7 +31,6 @@ static inline u32 MaskHold(u32 value, u32 mask)
     asm("" : "+r"(mask));
     return mask & value;
 }
-#define SolarBank_UpdateTransferInput sub_081BB904
 void SolarBank_UpdateTransferInput(struct SolarBankPanel *panel)
 {
     s32 v;

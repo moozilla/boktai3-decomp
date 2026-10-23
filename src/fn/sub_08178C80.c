@@ -35,7 +35,6 @@ static inline void MinusOne(u8 *base, u32 offset)
     *p = -one;
 }
 // confidence=low: initializes the scene HUD and its script-configured panels.
-#define SceneHud_InitFromScript sub_08178C80
 u32 SceneHud_InitFromScript(u8 *s)
 {
     u32 zero, value;

@@ -13,7 +13,6 @@ static inline u8 Pending(u8 *context, u16 **out)
     return 0;
 }
 // confidence=low: waits for pursuit distance or timeout before restoring behavior 15.
-#define Vorn_UpdatePursuitWait sub_080ADB90
 void Vorn_UpdatePursuitWait(struct SceneActorRegistryResetView *input)
 {
     register struct SceneActorRegistryResetView *a asm("r4") = input;

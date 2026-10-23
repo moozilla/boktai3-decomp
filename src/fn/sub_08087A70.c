@@ -297,7 +297,6 @@ static inline u8 RetryTarget(struct SceneActorRegistryResetView *actor, u8 *grou
                           &((struct ChaseTarget *)actor->fieldDC)->position);
 }
 // confidence=low: recoil easing completes into a route or chase recovery state.
-#define Bat_UpdateKnockbackRecovery sub_08087A70
 void Bat_UpdateKnockbackRecovery(struct SceneActorRegistryResetView *actor, s32 frame)
 {
     struct RecoveryAnimation *anim = (void *)((u8 *)actor->drawable + 0x48);
@@ -408,5 +407,5 @@ failed:
     Callback_InvokeActor(actor, *(void **)(group + 0x224));
 }
 #else
-INCLUDE_ASM("asm/nonmatching", sub_08087A70);
+INCLUDE_ASM("asm/nonmatching", Bat_UpdateKnockbackRecovery);
 #endif

@@ -1,7 +1,6 @@
 #include "global.h"
 // MATCHING_CONCESSION: register-pinning
 // confidence=low: checks light, cooldown, and random volume before entering storm phase one.
-#define Weather_UpdateStormTrigger sub_08017A6C
 struct Weather {
     u8 pad[24];
     u32 timer;

@@ -46,7 +46,7 @@ void Sprite_Init(void *, void *, s32);
 void AnimData_SelectPaletteBank(void *, s32);
 void *ScriptProc_Start(u32, u32);
 void Anim_SetSequence(void *, void *, u32, u32, u32);
-void sub_08201784(void *);
+void ScriptCombatActor_InitializeColliders(void *);
 u32 ScriptCombatActor_TryProjectileAttack(u8 *);
 void ScriptCombatActor_UpdateDefeatEffect(void);
 void TerrainModifiers_RegisterCell(void *, s32, s32, s32, s32, s32);
@@ -158,7 +158,6 @@ static inline void ScriptActor_StepAnimation(u8 *p, void *sprite, struct ScriptA
     }
 }
 // confidence=low: parses actor script options and initializes display, collision and terrain state.
-#define ScriptCombatActor_InitializeFromScript sub_0820212C
 s32 ScriptCombatActor_InitializeFromScript(struct ScriptActor *p, void *parent)
 {
     void *resource;
@@ -274,7 +273,7 @@ s32 ScriptCombatActor_InitializeFromScript(struct ScriptActor *p, void *parent)
         asm("" : "+r"(offset));
         initialDead = (s16 *)((u8 *)p + offset);
         if (*initialDead == 0)
-            sub_08201784(p);
+            ScriptCombatActor_InitializeColliders(p);
         if (p->terrain && *initialDead == 0) {
             s32 cell = ScriptActor_CellIndex((struct ScriptActorVec *)(&p->position));
             TerrainModifiers_RegisterCell(p->cell, cell, 0, p->position.y >> 8, 0, 0x803);

@@ -28,7 +28,7 @@ static inline void SetControl(struct SceneActorRegistryResetView *actor, void *c
     actor->word104 = 0;
 }
 // confidence=low: timed movement recovery restores a route and saves a delayed control.
-u8 sub_0812F3CC(struct SceneActorRegistryResetView *);
+u8 SceneActorReaction_BeginContactResponse(struct SceneActorRegistryResetView *);
 void SceneActorAttachment_ReplaceResponseSlot(void *, u32, u32, u32);
 static inline void SaveControl(u8 *packet, void *control, u8 behavior)
 {
@@ -38,7 +38,6 @@ static inline void SaveControl(u8 *packet, void *control, u8 behavior)
     packet[9] = 0;
     packet[10] = behavior;
 }
-#define SceneActorReaction_UpdateRouteRecovery sub_081301C4
 void SceneActorReaction_UpdateRouteRecovery(struct SceneActorRegistryResetView *actor)
 {
     u8 *group = (u8 *)&actor->group;
@@ -48,7 +47,7 @@ void SceneActorReaction_UpdateRouteRecovery(struct SceneActorRegistryResetView *
     }
     if ((u8)Callback_InvokeActor(actor, actor->update270))
         return;
-    result = sub_0812F3CC(actor);
+    result = SceneActorReaction_BeginContactResponse(actor);
     if (result)
         return;
     if ((s32)actor->counter2AC > 60) {

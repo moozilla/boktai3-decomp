@@ -121,7 +121,6 @@ static inline void StepSequence(struct NidhoggrAnimatedSlot *owner)
     }
 }
 
-#define ScenePanelEffect_TickSpriteLifetime sub_0818F0FC
 void ScenePanelEffect_TickSpriteLifetime(struct NidhoggrAnimatedSlot *ownerArg)
 {
     struct NidhoggrAnimatedSlot *owner = ownerArg;

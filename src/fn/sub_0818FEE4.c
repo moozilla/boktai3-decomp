@@ -59,7 +59,6 @@ static inline void OffsetPointAdd(union SeekingVector *v, struct NidhoggrVector 
     v->coordinates.z = position->z + v->coordinates.z;
 }
 // confidence=low: steers an attack effect toward the player with two randomized planar components.
-#define Nidhoggr_UpdateSeekingAttackEffect sub_0818FEE4
 void Nidhoggr_UpdateSeekingAttackEffect(struct NidhoggrEffect *pArg)
 {
     register struct NidhoggrEffect *p asm("r6") = pArg;
@@ -264,5 +263,5 @@ proximity:
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_0818FEE4);
+INCLUDE_ASM("asm/nonmatching", Nidhoggr_UpdateSeekingAttackEffect);
 #endif

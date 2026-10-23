@@ -22,7 +22,7 @@ void Palette_SetBrightnessMode(int);
 int Weather_TestFlags(int, int);
 void Weather_SetRandomDuration(void *);
 void Weather_EnterPhase(void *, int);
-int sub_080177AC(void *, int, int, int);
+int Weather_SpawnTerrainParticles(void *, int, int, int);
 int Mod(int, int);
 void Sound_PlaySong(int);
 void ScreenTransition_SendCommand(int, int, int, int, int, int, int);
@@ -99,7 +99,7 @@ int Weather_ActiveStorm(struct Weather *p)
         } else
             gUnk_0200008C--;
     }
-    sub_080177AC(p, (randomValue() & 3) + 4, 1, 0);
+    Weather_SpawnTerrainParticles(p, (randomValue() & 3) + 4, 1, 0);
     p->bank = 1 - p->bank;
     p->timer++;
     return 0;

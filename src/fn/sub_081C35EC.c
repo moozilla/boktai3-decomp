@@ -57,14 +57,13 @@ static inline void ToScreen(struct Vec *screen, struct Vec *world)
     screen->z = screen->z - gUnk_03005418[2];
 }
 
-void sub_081C3B04(void);
+void ContactImpactEffect_UpdateShakingPosition(void);
 static inline void SetCallback(void (*callback)(void), void (**slot)(void))
 {
     *slot = callback;
 }
 
 // confidence=low: begins a stationary world-position effect with a timed callback.
-#define ContactImpactEffect_BeginTimedPosition sub_081C35EC
 void ContactImpactEffect_BeginTimedPosition(struct ContactImpactEffect *input, struct Vec *source,
                                             u32 time)
 {
@@ -81,7 +80,7 @@ void ContactImpactEffect_BeginTimedPosition(struct ContactImpactEffect *input, s
             FromScreen((struct Vec *)&effect->worldX, (struct Vec *)&effect->screenX, 0);
         effect->shakeThreshold = duration;
         *(u32 *)((u8 *)effect + 0x34) &= ~1;
-        SetCallback(sub_081C3B04, (void *)((u8 *)effect + 0xF4));
+        SetCallback(ContactImpactEffect_UpdateShakingPosition, (void *)((u8 *)effect + 0xF4));
         effect->shakeTimer = 0;
         effect->shakeFlag = 0;
     }

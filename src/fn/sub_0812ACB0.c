@@ -2,7 +2,6 @@
 #ifdef NONMATCHING
 // fuzzy: 80.7%
 // confidence=low: steers and accelerates a linked effect toward a target until expiry.
-#define LinkedEffect_FollowTarget sub_0812ACB0
 // Open: turn-branch sharing, vector addresses, and remaining allocation differences.
 // MATCHING_CONCESSION: register-pinning
 struct Vec {
@@ -261,5 +260,5 @@ void LinkedEffect_FollowTarget(struct Pool *poolArg, struct Effect *p)
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_0812ACB0);
+INCLUDE_ASM("asm/nonmatching", LinkedEffect_FollowTarget);
 #endif

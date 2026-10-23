@@ -29,11 +29,11 @@ static inline void SetControl(struct SceneActorRegistryResetView *actor, void *c
     actor->word104 = 0;
 }
 // confidence=low: advances a route probe and requests the contact-facing turn.
-u8 sub_0812F3CC(struct SceneActorRegistryResetView *);
+u8 SceneActorReaction_BeginContactResponse(struct SceneActorRegistryResetView *);
 s32 NavMesh_ConsumeProbeEvent(void *);
 u8 SceneActorBehavior_RequestDescriptorTurn(void *, void *, u32, u32, u32);
 u8 SceneActorBehavior_AccelerateTowardDescriptor(void *, void *, u32, u32, u32);
-u8 sub_0807AF94(void *);
+u8 SceneActorMovement_SelectRecoveryRoute(void *);
 static inline u32 FullFlags(struct SceneActorRegistryResetView *actor, u32 mask)
 {
     return actor->flags2D4 & mask;
@@ -83,7 +83,6 @@ static inline void SetBehavior(struct SceneActorRegistryResetView *actor, u32 be
     actor->counter2AC = counter;
     actor->field2B1 = 1;
 }
-#define SceneActorReaction_UpdateContactRoute sub_0812F5D4
 void SceneActorReaction_UpdateContactRoute(struct SceneActorRegistryResetView *actor)
 {
     u8 *group = (u8 *)&actor->group;
@@ -97,7 +96,7 @@ void SceneActorReaction_UpdateContactRoute(struct SceneActorRegistryResetView *a
     asm("" : "+r"(updateOffset));
     if ((u8)Callback_InvokeActor(actor, *(void **)((u8 *)actor + updateOffset)))
         return;
-    if (sub_0812F3CC(actor))
+    if (SceneActorReaction_BeginContactResponse(actor))
         return;
     result = Callback_InvokeActor(actor, *(void **)((u8 *)actor + 0x260));
     updateOffset += 0x64;
@@ -121,7 +120,7 @@ void SceneActorReaction_UpdateContactRoute(struct SceneActorRegistryResetView *a
         if (SceneActorBehavior_RequestDescriptorTurn(actor, *(void **)(group + 0x1fc), 32, 32,
                                                      result)) {
             if (!TestField((u16 *)(group + 0x40), 4)) {
-                if (sub_0807AF94(actor))
+                if (SceneActorMovement_SelectRecoveryRoute(actor))
                     return;
                 if (TestField((u16 *)(group + 0x40), 1)) {
                     u32 saved = ((((u8 *)actor)[0x3cd] + 5) & 7) << 5;

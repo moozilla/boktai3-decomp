@@ -10,7 +10,8 @@ struct Actor {
 extern u32 gUnk_03005308;
 extern const u16 gUnk_0203B400[];
 extern const s16 gUnk_086149C4[];
-void sub_08127590(void *, void *, u32, u32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+void SpriteProjectile_Create(void *, void *, u32, u32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
+                             s32, s32);
 void CallbackPool_SpawnHitParticles(void *);
 static inline s32 Scale(s32 x)
 {
@@ -42,18 +43,18 @@ void ActorGroup_EmitRemovalDebris(struct Actor *p)
         Polar(angle, vec, 10);
     }
     v.y = 64;
-    sub_08127590(&p->position, &v, 0x9385, 0x74C9, 1, 30, 2, 0, 490, 0, 0, 0, 0, 0, 0);
+    SpriteProjectile_Create(&p->position, &v, 0x9385, 0x74C9, 1, 30, 2, 0, 490, 0, 0, 0, 0, 0, 0);
     Polar(Rand() & 255, &v, 10);
     v.y = 34;
-    sub_08127590(&p->position, &v, 0x9385, 0x74C9, 1, 30, 2, 0, 490, 0, 0, 0, 0, 0, 0);
+    SpriteProjectile_Create(&p->position, &v, 0x9385, 0x74C9, 1, 30, 2, 0, 490, 0, 0, 0, 0, 0, 0);
     Polar(Rand() & 255, &v, 10);
     v.y = 34;
-    sub_08127590(&p->position, &v, 0x9385, 0x74C9, 1, 30, 2, 0, 490, 0, 1, 0, 0, 0, 0);
+    SpriteProjectile_Create(&p->position, &v, 0x9385, 0x74C9, 1, 30, 2, 0, 490, 0, 1, 0, 0, 0, 0);
     Polar(Rand() & 255, &v, 10);
     v.y = 34;
-    sub_08127590(&p->position, &v, 0x9385, 0x74C9, 1, 30, 2, 0, 490, 1, 0, 0, 0, 0, 0);
+    SpriteProjectile_Create(&p->position, &v, 0x9385, 0x74C9, 1, 30, 2, 0, 490, 1, 0, 0, 0, 0, 0);
     Polar(Rand() & 255, &v, 10);
     v.y = 34;
-    sub_08127590(&p->position, &v, 0x9385, 0x74C9, 1, 30, 2, 0, 490, 2, 0, 0, 0, 0, 0);
+    SpriteProjectile_Create(&p->position, &v, 0x9385, 0x74C9, 1, 30, 2, 0, 490, 2, 0, 0, 0, 0, 0);
     CallbackPool_SpawnHitParticles(p);
 }

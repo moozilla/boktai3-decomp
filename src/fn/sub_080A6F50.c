@@ -48,7 +48,7 @@ static inline void Select(struct SceneActorAnimationView *actor, u32 selection, 
 void TentacleBody_GetDirectionFrame(u8, u32 *, u32 *);
 void TentacleBody_ResetDirectionalAnimations(void *, s32);
 void TentacleBody_RefreshDirectionalAnimations(void *, s32);
-void sub_080A9DB0(void *, s32, s32);
+void TentacleActor_UpdateSegmentPositions(void *, s32, s32);
 
 void TentacleBody_UpdateAttackRecovery(struct SceneActorRegistryResetView *actor, s32 frame)
 {
@@ -61,7 +61,7 @@ void TentacleBody_UpdateAttackRecovery(struct SceneActorRegistryResetView *actor
     TentacleBody_GetDirectionFrame(actor->direction, &variant, &flags);
     Select((void *)actor, entry[0x44], variant, flags);
     TentacleBody_ResetDirectionalAnimations(actor->context, 18);
-    sub_080A9DB0(actor, 20, 25600);
+    TentacleActor_UpdateSegmentPositions(actor, 20, 25600);
     if (frame > 40) {
         TentacleBody_GetDirectionFrame(actor->direction, &variant, &flags);
         Select((void *)actor, entry[0x38], variant, flags);

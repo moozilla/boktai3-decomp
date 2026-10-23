@@ -38,7 +38,7 @@ extern const u16 gUnk_0203B400[];
 extern u32 gUnk_03005308;
 s32 Math_Atan2(s32, s32);
 void SceneMessages_SetPendingTrigger(void *, void *);
-void sub_0802EA90(void *);
+void SceneActorAnimation_UpdateWalkToPosition(void *);
 static inline s32 RandomPart(void)
 {
     gUnk_03005308 = (gUnk_03005308 + 1) & 1023;
@@ -55,7 +55,6 @@ static inline void ResetMotion(struct StateActor *actor, u32 behavior)
     actor->active = 1;
 }
 // confidence=low: consumes facing/position messages and an input-triggered random target.
-#define StateActor_ProcessDirectionMessages sub_081C6780
 void StateActor_ProcessDirectionMessages(struct StateActor *actor)
 {
     struct Receiver *receiver = &actor->receiver;
@@ -88,12 +87,12 @@ void StateActor_ProcessDirectionMessages(struct StateActor *actor)
         actor->angle = Math_Atan2(target->x - actor->position.x, target->z - actor->position.z);
         ResetMotion(actor, 2);
         actor->kind = 3;
-        actor->update = sub_0802EA90;
+        actor->update = SceneActorAnimation_UpdateWalkToPosition;
         actor->counter = 0;
         actor->pending = 1;
         actor->flags18 = 0;
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatching", sub_081C6780);
+INCLUDE_ASM("asm/nonmatching", StateActor_ProcessDirectionMessages);
 #endif

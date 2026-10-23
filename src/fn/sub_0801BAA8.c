@@ -22,7 +22,7 @@ void Sound_PlaySong(int);
 void sub_08017044(int, int, int, int, void *, void *, int, void *);
 void PlayerCue_Motion7Front(void *, int, int);
 void ScreenTransition_SendCommand(int, int, int, int, int, int, int);
-void sub_080148CC(int, int, void *, int, int, int, int, int, int, int, int);
+void ParticleGroup_SpawnRadial(int, int, void *, int, int, int, int, int, int, int, int);
 void ResultMenu_SetPhase(void *, void (*)(void));
 void Transformation_Finish(void);
 void Transformation_Reveal(u8 *p)
@@ -70,7 +70,8 @@ void Transformation_Reveal(u8 *p)
             angle = 0;
             i = 2;
             do {
-                sub_080148CC(4, 0x218, origin, angle, spacing, eight, eight, eight, 1, 12, eight);
+                ParticleGroup_SpawnRadial(4, 0x218, origin, angle, spacing, eight, eight, eight, 1,
+                                          12, eight);
                 angle += 88;
                 i--;
             } while (i >= 0);

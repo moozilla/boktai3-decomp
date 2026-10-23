@@ -14,8 +14,8 @@
 struct SceneActorPlacementView;
 void SceneActorPlacement_PlayVariantEventSound(struct SceneActorPlacementView *, u32);
 u32 ActorMode_SelectOddStateVariant(struct SceneActorRegistryResetView *);
-void sub_08014634(u32, u32, struct SceneExtent *, struct SceneExtent *, struct SceneExtent *, u32,
-                  u32);
+void ParticleGroup_SpawnBouncing(u32, u32, struct SceneExtent *, struct SceneExtent *,
+                                 struct SceneExtent *, u32, u32);
 
 struct GolemSlideBody {
     u8 unknown0[9];
@@ -102,8 +102,8 @@ void Golem_UpdateSlideImpact(struct SceneActorRegistryResetView *actor, u32 fram
             extent.z = (NextRandom() & 3) + 15;
         }
         count = (NextRandom() & 3) + 4;
-        sub_08014634(count, ActorMode_SelectOddStateVariant(actor), (void *)&body->position,
-                     &velocity, &extent, 45, 31);
+        ParticleGroup_SpawnBouncing(count, ActorMode_SelectOddStateVariant(actor),
+                                    (void *)&body->position, &velocity, &extent, 45, 31);
         SceneActorPlacement_PlayVariantEventSound((void *)actor, 5);
         if (*(u16 *)(context + 0x634)) {
             actor->field2B0 = 1;

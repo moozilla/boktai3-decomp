@@ -2,7 +2,6 @@
 #ifdef NONMATCHING
 // fuzzy: 72.9%
 // Remaining differences: random-source lifetimes, sprite pointers and inlined sequence allocation.
-#define Ratatosk_SpawnAnimatedParticle sub_081FC26C
 #include "contact_swarm.h"
 struct Particle {
     u32 age;
@@ -245,5 +244,5 @@ s32 Ratatosk_SpawnAnimatedParticle(struct ParticleConfig *config, struct Contact
 }
 
 #else
-INCLUDE_ASM("asm/nonmatching", sub_081FC26C);
+INCLUDE_ASM("asm/nonmatching", Ratatosk_SpawnAnimatedParticle);
 #endif

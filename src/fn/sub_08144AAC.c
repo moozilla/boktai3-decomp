@@ -25,7 +25,6 @@ static inline void SetByte(u8 *a, u32 value)
     *a = value;
 }
 // confidence=low: refreshes the barrier through the resource recovery phases.
-#define Player_UpdateBarrierRecovery sub_08144AAC
 void Player_UpdateBarrierRecovery(u8 *p)
 {
     if (Player_ConsumeStateEntry(p)) {

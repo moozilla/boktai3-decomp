@@ -99,7 +99,7 @@ void Anim_SetDurationScale(void *, u32);
 void Anim_SetFrameDurationScale(void *, u32);
 void TentacleActor_SelectWanderRoute(void *);
 void TentacleActor_AdvanceMotionPhase(void *, s32);
-void sub_080A9DB0(void *, s32, s32);
+void TentacleActor_UpdateSegmentPositions(void *, s32, s32);
 void TentacleActor_UpdateOscillation(void *, s32, s32);
 static inline u8 Approach(struct SceneActorRegistryResetView *actor, struct SavedMotion *saved,
                           u8 *speedp)
@@ -192,7 +192,7 @@ void TentacleBody_ReturnToCellCenter(struct SceneActorRegistryResetView *actor)
         motion->x += Div(target.x, 10);
         actor->motion.z += Div(target.z, 10);
     }
-    sub_080A9DB0(actor, 12, 0xa410);
+    TentacleActor_UpdateSegmentPositions(actor, 12, 0xa410);
     if ((difference < 0 ? -difference : difference) <= 7) {
         if (*(u16 *)(body + 0x87a) == index)
             State(actor);

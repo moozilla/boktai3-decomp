@@ -40,10 +40,10 @@ void Projectile_SetSpriteParameters(void *, u32, u32, u32);
 void Projectile_SetCollisionParameters(void *, s32, u32, s32, s32, s32);
 void Projectile_SetBehaviorMode(void *, u16);
 void Projectile_SpawnAtPosition(void *, void *);
-void sub_08127590(void *, void *, u32, u32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+void SpriteProjectile_Create(void *, void *, u32, u32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
+                             s32, s32);
 void Sound_PlaySong(u32);
 
-#define OrbitEffect_FireVolley sub_081FD7EC
 u32 OrbitEffect_FireVolley(struct OrbitEffectState *p)
 {
     if (p->wide == 0)
@@ -132,8 +132,8 @@ u32 OrbitEffect_FireVolley(struct OrbitEffectState *p)
                 pos = *(struct OrbitPacked *)&p->position;
                 pos.y += 0x40;
                 vel.y = 0x36;
-                sub_08127590(&pos, &vel, 0xB07C, 0x99CB, gUnk_08613F88[r], 0x1e, 2, 0,
-                             gUnk_08613F98[r] + 0x26b, 0, 0, p->a22, p->a24, 0, 0);
+                SpriteProjectile_Create(&pos, &vel, 0xB07C, 0x99CB, gUnk_08613F88[r], 0x1e, 2, 0,
+                                        gUnk_08613F98[r] + 0x26b, 0, 0, p->a22, p->a24, 0, 0);
                 if (p->count == 5)
                     Sound_PlaySong(0x575);
             }

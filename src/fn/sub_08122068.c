@@ -35,7 +35,7 @@ void Sprite_Remove(void *);
 void Shadow_Destroy(void *);
 void Collider_SetPosition(void *, void *, u32);
 s32 Collider_Refresh(void *);
-void sub_08014634(u32, u32, void *, void *, void *, u32, u32);
+void ParticleGroup_SpawnBouncing(u32, u32, void *, void *, void *, u32, u32);
 
 static inline s32 cellIndex(struct SceneVec *pos)
 {
@@ -114,7 +114,7 @@ void SpriteEffect_UpdateFallingShard(struct SpriteEffectPool *manager, struct Sp
             high.y = (table[next] & small) + 3;
             high.z = 24;
         }
-        sub_08014634(6, 3, &p->position, &low, &high, 32, 31);
+        ParticleGroup_SpawnBouncing(6, 3, &p->position, &low, &high, 32, 31);
     } else {
         Collider_SetPosition(p->collider, &p->position, 0);
         Collider_Refresh(p->collider);

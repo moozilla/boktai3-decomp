@@ -35,7 +35,7 @@ void Sound_PlaySong(u32);
 s32 Callback_InvokeActor(void *, void *);
 void ActionState_Reset(u8 *);
 void ActionState_SetState(u8 *, u32);
-void sub_0819C8F8(void *, u32, u32);
+void Hresvelgr_SetCosineScaledVelocity(void *, u32, u32);
 void EffectPool_CreateEntry(void *, u32, u32, u32, u32);
 static inline void SetVector(struct BurstVector *v, s32 x, s32 y, s32 z)
 {
@@ -92,7 +92,7 @@ void Hresvelgr_UpdateGroundSlam(struct HresvelgrDive *p)
                 Sound_PlaySong(0x3E2);
                 (*(u32 *)(action + 4))++;
             }
-            sub_0819C8F8(p, 0x10, *(u32 *)(action + 4) << 2);
+            Hresvelgr_SetCosineScaledVelocity(p, 0x10, *(u32 *)(action + 4) << 2);
             if (p->landed) {
                 s32 x = p->position.x;
                 s32 z = p->position.z;
