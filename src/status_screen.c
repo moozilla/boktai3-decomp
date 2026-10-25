@@ -102,7 +102,7 @@ void NumericDisplay_DrawStatusValues(struct StatusScreen *unused)
 #ifdef NONMATCHING
 // fuzzy: 65.9%
 // scope shape 54 (differences once low registers are set aside)
-void sub_0800E5B8(struct StatusScreen *unused)
+void StatusScreen_DrawClock(struct StatusScreen *unused)
 {
     int digits[2];
     s16 *dst;
@@ -185,7 +185,7 @@ void sub_0800E5B8(struct StatusScreen *unused)
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatching", sub_0800E5B8);
+INCLUDE_ASM("asm/nonmatching", StatusScreen_DrawClock);
 #endif
 
 void StatusScreen_RefreshDirtyDisplays(struct StatusScreen *s)
@@ -197,7 +197,7 @@ void StatusScreen_RefreshDirtyDisplays(struct StatusScreen *s)
     if (s->dirty & 2)
         NumericDisplay_DrawStatusValues(s);
     if (s->dirty & 4)
-        sub_0800E5B8(s);
+        StatusScreen_DrawClock(s);
     s->dirty = 0;
 }
 
