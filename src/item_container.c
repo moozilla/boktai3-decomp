@@ -279,7 +279,7 @@ void Trigger_UpdateShake(struct Trigger *p)
 #ifdef NONMATCHING
 // fuzzy: 32.5%
 // scope shape 58 (differences once low registers are set aside)
-void sub_080070D0(struct TriggerManager *manager, struct Trigger *p)
+void Trigger_UpdateProximity(struct TriggerManager *manager, struct Trigger *p)
 {
     struct SceneVec box, pos;
     struct SceneVec *out = &box;
@@ -349,7 +349,7 @@ void sub_080070D0(struct TriggerManager *manager, struct Trigger *p)
     p->armed = armed;
 }
 #else
-INCLUDE_ASM("asm/nonmatching", sub_080070D0);
+INCLUDE_ASM("asm/nonmatching", Trigger_UpdateProximity);
 #endif
 
 s32 Trigger_TryOpenNearby(struct TriggerOpener *actor)
@@ -409,7 +409,7 @@ void Trigger_UpdateFalling(struct TriggerManager *manager, struct Trigger *p)
         if (step > 32)
             step = 32;
         position->y -= step;
-        sub_080070D0(manager, p);
+        Trigger_UpdateProximity(manager, p);
         p->timer++;
     } else {
         p->position->y = height + 1;
@@ -433,7 +433,7 @@ void Trigger_UpdateLanding(struct TriggerManager *manager, struct Trigger *p)
         return;
     }
     Trigger_UpdateShake(p);
-    sub_080070D0(manager, p);
+    Trigger_UpdateProximity(manager, p);
     p->timer++;
 }
 
@@ -519,7 +519,7 @@ void Trigger_UpdateGrounded(struct TriggerManager *manager, struct Trigger *p)
                 p->timer = 900;
         }
         Trigger_UpdateShake(p);
-        sub_080070D0(manager, p);
+        Trigger_UpdateProximity(manager, p);
         p->timer++;
     }
 }
@@ -529,7 +529,7 @@ void Trigger_UpdateDropTimer(struct TriggerManager *a, struct Trigger *b)
     if (Sprite_BlinkUntilExpired(b->sprite, b->timer, 0x2d, 0x5a))
         b->flags |= 1;
     else
-        sub_080070D0(a, b);
+        Trigger_UpdateProximity(a, b);
     b->timer++;
 }
 
