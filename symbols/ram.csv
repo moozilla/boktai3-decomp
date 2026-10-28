@@ -231,10 +231,10 @@ addr,name,size,kind,decl,header,confidence,notes
 02000608,gForgingBook,4,object,extern u32 gForgingBook;,include/ram.h,low,forging book task (ForgingBook_*)
 0200060C,gSaveSignature,4,object,extern u32 gSaveSignature;,include/ram.h,low,signature word of the main save state
 02000610,gScriptVm,70,object,extern struct ScriptVm gScriptVm;,include/script_virtual_machine.h,low,script virtual machine state
-02000700,gUnk_02000700,4,object,,,,
-02000704,gUnk_02000704,4,object,,,,
-02000708,gUnk_02000708,4,object,,,,
-0200070C,gUnk_0200070C,4,object,,,,
+02000700,gScriptLocals,4,object,extern u8 *gScriptLocals;,include/game_state.h,low,"local-variable region of the script VM (0x400 bytes, not backed up)"
+02000704,gScriptVariablesBackup,4,object,extern u8 *gScriptVariablesBackup;,include/game_state.h,low,backup copy of the shared script-variable region
+02000708,gScriptVariables,4,object,extern u8 *gScriptVariables;,include/game_state.h,low,active shared script-variable region (0x400 bytes)
+0200070C,gGameStateBackup,4,object,extern u8 *gGameStateBackup;,include/game_state.h,low,backup of gGameState (0x89C bytes)
 02000710,gGameState,4,object,extern struct GameState *gGameState;,include/game_state.h,low,
 02000714,gHeap,10,object,extern struct HeapBlock gHeap;,include/engine.h,low,"heap header block (Heap_Initialize, Heap_Alloc)"
 0201F400,gHeapEndGuard,4,object,extern u32 gHeapEndGuard;,include/ram.h,low,heap end guard word (0x516B92EE)
