@@ -156,8 +156,8 @@ addr,name,size,kind,decl,header,confidence,notes
 02000420,gScreenDelayParameters,8,object,extern struct ScreenDelayParameters gScreenDelayParameters;,include/ram.h,low,
 02000428,gScriptCommandTable,C,object,extern struct ScriptCommandTable gScriptCommandTable;,include/ram.h,low,
 02000438,gScriptProcedureTable,10,object,extern struct ScriptProcedureTable gScriptProcedureTable;,include/script_virtual_machine.h,low,
-02000448,gUnk_02000448,10,object,,,,
-02000458,gUnk_02000458,4,object,,,,
+02000448,gScriptSections,10,object,extern u8 *gScriptSections[4];,include/script_virtual_machine.h,low,section base pointers resolved from the loaded script header
+02000458,gScriptNativeCommandTables,4,object,extern struct ScriptCommandTable *gScriptNativeCommandTables;,include/script_virtual_machine.h,low,head of the registered native script command tables
 02000468,gPaletteController,4,object,extern struct PaletteController *gPaletteController;,include/palette_controller.h,low,
 0200046C,gFallingObjectManager,4,object,extern struct FallingObjectManager *gFallingObjectManager;,include/falling_objects.h,low,
 02000470,gShadowRegistry,4,object,extern u32 gShadowRegistry;,include/ram.h,low,shadow registry task (ShadowRegistry_*)
@@ -230,7 +230,7 @@ addr,name,size,kind,decl,header,confidence,notes
 02000604,gEnemyParticlePool,4,object,extern u32 gEnemyParticlePool;,include/ram.h,low,enemy particle pool (EnemyParticle_*)
 02000608,gForgingBook,4,object,extern u32 gForgingBook;,include/ram.h,low,forging book task (ForgingBook_*)
 0200060C,gSaveSignature,4,object,extern u32 gSaveSignature;,include/ram.h,low,signature word of the main save state
-02000610,gUnk_02000610,70,object,,,,
+02000610,gScriptVm,70,object,extern struct ScriptVm gScriptVm;,include/script_virtual_machine.h,low,script virtual machine state
 02000700,gUnk_02000700,4,object,,,,
 02000704,gUnk_02000704,4,object,,,,
 02000708,gUnk_02000708,4,object,,,,
