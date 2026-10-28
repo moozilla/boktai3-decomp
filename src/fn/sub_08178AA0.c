@@ -2,14 +2,13 @@
 #include "scene_hud_display.h"
 
 #define gSceneHudOwnerSource gUnk_020004B4
-#define gPartyActors         gUnk_02000580
 struct SceneHudOwnerSource {
     u8 unknown0[0x18];
     s16 index;
 };
 extern struct SceneHudOwnerSource *gSceneHudOwnerSource;
-extern struct Player *gPartyActors[];
 #include "ram.h"
+#include "player.h"
 #define gSceneHud (*(struct SceneHudState **)&gFieldHud)
 
 void Hud_LoadLayoutResources(struct SceneHudState *);
@@ -35,7 +34,7 @@ s32 SceneHud_InitializeOwner(struct SceneHudState *s)
     *(u16 *)((u8 *)s + offset) = 0;
     {
         u8 idx = s->actionOwnerIndex;
-        owner = gPartyActors[idx];
+        owner = gPlayers[idx];
     }
     s->actionOwner = owner;
     Hud_LoadLayoutResources(s);

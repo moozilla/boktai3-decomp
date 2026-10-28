@@ -10,12 +10,12 @@ struct Armor {
 struct ArmorProjectileOffset {
     u16 x, y, z, pad;
 };
-extern u8 *gUnk_02000580;
+extern u8 *gPlayers;
 extern const struct ArmorProjectileOffset gUnk_0824EFDC[];
 void ActorEffect_Spawn(u16 *, void *, s32, s32, s32, s32, s32, s32, s32, s32);
 void Armor_SpawnPairedProjectiles(struct Armor *p)
 {
-    u8 *owner = gUnk_02000580;
+    u8 *owner = gPlayers;
     s32 direction = p->direction >> 6;
     s32 i = 0;
     u16 pos[3];

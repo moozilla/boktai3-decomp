@@ -1,5 +1,4 @@
 #define gSceneContactFlags gEngineFlags
-#define gSwitchPlayer      gUnk_02000580
 #include "global.h"
 #include "engine.h"
 struct FloorSwitch {
@@ -40,7 +39,7 @@ struct FloorSwitchPlayer {
     u8 pad0[0x418];
     u8 state;
 };
-extern struct FloorSwitchPlayer *gUnk_02000580;
+extern struct FloorSwitchPlayer *gPlayers;
 struct FloorSwitchObjectList *SceneBody_GetRegistry(void);
 void FloorSwitch_SetOccupant(struct FloorSwitch *, u32);
 void FloorSwitch_Release(struct FloorSwitch *);
@@ -62,7 +61,7 @@ void FloorSwitch_UpdateOccupancy(struct FloorSwitch *p)
         if (o->flags & 2)
             continue;
         if (!(gEngineFlags & 0x800) && !o->kind) {
-            if (!gUnk_02000580 || gUnk_02000580->state == 3)
+            if (!gPlayers || gPlayers->state == 3)
                 continue;
         }
         {

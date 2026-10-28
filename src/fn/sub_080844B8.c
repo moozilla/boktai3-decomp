@@ -2,8 +2,8 @@
 
 #include "scene_actor_control_helpers.h"
 #include "engine.h"
+#include "player.h"
 extern const s16 gUnk_086149C4[];
-extern u8 *gUnk_02000580[];
 s32 Math_Atan2(s32, s32);
 s32 Callback_InvokeActor(void *, void *);
 void CpuSet(const void *, void *, u32);
@@ -87,7 +87,7 @@ void sub_080844B8(struct SceneActorRegistryResetView *actor)
             u32 angle;
             struct ContactPosition target;
             angle = (u8)Rand();
-            target = *(struct ContactPosition *)(gUnk_02000580[0] + 0x30);
+            target = *(struct ContactPosition *)(((u8 **)gPlayers)[0] + 0x30);
             target.x += Shift(gUnk_086149C4[angle], 3);
             target.z += Shift(gUnk_086149C4[(angle + 64) & 255], 3);
             SceneActorControl_InitPositionCurveEndpoints(actor, &target);
@@ -105,7 +105,7 @@ void sub_080844B8(struct SceneActorRegistryResetView *actor)
         *(u16 *)(body + 0x3E8) = timer;
         if ((timer << 16) == 0) {
             SceneActorControl_StartPositionCurve(
-                actor, (struct ContactPosition *)(gUnk_02000580[0] + 0x30));
+                actor, (struct ContactPosition *)(((u8 **)gPlayers)[0] + 0x30));
             {
                 u32 mask = 8;
                 u32 *flags = (u32 *)(body + 0x3D4);
@@ -120,7 +120,7 @@ void sub_080844B8(struct SceneActorRegistryResetView *actor)
                 struct ContactPosition target;
                 u32 angle;
                 angle = (u8)Rand();
-                target = *(struct ContactPosition *)(gUnk_02000580[0] + 0x30);
+                target = *(struct ContactPosition *)(((u8 **)gPlayers)[0] + 0x30);
                 target.x += Shift(gUnk_086149C4[angle], 3);
                 target.z += Shift(gUnk_086149C4[(angle + 64) & 255], 3);
                 SceneActorControl_InitPositionCurveEndpoints(actor, &target);

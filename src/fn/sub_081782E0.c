@@ -2,8 +2,8 @@
 #include "scene_hud_display.h"
 #include "engine.h"
 #include "ram.h"
+#include "player.h"
 #define gSceneHud (*(struct SceneHudState **)&gFieldHud)
-extern struct Player *gUnk_02000580[];
 void SceneHud_RebuildPrimaryOptions(struct SceneHudState *);
 void PauseMenu_RefreshEquipmentSlotIcons(struct SceneHudState *);
 void sub_08168850(struct SceneHudState *);
@@ -15,7 +15,7 @@ void Hud_RefreshActivePanel(struct SceneHudState *);
 void SceneHud_RefreshControls(void)
 {
     if (gSceneHud) {
-        struct Player *owner = gUnk_02000580[0];
+        struct Player *owner = gPlayers[0];
         gSceneHud->actionOwner = owner;
         if (gSceneHud->actionOwner) {
             SceneHud_RebuildPrimaryOptions(gSceneHud);

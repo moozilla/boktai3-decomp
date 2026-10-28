@@ -25,7 +25,7 @@ struct Target {
     u8 pad[0x94];
     s16 current, maximum;
 };
-extern struct Actor *gUnk_02000580;
+extern struct Actor *gPlayers;
 extern u32 gRandomIndex;
 extern u16 gRandomTable[];
 void Hud_RegisterTimer(u16 *);
@@ -78,7 +78,7 @@ void WirelessGameMenu_UpdateActiveRound(struct P *input)
                 view->timer;
             })),
             60) == 0) {
-        struct Actor *actor = gUnk_02000580;
+        struct Actor *actor = gPlayers;
         struct Target *target = SceneActors_GetBySlot(0);
         int a, b;
         struct Entry *e;

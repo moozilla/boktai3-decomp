@@ -75,5 +75,5 @@ struct AreaEffectLinkState {
     u32 positionScript; /* 0x2E0 */
 };
 extern struct AreaEffectLinkState *gUnk_020004B4;
-extern struct AreaEffectPlayer *gUnk_02000580[4];
+extern struct AreaEffectPlayer *gPlayers[4];
 #endif

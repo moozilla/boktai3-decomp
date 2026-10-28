@@ -9,7 +9,7 @@
 #include "scene_actor_reset.h"
 #include "engine.h"
 #include "ram.h"
-extern u8 *gUnk_02000580;
+extern u8 *gPlayers;
 void ActorShadow_Disable(void *);
 void Ghost_TickVisibilityTransition(void *);
 void ActorTick_DecrementCounterAA(void *);
@@ -73,7 +73,7 @@ done:
 }
 static inline u8 PlayerMode(void)
 {
-    u8 *p = gUnk_02000580;
+    u8 *p = gPlayers;
     if (p) {
         u32 result = 0;
         if (*(u16 *)(p + 0x538) && *(u16 *)(p + 0x534) == 4)
@@ -145,7 +145,7 @@ u32 Ghost_UpdateVisibility(struct SceneActorRegistryResetView *a)
             else {
                 if (gActionFreezeTimer > 0)
                     goto hide;
-                if (gUnk_02000580 && PlayerFlag_1(gUnk_02000580))
+                if (gPlayers && PlayerFlag_1(gPlayers))
                     goto hide;
                 mode = GlobalMode();
             }

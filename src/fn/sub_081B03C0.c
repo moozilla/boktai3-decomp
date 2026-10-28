@@ -36,7 +36,7 @@ struct CapturePlayer {
     u8 pad0[0x20];
     u32 flags;
 };
-extern struct CapturePlayer *gUnk_02000580;
+extern struct CapturePlayer *gPlayers;
 void MotionTrack_Initialize(void *, void *, void *, s32, s32);
 void MotionTrack_Update(void *);
 void Player_BeginPositionRequest(void *, void *, s32, s32, s32, s32, s32, s32, s32);
@@ -202,12 +202,12 @@ void PairedSceneActor_UpdatePlayerCapture(struct PairOwner *owner, struct PairHa
             }
             copyPosition(&position, &half->position);
             if (half->mode == 0) {
-                if (!(gUnk_02000580->flags & 0x40000))
-                    Player_BeginPositionRequest(gUnk_02000580, &position, 0, 0, 1, 0, 0, 0, 1);
+                if (!(gPlayers->flags & 0x40000))
+                    Player_BeginPositionRequest(gPlayers, &position, 0, 0, 1, 0, 0, 0, 1);
                 else
                     goto abortCapture;
-            } else if (!(gUnk_02000580->flags & 0x40000))
-                Player_BeginPositionRequest(gUnk_02000580, &position, 0, 0, 0, 0, 0, 0, 2);
+            } else if (!(gPlayers->flags & 0x40000))
+                Player_BeginPositionRequest(gPlayers, &position, 0, 0, 0, 0, 0, 0, 2);
             else
                 goto abortCapture;
             goto advanceTrack;
@@ -231,7 +231,7 @@ void PairedSceneActor_UpdatePlayerCapture(struct PairOwner *owner, struct PairHa
             break;
 
         case 2:
-            Player_ApplyPositionRequest(gUnk_02000580, &half->position, 80, 32, 128, 0, 0, 0);
+            Player_ApplyPositionRequest(gPlayers, &half->position, 80, 32, 128, 0, 0, 0);
             Anim_SetSequence(&half->sequence, owner->resource, 9, (u8)half->mode, 0);
             StepSequence(half);
             setPhase(half, 3);

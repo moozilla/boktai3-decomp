@@ -1,8 +1,8 @@
 #include "background_flash.h"
-extern void *gUnk_02000580;
+extern void *gPlayers;
 void PlayerContact_ApplySyntheticContact(void *, void *, u32, u32, u32, u32);
 void BackgroundFlash_EmitEffect(void *source)
 {
-    if (gUnk_02000580)
-        PlayerContact_ApplySyntheticContact(gUnk_02000580, source, 0, 0, 0, 0x1000);
+    if (gPlayers)
+        PlayerContact_ApplySyntheticContact(gPlayers, source, 0, 0, 0, 0x1000);
 }

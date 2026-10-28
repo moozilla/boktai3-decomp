@@ -5,11 +5,11 @@ struct S {
     u8 pd[2];
     u16 h;
 };
-extern struct S *gUnk_02000580;
+extern struct S *gPlayers;
 void ControlPanel_ClearPlayerInputHistory(void)
 {
     s32 i;
     for (i = 0; i <= 0x1f; i++)
-        gUnk_02000580->b[i] = 0;
-    gUnk_02000580->h = 0;
+        gPlayers->b[i] = 0;
+    gPlayers->h = 0;
 }

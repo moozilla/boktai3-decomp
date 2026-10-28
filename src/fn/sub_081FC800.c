@@ -1,4 +1,3 @@
-#define gPlayer gUnk_02000580
 #include "global.h"
 #include "ram.h"
 struct SceneProjectileState {
@@ -23,7 +22,7 @@ struct ProjectilePoolState {
     u8 pad00[0x1C];
     u32 contactFlag;
 };
-extern u8 *gPlayer;
+extern u8 *gPlayers;
 s32 Player_StartForcedStun(u8 *, s32);
 void Sound_PlaySong(u32);
 void SceneProjectile_RespondToContact(void *unused, struct ProjectileContact *contact,
@@ -33,8 +32,8 @@ void SceneProjectile_RespondToContact(void *unused, struct ProjectileContact *co
     if (p->state.mode == 1 && contact->kind == 1)
         ((struct ProjectilePoolState *)gSceneProjectilePool)->contactFlag = 1;
     if (p->state.mode == 0) {
-        if (gPlayer[0x457] != 26 && *(u16 *)(gPlayer + 0x4D8) == 0) {
-            if (Player_StartForcedStun(gPlayer, 90) == 1)
+        if (gPlayers[0x457] != 26 && *(u16 *)(gPlayers + 0x4D8) == 0) {
+            if (Player_StartForcedStun(gPlayers, 90) == 1)
                 Sound_PlaySong(1400);
         }
     }

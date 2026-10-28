@@ -4,7 +4,7 @@ struct TradeMenu {
     u32 timer;
     u8 state, entered;
 };
-extern void *gUnk_02000580;
+extern void *gPlayers;
 void PlayerCue_ReleaseControl(void *);
 void WirelessGameMenu_UpdateStartupDelay(struct TradeMenu *p)
 {
@@ -17,7 +17,7 @@ void WirelessGameMenu_UpdateStartupDelay(struct TradeMenu *p)
         *state = two;
         p->entered = 1;
         p->timer = zero;
-        PlayerCue_ReleaseControl(gUnk_02000580);
+        PlayerCue_ReleaseControl(gPlayers);
     }
     p->timer++;
 }

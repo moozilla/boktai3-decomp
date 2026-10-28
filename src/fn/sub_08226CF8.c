@@ -30,7 +30,7 @@ struct CameraState {
     s16 facing;
 };
 extern struct LinkState *gUnk_020004B4;
-extern struct Player *gUnk_02000580[4];
+extern struct Player *gPlayers[4];
 extern struct CameraState gUnk_030042A0;
 s32 Div(s32, s32);
 
@@ -50,7 +50,7 @@ void sub_08226CF8(struct Camera2 *camera)
                 {
                     s16 index;
                     if (link && (index = link->player) >= 0) {
-                        struct Player **table = gUnk_02000580;
+                        struct Player **table = gPlayers;
                         struct Player **p = table + index;
                         if (*p) {
                             camera->pos.x = (*p)->x;

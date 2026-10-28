@@ -3,13 +3,13 @@ struct S {
     u8 f[0x1c];
     s32 a;
 };
-extern struct S *gUnk_02000580;
+extern struct S *gPlayers;
 u32 PlayerCue_IsStateFour(void)
 {
     u32 r;
-    if (!gUnk_02000580)
+    if (!gPlayers)
         goto z;
-    if (gUnk_02000580->a == 4)
+    if (gPlayers->a == 4)
         goto o;
 z:
     r = 0;

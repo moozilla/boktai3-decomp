@@ -30,7 +30,7 @@ struct Map {
     u8 pad8[28];
     u16 rows[1];
 };
-extern struct Camera *gUnk_02000580;
+extern struct Camera *gPlayers;
 #define RANDOM_TABLE ((u16 *)0x0203B400)
 u32 Weather_TestFlags(u32, u32);
 u8 *TerrainModifiers_FindCellOverride(s32, s32);
@@ -97,7 +97,7 @@ static inline void SetPoint(struct Part *out, struct Part *sample, struct Camera
 }
 s32 Weather_SpawnTerrainParticles(struct Weather *p, s32 count, s32 delay, s32 delayRange)
 {
-    struct Camera *camera = gUnk_02000580;
+    struct Camera *camera = gPlayers;
     s32 i;
     u16 *timer;
     u32 remaining;

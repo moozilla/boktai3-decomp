@@ -11,7 +11,7 @@ struct Obj {
     u16 frac;
 };
 extern u8 *gGameState;
-extern u8 *gUnk_02000580;
+extern u8 *gPlayers;
 extern u32 gEngineFlags;
 extern u16 gUnk_03005260;
 void Solar_SaveExposureTimestamp(void);
@@ -29,11 +29,11 @@ static inline u32 Test(u32 *p, u32 mask)
 
 void sub_0822C598(struct Obj *obj)
 {
-    if (gUnk_02000580 == NULL)
+    if (gPlayers == NULL)
         return;
     if (gEngineFlags & 0x1800)
         return;
-    if ((gEngineFlags & 0x200) || *(s32 *)(gUnk_02000580 + 0x1c) == 2) {
+    if ((gEngineFlags & 0x200) || *(s32 *)(gPlayers + 0x1c) == 2) {
         s32 *p = &GS32(0x504);
         if (*p <= 29999) {
             if (GS16(0x874) > 0 && !(obj->frame & 0x3f)) {
@@ -64,7 +64,7 @@ void sub_0822C598(struct Obj *obj)
                 }
                 if (GS32(0x77C) <= 9998) {
                     u32 q;
-                    if (gUnk_02000580 != NULL && Test((u32 *)(gUnk_02000580 + 0x444), 0x80000))
+                    if (gPlayers != NULL && Test((u32 *)(gPlayers + 0x444), 0x80000))
                         obj->frac += ((GS16(0x876) >> 1) + 5) * 2;
                     else
                         obj->frac += (GS16(0x876) >> 1) + 5;

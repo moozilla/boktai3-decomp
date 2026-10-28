@@ -3,10 +3,10 @@ struct S {
     u8 f[0x42c];
     u16 x;
 };
-extern struct S *gUnk_02000580;
+extern struct S *gPlayers;
 void Player_InitField42C(void)
 {
-    struct S *s = gUnk_02000580;
+    struct S *s = gPlayers;
     if (s)
         s->x = 1000;
 }

@@ -8,7 +8,7 @@ struct ActorMapView {
 };
 extern struct ActorMapView *gTerrainMap;
 extern u32 gTerrainWidth, gTerrainHeight;
-extern u8 *gUnk_02000580;
+extern u8 *gPlayers;
 s32 Script_SeekToKeyword(s32);
 s32 Script_GetValue(void);
 u8 *TerrainModifiers_FindCellOverride(u32, u32);
@@ -277,8 +277,8 @@ s32 StackedActor_Initialize(struct StackedActor *actor, s32 tag, s32 unused)
                     Sound_PlaySong(0x160);
                     actor->unknown380 = one;
                     ScriptUtility_SetControlFlag(0);
-                    Player_SetPositionAndSave(gUnk_02000580, cache.world);
-                    PlayerCue_Hide(gUnk_02000580);
+                    Player_SetPositionAndSave(gPlayers, cache.world);
+                    PlayerCue_Hide(gPlayers);
                     actor->sprite.flags &= ~1;
                     {
                         u32 tile = actor->paletteBase + 2;

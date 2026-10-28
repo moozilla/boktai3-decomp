@@ -11,7 +11,7 @@ struct GhostPlayer {
     u8 pad[0x30];
     struct ContactPosition position;
 };
-extern struct GhostPlayer *gUnk_02000580;
+extern struct GhostPlayer *gPlayers;
 void Ghost_EmitAfterimage(struct SceneActorRegistryResetView *);
 void sub_08098344(void *, void *);
 s32 Math_Atan2(s32, s32);
@@ -165,7 +165,7 @@ void Ghost_AdvanceApproachRoute(struct SceneActorRegistryResetView *actor)
             Polar_1(&target, angle);
             Add(&target, &actor->position);
         } else {
-            target = gUnk_02000580->position;
+            target = gPlayers->position;
         }
         Delta(&delta, &actor->position, &target);
         route->distance = Quarter((delta.x * delta.x) + (delta.z * delta.z));

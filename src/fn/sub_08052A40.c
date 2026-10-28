@@ -1,6 +1,6 @@
 #include "stacked_actor.h"
 extern u32 gEngineFlags, gUnk_02000560;
-extern u8 *gUnk_02000580;
+extern u8 *gPlayers;
 extern u16 gUnk_03005260[];
 s32 StackedActor_IsPlayerNearby(struct StackedActor *);
 void Sound_PlaySong(u32);
@@ -15,8 +15,8 @@ void StackedActor_TickIdle(struct StackedActor *actor)
         if (nearby) {
             if (!actor->interactionEnabled) {
                 u32 mask = 1;
-                if ((gUnk_02000560 & mask) && gUnk_02000580[0x457] != 0x1D &&
-                    gUnk_02000580[0x457] != 0x1E && (gUnk_03005260[1] & 1))
+                if ((gUnk_02000560 & mask) && gPlayers[0x457] != 0x1D && gPlayers[0x457] != 0x1E &&
+                    (gUnk_03005260[1] & 1))
                     Sound_PlaySong(0x124);
             } else {
                 u16 *state = &actor->proximityState;
@@ -33,12 +33,12 @@ void StackedActor_TickIdle(struct StackedActor *actor)
                 {
                     u32 mask = 1;
                     if ((gUnk_02000560 & mask) && (gUnk_03005260[1] & 1)) {
-                        u8 *player = gUnk_02000580;
+                        u8 *player = gPlayers;
                         u32 playerMask = 0x100000;
                         if (!(*(u32 *)(player + 0x20) & playerMask) &&
                             actor->interactionDelay > 9) {
                             actor->animationPhase = 8;
-                            PlayerCue_WalkTo(gUnk_02000580, &actor->world, 0, 4);
+                            PlayerCue_WalkTo(gPlayers, &actor->world, 0, 4);
                             StackedActor_SetUpdate(actor, StackedActor_BeginPlayerInteraction);
                         }
                     }

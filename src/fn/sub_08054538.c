@@ -1,8 +1,8 @@
 #include "hit_switch.h"
-extern u8 *gUnk_02000580;
+extern u8 *gPlayers;
 void HitSwitch_UpdateCompletedBobbing(struct HitSwitchEntry *entry)
 {
-    if (*(u16 *)(gUnk_02000580 + 0x28A) == entry->cellIndex) {
+    if (*(u16 *)(gPlayers + 0x28A) == entry->cellIndex) {
         if (entry->sprite.position.y == entry->world.y)
             Sound_PlaySong(691);
         if (entry->sprite.position.y > entry->world.y - 16)

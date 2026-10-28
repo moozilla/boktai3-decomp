@@ -7,7 +7,7 @@ struct GhostPlayer {
     u8 pad[0x30];
     struct ContactPosition position;
 };
-extern struct GhostPlayer *gUnk_02000580;
+extern struct GhostPlayer *gPlayers;
 void Ghost_EmitAfterimage(struct SceneActorRegistryResetView *);
 void sub_08098344(void *, void *);
 s32 Math_Atan2(s32, s32);
@@ -87,7 +87,7 @@ void Ghost_FollowPlayerLoop(struct SceneActorRegistryResetView *actor)
         }
         actor->word104 = 0;
         route->index = 0;
-        target = gUnk_02000580->position;
+        target = gPlayers->position;
         observed = 0x0403B714;
         angle = RandomFirst(255);
         Polar(&delta, angle, 512);
@@ -114,7 +114,7 @@ void Ghost_FollowPlayerLoop(struct SceneActorRegistryResetView *actor)
         actor->position.x = route->points[8].x;
         actor->position.z = route->points[8].z;
         route->index = 0;
-        target = gUnk_02000580->position;
+        target = gPlayers->position;
         Polar(&delta, Facing(Random(), &actor->fieldE9) & 255, 512);
         target.x += delta.x;
         target.z += delta.z;
