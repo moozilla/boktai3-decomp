@@ -641,8 +641,6 @@ u8 *Text_LookupString(s32 id)
     return sections[2] + (v & 0x7FFFFFFF);
 }
 
-extern u32 gUnk_0200060C;
-
 static inline u32 read_word(u8 *p)
 {
     return (p[3] << 24) | (p[2] << 16) | (p[1] << 8) | p[0];
@@ -653,7 +651,7 @@ s32 Script_LoadScript(u8 *p)
     u32 count;
     struct ScriptProcedureTable *ctx = &gScriptProcedureTable;
     u8 *base;
-    gUnk_0200060C = read_word(p);
+    gSaveSignature = read_word(p);
     p += 4;
     base = (u8 *)Script_ReadProcTable((u32 *)p, &count);
     ctx->entries = (u32 *)p;
@@ -808,13 +806,11 @@ void Script_ResetLocalVariables(void)
 
 /* Select timer-jittered storage for the game-state regions. */
 
-extern u8 gUnk_0203C400[];
-
 // MATCHING_CONCESSION: register-pinning
 void GameState_SelectRamBase(void)
 {
     u32 timer = *(vu16 *)0x0400010C;
-    register u8 *base asm("r1") = gUnk_0203C400;
+    register u8 *base asm("r1") = gGameStateStorage;
     base += (timer & 127) * 8;
     gGameState = (struct GameState *)base;
     gUnk_0200070C = base + 0xb00;

@@ -21,7 +21,7 @@ struct Message {
     u32 unused : 16;
     void *values;
 };
-extern struct Parameters gUnk_020003D0;
+extern struct Parameters gScreenParams3D0;
 extern u16 gUnk_03005260[];
 extern u8 *gGameState;
 extern const s32 gUnk_08613D80[];
@@ -52,7 +52,7 @@ void Params3D0_UpdateDisplay(struct Display *p)
     struct Message message;
     message.count = 1;
     message.values = &value;
-    if (p->timer == p->musicTimer + 170 && gUnk_020003D0.silent == 0) {
+    if (p->timer == p->musicTimer + 170 && gScreenParams3D0.silent == 0) {
         switch (TimeDisplay_GetCurrentMonth() - 1) {
             case 2:
             case 3:
@@ -88,10 +88,10 @@ void Params3D0_UpdateDisplay(struct Display *p)
             } break;
         }
     }
-    if (p->idleTimer > gUnk_020003D0.timeout) {
+    if (p->idleTimer > gScreenParams3D0.timeout) {
         p->state = 13;
         p->result = 5;
-        p->fadeShift = gUnk_020003D0.fadeOut;
+        p->fadeShift = gScreenParams3D0.fadeOut;
         Menu_StartFadeOut(p->fadeShift);
         if (Sound_IsSongPlaying(0xA4)) {
             Sound_FadeOutChannel10(p->fadeShift);
@@ -234,13 +234,13 @@ void Params3D0_UpdateDisplay(struct Display *p)
                     *(u16 *)(gGameState + 0x870) = p->selection;
                     if (p->selection == 0) {
                         Sound_PlaySong(0xE0);
-                        p->fadeShift = gUnk_020003D0.confirmFade;
+                        p->fadeShift = gScreenParams3D0.confirmFade;
                         if (p->fadeShift <= 5) {
                             p->fadeShift = 6;
                         }
                     } else {
                         Sound_PlaySong(0xDD);
-                        p->fadeShift = gUnk_020003D0.confirmFade;
+                        p->fadeShift = gScreenParams3D0.confirmFade;
                     }
                     p->state = 13;
                     p->result = p->selection + 1;
@@ -347,18 +347,18 @@ void Params3D0_UpdateDisplay(struct Display *p)
             if (p->counter > (1 << p->fadeShift) || p->fadeShift == 0) {
                 TimeDisplay_HideAnimatedObjects(p);
                 if (p->result == 0) {
-                    Script_Call(gUnk_020003D0.c, 0);
+                    Script_Call(gScreenParams3D0.c, 0);
                 } else if (p->result == 1) {
-                    Script_Call(gUnk_020003D0.g, 0);
+                    Script_Call(gScreenParams3D0.g, 0);
                 } else if (p->result == 2) {
                     value = 0;
-                    Script_Call(gUnk_020003D0.o, &message);
+                    Script_Call(gScreenParams3D0.o, &message);
                 } else if (p->result == 3) {
-                    Script_Call(gUnk_020003D0.l, 0);
+                    Script_Call(gScreenParams3D0.l, 0);
                 } else if (p->result == 5) {
-                    Script_Call(gUnk_020003D0.d, 0);
+                    Script_Call(gScreenParams3D0.d, 0);
                 } else if (p->result == 4) {
-                    Script_Call(gUnk_020003D0.s, 0);
+                    Script_Call(gScreenParams3D0.s, 0);
                 }
                 Task_Kill(p);
             }

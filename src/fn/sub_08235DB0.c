@@ -2,7 +2,7 @@
 #include "ram.h"
 
 extern u8 *gGameState;
-extern u16 gUnk_02000528, gUnk_02000590;
+extern u16 gUnk_02000528;
 
 struct CueTarget {
     u8 pad0[0x428];
@@ -27,7 +27,7 @@ void sub_08235DB0(struct CueTask *p)
             gUnk_02000528 = one;
             gPlayerCueTimer = time;
         }
-        gUnk_02000590++;
+        gParticleEffectPendingCount++;
         p->started = 1;
     } else {
         *(u16 *)(gGameState + 0x3A) = 0;

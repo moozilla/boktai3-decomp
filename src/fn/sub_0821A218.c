@@ -1,16 +1,16 @@
 #include "global.h"
+#include "ram.h"
 struct Entry {
     u16 id;
     u8 flags, pad;
     void *data;
 };
-extern struct Entry gUnk_0203B000[];
 extern s32 gUnk_030052F0;
 void Heap_Free(void *);
 void ResourceRegistry_ClearEntries(u32 keep)
 {
     s32 retained = 0;
-    struct Entry *entry = gUnk_0203B000;
+    struct Entry *entry = gResourceRegistry;
     s32 i = 0;
     while (i < gUnk_030052F0) {
         if (entry->flags & 0x80) {

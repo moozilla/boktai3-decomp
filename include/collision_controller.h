@@ -75,7 +75,7 @@ struct CollisionScene {
 
 extern struct CollisionManager *gCollisionManager;
 extern struct CollisionScene gUnk_03005430;
-extern s32 gUnk_02000478;
+extern s32 gActionFreezeTimer;
 extern u16 gUnk_02000534, gUnk_02000500;
 extern void *gUnk_08604A00[2][3];
 

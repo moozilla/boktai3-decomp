@@ -5,7 +5,6 @@
 extern u32 gEngineFlags;
 extern u8 *gGameState;
 extern u32 gUnk_020004B4;
-extern s32 gUnk_02000478;
 extern u16 gUnk_02000534;
 extern u16 gUnk_02000500;
 extern u8 *gUnknown_02000580[];
@@ -331,7 +330,7 @@ s32 sub_08078EE8(struct SceneActorRegistryActor *arg0_)
         }
     } else {
         u8 *o;
-        if (gUnk_02000478 > 0) {
+        if (gActionFreezeTimer > 0) {
             res = 1;
         } else {
             o = gUnknown_02000580[res];

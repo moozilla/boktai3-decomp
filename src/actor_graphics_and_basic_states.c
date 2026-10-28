@@ -2,6 +2,7 @@
 #include "actor_graphics_and_basic_states.h"
 #include "contact_actor.h"
 #include "render.h"
+#include "ram.h"
 
 int SceneActorGraphics_GetResourceId(struct StateActor *p)
 {
@@ -294,12 +295,10 @@ void SceneActorGraphics_OscillateScale(Actor *p)
     }
 }
 
-extern u16 gUnk_02000590;
-
 s32 SceneActorGraphics_GetEffectState(struct StateActor *p)
 {
     s32 r;
-    if (gUnk_02000590 != 0) {
+    if (gParticleEffectPendingCount != 0) {
         r = 4;
     } else if (AreaEffect_IsPositionCovered(&p->target) == 0) {
         r = 0;

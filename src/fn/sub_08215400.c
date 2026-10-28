@@ -1,5 +1,6 @@
 #include "global.h"
 #include "render.h"
+#include "ram.h"
 struct Entry {
     u32 src;
     u16 size, count;
@@ -7,11 +8,10 @@ struct Entry {
 struct Dma {
     vu32 src, dest, control;
 };
-extern struct Entry gUnk_02039000[];
 void ObjGfx_LoadTiles(u32 start)
 {
     u32 i;
-    struct Entry *entry = gUnk_02039000;
+    struct Entry *entry = gTileUploadQueue;
     u32 dst = 0x06010000 + (start << 5);
     u32 src;
 

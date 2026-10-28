@@ -17,7 +17,7 @@ void SceneActorBehavior_UpdateColliders(void *);
 void SceneActorReaction_SinkAndRemove(void);
 extern u32 gUnk_020004B4;
 extern u32 gUnk_02000580[];
-extern u32 gUnk_02000478;
+extern u32 gActionFreezeTimer;
 extern u32 gUnk_02000534;
 extern u32 gUnk_02000500;
 extern u16 gUnk_030039F0;
@@ -170,7 +170,7 @@ after_timers:
         } else {
             cond = 0;
         }
-    } else if (gUnk_02000478 > 0) {
+    } else if (gActionFreezeTimer > 0) {
         cond = 1;
     } else if (gUnk_02000580[r2] != 0 && (*(u32 *)(gUnk_02000580[r2] + 0x448) & 0x10) != 0) {
         cond = 1;

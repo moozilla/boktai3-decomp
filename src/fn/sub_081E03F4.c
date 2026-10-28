@@ -1,5 +1,6 @@
 #include "global.h"
 #include "engine.h"
+#include "ram.h"
 /* Parameters at 0x02000358 (meaning unknown). */
 struct ScreenParams358Params {
     u8 *pBlock;
@@ -10,10 +11,9 @@ struct ScreenParams358Params {
     s32 c;
     s32 S;
 };
-extern struct ScreenParams358Params gUnk_02000358;
 void ScreenParams358_SetFromScript(void)
 {
-    struct ScreenParams358Params *p = &gUnk_02000358;
+    struct ScreenParams358Params *p = &gPasswordEntryParams;
     p->S = 0;
     if (Script_SeekToKeyword('p'))
         p->pBlock = Script_GetPc();

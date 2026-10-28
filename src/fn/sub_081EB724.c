@@ -1,5 +1,6 @@
 #include "global.h"
 #include "engine.h"
+#include "ram.h"
 /* Parameters at 0x020003D0 (meaning unknown). */
 struct Params3D0 {
     s32 g, o, l, s, d, c;
@@ -7,10 +8,9 @@ struct Params3D0 {
     s32 f[2];
     s32 M;
 };
-extern struct Params3D0 gUnk_020003D0;
 void Params3D0_SetFromScript(void)
 {
-    struct Params3D0 *p = &gUnk_020003D0;
+    struct Params3D0 *p = &gScreenParams3D0;
     p->M = 0;
     if (Script_SeekToKeyword('g'))
         p->g = Script_GetValue();

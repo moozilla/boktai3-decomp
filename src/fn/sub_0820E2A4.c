@@ -59,7 +59,6 @@ struct ParticleParameters {
     u32 words[14];
 };
 extern u32 gUnk_02000560;
-extern u8 gUnk_0203B000[];
 void Sound_PlaySong(u32);
 s32 Callback_InvokeActor(void *, void *);
 void Collider_SetPosition(void *, void *, u32);
@@ -93,7 +92,7 @@ static inline u32 RandomFrom(const u16 *table)
 }
 static inline u32 RandomValue(void)
 {
-    return RandomFrom((const u16 *)gUnk_0203B000);
+    return RandomFrom((const u16 *)gResourceRegistry);
 }
 static inline void StepAnimation(struct PoisonHand *p, struct PoisonHandSprite *sprite,
                                  struct PoisonHandSequence *s)
@@ -207,7 +206,7 @@ s32 PoisonHand_Update(struct PoisonHand *p)
                 s32 i;
                 p->defeated = 1;
                 p->blinkTimer = 0;
-                randomTable = (const u16 *)gUnk_0203B000;
+                randomTable = (const u16 *)gResourceRegistry;
                 for (i = 0; i <= 7; i++) {
                     s32 frame = Mod(RandomFrom(randomTable), 2) + 0x1d;
                     u8 direction;

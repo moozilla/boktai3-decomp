@@ -6,18 +6,18 @@ struct Msg {
     u8 *pc;
     s32 value;
 };
-extern struct Msg gUnk_02000378;
+extern struct Msg gScriptMessageParams;
 
-/* Script: text from string -c (Text_LookupString) into gUnk_02000378, with
+/* Script: text from string -c (Text_LookupString) into gScriptMessageParams, with
    -d (script position) and -e (value) (tentative). */
 void ScriptMessage_SetFromScript(void)
 {
     u8 *pc = 0;
     if (Script_SeekToKeyword('c'))
         pc = Script_GetPc();
-    gUnk_02000378.text = Text_LookupString(Script_ParseStringRef(pc));
+    gScriptMessageParams.text = Text_LookupString(Script_ParseStringRef(pc));
     if (Script_SeekToKeyword('d'))
-        gUnk_02000378.pc = Script_GetPc();
+        gScriptMessageParams.pc = Script_GetPc();
     if (Script_SeekToKeyword('e'))
-        gUnk_02000378.value = Script_GetValue();
+        gScriptMessageParams.value = Script_GetValue();
 }

@@ -1,4 +1,3 @@
-#define gCallbackPool gSceneProcParticles
 #include "global.h"
 #include "ram.h"
 struct CallbackPoolEntry {

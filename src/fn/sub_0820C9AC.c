@@ -8,7 +8,6 @@
 #include "screamer_playback.h"
 #include "ram.h"
 extern u32 gUnk_02000560;
-extern u8 gUnk_0203B000[];
 void SceneDrawablePair_SetFlags(void);
 void Screamer_HandleDefeat(void *);
 void DamageNumberDisplay_Show(void *, s32, u32, void *, void *, u32);
@@ -75,7 +74,7 @@ void Screamer_UpdateDamageParticles(struct ScreamerState *p)
             }
             offsetPosition = &position;
             asm("" : "+r"(&position));
-            randomTable = (const u16 *)(gUnk_0203B000 + 0x400);
+            randomTable = (const u16 *)(gResourceRegistry + 0x400);
             asm("" : "+r"(randomTable));
             for (i = 0; i <= 7; i++) {
                 s32 frame = Mod(RandomFrom(randomTable), 4) + 0x18;

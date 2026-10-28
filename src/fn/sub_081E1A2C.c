@@ -10,21 +10,21 @@ struct ScreenParams3A0Params {
     s32 c;
     s32 b;
 };
-extern struct ScreenParams3A0Params gUnk_020003A0;
+extern struct ScreenParams3A0Params gGameStartParams;
 void ScreenParams3A0_SetFromScript(void)
 {
     if (Script_SeekToKeyword('m'))
-        gUnk_020003A0.mBlock = Script_GetPc();
+        gGameStartParams.mBlock = Script_GetPc();
     if (Script_SeekToKeyword('a'))
-        gUnk_020003A0.aBlock = Script_GetPc();
+        gGameStartParams.aBlock = Script_GetPc();
     if (Script_SeekToKeyword('l'))
-        gUnk_020003A0.l = Script_GetValue();
+        gGameStartParams.l = Script_GetValue();
     if (Script_SeekToKeyword('f'))
-        gUnk_020003A0.f = Script_GetValue();
+        gGameStartParams.f = Script_GetValue();
     if (Script_SeekToKeyword('F'))
-        gUnk_020003A0.F = Script_GetValue();
+        gGameStartParams.F = Script_GetValue();
     if (Script_SeekToKeyword('c'))
-        gUnk_020003A0.c = Script_GetValue();
+        gGameStartParams.c = Script_GetValue();
     if (Script_SeekToKeyword('b'))
-        gUnk_020003A0.b = Script_GetValue();
+        gGameStartParams.b = Script_GetValue();
 }

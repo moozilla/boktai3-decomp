@@ -153,5 +153,56 @@ extern s32
 extern s32 gWeatherCooldownSpread; /* random spread added to the weather timer */
 extern s32 gWeatherStormActive; /* storm flag, set by Weather_Update, returned by Weather_GetType */
 extern s32 gWeatherStormDelay;  /* storm delay countdown (Weather_ActiveStorm) */
+extern void *
+    gParticleGroupManager; /* particle group singleton: six groups of eight effects (ParticleManager_*) */
+extern u8 *gSceneActorTable[8]; /* eight scene actor slots (SceneActors_Register/GetBySlot) */
+extern void *gActorPoolManager; /* actor pool singleton (ActorPool_*) */
+extern u32
+    gWirelessStatus; /* wireless status used while no controller exists (Wireless_GetStatus) */
+extern struct SceneParticlePool *
+    gSceneParticleSingleton; /* scene particle pool singleton (SceneParticlePool_EnsureSingleton) */
+extern void *gCallbackPool;  /* callback pool / member manager singleton (Pool184_*) */
+extern u32 gRegistry1745Mode;            /* session mode of registry routine 1745 */
+extern void *gRegistry3C9FTask;          /* task of registry routine 3C9F */
+extern void *gRegistryE7BCManager;       /* manager of registry routine E7BC */
+extern s32 gOffsetActorAnimationRepeats; /* repeat counter of OffsetActor_UpdateRepeatedAnimation */
+extern s32 gHresvelgrChargeCount;   /* repeated-charge counter (Hresvelgr_UpdateRepeatedCharge) */
+extern s32 gHresvelgrHazardIndex;   /* nearest active growth hazard (Hresvelgr_UpdateHazardVisit) */
+extern u32 gHresvelgrVolleyState;   /* random volley phase (Hresvelgr_UpdateRandomVolleyPhase) */
+extern s32 gHresvelgrVolleyCounter; /* alternating volley counter */
+extern void *gRegistryF3E4Actor;    /* actor of registry routine F3E4 (sprite 0x3641) */
+extern u16 gSceneNpcBlendedPalette[16]; /* palette written by SceneNpc_BlendPalette */
+extern u32 gOptionMenuParams[8];        /* option menu parameters set from script */
+extern u32 gOptionsScreenParams[10];    /* options screen parameters */
+extern u32 gScreenParams2E8[4];         /* screen parameters 2E8 */
+extern u32 gTimeRegionMenuParams[5];    /* time region menu parameters */
+extern u32 gTimeDateMenuParams[5];      /* date menu parameters */
+extern u32 gPasswordEntryParams[7];     /* password entry menu parameters */
+extern u32 gScriptMessageParams[3];     /* script message text and value */
+extern u32 gGameStartParams[7];         /* game start menu parameters */
+extern u32 gSoundTestParams[2];         /* sound test script and track text */
+extern u32 gScreenParams3D0[10];        /* screen parameters 3D0 (idle and music timers) */
+extern s32
+    gActionFreezeTimer; /* counts down after a lightning flash; positive pauses actor updates */
+extern void *gSceneActorManager;        /* scene actor manager singleton */
+extern void *gWirelessController;       /* wireless controller singleton */
+extern u16 gPlayerCatalogSavedOption;   /* catalog option saved with the player state */
+extern u16 gPlayerLevelOverride;        /* level used by sub_0815910C in state 6 */
+extern u16 gPlayerSavedValue536;        /* saved copy of player field 0x536 */
+extern u16 gPlayerActionSelectionStamp; /* action selection stamp (Player_SaveStateSnapshot) */
+extern u16 gPlayerEnergyBurstLatch;     /* latch set by Player_UpdateEnergyBurst */
+extern u16 gParticleEffectPendingCount; /* pending particle effects */
+extern u8 *gPlayerAttackEffect;         /* player attack effect singleton */
+extern u16 gHudResetFlag;               /* set by Hud_ResetGlobals */
+extern u8 gNameEntrySlots[2];           /* name entry cursor slots */
+extern s32 gScreenTextSavedX1C;         /* saved field 0x1C of the screen text parameters */
+extern u32 gSaveSignature;              /* signature word of the main save state */
+extern u32 gHeapEndGuard;               /* heap end guard word (0x516B92EE) */
+extern u8
+    gBackgroundMapBuffers[0x2000];  /* four 0x800-byte background maps (Video_GetBackgroundMap) */
+extern u32 gTileUploadQueue[];      /* object tile upload queue (ObjGfx_LoadTiles) */
+extern u8 gResourceRegistry[0x400]; /* resource registry entries (ResourceRegistry_*) */
+extern u8
+    gGameStateStorage[0x3C00]; /* storage for the game state regions, offset by timer jitter */
 
 #endif

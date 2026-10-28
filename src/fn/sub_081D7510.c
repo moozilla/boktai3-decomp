@@ -11,23 +11,23 @@ struct ScreenParams2A0Params {
     s32 d;
     s32 f;
 };
-extern struct ScreenParams2A0Params gUnk_020002A0;
+extern struct ScreenParams2A0Params gOptionMenuParams;
 void ScreenParams2A0_SetFromScript(void)
 {
     if (Script_SeekToKeyword('g'))
-        gUnk_020002A0.g = Script_GetValue();
+        gOptionMenuParams.g = Script_GetValue();
     if (Script_SeekToKeyword('o'))
-        gUnk_020002A0.o = Script_GetValue();
+        gOptionMenuParams.o = Script_GetValue();
     if (Script_SeekToKeyword('s'))
-        gUnk_020002A0.s = Script_GetValue();
+        gOptionMenuParams.s = Script_GetValue();
     if (Script_SeekToKeyword('c'))
-        gUnk_020002A0.c = Script_GetValue();
+        gOptionMenuParams.c = Script_GetValue();
     if (Script_SeekToKeyword('r'))
-        gUnk_020002A0.r = Script_GetValue();
+        gOptionMenuParams.r = Script_GetValue();
     if (Script_SeekToKeyword('l'))
-        gUnk_020002A0.l = Script_GetValue();
+        gOptionMenuParams.l = Script_GetValue();
     if (Script_SeekToKeyword('d'))
-        gUnk_020002A0.d = Script_GetValue();
+        gOptionMenuParams.d = Script_GetValue();
     if (Script_SeekToKeyword('f'))
-        gUnk_020002A0.f = Script_GetValue();
+        gOptionMenuParams.f = Script_GetValue();
 }

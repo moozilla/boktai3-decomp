@@ -1,17 +1,17 @@
 #include "global.h"
 #include "engine.h"
+#include "ram.h"
 s32 Script_GetValueSafe(void);
 /* Parameters at 0x02000310 (meaning unknown). */
 struct ScreenParams310 {
     u8 *nBlock;
     s32 d, o, c, f;
 };
-extern struct ScreenParams310 gUnk_02000310;
 /* Script: -n block, -d (read with Script_GetValueSafe), -o, -c and -f
    (default 0). */
 void ScreenParams310_SetFromScript(void)
 {
-    struct ScreenParams310 *p = &gUnk_02000310;
+    struct ScreenParams310 *p = &gTimeRegionMenuParams;
     p->f = 0;
     if (Script_SeekToKeyword('n'))
         p->nBlock = Script_GetPc();

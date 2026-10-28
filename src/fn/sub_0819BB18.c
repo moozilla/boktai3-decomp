@@ -1,5 +1,6 @@
 #include "global.h"
 #include "engine.h"
+#include "ram.h"
 
 // confidence=low: emits sixteen motion entries around the actor's facing direction.
 #define Hresvelgr_EmitFacingMotionBurst sub_0819BB18
@@ -15,7 +16,6 @@ struct BurstActor {
     struct BurstVector *target;
 };
 extern const s16 gUnk_086149C4[];
-extern const u16 gUnk_0203B000[];
 void MotionEntry_CreateWithDelta(void *, void *, s32, s32);
 static inline s32 scale(s32 n)
 {
@@ -57,7 +57,7 @@ void Hresvelgr_EmitFacingMotionBurst(struct BurstActor *actor)
         add(&position, target, &offset);
     }
     for (i = 0; i < 16; i++) {
-        const u16 *table = *((typeof(gUnk_0203B000) *)0x0203B000);
+        const u16 *table = *((typeof(gResourceRegistry) *)0x0203B000);
         s32 type;
         s32 vertical;
         s32 sample = randomValue(table);

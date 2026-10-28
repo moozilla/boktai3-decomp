@@ -1,10 +1,9 @@
 #include "global.h"
-
-extern u32 gUnk_02000484;
+#include "ram.h"
 
 void Wireless_SetStatus(u32 v)
 {
-    if (gUnk_02000484 != 0) {
-        *(u8 *)(gUnk_02000484 + 0x33) = v;
+    if (gWirelessController != 0) {
+        *(u8 *)(gWirelessController + 0x33) = v;
     }
 }

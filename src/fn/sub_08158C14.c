@@ -1,17 +1,17 @@
 #include "global.h"
 extern u16 gPlayerCount;
 extern u16 gUnk_02000500;
-extern u16 gUnk_02000520;
+extern u16 gPlayerSavedValue536;
 extern u16 gUnk_02000534;
-extern u16 gUnk_02000590;
-extern u16 gUnk_02000570;
+extern u16 gParticleEffectPendingCount;
+extern u16 gPlayerEnergyBurstLatch;
 extern u16 gUnk_02000528;
 extern u16 gPlayerCueTimer;
 extern u32 gUnk_02000560[4];
 extern u32 gUnk_02000580[4];
 extern u16 gTrackedPlayerId[4];
 extern u16 gUnk_02000548[2];
-extern u16 gUnk_0200052C, gUnk_02000550, gUnk_0200053C, gUnk_02000554;
+extern u16 gUnk_0200052C, gUnk_02000550, gUnk_0200053C, gPlayerActionSelectionStamp;
 // MATCHING_CONCESSION: register-pinning
 // confidence=low: clears the link-mode shared arrays and counters in the movement-state tail.
 #define Player_ResetLinkState sub_08158C14
@@ -30,10 +30,10 @@ void Player_ResetLinkState(void)
     }
 
     gUnk_02000500 = 0;
-    gUnk_02000520 = 0;
+    gPlayerSavedValue536 = 0;
     gUnk_02000534 = 0;
-    firstCounter = &gUnk_02000590;
-    secondCounter = &gUnk_02000570;
+    firstCounter = &gParticleEffectPendingCount;
+    secondCounter = &gPlayerEnergyBurstLatch;
     thirdCounter = &gUnk_02000528;
     fourthCounter = &gPlayerCueTimer;
     // Keep these addresses live together until the counter resets.
@@ -53,5 +53,5 @@ void Player_ResetLinkState(void)
     gUnk_0200052C = 0;
     gUnk_02000550 = 0;
     gUnk_0200053C = 0;
-    gUnk_02000554 = 0;
+    gPlayerActionSelectionStamp = 0;
 }

@@ -140,7 +140,6 @@ extern u8 gSpriteHeightTiles[];
 extern s16 gObjTileCursor;
 extern u16 gMainSpriteTileSum;
 extern u32 gArmTileUploadCount;
-extern struct IwTileReq gUnk_02039000[];
 extern s32 gOamCount;
 extern struct IwOamOut gOamBuffer[];
 extern u32 gUnk_03003A04;
