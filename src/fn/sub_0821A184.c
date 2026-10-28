@@ -1,17 +1,12 @@
 #include "global.h"
-struct Entry {
-    u16 id;
-    u8 flags, pad;
-    void *data;
-};
-extern struct Entry gUnk_0203B000[];
+#include "resource_registry.h"
 extern s32 gUnk_030052F0;
-struct Entry *ResourceRegistry_AllocateEntry(void)
+struct ResourceRegistryEntry *ResourceRegistry_AllocateEntry(void)
 {
     s32 i;
-    struct Entry *entry;
+    struct ResourceRegistryEntry *entry;
     do {
-        for (entry = gUnk_0203B000, i = 0; i < gUnk_030052F0; i++, entry++) {
+        for (entry = gResourceRegistryEntries, i = 0; i < gUnk_030052F0; i++, entry++) {
             do {
                 if (!(entry->flags & 0x80))
                     return entry;
