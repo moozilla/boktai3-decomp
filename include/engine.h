@@ -12,6 +12,7 @@
 #include "global.h"
 #include "game_state.h"
 #include "render.h"
+#include "ram.h"
 
 /* ---- Globals ---------------------------------------------------------- */
 
@@ -71,7 +72,6 @@ extern struct HeapBlock gHeap;            /* head of the general heap (Heap_Allo
 extern struct EngineMap *gTerrainMap;     /* current terrain map */
 extern u32 gTerrainWidth, gTerrainHeight; /* terrain map width, height (cells) */
 extern u32 gRandomIndex;                  /* index (0..1023) into the random table */
-extern const u16 gRandomTable[];          /* 1024 entry random table (guess) */
 extern const s16 gUnk_086149C4[];         /* sine table (guess) */
 extern u32 gEngineFlags; /* more engine flags (bit 10 mutes Sound_PlaySongChecked; guess) */
 

@@ -672,7 +672,7 @@ def view(spec, declarator, name, canon, lvalue=True):
     if not dims:
         if canon_array:
             # a scalar view of an array: its first element
-            return None if stars else f"(*({spec} *){name})"
+            return f"(*({spec} {'*' * stars}*){name})"
         if stars and not lvalue:
             return f"(({spec} {'*' * stars}){name})"
         return f"(*({spec} {'*' * stars}*)&{name})"
