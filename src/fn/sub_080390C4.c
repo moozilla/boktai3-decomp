@@ -1,6 +1,7 @@
 // MATCHING_CONCESSION: register-pinning
 #include "global.h"
 #include "game_state.h"
+#include "ram.h"
 // Tentative wireless selection/menu layout from observed offsets.
 struct Slot {
     u8 counts[4];
@@ -29,8 +30,7 @@ struct Save {
     u8 pad[0x58];
     s16 values[4];
 };
-extern struct Menu *gWirelessTradeMenu;
-extern u8 gSceneEffectPalettePhase, gRandomTable[];
+extern u8 gRandomTable[];
 extern u32 gRandomIndex;
 void *Script_GetKeywordValue(int, int);
 int Script_SeekToKeyword(int);
@@ -56,7 +56,7 @@ int WirelessTradeMenu_InitFromScript(struct Menu *arg)
     int i;
     u8 *item;
     u16 *cursor;
-    gWirelessTradeMenu = p;
+    (*(struct Menu **)&gWirelessTradeMenu) = p;
     p->listener = Script_GetKeywordValue(101, 0);
     p->secondListener = Script_GetKeywordValue(114, 0);
     p->count = 0;
@@ -148,7 +148,7 @@ int WirelessTradeMenu_InitFromScript(struct Menu *arg)
         if (count) {
             int r;
             register int j asm("r5");
-            r = gSceneEffectPalettePhase;
+            r = (*(u8 *)&gSceneEffectPalettePhase);
             j = 0;
             if ((u32)j < count)
                 do {
@@ -240,7 +240,7 @@ int WirelessTradeMenu_InitFromScript(struct Menu *arg)
             register int j asm("r5");
             u16 *q;
             u32 *random;
-            r = gSceneEffectPalettePhase;
+            r = (*(u8 *)&gSceneEffectPalettePhase);
             j = 0;
             if ((u32)j < count) {
                 q = rightBase;

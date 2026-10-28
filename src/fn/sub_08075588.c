@@ -1,6 +1,7 @@
 #include "global.h"
 #include "render.h"
 #include "engine.h"
+#include "ram.h"
 
 // confidence=low: per-frame update for one scene actor's timers, palette transition and shadow state, and its spark and hit-record bookkeeping
 
@@ -17,9 +18,6 @@ void SceneActorBehavior_UpdateColliders(void *);
 void SceneActorReaction_SinkAndRemove(void);
 extern u32 gUnk_020004B4;
 extern u32 gUnk_02000580[];
-extern u32 gActionFreezeTimer;
-extern u32 gPlayerTraversalActive;
-extern u32 gPlayerTraversalMode;
 extern u16 gUnk_030039F0;
 s32 Math_Atan2(s32, s32);
 s32 Mod(s32, s32);
@@ -169,12 +167,12 @@ after_timers:
         } else {
             cond = 0;
         }
-    } else if (gActionFreezeTimer > 0) {
+    } else if ((*(u32 *)&gActionFreezeTimer) > 0) {
         cond = 1;
     } else if (gUnk_02000580[r2] != 0 && (*(u32 *)(gUnk_02000580[r2] + 0x448) & 0x10) != 0) {
         cond = 1;
     } else {
-        cond = (gPlayerTraversalActive != 0 && gPlayerTraversalMode == 4);
+        cond = ((*(u32 *)&gPlayerTraversalActive) != 0 && (*(u32 *)&gPlayerTraversalMode) == 4);
     }
     if (cond) {
         if ((*flags & 0x20000) == 0) {

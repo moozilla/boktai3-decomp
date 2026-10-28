@@ -1,5 +1,5 @@
 #include "global.h"
-extern u32 gPasswordEntryParams;
+#include "ram.h"
 s32 Script_ParseStringRef(u32);
 const u8 *Text_LookupString(s32);
 void Menu_EraseRect(s32, s32, s32, s32);
@@ -30,7 +30,7 @@ void Password_BuildLabels(struct PwLabels *p)
                 dst = p->b3;
                 break;
         }
-        src = Text_LookupString(Script_ParseStringRef(gPasswordEntryParams) + off);
+        src = Text_LookupString(Script_ParseStringRef((*(u32 *)gPasswordEntryParams)) + off);
         while (*src) {
             *dst = *src;
             dst++;

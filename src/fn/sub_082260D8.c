@@ -1,4 +1,5 @@
 #include "global.h"
+#include "ram.h"
 struct Camera {
     u8 pad[0x7e];
     u16 shake;
@@ -8,7 +9,6 @@ struct Camera {
 struct Vec {
     s16 x, y, z;
 };
-extern struct Camera *gActiveCamera;
 extern struct Vec gUnk_030042A0;
 extern struct Vec gUnk_03005418;
 static inline s32 scale(s32 input)
@@ -44,12 +44,12 @@ static inline void project(struct Vec *out, struct Vec *in)
 }
 void sub_082260D8(void)
 {
-    if (gActiveCamera) {
-        gUnk_030042A0.x -= gActiveCamera->offsetX;
-        gUnk_030042A0.z -= gActiveCamera->offsetZ;
+    if (((struct Camera *)gActiveCamera)) {
+        gUnk_030042A0.x -= ((struct Camera *)gActiveCamera)->offsetX;
+        gUnk_030042A0.z -= ((struct Camera *)gActiveCamera)->offsetZ;
         project(&gUnk_03005418, &gUnk_030042A0);
-        gActiveCamera->shake = 0;
-        gActiveCamera->offsetX = 0;
-        gActiveCamera->offsetZ = 0;
+        ((struct Camera *)gActiveCamera)->shake = 0;
+        ((struct Camera *)gActiveCamera)->offsetX = 0;
+        ((struct Camera *)gActiveCamera)->offsetZ = 0;
     }
 }

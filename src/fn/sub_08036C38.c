@@ -1,10 +1,9 @@
 #include "global.h"
-
-extern u8 *gWirelessController;
+#include "ram.h"
 
 void Wireless_RequestResetConnection(void)
 {
-    if (gWirelessController) {
-        gWirelessController[0x3D] = 1;
+    if (((u8 *)gWirelessController)) {
+        ((u8 *)gWirelessController)[0x3D] = 1;
     }
 }

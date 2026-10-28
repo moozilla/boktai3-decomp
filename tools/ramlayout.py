@@ -471,8 +471,11 @@ def cmd_unify(a):
             # unchanged, else its own (if the header stays out of sight),
             # else its own view as a cast at each use
             err = None
-            for how, t in (("shared", adopt(new[p], canon, a.header, cast=False)), ("own", renamed[p]),
-                           ("cast", adopt(new[p], canon, a.header, cast=True))):
+            tries = [("shared", adopt(new[p], canon, a.header, cast=False)), ("own", renamed[p]),
+                     ("cast", adopt(new[p], canon, a.header, cast=True))]
+            if a.cast:      # prefer one declaration: a cast at each use over a file's own
+                tries[1], tries[2] = tries[2], tries[1]
+            for how, t in tries:
                 if t is None:
                     continue
                 err = same(p, t)
@@ -704,6 +707,8 @@ def main():
     s.add_argument("--header", required=True)
     s.add_argument("--note", default="")
     s.add_argument("--dry-run", action="store_true")
+    s.add_argument("--cast", action="store_true",
+                   help="a file whose declaration differs gets a cast at each use before keeping its own")
     s.add_argument("--jobs", type=int, default=os.cpu_count())
     a = ap.parse_args()
     {"check": cmd_check, "show": cmd_show, "seed": cmd_seed, "unify": cmd_unify}[a.cmd](a)
