@@ -1,6 +1,6 @@
 #include "global.h"
+#include "ram.h"
 extern u32 gRandomIndex;
-extern u8 gRandomTable[];
 extern u8 *gPlayers;
 u32 Callback_InvokeActor(u8 *, void *);
 void Actor_StepFacingAngle(u8 *);

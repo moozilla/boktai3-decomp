@@ -9,7 +9,6 @@ struct Weather {
     void *script0, *script;
 };
 extern u8 *gGameState;
-extern u16 gRandomTable[];
 extern u32 gRandomIndex;
 void Palette_SetBrightnessMode(int);
 void Script_Call(void *, int);

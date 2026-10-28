@@ -1,8 +1,8 @@
 #include "global.h"
 #include "game_state.h"
+#include "ram.h"
 
 extern u32 gRandomIndex;
-extern const u16 gRandomTable[];
 extern const u16 gUnk_03005260[];
 extern const u8 gUnk_0824F960[];
 extern const u8 gUnk_0824F968[];

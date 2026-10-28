@@ -1,4 +1,5 @@
 #include "global.h"
+#include "ram.h"
 
 struct VolumeActor {
     u8 pad0[0x51];
@@ -82,7 +83,6 @@ static inline s32 Scale(int x)
     return -(-x >> 12);
 }
 
-extern u16 gRandomTable[];
 extern u32 gRandomIndex;
 s32 Mod(s32, s32);
 void Path_GetPointPositionById(void *, int, int);

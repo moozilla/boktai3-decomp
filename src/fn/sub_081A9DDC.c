@@ -1,4 +1,5 @@
 #include "global.h"
+#include "ram.h"
 // confidence=low: paired commands 7 and 8 appear to prepare and alternate attacks.
 struct Vanargand {
     u8 pad0[0x9C];
@@ -26,7 +27,6 @@ void Vanargand_SetPairedMotionParameter(void *, u16);
 void PairedSceneActor_ApplyToSelectedHalves(void *, s32, s32);
 s32 PairedSceneActor_AreSelectedHalvesFinished(void *);
 extern u32 gRandomIndex;
-extern u16 gRandomTable[];
 static inline s32 RandomValue(void)
 {
     gRandomIndex = (gRandomIndex + 1) & 0x3FF;

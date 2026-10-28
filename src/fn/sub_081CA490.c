@@ -1,5 +1,6 @@
 #include "global.h"
 #include "player.h"
+#include "ram.h"
 // MATCHING_CONCESSION: register-pinning
 #ifdef NONMATCHING
 // fuzzy: 86.4%
@@ -20,7 +21,6 @@ void Actor_PlayAnimationEntry(void *, u32, u32, u32, u32);
 s32 DisplayAnimation_TestFinished(void *);
 
 extern u32 gRandomIndex;
-extern const u16 gRandomTable[];
 void Sound_PlaySong(u32);
 u8 Callback_InvokeActor(void *, u32);
 void sub_080148CC(s32, s32, void *, s32, s32, s32, s32, s32, s32, s32, s32);

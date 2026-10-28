@@ -1,5 +1,6 @@
 // MATCHING_CONCESSION: register-pinning
 #include "global.h"
+#include "ram.h"
 
 // Tentative result panel and drawable offsets.
 struct Drawing {
@@ -18,7 +19,6 @@ struct P {
     struct Drawing drawing;
 };
 extern u8 *gUnk_030053F8;
-extern u16 gRandomTable[];
 extern u32 gRandomIndex;
 void Sound_PlayTrackedSong(int);
 void Anim_LoadKeyframe(void *, void *, int, int);

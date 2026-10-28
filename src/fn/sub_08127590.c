@@ -165,7 +165,6 @@ void *SpriteProjectile_EnsurePool(void);
 struct Projectile *SpritePool10_AllocateSlot(void *);
 extern u32 gEngineFlags, gUnk_02000560;
 extern u32 gRandomIndex;
-extern const u16 gRandomTable[];
 void AnimData_Load(void *, u32);
 void *ScriptProc_Start(u32, u16);
 void Sprite_Init(void *, void *, s32);

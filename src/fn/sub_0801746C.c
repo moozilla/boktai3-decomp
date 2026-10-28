@@ -1,6 +1,6 @@
 #include "global.h"
+#include "ram.h"
 extern u32 gRandomIndex;
-extern u8 gRandomTable[];
 s32 Mod(s32, s32);
 struct S {
     u8 f[0x1e];
@@ -14,7 +14,7 @@ void Weather_SetRandomDuration(struct S *s)
     s->a = s->b;
     if (s->c != 0) {
         gRandomIndex = (gRandomIndex + 1) & 0x3ff;
-        s->a += Mod(*(u16 *)(gRandomTable + gRandomIndex * 2), s->c);
+        s->a += Mod(*(u16 *)(((u8 *)gRandomTable) + gRandomIndex * 2), s->c);
     }
     if (s->a <= 9)
         s->a = 10;

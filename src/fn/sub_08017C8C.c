@@ -16,7 +16,6 @@ struct Weather {
 extern u8 *gGameState;
 extern u32 gEngineFlags;
 extern u8 gUnk_03005430[];
-extern u16 gRandomTable[];
 extern u32 gRandomIndex;
 void Palette_SetBrightnessMode(int);
 int Weather_TestFlags(int, int);

@@ -1,7 +1,7 @@
 #include "global.h"
+#include "ram.h"
 
 extern u32 gRandomIndex;
-extern const u16 gRandomTable[];
 extern const s16 gUnk_086149C4[];
 u32 AnimData_FindEntry(u32);
 void ParticleSprite_Initialize(void *, u32, s32);

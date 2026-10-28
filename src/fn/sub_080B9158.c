@@ -1,4 +1,5 @@
 #include "global.h"
+#include "ram.h"
 
 /* map cell index under a packed (x, y) position, or 0 when outside the map */
 
@@ -10,7 +11,6 @@
 #define B9158_AT(T, off) (*(T *)((u8 *)a + (off)))
 
 extern u32 gRandomIndex;
-extern u16 gRandomTable[];
 extern u32 gEngineFlags;
 extern u8 *gTerrainMap;
 extern u32 gTerrainWidth, gTerrainHeight;

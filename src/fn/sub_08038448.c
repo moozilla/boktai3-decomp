@@ -18,7 +18,6 @@ struct Save {
 };
 extern struct Save *gGameState;
 extern u32 gRandomIndex;
-extern u16 gRandomTable[];
 void GameState_AddEquipment(int);
 int Mod(int, int);
 

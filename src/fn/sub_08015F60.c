@@ -39,7 +39,6 @@ struct Manager {
     struct Group groups[6];
 };
 extern u32 gRandomIndex;
-extern const u16 gRandomTable[];
 extern const s16 gUnk_086149C4[];
 void *FadingParticleManager_Create(u32, u32);
 s32 Mod(s32, s32);

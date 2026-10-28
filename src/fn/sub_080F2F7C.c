@@ -1,4 +1,5 @@
 #include "global.h"
+#include "ram.h"
 
 // confidence=low: steps the four entry weights and, on a timer, re-aims the pulse at the target.
 
@@ -48,7 +49,6 @@ struct ColorPulse {
     u32 flagsD80;
 };
 extern u32 gRandomIndex;
-extern u16 gRandomTable[];
 extern s16 gUnk_086149C4[];
 s32 Div(s32, s32);
 void PhaseObject_BeginEntryMotion(struct ColorPulse *);

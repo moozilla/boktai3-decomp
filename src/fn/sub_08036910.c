@@ -49,7 +49,6 @@ void Task_SetCallbacks(void *, int, int);
 void Task_LinkToPriorityList(void *);
 void Heap_Free(void *);
 extern u32 gRandomIndex, gUnk_0300546C;
-extern const u16 gRandomTable[];
 struct Engine *Wireless_CreateController(void)
 {
     struct Engine **singleton = &gWirelessController;

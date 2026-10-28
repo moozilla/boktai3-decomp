@@ -1,6 +1,7 @@
 // MATCHING_CONCESSION: register-pinning
 #include "global.h"
 #include "render.h"
+#include "ram.h"
 #define FIELD(p, n, t) (*(t *)((u8 *)(p) + (n)))
 struct Slot7PackedPosition {
     s32 x : 16, y : 16, z : 16, pad : 16;
@@ -9,7 +10,6 @@ extern void *gSceneCamera;
 extern u8 *gParticipantActors;
 extern u8 gUnk_03005040[];
 extern u32 gRandomIndex;
-extern const u16 gRandomTable[];
 void Collider_SetFixedPositionWithYOffset(void *, void *, s32);
 void SpatialIndex_InsertEntry(void *);
 void CpuSet(const void *, void *, u32);

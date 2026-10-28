@@ -1,4 +1,5 @@
 #include "global.h"
+#include "ram.h"
 typedef struct ActorAnimation {
     u8 pad0[0x51];
     u8 angle;
@@ -79,7 +80,6 @@ static inline void effect2(u8 *p, int mode, int id, int duration)
         p[0x38c] = 0;
 }
 extern u32 gRandomIndex;
-extern u16 gRandomTable[];
 void SceneActors_StopBackgroundFlash(void *);
 void BackgroundFlash_BeginAppearance(void *);
 #define U16(p, o) (*(u16 *)((u8 *)(p) + (o)))

@@ -1,8 +1,8 @@
 #include "motion_0818.h"
 #include "game_state.h"
+#include "ram.h"
 // MATCHING_CONCESSION: register-pinning
 extern u32 gRandomIndex;
-extern const u16 gRandomTable[];
 extern const s16 gUnk_086149C4[];
 u32 Math_Atan2(s32, s32);
 s32 Div(s32, s32);

@@ -1,11 +1,11 @@
 #include "global.h"
 #include "directional_interaction.h"
 #include "callback_pool.h"
+#include "ram.h"
 
 // MATCHING_CONCESSION: register-pinning
 #define CallbackPool_RunSpawnScript ProximityActor_SetState
 #define gShakeRandomIndex           gRandomIndex
-extern u16 gRandomTable[];
 extern u32 gRandomIndex;
 static inline u32 NextRandom(u16 *table)
 {

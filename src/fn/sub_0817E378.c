@@ -1,4 +1,5 @@
 #include "global.h"
+#include "ram.h"
 #ifdef NONMATCHING
 // fuzzy: 44.3%
 // fix.py best (sweep after the inlined-insn fix)
@@ -17,7 +18,6 @@ struct A {
     u8 count;
 };
 extern u32 gRandomIndex;
-extern u16 gRandomTable[];
 void SceneActors_StartDirectionalAnimation(void *, void *, void *, int, int, int, int);
 void Callback_InvokeActor(void *, u32);
 static inline s32 Rand16(void)

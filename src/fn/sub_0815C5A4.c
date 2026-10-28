@@ -1,4 +1,5 @@
 #include "global.h"
+#include "ram.h"
 
 struct Vec {
     s16 x, y, z, w;
@@ -15,7 +16,6 @@ struct P {
 };
 
 extern u32 gRandomIndex;
-extern const u16 gRandomTable[];
 
 s32 EffectGroup_Spawn(void *, s32, s32, struct Vec *);
 void Sound_PlaySong(s32);

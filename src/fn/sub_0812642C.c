@@ -1,7 +1,6 @@
 #include "global.h"
 #include "ram.h"
 // fix.py best version (reprinted C)
-extern u16 gRandomTable[];
 extern u32 gRandomIndex;
 u8 *ScriptedParticle_EnsurePool(void);
 u8 *ScriptedParticle_AllocateSlot(u8 *);

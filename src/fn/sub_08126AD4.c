@@ -23,7 +23,6 @@ struct BurstSparkPool {
     u8 animation[0x1C];
 };
 extern u32 gRandomIndex;
-extern const u16 gRandomTable[];
 extern const s16 gUnk_086149C4[];
 struct BurstSparkPool *BurstSpark_EnsurePool(void);
 struct BurstSpark *BurstSpark_AllocateSlot(struct BurstSparkPool *);

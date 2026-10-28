@@ -1,4 +1,5 @@
 #include "global.h"
+#include "ram.h"
 
 // confidence=low: runs a seven-phase attack sequence for the paired actors: cues, animates the pair, and spawns projectiles.
 
@@ -61,7 +62,6 @@ void sub_081B71D4(void *, void *, void *, void *, s32, s32, s32);
 void VanargandProjectile_Create(void *, void *, void *, s32, s32, s32);
 s32 sub_08249350(s32, s32);
 extern u32 gRandomIndex;
-extern u16 gRandomTable[];
 extern const u32 gUnk_0824F788[2];
 
 static inline u16 RandomValue(void)

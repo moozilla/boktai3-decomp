@@ -1,5 +1,6 @@
 #include "global.h"
 #include "render.h"
+#include "ram.h"
 struct Entry {
     u8 bytes[4], a, b, flag, kind;
     u32 timer;
@@ -27,7 +28,6 @@ struct Target {
 };
 extern struct Actor *gPlayers;
 extern u32 gRandomIndex;
-extern u16 gRandomTable[];
 void Hud_RegisterTimer(u16 *);
 void WirelessGameMenu_SetStatusPanelState(struct P *, int);
 void Sound_PlayTrackedSong(int);

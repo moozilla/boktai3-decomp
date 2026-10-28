@@ -1,5 +1,6 @@
 // MATCHING_CONCESSION: register-pinning
 #include "global.h"
+#include "ram.h"
 // confidence=low: computes a target-relative endpoint before accelerating the turn.
 
 struct Orbit {
@@ -11,7 +12,6 @@ struct Orbit {
     u16 dx, dy, dz;
 };
 extern u32 gRandomIndex;
-extern u16 gRandomTable[];
 extern s16 gUnk_086149C4[];
 s32 Math_Atan2(s32, s32);
 s32 Div(s32, s32);

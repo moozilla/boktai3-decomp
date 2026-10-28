@@ -1,5 +1,6 @@
 // MATCHING_CONCESSION: register-pinning
 #include "global.h"
+#include "ram.h"
 
 struct E {
     u32 flags;
@@ -25,7 +26,6 @@ struct S {
 };
 extern const s16 gUnk_086149C4[];
 extern u32 gRandomIndex;
-extern u16 gRandomTable[];
 u32 AnimData_FindEntry(u32);
 void ParticleSprite_Initialize(void *, u32, u32);
 void Effect_SetOrigin(void *, s32, s32);

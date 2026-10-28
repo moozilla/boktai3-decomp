@@ -1,10 +1,10 @@
 #include "global.h"
+#include "ram.h"
 
 #ifdef NONMATCHING
 // fuzzy: 94.6%
 // fix.py best (sweep after the inlined-insn fix)
 // fix.py best version (reprinted C)
-extern u16 gRandomTable[];
 extern u32 gRandomIndex;
 extern const s16 gUnk_086149C4[];
 s32 Mod(s32, s32);

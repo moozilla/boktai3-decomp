@@ -18,7 +18,6 @@ struct ItemInfo {
 };
 extern struct Save *gGameState;
 extern u32 gRandomIndex;
-extern u16 gRandomTable[];
 int Mod(int, int);
 void Inventory_GetEquippedDescriptor(int, struct ItemInfo *);
 int GameState_GetUnlockEntry(int);

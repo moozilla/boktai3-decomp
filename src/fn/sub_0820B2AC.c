@@ -1,4 +1,5 @@
 #include "global.h"
+#include "ram.h"
 
 struct DragonPuppyPosition {
     s16 x, y, z, unk_06;
@@ -29,7 +30,6 @@ struct DragonPuppy {
     s16 attackIndex;
 };
 
-extern const u16 gRandomTable[];
 extern u32 gRandomIndex;
 void DragonPuppy_HandleDefeat(struct DragonPuppy *);
 void DragonPuppy_UpdateAttackTiming(void);

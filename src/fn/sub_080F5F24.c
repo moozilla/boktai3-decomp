@@ -1,7 +1,7 @@
 #include "global.h"
+#include "ram.h"
 // MATCHING_CONCESSION: register-pinning
 extern u32 gRandomIndex;
-extern const u16 gRandomTable[];
 extern const s16 gUnk_086149C4[];
 s32 Div(s32, s32);
 struct StretchBody {

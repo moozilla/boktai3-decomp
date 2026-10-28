@@ -1,4 +1,5 @@
 #include "global.h"
+#include "ram.h"
 
 /* grid cell id of tile (x, y), 0 when outside the map */
 
@@ -30,7 +31,6 @@ extern u32 gTerrainWidth;
 extern u32 gTerrainHeight;
 extern u32 gEngineFlags;
 extern u32 gRandomIndex;
-extern u16 gRandomTable[];
 extern u8 *gUnknown_02000580[];
 
 /* grid cell id of tile (x, y), 0 when outside the map */

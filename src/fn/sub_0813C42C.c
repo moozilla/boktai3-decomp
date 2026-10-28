@@ -1,4 +1,5 @@
 #include "global.h"
+#include "ram.h"
 // MATCHING_CONCESSION: register-pinning
 // Cleanup: angle and RNG temporaries use local register hints.
 /* Tentative role: periodically spawn an inward-moving effect in a four-slot ring. */
@@ -23,7 +24,6 @@ typedef struct State {
     Effect effects[4];
 } State;
 extern const s16 gUnk_086149C4[];
-extern u8 gRandomTable[];
 extern u32 gRandomIndex;
 extern u8 *gGameState;
 void SpriteDrawable_SelectTileFrame(Effect *, void *, s32);

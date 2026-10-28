@@ -40,7 +40,6 @@ int AnimData_Load(void *, int);
 void Sprite_InitUnlinked(void *, void *, int);
 void Anim_SetSequence(void *, void *, int, int, int);
 extern u32 gRandomIndex;
-extern u16 gRandomTable[];
 extern s16 gUnk_086149C4[];
 struct Config {
     u16 type, flags, pad, speed;

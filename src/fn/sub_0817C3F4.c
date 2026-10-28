@@ -1,4 +1,5 @@
 #include "global.h"
+#include "ram.h"
 // confidence=low: phase-dependent combat selection inferred from state and distance tests
 #ifdef NONMATCHING
 // fuzzy: 83.3%
@@ -30,7 +31,6 @@ void SceneSteeringActor_RequestRemovalAll(void);
 u8 Callback_InvokeActor(void *, void *);
 extern void *gUnk_08611C6C[];
 extern u32 gRandomIndex;
-extern u16 gRandomTable[];
 static inline s32 RandomValue(void)
 {
     u32 offset;

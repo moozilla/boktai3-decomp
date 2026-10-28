@@ -1,4 +1,5 @@
 #include "global.h"
+#include "ram.h"
 
 struct PackedVector {
     s32 x : 16, y : 16, z : 16, pad : 16;
@@ -63,7 +64,6 @@ struct EnvironmentState {
     s16 level;
 };
 extern struct EnvironmentState *gGameState;
-extern u16 gRandomTable[];
 extern u32 gRandomIndex;
 s32 Hresvelgr_GetEnvironmentalLevel(void *);
 void Hresvelgr_EmitRandomMotionBurst(void *);

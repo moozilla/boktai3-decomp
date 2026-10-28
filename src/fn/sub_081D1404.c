@@ -1,10 +1,10 @@
 // MATCHING_CONCESSION: register-pinning
 #include "global.h"
+#include "ram.h"
 
 struct Pair {
     u32 a, b;
 };
-extern const u16 gRandomTable[];
 extern u32 gRandomIndex;
 s32 Mod(s32, s32);
 void Task_Kill(void *);

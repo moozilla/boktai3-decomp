@@ -490,7 +490,6 @@ typedef struct ParticleOffset {
     s16 x, y, z, pad;
 } ParticleOffset;
 extern u32 gRandomIndex;
-extern const u16 gRandomTable[];
 s32 SceneParticle_CreateParticles(const void *anchor, const ParticleOffset *offset,
                                   const void *range, const void *jitter, s32 count, u32 priority);
 
@@ -589,7 +588,6 @@ typedef struct BurstVec {
 } BurstVec;
 extern const BurstVec gUnk_08604D84[];
 extern u32 gRandomIndex;
-extern const u16 gRandomTable[];
 u16 Sqrt(u32);
 s32 Div(s32, s32);
 void AnimatedParticles_EmitBurst(void *, s32, s32, s32, s32, s32, s32, s32);

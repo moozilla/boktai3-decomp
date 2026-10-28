@@ -213,5 +213,6 @@ extern u16 gPlayerScriptStatus[2]; /* script status words saved with the player 
 extern void *gPendingPlayerNotification; /* pending player notification record */
 extern u16 gForceMagnitude;              /* directional force magnitude */
 extern u8 *gActorAnimationController;    /* actor animation controller singleton */
+extern const u16 gRandomTable[]; /* random value table indexed by gRandomIndex (1024 entries) */
 
 #endif

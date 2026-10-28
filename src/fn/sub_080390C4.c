@@ -30,7 +30,6 @@ struct Save {
     u8 pad[0x58];
     s16 values[4];
 };
-extern u8 gRandomTable[];
 extern u32 gRandomIndex;
 void *Script_GetKeywordValue(int, int);
 int Script_SeekToKeyword(int);

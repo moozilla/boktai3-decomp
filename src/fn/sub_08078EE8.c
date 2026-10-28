@@ -7,7 +7,6 @@ extern u8 *gGameState;
 extern u32 gLinkSession;
 extern u8 *gUnknown_02000580[];
 extern u16 gUnk_030039F0;
-extern u16 gRandomTable[];
 extern u32 gRandomIndex;
 extern u32 gTerrainWidth;
 extern u32 gTerrainHeight;

@@ -110,7 +110,6 @@ static inline void sum(struct Vec *d, struct Vec *a, struct Vec *b)
 }
 
 extern u32 gRandomIndex;
-extern const u16 gRandomTable[];
 struct Vec *Player_GetEffectivePosition(s32);
 s32 Div(s32, s32);
 void HomingProjectile_InitParams(void *);
