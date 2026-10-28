@@ -43,7 +43,7 @@ struct ActorAttachmentManagerView {
     struct ActorAttachmentSlotView slots[8];
     u32 occupiedMask;
 };
-extern struct ActorAttachmentManagerView *gUnk_02000124;
+extern struct ActorAttachmentManagerView *gActorAttachmentManager;
 static inline u32 ActorAttachment_ReadByteFlags(const u8 *flags, u32 mask)
 {
     return *flags & mask;
