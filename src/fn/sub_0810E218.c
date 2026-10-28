@@ -2,7 +2,6 @@
 #include "engine.h"
 
 // foundry draft (worker best 96.2%); what differs is mostly register allocation and instruction order
-#define gRandomTable gUnk_0203B400
 struct SelectionPanel {
     u8 unknown0[0xD24];
     s8 column;
@@ -14,7 +13,6 @@ struct SelectionContext {
     u8 selection;
 };
 extern struct SelectionContext *gUnk_020004B4;
-extern const u16 gUnk_0203B400[];
 s32 Mod(s32, s32);
 s32 SelectionPanel_GetSelection(struct SelectionPanel *);
 void SelectionPanel_CommitSelection(struct SelectionPanel *p)

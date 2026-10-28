@@ -39,7 +39,7 @@ struct Map {
 };
 extern struct Map *gTerrainMap;
 extern u32 gTerrainWidth, gTerrainHeight, gRandomIndex;
-#define gUnk_0203B400 ((u16 *)0x0203B400)
+#define gRandomTable ((u16 *)0x0203B400)
 extern u32 gUnk_08604B90[];
 u8 *TerrainModifiers_FindCellOverride(int, int);
 void Effect_Remove(void *);

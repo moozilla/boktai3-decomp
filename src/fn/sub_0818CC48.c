@@ -3,7 +3,6 @@
 // MATCHING_CONCESSION: register-pinning
 #define gPlayerObject     gGameState
 #define gRandomTableIndex gRandomIndex
-#define gRandomTable      gUnk_0203B400
 extern u32 gRandomTableIndex;
 extern const u16 gRandomTable[];
 struct ArmorTravelTarget {

@@ -6,7 +6,6 @@
 /* confidence=low: picks the next route point, then builds the 12-point wander spline toward the source position */
 
 /* confidence=low: picks the next route point, then builds the 12-point wander spline toward the source position */
-extern const u16 gUnk_0203B400[];
 extern const s16 gUnk_086149C4[];
 extern void *gUnknown_02000580;
 s32 Mod(s32, s32);
@@ -26,13 +25,13 @@ static inline s32 f0806D438_T12(s32 value)
 static inline u32 f0806D438_NextRandom(void)
 {
     gRandomIndex = (gRandomIndex + 1) & 1023;
-    return *(const u16 *)((u32)gUnk_0203B400 + gRandomIndex * 2);
+    return *(const u16 *)((u32)gRandomTable + gRandomIndex * 2);
 }
 
 static inline u32 f0806D438_NextByte(void)
 {
     gRandomIndex = (gRandomIndex + 1) & 1023;
-    return *(const u8 *)((u32)gUnk_0203B400 + gRandomIndex * 2);
+    return *(const u8 *)((u32)gRandomTable + gRandomIndex * 2);
 }
 
 static inline void f0806D438_SubVec(struct ContactPosition *out, struct ContactPosition *a,

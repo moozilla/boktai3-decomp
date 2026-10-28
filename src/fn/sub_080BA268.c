@@ -6,7 +6,6 @@ void Skeleton_InitializeCategoryProfile(void *);
 void Skeleton_InitVariantMotion(void *);
 void Collider_SetAttackProperties(void *, u16, u16, u32, u32, u16);
 void sub_08127590(void *, void *, u32, u32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-extern const u16 gUnk_0203B400[];
 extern const s16 gUnk_086149C4[];
 
 static inline u8 Sub080BA268_Take(u8 *flag)
@@ -33,7 +32,7 @@ static inline u8 Sub080BA268_RandByte(void)
 {
     u32 index = (gRandomIndex + 1) & 1023;
     gRandomIndex = index;
-    return ((const u8 *)gUnk_0203B400)[index * 2];
+    return ((const u8 *)gRandomTable)[index * 2];
 }
 static inline void Sub080BA268_Polar(s32 angle, struct ContactPosition *v, s32 radius)
 {

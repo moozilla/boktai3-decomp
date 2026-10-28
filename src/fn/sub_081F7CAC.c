@@ -2,7 +2,6 @@
 #include "engine.h"
 // Tentative family name: actor animation/state handlers; specific actor identity unknown.
 #define gPreviewKeys gUnk_03005260
-#define gRandomTable gUnk_0203B400
 struct AnimationPosition {
     u32 packedXY, packedZ;
 };
@@ -27,7 +26,6 @@ struct AnimationActor {
     s16 pendingCount;
 };
 extern u16 gUnk_03005260[];
-extern const u16 gUnk_0203B400[];
 s32 Mod(s32, s32);
 u32 HomingProjectile_GetActiveCount(void);
 static inline u8 ConsumeActivation(struct AnimationActor *p)
@@ -74,11 +72,11 @@ void AnimationActor_UpdateProjectileSequence(struct AnimationActor *p)
                 if (q->inputMode) {
                     p->duration = 128;
                     gRandomIndex = (gRandomIndex + 1) & 1023;
-                    p->position = *(
-                        struct AnimationPosition
-                            *)((Mod(*(const u16 *)(gRandomIndex * 2 + (u32)gUnk_0203B400), 9) * 8 +
-                                (u32)p) +
-                               0xccc);
+                    p->position =
+                        *(struct AnimationPosition
+                              *)((Mod(*(const u16 *)(gRandomIndex * 2 + (u32)gRandomTable), 9) * 8 +
+                                  (u32)p) +
+                                 0xccc);
                 }
                 if (HomingProjectile_GetActiveCount() == 0)
                     p->animationFlag = 1;

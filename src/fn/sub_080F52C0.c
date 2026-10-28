@@ -11,7 +11,7 @@ struct Orbit {
     u16 dx, dy, dz;
 };
 extern u32 gRandomIndex;
-extern u16 gUnk_0203B400[];
+extern u16 gRandomTable[];
 extern s16 gUnk_086149C4[];
 s32 Math_Atan2(s32, s32);
 s32 Div(s32, s32);
@@ -36,7 +36,7 @@ void Sword_BeginTargetOrbit(u8 *p)
         u32 one;
         {
             u32 offset = gRandomIndex * 2;
-            register const u16 *table asm("r3") = gUnk_0203B400;
+            register const u16 *table asm("r3") = gRandomTable;
             choice = *(const u16 *)(offset + (u32)table);
         }
         one = 1;

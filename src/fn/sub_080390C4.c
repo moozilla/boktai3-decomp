@@ -30,7 +30,7 @@ struct Save {
     s16 values[4];
 };
 extern struct Menu *gWirelessTradeMenu;
-extern u8 gSceneEffectPalettePhase, gUnk_0203B400[];
+extern u8 gSceneEffectPalettePhase, gRandomTable[];
 extern u32 gRandomIndex;
 void *Script_GetKeywordValue(int, int);
 int Script_SeekToKeyword(int);
@@ -201,7 +201,7 @@ int WirelessTradeMenu_InitFromScript(struct Menu *arg)
                         write = &gRandomIndex;
                         *write = x;
                         x <<= 1;
-                        table = gUnk_0203B400;
+                        table = gRandomTable;
                         r += *(u8 *)(x + (u32)table);
                     }
                     j++;
@@ -302,7 +302,7 @@ int WirelessTradeMenu_InitFromScript(struct Menu *arg)
                         asm("" : "+r"(write));
                         *write = x;
                         x <<= 1;
-                        table = gUnk_0203B400;
+                        table = gRandomTable;
                         r += *(u8 *)(x + (u32)table);
                     }
                     q++;

@@ -77,7 +77,7 @@ extern s16 gUnk_086149C4[];
 extern u32 gUnk_02000560;
 extern u32 gEngineFlags, gScenePauseFlags;
 extern u32 gRandomIndex;
-extern u16 gUnk_0203B400[];
+extern u16 gRandomTable[];
 extern struct EffectAnimId gUnk_08604A30[][3];
 extern u32 gUnk_08604A60[];
 extern u32 gUnk_08604A6C[];

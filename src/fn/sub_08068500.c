@@ -7,7 +7,6 @@
 // fuzzy: 76.9%
 // fix.py best (sweep after the inlined-insn fix)
 // Remaining: packed velocity temporaries, loop and pointer/register lifetimes.
-extern const u16 gUnk_0203B400[];
 struct SceneParticleSlot *SceneParticle_AllocateSlot(struct SceneParticlePool *);
 s32 Mod(s32, s32);
 void ParticleSprite_Initialize(void *, const void *, u32);
@@ -32,7 +31,7 @@ s32 SceneParticle_CreateAnchoredRanges(const struct ContactPosition *position,
     if (!pool)
         return -1;
     i = 0;
-    table = gUnk_0203B400;
+    table = gRandomTable;
     for (; i < count; i++) {
         struct SceneParticleSlot *p = SceneParticle_AllocateSlot(pool);
         struct SceneParticleEffect *effect;

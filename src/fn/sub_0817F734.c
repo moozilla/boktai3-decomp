@@ -40,7 +40,6 @@ struct BossSlot2Tick {
     u8 pad512;
     u8 shake2;
 };
-extern const u16 gUnk_0203B400[];
 extern const s16 gUnk_086149C4[];
 void sub_0817B2DC(void *);
 void CellObject_Init(void *, void *);

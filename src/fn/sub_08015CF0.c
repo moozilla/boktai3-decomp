@@ -6,7 +6,7 @@ struct Vec {
     s16 x, y, z, pad;
 };
 extern u32 gRandomIndex;
-extern u16 gUnk_0203B400[];
+extern u16 gRandomTable[];
 extern s16 gUnk_086149C4[];
 void AnimatedParticles_Create(int, void *, struct Config *);
 static inline int scale(int a, int b)

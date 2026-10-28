@@ -108,10 +108,9 @@ static inline void Fill(u32 *zero, void *dst)
 }
 s32 AreaEffect_ScaleGainAtPosition(void *, u32);
 s32 AreaEffect_ScaleLinkGainAtPosition(void *, u32);
-extern const u16 gUnk_0203B400[];
 static inline u32 RandomBits(u32 mask)
 {
-    const u16 *table = gUnk_0203B400;
+    const u16 *table = gRandomTable;
     u32 index = (gRandomIndex + 1) & 1023;
     gRandomIndex = index;
     return *(const u16 *)((u32)table + index * 2) & mask;
@@ -132,7 +131,7 @@ inline static u32 RandomBits_ApplyLinkedAreaDamage(u32 mask)
 {
     u32 index = (gRandomIndex + 1) & 1023;
     gRandomIndex = index;
-    return (*((const u16 *)(((u32)gUnk_0203B400) + (index * 2)))) & mask;
+    return (*((const u16 *)(((u32)gRandomTable) + (index * 2)))) & mask;
 }
 
 u8 SceneActorReaction_ApplyLinkedAreaDamage(struct SceneActorRegistryResetView *actor)

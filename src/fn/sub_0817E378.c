@@ -17,13 +17,13 @@ struct A {
     u8 count;
 };
 extern u32 gRandomIndex;
-extern u16 gUnk_0203B400[];
+extern u16 gRandomTable[];
 void SceneActors_StartDirectionalAnimation(void *, void *, void *, int, int, int, int);
 void Callback_InvokeActor(void *, u32);
 static inline s32 Rand16(void)
 {
     gRandomIndex = (gRandomIndex + 1) & 1023;
-    return gUnk_0203B400[gRandomIndex];
+    return gRandomTable[gRandomIndex];
 }
 void sub_0817E378(struct A *p)
 {

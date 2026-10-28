@@ -30,13 +30,13 @@ void SceneSteeringActor_RequestRemovalAll(void);
 u8 Callback_InvokeActor(void *, void *);
 extern void *gUnk_08611C6C[];
 extern u32 gRandomIndex;
-extern u16 gUnk_0203B400[];
+extern u16 gRandomTable[];
 static inline s32 RandomValue(void)
 {
     u32 offset;
     gRandomIndex = (gRandomIndex + 1) & 1023;
     offset = gRandomIndex * 2;
-    return *(u16 *)(offset + (u32)gUnk_0203B400);
+    return *(u16 *)(offset + (u32)gRandomTable);
 }
 static inline void SelectAction(struct DecisionActor *p, u32 zero, u32 choice)
 {

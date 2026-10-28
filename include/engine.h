@@ -67,11 +67,11 @@ struct EngineMap {
 
 extern u16 gNextTaskId;                   /* next Task id */
 extern struct TaskList gTaskLists[14];    /* task lists by priority */
-extern struct HeapBlock gUnk_02000714;    /* head of the general heap (Heap_Alloc/Heap_Free) */
+extern struct HeapBlock gHeap;            /* head of the general heap (Heap_Alloc/Heap_Free) */
 extern struct EngineMap *gTerrainMap;     /* current terrain map */
 extern u32 gTerrainWidth, gTerrainHeight; /* terrain map width, height (cells) */
 extern u32 gRandomIndex;                  /* index (0..1023) into the random table */
-extern const u16 gUnk_0203B400[];         /* 1024 entry random table (guess) */
+extern const u16 gRandomTable[];          /* 1024 entry random table (guess) */
 extern const s16 gUnk_086149C4[];         /* sine table (guess) */
 extern u32 gEngineFlags; /* more engine flags (bit 10 mutes Sound_PlaySongChecked; guess) */
 
@@ -83,7 +83,7 @@ void Task_SetCallbacks(void *task, void (*update)(void *), void (*destroy)(void 
 
 void *Task_Create(u32 list, u32 size); /* allocate zeroed task of size bytes in a priority list */
 
-void *Heap_Alloc(s32 size); /* first-fit allocation from gUnk_02000714; NULL on failure */
+void *Heap_Alloc(s32 size); /* first-fit allocation from gHeap; NULL on failure */
 
 void Heap_Free(void *block); /* free and coalesce with neighbours */
 

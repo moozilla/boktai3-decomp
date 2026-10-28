@@ -20,7 +20,6 @@ void GameState_SetEventFlag(void *);
 void SceneActorRegistry_SendToActorId(u8, void *, u16);
 s32 Mod(s32, s32);
 extern const s16 gUnk_086149C4[];
-extern const u16 gUnk_0203B400[];
 
 #define U16(p, o) (*(u16 *)((u8 *)(p) + (o)))
 #define S16(p, o) (*(s16 *)((u8 *)(p) + (o)))

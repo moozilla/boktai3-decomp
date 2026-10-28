@@ -18,7 +18,7 @@ struct Save {
 };
 extern struct Save *gGameState;
 extern u32 gRandomIndex;
-extern u16 gUnk_0203B400[];
+extern u16 gRandomTable[];
 void GameState_AddEquipment(int);
 int Mod(int, int);
 
@@ -163,7 +163,7 @@ void WirelessGameMenu_InitEquipmentChoices(struct P *p)
         asm("" : "+r"(write));
         *write = index;
     }
-        start += Mod(gUnk_0203B400[index], 12);
+        start += Mod(gRandomTable[index], 12);
         if (start > 11)
             start -= 12;
     } while (i <= 3);

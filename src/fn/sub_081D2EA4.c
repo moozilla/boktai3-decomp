@@ -32,7 +32,7 @@ struct FrostEmitter {
     u32 enabled, age;
 };
 extern u32 gRandomIndex;
-extern const u16 gUnk_0203B400[];
+extern const u16 gRandomTable[];
 extern const s16 gUnk_086149C4[];
 void Anim_SetSequence(void *, void *, u16, u8, u8);
 void FrostEmitter_UpdateParticle(struct FrostParticle *input)

@@ -53,7 +53,7 @@ int SunClock_GetPhase(void);
 int SunClock_GetBaseHour(void);
 void WirelessText_EncodeString(const void *, void *, int);
 void Wireless_InitSessionConfig(void *, int, int, int, int, const void *, const void *);
-extern u16 gUnk_0203B400[];
+extern u16 gRandomTable[];
 extern u32 gRandomIndex;
 struct Game {
     u8 pad[0x780];
@@ -99,7 +99,7 @@ int WirelessController_UpdateAdapterSetup(struct Engine *p)
             p->ticks = zero;
             *pending = 1;
             base = Script_ParseStringRef(p->script);
-            table = gUnk_0203B400;
+            table = gRandomTable;
             randomIndex = &gRandomIndex;
             position = *randomIndex + 1;
             mask = 1023;

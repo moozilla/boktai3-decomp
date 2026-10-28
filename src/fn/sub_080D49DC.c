@@ -10,8 +10,6 @@ void SceneActorAttachment_RetargetNearestPlayer(void *, void *);
 
 // confidence=low: per-frame terrain-route follower; probes map cells, gates on route checks and fires the restore callbacks.
 
-extern const u16 gUnk_0203B400[];
-
 // confidence=low: per-frame terrain-route follower; probes map cells, gates on route checks and fires the restore callbacks.
 
 // confidence=low: per-frame terrain-route follower; probes map cells, gates on route checks and fires the restore callbacks.
@@ -265,7 +263,7 @@ L4DA:
     do {
         t = (gRandomIndex + 1) & 0x3FF;
         gRandomIndex = t;
-        val = (gUnk_0203B400[t] & 3) << 6;
+        val = (gRandomTable[t] & 3) << 6;
         if (val != dir)
             break;
         n++;

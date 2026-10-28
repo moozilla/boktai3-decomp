@@ -27,7 +27,6 @@ struct Hresvelgr {
     u8 pad312[0x6a];
     u16 targetCount;
 };
-extern const u16 gUnk_0203B400[];
 extern const s16 gUnk_086149C4[];
 void Hresvelgr_DispatchSceneMessages(void *);
 void Obj_StepPosition(void *);

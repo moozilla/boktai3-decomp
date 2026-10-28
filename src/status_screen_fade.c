@@ -143,13 +143,12 @@ void StatusScreen_FadeOutPalette(struct StatusScreen *p)
     p->fade += p->fadeStep;
 }
 
-extern const u16 gUnk_0203B400[];
 static inline int StatusScreen_Random(void)
 {
     u32 offset;
     gRandomIndex = (gRandomIndex + 1) & 1023;
     offset = gRandomIndex * 2;
-    return *(const u16 *)(offset + (u32)gUnk_0203B400);
+    return *(const u16 *)(offset + (u32)gRandomTable);
 }
 #ifdef NONMATCHING
 // fuzzy: 75.6%

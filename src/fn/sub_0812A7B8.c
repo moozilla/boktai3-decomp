@@ -156,7 +156,7 @@ struct Pool {
     u32 allocated;
 };
 extern u32 gRandomIndex;
-extern const u16 gUnk_0203B400[];
+extern const u16 gRandomTable[];
 extern const s16 gUnk_086149C4[];
 void Anim_SetSequence(struct Anim *, void *, u32, u32, u32);
 s32 Math_Atan2(s32, s32);
@@ -167,7 +167,7 @@ static inline u32 RandomValue(void)
 {
     u32 index = (gRandomIndex + 1) & 1023;
     gRandomIndex = index;
-    return gUnk_0203B400[index];
+    return gRandomTable[index];
 }
 static inline s32 Truncate(s32 v)
 {

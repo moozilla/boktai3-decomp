@@ -40,7 +40,7 @@ int AnimData_Load(void *, int);
 void Sprite_InitUnlinked(void *, void *, int);
 void Anim_SetSequence(void *, void *, int, int, int);
 extern u32 gRandomIndex;
-extern u16 gUnk_0203B400[];
+extern u16 gRandomTable[];
 extern s16 gUnk_086149C4[];
 struct Config {
     u16 type, flags, pad, speed;
@@ -58,7 +58,7 @@ void Sprite_LinkToList(void *, int);
 static inline int rnd(void)
 {
     gRandomIndex = (gRandomIndex + 1) & 1023;
-    return gUnk_0203B400[gRandomIndex];
+    return gRandomTable[gRandomIndex];
 }
 static inline int scale12(int a, int b)
 {
@@ -92,7 +92,7 @@ success:
 start:
     emitted = 0;
     i = 0;
-    table = gUnk_0203B400;
+    table = gRandomTable;
     index = &gRandomIndex;
     for (; i <= 31; i++) {
         struct Piece *p = &gAnimatedParticleManager->pieces[i];

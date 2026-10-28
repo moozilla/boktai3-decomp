@@ -31,7 +31,6 @@ struct Pool {
     u32 used;
 };
 extern const s16 gUnk_086149C4[];
-extern const u16 gUnk_0203B400[];
 s32 Mod(s32, s32);
 s32 Div(s32, s32);
 void FragmentEffect_SpawnRandomParticle(struct ContactPosition *);

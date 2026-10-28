@@ -1,12 +1,12 @@
 #include "global.h"
+#include "engine.h"
 struct Block {
     struct Block *prev, *next;
     u32 size, unused;
 };
-extern struct Block gUnk_02000714;
 void *Heap_Alloc(s32 bytes)
 {
-    struct Block *block = &gUnk_02000714;
+    struct Block *block = &gHeap;
     bytes += 15;
     bytes &= ~15;
     bytes += 16;

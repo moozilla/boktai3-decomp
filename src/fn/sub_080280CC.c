@@ -58,7 +58,7 @@ static inline int trunc12(int x)
     return x >= 0 ? x >> 12 : -(-x >> 12);
 }
 extern u32 gRandomIndex;
-extern u16 gUnk_0203B400[];
+extern u16 gRandomTable[];
 void ContactSwarm_SpawnCharge(void *, void *, int, int, int, int, int);
 static inline void vector(s16 *dst, int direction, int length)
 {
@@ -141,7 +141,7 @@ void SceneActors_UpdateSwarmAttack(ActorAnimation *p, int tick)
         {
             u32 random = gRandomIndex * 2;
             u16 *table;
-            table = gUnk_0203B400;
+            table = gRandomTable;
             random += (u32)table;
             random = *(u16 *)random;
             direction -= 8;

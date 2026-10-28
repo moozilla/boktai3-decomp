@@ -24,7 +24,6 @@ struct InventoryPanel {
     u8 unknown0[0x4450];
     struct InventoryPanelCallbackGroup groups[2];
 };
-extern const u16 gUnk_0203B400[];
 extern const s16 gUnk_086149C4[];
 void *AnimData_FindEntry(s32);
 u32 MenuParticle_UpdateMotion(void *);

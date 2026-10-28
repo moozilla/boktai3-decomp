@@ -30,7 +30,7 @@ extern u32 gTerrainWidth;
 extern u32 gTerrainHeight;
 extern u32 gEngineFlags;
 extern u32 gRandomIndex;
-extern u16 gUnk_0203B400[];
+extern u16 gRandomTable[];
 extern u8 *gUnknown_02000580[];
 
 /* grid cell id of tile (x, y), 0 when outside the map */
@@ -108,7 +108,7 @@ static inline void f0750_RerollFacing(u8 *arg0)
 
     for (i = 0; i <= 3; i++) {
         gRandomIndex = (gRandomIndex + 1) & 0x3FF;
-        rnd = (gUnk_0203B400[gRandomIndex] & 3) << 6;
+        rnd = (gRandomTable[gRandomIndex] & 3) << 6;
         if (rnd != facing)
             break;
         rnd = facing;

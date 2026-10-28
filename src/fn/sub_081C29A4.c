@@ -16,13 +16,12 @@ struct Emitter {
     s16 angle, speed;
     u32 count;
 };
-extern const u16 gUnk_0203B400[];
 extern const s16 gUnk_086149C4[];
 extern s16 gUnk_03005418[];
 struct Particle *ParticlePool_FindFreeEntry(struct Emitter *);
 static inline s32 random(void)
 {
-    const u16 *table = gUnk_0203B400;
+    const u16 *table = gRandomTable;
     u32 *indexPtr = &gRandomIndex;
     u32 index = *indexPtr + 1;
     u32 mask = 1023;

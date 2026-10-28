@@ -39,7 +39,7 @@ struct StagedEffect {
     u16 blendedPalette[16];
 };
 extern u16 *gPaletteBankData;
-extern u16 gUnk_0203B400[];
+extern u16 gRandomTable[];
 extern u32 gRandomIndex;
 void StagedEffect_MarkOuterSprites(struct StagedEffect *);
 void StagedEffect_MarkOuterSpritesAlternate(struct StagedEffect *);

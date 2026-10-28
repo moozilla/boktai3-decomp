@@ -3,11 +3,11 @@
 struct Heap {
     u32 a, b, c;
 };
-extern struct Heap gUnk_02000714;
+extern struct Heap gHeap;
 
 void Heap_Initialize(void)
 {
-    gUnk_02000714.a = 0;
-    gUnk_02000714.b = 0;
-    gUnk_02000714.c = (0x0201F400 - (u32)&gUnk_02000714) | 0x80000000;
+    gHeap.a = 0;
+    gHeap.b = 0;
+    gHeap.c = (0x0201F400 - (u32)&gHeap) | 0x80000000;
 }

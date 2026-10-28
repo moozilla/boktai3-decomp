@@ -236,12 +236,12 @@ addr,name,size,kind,decl,header,confidence,notes
 02000708,gUnk_02000708,4,object,,,,
 0200070C,gUnk_0200070C,4,object,,,,
 02000710,gGameState,4,object,extern struct GameState *gGameState;,include/game_state.h,low,
-02000714,gUnk_02000714,10,object,,,,
+02000714,gHeap,10,object,extern struct HeapBlock gHeap;,include/engine.h,low,"heap header block (Heap_Initialize, Heap_Alloc)"
 0201F400,gHeapEndGuard,4,object,extern u32 gHeapEndGuard;,include/ram.h,low,heap end guard word (0x516B92EE)
 02037000,gBackgroundMapBuffers,2000,object,extern u8 gBackgroundMapBuffers[0x2000];,include/ram.h,low,four 0x800-byte background maps (Video_GetBackgroundMap)
 02039000,gTileUploadQueue,2000,object,extern u32 gTileUploadQueue[];,include/ram.h,low,object tile upload queue (ObjGfx_LoadTiles)
 0203B000,gResourceRegistry,400,object,extern u8 gResourceRegistry[0x400];,include/ram.h,low,resource registry entries (ResourceRegistry_*)
-0203B400,gUnk_0203B400,802,object,,,,
+0203B400,gRandomTable,802,object,extern const u16 gRandomTable[];,include/engine.h,low,random value table indexed by gRandomIndex (1024 entries)
 0203C400,gGameStateStorage,3C00,object,extern u8 gGameStateStorage[0x3C00];,include/ram.h,low,"storage for the game state regions, offset by timer jitter"
 03000000,gUnk_03000000,FC,object,,,,
 03001110,gUnk_03001110,4,object,,,,

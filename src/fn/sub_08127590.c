@@ -165,7 +165,7 @@ void *SpriteProjectile_EnsurePool(void);
 struct Projectile *SpritePool10_AllocateSlot(void *);
 extern u32 gEngineFlags, gUnk_02000560;
 extern u32 gRandomIndex;
-extern const u16 gUnk_0203B400[];
+extern const u16 gRandomTable[];
 void AnimData_Load(void *, u32);
 void *ScriptProc_Start(u32, u16);
 void Sprite_Init(void *, void *, s32);
@@ -175,7 +175,7 @@ void sub_081274F4(void *, s32, s32, s32, s32);
 static inline u32 Rand(void)
 {
     gRandomIndex = (gRandomIndex + 1) & 0x3FF;
-    return gUnk_0203B400[gRandomIndex];
+    return gRandomTable[gRandomIndex];
 }
 static inline u32 Busy(u32 mask)
 {

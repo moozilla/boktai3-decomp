@@ -15,7 +15,6 @@ struct PackedPosition {
     s32 x : 16, y : 16, z : 16, pad : 16;
 };
 #define FIELD(p, n, t) (*(t *)((u8 *)(p) + (n)))
-extern const u16 gUnk_0203B400[];
 void Sound_PlaySong(u32);
 void SpriteParticle_InitParams(void *);
 void SpriteParticle_SetMotionParams(void *, u16, u16, u8, u32);
@@ -31,7 +30,7 @@ u8 Sprite_BlinkUntilExpired(void *, s32, s32, s32);
 static inline u32 Random(void)
 {
     gRandomIndex = (gRandomIndex + 1) & 1023;
-    return gUnk_0203B400[gRandomIndex];
+    return gRandomTable[gRandomIndex];
 }
 static inline u32 Next(const u16 *table, u32 *randomIndex, u32 wrap)
 {
@@ -55,14 +54,14 @@ void SingletonSlot7_UpdateShakingDeparture(struct DepartureOwner *p, s32 frame)
     p->shakeZ = 0;
     if (frame <= 59) {
         u32 index = (gRandomIndex + 1) & 1023;
-        p->shakeX = (gUnk_0203B400[index] & 7) - 4;
+        p->shakeX = (gRandomTable[index] & 7) - 4;
         index = (index + 1) & 1023;
         gRandomIndex = index;
-        p->shakeZ = (gUnk_0203B400[index] & 7) - 4;
+        p->shakeZ = (gRandomTable[index] & 7) - 4;
     } else if (p->flag304 && p->flag34C)
         *((u32 *)(((u8 *)p) + 0x5A0)) += 2;
     if ((frame & 1) && (frame > 60)) {
-        const u16 *table = gUnk_0203B400;
+        const u16 *table = gRandomTable;
         u32 *randomIndex = &gRandomIndex;
         u32 wrap = 1023;
         struct PackedPosition position;

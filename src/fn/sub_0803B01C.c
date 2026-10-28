@@ -18,7 +18,7 @@ struct P {
     struct Drawing drawing;
 };
 extern u8 *gUnk_030053F8;
-extern u16 gUnk_0203B400[];
+extern u16 gRandomTable[];
 extern u32 gRandomIndex;
 void Sound_PlayTrackedSong(int);
 void Anim_LoadKeyframe(void *, void *, int, int);
@@ -92,7 +92,7 @@ void WirelessResultPanel_UpdateOutcomeReveal(struct P *p)
     }
     if (p->timer <= 7) {
         struct Drawing *drawing = &p->drawing;
-        u16 *table = gUnk_0203B400;
+        u16 *table = gRandomTable;
         register u32 *indexPointer asm("r2");
         register u32 index asm("r0");
         u32 mask;

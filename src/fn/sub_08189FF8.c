@@ -67,14 +67,13 @@ struct S08189FF8Target {
     s16 x, y, z;
 };
 void ActorController_SetBehavior(void *, s32);
-extern const u16 gUnk_0203B400[];
 s32 Armor_IsSequenceIncomplete(void *);
 s32 Math_Atan2(s32, s32);
 
 static inline u16 S08189FF8_Rand(void)
 {
     gRandomIndex = (gRandomIndex + 1) & 1023;
-    return gUnk_0203B400[gRandomIndex];
+    return gRandomTable[gRandomIndex];
 }
 
 #ifdef NONMATCHING

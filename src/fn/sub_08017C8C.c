@@ -16,7 +16,7 @@ struct Weather {
 extern u8 *gGameState;
 extern u32 gEngineFlags;
 extern u8 gUnk_03005430[];
-extern u16 gUnk_0203B400[];
+extern u16 gRandomTable[];
 extern u32 gRandomIndex;
 void Palette_SetBrightnessMode(int);
 int Weather_TestFlags(int, int);
@@ -31,7 +31,7 @@ static inline int randomValue(void)
     u32 offset;
     gRandomIndex = (gRandomIndex + 1) & 1023;
     offset = gRandomIndex * 2;
-    return *(u16 *)((u8 *)gUnk_0203B400 + offset);
+    return *(u16 *)((u8 *)gRandomTable + offset);
 }
 static inline void flags(void)
 {

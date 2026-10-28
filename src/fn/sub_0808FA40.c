@@ -5,7 +5,6 @@
 #include "engine.h"
 
 u8 sub_0812E118(u32, u32, u32, u32);
-extern const u16 gUnk_0203B400[];
 
 static inline s32 sub0808FA40_Quarter(s32 heading)
 {
@@ -29,7 +28,7 @@ void sub_0808FA40(void *arg0, u32 arg1)
 
     context = actor->context;
     gRandomIndex = (gRandomIndex + 1) & 1023;
-    actor->direction = gUnk_0203B400[gRandomIndex];
+    actor->direction = gRandomTable[gRandomIndex];
     do {
         cell = actor->terrainCell;
         height = SceneActorTerrain_GetHeight(cell, &actor->position);

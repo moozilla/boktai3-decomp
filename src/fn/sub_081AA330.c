@@ -18,7 +18,6 @@ struct A {
     void *obj;
 };
 
-extern const u16 gUnk_0203B400[];
 struct T {
     u32 v[2];
 };
@@ -26,7 +25,7 @@ extern const struct T gUnk_0824F790;
 static inline s32 rnd(void)
 {
     gRandomIndex = (gRandomIndex + 1) & 0x3ff;
-    return *(u16 *)(gRandomIndex * 2 + (u32)gUnk_0203B400);
+    return *(u16 *)(gRandomIndex * 2 + (u32)gRandomTable);
 }
 void Vanargand_SetPendingCue(struct A *p, u16 v);
 s32 PairedSceneActor_GetActiveMask(void *o);

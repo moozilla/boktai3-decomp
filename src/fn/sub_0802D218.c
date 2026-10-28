@@ -1,6 +1,6 @@
 #include "global.h"
 extern u32 gRandomIndex;
-extern u8 gUnk_0203B400[];
+extern u8 gRandomTable[];
 extern u8 *gUnk_02000580;
 u32 Callback_InvokeActor(u8 *, void *);
 void Actor_StepFacingAngle(u8 *);
@@ -35,7 +35,7 @@ void Actor_OnTrackingAction(u8 *p, u32 tick)
     if ((tick & 3) == 0) {
         gRandomIndex = (gRandomIndex + 1) & 0x3ff;
         {
-            s32 random = *(u8 *)((gRandomIndex << 1) + (u32)gUnk_0203B400);
+            s32 random = *(u8 *)((gRandomIndex << 1) + (u32)gRandomTable);
             if (random <= 63) {
                 MotionPool_InitializeParams(buf);
                 MotionPool_SetLifetimeAndVelocity(buf, 0, 0xf0, p[9] + 0x80, 12);
