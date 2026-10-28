@@ -4,10 +4,7 @@
 #include "ram.h"
 
 // MATCHING_CONCESSION: register-pinning
-#define gForceMagnitude gUnk_02000550
-#define gForceThreshold gUnk_0200052C
-#define gForceAngle     gUnk_0200053C
-#define gSineTable      gUnk_086149C4
+#define gSineTable gUnk_086149C4
 s32 Player_GetForceDirection(struct Player *);
 static inline u8 Player_IsActiveInSceneFive(struct Player *p)
 {

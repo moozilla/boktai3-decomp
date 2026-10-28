@@ -10,7 +10,6 @@
 #include "engine.h"
 #include "ram.h"
 extern u8 *gUnk_02000580;
-extern u16 gUnk_02000534, gUnk_02000500;
 void ActorShadow_Disable(void *);
 void Ghost_TickVisibilityTransition(void *);
 void ActorTick_DecrementCounterAA(void *);
@@ -86,7 +85,7 @@ static inline u8 PlayerMode(void)
 static inline u8 GlobalMode(void)
 {
     u32 result = 0;
-    if (gUnk_02000534 && gUnk_02000500 == 4)
+    if (gPlayerTraversalActive && gPlayerTraversalMode == 4)
         result = 1;
     return result;
 }

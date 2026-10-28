@@ -5,9 +5,6 @@
 typedef struct Pos8 {
     u32 a, b;
 } Pos8;
-extern u16 gUnk_02000550;
-extern u16 gUnk_0200053C;
-extern u16 gUnk_0200052C;
 void sub_08232264(void *, void *, s32, s32, s32);
 void Shadow_Initialize(void *, void *, s32);
 void *SceneParticlePool_EnsureSingleton(void);
@@ -71,9 +68,9 @@ void LinkPlayer_InitializeActor(u8 *p)
     *(u16 *)(p + 0xae8) = 0;
     *(u16 *)(p + 0xaea) = 0;
     *(u16 *)(p + 0xaec) = 0;
-    gUnk_02000550 = 0;
-    gUnk_0200053C = 0;
-    gUnk_0200052C = 1;
+    gForceMagnitude = 0;
+    gForceAngle = 0;
+    gForceThreshold = 1;
     gParticleEffectPendingCount = 0;
     p[0x4f3] = 0xff;
 }

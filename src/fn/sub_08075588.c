@@ -18,8 +18,8 @@ void SceneActorReaction_SinkAndRemove(void);
 extern u32 gUnk_020004B4;
 extern u32 gUnk_02000580[];
 extern u32 gActionFreezeTimer;
-extern u32 gUnk_02000534;
-extern u32 gUnk_02000500;
+extern u32 gPlayerTraversalActive;
+extern u32 gPlayerTraversalMode;
 extern u16 gUnk_030039F0;
 s32 Math_Atan2(s32, s32);
 s32 Mod(s32, s32);
@@ -174,7 +174,7 @@ after_timers:
     } else if (gUnk_02000580[r2] != 0 && (*(u32 *)(gUnk_02000580[r2] + 0x448) & 0x10) != 0) {
         cond = 1;
     } else {
-        cond = (gUnk_02000534 != 0 && gUnk_02000500 == 4);
+        cond = (gPlayerTraversalActive != 0 && gPlayerTraversalMode == 4);
     }
     if (cond) {
         if ((*flags & 0x20000) == 0) {

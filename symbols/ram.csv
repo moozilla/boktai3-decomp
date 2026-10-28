@@ -150,7 +150,7 @@ addr,name,size,kind,decl,header,confidence,notes
 02000388,gScriptPromptSettings,14,object,extern struct ScriptPromptSettings gScriptPromptSettings;,include/ram.h,low,
 020003A0,gGameStartParams,1C,object,extern u32 gGameStartParams[7];,include/ram.h,low,game start menu parameters
 020003C0,gSoundTestParams,8,object,extern u32 gSoundTestParams[2];,include/ram.h,low,sound test script and track text
-020003C8,gUnk_020003C8,4,object,,,,
+020003C8,gActorAnimationController,4,object,extern u8 *gActorAnimationController;,include/ram.h,low,actor animation controller singleton
 020003D0,gScreenParams3D0,28,object,extern u32 gScreenParams3D0[10];,include/ram.h,low,screen parameters 3D0 (idle and music timers)
 020003F8,gScreenTextParameters,28,object,extern struct ScreenTextParameters gScreenTextParameters;,include/ram.h,low,
 02000420,gScreenDelayParameters,8,object,extern struct ScreenDelayParameters gScreenDelayParameters;,include/ram.h,low,
@@ -188,23 +188,23 @@ addr,name,size,kind,decl,header,confidence,notes
 020004D4,gSpritePairPool,4,object,extern u32 gSpritePairPool;,include/ram.h,low,
 020004D8,gCompactSpritePool,4,object,extern u8 *gCompactSpritePool;,include/ram.h,low,
 020004F0,gUnk_020004F0,C,object,,,,
-02000500,gUnk_02000500,2,object,,,,
+02000500,gPlayerTraversalMode,2,object,extern u16 gPlayerTraversalMode;,include/ram.h,low,"traversal mode (0, 2, 4) tested by collision and cell gates"
 02000504,gPlayerCatalogSavedOption,2,object,extern u16 gPlayerCatalogSavedOption;,include/ram.h,low,catalog option saved with the player state
 02000508,gTrackedPlayerId,2,object,extern u16 gTrackedPlayerId;,include/ram.h,low,
 02000514,gPlayerLevelOverride,2,object,extern u16 gPlayerLevelOverride;,include/ram.h,low,level used by sub_0815910C in state 6
 02000518,gPlayerCueTimer,2,object,extern u16 gPlayerCueTimer;,include/ram.h,low,
 02000520,gPlayerSavedValue536,2,object,extern u16 gPlayerSavedValue536;,include/ram.h,low,saved copy of player field 0x536
-02000528,gUnk_02000528,2,object,,,,
-0200052C,gUnk_0200052C,6,object,,,,
-02000534,gUnk_02000534,2,object,,,,
-0200053C,gUnk_0200053C,2,object,,,,
+02000528,gPlayerCueActive,2,object,extern u16 gPlayerCueActive;,include/ram.h,low,player cue / orbit background active flag
+0200052C,gForceThreshold,2,object,extern u16 gForceThreshold;,include/ram.h,low,directional force strength threshold
+02000534,gPlayerTraversalActive,2,object,extern u16 gPlayerTraversalActive;,include/ram.h,low,traversal active flag tested by collision and cell gates
+0200053C,gForceAngle,2,object,extern u16 gForceAngle;,include/ram.h,low,directional force angle (0-255)
 02000544,gPlayerCount,2,object,extern u16 gPlayerCount;,include/ram.h,low,
-02000548,gUnk_02000548,4,object,,,,
-0200054C,gUnk_0200054C,4,object,,,,
-02000550,gUnk_02000550,2,object,,,,
+02000548,gPlayerScriptStatus,4,object,extern u16 gPlayerScriptStatus[2];,include/ram.h,low,script status words saved with the player state
+0200054C,gPendingPlayerNotification,4,object,extern void *gPendingPlayerNotification;,include/ram.h,low,pending player notification record
+02000550,gForceMagnitude,2,object,extern u16 gForceMagnitude;,include/ram.h,low,directional force magnitude
 02000554,gPlayerActionSelectionStamp,2,object,extern u16 gPlayerActionSelectionStamp;,include/ram.h,low,action selection stamp (Player_SaveStateSnapshot)
 02000558,gForceDirectionMode,2,object,extern u16 gForceDirectionMode;,include/ram.h,low,
-02000560,gUnk_02000560,4,object,,,,
+02000560,gUnk_02000560,10,object,,,,
 02000570,gPlayerEnergyBurstLatch,2,object,extern u16 gPlayerEnergyBurstLatch;,include/ram.h,low,latch set by Player_UpdateEnergyBurst
 02000580,gUnk_02000580,10,object,,,,
 02000590,gParticleEffectPendingCount,2,object,extern u16 gParticleEffectPendingCount;,include/ram.h,low,pending particle effects

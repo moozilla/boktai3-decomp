@@ -5,8 +5,6 @@
 extern u32 gEngineFlags;
 extern u8 *gGameState;
 extern u32 gUnk_020004B4;
-extern u16 gUnk_02000534;
-extern u16 gUnk_02000500;
 extern u8 *gUnknown_02000580[];
 extern u16 gUnk_030039F0;
 extern u16 gRandomTable[];
@@ -338,7 +336,7 @@ s32 sub_08078EE8(struct SceneActorRegistryActor *arg0_)
                 res = 1;
             } else {
                 res = 0;
-                if (gUnk_02000534 != 0 && gUnk_02000500 == 4)
+                if (gPlayerTraversalActive != 0 && gPlayerTraversalMode == 4)
                     res = 1;
             }
         }

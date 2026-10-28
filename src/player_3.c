@@ -1005,7 +1005,6 @@ void Player_InitDirectionalEffectPair(void *);
 void Player_InitOrbitingEffect(void *);
 void ConvergingEffects_InitSprites(void *);
 void DirectionalSpriteEffect_InitSprite(void *);
-extern u16 gUnk_02000550, gUnk_0200053C, gUnk_0200052C;
 
 static inline u8 PlayerEffects_IsSceneModeFive(struct Player *p)
 {
@@ -1056,9 +1055,9 @@ void Player_InitEffects(struct Player *p)
     p->movementRequestTarget.x = 0;
     p->movementRequestTarget.y = 0;
     p->movementRequestTarget.z = 0;
-    gUnk_02000550 = 0;
-    gUnk_0200053C = 0;
-    gUnk_0200052C = 1;
+    gForceMagnitude = 0;
+    gForceAngle = 0;
+    gForceThreshold = 1;
     gForceDirectionMode = 1;
     gParticleEffectPendingCount = 0;
     p->movementAnimationState = 255;

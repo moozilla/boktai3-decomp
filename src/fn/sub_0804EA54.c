@@ -14,7 +14,6 @@ struct O {
     u8 b29;
 };
 extern u32 gUnk_02000580;
-extern u16 gUnk_02000528;
 s32 AreaEffect_TestParticleMode(struct O *);
 void AreaEffect_UpdateActionParticles(struct O *);
 void AreaEffect_HideSprites(struct O *);
@@ -49,7 +48,7 @@ s32 AreaEffect_Tick(struct O *o)
                 AreaEffect_ShowEnabledSprites(o);
         }
         {
-            u32 v = gUnk_02000528;
+            u32 v = gPlayerCueActive;
             u32 r = 0;
             if (v == 1)
                 r = 1;

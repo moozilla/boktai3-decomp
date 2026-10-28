@@ -203,6 +203,15 @@ extern u8
 extern u32 gTileUploadQueue[];      /* object tile upload queue (ObjGfx_LoadTiles) */
 extern u8 gResourceRegistry[0x400]; /* resource registry entries (ResourceRegistry_*) */
 extern u8
-    gGameStateStorage[0x3C00]; /* storage for the game state regions, offset by timer jitter */
+    gGameStateStorage[0x3C00];     /* storage for the game state regions, offset by timer jitter */
+extern u16 gPlayerTraversalMode;   /* traversal mode (0, 2, 4) tested by collision and cell gates */
+extern u16 gPlayerCueActive;       /* player cue / orbit background active flag */
+extern u16 gForceThreshold;        /* directional force strength threshold */
+extern u16 gPlayerTraversalActive; /* traversal active flag tested by collision and cell gates */
+extern u16 gForceAngle;            /* directional force angle (0-255) */
+extern u16 gPlayerScriptStatus[2]; /* script status words saved with the player state */
+extern void *gPendingPlayerNotification; /* pending player notification record */
+extern u16 gForceMagnitude;              /* directional force magnitude */
+extern u8 *gActorAnimationController;    /* actor animation controller singleton */
 
 #endif
