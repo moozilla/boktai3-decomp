@@ -1,6 +1,7 @@
 #include "global.h"
 #include "engine.h"
 #include "render.h"
+#include "runtime.h"
 
 struct Reg1745Run {
     u8 pad0[0x1c];
@@ -22,7 +23,7 @@ struct Reg1745Hdr {
 };
 
 extern u32 gUnk_020001C0;
-extern u32 gUnk_03005408, gUnk_030053FC;
+extern u32 gUnk_03005408;
 extern struct Reg1745Hdr *gUnk_020004B4;
 s32 Serial_ReceivePacket(u32);
 s32 SerialLink_QueueSendWord(u32);
@@ -72,7 +73,7 @@ u32 Registry1745_RunSession(struct Reg1745Run *p)
                 gUnk_020001C0 = 8;
                 if (q->field1F <= 0xfe) {
                     q->field1F++;
-                    if (st > 4 && q->field1F > 0xe && gUnk_030053FC == 0)
+                    if (st > 4 && q->field1F > 0xe && gSceneTransitionActive == 0)
                         Registry1745_BeginShutdown(q, ScriptPanel_OpenTextWindow);
                 }
                 gUnk_020001C0 = 9;

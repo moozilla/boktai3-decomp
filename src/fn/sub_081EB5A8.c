@@ -1,5 +1,6 @@
 #include "global.h"
 #include "engine.h"
+#include "runtime.h"
 
 struct Params3D0 {
     s32 g, o, l, s, d, c;
@@ -11,7 +12,6 @@ struct Params3D0Gfx {
     u8 pad[0x6220];
 };
 extern struct Params3D0 gUnk_020003D0;
-extern u8 *gUnk_030053F8;
 
 void TimeDisplay_InitBackgrounds(void *);
 void TimeDisplay_InitAnimatedObjects(void *);
@@ -48,7 +48,7 @@ s32 Params3D0_InitDisplay(u8 *p)
     if (gUnk_020003D0.M == 1)
         *(s32 *)(p + 0x728) = 1;
     else
-        *(s32 *)(p + 0x728) = gUnk_030053F8[9] ? 4 : 3;
+        *(s32 *)(p + 0x728) = gSessionState[9] ? 4 : 3;
     *(s32 *)(p + 0x740) = 0;
     *(s32 *)(p + 0x744) = 0;
     Sound_PlaySong(0xa4);

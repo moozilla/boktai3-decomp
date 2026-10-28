@@ -1,7 +1,8 @@
 #include "global.h"
+#include "runtime.h"
 extern void *gUnk_02000708;
 extern u32 *gGameState;
-extern u32 gUnk_0200060C, gUnk_03005404;
+extern u32 gUnk_0200060C;
 u32 Save_AlignSizeToEightBytes(u32);
 u32 Save_GetPrimaryRegionBlock(u32, u32), Save_GetMainStateSize(void);
 s32 Save_ReadBlockWithRetries(u32, void *, u32);
@@ -15,5 +16,5 @@ u32 Save_ReadMainState(u32 arg)
         return 0;
     if (*gGameState != gUnk_0200060C)
         return 0;
-    return gUnk_03005404 = 1;
+    return gSleepResumePending = 1;
 }
