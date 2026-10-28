@@ -1,6 +1,7 @@
 #ifndef GUARD_ROAMING_OBJECT_H
 #define GUARD_ROAMING_OBJECT_H
 #include "contact_swarm.h"
+#include "engine.h"
 /* Two neighboring 0x144-byte actors share this observed layout. Identity is tentative. */
 struct RoamingObject {
     u8 task[0x18];
@@ -26,7 +27,6 @@ struct RoamingObject {
 };
 extern const s16 gUnk_086149C4[];
 extern u32 gRandomIndex;
-extern const u16 gRandomTable[];
 void RoamingObject_SetState(struct RoamingObject *, u16);
 void RoamingObjectB_SetState(struct RoamingObject *, u16);
 #endif

@@ -1,7 +1,6 @@
 #include "global.h"
 #include "scene_hud_display.h"
 
-#define gSceneHud            gFieldHud
 #define gSceneHudOwnerSource gUnk_020004B4
 #define gPartyActors         gUnk_02000580
 struct SceneHudOwnerSource {
@@ -10,7 +9,8 @@ struct SceneHudOwnerSource {
 };
 extern struct SceneHudOwnerSource *gSceneHudOwnerSource;
 extern struct Player *gPartyActors[];
-extern struct SceneHudState *gSceneHud;
+#include "ram.h"
+#define gSceneHud (*(struct SceneHudState **)&gFieldHud)
 
 void Hud_LoadLayoutResources(struct SceneHudState *);
 void SceneHud_InitGameplayResources(struct SceneHudState *);

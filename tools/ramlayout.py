@@ -529,6 +529,73 @@ def cmd_unify(a):
           f"or keep their own ({len(kept.get('own', []))})")
 
 
+def cmd_dedupe(a):
+    """Drop other headers' declarations that repeat a row's shared one, including the row's header instead."""
+    rows = [r for r in load() if r["decl"] and r["header"] and r["addr"].upper().startswith(tuple(a.prefix))]
+    texts = {p: read(p) for p in sources()}
+    new = dict(texts)
+    for r in rows:
+        c, name = parse_decl(r["decl"])
+        hdr = r["header"]
+        for p in sorted(new):
+            if not p.endswith(".h") or p == hdr or not re.search(rf"\b{name}\b", new[p]):
+                continue
+            # a header the row's header includes (directly or not) would form a cycle
+            seen, todo = set(), [hdr]
+            while todo:
+                for inc in includes(new[todo.pop()]):
+                    q = next((x for x in new if x.endswith("/" + inc)), None)
+                    if q and q not in seen:
+                        seen.add(q)
+                        todo.append(q)
+            if p in seen:
+                continue
+            t = new[p]
+            hit = False
+            for m, spec, decls, idx in reversed(declarations(t, name)):
+                if norm(spec, decls[idx], name, name) == c:
+                    t = drop_decl(t, m, decls, idx)
+                    hit = True
+            if hit:
+                new[p] = add_include(t, hdr)
+    changed = [p for p in new if new[p] != texts[p]]
+    print(f"{len(changed)} headers change: " + " ".join(changed))
+    if a.dry_run:
+        return
+
+    def asm(args):
+        p, t = args
+        return {nm: compile_asm(p, t, nm) for nm in ((False, True) if "NONMATCHING" in t else (False,))}
+
+    def includers(cur, hdr):
+        closure, grew = {os.path.basename(hdr)}, True
+        while grew:
+            grew = False
+            for p, t in cur.items():
+                if p.endswith(".h") and os.path.basename(p) not in closure and includes(t) & closure:
+                    closure.add(os.path.basename(p))
+                    grew = True
+        return sorted(p for p, t in cur.items() if p.endswith(".c") and includes(t) & closure)
+    cur, kept = dict(texts), []
+    for h in changed:
+        trial = dict(cur)
+        trial[h] = new[h]
+        verify = includers(trial, h)
+        with concurrent.futures.ThreadPoolExecutor(a.jobs) as ex:
+            before = list(ex.map(asm, [(p, cur[p]) for p in verify]))
+            write(trial, [h])       # compile_asm reads headers from the tree
+            after = list(ex.map(asm, [(p, trial[p]) for p in verify]))
+        bad = [p for p, b, f in zip(verify, before, after) if any(f[k] != v for k, v in b.items() if "ERROR" not in v[:9])]
+        if bad:
+            write(cur, [h])
+            print(f"  {h}: skipped, assembly differs in {len(bad)} files, e.g. {bad[0]}")
+            continue
+        cur = trial
+        kept.append(h)
+        print(f"  {h}: ok ({len(verify)} files)")
+    formatted(texts, cur, kept)
+
+
 def drop_defs(t, defs):
     """Remove file-scope struct definitions identical to one in `defs`."""
     for key, _ in defs:
@@ -710,8 +777,12 @@ def main():
     s.add_argument("--cast", action="store_true",
                    help="a file whose declaration differs gets a cast at each use before keeping its own")
     s.add_argument("--jobs", type=int, default=os.cpu_count())
+    s = sub.add_parser("dedupe", help="drop headers' repeats of a row's shared declaration")
+    s.add_argument("--prefix", action="append", default=["02"], help="address prefix of the rows to process")
+    s.add_argument("--dry-run", action="store_true")
+    s.add_argument("--jobs", type=int, default=os.cpu_count())
     a = ap.parse_args()
-    {"check": cmd_check, "show": cmd_show, "seed": cmd_seed, "unify": cmd_unify}[a.cmd](a)
+    {"check": cmd_check, "show": cmd_show, "seed": cmd_seed, "unify": cmd_unify, "dedupe": cmd_dedupe}[a.cmd](a)
 
 
 if __name__ == "__main__":

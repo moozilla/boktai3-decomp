@@ -3,6 +3,7 @@
 
 #include "engine.h"
 #include "render.h"
+#include "ram.h"
 
 /*
  * Background controllers (ROM 080015AC-08002AA8). Two task families share
@@ -179,7 +180,6 @@ extern struct ScrollingBackground *gScrollingBackgrounds[];
 extern struct BackgroundLayer gUnk_03004C30[];
 extern struct Camera gUnk_030042A0;
 extern s16 gUnk_03005418[2];
-extern u16 gForceMagnitude, gForceAngle;
 
 /* Engine functions used by this unit. */
 s32 Script_ReadValue(u8 *);

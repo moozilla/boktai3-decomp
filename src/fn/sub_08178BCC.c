@@ -1,8 +1,8 @@
-#define gSceneHud gFieldHud
 #include "global.h"
 #include "scene_hud_display.h"
 #include "game_state.h"
-extern struct SceneHudState *gSceneHud;
+#include "ram.h"
+#define gSceneHud (*(struct SceneHudState **)&gFieldHud)
 extern u16 gSceneHudMode;
 void SceneHud_RemoveAnimations(struct SceneHudState *);
 void PauseMenu_RemoveHeaderAnimation(struct SceneHudState *);

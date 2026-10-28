@@ -1,8 +1,8 @@
 #include "global.h"
 #include "scene_hud_display.h"
 #include "engine.h"
-#define gSceneHud gFieldHud
-extern struct SceneHudState *gSceneHud;
+#include "ram.h"
+#define gSceneHud (*(struct SceneHudState **)&gFieldHud)
 extern struct Player *gUnk_02000580[];
 void SceneHud_RebuildPrimaryOptions(struct SceneHudState *);
 void PauseMenu_RefreshEquipmentSlotIcons(struct SceneHudState *);
