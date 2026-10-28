@@ -17,11 +17,11 @@ struct Item {
     u8 pad2[0x13];
     u8 flag;
 };
-extern struct Player *gUnk_020004F0;
+extern struct Player *gParticipantActors;
 void ActorStats_ConfigureScaledParameters(void *, int, int, int, int, int, int);
 void ScenePool_InitActorBounds(struct P *p, struct Item *item)
 {
-    struct Player *player = gUnk_020004F0;
+    struct Player *player = gParticipantActors;
     int okay = 0;
     int x = 0;
     int z = 0;
