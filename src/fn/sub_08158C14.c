@@ -1,17 +1,7 @@
 #include "global.h"
-extern u16 gPlayerCount;
-extern u16 gPlayerTraversalMode;
-extern u16 gPlayerSavedValue536;
-extern u16 gPlayerTraversalActive;
-extern u16 gParticleEffectPendingCount;
-extern u16 gPlayerEnergyBurstLatch;
-extern u16 gPlayerCueActive;
-extern u16 gPlayerCueTimer;
+#include "ram.h"
 extern u32 gUnk_02000560[4];
 extern u32 gUnk_02000580[4];
-extern u16 gTrackedPlayerId[4];
-extern u16 gPlayerScriptStatus[2];
-extern u16 gForceThreshold, gForceMagnitude, gForceAngle, gPlayerActionSelectionStamp;
 // MATCHING_CONCESSION: register-pinning
 // confidence=low: clears the link-mode shared arrays and counters in the movement-state tail.
 #define Player_ResetLinkState sub_08158C14

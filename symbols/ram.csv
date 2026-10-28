@@ -190,7 +190,7 @@ addr,name,size,kind,decl,header,confidence,notes
 020004F0,gUnk_020004F0,C,object,,,,
 02000500,gPlayerTraversalMode,2,object,extern u16 gPlayerTraversalMode;,include/ram.h,low,"traversal mode (0, 2, 4) tested by collision and cell gates"
 02000504,gPlayerCatalogSavedOption,2,object,extern u16 gPlayerCatalogSavedOption;,include/ram.h,low,catalog option saved with the player state
-02000508,gTrackedPlayerId,2,object,extern u16 gTrackedPlayerId;,include/ram.h,low,
+02000508,gTrackedPlayerId,8,object,extern u16 gTrackedPlayerId[4];,include/ram.h,low,
 02000514,gPlayerLevelOverride,2,object,extern u16 gPlayerLevelOverride;,include/ram.h,low,level used by sub_0815910C in state 6
 02000518,gPlayerCueTimer,2,object,extern u16 gPlayerCueTimer;,include/ram.h,low,
 02000520,gPlayerSavedValue536,2,object,extern u16 gPlayerSavedValue536;,include/ram.h,low,saved copy of player field 0x536

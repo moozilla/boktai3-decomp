@@ -80,7 +80,7 @@ extern u32 gRisingSpritePool;
 extern u32 gSpriteNoticeManager;
 extern u8 *gColliderManager;
 extern void *gSceneComposite;
-extern u16 gTrackedPlayerId;
+extern u16 gTrackedPlayerId[4];
 extern u32 gActorParticlePool;
 extern u32 gGrowthHazardManager;
 extern struct FragmentBurstPool *gSpriteGroupPool;

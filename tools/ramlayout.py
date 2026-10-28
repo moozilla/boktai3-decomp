@@ -397,6 +397,18 @@ def cmd_unify(a):
     # header reaches every file that includes it, which cannot fall back
     blocked |= {p for p in new if p.endswith(".h") and p != a.header}
     # a file that declares one of them differently cannot include the header
+    # (earlier rows of the header lose their repeated declarations too)
+    for name in sorted(set(canon) - {parse_decl(d)[1] for _, d, _ in jobs}):
+        for p in sorted(new):
+            if p == a.header or p in blocked or not re.search(rf"\b{name}\b", new[p]):
+                continue
+            t = new[p]
+            for m, spec, decls, idx in reversed(declarations(t, name)):
+                if norm(spec, decls[idx], name, name) == canon[name]:
+                    t = drop_decl(t, m, decls, idx)
+                    if p.endswith(".h") or hdr_inc not in includes(t):
+                        t = add_include(t, a.header)
+            new[p] = t
     for r, decl, note in jobs:
         c, name = parse_decl(decl)
         for p in sorted(new):
