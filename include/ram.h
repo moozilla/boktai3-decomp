@@ -148,5 +148,10 @@ extern u32 gForgingBook;                  /* forging book task (ForgingBook_*) *
 extern u32 gShadowRegistry;               /* shadow registry task (ShadowRegistry_*) */
 extern u8 *gSolarController;              /* solar sensor controller (Solar_*) */
 extern u32 gScenePauseFlags; /* scene pause/mute flags (bit tests across effects and actors) */
+extern s32
+    gWeatherCooldownBase; /* weather cooldown timer reset value (Weather_ConfigureCooldown) */
+extern s32 gWeatherCooldownSpread; /* random spread added to the weather timer */
+extern s32 gWeatherStormActive; /* storm flag, set by Weather_Update, returned by Weather_GetType */
+extern s32 gWeatherStormDelay;  /* storm delay countdown (Weather_ActiveStorm) */
 
 #endif

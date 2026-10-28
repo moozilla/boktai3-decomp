@@ -25,10 +25,10 @@ addr,name,size,kind,decl,header,confidence,notes
 02000074,gDamageNumberDisplay,4,object,extern struct DamageNumberDisplay *gDamageNumberDisplay;,include/damage_number_display.h,low,
 02000078,gLinkedWidgetSet,4,object,extern struct LinkedWidgetSet *gLinkedWidgetSet;,include/ram.h,low,
 0200007C,gScanlineWave,4,object,extern u32 gScanlineWave;,include/ram.h,low,scanline wave effect task (ScanlineWave_*)
-02000080,gUnk_02000080,4,object,,,,
-02000084,gUnk_02000084,4,object,,,,
-02000088,gUnk_02000088,4,object,,,,
-0200008C,gUnk_0200008C,4,object,,,,
+02000080,gWeatherCooldownBase,4,object,extern s32 gWeatherCooldownBase;,include/ram.h,low,weather cooldown timer reset value (Weather_ConfigureCooldown)
+02000084,gWeatherCooldownSpread,4,object,extern s32 gWeatherCooldownSpread;,include/ram.h,low,random spread added to the weather timer
+02000088,gWeatherStormActive,4,object,extern s32 gWeatherStormActive;,include/ram.h,low,"storm flag, set by Weather_Update, returned by Weather_GetType"
+0200008C,gWeatherStormDelay,4,object,extern s32 gWeatherStormDelay;,include/ram.h,low,storm delay countdown (Weather_ActiveStorm)
 02000090,gWeatherState,4,object,extern struct WeatherState *gWeatherState;,include/ram.h,low,
 02000094,gPaletteCycle,4,object,extern u32 gPaletteCycle;,include/ram.h,low,palette cycle task (PaletteCycle_*)
 02000098,gEffectQuad,4,object,extern u32 gEffectQuad;,include/ram.h,low,
@@ -408,13 +408,13 @@ addr,name,size,kind,decl,header,confidence,notes
 03005234,gMosaicParam,2,object,extern u16 gMosaicParam;,include/render.h,high physical shape; provisional semantic name,packed mosaic parameter (byte and halfword accesses)
 03005238,gDefaultAnimFlags,2,object,extern u16 gDefaultAnimFlags;,include/render.h,high physical shape; provisional semantic name,default animation/widget flags
 0300523C,gEnginePauseFlags,4,object,extern u32 gEnginePauseFlags;,include/render.h,high physical shape; provisional semantic name,engine pause/suspend flags (bits 1-2: sound off; task list masks)
-03005240,gNextTaskId,2,object,extern u16 gNextTaskId;,include/engine.h,,"next Task id (unique, never 0)"
+03005240,gNextTaskId,2,object,extern u16 gNextTaskId;,include/engine.h,low,"next Task id (unique, never 0)"
 03005250,gLinkMenuActive,4,object,extern u32 gLinkMenuActive;,include/ram.h,low,
 03005260,gUnk_03005260,10,object,,,,
 03005270,gUnk_03005270,2,object,,,,
 03005274,gSceneSelectionDisplaySlots,A,object,extern u16 gSceneSelectionDisplaySlots[];,include/ram.h,low,
 03005278,gUnk_03005278,,interior,,,,gUnk_03005274 +0x4
-03005280,gTaskLists,70,object,extern struct TaskList gTaskLists[14];,include/engine.h,,task lists by priority
+03005280,gTaskLists,70,object,extern struct TaskList gTaskLists[14];,include/engine.h,low,task lists by priority
 030052F0,gUnk_030052F0,4,object,,,,
 030052F4,gTerrainMap,4,object,extern struct EngineMap *gTerrainMap;,include/engine.h,low,
 030052F8,gTerrainWidth,4,object,extern u32 gTerrainWidth;,include/engine.h,low,
