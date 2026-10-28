@@ -2,6 +2,7 @@
 #define HOMING_EFFECT_H
 #include "global.h"
 #include "player.h"
+#include "ram.h"
 
 // Tentative: a pool of six particle effects (each four sprites) that drift around, home in on the
 // player actor and apply an effect to it when they arrive. Owned by a task (struct EffectManager).
@@ -77,7 +78,6 @@ extern s16 gUnk_086149C4[];
 extern u32 gUnk_02000560;
 extern u32 gEngineFlags, gScenePauseFlags;
 extern u32 gRandomIndex;
-extern u16 gRandomTable[];
 extern struct EffectAnimId gUnk_08604A30[][3];
 extern u32 gUnk_08604A60[];
 extern u32 gUnk_08604A6C[];

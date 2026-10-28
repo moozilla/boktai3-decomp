@@ -1,6 +1,7 @@
 #ifndef GUARD_STAGED_EFFECT_H
 #define GUARD_STAGED_EFFECT_H
 #include "global.h"
+#include "ram.h"
 /* Tentative identity: a five-sprite scripted burst/transition effect. */
 struct StagedEffectSprite {
     u32 flags;
@@ -39,7 +40,6 @@ struct StagedEffect {
     u16 blendedPalette[16];
 };
 extern u16 *gPaletteBankData;
-extern u16 gRandomTable[];
 extern u32 gRandomIndex;
 void StagedEffect_MarkOuterSprites(struct StagedEffect *);
 void StagedEffect_MarkOuterSpritesAlternate(struct StagedEffect *);
