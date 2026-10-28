@@ -1,12 +1,11 @@
 #include "global.h"
 #include "scene_hud_display.h"
 
-#define gSceneHudOwnerSource gUnk_020004B4
 struct SceneHudOwnerSource {
     u8 unknown0[0x18];
     s16 index;
 };
-extern struct SceneHudOwnerSource *gSceneHudOwnerSource;
+extern struct SceneHudOwnerSource *gLinkSession;
 #include "ram.h"
 #include "player.h"
 #define gSceneHud (*(struct SceneHudState **)&gFieldHud)
@@ -16,9 +15,9 @@ void SceneHud_InitGameplayResources(struct SceneHudState *);
 void SceneHud_RefreshGameplayDisplay(struct SceneHudState *);
 static inline s32 OwnerIndex(void)
 {
-    if (!gSceneHudOwnerSource)
+    if (!gLinkSession)
         return -1;
-    return gSceneHudOwnerSource->index;
+    return gLinkSession->index;
 }
 s32 SceneHud_InitializeOwner(struct SceneHudState *s)
 {

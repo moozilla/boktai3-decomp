@@ -1,6 +1,6 @@
 #include "global.h"
 #include "engine.h"
-extern u8 *gUnk_020004B4;
+extern u8 *gLinkSession;
 extern u16 gUnk_03005260[];
 extern u16 gUnk_030054B8;
 
@@ -9,11 +9,11 @@ u16 sub_0822C8D8(u8 *p)
     u16 *keys;
     if (gEngineFlags & 0x800) {
         s32 i, k;
-        if (gUnk_020004B4 == NULL) {
+        if (gLinkSession == NULL) {
             k = 1;
             i = -k;
         } else
-            i = *(s16 *)(gUnk_020004B4 + 0x18);
+            i = *(s16 *)(gLinkSession + 0x18);
         keys = &gUnk_03005260[i * 4];
     } else
         keys = gUnk_03005260;

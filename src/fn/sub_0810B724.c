@@ -2,6 +2,7 @@
 #include "engine.h"
 #include "render.h"
 #include "ram.h"
+#include "area_effect_link.h"
 
 struct Reg1745Run {
     u8 pad0[0x1c];
@@ -23,7 +24,6 @@ struct Reg1745Hdr {
 };
 
 extern u32 gUnk_03005408, gUnk_030053FC;
-extern struct Reg1745Hdr *gUnk_020004B4;
 s32 Serial_ReceivePacket(u32);
 s32 SerialLink_QueueSendWord(u32);
 void SerialLink_StartTransferIfIdle(void);
@@ -55,7 +55,8 @@ u32 Registry1745_RunSession(struct Reg1745Run *p)
         gRegistry1745Mode = 3;
         st = p->state;
         if (st > 4) {
-            if (gUnk_020004B4 && gUnk_020004B4->field18 == 0 && st != 0x19 && st != 0x1b)
+            if ((*(struct Reg1745Hdr **)&gLinkSession) &&
+                (*(struct Reg1745Hdr **)&gLinkSession)->field18 == 0 && st != 0x19 && st != 0x1b)
                 SerialLink_StartTransferIfIdle();
         } else if (p->field1D == 0 && st != 0x19 && st != 0x1b)
             SerialLink_StartTransferIfIdle();

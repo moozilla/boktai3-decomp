@@ -29,7 +29,7 @@ struct CameraState {
     u8 unknown8[10];
     s16 facing;
 };
-extern struct LinkState *gUnk_020004B4;
+extern struct LinkState *gLinkSession;
 extern struct Player *gPlayers[4];
 extern struct CameraState gUnk_030042A0;
 s32 Div(s32, s32);
@@ -46,7 +46,7 @@ void sub_08226CF8(struct Camera2 *camera)
     switch (camera->mode) {
         case 0:
             if (gEngineFlags & 0x800) {
-                struct LinkState *link = gUnk_020004B4;
+                struct LinkState *link = gLinkSession;
                 {
                     s16 index;
                     if (link && (index = link->player) >= 0) {

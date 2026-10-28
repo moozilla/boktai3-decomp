@@ -26,7 +26,7 @@ struct LinkPanel {
     u8 padF6D;
     u16 timer;
 };
-extern u8 *gUnk_020004B4;
+extern u8 *gLinkSession;
 extern u16 gUnk_03005260[];
 void Bg_SetLayerMap(u32, void *, u32);
 void BgGfx_LoadTilemapSimple(u32, u32, u32, u32, u32);
@@ -45,23 +45,23 @@ void Sound_PlaySong(u32);
 
 static inline s32 peerStatus(s32 i)
 {
-    if (!gUnk_020004B4)
+    if (!gLinkSession)
         return 0;
     {
-        u8 *statuses = gUnk_020004B4 + 0x64;
+        u8 *statuses = gLinkSession + 0x64;
         return statuses[i];
     }
 }
 static inline u8 unavailable(void)
 {
-    if (gUnk_020004B4 && gUnk_020004B4[0x2c] == 1)
+    if (gLinkSession && gLinkSession[0x2c] == 1)
         return 1;
     return 0;
 }
 
 static inline s32 GetPeer(void)
 {
-    u8 *st = gUnk_020004B4;
+    u8 *st = gLinkSession;
     s32 r = -1;
     if (st)
         r = *(u16 *)(st + 0x1a);

@@ -1,6 +1,7 @@
 #include "global.h"
 #include "game_state.h"
 #include "ram.h"
+#include "area_effect_link.h"
 
 struct Obj {
     u8 pad0[4];
@@ -78,7 +79,6 @@ void Actor_ClampMovementSpeed(struct Obj *);
 void Glove_SetAnimationKeyframes(struct Glove *, s32);
 void ActorRecoil_UpdateMotion(struct Glove *);
 extern u32 gEngineFlags;
-extern u8 *gUnk_020004B4;
 
 void ActorParticles_UpdateEmitter(void *, void *, u32);
 void Glove_UpdateRecoil(struct Glove *p)

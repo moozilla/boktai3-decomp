@@ -35,7 +35,7 @@ struct OrbitBackgroundSelection {
     u8 status[1];
 };
 extern struct OrbitBackground *gOrbitBackground;
-extern struct OrbitBackgroundSelection *gUnk_020004B4;
+extern struct OrbitBackgroundSelection *gLinkSession;
 extern struct OrbitBackgroundPlayer *gPlayers[4];
 extern struct ContactPosition gUnk_030042A0;
 extern s16 gUnk_03005418[];
