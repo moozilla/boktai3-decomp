@@ -92,7 +92,7 @@ addr,name,size,kind,decl,header,confidence,notes
 020001A0,gSceneActorContactManager,4,object,extern struct SceneActorContactManager *gSceneActorContactManager;,include/scene_actor_contacts.h,low,
 020001A4,gWoodenCrateManager,4,object,extern u8 *gWoodenCrateManager;,include/ram.h,low,
 020001A8,gFloorSwitchManager,4,object,extern u32 gFloorSwitchManager;,include/ram.h,low,floor switch manager (FloorSwitch_*)
-020001AC,gUnk_020001AC,4,object,,,,
+020001AC,gNamedObjectManager,4,object,extern struct NamedObjectManager *gNamedObjectManager;,include/named_object.h,low,named object manager singleton
 020001B0,gCallbackPool,4,object,extern void *gCallbackPool;,include/ram.h,low,callback pool / member manager singleton (Pool184_*)
 020001B4,gRegionActorPool,4,object,extern struct RegionSpriteManager *gRegionActorPool;,include/ram.h,low,
 020001B8,gTileTriggerManager,4,object,extern struct TileTriggerManager *gTileTriggerManager;,include/ram.h,low,

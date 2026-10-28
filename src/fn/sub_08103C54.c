@@ -1,5 +1,4 @@
 #define ActorGroup_FindMemberByName NamedObject_FindByName
-#define gActorGroup                 gUnk_020001AC
 /* Provisional ActorGroup names: static behavior established; semantic ownership tentative. */
 #include "global.h"
 struct ActorGroupMember {
@@ -18,7 +17,7 @@ struct ActorGroup {
     struct ActorGroupMember members[12];
     u32 active;
 };
-extern struct ActorGroup *gUnk_020001AC;
+extern struct ActorGroup *gNamedObjectManager;
 s32 Script_GetKeywordValue(u32, s32);
 struct ActorGroupMember *NamedObject_FindByName(s32);
 void TerrainModifiers_UnregisterCell(void *);
@@ -46,9 +45,9 @@ void ActorGroup_RemoveFromScript(void)
     s32 name = Script_GetKeywordValue('n', 0);
     struct ActorGroupMember *member;
     struct ActorGroup *group;
-    if (gUnk_020001AC && name) {
+    if (gNamedObjectManager && name) {
         member = NamedObject_FindByName(name);
-        group = gUnk_020001AC;
+        group = gNamedObjectManager;
         if (MemberHasBit(member, 1)) {
             TerrainModifiers_UnregisterCell(member->effect);
             ClearFlags(member, 1);

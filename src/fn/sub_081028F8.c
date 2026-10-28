@@ -1,4 +1,3 @@
-#define gNamedObjectManager gUnk_020001AC
 #include "global.h"
 struct NamedObject {
     u8 pad0[0xB8];
@@ -12,7 +11,7 @@ struct NamedObjectManager {
     struct NamedObject objects[12];
     u32 activeMask;
 };
-extern struct NamedObjectManager *gUnk_020001AC;
+extern struct NamedObjectManager *gNamedObjectManager;
 static inline u8 isActive(u32 *mask, s32 index)
 {
     u32 bit = 1 << index;
@@ -22,7 +21,7 @@ static inline u8 isActive(u32 *mask, s32 index)
 }
 void NamedObject_ClearAttachmentFlag(u32 name, s32 tether)
 {
-    struct NamedObjectManager *manager = gUnk_020001AC;
+    struct NamedObjectManager *manager = gNamedObjectManager;
     s32 i;
     if (manager->activeMask) {
         for (i = 0; i < 12; i++) {
