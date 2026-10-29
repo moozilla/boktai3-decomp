@@ -444,6 +444,11 @@ class Evaluator:
             if not self.compiler.is_file():
                 raise FileNotFoundError(f"instrumented compiler missing: run sh tools/scope/build_agbcc.sh ({self.compiler})")
             self.rom_symbols = self.scope.elf_syms()
+            # The baseline ELF may predate descriptive RAM names.  Resolve
+            # these just as check.link_object does, without overriding ELF
+            # definitions already present in the frozen snapshot.
+            for name, address in self.build.ram_symbols().items():
+                self.rom_symbols.setdefault(name, (address, "OBJECT"))
             # scope's CLI memoizes ROM bytes for its whole process lifetime.
             # An independent new evaluator must not inherit that snapshot after
             # the file or BOKTAI3_ROM selection changes.
@@ -497,6 +502,7 @@ class Evaluator:
                 self.repo / "tools" / "scope" / "agbcc.patch",
                 self.repo / "symbols" / "functions.csv",
                 self.repo / "symbols" / "progress_functions.csv",
+                self.repo / "symbols" / "ram.csv",
                 self.rom_path,
                 self.repo / "build" / "boktai3.elf"]
         dep_hash = hashlib.sha256()
