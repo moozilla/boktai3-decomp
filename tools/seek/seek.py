@@ -408,7 +408,7 @@ class Work:
             node = self.sess.nodes[nid]
             try:
                 kids, st = self.expand(node, families, lines, quiet=True,
-                                       budget=None)
+                                       budget=budget - (self.target.compiles - start_compiles))
             except SystemExit as e:
                 print(f"  n{nid}: {e}")
                 continue
