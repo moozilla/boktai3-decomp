@@ -1,25 +1,20 @@
 #include "global.h"
 #include "render.h"
 // MATCHING_CONCESSION: register-pinning
-#ifdef NONMATCHING
-// fuzzy: 90.7%
-// fix.py best (sweep after the inlined-insn fix)
-// fix.py best version (reprinted C)
-// Remaining differences: loop setup, mask hoisting, backdrop temporaries and register allocation.
 u16 *Palette_GetBackgroundBuffer(void);
 void Palette_ApplyBackgroundFade(void)
 {
     u16 *buffer = Palette_GetBackgroundBuffer();
-    s32 product = gBgFadeLevel * gFadeMultiplier;
+    register s32 product asm("r2") = gBgFadeLevel * gFadeMultiplier;
     s32 value = product >> 6;
     s32 i;
     s32 j;
     u16 *src;
     u16 *dst;
-    register s32 level asm("r12");
+    s32 level;
     s32 other;
     u32 rb;
-    register u32 g asm("r10");
+    u32 g;
     if (value == 64) {
         gBgPaletteSource = gBgPaletteBuffer;
         return;
@@ -69,24 +64,16 @@ void Palette_ApplyBackgroundFade(void)
 
     } else {
         rb = gBgFadeColor & 0x7c1f;
-        {
-            u8 k1 = 0x3e0;
-            g = gBgFadeColor & k1;
-        }
+        g = gBgFadeColor & 0x3e0;
         src = gBgPaletteBuffer;
         dst = buffer;
         for (i = 0; i < 16; i++) {
             if ((gBgFadeBankMask >> i) & 1) {
-                register u32 green asm("r8") = g * other;
-                register u32 mask asm("r9") = 0x7c1f;
-                register u8 redblue asm("r7") = other * rb;
                 for (j = 0; j < 16; j++) {
                     u32 c = *src;
-                    register u32 redTerm asm("r2") = (level * (c & mask)) + redblue;
-                    register u32 greenTerm asm("r0");
-                    redTerm &= 0xf83e0;
-                    greenTerm = ((level * (c & 0x3e0)) + green) & 0x7c00;
-                    *dst = (redTerm | greenTerm) >> 5;
+                    *dst = ((((((u16)c & 0x7c1f) * level) + rb * other) & 0xf83e0) |
+                            ((((c & 0x3e0) * level) + g * other) & 0x7c00)) >>
+                           5;
                     src++;
                     dst++;
                 }
@@ -108,7 +95,3 @@ void Palette_ApplyBackgroundFade(void)
     }
     gBgFadeApplied = value;
 }
-
-#else
-INCLUDE_ASM("asm/nonmatching", Palette_ApplyBackgroundFade);
-#endif
