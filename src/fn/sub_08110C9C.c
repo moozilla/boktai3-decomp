@@ -1,12 +1,7 @@
 #include "global.h"
 #include "render.h"
-#ifdef NONMATCHING
-// fuzzy: 89.4%
-// fix.py best (sweep after the inlined-insn fix)
-// fix.py best version (reprinted C)
-// Scrolls the tilemap panel horizontally and draws the newly exposed 8px column(s).
-// Remaining: original keeps case 0/2 zeros as literals, sets offset (r1) by movs and
-// tail-merges every DrawRegion call into one bl; here the cases keep separate calls.
+// MATCHING_CONCESSION: register-pinning
+// Scroll the tilemap and draw newly exposed columns.
 struct TilemapPanel {
     u8 pad0[0x3c];
     s32 atEnd;
@@ -23,11 +18,30 @@ struct BgScroll {
 s32 Mod(s32, s32);
 void TilemapPanel_DrawRegion(struct TilemapPanel *, s32, s32, s32, s32, s32, s32, s32, s32, s32,
                              s32);
-static inline u32 Arg1(u32 k_, s32 x0)
-{
-    return x0 + k_;
-}
+#define DRAW_REGION(panel, column, row, left, top, right, bottom, width, height, offset, firstRow) \
+    do {                                                                                           \
+        TilemapPanel_DrawRegion(panel, column, row, left, top, right, bottom, width, height,       \
+                                offset, firstRow);                                                 \
+    } while (0)
+#define DRAW_COLUMN(panel, column, cell, row, width, offset)                                       \
+    do {                                                                                           \
+        s32 cell_ = (cell);                                                                        \
+        s32 row_ = (row);                                                                          \
+        DRAW_REGION(panel, column, 0, cell_, row_, cell_ + 1, 1, width, 20, offset, row_);         \
+    } while (0)
 
+#define DRAW_COLUMN_AND_ADVANCE(panel, column, cell, row, width, offset)                           \
+    do {                                                                                           \
+        DRAW_COLUMN(panel, column, cell, row, width, offset);                                      \
+        (cell)++;                                                                                  \
+    } while (0)
+
+// The SF bit-view keeps the address hint through agbcc copy propagation.
+// It performs no floating-point conversion.
+union PanelPointerBits {
+    struct TilemapPanel *panel;
+    float value;
+};
 void sub_08110C9C(struct TilemapPanel *p)
 {
     s32 *scroll = &p->scrollX;
@@ -41,6 +55,12 @@ void sub_08110C9C(struct TilemapPanel *p)
     s32 x0;
     s32 col;
     s32 cellWidth;
+    s32 tileX;
+    register s32 phase asm("r0");
+    register s32 boundary asm("r4");
+    register s32 aligned asm("r0");
+    register float owner asm("r1");
+    union PanelPointerBits bits;
     sx = Mod(p->scrollX, 256);
     Mod(scroll[1], 256);
     (*(struct BgScroll *)gBgRecords).x = sx;
@@ -48,8 +68,9 @@ void sub_08110C9C(struct TilemapPanel *p)
     right = p->scrollX + 240;
     diff = p->drawnX - right;
     if (diff < 8) {
+        tileX = p->scrollX >> 5;
         next = p->drawnX + 7;
-        if ((p->scrollX >> 5) > limit) {
+        if (tileX > limit) {
             next = p->drawnX;
             p->atEnd = 1;
         }
@@ -64,45 +85,53 @@ void sub_08110C9C(struct TilemapPanel *p)
         next += 9;
     } else
         cellWidth = 1;
-    switch (col & 3) {
+    phase = 3;
+    phase &= col;
+    switch (phase) {
+        default:
+            boundary = next;
+            break;
+
         case 0:
             offset = 0;
             top = 0;
-            TilemapPanel_DrawRegion(p, col, 0, x0, top, x0 + 1, 1, cellWidth, 20, offset, top);
+            DRAW_COLUMN(p, col, x0, top, cellWidth, offset);
+            boundary = next;
             break;
 
         case 1:
             offset = 1;
             top = 0;
-            TilemapPanel_DrawRegion(p, col, 0, x0, top, x0 + 1, 1, cellWidth, 20, offset, top);
+            DRAW_COLUMN(p, col, x0, top, cellWidth, offset);
+            boundary = next;
             break;
 
         case 2:
             offset = 2;
             top = 0;
-            TilemapPanel_DrawRegion(p, col, 0, x0, top, Arg1(1, x0), 1, cellWidth, 20, offset, top);
+            DRAW_COLUMN(p, col, x0, top, cellWidth, offset);
+            boundary = next;
             break;
 
         case 3:
             offset = 3;
             top = 0;
-            if (cellWidth == 1)
-                TilemapPanel_DrawRegion(p, col, 0, x0, top, x0 + 1, 1, cellWidth, 20, offset, top);
-            else {
-                do {
-                    cellWidth = 1;
-                } while (0);
-                TilemapPanel_DrawRegion(p, col, 0, x0, top, x0 + 1, 1, cellWidth, 20, offset, top);
-                x0++;
-                TilemapPanel_DrawRegion(p, (col + 1) & 31, 0, x0, top, x0 + 1, 1, cellWidth, 20,
-                                        top, top);
+            if (cellWidth == 1) {
+                DRAW_COLUMN(p, col, x0, top, cellWidth, offset);
+                boundary = next;
+                break;
+            } else {
+                cellWidth = 1;
+                DRAW_COLUMN_AND_ADVANCE(p, col, x0, top, cellWidth, offset);
+                DRAW_COLUMN(p, (col + 1) & 31, x0, top, cellWidth, top);
+                boundary = next;
+                break;
             }
-            break;
     }
 
-    p->drawnX = (next >> 3) << 3;
+    aligned = (boundary >> 3) << 3;
+    bits.panel = p;
+    owner = bits.value;
+    bits.value = owner;
+    bits.panel->drawnX = aligned;
 }
-
-#else
-INCLUDE_ASM("asm/nonmatching", sub_08110C9C);
-#endif
