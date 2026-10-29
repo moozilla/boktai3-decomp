@@ -296,6 +296,12 @@ syntax). Added in this thread (in `tools/scope/agbcc.patch`):
   compared) and `head=` (the class head after the decision); `CSE_WHY` class
   rows carry `canon N`, the member's current class head.
 
+* `AGBCC_NOMERGE=all` disables `merge_blocks` for a diagnostic compile;
+  a comma-separated list of header jump UIDs skips only those header merges.
+  `AGBCC_MERGE_TRACE=1` prints eligible header/trailer UIDs and skipped merges.
+  This isolates CFG block merging from loop block extraction: compare the
+  `gcse`, `loop`, and `flow` dumps before attributing a relocated block to a pass.
+
 With no knobs set the instrumented compiler emits the same code as agbcc
 (checked on 62 files, default and NONMATCHING, after these additions; again
 on 80 compiles after the trace markers and `CSE_PATHS`).

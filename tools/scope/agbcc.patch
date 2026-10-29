@@ -1671,3 +1671,46 @@
  
        for (lnote = REG_NOTES (newlpos); lnote; lnote = XEXP (lnote, 1))
  	if ((REG_NOTE_KIND (lnote) == REG_EQUAL
+--- a/flow.c
++++ b/flow.c
+@@ -3838,6 +3838,11 @@
+   if (reload_completed)
+     return;
+ 
++  /* Diagnostic only: isolate source-level CFG differences from block merging. */
++  if (getenv ("AGBCC_NOMERGE")
++      && !strcmp (getenv ("AGBCC_NOMERGE"), "all"))
++    return;
++
+   /* ??? This does not work when EH is enabled.  The g++.eh/spec2.C test
+      fails on a solaris2 host if this optimization is performed.
+      1) The tests for moving a block decide it is safe if it contains no EH
+@@ -3961,6 +3966,28 @@
+ 		  || GET_CODE (PATTERN (next)) == ADDR_DIFF_VEC))
+ 	    continue;
+ 	}
++
++      {
++        char *skip = getenv ("AGBCC_NOMERGE");
++        int header_uid = INSN_UID (BLOCK_END (bb));
++        int skip_header = 0;
++        while (skip && *skip)
++          {
++            char *end;
++            long uid = strtol (skip, &end, 10);
++            if (end == skip)
++              break;
++            if (uid == header_uid)
++              skip_header = 1;
++            skip = *end == ',' ? end + 1 : end;
++          }
++        if (getenv ("AGBCC_MERGE_TRACE"))
++          fprintf (stderr, "AGBCC_MERGE %s header=%d trailer=%d from=%d to=%d skipped=%d\n",
++                   current_function_name, header_uid,
++                   INSN_UID (BLOCK_HEAD (succ_bb)), bb, succ_bb, skip_header);
++        if (skip_header)
++          continue;
++      }
+ 
+       /* If BB is not already in a chain, then it becomes a chain
+ 	 header.  */
