@@ -142,6 +142,12 @@ class Work:
             func = open(alias).read().strip()
         self.sess = E.Session(func)
         self.sess.fold_updates()
+        # An old unchecked node must not hide a trusted path to the same bytes.
+        for node in self.sess.nodes.values():
+            out = node.get("out")
+            prior = self.sess.nodes.get(self.sess.by_out.get(out))
+            if out and self.searchable(node) and prior and not self.searchable(prior):
+                self.sess.by_out[out] = node["id"]
         meta = os.path.join(self.sess.dir, "meta.txt")
         if self.target is None:
             if not os.path.exists(meta):
@@ -361,7 +367,8 @@ class Work:
                 stats["neutral"] += 1
                 continue
             fs[1] += 1
-            if out in self.sess.by_out:
+            prior = self.sess.nodes.get(self.sess.by_out.get(out))
+            if prior and self.searchable(prior):
                 stats["known"] += 1
                 continue
             vpre = E.splice(base_pre, [dname], txt)
@@ -376,6 +383,8 @@ class Work:
                 code, _ = self.target.compile_pre(vpre)
                 rec["sem"] = self.target.semantic(code, vpre)
             rec = self.sess.add(rec)
+            if self.searchable(rec):
+                self.sess.by_out[out] = rec["id"]
             if rank(rec) < rank(node):
                 fs[2] += 1
             kid_defs = dict(defs)
@@ -538,7 +547,7 @@ def fmt_node(n, parent=None):
     if n.get("line"):
         what += f" @{n['line']}"
     sem = n.get("sem")
-    semtxt = "" if not sem or sem == "unchecked" else ("  [sem ok]" if sem.startswith("EQUIV") else
+    semtxt = "" if not sem else ("  [sem ok]" if sem.startswith("EQUIV") else
                                                        "  [sem: " + sem.split(":")[0] + "]")
     al = ""
     if OBJECTIVE["mode"] == "block" and n.get("blk") is not None:
