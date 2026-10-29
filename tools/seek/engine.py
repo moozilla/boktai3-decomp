@@ -313,12 +313,20 @@ class Target:
     def __init__(self, src, func=None):
         self.src = os.path.relpath(os.path.abspath(src), ROOT)
         text = open(os.path.join(ROOT, self.src)).read()
+        # Local descriptive aliases precede their definitions in older drafts. Resolve the
+        # requested ROM symbol before considering helpers in its NONMATCHING block.
+        if func and not find_def(text, func):
+            aliases = re.findall(r"^\s*#\s*define\s+(\w+)\s+(\w+)\s*$", text, re.M)
+            for name, target in aliases:
+                if target == func and find_def(text, name):
+                    func = name
+                    break
         if func and not find_def(text, func):  # a ROM name whose draft has a C name: its block's definition
             for b in scope.nonmatching_blocks(text):
                 if func in b["names"]:
                     body = text[b["body"]:b["else"][0]]
                     defs = [n for n in b["names"] if n != func and find_def(body, n)]
-                    func = defs[-1] if defs else func
+                    func = max(defs, key=lambda n: find_def(body, n)[0]) if defs else func
         self.func = func or scope.nonmatching_func(self.src)
         if not self.func:
             raise SystemExit(f"{src}: no NONMATCHING function found; name it")
