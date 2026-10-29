@@ -334,6 +334,22 @@ def rw_swap_stmts(fn):
             x, y = b.block_items[i], b.block_items[i + 1]
             if isinstance(x, (ca.Decl, ca.Label, ca.Return)) or isinstance(y, (ca.Decl, ca.Label)):
                 continue
+            # Do not reverse a direct scalar dependency, including compound assignments.
+            # Memory aliases still need the semantic check performed by seek.
+            def scalar_writes(stmt):
+                out = set()
+                for node, _, _ in walk(stmt):
+                    if isinstance(node, ca.Assignment) and isinstance(node.lvalue, ca.ID):
+                        out.add(node.lvalue.name)
+                    elif isinstance(node, ca.UnaryOp) and node.op in ("++", "--", "p++", "p--") and isinstance(node.expr, ca.ID):
+                        out.add(node.expr.name)
+                    elif isinstance(node, ca.Decl) and node.init is not None:
+                        out.add(node.name)
+                return out
+            ids_x = {node.name for node, _, _ in walk(x) if isinstance(node, ca.ID)}
+            ids_y = {node.name for node, _, _ in walk(y) if isinstance(node, ca.ID)}
+            if scalar_writes(x) & ids_y or scalar_writes(y) & ids_x:
+                continue
             f2 = copy.deepcopy(fn)
             b2 = blocks(f2)[bi]
             b2.block_items[i], b2.block_items[i + 1] = b2.block_items[i + 1], b2.block_items[i]

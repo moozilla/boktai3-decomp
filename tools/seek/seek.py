@@ -52,7 +52,7 @@ from perm_pycparser import c_ast as ca  # noqa: E402
 from src import ast_util  # noqa: E402
 
 CURRENT = os.path.join(E.LOCAL, "current")
-SEM_FAMILIES = {"width", "cast", "explicit_narrow", "cse_temp", "inline_var", "reuse_stored", "related_const"}
+SEM_FAMILIES = {"width", "cast", "explicit_narrow", "cse_temp", "inline_var", "reuse_stored", "related_const", "swap_stmts"}
 AGBCC_SRC = os.path.join(ROOT, "build", "scope", "agbcc", "gcc")
 
 
