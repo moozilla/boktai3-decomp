@@ -1,10 +1,6 @@
 #include "global.h"
 #include "engine.h"
 
-#ifdef NONMATCHING
-// fuzzy: 94.8%
-// fix.py best version
-// fix.py best version (reprinted C)
 // confidence=low: limits the tether target distance and clips its position against terrain.
 
 struct Position {
@@ -14,19 +10,10 @@ struct Actor {
     u8 pad[0x30];
     struct Position position;
 };
-struct Map {
-    u32 pad;
-    u8 *cells;
-    u8 pad8[28];
-    u16 rows[1];
-};
 u8 *TerrainModifiers_FindCellOverride(s32, s32);
 u32 TetherActor_GetStatusFlags(void);
-u32 Player_IsStatusBit4ActionActive(u32);
 struct Position *TetherActor_GetPosition(void);
-void Sound_PlaySong(u32);
-void ActorSequence_Begin(void *, s32, s32);
-static inline u8 *properties(struct Position *position)
+static inline u8 *Terrain_GetTetherCellProperties(struct Position *position)
 {
     s32 x = position->x >> 8, z = position->z >> 8;
     s32 cell;
@@ -39,19 +26,16 @@ static inline u8 *properties(struct Position *position)
     if (p)
         p += 4;
     else {
-        struct Map *map = gTerrainMap;
+        struct EngineMap *map = gTerrainMap;
         u32 offset = cell * 4 + 12;
         p = map->cells + offset;
     }
     return p;
 }
-static inline s32 absolute(s32 v)
-{
-    if (v < 0)
-        v = -v;
-    return v;
-}
-
+struct TetherTerrainGrid {
+    u32 reserved;
+    s16 width, height;
+};
 struct PackedVec {
     s32 x : 16, y : 16, z : 16, pad : 16;
 };
@@ -59,22 +43,22 @@ extern const s16 gUnk_086149C4[];
 s32 Math_Atan2(s32, s32);
 u32 Player_TestTetherTarget(void *, void *);
 void TetherActor_SetInteractionTarget(void *, u32);
-static inline s32 scale(s32 v)
+static inline s32 Player_TruncateFixed12(s32 v)
 {
     if (v >= 0)
         return v >> 12;
     return -((-v) >> 12);
 }
-static inline s32 indexAt(struct Position *position)
+static inline s32 Terrain_GetTetherCellIndex(struct Position *position)
 {
     s32 x = position->x >> 8, z = position->z >> 8;
     if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
         return 0;
     return gTerrainMap->rows[z] + x;
 }
-static inline s32 heightAt(struct Position *position)
+static inline s32 Terrain_GetTetherHeight(struct Position *position)
 {
-    u8 *p = properties(position);
+    u8 *p = Terrain_GetTetherCellProperties(position);
     s32 surface = *p >> 4, height = (*p & 15) << 8;
     switch (surface) {
         case 1:
@@ -86,26 +70,49 @@ static inline s32 heightAt(struct Position *position)
     }
     return height;
 }
-// MATCHING_CONCESSION: register-pinning
-void Player_ConstrainTetherTarget(struct Actor *input, s32 dx, s32 dz, s32 radius)
+static inline s32 Player_GetTetherDirectionOffset(s32 direction)
 {
-    register s32 oz asm("r8") = scale(70 * dz);
-    register struct Actor *actor asm("r6") = input;
-    register s32 ox asm("r7") = scale(70 * dx);
+    return Player_TruncateFixed12(70 * direction);
+}
+struct ActorRef {
+    struct Actor *actor;
+};
+static inline struct ActorRef ActorRef_FromActor(struct Actor *actor)
+{
+    struct ActorRef ref;
+    ref.actor = actor;
+    return ref;
+}
+static inline u16 ActorRef_GetRawZ(struct ActorRef ref)
+{
+    return ref.actor->position.z;
+}
+static inline u16 ActorRef_GetRawX(struct ActorRef ref)
+{
+    return ref.actor->position.x;
+}
+void Player_ConstrainTetherTarget(struct Actor *actor, s32 dx, s32 dz, s32 radius)
+{
+    s32 ox = Player_GetTetherDirectionOffset(dx);
+    s32 oz = Player_GetTetherDirectionOffset(dz);
     struct Position *target = TetherActor_GetPosition();
     s32 x = (target->x - actor->position.x) - ox;
     s32 z = (target->z - actor->position.z) - oz;
     if (((x * x) + (z * z)) > (radius * radius)) {
         s32 angle = Math_Atan2(x, z);
         struct PackedVec candidate;
-        candidate.x = (actor->position.x + scale(gUnk_086149C4[(angle + 64) & 255] * radius)) + ox;
-        candidate.z = (actor->position.z + scale(gUnk_086149C4[angle & 255] * radius)) + oz;
+        candidate.x = (actor->position.x +
+                       Player_TruncateFixed12(gUnk_086149C4[(angle + 64) & 255] * radius)) +
+                      ox;
+        candidate.z =
+            (actor->position.z + Player_TruncateFixed12(gUnk_086149C4[angle & 255] * radius)) + oz;
         candidate.x = ((target->x * 3) + candidate.x) >> 2;
         candidate.z = ((target->z * 3) + candidate.z) >> 2;
         if (!Player_TestTetherTarget(actor, &candidate)) {
-            u16 ax = actor->position.x;
-            s16 cellx = ((s16)ax) >> 8;
-            s32 cellz = actor->position.z >> 8;
+            u16 rawX = ActorRef_GetRawX(ActorRef_FromActor(actor));
+            s32 cellx = (s16)rawX >> 8;
+            s32 cellz = (s16)ActorRef_GetRawZ(ActorRef_FromActor(actor)) >> 8;
+            u16 savedX = rawX;
             s32 current;
             s32 next;
             if ((((cellx < 0) || (cellz < 0)) || (((u32)cellx) >= gTerrainWidth)) ||
@@ -113,34 +120,30 @@ void Player_ConstrainTetherTarget(struct Actor *input, s32 dx, s32 dz, s32 radiu
                 current = 0;
             else
                 current = gTerrainMap->rows[cellz] + cellx;
-            asm("" : : : "memory");
-            next = indexAt((void *)(&candidate));
+            next = Terrain_GetTetherCellIndex((void *)(&candidate));
             if (current == (next + 1))
-                candidate.x = ((((s16)ax) >> 8) << 8) + 2;
+                candidate.x = ((((s16)savedX) >> 8) << 8) + 2;
             else if (current == (next - 1))
-                candidate.x = (((((s16)ax) >> 8) + 1) << 8) - 2;
+                candidate.x = (((((s16)savedX) >> 8) + 1) << 8) - 2;
             else {
-                s32 width = *((s16 *)(gTerrainMap->cells + 4));
+                struct TetherTerrainGrid *grid = (void *)gTerrainMap->cells;
+                s32 width = grid->width;
                 if (current == (next + width))
                     candidate.z = ((actor->position.z >> 8) << 8) + 2;
                 else if (current == (next - width))
                     candidate.z = (((actor->position.z >> 8) + 1) << 8) - 2;
                 else {
-                    candidate.x = ax;
+                    candidate.x = savedX;
                     candidate.z = actor->position.z;
                 }
             }
             if (!TetherActor_GetStatusFlags())
-                candidate.y = heightAt((void *)(&candidate));
+                candidate.y = Terrain_GetTetherHeight((void *)(&candidate));
         } else if (!TetherActor_GetStatusFlags())
-            candidate.y = heightAt((void *)(&candidate));
+            candidate.y = Terrain_GetTetherHeight((void *)(&candidate));
         x = actor->position.x - candidate.x;
         z = actor->position.z - candidate.z;
         angle = (u16)Math_Atan2(x, z);
         TetherActor_SetInteractionTarget(&candidate, ((((u16)angle) + 0x70) >> 5) & 7);
     }
 }
-
-#else
-INCLUDE_ASM("asm/nonmatching", Player_ConstrainTetherTarget);
-#endif
