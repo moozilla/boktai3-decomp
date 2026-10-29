@@ -332,7 +332,12 @@ def rw_swap_stmts(fn):
     for bi, b in enumerate(bl):
         for i in range(len(b.block_items) - 1):
             x, y = b.block_items[i], b.block_items[i + 1]
-            if isinstance(x, (ca.Decl, ca.Label, ca.Return)) or isinstance(y, (ca.Decl, ca.Label)):
+            if isinstance(x, (ca.Decl, ca.Label)) or isinstance(y, (ca.Decl, ca.Label)):
+                continue
+            # Moving a statement across any exit can make its side effects unreachable,
+            # or execute them on a path that previously returned/jumped first.
+            jumps = (ca.Return, ca.Goto, ca.Break, ca.Continue)
+            if any(isinstance(n, jumps) for st in (x, y) for n, _, _ in walk(st)):
                 continue
             f2 = copy.deepcopy(fn)
             b2 = blocks(f2)[bi]
