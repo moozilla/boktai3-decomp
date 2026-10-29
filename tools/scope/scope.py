@@ -381,6 +381,8 @@ def diagnostic_source(pre, own):
     function, so FUNC's dumps are the same (checked with SCOPE_TRIM=0 against the whole unit); the
     whole unit cost 2.3 s per compile in Nidhoggr_ApplyPartDamage's 4,000 lines. Data, declarations and
     inline helpers stay. None when FUNC's definition is not found (compile the unit as it is)."""
+    if os.environ.get("SCOPE_TAIL") == "1":
+        return None  # a reviewed ROM span may include an unlisted following routine
     import fast
     parts = fast.split_source(pre, own)
     if parts is None:
@@ -518,7 +520,8 @@ def compile_draft_g(src, func, env=None):
     if obj_name is None:
         sys.exit(f"{func} is not in the object (functions: {', '.join(names)})")
     start = next(v for v, n in syms if n == obj_name) & ~1
-    end = next((v & ~1 for v, n in syms if (v & ~1) > start), len(whole))
+    end = (len(whole) if os.environ.get("SCOPE_TAIL") == "1"
+           else next((v & ~1 for v, n in syms if (v & ~1) > start), len(whole)))
     base = syms[0][0] & ~1
     _, addr, _ = inventory()
     a = addr[rom_name(src, func)]

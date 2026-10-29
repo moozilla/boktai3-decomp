@@ -29,7 +29,8 @@ HELPER_CHARS = 12000  # longest unit-local stretch before FUNC sent with every r
 
 def split_source(text, func_names):
     """(prefix, suffix): the suffix starts at the definition of one of FUNC_NAMES.
-    None when the text has no such definition or contains the marker byte."""
+    None when the text has no such definition or contains the marker byte.
+    SCOPE_TAIL=1 keeps following definitions for a reviewed ROM span with unlisted routines."""
     if MARK in text:
         return None
     m = None
@@ -53,7 +54,7 @@ def split_source(text, func_names):
         start = back.end()
     # and end the suffix with FUNC's body: agbcc compiles a function at a time, so what follows cannot
     # change FUNC's code, and a big unit's later functions would otherwise compile with every variant
-    end = body_end(text, m.end() - 1)
+    end = len(text) if os.environ.get("SCOPE_TAIL") == "1" else body_end(text, m.end() - 1)
     return text[:start], text[start:end]
 
 
@@ -180,6 +181,8 @@ def place(obj, own, rom_syms, address):
     """Bytes of the function named in OWN (its names) from object OBJ, placed at ADDRESS.
     Calls to other functions of the unit go to their ROM addresses (where the ROM has them),
     so drafts of other sizes before or after FUNC do not move FUNC's call targets.
+    SCOPE_TAIL=1 includes following routines through the end of .text. It does not change the ROM
+    target extent or byte acceptance; use it only for a reviewed span containing those routines.
     Returns (code, start offset in .text, the unit's function starts, unresolved names)."""
     secs = elf_sections(obj)
     text_i = next(i for i, s in enumerate(secs) if s["name"] == ".text")
@@ -190,7 +193,8 @@ def place(obj, own, rom_syms, address):
     start = next((v for v, n in funcs if n in own), None)
     if start is None:
         return None, None, funcs, ["no " + "/".join(own)]
-    end = next((v for v, n in funcs if v > start), len(text))
+    end = (len(text) if os.environ.get("SCOPE_TAIL") == "1"
+           else next((v for v, n in funcs if v > start), len(text)))
     base = address - start  # address of .text offset 0
     local = {n: base + (v & ~1) + (v & 1) for n, v, sh, t in syms if sh == text_i and n}
     local_funcs = {n for _, n in funcs} - set(own)
