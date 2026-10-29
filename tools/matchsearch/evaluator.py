@@ -443,7 +443,7 @@ class Evaluator:
             self.compiler = Path(self.scope.INSTR)
             if not self.compiler.is_file():
                 raise FileNotFoundError(f"instrumented compiler missing: run sh tools/scope/build_agbcc.sh ({self.compiler})")
-            self.rom_symbols = self.scope.elf_syms()
+            self.rom_symbols = self._load_rom_symbols()
             # scope's CLI memoizes ROM bytes for its whole process lifetime.
             # An independent new evaluator must not inherit that snapshot after
             # the file or BOKTAI3_ROM selection changes.
@@ -461,6 +461,15 @@ class Evaluator:
             self.target_rows = self.scope.decode(self.target_code, self.address, self.target_data)
             self.identity = self._identity()
             self.environment_hash = _sha(json.dumps(self.identity, sort_keys=True))
+
+    def _load_rom_symbols(self) -> dict[str, tuple[int, str]]:
+        """Match check.py's ELF-first resolution of named RAM objects."""
+        path = self.repo / "symbols" / "ram.csv"
+        self._ram_inventory_input = (path, _file_stamp(path))
+        symbols = dict(self.scope.elf_syms())
+        for name, address in self.build.ram_symbols().items():
+            symbols.setdefault(name, (address, "OBJECT"))
+        return symbols
 
     def _freeze_target_classification(self) -> None:
         """Freeze both ROM data ranges and the optional assembly that selects them.
@@ -497,6 +506,7 @@ class Evaluator:
                 self.repo / "tools" / "scope" / "agbcc.patch",
                 self.repo / "symbols" / "functions.csv",
                 self.repo / "symbols" / "progress_functions.csv",
+                self.repo / "symbols" / "ram.csv",
                 self.rom_path,
                 self.repo / "build" / "boktai3.elf"]
         dep_hash = hashlib.sha256()
@@ -658,6 +668,11 @@ class Evaluator:
 
     def validate_environment(self) -> None:
         """Call at transaction boundaries; stale sessions must not reuse scores."""
+        if hasattr(self, '_ram_inventory_input'):
+            path, stamp = self._ram_inventory_input
+            if _file_stamp(path) != stamp:
+                raise RuntimeError('RAM symbol inventory changed; open a new search session: '
+                                   + os.path.relpath(path, self.repo))
         if hasattr(self, '_target_asm_input'):
             path, stamp = self._target_asm_input
             if _file_stamp(path) != stamp:
