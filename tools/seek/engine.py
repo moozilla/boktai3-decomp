@@ -313,6 +313,13 @@ class Target:
     def __init__(self, src, func=None):
         self.src = os.path.relpath(os.path.abspath(src), ROOT)
         text = open(os.path.join(ROOT, self.src)).read()
+        if func and not find_def(text, func):
+            # File-local function aliases can precede the NONMATCHING guard.
+            # Prefer that explicit mapping over helpers declared in its body.
+            for alias, target in re.findall(r"^\s*#define\s+(\w+)\s+(\w+)\s*$", text, re.M):
+                if target == func and find_def(text, alias):
+                    func = alias
+                    break
         if func and not find_def(text, func):  # a ROM name whose draft has a C name: its block's definition
             for b in scope.nonmatching_blocks(text):
                 if func in b["names"]:
