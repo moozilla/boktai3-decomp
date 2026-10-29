@@ -1,41 +1,26 @@
 // MATCHING_CONCESSION: register-pinning
 #include "global.h"
 #include "engine.h"
-#ifdef NONMATCHING
-// fuzzy: 66.2%
-// Open: register allocation (the object should live in r8 and its sprite in
-// sb), one extra spill slot, and the kind-2 palette switch, whose calls the
-// original does not cross-jump.
 #include "display_animation.h"
 #include "actor_attachment_sprite_playback.h"
 #include "player.h"
 #include "ram.h"
-struct NamedObjectSprite {
-    u32 flags;
-    u8 pad4[3];
-    u8 field7;
-    u8 pad8[8];
-    u16 frame;
-    u8 pad12[0xA];
-    u16 x, y;
-    u8 pad20[0xC];
-};
 struct NamedObjectBody {
     u8 pad0[0xC];
-    s16 x, height, z;
-    u8 pad12[0xA];
+    struct ContactPosition position;
+    u8 pad14[8];
     u32 field1C;
     u8 pad20[0x28];
     u8 field48[0x54];
 };
 struct NamedObject {
-    struct NamedObjectSprite sprite;
+    struct ContactSwarmSprite sprite;
     u8 anim[0x1C];
     struct DisplaySequenceState sequence;
     u8 pad58[0x5C];
     s16 index;
     u16 state;
-    s16 flags;
+    u16 flags;
     u8 fieldBA, fieldBB;
     u16 fieldBC, fieldBE, fieldC0, fieldC2;
     u32 fieldC4, fieldC8, fieldCC;
@@ -68,7 +53,7 @@ void Player_SetPositionAndSave(void *, void *);
 void TetherActor_SetPosition(void *);
 void TetherActor_AddStatusFlags(s32, u32);
 void NamedObject_SnapTetherToPlatform(struct NamedObjectManager *, struct NamedObject *);
-u8 NamedObject_IsWithinSpriteBounds(void *, void *, s32);
+u32 NamedObject_IsWithinSpriteBounds(void *, void *, u32, u32);
 void NamedObject_TryCapturePlayer(void);
 void NamedObject_ClampTetherAtBarrier(void);
 void NamedObject_UpdateTerrainRegistration(void);
@@ -76,6 +61,45 @@ void NamedObject_UpdateEntryTrigger(void);
 void NamedObject_ClampTetherToPlatform(void);
 void NamedObject_ConstrainPlayer(void);
 void NamedObject_ConstrainTether(void);
+static inline void NamedObject_AddFlags(struct NamedObject *object, u16 mask)
+{
+    object->flags |= mask;
+}
+
+static inline void NamedObject_ClearFlags(struct NamedObject *object, u16 mask)
+{
+    object->flags &= ~mask;
+}
+
+static inline s32 NamedObject_GetCell(const struct ContactPosition *position)
+{
+    s32 x = position->x >> 8;
+    s32 z = position->z >> 8;
+    if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
+        return 0;
+    return gTerrainMap->rows[z] + x;
+}
+
+static inline void NamedObject_SelectPlatformPalette(void *graphics, s32 bank)
+{
+    register void *data = graphics;
+    AnimData_SelectPaletteBank(data, bank);
+}
+
+static inline void NamedObject_SetPlayerShadowFlag(u8 *flags)
+{
+    u32 input = *flags;
+    register u32 attached = 1;
+    attached |= input;
+    *flags = attached;
+}
+
+static inline void NamedObject_ClearSpriteActiveFlag(u32 *flags)
+{
+    register u32 *destination asm("r2") = flags;
+    *destination &= ~1U;
+}
+
 static inline s32 optionalValue(void)
 {
     if (Script_GetPc())
@@ -84,10 +108,7 @@ static inline s32 optionalValue(void)
 }
 static inline void readOptional(u32 *dst)
 {
-    if (Script_GetPc())
-        *dst = Script_GetValue();
-    else
-        *dst = 0;
+    *dst = optionalValue();
 }
 /* Registry routine A4FC: creates a named scene object (-n) of kind -k (0-3)
    in the gNamedActorManager object pool, with heights -Y, sprite rows -T and
@@ -96,10 +117,11 @@ void NamedObject_CreateFromScript(void)
 {
     struct NamedObjectManager *manager = gNamedActorManager;
     struct NamedObject *e;
-    struct NamedObjectSprite *sprite;
-    u32 sequence;
+    struct ContactSwarmSprite *sprite;
+    s16 sequence;
     s32 follow;
-    s32 x, z, cell;
+    struct NamedObjectBody *body;
+    s32 cell;
     if (!manager)
         return;
     sequence = 0;
@@ -113,11 +135,11 @@ void NamedObject_CreateFromScript(void)
         e->fieldF0 = optionalValue();
         e->fieldF1 = 0;
         e->fieldF2 = optionalValue();
-        Path_GetPointPositionById(&sprite->x, e->fieldF0, e->fieldF2);
+        Path_GetPointPositionById(&sprite->position.x, e->fieldF0, e->fieldF2);
     }
     e->kind = Script_GetKeywordValue('k', 0);
     if (Script_GetKeywordValue('O', 0))
-        e->flags |= 0x2000;
+        NamedObject_AddFlags(e, 0x2000);
     if (Script_SeekToKeyword('Y')) {
         s32 height;
         readOptional(&e->heightLow);
@@ -125,15 +147,15 @@ void NamedObject_CreateFromScript(void)
         height = optionalValue();
         if (e->kind == 2) {
             if (height == e->heightLow) {
-                sprite->y = height;
-                e->flags &= ~2;
+                sprite->position.y = height;
+                NamedObject_ClearFlags(e, 2);
             } else if (height == e->heightHigh) {
-                sprite->y = height;
-                e->flags |= 2;
+                sprite->position.y = height;
+                NamedObject_AddFlags(e, 2);
             }
         } else
-            sprite->y = e->heightLow;
-        e->body.height = sprite->y;
+            sprite->position.y = e->heightLow;
+        e->body.position.y = sprite->position.y;
     }
     e->name = Script_GetKeywordValue('n', 0);
     e->fieldC4 = Script_GetKeywordValue('p', 0);
@@ -144,7 +166,7 @@ void NamedObject_CreateFromScript(void)
     switch (e->kind) {
         case 0: {
             s32 m;
-            sprite->y = e->heightLow;
+            sprite->position.y = e->heightLow;
             e->state = 1;
             e->handlers[0] = NamedObject_TryCapturePlayer;
             e->handlers[1] = NamedObject_ClampTetherAtBarrier;
@@ -159,7 +181,7 @@ void NamedObject_CreateFromScript(void)
         }
         case 3: {
             s32 m;
-            sprite->y = e->heightLow;
+            sprite->position.y = e->heightLow;
             e->state = 1;
             e->handlers[0] = NamedObject_TryCapturePlayer;
             e->handlers[1] = NamedObject_ClampTetherAtBarrier;
@@ -174,7 +196,7 @@ void NamedObject_CreateFromScript(void)
         }
         case 1: {
             s32 m;
-            sprite->y = e->heightLow;
+            sprite->position.y = e->heightLow;
             e->state = 1;
             e->handlers[0] = NamedObject_UpdateEntryTrigger;
             e->handlers[1] = NamedObject_ClampTetherToPlatform;
@@ -206,19 +228,19 @@ void NamedObject_CreateFromScript(void)
             sequence = 0;
             switch (e->row) {
                 case 0:
-                    AnimData_SelectPaletteBank(e->anim, 0x23F);
+                    NamedObject_SelectPlatformPalette(e->anim, 0x23F);
                     break;
                 case 1:
-                    AnimData_SelectPaletteBank(e->anim, 0x241);
+                    NamedObject_SelectPlatformPalette(e->anim, 0x241);
                     break;
                 case 2:
-                    AnimData_SelectPaletteBank(e->anim, 0x246);
+                    NamedObject_SelectPlatformPalette(e->anim, 0x246);
                     break;
                 case 3:
-                    AnimData_SelectPaletteBank(e->anim, 0x245);
+                    NamedObject_SelectPlatformPalette(e->anim, 0x245);
                     break;
                 case 4:
-                    AnimData_SelectPaletteBank(e->anim, 0x247);
+                    NamedObject_SelectPlatformPalette(e->anim, 0x247);
                     break;
             }
             e->fieldE0 = Script_GetKeywordValue('m', 1);
@@ -228,24 +250,25 @@ void NamedObject_CreateFromScript(void)
             break;
     }
     Sprite_Init(sprite, e->anim, 0);
-    Anim_SetSequence(&e->sequence, manager->sequences, sequence, e->row, 0);
+    Anim_SetSequence(&e->sequence, manager->sequences, sequence, (u8)e->row, 0);
     ActorAttachment_StepSprite((struct ContactSwarmSprite *)sprite, &e->sequence);
-    sprite->flags &= ~1;
-    sprite->field7 = 2;
-    SceneBody_Init(&e->body, e->index + 0xD0E9, &sprite->x, 0, 7, e);
-    SceneBody_SetSprite(&e->body, sprite);
-    SceneBody_StartRoute(&e->body, e->fieldF4, e->fieldF0, e->fieldF1, e->fieldF2);
-    e->body.field1C = 0;
-    sprite->x -= 0x100;
+    NamedObject_ClearSpriteActiveFlag(&sprite->flags);
+    sprite->priority = 2;
+    body = &e->body;
+    SceneBody_Init(body, e->index + 0xD0E9, &sprite->position.x, 0, 7, e);
+    SceneBody_SetSprite(body, sprite);
+    SceneBody_StartRoute(body, e->fieldF4, e->fieldF0, e->fieldF1, e->fieldF2);
+    body->field1C = 0;
+    sprite->position.x -= 0x100;
     if (Script_GetKeywordValue('d', 0))
-        e->flags |= 0x80;
+        NamedObject_AddFlags(e, 0x80);
     if (Script_GetKeywordValue('F', 0))
-        e->flags |= 0x1000;
+        NamedObject_AddFlags(e, 0x1000);
     e->fieldBA = 0;
     e->fieldC2 = 0;
     follow = Script_GetKeywordValue('f', 0);
     if (follow) {
-        switch ((s8)e->kind) {
+        switch (e->kind) {
             case 0:
             case 1:
             case 3:
@@ -257,38 +280,32 @@ void NamedObject_CreateFromScript(void)
         }
         NamedObject_ClearAttachmentFlag(manager->field1370, 0);
         manager->field1370 = e->name;
-        Player_AddAttachmentFlags((*(u8 **)gPlayers), 1, e->name);
-        e->flags |= 8;
-        (*(u8 **)gPlayers)[0x701] |= 1;
-        x = e->body.x >> 8;
-        z = e->body.z >> 8;
-        if (x < 0 || z < 0 || x >= gTerrainWidth || z >= gTerrainHeight)
-            cell = 0;
-        else
-            cell = gTerrainMap->rows[z] + x;
-        TerrainModifiers_RegisterCell(e->body.field48, cell, 0, e->body.height >> 8, 0xFF, 4);
-        e->flags |= 1;
-        Player_SetPositionAndSave((*(u8 **)gPlayers), &e->body.x);
+        Player_AddAttachmentFlags(gPlayers[0], 1, e->name);
+        NamedObject_AddFlags(e, 8);
+        NamedObject_SetPlayerShadowFlag(&gPlayers[0]->shadow[1]);
+        cell = NamedObject_GetCell(&e->body.position);
+        TerrainModifiers_RegisterCell(e->body.field48, cell, 0,
+                                      (s32)((u32)(u16)e->body.position.y << 16) >> 24, 0xFF, 4);
+        NamedObject_AddFlags(e, 1);
+        Player_SetPositionAndSave(gPlayers[0], &e->body.position.x);
         if (follow == 2) {
-            TetherActor_SetPosition(&e->body.x);
+            TetherActor_SetPosition(&e->body.position.x);
             NamedObject_ClearAttachmentFlag(manager->field1374, 1);
             manager->field1374 = e->name;
             TetherActor_AddStatusFlags(3, e->name);
-            e->flags |= 0x10;
+            NamedObject_AddFlags(e, 0x10);
         }
     }
     NamedObject_SnapTetherToPlatform(manager, e);
     e->fieldBE = Script_GetKeywordValue('s', 6);
-    switch ((s8)e->kind) {
+    switch (e->kind) {
         case 0:
         case 1:
         case 3:
-            if (NamedObject_IsWithinSpriteBounds(sprite, &e->body.x, (s16)e->fieldBE))
+            if ((u8)NamedObject_IsWithinSpriteBounds(e->fieldF4, &e->body.position.x,
+                                                     (s16)e->fieldBE, (s16)e->fieldBE))
                 e->state = 3;
             break;
     }
     e->fieldBB = 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatching", NamedObject_CreateFromScript);
-#endif
