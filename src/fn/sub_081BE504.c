@@ -1,12 +1,20 @@
+// MATCHING_CONCESSION: register-pinning
 #include "global.h"
 #include "scene_input.h"
 
+struct StorageWidget {
+    u8 unk_00[8];
+    u32 flags;
+    u8 unk_0C[0x14];
+    struct SceneInputPosition position;
+    u8 unk_28[0x38];
+};
 struct StorageCategoryWidgets {
-    u8 unk_00[0x318];
-    struct SceneInputWidget carried[4][4];
-    struct SceneInputWidget stored[4][4];
-    u8 unk_F18[0x1E0];
-    struct SceneInputWidget markers[8];
+    u8 unk_0000[0x318];
+    struct StorageWidget carried[16];
+    struct StorageWidget stored[16];
+    u8 unk_0F18[0x1E0];
+    struct StorageWidget markers[8];
     u8 unk_13F8[0x140];
     struct SceneInputResource resource;
     u8 unk_1558[0x1FE];
@@ -16,44 +24,45 @@ struct StorageCategoryWidgets {
     u8 slots[32];
 };
 s32 Inventory_GetEquipmentId(u32);
-s32 Inventory_CanAssignEquipment(u32);
 s32 Storage_FindEquippedItemSlot(struct StorageCategoryWidgets *, s32);
+s32 Inventory_CanAssignEquipment(u32);
 void SceneHud_SetKeyframePaletteBank(void *, u32);
-void Storage_GetSlotPosition(void *, s32);
+void Storage_GetSlotPosition(struct SceneInputPosition *, u32);
 
-static inline void ShowWidget(struct SceneInputWidget *widget)
+static inline void Storage_AdvanceSlotRow(u32 *slot)
 {
-    widget->flags &= ~1;
+    *slot += 4;
 }
 
-#define STORAGE_MEMBER_OFFSET(member) ((u32) & ((struct StorageCategoryWidgets *)0)->member)
+static inline void Storage_ClearOffset(u32 *offset)
+{
+    *offset = 0;
+}
 
-#ifdef NONMATCHING
-// fuzzy: 68.3%
-// scope shape 36 (differences once low registers are set aside)
 void Storage_RefreshEquipmentSlots(struct StorageCategoryWidgets *p)
 {
-    s32 col, row, marker;
-    struct StorageCategoryWidgets *cellBase;
+    s32 col, row;
+    s32 equipped;
+    struct StorageCategoryWidgets *entry;
     u32 widgetOffset;
-    u32 rowBytes;
-    s32 rowSlot;
-    u32 markerBytes;
-    u32 markerStart;
-    p->emptyCarried = 255;
+    u32 rowBytes, rowSlot, markerBytes;
+    p->emptyCarried = 0xFF;
     p->emptyStored = -1;
-    marker = 0;
+    equipped = 0;
     row = 0;
     rowBytes = 0;
-    markerBytes = 0;
+    Storage_ClearOffset(&rowSlot);
+    Storage_ClearOffset(&markerBytes);
     do {
-        u32 *hideFlags;
-        struct StorageCategoryWidgets *markerBase;
-        u32 markerOffset;
+        register struct StorageCategoryWidgets *markerBase asm("r10");
+        u32 *flags;
+        register u32 markerOffset asm("r9");
         col = 0;
-        rowSlot = row * 4;
-        hideFlags = (void *)((u32)&p->carried[0][0].flags + rowBytes);
-        cellBase = (void *)(rowBytes + (u32)p);
+        {
+            u32 *base = &p->carried[0].flags;
+            flags = (void *)(rowBytes + (u32)base);
+        }
+        entry = (void *)(rowBytes + (u32)p);
         widgetOffset = rowBytes;
         markerBase = (void *)(markerBytes + (u32)p);
         markerOffset = markerBytes;
@@ -61,56 +70,67 @@ void Storage_RefreshEquipmentSlots(struct StorageCategoryWidgets *p)
             s32 index = rowSlot + col;
             s32 id = Inventory_GetEquipmentId(p->slots[index]);
             if (id != 255) {
-                struct SceneInputWidget *widget;
-                ShowWidget(&cellBase->carried[0][0]);
-                widget = (void *)((widgetOffset + STORAGE_MEMBER_OFFSET(carried)) + (u32)p);
+                struct StorageWidget *widget;
+                u32 offset;
+                struct StorageWidget *shown = entry->carried;
+                shown->flags &= ~1;
+                offset = widgetOffset + (u32) & ((struct StorageCategoryWidgets *)0)->carried;
+                widget = (void *)((u32)p + offset);
                 Anim_LoadKeyframe(widget, &p->resource, (u16)(id + 240), 0);
                 if (Storage_FindEquippedItemSlot(p, p->slots[index]) >= 0) {
-                    struct SceneInputWidget *mark;
+                    struct StorageWidget *marker;
+                    u32 offset;
                     SceneHud_SetKeyframePaletteBank(widget, 0x374);
-                    markerStart = STORAGE_MEMBER_OFFSET(markers);
-                    ShowWidget((void *)((u32)markerBase + markerStart));
-                    mark = (void *)((markerOffset + markerStart) + (u32)p);
-                    Storage_GetSlotPosition(&mark->position, p->slots[index]);
-                    markerBase = (void *)((u8 *)markerBase + sizeof(struct SceneInputWidget));
-                    markerOffset += sizeof(struct SceneInputWidget);
-                    markerBytes += sizeof(struct SceneInputWidget);
-                    marker++;
-                } else if (!Inventory_CanAssignEquipment(p->slots[index])) {
+                    offset = (u32) & ((struct StorageCategoryWidgets *)0)->markers;
+                    marker = (void *)((u32)markerBase + offset);
+                    marker->flags &= ~1;
+                    offset += markerOffset;
+                    {
+                        u32 address = (u32)p + offset;
+                        marker = (void *)address;
+                    }
+                    Storage_GetSlotPosition(&marker->position, p->slots[index]);
+                    markerBase = (void *)((u32)markerBase + sizeof(struct StorageWidget));
+                    markerOffset += sizeof(struct StorageWidget);
+                    markerBytes += 0x60;
+                    equipped++;
+                } else if (!Inventory_CanAssignEquipment(p->slots[index]))
                     SceneHud_SetKeyframePaletteBank(widget, 0x374);
-                } else {
+                else
                     SceneHud_SetKeyframePaletteBank(widget, 0x373);
-                }
             } else {
                 if ((s8)p->emptyCarried < 0)
                     p->emptyCarried = index;
-                *hideFlags |= 1;
+                *flags |= 1;
             }
-            markerStart = 0;
-            hideFlags += sizeof(struct SceneInputWidget) / sizeof(*hideFlags);
-            cellBase = (void *)((u8 *)cellBase + sizeof(struct SceneInputWidget));
-            widgetOffset += sizeof(struct SceneInputWidget);
+            flags += sizeof(struct StorageWidget) / sizeof(u32);
+            entry = (void *)((u32)entry + sizeof(struct StorageWidget));
+            widgetOffset += sizeof(struct StorageWidget);
             col++;
         } while (col <= 3);
-        rowBytes += sizeof(p->carried[0]);
+        rowBytes += 0x180;
+        /* Advance by the four carried slots processed in this row. */
+        Storage_AdvanceSlotRow(&rowSlot);
+        asm("" : : "r"(row));
         row++;
     } while (row <= 3);
     for (row = 0; row < 4;) {
-        struct SceneInputWidget *widget;
+        struct StorageWidget *widget;
         s32 rowSlot;
         s32 index;
         s32 nextRow;
         u32 offset;
-        struct SceneInputWidget *base;
         col = 0;
         rowSlot = row * 4;
         nextRow = row + 1;
         offset = ((row << 3) + rowSlot) << 5;
-        base = &p->stored[0][0];
-        widget = (void *)(offset + (u32)base);
+        {
+            struct StorageWidget *base = p->stored;
+            widget = (void *)(offset + (u32)base);
+        }
         index = rowSlot + 16;
         do {
-            s32 id = Inventory_GetEquipmentId(p->slots[index]);
+            register s32 id asm("r3") = Inventory_GetEquipmentId(p->slots[index]);
             if (id != 255) {
                 widget->flags &= ~1;
                 Anim_LoadKeyframe(widget, &p->resource, (u16)(id + 240), 1);
@@ -121,13 +141,13 @@ void Storage_RefreshEquipmentSlots(struct StorageCategoryWidgets *p)
             }
             widget++;
             index++;
+            asm("" : : "r"(col));
             col++;
         } while (col <= 3);
         row = nextRow;
     }
-    for (; marker < 8; marker++)
-        p->markers[marker].flags |= 1;
+    while (equipped <= 7) {
+        p->markers[equipped].flags |= 1;
+        equipped++;
+    }
 }
-#else
-INCLUDE_ASM("asm/nonmatching", Storage_RefreshEquipmentSlots);
-#endif
