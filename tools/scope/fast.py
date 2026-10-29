@@ -32,15 +32,28 @@ def split_source(text, func_names):
     None when the text has no such definition or contains the marker byte."""
     if MARK in text:
         return None
-    m = None
-    ends = []
+    # Calls inside later functions can also be followed by a block, e.g.
+    # `if (Initialize(p) < 0) { ... }`. Only file-scope declarators define
+    # suffix boundaries. Preserve offsets and newlines while masking C text
+    # whose braces and function names are not code.
+    code = re.sub(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|/\*.*?\*/|//[^\n]*',
+                  lambda match: re.sub(r'[^\n]', ' ', match.group()), text, flags=re.S)
+    matches = []
     for name in func_names:
-        for m2 in re.finditer(r"^[^\n;#]*\b" + re.escape(name) + r"\s*\([^;{]*\)\s*\{", text, re.M):
-            if m is None:
-                m = m2
-            ends.append(body_end(text, m2.end() - 1))
-    if not m:
+        matches.extend(re.finditer(r"^[^\n;#]*\b" + re.escape(name)
+                                   + r"\s*\([^;{]*\)\s*\{", code, re.M))
+    definitions = []
+    depth = cursor = 0
+    for match in sorted(matches, key=lambda item: item.start()):
+        preceding = code[cursor:match.start()]
+        depth += preceding.count("{") - preceding.count("}")
+        cursor = match.start()
+        if depth == 0:
+            definitions.append(match)
+    if not definitions:
         return None
+    m = definitions[0]
+    ends = [body_end(text, match.end() - 1) for match in definitions]
     # start at the line holding the definition, so line numbers stay the same
     start = text.rfind("\n", 0, m.start()) + 1
     # Cut instead where the last #include ends (cpp's `# N "file" 2` return marker) when what follows is
