@@ -27,6 +27,20 @@ MARK = "\x01"  # right after the prefix's last newline: no extra line
 HELPER_CHARS = 12000  # longest unit-local stretch before FUNC sent with every request
 
 
+def bundle_names(text, own, address, size):
+    """Include named interior routines in one reviewed ROM inventory extent.
+
+    Some inventory entries contain several routines. Their recovered C definitions
+    use sub_ADDR names (possibly through a source alias) until the inventory is
+    split. Do not truncate the candidate at the first interior routine.
+    """
+    extra = []
+    for m in re.finditer(r"^[^\n;#]*\b(sub_([0-9A-Fa-f]{8}))\s*\([^;{]*\)\s*\{", text, re.M):
+        if address < int(m[2], 16) < address + size and m[1] not in own:
+            extra.append(m[1])
+    return tuple(own) + tuple(dict.fromkeys(extra))
+
+
 def split_source(text, func_names):
     """(prefix, suffix): the suffix starts at the definition of one of FUNC_NAMES.
     None when the text has no such definition or contains the marker byte."""
@@ -54,6 +68,12 @@ def split_source(text, func_names):
     # and end the suffix with FUNC's body: agbcc compiles a function at a time, so what follows cannot
     # change FUNC's code, and a big unit's later functions would otherwise compile with every variant
     end = body_end(text, m.end() - 1)
+    # OWN may also name interior routines in the same reviewed inventory entry.
+    # Compile them in source order along with the entry function.
+    for name in func_names:
+        for tail in re.finditer(r"^[^\n;#]*\b" + re.escape(name) + r"\s*\([^;{]*\)\s*\{", text, re.M):
+            if tail.start() >= m.start():
+                end = max(end, body_end(text, tail.end() - 1))
     return text[:start], text[start:end]
 
 
@@ -190,7 +210,7 @@ def place(obj, own, rom_syms, address):
     start = next((v for v, n in funcs if n in own), None)
     if start is None:
         return None, None, funcs, ["no " + "/".join(own)]
-    end = next((v for v, n in funcs if v > start), len(text))
+    end = next((v for v, n in funcs if v > start and n not in own), len(text))
     base = address - start  # address of .text offset 0
     local = {n: base + (v & ~1) + (v & 1) for n, v, sh, t in syms if sh == text_i and n}
     local_funcs = {n for _, n in funcs} - set(own)

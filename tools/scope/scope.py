@@ -406,8 +406,12 @@ def compile_draft_g(src, func, env=None):
     env = resolve_knobs(src, func, env)
     wd = workdir(func)
     pre = preprocess(src, env, func)
+    import fast
+    _, bundle_addr, bundle_sizes = inventory()
+    key = rom_name(src, func)
+    own = fast.bundle_names(pre, (func, key), bundle_addr[key], bundle_sizes[key])
     if os.environ.get("SCOPE_TRIM") != "0":
-        pre = diagnostic_source(pre, (func, rom_name(src, func))) or pre
+        pre = diagnostic_source(pre, own) or pre
     open(os.path.join(wd, "u.i"), "w").write(pre)
     for p in PASSES:
         try:
@@ -476,7 +480,6 @@ def compile_draft_g(src, func, env=None):
     # earlier drafts of other sizes move: send such calls to the callee's ROM address instead, so
     # they compare like calls to outside symbols (a phantom bl difference otherwise).
     _, addr_all, _ = inventory()
-    own = (func, rom_name(src, func))
     local = set(re.findall(r"^\t\.type\t\s*(\w+),function", text, re.M)) - set(own)
     for n in sorted(local):
         a_rom = addr_all.get(n)
@@ -2368,7 +2371,10 @@ def fast_compile(src, func, env=None, plain=None):
         atexit.register(f.close)  # stops its agbcc servers and removes their directories
         os.makedirs(os.path.join(WORK, "cache"), exist_ok=True)
     knobs = {k: v for k, v in (env or {}).items() if k.startswith(("AGBCC_", "CSE_"))}
-    code, err = f.bytes(fast_preprocess(src, env, func), (func, rom_name(src, func)), knobs)
+    pre = fast_preprocess(src, env, func)
+    _, _, sizes = inventory()
+    own = fast.bundle_names(pre, (func, rom_name(src, func)), addr, sizes[rom_name(src, func)])
+    code, err = f.bytes(pre, own, knobs)
     if code is None:
         return None
     return code, addr, f.data

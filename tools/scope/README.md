@@ -1035,3 +1035,12 @@ which is exactly `10:1`. Not tested.
   name; now they fall back to the only function in the dump), and a trailing
   FUNC argument to `life` was read as a variable name; a `sub_ADDR` name that
   the CSV has since renamed raised a KeyError.
+
+### Inventory entries containing several routines
+
+An inventory entry can include an undrafted routine after the first return. `seek facts`
+reports likely interior entry addresses. Recover these as additional C definitions in the
+same NONMATCHING block, using `sub_ADDR` names (a file-local descriptive alias is fine).
+Scope and seek keep definitions whose encoded addresses fall inside the reviewed inventory
+extent, and compare their combined bytes. The extent is never shortened to accept only the
+first routine. Per-unit `tools/check.py --nonmatching` remains the independent check.
