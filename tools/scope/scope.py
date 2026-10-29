@@ -213,7 +213,17 @@ def by_dumps(*files):
 
 def elf_syms():
     elf = os.path.join(ROOT, "build", "boktai3.elf")
-    return cached("elf_symbols", [elf], check.elf_symbols)
+    ram = os.path.join(ROOT, "symbols", "ram.csv")
+
+    def load():
+        syms = check.elf_symbols()
+        # Match check.link_object's fallback for names added since this ELF
+        # was built, while preserving the ELF's existing symbol bindings.
+        for name, address in build.ram_symbols().items():
+            syms.setdefault(name, (address, "OBJECT"))
+        return syms
+
+    return cached("elf_symbols", [elf, ram], load)
 
 
 def inventory():
