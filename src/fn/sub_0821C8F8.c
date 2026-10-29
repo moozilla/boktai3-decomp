@@ -1,197 +1,158 @@
 #include "global.h"
-
 #include "engine.h"
-struct Position {
-    s16 x, y, z, pad;
-} __attribute__((aligned(4)));
-struct Sub0821C8F8Probe {
+
+struct TerrainPosition {
     u16 x, y, z, w;
+} __attribute__((aligned(4)));
+struct SurfaceTrack {
+    u8 blocked;
+    u8 pad[3];
+    u16 prevCell, cell;
 };
-u8 sub_0821C254(u8 *, u16 *, struct Sub0821C8F8Probe *, u8);
-void Terrain_SampleSurface(u8 *, u16 *, struct Sub0821C8F8Probe *);
-u32 sub_0821BF5C(void *, void *, u8);
+u32 sub_0821C254(struct SurfaceTrack *, struct TerrainPosition *, struct TerrainPosition *, u32);
+void Terrain_SampleSurface(struct SurfaceTrack *, struct TerrainPosition *,
+                           struct TerrainPosition *);
+u32 sub_0821BF5C(struct TerrainPosition *, struct TerrainPosition *, u8);
 s32 Mod(s32, s32);
 s32 Div(s32, s32);
 
-#define SUB0821C8F8_PROBE(p)  sub_0821C254(out, (u16 *)pos, (p), flag)
-#define SUB0821C8F8_SAMPLE(p) Terrain_SampleSurface(out, (u16 *)pos, (p))
-#define SUB0821C8F8_MOVE(dst, src, mx, mz)                                                         \
-    do {                                                                                           \
-        (dst)->x = (src)->x + (mx);                                                                \
-        (dst)->y = (src)->y;                                                                       \
-        (dst)->z = (src)->z + (mz);                                                                \
-        (dst)->w = (src)->w;                                                                       \
-    } while (0)
-#define SUB0821C8F8_DIAGONAL(ux, uz)                                                               \
-    do {                                                                                           \
-        SUB0821C8F8_MOVE(&c, &base, (ux) * stepX, (uz) * stepZ);                                   \
-        if (SUB0821C8F8_PROBE(&c)) {                                                               \
-            SUB0821C8F8_SAMPLE(&base);                                                             \
-            out[0] = 1;                                                                            \
+static inline s32 TerrainPosition_GetCell(struct TerrainPosition *p)
+{
+    s32 x = (s16)p->x >> 8, z = (s16)p->z >> 8;
+    if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
+        return 0;
+    return gTerrainMap->rows[z] + x;
+}
+
+#define PROBE(p)  sub_0821C254(out, pos, (p), flag)
+#define SAMPLE(p) Terrain_SampleSurface(out, pos, (p))
+#define OFFSET(p, ux, uz)                                                                          \
+    {                                                                                              \
+        if ((ux) > 0)                                                                              \
+            (p).x += stepX;                                                                        \
+        else                                                                                       \
+            (p).x -= stepX;                                                                        \
+        if ((uz) > 0)                                                                              \
+            (p).z += stepZ;                                                                        \
+        else                                                                                       \
+            (p).z -= stepZ;                                                                        \
+    }
+#define CARDINAL(ux, uz, vx, vz)                                                                   \
+    {                                                                                              \
+        c = base;                                                                                  \
+        OFFSET(c, ux, uz);                                                                         \
+        if (PROBE(&c)) {                                                                           \
+            OFFSET(c, -(ux), -(uz));                                                               \
+            SAMPLE(&c);                                                                            \
+            out->blocked = 1;                                                                      \
+            break;                                                                                 \
+        }                                                                                          \
+        c = base;                                                                                  \
+        OFFSET(c, vx, vz);                                                                         \
+        if (PROBE(&c)) {                                                                           \
+            OFFSET(c, -(vx), -(vz));                                                               \
+            SAMPLE(&c);                                                                            \
+            out->blocked = 1;                                                                      \
+            break;                                                                                 \
+        }                                                                                          \
+        SAMPLE(&base);                                                                             \
+        break;                                                                                     \
+    }
+#define CELL_EDGE(cell, sign) ((sign) > 0 ? (((cell) + 1) << 8) - 1 : ((cell) << 8) + 1)
+#define DIAGONAL(ux, uz)                                                                           \
+    {                                                                                              \
+        struct TerrainPosition qpos, rpos;                                                         \
+        u32 s1, s2;                                                                                \
+        c = base;                                                                                  \
+        OFFSET(c, ux, uz);                                                                         \
+        if (PROBE(&c)) {                                                                           \
+            OFFSET(c, -(ux), -(uz));                                                               \
+            SAMPLE(&c);                                                                            \
+            out->blocked = 1;                                                                      \
             break;                                                                                 \
         }                                                                                          \
         qpos = *pos;                                                                               \
-        qpos.x = pos->x + delta->x + (ux) * stepX;                                                 \
+        if ((ux) > 0)                                                                              \
+            qpos.x += delta->x + stepX;                                                            \
+        else                                                                                       \
+            qpos.x += delta->x - stepX;                                                            \
         s1 = sub_0821BF5C(pos, &qpos, flag);                                                       \
         rpos = *pos;                                                                               \
-        rpos.z = pos->z + delta->z + (uz) * stepZ;                                                 \
+        if ((uz) > 0)                                                                              \
+            rpos.z += delta->z + stepZ;                                                            \
+        else                                                                                       \
+            rpos.z += delta->z - stepZ;                                                            \
         s2 = sub_0821BF5C(pos, &rpos, flag);                                                       \
-        if (s1) {                                                                                  \
-            if (s2) {                                                                              \
-                SUB0821C8F8_SAMPLE(&base);                                                         \
-                break;                                                                             \
+        if (s1 && s2) {                                                                            \
+            SAMPLE(&base);                                                                         \
+            break;                                                                                 \
+        }                                                                                          \
+        if (!s1) {                                                                                 \
+            if (!s2) {                                                                             \
+                c.x = CELL_EDGE(Mod(out->cell, gTerrainWidth), ux);                                \
+                c.z = CELL_EDGE(Div(out->cell, gTerrainWidth), uz);                                \
+                OFFSET(c, -(ux), -(uz));                                                           \
+                SAMPLE(&c);                                                                        \
+            } else {                                                                               \
+                PROBE(&qpos);                                                                      \
+                if ((ux) > 0)                                                                      \
+                    qpos.x -= stepX;                                                               \
+                else                                                                               \
+                    qpos.x += stepX;                                                               \
+                qpos.z += delta->z;                                                                \
+                SAMPLE(&qpos);                                                                     \
             }                                                                                      \
-            c = base;                                                                              \
-            SUB0821C8F8_PROBE(&c);                                                                 \
-            c.x = c.x + delta->x;                                                                  \
-            c.z = c.z - (uz) * stepZ;                                                              \
-            SUB0821C8F8_SAMPLE(&c);                                                                \
-            out[0] = 1;                                                                            \
-            break;                                                                                 \
+        } else {                                                                                   \
+            PROBE(&rpos);                                                                          \
+            rpos.x += delta->x;                                                                    \
+            if ((uz) > 0)                                                                          \
+                rpos.z -= stepZ;                                                                   \
+            else                                                                                   \
+                rpos.z += stepZ;                                                                   \
+            SAMPLE(&rpos);                                                                         \
         }                                                                                          \
-        if (s2) {                                                                                  \
-            c = base;                                                                              \
-            SUB0821C8F8_PROBE(&c);                                                                 \
-            c.x = c.x - (ux) * stepX;                                                              \
-            c.z = c.z + delta->z;                                                                  \
-            SUB0821C8F8_SAMPLE(&c);                                                                \
-            out[0] = 1;                                                                            \
-            break;                                                                                 \
-        }                                                                                          \
-        cellX = Mod(*(u16 *)(out + 6), gTerrainWidth);                                             \
-        cellZ = Div(*(u16 *)(out + 6), gTerrainWidth);                                             \
-        c.x = ((cellX + 1) << 8) - 1 - (ux) * stepX;                                               \
-        c.z = ((cellZ + 1) << 8) - 1 - (uz) * stepZ;                                               \
-        c.y = base.y;                                                                              \
-        c.w = base.w;                                                                              \
-        SUB0821C8F8_SAMPLE(&c);                                                                    \
-        out[0] = 1;                                                                                \
-    } while (0)
+        out->blocked = 1;                                                                          \
+        break;                                                                                     \
+    }
 
-#ifdef NONMATCHING
-// fuzzy: 20.3%
-// scope shape 1228 (differences once low registers are set aside)
-// confidence=low: moves an actor position by its delta, probing terrain cells in the delta's sign quadrant.
-void sub_0821C8F8(void *arg0, struct Position *arg1, struct Position *arg2, u32 arg3, u32 arg4,
-                  u32 arg5)
+void sub_0821C8F8(struct SurfaceTrack *out, struct TerrainPosition *pos,
+                  struct TerrainPosition *delta, u16 stepX, u16 stepZ, u8 flag)
 {
-    u8 *out = arg0;
-    struct Position *pos = arg1;
-    struct Position *delta = arg2;
-    s32 stepX = (u16)arg3;
-    s32 stepZ = (u16)arg4;
-    u8 flag = (u8)arg5;
     s32 mode = 0;
-    s32 tx, tz;
-    s32 cell;
-    s32 cellX, cellZ;
-    u32 s1, s2;
-    struct Sub0821C8F8Probe base, c;
-    struct Position qpos, rpos;
-
-    if (delta->x > 0)
+    struct TerrainPosition base, c;
+    if ((s16)delta->x > 0)
         mode = 0x10;
-    else if (delta->x < 0)
+    else if ((s16)delta->x < 0)
         mode = 0x20;
-    if (delta->z > 0)
+    if ((s16)delta->z > 0)
         mode |= 1;
-    else if (delta->z < 0)
+    else if ((s16)delta->z < 0)
         mode |= 2;
-
-    tx = (s8)(pos->x >> 8);
-    tz = (s8)(pos->z >> 8);
-    if (tx >= 0 && tz >= 0 && tx < gTerrainWidth && tz < gTerrainHeight)
-        cell = gTerrainMap->rows[tz] + tx;
-    else
-        cell = 0;
-    *(u16 *)(out + 6) = cell;
-
+    out->cell = TerrainPosition_GetCell(pos);
     base.x = pos->x + delta->x;
     base.y = pos->y + delta->y;
     base.z = pos->z + delta->z;
     base.w = 0x10;
-    out[0] = 0;
-
+    out->blocked = 0;
     switch (mode) {
         case 0x00:
-            SUB0821C8F8_SAMPLE(&base);
-            break;
-        case 0x01:
-            SUB0821C8F8_MOVE(&c, &base, stepX, stepZ);
-            if (SUB0821C8F8_PROBE(&c)) {
-                SUB0821C8F8_SAMPLE(&base);
-                out[0] = 1;
-                break;
-            }
-            SUB0821C8F8_MOVE(&c, &base, -stepX, stepZ);
-            if (SUB0821C8F8_PROBE(&c)) {
-                SUB0821C8F8_SAMPLE(&base);
-                out[0] = 1;
-                break;
-            }
-            SUB0821C8F8_SAMPLE(&base);
-            break;
-        case 0x02:
-            SUB0821C8F8_MOVE(&c, &base, stepX, -stepZ);
-            if (SUB0821C8F8_PROBE(&c)) {
-                SUB0821C8F8_SAMPLE(&base);
-                out[0] = 1;
-                break;
-            }
-            SUB0821C8F8_MOVE(&c, &base, -stepX, -stepZ);
-            if (SUB0821C8F8_PROBE(&c)) {
-                SUB0821C8F8_SAMPLE(&base);
-                out[0] = 1;
-                break;
-            }
-            SUB0821C8F8_SAMPLE(&base);
+            SAMPLE(&base);
             break;
         case 0x10:
-            SUB0821C8F8_MOVE(&c, &base, stepX, stepZ);
-            if (SUB0821C8F8_PROBE(&c)) {
-                SUB0821C8F8_SAMPLE(&base);
-                out[0] = 1;
-                break;
-            }
-            SUB0821C8F8_MOVE(&c, &base, stepX, -stepZ);
-            if (SUB0821C8F8_PROBE(&c)) {
-                SUB0821C8F8_SAMPLE(&base);
-                out[0] = 1;
-                break;
-            }
-            SUB0821C8F8_SAMPLE(&base);
-            break;
+            CARDINAL(1, 1, 1, -1);
         case 0x20:
-            SUB0821C8F8_MOVE(&c, &base, -stepX, stepZ);
-            if (SUB0821C8F8_PROBE(&c)) {
-                SUB0821C8F8_SAMPLE(&base);
-                out[0] = 1;
-                break;
-            }
-            SUB0821C8F8_MOVE(&c, &base, -stepX, -stepZ);
-            if (SUB0821C8F8_PROBE(&c)) {
-                SUB0821C8F8_SAMPLE(&base);
-                out[0] = 1;
-                break;
-            }
-            SUB0821C8F8_SAMPLE(&base);
-            break;
+            CARDINAL(-1, 1, -1, -1);
+        case 0x01:
+            CARDINAL(1, 1, -1, 1);
+        case 0x02:
+            CARDINAL(1, -1, -1, -1);
         case 0x11:
-            SUB0821C8F8_DIAGONAL(1, 1);
-            break;
+            DIAGONAL(1, 1);
         case 0x21:
-            SUB0821C8F8_DIAGONAL(-1, 1);
-            break;
+            DIAGONAL(-1, 1);
         case 0x12:
-            SUB0821C8F8_DIAGONAL(1, -1);
-            break;
+            DIAGONAL(1, -1);
         case 0x22:
-            SUB0821C8F8_DIAGONAL(-1, -1);
-            break;
-        default:
-            break;
+            DIAGONAL(-1, -1);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatching", sub_0821C8F8);
-#endif
