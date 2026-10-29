@@ -493,6 +493,8 @@ def rank(n):
     if n.get("match"):
         return (0, 0, 0, 0)
     mode = OBJECTIVE["mode"]
+    if mode == "shape":
+        return (0, cost, k[1], k[0])
     if mode == "rotation" and n.get("rot"):
         r = n["rot"]  # [diff after the best single shift, K, D]
         return (k[0], r[0], r[2] if r[0] == 0 else 99, cost)
@@ -1012,7 +1014,7 @@ def main():
     p.add_argument("--fam")
     p.add_argument("--lines")
     p.add_argument("--top", type=int, default=10)
-    p.add_argument("--objective", choices=["rotation"])
+    p.add_argument("--objective", choices=["rotation", "shape"])
     p.set_defaults(go=cmd_expand)
     p = sub.add_parser("run")
     p.add_argument("nodes", nargs="*")
@@ -1022,8 +1024,8 @@ def main():
     p.add_argument("--slack", type=int, help="explore children up to this much worse (shape+diff) than the "
                    "best (default max(4, diff/8))")
     p.add_argument("--depth", type=int, default=6, help="moves stacked on a node at most")
-    p.add_argument("--objective", choices=["rotation", "block"], help="rotation: rank by the reload spill "
-                   "shift still needed (AGBCC_SPILL=K:D); block: by one ROM block's cost (--block)")
+    p.add_argument("--objective", choices=["rotation", "block", "shape"], help="rotation: rank by the reload spill "
+                   "shift still needed (AGBCC_SPILL=K:D); shape: ignore allocation-dependent skeleton facts; block: by one ROM block's cost (--block)")
     p.add_argument("--rot-max", type=int, help="rotation: test shifts on children with at most this diff")
     p.add_argument("--block", type=int, help="work on one ROM block (its number in the block map): moves only on "
                    "the C lines that produce it, ranked by its own cost first")
