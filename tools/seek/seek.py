@@ -326,7 +326,10 @@ class Work:
         for dname, fn in defs.items():
             seen_src.add(sha(R.text(fn)))
         for dname, fn in defs.items():
-            for fam, desc, f2 in M.all_moves(fn, families):
+            if lines and not any(getattr(n, "coord", None) is not None and n.coord.line in lineset
+                                 for n, _, _ in R.walk(fn)):
+                continue
+            for fam, desc, f2 in M.all_moves(fn, families, lines=lineset if lines else None):
                 if budget is not None and len(tasks) >= budget:
                     break
                 line = changed_line(fn, f2)
