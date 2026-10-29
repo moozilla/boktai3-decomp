@@ -245,7 +245,7 @@ class Work:
         return {}
 
     # -- adding nodes
-    def add_file(self, path, parent=None, note=None, who="model"):
+    def add_file(self, path, parent=None, note=None, who="model", rotation=True):
         text = open(path).read()
         if not E.find_def(text, self.func) and not E.find_def(text, self.target.rom_name):
             sys.exit(f"{path}: no definition of {self.func}")
@@ -263,7 +263,7 @@ class Work:
         code, err, alloc = self.target.compile_pre(pre, trace=True)
         nrel = alloc.pop("__reloads__", 0)
         ev = self.target.evaluate(code)
-        if code and not ev.get("match") and ev["key"][2] <= 12:
+        if rotation and code and not ev.get("match") and ev["key"][2] <= 12:
             ev["rot"] = self.target.rotation(pre, nrel) or [ev["key"][2], -1, 99]
         out = sha(code) if code else None
         rec = dict(parent=parent["id"] if parent else None, kind="file", who=who, file=fh, defs={},
@@ -630,11 +630,11 @@ def cmd_add(a):
     w = Work(a.f)
     parent = w.node(a.parent) if a.parent else w.best()
     if len(a.file) > 1:  # several spellings of one hypothesis: score them all, best first, no expansion
-        recs = [w.add_file(f, parent, a.m) for f in a.file]
+        recs = [w.add_file(f, parent, a.m, rotation=not a.no_rotation) for f in a.file]
         for r in sorted(recs, key=lambda r: (rank(r), r["id"])):
             print(fmt_node(r, parent) + (f"  (same code as n{r['same_as']})" if r.get("same_as") else ""))
         return
-    node = w.add_file(a.file[0], parent, a.m)
+    node = w.add_file(a.file[0], parent, a.m, rotation=not a.no_rotation)
     print(fmt_node(node, parent))
     show_layers(w, node)
     if node.get("same_as"):
@@ -1007,6 +1007,8 @@ def main():
     p.add_argument("-p", "--parent")
     p.add_argument("-m", help="the hypothesis this edit tests")
     p.add_argument("--no-expand", action="store_true")
+    p.add_argument("--no-rotation", action="store_true",
+                   help="skip the automatic reload-rotation probe when adding a near match")
     p.set_defaults(go=cmd_add)
     p = sub.add_parser("expand")
     p.add_argument("node", nargs="?")
