@@ -328,12 +328,27 @@ def rw_commute(fn):
 
 def rw_swap_stmts(fn):
     """Swap two adjacent statements (scheduling / evaluation order)."""
+    def effects(stmt):
+        ids, writes = set(), set()
+        for n, p, slot in walk(stmt):
+            if isinstance(n, ca.ID) and not (isinstance(p, ca.StructRef) and slot == "field"):
+                ids.add(n.name)
+            if isinstance(n, ca.Assignment) and isinstance(n.lvalue, ca.ID):
+                writes.add(n.lvalue.name)
+            if isinstance(n, ca.UnaryOp) and n.op in ("p++", "p--", "++", "--") and isinstance(n.expr, ca.ID):
+                writes.add(n.expr.name)
+        return ids, writes
+
     bl = blocks(fn)
     for bi, b in enumerate(bl):
         for i in range(len(b.block_items) - 1):
             x, y = b.block_items[i], b.block_items[i + 1]
             if isinstance(x, (ca.Decl, ca.Label, ca.Return)) or isinstance(y, (ca.Decl, ca.Label)):
                 continue
+            xi, xw = effects(x)
+            yi, yw = effects(y)
+            if xw & yi or yw & xi:
+                continue  # preserve definitions before uses, including address and loop-index uses
             f2 = copy.deepcopy(fn)
             b2 = blocks(f2)[bi]
             b2.block_items[i], b2.block_items[i + 1] = b2.block_items[i + 1], b2.block_items[i]
