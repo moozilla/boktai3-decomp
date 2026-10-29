@@ -328,6 +328,10 @@ def rw_commute(fn):
 
 def rw_swap_stmts(fn):
     """Swap two adjacent statements (scheduling / evaluation order)."""
+    def transfers_control(stmt):
+        return any(isinstance(n, (ca.Return, ca.Goto, ca.Break, ca.Continue, ca.Label))
+                   for n, _, _ in walk(stmt))
+
     def effects(stmt):
         ids, writes = set(), set()
         for n, p, slot in walk(stmt):
@@ -343,7 +347,8 @@ def rw_swap_stmts(fn):
     for bi, b in enumerate(bl):
         for i in range(len(b.block_items) - 1):
             x, y = b.block_items[i], b.block_items[i + 1]
-            if isinstance(x, (ca.Decl, ca.Label, ca.Return)) or isinstance(y, (ca.Decl, ca.Label)):
+            if (isinstance(x, ca.Decl) or isinstance(y, ca.Decl)
+                    or transfers_control(x) or transfers_control(y)):
                 continue
             xi, xw = effects(x)
             yi, yw = effects(y)
