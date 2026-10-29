@@ -317,7 +317,14 @@ class Target:
             for b in scope.nonmatching_blocks(text):
                 if func in b["names"]:
                     body = text[b["body"]:b["else"][0]]
-                    defs = [n for n in b["names"] if n != func and find_def(body, n)]
+                    # names is a set and also contains inline helpers. Prefer the
+                    # explicit alias; otherwise preserve source order and exclude
+                    # helper definitions, just as scope's draft discovery does.
+                    aliases = re.findall(r"^#define[ \t]+(\w+)[ \t]+" + re.escape(func) + r"[ \t]*$",
+                                         body, re.M)
+                    defs = aliases or [m.group(2) for m in re.finditer(
+                        r"^([A-Za-z_][\w \t*]*?)\b(\w+)\s*\([^;{}]*\)\s*\{", body, re.M)
+                        if not re.search(r"\b(?:static|inline)\b", m.group(1))]
                     func = defs[-1] if defs else func
         self.func = func or scope.nonmatching_func(self.src)
         if not self.func:
