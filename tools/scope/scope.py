@@ -213,7 +213,15 @@ def by_dumps(*files):
 
 def elf_syms():
     elf = os.path.join(ROOT, "build", "boktai3.elf")
-    return cached("elf_symbols", [elf], check.elf_symbols)
+    ram = os.path.join(ROOT, "symbols", "ram.csv")
+
+    def collect():
+        symbols = dict(check.elf_symbols())
+        for name, address in build.ram_symbols().items():
+            symbols.setdefault(name, (address, "OBJECT"))
+        return symbols
+
+    return cached("elf_symbols", [elf] + ([ram] if os.path.isfile(ram) else []), collect)
 
 
 def inventory():
@@ -3013,8 +3021,8 @@ def cmd_probe(src, func, env):
                            " threshold by 3, but loop runs twice, so luck rarely holds in both passes."}
     score(src, func, env, full=True)  # leave the workdir's dumps at the unmodified draft
     if not hits:
-        print(f"  {min(len(cands), budget)} compiles: no single cse/gcse/loop decision changes the count;"
-              " the difference is elsewhere (allocation: why; reload: spill).")
+        print(f"  {min(len(cands), budget)} compiles: no single cse/gcse/loop decision improves the count;"
+              " combinations may still help (allocation: why; reload: spill).")
         return 0
     hits.sort()
     for n, knob, val, what, counts in hits[:8]:
