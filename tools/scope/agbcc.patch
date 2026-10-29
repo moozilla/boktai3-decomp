@@ -1566,3 +1566,109 @@
  	    {
  	      if (loop_dump_stream)
  		fprintf (loop_dump_stream,
+--- a/local-alloc.c
++++ b/local-alloc.c
+@@ -79,6 +79,13 @@
+ #define AGBCC_MAXREG 40000
+ int agbcc_pri_delta[AGBCC_MAXREG];
+ int agbcc_force[AGBCC_MAXREG];
++
++/* Explicitly leave this value to reload, including retries.  */
++int
++agbcc_noreg_p (int regno)
++{
++  return regno >= 0 && regno < AGBCC_MAXREG && agbcc_force[regno] == -2;
++}
+ FILE *agbcc_dump;
+ 
+ /* Variable names of pseudos, keyed by the REG rtx (which inlining copies).  */
+@@ -1683,7 +1690,12 @@
+     {
+       int r = qty_first_reg[i];
+       qty_forced[i] = 0;
+-      if (r >= 0 && r < AGBCC_MAXREG && agbcc_force[r] >= 0)
++      if (agbcc_noreg_p (r))
++        {
++          qty_forced[i] = 1;
++          qty_phys_reg[i] = -1;
++        }
++      else if (r >= 0 && r < AGBCC_MAXREG && agbcc_force[r] >= 0)
+ 	{
+ 	  qty_forced[i] = 1;
+ 	  qty_phys_reg[i] = agbcc_force[r];
+@@ -1949,6 +1961,8 @@
+   if (GET_CODE (setreg) != REG)
+     return 0;
+   sreg = REGNO (setreg);
++  if (agbcc_noreg_p (ureg) || agbcc_noreg_p (sreg))
++    return 0;
+   ssize = REG_SIZE (setreg);
+ 
+   /* If UREG is a pseudo-register that hasn't already been assigned a
+--- a/global.c
++++ b/global.c
+@@ -265,6 +265,7 @@
+ 
+ extern int agbcc_pri_delta[];
+ extern int agbcc_force[];
++extern int agbcc_noreg_p (int);
+ extern FILE *agbcc_dump;
+ extern void agbcc_instr_init ();
+ extern char *agbcc_name_get ();
+@@ -579,7 +580,8 @@
+   
+     for (i = 0; i < (size_t) max_allocno; i++)
+     {
+-        if (reg_renumber[allocno_reg[allocno_order[i]]] < 0
++        if (!agbcc_noreg_p (allocno_reg[allocno_order[i]])
++         && reg_renumber[allocno_reg[allocno_order[i]]] < 0
+          && REG_LIVE_LENGTH (allocno_reg[allocno_order[i]]) >= 0)
+         {
+             int order = allocno_order[i];
+@@ -1320,7 +1322,7 @@
+      HARD_REG_SET forbidden_regs;
+ {
+   int allocno = reg_allocno[regno];
+-  if (allocno >= 0)
++  if (allocno >= 0 && !agbcc_noreg_p (regno))
+     {
+       /* If we have more than one register class,
+ 	 first try allocating in the class that is cheapest
+--- a/combine.c
++++ b/combine.c
+@@ -815,6 +815,25 @@
+    destination of INSN and *PSRC to the single source, and this function
+    will return 1.  */
+ 
++/* AGBCC_NOCOMBINE=uid,...: preserve selected source insns for a what-if. */
++static int
++agbcc_nocombine_p (rtx insn)
++{
++  char *e = getenv ("AGBCC_NOCOMBINE");
++  if (!insn)
++    return 0;
++  while (e && *e)
++    {
++      if (atoi (e) == INSN_UID (insn))
++        return 1;
++      while (*e && *e != ',')
++        e++;
++      if (*e == ',')
++        e++;
++    }
++  return 0;
++}
++
+ static int
+ can_combine_p (insn, i3, pred, succ, pdest, psrc)
+      rtx insn;
+@@ -832,6 +851,9 @@
+   int all_adjacent = (succ ? (next_active_insn (insn) == succ
+ 			      && next_active_insn (succ) == i3)
+ 		      : next_active_insn (insn) == i3);
++
++  if (agbcc_nocombine_p (insn))
++    return 0;
+ 
+   /* Can combine only if previous insn is a SET of a REG, a SUBREG or CC0.
+      or a PARALLEL consisting of such a SET and CLOBBERs. 

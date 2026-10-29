@@ -143,7 +143,7 @@ import build  # noqa: E402
 import check  # noqa: E402
 from romlib import ROOT, load_rom, off  # noqa: E402
 
-INSTR = os.path.join(ROOT, "build", "scope", "agbcc", "gcc", "agbcc")  # tools/scope/build_agbcc.sh
+INSTR = os.environ.get("SCOPE_AGBCC", os.path.join(ROOT, "build", "scope", "agbcc", "gcc", "agbcc"))  # tools/scope/build_agbcc.sh
 PASSES = ["rtl", "jump", "cse", "addressof", "gcse", "loop", "cse2", "flow", "combine", "regmove",
           "lreg", "greg", "jump2", "mach"]
 PASS_NOTE = {"greg": "greg/reload", "mach": "mach (late split/reorg)"}
@@ -2353,7 +2353,7 @@ def has_knobs(env):
 # means another insn (or none) in the build's own compile (no -g): only these force a -g compile.
 # The others name pseudos (AGBCC_PRI, AGBCC_FORCE, CSE_NOCANON, CSE_KEEP) or count events
 # (AGBCC_SPILL, AGBCC_NOPRE, CSE_NOFOLLOW) and are compiled as the build compiles.
-UID_KNOBS = ("AGBCC_NOGIV", "AGBCC_GIV", "AGBCC_NOMOVE", "AGBCC_NOTIE", "CSE_WHY", "CSE_NOFOLLOW_JUMP")
+UID_KNOBS = ("AGBCC_NOCOMBINE", "AGBCC_NOGIV", "AGBCC_GIV", "AGBCC_NOMOVE", "AGBCC_NOTIE", "CSE_WHY", "CSE_NOFOLLOW_JUMP")
 
 
 def needs_g(env):

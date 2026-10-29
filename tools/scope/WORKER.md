@@ -118,9 +118,14 @@ Knobs (what-ifs; they never go into the final C): `AGBCC_PRI=PSEUDO:+N`
 `AGBCC_SPILL=K:D` (shift reload's K-th choice D places along its rotation; D is
 mod the number of spill registers, and `why` prints the D that gives the ROM's register),
 `CSE_KEEP=PSEUDO` (keep a register canonical in cse).
+`AGBCC_FORCE=PSEUDO:-2` leaves that value unallocated in local/global alloc and
+reload retries; `AGBCC_NOCOMBINE=UID,...` preserves selected source insns in combine.
+These isolate rematerialization and expression folding when register rotation is only
+a downstream symptom. Set `SCOPE_AGBCC` to an isolated instrumented compiler path
+when the default compiler is shared read-only.
 
 Knobs compile as the build does (no `-g`), except those that name insn uids
-(`AGBCC_NOMOVE`, `AGBCC_NOGIV`, `AGBCC_GIV`, `AGBCC_NOTIE`, `CSE_NOFOLLOW_JUMP`):
+(`AGBCC_NOMOVE`, `AGBCC_NOGIV`, `AGBCC_GIV`, `AGBCC_NOTIE`, `AGBCC_NOCOMBINE`, `CSE_NOFOLLOW_JUMP`):
 uids exist only in the `-g` compile. When `-g` changes a function's code
 (scope prints a note), their results are marked `[-g compile]` and a MATCH
 there is not the build's.
