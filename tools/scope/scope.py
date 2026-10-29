@@ -213,7 +213,17 @@ def by_dumps(*files):
 
 def elf_syms():
     elf = os.path.join(ROOT, "build", "boktai3.elf")
-    return cached("elf_symbols", [elf], check.elf_symbols)
+    ram = os.path.join(ROOT, "symbols", "ram.csv")
+
+    def snapshot():
+        symbols = check.elf_symbols()
+        # Match check.link_object: the RAM inventory also resolves names added
+        # since the last combined build. Existing ELF definitions take priority.
+        for name, address in build.ram_symbols().items():
+            symbols.setdefault(name, (address, "OBJECT"))
+        return symbols
+
+    return cached("elf_symbols", [elf] + ([ram] if os.path.isfile(ram) else []), snapshot)
 
 
 def inventory():
