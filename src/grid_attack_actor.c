@@ -1744,10 +1744,7 @@ void GridAttack_UpdateAnimationAndTargets(struct GridAttackActor *input)
     }
 }
 
-#ifdef NONMATCHING
-// fuzzy: 54.2%
-// fix.py best (sweep after the inlined-insn fix)
-// Collider flag flow, palette branch layout and register allocation still differ.
+// MATCHING_CONCESSION: register-pinning
 s32 ContactSequencePool_GetActiveCount(void *);
 void ContactBurst_SetEnabled(void *, s32);
 s32 ContactBurst_GetEnabled(void *);
@@ -1756,15 +1753,84 @@ void SceneActors_UpdateEffects(void *);
 void CameraTracking_Update(void *);
 void GridAttackActor_EmitSpriteParticles(struct GridAttackActor *);
 void Palette_InterpolateBanks(void *, const void *, const void *, s32, s32);
+union GridAttackFrameFlags {
+    u32 word;
+    u8 bytes[4];
+};
+union GridAttackPaletteFrame {
+    struct {
+        u8 unknown0[0x1ba];
+        u32 amount : 8, descending : 8, mode : 8, shift : 8;
+        u8 unknown1be[2];
+        u32 id;
+    } fields;
+    struct {
+        u8 unknown0[0x1ba];
+        s8 amount;
+        u8 descending, mode, shift;
+        u8 unknown1be[2];
+        u32 id;
+    } bytes;
+};
+struct GridAttackCameraFrame {
+    u8 unknown0[0x20];
+    u32 flags;
+};
+static inline void GridAttack_FrameAddFlags(u32 mask, u32 *flags)
+{
+    ((union GridAttackFrameFlags *)flags)->word |= mask;
+}
+static inline void GridAttack_FrameClearFlags(u32 mask, u32 *flags)
+{
+    ((union GridAttackFrameFlags *)flags)->word &= ~mask;
+}
+static inline u32 GridAttack_FrameTestFlags(u32 mask, u32 *flags)
+{
+    return mask & ((union GridAttackFrameFlags *)flags)->word;
+}
+#define GridAttack_ColliderAddFlags(mask, collider) ((collider)->flags |= (mask))
+static inline void GridAttack_ColliderClearFlags(u16 mask, struct ContactCollider *collider)
+{
+    collider->flags = ~mask & collider->flags;
+}
+static inline void GridAttack_CameraAddFlags(struct GridAttackCameraFrame *camera, u32 mask)
+{
+    camera->flags |= mask;
+}
+static inline void GridAttack_CameraClearFlags(struct GridAttackCameraFrame *camera, u32 mask)
+{
+    u32 keep = ~mask;
+    camera->flags &= keep;
+}
+struct GridAttackBlendAmount {
+    u32 amount : 8;
+};
+static inline u8 GridAttack_ReadBlendAmount(u8 *amount)
+{
+    return ((struct GridAttackBlendAmount *)amount)->amount;
+}
+static inline void GridAttack_SetDamageDirection(struct GridAttackActor *p, u8 direction)
+{
+    p->damageCollider.direction = direction;
+}
+static inline void GridAttack_SetBodyDirection(struct GridAttackActor *p, u8 direction)
+{
+    p->bodyCollider.direction = direction;
+}
+static inline void GridAttack_CopyPalette(const void *source, void *destination)
+{
+    CpuSet(source, destination, 0x04000008);
+}
 void GridAttack_UpdateCollidersAndPalette(struct GridAttackActor *p)
 {
     struct GridAttackActor *base = p;
     struct GridAttackTransform *transform = &p->transform;
-    struct ContactCollider *damage;
-    struct ContactCollider *body;
+    struct ContactCollider *collider;
+    u16 *stun;
+    u16 *flash;
     if (ContactSequencePool_GetActiveCount(p->contactPool) > p->contactCountLimit) {
         ContactBurst_SetEnabled(p->contactBurst, 1);
-        p->flags |= 4;
+        GridAttack_FrameAddFlags(4, &p->flags);
         p->attackCount = 0;
     } else {
         if ((!p->attackCount) && ContactBurst_GetEnabled(p->contactBurst)) {
@@ -1776,91 +1842,132 @@ void GridAttack_UpdateCollidersAndPalette(struct GridAttackActor *p)
             base->attackCount++;
     }
     if (ContactBurst_GetEnabled(base->contactBurst))
-        p->flags &= ~0x40;
+        GridAttack_FrameClearFlags(0x40, &p->flags);
     SceneActors_UpdateEffects(p);
-    if (base->stun) {
-        p->flags |= 4;
-        base->stun--;
+    stun = (u16 *)&base->stun;
+    if (*stun) {
+        GridAttack_FrameAddFlags(4, &p->flags);
+        (*stun)--;
     }
-    damage = &base->damageCollider;
-    if (p->flags & 4)
-        (&base->damageCollider)->flags |= 4;
+    collider = &base->damageCollider;
+    if (GridAttack_FrameTestFlags(4, &p->flags))
+        GridAttack_ColliderAddFlags(4, collider);
     else {
-        (&base->damageCollider)->flags &= ~4;
-        Collider_SetPosition(&base->damageCollider, base->drawable.position, 0);
-        (&base->damageCollider)->direction = transform->angle;
+        GridAttack_ColliderClearFlags(4, collider);
+        Collider_SetPosition(collider, base->drawable.position, 0);
+        GridAttack_SetDamageDirection(base, transform->angle);
     }
-    body = &base->bodyCollider;
-    if (!(p->flags & 8)) {
-        Collider_SetPosition(body, base->drawable.position, 0);
-        body->direction = transform->angle;
-        Collider_Refresh(body);
+    collider = &base->bodyCollider;
+    if (!(GridAttack_FrameTestFlags(8, &p->flags))) {
+        Collider_SetPosition(collider, base->drawable.position, 0);
+        GridAttack_SetBodyDirection(base, transform->angle);
+        Collider_Refresh(collider);
     }
-    if (p->flags & 16) {
+    if (GridAttack_FrameTestFlags(16, &p->flags)) {
         *((u32 *)base->drawable.sprite) |= 1;
-        *((u32 *)(((u8 *)base) + 0x8F0)) &= ~1;
-        (&base->damageCollider)->flags &= ~8;
+        GridAttack_CameraClearFlags((void *)base->shadow, 1);
+        GridAttack_ColliderClearFlags(8, &base->damageCollider);
     } else {
         *((u32 *)base->drawable.sprite) &= ~1;
-        if (p->locked)
-            *((u32 *)(((u8 *)base) + 0x8F0)) &= ~1;
+        if (p->locked) {
+            GridAttack_CameraClearFlags((void *)base->shadow, 1);
+        } else {
+            GridAttack_CameraAddFlags((void *)base->shadow, 1);
+        }
+        if (GridAttack_FrameTestFlags(32, &p->flags))
+            GridAttack_ColliderAddFlags(8, &base->damageCollider);
         else
-            *((u32 *)(((u8 *)base) + 0x8F0)) |= 1;
-        if (p->flags & 32)
-            (&base->damageCollider)->flags |= 8;
-        else
-            (&base->damageCollider)->flags &= ~8;
+            GridAttack_ColliderClearFlags(8, &base->damageCollider);
     }
     if (base->shake) {
         base->shake--;
-        p->flags |= 0x20000;
+        GridAttack_FrameAddFlags(0x20000, &p->flags);
     }
-    if (base->flash > 0) {
-        if (!(--base->flash))
+    flash = (u16 *)&base->flash;
+    if ((s16)*flash > 0) {
+        if (!(--*flash))
             base->animData.palette = base->palette;
     } else {
-        u8 *palette = base->palette;
-        switch (base->effectMode) {
-            case 1:
-                if (base->effectVariant >= (1 << base->effectDuration))
-                    break;
-                base->effectVariant++;
-                Palette_InterpolateBanks(palette, gPaletteBankData,
-                                         gPaletteBankData + (base->effectId << 5),
-                                         base->effectVariant, base->effectDuration);
-                base->animData.palette = palette;
-                break;
-
-            case 2:
-                if (base->effectVariant > 0) {
-                    base->effectVariant--;
-                    Palette_InterpolateBanks(palette, gPaletteBankData,
-                                             gPaletteBankData + (base->effectId << 5),
-                                             base->effectVariant, base->effectDuration);
-                } else {
-                    base->effectVariant = 0;
-                    base->effectMode = 0;
-                    base->effectId = 1;
-                    CpuSet(gPaletteBankData + 0x2BA0, palette, 0x04000008);
+        union GridAttackPaletteFrame *blend = (void *)base;
+        s32 zero = 0;
+        u32 id = blend->fields.id;
+        u8 mode = blend->bytes.mode;
+        u8 *palette;
+        if (mode == 1) {
+            u8 *amount = (u8 *)&blend->bytes.amount;
+            s32 value = (s8)*amount;
+            u8 *shift = &blend->bytes.shift;
+            if (value < (1 << *shift)) {
+                u8 *bank;
+                u8 *source;
+                *amount += 1;
+                bank = gPaletteBankData;
+                source = bank + (id << 5);
+                palette = base->palette;
+                Palette_InterpolateBanks(palette, bank, source,
+                                         (s8)GridAttack_ReadBlendAmount(amount), *shift);
+                asm("" : "+r"(palette));
+                goto install_palette;
+            }
+        } else if (mode == 2) {
+            register u32 amountOffset = (u32) & ((union GridAttackPaletteFrame *)0)->bytes.amount;
+            u8 *amount;
+            asm("" : "+r"(amountOffset));
+            amount = (u8 *)base + amountOffset;
+            if ((s8)*amount > 0) {
+                u8 *bank;
+                u8 *source;
+                *amount -= 1;
+                bank = gPaletteBankData;
+                source = bank + (id << 5);
+                palette = base->palette;
+                Palette_InterpolateBanks(palette, bank, source,
+                                         (s8)GridAttack_ReadBlendAmount(amount),
+                                         blend->fields.shift);
+            } else {
+                register u32 resetZero asm("r2");
+                asm("" : "+r"(zero));
+                resetZero = zero;
+                *amount = resetZero;
+                blend->fields.mode = resetZero;
+                blend->fields.id = 1;
+                {
+                    u8 *bank = gPaletteBankData;
+                    u8 *source;
+                    register u32 sourceOffset asm("r3") = 0x2BA0;
+                    register u32 destinationOffset asm("r5");
+                    asm("" : "+r"(sourceOffset));
+                    source = bank + sourceOffset;
+                    destinationOffset = (u32) & ((struct GridAttackActor *)0)->palette;
+                    asm("" : "+r"(destinationOffset));
+                    palette = (u8 *)base + destinationOffset;
+                    GridAttack_CopyPalette(source, palette);
                 }
-                base->animData.palette = palette;
-                break;
-
-            case 3:
-                Palette_InterpolateBanks(palette, gPaletteBankData,
-                                         gPaletteBankData + (base->effectId << 5),
-                                         base->effectVariant, base->effectDuration);
-                base->animData.palette = palette;
-                if (!base->effectDirection) {
-                    if ((++base->effectVariant) > 31) {
-                        base->effectVariant = 32;
-                        base->effectDirection = 1;
-                    }
-                } else if ((--base->effectVariant) <= 0) {
-                    base->effectVariant = 0;
-                    base->effectDirection = 0;
+            }
+        install_palette:
+            base->animData.palette = palette;
+        } else if (mode == 3) {
+            u8 *palette;
+            u8 *amount;
+            u8 *bank = gPaletteBankData;
+            u8 *source = bank + (id << 5);
+            palette = base->palette;
+            amount = (u8 *)&blend->bytes.amount;
+            Palette_InterpolateBanks(palette, bank, source, (s8)*amount, blend->fields.shift);
+            base->animData.palette = palette;
+            if (!blend->bytes.descending) {
+                *amount += 1;
+                if ((s8)*amount > 31) {
+                    *amount = 32;
+                    blend->fields.descending = 1;
                 }
-                break;
+            } else {
+                *amount -= 1;
+                if ((s8)*amount <= 0) {
+                    *amount = zero;
+                    blend->fields.descending = zero;
+                }
+            }
         }
     }
     if (base->projectedDisplay)
@@ -1868,17 +1975,13 @@ void GridAttack_UpdateCollidersAndPalette(struct GridAttackActor *p)
     else
         base->drawable.sprite[7] = 2;
     if (!p->locked)
-        CameraTracking_Update(((u8 *)base) + 0x8D0);
+        CameraTracking_Update(base->shadow);
     if ((p->locked && base->messageParameter) && (!(p->effectTimer & 15)))
         GridAttackActor_EmitSpriteParticles(base);
     p->contactSource = 0;
     p->contactFlags = 0;
     p->effectTimer++;
 }
-
-#else
-INCLUDE_ASM("asm/nonmatching", GridAttack_UpdateCollidersAndPalette);
-#endif
 
 int GridAttack_Update(struct GridAttackActor *p)
 {
