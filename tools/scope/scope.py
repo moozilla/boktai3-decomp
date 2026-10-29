@@ -4400,12 +4400,12 @@ def cmd_giv(src, func, env):
         if m:
             cur["bivs"][m.group(1)] = dict(init=m.group(3).strip(), fate="")
             continue
-        m = re.match(r"(?:Cannot eliminate biv (\d+)(.*)|biv (\d+) can be eliminated)", ln)
+        m = re.match(r"(?:Cannot eliminate biv (\d+)(.*)|biv (\d+) (can be|was) eliminated)", ln)
         if m:
             r = m.group(1) or m.group(3)
             b = cur["bivs"].setdefault(r, dict(init="?", fate=""))
             if m.group(3):
-                b["fate"] = "eliminated (counting only: the loop can run backwards)"
+                b["fate"] = "eligible for elimination" if m.group(4) == "can be" else "eliminated"
             else:
                 u = re.search(r"insn (\d+)", m.group(2) or "")
                 b["fate"] = "kept" + (f": used at line {ln_of(u.group(1))} (insn {u.group(1)})" if u else "")
@@ -4436,7 +4436,13 @@ def cmd_giv(src, func, env):
         ls = sorted({ln_of(u) for u in list(L["givs"]) if ln_of(u) != "?"})
         print(f"  loop insns {L['span'][0]}-{L['span'][1]} ({L['insns']} insns), givs on line(s) {', '.join(map(str, ls)) or '-'}:")
         for r, b in L["bivs"].items():
-            print(f"    biv  pseudo {r} from {b['init'][:40]}: {b['fate'] or 'kept'}")
+            fate = b['fate'] or 'kept'
+            if fate == "eligible for elimination":
+                blockers = [u for u, g in L["givs"].items()
+                            if g["biv"] == r and g["fate"].startswith("kept")]
+                if blockers:
+                    fate += "; blocked by unreduced giv(s) " + ", ".join(blockers)
+            print(f"    biv  pseudo {r} from {b['init'][:40]}: {fate}")
         for uid, g in L["givs"].items():
             if g["kind"] == "address" and g["benefit"] <= 0:
                 continue  # an address used once: never worth it, never interesting
