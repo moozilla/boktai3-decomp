@@ -2014,7 +2014,7 @@ s32 SceneActors_Initialize(void *, u32, s32, void *, s32);
 void SceneActors_SetHealthLimits(void *, s32, s32, s32);
 void SceneActors_SetEventScripts(void *, s32, s32);
 void SceneActors_SetDamageCallback(void *, void *, void *, s32);
-void CameraFollow_Initialize(void *, u32, void *, u32);
+void CameraFollow_Initialize(void *, const void *, const void *, u32);
 void *ContactSequencePool_Create(s32, u32, s32, u32, u32);
 void *OrbitContactActor_Create(const struct ContactPosition *, u32);
 
@@ -2027,17 +2027,30 @@ static inline void Sub0802BFAC_ResetMode(struct GridAttackActor *p)
     p->pending = 0;
 }
 
-#ifdef NONMATCHING
-// fuzzy: 53.3%
-// scope shape 243 (differences once low registers are set aside)
-// confidence=low: builds a grid attack actor from its script keywords and starts its idle state.
-s32 GridAttackActor_Initialize(struct GridAttackActor *arg0, u32 arg1)
+void *ProjectedDisplay_Create(const void *);
+void *ContactBurst_Create(const void *);
+struct GridAttackInitCamera {
+    u8 unknown0[0x10];
+    u32 angle, distance;
+};
+static inline void GridAttack_InitCameraOrbit(struct GridAttackInitCamera *camera, u32 angle,
+                                              u32 distance)
 {
-    struct GridAttackActor *p = arg0;
-    struct GridAttackPacked pk;
+    camera->angle = angle;
+    camera->distance = distance;
+}
+static inline void GridAttack_InitIdleAction(struct GridAttackActor *p, u16 duration)
+{
+    GridAttack_StartActionMode(p, 0, 0, 0);
+    p->actionDuration = duration;
+}
+s32 GridAttackActor_Initialize(struct GridAttackActor *p, u32 arg1)
+{
     u32 ctx = arg1;
+    struct GridAttackActor *common = p;
+    struct GridAttackPacked pk;
     s32 kind;
-    s32 count;
+    u32 count;
     s32 i;
     s32 health;
     u8 facing;
@@ -2045,7 +2058,13 @@ s32 GridAttackActor_Initialize(struct GridAttackActor *arg0, u32 arg1)
     s32 poolValue;
     s32 poolResource;
     s32 orbitValue;
-    u8 *base;
+    struct GridAttackPoint *position;
+    u8 *lockedSlot;
+    u8 (**tryUpdateSlot)(void *);
+    u8 (**resetSlot)(void *);
+    const struct SceneVec **targetSlot;
+    const u8 *source;
+    u32 *destination;
 
     kind = Script_GetKeywordValue(0x74, 3);
     if (kind != 3)
@@ -2055,18 +2074,32 @@ s32 GridAttackActor_Initialize(struct GridAttackActor *arg0, u32 arg1)
     count = Script_GetKeywordValue(0x50, 1);
     p->targetCount = count;
     {
-        u32 *target = (u32 *)&p->targetPosition;
-        u32 *slot = (u32 *)&p->damageSource;
-        for (i = 0; i < count; i++) {
-            u32 value = (u32)gPlayers[i];
-            if (value) {
-                *slot = value;
-                value += 0x30;
-            } else
-                *slot = value;
-            *target = value;
-            target++;
-            slot++;
+        s32 index;
+        index = 0;
+        targetSlot = (void *)&p->targetPosition;
+        lockedSlot = &p->locked;
+        tryUpdateSlot = &p->tryUpdate;
+        resetSlot = &p->reset;
+        position = &p->transform.coordinates;
+        if (index < count) {
+            u32 loopCount = count;
+            const struct SceneVec **target = targetSlot;
+            struct Player **slot = (void *)&p->damageSource;
+            struct Player **player = gPlayers;
+            do {
+                struct Player *value = *player;
+                if (value) {
+                    *slot = value;
+                    *target = &value->position;
+                } else {
+                    *slot = value;
+                    *target = 0;
+                }
+                target++;
+                slot++;
+                player++;
+                index++;
+            } while (index < loopCount);
         }
     }
 
@@ -2076,9 +2109,9 @@ s32 GridAttackActor_Initialize(struct GridAttackActor *arg0, u32 arg1)
         pk.z = Script_GetValue();
         facing = ((Script_GetValue() & 7) << 5) + 0xA0;
     } else {
-        pk.x = *(u16 *)((u8 *)gGameState + 0x30);
-        pk.y = *(u16 *)((u8 *)gGameState + 0x32);
-        pk.z = *(u16 *)((u8 *)gGameState + 0x34);
+        pk.x = gGameState->positionX;
+        pk.y = gGameState->positionY;
+        pk.z = gGameState->positionZ;
         facing = 0x40;
     }
 
@@ -2123,133 +2156,121 @@ s32 GridAttackActor_Initialize(struct GridAttackActor *arg0, u32 arg1)
         poolResource = 50;
     }
 
-    SceneActors_Initialize(p, ctx, kind, &pk, facing);
+    SceneActors_Initialize(common, ctx, kind, &pk, facing);
     AnimData_Load(&p->animData, 0x4147);
     Sprite_Init(&p->drawable, &p->animData, 1);
-    *(u32 *)p->drawable.sprite &= ~2;
+    *(u32 *)p->drawable.sprite &= ~1;
     *(struct GridAttackPoint *)p->drawable.position = *(struct GridAttackPoint *)&pk;
     p->drawable.sprite[7] = 1;
     p->resource = ScriptProc_Start(0x922E, 0xC5E2);
     Anim_SetSequence(&p->animation, p->resource, 2, 0, 0);
 
-    if (p->locked) {
+    if (*lockedSlot) {
         switch (Script_GetKeywordValue(0x44, 0)) {
             case 0:
-                p->active = 2;
-                p->actionReset = 0;
-                p->action = 1;
-                p->actionTimer = 0;
-                p->entered = 1;
-                p->state = 10;
-                p->callback = (void (*)(void *))GridAttack_UpdateIdleState;
-                Sub0802BFAC_ResetMode(p);
+                GridAttack_StartActionMode(common, 2, 0, 1);
+                GridAttack_SetState(common, (void *)GridAttack_UpdateIdleState, 10);
                 break;
             case 1:
-                p->active = 2;
-                p->actionReset = 0;
-                p->action = 0;
-                p->actionTimer = 0;
-                p->entered = 1;
-                p->state = 9;
-                p->callback = (void (*)(void *))GridAttack_UpdateHiddenState;
-                Sub0802BFAC_ResetMode(p);
+                GridAttack_StartActionMode(common, 2, 0, 0);
+                GridAttack_SetState(common, (void *)GridAttack_UpdateHiddenState, 9);
                 break;
             case 2:
-                p->active = 2;
-                p->actionReset = 0;
-                p->action = 4;
-                p->actionTimer = 0;
-                p->entered = 1;
-                p->state = 13;
-                p->callback = (void (*)(void *))GridAttack_UpdateAlternateIdleState;
-                Sub0802BFAC_ResetMode(p);
+                GridAttack_StartActionMode(common, 2, 0, 4);
+                GridAttack_SetState(common, (void *)GridAttack_UpdateAlternateIdleState, 13);
                 break;
             case 3:
-                p->active = 2;
-                p->actionReset = 0;
-                p->action = 3;
-                p->actionTimer = 0;
-                p->entered = 1;
-                p->state = 12;
-                p->callback = (void (*)(void *))GridAttack_UpdateAnimationElevenState;
-                Sub0802BFAC_ResetMode(p);
+                GridAttack_StartActionMode(common, 2, 0, 3);
+                GridAttack_SetState(common, (void *)GridAttack_UpdateAnimationElevenState, 12);
                 break;
         }
     } else {
-        p->active = 0;
-        p->actionReset = 0;
-        p->action = 0;
-        p->actionTimer = 0;
-        p->entered = 1;
-        p->actionDuration = 90;
-        p->state = 1;
-        p->callback = (void (*)(void *))GridAttackActor_UpdateIdle;
-        p->stateReset = 0;
-        Sub0802BFAC_ResetMode(p);
+        GridAttack_InitIdleAction(p, 90);
+        GridAttack_SetState(common, (void *)GridAttackActor_UpdateIdle, 1);
     }
 
-    p->tryUpdate = (void *)GridAttack_ApplyPendingDamage;
-    p->reset = (void *)GridAttack_ApplyRequestedState;
-    SceneActors_SetHealthLimits(p, health, health, p->bodyMode);
+    *tryUpdateSlot = (void *)GridAttack_ApplyPendingDamage;
+    *resetSlot = (void *)GridAttack_ApplyRequestedState;
+    SceneActors_SetHealthLimits(common, health, health, p->bodyMode);
     GridAttackActor_InitBodyCollider(p);
     GridAttackActor_InitDamageCollider(p, p->bodyMode);
 
     if (Script_SeekToKeyword(0x63)) {
         s32 a = Script_GetValue();
         s32 b = Script_GetValue();
-        SceneActors_SetEventScripts(p, a, b);
+        SceneActors_SetEventScripts(common, a, b);
         ctx = Script_GetValue();
     } else {
-        SceneActors_SetEventScripts(p, 0, 0);
+        SceneActors_SetEventScripts(common, 0, 0);
         ctx = 0;
     }
 
     if (Script_SeekToKeyword(0x41)) {
-        for (i = 0; i <= 3 && Script_GetPc() != 0; i++)
-            p->scriptArgs[i] = Script_GetValue();
+        u32 *argument;
+        i = 0;
+        argument = common->scriptArgs;
+        for (; i <= 3 && Script_GetPc() != 0; i++)
+            *argument++ = Script_GetValue();
     }
 
     p->contactReward = Script_GetKeywordValue(0x53, 0);
 
-    base = gPaletteBankData;
-    for (i = 0; i < 16; i++)
-        CpuSet(base + 0x2BA0 + i * 0x20, p->palette + i * 0x20, 0x04000008);
-    base = gPaletteBankData;
-    for (i = 0; i < 16; i++)
-        CpuSet(base + 0x3240, p->normalDamageGraphics + i * 0x20, 0x04000008);
-    base = gPaletteBankData;
-    for (i = 0; i < 16; i++)
-        CpuSet(base + 0x3240, p->specialDamageGraphics + i * 0x20, 0x04000008);
+    {
+        u8 **bank = &gPaletteBankData;
+        u32 offset;
+        destination = (void *)p->palette;
+        offset = 0x2BA0;
+        i = 15;
+        do {
+            source = *bank + offset;
+            CpuSet(source, destination, 0x04000008);
+            destination += 8;
+            offset += 0x20;
+        } while (--i >= 0);
+    }
+    source = gPaletteBankData + 0x3240;
+    destination = (void *)p->normalDamageGraphics;
+    i = 15;
+    do {
+        CpuSet(source, destination, 0x04000008);
+        destination += 8;
+    } while (--i >= 0);
+    source = gPaletteBankData + 0x3240;
+    destination = (void *)p->specialDamageGraphics;
+    i = 15;
+    do {
+        CpuSet(source, destination, 0x04000008);
+        destination += 8;
+    } while (--i >= 0);
 
-    *(u8 **)((u8 *)p + 0x878) = p->palette;
+    p->animData.palette = p->palette;
     p->effectMode = 0;
     p->effectId = 0x15D;
     p->effectVariant = 0;
     p->effectDuration = 5;
 
     *(struct GridAttackPoint *)&p->shadowPosition = *(struct GridAttackPoint *)p->drawable.position;
-    CameraFollow_Initialize(p->shadow, p->targetPosition, &p->shadowPosition, 1);
-    ((u32 *)p->shadow)[4] = 0;
-    ((u32 *)p->shadow)[5] = 0x8C;
+    {
+        struct GridAttackInitCamera *camera = (void *)p->shadow;
+        CameraFollow_Initialize(camera, *targetSlot, &p->shadowPosition, 1);
+        GridAttack_InitCameraOrbit(camera, 0, 0x8C);
+    }
 
-    SceneActors_SetDamageCallback(p, (u8 *)p + 0x818, (void *)GridAttackActor_OnDamage, 0);
+    SceneActors_SetDamageCallback(common, (u8 *)p + 0x818, (void *)GridAttackActor_OnDamage, 0);
     if (Script_GetKeywordValue(0x43, 1) != 0)
-        p->projectedDisplay = ProjectedDisplay_Create(&p->transform.coordinates);
+        p->projectedDisplay = ProjectedDisplay_Create(position);
     else
         p->projectedDisplay = 0;
 
     p->contactPool =
         ContactSequencePool_Create(poolHealth, poolValue, poolResource, ctx, (s16)p->contactReward);
-    p->orbitContact = OrbitContactActor_Create(&p->transform.coordinates, orbitValue);
+    p->orbitContact = OrbitContactActor_Create(position, orbitValue);
     p->contactBurst = ContactBurst_Create((struct ContactPosition *)p->drawable.position);
     p->linkedActorId = Script_GetKeywordValue(0x54, 0);
     p->linkedActorPhase = 0;
     p->phaseTimer = 0;
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatching", GridAttackActor_Initialize);
-#endif
 
 struct GridAttackActor *GridAttackActor_Create(u32 a)
 {
