@@ -35,6 +35,9 @@ def summary(result: dict[str, Any]) -> str:
         lines.append(f"{verdict}: {evaluation.get('candidate_size', '?')} / "
                      f"{evaluation.get('target_size', '?')} bytes; "
                      f"{evaluation.get('instruction_diff', '?')} differing scope rows")
+        moved = evaluation.get('moved_branches', 0)
+        if moved:
+            lines[-1] += f"; {moved} moved branch{'es' if moved != 1 else ''}"
         concessions = evaluation.get('concessions', {})
         lines.append('Concessions: ' + ', '.join(f'{key}={value}' for key, value in concessions.items()))
         if evaluation.get('error'):
@@ -167,7 +170,7 @@ def land(session, node: str, *, dry_run: bool = False, timeout: float = 120) -> 
     workflow remains scope's responsibility. No commit, push or full ROM build occurs.
     """
     evaluator = session.evaluator
-    repo = evaluator.repo
+    repo = evaluator.repo.resolve()
     target = evaluator.source_path.resolve()
     if not target.is_relative_to(repo / 'src') or target.suffix != '.c' or not target.is_file():
         raise ValueError('local land requires a session initialized from an existing src/ C unit')
