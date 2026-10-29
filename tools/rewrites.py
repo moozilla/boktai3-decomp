@@ -332,12 +332,15 @@ def rw_swap_stmts(fn):
     for bi, b in enumerate(bl):
         for i in range(len(b.block_items) - 1):
             x, y = b.block_items[i], b.block_items[i + 1]
-            if isinstance(x, (ca.Decl, ca.Label, ca.Return)) or isinstance(y, (ca.Decl, ca.Label)):
+            # Moving a statement across a jump can delete its effects or
+            # change which path executes them, including jumps nested in an if.
+            control = (ca.Decl, ca.Label, ca.Return, ca.Break, ca.Continue, ca.Goto)
+            if any(isinstance(n, control) for stmt in (x, y) for n, _, _ in walk(stmt)):
                 continue
             f2 = copy.deepcopy(fn)
             b2 = blocks(f2)[bi]
             b2.block_items[i], b2.block_items[i + 1] = b2.block_items[i + 1], b2.block_items[i]
-            yield f"swap statements {i}/{i + 1}", f2
+            yield f"[sem] swap statements {i}/{i + 1}", f2
 
 
 def rw_if_swap(fn):
