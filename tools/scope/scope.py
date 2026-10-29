@@ -2886,6 +2886,42 @@ def cmd_spill(src, func, env):
     return 0
 
 
+def parse_loop_motion(text, functions):
+    """Actual moves from loop.c's dump, including moves forced by dependencies.
+
+    The threshold trace describes a candidate, not the complete decision:
+    move_movables also moves a dependent whose forces node is done and set once.
+    Keep repeated visits to a loop separate because loop.c runs twice.
+    """
+    records, visits = [], collections.Counter()
+    function, loop, visit = None, None, None
+    for line in text.splitlines():
+        match = re.match(r";; Function (\w+)", line)
+        if match:
+            function, loop = match.group(1), None
+            continue
+        if function not in functions:
+            continue
+        match = re.match(r"Loop from (\d+) to \d+: \d+ real insns\.", line)
+        if match:
+            loop = int(match.group(1))
+            visit = visits[function, loop]
+            visits[function, loop] += 1
+            continue
+        match = re.match(r"Insn (\d+): regno (\d+) \(life (\d+)\), (.*?)\s+moved to (\d+)", line)
+        if match and loop is not None:
+            uid, reg, life, reason, moved_to = match.groups()
+            records.append(dict(function=function, loop=loop, visit=visit,
+                                uid=int(uid), reg=int(reg), lifetime=int(life),
+                                reason=reason.strip(), moved_to=int(moved_to)))
+    return records
+
+
+def loop_motion_records(wd, functions):
+    with open(os.path.join(wd, "u.i.loop")) as stream:
+        return parse_loop_motion(stream.read(), functions)
+
+
 def cmd_probe(src, func, env):
     """Which cse / gcse / loop decision is the difference? One traced compile lists the decisions: pseudos
     make_regs_eqv makes a class's canonical register (CSE_NOCANON), jumps cse follows into their
@@ -2917,12 +2953,9 @@ def cmd_probe(src, func, env):
     for m in re.finditer(r"giv fn=(\w+) insn=(\d+) type=(\w+) (?:benefit=-?\d+ lifetime=\d+ )?reduce=(\w+)", tr):
         if m.group(1) in fnames:
             givs[int(m.group(2))] = (m.group(3), m.group(4) in ("1", "combined"))
-    hoists = {}  # insn uid -> (pseudo, threshold, lifetime, insns): invariants loop.c moved out of a loop
-    for m in re.finditer(r"move fn=(\w+) insn=(\d+) regno=(\d+) threshold=(-?\d+) savings=(\d+) lifetime=(\d+)"
-                         r" insn_count=(\d+) moved_once=(\d) already_moved=(\d)", tr):
-        fn, uid, reg, t, sv, life, n, once, done = m.groups()
-        if fn in fnames and (done == "1" or int(t) * int(sv) * int(life) >= int(n) * (2 if once == "1" else 1)):
-            hoists.setdefault(int(uid), (int(reg), int(t), int(life), int(n)))
+    hoists = {}  # insn uid -> (pseudo, actual motion reason)
+    for motion in loop_motion_records(wd, fnames):
+        hoists.setdefault(motion["uid"], (motion["reg"], motion["reason"]))
     names = pseudo_names(wd, info["obj_name"])
     lines = uid_lines(wd)
     rtl = open(os.path.join(wd, "u.i.rtl")).read()
@@ -2969,7 +3002,7 @@ def cmd_probe(src, func, env):
              + [("AGBCC_NOPRE", str(k), pre_text(wd, info["obj_name"], pre_of[k]) if k in pre_of
                  else f"PRE replacement {k}") for k in pres]
              + [("AGBCC_NOMOVE", str(u), f"loop invariant hoist of {who(r)} (insn {u}, line {lines.get(u, '?')};"
-                 f" threshold {t} x lifetime {life} >= {n} insns)") for u, (r, t, life, n) in sorted(hoists.items())]
+                 f" {reason})") for u, (r, reason) in sorted(hoists.items())]
              + [("AGBCC_NOGIV" if red else "AGBCC_GIV", str(u),
                  f"loop strength reduction of the {'address' if t == 'addr' else 'value'} computed at line"
                  f" {lines.get(u, '?')} (insn {u}, {'reduced' if red else 'not reduced'})")
@@ -4576,6 +4609,8 @@ def cmd_hoist(src, func, env):
                         env=dict(os.environ, AGBCC_LOOP_TRACE="1", **info["env"])).stderr
     fnames = (func, rom_name(src, func))
     names, lines = pseudo_names(wd, info["obj_name"]), uid_lines(wd)
+    actual = {(m["loop"], m["visit"], m["uid"]): m for m in loop_motion_records(wd, fnames)}
+    visits, current_visits = collections.Counter(), {}
     passes, cur = [], None
     for ln in tr.splitlines():
         m = re.match(r"loopopt fn=(\w+)", ln)
@@ -4590,6 +4625,9 @@ def cmd_hoist(src, func, env):
                      r" in_block=(\d) set_in_loop=(\d+) invariant=(\d)", ln)
         if m:
             loop, uid, reg, mn, never, before, blk, sets, inv = map(int, m.groups())
+            if loop not in cur:
+                current_visits[loop] = visits[loop]
+                visits[loop] += 1
             last = cur.setdefault(loop, {})  # move_movables runs right after this loop's scan
             if inv:
                 cur.setdefault(loop, {})[uid] = dict(reg=reg, why=(
@@ -4603,8 +4641,15 @@ def cmd_hoist(src, func, env):
             uid, t, sv, life, cnt, once, done = map(int, m.groups())
             if uid in last:
                 need = cnt * (2 if once else 1)
-                ok = done or t * sv * life >= need
-                last[uid]["move"] = (ok, f"{t} x {sv} x {life} {'>=' if ok else '<'} {need}", life)
+                profitable = done or t * sv * life >= need
+                motion = actual.get((loop, current_visits[loop], uid))
+                ok = motion is not None
+                reason = f"{t} x {sv} x {life} {'>=' if profitable else '<'} {need}"
+                if ok and not profitable:
+                    reason += "; " + motion["reason"]
+                elif not ok and profitable:
+                    reason += "; motion suppressed"
+                last[uid]["move"] = (ok, reason, life)
     if not passes:
         sys.exit(f"no loop trace for {func}: rebuild scope's agbcc (sh tools/scope/build_agbcc.sh), or it has no loop")
     print(f"{func}: {info.get('counts') or 'MATCH'}; loop invariants, {len(passes)} loop pass(es)"
