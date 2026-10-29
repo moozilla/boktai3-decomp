@@ -122,7 +122,7 @@ def changed_line(fn, f2):
 
 
 def shallow(n):
-    return tuple((k, getattr(n, k)) for k in n.attr_names if not isinstance(getattr(n, k), (list, dict)))
+    return tuple((k, getattr(n, k)) for k in n.attr_names)
 
 
 # ------------------------------------------------------------------ the engine's state in one process
@@ -514,7 +514,7 @@ def rank(n):
         r = n["rot"]  # [diff after the best single shift, K, D]
         return (k[0], r[0], r[2] if r[0] == 0 else 99, cost)
     if mode == "block" and n.get("blk") is not None:
-        return (k[0], n["blk"], cost, k[1])
+        return (0, n["blk"], k[0], cost)
     return (k[0], cost, k[1], k[2])
 
 
