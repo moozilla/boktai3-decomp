@@ -213,7 +213,7 @@ def by_dumps(*files):
 
 def elf_syms():
     elf = os.path.join(ROOT, "build", "boktai3.elf")
-    return cached("elf_symbols", [elf], check.elf_symbols)
+    return cached("elf_symbols", [elf, os.path.join(ROOT, "symbols", "ram.csv")], check.elf_symbols)
 
 
 def inventory():

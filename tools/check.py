@@ -41,6 +41,10 @@ def elf_symbols():
         p = ln.split()
         if len(p) == 8 and p[0][:-1].isdigit() and p[6] != "UND":
             syms[p[7]] = (int(p[1], 16), p[3])
+    # Worker ELFs can predate RAM symbol naming. The recorded RAM inventory
+    # supplies missing aliases without overriding symbols from the actual ELF.
+    for name, address in build.ram_symbols().items():
+        syms.setdefault(name, (address, "OBJECT"))
     return syms
 
 
