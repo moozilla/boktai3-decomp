@@ -10,7 +10,13 @@ void ScenePool_UpdateOccupiedActorSlots(struct ScenePoolManager *);
 // the region address and keeps regions first). Left: global alloc ranks offset (4 refs, live 13)
 // above i (11 refs, live 30 doubled by update_equiv_regs for its constant first set), so i takes
 // r5; and reload picks r1 for the regions address where the ROM's r1 is unavailable (spill set
-// {r0, r3}). AGBCC_PRI=i:+654 AGBCC_SPILL=0:2 leaves 2 insns.
+// {r0, r3}). AGBCC_PRI=i:+654 AGBCC_SPILL=0:2 leaves 2 insns. With AGBCC_NOEQUIV=i alone 5 are
+// left, all reload rotation: the ROM's first choice (0x230C) takes r3 and the next (the
+// participant table) r0, which is what follows if the zero for the two stores were reload's
+// choice #0 in r1 (an evicted or unallocated constant, inherited by the second store).
+// AGBCC_NOREG on the zero does not reproduce it (the address pseudos move). Reading offset
+// twice, `(offset & ~3) - (offset & 3)`, lengthens its life enough to tie i (5000 each) and
+// also leaves 5; no plain C found for either.
 s32 ScenePool_UpdateManager(struct ScenePoolManager *m)
 {
     s32 i;

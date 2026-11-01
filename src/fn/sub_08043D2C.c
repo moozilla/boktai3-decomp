@@ -28,6 +28,9 @@ static inline u32 NextRandom(const u16 *table)
 // hoists it in pass 1 and routes fadeMode through r8. AGBCC_NOEQUIV on a pass-2 table (fadeMode
 // stored directly) leaves 2 insns. A hoisted copy of a `samples` local has no note in loop, but
 // cse2 adds REG_EQUAL because the pre-loop code is one block (see notes on 082335F0).
+// A plain `const u16 *table` set before the loop with AGBCC_NOEQUIV on it leaves 5 insns, all
+// the order of that set against the loop's hoists. `table = gRandomTable` inside the loop is
+// propagated into each use, so loop finds no pseudo to hoist.
 s32 ContactActorPool_Start(struct ContactActorPool *pool, const struct ContactPosition *position,
                            const struct ContactPosition *center, u32 speed, u32 parameter)
 {
