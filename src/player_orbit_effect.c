@@ -9,54 +9,49 @@ void PlayerBurst_SetStateCallback(struct PlayerOrbitEffect *effect,
 
 extern const s16 gUnk_086149C4[];
 
-static inline s32 TruncateOrbitOffset(s32 value)
-{
-    return value >= 0 ? value >> 12 : -(-value >> 12);
-}
-
 void PlayerOrbitEffect_UpdateParticle(struct PlayerOrbitEffect *effect,
                                       struct PlayerOrbitParticle *particle)
 {
     s32 value, delta;
     s32 valueZ, deltaZ;
-    particle->motion.angle += particle->motion.angularSpeed;
-    value = particle->motion.radius * gUnk_086149C4[(particle->motion.angle + 64) & 0xFF];
+    particle->data.motion.angle += particle->data.motion.angularSpeed;
+    value = particle->data.motion.radius * gUnk_086149C4[(particle->data.motion.angle + 64) & 0xFF];
     delta = TruncateOrbitOffset(value);
-    particle->position.unsignedCoordinates.x = (u16)effect->owner->position.x + delta;
-    valueZ = particle->motion.radius * gUnk_086149C4[particle->motion.angle];
+    particle->data.position.unsignedCoordinates.x = (u16)effect->owner->position.x + delta;
+    valueZ = particle->data.motion.radius * gUnk_086149C4[particle->data.motion.angle];
     deltaZ = TruncateOrbitOffset(valueZ);
-    particle->position.unsignedCoordinates.z = (u16)effect->owner->position.z + deltaZ;
-    if (effect->particleFrame >= particle->motion.expandDelay) {
-        if ((effect->particleFrame & 7) == 0 && particle->motion.angularSpeed > 2)
-            particle->motion.angularSpeed--;
-        particle->motion.radius += 6;
-        particle->position.unsignedCoordinates.y += particle->motion.riseSpeed;
+    particle->data.position.unsignedCoordinates.z = (u16)effect->owner->position.z + deltaZ;
+    if (effect->particleFrame >= particle->data.motion.expandDelay) {
+        if ((effect->particleFrame & 7) == 0 && particle->data.motion.angularSpeed > 2)
+            particle->data.motion.angularSpeed--;
+        particle->data.motion.radius += 6;
+        particle->data.position.unsignedCoordinates.y += particle->data.motion.riseSpeed;
     } else
-        particle->motion.radius++;
-    if (particle->motion.animationPhase == 0)
+        particle->data.motion.radius++;
+    if (particle->data.motion.animationPhase == 0)
         SpriteDrawable_SelectTileFrame(particle, effect->resource, 4);
-    else if (particle->motion.animationPhase == 4)
+    else if (particle->data.motion.animationPhase == 4)
         SpriteDrawable_SelectTileFrame(particle, effect->resource, 5);
-    particle->motion.animationPhase++;
-    if (particle->motion.animationPhase > 7)
-        particle->motion.animationPhase = 0;
+    particle->data.motion.animationPhase++;
+    if (particle->data.motion.animationPhase > 7)
+        particle->data.motion.animationPhase = 0;
 }
 
 void PlayerBurst_UpdateParticle(struct PlayerOrbitEffect *effect,
                                 struct PlayerOrbitParticle *particle)
 {
     {
-        u16 x = particle->motion.velocityX;
-        u16 y = particle->position.unsignedCoordinates.x;
-        particle->position.unsignedCoordinates.x = x + y;
+        u16 x = particle->data.motion.velocityX;
+        u16 y = particle->data.position.unsignedCoordinates.x;
+        particle->data.position.unsignedCoordinates.x = x + y;
     }
     {
-        u16 x = particle->motion.velocityZ;
-        u16 y = particle->position.unsignedCoordinates.z;
-        particle->position.unsignedCoordinates.z = x + y;
+        u16 x = particle->data.motion.velocityZ;
+        u16 y = particle->data.position.unsignedCoordinates.z;
+        particle->data.position.unsignedCoordinates.z = x + y;
     }
-    particle->motion.animationPhase++;
-    if (particle->motion.animationPhase == 5)
+    particle->data.motion.animationPhase++;
+    if (particle->data.motion.animationPhase == 5)
         SpriteDrawable_SelectTileFrame(particle, effect->resource, 5);
 }
 
@@ -66,7 +61,7 @@ void PlayerOrbitEffect_SpawnParticle(struct PlayerOrbitEffect *effect, struct Sc
     s32 slotIndex;
     struct PlayerOrbitParticle *particle;
     for (slotIndex = 0; slotIndex < 16; slotIndex++) {
-        if (!effect->particles[slotIndex].motion.active) {
+        if (!effect->particles[slotIndex].data.motion.active) {
             break;
         }
     }
@@ -79,7 +74,7 @@ void PlayerOrbitEffect_SpawnParticle(struct PlayerOrbitEffect *effect, struct Sc
             u32 index;
             particle = &effect->particles[slotIndex];
             particle->flags &= ~1;
-            particle->position.coordinates = *position;
+            particle->data.position.coordinates = *position;
             randomTable = gRandomTable;
             randomIndex = &gRandomIndex;
             index = *randomIndex;
@@ -88,38 +83,38 @@ void PlayerOrbitEffect_SpawnParticle(struct PlayerOrbitEffect *effect, struct Sc
             index &= mask;
             {
                 u32 random = randomTable[*(&index)];
-                s32 x = (u16)particle->position.coordinates.x;
+                s32 x = (u16)particle->data.position.coordinates.x;
                 x -= 63;
                 range = 0x7F;
                 random &= range;
-                particle->position.coordinates.x = x + random;
+                particle->data.position.coordinates.x = x + random;
             }
             index = (index + 1) & mask;
             *randomIndex = index;
             {
                 u32 random = randomTable[index];
-                s32 z = (u16)particle->position.coordinates.z;
+                s32 z = (u16)particle->data.position.coordinates.z;
                 z -= 63;
                 random &= range;
-                particle->position.coordinates.z = z + random;
+                particle->data.position.coordinates.z = z + random;
             }
         }
-        particle->position.coordinates.y += 128;
+        particle->data.position.coordinates.y += 128;
         SpriteDrawable_SelectTileFrame(particle, effect->resource, 4);
-        particle->motion.velocityX = TruncateOrbitOffset(6 * gUnk_086149C4[(angle + 64) & 255]);
-        particle->motion.velocityZ = TruncateOrbitOffset(6 * gUnk_086149C4[angle & 255]);
-        particle->motion.animationPhase = 0;
-        particle->motion.state = 1;
+        particle->data.motion.velocityX = TruncateOrbitOffset(6 * gUnk_086149C4[(angle + 64) & 255]);
+        particle->data.motion.velocityZ = TruncateOrbitOffset(6 * gUnk_086149C4[angle & 255]);
+        particle->data.motion.animationPhase = 0;
+        particle->data.motion.state = 1;
         {
             u32 index = (gRandomIndex + 1) & 0x3FF;
             gRandomIndex = index;
             {
                 u32 random = *(u16 *)((index << 1) + (u32)gRandomTable);
                 u32 range = 7;
-                particle->motion.lifetime = (random & range) + 8;
+                particle->data.motion.lifetime = (random & range) + 8;
             }
         }
-        particle->motion.active = 1;
+        particle->data.motion.active = 1;
     }
 }
 
@@ -127,7 +122,7 @@ void PlayerOrbitEffect_UpdateParticles(struct PlayerOrbitEffect *effect)
 {
     s32 index;
     struct PlayerOrbitParticle *particle = effect->particles;
-    struct PlayerOrbitParticleMotion *motion = &particle->motion;
+    struct PlayerOrbitParticleMotion *motion = &particle->data.motion;
     index = 0;
     do {
         if (motion->active) {

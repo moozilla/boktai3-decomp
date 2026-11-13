@@ -8,17 +8,24 @@ struct PlayerOrbitResource {
     u32 words[8];
 };
 
+struct PlayerOrbitFrame {
+    u16 frame, attributes;
+};
 struct PlayerOrbitDrawable {
     u8 unknown0[8];
     u32 flags;
-    u8 unknownC[0xE];
+    u8 unknownC[8];
+    u16 frameIndex;
+    u8 unknown16[4];
     u8 state, unknown1B[5];
     struct SceneVec position;
     u8 unknown28[0x12];
     u16 attributes;
-    u8 unknown3C[8];
+    u8 unknown3C[0xC];
     void *attachment;
-    u8 unknown48[0x18];
+    u8 unknown4C[8];
+    struct PlayerOrbitFrame *frames;
+    u8 unknown58[8];
 };
 
 struct PlayerOrbitParticleMotion {
@@ -26,13 +33,16 @@ struct PlayerOrbitParticleMotion {
     u16 radius, unknown32;
     u16 velocityX, velocityY, velocityZ, unknown3A; /* wrapping coordinate increments */
 };
+struct PlayerOrbitParticleData {
+    u8 attribute, unknown1[7];
+    union PlayerEffectPosition position;
+    u8 unknown10[8];
+    struct PlayerOrbitParticleMotion motion;
+};
 struct PlayerOrbitParticle {
     u32 flags;
     u8 unknown4[0xB], priority;
-    u8 attribute, unknown11[7];
-    union PlayerEffectPosition position;
-    u8 unknown20[8];
-    struct PlayerOrbitParticleMotion motion;
+    struct PlayerOrbitParticleData data;
 };
 struct PlayerOrbitEffect {
     struct Task task;
@@ -58,4 +68,8 @@ void PlayerBurst_UpdateParticle(struct PlayerOrbitEffect *, struct PlayerOrbitPa
 void PlayerOrbitEffect_SpawnParticle(struct PlayerOrbitEffect *, struct SceneVec *, s32);
 void PlayerOrbitEffect_UpdateStatTransfer(struct PlayerOrbitEffect *);
 void PlayerTransition_StepReveal(struct PlayerOrbitEffect *);
+static inline s32 TruncateOrbitOffset(s32 value)
+{
+    return value >= 0 ? value >> 12 : -(-value >> 12);
+}
 #endif
