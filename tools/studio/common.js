@@ -11,22 +11,24 @@ function localStore(k, v) { try { if (v === undefined) return localStorage.getIt
 // ---------- header ----------
 // The views, grouped: a group opens a menu; its label names the view shown.
 const NAV = [
-  ['Browse', '/atlas', 'Everything in the game as one tree'],
-  ['Code', '/code', 'Every function: C, disassembly, concessions, cross-references'],
-  ['ROM', '/rom', 'The ROM as a treemap'],
-  ['Text', '/text', 'Every string, with the fan translation'],
-  ['Scripts', '/scripts', 'Script procedures and files (GCL)'],
-  ['Actors', '/actors', 'Objects scripts create'],
-  ['Graphics', [['Sprites', '/gfx#sprites'], ['Large sprites', '/gfx#big'], ['Palettes', '/gfx#palettes'], ['Sprite palettes', '/gfx#pool'],
-    ['Font', '/gfx#font'], ['Tiles', '/gfx#tiles'], ['Data', '/gfx#data']]],
-  ['Maps', [['Maps', '/gfx#maps'], ['World', '/world'], ['Dungeons', '/gfx#dungeon']]],
-  ['Sound', '/sound', 'Every song, playable'],
-  ['Live', [['Live', '/live'], ['Captures', '/captures']]],
+  ['Atlas', '/atlas', 'Explore the game through its places, people and systems'],
+  ['Places', '/atlas#group:places', 'Explore the world'],
+  ['Characters', '/atlas#group:characters', 'Meet the cast'],
+  ['Enemies', '/atlas#group:enemies', 'Enemies and bosses'],
+  ['Items', '/atlas#group:items', 'Items and equipment'],
+  ['Systems', '/atlas#group:systems', 'How the game works'],
+  ['Story', '/atlas#group:story', 'Follow story progress'],
+  ['Tools', [['World connections', '/world'], ['Room maps', '/gfx#maps'], ['Dungeon maps', '/gfx#dungeon'],
+    ['Source code', '/code'], ['ROM layout', '/rom'], ['Dialogue editor', '/text'], ['Scene scripts', '/scripts'],
+    ['Object registry', '/actors'], ['Sprite animations', '/gfx#sprites'], ['Large sprites', '/gfx#big'],
+    ['Colors and palettes', '/gfx#palettes'], ['Sprite palettes', '/gfx#pool'], ['Font', '/gfx#font'],
+    ['Tiles', '/gfx#tiles'], ['Data tables', '/gfx#data'], ['Music and sounds', '/sound'],
+    ['Screen captures', '/captures'], ['Live game inspector', '/live'], ['All resources', '/catalog']]],
 ];
 const navHere = () => {
-  const here = ['/', '/index.html'].includes(location.pathname) ? '/text' : location.pathname.replace(/\.html$/, '');
-  const tab = (location.hash.slice(1) || '').split('/')[0] || (here === '/gfx' ? 'sprites' : '');
-  return u => { const [p, t] = u.split('#'); return p === here && (!t || t === tab); };
+  const here = ['/', '/index.html'].includes(location.pathname) ? '/atlas' : location.pathname.replace(/\.html$/, '');
+  const tab = (decodeURIComponent(location.hash.slice(1)) || '').split('/')[0] || (here === '/gfx' ? 'sprites' : '');
+  return u => { const [p, t] = u.split('#'); return p === here && (t ? t === tab : here !== '/atlas' || !location.hash); };
 };
 function navHTML() {
   const on = navHere();
@@ -44,7 +46,7 @@ function studioHeader(tools = '') {
   const h = $('top');
   if (!h) return;
   if (EMBED) { h.remove(); document.body.classList.add('embed'); keepEmbed(); return; }
-  h.innerHTML = `<a class="brand" href="/atlas" title="Browse: the way in">Boktai 3 Studio</a><nav>${navHTML()}</nav><span class="sp"></span>${tools}
+  h.innerHTML = `<a class="brand" href="/atlas" title="Explore the game">Boktai 3 Studio</a><nav>${navHTML()}</nav><span class="sp"></span>${tools}
     <button type="button" id="gsearch" title="Search everything (⌘K or /)">Search <span class="kbd">⌘K</span></button>`;
   h.querySelector('nav').addEventListener('click', e => {
     const b = e.target.closest('.navgrp > button');
@@ -63,7 +65,7 @@ function markNav() {
     if (cur) document.title = 'Boktai 3 ' + cur[0];
   }
 }
-window.addEventListener('hashchange', () => { if (location.pathname === '/gfx') markNav(); });
+window.addEventListener('hashchange', () => { markNav(); });
 // Every page's title has one form, the thing shown first so tabs stay apart:
 // "Ghoul · Boktai 3 Browse", or "Boktai 3 Browse" for the view itself.
 function pageTitle(thing, view) {

@@ -277,7 +277,7 @@ function cardFor(id) {
   if (e.kind === 'area') small = `${e.scenes.length} scene${e.scenes.length > 1 ? 's' : ''}`;
   if (e.kind === 'scene') small = E[e.area]?.title || '';
   if (e.kind === 'file') small = `${e.nprocs} procedures`;
-  if (e.kind === 'unit') small = `${e.funcs.length} functions · ${e.size ? Math.floor(100 * e.matched / e.size) : 0}% without concessions`;
+  if (e.kind === 'unit') small = `${e.funcs.length} functions`;
   if (e.kind === 'char') small = e.jp + (e.lines ? ` · ${e.lines} lines` : '');
   if (e.kind === 'tileset') small = `${e.tiles} tiles · ${e.maps.length ? 'map ' + e.maps.map(m => m.map).join(', ') : 'no stage'}`;
   if (e.kind === 'song') small = `song ${e.key} · ${e.ntracks} track${e.ntracks > 1 ? 's' : ''}${e.scenes.length ? ` · ${e.scenes.length} scene${e.scenes.length > 1 ? 's' : ''}` : ''}`;
@@ -327,11 +327,8 @@ async function funcs() { return F ??= fetch('/api/atlas/funcs').then(r => r.json
 function codeTable(names, el) {
   funcs().then(fi => {
     const rows = names.map(n => fi[n]).filter(Boolean);
-    const size = rows.reduce((s, f) => s + f.size, 0), done = rows.reduce((s, f) => s + (f.matched ? f.size : 0), 0);
-    const pct = size ? Math.floor(100 * done / size) : 0;
-    const unitHref = u => '/code#unit:' + encodeURIComponent(u);
-    el.innerHTML = rows.length ? `<div style="margin-bottom:8px"><span class="bar"><i style="width:${pct}%"></i></span> <b>${pct}%</b> <span class="muted">without concessions · all ${rows.length} functions match · ${size.toLocaleString()} bytes</span></div>
-      <table class="t"><tr><th>Function</th><th>Address</th><th>Bytes</th><th>Unit</th><th></th></tr>${rows.map(f => `<tr><td>${codeLink(f.addr, f.name)}</td><td class="mono muted">${f.addr}</td><td>${f.size}</td><td class="muted">${f.unit.includes('/') ? peekLink(unitHref(f.unit), esc(f.unit.split('/').slice(1).join('/'))) : ''}</td><td>${f.matched ? '<span class="ok">✓</span>' : '<span style="color:var(--warn)" title="matches with a concession (tools/concessions.py)">concession</span>'}</td></tr>`).join('')}</table>` : '<div class="empty">No functions traced.</div>';
+    el.innerHTML = rows.length ? `<div class="muted" style="margin-bottom:8px">${rows.length} functions</div>
+      <table class="t"><tr><th>Function</th><th>Address</th><th>Bytes</th><th>Subsystem</th></tr>${rows.map(f => `<tr><td>${codeLink(f.addr, f.name)}</td><td class="mono muted">${f.addr}</td><td>${f.size}</td><td class="muted">${f.unit.includes('/') ? peekLink(unitHref(f.unit), esc(f.unit.split('/').slice(1).join('/'))) : ''}</td></tr>`).join('')}</table>` : '<div class="empty">No functions traced.</div>';
   });
 }
 
@@ -569,61 +566,12 @@ function route() {
       .then(d => { $('script').textContent = (d.lines || []).map(x => x[1]).join('\n'); });
     $('sen').onchange = load; load();
   }
-  pageTitle(e ? e.title : id.startsWith('node:') ? id.slice(5).split('/').pop() : '', 'Browse');
+  pageTitle(e ? e.title : id.startsWith('node:') ? id.slice(5).split('/').pop() : '', 'Resource catalog');
   renderTree();
 }
-// The Studio's front page: what this is, the numbers, the game's tree and the other views
-// (in the header's order).
-const VIEWS = [
-  ['Code', '/code', 'Every function: its C beside the disassembly, concessions left, what it calls and touches'],
-  ['ROM', '/rom', 'The whole ROM as a treemap, by kind or by how well it is understood'],
-  ['Text', '/text', 'Every string with the fan translation, in the game font; build a mod ROM'],
-  ['Scripts', '/scripts', 'The scene scripts (Konami GCL) in a readable form, with recovered names'],
-  ['Actors', '/actors', 'The script registry: every object a script can create, with its sprites and places'],
-  ['Sprites', '/gfx#sprites', 'Sprite packages and large sprites, every frame and animation'],
-  ['Maps', '/gfx#maps', 'Stages with doors, items, enemies and patrol paths'],
-  ['World', '/world', 'How the rooms connect: places, their areas and the doors between them'],
-  ['Sound', '/sound', 'Every song, played from the ROM\'s own sequences and samples'],
-  ['Live', '/live', 'The game running in mGBA, every sprite and text box matched to its resource'],
-  ['Captures', '/captures', 'Saved screens from the game, each sprite, layer and palette matched to its resource'],
-];
+// Specialist resource catalog; the game-first home lives at /atlas.
 function home() {
-  const count = k => Object.values(E).filter(e => e.kind === k).length.toLocaleString();
-  setTimeout(homeStats, 0);
-  return `<div class="page">
-    <h1 class="t">Boktai 3 Studio</h1>
-    <p class="lede">Boktai 3 (<span lang="ja">新・ボクらの太陽 逆襲のサバタ</span>, Game Boy Advance, 2005), decompiled: the game's
-      characters, monsters, places, story, scripts, graphics, sound and code in one place. Start from a group below, or press
-      <span class="kbd">⌘K</span> to search everything. Links to other views open in a side panel.</p>
-    <div class="stats" id="hstats">
-      <div class="stat"><b>${count('beat')}</b><span>story beats</span></div>
-      <div class="stat"><b>${count('monster')}</b><span>monsters</span></div>
-      <div class="stat"><b>${count('scene')}</b><span>scenes in ${count('area')} areas</span></div>
-      <div class="stat"><b>${count('song')}</b><span>songs</span></div>
-      <div class="stat" id="hcode"><b>…</b><span>functions</span></div>
-    </div>
-    <div class="latest" id="hlatest"></div>
-    <h3>The game</h3>
-    <div class="cards">${T.map(n => folderCard(n.title)).join('')}</div>
-    <h3>Views</h3>
-    <div class="views">${VIEWS.map(([n, u, d]) => `<a class="view" href="${u}"><b>${n}</b><small>${d}</small></a>`).join('')}</div>
-  </div>`;
-}
-async function homeStats() {
-  const s = await fetch('/api/codemap/stats').then(r => r.ok ? r.json() : null).catch(() => null);
-  const el = $('hcode');
-  if (!el) return;
-  if (!s) { el.innerHTML = '<b>—</b><span>code index unavailable</span>'; return; }
-  const m = s.measures;
-  el.outerHTML = `<a class="stat" href="/code"><b>${Number(m.total_functions - (s.drafts || 0)).toLocaleString()}</b><span>${s.drafts ? `of ${Number(m.total_functions).toLocaleString()} functions matching` : 'functions, all matching'}</span></a>
-    <a class="stat" href="/code"><b>${m.complete_code_percent.toFixed(1)}%</b><span>of code without concessions</span></a>`;
-  // the latest merge that changed what matches (Code's "Recent updates")
-  const c = (await fetch('/api/codemap/changes').then(r => r.ok ? r.json() : []).catch(() => [])).find(e => e.clean.length + e.concession.length + e.draft.length);
-  const box = $('hlatest');
-  if (!c || !box) return;
-  const parts = [c.clean.length && `${c.clean.length} function${c.clean.length > 1 ? 's' : ''} lost their last concession`,
-    c.concession.length && `${c.concession.length} gained one`, c.draft.length && `${c.draft.length} stopped matching`].filter(Boolean).join(', ');
-  box.innerHTML = `Latest: ${esc(c.subject)} · ${parts} · ${new Date(c.t * 1000).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} · <a href="/code">all recent updates</a>`;
+  return `<div class="page"><h1 class="t">Resource catalog</h1><p class="lede">Every decoded resource and code subsystem in one tree. To explore through the game's places, people and mechanics, <a href="/atlas">open the Atlas</a>.</p><div class="cards">${T.map(n => folderCard(n.title)).join('')}</div></div>`;
 }
 
 

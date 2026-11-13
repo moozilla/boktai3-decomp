@@ -1000,7 +1000,7 @@ def rom_load():
 
 
 # understanding levels, best first (tools/studio/rom.html colors and totals)
-LEVELS = ["named", "decoded", "decompiled", "concession", "located", "assembly", "unmapped", "free"]
+LEVELS = ["named", "decoded", "decompiled", "located", "assembly", "unmapped", "free"]
 DECODED = {"sprite", "map", "tiles", "palette", "font", "animation", "text", "script", "sound"}
 
 
@@ -1052,7 +1052,7 @@ def rom_tree():
     for a, size, kind, name, ref, *held in seg["items"]:
         if kind in ("code", "asm"):
             sub = unit_of.get(a) or "Unsorted"
-            level = "assembly" if kind == "asm" else "concession" if held and held[0] else "decompiled"
+            level = "assembly" if kind == "asm" else "decompiled"
             code.setdefault(sub, []).append(leaf(a, size, kind, name, ref, level))
     code_children = [{"s": fs[0]["s"], "n": sum(f["n"] for f in fs), "k": "code", "t": sub, "c": fs}
                      for sub, fs in code.items()]

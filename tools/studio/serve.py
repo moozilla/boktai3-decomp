@@ -46,7 +46,7 @@ log = logging.getLogger("studio")
 # Held while the startup preload builds an index; requests that use one wait
 # for it instead of building the same index alongside.
 WARM = threading.Lock()
-SLOW = ("/api/atlas", "/api/codemap", "/api/search/", "/api/rommap", "/api/romtree", "/api/cutscene/", "/api/actors", "/api/procs", "/api/proc/",
+SLOW = ("/api/concepts", "/api/concept/", "/api/concept-code/", "/api/atlas", "/api/codemap", "/api/search/", "/api/rommap", "/api/romtree", "/api/cutscene/", "/api/actors", "/api/procs", "/api/proc/",
         "/api/code/", "/api/learned", "/api/stages", "/api/areas", "/api/text/uses/", "/api/text/places")
 # polled by the live view several times a second; logged only when slow or failing
 POLLED = ("/api/live", "/api/live/player")
@@ -449,7 +449,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.timed("POST", self.post)
 
     def get(self):
-        if self.path in ("/", "/index.html", "/text"):
+        if self.path == "/text":
             self.send(200, open(os.path.join(HERE, "index.html"), "rb").read(), "text/html; charset=utf-8")
         elif self.path == "/api/strings":
             orig = self.server.original
@@ -470,7 +470,17 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.send(200, open(os.path.join(HERE, "gfx.html"), "rb").read(), "text/html; charset=utf-8")
         elif self.path in ("/live", "/live.html"):
             self.send(200, open(os.path.join(HERE, "live.html"), "rb").read(), "text/html; charset=utf-8")
-        elif self.path in ("/atlas", "/atlas.html"):
+        elif self.path in ("/", "/index.html", "/atlas", "/atlas.html"):
+            self.send(200, open(os.path.join(HERE, "concepts.html"), "rb").read(), "text/html; charset=utf-8")
+        elif self.path == "/api/concepts":
+            import concepts
+            self.send(200, concepts.catalog())
+        elif self.path.startswith(("/api/concept/", "/api/concept-code/")):
+            import concepts
+            eid = urllib.parse.unquote(self.path.split("/", 3)[-1])
+            result = concepts.implementation(eid) if self.path.startswith("/api/concept-code/") else concepts.dossier(eid)
+            self.send(200 if result else 404, result or {"error": "Unknown game concept"})
+        elif self.path in ("/catalog", "/catalog.html"):
             self.send(200, open(os.path.join(HERE, "atlas.html"), "rb").read(), "text/html; charset=utf-8")
         elif self.path == "/api/atlas":
             import atlas
@@ -595,7 +605,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.send(200 if d else 404, d or {"error": "no such " + what})
         elif self.path in ("/favicon.ico", "/static/favicon.svg"):  # a sun, the game's sunlight sensor
             self.send(200, open(os.path.join(HERE, "favicon.svg"), "rb").read(), "image/svg+xml", etag='"sun1"', max_age=86400)
-        elif self.path in ("/static/common.js", "/static/common.css", "/static/inspector.js", "/static/mp2k.js"):
+        elif self.path in ("/static/common.js", "/static/common.css", "/static/concepts.js", "/static/concepts.css", "/static/inspector.js", "/static/mp2k.js"):
             ctype = "text/javascript" if self.path.endswith(".js") else "text/css"
             self.send(200, open(os.path.join(HERE, os.path.basename(self.path)), "rb").read(), ctype + "; charset=utf-8")
         elif self.path == "/api/notes":
