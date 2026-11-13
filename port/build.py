@@ -79,7 +79,7 @@ def main():
             header_hash.update(p.read_bytes())
     identity = subprocess.check_output([args.cc, '--version'])
     context = identity + repr(flags).encode() + header_hash.digest()
-    for helper in ('prepare.py', 'returns.py', 'addresses.py', 'mmio.py'):
+    for helper in ('prepare.py', 'returns.py', 'return_types.json', 'addresses.py', 'mmio.py'):
         context += (ROOT / 'port/core' / helper).read_bytes()
     context += json.dumps(address_map, sort_keys=True).encode() + str(args.mmio).encode()
 

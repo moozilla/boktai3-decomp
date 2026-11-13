@@ -1,0 +1,3994 @@
+{
+  "ActionGroup_RunSelectedCallbacks": [
+    "s32",
+    "src/fn/sub_08121A78.c"
+  ],
+  "ActorAbility_ActivatePaletteEffect": [
+    "s32",
+    "src/fn/sub_0811F538.c"
+  ],
+  "ActorAbility_SpawnAlternateProjectile": [
+    "s32",
+    "src/fn/sub_0811F75C.c"
+  ],
+  "ActorAbility_SpawnProjectile": [
+    "s32",
+    "src/fn/sub_0811F6CC.c"
+  ],
+  "ActorAbility_UpdateRecovery": [
+    "s32",
+    "src/fn/sub_0811F5C4.c"
+  ],
+  "ActorAction_RunActiveCallbacks": [
+    "s32",
+    "src/fn/sub_08121110.c"
+  ],
+  "ActorAction_TickRecovery": [
+    "s32",
+    "src/fn/sub_0811F984.c"
+  ],
+  "ActorAction_TrySpawn": [
+    "s32",
+    "src/fn/sub_0811F7EC.c"
+  ],
+  "ActorContact_UpdateColliderPositions": [
+    "u32",
+    "src/fn/sub_080989FC.c"
+  ],
+  "ActorController_ForceAction": [
+    "s32",
+    "src/fn/sub_081850B4.c"
+  ],
+  "ActorController_SetBehavior": [
+    "s32",
+    "src/fn/sub_081851F8.c"
+  ],
+  "ActorController_SetBehaviorIfFinished": [
+    "u32",
+    "src/fn/sub_08185240.c"
+  ],
+  "ActorController_StartModeThreeTurn": [
+    "u32",
+    "src/fn/sub_0818515C.c"
+  ],
+  "ActorController_StartModeTwoTurn": [
+    "u32",
+    "src/fn/sub_08185128.c"
+  ],
+  "ActorController_StartTurn": [
+    "u32",
+    "src/fn/sub_081850F4.c"
+  ],
+  "ActorDebris_Destroy": [
+    "s32",
+    "src/fn/sub_081604EC.c"
+  ],
+  "ActorDebris_Update": [
+    "s32",
+    "src/fn/sub_081604C0.c"
+  ],
+  "ActorDrain_Update": [
+    "s32",
+    "src/fn/sub_0811ED0C.c"
+  ],
+  "ActorEffect_RemoveSprites": [
+    "u32",
+    "src/fn/sub_081B69F4.c"
+  ],
+  "ActorEffect_SpawnOffsetEffect": [
+    "u32",
+    "src/fn/sub_081ECBC0.c"
+  ],
+  "ActorEffect_TestStatusFlags": [
+    "s32",
+    "src/fn/sub_0823A550.c"
+  ],
+  "ActorEffect_UpdatePool": [
+    "s32",
+    "src/fn/sub_0812B1F4.c"
+  ],
+  "ActorEmitter_TryEmit": [
+    "s32",
+    "src/fn/sub_0811EE9C.c"
+  ],
+  "ActorEmitter_TryEmitAnimatedPair": [
+    "s32",
+    "src/fn/sub_0811F1A8.c"
+  ],
+  "ActorEmitter_TryEmitLow": [
+    "s32",
+    "src/fn/sub_0811EF40.c"
+  ],
+  "ActorEmitter_TryEmitPair": [
+    "s32",
+    "src/fn/sub_0811F0B8.c"
+  ],
+  "ActorEmitter_UpdateAnimation": [
+    "s32",
+    "src/fn/sub_0811EFF0.c"
+  ],
+  "ActorExtension_ResetState": [
+    "u32",
+    "src/fn/sub_08179EB8.c"
+  ],
+  "ActorGlyphTrail_DestroyTask": [
+    "s32",
+    "src/fn/sub_08237D7C.c"
+  ],
+  "ActorGlyphTrail_UpdateTask": [
+    "u32",
+    "src/fn/sub_08237D68.c"
+  ],
+  "ActorGroup_Destroy": [
+    "u32",
+    "src/fn/sub_0810399C.c"
+  ],
+  "ActorManager_Destroy": [
+    "u8",
+    "src/fn/sub_08121154.c"
+  ],
+  "ActorMarkerPool_Destroy": [
+    "s32",
+    "src/fn/sub_08112A70.c"
+  ],
+  "ActorMarkerPool_UpdateMarkers": [
+    "s32",
+    "src/fn/sub_081128F8.c"
+  ],
+  "ActorMotion_AdvanceTowardScreenTarget": [
+    "s32",
+    "src/fn/sub_081ECC70.c"
+  ],
+  "ActorPool_DestroyCallback": [
+    "int",
+    "src/fn/sub_0802C7A4.c"
+  ],
+  "ActorPool_UpdateCallback": [
+    "int",
+    "src/fn/sub_0802C738.c"
+  ],
+  "ActorReaction_Tick": [
+    "u32",
+    "src/fn/sub_081A2BD4.c"
+  ],
+  "ActorRecoil_UpdateMotion": [
+    "s32",
+    "src/fn/sub_081167CC.c"
+  ],
+  "Actor_DestroyShadow": [
+    "u32",
+    "src/fn/sub_0802D85C.c"
+  ],
+  "Actor_DisableShadow": [
+    "u32",
+    "src/fn/sub_0802D88C.c"
+  ],
+  "Actor_InitBehaviorFromScript": [
+    "int",
+    "src/fn/sub_0802E698.c"
+  ],
+  "Actor_InitResources": [
+    "int",
+    "src/fn/sub_0802D614.c"
+  ],
+  "Actor_InitShadow": [
+    "int",
+    "src/fn/sub_0802D7E0.c"
+  ],
+  "Actor_OnDamage": [
+    "int",
+    "src/fn/sub_0802D380.c"
+  ],
+  "Actor_PlayAnimationEntry": [
+    "int",
+    "src/fn/sub_0802DCD8.c"
+  ],
+  "Actor_RegisterMotion": [
+    "int",
+    "src/fn/sub_0802D8EC.c"
+  ],
+  "Actor_RunCallbacks": [
+    "int",
+    "src/fn/sub_0802D9C0.c"
+  ],
+  "Actor_SetDefaultPaletteBank": [
+    "u32",
+    "src/fn/sub_0802D950.c"
+  ],
+  "Actor_SetFacingAnimationEntry": [
+    "int",
+    "src/fn/sub_0802D080.c"
+  ],
+  "Actor_TickCallbacks": [
+    "s32",
+    "src/fn/sub_081CC64C.c"
+  ],
+  "Actor_UnregisterMotion": [
+    "int",
+    "src/fn/sub_0802D914.c"
+  ],
+  "Actor_UpdateMovementAnimationAndEffects": [
+    "int",
+    "src/fn/sub_0802D9F8.c"
+  ],
+  "Actor_UpdateVisibilityAndShadow": [
+    "int",
+    "src/fn/sub_0802DB1C.c"
+  ],
+  "AnimData_Load": [
+    "s32",
+    "src/fn/sub_082151E4.c"
+  ],
+  "Anim_LinkToList": [
+    "s32",
+    "src/fn/sub_08214424.c"
+  ],
+  "Anim_LoadKeyframe": [
+    "s32",
+    "src/fn/sub_0821980C.c"
+  ],
+  "Anim_ResetDefaultFlags": [
+    "u32",
+    "src/fn/sub_082195D0.c"
+  ],
+  "Anim_RestartSequence": [
+    "u32",
+    "src/fn/sub_08220D20.c"
+  ],
+  "Anim_SelectWidgetGlyph": [
+    "s32",
+    "src/fn/sub_08219728.c"
+  ],
+  "Anim_SetFrameDurationScale": [
+    "s32",
+    "src/fn/sub_08220F00.c"
+  ],
+  "Anim_SetSequence": [
+    "u32",
+    "src/fn/sub_08220C8C.c"
+  ],
+  "Anim_Step": [
+    "s32",
+    "src/fn/sub_08220F70.c"
+  ],
+  "AnimatedBodyPool_Destroy": [
+    "s32",
+    "src/fn/sub_0812286C.c"
+  ],
+  "AnimatedHazardManager_RetractAll": [
+    "s32",
+    "src/animated_hazard.c"
+  ],
+  "AnimatedHazard_Create": [
+    "int",
+    "src/animated_hazard.c"
+  ],
+  "AnimatedHazard_CreateProximity": [
+    "int",
+    "src/animated_hazard.c"
+  ],
+  "AnimatedParticleManager_Destroy": [
+    "u32",
+    "src/fn/sub_0801537C.c"
+  ],
+  "AnimatedParticleManager_Update": [
+    "int",
+    "src/fn/sub_08015160.c"
+  ],
+  "AnimatedParticles_Create": [
+    "int",
+    "src/fn/sub_080154EC.c"
+  ],
+  "AnimatedTile_OnManagerDestroy": [
+    "u32",
+    "src/fn/sub_081089D8.c"
+  ],
+  "AreaEffect_Destroy": [
+    "s32",
+    "src/fn/sub_0804EAFC.c"
+  ],
+  "AreaEffect_DestroyLink": [
+    "s32",
+    "src/fn/sub_0804EED0.c"
+  ],
+  "AreaEffect_Tick": [
+    "s32",
+    "src/fn/sub_0804EA54.c"
+  ],
+  "AreaEffect_TickLink": [
+    "s32",
+    "src/fn/sub_0804EE94.c"
+  ],
+  "Armor6_Destroy": [
+    "s32",
+    "src/fn/sub_0818ADB4.c"
+  ],
+  "Armor_ReceiveTargetEvent": [
+    "s32",
+    "src/fn/sub_0818BCB4.c"
+  ],
+  "Axe_OnRender": [
+    "s32",
+    "src/fn/sub_080FE64C.c"
+  ],
+  "Axe_OnUpdate": [
+    "s32",
+    "src/fn/sub_080FE614.c"
+  ],
+  "Axe_PrepareUpdate": [
+    "s32",
+    "src/fn/sub_080FD10C.c"
+  ],
+  "Axe_ReleaseResources": [
+    "s32",
+    "src/fn/sub_080FE668.c"
+  ],
+  "Axe_UpdateEffects": [
+    "s32",
+    "src/fn/sub_080FD128.c"
+  ],
+  "BackgroundAnimation_Destroy": [
+    "u32",
+    "src/fn/sub_0819A59C.c"
+  ],
+  "BallisticSpriteEffect_DestroyManager": [
+    "s32",
+    "src/fn/sub_081392DC.c"
+  ],
+  "BallisticSpriteEffect_UpdateManager": [
+    "s32",
+    "src/fn/sub_08139298.c"
+  ],
+  "Bat_Destroy": [
+    "u32",
+    "src/fn/sub_08084EB0.c"
+  ],
+  "Bat_OnUpdate": [
+    "u32",
+    "src/fn/sub_08084E60.c"
+  ],
+  "Bee_AdvanceMovementCurve": [
+    "u8",
+    "src/fn/sub_08093138.c"
+  ],
+  "Bee_Destroy": [
+    "u32",
+    "src/fn/sub_080946D0.c"
+  ],
+  "Bee_OnDetectionCheck": [
+    "u32",
+    "src/fn/sub_08093718.c"
+  ],
+  "Bee_OnPlayerInteraction": [
+    "u32",
+    "src/fn/sub_080946B4.c"
+  ],
+  "Bee_OnUpdate": [
+    "u32",
+    "src/fn/sub_0809467C.c"
+  ],
+  "Bee_UpdateTimersAndContacts": [
+    "u32",
+    "src/fn/sub_080937F4.c"
+  ],
+  "BestiaryDisplay_OnTaskDestroy": [
+    "s32",
+    "src/fn/sub_081D4CA4.c"
+  ],
+  "BestiaryDisplay_UpdateEntry": [
+    "s32",
+    "src/fn/sub_081D4AC0.c"
+  ],
+  "BlendTransition_Destroy": [
+    "u32",
+    "src/fn/sub_08018DFC.c"
+  ],
+  "BlendTransition_Update": [
+    "int",
+    "src/fn/sub_08018D94.c"
+  ],
+  "BlinkingEffect_DestroyPool": [
+    "u32",
+    "src/fn/sub_08126918.c"
+  ],
+  "BossSlot2_ApplyPendingDamage": [
+    "int",
+    "src/fn/sub_0817F49C.c"
+  ],
+  "BossSlot2_InitStateDispatch": [
+    "u32",
+    "src/fn/sub_0817F444.c"
+  ],
+  "Boss_FinalExplosions": [
+    "s32",
+    "src/fn/sub_081D934C.c"
+  ],
+  "BurstSpark_DestroyPool": [
+    "u32",
+    "src/fn/sub_08126C84.c"
+  ],
+  "ByteSequence_AdvanceEncodedValue": [
+    "s32",
+    "src/fn/sub_081382BC.c"
+  ],
+  "CallbackPool_Destroy": [
+    "s32",
+    "src/fn/sub_08199314.c"
+  ],
+  "CallbackPool_DestroyEntries": [
+    "s32",
+    "src/fn/sub_08104DE8.c"
+  ],
+  "CallbackPool_InvokeActive": [
+    "s32",
+    "src/fn/sub_081158B8.c"
+  ],
+  "CallbackPool_InvokeActiveSmall": [
+    "s32",
+    "src/fn/sub_08115F74.c"
+  ],
+  "CallbackPool_MarkNextOfKind": [
+    "s32",
+    "src/fn/sub_08139CC0.c"
+  ],
+  "CallbackPool_RemoveSmallSprites": [
+    "s32",
+    "src/fn/sub_08115FAC.c"
+  ],
+  "CallbackPool_Update": [
+    "s32",
+    "src/fn/sub_08139B58.c"
+  ],
+  "CallbackPool_UpdateEntries": [
+    "s32",
+    "src/fn/sub_08104D6C.c"
+  ],
+  "CallbackSlots_DispatchActive": [
+    "s32",
+    "src/fn/sub_0810896C.c"
+  ],
+  "CallbackStatus_ResetSelectorAndTest": [
+    "u32",
+    "src/fn/sub_0811F4C4.c"
+  ],
+  "CallbackTask_Update": [
+    "s32",
+    "src/fn/sub_08108E5C.c"
+  ],
+  "Camera_Destroy": [
+    "s32",
+    "src/fn/sub_0822744C.c"
+  ],
+  "Camera_Update": [
+    "u32",
+    "src/fn/sub_08227378.c"
+  ],
+  "Camera_UpdateShake": [
+    "u32",
+    "src/fn/sub_0822725C.c"
+  ],
+  "CannonBattery_Update": [
+    "s32",
+    "src/fn/sub_0819A23C.c"
+  ],
+  "CannonEmitter_Destroy": [
+    "s32",
+    "src/fn/sub_08203370.c"
+  ],
+  "CannonEmitter_UpdateAnimation": [
+    "s32",
+    "src/fn/sub_08203204.c"
+  ],
+  "CannonTurret_FireAimedVolley": [
+    "u32",
+    "src/fn/sub_08208498.c"
+  ],
+  "CannonTurret_OnTaskDestroy": [
+    "s32",
+    "src/fn/sub_08208BD8.c"
+  ],
+  "CannonTurret_UpdateCombat": [
+    "s32",
+    "src/fn/sub_08208740.c"
+  ],
+  "CategoryLists_Destroy": [
+    "s32",
+    "src/fn/sub_0811B668.c"
+  ],
+  "ChargedBurst_OnTaskDestroy": [
+    "u32",
+    "src/fn/sub_08233900.c"
+  ],
+  "ChargedBurst_OnTaskUpdate": [
+    "u32",
+    "src/fn/sub_082338EC.c"
+  ],
+  "ChildGroup_ProcessEvent": [
+    "s32",
+    "src/fn/sub_080F3728.c"
+  ],
+  "CircleWindow_Destroy": [
+    "int",
+    "src/fn/sub_08019104.c"
+  ],
+  "CircleWindow_Update": [
+    "int",
+    "src/fn/sub_08019044.c"
+  ],
+  "ClockEvents_Destroy": [
+    "u32",
+    "src/fn/sub_08019470.c"
+  ],
+  "ClockEvents_Update": [
+    "int",
+    "src/fn/sub_080192FC.c"
+  ],
+  "Clock_SyncFromRtc": [
+    "s32",
+    "src/fn/sub_08229380.c"
+  ],
+  "Collectible_DestroyManager": [
+    "u32",
+    "src/fn/sub_081158FC.c"
+  ],
+  "CollectionBook_RefreshCollectedEntryVisibility": [
+    "s32",
+    "src/fn/sub_0821304C.c"
+  ],
+  "CollectionBook_RefreshCompletionDigits": [
+    "s32",
+    "src/fn/sub_082130D4.c"
+  ],
+  "CollectionBook_RefreshPageHeading": [
+    "s32",
+    "src/fn/sub_08213170.c"
+  ],
+  "CollectionBook_UpdateSelectionCursor": [
+    "s32",
+    "src/fn/sub_0821319C.c"
+  ],
+  "CollectionBook_UpdateTrackedEntryMarker": [
+    "u32",
+    "src/fn/sub_082131E4.c"
+  ],
+  "CollectionMenu_OnTaskDestroy": [
+    "u32",
+    "src/fn/sub_08211588.c"
+  ],
+  "CollectionMenu_Update": [
+    "s32",
+    "src/fn/sub_082112F4.c"
+  ],
+  "Collection_RefreshPage": [
+    "s32",
+    "src/fn/sub_08210E84.c"
+  ],
+  "Collection_RefreshSelection": [
+    "u32",
+    "src/fn/sub_08210EB4.c"
+  ],
+  "Collection_UpdateCountDigits": [
+    "s32",
+    "src/fn/sub_08210B50.c"
+  ],
+  "Collection_UpdateEntryVisibility": [
+    "s32",
+    "src/fn/sub_08210AD4.c"
+  ],
+  "Collection_UpdatePageIndicator": [
+    "u32",
+    "src/fn/sub_08210BEC.c"
+  ],
+  "Collection_UpdateSelectedEntryText": [
+    "u32",
+    "src/fn/sub_08210CB0.c"
+  ],
+  "ColliderSpritePool_Update": [
+    "s32",
+    "src/fn/sub_082327E0.c"
+  ],
+  "ColliderSprite_Destroy": [
+    "s32",
+    "src/fn/sub_082323DC.c"
+  ],
+  "Collision_ProcessGroups": [
+    "s32",
+    "src/fn/sub_0811B5F0.c"
+  ],
+  "ColorFade_QueueCommand": [
+    "s32",
+    "src/color_fade_controller.c"
+  ],
+  "ColorPulse_FinishRedFade": [
+    "s32",
+    "src/fn/sub_080F1F08.c"
+  ],
+  "CombatActor_UpdateDefeatEffect": [
+    "u32",
+    "src/fn/sub_08209A38.c"
+  ],
+  "ContactActorPool_Start": [
+    "s32",
+    "src/fn/sub_08043D2C.c"
+  ],
+  "ContactActor_DestroySlot": [
+    "u32",
+    "src/fn/sub_08042B04.c"
+  ],
+  "ContactActor_InitializeSlot": [
+    "u32",
+    "src/fn/sub_08042984.c"
+  ],
+  "ContactSequencePool_BeginAllDeaths": [
+    "s32",
+    "src/fn/sub_08046834.c"
+  ],
+  "ContactSequencePool_SpawnActor": [
+    "s32",
+    "src/fn/sub_080466E4.c"
+  ],
+  "Countdown_Destroy": [
+    "u32",
+    "src/fn/sub_0804D6D8.c"
+  ],
+  "Countdown_Tick": [
+    "s32",
+    "src/fn/sub_0804D620.c"
+  ],
+  "Crow_Destroy": [
+    "u32",
+    "src/fn/sub_080A13AC.c"
+  ],
+  "Crow_InitPlayerTarget": [
+    "u32",
+    "src/fn/sub_080A1390.c"
+  ],
+  "Crow_TryActivatePlayerProximityResponse": [
+    "s32",
+    "src/fn/sub_080A0894.c"
+  ],
+  "Crow_Update": [
+    "u32",
+    "src/fn/sub_080A1358.c"
+  ],
+  "Crow_UpdatePostAction": [
+    "u32",
+    "src/fn/sub_080A0C10.c"
+  ],
+  "DamageNumberDisplay_Show": [
+    "s32",
+    "src/fn/sub_080472A4.c"
+  ],
+  "DarkLoan_OnDestroy": [
+    "s32",
+    "src/fn/sub_081BD2D4.c"
+  ],
+  "DarkLoan_OnUpdate": [
+    "s32",
+    "src/fn/sub_081BD2C0.c"
+  ],
+  "DirectionalActor_TryBeginState": [
+    "s32",
+    "src/fn/sub_08184FE8.c"
+  ],
+  "DirectionalProjectile_DestroyPool": [
+    "u32",
+    "src/fn/sub_081280E4.c"
+  ],
+  "DisplayAnimation_ClearFlags": [
+    "s32",
+    "src/fn/sub_080426F8.c"
+  ],
+  "DisplayAnimation_Destroy": [
+    "s32",
+    "src/fn/sub_08042558.c"
+  ],
+  "DisplayAnimation_InitializeKeyframes": [
+    "s32",
+    "src/fn/sub_08042610.c"
+  ],
+  "DisplayAnimation_InitializeSequence": [
+    "s32",
+    "src/fn/sub_08042588.c"
+  ],
+  "DisplayAnimation_SelectPaletteBank": [
+    "s32",
+    "src/fn/sub_08042798.c"
+  ],
+  "DisplayAnimation_SetEntry": [
+    "s32",
+    "src/fn/sub_08042320.c"
+  ],
+  "DisplayAnimation_SetFlags": [
+    "s32",
+    "src/fn/sub_080426D4.c"
+  ],
+  "DisplayAnimation_SetPalette": [
+    "s32",
+    "src/fn/sub_0804275C.c"
+  ],
+  "DisplayAnimation_SetPosition": [
+    "s32",
+    "src/fn/sub_080426B0.c"
+  ],
+  "DisplayAnimation_SetPriority": [
+    "s32",
+    "src/fn/sub_08042738.c"
+  ],
+  "DisplayAnimation_UpdatePlayback": [
+    "s32",
+    "src/fn/sub_080423C8.c"
+  ],
+  "Dog_FinishFrame": [
+    "s32",
+    "src/fn/sub_080E41D4.c"
+  ],
+  "Dog_OnAuxiliaryUpdate": [
+    "s32",
+    "src/fn/sub_080E572C.c"
+  ],
+  "Dog_PrepareFrame": [
+    "s32",
+    "src/fn/sub_080E41BC.c"
+  ],
+  "Dog_ReleaseResources": [
+    "s32",
+    "src/fn/sub_080E5738.c"
+  ],
+  "Dog_ResolvePendingObject": [
+    "s32",
+    "src/fn/sub_080DF2E0.c"
+  ],
+  "DragonPuppy_OnTaskDestroy": [
+    "s32",
+    "src/fn/sub_0820B7D4.c"
+  ],
+  "DragonPuppy_UpdateAttackRecovery": [
+    "u32",
+    "src/fn/sub_0820B258.c"
+  ],
+  "DragonPuppy_UpdateAttackTiming": [
+    "u32",
+    "src/fn/sub_0820B174.c"
+  ],
+  "DragonPuppy_UpdateAttackWindup": [
+    "u32",
+    "src/fn/sub_0820B2AC.c"
+  ],
+  "DragonPuppy_UpdateCombat": [
+    "s32",
+    "src/fn/sub_0820B3E0.c"
+  ],
+  "Eeprom_SetCapacity": [
+    "u32",
+    "src/fn/sub_082485EC.c"
+  ],
+  "EffectGroup_FadeFirstActive": [
+    "s32",
+    "src/fn/sub_082314C4.c"
+  ],
+  "EffectGroup_Reset": [
+    "s32",
+    "src/fn/sub_08231568.c"
+  ],
+  "EffectGroup_SpawnPart": [
+    "s32",
+    "src/fn/sub_08231500.c"
+  ],
+  "EffectGroup_Unlink": [
+    "s32",
+    "src/fn/sub_08231480.c"
+  ],
+  "EffectManager_SpawnParticles": [
+    "s32",
+    "src/homing_effect.c"
+  ],
+  "EffectManager_SpawnParticlesAt": [
+    "s32",
+    "src/homing_effect.c"
+  ],
+  "EffectPool_Destroy": [
+    "s32",
+    "src/fn/sub_0813AD08.c"
+  ],
+  "EffectPool_UpdateActive": [
+    "s32",
+    "src/fn/sub_08126C3C.c"
+  ],
+  "EffectPool_UpdateEntries": [
+    "s32",
+    "src/fn/sub_08115104.c"
+  ],
+  "EffectPool_UpdateSlots": [
+    "s32",
+    "src/fn/sub_0812A418.c"
+  ],
+  "EffectQuad_UpdateEntries": [
+    "s32",
+    "src/fn/sub_08232E6C.c"
+  ],
+  "Effect_LinkToList": [
+    "s32",
+    "src/fn/sub_082143CC.c"
+  ],
+  "EnemyD459_Destroy": [
+    "s32",
+    "src/fn/sub_08205390.c"
+  ],
+  "EnemyD459_Update": [
+    "s32",
+    "src/fn/sub_08204F40.c"
+  ],
+  "EnemyF426_Destroy": [
+    "s32",
+    "src/fn/sub_08204224.c"
+  ],
+  "EnemyF426_UpdateDamageState": [
+    "u32",
+    "src/fn/sub_08203DF4.c"
+  ],
+  "EnemyF426_UpdateDeath": [
+    "s32",
+    "src/fn/sub_08203D6C.c"
+  ],
+  "EnemyParticle_DestroyPool": [
+    "u32",
+    "src/fn/sub_0820D5AC.c"
+  ],
+  "EnemyParticle_Emit": [
+    "s32",
+    "src/fn/sub_0820D684.c"
+  ],
+  "EnemyParticle_UpdateLifetime": [
+    "u32",
+    "src/fn/sub_0820D23C.c"
+  ],
+  "EnemyParticle_UpdatePool": [
+    "s32",
+    "src/fn/sub_0820D2C4.c"
+  ],
+  "ExplosionEffect_Destroy": [
+    "u32",
+    "src/fn/sub_08233248.c"
+  ],
+  "ExplosionEffect_Update": [
+    "s32",
+    "src/fn/sub_082331E4.c"
+  ],
+  "Explosion_Destroy": [
+    "u32",
+    "src/fn/sub_081DAFCC.c"
+  ],
+  "Explosion_Update": [
+    "s32",
+    "src/fn/sub_081DAF50.c"
+  ],
+  "FadingParticleGroup_Spawn": [
+    "s32",
+    "src/fn/sub_08015F60.c"
+  ],
+  "FadingParticleGroup_Update": [
+    "int",
+    "src/fn/sub_08016118.c"
+  ],
+  "FadingParticleManager_Destroy": [
+    "u32",
+    "src/fn/sub_0801636C.c"
+  ],
+  "FadingParticleManager_Update": [
+    "u32",
+    "src/fn/sub_08016334.c"
+  ],
+  "FanCannonManager_Destroy": [
+    "u32",
+    "src/fn/sub_0820A364.c"
+  ],
+  "FanCannonManager_DestroySlot": [
+    "u32",
+    "src/fn/sub_082094D4.c"
+  ],
+  "FanCannonManager_Update": [
+    "u32",
+    "src/fn/sub_0820A2C8.c"
+  ],
+  "FanCannon_Activate": [
+    "u32",
+    "src/fn/sub_0820958C.c"
+  ],
+  "FanCannon_ToggleActiveState": [
+    "u32",
+    "src/fn/sub_0820955C.c"
+  ],
+  "FanCannon_Update": [
+    "s32",
+    "src/fn/sub_08209AC4.c"
+  ],
+  "FanCannon_UpdateActive": [
+    "u32",
+    "src/fn/sub_08209704.c"
+  ],
+  "FanCannon_UpdateInactive": [
+    "u32",
+    "src/fn/sub_082096E8.c"
+  ],
+  "FeatherEffectPool_DestroyTask": [
+    "u32",
+    "src/fn/sub_0812975C.c"
+  ],
+  "FeatherEffectPool_UpdateTask": [
+    "u32",
+    "src/fn/sub_081296D0.c"
+  ],
+  "FloatingEffectManager_Destroy": [
+    "u32",
+    "src/fn/sub_08016EFC.c"
+  ],
+  "FloatingEffectManager_Update": [
+    "int",
+    "src/fn/sub_08016EA8.c"
+  ],
+  "FloatingItemEffect_Spawn": [
+    "s32",
+    "src/fn/sub_08017044.c"
+  ],
+  "FloorSwitch_OnManagerDestroy": [
+    "u32",
+    "src/fn/sub_081009B0.c"
+  ],
+  "FollowingSpriteEffect_DestroyManager": [
+    "u32",
+    "src/fn/sub_0813A228.c"
+  ],
+  "ForgingBook_InitSprites": [
+    "u32",
+    "src/fn/sub_082124D8.c"
+  ],
+  "ForgingBook_OnTaskDestroy": [
+    "u32",
+    "src/fn/sub_08212D64.c"
+  ],
+  "ForgingBook_RefreshCategory": [
+    "s32",
+    "src/fn/sub_08212324.c"
+  ],
+  "ForgingBook_RefreshCategoryPreview": [
+    "s32",
+    "src/fn/sub_08211DE4.c"
+  ],
+  "ForgingBook_RefreshEntryDescription": [
+    "u32",
+    "src/fn/sub_082132E8.c"
+  ],
+  "ForgingBook_RefreshEntrySprites": [
+    "u32",
+    "src/fn/sub_08211AC4.c"
+  ],
+  "ForgingBook_RefreshSelectedEntryText": [
+    "u32",
+    "src/fn/sub_08212170.c"
+  ],
+  "ForgingBook_RefreshSelection": [
+    "u32",
+    "src/fn/sub_082123C4.c"
+  ],
+  "ForgingBook_UpdateCategoryCountDigits": [
+    "u32",
+    "src/fn/sub_08211C78.c"
+  ],
+  "ForgingBook_UpdateSelectionCursor": [
+    "s32",
+    "src/fn/sub_08211D94.c"
+  ],
+  "FragmentEffect_DestroyManager": [
+    "u32",
+    "src/fn/sub_0812CD70.c"
+  ],
+  "FragmentEffect_UpdateManager": [
+    "u32",
+    "src/fn/sub_0812CD10.c"
+  ],
+  "FragmentManager_Destroy": [
+    "u32",
+    "src/fn/sub_08015074.c"
+  ],
+  "FragmentManager_Update": [
+    "u32",
+    "src/fn/sub_08015040.c"
+  ],
+  "FragmentProjectilePool_Cleanup": [
+    "u32",
+    "src/fn/sub_0812B27C.c"
+  ],
+  "FragmentSpritePool_DestroyTask": [
+    "u32",
+    "src/fn/sub_0812D4CC.c"
+  ],
+  "FragmentSpritePool_UpdateTask": [
+    "u32",
+    "src/fn/sub_0812D46C.c"
+  ],
+  "GameOver_OnDestroy": [
+    "u32",
+    "src/fn/sub_081636C0.c"
+  ],
+  "GameOver_OnUpdate": [
+    "s32",
+    "src/fn/sub_081636A0.c"
+  ],
+  "GameRecords_UpdateMinimum": [
+    "s32",
+    "src/fn/sub_0811D5A8.c"
+  ],
+  "GameState_AddUnlock": [
+    "u32",
+    "src/fn/sub_0822E668.c"
+  ],
+  "GameState_InsertUniqueListEntry": [
+    "s32",
+    "src/fn/sub_0822EA14.c"
+  ],
+  "GameState_SetChallengeCompletionFlag": [
+    "u32",
+    "src/fn/sub_0811DB24.c"
+  ],
+  "Ghost_Destroy": [
+    "u32",
+    "src/fn/sub_08099AAC.c"
+  ],
+  "Ghost_OnActorUpdate": [
+    "u32",
+    "src/fn/sub_08099A90.c"
+  ],
+  "Ghost_OnBehaviorUpdate": [
+    "u32",
+    "src/fn/sub_08099A58.c"
+  ],
+  "Ghoul_Destroy": [
+    "u32",
+    "src/fn/sub_0808D1CC.c"
+  ],
+  "Ghoul_OnMessage": [
+    "u32",
+    "src/fn/sub_0808D1C0.c"
+  ],
+  "Ghoul_ReactToContact": [
+    "u8",
+    "src/fn/sub_0808B3EC.c"
+  ],
+  "Ghoul_ResumePendingRoute": [
+    "s32",
+    "src/fn/sub_0808CC48.c"
+  ],
+  "Ghoul_Update": [
+    "s32",
+    "src/fn/sub_0808D16C.c"
+  ],
+  "Ghoul_UpdateCooldown": [
+    "u32",
+    "src/fn/sub_0808CE44.c"
+  ],
+  "Glove_DispatchCommands": [
+    "s32",
+    "src/fn/sub_08119B80.c"
+  ],
+  "Glove_UpdateTask": [
+    "u32",
+    "src/fn/sub_0811A604.c"
+  ],
+  "Golem_OnDestroy": [
+    "s32",
+    "src/fn/sub_080CFC08.c"
+  ],
+  "Golem_OnSharedActorUpdate": [
+    "s32",
+    "src/fn/sub_080CFBFC.c"
+  ],
+  "Golem_TickFacingQuadrant": [
+    "s32",
+    "src/golem_3.c"
+  ],
+  "Golem_UpdateEffectsAndContacts": [
+    "s32",
+    "src/golem_3.c"
+  ],
+  "GroundEffect_Destroy": [
+    "u32",
+    "src/fn/sub_0803F7D8.c"
+  ],
+  "GroundEffect_DestroyManager": [
+    "u32",
+    "src/fn/sub_0803F6B0.c"
+  ],
+  "GroundEffect_Initialize": [
+    "s32",
+    "src/fn/sub_0803F730.c"
+  ],
+  "GroundEffect_UpdateManager": [
+    "u32",
+    "src/fn/sub_0803F690.c"
+  ],
+  "GrowthHazard_UpdateManager": [
+    "s32",
+    "src/fn/sub_081B7C98.c"
+  ],
+  "HashTable_Init": [
+    "s32",
+    "src/fn/sub_082223CC.c"
+  ],
+  "HashTable_InsertNode": [
+    "s32",
+    "src/fn/sub_0822241C.c"
+  ],
+  "HashTable_RemoveKey": [
+    "s32",
+    "src/fn/sub_08222464.c"
+  ],
+  "HealthBurstEffect_OnUpdate": [
+    "u32",
+    "src/fn/sub_08235964.c"
+  ],
+  "HealthRestoreEffect_OnDestroy": [
+    "s32",
+    "src/fn/sub_08234EF4.c"
+  ],
+  "HealthRestoreEffect_OnUpdate": [
+    "u32",
+    "src/fn/sub_08234ECC.c"
+  ],
+  "HomingProjectile_DestroyManager": [
+    "u32",
+    "src/fn/sub_081FFD78.c"
+  ],
+  "HomingProjectile_Spawn": [
+    "s32",
+    "src/fn/sub_081FFE94.c"
+  ],
+  "HomingProjectile_UpdateManager": [
+    "s32",
+    "src/fn/sub_081FFAB8.c"
+  ],
+  "Hresvelgr_ApplyContactDamage": [
+    "s32",
+    "src/fn/sub_081A1EFC.c"
+  ],
+  "Hresvelgr_BeginDamageReaction": [
+    "int",
+    "src/fn/sub_0819C29C.c"
+  ],
+  "Hresvelgr_Destroy": [
+    "s32",
+    "src/fn/sub_081A2C3C.c"
+  ],
+  "Hresvelgr_DestroyShotPool": [
+    "s32",
+    "src/fn/sub_081A3468.c"
+  ],
+  "Hresvelgr_InitializeProjectile": [
+    "u32",
+    "src/fn/sub_081A4984.c"
+  ],
+  "Hresvelgr_UpdateShots": [
+    "s32",
+    "src/fn/sub_081A3430.c"
+  ],
+  "Hud_BeginSavedBlend": [
+    "s32",
+    "src/fn/sub_08176EA0.c"
+  ],
+  "Hud_Destroy": [
+    "s32",
+    "src/fn/sub_081788E8.c"
+  ],
+  "Hud_RefreshPlayerBinding": [
+    "s32",
+    "src/fn/sub_081788A8.c"
+  ],
+  "Hud_UpdateWithCallback": [
+    "s32",
+    "src/fn/sub_08178B98.c"
+  ],
+  "InterruptsAndVideo_OnGraphicsUpdateTask": [
+    "u32",
+    "src/fn/sub_0821425C.c"
+  ],
+  "InterruptsAndVideo_OnVideoUploadTask": [
+    "u32",
+    "src/fn/sub_082141C0.c"
+  ],
+  "InventoryPanel_UpdateSelectedEquipment": [
+    "s32",
+    "src/fn/sub_08166F84.c"
+  ],
+  "InventoryPanel_UpdateSelectedUnlock": [
+    "s32",
+    "src/fn/sub_08166ED4.c"
+  ],
+  "Inventory_AddItem": [
+    "u32",
+    "src/fn/sub_0822CEE8.c"
+  ],
+  "Inventory_RemoveItem": [
+    "s32",
+    "src/fn/sub_0822CF94.c"
+  ],
+  "Inventory_TryAddEquipmentEntry": [
+    "u32",
+    "src/fn/sub_0822D904.c"
+  ],
+  "Ivy_Destroy": [
+    "u32",
+    "src/fn/sub_080F0B8C.c"
+  ],
+  "Ivy_InitColorTransition": [
+    "s32",
+    "src/fn/sub_080F1C08.c"
+  ],
+  "Ivy_SetAuxiliaryColliderFlag": [
+    "s32",
+    "src/fn/sub_080EFC2C.c"
+  ],
+  "Ivy_Update": [
+    "s32",
+    "src/fn/sub_080F0B48.c"
+  ],
+  "Ivy_UpdateColliderPosition": [
+    "s32",
+    "src/fn/sub_080EFC40.c"
+  ],
+  "Ivy_UpdateInteraction": [
+    "s32",
+    "src/fn/sub_080F0B80.c"
+  ],
+  "Ivy_WaitForColorRelease": [
+    "s32",
+    "src/fn/sub_080F1FBC.c"
+  ],
+  "KeyframeActor_InitBodyFromScript": [
+    "u32",
+    "src/fn/sub_0823B0D4.c"
+  ],
+  "LinkConnectionMenu_OnDestroy": [
+    "s32",
+    "src/fn/sub_081099E4.c"
+  ],
+  "LinkHandshake_OnDestroy": [
+    "s32",
+    "src/fn/sub_08108EA4.c"
+  ],
+  "LinkLobbyPanel_OnTaskDestroy": [
+    "s32",
+    "src/fn/sub_0810F63C.c"
+  ],
+  "LinkLobbyPanel_OnTaskUpdate": [
+    "s32",
+    "src/fn/sub_0810F604.c"
+  ],
+  "LinkMenu_ExchangeChoices": [
+    "s32",
+    "src/fn/sub_0810A5C0.c"
+  ],
+  "LinkMenu_ExchangePayload": [
+    "s32",
+    "src/fn/sub_0810A8D8.c"
+  ],
+  "LinkMenu_ShowChoiceMessage": [
+    "s32",
+    "src/fn/sub_0810A698.c"
+  ],
+  "LinkMenu_ShowReadyMessage": [
+    "s32",
+    "src/fn/sub_0810A7E8.c"
+  ],
+  "LinkMenu_UpdateSelection": [
+    "s32",
+    "src/fn/sub_0810A448.c"
+  ],
+  "LinkMenu_WaitForReadyPeers": [
+    "s32",
+    "src/fn/sub_08109F1C.c"
+  ],
+  "LinkMenu_WaitSelectionMode": [
+    "s32",
+    "src/fn/sub_0810A540.c"
+  ],
+  "LinkSelection_ExchangeParticipantInput": [
+    "s32",
+    "src/fn/sub_0810AD50.c"
+  ],
+  "LinkSelection_WaitForEmptySlots": [
+    "s32",
+    "src/fn/sub_0810A9D0.c"
+  ],
+  "LinkSelection_WaitForInputCompletion": [
+    "s32",
+    "src/fn/sub_0810AFB0.c"
+  ],
+  "LinkSelection_WaitForParticipantChoices": [
+    "s32",
+    "src/fn/sub_0810B238.c"
+  ],
+  "LinkSelection_WaitForReadyParticipants": [
+    "s32",
+    "src/fn/sub_0810B120.c"
+  ],
+  "Lun_Destroy": [
+    "u32",
+    "src/fn/sub_0809DCE4.c"
+  ],
+  "Lun_OnPlayerTargetInit": [
+    "u32",
+    "src/fn/sub_0809DCC8.c"
+  ],
+  "Lun_OnTargetCheck": [
+    "u32",
+    "src/fn/sub_0809D3A4.c"
+  ],
+  "Lun_OnUpdate": [
+    "u32",
+    "src/fn/sub_0809DC90.c"
+  ],
+  "Lun_PlayResponseAndResetState": [
+    "s32",
+    "src/fn/sub_0809DBAC.c"
+  ],
+  "Lun_UpdateTerrainBounce": [
+    "u32",
+    "src/fn/sub_0809D568.c"
+  ],
+  "MenuDisplay_UpdateActionPrompt": [
+    "s32",
+    "src/fn/sub_08166B7C.c"
+  ],
+  "MessagePanel_Update": [
+    "s32",
+    "src/fn/sub_081099A4.c"
+  ],
+  "MessageWindow_Clear": [
+    "int",
+    "src/fn/sub_08030BF8.c"
+  ],
+  "MessageWindow_OnDestroy": [
+    "int",
+    "src/fn/sub_08031964.c"
+  ],
+  "MessageWindow_SetBounds": [
+    "int",
+    "src/fn/sub_08030F20.c"
+  ],
+  "MessageWindow_SetDisplayMode": [
+    "int",
+    "src/fn/sub_08030B78.c"
+  ],
+  "MessageWindow_SetMessageTable": [
+    "int",
+    "src/fn/sub_08030C84.c"
+  ],
+  "MessageWindow_SetPalette": [
+    "int",
+    "src/fn/sub_080311B0.c"
+  ],
+  "MessageWindow_ShowMessage": [
+    "int",
+    "src/fn/sub_08030DBC.c"
+  ],
+  "Mimic_OnBehaviorComplete": [
+    "s32",
+    "src/fn/sub_080E848C.c"
+  ],
+  "Mimic_OnUpdate": [
+    "s32",
+    "src/fn/sub_080E87AC.c"
+  ],
+  "Mimic_ReleaseResources": [
+    "s32",
+    "src/fn/sub_080E87B8.c"
+  ],
+  "Mimic_StartHitReaction": [
+    "u8",
+    "src/fn/sub_080E85A0.c"
+  ],
+  "Mimic_UpdateBehavior": [
+    "s32",
+    "src/fn/sub_080E8778.c"
+  ],
+  "Mimic_UpdateReactionState": [
+    "s32",
+    "src/fn/sub_080E70C0.c"
+  ],
+  "ModifierAction_ActivateCost": [
+    "s32",
+    "src/fn/sub_0811F4DC.c"
+  ],
+  "ModifierAction_SpawnBurst": [
+    "s32",
+    "src/fn/sub_0811F918.c"
+  ],
+  "ModifierMenu_CommitFirstSource": [
+    "s32",
+    "src/modifier_selection_and_stat_previews.c"
+  ],
+  "ModifierMenu_CommitFourthSource": [
+    "s32",
+    "src/modifier_selection_and_stat_previews.c"
+  ],
+  "ModifierMenu_CommitSecondSource": [
+    "s32",
+    "src/modifier_selection_and_stat_previews.c"
+  ],
+  "ModifierMenu_CommitSecondarySource": [
+    "s32",
+    "src/modifier_selection_and_stat_previews.c"
+  ],
+  "ModifierMenu_CommitThirdSource": [
+    "s32",
+    "src/modifier_selection_and_stat_previews.c"
+  ],
+  "ModifierMenu_DestroyDisplayObjects": [
+    "u32",
+    "src/fn/sub_08040A48.c"
+  ],
+  "ModifierMenu_DestroyTask": [
+    "u32",
+    "src/fn/sub_08042044.c"
+  ],
+  "ModifierMenu_InitializeGraphics": [
+    "s32",
+    "src/fn/sub_080408A4.c"
+  ],
+  "ModifierMenu_LoadBackground": [
+    "u32",
+    "src/modifier_selection_and_stat_previews.c"
+  ],
+  "ModifierMenu_UpdateTask": [
+    "s32",
+    "src/fn/sub_08041F3C.c"
+  ],
+  "Modifier_EvaluateThirdSourceModeOne": [
+    "s32",
+    "src/fn/sub_0811FA10.c"
+  ],
+  "Modifier_EvaluateThirdSourceModeTwo": [
+    "s32",
+    "src/fn/sub_0811FA24.c"
+  ],
+  "Modifier_OnTableTaskDestroy": [
+    "u32",
+    "src/fn/sub_0811DEE0.c"
+  ],
+  "Modifier_UpdateIdleDrain": [
+    "u32",
+    "src/fn/sub_0811ECF0.c"
+  ],
+  "MonsterBook_InitWidgets": [
+    "u32",
+    "src/fn/sub_081D5908.c"
+  ],
+  "MonsterBook_SetupPageBackgrounds": [
+    "u32",
+    "src/fn/sub_081D5C08.c"
+  ],
+  "MotionActor_Destroy": [
+    "s32",
+    "src/fn/sub_0811A62C.c"
+  ],
+  "MotionPool_Spawn": [
+    "s32",
+    "src/fn/sub_08045778.c"
+  ],
+  "MotionTrack_Update": [
+    "s32",
+    "src/fn/sub_081B95E4.c"
+  ],
+  "MovingGlyph_DestroyTask": [
+    "u32",
+    "src/fn/sub_082374E4.c"
+  ],
+  "MovingGlyph_UpdateTask": [
+    "u32",
+    "src/fn/sub_082374D4.c"
+  ],
+  "Mummy_OnInteractionUpdate": [
+    "s32",
+    "src/fn/sub_080DCC80.c"
+  ],
+  "Mummy_OnReleaseResources": [
+    "s32",
+    "src/fn/sub_080DCC8C.c"
+  ],
+  "Mummy_RequestStraightRoute": [
+    "u8",
+    "src/fn/sub_080D6FDC.c"
+  ],
+  "NamedObject_UpdatePool": [
+    "u32",
+    "src/fn/sub_08103850.c"
+  ],
+  "NativeEffect_CreateFromProfile": [
+    "s32",
+    "src/fn/sub_08114928.c"
+  ],
+  "NativeEffect_DestroyManager": [
+    "s32",
+    "src/fn/sub_081143B8.c"
+  ],
+  "NativeParticle_CreateWithFlag": [
+    "u32",
+    "src/fn/sub_081150C4.c"
+  ],
+  "NativeParticle_DestroyManager": [
+    "s32",
+    "src/fn/sub_08115190.c"
+  ],
+  "NumericDisplay_InitializeWidgets": [
+    "s32",
+    "src/fn/sub_08179550.c"
+  ],
+  "Octopus_Destroy": [
+    "u32",
+    "src/fn/sub_080EC364.c"
+  ],
+  "Octopus_SetAnimationRefreshFlag": [
+    "s32",
+    "src/fn/sub_080EB13C.c"
+  ],
+  "Octopus_UpdateBodyColliderPosition": [
+    "s32",
+    "src/fn/sub_080EB150.c"
+  ],
+  "Octopus_UpdateInteraction": [
+    "s32",
+    "src/fn/sub_080EC358.c"
+  ],
+  "Ooze_BeginAttack": [
+    "s32",
+    "src/fn/sub_08205B70.c"
+  ],
+  "Ooze_Destroy": [
+    "s32",
+    "src/fn/sub_0820608C.c"
+  ],
+  "Ooze_UpdateAttackDelay": [
+    "s32",
+    "src/fn/sub_08205AD0.c"
+  ],
+  "OrangeSpine_OnTaskDestroy": [
+    "s32",
+    "src/fn/sub_0820F824.c"
+  ],
+  "OrangeSpine_TryFireAtPlayer": [
+    "u32",
+    "src/fn/sub_0820F1A0.c"
+  ],
+  "OrangeSpine_UpdateDamageState": [
+    "s32",
+    "src/fn/sub_0820F378.c"
+  ],
+  "OrangeSpine_UpdateDefeatEffect": [
+    "u32",
+    "src/fn/sub_0820F2EC.c"
+  ],
+  "OrangeSpine_UpdateRecoveryDelay": [
+    "u32",
+    "src/fn/sub_0820F298.c"
+  ],
+  "OrbitEffect_DestroyManager": [
+    "u32",
+    "src/fn/sub_081FE644.c"
+  ],
+  "OrbitEffect_UpdateManager": [
+    "s32",
+    "src/fn/sub_081FE2C4.c"
+  ],
+  "PairCallbackPool_Update": [
+    "s32",
+    "src/fn/sub_0813A1E0.c"
+  ],
+  "PairSlotPool_Update": [
+    "s32",
+    "src/fn/sub_08125A94.c"
+  ],
+  "PairedSceneActor_ApplyToSelectedHalves": [
+    "s32",
+    "src/fn/sub_081B6244.c"
+  ],
+  "PalFade_Update": [
+    "u32",
+    "src/fn/sub_0811D6C8.c"
+  ],
+  "PaletteCycle_Update": [
+    "u32",
+    "src/fn/sub_080185B8.c"
+  ],
+  "PaletteCycle_UpdateEntry": [
+    "u32",
+    "src/fn/sub_08018454.c"
+  ],
+  "PaletteFade_OnTaskDestroy": [
+    "u32",
+    "src/fn/sub_081113EC.c"
+  ],
+  "PaletteFade_OnTaskUpdate": [
+    "u32",
+    "src/fn/sub_081113D0.c"
+  ],
+  "PaletteFrames_Destroy": [
+    "u32",
+    "src/fn/sub_0801958C.c"
+  ],
+  "PaletteFrames_Update": [
+    "int",
+    "src/fn/sub_08019534.c"
+  ],
+  "PaletteLevels_Configure": [
+    "int",
+    "src/palette_level_transitions.c"
+  ],
+  "PaletteTransition_StartDisplay": [
+    "s32",
+    "src/fn/sub_081D48D8.c"
+  ],
+  "Palette_CacheObjectBank": [
+    "u32",
+    "src/fn/sub_08217344.c"
+  ],
+  "Palette_GetStateBlendIndices": [
+    "s32",
+    "src/fn/sub_08227950.c"
+  ],
+  "PanelKeyframeSprite_Create": [
+    "s32",
+    "src/fn/sub_08112D6C.c"
+  ],
+  "PanelSprite_Create": [
+    "s32",
+    "src/fn/sub_08112CC8.c"
+  ],
+  "ParticleBurstEffect_DestroyManager": [
+    "s32",
+    "src/fn/sub_08139BA0.c"
+  ],
+  "ParticleBurst_Destroy": [
+    "u32",
+    "src/fn/sub_082370E8.c"
+  ],
+  "ParticleBurst_Update": [
+    "u32",
+    "src/fn/sub_082370AC.c"
+  ],
+  "ParticleEffectPool_DestroyTask": [
+    "u32",
+    "src/fn/sub_0812D960.c"
+  ],
+  "ParticleEffectPool_Update": [
+    "u32",
+    "src/fn/sub_0812D8EC.c"
+  ],
+  "ParticleEffect_Destroy": [
+    "u32",
+    "src/fn/sub_08236A40.c"
+  ],
+  "ParticleEffect_Update": [
+    "u32",
+    "src/fn/sub_082369D8.c"
+  ],
+  "ParticleManager_Kill": [
+    "u32",
+    "src/fn/sub_0801450C.c"
+  ],
+  "ParticleManager_Update": [
+    "int",
+    "src/fn/sub_08014498.c"
+  ],
+  "ParticlePool_OnDestroy": [
+    "s32",
+    "src/fn/sub_08163BE0.c"
+  ],
+  "ParticlePool_OnUpdate": [
+    "s32",
+    "src/fn/sub_08163BD4.c"
+  ],
+  "Path_GetPointPositionById": [
+    "s32",
+    "src/fn/sub_0821E7EC.c"
+  ],
+  "Path_SnapToRandomFarPoint": [
+    "s32",
+    "src/fn/sub_0821EDE0.c"
+  ],
+  "PinkSpine_OnTaskDestroy": [
+    "s32",
+    "src/fn/sub_08210648.c"
+  ],
+  "PinkSpine_UpdateDamageAnimation": [
+    "s32",
+    "src/fn/sub_08210398.c"
+  ],
+  "PlayerAttackEffect_Destroy": [
+    "s32",
+    "src/fn/sub_08162598.c"
+  ],
+  "PlayerBarrier_Destroy": [
+    "s32",
+    "src/fn/sub_08162A30.c"
+  ],
+  "PlayerBarrier_Update": [
+    "s32",
+    "src/fn/sub_081627A4.c"
+  ],
+  "PlayerBurst_Destroy": [
+    "s32",
+    "src/fn/sub_0815FFB8.c"
+  ],
+  "PlayerBurst_Update": [
+    "s32",
+    "src/fn/sub_0815FF98.c"
+  ],
+  "PlayerClone_DestroyPool": [
+    "u32",
+    "src/fn/sub_08201024.c"
+  ],
+  "PlayerClone_UpdateBehavior": [
+    "s32",
+    "src/fn/sub_082003BC.c"
+  ],
+  "PlayerClone_UpdatePool": [
+    "s32",
+    "src/fn/sub_08200C94.c"
+  ],
+  "PlayerContact_ApplyResponse": [
+    "s32",
+    "src/fn/sub_0815E1F0.c"
+  ],
+  "PlayerContact_ApplySyntheticContact": [
+    "s32",
+    "src/fn/sub_0815E710.c"
+  ],
+  "PlayerCue_Motion11": [
+    "s32",
+    "src/fn/sub_0815C3B8.c"
+  ],
+  "PlayerCue_StateMotion": [
+    "u32",
+    "src/fn/sub_0815C4FC.c"
+  ],
+  "PlayerParticleCloud_Destroy": [
+    "u32",
+    "src/fn/sub_081D3374.c"
+  ],
+  "Player_ApplyContact": [
+    "u32",
+    "src/fn/sub_08243090.c"
+  ],
+  "Player_ApplyInterpolatedMovement": [
+    "s32",
+    "src/fn/sub_08159D00.c"
+  ],
+  "Player_ApplyPositionRequest": [
+    "s32",
+    "src/fn/sub_08159A90.c"
+  ],
+  "Player_BeginInterpolatedMovement": [
+    "s32",
+    "src/fn/sub_08159C0C.c"
+  ],
+  "Player_BeginPositionRequest": [
+    "s32",
+    "src/fn/sub_08159978.c"
+  ],
+  "Player_ConsumeStateEntry": [
+    "u32",
+    "src/fn/sub_0813B01C.c"
+  ],
+  "Player_Destroy": [
+    "s32",
+    "src/fn/sub_0815F224.c"
+  ],
+  "Player_EndState25": [
+    "s32",
+    "src/fn/sub_08159DF8.c"
+  ],
+  "Player_EnterStateEleven": [
+    "s32",
+    "src/fn/sub_08158FC0.c"
+  ],
+  "Player_EnterStateTen": [
+    "s32",
+    "src/fn/sub_08158FE8.c"
+  ],
+  "Player_GetTargetFlag10Bonus": [
+    "s32",
+    "src/player_3.c"
+  ],
+  "Player_GetTargetFlag11Bonus": [
+    "s32",
+    "src/player_3.c"
+  ],
+  "Player_GetTargetFlag7Bonus": [
+    "s32",
+    "src/player_3.c"
+  ],
+  "Player_GetTargetFlag8Bonus": [
+    "s32",
+    "src/player_3.c"
+  ],
+  "Player_GetTargetFlag9Bonus": [
+    "s32",
+    "src/player_3.c"
+  ],
+  "Player_InitActionMode": [
+    "s32",
+    "src/fn/sub_0813FC38.c"
+  ],
+  "Player_InitBodyFromScript": [
+    "u32",
+    "src/fn/sub_0813FFE4.c"
+  ],
+  "Player_OnDestroy": [
+    "s32",
+    "src/fn/sub_082439EC.c"
+  ],
+  "Player_OnWeaponHitApplyCloud": [
+    "s32",
+    "src/player_3.c"
+  ],
+  "Player_OnWeaponHitApplyEarth": [
+    "s32",
+    "src/player_3.c"
+  ],
+  "Player_OnWeaponHitApplyFlame": [
+    "s32",
+    "src/player_3.c"
+  ],
+  "Player_OnWeaponHitApplyFrost": [
+    "s32",
+    "src/player_3.c"
+  ],
+  "Player_OnWeaponHitRollEffect1000": [
+    "s32",
+    "src/player_3.c"
+  ],
+  "Player_OnWeaponHitRollEffect80000Low": [
+    "s32",
+    "src/player_3.c"
+  ],
+  "Player_ResetModePosition": [
+    "s32",
+    "src/fn/sub_08159EC0.c"
+  ],
+  "Player_ResetPositionState": [
+    "s32",
+    "src/fn/sub_08159E28.c"
+  ],
+  "Player_RollModifierBonus": [
+    "s32",
+    "src/player_3.c"
+  ],
+  "Player_SelectActionSequence": [
+    "s32",
+    "src/fn/sub_08156FE0.c"
+  ],
+  "Player_SetAnimation": [
+    "s32",
+    "src/fn/sub_0813AE18.c"
+  ],
+  "Player_SetAnimationIndex": [
+    "s32",
+    "src/fn/sub_08238280.c"
+  ],
+  "Player_SpawnSelectedAttackProjectile": [
+    "s32",
+    "src/fn/sub_0814DFDC.c"
+  ],
+  "Player_Update": [
+    "s32",
+    "src/fn/sub_0815F0D0.c"
+  ],
+  "Player_UpdateAttackFacing": [
+    "s32",
+    "src/fn/sub_0814A4B0.c"
+  ],
+  "Player_UpdateFacingFromInputHistory": [
+    "s32",
+    "src/fn/sub_0823D6CC.c"
+  ],
+  "Player_UpdateLinkCore": [
+    "s32",
+    "src/fn/sub_082438F4.c"
+  ],
+  "PoisonHand_Destroy": [
+    "s32",
+    "src/fn/sub_0820E718.c"
+  ],
+  "PoisonHand_Update": [
+    "s32",
+    "src/fn/sub_0820E2A4.c"
+  ],
+  "PoisonHand_UpdateDefeatBurst": [
+    "s32",
+    "src/fn/sub_0820E128.c"
+  ],
+  "PoisonHand_UpdateEmergence": [
+    "s32",
+    "src/fn/sub_0820DEE0.c"
+  ],
+  "PoisonHand_WaitForPlayerApproach": [
+    "u32",
+    "src/fn/sub_0820DE60.c"
+  ],
+  "PooledController_ActivateIdleSlots": [
+    "s32",
+    "src/fn/sub_081B7304.c"
+  ],
+  "PooledController_UpdateAll": [
+    "s32",
+    "src/fn/sub_081B6FA8.c"
+  ],
+  "PositionEffectDisplay_Destroy": [
+    "s32",
+    "src/fn/sub_081388F4.c"
+  ],
+  "PositionEffectDisplay_UpdateSources": [
+    "int",
+    "src/fn/sub_08138778.c"
+  ],
+  "PositionLinkedSprite_DestroyManager": [
+    "s32",
+    "src/fn/sub_0813A788.c"
+  ],
+  "PositionQueue_FlushPending": [
+    "s32",
+    "src/fn/sub_08220A58.c"
+  ],
+  "Presentation_Destroy": [
+    "s32",
+    "src/fn/sub_081E2D40.c"
+  ],
+  "Presentation_Update": [
+    "s32",
+    "src/fn/sub_081E2B50.c"
+  ],
+  "ProjectileEmitter_UpdateAttack": [
+    "u32",
+    "src/fn/sub_08210180.c"
+  ],
+  "ProjectileEmitter_WaitForPlayerApproach": [
+    "u32",
+    "src/fn/sub_08210100.c"
+  ],
+  "ProjectilePool_Destroy": [
+    "u32",
+    "src/fn/sub_08202A4C.c"
+  ],
+  "ProjectilePool_Update": [
+    "s32",
+    "src/fn/sub_08202730.c"
+  ],
+  "Projectile_SpawnAtPosition": [
+    "s32",
+    "src/fn/sub_081FD01C.c"
+  ],
+  "Projectile_SpawnFromConfig": [
+    "s32",
+    "src/fn/sub_08202B30.c"
+  ],
+  "Projectile_SpawnImpactPair": [
+    "s32",
+    "src/fn/sub_081D9D3C.c"
+  ],
+  "Projectile_UpdateAnimation": [
+    "s32",
+    "src/fn/sub_081D9B6C.c"
+  ],
+  "Projectile_UpdateAnimationTail": [
+    "u32",
+    "src/fn/sub_081D9CB8.c"
+  ],
+  "Projectile_UpdateResetDelay": [
+    "s32",
+    "src/fn/sub_081D9D14.c"
+  ],
+  "Projectile_UpdateSecondaryExpiry": [
+    "u32",
+    "src/fn/sub_081D929C.c"
+  ],
+  "Projectile_UpdateTimedRemoval": [
+    "u32",
+    "src/fn/sub_081D8FAC.c"
+  ],
+  "ProximitySequence_EmitBurst": [
+    "s32",
+    "src/fn/sub_0820302C.c"
+  ],
+  "ProximitySequence_TestPlayerDistance": [
+    "s32",
+    "src/fn/sub_08202FBC.c"
+  ],
+  "ProximityVolume_ClearLatch": [
+    "u32",
+    "src/fn/sub_08180858.c"
+  ],
+  "ProximityVolume_DispatchUpdate": [
+    "u32",
+    "src/fn/sub_0818083C.c"
+  ],
+  "ProximityVolume_InitializeCallbacks": [
+    "u32",
+    "src/fn/sub_08180814.c"
+  ],
+  "ProximityVolume_TranslateBounds": [
+    "u32",
+    "src/fn/sub_0821FD3C.c"
+  ],
+  "PursuingActors_ReleaseAll": [
+    "u32",
+    "src/fn/sub_0812C020.c"
+  ],
+  "RatatoskParticle_Destroy": [
+    "u32",
+    "src/fn/sub_081FBAA8.c"
+  ],
+  "Ratatosk_ApplyDamageReaction": [
+    "s32",
+    "src/fn/sub_081F9F10.c"
+  ],
+  "Ratatosk_Destroy": [
+    "u32",
+    "src/fn/sub_081FAD74.c"
+  ],
+  "Ratatosk_InitRequestedState": [
+    "u32",
+    "src/fn/sub_081F63D0.c"
+  ],
+  "Ratatosk_OnAnimatedParticlePoolDestroy": [
+    "u32",
+    "src/fn/sub_081FC16C.c"
+  ],
+  "Ratatosk_OnAnimatedParticleUpdate": [
+    "u32",
+    "src/fn/sub_081FBE2C.c"
+  ],
+  "Ratatosk_UpdateParticlePool": [
+    "s32",
+    "src/fn/sub_081FB8A0.c"
+  ],
+  "RegionActorPool_DestroyActors": [
+    "s32",
+    "src/fn/sub_08106C88.c"
+  ],
+  "RegionActorPool_UpdateActors": [
+    "s32",
+    "src/fn/sub_08106BCC.c"
+  ],
+  "Region_OnDestroy": [
+    "u32",
+    "src/fn/sub_0822C080.c"
+  ],
+  "Region_OnListUpdate": [
+    "u32",
+    "src/fn/sub_0822C07C.c"
+  ],
+  "Registry1745_ConsumeStateEntry": [
+    "u32",
+    "src/fn/sub_08138168.c"
+  ],
+  "Registry1745_EnterCompletedState": [
+    "u32",
+    "src/fn/sub_0810B704.c"
+  ],
+  "Registry1745_RunSession": [
+    "u32",
+    "src/fn/sub_0810B724.c"
+  ],
+  "Registry1745_WaitForCompletionFlag": [
+    "u32",
+    "src/fn/sub_0810B6DC.c"
+  ],
+  "Registry1745_WaitForReadyFlag": [
+    "u32",
+    "src/fn/sub_0810B614.c"
+  ],
+  "Registry30AC_Destroy": [
+    "s32",
+    "src/fn/sub_0810D36C.c"
+  ],
+  "Registry30AC_Update": [
+    "s32",
+    "src/fn/sub_0810D334.c"
+  ],
+  "Registry3C9F_OnDestroy": [
+    "s32",
+    "src/fn/sub_0810E6B4.c"
+  ],
+  "RegistryE7BC_QueueActiveObjects": [
+    "s32",
+    "src/fn/sub_0811B7A0.c"
+  ],
+  "RegistryF246_Destroy": [
+    "s32",
+    "src/fn/sub_0810CA1C.c"
+  ],
+  "RegistryF246_Update": [
+    "s32",
+    "src/fn/sub_0810C9E4.c"
+  ],
+  "ResourceHeader_Relocate": [
+    "s32",
+    "src/fn/sub_082196C4.c"
+  ],
+  "ResourceStation_Destroy": [
+    "u32",
+    "src/fn/sub_0804F418.c"
+  ],
+  "ResourceStation_InitializeCollider": [
+    "s32",
+    "src/fn/sub_0804F568.c"
+  ],
+  "ResourceStation_Tick": [
+    "u32",
+    "src/fn/sub_0804F3D8.c"
+  ],
+  "ResultMenu_CreateGraphics": [
+    "int",
+    "src/fn/sub_0801BCA8.c"
+  ],
+  "ResultMenu_DestroyGraphics": [
+    "int",
+    "src/fn/sub_0801C5AC.c"
+  ],
+  "ResultMenu_InitializeLayer": [
+    "int",
+    "src/fn/sub_0801B568.c"
+  ],
+  "ResultMenu_OnTaskExit": [
+    "s32",
+    "src/fn/sub_0801CF60.c"
+  ],
+  "ResultMenu_SendCommand": [
+    "int",
+    "src/fn/sub_0801C1E8.c"
+  ],
+  "ResultMenu_Update": [
+    "int",
+    "src/fn/sub_0801CF30.c"
+  ],
+  "ResultTutorial_Finish": [
+    "u32",
+    "src/fn/sub_0801DE98.c"
+  ],
+  "ResultTutorial_MovePlayer": [
+    "int",
+    "src/fn/sub_0801D354.c"
+  ],
+  "RfuManager_UpdateLinkRecovery": [
+    "u8",
+    "src/fn/sub_082239E0.c"
+  ],
+  "RisingActorManager_BeginRaise": [
+    "s32",
+    "src/fn/sub_081FEA80.c"
+  ],
+  "RisingPuffPool_DestroyTask": [
+    "u32",
+    "src/fn/sub_08237258.c"
+  ],
+  "RisingPuffPool_UpdateTask": [
+    "u32",
+    "src/fn/sub_0823722C.c"
+  ],
+  "RoamingObjectB_Destroy": [
+    "s32",
+    "src/fn/sub_08064314.c"
+  ],
+  "RoamingObjectB_OnDamage": [
+    "s32",
+    "src/fn/sub_08063F84.c"
+  ],
+  "RoamingObjectB_Tick": [
+    "u32",
+    "src/fn/sub_080642EC.c"
+  ],
+  "RoamingObject_Destroy": [
+    "s32",
+    "src/fn/sub_08063C88.c"
+  ],
+  "RoamingObject_OnDamage": [
+    "s32",
+    "src/fn/sub_080638F8.c"
+  ],
+  "RoamingObject_Tick": [
+    "u32",
+    "src/fn/sub_08063C60.c"
+  ],
+  "Route_AdvancePoint": [
+    "u32",
+    "src/fn/sub_0821E618.c"
+  ],
+  "Route_Start": [
+    "u32",
+    "src/fn/sub_0821E5C4.c"
+  ],
+  "SaveMenu_Destroy": [
+    "u32",
+    "src/fn/sub_0811086C.c"
+  ],
+  "SaveMenu_Update": [
+    "s32",
+    "src/fn/sub_08110834.c"
+  ],
+  "Save_ResumeRuntimeAfterTransfer": [
+    "u32",
+    "src/fn/sub_0822EDF8.c"
+  ],
+  "Save_SuspendRuntimeForTransfer": [
+    "u32",
+    "src/fn/sub_0822ED7C.c"
+  ],
+  "Save_WriteBlockWithRetries": [
+    "s32",
+    "src/fn/sub_0822F0A4.c"
+  ],
+  "Save_WriteHeader": [
+    "u32",
+    "src/fn/sub_0822BB7C.c"
+  ],
+  "ScaledShadowManager_AddShadow": [
+    "s32",
+    "src/fn/sub_080136B4.c"
+  ],
+  "ScaledShadowManager_RemoveShadow": [
+    "s32",
+    "src/fn/sub_080136DC.c"
+  ],
+  "ScaledShadowManager_UpdateAll": [
+    "u32",
+    "src/fn/sub_080138B4.c"
+  ],
+  "ScaledShadow_Destroy": [
+    "u32",
+    "src/fn/sub_08013B74.c"
+  ],
+  "ScaledShadow_Initialize": [
+    "int",
+    "src/fn/sub_08013930.c"
+  ],
+  "ScaledShadow_InitializeDefault": [
+    "u32",
+    "src/fn/sub_080139F4.c"
+  ],
+  "ScaledShadow_InitializeDefaultSmall": [
+    "u32",
+    "src/fn/sub_08013A24.c"
+  ],
+  "ScaledShadow_SetFlag": [
+    "u32",
+    "src/fn/sub_08013BBC.c"
+  ],
+  "ScaledShadow_SetGraphic": [
+    "u32",
+    "src/fn/sub_08013B98.c"
+  ],
+  "SceneActorContacts_Update": [
+    "u32",
+    "src/fn/sub_08073B60.c"
+  ],
+  "SceneActorControl_AdvanceReactionCount": [
+    "s32",
+    "src/fn/sub_080FE544.c"
+  ],
+  "SceneActorControl_BeginSoundTransition": [
+    "s32",
+    "src/fn/sub_080F0324.c"
+  ],
+  "SceneActorControl_BeginSoundTransition_080EBC38": [
+    "s32",
+    "src/fn/sub_080EBC38.c"
+  ],
+  "SceneActorControl_BindPrimaryPlayer": [
+    "u32",
+    "src/fn/sub_08084E94.c"
+  ],
+  "SceneActorControl_GetTravelProfile": [
+    "u32",
+    "src/fn/sub_08083B90.c"
+  ],
+  "SceneActorControl_TickHiddenResponse": [
+    "s32",
+    "src/fn/sub_08084210.c"
+  ],
+  "SceneActorControl_TryActivateProximityResponse": [
+    "u32",
+    "src/fn/sub_08084100.c"
+  ],
+  "SceneActorEffects_DestroyGroup": [
+    "u32",
+    "src/fn/sub_0823233C.c"
+  ],
+  "SceneActorEffects_UpdateManager": [
+    "u32",
+    "src/fn/sub_082321A4.c"
+  ],
+  "SceneActorManager_Destroy": [
+    "int",
+    "src/fn/sub_080307D8.c"
+  ],
+  "SceneActorManager_Update": [
+    "int",
+    "src/fn/sub_08030710.c"
+  ],
+  "SceneActorMotion_RefreshGroundHeight": [
+    "s32",
+    "src/fn/sub_08090E60.c"
+  ],
+  "SceneActorMotion_Update": [
+    "s32",
+    "src/fn/sub_0807A8CC.c"
+  ],
+  "SceneActorMovement_UpdateAirborne": [
+    "s32",
+    "src/fn/sub_080747B8.c"
+  ],
+  "SceneActorPlacement_BeginDefaultResponse": [
+    "s32",
+    "src/fn/sub_080A497C.c"
+  ],
+  "SceneActorPlacement_BeginDestinationJump": [
+    "s32",
+    "src/fn/sub_08135C08.c"
+  ],
+  "SceneActorPlacement_ConsumeCallbackFlag": [
+    "u32",
+    "src/fn/sub_08077654.c"
+  ],
+  "SceneActorPlacement_ConsumeShakeFlags": [
+    "u32",
+    "src/fn/sub_080776E4.c"
+  ],
+  "SceneActorPlacement_PlayResponseAndResetState": [
+    "s32",
+    "src/fn/sub_08136AF0.c"
+  ],
+  "SceneActorPlacement_ResetStateThree": [
+    "s32",
+    "src/fn/sub_081369C8.c"
+  ],
+  "SceneActorPlacement_TriggerTetherAction": [
+    "s32",
+    "src/fn/sub_080A3CD8.c"
+  ],
+  "SceneActorReaction_BeginTargetRecovery": [
+    "u8",
+    "src/fn/sub_0812EED8.c"
+  ],
+  "SceneActorReaction_OnEnemyDefault": [
+    "u32",
+    "src/fn/sub_0812EED4.c"
+  ],
+  "SceneActorReaction_RecordDefeat": [
+    "u32",
+    "src/fn/sub_08134398.c"
+  ],
+  "SceneActorReaction_ResolveDamage": [
+    "u8",
+    "src/fn/sub_08135F70.c"
+  ],
+  "SceneActorReaction_ResolvePlacementDamage": [
+    "u8",
+    "src/fn/sub_081363F4.c"
+  ],
+  "SceneActorReaction_SetMotionMode": [
+    "u32",
+    "src/fn/sub_08080BE0.c"
+  ],
+  "SceneActorReaction_TickHiddenResponse": [
+    "s32",
+    "src/fn/sub_080B8D14.c"
+  ],
+  "SceneActorTarget_ResolvePendingObject": [
+    "s32",
+    "src/fn/sub_0807F710.c"
+  ],
+  "SceneActorTarget_ResolvePendingObjectSkeleton": [
+    "s32",
+    "src/fn/sub_080B7A90.c"
+  ],
+  "SceneActor_AcquireCollisionTarget": [
+    "s32",
+    "src/fn/sub_080E8200.c"
+  ],
+  "SceneActor_DestroyComponents": [
+    "s32",
+    "src/fn/sub_0817FDA0.c"
+  ],
+  "SceneActor_DispatchCommands": [
+    "int",
+    "src/fn/sub_08120DAC.c"
+  ],
+  "SceneActor_LowerColorRedPeak": [
+    "s32",
+    "src/fn/sub_080F1E00.c"
+  ],
+  "SceneActor_RampColorRed": [
+    "s32",
+    "src/fn/sub_080F1C48.c"
+  ],
+  "SceneActor_StartAdjacentCellRoute": [
+    "s32",
+    "src/fn/sub_080DA208.c"
+  ],
+  "SceneActor_TryLaunchItem13": [
+    "s32",
+    "src/fn/sub_080B0E5C.c"
+  ],
+  "SceneActor_UpdateActiveCallbacks": [
+    "s32",
+    "src/fn/sub_0812F12C.c"
+  ],
+  "SceneActor_UpdateBehaviorCallbacks": [
+    "s32",
+    "src/fn/sub_0812F270.c"
+  ],
+  "SceneActor_UpdateUnlessPaused": [
+    "s32",
+    "src/fn/sub_0817FD50.c"
+  ],
+  "SceneActors_ApplyDamage": [
+    "int",
+    "src/fn/sub_08021450.c"
+  ],
+  "SceneActors_Destroy": [
+    "int",
+    "src/fn/sub_08021578.c"
+  ],
+  "SceneActors_InitResources": [
+    "u32",
+    "src/fn/sub_081EC380.c"
+  ],
+  "SceneActors_Initialize": [
+    "int",
+    "src/fn/sub_080214D4.c"
+  ],
+  "SceneActors_SetHealth": [
+    "int",
+    "src/fn/sub_08021630.c"
+  ],
+  "SceneActors_SetHealthLimits": [
+    "int",
+    "src/fn/sub_080215AC.c"
+  ],
+  "SceneActors_TryApplyRequestedState": [
+    "u32",
+    "src/fn/sub_080283BC.c"
+  ],
+  "SceneActors_UpdateAnimation": [
+    "int",
+    "src/fn/sub_080218FC.c"
+  ],
+  "SceneAnimatedEffect_OnTaskDestroy": [
+    "u32",
+    "src/fn/sub_081230B8.c"
+  ],
+  "SceneArc_DestroyManager": [
+    "u32",
+    "src/fn/sub_0803F3D8.c"
+  ],
+  "SceneArc_UpdateManager": [
+    "u32",
+    "src/fn/sub_0803F3A4.c"
+  ],
+  "SceneBody_Init": [
+    "u32",
+    "src/fn/sub_08225AB4.c"
+  ],
+  "SceneBody_SetKeyframeDisplay": [
+    "u32",
+    "src/fn/sub_08225B30.c"
+  ],
+  "SceneBody_SetMovementProbe": [
+    "u32",
+    "src/fn/sub_08225AF0.c"
+  ],
+  "SceneBody_SetPositionOffset": [
+    "u32",
+    "src/fn/sub_08225B38.c"
+  ],
+  "SceneBody_SetSprite": [
+    "u32",
+    "src/fn/sub_08225B28.c"
+  ],
+  "SceneBody_StartRoute": [
+    "u32",
+    "src/fn/sub_08225B4C.c"
+  ],
+  "SceneBody_Unregister": [
+    "s32",
+    "src/fn/sub_08225938.c"
+  ],
+  "SceneBody_UpdateRegistryTask": [
+    "u32",
+    "src/fn/sub_08225A2C.c"
+  ],
+  "SceneBurstEmitter_OnDestroy": [
+    "u32",
+    "src/fn/sub_0819AA60.c"
+  ],
+  "SceneCallbackPool_Update": [
+    "s32",
+    "src/fn/sub_08114370.c"
+  ],
+  "SceneCharacter_OnCommandUpdate": [
+    "s32",
+    "src/message_actor_08612344.c"
+  ],
+  "SceneCharacter_OnDestroy": [
+    "s32",
+    "src/fn/sub_081CE040.c"
+  ],
+  "SceneCharacter_OnStateChange": [
+    "s32",
+    "src/fn/sub_081CC610.c"
+  ],
+  "SceneCharacter_UpdateDisplay": [
+    "s32",
+    "src/fn/sub_081CE014.c"
+  ],
+  "SceneCharacter_UpdatePaletteFade": [
+    "s32",
+    "src/fn/sub_081CDE14.c"
+  ],
+  "SceneColliderEffect_DestroyPool": [
+    "u32",
+    "src/fn/sub_08121AC8.c"
+  ],
+  "SceneCommands_Dispatch": [
+    "s32",
+    "src/fn/sub_0802123C.c"
+  ],
+  "SceneCommands_TaskDestroy": [
+    "u32",
+    "src/fn/sub_08021384.c"
+  ],
+  "SceneCommands_TaskUpdate": [
+    "u32",
+    "src/fn/sub_08021360.c"
+  ],
+  "SceneDebrisPool_Destroy": [
+    "s32",
+    "src/fn/sub_08113310.c"
+  ],
+  "SceneDebrisPool_Update": [
+    "s32",
+    "src/fn/sub_081132E0.c"
+  ],
+  "SceneDistance_UpdateActor": [
+    "s32",
+    "src/fn/sub_081FAD14.c"
+  ],
+  "SceneDrawablePair_SetFlags": [
+    "s32",
+    "src/fn/sub_0820C984.c"
+  ],
+  "SceneEffectGroup_Remove": [
+    "s32",
+    "src/fn/sub_08235984.c"
+  ],
+  "SceneEffectQueue_UpdateEffects": [
+    "s32",
+    "src/fn/sub_08199094.c"
+  ],
+  "SceneEffect_UpdateEntryState": [
+    "s32",
+    "src/fn/sub_0819AA08.c"
+  ],
+  "SceneEffect_UpdateMovingState": [
+    "s32",
+    "src/fn/sub_0819AD18.c"
+  ],
+  "SceneEntry_SetPosition": [
+    "s32",
+    "src/fn/sub_081DAEE8.c"
+  ],
+  "SceneGauge_SelectThresholdFrame": [
+    "s32",
+    "src/fn/sub_081120BC.c"
+  ],
+  "SceneHud_DestroyOwner": [
+    "s32",
+    "src/fn/sub_08178BCC.c"
+  ],
+  "SceneInventory_WaitForController": [
+    "s32",
+    "src/fn/sub_080631C4.c"
+  ],
+  "SceneKeyframe_SetGridPosition": [
+    "s32",
+    "src/fn/sub_08210C14.c"
+  ],
+  "SceneKeyframe_UpdateSelectionVisibility": [
+    "s32",
+    "src/fn/sub_08211D3C.c"
+  ],
+  "SceneMenu_BeginTimedMessage": [
+    "s32",
+    "src/fn/sub_0810B324.c"
+  ],
+  "SceneMenu_UpdateRecords": [
+    "s32",
+    "src/fn/sub_0810B3BC.c"
+  ],
+  "SceneMenu_WaitForAcknowledgements": [
+    "s32",
+    "src/fn/sub_0810B534.c"
+  ],
+  "SceneMenu_WaitForConfirmation": [
+    "s32",
+    "src/fn/sub_0810B63C.c"
+  ],
+  "SceneMessages_Destroy": [
+    "u32",
+    "src/fn/sub_08020C28.c"
+  ],
+  "SceneMessages_Dispatch": [
+    "int",
+    "src/fn/sub_08020AF0.c"
+  ],
+  "SceneMessages_Enqueue": [
+    "int",
+    "src/fn/sub_080209D0.c"
+  ],
+  "SceneMessages_RegisterReceiver": [
+    "int",
+    "src/fn/sub_08020CD4.c"
+  ],
+  "SceneMessages_RequestAdvance": [
+    "s32",
+    "src/fn/sub_08020D28.c"
+  ],
+  "SceneMessages_Send": [
+    "s32",
+    "src/fn/sub_08020DD0.c"
+  ],
+  "SceneMessages_SetPendingTrigger": [
+    "u32",
+    "src/fn/sub_08020D54.c"
+  ],
+  "SceneMessages_UnregisterReceiver": [
+    "s32",
+    "src/fn/sub_08020D08.c"
+  ],
+  "SceneMessages_Update": [
+    "int",
+    "src/fn/sub_08020B8C.c"
+  ],
+  "SceneMover_ApproachScreenX": [
+    "s32",
+    "src/fn/sub_081ECD44.c"
+  ],
+  "SceneMovingParticle_Create": [
+    "u32",
+    "src/fn/sub_08125EC4.c"
+  ],
+  "SceneMovingParticle_OnPoolDestroy": [
+    "u32",
+    "src/fn/sub_08126074.c"
+  ],
+  "SceneNpc_EnterRequestedState": [
+    "s32",
+    "src/fn/sub_081D2544.c"
+  ],
+  "SceneNpc_OnDestroy": [
+    "s32",
+    "src/fn/sub_081D0B8C.c"
+  ],
+  "SceneNpc_OnModeUpdate": [
+    "s32",
+    "src/fn/sub_081D0BC4.c"
+  ],
+  "SceneNpc_OnStateChange": [
+    "s32",
+    "src/fn/sub_081CFFAC.c"
+  ],
+  "SceneNpc_OnStateEffectUpdate": [
+    "s32",
+    "src/fn/sub_081D0928.c"
+  ],
+  "SceneNpc_OnStateUpdate": [
+    "u32",
+    "src/fn/sub_081D0BD0.c"
+  ],
+  "SceneNpc_OnTransitionEffectDestroy": [
+    "s32",
+    "src/fn/sub_081D15C8.c"
+  ],
+  "SceneNpc_TickStateAndPalette": [
+    "s32",
+    "src/fn/sub_081D25AC.c"
+  ],
+  "SceneNpc_UpdateCommands": [
+    "s32",
+    "src/fn/sub_081CDFFC.c"
+  ],
+  "SceneNpc_UpdateTransitionEffect": [
+    "s32",
+    "src/fn/sub_081D1404.c"
+  ],
+  "SceneObjects_Destroy": [
+    "int",
+    "src/fn/sub_080203D4.c"
+  ],
+  "SceneOrbitHazard_OnDestroy": [
+    "u32",
+    "src/fn/sub_0819AD60.c"
+  ],
+  "ScenePanel_UpdatePairConditions": [
+    "s32",
+    "src/fn/sub_081A7C94.c"
+  ],
+  "SceneParticleBurst_CreateWhilePaused": [
+    "s32",
+    "src/fn/sub_08068124.c"
+  ],
+  "SceneParticleBurst_CreateWithPause": [
+    "s32",
+    "src/fn/sub_08068108.c"
+  ],
+  "SceneParticle_CreateDefaultPriority": [
+    "s32",
+    "src/fn/sub_080684E8.c"
+  ],
+  "SceneParticles_SpawnAtPosition": [
+    "s32",
+    "src/fn/sub_081FBBA8.c"
+  ],
+  "ScenePool_DestroyManager": [
+    "u32",
+    "src/fn/sub_0803D4D0.c"
+  ],
+  "ScenePool_GetRegistryBucketIndex": [
+    "u32",
+    "src/fn/sub_0803C880.c"
+  ],
+  "ScenePool_ParseEntryParameters": [
+    "s32",
+    "src/fn/sub_0803CDF0.c"
+  ],
+  "ScenePool_UpdateManager": [
+    "s32",
+    "src/fn/sub_0803D430.c"
+  ],
+  "SceneProjectile_OnPoolDestroy": [
+    "u32",
+    "src/fn/sub_081FCF38.c"
+  ],
+  "SceneResource_InitializeHiddenSprite": [
+    "u32",
+    "src/fn/sub_081FA5D0.c"
+  ],
+  "SceneSelection_WaitForSlotTransition": [
+    "s32",
+    "src/fn/sub_0810AACC.c"
+  ],
+  "SceneSlot_RegisterObject": [
+    "s32",
+    "src/fn/sub_08112BA8.c"
+  ],
+  "SceneStatusIndicator_UpdateManager": [
+    "s32",
+    "src/fn/sub_081268A4.c"
+  ],
+  "SceneStimulus_DestroyTask": [
+    "u32",
+    "src/fn/sub_0822B8E0.c"
+  ],
+  "SceneStimulus_UpdateTask": [
+    "u32",
+    "src/fn/sub_0822B8D4.c"
+  ],
+  "SceneTask_DispatchUnlessPaused": [
+    "s32",
+    "src/fn/sub_08206030.c"
+  ],
+  "SceneTask_UpdateConditionalCallback": [
+    "s32",
+    "src/fn/sub_0810E660.c"
+  ],
+  "SceneTilemap_Destroy": [
+    "u32",
+    "src/fn/sub_08110E38.c"
+  ],
+  "SceneTilemap_Update": [
+    "s32",
+    "src/fn/sub_08110E14.c"
+  ],
+  "Screamer_Destroy": [
+    "s32",
+    "src/fn/sub_0820CCF4.c"
+  ],
+  "Screamer_UpdateDamageParticles": [
+    "s32",
+    "src/fn/sub_0820C9AC.c"
+  ],
+  "ScreenMote_UpdateManager": [
+    "s32",
+    "src/fn/sub_0813AC78.c"
+  ],
+  "ScreenOrbitEffect_Destroy": [
+    "u32",
+    "src/fn/sub_08232EA8.c"
+  ],
+  "ScreenTransition_DispatchPhase": [
+    "s32",
+    "src/fn/sub_081D72A4.c"
+  ],
+  "ScreenTransition_ReturnZero": [
+    "s32",
+    "src/fn/sub_081D72FC.c"
+  ],
+  "ScriptCombatActor_Destroy": [
+    "s32",
+    "src/fn/sub_08202120.c"
+  ],
+  "ScriptCombatActor_UpdateDefeatEffect": [
+    "u32",
+    "src/fn/sub_08201CAC.c"
+  ],
+  "ScriptDisplay_Destroy": [
+    "u32",
+    "src/fn/sub_08112734.c"
+  ],
+  "ScriptDisplay_Update": [
+    "u32",
+    "src/fn/sub_08112714.c"
+  ],
+  "ScriptMessage_Destroy": [
+    "s32",
+    "src/fn/sub_081E0560.c"
+  ],
+  "ScriptPanel_ConfirmSelection": [
+    "s32",
+    "src/fn/sub_08109D94.c"
+  ],
+  "ScriptPanel_OpenTextWindow": [
+    "s32",
+    "src/fn/sub_08109C80.c"
+  ],
+  "ScriptPanel_PollSelection": [
+    "s32",
+    "src/fn/sub_08109DF8.c"
+  ],
+  "ScriptPanel_WaitForSelectionData": [
+    "s32",
+    "src/fn/sub_08109E98.c"
+  ],
+  "ScriptRecord_FindAttributeModifier": [
+    "s32",
+    "src/fn/sub_0811E534.c"
+  ],
+  "ScriptRecord_FindByteModifier": [
+    "s32",
+    "src/fn/sub_0811E5D0.c"
+  ],
+  "ScriptRecord_FindExtendedModifier": [
+    "s32",
+    "src/fn/sub_0811E48C.c"
+  ],
+  "ScriptRecord_FindModifier": [
+    "s32",
+    "src/fn/sub_0811E3F8.c"
+  ],
+  "ScriptSpriteManager_Destroy": [
+    "u32",
+    "src/fn/sub_0823293C.c"
+  ],
+  "ScriptValues_TickRotation": [
+    "s32",
+    "src/fn/sub_0819A564.c"
+  ],
+  "Script_Call": [
+    "s32",
+    "src/script_virtual_machine.c"
+  ],
+  "Script_CallProcedureWrapper": [
+    "u32",
+    "src/fn/sub_08224F20.c"
+  ],
+  "Script_ExecuteBlockWrapper": [
+    "u32",
+    "src/fn/sub_08224F08.c"
+  ],
+  "Script_GetKeywordValue": [
+    "s32",
+    "src/script_virtual_machine.c"
+  ],
+  "Script_GetValue": [
+    "s32",
+    "src/script_virtual_machine.c"
+  ],
+  "Script_ParseStringRef": [
+    "s32",
+    "src/script_virtual_machine.c"
+  ],
+  "Script_RegisterEngineCommands": [
+    "u32",
+    "src/fn/sub_082257E4.c"
+  ],
+  "Script_RunBlock": [
+    "u32",
+    "src/script_virtual_machine.c"
+  ],
+  "ScriptedParticle_DestroyPool": [
+    "u32",
+    "src/fn/sub_081265A4.c"
+  ],
+  "ScriptedParticle_UpdatePool": [
+    "u32",
+    "src/fn/sub_08126568.c"
+  ],
+  "ScrollingDialogue_ClearScript": [
+    "u32",
+    "src/fn/sub_08033468.c"
+  ],
+  "ScrollingDialogue_Hide": [
+    "int",
+    "src/fn/sub_08033284.c"
+  ],
+  "ScrollingDialogue_HideImmediately": [
+    "s32",
+    "src/fn/sub_080335B4.c"
+  ],
+  "ScrollingDialogue_OnTaskDestroy": [
+    "int",
+    "src/fn/sub_08033340.c"
+  ],
+  "ScrollingDialogue_OnTaskUpdate": [
+    "int",
+    "src/fn/sub_080332B0.c"
+  ],
+  "ScrollingDialogue_RequestHide": [
+    "int",
+    "src/fn/sub_08033590.c"
+  ],
+  "ScrollingDialogue_RequestShow": [
+    "s32",
+    "src/fn/sub_08033568.c"
+  ],
+  "ScrollingDialogue_SetNumberArgument": [
+    "int",
+    "src/fn/sub_08033478.c"
+  ],
+  "ScrollingDialogue_SetScript": [
+    "int",
+    "src/fn/sub_0803343C.c"
+  ],
+  "ScrollingDialogue_SetStringArgument": [
+    "s32",
+    "src/fn/sub_080334BC.c"
+  ],
+  "SegmentDisplay_Destroy": [
+    "s32",
+    "src/fn/sub_081C22BC.c"
+  ],
+  "SelectionPanel_GetSelection": [
+    "s32",
+    "src/fn/sub_0810E1A0.c"
+  ],
+  "SelectionSlots_ClearValue": [
+    "s32",
+    "src/fn/sub_08109040.c"
+  ],
+  "Serial_StopCommunication": [
+    "u32",
+    "src/fn/sub_08223270.c"
+  ],
+  "SessionMenu_CreateStageIconDisplay": [
+    "s32",
+    "src/fn/sub_0810ABC0.c"
+  ],
+  "SessionMenu_Destroy": [
+    "s32",
+    "src/fn/sub_0810B8A8.c"
+  ],
+  "SessionMenu_RunEventScript": [
+    "s32",
+    "src/fn/sub_0810A790.c"
+  ],
+  "SessionMenu_ShowTimedMessage": [
+    "s32",
+    "src/fn/sub_0810B4C0.c"
+  ],
+  "SessionMenu_WaitForSelection": [
+    "s32",
+    "src/fn/sub_0810A3E0.c"
+  ],
+  "ShadowList_Insert": [
+    "s32",
+    "src/fn/sub_080133CC.c"
+  ],
+  "ShadowList_Remove": [
+    "s32",
+    "src/fn/sub_080133F4.c"
+  ],
+  "ShadowRegistry_OnDestroy": [
+    "u32",
+    "src/fn/sub_08013CA8.c"
+  ],
+  "ShadowRegistry_OnUpdate": [
+    "u32",
+    "src/fn/sub_08013CA4.c"
+  ],
+  "ShadowRegistry_UnlinkEntry": [
+    "s32",
+    "src/fn/sub_08013C74.c"
+  ],
+  "ShadowTask_Update": [
+    "u32",
+    "src/fn/sub_08013558.c"
+  ],
+  "Shadow_Destroy": [
+    "u32",
+    "src/fn/sub_08013684.c"
+  ],
+  "Shadow_Initialize": [
+    "int",
+    "src/fn/sub_080135E8.c"
+  ],
+  "SingletonSlot7_DestroyEffectPool": [
+    "u32",
+    "src/fn/sub_081F2700.c"
+  ],
+  "SingletonSlot7_DestroyImpactSprite": [
+    "u32",
+    "src/fn/sub_081F2BFC.c"
+  ],
+  "SingletonSlot7_OnDestroy": [
+    "s32",
+    "src/fn/sub_081F1BF8.c"
+  ],
+  "SingletonSlot7_OnTargetContact": [
+    "s32",
+    "src/fn/sub_081F05D0.c"
+  ],
+  "SingletonSlot7_Update": [
+    "s32",
+    "src/fn/sub_081F1B14.c"
+  ],
+  "Skeleton_Destroy": [
+    "u32",
+    "src/fn/sub_080C3240.c"
+  ],
+  "Skeleton_UpdateActionFlags": [
+    "s32",
+    "src/fn/sub_080B8DA4.c"
+  ],
+  "Skeleton_UpdateBehaviorCallbacks": [
+    "s32",
+    "src/fn/sub_080C30CC.c"
+  ],
+  "Slime_Destroy": [
+    "u32",
+    "src/fn/sub_08090F58.c"
+  ],
+  "Slime_GetAnimationMovePulse": [
+    "s32",
+    "src/fn/sub_0808FA04.c"
+  ],
+  "Slime_OnMessage": [
+    "u32",
+    "src/fn/sub_08090F3C.c"
+  ],
+  "Slime_ResolveDamageReaction": [
+    "u32",
+    "src/fn/sub_08090B4C.c"
+  ],
+  "Slime_TryEnrage": [
+    "u32",
+    "src/fn/sub_0808FCB0.c"
+  ],
+  "Slime_Update": [
+    "u32",
+    "src/fn/sub_08090F04.c"
+  ],
+  "SlotController_RequestReset": [
+    "s32",
+    "src/fn/sub_081FEADC.c"
+  ],
+  "SlotController_SetSlotFlag2": [
+    "s32",
+    "src/fn/sub_081FEB84.c"
+  ],
+  "SlotPool_UpdateActiveSlots": [
+    "s32",
+    "src/fn/sub_080FFF78.c"
+  ],
+  "SlotRegistry_ClaimMatchingSlot": [
+    "s32",
+    "src/fn/sub_08114464.c"
+  ],
+  "SolarBank_OnDestroy": [
+    "s32",
+    "src/fn/sub_081BBDA8.c"
+  ],
+  "SolarBank_OnUpdate": [
+    "s32",
+    "src/fn/sub_081BBD94.c"
+  ],
+  "SolarBomb_OnTaskDestroy": [
+    "s32",
+    "src/fn/sub_082340B4.c"
+  ],
+  "SolarBomb_OnTaskUpdate": [
+    "u32",
+    "src/fn/sub_082340A0.c"
+  ],
+  "Solar_DestroyController": [
+    "u32",
+    "src/fn/sub_0822CA48.c"
+  ],
+  "Solar_UpdateTask": [
+    "u32",
+    "src/fn/sub_0822CA28.c"
+  ],
+  "SparkParticle_Spawn": [
+    "s32",
+    "src/fn/sub_0806A160.c"
+  ],
+  "SpatialIndex_RemoveEntry": [
+    "u8",
+    "src/fn/sub_0811B394.c"
+  ],
+  "Spider_Destroy": [
+    "s32",
+    "src/fn/sub_080A4AA0.c"
+  ],
+  "Spider_OnSecondaryUpdate": [
+    "u32",
+    "src/fn/sub_080A4A94.c"
+  ],
+  "Spider_UpdatePreAction": [
+    "u32",
+    "src/fn/sub_080A2F04.c"
+  ],
+  "SpiralBurst_OnTaskDestroy": [
+    "u32",
+    "src/fn/sub_08234520.c"
+  ],
+  "SpiralBurst_OnTaskUpdate": [
+    "u32",
+    "src/fn/sub_0823450C.c"
+  ],
+  "SpiralTrail_CreateWithParticles": [
+    "u32",
+    "src/fn/sub_082371CC.c"
+  ],
+  "SpriteComponent_Destroy": [
+    "u32",
+    "src/fn/sub_08180638.c"
+  ],
+  "SpriteComponent_Init": [
+    "s32",
+    "src/fn/sub_081805C8.c"
+  ],
+  "SpriteComponent_Resume": [
+    "u32",
+    "src/fn/sub_08180678.c"
+  ],
+  "SpriteComponent_SetFramePosition": [
+    "s32",
+    "src/fn/sub_081805F0.c"
+  ],
+  "SpriteComponent_Suspend": [
+    "u32",
+    "src/fn/sub_08180654.c"
+  ],
+  "SpriteEffectPool_RemoveSlots": [
+    "s32",
+    "src/fn/sub_081225A4.c"
+  ],
+  "SpriteEffectPool_Update": [
+    "s32",
+    "src/fn/sub_0812254C.c"
+  ],
+  "SpriteEffect_CreateAtPosition": [
+    "u32",
+    "src/fn/sub_081134B0.c"
+  ],
+  "SpriteEffect_SpawnTowardObject": [
+    "s32",
+    "src/fn/sub_08122338.c"
+  ],
+  "SpriteGroup_RemoveSlot": [
+    "u32",
+    "src/fn/sub_081F23A0.c"
+  ],
+  "SpriteGroup_RemoveSprites": [
+    "s32",
+    "src/fn/sub_08121E90.c"
+  ],
+  "SpriteGroup_UpdateEntries": [
+    "s32",
+    "src/fn/sub_08121E28.c"
+  ],
+  "SpriteGroup_UpdateSlots": [
+    "u32",
+    "src/fn/sub_081F26BC.c"
+  ],
+  "SpriteNotice_TickManager": [
+    "s32",
+    "src/fn/sub_08123044.c"
+  ],
+  "SpritePair_UpdateAnimation": [
+    "s32",
+    "src/fn/sub_0813A620.c"
+  ],
+  "SpriteParticle_DestroyManager": [
+    "u32",
+    "src/fn/sub_081FEFC4.c"
+  ],
+  "SpriteParticle_OnDefaultUpdate": [
+    "u32",
+    "src/fn/sub_081FED9C.c"
+  ],
+  "SpriteParticle_SpawnBatch": [
+    "s32",
+    "src/fn/sub_08121D64.c"
+  ],
+  "SpriteParticle_UpdateManager": [
+    "s32",
+    "src/fn/sub_081FEE0C.c"
+  ],
+  "SpritePool12_UpdateActive": [
+    "s32",
+    "src/fn/sub_0812808C.c"
+  ],
+  "SpritePool_AdvanceAnimation": [
+    "int",
+    "src/fn/sub_08019C9C.c"
+  ],
+  "SpritePool_Destroy": [
+    "u32",
+    "src/fn/sub_08019A78.c"
+  ],
+  "SpritePool_Update": [
+    "int",
+    "src/fn/sub_08019A14.c"
+  ],
+  "SpriteProjectile_DestroyPool": [
+    "u32",
+    "src/fn/sub_081278E0.c"
+  ],
+  "SpriteSlots_UpdateActive": [
+    "u32",
+    "src/fn/sub_08100938.c"
+  ],
+  "SpriteTrail_InitializeEntry": [
+    "s32",
+    "src/fn/sub_081F2208.c"
+  ],
+  "Sprite_BlinkUntilExpired": [
+    "s32",
+    "src/fn/sub_082212DC.c"
+  ],
+  "Sprite_LinkToList": [
+    "s32",
+    "src/fn/sub_08214374.c"
+  ],
+  "StartPrompt_Update": [
+    "u32",
+    "src/fn/sub_081E04B4.c"
+  ],
+  "StateActor_CreateFromScriptEntry": [
+    "s32",
+    "src/fn/sub_081C6954.c"
+  ],
+  "StateActor_EnterPendingState": [
+    "s32",
+    "src/fn/sub_081C6710.c"
+  ],
+  "StateActor_OnCommand": [
+    "s32",
+    "src/fn/sub_081C6704.c"
+  ],
+  "StateActor_OnRender": [
+    "s32",
+    "src/fn/sub_081C6938.c"
+  ],
+  "StateActor_OnUnregisterReceiver": [
+    "u32",
+    "src/fn/sub_081C6944.c"
+  ],
+  "StateActor_OnUpdateDisplay": [
+    "s32",
+    "src/fn/sub_081C6918.c"
+  ],
+  "StateActor_OnUpdateState": [
+    "u32",
+    "src/fn/sub_081C674C.c"
+  ],
+  "StateSlotPool_Update": [
+    "s32",
+    "src/fn/sub_08127848.c"
+  ],
+  "StateSpritePool_Tick": [
+    "s32",
+    "src/fn/sub_081228F0.c"
+  ],
+  "String_CopyPadded": [
+    "s32",
+    "src/fn/sub_08221380.c"
+  ],
+  "SunClock_GetBaseHour": [
+    "u32",
+    "src/fn/sub_08228D88.c"
+  ],
+  "SunClock_GetBaseMinute": [
+    "u32",
+    "src/fn/sub_08228D94.c"
+  ],
+  "SunClock_SetDateTime": [
+    "s32",
+    "src/fn/sub_08228C40.c"
+  ],
+  "SunDiscPool_DestroyTask": [
+    "u32",
+    "src/fn/sub_0812A480.c"
+  ],
+  "SunOrb_FadeOutAll": [
+    "u32",
+    "src/fn/sub_081FEC80.c"
+  ],
+  "Sword_DestroyTask": [
+    "s32",
+    "src/fn/sub_080F6718.c"
+  ],
+  "Sword_UpdateTask": [
+    "s32",
+    "src/fn/sub_080F669C.c"
+  ],
+  "System_ShutdownAndSoftReset": [
+    "u32",
+    "src/fn/sub_08224FA4.c"
+  ],
+  "TaggedSceneNpc_DispatchReceiverCallback": [
+    "u32",
+    "src/fn/sub_081D2A28.c"
+  ],
+  "TaggedSceneNpc_OnBehaviorUpdate": [
+    "s32",
+    "src/fn/sub_081D18FC.c"
+  ],
+  "TaggedSceneNpc_OnFrameUpdate": [
+    "s32",
+    "src/fn/sub_081D29FC.c"
+  ],
+  "TaggedSceneNpc_OnVisibilityUpdate": [
+    "s32",
+    "src/fn/sub_081D2A1C.c"
+  ],
+  "TargetRegistry_RegisterActor": [
+    "s32",
+    "src/fn/sub_0815F6A8.c"
+  ],
+  "TargetRegistry_RegisterSceneActor": [
+    "s32",
+    "src/fn/sub_0815F6F0.c"
+  ],
+  "TargetRegistry_Update": [
+    "s32",
+    "src/fn/sub_0815F76C.c"
+  ],
+  "Task4E01_BeginImpactAnimation": [
+    "s32",
+    "src/fn/sub_081D7934.c"
+  ],
+  "Task4E01_Destroy": [
+    "s32",
+    "src/fn/sub_081DAF30.c"
+  ],
+  "Task4E01_OnAlternateTimedAnimation": [
+    "u32",
+    "src/fn/sub_081D85DC.c"
+  ],
+  "Task4E01_OnDefaultDirectionalAnimation": [
+    "s32",
+    "src/fn/sub_081D84FC.c"
+  ],
+  "Task4E01_OnDefaultTimedAnimation": [
+    "u32",
+    "src/fn/sub_081D85A0.c"
+  ],
+  "Task4E01_OnType4Animation": [
+    "u32",
+    "src/fn/sub_081D8F88.c"
+  ],
+  "Task4E01_OnType7DirectionalAnimation": [
+    "s32",
+    "src/fn/sub_081D8B14.c"
+  ],
+  "Task4E01_OnType8DirectionalAnimation": [
+    "s32",
+    "src/fn/sub_081D8854.c"
+  ],
+  "Task4E01_RemoveEntry": [
+    "s32",
+    "src/fn/sub_081DAD28.c"
+  ],
+  "Task4E01_SpawnImpactChildren": [
+    "s32",
+    "src/fn/sub_081D9904.c"
+  ],
+  "Task4E01_StartTerminalAnimation": [
+    "s32",
+    "src/fn/sub_081D7C68.c"
+  ],
+  "Task4E01_StepTimedSequence": [
+    "s32",
+    "src/fn/sub_081D873C.c"
+  ],
+  "Task4E01_UpdateExpandingImpact": [
+    "s32",
+    "src/fn/sub_081D95F0.c"
+  ],
+  "Task4E01_UpdateGrowingImpact": [
+    "s32",
+    "src/fn/sub_081D8CF0.c"
+  ],
+  "Task4E01_UpdateTimedSprite": [
+    "s32",
+    "src/fn/sub_081D8AAC.c"
+  ],
+  "Task4E01_UpdateTrailImpact": [
+    "s32",
+    "src/fn/sub_081D8934.c"
+  ],
+  "TaskSystem_InitLists": [
+    "u32",
+    "src/fn/sub_08219F50.c"
+  ],
+  "Task_Kill": [
+    "s32",
+    "src/fn/sub_0821A0C0.c"
+  ],
+  "TemporarySpritePool_Update": [
+    "s32",
+    "src/fn/sub_08233038.c"
+  ],
+  "TentacleActor_OnUpdate": [
+    "u32",
+    "src/fn/sub_080ABCDC.c"
+  ],
+  "TentacleActor_UpdateComponents": [
+    "s32",
+    "src/fn/sub_080ABAC8.c"
+  ],
+  "TentacleBody_Destroy": [
+    "u32",
+    "src/fn/sub_080ABD30.c"
+  ],
+  "TentacleEnemy_InitPlayerReference": [
+    "u32",
+    "src/fn/sub_080ABD14.c"
+  ],
+  "TerrainModifiers_RegisterCell": [
+    "u32",
+    "src/fn/sub_0821D698.c"
+  ],
+  "TerrainOverlay_QueueAddActor": [
+    "u32",
+    "src/terrain_overlay.c"
+  ],
+  "TerrainOverlay_QueueRemoveActor": [
+    "u32",
+    "src/terrain_overlay.c"
+  ],
+  "Terrain_ApplyBlocked": [
+    "int",
+    "src/fn/sub_0821F7A8.c"
+  ],
+  "Terrain_LoadBoxesResource": [
+    "u32",
+    "src/fn/sub_0821DDC8.c"
+  ],
+  "Terrain_LoadGridResource": [
+    "u32",
+    "src/fn/sub_0821BC1C.c"
+  ],
+  "Terrain_LoadHP": [
+    "s32",
+    "src/fn/sub_08225C48.c"
+  ],
+  "Terrain_LoadPathsResource": [
+    "u32",
+    "src/fn/sub_0821E594.c"
+  ],
+  "Terrain_ResetMap": [
+    "s32",
+    "src/fn/sub_0821BB34.c"
+  ],
+  "TetherActor_CopyPosition": [
+    "u32",
+    "src/tether_actor.c"
+  ],
+  "TetherActor_RequestKindNineAction": [
+    "u32",
+    "src/tether_actor.c"
+  ],
+  "TextState_SetNumber": [
+    "u32",
+    "src/fn/sub_08032CC8.c"
+  ],
+  "TextWindow_Clear": [
+    "int",
+    "src/fn/sub_0803381C.c"
+  ],
+  "TextWindow_Destroy": [
+    "int",
+    "src/fn/sub_08033778.c"
+  ],
+  "TextWindow_Refresh": [
+    "s32",
+    "src/fn/sub_08033924.c"
+  ],
+  "TextWindow_SetBounds": [
+    "s32",
+    "src/fn/sub_080339B8.c"
+  ],
+  "TextWindow_SetPlaybackRate": [
+    "int",
+    "src/fn/sub_08033A5C.c"
+  ],
+  "TextWindow_SetScript": [
+    "int",
+    "src/fn/sub_0803386C.c"
+  ],
+  "TextWindow_SetString": [
+    "int",
+    "src/fn/sub_08033A38.c"
+  ],
+  "TextWindow_StartPlayback": [
+    "s32",
+    "src/fn/sub_080337FC.c"
+  ],
+  "TextWindow_StopPlayback": [
+    "s32",
+    "src/fn/sub_0803384C.c"
+  ],
+  "Text_LoadFontResource": [
+    "s32",
+    "src/fn/sub_08218BE0.c"
+  ],
+  "ThresholdTrack_ClassifyPosition": [
+    "s32",
+    "src/fn/sub_081D4EDC.c"
+  ],
+  "TileAnimation_Destroy": [
+    "u32",
+    "src/fn/sub_08019670.c"
+  ],
+  "TileAnimation_Update": [
+    "int",
+    "src/fn/sub_08019628.c"
+  ],
+  "TilePool_Destroy": [
+    "u32",
+    "src/fn/sub_081083F4.c"
+  ],
+  "TileTrigger_TickManager": [
+    "s32",
+    "src/fn/sub_08108360.c"
+  ],
+  "Time_CalculateSunriseSunset": [
+    "u32",
+    "src/fn/Time_CalculateSunriseSunset.c"
+  ],
+  "TimedEffect_DestroyManager": [
+    "s32",
+    "src/fn/sub_081DA61C.c"
+  ],
+  "TimedEffect_TestDuration": [
+    "s32",
+    "src/fn/sub_081D8FE8.c"
+  ],
+  "TimedEffect_UpdateDeceleration": [
+    "s32",
+    "src/fn/sub_081D92F0.c"
+  ],
+  "TimedEffect_UpdateHoming": [
+    "u32",
+    "src/fn/sub_081D905C.c"
+  ],
+  "TimedEffect_UpdateManager": [
+    "s32",
+    "src/fn/sub_081DA3D8.c"
+  ],
+  "TimedSpriteEffect_Destroy": [
+    "u32",
+    "src/fn/sub_08237FFC.c"
+  ],
+  "TransientSpriteEffects_Spawn": [
+    "s32",
+    "src/fn/sub_080474E4.c"
+  ],
+  "TransientSpritePool_Destroy": [
+    "u32",
+    "src/fn/sub_0823306C.c"
+  ],
+  "Trigger_ConsumePending": [
+    "u32",
+    "src/fn/sub_08020D68.c"
+  ],
+  "Trigger_CreateDrop": [
+    "s32",
+    "src/item_container.c"
+  ],
+  "Vampire_ApplyPendingDamage": [
+    "int",
+    "src/fn/sub_080284FC.c"
+  ],
+  "VanargandAfterimagePool_Spawn": [
+    "s32",
+    "src/fn/sub_081B7510.c"
+  ],
+  "VanargandProjectilePool_Destroy": [
+    "u32",
+    "src/fn/sub_081B6FFC.c"
+  ],
+  "Vanargand_ApplyRequestedMode": [
+    "s32",
+    "src/fn/sub_081AD0D0.c"
+  ],
+  "Vanargand_OnPartTrigger": [
+    "s32",
+    "src/fn/sub_081A6EBC.c"
+  ],
+  "Vorn_BeginPursuitRoute": [
+    "u8",
+    "src/fn/sub_080B23A0.c"
+  ],
+  "Vorn_OnDestroy": [
+    "u32",
+    "src/fn/sub_080B43B0.c"
+  ],
+  "Vorn_OnRender": [
+    "u32",
+    "src/fn/sub_080B43A4.c"
+  ],
+  "Vorn_SelectRetreatRoute": [
+    "u32",
+    "src/fn/sub_080B2858.c"
+  ],
+  "VulcanCannon_Destroy": [
+    "s32",
+    "src/fn/sub_082079F4.c"
+  ],
+  "VulcanCannon_UpdateDamageState": [
+    "s32",
+    "src/fn/sub_082074F0.c"
+  ],
+  "VulcanCannon_UpdateDefeatEffects": [
+    "s32",
+    "src/fn/sub_082071D0.c"
+  ],
+  "VulcanCannon_UpdateFacingTurn": [
+    "s32",
+    "src/fn/sub_08207350.c"
+  ],
+  "VulcanCannon_UpdateFiringBurst": [
+    "s32",
+    "src/fn/sub_08207010.c"
+  ],
+  "VulcanCannon_UpdateTargeting": [
+    "s32",
+    "src/fn/sub_08206C00.c"
+  ],
+  "WeatherParticles_Update": [
+    "int",
+    "src/fn/sub_08017730.c"
+  ],
+  "Weather_ClearEffects": [
+    "u32",
+    "src/fn/sub_08017700.c"
+  ],
+  "Weather_Destroy": [
+    "u32",
+    "src/fn/sub_08018014.c"
+  ],
+  "Weather_Update": [
+    "int",
+    "src/fn/sub_08017F74.c"
+  ],
+  "Widget_InitCleared": [
+    "s32",
+    "src/fn/sub_08219918.c"
+  ],
+  "Widget_InitLinked": [
+    "s32",
+    "src/fn/sub_0821983C.c"
+  ],
+  "WirelessController_BuildPeerRosterPacket": [
+    "int",
+    "src/fn/sub_08034310.c"
+  ],
+  "WirelessController_PollInputExchange": [
+    "int",
+    "src/fn/sub_080341E0.c"
+  ],
+  "WirelessController_RestoreLocalInput": [
+    "int",
+    "src/fn/sub_080341B8.c"
+  ],
+  "WirelessController_UpdatePeerRosterSend": [
+    "int",
+    "src/fn/sub_0803441C.c"
+  ],
+  "WirelessExit_OnDestroy": [
+    "u32",
+    "src/fn/sub_08039548.c"
+  ],
+  "WirelessExit_Update": [
+    "int",
+    "src/fn/sub_080394D4.c"
+  ],
+  "WirelessGameDisplay_RequestCompletion": [
+    "u32",
+    "src/fn/sub_0803ACC8.c"
+  ],
+  "WirelessGameDisplay_SetState": [
+    "int",
+    "src/fn/sub_0803AC9C.c"
+  ],
+  "WirelessGameItems_QueueIncomingItem": [
+    "int",
+    "src/wireless_game_items_and_display.c"
+  ],
+  "WirelessGame_GetSelectedEquipmentEffect": [
+    "u32",
+    "src/wireless_game_items_and_display.c"
+  ],
+  "WirelessPeerPanel_ClearName": [
+    "int",
+    "src/fn/sub_08037540.c"
+  ],
+  "WirelessPeerPanel_SetAvailable": [
+    "u32",
+    "src/fn/sub_08037490.c"
+  ],
+  "WirelessPeerPanel_SetNameFromPacket": [
+    "int",
+    "src/fn/sub_080374A8.c"
+  ],
+  "WirelessPeerPanel_SetUnavailable": [
+    "u32",
+    "src/fn/sub_0803749C.c"
+  ],
+  "Wireless_EnqueuePacket": [
+    "s32",
+    "src/fn/sub_08224E0C.c"
+  ],
+  "Wireless_InitSessionConfig": [
+    "u32",
+    "src/fn/sub_08224DAC.c"
+  ],
+  "Wireless_TryStartParentNiSend": [
+    "int",
+    "src/fn/sub_08035F5C.c"
+  ],
+  "Wireless_UpdateChildNiSession": [
+    "int",
+    "src/fn/sub_08036778.c"
+  ],
+  "Wireless_UpdateChildUniSession": [
+    "int",
+    "src/fn/sub_08036678.c"
+  ],
+  "Wireless_UpdateConnectionSession": [
+    "int",
+    "src/fn/sub_080364C0.c"
+  ],
+  "Wireless_UpdateControllerTask": [
+    "int",
+    "src/fn/sub_080367B4.c"
+  ],
+  "Wireless_UpdateInactiveConnectionSession": [
+    "int",
+    "src/fn/sub_08036538.c"
+  ],
+  "Wireless_UpdateParentUniSession": [
+    "int",
+    "src/fn/sub_08036568.c"
+  ],
+  "WoodenCrate_DestroyManager": [
+    "u32",
+    "src/fn/sub_080FFFE4.c"
+  ],
+  "rfu_clearSlot": [
+    "u16",
+    "src/lib/librfu_rfu.c"
+  ],
+  "rfu_waitREQComplete": [
+    "u16",
+    "src/lib/librfu_rfu.c"
+  ],
+  "sub_08017684": [
+    "s32",
+    "src/fn/sub_08017684.c"
+  ],
+  "sub_0801BD44": [
+    "s32",
+    "src/fn/sub_0801BD44.c"
+  ],
+  "sub_0801C24C": [
+    "s32",
+    "src/fn/sub_0801C24C.c"
+  ],
+  "sub_0801F93C": [
+    "s32",
+    "src/fn/sub_0801F93C.c"
+  ],
+  "sub_08022B18": [
+    "s32",
+    "src/actor_graphics_and_basic_states.c"
+  ],
+  "sub_0802D334": [
+    "s32",
+    "src/fn/sub_0802D334.c"
+  ],
+  "sub_08031840": [
+    "s32",
+    "src/fn/sub_08031840.c"
+  ],
+  "sub_0803B700": [
+    "int",
+    "src/fn/sub_0803B700.c"
+  ],
+  "sub_0803CEE8": [
+    "int",
+    "src/fn/sub_0803CEE8.c"
+  ],
+  "sub_08093094": [
+    "u32",
+    "src/fn/sub_08093094.c"
+  ],
+  "sub_08097798": [
+    "u8",
+    "src/fn/sub_08097798.c"
+  ],
+  "sub_0809CCF4": [
+    "u8",
+    "src/fn/sub_0809CCF4.c"
+  ],
+  "sub_080C47DC": [
+    "s32",
+    "src/fn/sub_080C47DC.c"
+  ],
+  "sub_080F1FE8": [
+    "u32",
+    "src/fn/sub_080F1FE8.c"
+  ],
+  "sub_080FAA5C": [
+    "u8",
+    "src/fn/sub_080FAA5C.c"
+  ],
+  "sub_0810A304": [
+    "s32",
+    "src/fn/sub_0810A304.c"
+  ],
+  "sub_08113398": [
+    "s32",
+    "src/fn/sub_08113398.c"
+  ],
+  "sub_08115AC8": [
+    "s32",
+    "src/fn/sub_08115AC8.c"
+  ],
+  "sub_081160CC": [
+    "s32",
+    "src/fn/sub_081160CC.c"
+  ],
+  "sub_08126000": [
+    "u32",
+    "src/fn/sub_08126000.c"
+  ],
+  "sub_0812BFBC": [
+    "s32",
+    "src/fn/sub_0812BFBC.c"
+  ],
+  "sub_0817A7C8": [
+    "int",
+    "src/fn/sub_0817A7C8.c"
+  ],
+  "sub_0818A820": [
+    "s32",
+    "src/fn/sub_0818A820.c"
+  ],
+  "sub_0819A414": [
+    "s32",
+    "src/fn/sub_0819A414.c"
+  ],
+  "sub_081C5FC4": [
+    "s32",
+    "src/fn/sub_081C5FC4.c"
+  ],
+  "sub_081C61AC": [
+    "s32",
+    "src/fn/sub_081C61AC.c"
+  ],
+  "sub_081D0864": [
+    "int",
+    "src/fn/sub_081D0864.c"
+  ],
+  "sub_081D31EC": [
+    "u32",
+    "src/fn/sub_081D31EC.c"
+  ],
+  "sub_081D68AC": [
+    "s32",
+    "src/fn/sub_081D68AC.c"
+  ],
+  "sub_081DAD94": [
+    "s32",
+    "src/fn/sub_081DAD94.c"
+  ],
+  "sub_081F2BB0": [
+    "s32",
+    "src/fn/sub_081F2BB0.c"
+  ],
+  "sub_081FB808": [
+    "s32",
+    "src/fn/sub_081FB808.c"
+  ],
+  "sub_081FEC38": [
+    "s32",
+    "src/fn/sub_081FEC38.c"
+  ],
+  "sub_081FED40": [
+    "s32",
+    "src/fn/sub_081FED40.c"
+  ],
+  "sub_08203CA0": [
+    "s32",
+    "src/fn/sub_08203CA0.c"
+  ],
+  "sub_0820843C": [
+    "s32",
+    "src/fn/sub_0820843C.c"
+  ],
+  "sub_082086B8": [
+    "s32",
+    "src/fn/sub_082086B8.c"
+  ],
+  "sub_0821290C": [
+    "s32",
+    "src/fn/sub_0821290C.c"
+  ],
+  "sub_0821353C": [
+    "u32",
+    "src/fn/sub_0821353C.c"
+  ],
+  "sub_08213B50": [
+    "u32",
+    "src/fn/sub_08213B50.c"
+  ],
+  "sub_08215D40": [
+    "s32",
+    "src/fn/sub_08215D40.c"
+  ],
+  "sub_0821F15C": [
+    "u32",
+    "src/fn/sub_0821F15C.c"
+  ],
+  "sub_08223180": [
+    "s32",
+    "src/fn/sub_08223180.c"
+  ],
+  "sub_08232264": [
+    "s32",
+    "src/fn/sub_08232264.c"
+  ],
+  "sub_08232420": [
+    "s32",
+    "src/fn/sub_08232420.c"
+  ],
+  "sub_0823ADB4": [
+    "s32",
+    "src/fn/sub_0823ADB4.c"
+  ]
+}

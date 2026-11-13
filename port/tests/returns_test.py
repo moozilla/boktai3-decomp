@@ -4,7 +4,7 @@ from pathlib import Path
 import sys
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'port/core'))
-from returns import repair_returns, verify_returns
+from returns import RETURNS, repair_returns, verify_returns
 
 verify_returns(ROOT)
 before = '''void Task_Kill(void *);
@@ -23,4 +23,4 @@ s32 Task_Kill(void *);
 Task_Kill(argument);
 '''
 assert repair_returns(after) == after
-print('25 actual C return definitions verified; declaration repair is selective and idempotent')
+print(f'{len(RETURNS)} actual C return definitions verified; declaration repair is selective and idempotent')
