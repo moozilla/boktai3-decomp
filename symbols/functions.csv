@@ -4690,6 +4690,7 @@ addr,name,mode,confidence,source,notes
 0811D54C,GameState_ResetChallengeRecords,thumb,low,src-alias,Initializes all twelve paired score and rank records to -1
 0811D580,GameState_GetChallengeBestScore,thumb,low,src-alias,Returns the indexed maximum-value record or -1 for an invalid index; score interpretation tentative
 0811D5A8,GameRecords_UpdateMinimum,thumb,low,src-alias,
+0811D600,GameState_RecordChallengeRank,thumb,low,cleanup,Store an improved challenge rank
 0811D63C,GameState_RecordChallengeRankFromScript,thumb,low,src-alias,Reads challenge and rank options and records an improved lower rank
 0811D66C,GameState_RecordChallengeScoreFromScript,thumb,low,src-alias,Reads challenge and value options and records an improved higher value capped at 60000
 0811D6A0,GameState_SetChallengeValueFromScript,thumb,low,src-alias,Validates c and t options then invokes the setter for the clamped runtime value at offset 0x88C
