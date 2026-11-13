@@ -180,7 +180,7 @@ void ActorRecoil_ApplyDirectionalImpulse(struct ScenePoolActor *actor,
     }
 }
 
-void ActorRecoil_InitCollisionVolumes(struct ActorRecoil *actor)
+void ActorRecoil_InitCollisionVolumes(struct ScenePoolTaskActor *actor)
 {
     union ActorRecoilPoint pos, size, offset;
     void *owner = &actor->body;
@@ -214,10 +214,10 @@ void ActorRecoil_InitCollisionVolumes(struct ActorRecoil *actor)
     SpatialIndex_InsertEntry(&actor->body.bodyContact);
 }
 
-s32 ActorRecoil_UpdateMotion(struct ActorRecoil *actor)
+s32 ActorRecoil_UpdateMotion(struct ScenePoolTaskActor *actor)
 {
     struct ScenePoolActor *body = &actor->body;
-    s32 result = MotionTween_Advance(body, actor->collisionInfo);
+    s32 result = MotionTween_Advance(body, &actor->collisionInfo);
     s32 changed = 0;
     if (Callback_InvokeActor(body, body->contactCallback)) {
         if (body->stateSound == 0x89)

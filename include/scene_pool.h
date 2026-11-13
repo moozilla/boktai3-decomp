@@ -2,6 +2,7 @@
 #define GUARD_SCENE_POOL_H
 #include "engine.h"
 #include "scene_vec.h"
+#include "display_keyframe.h"
 
 /* The copy helpers transfer 16 bytes; only x/y/z are interpreted.
  * The unnamed word is representation padding, not an uninitialized coordinate. */
@@ -52,6 +53,11 @@ struct ScenePoolContact {
     void *owner;
     void (*callback)(void);
 };
+struct ScenePoolModifierSource {
+    u8 unknown0[0xD];
+    u8 kind;
+    u8 unknownE[2];
+};
 /* Shared actor body, embedded after Task in the recoil actor. */
 struct ScenePoolActor {
     u8 unknown0[0xc];
@@ -59,7 +65,8 @@ struct ScenePoolActor {
     struct ScenePoolVec32 position;
     u8 unknown20[0x18];
     s32 restrictionMetric;
-    u8 unknown3c[0x1c];
+    u8 unknown3c[0xC];
+    struct ScenePoolModifierSource modifierSource;
     u16 timerA, timerB;
     u8 unknown5c[0xc];
     u32 unknown68;
@@ -72,7 +79,8 @@ struct ScenePoolActor {
     void *contactCallback;
     u8 unknownB4[0xC];
     s32 forwardBias; /* +0xc0, added to forwardSpeed (tentative) */
-    u8 unknownc4[0x1f0];
+    u8 unknownc4[0x1EC];
+    void *actionCallback;
     u8 emissionProfile[0xc]; /* observed descriptor prefix; full extent is unknown */
     u8 unknown2c0[0x48];
     u16 unknown308;
@@ -99,10 +107,24 @@ struct ScenePoolActor {
     u32 stateFlags;
     u8 unknown600[0x18];
     s16 collisionWidth, collisionHeight;
-    u8 unknown61C[0x23C];
+    u8 unknown61C[0x3C];
+    struct DisplayKeyframeState emitterAnimation;
+    u8 unknown694[0x144];
+    u8 emitterAnimationResource[0x80];
     u32 controlFlags;
     u8 unknown85c[0x44];
     struct ScenePoolVec32 savedPosition;
+};
+struct ScenePoolCollisionState {
+    u8 unknown0[0x20];
+    s32 emissionVelocity;
+    u8 unknown24[0xC];
+};
+struct ScenePoolTaskActor {
+    struct Task task;
+    struct ScenePoolActor body;
+    struct ScenePoolCollisionState collisionInfo;
+    s8 group;
 };
 struct ScenePoolManager {
     u8 task[0x18];
