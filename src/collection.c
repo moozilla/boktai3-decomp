@@ -1,6 +1,8 @@
 #include "collection.h"
 #include "game_state.h"
 #include "render.h"
+#include "display_sprite_playback.h"
+#include "input.h"
 
 u32 Collection_GetPageEntryCount(u32 i)
 {
@@ -215,4 +217,271 @@ u32 Collection_RefreshSelection(struct CollectionMenu *a)
     Collection_UpdateCountDigits(a);
     Collection_UpdateSelectedEntryText(a);
     return 0;
+}
+
+u32 CollectionMenu_IsValidGridPosition(u32 a, s32 b, s32 c)
+{
+    if (a <= 4 && b >= 0 && b <= 1) {
+        if ((s32)(c * 10 + b * 5 + a) <= 26)
+            return 1;
+    }
+    return 0;
+}
+
+void CollectionMenu_FinalizeState(struct CollectionMenu *unused)
+{
+}
+
+extern const u32 gUnk_0824FEB4[30];
+
+extern const u32 gUnk_0824FF2C[27];
+
+void *memcpy(void *, const void *, u32);
+
+s32 Mod(s32, s32);
+
+/* Tentative: builds the collection menu widgets and the 27 entry sprites. */
+
+void CollectionMenu_InitGraphics(struct CollectionMenu *m)
+{
+    u32 sequences[30];
+    u32 palettes[27];
+    struct SceneInputResource *res;
+    struct ContactPosition pos;
+    s32 i;
+
+    memcpy(sequences, gUnk_0824FEB4, sizeof(sequences));
+    memcpy(palettes, gUnk_0824FF2C, sizeof(palettes));
+    res = ScriptProc_Start(0xcb05, 0xe2ab);
+    m->resource = *res;
+    ResourceHeader_Relocate(&m->resource, res);
+    Widget_InitLinked(&m->background, &m->resource, 0x56, 0x10, 0, 0, 0, 0);
+    Widget_InitLinked(&m->cursor, &m->resource, 0x58, 0x10, 0, 0, 0, 0);
+    Widget_InitLinked(&m->completionBadge, &m->resource, 0x3e, 0x10, 0, 0, 0, 0);
+    if (!Collection_IsComplete())
+        m->completionBadge.flags |= 1;
+    pos.x = 0xb8;
+    pos.y = 0x68;
+    pos.z = 0;
+    for (i = 0; i < 4; i++) {
+        Widget_InitLinked(&(&m->countDigits[0])[i], &m->resource, 0, 0x10, 0, 0, 0, &pos);
+        pos.x += 8;
+        if (i == 1)
+            pos.x += 8;
+    }
+    Widget_InitLinked(&m->pageIndicator, &m->resource, 0x59, 0x10, 0, 0, 0, 0);
+    pos.x = 0x18;
+    pos.y = 0x18;
+    for (i = 0; i < 27; i++) {
+        struct ContactSwarmSprite *s;
+        struct CollectionMenu *c = m;
+
+        AnimData_Load(&(&m->graphics[0])[i], 0x593a);
+        Sprite_Init(&(&m->entries[0])[i], &(&m->graphics[0])[i], 0x11);
+        *(u16 *)&c->entries[i].position.x = pos.x;
+        *(u16 *)&c->entries[i].position.y = pos.y;
+        *(u16 *)&c->entries[i].position.z = 0;
+        c->entries[i].priority = 1;
+        m->sequenceResource = ScriptProc_Start(0x922e, 0x4bbf);
+        Anim_SetSequence(&m->sequence, m->sequenceResource, (u16)sequences[i], 0, 0);
+        s = (struct ContactSwarmSprite *)(&(&m->entries[0])[i]);
+        PlayerCue_StepSequenceEnded(s, (struct DisplaySequenceState *)(&m->sequence));
+        {
+            s32 field = (u32)&((struct CollectionMenu *)0)->entries[0].animData;
+            s32 off = i * sizeof(struct ContactSwarmSprite);
+            AnimData_SelectPaletteBank(*(void **)((u8 *)m + field + off), palettes[i] + 0x1f7);
+        }
+        if (Mod(i, 10) == 4) {
+            pos.x = 0x18;
+            pos.y += 0x28;
+        } else {
+            pos.x += 0x28;
+        }
+        if (Mod(i, 10) == 9) {
+            pos.x = 0x18;
+            pos.y = 0x18;
+        }
+    }
+    CpuSet(m->cursor.palette, &m->cursorColors, 0x10);
+    m->cursor.palette = &m->cursorColors;
+    {
+        s32 v = 0xe010;
+        m->cursor.paletteBank = v;
+    }
+}
+
+void Sprite_Remove(void *);
+
+void Anim_Remove(void *);
+
+void CollectionMenu_DestroyGraphics(struct CollectionMenu *s)
+{
+    struct ContactSwarmSprite *obj = (struct ContactSwarmSprite *)(&s->entries[0]);
+    struct SceneInputWidget *p;
+    void *a, *b;
+    int i = 26;
+    do {
+        Sprite_Remove(obj);
+        obj++;
+        i--;
+    } while (i >= 0);
+    a = &s->cursor;
+    b = &s->background;
+    p = (struct SceneInputWidget *)(&s->countDigits[0]);
+    i = 3;
+    do {
+        Anim_Remove(p);
+        p++;
+        i--;
+    } while (i >= 0);
+    Anim_Remove(&s->pageIndicator);
+    Anim_Remove(&s->completionBadge);
+    Anim_Remove(a);
+    Anim_Remove(b);
+}
+
+void ScreenTransition_SendCommand(s32, s32, s32, s32, s32, s32, s32);
+
+/* Tentative: L/R change page, d-pad moves the cursor, B closes the menu.
+ * Declared s32 with no return statement: the original leaves r0 live. */
+
+s32 CollectionMenu_Update(struct CollectionMenu *m)
+{
+    u32 pageChanged = 0;
+    u32 moved = 0;
+
+    if (m->exiting == 0) {
+        if (gPadState[1] & 0x200) {
+            if (--m->page < 0)
+                m->page = 2;
+            m->column = moved;
+            m->row = moved;
+            Sound_PlaySong(0x10a);
+            pageChanged = 1;
+        } else if (gPadState[1] & 0x100) {
+            if (++m->page > 2)
+                m->page = moved;
+            m->column = moved;
+            m->row = moved;
+            Sound_PlaySong(0x10a);
+            pageChanged = 1;
+        }
+        if ((gPadState[1] & 0x40) &&
+            (CollectionMenu_IsValidGridPosition(m->column, m->row - 1, m->page))) {
+            m->row--;
+            moved = 1;
+            Sound_PlaySong(0xdc);
+        } else if ((gPadState[1] & 0x80) &&
+                   (CollectionMenu_IsValidGridPosition(m->column, m->row + 1, m->page))) {
+            m->row++;
+            moved = 1;
+            Sound_PlaySong(0xdc);
+        } else if ((gPadState[1] & 0x20) &&
+                   (CollectionMenu_IsValidGridPosition(m->column - 1, m->row, m->page))) {
+            m->column--;
+            moved = 1;
+            Sound_PlaySong(0xdc);
+        } else if ((gPadState[1] & 0x10) &&
+                   (CollectionMenu_IsValidGridPosition(m->column + 1, m->row, m->page))) {
+            m->column++;
+            moved = 1;
+            Sound_PlaySong(0xdc);
+        }
+        if (gPadState[1] & 2) {
+            ScreenTransition_SendCommand(1, m->fadeShift, 4, 4, 4, 0xffff, 0);
+            m->exiting = 1;
+            Sound_PlaySong(0x119);
+        }
+    }
+    if (pageChanged || moved) {
+        u16 idx = m->page * 10 + m->row * 5 + m->column;
+        m->selectedEntry = idx;
+    }
+    if (pageChanged)
+        Collection_RefreshPage(m);
+    if (moved)
+        Collection_RefreshSelection(m);
+    if (m->exiting) {
+        if (m->fadeTimer > 1 << m->fadeShift) {
+            if (m->exitScript)
+                Script_Call(m->exitScript, 0);
+            Task_Kill(m);
+        }
+        m->fadeTimer++;
+    } else {
+        Collection_UpdateHighlightPulse(m);
+    }
+}
+
+u32 CollectionMenu_OnTaskDestroy(struct CollectionMenu *a)
+{
+    CollectionMenu_DestroyGraphics(a);
+    CollectionMenu_FinalizeState(a);
+}
+
+s32 Script_SeekToKeyword(s32);
+
+void *Script_GetTextSourcePc(void);
+
+
+s32 TextWindow_Create(u32, u32, u32, u32);
+
+void ScrollingDialogue_RequestShow(void);
+
+void ScrollingDialogue_ClearScript(void);
+
+s32 CollectionMenu_Init(struct CollectionMenu *s, void *unused)
+{
+    u32 zero = 0, four;
+    s16 *p;
+    void *v;
+    s->unknown20 = zero;
+    s->page = zero;
+    s->unknownB82 = zero;
+    p = &s->fadeShift;
+    four = 4;
+    *p = four;
+    s->exiting = zero;
+    s->selectedEntry = zero;
+    Collection_LoadPageBackground(s);
+    CollectionMenu_InitGraphics(s);
+    if (!Script_SeekToKeyword(0x6d))
+        goto fail;
+    if (!(s->descriptionScript = Script_GetTextSourcePc()))
+        goto fail;
+    if (!Script_SeekToKeyword(0x6e))
+        goto fail;
+    if (!(s->nameScript = Script_GetTextSourcePc()))
+        goto fail;
+    if (!Script_SeekToKeyword(0x68))
+        goto fail;
+    if ((s->lockedDescriptionScript = Script_GetTextSourcePc()))
+        goto success;
+fail:
+    return -1;
+success:
+    s->exitScript = Script_GetKeywordValue(0x65, 0);
+    Collection_UpdateEntryVisibility(s);
+    Collection_UpdateCountDigits(s);
+    Collection_UpdatePageIndicator(s);
+    s->textWindow = TextWindow_Create(1, 0x10, 0x1d, 4);
+    ScrollingDialogue_RequestShow();
+    ScrollingDialogue_ClearScript();
+    Collection_UpdateSelectedEntryText(s);
+    ScreenTransition_SendCommand(0, *p, 4, 4, four, 0xffff, zero);
+    Sound_PlaySong(0x118);
+    return 0;
+}
+
+void *CollectionMenu_Create(void *a)
+{
+    void *p = Task_Create(8, sizeof(struct CollectionMenu));
+    if (p != 0) {
+        Task_SetCallbacks(p, CollectionMenu_Update, CollectionMenu_OnTaskDestroy);
+        if (CollectionMenu_Init(p, a) < 0) {
+            Task_Kill(p);
+            return 0;
+        }
+    }
+    return p;
 }

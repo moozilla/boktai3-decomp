@@ -56,4 +56,12 @@ s32 ScrollingDialogue_SetScript(const u8 *);
 void Bg_SetPriority(u32, u32);
 void Bg_SetupLayers(u32, u32, void *, u32, u32, u32, u32 *);
 void sub_08215EB4(s32, s32, s32, s32, s32, s32, s32, s32);
+u32 CollectionMenu_IsValidGridPosition(u32 a, s32 b, s32 c);
+void CollectionMenu_FinalizeState(struct CollectionMenu *unused);
+void CollectionMenu_InitGraphics(struct CollectionMenu *m);
+void CollectionMenu_DestroyGraphics(struct CollectionMenu *s);
+s32 CollectionMenu_Update(struct CollectionMenu *m);
+u32 CollectionMenu_OnTaskDestroy(struct CollectionMenu *a);
+s32 CollectionMenu_Init(struct CollectionMenu *s, void *unused);
+void *CollectionMenu_Create(void *a);
 #endif

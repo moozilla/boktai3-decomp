@@ -6,7 +6,8 @@
 struct ContactSwarmSprite {
     u32 flags;
     u8 unknown4[3], priority;
-    u8 unknown8[8];
+    u8 unknown8[4];
+    void *animData;
     u16 frame;
     u8 unknown12[0xA];
     struct ContactPosition position;
