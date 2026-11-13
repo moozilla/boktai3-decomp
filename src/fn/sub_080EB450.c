@@ -1,8 +1,11 @@
-#include "global.h"
-#include "scene_actor_reaction.h"
+#include "octopus.h"
+
 void *SceneActorTarget_FindNearbyPlayer(struct SceneActorRegistryResetView *);
+
 s32 SceneActorReaction_FindAdjacentTarget(struct SceneActorRegistryResetView *, s32);
+
 void Ivy_ApplyHeldTargetDamage(void *);
+
 static inline u8 TakeReset(struct SceneActorRegistryResetView *actor)
 {
     u8 *flag = &actor->field2B1;
@@ -12,6 +15,7 @@ static inline u8 TakeReset(struct SceneActorRegistryResetView *actor)
     }
     return 0;
 }
+
 static inline void ResetState(struct SceneActorRegistryResetView *actor, u32 state, u32 phase,
                               u32 behavior)
 {
@@ -20,11 +24,10 @@ static inline void ResetState(struct SceneActorRegistryResetView *actor, u32 sta
     actor->behavior2AA = behavior;
     actor->counter2AC = 0;
     {
-        u16 offset = 0x2A9;
-        offset += 8;
-        *((u8 *)actor + offset) = 1;
+        actor->field2B1 = 1;
     }
 }
+
 void SceneActorReaction_AwaitTargetControl(struct SceneActorRegistryResetView *actor)
 {
     void *target;

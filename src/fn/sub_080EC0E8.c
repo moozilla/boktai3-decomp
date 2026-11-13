@@ -1,15 +1,10 @@
-#include "global.h"
-#include "scene_actor_reset.h"
-#include "engine.h"
+#include "octopus.h"
 
 /* What a target reference points at: an actor's block at +0x50 (position at +0x5C), or the
  * player record SceneActorTarget_FindNearbyPlayer returns. */
-struct IvyTargetRef {
-    u8 unknown0[0xC];
-    struct ContactPosition position;
-};
 
-struct IvyTargetRef *SceneActorTarget_FindNearbyPlayer(struct SceneActorRegistryResetView *);
+struct SceneActorChaseTarget *SceneActorTarget_FindNearbyPlayer(struct SceneActorRegistryResetView *);
+
 struct SceneActorRegistryResetView *
 SceneActorRegistry_FindNearestCategoryActor(const struct ContactPosition *);
 
@@ -20,15 +15,18 @@ static inline void Delta(struct ContactPosition *out, const struct ContactPositi
     out->y = to->y - from->y;
     out->z = to->z - from->z;
 }
-/* Row stride of the current terrain map, in cells. */
-#define MAP_WIDTH (*(s16 *)(gTerrainMap->cells + 4))
 
-static inline struct IvyTargetRef *Keep(struct SceneActorRegistryResetView *actor,
-                                        struct IvyTargetRef *target)
+/* Row stride of the current terrain map, in cells. */
+
+#define MAP_WIDTH (((struct SceneActorChaseTerrainGrid *)gTerrainMap->cells)->width)
+
+static inline struct SceneActorChaseTarget *Keep(struct SceneActorRegistryResetView *actor,
+                                        struct SceneActorChaseTarget *target)
 {
     actor->tracking.target = (u32)target;
     return target;
 }
+
 static inline u32 CellIndex(const struct ContactPosition *position)
 {
     s32 x = position->x >> 8, z = position->z >> 8;
@@ -41,12 +39,13 @@ static inline u32 CellIndex(const struct ContactPosition *position)
  * category actor on the same level within the distance limit; it must stand on the terrain
  * cell next to the actor (mode 1: any side, turning to face it; otherwise the side it faces).
  * Stores the result at +0xDC. */
-struct IvyTargetRef *
+
+struct SceneActorChaseTarget *
 SceneActorReaction_FindAdjacentTarget(struct SceneActorRegistryResetView *actor, s32 mode)
 {
     s32 best = actor->tracking.limit;
     struct SceneActorRegistryResetView *other;
-    struct IvyTargetRef *target = SceneActorTarget_FindNearbyPlayer(actor);
+    struct SceneActorChaseTarget *target = SceneActorTarget_FindNearbyPlayer(actor);
     struct ContactPosition delta;
     u32 cell;
     if (target && actor->body.position.y == target->position.y) {
@@ -64,7 +63,7 @@ SceneActorReaction_FindAdjacentTarget(struct SceneActorRegistryResetView *actor,
         Delta(&delta, &actor->body.position, &other->body.position);
         distance = delta.x * delta.x + delta.z * delta.z;
         if (best > distance)
-            target = (void *)((u8 *)other + 0x50);
+            target = (void *)&other->body;
     }
     if (!target)
         return 0;

@@ -1,12 +1,7 @@
-#include "global.h"
+#include "octopus.h"
 
-struct S {
-    u8 filler[0x000002B1];
-    u8 f;
-};
-
-void Octopus_ClearAnimationRestartFlag(struct S *s)
+void Octopus_ClearAnimationRestartFlag(struct SceneActorRegistryResetView *actor)
 {
-    if (s->f != 0)
-        s->f = 0;
+    if (actor->field2B1 != 0)
+        actor->field2B1 = 0;
 }

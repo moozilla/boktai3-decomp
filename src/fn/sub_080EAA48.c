@@ -1,49 +1,32 @@
-#include "global.h"
+#include "octopus.h"
 
 // Remaining differences: register allocation and instruction scheduling; see notes/codex-low.md.
-#include "scene_actor_reaction.h"
-#include "engine.h"
-#include "scene_vec.h"
-#include "gba/macro.h"
-#include "gba/syscall.h"
-#include "player.h"
 
 struct Player;
+
 s32 Div(s32, s32);
+
 s32 Mod(s32, s32);
+
 u8 *TerrainModifiers_FindCellOverride(s32, s32);
+
 s32 Player_ApplyPositionRequest(struct Player *, struct SceneVec *, s32, u32, s32, s32, s32, u32);
+
 s32 Player_BeginPositionRequest(struct Player *, struct SceneVec *, struct SceneVec *, s32, s32,
                                 s32, s32, s32, u32);
+
 void SceneActorReaction_ApplyHitResponse(void *, u32, struct ContactPosition *, u32, u32, u32);
+
 void SceneHud_SetTimedState(u32, s32, u32, u32, u32, u32);
+
 void DamageNumberDisplay_Show(void *, u32, s32, void *, void *, u32);
+
 u32 Octopus_GetAnimationStatus(struct SceneActorRegistryResetView *);
+
 void Octopus_UpdateActiveState(void);
+
 extern s16 *gLinkSession;
 
-struct OctopusContext {
-    u8 unknown0[0x628];
-    u32 flags;
-    u8 unknown630[0xC];
-    u8 startTick, holdTicks, interval;
-};
-
-struct OctopusTarget {
-    u8 unknown0[8];
-    u8 kind;
-    u8 unknown9[0x33];
-    void *player;
-};
-
-struct OctopusDrawable {
-    u8 unknown0[7];
-    u8 mode : 8;
-};
-
-struct OctopusOffset {
-    u16 x, y, z, pad;
-};
 extern const struct OctopusOffset gUnk_086062B0[2][5];
 
 static inline void SetCtl(struct SceneActorRegistryResetView *actor, void *cb, u32 k)
@@ -72,13 +55,6 @@ static inline void SetState(struct SceneActorRegistryResetView *actor, u32 s, u3
     actor->field2B1 = 1;
 }
 
-struct GolemRoutePoint {
-    s16 x, z;
-};
-struct GolemRouteLink {
-    u8 unknown0[8];
-    struct GolemRoutePoint *point;
-};
 static inline u32 CellIndex(struct ContactPosition *p)
 {
     s32 x = p->x >> 8, z = p->z >> 8;
@@ -86,6 +62,7 @@ static inline u32 CellIndex(struct ContactPosition *p)
         return 0;
     return gTerrainMap->rows[z] + x;
 }
+
 static inline u32 CellHeight(struct ContactPosition *position, u32 cell)
 {
     u32 shape, height;
@@ -114,9 +91,13 @@ done:
 }
 
 void SceneActorBehavior_PlayReactionSound(void *);
+
 void Camera_RequestShake(u32);
+
 void SpriteParticle_SpawnBatch(void *, u32, u32, u32, u32);
+
 void SceneActorReaction_RestoreAlternateAfterDelay(void);
+
 static inline void Hide(struct SceneActorRegistryResetView *a)
 {
     u32 bit = 1;
@@ -137,10 +118,11 @@ static inline void Palette(struct SceneActorRegistryResetView *a, u32 bank)
 }
 
 void SceneActorTerrain_DisableCollision(void *);
+
 void Octopus_ReturnToRoutePoint(struct SceneActorRegistryResetView *actor)
 {
     if (SceneActorReaction_TakePrepared(actor)) {
-        u8 *group = (u8 *)actor + 0x3D4;
+        struct SceneActorChaseGroup *group = &actor->group;
         u16 *bank;
         struct ContactPosition *dest;
         {
@@ -167,7 +149,7 @@ void Octopus_ReturnToRoutePoint(struct SceneActorRegistryResetView *actor)
                 *(u8 **)((u8 *)actor->drawable + 0x68) = gPaletteBankData + v * 32;
         }
         Hide(actor);
-        ((struct OctopusDrawable *)actor->drawable)->mode = 3;
+        ((struct ActorSprite *)actor->drawable)->priority = 3;
         SpriteParticle_SpawnBatch(&actor->body.position, 1, 2, 1, 0x154);
         Sound_PlaySong(0x1D9);
         SceneActorTerrain_DisableCollision(actor);
@@ -180,7 +162,7 @@ void Octopus_ReturnToRoutePoint(struct SceneActorRegistryResetView *actor)
         SetState(actor, 3, 0, 0);
         dest = &actor->body.position;
         {
-            struct GolemRouteLink *link = (void *)(group + 0x74);
+            struct SceneActorRegistryRoute *link = &group->homeRoute;
             dest->x = link->point->x;
             dest->z = link->point->z;
             dest->y = CellHeight(dest, CellIndex(dest));

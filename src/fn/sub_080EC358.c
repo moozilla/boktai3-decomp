@@ -1,4 +1,4 @@
-#include "global.h"
+#include "octopus.h"
 
 void SceneActor_UpdateActiveCallbacks(void);
 

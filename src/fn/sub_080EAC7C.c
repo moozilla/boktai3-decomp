@@ -1,7 +1,7 @@
-#include "global.h"
-#include "scene_actor_reaction.h"
+#include "octopus.h"
 
 // confidence=low: stagger reaction; once it finishes, hands control to
+
 // SceneActor_EndReactionAnimation (kind 0x23) and restarts behaviour 3.
 
 void SceneActor_EndReactionAnimation(void);
@@ -34,7 +34,7 @@ static inline void SetState(struct SceneActorRegistryResetView *actor, u32 s, u3
 
 void Octopus_UpdateStagger(struct SceneActorRegistryResetView *actor, s32 frame)
 {
-    struct DisplaySequenceState *sequence = (void *)((u8 *)actor->drawable + 0x48);
+    struct DisplaySequenceState *sequence = &((struct OctopusSpriteDrawable *)actor->drawable)->sequence;
     if (SceneActorReaction_TakePrepared(actor)) {
         SceneActorAnimation_SelectDirectionalFlags((void *)actor, 3);
         actor->field2B3 = 0;

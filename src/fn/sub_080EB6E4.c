@@ -1,8 +1,9 @@
-#include "global.h"
-#include "scene_actor_reaction.h"
-#include "scene_actor_control_phase.h"
+#include "octopus.h"
+
 void SceneActor_EndReactionAnimation(void *);
+
 void SceneActorReaction_RestoreAlternateAfterDelay(struct SceneActorRegistryResetView *);
+
 static inline void SetControl(struct SceneActorRegistryResetView *actor, void *control, u32 kind)
 {
     actor->field2B2 = 1;
@@ -17,6 +18,7 @@ static inline void SetControl(struct SceneActorRegistryResetView *actor, void *c
     }
     actor->word104 = 0;
 }
+
 void SceneActorReaction_RestoreAfterControl(struct SceneActorRegistryResetView *actor)
 {
     if (SceneActorControl_TakeFlag(&actor->field2B1)) {
@@ -41,8 +43,7 @@ void SceneActorReaction_RestoreAfterControl(struct SceneActorRegistryResetView *
         actor->behavior2AA = zero;
         actor->counter2AC = zero;
         {
-            u16 offset = 0x2B1;
-            *((u8 *)actor + offset) = one;
+            actor->field2B1 = one;
         }
         SetControl(actor, SceneActorReaction_RestoreAlternateAfterDelay, 14);
     }

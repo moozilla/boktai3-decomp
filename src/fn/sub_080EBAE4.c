@@ -1,6 +1,5 @@
-#include "global.h"
-#include "scene_actor_reaction.h"
-#include "scene_actor_control_phase.h"
+#include "octopus.h"
+
 static inline void SetControl(struct SceneActorRegistryResetView *actor, void *control, u32 kind)
 {
     actor->field2B2 = 1;
@@ -15,6 +14,7 @@ static inline void SetControl(struct SceneActorRegistryResetView *actor, void *c
     }
     actor->word104 = 0;
 }
+
 static inline u8 TakeReset(struct SceneActorRegistryResetView *actor)
 {
     u8 *flag = &actor->field2B1;
@@ -24,6 +24,7 @@ static inline u8 TakeReset(struct SceneActorRegistryResetView *actor)
     }
     return 0;
 }
+
 static inline void ResetState(struct SceneActorRegistryResetView *actor)
 {
     u32 one = 1;
@@ -34,11 +35,10 @@ static inline void ResetState(struct SceneActorRegistryResetView *actor)
     actor->behavior2AA = zero;
     actor->counter2AC = zero;
     {
-        u16 offset = 0x2A9;
-        offset += 8;
-        *((u8 *)actor + offset) = one;
+        actor->field2B1 = one;
     }
 }
+
 void SceneActorReaction_ReturnToIdle(struct SceneActorRegistryResetView *actor)
 {
     TakeReset(actor);

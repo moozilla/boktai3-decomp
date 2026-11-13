@@ -1,5 +1,4 @@
-#include "global.h"
-#include "scene_actor_reset.h"
+#include "octopus.h"
 
 void Octopus_ReleaseCapturedTarget(void);
 
@@ -39,9 +38,7 @@ static inline void SetState(struct SceneActorRegistryResetView *actor)
     actor->behavior2AA = behavior;
     actor->counter2AC = zero;
     {
-        u16 offset = 0x2A9;
-        offset += 8;
-        *((u8 *)actor + offset) = 1;
+        actor->field2B1 = 1;
     }
 }
 

@@ -1,8 +1,9 @@
-#include "global.h"
-#include "scene_actor_reaction.h"
+#include "octopus.h"
 
 void Octopus_ReturnToRoutePoint(void);
+
 void SceneActorReaction_RestoreAlternateAfterDelay(void);
+
 void SceneActorTerrain_ResumeDrawable(struct SceneActorRegistryResetView *);
 
 static inline void SetState(struct SceneActorRegistryResetView *actor, u32 s)
@@ -33,15 +34,9 @@ static inline void SetCtl(struct SceneActorRegistryResetView *actor, void *cb, u
     actor->word104 = 0;
 }
 
-struct Delay {
-    u8 pad[8];
-    u8 a, b, c, d;
-    u32 ticks;
-    void *cb;
-};
-
 /* Octopus: settle into state 3, return to the route point after 60 ticks,
    restore the alternate pose after 14, and raise the drawable flag. */
+
 void sub_080EBEE0(struct SceneActorRegistryResetView *actor)
 {
     SetState(actor, 3);

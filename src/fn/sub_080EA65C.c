@@ -1,33 +1,28 @@
-#include "global.h"
+#include "octopus.h"
 
 // confidence=low: slam that ends a capture; at frames 60/90 the arm reappears and the held
+
 // player (kind <= 3) or actor (kind & 4) is released, after frame 120 it returns to idle.
-#include "scene_actor_reaction.h"
-#include "engine.h"
-#include "scene_vec.h"
-#include "gba/macro.h"
-#include "gba/syscall.h"
 
 struct Player;
+
 s32 Div(s32, s32);
+
 s32 Mod(s32, s32);
+
 u8 *TerrainModifiers_FindCellOverride(s32, s32);
+
 s32 Player_ApplyPositionRequest(struct Player *, struct SceneVec *, s32, u32, s32, s32, s32, u32);
+
 s32 Player_BeginPositionRequest(struct Player *, struct SceneVec *, struct SceneVec *, s32, s32,
                                 s32, s32, s32, u32);
-void SceneActorReaction_ApplyHitResponse(void *, u32, struct ContactPosition *, u32, u32, u32);
 
-struct OctopusTarget {
-    u8 unknown0[8];
-    u8 kind;
-    u8 unknown9[0x33];
-    void *player;
-};
+void SceneActorReaction_ApplyHitResponse(void *, u32, struct ContactPosition *, u32, u32, u32);
 
 static inline void CellCenter(struct SceneVec *out, u32 cell)
 {
-    s32 x = Mod(cell, *(s16 *)(gTerrainMap->cells + 4));
-    s32 z = Div(cell, *(s16 *)(gTerrainMap->cells + 4));
+    s32 x = Mod(cell, ((struct SceneActorChaseTerrainGrid *)gTerrainMap->cells)->width);
+    s32 z = Div(cell, ((struct SceneActorChaseTerrainGrid *)gTerrainMap->cells)->width);
     u8 *data;
     out->x = (x << 8) + 0x80;
     data = TerrainModifiers_FindCellOverride(cell, 1);
@@ -65,13 +60,6 @@ static inline void SetState(struct SceneActorRegistryResetView *actor, u32 s, u3
     actor->field2B1 = 1;
 }
 
-struct GolemRoutePoint {
-    s16 x, z;
-};
-struct GolemRouteLink {
-    u8 unknown0[8];
-    struct GolemRoutePoint *point;
-};
 static inline u32 CellIndex(struct ContactPosition *p)
 {
     s32 x = p->x >> 8, z = p->z >> 8;
@@ -79,6 +67,7 @@ static inline u32 CellIndex(struct ContactPosition *p)
         return 0;
     return gTerrainMap->rows[z] + x;
 }
+
 static inline u32 CellHeight(struct ContactPosition *position, u32 cell)
 {
     u32 shape, height;
@@ -107,9 +96,13 @@ done:
 }
 
 void SceneActorBehavior_PlayReactionSound(void *);
+
 void Camera_RequestShake(u32);
+
 void SpriteParticle_SpawnBatch(void *, u32, u32, u32, u32);
+
 void SceneActorReaction_RestoreAlternateAfterDelay(void);
+
 static inline void Hide(struct SceneActorRegistryResetView *a)
 {
     u32 bit = 1;
@@ -120,6 +113,7 @@ static inline void Hide(struct SceneActorRegistryResetView *a)
         *(u32 *)(p + 8) |= bit;
     }
 }
+
 static inline void Show(struct SceneActorRegistryResetView *a)
 {
     if (a->drawableKind == 0) {
@@ -132,6 +126,7 @@ static inline void Show(struct SceneActorRegistryResetView *a)
         *(u32 *)(p + 8) &= mask;
     }
 }
+
 static inline void Palette(struct SceneActorRegistryResetView *a, u32 bank)
 {
     if (a->drawableKind == 0)
@@ -142,13 +137,13 @@ static inline void Palette(struct SceneActorRegistryResetView *a, u32 bank)
 
 void Octopus_ReleaseCapturedTarget(struct SceneActorRegistryResetView *actor, s32 frame)
 {
-    u8 *group;
+    struct SceneActorChaseGroup *group;
     u8 *drawable = actor->drawable;
-    struct OctopusTarget *target;
+    struct SceneActorBody *target;
     struct ContactPosition position;
     struct Player *player;
     void *victim;
-    group = (u8 *)actor + 0x3D4;
+    group = &actor->group;
     if (SceneActorReaction_TakePrepared(actor)) {
         SceneActorAnimation_SelectProfileEntry(actor, 0x14);
         {
@@ -165,7 +160,7 @@ void Octopus_ReleaseCapturedTarget(struct SceneActorRegistryResetView *actor, s3
         }
         {
             struct ContactPosition *dest = &actor->body.position;
-            struct GolemRouteLink *link = (void *)(group + 0x74);
+            struct SceneActorRegistryRoute *link = &group->homeRoute;
             dest->x = link->point->x;
             dest->z = link->point->z;
             dest->y = CellHeight(dest, CellIndex(dest));
@@ -184,16 +179,16 @@ void Octopus_ReleaseCapturedTarget(struct SceneActorRegistryResetView *actor, s3
             u32 bit = 0x8000;
             actor->flags2CC |= bit;
         }
-        if (target->kind <= 3) {
+        if (target->mode <= 3) {
             u32 request, option;
-            player = target->player;
+            player = target->owner;
             request = actor->attacks.first[2];
             option = actor->attacks.flags[2];
             Player_BeginPositionRequest(player, (void *)&actor->body.position, 0, 0, 0, 0, 1,
                                         request, option);
             Sound_PlaySong(0xE6);
-        } else if (target->kind & 4) {
-            victim = target->player;
+        } else if (target->mode & 4) {
+            victim = target->owner;
             SceneActorReaction_ApplyHitResponse(victim, 2, &position, 0, 0, 0);
             SceneActorBehavior_PlayReactionSound(victim);
         }
@@ -205,12 +200,12 @@ void Octopus_ReleaseCapturedTarget(struct SceneActorRegistryResetView *actor, s3
         Camera_RequestShake(40);
     if (frame > 120) {
         Hide(actor);
-        if (target->kind & 4) {
-            victim = target->player;
+        if (target->mode & 4) {
+            victim = target->owner;
             SceneActorReaction_ApplyHitResponse(victim, 2, &position, 0, 0x40, 0);
-        } else if (target->kind <= 3) {
+        } else if (target->mode <= 3) {
             s32 turn, angle;
-            player = target->player;
+            player = target->owner;
             turn = (actor->body.direction + 0x20) & 0xFF;
             angle = (turn >= 0 ? turn >> 6 : -(-turn >> 6)) << 6;
             CellCenter((void *)&position, actor->terrainCell);

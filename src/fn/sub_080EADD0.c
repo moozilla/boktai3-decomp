@@ -1,16 +1,19 @@
-#include "scene_actor_reaction.h"
-#include "scene_actor_chase_reaction.h"
-#include "script_utility.h"
-#include "engine.h"
-#include "ram.h"
+#include "octopus.h"
 
 void SpriteParticle_SpawnBatch(void *, u32, u32, u32, u32);
+
 void SceneActorBehavior_CallTerrainScript(void *);
+
 void SceneActorPlacement_PlayCategoryEventSound(void *);
+
 void *BestiaryDisplay_GetEntryForActor(u32, u32);
+
 void GameState_SetEventFlag(void *);
+
 void SceneActorRegistry_SendToActorId(u8, void *, u16);
+
 s32 Mod(s32, s32);
+
 extern const s16 gUnk_086149C4[];
 
 static inline u16 Octopus_RandomSample(const u16 *table)
@@ -39,6 +42,7 @@ inline static u32 Octopus_MotionBits(u32 mask, u16 *flags)
 struct OctopusDefeatMessage {
     u16 kind, value;
 };
+
 static inline void Octopus_MessageValue(void *object, u16 value)
 {
     struct OctopusDefeatMessage *message = object;

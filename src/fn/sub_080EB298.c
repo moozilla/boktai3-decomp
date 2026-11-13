@@ -1,9 +1,11 @@
-#include "global.h"
-#include "scene_actor_control_phase.h"
+#include "octopus.h"
+
 void SceneActor_BeginReactionAnimation(void);
-void SceneActorControl_OnIdle(void);
+
 void sub_080E9C20(void);
+
 s32 SceneActorReaction_FindAdjacentTarget(struct SceneActorRegistryResetView *, s32);
+
 static inline void SetControl(struct SceneActorRegistryResetView *a, void *cb, u32 k)
 {
     a->field2B2 = 1;
@@ -18,6 +20,7 @@ static inline void SetControl(struct SceneActorRegistryResetView *a, void *cb, u
     }
     a->word104 = 0;
 }
+
 static inline void State(struct SceneActorRegistryResetView *a, u32 state)
 {
     a->state2A8 = state;
@@ -26,6 +29,7 @@ static inline void State(struct SceneActorRegistryResetView *a, u32 state)
     a->counter2AC = 0;
     a->field2B1 = 1;
 }
+
 static inline void IdleState(struct SceneActorRegistryResetView *a)
 {
     a->state2A8 = 0;
@@ -34,7 +38,9 @@ static inline void IdleState(struct SceneActorRegistryResetView *a)
     a->counter2AC = 0;
     a->field2B1 = 1;
 }
+
 // confidence=low: reacquires an adjacent target after the entry animation, or times out to idle.
+
 void SceneActorReaction_ReacquireAdjacentTarget(struct SceneActorRegistryResetView *a)
 {
     if (SceneActorControl_TakeFlag(&a->field2B1)) {

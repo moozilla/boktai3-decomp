@@ -1,7 +1,5 @@
-#include "global.h"
-#include "scene_actor_reset.h"
-void SceneActorAnimation_SelectDirectionalFlags(void *, u32);
-void SceneActorControl_OnIdle(void);
+#include "octopus.h"
+
 static inline void SetControl(struct SceneActorRegistryResetView *actor, void *control, u32 kind)
 {
     actor->field2B2 = 1;
@@ -16,6 +14,7 @@ static inline void SetControl(struct SceneActorRegistryResetView *actor, void *c
     }
     actor->word104 = 0;
 }
+
 void Octopus_BeginIdleAnimation(struct SceneActorRegistryResetView *actor)
 {
     u32 flag;

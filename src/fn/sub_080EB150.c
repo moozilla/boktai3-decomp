@@ -1,9 +1,7 @@
-#include "global.h"
+#include "octopus.h"
 
-void Collider_SetPosition(void *, void *, s32);
-
-s32 Octopus_UpdateBodyColliderPosition(u8 *s)
+s32 Octopus_UpdateBodyColliderPosition(struct SceneActorRegistryResetView *actor)
 {
-    Collider_SetPosition(s + 0x134, s + 0x5c, 0);
+    Collider_SetPosition(&actor->colliderA, &actor->body.position, 0);
     return 1;
 }

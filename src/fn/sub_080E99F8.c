@@ -1,13 +1,9 @@
-#include "global.h"
-#include "scene_actor_reaction.h"
-struct DamageTarget {
-    u8 pad[8];
-    u8 kind;
-    u8 rest[0x33];
-    void *owner;
-};
+#include "octopus.h"
+
 void SpriteParticle_SpawnBatch(void *, s32, s32, s32, s32);
+
 void SpriteEffect_SpawnTowardObject(void *, void *, u32, u32, u32, u32);
+
 static inline void SetControl(struct SceneActorRegistryResetView *actor, u32 kind, void *target)
 {
     void *callback = target;
@@ -24,6 +20,7 @@ static inline void SetControl(struct SceneActorRegistryResetView *actor, u32 kin
     }
     actor->word104 = 0;
 }
+
 static inline void SetState(struct SceneActorRegistryResetView *actor, u32 state, u32 phase,
                             u32 behavior)
 {
@@ -33,6 +30,7 @@ static inline void SetState(struct SceneActorRegistryResetView *actor, u32 state
     actor->counter2AC = 0;
     actor->field2B1 = 1;
 }
+
 static inline void HideCollider(struct SceneActorRegistryResetView *actor)
 {
     struct ContactCollider *collider = &actor->colliderA;
@@ -46,6 +44,7 @@ static inline void HideCollider(struct SceneActorRegistryResetView *actor)
         actor->flags2C0 = m | actor->flags2C0;
     }
 }
+
 static inline void ShowCollider(struct SceneActorRegistryResetView *actor)
 {
     actor->colliderA.flags = (actor->colliderA.flags & 0xFFFB) | 8;
@@ -56,24 +55,25 @@ static inline void ShowCollider(struct SceneActorRegistryResetView *actor)
 }
 
 // confidence=low: applies a contact effect to the held player and waits before release.
+
 void Ivy_ApplyHeldTargetDamage(struct SceneActorRegistryResetView *actor, s32 frame)
 {
     if (SceneActorReaction_TakePrepared(actor)) {
-        struct DamageTarget *target = (void *)actor->tracking.target;
-        if (target->kind == 4) {
+        struct SceneActorBody *target = (void *)actor->tracking.target;
+        if (target->mode == 4) {
             SetControl(actor, 16, SceneActorControl_OnIdle);
             SetState(actor, 0, 0, 1);
             return;
         }
-        if (target->kind <= 3) {
-            u8 *player = target->owner;
+        if (target->mode <= 3) {
+            struct Player *player = target->owner;
             u32 a3, a4, a5, a6;
             SpriteParticle_SpawnBatch(&actor->body.position, 1, 2, 0, 0x154);
             a3 = actor->attacks.first[0];
             a4 = actor->attacks.second[0];
             a5 = actor->attacks.flags[0];
             a6 = actor->attacks.parameter[0];
-            SpriteEffect_SpawnTowardObject((u8 *)actor + 0x50, player + 0x24, a3, a4, a5, a6);
+            SpriteEffect_SpawnTowardObject(&actor->body, &player->positionalEffectGroup, a3, a4, a5, a6);
             Sound_PlaySong(0x1E0);
         }
         HideCollider(actor);

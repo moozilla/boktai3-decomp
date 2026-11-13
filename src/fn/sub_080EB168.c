@@ -1,7 +1,9 @@
-#include "global.h"
-#include "scene_actor_control_phase.h"
+#include "octopus.h"
+
 void SceneActor_BeginReactionAnimation(void);
+
 s32 SceneActorReaction_FindAdjacentTarget(struct SceneActorRegistryResetView *, s32);
+
 static inline void SetControl(struct SceneActorRegistryResetView *a, void *cb, u32 k)
 {
     a->field2B2 = 1;
@@ -16,6 +18,7 @@ static inline void SetControl(struct SceneActorRegistryResetView *a, void *cb, u
     }
     a->word104 = 0;
 }
+
 static inline void State(struct SceneActorRegistryResetView *a, u8 state, u8 phase, u8 behavior)
 {
     a->state2A8 = state;
@@ -24,13 +27,18 @@ static inline void State(struct SceneActorRegistryResetView *a, u8 state, u8 pha
     a->counter2AC = 0;
     a->field2B1 = 1;
 }
+
 static inline void Or(u16 m, u16 *f)
 {
     *f |= m;
 }
+
 // confidence=low: hides the actor and waits for an adjacent target; one starts the reaction
+
 // animation, otherwise after 60 frames it moves on to phase 2, behavior 5.
+
 #define SceneActorReaction_WaitHiddenForAdjacentTarget sub_080EB168
+
 void SceneActorReaction_WaitHiddenForAdjacentTarget(struct SceneActorRegistryResetView *a)
 {
     if (SceneActorControl_TakeFlag(&a->field2B1)) {

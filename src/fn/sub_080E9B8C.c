@@ -1,5 +1,5 @@
-#include "global.h"
-#include "scene_actor_reaction.h"
+#include "octopus.h"
+
 void SceneActor_EndReactionAnimation(struct SceneActorRegistryResetView *actor)
 {
     if (SceneActorReaction_TakePrepared(actor)) {
@@ -22,7 +22,7 @@ void SceneActor_EndReactionAnimation(struct SceneActorRegistryResetView *actor)
         if (!actor->drawableKind)
             *(u32 *)actor->drawable |= 1;
         else {
-            struct SceneActorAnimationTile *tile = (void *)((u8 *)actor->drawable + 0x20);
+            struct SceneActorAnimationTile *tile = &((struct SceneActorAnimationTileDrawable *)actor->drawable)->tile;
             tile->flags |= 1;
         }
     }

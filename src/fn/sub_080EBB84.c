@@ -1,7 +1,9 @@
-#include "global.h"
-#include "scene_actor_reaction.h"
+#include "octopus.h"
+
 struct SceneActorTerrainCollisionView;
+
 void SceneActorTerrain_DisableCollision(struct SceneActorTerrainCollisionView *);
+
 static inline u8 TakeReset(struct SceneActorRegistryResetView *actor)
 {
     u8 *flag = &actor->field2B1;
@@ -11,6 +13,7 @@ static inline u8 TakeReset(struct SceneActorRegistryResetView *actor)
     }
     return 0;
 }
+
 static inline void ResetState(struct SceneActorRegistryResetView *actor, u32 state)
 {
     u8 *field = &actor->state2A8;
@@ -25,6 +28,7 @@ static inline void ResetState(struct SceneActorRegistryResetView *actor, u32 sta
     *(u32 *)((u8 *)actor + offset) = zero;
     actor->field2B1 = 1;
 }
+
 void SceneActorReaction_BeginHiddenCollisionless(struct SceneActorRegistryResetView *actor)
 {
     if (TakeReset(actor)) {
@@ -32,7 +36,7 @@ void SceneActorReaction_BeginHiddenCollisionless(struct SceneActorRegistryResetV
         if (!actor->drawableKind)
             *(u32 *)actor->drawable |= mask;
         else {
-            struct SceneActorAnimationTile *tile = (void *)((u8 *)actor->drawable + 0x20);
+            struct SceneActorAnimationTile *tile = &((struct SceneActorAnimationTileDrawable *)actor->drawable)->tile;
             tile->flags |= mask;
         }
         ResetState(actor, 3);

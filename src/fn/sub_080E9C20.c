@@ -1,27 +1,18 @@
-#include "global.h"
-#include "scene_actor_reaction.h"
-#include "engine.h"
-#include "scene_vec.h"
-#include "display_sequence_inline.h"
-#include "scene_actor_chase_reaction.h"
-#include "scene_actor_terrain.h"
+#include "octopus.h"
 
-struct OctopusCaptureTarget {
-    u8 unk0[8];
-    u8 kind;
-    u8 unk9[0x3C - 9];
-    struct SceneActorRegistryResetView *actor;
-};
 struct Player;
+
 s32 Player_BeginPositionRequest(struct Player *, struct SceneVec *, struct SceneVec *, s32, s32,
                                 s32, s32, s32, u32);
+
 void SceneActorReaction_ApplyHitResponse(void *, u32, struct ContactPosition *, u32, u32, u32);
+
 s32 SceneActorReaction_FindAdjacentTarget(struct SceneActorRegistryResetView *, s32);
+
 void Octopus_UpdateHold(void);
+
 void SceneActorReaction_PlayEntry17(struct SceneActorRegistryResetView *);
-struct OctopusOffset {
-    u16 x, y, z, pad;
-};
+
 extern const struct OctopusOffset gUnk_086062B0[2][5];
 
 static inline void Octopus_GetCaptureFacing(struct SceneActorRegistryResetView *actor, u8 *quadrant,
@@ -42,10 +33,12 @@ static inline void Octopus_EnableCollider(struct ContactCollider *collider)
     collider->flags |= 4;
     collider->flags &= 0xFFF7;
 }
+
 static inline void Octopus_SetContactFlag(struct SceneActorRegistryResetView *actor, u32 bits)
 {
     actor->flags2C0 = bits | actor->flags2C0;
 }
+
 static inline void Octopus_DisableContact(struct SceneActorRegistryResetView *actor)
 {
     actor->colliderA.flags &= 0xFFFB;
@@ -56,6 +49,7 @@ static inline void Octopus_DisableContact(struct SceneActorRegistryResetView *ac
 struct OctopusFrameIndex {
     u16 index;
 };
+
 static inline struct OctopusFrameIndex Octopus_ReadFrame(struct DisplaySequenceState *sequence)
 {
     struct OctopusFrameIndex value = {0};
@@ -66,7 +60,7 @@ static inline struct OctopusFrameIndex Octopus_ReadFrame(struct DisplaySequenceS
 void sub_080E9C20(struct SceneActorRegistryResetView *actor)
 {
     struct DisplaySequenceState *anim;
-    struct OctopusCaptureTarget *target;
+    struct SceneActorBody *target;
     struct ContactPosition pos;
     u8 quadrant, flip;
     u32 started;
@@ -102,11 +96,11 @@ void sub_080E9C20(struct SceneActorRegistryResetView *actor)
             pos.y = actor->body.position.y + gUnk_086062B0[flip][anim->index].y;
             pos.z = actor->body.position.z + gUnk_086062B0[flip][anim->index].z;
             target = (void *)actor->tracking.target;
-            if (target->kind <= 3) {
-                Player_BeginPositionRequest((void *)gUnknown_02000580[target->kind], (void *)&pos,
+            if (target->mode <= 3) {
+                Player_BeginPositionRequest((void *)gUnknown_02000580[target->mode], (void *)&pos,
                                             0, 0, flip, 0, 0, 0, 0);
-            } else if (target->kind == 4) {
-                struct SceneActorRegistryResetView *t = target->actor;
+            } else if (target->mode == 4) {
+                struct SceneActorRegistryResetView *t = target->owner;
                 t->colliderA.responseValue = 0;
                 SceneActorTerrain_ClearCollisionTimers((void *)t);
                 SceneActorChase_ClearMotionFlagComponent(t, 0x20);

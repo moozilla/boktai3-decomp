@@ -1,49 +1,30 @@
-// MATCHING_CONCESSION: register-pinning
-#include "player.h"
-#include "global.h"
-#include "scene_actor_reaction.h"
-#include "engine.h"
-#include "scene_vec.h"
-#include "gba/macro.h"
-#include "gba/syscall.h"
-#include "player.h"
+#include "octopus.h"
 
 struct Player;
+
 s32 Div(s32, s32);
+
 s32 Mod(s32, s32);
+
 u8 *TerrainModifiers_FindCellOverride(s32, s32);
+
 s32 Player_ApplyPositionRequest(struct Player *, struct SceneVec *, s32, u32, s32, s32, s32, u32);
+
 s32 Player_BeginPositionRequest(struct Player *, struct SceneVec *, struct SceneVec *, s32, s32,
                                 s32, s32, s32, u32);
+
 void SceneActorReaction_ApplyHitResponse(void *, u32, struct ContactPosition *, u32, u32, u32);
+
 void SceneHud_SetTimedState(u32, s32, u32, u32, u32, u32);
+
 void DamageNumberDisplay_Show(void *, u32, s32, void *, void *, u32);
+
 u32 Octopus_GetAnimationStatus(struct SceneActorRegistryResetView *);
+
 void Octopus_UpdateActiveState(void);
+
 extern s16 *gLinkSession;
 
-struct OctopusContext {
-    u8 unknown0[0x628];
-    u32 flags;
-    u8 unknown630[0xC];
-    u8 startTick, holdTicks, interval;
-};
-
-struct OctopusTarget {
-    u8 unknown0[8];
-    u8 kind;
-    u8 unknown9[0x33];
-    void *player;
-};
-
-struct OctopusDrawable {
-    u8 unknown0[7];
-    u8 mode : 8;
-};
-
-struct OctopusOffset {
-    u16 x, y, z, pad;
-};
 extern const struct OctopusOffset gUnk_086062B0[2][5];
 
 static inline u8 TestFlags(u32 value, u32 mask)
@@ -55,8 +36,8 @@ static inline u8 TestFlags(u32 value, u32 mask)
 
 static inline void CellCenter(struct SceneVec *out, u32 cell)
 {
-    s32 x = Mod(cell, *(s16 *)(gTerrainMap->cells + 4));
-    s32 z = Div(cell, *(s16 *)(gTerrainMap->cells + 4));
+    s32 x = Mod(cell, ((struct SceneActorChaseTerrainGrid *)gTerrainMap->cells)->width);
+    s32 z = Div(cell, ((struct SceneActorChaseTerrainGrid *)gTerrainMap->cells)->width);
     u8 *data;
     out->x = (x << 8) + 0x80;
     data = TerrainModifiers_FindCellOverride(cell, 1);
@@ -127,9 +108,9 @@ static inline void FacingAngle(struct SceneActorRegistryResetView *actor, u8 *an
     *angle = quadrant << 6;
 }
 
-static inline void ClearHeld(struct OctopusContext *context)
+static inline void ClearHeld(struct Octopus *context)
 {
-    u32 *flags = &context->flags;
+    u32 *flags = &context->motion.hold.flags;
     u32 mask = ~2;
     *flags &= mask;
 }
@@ -186,9 +167,9 @@ static inline void ReportDrain(struct SceneActorRegistryResetView *victim)
     struct ContactPackedVector range;
     if (MayCount(victim)) {
         s32 health = victim->health;
-        u32 max = *(u16 *)((u8 *)victim + 0xB0);
-        s32 kind = *(s16 *)((u8 *)victim + 0xB2);
-        s32 parameter = *(s16 *)((u8 *)victim + 0x9A);
+        u32 max = (u16)victim->defaultHealth;
+        s32 kind = (s16)victim->fieldB2;
+        s32 parameter = (s16)victim->field9A;
         SceneHud_SetTimedState(victim->body.id, health, max, kind, 0, parameter);
         ClearVector(&range);
         if (victim->reactionSoundVariant || !(victim->field2D8 & 0x20000))
@@ -199,15 +180,15 @@ static inline void ReportDrain(struct SceneActorRegistryResetView *victim)
 
 void Octopus_UpdateHold(struct SceneActorRegistryResetView *actor, s32 frame)
 {
-    struct OctopusContext *context = actor->context;
-    void *group = (u8 *)actor + 0x3D4;
-    struct DisplaySequenceState *sequence = (void *)((u8 *)actor->drawable + 0x48);
-    struct OctopusTarget *target;
+    struct Octopus *context = actor->context;
+    struct SceneActorChaseGroup *group = &actor->group;
+    struct DisplaySequenceState *sequence = &((struct OctopusSpriteDrawable *)actor->drawable)->sequence;
+    struct SceneActorBody *target;
     u8 quadrant, flip;
     struct ContactPosition position;
     s32 index;
     if (SceneActorReaction_TakePrepared(actor)) {
-        context->startTick = (*(u8 **)gPlayers)[0x4F4];
+        context->startTick = gPlayers[0]->facingChangeEffects;
         {
             u16 *destination = &actor->colliderA.flags;
             u32 flags = *destination;
@@ -224,7 +205,7 @@ void Octopus_UpdateHold(struct SceneActorRegistryResetView *actor, s32 frame)
     }
     target = (void *)actor->tracking.target;
     Facing(actor, &quadrant, &flip);
-    if (target->kind <= 3) {
+    if (target->mode <= 3) {
         if (sequence->elapsed + 1 >= sequence->duration) {
             index = sequence->index + 1;
             if (index >= sequence->frameCount)
@@ -236,25 +217,25 @@ void Octopus_UpdateHold(struct SceneActorRegistryResetView *actor, s32 frame)
     position.x = actor->body.position.x + gUnk_086062B0[flip][index].x;
     position.y = actor->body.position.y + gUnk_086062B0[flip][index].y;
     position.z = actor->body.position.z + gUnk_086062B0[flip][index].z;
-    if (target->kind == 4) {
+    if (target->mode == 4) {
         struct SceneActorRegistryResetView *victim;
-        ((struct OctopusDrawable *)actor->drawable)->mode = 2;
-        victim = target->player;
+        ((struct ActorSprite *)actor->drawable)->priority = 2;
+        victim = target->owner;
         SceneActorReaction_ApplyHitResponse(victim, 0, &position, 0, flip, 0);
         goto animate;
     }
-    if (target->kind > 3)
+    if (target->mode > 3)
         goto animate;
     {
         struct Player *player;
-        ((struct OctopusDrawable *)actor->drawable)->mode = 1;
-        player = target->player;
+        ((struct ActorSprite *)actor->drawable)->priority = 1;
+        player = target->owner;
         if (Mod(frame, context->interval) == 0) {
             s32 start, cur, elapsed;
             if (IsIdle(player))
                 goto release;
             start = context->startTick;
-            cur = (*(u8 **)gPlayers)[0x4F4];
+            cur = gPlayers[0]->facingChangeEffects;
             if (cur < start) {
                 s32 wrapped = WrapCounter(start);
                 elapsed = cur - wrapped;
@@ -288,6 +269,6 @@ animate:
         Sound_PlaySong(0x1DE);
     if (frame > 0xB4) {
         actor->field2B0 = 1;
-        ((struct OctopusDrawable *)actor->drawable)->mode = 1;
+        ((struct ActorSprite *)actor->drawable)->priority = 1;
     }
 }

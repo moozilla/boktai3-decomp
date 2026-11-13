@@ -1,7 +1,7 @@
-#include "global.h"
-#include "scene_actor_reaction.h"
+#include "octopus.h"
 
 void Ivy_UpdateActiveState_080E98B4(void *);
+
 void SceneActorReaction_PlayEntry17(struct SceneActorRegistryResetView *actor)
 {
     if (SceneActorReaction_TakePrepared(actor)) {

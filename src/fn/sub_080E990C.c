@@ -1,17 +1,20 @@
-#include "global.h"
-#include "scene_actor_reaction.h"
+#include "octopus.h"
+
 void Ivy_UpdateActiveState_080E98B4(void);
+
 static inline void clearFlag(u32 *flags)
 {
     u32 mask = ~1;
     *flags &= mask;
 }
+
 static inline void clearColliderFlag(u16 *flags)
 {
     u32 mask = ~0x800;
     mask &= *flags;
     *flags = mask;
 }
+
 static inline void showActor(struct SceneActorRegistryResetView *actor)
 {
     if (actor->drawableKind == 0)
@@ -22,12 +25,13 @@ static inline void showActor(struct SceneActorRegistryResetView *actor)
         *(u32 *)(drawable + 8) &= mask;
     }
 }
+
 void SceneActor_BeginReactionAnimation(struct SceneActorRegistryResetView *actor)
 {
     if (SceneActorReaction_TakePrepared(actor)) {
-        u8 *drawable = actor->drawable;
+        struct ActorSprite *drawable = actor->drawable;
         u32 zero = 0;
-        drawable[7] = 2;
+        drawable->priority = 2;
         ((struct SceneActorRegistryActor *)actor)->field178 = zero;
         showActor(actor);
         actor->colliderA.flags = (actor->colliderA.flags & 0xFFFB) | 8;

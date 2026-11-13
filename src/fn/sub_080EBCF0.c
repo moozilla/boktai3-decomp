@@ -1,15 +1,6 @@
-#include "global.h"
+#include "octopus.h"
 
-s32 SceneActorProfiles_FindOrAdd(s32, s32);
-
-struct S {
-    u8 filler[0x98];
-    u8 b;
-    u8 f2[0x308 - 0x99];
-    s32 v;
-};
-
-void Octopus_InitProfileId(struct S *s)
+void Octopus_InitProfileId(struct SceneActorRegistryResetView *actor)
 {
-    s->v = SceneActorProfiles_FindOrAdd(s->b, 0);
+    actor->profileId = SceneActorProfiles_FindOrAdd(actor->category, 0);
 }

@@ -1,4 +1,4 @@
-#include "global.h"
+#include "octopus.h"
 
 void SceneActorBehavior_ApplyContactReaction(void);
 
