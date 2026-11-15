@@ -3,7 +3,6 @@
 
 #include "gba/types.h"
 #include "gba/defines.h"
-#include "gba/macro.h"
 
 /* Not-yet-decompiled functions inside a C unit: the generated asm for NAME is
  * assembled in place (build/asm/nonmatching/NAME.s). */
@@ -24,17 +23,17 @@ asm(".include \"asm/macros.inc\"");
     } while (0)
 #define RANDOM_TABLE_ADDR 0x0203B400 /* gRandomTable */
 
-/* libagbsyscall (the same values as gba/syscall.h, which global.h doesn't include) */
-#define CPU_SET_SRC_FIXED 0x01000000
-#define CPU_SET_16BIT     0x00000000
-#define CPU_SET_32BIT     0x04000000
+/* libagbsyscall; the constants as in gba/syscall.h */
 void CpuSet(const void *src, void *dest, u32 control);
 void CpuFastSet(const void *src, void *dest, u32 control);
+#define CPU_SET_SRC_FIXED 0x01000000
+#define CPU_SET_32BIT 0x04000000
+#include "gba/macro.h"
 
-/* Zero the 8 bytes at dest with the SDK's CpuFill32 (32-bit CpuSet from a fixed
- * zero source). As an inline function it evaluates dest before the zero is
- * stored, which sets the stack order and registers of 128 call sites; the bare
- * macro doesn't. The original name is unknown (confidence=low). */
+/* Zero the 8 bytes at dest with the SDK's CpuFill32. The game's own wrapper:
+ * as a function its argument is evaluated before the SDK macro stores the zero,
+ * which sets the stack order and registers of 128 call sites (a bare CpuFill32
+ * stores first). The original name is unknown (confidence=low). */
 static inline void ZeroFill8(void *dest)
 {
     CpuFill32(0, dest, 8);
