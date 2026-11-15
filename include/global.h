@@ -34,7 +34,7 @@ void CpuFastSet(const void *src, void *dest, u32 control);
  * The original name is unknown (confidence=low). */
 static inline void ZeroFill8(void *dest)
 {
-    vu32 zero = 0;
+    vu32 zero = 0;  // concession-ok(volatile): the SDK's CpuFill32/CpuClear (gba/macro.h) hold the fill value in a vu32 local the same way, and with a plain u32 callers such as sub_080DE6E0 get a different stack frame
     CpuSet((void *)&zero, dest, 0x05000002);
 }
 
