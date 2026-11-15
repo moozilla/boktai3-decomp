@@ -777,7 +777,10 @@ def cmd_review(args):
 
 def cmd_land(args):
     func, tree = args[0], os.path.abspath(os.path.expanduser(args[1]))
-    rows = {r["func"]: r for r in json.load(open(QUEUE))}
+    # A coordinator closes a queue to stop new work while its current function
+    # finishes. Landing must still be possible without reopening that queue.
+    queue = QUEUE if os.path.exists(QUEUE) else os.path.join(CAMP, "queue.closed.json")
+    rows = {r["func"]: r for r in json.load(open(queue))}
     r = rows[func]
     wd = os.path.join(CAMP, func)
     if r.get("kind") == "draft":
