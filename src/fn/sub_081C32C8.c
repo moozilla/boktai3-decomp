@@ -4,26 +4,31 @@ s32 __divsi3(s32, s32);
 void OrbitMotion_BeginArc(void *, void *, void *, u32, u32);
 void Callback_InvokeActor(void *);
 void ContactImpactEffect_UpdateContact(void);
+struct Vec {
+    s16 x, y, z, pad;
+};
+
 struct ContactImpactEffect {
-    u8 unknown0[0x3C];
+    u8 unknown0[0x34];
+    u32 flags;
+    u8 unknown38[4];
     u8 byte3C, byte3D;
     u8 unknown3E[0x12];
-    u16 screenX, screenY, screenZ, screenPad;
+    struct Vec screen;
     u8 unknown58[0x3C];
     u16 rampFrom, rampTo;
     u16 coordinateMode;
     u16 shakeThreshold;
-    u8 unknown9C[0x3C];
+    u8 unknown9C[4];
+    u8 motion[0x38];
     u32 shakeFlag;
-    s16 worldX, worldY, worldZ, worldPad;
-    s16 targetX, targetY, targetZ, targetPad;
-    u8 unknownEC[0xC];
+    struct Vec world;
+    struct Vec target;
+    u8 unknownEC[8];
+    void (*update)(void);
     s32 shakeTimer;
 };
 
-struct Vec {
-    s16 x, y, z, pad;
-};
 static inline s32 Half(s32 value)
 {
     return value >= 0 ? value >> 1 : -(-value >> 1);
@@ -46,16 +51,17 @@ static inline void ToScreen(struct Vec *screen, struct Vec *world)
     s32 x = world->x;
     s32 z = world->z;
     s32 sum;
-    s32 y;
+    s32 y, depth;
     screen->x = Scale(x - z);
     sum = Scale(x + z);
     y = Scale(world->y);
     screen->y = sum - y;
-    sum += y;
-    screen->z = sum;
+    depth = sum + y;
+    screen->z = depth;
     screen->x = screen->x - gCameraOrigin[0] + 120;
     screen->y = screen->y - gCameraOrigin[1] + 80;
-    screen->z = screen->z - gCameraOrigin[2];
+    depth -= gCameraOrigin[2];
+    screen->z = depth;
 }
 
 static inline void SetCallback(void (*callback)(void), void (**slot)(void))
@@ -63,10 +69,6 @@ static inline void SetCallback(void (*callback)(void), void (**slot)(void))
     *slot = callback;
 }
 
-#ifdef NONMATCHING
-// fuzzy: 63.1%
-// fix.py best (sweep after the inlined-insn fix)
-// Full arc-motion reconstruction; pointer lifetimes, parameter spills and projection allocation differ.
 void SceneTarget_BeginMove(struct ContactImpactEffect *input, struct Vec *source,
                            struct Vec *destination, s32 initialScale, u32 rampTo, u32 arcParameter,
                            u32 trackMode)
@@ -75,64 +77,40 @@ void SceneTarget_BeginMove(struct ContactImpactEffect *input, struct Vec *source
     struct Vec *to = destination;
     s32 rampFrom = initialScale;
     struct ContactImpactEffect *effect = input;
-    struct Vec *origin;
-    struct Vec *screen;
-    struct Vec *target;
-    if (!effect)
-        return;
-    if (!to)
+    if (!effect || !to)
         return;
     if (from) {
-        if (!effect->coordinateMode) {
-            struct Vec *out = (struct Vec *)(&effect->worldX);
-            FromScreen(out, from, 0);
-            origin = out;
-            screen = (struct Vec *)(&effect->screenX);
-        } else {
-            origin = (struct Vec *)(&effect->worldX);
-            *origin = *from;
-            screen = (struct Vec *)(&effect->screenX);
-        }
+        if (!effect->coordinateMode)
+            FromScreen(&effect->world, from, 0);
+        else
+            *&effect->world = *from;
     } else if (!effect->coordinateMode) {
-        origin = (struct Vec *)(&effect->worldX);
-        screen = (struct Vec *)(&effect->screenX);
-        FromScreen(origin, screen, 512);
+        FromScreen(&effect->world, &effect->screen, 0);
     } else {
-        s32 height;
-        origin = (struct Vec *)(&effect->worldX);
-        screen = (struct Vec *)(&effect->screenX);
-        height = to->y;
-        FromScreen(origin, screen, height);
+        FromScreen(&effect->world, &effect->screen, to->y);
     }
-    if (!effect->coordinateMode) {
-        struct Vec *out = (struct Vec *)(&effect->targetX);
-        FromScreen(out, to, 0);
-        target = out;
-    } else {
-        target = (struct Vec *)(&effect->targetX);
-        *target = *to;
-    }
+    if (!effect->coordinateMode)
+        FromScreen(&effect->target, to, 0);
+    else
+        *&effect->target = *to;
     if (rampFrom < 0)
         effect->rampFrom = (s8)effect->byte3C;
     else
         effect->rampFrom = rampFrom;
     {
-        typeof(effect->rampTo) *q1 = &effect->rampTo;
-        u8 z1 = 0;
-        *q1 = rampTo;
-        ToScreen(screen, origin);
+        s32 zero;
+        effect->rampTo = rampTo;
+        ToScreen(&effect->screen, &effect->world);
+        zero = 0;
         effect->byte3C = effect->rampFrom;
         effect->byte3D = effect->rampFrom;
-        OrbitMotion_BeginArc(((u8 *)effect) + 0xA0, origin, target, arcParameter, trackMode);
+        OrbitMotion_BeginArc(effect->motion, &effect->world, &effect->target, arcParameter,
+                             trackMode);
         effect->shakeThreshold = trackMode;
-        *((u32 *)(((u8 *)effect) + 0x34)) &= ~1;
-        SetCallback(ContactImpactEffect_UpdateContact, (void *)(((u8 *)effect) + 0xF4));
-        effect->shakeTimer = z1;
-        effect->shakeFlag = z1;
+        effect->flags &= ~1;
+        SetCallback(ContactImpactEffect_UpdateContact, &effect->update);
+        effect->shakeTimer = zero;
+        effect->shakeFlag = zero;
         Callback_InvokeActor(effect);
     }
 }
-
-#else
-INCLUDE_ASM("asm/nonmatching", SceneTarget_BeginMove);
-#endif
