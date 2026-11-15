@@ -1,8 +1,13 @@
 // MATCHING_CONCESSION: register-pinning
 #include "global.h"
 
-struct Vec {
-    s16 x, y, z, pad;
+struct FragmentVector {
+    union {
+        struct {
+            s16 x, y, z, pad;
+        } point;
+        u32 words[2];
+    } data;
 };
 struct FragmentSequence {
     const u16 *commands;
@@ -14,13 +19,13 @@ struct FragmentSprite {
     u8 unk_04[0xc];
     u16 frame;
     u8 unk_12[0xa];
-    struct Vec position;
+    struct FragmentVector position;
     u8 unk_24[8];
 };
 struct FragmentBurst {
     struct FragmentSprite sprites[4];
     struct FragmentSequence sequences[4];
-    struct Vec origin, position;
+    struct FragmentVector origin, position;
     u8 collider[0x54];
     u16 age;
     u8 state;
@@ -41,162 +46,54 @@ static inline s32 TruncateScale(s32 x)
 {
     return x >= 0 ? x >> 12 : -((-x) >> 12);
 }
-static inline void MakeVector(struct Vec *out, s32 angle, s32 scale)
+/* Returns the generated Z component for the position update. */
+static inline s32 BuildRadialOffset(struct FragmentVector *out, s32 angle, s32 scale)
 {
-    out->x = TruncateScale(gUnk_086149C4[(angle + 64) & 255] * scale);
-    out->y = 0;
-    out->z = TruncateScale(gUnk_086149C4[angle & 255] * scale);
+    s32 z;
+    out->data.point.x = TruncateScale(gUnk_086149C4[(angle + 64) & 255] * scale);
+    out->data.point.y = 0;
+    {
+        u32 index = 255;
+        index &= angle;
+        z = TruncateScale(gUnk_086149C4[index] * scale);
+        out->data.point.z = z;
+    }
+    return z;
 }
-static inline void AddVector(struct Vec *dst, struct Vec *a, struct Vec *b)
-{
-    dst->x = b->x + a->x;
-    dst->y = b->y + a->y;
-    dst->z = b->z + a->z;
-}
-static inline u32 StepPlayback(struct FragmentSprite *owner, struct FragmentSequence *state,
-                               struct FragmentSprite *base, u32 one)
-{
-    struct FragmentSprite *sprite = owner;
-    const volatile u16 *command;
-    u32 ended;
-    u32 duration;
-    u32 flags;
-    u32 bit;
-    register u32 endMask asm("r12");
-    {
-        u32 offset = state->index << 1;
-        const volatile u16 *table;
-        table = state->commands;
-        command = (const volatile u16 *)(((u32)table) + offset);
-    }
-    sprite->frame = (*command) >> 6;
-    {
-        u32 input = state->flags;
-        u32 first;
-        u32 maskBit = one;
-        bit = maskBit;
-        endMask = 8;
-
-        first = bit;
-        first &= input;
-        if (first != ((((*command) & 0x30) >> 4) & bit))
-            owner->flags |= 4;
-        else
-            owner->flags &= ~4;
-    }
-    {
-        u32 input = state->flags;
-        u32 bit;
-        register u32 first asm("r1");
-        bit = 2;
-
-        first = bit;
-        first &= input;
-
-        first = (u8)first;
-        if (first != ((((*command) & 0x30) >> 4) & bit))
-            owner->flags |= endMask;
-        else
-            owner->flags &= ~8;
-    }
-    {
-        u32 elapsed = state->elapsed + 1;
-        u32 mask;
-        register u32 temp asm("r2");
-        u8 savedDuration;
-        state->elapsed = elapsed;
-        temp = 0xFFFF;
-        mask = temp;
-        asm("" : : "r"(temp), "r"(mask));
-        /* Preserve separate mask and duration values. */
-
-        duration = state->duration;
-        elapsed = (u16)elapsed;
-        savedDuration = duration;
-        if (elapsed >= duration) {
-            state->elapsed = 0;
-            flags = state->flags;
-            if (flags & 4) {
-                u16 index = state->index;
-                if (index == 0) {
-                    u32 hold = endMask;
-                    hold &= flags;
-                    asm("" : "+r"(hold));
-                    if (hold) {
-                        state->elapsed = savedDuration;
-                    } else {
-                        state->index = state->frameCount - 1;
-                    }
-                    ended = 1;
-                } else {
-                    state->index = index - 1;
-                    ended = 0;
-                }
-            } else {
-                u32 index = state->index + 1;
-                u32 frameCount;
-                u32 endFlag;
-                state->index = index;
-                frameCount = state->frameCount;
-                if ((index & mask) >= frameCount) {
-                    endFlag = flags & endMask;
-
-                    asm("" : "+r"(endFlag));
-                    endFlag = (u8)endFlag;
-                    if (endFlag) {
-                        state->elapsed = duration;
-                        {
-                            u32 lastIndex = frameCount - 1;
-                            state->index = lastIndex;
-                        }
-                    } else {
-                        state->index = 0;
-                    }
-                    ended = 1;
-                } else {
-                    ended = 0;
-                }
-            }
-            {
-                u32 offset = state->index << 1;
-                const volatile u16 *table;
-                table = state->commands;
-                command = (const volatile u16 *)(((u32)table) + offset);
-            }
-            state->frameWeight = (*command) & 15;
-            {
-                register s32 weight asm("r1") = state->frameWeight;
-                s32 speed;
-                speed = state->speed;
-                speed = ((speed * weight) >> 6);
-                state->duration = speed;
-                if (!((u8)speed))
-                    state->duration = 1;
-            }
-        } else {
-            ended = 0;
-        }
-    }
-    return ended;
-}
-
 /* Tentative: animate four radial burst sprites and advance after the last sequence ends. */
-#ifdef NONMATCHING
-// fuzzy: 96.5%
-// scope shape 6 (differences once low registers are set aside)
 void FragmentBurst_UpdateRadialAnimation(struct FragmentBurstPool *pool, struct FragmentBurst *p)
 {
     s32 i;
     u32 ended;
+    struct FragmentVector *position;
+    u32 unitBit;
+    register u32 endMask asm("r12");
     if (p->enter) {
-        struct Vec offset;
-        struct FragmentSprite *sprite = p->sprites;
-        for (i = 0; i < 4; i++) {
+        struct FragmentVector offset;
+        struct FragmentVector *offsetPtr;
+        struct FragmentSprite *sprite;
+        i = 0;
+        position = &p->position;
+        offsetPtr = &offset;
+        sprite = p->sprites;
+        for (; i < 4; i++) {
             u32 flipX, flipY;
+            s32 offsetZ;
             sprite->flags &= ~0x10;
-            sprite->position = p->position;
-            MakeVector(&offset, i << 6, 128);
-            AddVector(&sprite->position, &sprite->position, &offset);
+            {
+                register const struct FragmentVector *source asm("r2") = position;
+                u32 first = source->data.words[0];
+                u32 second = source->data.words[1];
+                sprite->position.data.words[0] = first;
+                sprite->position.data.words[1] = second;
+            }
+            offsetZ = BuildRadialOffset(offsetPtr, i << 6, 128);
+            sprite->position.data.point.x = offsetPtr->data.point.x + sprite->position.data.point.x;
+            sprite->position.data.point.y = offsetPtr->data.point.y + sprite->position.data.point.y;
+            {
+                u32 positionZ = (u16)sprite->position.data.point.z;
+                sprite->position.data.point.z = offsetZ + positionZ;
+            }
             switch (i) {
                 case 0:
                     flipX = 2;
@@ -222,9 +119,108 @@ void FragmentBurst_UpdateRadialAnimation(struct FragmentBurstPool *pool, struct 
         p->timer = 0;
         p->enter = 0;
     }
-    for (i = 0; i < 4; i++)
-        ended = StepPlayback(&p->sprites[i], &p->sequences[i], &p->sprites[i], 1);
-    Collider_SetPosition(p->collider, &p->position, 0);
+    i = 0;
+    position = &p->position;
+    unitBit = 1;
+    endMask = 8;
+    for (; i < 4; i++) {
+        register struct FragmentSprite *owner asm("r4") = &p->sprites[i];
+        struct FragmentSequence *state = &p->sequences[i];
+        const volatile u16 *command;
+        u32 duration;
+        register u32 flags asm("r1");
+        command = state->commands + state->index;
+        owner->frame = (*command) >> 6;
+        {
+            register u32 input asm("r0") = state->flags;
+            u32 first;
+
+            first = unitBit;
+            first &= input;
+            if (first != ((((*command) & 0x30) >> 4) & unitBit))
+                owner->flags |= 4;
+            else
+                owner->flags &= ~4;
+        }
+        {
+            u32 input = state->flags;
+            u32 bit;
+            register u32 first asm("r1");
+            bit = 2;
+
+            first = bit;
+            first &= input;
+
+            first = (u8)first;
+            if (first != ((((*command) & 0x30) >> 4) & bit))
+                owner->flags |= endMask;
+            else
+                owner->flags &= ~8;
+        }
+        {
+            u32 elapsed = ++state->elapsed;
+            u8 savedDuration;
+
+            duration = state->duration;
+            elapsed = (u16)elapsed;
+            savedDuration = duration;
+            if (elapsed >= duration) {
+                state->elapsed = 0;
+                flags = state->flags;
+                if (flags & 4) {
+                    u16 index = state->index;
+                    if (index == 0) {
+                        u32 hold = endMask;
+                        hold &= flags;
+
+                        if (hold) {
+                            state->elapsed = savedDuration;
+                        } else {
+                            state->index = state->frameCount - 1;
+                        }
+                        ended = 1;
+                    } else {
+                        state->index = index - 1;
+                        ended = 0;
+                    }
+                } else {
+                    u32 endFlag;
+                    if (++state->index >= state->frameCount) {
+                        endFlag = flags & endMask;
+
+                        endFlag = (u8)endFlag;
+                        if (endFlag) {
+                            state->elapsed = duration;
+                            {
+                                u32 lastIndex = state->frameCount - 1;
+                                state->index = lastIndex;
+                            }
+                        } else {
+                            state->index = 0;
+                        }
+                        ended = 1;
+                    } else {
+                        ended = 0;
+                    }
+                }
+                command = state->commands + state->index;
+                state->frameWeight = (*command) & 15;
+                {
+                    s32 weight = state->frameWeight;
+                    s32 speed;
+                    speed = state->speed;
+                    speed *= weight;
+                    speed >>= 6;
+                    state->duration = speed;
+                    if (!((u8)speed))
+                        state->duration = unitBit;
+                }
+            } else {
+                ended = 0;
+            }
+        }
+    }
+    Collider_SetPosition(p->collider, position, 0);
     Collider_Refresh(p->collider);
     if (ended) {
         p->state = 3;
@@ -233,6 +229,3 @@ void FragmentBurst_UpdateRadialAnimation(struct FragmentBurstPool *pool, struct 
         p->timer++;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatching", FragmentBurst_UpdateRadialAnimation);
-#endif
