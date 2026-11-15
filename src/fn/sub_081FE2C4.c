@@ -39,22 +39,6 @@ struct OrbitTrailSprite {
     u16 active, age;
     s16 angle, radius, velocityX, velocityZ;
 };
-struct OrbitEffect {
-    u32 frame;
-    u8 unk_04[8];
-    struct OrbitEffectPosition velocity;
-    struct OrbitEffectParams params;
-    struct OrbitEffectSprite sprite, secondarySprite;
-    u32 flags;
-    u8 unk_90[0xA0 - 0x90];
-    struct OrbitEffectCollider collider;
-    u8 unk_F4[8];
-    void *resource;
-    struct OrbitTrailSprite trails[12];
-    u16 nextTrail, trailTimer;
-    s32 scale;
-    u32 unk_3A8;
-};
 struct OrbitEffectMotion {
     struct OrbitEffectPosition velocity;
     struct OrbitEffectParams params;
@@ -62,8 +46,20 @@ struct OrbitEffectMotion {
 };
 struct OrbitEffectState {
     u32 flags;
-    u8 unk_04[0x70 - 4];
+    u8 unk_04[0x14 - 4];
+    struct OrbitEffectCollider collider;
+    u8 unk_68[8];
     void *resource;
+};
+struct OrbitEffect {
+    u32 frame;
+    u8 unk_04[8];
+    struct OrbitEffectMotion motion;
+    struct OrbitEffectState state;
+    struct OrbitTrailSprite trails[12];
+    u16 nextTrail, trailTimer;
+    s32 scale;
+    u32 unk_3A8;
 };
 struct OrbitEffectTarget {
     u8 unk_00[0x260];
@@ -115,15 +111,9 @@ static inline void ClearFlags(u32 *flags, u32 mask)
 }
 static inline void AddPosition(struct OrbitEffectPosition *out, struct OrbitEffectPosition *in)
 {
-    u32 x = (u16)in->x;
-    u32 currentX = (u16)out->x;
-    x += currentX;
-    out->x = x;
-    {
-        u32 y = (u16)in->y;
-        out->y = y + (u16)out->y;
-    }
-    out->z = out->z + in->z;
+    out->x += in->x;
+    out->y += in->y;
+    out->z += in->z;
 }
 static inline u32 TestFlags(u32 *flags, u32 mask)
 {
@@ -136,22 +126,17 @@ static inline s32 ReadScale(struct OrbitEffect *effect)
     return -((-effect->scale) >> 12);
 }
 // Updates the four managed orbit effects and their trail sprites.
-#ifdef NONMATCHING
-// fuzzy: 77.9%
-// scope shape 64 (differences once low registers are set aside)
 s32 OrbitEffect_UpdateManager(struct OrbitEffectManager *manager)
 {
     struct OrbitEffect *effect = manager->slots;
     s32 index = 0;
     s32 j;
-    struct OrbitEffectMotion *motion = (void *)&effect->velocity;
     struct OrbitEffectParams *params;
-    struct OrbitEffectState *state = (void *)&effect->flags;
     do {
         if (manager->activeSlots & (1 << index)) {
-            struct OrbitEffectSprite *sprite = &effect->sprite;
+            struct OrbitEffectSprite *sprite = &effect->motion.sprite;
             u32 mask;
-            params = &effect->params;
+            params = &effect->motion.params;
             mask = 0x400;
             if ((gEngineFlags | gScenePauseFlags) & mask)
                 goto next;
@@ -160,20 +145,19 @@ s32 OrbitEffect_UpdateManager(struct OrbitEffectManager *manager)
                 if (gUnk_02000560 & pause)
                     goto next;
             }
-            if (sub_08249240(effect, (void *)index, motion->params.callback) == 1) {
+            if (sub_08249240(effect, (void *)index, effect->motion.params.callback) == 1) {
                 OrbitEffect_RemoveSlot(manager, effect, index);
                 goto next;
             }
             {
-                u32 moving = state->flags & 1;
-                u32 *flags = &state->flags;
+                u32 moving = effect->state.flags & 1;
                 if (moving) {
-                    Polar(&motion->velocity, params);
-                    ClearFlags(flags, ~1);
+                    Polar(&effect->motion.velocity, params);
+                    ClearFlags(&effect->state.flags, ~1);
                 }
-                if (motion->params.movementEnabled && !TestFlags(flags, 2)) {
-                    AddPosition(&sprite->position, &motion->velocity);
-                    if (motion->params.homing == 0) {
+                if (effect->motion.params.movementEnabled && !TestFlags(&effect->state.flags, 2)) {
+                    AddPosition(&sprite->position, &effect->motion.velocity);
+                    if (effect->motion.params.homing == 0) {
                         if (sprite->position.x > 0xCDA)
                             sprite->position.x = 0xCDA;
                         else if (sprite->position.x <= 0x423)
@@ -183,24 +167,24 @@ s32 OrbitEffect_UpdateManager(struct OrbitEffectManager *manager)
                         else if (sprite->position.z <= 0x527)
                             sprite->position.z = 0x528;
                     }
-                    motion->secondarySprite.position = motion->sprite.position;
+                    effect->motion.secondarySprite.position = effect->motion.sprite.position;
                 }
-                if (motion->params.kind == 2 || motion->params.homing == 0) {
+                if (effect->motion.params.kind == 2 || effect->motion.params.homing == 0) {
                     for (j = 0; j < 12; j++) {
                         struct OrbitTrailSprite *trail = &effect->trails[j];
                         if (trail->active)
-                            OrbitEffect_UpdateTrailSprite(trail, state->resource);
+                            OrbitEffect_UpdateTrailSprite(trail, effect->state.resource);
                     }
                 } else {
                     for (j = 0; j < 12; j++) {
                         struct OrbitTrailSprite *trail = &effect->trails[j];
                         if (trail->active)
-                            sub_081FDCB0(trail, state->resource);
+                            sub_081FDCB0(trail, effect->state.resource);
                     }
                 }
-                if (motion->params.kind == 2) {
+                if (effect->motion.params.kind == 2) {
                     OrbitEffect_SpawnOrbitTrail(effect);
-                } else if (motion->params.homing != 0) {
+                } else if (effect->motion.params.homing != 0) {
                     struct OrbitEffectTarget *target = manager->target;
                     if (target && target->active > 0) {
                         struct OrbitEffectPosition *origin = &target->position;
@@ -212,13 +196,13 @@ s32 OrbitEffect_UpdateManager(struct OrbitEffectManager *manager)
                 } else {
                     OrbitEffect_SpawnOrbitTrail(effect);
                 }
-                effect->sprite.scaleX = ReadScale(effect);
-                effect->sprite.scaleY = ReadScale(effect);
-                effect->secondarySprite.scaleX = ReadScale(effect);
-                effect->secondarySprite.scaleY = ReadScale(effect);
+                effect->motion.sprite.scaleX = ReadScale(effect);
+                effect->motion.sprite.scaleY = ReadScale(effect);
+                effect->motion.secondarySprite.scaleX = ReadScale(effect);
+                effect->motion.secondarySprite.scaleY = ReadScale(effect);
                 {
-                    struct OrbitEffectCollider *collider = &effect->collider;
-                    struct OrbitEffectPosition *position = &sprite->position;
+                    struct OrbitEffectCollider *collider = &effect->state.collider;
+                    struct OrbitEffectPosition *position = &effect->motion.sprite.position;
                     Collider_SetPosition(collider, position, 0);
                     if (effect->frame >= params->lifetime && params->lifetime != 0) {
                         collider->flags |= 4;
@@ -226,24 +210,19 @@ s32 OrbitEffect_UpdateManager(struct OrbitEffectManager *manager)
                     }
                     if (effect->frame == params->lifetime - 150) {
                         manager->count--;
-                        if (motion->params.kind == 2) {
+                        if (effect->motion.params.kind == 2) {
                             SunOrb_SetUpdateCallback(params, RisingActor_LowerHeight);
                             OrbitEffect_HideTrailSprites(effect);
                         }
                     }
-                    ClearFlags(flags, ~2);
+                    ClearFlags(&effect->state.flags, ~2);
                     effect->frame++;
                 }
             }
         }
     next:
         index++;
-        motion = (void *)((u8 *)motion + sizeof(*effect));
-        state = (void *)((u8 *)state + sizeof(*effect));
         effect++;
     } while (index <= 3);
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatching", OrbitEffect_UpdateManager);
-#endif
