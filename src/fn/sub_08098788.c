@@ -1,11 +1,5 @@
-// MATCHING_CONCESSION: register-pinning
 #include "global.h"
 
-#ifdef NONMATCHING
-// fuzzy: 83.2%
-// fix.py best (sweep after the inlined-insn fix)
-// fix.py best version (reprinted C)
-// Remaining differences: address scheduling, inlined tests and register allocation.
 #include "scene_actor_reset.h"
 #include "engine.h"
 #include "player.h"
@@ -17,175 +11,204 @@ void ActorVisibility_TickRevealDelay(void *);
 void Ghost_UpdateRandomDestination(void *);
 void Ghost_ReactToPlayerMovement(void *);
 void SceneActor_EasePlayerHeight(void *);
-static inline u8 Flag(u8 *p, u32 mask)
+struct GhostVisibilityPlayer {
+    u8 unknown0[0x448];
+    u32 flags;
+    u8 unknown44C[0xE8];
+    u16 interactionMode;
+    u16 unknown536;
+    u16 passageState;
+};
+struct GhostVisibilityGameState {
+    u8 unknown0[0x868];
+    u32 flags;
+    u8 unknown86C[0xA];
+    s16 revealCount;
+};
+struct GhostVisibilityDrawable {
+    u32 flags;
+};
+struct GhostVisibilityTileDrawable {
+    u8 unknown0[0x28];
+    u32 flags;
+};
+struct GhostVisibilityShadowView {
+    u8 unknown0[0x320];
+    u8 shadow[1];
+};
+static inline u8 GhostVisibility_TestValue(u32 value, u32 mask)
 {
-    if (*(u32 *)(p + 0x558) & mask)
+    if (value & mask)
         return 1;
     return 0;
 }
-static inline u32 ReadFlags16(struct SceneActorRegistryResetView *actor, u32 inputMask)
+struct GhostVisibilityState {
+    u8 unknown0[0x558];
+    u32 flags;
+    u8 unknown55C[0x56];
+    u16 transitionTicks;
+};
+static inline u8 GhostVisibility_TestFlags(struct GhostVisibilityState *p, u32 mask)
+{
+    if (p->flags & mask)
+        return 1;
+    return 0;
+}
+static inline u32 GhostVisibility_ReadFlags(struct GhostVisibilityState *state)
+{
+    return state->flags;
+}
+static inline void GhostVisibility_WriteFlags(struct GhostVisibilityState *state, u32 value)
+{
+    state->flags = value;
+}
+static inline u32 GhostVisibility_ReadActorFlags16(struct SceneActorRegistryResetView *actor,
+                                                   u32 inputMask)
 {
     u32 mask = inputMask;
-    u32 offset = 0x2D4;
     u16 *flags;
-    flags = (void *)((u8 *)actor + offset);
+    flags = &actor->flags2D4;
     return *flags & mask;
 }
-static inline u32 ReadFlags32(struct SceneActorRegistryResetView *actor, u32 inputMask)
+static inline u32 GhostVisibility_ReadActorFlags32(struct SceneActorRegistryResetView *actor,
+                                                   u32 inputMask)
 {
     u32 mask = inputMask;
-    u32 offset = 0x2D0;
     u32 *flags;
-    flags = (void *)((u8 *)actor + offset);
+    flags = &actor->flags2D0;
     return *flags & mask;
 }
-static inline u8 Unavailable(struct SceneActorRegistryResetView *input)
+static inline u8 GhostVisibility_IsUnavailable(struct SceneActorRegistryResetView *input)
 {
     struct SceneActorRegistryResetView *actor = input;
     if (actor) {
-        if (ReadFlags16(actor, 0x40) || ReadFlags32(actor, 0x20000) || actor->health <= 0)
+        if (GhostVisibility_ReadActorFlags16(actor, 0x40) ||
+            GhostVisibility_ReadActorFlags32(actor, 0x20000) || actor->health <= 0)
             return 1;
     }
     return 0;
 }
-static inline u32 Hidden(struct SceneActorRegistryResetView *input)
+static inline u8 GhostVisibility_IsHidden(struct SceneActorRegistryResetView *actor)
 {
-    struct SceneActorRegistryResetView *actor = input;
     u32 mask = 1;
-    register u32 result asm("r0");
-    if (actor->drawableKind == 0) {
-        u32 flags = *(u32 *)actor->drawable & mask;
-        if (flags) {
-            result = 1;
-            goto done;
-        }
-        asm("" ::: "r1");
-    } else {
-        u32 flags = *(u32 *)((u8 *)actor->drawable + 0x28) & mask;
-        if (flags) {
-            result = 1;
-            goto done;
-        }
-    }
-    result = 0;
-done:
-    return result;
+    if (actor->drawableKind == 0)
+        return GhostVisibility_TestValue(((struct GhostVisibilityDrawable *)actor->drawable)->flags,
+                                         mask);
+    else
+        return GhostVisibility_TestValue(
+            ((struct GhostVisibilityTileDrawable *)actor->drawable)->flags, mask);
 }
-static inline u8 PlayerMode(void)
+static inline u8 GhostVisibility_IsPlayerInPassage(void)
 {
-    u8 *p = (*(u8 **)gPlayers);
+    struct GhostVisibilityPlayer *p = *(void **)gPlayers;
     if (p) {
+        u32 passage = p->passageState;
         u32 result = 0;
-        if (*(u16 *)(p + 0x538) && *(u16 *)(p + 0x534) == 4)
+        if (passage && p->interactionMode == 4)
             result = 1;
         return result;
     }
     return 0;
 }
-static inline u8 GlobalMode(void)
+static inline u8 GhostVisibility_IsPassageActive(void)
 {
+    u32 passage = gPlayerPassageState;
     u32 result = 0;
-    if (gPlayerPassageState && gPlayerInteractionMode == 4)
+    if (passage && gPlayerInteractionMode == 4)
         result = 1;
     return result;
 }
-static inline u32 PlayerFlag(u8 *p, u32 mask)
+static inline u8 GhostVisibility_TestGameFlags(u32 mask)
 {
-    return *(u32 *)(p + 0x448) & mask;
-}
-static inline u8 SaveFlag(u32 mask)
-{
-    if (*(u32 *)((u8 *)gGameState + 0x868) & mask)
+    if (((struct GhostVisibilityGameState *)gGameState)->flags & mask)
         return 1;
     return 0;
 }
-// confidence=low: coordinates Ghost visibility transitions with player reveal state.
-static inline u32 PlayerFlag_1(u8 *p)
+static inline u32 GhostVisibility_PlayerSuppressesReveal(struct GhostVisibilityPlayer *p)
 {
-    return (*((u32 *)(p + 0x448))) & 0x10;
+    u32 *flags = &p->flags;
+    u32 mask = 0x10;
+    return *flags & mask;
 }
 
-u32 Ghost_UpdateVisibility(struct SceneActorRegistryResetView *a)
+u32 Ghost_UpdateVisibility(struct SceneActorRegistryResetView *actor)
 {
-    struct SceneActorRegistryResetView *saved = a;
-    u8 *ctx;
-    u32 k1;
+    struct SceneActorRegistryResetView *savedActor = actor;
+    struct GhostVisibilityState *state;
+
     {
-        struct ContactCollider *c = &a->colliderB;
+        struct ContactCollider *c = &actor->colliderB;
         c->flags |= 4;
     }
-    if (ReadFlags16(a, 0x4000)) {
-        if (Flag((u8 *)a, 0x200)) {
-            *((u32 *)a->drawable) |= 1;
-            ActorShadow_Disable(((u8 *)a) + 0x320);
+    if (GhostVisibility_ReadActorFlags16(actor, 0x4000)) {
+        if (GhostVisibility_TestFlags((struct GhostVisibilityState *)actor, 0x200)) {
+            ((struct GhostVisibilityDrawable *)actor->drawable)->flags |= 1;
+            ActorShadow_Disable(((struct GhostVisibilityShadowView *)actor)->shadow);
             {
                 s8 mask = ~0x20;
-                u32 *flags = (void *)(((u8 *)saved) + (k1 = 0x558));
+                u32 *flags = &((struct GhostVisibilityState *)savedActor)->flags;
                 *flags &= mask;
             }
         } else
-            Ghost_TickVisibilityTransition(a);
-        ActorTick_DecrementCounterAA(a);
+            Ghost_TickVisibilityTransition(actor);
+        ActorTick_DecrementCounterAA(actor);
         goto finish;
     }
-    ctx = a->context;
-    if (!Unavailable(a)) {
-        u32 discarded = gEngineFlags & 0x4800;
-        u32 *flags = (u32 *)(ctx + k1);
+    state = actor->context;
+    if (!GhostVisibility_IsUnavailable(actor)) {
         s32 reveal;
-        if (Flag(ctx, 0x100)) {
-            reveal = SaveFlag(0x20);
+        if (GhostVisibility_TestValue(gEngineFlags, 0x4800)) {
+        }
+        if (GhostVisibility_TestFlags(state, 0x100)) {
+            reveal = GhostVisibility_TestGameFlags(0x20);
         } else
-            reveal = *((s16 *)(((u8 *)gGameState) + 0x876));
-        asm("" : : "r"(discarded));
+            reveal = ((struct GhostVisibilityGameState *)gGameState)->revealCount;
         if (reveal > 0) {
             u32 mode;
             if (gEngineFlags & 0x800)
-                mode = PlayerMode();
+                mode = GhostVisibility_IsPlayerInPassage();
             else {
                 if (gWeatherCollisionTimer > 0)
                     goto hide;
-                if ((*(u8 **)gPlayers) && PlayerFlag_1((*(u8 **)gPlayers)))
+                if ((*(struct GhostVisibilityPlayer **)gPlayers) &&
+                    GhostVisibility_PlayerSuppressesReveal(
+                        *(struct GhostVisibilityPlayer **)gPlayers))
                     goto hide;
-                mode = GlobalMode();
+                mode = GhostVisibility_IsPassageActive();
             }
             if (mode)
                 goto hide;
-            if (!Flag(ctx, 0x40)) {
-                u32 hidden = Hidden(a);
+            if (!GhostVisibility_TestFlags(state, 0x40)) {
+                u32 hidden = GhostVisibility_IsHidden(actor);
                 if (!hidden) {
-                    *((u16 *)(ctx + 0x5B2)) = hidden;
+                    state->transitionTicks = hidden;
                     {
                         u32 mask = ~0x20;
-                        u32 value = (*flags) & mask;
-                        *flags = value | 0x40;
+                        u32 value = GhostVisibility_ReadFlags(state) & mask;
+                        GhostVisibility_WriteFlags(state, value | 0x40);
                     }
                 }
             }
         } else {
         hide:
-            if (!Flag(ctx, 0x20)) {
-                if ((u8)Hidden(a)) {
-                    *((u16 *)(ctx + 0x5B2)) = 0;
+            if (!GhostVisibility_TestFlags(state, 0x20)) {
+                if (GhostVisibility_IsHidden(actor)) {
+                    state->transitionTicks = 0;
                     {
                         u32 mask = ~0x40;
-                        u32 value = (*flags) & mask;
-                        *flags = value | 0x20;
+                        u32 value = GhostVisibility_ReadFlags(state) & mask;
+                        GhostVisibility_WriteFlags(state, value | 0x20);
                     }
                 }
             }
         }
     }
-    Ghost_TickVisibilityTransition(a);
-    ActorVisibility_TickRevealDelay(a);
-    Ghost_UpdateRandomDestination(a);
-    Ghost_ReactToPlayerMovement(a);
+    Ghost_TickVisibilityTransition(actor);
+    ActorVisibility_TickRevealDelay(actor);
+    Ghost_UpdateRandomDestination(actor);
+    Ghost_ReactToPlayerMovement(actor);
 finish:
-    SceneActor_EasePlayerHeight(a);
+    SceneActor_EasePlayerHeight(actor);
 
     return 1;
 }
-
-#else
-INCLUDE_ASM("asm/nonmatching", Ghost_UpdateVisibility);
-#endif
