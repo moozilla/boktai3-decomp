@@ -1,3 +1,4 @@
+// MATCHING_CONCESSION: register-pinning
 #include "global.h"
 
 #include "spark_particle.h"
@@ -9,29 +10,43 @@ s32 Mod(s32, s32);
 void Effect_SetPalette(void *, u32);
 u32 Anim_SetSequence(void *, void *, u32, u32, u32);
 
-static inline u32 spark_0806A160_Random(void)
+static inline u32 SparkParticle_NextRandom(const u16 *table)
 {
-    gRandomIndex = (gRandomIndex + 1) & 1023;
-    return gRandomTable[gRandomIndex];
+    u32 index = gRandomIndex + 1;
+    u32 mask = 1023;
+    index &= mask;
+    mask = index;
+    gRandomIndex = mask;
+    return table[mask];
 }
 
-static inline s32 spark_0806A160_Spread(s32 range)
+static inline s32 SparkParticle_ShiftTowardZero(s32 value, s32 shift)
 {
-    return Mod(spark_0806A160_Random(), range) - range / 2;
+    if (value >= 0)
+        return value >> shift;
+    return -((-value) >> shift);
 }
+#define SPARK_RANDOM_OFFSET(table, range)                                                          \
+    (Mod(SparkParticle_NextRandom(table), (range)) - SparkParticle_ShiftTowardZero((range), 1))
 
-#ifdef NONMATCHING
-// fuzzy: 38.3%
-// scope shape 204 (differences once low registers are set aside)
+struct SparkParticleBody {
+    struct SparkParticleSprite sprite;
+    struct SparkParticleMotion motion;
+};
+
 // confidence=low: emits up to count sparks into free slots of the 48-entry pool, placed around pos with optional per-axis spread, moving at angle and speed, with a palette and animation chosen by kind.
 s32 SparkParticle_Spawn(const struct ContactPosition *pos, u8 count,
                         const struct ContactPosition *spread, s32 angle, s32 speed,
                         s32 verticalRange, s32 kind, u32 priority)
 {
     struct SparkParticlePool *pool;
-    struct SparkParticle *particle;
+    struct SparkParticleMotion *motion;
+    struct SparkParticleSprite *paletteSprite;
+    struct SparkParticleBody *body;
     s32 index;
     s32 sequence;
+    const u16 *randomTable;
+    struct DisplaySequenceState *animation;
 
     pool = gSparkParticlePool;
     if (pool == NULL) {
@@ -41,76 +56,99 @@ s32 SparkParticle_Spawn(const struct ContactPosition *pos, u8 count,
         }
     }
 
-    particle = pool->particles;
-    for (index = 0; index < 48; index++, particle++) {
-        if (particle->active != 0) {
+    index = 0;
+    {
+        register const u16 *tableArg asm("r1") = gRandomTable;
+        randomTable = tableArg;
+    }
+    motion = (struct SparkParticleMotion *)&pool->particles[0].velocity;
+    paletteSprite = &pool->particles[0].sprite;
+    body = (struct SparkParticleBody *)paletteSprite;
+    animation = &pool->particles[0].sequence;
+    for (; index < 48;
+         motion = (struct SparkParticleMotion *)((u8 *)motion + sizeof(struct SparkParticle)),
+         body = (struct SparkParticleBody *)((u8 *)body + sizeof(struct SparkParticle)),
+         paletteSprite =
+             (struct SparkParticleSprite *)((u8 *)paletteSprite + sizeof(struct SparkParticle)),
+         animation =
+             (struct DisplaySequenceState *)((u8 *)animation + sizeof(struct SparkParticle)),
+         index++) {
+        if (motion->active != 0) {
             continue;
         }
 
         if (spread != NULL) {
             if (spread->x == 0) {
-                particle->sprite.position.x = pos->x;
+                body->sprite.position.x = pos->x;
             } else {
-                particle->sprite.position.x = pos->x + spark_0806A160_Spread(spread->x);
+                s32 offset = SPARK_RANDOM_OFFSET(randomTable, spread->x);
+                body->sprite.position.x = offset + pos->x;
             }
             if (spread->y == 0) {
-                particle->sprite.position.y = pos->y;
+                body->sprite.position.y = pos->y;
             } else {
-                particle->sprite.position.y = pos->y + spark_0806A160_Spread(spread->y);
+                s32 offset = SPARK_RANDOM_OFFSET(randomTable, spread->y);
+                body->sprite.position.y = offset + pos->y;
             }
             if (spread->z == 0) {
-                particle->sprite.position.z = pos->z;
+                body->sprite.position.z = pos->z;
             } else {
-                particle->sprite.position.z = pos->z + spark_0806A160_Spread(spread->z);
+                s32 offset = SPARK_RANDOM_OFFSET(randomTable, spread->z);
+                body->sprite.position.z = offset + pos->z;
             }
         } else {
-            particle->sprite.position.x = pos->x;
-            particle->sprite.position.y = pos->y;
-            particle->sprite.position.z = pos->z;
+            body->sprite.position.x = pos->x;
+            body->sprite.position.y = pos->y;
+            body->sprite.position.z = pos->z;
         }
-        particle->sprite.flags &= ~1;
-        particle->sprite.priority = priority;
+        body->sprite.flags &= ~1;
+        body->sprite.priority = priority;
 
-        particle->active = 1;
-        ZeroFill8(&particle->velocity);
+        motion->active = 1;
+        ZeroFill8(&motion->velocity);
 
         if (speed != 0) {
             s32 product;
-
+            struct ContactPosition *velocity = &motion->velocity;
             product = gUnk_086149C4[(angle + 0x40) & 0xFF] * speed;
-            if (product < 0) {
-                particle->velocity.x = -((-product) >> 12);
-            } else {
-                particle->velocity.x = product >> 12;
-            }
-            particle->velocity.y = 0;
+            velocity->x = SparkParticle_ShiftTowardZero(product, 12);
+            velocity->y = 0;
             product = gUnk_086149C4[angle & 0xFF] * speed;
-            if (product < 0) {
-                particle->velocity.z = -((-product) >> 12);
-            } else {
-                particle->velocity.z = product >> 12;
-            }
+            velocity->z = SparkParticle_ShiftTowardZero(product, 12);
         }
         if (verticalRange == 0) {
-            particle->velocity.y = Mod(spark_0806A160_Random(), 0x20);
+            body->motion.velocity.y = Mod(SparkParticle_NextRandom(randomTable), 0x20);
         } else {
-            particle->velocity.y = Mod(spark_0806A160_Random(), verticalRange);
+            body->motion.velocity.y = Mod(SparkParticle_NextRandom(randomTable), verticalRange);
         }
 
-        if (kind == 0 || kind == 1) {
-            sequence = 0xF;
-            Effect_SetPalette(&particle->sprite, 1);
-        } else if (kind == 2) {
-            sequence = 0x10;
-            Effect_SetPalette(&particle->sprite, 0);
-        } else if (kind == 3) {
-            sequence = 0x11;
-            Effect_SetPalette(&particle->sprite, 0);
-        } else {
-            sequence = 0xF;
-            Effect_SetPalette(&particle->sprite, 0);
+        switch (kind) {
+            case 0:
+                sequence = 0xF;
+                Effect_SetPalette(paletteSprite, 1);
+                break;
+            case 1:
+                sequence = 0xF;
+                Effect_SetPalette(paletteSprite, 1);
+                break;
+            case 2:
+                sequence = 0x10;
+                Effect_SetPalette(paletteSprite, 0);
+                break;
+            case 3:
+                sequence = 0x11;
+                Effect_SetPalette(paletteSprite, 0);
+                break;
+            default:
+                sequence = 0xF;
+                Effect_SetPalette(paletteSprite, 0);
+                break;
         }
-        Anim_SetSequence(particle, pool->sequenceResource, sequence, 0, 0);
+        {
+            const void *resource = pool->sequenceResource;
+            register s32 sequenceArg asm("r2") = sequence;
+            Anim_SetSequence(animation, (void *)resource, sequenceArg, 0, 0);
+        }
         pool->activeCount++;
 
         count--;
@@ -120,6 +158,3 @@ s32 SparkParticle_Spawn(const struct ContactPosition *pos, u8 count,
     }
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatching", SparkParticle_Spawn);
-#endif

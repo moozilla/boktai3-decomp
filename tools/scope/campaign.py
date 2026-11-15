@@ -777,7 +777,8 @@ def cmd_review(args):
 
 def cmd_land(args):
     func, tree = args[0], os.path.abspath(os.path.expanduser(args[1]))
-    rows = {r["func"]: r for r in json.load(open(QUEUE))}
+    queue = QUEUE if os.path.exists(QUEUE) else os.path.join(CAMP, "queue.closed.json")
+    rows = {r["func"]: r for r in json.load(open(queue))}
     r = rows[func]
     wd = os.path.join(CAMP, func)
     if r.get("kind") == "draft":
