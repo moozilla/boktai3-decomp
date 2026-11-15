@@ -1,76 +1,80 @@
+// MATCHING_CONCESSION: register-pinning
 #include "global.h"
 #include "scene_actor_control_helpers.h"
 #include "engine.h"
-
-typedef struct {
-    u32 a, b;
-} Sub08083C38Pair;
-
-static inline s32 Sub08083C38Div1024(s32 x)
+// confidence=low: advances a curved position and its randomized phase timer.
+static inline s32 Shift10(s32 value)
 {
-    return x >= 0 ? x >> 10 : -((-x) >> 10);
+    return value >= 0 ? value >> 10 : -((-value) >> 10);
 }
-
-#ifdef NONMATCHING
-// fuzzy: 48.9%
-// scope shape 90 (differences once low registers are set aside)
-// confidence=low: one step of the position curve: writes start + Hermite offset (end, sway tangent) to the point at 0x3FC; returns 1 when field3E0 runs past 0x3FF.
-s32 sub_08083C38(struct SceneActorRegistryResetView *arg0)
+static inline void Subtract(struct ContactPosition *out, struct ContactPosition *a,
+                            struct ContactPosition *b)
 {
-    struct SceneActorControlMotionState *state;
-    struct {
-        u32 fill;
-        Sub08083C38Pair start;
-        Sub08083C38Pair end;
-        struct ContactPosition delta;
-        struct ContactPosition origin;
-    } tmp;
-    u16 *startW;
-    u16 *endW;
-    u16 *point;
-    s32 sway;
-    s32 v, m1, m2, c0, h01, tan;
+    out->x = b->x - a->x;
+    out->y = b->y - a->y;
+    out->z = b->z - a->z;
+}
+static inline void Interpolate(struct ContactPosition *out, struct ContactPosition *start,
+                               struct ContactPosition *end, s32 initialScale, s32 t, s32 finalScale,
+                               s32 speed)
+{
+    struct ContactPosition delta, tangent;
+    s32 square, cube, twiceCube, thriceSquare, sway, final;
+    s32 scaled, value;
+    Subtract(&delta, start, end);
+    ZeroFill8(&tangent);
+    square = Shift10(t * t);
+    cube = Shift10(square * t);
+    twiceCube = cube * 2;
+    thriceSquare = square * 3;
+    sway = (cube - 2 * square + t) * speed;
+    final = (cube - square) * finalScale;
+    scaled = ((twiceCube - thriceSquare + 1) * tangent.x) * initialScale;
+    value = (thriceSquare - twiceCube) * delta.x;
+    value = scaled + value + sway + final;
+    out->x = start->x + Shift10(value);
+    scaled = ((twiceCube - thriceSquare + 1) * tangent.y) * initialScale;
+    value = (-twiceCube + thriceSquare) * delta.y;
+    value = scaled + value + sway + final;
+    out->y = start->y + Shift10(value);
+    scaled = ((twiceCube - thriceSquare + 1) * tangent.z) * initialScale;
+    value = (-twiceCube + thriceSquare) * delta.z;
+    value = scaled + value + sway + final;
+    out->z = start->z + Shift10(value);
+}
+s32 sub_08083C38(struct SceneActorRegistryResetView *actor)
+{
+    struct SceneActorControlMotionState *state =
+        (struct SceneActorControlMotionState *)actor->context;
+    struct ContactPosition start, end;
     s32 next;
-    u32 mask;
-
-    state = SceneActorControl_GetMotionState(arg0);
-    tmp.start = *(Sub08083C38Pair *)&state->vectors[0];
-    tmp.end = *(Sub08083C38Pair *)&state->vectors[1];
-    mask = 0xFFFF;
-    tmp.start.a &= mask;
-    tmp.end.a &= mask;
-    startW = (u16 *)&tmp.start;
-    endW = (u16 *)&tmp.end;
-    point = (u16 *)((u8 *)state + 0x3FC);
-    v = state->field3E0;
-    sway = state->sway;
-    tmp.delta.x = endW[0] - startW[0];
-    tmp.delta.y = endW[1] - startW[1];
-    tmp.delta.z = endW[2] - startW[2];
-    tmp.fill = 0;
-    CpuSet(&tmp.fill, &tmp.origin, 0x05000002);
-
-    m1 = Sub08083C38Div1024(v * v);
-    m2 = Sub08083C38Div1024(m1 * v);
-    c0 = 2 * m2 - 3 * m1 + 1;
-    h01 = 3 * m1 - 2 * m2;
-    tan = sway * (m2 - 2 * m1 + v);
-    point[0] = startW[0] + Sub08083C38Div1024(tmp.origin.x * c0 + tmp.delta.x * h01 + tan);
-    point[1] = startW[1] + Sub08083C38Div1024(tmp.origin.y * c0 + tmp.delta.y * h01 + tan);
-    point[2] = startW[2] + Sub08083C38Div1024(tmp.origin.z * c0 + tmp.delta.z * h01 + tan);
-
-    if (state->field3E0 > 0x3FF) {
+    u32 step;
+    u32 elapsed;
+    start = state->vectors[0];
+    end = state->vectors[1];
+    {
+        u32 mask = 0xFFFF;
+        *(u32 *)&start &= mask;
+        *(u32 *)&end &= mask;
+    }
+    Interpolate(&((struct SceneActorControlPositionView *)state)->position, &start, &end, 1,
+                state->field3E0, 0, state->sway);
+    elapsed = state->field3E0;
+    if (elapsed > 0x3FF) {
         state->field3E0 = 0;
         return 1;
     }
-    gRandomIndex = (gRandomIndex + 1) & 0x3FF;
-    next = state->field3E0 + *(u8 *)(gRandomIndex * 2 + (u32)gRandomTable) + 0x100;
-    state->field3E0 = next;
-    if ((u16)next > 0x400) {
-        state->field3E0 = 0x400;
+    step = (gRandomIndex + 1) & 0x3FF;
+    gRandomIndex = step;
+    step = *((const u8 *)RANDOM_TABLE_ADDR + step * 2);
+    asm("" : "+r"(step));
+    {
+        register u16 minimum asm("r1") = 0x100;
+        step += minimum;
     }
+    next = elapsed + step;
+    state->field3E0 = next;
+    if ((u16)next > 0x400)
+        state->field3E0 = 0x400;
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatching", sub_08083C38);
-#endif
