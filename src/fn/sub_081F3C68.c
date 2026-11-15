@@ -1,17 +1,10 @@
+// MATCHING_CONCESSION: register-pinning
 #include "global.h"
 #include "ram.h"
 #include "engine_globals.h"
-// MATCHING_CONCESSION: register-pinning
 
-#ifdef NONMATCHING
-// fuzzy: 81.3%
-// fix.py best (sweep after the inlined-insn fix)
-// Remaining differences: vector pointer lifetimes, collider argument reloads and loop scheduling.
 struct Vec {
     s16 x, y, z, pad;
-};
-struct PackedVec {
-    s32 x : 16, y : 16, z : 16, pad : 16;
 };
 struct Actor {
     u8 pad0[0x51];
@@ -59,19 +52,11 @@ struct Actor {
     u8 padEd2[8];
     s16 projectileCount, cloneCount;
 };
-#define H(o) (*(s16 *)((u8 *)p2 + (o)))
-#define U(o) (*(u16 *)((u8 *)p2 + (o)))
-#define B(o) (*(u8 *)((u8 *)p2 + (o)))
-#define W(o) (*(u32 *)((u8 *)p2 + (o)))
 extern const u16 gUnk_086141BC[];
 extern const s16 gUnk_086149C4[];
 void SceneActors_StartDirectionalAnimation(void *, void *, void *, s32, s32, s32, s32);
-void SceneActors_StartUnmirroredAnimation(void *, void *, void *, s32, s32, s32);
-void SceneActors_StartAnimation(void *, void *, void *, s32, s32, s32);
 void Sound_PlaySong(u32);
-void Sound_StopSong(u32);
 u8 Callback_InvokeActor(void *, void *);
-s32 Math_Atan2(s32, s32);
 static inline u32 randomA(void)
 {
     gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 1023;
@@ -124,25 +109,33 @@ s32 sub_08201160(void *, struct Vec *);
 static inline u32 randomB(void)
 {
     gRandomIndex = (gRandomIndex + 1) & 1023;
-    return *(const u16 *)(gRandomIndex * 2 + (u32)gRandomTable);
+    return *(const u16 *)(gRandomIndex * 2 + RANDOM_TABLE_ADDR);
 }
-static inline void clampSpawn(struct Vec *spawn)
+static inline void clampSpawnZ(struct Vec *spawn)
 {
-    if (spawn->x <= 1059)
-        spawn->x = 1060;
-    if (spawn->x > 3290)
-        spawn->x = 3290;
     if (spawn->z <= 1319)
         spawn->z = 1320;
     if (spawn->z > 3030)
         spawn->z = 3030;
 }
+#define clampSpawn(p)                                                                              \
+    {                                                                                              \
+        if ((p)->x <= 1059)                                                                        \
+            (p)->x = 1060;                                                                         \
+        if ((p)->x > 3290)                                                                         \
+            (p)->x = 3290;                                                                         \
+        clampSpawnZ(p);                                                                            \
+    }
 // confidence=low: surrounds the player with homing projectiles or clone actors.
 #define Ratatosk_UpdateRadialSummonAttack sub_081F3C68
 void Ratatosk_UpdateRadialSummonAttack(struct Actor *p, s32 tick)
 {
     u8 projectile[0x20];
-    u8 clone[0x20];
+    struct CloneConfig {
+        u32 header[2];
+        u32 behavior;
+        u8 rest[0x14];
+    } clone;
     struct Vec delta;
     struct Vec spawn;
     struct Vec cloneDelta;
@@ -162,31 +155,33 @@ void Ratatosk_UpdateRadialSummonAttack(struct Actor *p, s32 tick)
     if (tick > 56) {
         if (p->active == 3) {
             u8 angle = (u8)randomA();
-            register s32 pattern asm("r10") = randomB();
-            u8 i;
+            s32 pattern = randomB();
+            s32 i;
             pattern &= 3;
             for (i = 0; i < p2->projectileCount; i++) {
-                register struct Vec *deltaPtr asm("r9") = &delta;
-                register struct Vec *spawnPtr asm("r8") = &spawn;
                 register u32 variant asm("r6") = randomA() & 1;
                 spawn = *Player_GetEffectivePosition(0);
-                polar(deltaPtr, (u8)angle, 512);
-                sum(spawnPtr, spawnPtr, deltaPtr);
+                polar(&delta, angle, 512);
+                sum(&spawn, &spawn, &delta);
+                DEBUG_NOP();
                 HomingProjectile_InitParams(projectile);
                 HomingProjectile_SetMotionParams(projectile, 60, 0, angle + 128, variant);
                 HomingProjectile_SetPrimaryColliderParams(projectile, p2->primaryCollider[0],
                                                           p2->primaryCollider[1],
                                                           p2->primaryCollider[2]);
-                if (variant == 0)
-                    HomingProjectile_SetSecondaryColliderParams(
-                        projectile, p2->secondaryColliderB[0], p2->secondaryColliderB[1],
-                        p2->secondaryColliderB[2]);
-                else
-                    HomingProjectile_SetSecondaryColliderParams(
-                        projectile, p2->secondaryColliderA[0], p2->secondaryColliderA[1],
-                        p2->secondaryColliderA[2]);
-                clampSpawn(&spawn);
-                HomingProjectile_Spawn(projectile, &spawn);
+                {
+                    register struct Vec *position asm("r4") = &spawn;
+                    if (variant == 0)
+                        HomingProjectile_SetSecondaryColliderParams(
+                            projectile, p2->secondaryColliderB[0], p2->secondaryColliderB[1],
+                            p2->secondaryColliderB[2]);
+                    else
+                        HomingProjectile_SetSecondaryColliderParams(
+                            projectile, p2->secondaryColliderA[0], p2->secondaryColliderA[1],
+                            p2->secondaryColliderA[2]);
+                    clampSpawn(position);
+                    HomingProjectile_Spawn(projectile, position);
+                }
                 switch (pattern) {
                     case 0:
                         angle += Div(256, p2->projectileCount);
@@ -221,14 +216,14 @@ void Ratatosk_UpdateRadialSummonAttack(struct Actor *p, s32 tick)
                 cloneSpawn = *Player_GetEffectivePosition(0);
                 polar(&cloneDelta, angle, 512);
                 sum(&cloneSpawn, &cloneSpawn, &cloneDelta);
-                PlayerClone_InitConfig(clone);
-                *((u32 *)(clone + 8)) = (randomB() & 15) + 16;
-                PlayerClone_SetLifetimeAndBehavior(clone, 60, 5, angle + 128);
-                PlayerClone_SetColliderExtents(clone, p2->cloneCollider[0], p2->cloneCollider[1],
+                PlayerClone_InitConfig(&clone);
+                clone.behavior = (randomB() & 15) + 16;
+                PlayerClone_SetLifetimeAndBehavior(&clone, 60, 5, angle + 128);
+                PlayerClone_SetColliderExtents(&clone, p2->cloneCollider[0], p2->cloneCollider[1],
                                                p2->cloneCollider[2], p2->cloneCollider[3],
                                                p2->cloneCollider[4], p2->cloneCollider[5]);
                 clampSpawn(&cloneSpawn);
-                sub_08201160(clone, &cloneSpawn);
+                sub_08201160(&clone, &cloneSpawn);
                 angle += Div(256, p2->cloneCount);
             }
         }
@@ -240,7 +235,3 @@ void Ratatosk_UpdateRadialSummonAttack(struct Actor *p, s32 tick)
         p->flags |= mask;
     }
 }
-
-#else
-INCLUDE_ASM("asm/nonmatching", sub_081F3C68);
-#endif
