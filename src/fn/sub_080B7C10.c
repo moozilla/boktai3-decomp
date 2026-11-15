@@ -3,9 +3,6 @@
 #include "scene_actor_reaction.h"
 #include "scene_actor_terrain.h"
 // confidence=low: neighboring Skeleton controls establish provisional role
-#ifdef NONMATCHING
-// fuzzy: 92.8%
-// Remaining differences: recovery stack slots, turn-state address lifetimes, and flag-update ordering.
 void sub_0807E334(void *);
 
 struct ApproachRoutePoint {
@@ -14,6 +11,12 @@ struct ApproachRoutePoint {
 struct ApproachRouteLink {
     u8 unknown0[8];
     struct ApproachRoutePoint *point;
+};
+struct ApproachTarget {
+    u8 unknown0[8];
+    u8 playerIndex;
+    u8 unknown9[3];
+    struct ContactPosition position;
 };
 struct ApproachPlayerCell {
     u8 unknown0[6];
@@ -50,28 +53,65 @@ struct ApproachGroup {
     void *failure;
 };
 
-static inline void SetControl(struct SceneActorRegistryResetView *actor, void *control, u32 kind)
+static inline void InstallControl(void *object, void *control, u32 kind)
 {
+    struct SceneActorRegistryResetView *actor = object;
     actor->field2B2 = 1;
     actor->field2B0 = 0;
     actor->field2B5 = kind;
     actor->target = control;
-    actor->field2C8 = 0;
-    {
-        u32 *flags = &actor->flags114;
-        s32 mask = ~1;
-        *flags &= mask;
-    }
-    actor->word104 = 0;
 }
-static inline void SetState(struct SceneActorRegistryResetView *actor, u8 state, u8 phase,
-                            u8 behavior)
+static inline void ClearWordFlags(u32 *flags, u32 bits)
 {
+    s32 mask = ~bits;
+    *flags &= mask;
+}
+static inline void SetMotionCallback(void *object, void *control)
+{
+    struct SceneActorRegistryResetView *actor = object;
+    actor->word104 = (u32)control;
+}
+static inline void ResetMotionControl(void *object)
+{
+    struct SceneActorRegistryResetView *actor = object;
+    actor->field2C8 = 0;
+    ClearWordFlags(&actor->flags114, 1);
+    SetMotionCallback(actor, 0);
+}
+static inline void SetControl(void *object, void *control, u32 kind)
+{
+    struct SceneActorRegistryResetView *actor = object;
+    InstallControl(actor, control, kind);
+    ResetMotionControl(actor);
+}
+static inline void SelectState(void *object, u32 state, u32 phase, u32 behavior)
+{
+    struct SceneActorRegistryResetView *actor = object;
     actor->state2A8 = state;
     actor->phase2A9 = phase;
     actor->behavior2AA = behavior;
+}
+static inline void ResetStateEntry(void *object)
+{
+    struct SceneActorRegistryResetView *actor = object;
     actor->counter2AC = 0;
     actor->field2B1 = 1;
+}
+static inline void SetState(void *object, u32 state, u32 phase, u32 behavior)
+{
+    struct SceneActorRegistryResetView *actor = object;
+    SelectState(actor, state, phase, behavior);
+    ResetStateEntry(actor);
+}
+static inline void SetPhase(void *object, u32 phase, u32 behavior)
+{
+    struct SceneActorRegistryResetView *actor = object;
+    SetState(actor, 0, phase, behavior);
+}
+static inline void SetBehavior(void *object, u32 behavior)
+{
+    struct SceneActorRegistryResetView *actor = object;
+    SetPhase(actor, 0, behavior);
 }
 static inline u32 CellIndex(struct ContactPosition *p)
 {
@@ -80,31 +120,79 @@ static inline u32 CellIndex(struct ContactPosition *p)
         return 0;
     return gTerrainMap->rows[z] + x;
 }
-static inline u32 CellHeight(struct ContactPosition *position, u32 cell)
+struct SkeletonTerrainCell {
+    u8 attributes;
+    u8 unknown1[3];
+};
+static inline struct SkeletonTerrainCell *CellInMap(struct EngineMap *map, u32 cell)
 {
-    u32 shape, height;
+    u32 offset = cell * sizeof(struct SkeletonTerrainCell) + 12;
+    return (void *)(map->cells + offset);
+}
+static inline struct SkeletonTerrainCell *CellProperties(u32 cell)
+{
     u8 *data = TerrainModifiers_FindCellOverride(cell, 1);
     if (data)
-        data += 4;
+        return (void *)(data + 4);
     else {
-        struct EngineMap *map = gTerrainMap;
-        u32 offset = cell * 4 + 12;
-        data = map->cells + offset;
+        return CellInMap(gTerrainMap, cell);
     }
-    shape = *data >> 4;
-    height = (*data & 15) << 8;
-    if (shape == 1)
-        goto slopeZ;
-    if (shape == 2)
-        goto slopeX;
-    goto done;
-slopeZ:
-    height -= *((u8 *)position + 4);
-    goto done;
-slopeX:
-    height -= *(u8 *)position;
-done:
+}
+static inline u32 TerrainShape(struct SkeletonTerrainCell *cell)
+{
+    return cell->attributes >> 4;
+}
+static inline u32 TerrainLevel(struct SkeletonTerrainCell *cell)
+{
+    return cell->attributes & 15;
+}
+static inline u8 CoordinateFraction(s16 coordinate)
+{
+    return coordinate;
+}
+static inline u32 HeightFromLevel(u32 level)
+{
+    return level << 8;
+}
+static inline u32 CellHeight(struct ContactPosition *position, u32 cell)
+{
+    struct SkeletonTerrainCell *data = CellProperties(cell);
+    u32 shape = TerrainShape(data);
+    u32 height = HeightFromLevel(TerrainLevel(data));
+    switch (shape) {
+        case 1:
+            height -= CoordinateFraction(position->z);
+            break;
+        case 2:
+            height -= CoordinateFraction(position->x);
+            break;
+    }
     return height;
+}
+struct SkeletonTerrainDimensions {
+    u8 unknown0[4];
+    s16 width;
+};
+static inline struct EngineMap *CurrentMap(void)
+{
+    return gTerrainMap;
+}
+static inline s16 MapWidth(struct EngineMap *map)
+{
+    return ((struct SkeletonTerrainDimensions *)map->cells)->width;
+}
+#define CellCenterCoordinate(coordinate_)                                                          \
+    ({                                                                                             \
+        s32 grid_coordinate_ = (coordinate_);                                                      \
+        (s16)(((u32)grid_coordinate_ << 8) + 0x80);                                                \
+    })
+static inline void CellCenter(s32 cell, struct ContactPosition *position)
+{
+    s32 x = Mod(cell, MapWidth(CurrentMap()));
+    s32 z = Div(cell, MapWidth(CurrentMap()));
+    position->x = CellCenterCoordinate(x);
+    position->y = HeightFromLevel(TerrainLevel(CellProperties(cell)));
+    position->z = CellCenterCoordinate(z);
 }
 static inline u8 IsScenePaused(void)
 {
@@ -117,14 +205,6 @@ static inline u8 TestFlag16(u16 *p, u32 mask)
     if (*p & mask)
         return 1;
     return 0;
-}
-static inline s32 PlayerSlot(u8 *target)
-{
-    u32 index = target[8];
-    s32 slot = -1;
-    if (index <= 3)
-        slot = index;
-    return slot;
 }
 static inline u8 MoveTo2(struct SceneActorRegistryResetView *actor, void *route,
                          struct ContactPosition *position, struct ContactPosition *destination)
@@ -157,16 +237,32 @@ static inline u8 MoveTo2(struct SceneActorRegistryResetView *actor, void *route,
         }
     }
 }
-static inline u8 PickDirection(struct SceneActorRegistryResetView *actor)
+struct SkeletonRandomTable {
+    const u16 *samples;
+};
+#define Skeleton_NextRandom(table_, seed_, wrap_, bits_)                                           \
+    ({                                                                                             \
+        const struct SkeletonRandomTable *random_table_ = (table_);                                \
+        const u16 *samples_ = random_table_->samples;                                              \
+        u32 *cursor_ = (seed_);                                                                    \
+        u32 wrap_mask_ = (wrap_);                                                                  \
+        u32 result_mask_ = (bits_);                                                                \
+        u32 index_ = (*cursor_ + 1) & wrap_mask_;                                                  \
+        u16 sample_;                                                                               \
+        *cursor_ = index_;                                                                         \
+        sample_ = samples_[index_];                                                                \
+        sample_ &= result_mask_;                                                                   \
+        sample_;                                                                                   \
+    })
+static inline u8 PickDirection(struct SceneActorRegistryResetView *actor, const u16 *samples)
 {
     register u32 current asm("r5") = actor->direction;
     s32 i;
     u32 direction;
-    const u16 *table = gRandomTable;
+    struct SkeletonRandomTable table = {samples};
     i = 0;
     do {
-        gRandomIndex = (gRandomIndex + 1) & 0x3FF;
-        direction = (table[gRandomIndex] & 3) << 6;
+        direction = Skeleton_NextRandom(&table, &gRandomIndex, 0x3FF, 3) << 6;
         if (direction != current)
             goto chosen;
     } while (++i <= 3);
@@ -174,21 +270,52 @@ static inline u8 PickDirection(struct SceneActorRegistryResetView *actor)
 chosen:
     return direction;
 }
-static inline void Resume(struct SceneActorRegistryResetView *raw, u8 direction)
+static inline u8 CurrentControlKind(void *object)
+{
+    struct SceneActorRegistryResetView *actor = object;
+    return actor->field2B5;
+}
+static inline u8 CurrentState(void *object)
+{
+    struct SceneActorRegistryResetView *actor = object;
+    return actor->state2A8;
+}
+static inline u8 CurrentPhase(void *object)
+{
+    struct SceneActorRegistryResetView *actor = object;
+    return actor->phase2A9;
+}
+static inline u8 CurrentBehavior(void *object)
+{
+    struct SceneActorRegistryResetView *actor = object;
+    return actor->behavior2AA;
+}
+static inline void *CurrentControl(void *object)
+{
+    struct SceneActorRegistryResetView *actor = object;
+    return actor->target;
+}
+static inline void SaveControl(struct ApproachSaved *saved, void *object)
+{
+    saved->target = CurrentControl(object);
+    saved->kind = CurrentControlKind(object);
+    saved->state = CurrentState(object);
+    saved->phase = CurrentPhase(object);
+    saved->behavior = CurrentBehavior(object);
+}
+static inline u16 ReadMotionFlags(void *object)
+{
+    struct SceneActorRegistryResetView *actor = object;
+    return actor->flags2D4;
+}
+static inline void Resume(struct SceneActorRegistryResetView *raw, u8 direction, const u16 *samples)
 {
     struct SceneActorRegistryResetView *actor = raw;
     struct ApproachGroup *group = (void *)&raw->group;
     u32 mask = 0x400;
-    if (!(raw->flags2D4 & mask) && !TestFlag16(&group->flags414, 4)) {
-        group->direction = PickDirection(actor);
-        {
-            struct ApproachSaved *saved = &group->saved;
-            saved->target = actor->target;
-            saved->kind = actor->field2B5;
-            saved->state = actor->state2A8;
-            saved->phase = actor->phase2A9;
-            saved->behavior = actor->behavior2AA;
-        }
+    if (!(ReadMotionFlags(raw) & mask) && !TestFlag16(&group->flags414, 4)) {
+        group->direction = PickDirection(actor, samples);
+        SaveControl(&group->saved, actor);
         group->savedDirection = direction;
         SetControl(actor, group->control, 0x1B);
         SetState(actor, 3, 1, 0);
@@ -196,29 +323,42 @@ static inline void Resume(struct SceneActorRegistryResetView *raw, u8 direction)
     }
     sub_0807E334(raw);
 }
-static inline u16 MotionFlags(struct SceneActorRegistryResetView *actor, u32 mask)
+static inline u16 MotionFlags(void *object, u32 mask)
 {
-    return actor->flags2D4 & mask;
+    struct SceneActorRegistryResetView *actor = object;
+    u16 value = ReadMotionFlags(actor);
+    value &= mask;
+    return value;
+}
+static inline void ClearGroupFlags(u16 *flags, u32 bits)
+{
+    struct GroupBits {
+        s16 bits : 16;
+    };
+    s32 mask = ~bits;
+    ((struct GroupBits *)flags)->bits &= mask;
 }
 static inline u8 ReturnHome(void *p)
 {
     struct SceneActorRegistryResetView *actor = p;
     struct ApproachGroup *group = (void *)&actor->group;
     struct ContactPosition *destination;
-    u8 **target = (u8 **)&actor->fieldDC;
+    struct ApproachTarget **target = (void *)&actor->fieldDC;
     u32 cell;
     s32 slot;
     u32 mask;
     u16 test;
+    const u16 *samples = gRandomTable;
     destination = actor->state5D4;
     destination->x = ((struct ApproachRouteLink *)&actor->route)->point->x;
     destination->z = ((struct ApproachRouteLink *)&actor->route)->point->z;
     destination->y = CellHeight(destination, CellIndex(destination));
     if (IsScenePaused()) {
-        if (!*target)
+        register struct ApproachTarget *volatile selected asm("r1") = *target;
+        if (!selected)
             goto fail;
         {
-            u32 index = (*target)[8];
+            u32 index = selected->playerIndex;
             slot = -1;
             if (index <= 3)
                 slot = index;
@@ -227,7 +367,7 @@ static inline u8 ReturnHome(void *p)
             goto fail;
         cell = gPlayers[slot]->cell->cell;
     } else {
-        cell = CellIndex((struct ContactPosition *)(*target + 12));
+        cell = CellIndex(&(*target)->position);
         slot = 0;
     }
     if (cell == actor->terrainCell || (gPlayers[slot]->flags & (mask = 0x20000))) {
@@ -235,12 +375,7 @@ static inline u8 ReturnHome(void *p)
         test = MotionFlags(actor, mask);
         if (test)
             return 0;
-        {
-            struct GroupBits {
-                s16 bits : 16;
-            };
-            ((struct GroupBits *)&group->flags414)->bits &= ~4;
-        }
+        ClearGroupFlags(&group->flags414, 4);
         mask = 0x80;
         test = MotionFlags(actor, mask);
         if (test) {
@@ -248,13 +383,13 @@ static inline u8 ReturnHome(void *p)
                 void *control = group->entryControl41C;
                 SetControl(actor, control, 0x1A);
             }
-            SetState(actor, 0, 0, 12);
+            SetBehavior(actor, 12);
         } else {
             {
                 void *control = actor->entryTarget228;
                 SetControl(actor, control, 1);
             }
-            SetState(actor, 0, 0, 5);
+            SetBehavior(actor, 5);
             destination = group->destination;
             {
                 struct ApproachRouteLink *link = &group->link;
@@ -266,12 +401,12 @@ static inline u8 ReturnHome(void *p)
             group->destination->y = CellHeight(group->destination, CellIndex(group->destination));
             group->destination->pad = 0;
         }
-        Resume(p, actor->direction);
+        Resume(p, actor->direction, samples);
         actor->field2C2 = 0x20;
         return 0;
     } else {
         struct ContactPosition center;
-        SceneActorTerrain_GetCenter(cell, &center);
+        CellCenter(cell, &center);
         if (!MoveTo2(p, group->routeObject, &actor->position, &center)) {
         fail:
             Callback_InvokeActor(actor, group->failure);
@@ -307,24 +442,21 @@ void Skeleton_SelectDistanceReaction(struct SceneActorRegistryResetView *actor)
         }
         {
             SetControl(actor, SceneActorControl_OnIdle, 0x10);
-            SetState(actor, 0, 0, 15);
+            SetBehavior(actor, 15);
         }
     } else if (actor->distanceF0 > context->farDistance) {
         if (!actor->fieldDC)
             actor->fieldDC = (u32)((u8 *)gPlayers[0] + 0x24);
         if (ReturnHome(actor)) {
             SetControl(actor, group->entryControl41C, 0x1A);
-            SetState(actor, 0, 0, 12);
+            SetBehavior(actor, 12);
         }
     } else {
         if (!actor->fieldDC)
             actor->fieldDC = (u32)((u8 *)gPlayers[0] + 0x24);
         if (ReturnHome(actor)) {
             SetControl(actor, group->entryControl41C, 0x1A);
-            SetState(actor, 0, 0, 12);
+            SetBehavior(actor, 12);
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatching", Skeleton_SelectDistanceReaction);
-#endif
