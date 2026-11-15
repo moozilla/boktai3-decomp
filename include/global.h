@@ -34,6 +34,7 @@ void CpuFastSet(const void *src, void *dest, u32 control);
  * The original name is unknown (confidence=low). */
 static inline void ZeroFill8(void *dest)
 {
+    // concession-ok(volatile): the SDK's own CPU_FILL macro declares its fill value vu32 (include/gba/macro.h)
     vu32 zero = 0;
     CpuSet((void *)&zero, dest, 0x05000002);
 }
