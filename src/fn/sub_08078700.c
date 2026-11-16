@@ -21,11 +21,11 @@ static inline u32 ReadControl(u32 inputMask, u16 *input)
     value = *field;
     return value & mask;
 }
-void SceneActorBehavior_UpdateColliders(struct SceneActorBehaviorView *inputActor)
+void SceneActorBehavior_UpdateColliders(struct RoomActor *inputActor)
 {
-    struct SceneActorBehaviorView *actor = inputActor;
-    struct ContactCollider *secondary = &actor->secondaryCollider;
-    struct ContactCollider *primary = &actor->primaryCollider;
+    struct RoomActor *actor = inputActor;
+    struct ContactCollider *secondary = &actor->colliderB;
+    struct ContactCollider *primary = &actor->colliderA;
     u16 *control;
     u16 *field;
     struct ContactPosition *position;
@@ -51,7 +51,7 @@ void SceneActorBehavior_UpdateColliders(struct SceneActorBehaviorView *inputActo
             return;
         }
     }
-    if ((u8)(actor->kind - 21) <= 1)
+    if ((u8)(actor->field2B5 - 21) <= 1)
         goto disable;
     {
         u32 mask = 0x8000;

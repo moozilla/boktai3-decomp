@@ -1,7 +1,7 @@
 // MATCHING_CONCESSION: register-pinning
 #include "scene_actor_behavior.h"
 #include "scene_actor_reset.h"
-void SceneActorAttachment_ReplaceResponseSlot(struct SceneActorBehaviorView *, u32, u32, u32);
+void SceneActorAttachment_ReplaceResponseSlot(struct RoomActor *, u32, u32, u32);
 extern const u8 gUnk_0824E114[];
 void SceneActorReaction_ResetResponseState(void *, const void *, u32);
 void SceneActorControl_OnIdle(u8 *);
@@ -36,11 +36,11 @@ static inline void IncrementFirst(u16 *input)
     }
     *counter = result;
 }
-void SceneActorTarget_ResetContactResponse(struct SceneActorBehaviorView *inputActor)
+void SceneActorTarget_ResetContactResponse(struct RoomActor *inputActor)
 {
-    struct SceneActorBehaviorView *early = inputActor;
+    struct RoomActor *early = inputActor;
     struct SceneActorRegistryControlGroup *group;
-    struct SceneActorBehaviorView *actor;
+    struct RoomActor *actor;
     u32 slot;
     u32 zero;
     {
@@ -48,7 +48,7 @@ void SceneActorTarget_ResetContactResponse(struct SceneActorBehaviorView *inputA
         group = (void *)((u8 *)early + offset);
     }
     {
-        struct SceneActorBehaviorGateView *gate = &early->gate;
+        struct SceneActorChaseTracking *gate = &early->tracking;
         u32 mask = 8;
         zero = Test(gate->flags, mask);
         if (zero)
@@ -154,8 +154,8 @@ void SceneActorTarget_ResetContactResponse(struct SceneActorBehaviorView *inputA
             return;
     }
     {
-        struct SceneActorBehaviorGateView *gate = &actor->gate;
-        slot = ((struct SceneActorBehaviorPlayerSlot *)gate->object)->slot;
+        struct SceneActorChaseTracking *gate = &actor->tracking;
+        slot = ((struct SceneActorBehaviorPlayerSlot *)gate->target)->slot;
     }
     {
         u16 *counter;
