@@ -22,7 +22,7 @@ struct ReturnResponseCoordinates {
 
 static inline void ClearMotionFlag(struct ChaseActor *actor, u32 flag)
 {
-    u16 *flags = &actor->base.flags2D4;
+    u16 *flags = &actor->base.motionFlags;
     u32 mask = ~flag;
     *flags &= mask;
 }
@@ -60,16 +60,16 @@ static inline s32 HeightAt(struct ContactPosition *position)
 static inline void SetControl(struct ChaseActor *actor, void *callback, u32 kind)
 {
     actor->base.field2B2 = 1;
-    actor->base.field2B0 = 0;
-    actor->base.field2B5 = kind;
+    actor->base.stepDone = 0;
+    actor->base.controlKind = kind;
     actor->base.target = callback;
     actor->base.field2C8 = 0;
     {
-        u32 *field = &actor->base.flags114;
+        u32 *field = &actor->base.pendingControlFlags;
         u32 mask = ~1;
         *field &= mask;
     }
-    actor->base.word104 = 0;
+    actor->base.pendingControl = 0;
 }
 static inline void *ReadNavigationShape(struct ReturnResponseGroup *const *group)
 {
@@ -139,13 +139,13 @@ static inline u8 MoveToSource(struct ChaseActor *owner, struct ChaseActor *actor
 
 static inline void SetResponseWordFlag(struct ChaseActor *actor, u32 mask)
 {
-    u32 *flags = &actor->base.flags2CC;
+    u32 *flags = &actor->base.behaviorFlags;
     *flags = mask | *flags;
 }
 
 static inline void SetResponseHalfFlag(struct ChaseActor *actor, u32 mask)
 {
-    u16 *flags = &actor->base.flags2D4;
+    u16 *flags = &actor->base.motionFlags;
     *flags = mask | *flags;
 }
 
@@ -165,7 +165,7 @@ void SceneActorAttachment_BeginReturnResponse(struct ChaseActor *actor)
     if (!MoveToSource(owner, actor, group, group->source)) {
         SetCoordinates(&position, group);
         MoveTo(owner, actor, group, &position);
-        SetControl(actor, actor->base.entryTarget228, 1);
+        SetControl(actor, actor->base.onAlternateEntry, 1);
         SetResponseState(actor, 0, 0, 2);
     } else {
         struct SceneActorReactionCommand *command;
@@ -173,7 +173,7 @@ void SceneActorAttachment_BeginReturnResponse(struct ChaseActor *actor)
         SetResponseState(actor, 3, 1, 0);
         SetControl(actor, (void *)SceneActorReaction_RestoreAfterDelay, 14);
         command = &group->command;
-        ArmCommand(command, actor->base.entryTarget228, 7, 30);
+        ArmCommand(command, actor->base.onAlternateEntry, 7, 30);
         SetResponseWordFlag(actor, 0x10);
         SetResponseHalfFlag(actor, 0x1000);
         group->destination->pad = 0;

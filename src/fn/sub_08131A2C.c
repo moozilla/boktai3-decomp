@@ -14,16 +14,16 @@ static inline void BeginControlZero(struct ChaseActor *actor, void *control, u32
     }
     offset = 0x2B0;
     *((u8 *)actor + offset) = zero;
-    actor->base.field2B5 = kind;
+    actor->base.controlKind = kind;
     offset -= 0x94;
     *(void **)((u8 *)actor + offset) = control;
     actor->base.field2C8 = zero;
     {
-        u32 *flags = &actor->base.flags114;
+        u32 *flags = &actor->base.pendingControlFlags;
         s32 mask = ~1;
         *flags &= mask;
     }
-    actor->base.word104 = zero;
+    actor->base.pendingControl = zero;
 }
 static inline void State(struct ChaseActor *a, u32 behavior, u32 zero)
 {
@@ -37,7 +37,7 @@ void SceneActorRoute_UpdateDelayedEntry(struct ChaseActor *actor)
 {
     u8 result;
     if (SceneActorControl_TakeFlag(&actor->base.field2B1))
-        BeginControlZero(actor, actor->base.savedTarget, 0);
+        BeginControlZero(actor, actor->base.onStanding, 0);
     if ((u8)Callback_InvokeActor(actor, actor->base.contactQuery.opaque))
         return;
     result = sub_0812F3CC(actor);

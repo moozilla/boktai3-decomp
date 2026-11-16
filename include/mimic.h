@@ -35,16 +35,10 @@
 #include "player.h"
 
 #include "script_utility.h"
-#include "room_actor.h"
+#include "chase_actor.h"
 
 struct MimicReactionFlags {
     s16 bits : 16;
-};
-
-struct MimicNavigationProbe {
-    u16 flags, unknown2, region, polygon;
-    u32 unknown8;
-    struct ContactPosition origin, previous, destination;
 };
 
 /* Deferred-response packet begins at the pursuit group's saved-control slot. */
@@ -59,9 +53,8 @@ struct MimicDeferredResponse {
 /* Complete 0x664 allocation, with the common actor prefix kept flat. */
 
 struct Mimic {
-    struct RoomActor base;
-    struct SceneActorChaseGroup group;
-    struct MimicNavigationProbe routeProbe;
+    struct ChaseActor chase;
+    struct ChaseRouteProbe routeProbe;
     struct ContactPosition destination;
     struct ContactPosition origin;
     u16 originCell, timer;
@@ -100,7 +93,7 @@ static inline u8 MimicChase_TryRoute(struct ChaseActor *actor, void *route,
 {
     s32 result = Nav_IsPositionInMesh(route, position, target);
     if (!result) {
-        MimicChase_ClearBits(&actor->base.flags2D4, 0x200);
+        MimicChase_ClearBits(&actor->base.motionFlags, 0x200);
         return 0;
     }
     result = Terrain_ApplyBlocked(route, position, target);
@@ -109,7 +102,7 @@ static inline u8 MimicChase_TryRoute(struct ChaseActor *actor, void *route,
             Memory_Clear(&actor->base.body.motion, 8);
         return 1;
     }
-    MimicChase_ClearBits(&actor->base.flags2D4, 0x200);
+    MimicChase_ClearBits(&actor->base.motionFlags, 0x200);
     return 0;
 }
 
@@ -182,7 +175,7 @@ void SceneActorTarget_ResolvePendingObject(void);
 void SceneActorReaction_ResolvePlacementDamage(void);
 void SceneActorPlacement_ResetStateThree(void);
 void SceneActorReaction_BeginTargetRecovery(void);
-void SceneActorScript_OnCommand(void);
+void SceneActorScript_OnCommand(void *actor, const u16 *command);
 void SceneActorReaction_SetMotionMode(void);
 void SceneActorMovement_ResolveRoutePosition(void *);
 void SceneActorBehavior_InitializeShadow(void *);

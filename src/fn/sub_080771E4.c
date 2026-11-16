@@ -10,7 +10,7 @@ static inline u8 TestFlags(u32 flags, u32 mask)
         return 1;
     return 0;
 }
-static inline u8 IsDisposable(struct SceneActorTerrainCollisionView *actor)
+static inline u8 IsDisposable(struct RoomActor *actor)
 {
     if (!TestFlags(gEngineFlags, 0x4800)) {
         u32 category = actor->category;
@@ -20,19 +20,19 @@ static inline u8 IsDisposable(struct SceneActorTerrainCollisionView *actor)
     }
     return 0;
 }
-void SceneActorTerrain_DisableCollision(struct SceneActorTerrainCollisionView *actor)
+void SceneActorTerrain_DisableCollision(struct RoomActor *actor)
 {
     struct ContactCollider *collider;
     u32 mask = 3;
-    actor->flags2CC |= mask;
-    collider = &actor->collider;
+    actor->behaviorFlags |= mask;
+    collider = &actor->colliderA;
     collider->flags |= 4;
     SceneActorPalette_ClearCompletedTransitions();
     {
         u32 queryMask = 0x800;
-        if (ReadMasked(&actor->flags2D0, queryMask) && IsDisposable(actor)) {
+        if (ReadMasked(&actor->statusFlags, queryMask) && IsDisposable(actor)) {
             u32 removalMask = 0x1000;
-            actor->flags2D6 = removalMask | actor->flags2D6;
+            actor->reactionFlags = removalMask | actor->reactionFlags;
         }
     }
 }

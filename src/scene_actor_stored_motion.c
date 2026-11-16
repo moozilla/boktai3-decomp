@@ -8,9 +8,7 @@
 #include "scene_actor_visibility.h"
 #include "scene_actor_state.h"
 
-
 /* SceneActorControl_ReturnSuccess: Returns constant 1; provisional success stub with no known callers */
-
 
 s32 SceneActorControl_ReturnSuccess(void)
 {
@@ -46,16 +44,16 @@ static inline void Control(struct ChaseActor *a, void *cb, u32 kind)
     u32 zero;
     a->base.field2B2 = 1;
     zero = 0;
-    a->base.field2B0 = zero;
-    a->base.field2B5 = kind;
+    a->base.stepDone = zero;
+    a->base.controlKind = kind;
     a->base.target = cb;
     a->base.field2C8 = zero;
     {
-        u32 *flags = &a->base.flags114;
+        u32 *flags = &a->base.pendingControlFlags;
         u32 mask = ~1;
         *flags &= mask;
     }
-    a->base.word104 = zero;
+    a->base.pendingControl = zero;
 }
 
 static inline u32 WanderRand(void)
@@ -101,13 +99,13 @@ void SceneActorControl_WanderAroundPlayer(struct ChaseActor *actor)
     u32 zero[1];
     if (Take(&actor->base.field2B1)) {
         u8 *context = actor->base.context;
-        Control(actor, actor->base.entryTarget228, 1);
+        Control(actor, actor->base.onAlternateEntry, 1);
         Fill(context + 0x42C, zero, 0);
         context[0x3E3] = 1;
     }
     SceneActorControl_TickSway(actor);
     if (ApproachStoredPoint(actor, (void *)(body + 0x3F0),
-                 Callback_InvokeActor(actor, *(void **)((u8 *)actor + 0x260)))) {
+                            Callback_InvokeActor(actor, *(void **)((u8 *)actor + 0x260)))) {
         if ((u8)SceneActorControl_AdvancePositionCurve(actor)) {
             struct ContactPosition target;
             u32 angle;
@@ -238,9 +236,10 @@ void SceneActorControl_UpdateStoredMotion(struct ChaseActor *actor)
         }
     } else {
         SceneActorControl_TickSway(actor);
-        if (ApproachMotionPoint(actor, &body->saved,
-                     Callback_InvokeActor(actor,
-                                          ((struct ActorApproachCallbackView *)actor)->callback))) {
+        if (ApproachMotionPoint(
+                actor, &body->saved,
+                Callback_InvokeActor(actor,
+                                     ((struct ActorApproachCallbackView *)actor)->callback))) {
             if ((u8)SceneActorControl_AdvancePositionCurve(actor)) {
                 struct ContactPosition target;
                 u32 angle;
@@ -259,7 +258,7 @@ void SceneActorControl_UpdateStoredMotion(struct ChaseActor *actor)
             return;
         }
     }
-    if (actor->base.field2B0) {
+    if (actor->base.stepDone) {
         SetMotionPhase(actor, 4);
     } else {
         actor->base.counter2AC++;
@@ -479,14 +478,14 @@ void SceneActorControl_RequestVisibility(struct ChaseActor *input, const u16 *in
     {
         u32 mask = 0x4000;
         u16 *flags;
-        flags = &actor->base.flags2D4;
+        flags = &actor->base.motionFlags;
         if (!(*flags & mask))
             return;
     }
     {
         u32 mask = 0x800;
         u16 *flags;
-        flags = &actor->base.flags2C0;
+        flags = &actor->base.placementFlags;
         mask |= *flags;
         *flags = mask;
     }
@@ -607,7 +606,7 @@ struct WanderCallbackView {
 
 static inline void SetWanderFlags(struct ChaseActor *actor, u32 bit)
 {
-    actor->base.flags2C0 = bit | actor->base.flags2C0;
+    actor->base.placementFlags = bit | actor->base.placementFlags;
 }
 
 static inline void SetWanderPhase(struct ChaseActor *actor, u32 state, u32 behavior)
@@ -630,7 +629,7 @@ void SceneActorControl_UpdateWanderTarget(struct ChaseActor *actor)
         context->timer = 0;
         context->mode = 1;
         SceneActorControl_StartStoredCurve(actor);
-        Control(actor, actor->base.entryTarget228, 1);
+        Control(actor, actor->base.onAlternateEntry, 1);
         Fill(&context->scratch, zero, 0);
         SetWanderFlags(actor, 0x800);
     }
@@ -651,26 +650,26 @@ void SceneActorControl_UpdateWanderTarget(struct ChaseActor *actor)
 void SceneActorControl_ConsumePendingEntry(struct ChaseActor *actor)
 {
     if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
-        void *fn = actor->base.entryTarget228;
+        void *fn = actor->base.onAlternateEntry;
         u32 one = 1;
         u8 *taken = &actor->base.field2B2;
         u32 zero = 0;
         *taken = one;
-        actor->base.field2B0 = zero;
-        actor->base.field2B5 = one;
+        actor->base.stepDone = zero;
+        actor->base.controlKind = one;
         actor->base.target = fn;
         actor->base.field2C8 = zero;
         {
-            u32 *flags = &actor->base.flags114;
+            u32 *flags = &actor->base.pendingControlFlags;
             s32 mask = -2;
             *flags &= mask;
         }
-        actor->base.word104 = zero;
+        actor->base.pendingControl = zero;
         Trigger_ConsumePending((void *)((u8 *)actor + 0xC), 1);
         {
             u32 mask = 0x800;
             u16 *flags;
-            flags = &actor->base.flags2C0;
+            flags = &actor->base.placementFlags;
             mask |= *flags;
             *flags = mask;
         }
@@ -688,7 +687,6 @@ void SceneActorControl_SetStoredMotionCallbacks(u8 *p)
 }
 
 void SceneActorControl_TickHiddenResponse(u8 *);
-
 
 void SceneActorControl_DispatchControl(u8 *);
 
@@ -766,7 +764,7 @@ u32 Bat_Destroy(struct S *s)
             Shadow_Destroy(r);
     }
     m = 0x2000000;
-    v = ((struct ChaseActor *)s)->base.flags2D0 & m;
+    v = ((struct ChaseActor *)s)->base.statusFlags & m;
     q = (u8 *)s + 0x50;
     if (v == 0)
         TerrainOverlay_QueueRemoveActor(q);

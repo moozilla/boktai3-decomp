@@ -13,7 +13,7 @@ void TentacleActor_InitProfile(void *);
 void SceneActorReaction_OnEnemyDefault(void);
 void SceneActorReaction_ResolveDamage(void);
 void SceneActorReaction_SinkAndRemove(void);
-void SceneActorScript_OnCommand(void);
+void SceneActorScript_OnCommand(void *actor, const u16 *command);
 void AnimData_SelectPaletteBank(void *, s32);
 void SceneActorPlacement_HideActor(void *, s32);
 void SceneActorAnimation_SelectDirectionalEntry(void *, s32);
@@ -65,11 +65,11 @@ static inline void MonsterInit_InitializeBody(struct ChaseActor *arg0, u32 *fill
     struct ContactPosition origin;
     s32 mode, secondLimit, firstLimit;
     s32 scriptVariant;
-    arg0->base.flags2CC = 0;
-    arg0->base.flags2D0 = 0;
+    arg0->base.behaviorFlags = 0;
+    arg0->base.statusFlags = 0;
     arg0->base.enabled = 0;
     arg0->base.field2E8 = 8;
-    arg0->base.flags2C0 = MonsterInit_ReadKeywordHalfword(0x4D, 0);
+    arg0->base.placementFlags = MonsterInit_ReadKeywordHalfword(0x4D, 0);
     MonsterInit_ClearPosition(fill, &origin);
     mode = Script_GetKeywordValue(0x4E, 0);
 
@@ -85,14 +85,14 @@ static inline void MonsterInit_InitializeBody(struct ChaseActor *arg0, u32 *fill
 
     if (Script_GetKeywordValue(0x62, 0))
         MonsterInit_SetStatusFlags(arg0, 0x200);
-    arg0->base.field1F0 = MonsterInit_ReadKeywordHalfword(0x46, 0);
-    arg0->base.field1EC = MonsterInit_ReadKeywordHalfword(0x52, 0);
+    arg0->base.script1F0 = MonsterInit_ReadKeywordHalfword(0x46, 0);
+    arg0->base.scriptId = MonsterInit_ReadKeywordHalfword(0x52, 0);
 
     if (Script_SeekToKeyword(0x41)) {
         MonsterInit_SetInitialHealth(arg0, MonsterInit_ReadHalfword(0));
         arg0->base.field9E = MonsterInit_ReadByte(0);
-        arg0->base.field9F = MonsterInit_ReadByte(0);
-        arg0->base.fieldA0 = MonsterInit_ReadByte(0);
+        arg0->base.defense = MonsterInit_ReadByte(0);
+        arg0->base.contactReward = MonsterInit_ReadByte(0);
         arg0->base.fieldA2 = MonsterInit_ReadHalfword(0);
         arg0->base.fieldA4 = MonsterInit_ReadHalfword(0);
     }
@@ -100,14 +100,14 @@ static inline void MonsterInit_InitializeBody(struct ChaseActor *arg0, u32 *fill
     MonsterInit_InitializeHealth(arg0, MonsterInit_GetInitialHealth(arg0), firstLimit, secondLimit);
 
     if (Script_SeekToKeyword(0x58)) {
-        arg0->base.fieldAC = MonsterInit_ReadWord(0);
+        arg0->base.experience = MonsterInit_ReadWord(0);
         arg0->base.fieldA1 = MonsterInit_ReadByte(0);
     }
-    arg0->base.fieldB2 = MonsterInit_ReadKeywordHalfword(0x4B, 2);
+    arg0->base.hudKind = MonsterInit_ReadKeywordHalfword(0x4B, 2);
     scriptVariant = (s16)Script_GetKeywordValue(0x56, -1);
     if ((s16)scriptVariant < 0)
         scriptVariant = 0xFFFF;
-    arg0->base.field9A = scriptVariant;
+    arg0->base.hudLabel = scriptVariant;
     if (Script_GetKeywordValue(0x48, 0))
         MonsterInit_SetStatusFlags(arg0, 0x800);
 
@@ -139,36 +139,36 @@ static inline void MonsterInit_InstallPrimary(struct ChaseActor *actor, void *cb
                                               void *damage, void *contact)
 {
     MonsterInit_SetBehaviorFlags(actor, 0x2000);
-    actor->base.contextCallback = cb0;
+    actor->base.onUpdate = cb0;
     MonsterInit_WriteAnimationQuery(&actor->base.animationQuery.word, cb1);
-    actor->base.entryTarget224 = cb2;
-    actor->base.entryTarget228 = cb3;
-    actor->base.savedTarget = cb4;
-    actor->base.reactionTarget230 = cb5;
-    actor->base.deathControl = cb6;
-    actor->base.field220 = hidden;
+    actor->base.onEntry = cb2;
+    actor->base.onAlternateEntry = cb3;
+    actor->base.onStanding = cb4;
+    actor->base.onReaction = cb5;
+    actor->base.onDefeat = cb6;
+    actor->base.onHidden = hidden;
     actor->base.defaultReaction = defaultReaction;
     MonsterInit_WriteCallback(&actor->base.contactQuery.opaque, 0);
     MonsterInit_WriteCommandTable(&actor->base.commandTable.handlers, gUnk_086108B0);
-    actor->base.callback248 = 0;
-    actor->base.update26C = targetQuery;
-    actor->base.field238 = SceneActorReaction_SinkAndRemove;
-    actor->base.damageCallback = damage;
-    actor->base.contactCallback = contact;
+    actor->base.routeReset = 0;
+    actor->base.targetQuery = targetQuery;
+    actor->base.sinkCallback = SceneActorReaction_SinkAndRemove;
+    actor->base.onDamage = damage;
+    actor->base.onContact = contact;
     actor->base.field240 = 0;
     MonsterInit_ClearMotion(actor);
 }
 static inline void Tentacle_InstallCompletionCallbacks(struct ChaseActor *actor)
 {
-    actor->base.messageCallback = SceneActorScript_OnCommand;
-    actor->base.updateCallback = TentacleEnemy_InitPlayerReference;
-    actor->base.destroyCallback = TentacleBody_Destroy;
+    actor->base.onMessage = SceneActorScript_OnCommand;
+    actor->base.update = (SceneActorResultCallback)TentacleEnemy_InitPlayerReference;
+    actor->base.destroy = (SceneActorResultCallback)TentacleBody_Destroy;
 }
 
 static inline void Tentacle_InstallRoutes(struct ChaseActor *actor)
 {
-    actor->base.callback248 = ActorTrail_ResetAtSavedPosition;
-    actor->base.field23C = SceneActor_ResetQueuedState;
+    actor->base.routeReset = ActorTrail_ResetAtSavedPosition;
+    actor->base.reactionGate = SceneActor_ResetQueuedState;
     MonsterInit_WriteCallback(&actor->base.contactQuery.opaque,
                               SceneActor_TryRequestFacingReaction);
     actor->base.field240 = sub_080AA744;
@@ -190,7 +190,7 @@ s32 TentacleActor_Init(void *object)
     u32 flag;
     tentacle->flags = 0;
     SceneActorRegistry_SetObjectContext(actor, actor, 0, 0);
-    MonsterInit_SetCategory(actor, 9);
+    MonsterInit_SetCategory(actor, MONSTER_CATEGORY_TENTACLE);
     TentacleActor_InitProfile(actor);
     if (MonsterInit_GetDrawableKind(actor) == 0) {
         u8 *heap;
@@ -225,9 +225,9 @@ s32 TentacleActor_Init(void *object)
         actor->base.terrainCell = MonsterInit_CellId(&actor->base.body.position);
         height = MonsterInit_TerrainHeight(MonsterInit_GetTerrainCell(actor),
                                            &actor->base.body.position);
-        ground = &actor->base.groundHeight2BE;
+        ground = &actor->base.groundHeight;
         *ground = height;
-        actor->base.field2EA = (u16)actor->base.body.position.y - height;
+        actor->base.heightOffset = (u16)actor->base.body.position.y - height;
         actor->base.body.position.y = *ground;
         if (MonsterInit_GetDrawableKind(actor) == 0)
             *(struct ContactPosition *)(actor->base.drawable + 0x1C) = actor->base.body.position;
@@ -242,12 +242,12 @@ s32 TentacleActor_Init(void *object)
     Tentacle_ReadPalette(actor, 0x22A, 0x192);
     TentacleActor_InitCollision(actor);
     TentacleActor_InitSegmentUpdateState(actor);
-    MonsterInit_InstallPrimary(actor, TentacleActor_OnUpdate, TentacleActor_OnResolveVariantValue,
-                               TentacleBody_OnIdleState, TentacleBody_UpdateAttackWindup,
-                               TentacleBody_ResetDirectionalPose,
-                               TentacleBody_UpdateHiddenTransition, TentacleBody_ConvergeReactionMotion,
-                               TentacleBody_UpdateDefeat, SceneActorReaction_OnEnemyDefault, 0,
-                               SceneActorReaction_ResolveDamage, sub_080ABB18);
+    MonsterInit_InstallPrimary(
+        actor, TentacleActor_OnUpdate, TentacleActor_OnResolveVariantValue,
+        TentacleBody_OnIdleState, TentacleBody_UpdateAttackWindup,
+        TentacleBody_ResetDirectionalPose, TentacleBody_UpdateHiddenTransition,
+        TentacleBody_ConvergeReactionMotion, TentacleBody_UpdateDefeat,
+        SceneActorReaction_OnEnemyDefault, 0, SceneActorReaction_ResolveDamage, sub_080ABB18);
     Tentacle_InstallRoutes(actor);
     Tentacle_EnableInitialFlags(actor);
     SceneActorBehavior_InitializeShadow(actor);
@@ -274,7 +274,7 @@ s32 TentacleActor_Init(void *object)
     MonsterInit_ClearReceiver(actor);
     TentacleActor_SelectWanderRoute(actor);
     MonsterInit_SetState(actor, 0, 0, 2);
-    MonsterInit_SetControl(actor, actor->base.entryTarget228, 1);
+    MonsterInit_SetControl(actor, actor->base.onAlternateEntry, 1);
     SceneActorBehavior_InstallCallbackTables(actor);
     TentacleBody_InitBehaviorTable(actor);
     TentacleActor_InitStateHandlers(actor);

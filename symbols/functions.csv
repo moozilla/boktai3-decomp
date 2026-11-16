@@ -3057,6 +3057,8 @@ addr,name,mode,confidence,source,notes
 08086C1C,Bat_RestoreSavedState,thumb,low,src-alias,
 08086DD0,Bat_UpdateAnimationRequest,thumb,low,src-alias,
 08086E2C,Bat_ResumeSavedTarget,thumb,low,src-alias,
+08087018,Bat_UpdateLandingRecovery,thumb,low,src-alias,"resumes the suspended landing reaction, then queues pursuit or the home route"
+08087A70,Bat_UpdateRecoilRecovery,thumb,low,src-alias,"eases the recoil displacement, then picks route or pursuit recovery"
 08088C24,Bat_UpdateProbeReaction,thumb,low,src-alias,
 08088CD4,Bat_UpdateDefeat,thumb,low,src-alias,
 08089168,Ghoul_UpdateDisplacementRecovery,thumb,low,src-alias,
@@ -3276,6 +3278,7 @@ addr,name,mode,confidence,source,notes
 0809CBB8,ActorContact_InitializeBodyAndSecondary,thumb,low,src-alias,
 0809CC8C,Lun_GetRouteProgressRate,thumb,low,src-alias,
 0809CCB8,Lun_SetMovementEndpoints,thumb,low,src-alias,Copies current and destination positions into movement state and resets its counter
+0809CCF4,Lun_StepCurveMotion,thumb,low,src-alias,
 0809CEA0,Lun_InitProfile,thumb,low,src-alias,Assigns the shared actor profile for Lun type 0x11
 0809CEBC,Lun_ResetMovementState,thumb,low,src-alias,
 0809D044,SceneActorControl_ResetCollisionFlags,thumb,low,src-alias,
@@ -3355,11 +3358,14 @@ addr,name,mode,confidence,source,notes
 080A2AEC,Spider_UpdateLandingMotion,thumb,low,src-alias,
 080A2CEC,Spider_UpdateDefeat,thumb,low,src-alias,
 080A2F04,Spider_UpdatePreAction,thumb,low,src-alias,Runs three Spider update helpers and emits timed particles before action dispatch
+080A2F28,Spider_HandleUnusedAction,thumb,low,src-alias,
 080A2F2C,Spider_ApproachRouteProbe,thumb,low,src-alias,
 080A30C0,Spider_UpdateProbeNavigation,thumb,low,src-alias,
 080A32A4,SceneActorControl_UpdateEntryWait,thumb,low,src-alias,
 080A33A4,SceneActorControl_UpdateRouteResponse,thumb,low,src-alias,
+080A34BC,Spider_UpdateIdleWander,thumb,low,src-alias,
 080A37C8,Spider_TickActionUntilComplete,thumb,low,src-alias,Clears the queued flag and increments the action timer while the action callback reports incomplete
+080A3804,Spider_TickActionTimer,thumb,low,src-alias,
 080A382C,Spider_SetBehaviorTables,thumb,low,src-alias,Installs two Spider-specific behavior tables at offsets 0x284 and 0x294
 080A384C,Spider_InitColliders,thumb,low,src-alias,Initializes the spider body and attack colliders with their collision callbacks
 080A38E8,SceneActorRoute_ResetStep,thumb,low,src-alias,
@@ -3374,6 +3380,7 @@ addr,name,mode,confidence,source,notes
 080A4260,SceneActorPlacement_BeginContactRoute,thumb,low,src-alias,
 080A4334,SceneActorPlacement_SelectPlayerApproach,thumb,low,src-alias,
 080A45C8,SceneActorPlacement_BeginNearbyPlayerContact,thumb,low,src-alias,
+080A4798,Spider_SelectRouteEntryAwayFromTarget,thumb,low,src-alias,
 080A48E0,Spider_SelectRandomEntry,thumb,low,src-alias,Selects a different random table entry and resets its playback cursor
 080A4940,Spider_GetAnimationEvent,thumb,low,src-alias,Animation callback that returns a parity-selected event when the animation counter reaches zero
 080A497C,SceneActorPlacement_BeginDefaultResponse,thumb,low,src-alias,
@@ -3472,11 +3479,14 @@ addr,name,mode,confidence,source,notes
 080ACF84,Vorn_BeginIdle,thumb,low,src-alias,Clears the state entry latch and selects directional animation zero; idle interpretation tentative
 080ACFA8,Vorn_UpdateIdleFacing,thumb,low,src-alias,
 080AD10C,Vorn_OnReactionNoOp,thumb,low,src-alias,Provides an empty callback in the reaction handler table
+080AD110,Vorn_OnUnusedNoOp,thumb,low,src-alias,
 080AD114,SceneActorReaction_UpdateFacingAttack,thumb,low,src-alias,
 080AD1C0,Vorn_UpdateHiddenRecovery,thumb,low,src-alias,Hides the sprite and shadow on entry then starts recovery after the timer threshold; interpretation tentative
 080AD270,Vorn_RestoreSavedState,thumb,low,src-alias,Restores visibility and saved behavior fields then resets transient reaction state
 080AD40C,SceneActorReaction_ResumeSavedTarget,thumb,low,src-alias,
 080AD530,Vorn_ResumeRouteAfterDelay,thumb,low,src-alias,
+080AD75C,Vorn_UpdateStaggerRecovery,thumb,low,src-alias,
+080ADB90,Vorn_UpdatePursuitWait,thumb,low,src-alias,
 080ADCC0,Vorn_UpdatePursuitDistance,thumb,low,src-alias,
 080AE120,SceneActorReaction_BeginSideStep,thumb,low,src-alias,
 080AE1C4,Vorn_UpdateKnockbackRecovery,thumb,low,src-alias,
@@ -3487,10 +3497,12 @@ addr,name,mode,confidence,source,notes
 080AEB74,Vorn_TryRestorePatrolRoute,thumb,low,src-alias,
 080AEE08,Vorn_UpdateDefeat,thumb,low,src-alias,ordinary C: complete 984-byte match
 080AF1E0,Vorn_UpdateScriptedAction,thumb,low,src-alias,
+080AF2BC,Vorn_QueueDelayedResponse,thumb,low,src-alias,"after the wait, queue pursuit, the home route or a short wait"
 080AFBE4,Vorn_InitSpecialActionTable,thumb,low,src-alias,Installs the action table at actor offset 0x288; special action role is tentative
 080AFBF4,Vorn_UpdateAnimationRetries,thumb,low,src-alias,
 080AFD88,Vorn_UpdateDescriptorPursuit,thumb,low,src-alias,
 080AFEF0,Vorn_SelectPursuitAfterAction,thumb,low,src-alias,
+080B0038,Vorn_RestoreRouteMovement,thumb,low,src-alias,
 080B01A4,Vorn_UpdateRouteApproach,thumb,low,src-alias,
 080B03BC,SceneActorControl_WaitForRouteResult,thumb,low,src-alias,
 080B04F4,SceneActorControl_UpdateProbeApproach_080B04F4,thumb,low,src-alias,
@@ -3517,13 +3529,17 @@ addr,name,mode,confidence,source,notes
 080B162C,Vorn_TryUphillRoute,thumb,low,src-alias,
 080B18AC,Vorn_BeginAction16,thumb,low,src-alias,Queues action 16 and resets its callback and animation counters; specific action meaning is tentative
 080B1938,Vorn_SelectRecoveryAction,thumb,low,src-alias,Selects one of three actions using the recovery mode and eligibility test; recovery interpretation is tentative
+080B197C,Vorn_SelectReactionControl,thumb,low,src-alias,
 080B1A98,Vorn_BeginTargetPursuit,thumb,low,src-alias,
 080B1D8C,SceneActor_InitContextColliders,thumb,low,src-alias,
 080B1E60,SceneActor_ResetContextAnimation,thumb,low,src-alias,
 080B1EE8,Vorn_OnAnimationCleanup,thumb,low,src-alias,Empty callback installed by Vorn_Init; animation cleanup role is tentative
 080B1EEC,Vorn_InitActorProfile,thumb,low,src-alias,Clears profile state and finds or creates the category 25 actor profile
 080B1F10,Vorn_GetAnimationEvent,thumb,low,src-alias,Returns a table value for the current animation frame when its countdown expires and marks an event flag
+080B1F48,Vorn_SelectRandomBehavior,thumb,low,src-alias,
+080B1FA8,Vorn_SelectRouteAwayFromTarget,thumb,low,src-alias,"first route point on the far side from the target, else a random one"
 080B22D4,Vorn_ParseField624,thumb,low,src-alias,
+080B2354,Vorn_UpdateDelayedScript,thumb,low,src-alias,
 080B23A0,Vorn_BeginPursuitRoute,thumb,low,src-alias,
 080B2558,Vorn_InitMotionLimits,thumb,low,src-alias,Initializes three extended fields to zero and fixed-point limits; motion interpretation is tentative
 080B2580,Vorn_SelectReachableEscapeCell,thumb,low,src-alias,
@@ -3532,6 +3548,7 @@ addr,name,mode,confidence,source,notes
 080B303C,Vorn_ParseField688,thumb,low,src-alias,
 080B309C,Vorn_RunPendingScript,thumb,low,src-alias,Calls the stored script procedure once and clears its identifier
 080B30BC,Vorn_ParseField69A,thumb,low,src-alias,
+080B3110,Vorn_BeginResponsePursuit,thumb,low,src-alias,
 080B335C,SceneActor_IsFacingNearbyTarget,thumb,low,src-alias,
 080B33D8,Vorn_UpdateRecoveryCooldown,thumb,low,src-alias,Decrements the extended-state cooldown without underflow; recovery interpretation follows its action eligibility use
 080B33F8,Vorn_ResetRecoveryMode,thumb,low,src-alias,Clears the mode byte used to choose recovery actions; mode meaning is tentative
@@ -3558,6 +3575,8 @@ addr,name,mode,confidence,source,notes
 080B551C,Skeleton_RerouteToTarget,thumb,low,src-alias,
 080B5724,SceneActorControl_RestartBehavior57,thumb,low,src-alias,
 080B57C0,Skeleton_BeginStationaryPursuit,thumb,low,src-alias,
+080B5AA4,Skeleton_HandleVisibilityRequest,thumb,low,src-alias,a hide request sets the hidden flag and resets the flicker timer
+080B5BEC,Skeleton_UpdateVisibilityFlicker,thumb,low,src-alias,shows and hides the actor faster as the timer runs
 080B5D84,SceneActorControl_BeginTimedBehavior56,thumb,low,src-alias,
 080B5E54,SceneActorControl_CanTurnTowardTarget,thumb,low,src-alias,
 080B5F18,Skeleton_UpdateActionCooldown,thumb,low,src-alias,Decrements the extended-state timer at offset 0x704 without underflow
@@ -3566,6 +3585,7 @@ addr,name,mode,confidence,source,notes
 080B61C4,Vorn_SpawnHazard,thumb,low,src-alias,
 080B6210,Skeleton_UpdateFacingColliders,thumb,low,src-alias,
 080B6430,SceneActor_UpdateProfileForCategory,thumb,low,src-alias,
+080B6480,Skeleton_TryEnterIdleRange,thumb,low,src-alias,
 080B6538,SceneActorControl_TryBeginNearbyBehavior16,thumb,low,src-alias,
 080B6618,Skeleton_TryBeginGuardedAttack,thumb,low,src-alias,
 080B6884,Skeleton_TryBeginArmedAttack,thumb,low,src-alias,
@@ -3579,10 +3599,12 @@ addr,name,mode,confidence,source,notes
 080B7350,Skeleton_InitializeCategoryProfile,thumb,low,src-alias,
 080B7580,SceneActorReaction_SetProfileEntries,thumb,low,src-alias,
 080B7688,SceneActorReaction_IsRangeReady,thumb,low,src-alias,
+080B7768,Skeleton_TickActionCooldowns,thumb,low,src-alias,counts four context timers down to zero
 080B77D0,Skeleton_TrySelectRetreatCell,thumb,low,src-alias,
 080B7A90,SceneActorTarget_ResolvePendingObjectSkeleton,thumb,low,src-alias,
 080B7BB4,SceneActorScript_ReadPParameters,thumb,low,src-alias,
 080B7C10,Skeleton_SelectDistanceReaction,thumb,low,src-alias,
+080B8A58,Skeleton_SelectRandomBehavior,thumb,low,src-alias,
 080B8AB8,SceneActorScript_ReadCallScriptConfig,thumb,low,src-alias,
 080B8B38,SceneActorScript_TriggerCallOnCount,thumb,low,src-alias,
 080B8B84,SceneActorReaction_TrySink,thumb,low,src-alias,
@@ -3595,17 +3617,21 @@ addr,name,mode,confidence,source,notes
 080B9104,Skeleton_UpdateInactiveState,thumb,low,src-alias,Inactive-state callback that consumes the state-entry flag; role tentative
 080B911C,Skeleton_UpdateScriptWaitState,thumb,low,src-alias,Callback installed by a scripted control handler that only consumes the entry flag; role tentative
 080B9134,Skeleton_UpdateIdleState,thumb,low,src-alias,Consumes the entry flag and selects directional animation zero; idle interpretation tentative
+080B9158,Skeleton_UpdateHopToOpenCell,thumb,low,src-alias,"hops to an open neighboring cell, or arrives when none is open"
 080BA010,SceneActorReaction_TickContactAnimation,thumb,low,src-alias,
 080BA0EC,SceneActorReaction_ApplyThreshold,thumb,low,src-alias,
 080BA13C,SceneActorReaction_TickQueuedContact,thumb,low,src-alias,
+080BA268,Skeleton_ShedBones,thumb,low,src-alias,emits two bone fragments and switches to category 5
 080BA578,Skeleton_UpdateAttackRecovery,thumb,low,src-alias,Plays animation 23 then switches to the timed idle callback on restart; attack recovery tentative
 080BA600,Skeleton_UpdateAttackWindup,thumb,low,src-alias,Plays animation 19 then switches to the animation 20 attack callback; windup interpretation tentative
 080BA688,SceneActorReaction_TickForwardBurst,thumb,low,src-alias,
 080BA7E4,Skeleton_TickDecayingLunge,thumb,low,src-alias,
 080BA9A0,Skeleton_UpdateAlternateAttackRecovery,thumb,low,src-alias,Plays animation 22 then returns to the timed idle callback; alternate recovery tentative
 080BAA28,SceneActorReaction_TickMultiHitAnimation,thumb,low,src-alias,
+080BAAF4,Skeleton_BeginHomingBurst,thumb,low,src-alias,after frame 20 installs the homing burst control
 080BAB80,Skeleton_UpdateHomingBurst,thumb,low,src-alias,
 080BAD7C,Skeleton_UpdateHeavyAttackRecovery,thumb,low,src-alias,Plays animation 21 then returns to the timed idle callback; heavy attack interpretation tentative
+080BAE04,Skeleton_TurnTowardRouteFacing,thumb,low,src-alias,turns toward the route octant with the profile's animation
 080BB4DC,Skeleton_UpdateDownedState,thumb,low,src-alias,Plays animation eight and emits periodic feedback before entering recovery when the timer expires; downed interpretation tentative
 080BB5AC,Skeleton_UpdateRevivalState,thumb,low,src-alias,Plays animation seven and changes flags at frame 40 before completing after frame 120; revival interpretation tentative
 080BB61C,Skeleton_BeginKnockedFlight,thumb,low,src-alias,
@@ -3619,6 +3645,7 @@ addr,name,mode,confidence,source,notes
 080BD004,SceneActorReaction_SinkThenDefeat,thumb,low,src-alias,
 080BD1F0,Skeleton_UpdateDefeat,thumb,low,src-alias,
 080BF0E4,Skeleton_UpdateRiseRecovery,thumb,low,src-alias,Tentative: plays a category-specific directional rise animation; then resumes or redirects the skeleton route.
+080BFCC4,Skeleton_UpdateDelayedArrival,thumb,low,src-alias,
 080C0658,Skeleton_SetAttackControlTable,thumb,low,src-alias,Installs the table at actor offset 0x288 during initialization; attack role tentative
 080C0668,SceneActorApproach_RunCategoryAction,thumb,low,src-alias,
 080C0750,SceneActorApproach_RunTimedAction,thumb,low,src-alias,
@@ -3639,6 +3666,8 @@ addr,name,mode,confidence,source,notes
 080C44E4,Actor_StepTowardTargetAxis,thumb,low,src-alias,
 080C4660,SceneActorTerrain_CompareNeighborHeight,thumb,low,src-alias,
 080C4768,Skeleton_StepPosition,thumb,low,src-alias,
+080C47B8,Golem_CenterPositionInCell,thumb,low,src-alias,"sets each axis's low byte to 0x80, the middle of its cell"
+080C47DC,Golem_AlignChargeTarget,thumb,low,src-alias,snaps the target to the cell center on the longer axis and faces it by quadrant
 080C49BC,SceneActorControl_RefreshMotionRoute,thumb,low,src-alias,
 080C4A9C,Golem_RestoreRoute,thumb,low,src-alias,
 080C4CFC,SceneActorRoute_CommitReachableDestination,thumb,low,src-alias,
@@ -3658,6 +3687,7 @@ addr,name,mode,confidence,source,notes
 080C58DC,Golem_OnBodyCollision,thumb,low,src-alias,Body collision callback that forwards to the shared actor collision handler
 080C58E8,Golem_UpdateIdleState,thumb,low,src-alias,Consumes the state-entry flag and selects directional animation one; idle interpretation tentative
 080C590C,Golem_UpdateIdle,thumb,low,src-alias,Idle callback clears the entry flag and selects directional animation zero
+080C5930,Golem_TurnTowardRouteFacing,thumb,low,src-alias,"turns toward the route point's octant, then restores the waiting control"
 080C5F60,Golem_UpdateRevivalReturn,thumb,low,src-alias,
 080C6010,Golem_UpdateRevival,thumb,low,src-alias,Tentative revival callback restores saved actor state and health after reenabling the shadow
 080C61AC,Golem_UpdateDying,thumb,low,src-alias,Tentative dying callback plays animation six and transitions to the death callback
@@ -3673,6 +3703,7 @@ addr,name,mode,confidence,source,notes
 080C75B8,Golem_UpdateRecoil,thumb,low,src-alias,
 080C79A8,SceneActorReaction_SlideBack,thumb,low,src-alias,
 080C7C1C,Golem_ResumeSavedTarget,thumb,low,src-alias,
+080C7E18,Golem_UpdateReactionRecovery,thumb,low,src-alias,"after the reaction animation, arrive or return home after a delay"
 080C8774,Golem_ResumeBehaviorAfterDisplacement,thumb,low,src-alias,
 080C9844,Golem_OnUnusedState,thumb,low,src-alias,Empty state callback registered by Golem_Init
 080C9848,Golem_UpdateDefeat,thumb,low,src-alias,
@@ -3698,6 +3729,7 @@ addr,name,mode,confidence,source,notes
 080CFC08,Golem_OnDestroy,thumb,low,src-alias,Cleanup callback releases scene actor effect resources
 080CFC14,Golem_Init,thumb,high,gcl-name,name from GCL key 98EC ゴーレム (Golem); loader called by Golem_Create
 080D0BFC,Golem_Create,thumb,high,gcl-name,name from GCL key 98EC ゴーレム (Golem); registry callback
+080D0C30,Mummy_OnAttackCollision,thumb,low,src-alias,
 080D0E14,Mummy_OnBodyCollision,thumb,low,src-alias,Body collision callback forwards collision arguments to the shared response handler
 080D0E20,SceneActor_UpdateAnimationCheckpoint,thumb,low,src-alias,
 080D0EB8,Mummy_OnUnusedState,thumb,low,src-alias,Empty state callback registered by Mummy_Init
@@ -3705,6 +3737,7 @@ addr,name,mode,confidence,source,notes
 080D0F88,Mummy_UpdateWalking,thumb,low,src-alias,Tentative walking callback selects animation one and initializes movement parameters on entry
 080D0FC4,Mummy_UpdateIdle,thumb,low,src-alias,Idle callback clears the entry flag and selects directional animation zero
 080D0FE8,Mummy_TurnTowardRoute,thumb,low,src-alias,
+080D1644,Mummy_UpdateRecoveryWait,thumb,low,src-alias,
 080D1784,Mummy_ResumeSavedRouteAfterAnimation,thumb,low,src-alias,
 080D1A98,SceneActorAnimation_UpdateDirectionalEntry,thumb,low,src-alias,
 080D1AFC,Mummy_ResumeSavedTarget,thumb,low,src-alias,
@@ -3716,9 +3749,11 @@ addr,name,mode,confidence,source,notes
 080D2584,Mummy_UpdateDisplacementRecovery,thumb,low,src-alias,Mummy recoil displacement decay and route/pursuit recovery
 080D3878,Mummy_UpdateDefeat,thumb,low,src-alias,
 080D3D60,Mummy_UpdatePlayerRoute,thumb,low,src-alias,
+080D453C,Mummy_TryStimulusRoute,thumb,low,src-alias,
 080D48C0,Mummy_UpdateBehavior,thumb,low,src-alias,Runs five mummy behavior helpers before the current state callback is dispatched
 080D48E8,Mummy_UpdateSpecialFlags,thumb,low,src-alias,Post-behavior helper clears special flags unless the current action is 0x27
 080D48F4,Mummy_UpdateScriptedAction,thumb,low,src-alias,starts directional entry control and action script once; idle control when done
+080D49DC,Mummy_UpdateDelayedPursuit,thumb,low,src-alias,
 080D5360,Mummy_InitActionHandlers,thumb,low,src-alias,Installs the two-entry action callback table at actor offset 0x288
 080D5370,Mummy_WaitReplaceResponse,thumb,low,src-alias,waits on timer then replaces response slot 0 and restarts behavior 2
 080D53F8,Mummy_UpdateProbeNavigation,thumb,low,src-alias,
@@ -3731,10 +3766,12 @@ addr,name,mode,confidence,source,notes
 080D64E0,Mummy_EnterIdleControl,thumb,low,src-alias,
 080D6608,Mummy_TryDirectPursuit,thumb,low,src-alias,
 080D6DF8,SceneActorPath_FaceAndCheckStraightPath,thumb,low,src-alias,
+080D6FBC,Mummy_IsPlayerFlag8Set,thumb,low,src-alias,
 080D6FDC,Mummy_RequestStraightRoute,thumb,low,src-alias,
 080D7408,Mummy_CanPassMovementThreshold,thumb,low,src-alias,Tentatively permits movement unless the active timer and stored threshold block it
 080D7438,SceneActor_EnterMotionPhase,thumb,low,src-alias,
 080D7548,Mummy_OnMovementUpdate,thumb,low,src-alias,Movement callback that runs movement logic unless flag 0x100 suppresses it
+080D7568,Mummy_TryEngageTarget,thumb,low,src-alias,
 080D7EA0,Mummy_InitCollision,thumb,low,src-alias,Initializes body and attack collision volumes with their respective callbacks
 080D7F34,Mummy_InitProfile,thumb,low,src-alias,Stores the actor profile returned by SceneActorProfiles_FindOrAdd
 080D7F50,Mummy_UpdateAttackCollider,thumb,low,src-alias,
@@ -3748,6 +3785,7 @@ addr,name,mode,confidence,source,notes
 080DA3AC,SceneActor_TryTrackNearbyPlayer,thumb,low,src-alias,
 080DA4E4,SceneGrid_SnapPositionToCellCenter,thumb,low,src-alias,
 080DA598,Mummy_ResetMotionState,thumb,low,src-alias,Advances the active motion sequence and clears state at offsets 0x5B8 through 0x5C2
+080DA5C8,Mummy_ResetResponseState,thumb,low,src-alias,
 080DA678,Mummy_ResetRevivalMotion,thumb,low,src-alias,
 080DA7C4,Mummy_OnClearActivityFlag,thumb,low,src-alias,Callback that clears actor flag 2 with its precise meaning still tentative
 080DA7D8,Mummy_UpdateTemporaryFlagTimer,thumb,low,src-alias,Counts down a timer then clears temporary actor flag 0x01000000
@@ -3766,9 +3804,11 @@ addr,name,mode,confidence,source,notes
 080DDD90,Dog_UpdateTargetGate,thumb,low,src-alias,
 080DDEC8,Dog_RestoreRoute,thumb,low,src-alias,
 080DE128,Dog_SelectTargetAction,thumb,low,src-alias,
+080DE42C,Dog_RequestHeadingTurn,thumb,low,src-alias,
 080DE550,SceneActor_RefreshLivingCountAndProfile,thumb,low,src-alias,
 080DE57C,Dog_ResetActionState,thumb,low,src-alias,
 080DE6CC,Dog_OnClearActivityFlag,thumb,low,src-alias,Dog initialization registers this callback to clear actor flag 2
+080DE6E0,Dog_UpdateItemDrop,thumb,low,src-alias,
 080DE92C,SceneActor_ConfigureSecondaryProfileEntry,thumb,low,src-alias,
 080DE990,SceneActorCollision_InitGateColliders,thumb,low,src-alias,
 080DEA7C,Dog_UpdateCollisionBounds,thumb,low,src-alias,
@@ -3776,21 +3816,25 @@ addr,name,mode,confidence,source,notes
 080DED54,Dog_UpdateActionCooldown,thumb,low,src-alias,Decrements the separate dog cooldown at state offset 0x696
 080DED74,SceneActorControl_TickActionCooldown,thumb,low,src-alias,
 080DEE98,SceneActorControl_CallContextScript,thumb,low,src-alias,
+080DEF78,Dog_SelectRetreatDirection,thumb,low,src-alias,
 080DF298,Dog_IsActionTimerExpired,thumb,low,src-alias,Tests timer expiration using actor state to select the applicable paired timer
 080DF2E0,Dog_ResolvePendingObject,thumb,low,src-alias,
 080DF400,Dog_SelectRetreatOrChase,thumb,low,src-alias,
 080DF6D4,Dog_TickCooldown,thumb,low,src-alias,Decrements the byte at 0x6A8 while nonzero; cooldown purpose is tentative
+080DF6EC,Dog_OnItemContact,thumb,low,src-alias,
 080DF908,SceneActorAnimation_SpawnTrailAtPosition,thumb,low,src-alias,
 080DF9F0,Dog_OnSensorContact,thumb,low,src-alias,Contact callback records the contacting object's identifier and clears flag 0x01000000 unless blocked
 080DFA5C,Dog_OnAttackContact,thumb,low,src-alias,
 080DFBCC,Dog_OnBodyCollision,thumb,low,src-alias,Body collision callback forwards collision handling unless object flag 0x800 disables it
 080DFBEC,Dog_SelectAnimationOne,thumb,low,src-alias,Resets the animation entry flag and selects directional animation 1
 080DFC10,Dog_SelectAnimationZero,thumb,low,src-alias,Resets the animation entry flag and selects directional animation 0
+080DFC34,Dog_UpdateCardinalTurn,thumb,low,src-alias,
 080E038C,Dog_OnReactionCleanup,thumb,low,src-alias,Empty reaction callback installed during initialization; cleanup role is tentative
 080E0390,Dog_UpdateDefeatDelay,thumb,low,src-alias,Plays animation 6 and periodically emits an effect before entering the final defeat phase; interpretation is tentative
 080E0460,Dog_UpdateDefeatFinish,thumb,low,src-alias,Plays animation 7 and sets timed completion flags before ending the reaction; defeat interpretation is tentative
 080E04D0,Dog_UpdateArrivalAnimation,thumb,low,src-alias,
 080E059C,Dog_ResumeAfterReaction,thumb,low,src-alias,
+080E0750,Dog_UpdateContactRecovery,thumb,low,src-alias,"eases the contact displacement, then resumes pursuit or the home route"
 080E17D8,SceneActorAnimation_EmitDirectionalTrail,thumb,low,src-alias,
 080E18F4,SceneActorAnimation_RefreshTimedAttackCollider,thumb,low,src-alias,
 080E1984,Dog_UpdateLeapWindup,thumb,low,src-alias,
@@ -3805,6 +3849,7 @@ addr,name,mode,confidence,source,notes
 080E2428,SceneActorControl_CompleteBlinkOut,thumb,low,src-alias,
 080E25FC,Dog_ChooseReactionBehavior,thumb,low,src-alias,
 080E3790,Dog_UpdateScriptedAction,thumb,low,src-alias,Starts action callback 10 and calls the action script before advancing or finishing the behavior
+080E3874,Dog_UpdateDelayedPursuit,thumb,low,src-alias,
 080E41AC,Dog_SetPrimaryBehaviorPreset,thumb,low,src-alias,Assigns the fixed table at 0x08606204 to field 0x288; preset role is tentative
 080E41BC,Dog_PrepareFrame,thumb,low,src-alias,Runs two shared preparation helpers before state dispatch in the update callback
 080E41D4,Dog_FinishFrame,thumb,low,src-alias,Runs shared update helpers and decrements timers after state dispatch
@@ -3868,8 +3913,10 @@ addr,name,mode,confidence,source,notes
 080E98B0,Octopus_OnAttackContact,thumb,low,src-alias,Attack collider callback with an empty implementation
 080E98B4,Ivy_UpdateActiveState_080E98B4,thumb,low,src-alias,
 080E990C,SceneActor_BeginReactionAnimation,thumb,low,src-alias,
+080E99F4,Octopus_UpdateIdleState,thumb,low,src-alias,
 080E99F8,Ivy_ApplyHeldTargetDamage,thumb,low,src-alias,
 080E9B8C,SceneActor_EndReactionAnimation,thumb,low,src-alias,
+080E9C20,Octopus_UpdateCaptureAttack,thumb,low,src-alias,
 080E9F88,SceneActorReaction_PlayEntry17,thumb,low,src-alias,
 080EA064,Octopus_UpdateHold,thumb,low,src-alias,
 080EA410,Octopus_ThrowCapturedTarget,thumb,low,src-alias,
@@ -3879,15 +3926,18 @@ addr,name,mode,confidence,source,notes
 080EADD0,Octopus_UpdateDefeat,thumb,low,src-alias,
 080EB13C,Octopus_SetAnimationRefreshFlag,thumb,low,src-alias,Sets bit 4 in the animation component flags before behavior dispatch
 080EB150,Octopus_UpdateBodyColliderPosition,thumb,low,src-alias,Positions the body collider from the actor position
+080EB168,SceneActorReaction_WaitHiddenForAdjacentTarget,thumb,low,src-alias,
 080EB298,SceneActorReaction_ReacquireAdjacentTarget,thumb,low,src-alias,
 080EB450,SceneActorReaction_AwaitTargetControl,thumb,low,src-alias,
 080EB58C,SceneActorReaction_WaitForAdjacentTarget,thumb,low,src-alias,
 080EB6E4,SceneActorReaction_RestoreAfterControl,thumb,low,src-alias,
 080EB800,Octopus_StartHoldControl,thumb,low,src-alias,
 080EB8B4,Octopus_ClearStateChangedFlag,thumb,low,src-alias,Clears the state change byte at offset 0x2B1 when set
+080EB8CC,Octopus_WaitThenResetPhase,thumb,low,src-alias,
 080EB920,Octopus_EnterThrowPhase,thumb,low,src-alias,
 080EB9C4,Octopus_EnterReleasePhase,thumb,low,src-alias,
 080EBA6C,Octopus_ClearAnimationRestartFlag,thumb,low,src-alias,Clears the pending animation restart byte at offset 0x2B1
+080EBA84,Octopus_WaitLimitThenResetPhase,thumb,low,src-alias,
 080EBAE4,SceneActorReaction_ReturnToIdle,thumb,low,src-alias,
 080EBB84,SceneActorReaction_BeginHiddenCollisionless,thumb,low,src-alias,
 080EBC08,Octopus_InitControlPresets,thumb,low,src-alias,Installs three control preset pointers during Octopus initialization
@@ -3895,6 +3945,7 @@ addr,name,mode,confidence,source,notes
 080EBCF0,Octopus_InitProfileId,thumb,low,src-alias,Finds or adds the default actor profile and stores its identifier
 080EBD0C,SceneActorControl_UpdateMotionPhase_080EBD0C,thumb,low,src-alias,
 080EBE5C,SceneActorCollision_InitCompactBody,thumb,low,src-alias,
+080EBEE0,Octopus_BeginReturnToRoutePoint,thumb,low,src-alias,
 080EBF8C,Octopus_BeginIdleAnimation,thumb,low,src-alias,
 080EC024,SceneActorTarget_FindNearbyPlayer,thumb,low,src-alias,
 080EC0E8,SceneActorReaction_FindAdjacentTarget,thumb,low,src-alias,
@@ -3904,24 +3955,35 @@ addr,name,mode,confidence,source,notes
 080EC364,Octopus_Destroy,thumb,low,src-alias,Destructor callback releases drawable resources and removes collision and registry entries
 080EC3F8,Octopus_Init,thumb,medium,gcl-name,name from GCL key 3F99 オクトパス (Octopus); loader called by Octopus_Create
 080ED2F0,Octopus_Create,thumb,medium,gcl-name,name from GCL key 3F99 オクトパス (Octopus); registry callback
+080ED328,Ivy_OnPrimaryContact,thumb,low,src-alias,
 080ED39C,Ivy_OnSecondaryContact,thumb,low,src-alias,Empty callback installed for the secondary collider during Ivy collision setup
 080ED3A0,Ivy_UpdateActiveState,thumb,low,src-alias,State callback consumes the entry flag and configures collision flags and directional animation 14
 080ED3FC,SceneActorReaction_PlayHiddenCue,thumb,low,src-alias,
+080ED480,Ivy_UpdateInactiveState,thumb,low,src-alias,
+080ED484,Ivy_EnterDisabledState,thumb,low,src-alias,
+080ED4E0,Ivy_UpdateGrabAttack,thumb,low,src-alias,
 080ED838,SceneActorReaction_FinishAnimation17,thumb,low,src-alias,
 080ED914,Ivy_UpdateHold,thumb,low,src-alias,
 080EDEA8,Ivy_BeginRelease,thumb,low,src-alias,
 080EE000,SceneActorControl_UpdateAnimationTransition,thumb,low,src-alias,
+080EE148,Ivy_UpdateRestartFlags,thumb,low,src-alias,
 080EE1B0,Ivy_UpdateDefeat,thumb,low,src-alias,
 080EFC2C,Ivy_SetAuxiliaryColliderFlag,thumb,low,src-alias,Sets bit 4 in the auxiliary collider flags at offset 0x18E
 080EFC40,Ivy_UpdateColliderPosition,thumb,low,src-alias,Synchronizes the main collider with the actor position
 080EFC58,SceneActorControl_WaitForTarget,thumb,low,src-alias,
 080EFD60,SceneActorControl_UpdateTargetApproachPhase,thumb,low,src-alias,
+080EFEA0,Ivy_WaitForHold,thumb,low,src-alias,
 080EFF54,Ivy_ClearAnimationRestartFlag,thumb,low,src-alias,Clears the pending animation restart byte at offset 0x2B1
+080EFF6C,Ivy_WaitThenResetPhase,thumb,low,src-alias,
+080EFFC0,Ivy_WaitThenBeginRelease,thumb,low,src-alias,
+080F0064,Ivy_WaitThenResumeActive,thumb,low,src-alias,
+080F0108,Ivy_WaitLimitThenResetPhase,thumb,low,src-alias,
 080F0164,SceneActorControl_HideAndDisableCollision,thumb,low,src-alias,
 080F01E8,Ivy_UpdateIdle,thumb,low,src-alias,
 080F02F4,Ivy_InitControlPresets,thumb,low,src-alias,Installs three control preset pointers during Ivy initialization
 080F0324,SceneActorControl_BeginSoundTransition,thumb,low,src-alias,
 080F03DC,Ivy_ReleaseCapturedPlayer,thumb,low,src-alias,
+080F05B4,Ivy_NotifyGroup,thumb,low,src-alias,
 080F05CC,Ivy_InitProfileId,thumb,low,src-alias,Finds or adds the default actor profile and stores its identifier
 080F05E8,Ivy_TickDrawable,thumb,low,src-alias,
 080F0738,SceneActor_InitCollision5005,thumb,low,src-alias,
@@ -3942,6 +4004,9 @@ addr,name,mode,confidence,source,notes
 080F1E84,ColorPulse_FadeRed,thumb,low,src-alias,
 080F1F08,ColorPulse_FinishRedFade,thumb,low,src-alias,
 080F1FBC,Ivy_WaitForColorRelease,thumb,low,src-alias,Waits for the color hold flag to clear before restoring the transition callback
+080F1FE8,ColorPulse_UnpackColor,thumb,low,src-alias,
+080F2028,Armor_PlacePrimaryCollider,thumb,low,src-alias,
+080F20AC,Armor_UpdateOrbitingColliders,thumb,low,src-alias,
 080F2260,Armor_UpdatePartColliders_080F2260,thumb,low,src-alias,
 080F231C,Ivy_OnDestroy,thumb,low,src-alias,Empty lifecycle callback installed by the Ivy initializer; destruction role tentative
 080F2320,ColorPulse_ApplyContact,thumb,low,src-alias,
@@ -3949,6 +4014,7 @@ addr,name,mode,confidence,source,notes
 080F2480,Ivy_UpdateBobbing,thumb,low,src-alias,Periodically adjusts vertical velocity and reverses acceleration to produce bobbing
 080F24D8,Ivy_UpdateGroundHeight,thumb,low,src-alias,Refreshes cached terrain height at the object position after its initial frames
 080F2508,Ivy_WaitForRetarget,thumb,low,src-alias,Counts down before switching to the callback that samples the target position
+080F2538,Ivy_UpdateAnchorApproach,thumb,low,src-alias,
 080F26B0,Ivy_WaitForPrimaryActionCompletion,thumb,low,src-alias,Advances after the primary action callback reports completion twice
 080F2700,ColorPulse_PrepareTargetDash,thumb,low,src-alias,
 080F2858,ColorPulse_AlignTargetHeading,thumb,low,src-alias,
@@ -3979,11 +4045,15 @@ addr,name,mode,confidence,source,notes
 080F3CC4,ChildGroup_UpdateOrbitingMembers,thumb,low,src-alias,
 080F3F48,ChildGroup_UpdateLandingState,thumb,low,src-alias,
 080F40C8,ChildGroup_UpdateAlternatingCallbacks,thumb,low,src-alias,
+080F421C,Ivy_UpdateDefeatBurst,thumb,low,src-alias,
+080F469C,Ivy_OnUpdateIdle,thumb,low,src-alias,
 080F46A0,Ivy_UpdateActions,thumb,low,src-alias,Dispatches the primary and optional secondary action callbacks then refreshes ground height
 080F46D8,Ivy_DispatchState,thumb,low,src-alias,Invokes the state-indexed callback unless flag 0x10 suppresses dispatch
 080F4704,Ivy_OnChildDestroy,thumb,low,src-alias,Empty lifecycle callback installed during Ivy setup; child destruction role tentative
+080F4708,Ivy_OnChildContact,thumb,low,src-alias,
 080F49BC,Ivy_UpdateChildBobbing,thumb,low,src-alias,Applies alternating vertical acceleration to the smaller child object layout
 080F4A0C,Ivy_BeginChildPulse,thumb,low,src-alias,Initializes two changing visual parameters and their rates then installs the pulse callback and plays a sound
+080F4A4C,Ivy_ApproachChildBlend,thumb,low,src-alias,
 080F4AB4,ActorPhase_ApproachNeutral,thumb,low,src-alias,
 080F4B54,Ivy_BeginChildRandomDelay,thumb,low,src-alias,Selects a delay of 30 or 94 from the random table and installs the next child callback
 080F4B94,ActorPhase_OrbitParent,thumb,low,src-alias,
@@ -4048,6 +4118,7 @@ addr,name,mode,confidence,source,notes
 080F8FFC,Axe_UpdateTargetLunge,thumb,low,src-alias,
 080F92AC,SceneActorControl_ResetRotation,thumb,low,src-alias,
 080F9374,Axe_OnAnimationReset,thumb,low,src-alias,Callback consumes the pending flag at offset 0x2B2 and selects animation profile entry 1
+080F93A4,Axe_BeginProfileEntry,thumb,low,src-alias,
 080F93E0,Axe_UpdateTurnAnimation,thumb,low,src-alias,
 080F9694,Axe_UpdateWaitingAnimation,thumb,low,src-alias,
 080F97E4,Axe_ConvergeRecoveryMotion,thumb,low,src-alias,
@@ -4065,6 +4136,7 @@ addr,name,mode,confidence,source,notes
 080FA830,Axe_InitColliders,thumb,low,src-alias,
 080FAA1C,Axe_GetActorCategory,thumb,low,src-alias,Actor callback returning constant category four; category meaning is tentative
 080FAA20,Axe_SetMovementEndpoints,thumb,low,src-alias,Copies current and target positions into movement state and clears its timer
+080FAA5C,Axe_StepCurveMotion,thumb,low,src-alias,
 080FAC14,Axe_InitProfile,thumb,low,src-alias,Finds or adds profile zero for the actor type and stores its handle
 080FAC30,SceneActorControl_InitializeHoverState,thumb,low,src-alias,
 080FACFC,Axe_ResetMovementFlags,thumb,low,src-alias,Sets an actor control flag and clears movement-related flags; interpretation is tentative
@@ -4080,6 +4152,9 @@ addr,name,mode,confidence,source,notes
 080FB248,Axe_IsRoutePointRecent,thumb,low,src-alias,Tests whether a route point index appears in the three-entry history
 080FB27C,SceneActorControl_CanAdvanceHover,thumb,low,src-alias,
 080FB308,Axe_OnReaction,thumb,low,src-alias,Empty actor reaction callback; precise event interpretation is tentative
+080FB30C,Axe_UpdateAttackFlashFade,thumb,low,src-alias,
+080FB4EC,Axe_UpdatePaletteFade,thumb,low,src-alias,
+080FB620,Axe_BeginPaletteTransition,thumb,low,src-alias,
 080FB744,Axe_UpdatePaletteTransition,thumb,low,src-alias,Advances palette interpolation and binds the current palette when permitted by actor flags.
 080FB8E8,Axe_InitEffectPalettes,thumb,low,src-alias,
 080FB938,Axe_SetAuxiliarySpriteResource,thumb,low,src-alias,Assigns the same resource pointer to all four auxiliary sprites
@@ -4090,6 +4165,8 @@ addr,name,mode,confidence,source,notes
 080FBEDC,Axe_TickAuxiliarySpriteTimers,thumb,low,src-alias,Counts down each auxiliary sprite timer and sets bit 0 of its flags when it expires
 080FBF20,Axe_RemoveAuxiliarySprites,thumb,low,src-alias,Removes each active sprite in the four-entry auxiliary sprite array
 080FBF4C,ActorPhase_SelectDistantWaypoint,thumb,low,src-alias,
+080FC094,Axe_SpawnHeadingBurst,thumb,low,src-alias,
+080FC1F8,Axe_SpawnSparks,thumb,low,src-alias,
 080FC3F8,Axe_UpdateScreenShake,thumb,low,src-alias,Requests a screen effect while its countdown remains active; shake interpretation is tentative
 080FC43C,ActorPhase_UpdateReverseFlickerTimer,thumb,low,src-alias,
 080FC498,ActorPhase_UpdateFlicker,thumb,low,src-alias,
@@ -4102,6 +4179,7 @@ addr,name,mode,confidence,source,notes
 080FC998,Axe_UpdateTrailColliders,thumb,low,src-alias,
 080FCB3C,Axe_RemoveSecondaryColliders,thumb,low,src-alias,Removes two colliders from the axe auxiliary data
 080FCB64,Axe_UpdateBodyColliders,thumb,low,src-alias,Gate three body/attack collider pairs and rotate their positions along the Axe actor.
+080FCDEC,Axe_FireAttack,thumb,low,src-alias,
 080FD04C,ActorGroup_ReadScriptOptions,thumb,low,src-alias,
 080FD10C,Axe_PrepareUpdate,thumb,low,src-alias,Runs three preparation helpers before the axe state callback
 080FD128,Axe_UpdateEffects,thumb,low,src-alias,Runs six effect and timer helpers after the axe state callback; grouping is provisional

@@ -7,7 +7,7 @@ struct SceneActorTargetLink {
     u8 unknownE0[0xB];
     u8 flags;
 };
-void SceneActorTarget_ResetContactResponse(struct SceneActorBehaviorView *);
+void SceneActorTarget_ResetContactResponse(struct RoomActor *);
 static inline u8 TargetHasFlag(struct SceneActorTargetLink *state)
 {
     u32 mask = 2;
@@ -38,7 +38,7 @@ s32 SceneActorTarget_ResolvePendingObject(struct ChaseActor *actor)
         {
             u32 mask = 0x80;
             u16 *flags;
-            flags = &owner->base.flags2D6;
+            flags = &owner->base.reactionFlags;
             mask |= *flags;
             mask &= ~0x100;
             *flags = mask;

@@ -12,12 +12,6 @@
 #include "display_sequence_inline.h"
 #include "chase_actor.h"
 
-/* Navigation descriptor initialized by ProximityVolume_TranslateBounds. */
-struct SkeletonNavigationProbe {
-    u16 flags, unknown2, region, polygon;
-    u32 unknown8;
-    struct ContactPosition origin, previous, destination;
-};
 /* Full 0x74C Skeleton allocation; unresolved script roles remain provisional. */
 struct Skeleton {
     struct ChaseActor chase;
@@ -41,73 +35,74 @@ struct Skeleton {
     u32 nearDistance, farDistance; /* target distance bands for the reaction choice */
     u8 unknown710[8];
     s32 healthThreshold;
-    struct SkeletonNavigationProbe routeProbe;
+    struct ChaseRouteProbe routeProbe;
     struct ContactPosition destination;
     u8 unknown748[4];
 };
 
-void SceneActorScript_TriggerCallOnCount(struct SceneActorRegistryActor *);
-u8 SceneActorReaction_IsRangeReady(struct ChaseActor *);
+void SceneActorScript_TriggerCallOnCount(struct ChaseActor *actor);
+u8 SceneActorReaction_IsRangeReady(struct ChaseActor *actor);
 u8 sub_0812F3CC(struct ChaseActor *);
-void Skeleton_UpdateTargetTransition(void);
+void Skeleton_UpdateTargetTransition(struct ChaseActor *a);
 void Anim_SetDurationScale(void *, u32);
 void Anim_SetFrameDurationScale(void *, u32);
 u32 NavMesh_ConsumeProbeEvent(void *);
 u8 SceneActorBehavior_RequestDescriptorTurn(void *, void *, u32, u32, s32);
 u8 SceneActorBehavior_AccelerateTowardDescriptor(void *, void *, u32, u32, s32);
-void SceneActorApproach_UpdateRange(void);
+void SceneActorApproach_UpdateRange(struct ChaseActor *actor);
 extern const u32 gUnk_086060B4[];
-void SceneActorReaction_TickHiddenResponse(void *);
+s32 SceneActorReaction_TickHiddenResponse(struct ChaseActor *actor);
 void SceneActorControl_DispatchControl(void *);
-void Skeleton_UpdateActionFlags(void *);
+struct SkeletonActionFlagsActor;
+s32 Skeleton_UpdateActionFlags(struct SkeletonActionFlagsActor *p);
 extern u32 gUnk_02000560;
-void SceneActorPlacement_ConsumeShakeFlags(struct SceneActorRegistryActor *);
-void SceneActorTarget_OnBindingChanged(struct SceneActorRegistryActor *);
-void SceneActorBehavior_ActivatePendingControl(struct SceneActorRegistryActor *);
-s32 SceneActorBehavior_DispatchPendingFlags(struct SceneActorRegistryActor *);
-s32 SceneActorBehavior_UpdateTimersAndContacts(struct SceneActorRegistryActor *);
-void SceneActorMotion_Update(struct SceneActorRegistryActor *);
-s32 SceneActor_UpdateStatus(struct SceneActorRegistryActor *);
+void SceneActorPlacement_ConsumeShakeFlags(struct ChaseActor *);
+void SceneActorTarget_OnBindingChanged(struct ChaseActor *);
+void SceneActorBehavior_ActivatePendingControl(struct ChaseActor *);
+s32 SceneActorBehavior_DispatchPendingFlags(struct ChaseActor *);
+s32 SceneActorBehavior_UpdateTimersAndContacts(struct ChaseActor *);
+void SceneActorMotion_Update(struct ChaseActor *);
+s32 SceneActor_UpdateStatus(struct ChaseActor *);
 void SceneActorEffects_ReleaseResources(u8 *);
 void SceneActorRegistry_SetObjectContext(void *, void *, s32, s32);
 u32 SceneActorReaction_OnEnemyDefault(void);
 void SceneActorReaction_ResolvePlacementDamage(void);
-void SceneActorScript_OnCommand(void);
+void SceneActorScript_OnCommand(void *actor, const u16 *command);
 void SceneActorBehavior_InstallCallbackTables(void *);
 void SceneActorTerrain_ReadScriptParameters(void *);
 void SceneActorBehavior_InitializeShadow(void *);
-void SceneActor_UpdateProfileForCategory(void *);
-void SceneActorReaction_ParseOptions(void *);
-void SceneActorScript_ReadPParameters(void *);
-void SceneActorScript_ReadCallScriptConfig(void *);
-void SceneActorControl_InitBehaviorColliders(void *);
+void SceneActor_UpdateProfileForCategory(struct ChaseActor *actor);
+void SceneActorReaction_ParseOptions(struct ChaseActor *actor);
+void SceneActorScript_ReadPParameters(struct ChaseActor *actor);
+void SceneActorScript_ReadCallScriptConfig(struct ChaseActor *actor);
+void SceneActorControl_InitBehaviorColliders(struct ChaseActor *actor);
 void SceneActorMovement_ResolveRoutePosition(void *);
-void Skeleton_InitVariantMotion(void *);
+void Skeleton_InitVariantMotion(void *pIn);
 void Skeleton_SetMovementControlPreset(struct ChaseActor *actor);
 void Skeleton_SetAttackControlTable(void *);
 void Skeleton_SetReactionControlTable(void *);
 s32 Skeleton_Update(struct Skeleton *actor);
-u16 SceneActorReaction_SelectTileParameter(void *);
-void sub_080BAE04(void *);
-void Skeleton_UpdateInactiveState(void *);
-void Skeleton_UpdateIdleState(void *);
-void Skeleton_ConvergeDisplacedPosition(struct ChaseActor *);
+u16 SceneActorReaction_SelectTileParameter(struct ChaseActor *actor);
+void Skeleton_TurnTowardRouteFacing(struct ChaseActor *a);
+void Skeleton_UpdateInactiveState(u8 *p);
+void Skeleton_UpdateIdleState(u8 *p);
+void Skeleton_ConvergeDisplacedPosition(struct ChaseActor *actor);
 void Skeleton_UpdateDefeat(void *);
 u8 SceneActorTarget_UpdateTrackedContact(void *);
-void TentacleBody_UpdateReactionTransition(void *);
-void SceneActorTarget_ResolvePendingObjectSkeleton(void);
+void TentacleBody_UpdateReactionTransition(u8 *s, s32 arg);
+s32 SceneActorTarget_ResolvePendingObjectSkeleton(struct ChaseActor *actor);
 void SceneActorPlacement_ResetStateThree(void);
-void Skeleton_UpdateDownedState(void);
-void SceneActorReaction_ReturnToRouteEntry(void);
+void Skeleton_UpdateDownedState(u8 *s, s32 arg);
+void SceneActorReaction_ReturnToRouteEntry(struct ChaseActor *actor, s32 frame);
 void SceneActorReaction_BeginTargetRecovery(void);
-void Skeleton_ResetRouteReaction(void);
-void SceneActorReaction_UpdateGate(void);
-void Skeleton_RestorePursuitRoute(void);
+void Skeleton_ResetRouteReaction(struct ChaseActor *actor);
+void SceneActorReaction_UpdateGate(struct ChaseActor *p);
+void Skeleton_RestorePursuitRoute(struct ChaseActor *actor);
 u8 Skeleton_ReactToContact(struct Skeleton *actor);
-void SceneActorReaction_SinkThenDefeat(void);
-void Skeleton_BeginKnockedFlight(void);
-void SceneActorReaction_TickHiddenTimeout(void);
-s32 Skeleton_UpdateBehaviorCallbacks(struct SceneActorRegistryActor *p);
+void SceneActorReaction_SinkThenDefeat(struct ChaseActor *actor, s32 frame);
+void Skeleton_BeginKnockedFlight(struct ChaseActor *input);
+void SceneActorReaction_TickHiddenTimeout(struct ChaseActor *p, s32 elapsed);
+s32 Skeleton_UpdateBehaviorCallbacks(struct ChaseActor *p);
 u32 Skeleton_Destroy(struct Skeleton *actor);
 extern const u8 gUnk_086060FC[];
 s32 Skeleton_Init(void *object);
@@ -120,9 +115,9 @@ u32 Actor_StepTowardTargetAxis(struct ChaseActor *obj, struct ActorSprite *targe
                                u32 nearZ, s32 speed);
 s32 SceneActorTerrain_CompareNeighborHeight(s32 cell, s32 height, s32 direction);
 void Skeleton_StepPosition(struct ContactPosition *position, s32 n);
-u8 SceneActorRegistry_LinkActor(struct SceneActorRegistryActor *);
-void SceneActorPlacement_HideActor(struct SceneActorRegistryActor *, s32);
-void SceneActorPlacement_ShowActor(struct SceneActorRegistryActor *, s32);
+u8 SceneActorRegistry_LinkActor(struct ChaseActor *);
+void SceneActorPlacement_HideActor(struct ChaseActor *, s32);
+void SceneActorPlacement_ShowActor(struct ChaseActor *, s32);
 static inline void Skeleton_SetState(struct ChaseActor *actor, u32 state, u32 phase, u32 behavior)
 {
     actor->base.state2A8 = state;

@@ -4,8 +4,8 @@
 #include "script_utility.h"
 void *Bestiary_GetEntryForActor(u32, u32);
 void Bestiary_UnlockEntry(void *);
-void SceneActorBehavior_CallTerrainScript(struct SceneActorBehaviorView *);
-void SceneActorPlacement_PlayCategoryEventSound(struct SceneActorRegistryActor *);
+void SceneActorBehavior_CallTerrainScript(struct RoomActor *);
+void SceneActorPlacement_PlayCategoryEventSound(struct ChaseActor *);
 u8 Sprite_BlinkUntilExpired(void *, s32, s32, s32);
 static inline void SetAnimation(struct ChaseActor *actor, u8 state, u8 phase, u8 behavior)
 {
@@ -31,16 +31,16 @@ void SceneActorControl_CompleteScriptedResponse(struct ChaseActor *actor, s32 fr
     }
     if (!Sprite_BlinkUntilExpired(actor->base.drawable, frame, 10, 30))
         return;
-    actor->base.field2B0 = 1;
-    script = (u16)((struct SceneActorBehaviorView *)actor)->script1F8;
+    actor->base.stepDone = 1;
+    script = (u16)actor->base.script1F8;
     if (script) {
         values[0] = actor->base.body.position.x;
         values[1] = actor->base.body.position.y;
         values[2] = actor->base.body.position.z;
-        values[3] = ((struct SceneActorBehaviorView *)actor)->parameters1FC[0];
-        values[4] = ((struct SceneActorBehaviorView *)actor)->parameters1FC[1];
-        values[5] = ((struct SceneActorBehaviorView *)actor)->parameters1FC[2];
-        values[6] = actor->base.field2E0;
+        values[3] = actor->base.parameters1FC[0];
+        values[4] = actor->base.parameters1FC[1];
+        values[5] = actor->base.parameters1FC[2];
+        values[6] = actor->base.hitOwners;
         values[7] = actor->base.body.id;
         arguments.count = 8;
         arguments.values = values;
@@ -48,31 +48,31 @@ void SceneActorControl_CompleteScriptedResponse(struct ChaseActor *actor, s32 fr
     }
     {
         u32 mask = 0x4000;
-        if (!(actor->base.flags2D4 & mask) && (u32)(actor->base.category - 11) > 2)
+        if (!(actor->base.motionFlags & mask) && (u32)(actor->base.category - 11) > 2)
             Bestiary_UnlockEntry(
                 Bestiary_GetEntryForActor(actor->base.category, actor->base.paletteOffset));
     }
     {
         u32 mask = 0x400;
-        if (!(actor->base.flags2CC & mask))
+        if (!(actor->base.behaviorFlags & mask))
             SceneActorBehavior_CallTerrainScript((void *)actor);
     }
-    actor->base.fieldAA = 0;
+    actor->base.attachmentTimer = 0;
     {
         void *callback = (void *)SceneActorControl_OnIdle;
         u32 kind;
         kind = 16;
         actor->base.field2B2 = 1;
-        actor->base.field2B0 = 0;
-        actor->base.field2B5 = kind;
+        actor->base.stepDone = 0;
+        actor->base.controlKind = kind;
         actor->base.target = callback;
         actor->base.field2C8 = 0;
         {
-            u32 *flags = &actor->base.flags114;
+            u32 *flags = &actor->base.pendingControlFlags;
             u32 mask = ~1;
             *flags &= mask;
         }
-        actor->base.word104 = 0;
+        actor->base.pendingControl = 0;
     }
     SetAnimation(actor, 1, 0, 2);
     ActorShadow_Disable((u8 *)actor + 0x320);

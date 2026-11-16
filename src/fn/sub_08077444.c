@@ -16,14 +16,15 @@ static inline void SceneActorPlacement_ClearColliderFlags(struct ContactCollider
     mask &= value;
     collider->flags = mask;
 }
-void SceneActorPlacement_ResetToPathPoint(struct SceneActorRegistryActor *object, u32 pathId, u32 pointId, u32 direction)
+void SceneActorPlacement_ResetToPathPoint(struct ChaseActor *object, u32 pathId, u32 pointId,
+                                          u32 direction)
 {
     struct ChaseActor *actor = (void *)object;
     struct SceneActorRegistryControlGroup *group = &actor->group.common;
     struct SceneActorBody *body = &actor->base.body;
     u32 *flags;
     u32 enabled = 1;
-    flags = &actor->base.flags2CC;
+    flags = &actor->base.behaviorFlags;
     if (*flags & enabled) {
         struct ContactPosition *position;
         SceneActorChase_ClearWordFlags(flags, 3);
@@ -45,6 +46,6 @@ void SceneActorPlacement_ResetToPathPoint(struct SceneActorRegistryActor *object
         ActorStatus_SetDrawableFlags(actor, 2);
         ActorStatus_ClearDrawableFlags(actor, 1);
         SceneActorTerrain_EnterState(actor, 3, 0, 0);
-        SceneActorTerrain_InstallControl(actor, actor->base.field220, 0xC);
+        SceneActorTerrain_InstallControl(actor, actor->base.onHidden, 0xC);
     }
 }

@@ -9,16 +9,16 @@ u8 Skeleton_ReactToContact(struct Skeleton *actor)
     struct Skeleton *body = actor->chase.base.context;
     struct SceneActorChaseGroup *group = &actor->chase.group;
 
-    if (!(actor->chase.base.field2D8 & 0x20000)) {
+    if (!(actor->chase.base.hitAttributes & 0x20000)) {
         if (actor->chase.base.reactionSoundVariant == 0)
             Sound_PlaySong(0x211);
         else
             Sound_PlaySong(0x13E);
     }
-    SceneActorScript_TriggerCallOnCount((struct SceneActorRegistryActor *)actor);
+    SceneActorScript_TriggerCallOnCount((struct ChaseActor *)actor);
     if (SceneActorChase_QueryMotionFlags(&actor->chase, 0x2000)) {
-        actor->chase.base.body.direction = actor->chase.base.field2B6 + 0x80;
-        SceneActorAnimation_SelectDirectionalEntry((struct RoomActor *)actor, 0);
+        actor->chase.base.body.direction = actor->chase.base.reactionDirection + 0x80;
+        SceneActorAnimation_SelectDirectionalEntry(&actor->chase.base, 0);
         SceneActorChase_ClearMotionFlags(&actor->chase, 0x2020);
         SceneActorChase_SetActorFlags(actor, 0x10);
         group->destination->pad = 0;
@@ -31,7 +31,7 @@ u8 Skeleton_ReactToContact(struct Skeleton *actor)
                 return 0;
             }
         }
-        SceneActorChase_SetControl(actor, actor->chase.base.entryTarget228, 1);
+        SceneActorChase_SetControl(actor, actor->chase.base.onAlternateEntry, 1);
         SceneActorChase_SetBehavior(actor, 7);
         actor->chase.base.field2C2 = Div(0x40, 3);
         return 1;
@@ -40,16 +40,16 @@ u8 Skeleton_ReactToContact(struct Skeleton *actor)
         SceneActorChase_ClearMotionFlags(&actor->chase, 0x20);
         return 0;
     }
-    if (actor->chase.base.field2DC & 0xC0000) {
-        SceneActorChase_SetControl(actor, actor->chase.base.reactionTarget230, 0x12);
+    if (actor->chase.base.hitReactionFlags & 0xC0000) {
+        SceneActorChase_SetControl(actor, actor->chase.base.onReaction, 0x12);
         SceneActorChase_SetState(actor, 3, 0, 0);
-        SceneActorChase_ClearWordFlags(&actor->chase.base.flags2D0, 0x1000000);
+        SceneActorChase_ClearWordFlags(&actor->chase.base.statusFlags, 0x1000000);
         return 1;
     }
     SceneActorChase_ClearMotionFlags(&actor->chase, 0x20);
     if (SceneActorChase_QueryMotionFlags(&actor->chase, 0x100))
         return 0;
-    if (actor->chase.base.field2B8)
+    if (actor->chase.base.hitLockTimer)
         return 0;
     if (SceneActorChase_TrackingFlags(&actor->chase.base.tracking, 0x10))
         return 0;
@@ -90,7 +90,7 @@ u8 Skeleton_ReactToContact(struct Skeleton *actor)
             return 0;
         }
     }
-    SceneActorChase_SetControl(actor, actor->chase.base.entryTarget228, 1);
+    SceneActorChase_SetControl(actor, actor->chase.base.onAlternateEntry, 1);
     SceneActorChase_SetBehavior(actor, 7);
     actor->chase.base.field2C2 = 0x20;
     return 0;
@@ -126,7 +126,7 @@ void Skeleton_UpdateProbeApproach(struct Skeleton *actor)
     actor->chase.base.field2C2 = 0x20;
     {
         u32 mask = 0xA02F;
-        if (actor->chase.base.flags2D4 & mask) {
+        if (actor->chase.base.motionFlags & mask) {
             u16 *p = &actor->chase.base.field2C2;
             *p = 0x40;
             scale = p;
@@ -150,7 +150,7 @@ void Skeleton_UpdateProbeApproach(struct Skeleton *actor)
     if (event) {
         if (SceneActorBehavior_RequestDescriptorTurn(actor, nav->route, 0x20, 0x20, speed)) {
             Skeleton_ReturnToBehavior(&actor->chase, 16);
-            SceneActorChase_SetControl(actor, actor->chase.base.savedTarget, 0);
+            SceneActorChase_SetControl(actor, actor->chase.base.onStanding, 0);
             return;
         }
     } else if (SceneActorBehavior_AccelerateTowardDescriptor(actor, nav->route, 0x20, 0x20,
@@ -169,7 +169,7 @@ void Skeleton_UpdateProbeApproach(struct Skeleton *actor)
 void Skeleton_UpdateEntryPhase(struct Skeleton *actor)
 {
     if (SceneActorControl_TakeFlag(&actor->chase.base.field2B1)) {
-        void *control = actor->chase.base.entryTarget224;
+        void *control = actor->chase.base.onEntry;
         SceneActorChase_SetControl(actor, control, 2);
     }
     if (SceneActorReaction_IsRangeReady(&actor->chase)) {
@@ -178,9 +178,9 @@ void Skeleton_UpdateEntryPhase(struct Skeleton *actor)
         if (sub_0812F3CC(&actor->chase))
             return;
     }
-    if (actor->chase.base.field2B0) {
+    if (actor->chase.base.stepDone) {
         Skeleton_ReturnToBehavior(&actor->chase, 15);
-        SceneActorChase_SetControl(actor, actor->chase.base.savedTarget, 0);
+        SceneActorChase_SetControl(actor, actor->chase.base.onStanding, 0);
     } else
         ++actor->chase.base.counter2AC;
 }
@@ -188,7 +188,7 @@ void Skeleton_UpdateEntryPhase(struct Skeleton *actor)
 void Skeleton_UpdateEntryRecoveryPhase(struct Skeleton *actor)
 {
     if (SceneActorControl_TakeFlag(&actor->chase.base.field2B1)) {
-        void *control = actor->chase.base.entryTarget224;
+        void *control = actor->chase.base.onEntry;
         SceneActorChase_SetControl(actor, control, 2);
     }
     if (SceneActorReaction_IsRangeReady(&actor->chase)) {
@@ -197,7 +197,7 @@ void Skeleton_UpdateEntryRecoveryPhase(struct Skeleton *actor)
         if (sub_0812F3CC(&actor->chase))
             return;
     }
-    if (actor->chase.base.field2B0) {
+    if (actor->chase.base.stepDone) {
         {
             u32 state = 3;
             u32 phase = 1;
@@ -220,10 +220,10 @@ void Skeleton_SetMovementControlPreset(struct ChaseActor *actor)
 s32 Skeleton_Update(struct Skeleton *actor)
 {
     u32 m;
-    SceneActorReaction_TickHiddenResponse(actor);
+    SceneActorReaction_TickHiddenResponse(&actor->chase);
     m = 0x2000;
-    if ((actor->chase.base.flags2D4 & m) || actor->chase.base.field2B8 == 0) {
-        Callback_InvokeActor(actor, actor->chase.base.callbacks27C[actor->chase.base.state2A8]);
+    if ((actor->chase.base.motionFlags & m) || actor->chase.base.hitLockTimer == 0) {
+        Callback_InvokeActor(actor, actor->chase.base.stateCallbacks[actor->chase.base.state2A8]);
         SceneActorControl_DispatchControl(actor);
     }
     Skeleton_UpdateActionFlags(actor);
@@ -237,20 +237,20 @@ static inline u8 sameRegion(u16 *region)
     return 0;
 }
 
-static inline u32 flags16(struct SceneActorRegistryActor *actor, u32 mask)
+static inline u32 flags16(struct ChaseActor *actor, u32 mask)
 {
-    return actor->flags2D4 & mask;
+    return actor->base.motionFlags & mask;
 }
 
-static inline u32 flags32(struct SceneActorRegistryActor *actor, u32 mask)
+static inline u32 flags32(struct ChaseActor *actor, u32 mask)
 {
-    return actor->flags2D0 & mask;
+    return actor->base.statusFlags & mask;
 }
 
-static inline u8 unavailable(struct SceneActorRegistryActor *actor)
+static inline u8 unavailable(struct ChaseActor *actor)
 {
     if (actor) {
-        if (flags16(actor, 0x40) || flags32(actor, 0x20000) || actor->health <= 0)
+        if (flags16(actor, 0x40) || flags32(actor, 0x20000) || actor->base.health <= 0)
             return 1;
     }
     return 0;
@@ -279,7 +279,7 @@ static inline u8 pending(struct Skeleton *actor)
     return 0;
 }
 
-s32 Skeleton_UpdateBehaviorCallbacks(struct SceneActorRegistryActor *actor)
+s32 Skeleton_UpdateBehaviorCallbacks(struct ChaseActor *actor)
 {
     struct Skeleton *state = (void *)actor;
     struct SceneActorRegistryControlGroup *block = &state->chase.group.common;
@@ -287,25 +287,25 @@ s32 Skeleton_UpdateBehaviorCallbacks(struct SceneActorRegistryActor *actor)
         return 0;
     if (test(4, gUnk_02000560))
         return 0;
-    if (!(test(2, actor->flags2CC))) {
-        if (!sameRegion(&actor->regionId)) {
+    if (!(test(2, actor->base.behaviorFlags))) {
+        if (!sameRegion(&actor->base.regionId)) {
             SceneActorPlacement_HideActor(actor, 0);
             return 0;
         }
         if (!unavailable(actor) && !pending(state)) {
-            if (!(u8)Callback_InvokeActor(actor, actor->activeCallback264))
+            if (!(u8)Callback_InvokeActor(actor, actor->base.onDamage))
                 Callback_InvokeActor(actor, block->fallback);
         }
         SceneActorBehavior_DispatchPendingFlags(actor);
         SceneActor_UpdateStatus(actor);
-        dispatch(&actor->contextCallback274, actor->context);
+        dispatch(&actor->base.onUpdate, actor->base.context);
         SceneActorBehavior_UpdateTimersAndContacts(actor);
         SceneActorMotion_Update(actor);
         SceneActorPlacement_ConsumeShakeFlags(actor);
         SceneActorTarget_OnBindingChanged(actor);
         return 1;
     } else {
-        if (!(actor->flags2CC & 1) && sameRegion(&actor->regionId))
+        if (!(actor->base.behaviorFlags & 1) && sameRegion(&actor->base.regionId))
             SceneActorPlacement_ShowActor(actor, 0);
         SceneActorTarget_OnBindingChanged(actor);
     }
@@ -344,9 +344,9 @@ static inline void SkeletonInit_ReadWidgetRelativePalette(struct DisplayKeyframe
 
 static inline void SkeletonInit_InstallContactDefaults(struct ChaseActor *instance)
 {
-    instance->base.contactCallback = Skeleton_ReactToContact;
+    instance->base.onContact = Skeleton_ReactToContact;
     MonsterInit_WriteDataPointer(&instance->base.commandTable.opaque, gUnk_086060FC);
-    instance->base.field238 = SceneActorReaction_SinkThenDefeat;
+    instance->base.sinkCallback = SceneActorReaction_SinkThenDefeat;
 }
 
 static inline void SkeletonInit_EnableInitialFlags(struct ChaseActor *instance)
@@ -359,9 +359,9 @@ static inline void SkeletonInit_EnableInitialFlags(struct ChaseActor *instance)
 
 static inline void SkeletonInit_InstallCompletionCallbacks(struct ChaseActor *instance)
 {
-    instance->base.messageCallback = SceneActorScript_OnCommand;
-    instance->base.updateCallback = Skeleton_UpdateBehaviorCallbacks;
-    instance->base.destroyCallback = Skeleton_Destroy;
+    instance->base.onMessage = SceneActorScript_OnCommand;
+    instance->base.update = (SceneActorResultCallback)Skeleton_UpdateBehaviorCallbacks;
+    instance->base.destroy = (SceneActorResultCallback)Skeleton_Destroy;
 }
 
 static inline void SkeletonInit_SetFlagWord(u32 mask, u32 *field)
@@ -382,7 +382,7 @@ s32 Skeleton_Init(void *object)
     SkeletonInit_ResetFlags(instance);
     SceneActorRegistry_SetObjectContext(actor, actor, 1, 1);
     {
-        MonsterInit_SetCategory(actor, Script_GetKeywordValue(0x6B, 5));
+        MonsterInit_SetCategory(actor, Script_GetKeywordValue(0x6B, MONSTER_CATEGORY_SKELETON));
         if (MonsterInit_GetCategory(actor) == 7)
             SkeletonInit_SetFlagWord(0x40, &instance->actionFlags);
     }
@@ -416,7 +416,7 @@ s32 Skeleton_Init(void *object)
     SceneActorControl_InitBehaviorColliders(actor);
 
     MonsterInit_InstallSequenceCallbacks(
-        actor, Skeleton_Update, SceneActorReaction_SelectTileParameter, sub_080BAE04,
+        actor, Skeleton_Update, SceneActorReaction_SelectTileParameter, Skeleton_TurnTowardRouteFacing,
         Skeleton_UpdateInactiveState, Skeleton_UpdateIdleState,
         TentacleBody_UpdateReactionTransition, Skeleton_ConvergeDisplacedPosition,
         Skeleton_UpdateDefeat, SceneActorReaction_OnEnemyDefault,
@@ -429,7 +429,7 @@ s32 Skeleton_Init(void *object)
     MonsterInit_SetRouteReset(actor, Skeleton_ResetRouteReaction);
     group->responseCallback = 0;
     MonsterInit_SetReactionGate(actor, SceneActorReaction_UpdateGate);
-    group->field5EC = Skeleton_RestorePursuitRoute;
+    group->routeRestoreCallback = Skeleton_RestorePursuitRoute;
     SkeletonInit_InstallContactDefaults(actor);
     actor->base.field2E8 = 0;
     instance->healthThreshold = (s16)MonsterInit_GetHealth(actor) >> 1;
@@ -486,10 +486,10 @@ s32 Skeleton_Init(void *object)
                 (void *)(&((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile));
             actor->base.terrainCell =
                 MonsterInit_CellIndex(MonsterInit_BodyPosition(&actor->base.body));
-            actor->base.groundHeight2BE = MonsterInit_TerrainHeight(
+            actor->base.groundHeight = MonsterInit_TerrainHeight(
                 MonsterInit_GetTerrainCell(actor), MonsterInit_BodyPosition(&actor->base.body));
-            actor->base.field2EA = actor->base.body.position.y - actor->base.groundHeight2BE;
-            actor->base.body.position.y = actor->base.groundHeight2BE;
+            actor->base.heightOffset = actor->base.body.position.y - actor->base.groundHeight;
+            actor->base.body.position.y = actor->base.groundHeight;
         }
     } else if (SkeletonInit_TestSkeletonFlags(instance, 8)) {
         MonsterInit_SetControl(actor, SceneActorReaction_TickHiddenTimeout, 0x39);
@@ -501,7 +501,7 @@ s32 Skeleton_Init(void *object)
         MonsterInit_SetMotionFlags(actor, 0x800);
 
     SkeletonInit_InstallCompletionCallbacks(actor);
-    if (!SceneActorRegistry_LinkActor((struct SceneActorRegistryActor *)actor))
+    if (!SceneActorRegistry_LinkActor((struct ChaseActor *)actor))
         return -1;
     return 0;
 }

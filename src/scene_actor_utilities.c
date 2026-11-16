@@ -180,14 +180,14 @@ void SceneActorRoute_ClampTargetToAnchor(struct ChaseActor *actor, struct Contac
     mesh = actor->group.route;
     pos = &actor->base.body.position;
     if (!Nav_IsPositionInMesh(mesh, pos, target)) {
-        ClearFlags16(&actor->base.flags2D4, ~0x200);
+        ClearFlags16(&actor->base.motionFlags, ~0x200);
     } else {
         r = Terrain_ApplyBlocked(mesh, pos, target);
         if (r != 0) {
             if (r != 2)
                 Memory_Clear(&actor->base.body.motion, 8);
         } else {
-            ClearFlags16(&actor->base.flags2D4, ~0x200);
+            ClearFlags16(&actor->base.motionFlags, ~0x200);
         }
     }
 }
@@ -379,7 +379,7 @@ void ActorParticles_SpawnDirectionalBurst(struct ChaseActor *actor, s32 amount)
     u32 count;
     u32 angle;
     if (amount > 0) {
-        angle = (actor->base.field2B6 + 128) & 255;
+        angle = (actor->base.reactionDirection + 128) & 255;
         velocity.x = gUnk_086149C4[(angle + 64) & 255] >> 10;
         velocity.y = ActorParticles_NextRandom() & 7;
         velocity.z = gUnk_086149C4[angle & 255] >> 10;

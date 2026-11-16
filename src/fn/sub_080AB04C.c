@@ -3,13 +3,13 @@
 #include "scene_actor_terrain.h"
 static inline u32 WordFlag(struct ChaseActor *p, u32 mask)
 {
-    return mask & p->base.flags2D0;
+    return mask & p->base.statusFlags;
 }
 static inline u8 IsInactive(struct ChaseActor *actor)
 {
     if (actor) {
         u32 mask = 0x40;
-        if ((actor->base.flags2D4 & mask) || WordFlag(actor, 0x20000) || actor->base.health <= 0)
+        if ((actor->base.motionFlags & mask) || WordFlag(actor, 0x20000) || actor->base.health <= 0)
             return 1;
     }
     return 0;
@@ -62,13 +62,13 @@ void TentacleActor_ResolveBlockedMovement(struct ChaseActor *actor)
     index = SceneActorTerrain_GetCellIndex(&target);
     attributes = ((u16 *)SceneActorTerrain_GetCell(index))[1];
     height = Height(index, &target);
-    if (actor->base.groundHeight2BE < height || (attributes & 0x43)) {
+    if (actor->base.groundHeight < height || (attributes & 0x43)) {
         actor->base.secondaryMotion.x = 0;
         actor->base.secondaryMotion.z = 0;
     }
     {
         u32 mask = 0x2000;
-        u32 *flags = &actor->base.flags2CC;
+        u32 *flags = &actor->base.behaviorFlags;
         *flags = *flags | mask;
     }
     if (**(u8 **)((u8 *)actor + 0x6c) & 1) {

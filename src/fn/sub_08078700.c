@@ -1,5 +1,5 @@
 #include "scene_actor_behavior.h"
-u8 SceneActorBehavior_IsNearParticipant(struct SceneActorRegistryActor *);
+u8 SceneActorBehavior_IsNearParticipant(struct ChaseActor *);
 static inline u8 Test(u32 value, u32 mask)
 {
     if (value & mask)
@@ -20,43 +20,43 @@ static inline u32 ReadControl(u32 inputMask, u16 *input)
     value = *field;
     return value & mask;
 }
-void SceneActorBehavior_UpdateColliders(struct SceneActorRegistryActor *base)
+void SceneActorBehavior_UpdateColliders(struct ChaseActor *base)
 {
     struct ContactCollider *secondary;
     struct ContactCollider *primary;
     u16 *control;
     u16 *field;
     struct ContactPosition *position;
-    struct SceneActorBehaviorView *self;
-    struct SceneActorBehaviorView *actor = (void *)base;
-    secondary = &actor->secondaryCollider;
-    primary = &actor->primaryCollider;
+    struct RoomActor *self;
+    struct RoomActor *actor = (void *)base;
+    secondary = &actor->colliderB;
+    primary = &actor->colliderA;
     {
         u32 mask = 0x800;
-        if (Test(actor->flags2C0, mask)) {
+        if (Test(actor->placementFlags, mask)) {
             primary->flags |= 4;
             self = actor;
-            field = &self->flags2D6;
+            field = &self->reactionFlags;
             goto clearAndReturn;
         }
     }
     {
         u32 category = actor->category;
         if ((u32)(category - 12) <= 1 || category == 23) {
-            u16 *address = &actor->flags2D6;
+            u16 *address = &actor->reactionFlags;
             u32 mask = ~0x4000;
             mask &= *address;
             *address = mask;
             return;
         }
     }
-    if ((u8)(actor->kind - 21) <= 1)
+    if ((u8)(actor->controlKind - 21) <= 1)
         goto disable;
     {
         u32 mask = 0x8000;
         u16 *address;
         u32 flags;
-        address = &actor->flags2D4;
+        address = &actor->motionFlags;
         flags = *address & mask;
         control = address;
         if (!flags)
@@ -64,7 +64,7 @@ void SceneActorBehavior_UpdateColliders(struct SceneActorRegistryActor *base)
     }
 disable:
     primary->flags |= 4;
-    field = &actor->flags2D6;
+    field = &actor->reactionFlags;
 clearAndReturn: {
     u32 mask = ~0x4000;
     mask &= *field;
@@ -75,7 +75,7 @@ activeTest: {
     u32 mask = 0x4000;
     u16 *address;
     u32 flags;
-    address = &actor->flags2D6;
+    address = &actor->reactionFlags;
     flags = *address & mask;
     field = address;
     if (!Nonzero(flags)) {
@@ -97,7 +97,7 @@ activeTest: {
         goto secondaryUpdate;
     {
         u32 near = (u32)SceneActorBehavior_IsNearParticipant((void *)actor) << 24;
-        position = &actor->position;
+        position = &actor->body.position;
         if (!near || ReadControl(6, control))
             goto primaryUpdate;
     }
@@ -106,7 +106,7 @@ secondaryUpdate: {
     u32 disabled = 4;
     disabled &= flags;
     self = actor;
-    position = &self->position;
+    position = &self->body.position;
     if (!disabled) {
         Collider_SetPosition(secondary, position, 0);
         Collider_Refresh(secondary);

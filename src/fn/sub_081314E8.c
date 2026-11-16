@@ -11,16 +11,16 @@ static inline void BeginControl(struct ChaseActor *actor, void *control, u32 kin
     }
     offset = 0x2B0;
     *((u8 *)actor + offset) = zero;
-    actor->base.field2B5 = kind;
+    actor->base.controlKind = kind;
     offset -= 0x94;
     *(void **)((u8 *)actor + offset) = control;
     actor->base.field2C8 = zero;
     {
-        u32 *flags = &actor->base.flags114;
+        u32 *flags = &actor->base.pendingControlFlags;
         s32 mask = ~1;
         *flags &= mask;
     }
-    actor->base.word104 = zero;
+    actor->base.pendingControl = zero;
 }
 static inline void BeginControlZero(struct ChaseActor *actor, void *control, u32 kind)
 {
@@ -33,16 +33,16 @@ static inline void BeginControlZero(struct ChaseActor *actor, void *control, u32
     }
     offset = 0x2B0;
     *((u8 *)actor + offset) = zero;
-    actor->base.field2B5 = kind;
+    actor->base.controlKind = kind;
     offset -= 0x94;
     *(void **)((u8 *)actor + offset) = control;
     actor->base.field2C8 = zero;
     {
-        u32 *flags = &actor->base.flags114;
+        u32 *flags = &actor->base.pendingControlFlags;
         s32 mask = ~1;
         *flags &= mask;
     }
-    actor->base.word104 = zero;
+    actor->base.pendingControl = zero;
 }
 static inline void State(struct ChaseActor *a, u32 behavior)
 {
@@ -58,7 +58,7 @@ static inline void State(struct ChaseActor *a, u32 behavior)
 #include "scene_actor_attachment.h"
 static inline u32 FlagsSave(struct ChaseActor *a, u32 mask, u16 **out)
 {
-    u16 *field = &a->base.flags2D4;
+    u16 *field = &a->base.motionFlags;
     u32 value = *field & mask;
     *out = field;
     return value;
@@ -99,19 +99,19 @@ void SceneActorRoute_UpdateContactRecovery(struct ChaseActor *actor)
     u8 result;
     u16 *motionFlags;
     if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
-        BeginControlZero(actor, actor->base.savedTarget, 0);
+        BeginControlZero(actor, actor->base.onStanding, 0);
         {
-            u32 *flags = &actor->base.flags2CC;
+            u32 *flags = &actor->base.behaviorFlags;
             u32 mask = ~0x80;
             *flags &= mask;
         }
         {
-            u32 *flags = &actor->base.flags2D0;
+            u32 *flags = &actor->base.statusFlags;
             u32 mask = ~0x1000000;
             *flags &= mask;
         }
         {
-            u16 *flags = &actor->base.flags2D4;
+            u16 *flags = &actor->base.motionFlags;
             u32 mask = ~0x200;
             *flags &= mask;
         }
@@ -127,7 +127,7 @@ void SceneActorRoute_UpdateContactRecovery(struct ChaseActor *actor)
         struct ChaseTarget **node = (struct ChaseTarget **)group->contactNode;
         SubtractContactNode(&delta, node, &actor->base.body.position);
         if (((u32)((delta.x * delta.x) + (delta.z * delta.z))) <= 0xFFFE) {
-            BeginControl(actor, group->field60C, 0x19, result);
+            BeginControl(actor, group->contactArrivalControl, 0x19, result);
             {
                 u32 state = 3;
                 u8 *field = &actor->base.state2A8;
@@ -162,7 +162,7 @@ void SceneActorRoute_UpdateContactRecovery(struct ChaseActor *actor)
         u32 destinationOffset;
         struct ContactPosition **destination;
         State(actor, 7);
-        BeginControlZero(actor, actor->base.entryTarget228, 1);
+        BeginControlZero(actor, actor->base.onAlternateEntry, 1);
         destinationOffset = 0x200;
         destination = (void *)((u8 *)group + destinationOffset);
         (*destination)->pad = 1;
@@ -174,9 +174,9 @@ void SceneActorRoute_UpdateContactRecovery(struct ChaseActor *actor)
         {
             struct SceneActorRegistryControl *control = &group->common.control;
             u32 mask = 0x200000;
-            if (actor->base.flags2CC & mask) {
+            if (actor->base.behaviorFlags & mask) {
                 {
-                    u32 *flags = &actor->base.flags2D0;
+                    u32 *flags = &actor->base.statusFlags;
                     u32 mask = ~0x1000000;
                     *flags &= mask;
                 }
