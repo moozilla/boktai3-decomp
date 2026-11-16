@@ -1,4 +1,3 @@
-// MATCHING_CONCESSION: register-pinning
 #include "global.h"
 #include "engine_globals.h"
 #include "ram.h"
@@ -42,6 +41,9 @@ struct Manager {
     struct Group groups[6];
 };
 extern const s16 gUnk_086149C4[];
+union SineTableView {
+    const s16 *values;
+};
 void *FadingParticleManager_Create(u32, u32);
 s32 Mod(s32, s32);
 void sub_08217E40(void *, u32);
@@ -86,7 +88,6 @@ s32 FadingParticleGroup_Spawn(u32 count, struct Vec *position, s32 life, s32 lif
                 p = &g->particles[0];
                 do {
                     s32 a;
-                    register const s16 *sine asm("r2");
                     p->active = 1;
                     if (lifeRange == 0)
                         p->lifetime = life;
@@ -100,10 +101,11 @@ s32 FadingParticleGroup_Spawn(u32 count, struct Vec *position, s32 life, s32 lif
                         a = angle;
                     else
                         a = angle + Mod(FadingParticles_NextRandom(rng, table), angleRange);
-                    sine = gUnk_086149C4;
-
-                    p->motion.velocity.x = sine[(a + 64) & 255];
-                    p->motion.velocity.z = sine[a & 255];
+                    {
+                        union SineTableView sine = {gUnk_086149C4};
+                        p->motion.velocity.x = sine.values[(a + 64) & 255];
+                        p->motion.velocity.z = sine.values[a & 255];
+                    }
                     if (riseRange == 0)
                         p->motion.velocity.y = rise;
                     else
