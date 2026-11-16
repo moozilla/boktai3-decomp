@@ -1,10 +1,10 @@
 #include "area_effect_link.h"
 // MATCHING_CONCESSION: register-pinning
-void Player_AddEnergy(struct AreaEffectPlayer *, s32);
-static inline u32 AreaEffect_GetPlayerMode(struct AreaEffectPlayer *player)
+void Player_AddEnergy(struct Player *, s32);
+static inline u32 AreaEffect_GetPlayerMode(struct Player *player)
 {
     u32 mask = 32;
-    u32 flags = player->flags;
+    u32 flags = player->statusFlags;
     u32 mode;
     if (flags & mask)
         mode = 2;
@@ -28,9 +28,9 @@ void AreaEffect_UpdateLinkPlayerResources(struct AreaEffectManager *manager)
     s32 i = 0;
     u16 *fractions = object->resourceFractions;
     do {
-        struct AreaEffectPlayer *player = gPlayers[i];
+        struct Player *player = gPlayers[i];
         s32 next = i + 1;
-        if (player && player->stateTag == 1) {
+        if (player && player->kind == 1) {
             u32 mode = AreaEffect_GetPlayerMode(player);
             u32 offset;
             {
