@@ -34,8 +34,9 @@ not by fuzzy scores. Blind spelling sweeps don't count.
 
 ## Where things stand (2026-11-25)
 
-Source and headers are grouped by subsystem. [SOURCE_LAYOUT.md](SOURCE_LAYOUT.md)
-explains where new files belong and how to find a function by name or ROM address.
+Source and headers use the reviewed placement tables in `symbols/`.
+[SOURCE_LAYOUT.md](SOURCE_LAYOUT.md) maps the directories and explains where
+new files belong and how to find a function.
 
 Numbers live only in [PROGRESS.md](../PROGRESS.md) (regenerated at batch integration) and
 the README badges. Use `python3 tools/progress.py` for the current figures and
@@ -98,7 +99,7 @@ Recent (details in [docs/history/](history/README.md) and the notes they link):
   them). `tools/unselect.py` replaces selector macros with a file's own copies of the
   inlines. `tools/fold_views.py`, `tools/struct_views.py`, `tools/merge_resolve.py` and
   `tools/header_dependents.py --since REV --check` support class folds and unit merges.
-* **ARM code**: `sub_08000430` (IWRAM, `src/engine/iwram_arm_code/iwram_code.c`) matched without pinning
+* **ARM code**: `sub_08000430` (IWRAM, `src/engine/iwram_code.c`) matched without pinning
   through an instrumented ARM compiler (`agbcc_arm`; [notes/arm-08000430.md](../notes/arm-08000430.md)).
   scope compiles Thumb only.
 
