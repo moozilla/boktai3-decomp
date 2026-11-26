@@ -97,7 +97,7 @@ Encoded records and password payloads,08044C80,080454C0,,,Two six-bit record for
 Parameterized motion pool (tentative),080454C0,08045A20,,,Sixteen configurable moving slots with lifetime tracking contacts and graphics; notes/parameterized-motion-pool_2026-10-14.md
 Five-entry projected display (tentative),08045A20,08045D18,,,Five animations with ground/raised 3D projection resource header and height control; notes/projected-display_2026-10-14.md
 Sequence contact actor pool (tentative),08045D18,08046880,,,Eight-slot state pool; health and resource colliders; terrain-aligned spawning hit jitter palette fade and death script; notes/contact-sequence-actor_2026-10-14.md
-Orbit contact actor (tentative),08046880,08046B28,,,Rotating resource-contact sprite with expanding and contracting states; include/bosses/nidhoggr/orbit_contact_actor.h; notes/orbit-number-display_2026-10-14.md
+Orbit contact actor (tentative),08046880,08046B28,,,Rotating resource-contact sprite with expanding and contracting states; include/bosses/nidhoggr/nidhoggr_duel_orb.h; notes/orbit-number-display_2026-10-14.md
 Floating number display,08046B28,08047338,,,Four-group decimal glyph singleton keyed by collision source; priority reuse world projection bounce and removal; notes/orbit-number-display_2026-10-14.md
 Transient sprite effects,08047338,080476F4,,,Sixteen 0x58 slots; velocity damping animation aging singleton spawning and hidden script wrapper; notes/effects-background-flash_2026-10-14.md
 BG1 flash and scrolling controller (tentative),080476F4,08047BB4,,,Five visibility/page states; camera-relative dual-page scrolling randomized speed and periodic effect forwarding; notes/effects-background-flash_2026-10-14.md
@@ -108,7 +108,7 @@ Wireless link indicator,080483A0,080485FC,,,notes/wireless-tether_2026-10-14.md;
 Tether actor (tentative),080485FC,0804D620,,,notes/tether-initialization_2026-10-14.md; notes/tether-world-states_2026-10-14.md; notes/tether-roaming-states_2026-10-14.md; shared tether state and segment ownership
 Countdown controller,0804D620,0804D778,,,Countdown_Tick and adjacent script initialization in src/fn/sub_0804D620.c; shared timer task
 Staged sprite effect (tentative),0804D778,0804DF40,,,notes/staged-effect_2026-10-14.md; five-sprite scripted effect and palette states
-Rectangular area effects,0804DF40,0804EFB4,,,include/scene/area_effect/area_effect.h; singleton0200010C reset and bounds query precede notes/area-effect_2026-10-14.md and notes/area-effect-link_2026-10-14.md
+Rectangular area effects,0804DF40,0804EFB4,,,include/scene/areas/area_effect.h; singleton0200010C reset and bounds query precede notes/area-effect_2026-10-14.md and notes/area-effect-link_2026-10-14.md
 Stored-resource station (tentative),0804EFB4,0804F6C4,,,notes/resource-station_2026-10-14.md; resource transfer and digit display lifecycle
 Repeated effects (tentative),0804F6C4,08050128,,,notes/repeated-effect_2026-10-14.md; shared eight-entry manager; following script creator remains in same family
 Cell traversal gates,08050128,08050820,,,notes/cell-gates_2026-10-14.md; cell registration and player traversal constraints
