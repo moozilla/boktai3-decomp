@@ -774,3 +774,4 @@ src/ui/pause/menu/SceneHud_RebuildPrimaryOptions.c	SceneHud_RebuildPrimaryOption
 src/ui/pause/menu/SceneHud_CanOpenSecondarySelection.c	SceneHud_CanOpenSecondarySelection	natural	natural	0	
 src/ui/pause/menu/PauseMenu_TryBeginEquipmentSelection.c	PauseMenu_TryBeginEquipmentSelection	natural	natural	0	
 src/ui/pause/menu/PauseMenu_FinishEquipmentSelection.c	PauseMenu_FinishEquipmentSelection	minor	natural	1	
+src/ui/pause/menu/SceneHud_TickWidgetSlides.c	SceneHud_TickWidgetSlides	minor	natural	1	
