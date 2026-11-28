@@ -1,6 +1,6 @@
 #include "ui/widgets/selection_menu.h"
 #include "engine/video/render.h"
-#include "engine/video/display_sequence_inline.h"
+#include "engine/video/display_sequence_step.h"
 #include "script/script_utility.h"
 #include "engine/engine_pause_flags.h"
 
@@ -253,43 +253,6 @@ void SelectionMenu_HandleHorizontalInput(struct SelectionMenu *p)
     }
 }
 
-// Show the sequence's current frame and flips on the panel, then advance it.
-static inline void SelectionMenu_StepPanel(struct SceneInputPanelDrawable *s,
-                                           struct DisplaySequenceState *st)
-{
-    const u16 *entry = st->commands + st->index;
-    s->frame = *entry >> 6;
-    {
-        union DisplaySequenceControl control;
-        u32 bit, first;
-        control.raw = st->flags;
-        bit = 1;
-        first = (u8)(control.raw & bit);
-        if (first != (((*entry & 0x30) >> 4) & bit))
-            s->flags |= 4;
-        else
-            s->flags &= ~4;
-    }
-    {
-        union DisplaySequenceControl control;
-        u32 bit, first;
-        control.raw = st->flags;
-        bit = 2;
-        first = (u8)(control.raw & bit);
-        if (first != (((*entry & 0x30) >> 4) & bit))
-            s->flags |= 8;
-        else
-            s->flags &= ~8;
-    }
-    if (++st->elapsed >= st->duration) {
-        DisplaySequence_SelectNext(st);
-        entry = st->commands + st->index;
-        DisplaySequence_UpdateWeight(st, entry);
-        if (!st->duration)
-            st->duration = 1;
-    }
-}
-
 void SelectionMenu_InitPanel(struct SelectionMenu *m)
 {
     struct DisplaySequenceState a;
@@ -299,11 +262,11 @@ void SelectionMenu_InitPanel(struct SelectionMenu *m)
     AnimSprite_InitLinked(&m->panels[0], &m->panelResource, 0xB4, 0x10, 0, 0, 0x3C, &position);
     AnimSprite_InitLinked(&m->panels[1], &m->panelResource, 0xB5, 0x10, 0, 0, 0x3C, &position);
     res = ScriptProc_Start(0x922E, 0x4BBF);
-    AnimData_Load(m->panel.graphics, 0x593A);
-    AnimData_SelectPaletteBank(m->panel.graphics, 0x1F7);
-    Sprite_Init(&m->panel, m->panel.graphics, 0x30);
+    AnimData_Load(m->panelGraphics, 0x593A);
+    AnimData_SelectPaletteBank(m->panelGraphics, 0x1F7);
+    Sprite_Init(&m->panel, m->panelGraphics, 0x30);
     Anim_RestartSequence(&a, res, 6, 0, 0);
-    SelectionMenu_StepPanel(&m->panel, &a);
+    DisplaySequence_StepSprite(&m->panel, &a);
     m->panel.priority = 0;
     m->panel.position.x = 8;
     m->panel.position.y = 0x50;

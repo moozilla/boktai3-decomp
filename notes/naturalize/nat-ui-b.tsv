@@ -628,3 +628,4 @@ src/ui/town/storage/Storage_UpdateModeSelection.c	Storage_UpdateModeSelection	na
 src/ui/town/storage/Storage_BeginModeSelection.c	Storage_BeginModeSelection	natural	natural	0	
 src/ui/town/storage/Storage_UpdateBrowse.c	Storage_UpdateBrowse	natural	natural	0	
 src/ui/town/storage/Storage_Create.c	Storage_Create	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_InitPanel	contrived	natural	1	
