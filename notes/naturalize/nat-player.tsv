@@ -729,3 +729,4 @@ src/player/state/Player_RequestTimedReset.c	Player_RequestTimedReset	natural	nat
 src/player/state/Player_TryStartStun.c	Player_TryStartStun	minor	natural	4	-
 src/player/state/sub_0815A104.c	sub_0815A104	minor	natural	1	-
 src/player/state/Player_StartForcedStun.c	Player_StartForcedStun	minor	natural	1	-
+src/player/state/Player_AdvanceTetherPhase.c	Player_AdvanceTetherPhase	minor	natural	1	-

@@ -1,4 +1,3 @@
-#define Player_SetTetherPhase Player_SetActionPhase
 #include "global.h"
 #include "player/player.h"
 void Player_SetActionPhase(struct Player *, u8);
