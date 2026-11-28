@@ -1974,40 +1974,26 @@ void Nidhoggr_UpdateHorizontalSway(struct Nidhoggr *p)
 void Nidhoggr_UpdateWideSway(struct Nidhoggr *t)
 {
     s32 x, z;
-    {
-        s32 *pos = &t->swayX;
-        s32 *vel = &t->swayXVelocity;
-        s32 v = *pos + *vel;
-        *pos = v;
-        if (*vel < 0) {
-            if (v < -0x8000) {
-                *pos = -0x8000;
-                *vel = 0x88;
-            }
-        } else if (v > 0x8000) {
-            *pos = 0x8000;
-            *vel = -0x88;
+    t->swayX += t->swayXVelocity;
+    if (t->swayXVelocity < 0) {
+        if (t->swayX < -0x8000) {
+            t->swayX = -0x8000;
+            t->swayXVelocity = 0x88;
         }
+    } else if (t->swayX > 0x8000) {
+        t->swayX = 0x8000;
+        t->swayXVelocity = -0x88;
     }
-    {
-        s32 *pos = &t->posOffsetZ;
-        s32 *vel = &t->posOffsetZVelocity;
-        s32 v = *pos + *vel;
-        *pos = v;
-        if (*vel < 0) {
-            if (v < -0x5000)
-                *vel = 0x400;
-        } else if (v > 0x5000)
-            *vel = -0x400;
-    }
+    t->posOffsetZ += t->posOffsetZVelocity;
+    if (t->posOffsetZVelocity < 0) {
+        if (t->posOffsetZ < -0x5000)
+            t->posOffsetZVelocity = 0x400;
+    } else if (t->posOffsetZ > 0x5000)
+        t->posOffsetZVelocity = -0x400;
     x = t->posOffsetX + t->swayX;
     z = t->posOffsetZ;
-    {
-        s16 v = (x >> 8) + *(u16 *)&t->basePos.x;
-        t->pos.x = v;
-        v = (z >> 8) + *(u16 *)&t->basePos.z;
-        t->pos.z = v;
-    }
+    t->pos.x = (x >> 8) + t->basePos.x;
+    t->pos.z = (z >> 8) + t->basePos.z;
 }
 
 extern const struct SceneVec gUnk_0824F598, gUnk_0824F5A8, gUnk_0824F5B0, gUnk_0824F5B8;
