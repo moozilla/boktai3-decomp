@@ -7837,3 +7837,75 @@ src/player/effects/orbit_effect.c	PlayerOrbitEffect_UpdateIntro	natural			61a90c
 src/player/effects/orbit_effect.c	PlayerOrbitEffect_UpdateParticle	natural			ffbfcf29d654	98f22bff27
 src/player/effects/orbit_effect.c	PlayerOrbitEffect_UpdateParticles	contrived	cast-noise,pointer-temp	`motion = (struct PlayerOrbitParticleMotion *)((u8 *)motion + sizeof(*particle));` advances a second pointer by cast alongside `particle++` and `index`.	a3439ab7e90e	98f22bff27
 src/player/effects/orbit_effect.c	PlayerOrbitEffect_UpdateStatTransfer	contrived	decl-order,pointer-temp	Repeated bare blocks `{ struct CameraPosition *origin = &gCamera.position; s32 offset = effect->phaseFrame << 5; offset -= 768; ... }` split one expression into temporaries.	67780023fd0d	98f22bff27
+src/player/effects/particle_cloud/PlayerParticleCloud_Create.c	PlayerParticleCloud_Create	natural			aa7b617fe4fe	98f22bff27
+src/player/effects/particle_cloud/PlayerParticleCloud_Destroy.c	PlayerParticleCloud_Destroy	natural			9adedbc2501e	98f22bff27
+src/player/effects/particle_cloud/PlayerParticleCloud_InitModule.c	PlayerParticleCloud_InitModule	natural			bd4c209b777a	98f22bff27
+src/player/effects/particle_cloud/PlayerParticleCloud_Initialize.c	PlayerParticleCloud_Initialize	contrived	union-or-alias,value-reuse,decl-order,magic-numbers	Uses a union view `position.packed.y += 32;`, re-fetches `table = gRandomTable;` at the loop end where it is dead, and copies `sheetData = p->sheet;` only to pass it on.	18feacd154b3	98f22bff27
+src/player/effects/particle_cloud/PlayerParticleCloud_RequestStop.c	PlayerParticleCloud_RequestStop	natural			4fb85e6dd2bd	98f22bff27
+src/player/effects/particle_cloud/PlayerParticleCloud_ScatterAnchors.c	PlayerParticleCloud_ScatterAnchors	contrived	parked-constant,pointer-temp,cast-noise,decl-order	Parks `mask = 1023;` and `bias = -512;` in locals, uses `indexPtr = &gRandomIndex;`, and does `sampleIndex += (u32)table; sample = (const u16 *)sampleIndex;` pointer arithmetic through u32.	b6810771f453	98f22bff27
+src/player/effects/particle_cloud/SabataFrost_InitModule.c	SabataFrost_InitModule	natural			cf6112feed3e	98f22bff27
+src/player/effects/particle_cloud/SabataFrost_ShutdownModule.c	SabataFrost_ShutdownModule	natural			3700b50fa585	98f22bff27
+src/player/effects/particle_cloud/sub_081D31EC.c	sub_081D31EC	minor	parked-constant,control-flow,magic-numbers	Parks `u32 mask = 0x80;` for `player->statusFlags & mask` and repeats the whole anchor-offset block in case 2 and case 3.	36d460661efe	98f22bff27
+src/player/effects/particle_cloud/sub_081D36A4.c	sub_081D36A4	natural			81774a0b1538	98f22bff27
+src/player/effects/particle_cloud/sub_081D36D4.c	sub_081D36D4	natural			c955acb7ed3c	98f22bff27
+src/player/effects/particle_cloud/sub_081D3704.c	sub_081D3704	contrived	control-flow	Contains an empty loop `for (i = 0; i < 40; i++) ;` that does nothing.	2083be1e85e3	98f22bff27
+src/player/effects/recoil_puffs/RecoilPuffPool_ClearInstance.c	RecoilPuffPool_ClearInstance	natural			ab20171b3d91	98f22bff27
+src/player/effects/recoil_puffs/RecoilPuffPool_DestroyTask.c	RecoilPuffPool_DestroyTask	natural			372bfd2c45b9	98f22bff27
+src/player/effects/recoil_puffs/RecoilPuffPool_GetOrCreate.c	RecoilPuffPool_GetOrCreate	minor	cast-noise	Returns `(struct RecoilPuffPool *)gRisingSpritePool` and casts callbacks to `void (*)(void)` because the global is typed as u32 here.	37b58754d4ed	98f22bff27
+src/player/effects/recoil_puffs/RecoilPuffPool_Init.c	RecoilPuffPool_Init	minor	cast-noise	Stores the pool with `gRisingSpritePool = (u32)s;` casting a pointer to an integer.	f3ab2798296d	98f22bff27
+src/player/effects/recoil_puffs/RecoilPuffPool_UpdateTask.c	RecoilPuffPool_UpdateTask	natural			e0635bf54463	98f22bff27
+src/player/effects/recoil_puffs/RecoilPuff_Spawn.c	RecoilPuff_Spawn	natural			458990be27ef	98f22bff27
+src/player/effects/recoil_puffs/RecoilPuff_Update.c	RecoilPuff_Update	natural			a8555447317f	98f22bff27
+src/player/effects/recoil_puffs/sub_08237280.c	sub_08237280	natural			95b16f23697d	98f22bff27
+src/player/effects/spiral_trail/ActorAttachment_Create.c	ActorAttachment_Create	natural			aa80e559b42d	98f22bff27
+src/player/effects/spiral_trail/ActorAttachment_Initialize.c	ActorAttachment_Initialize	minor	cast-noise	Passes `(const struct ContactPosition *)&p->parent->position` through a cast to reach a differently typed position.	ea97f6438156	98f22bff27
+src/player/effects/spiral_trail/AttachmentSprite_Setup.c	AttachmentSprite_Setup	minor	parked-constant,cast-noise	Parks `fill = 0x3DEF;` in a local and switches on `u16 kind` with `(u8)kind == 0` casts.	cb976c491d43	98f22bff27
+src/player/effects/spiral_trail/RadialBurstEffect_BlendPaletteTowardWhite.c	RadialBurstEffect_BlendPaletteTowardWhite	minor	parked-constant,cast-noise	Parks `u32 mask = 31;` and extracts channels with `((color << 16) >> 21) & mask`.	f597ab67e9d4	98f22bff27
+src/player/effects/spiral_trail/SpiralTrail_AdvanceFrame.c	SpiralTrail_AdvanceFrame	natural	magic-numbers		9fe13e1641cf	98f22bff27
+src/player/effects/spiral_trail/SpiralTrail_CreateWithParticles.c	SpiralTrail_CreateWithParticles	natural			cd752b794d7a	98f22bff27
+src/player/effects/spiral_trail/SpiralTrail_Destroy.c	SpiralTrail_Destroy	natural			367d8ee9a9bb	98f22bff27
+src/player/effects/spiral_trail/SpiralTrail_EmitOrbitParticle.c	SpiralTrail_EmitOrbitParticle	contrived	pointer-temp,decl-order,naming	Aliases the same particle with `sprite = p;`, caches `seed = &gRandomIndex;` with a u16 `index`, and mixes `owner->emitter.graphics` with the `emitter` local.	c7b67130be9e	98f22bff27
+src/player/effects/spiral_trail/SpiralTrail_RemoveParticles.c	SpiralTrail_RemoveParticles	natural			a0b299b24478	98f22bff27
+src/player/effects/spiral_trail/SpiralTrail_RemoveSprite.c	SpiralTrail_RemoveSprite	natural			0b133715bfe0	98f22bff27
+src/player/effects/spiral_trail/SpiralTrail_RewindFrame.c	SpiralTrail_RewindFrame	natural	magic-numbers		7e6a83e91c49	98f22bff27
+src/player/effects/spiral_trail/SpiralTrail_Update.c	SpiralTrail_Update	natural			87beb09f0215	98f22bff27
+src/player/effects/spiral_trail/SpiralTrail_UpdateOrbitParticle.c	SpiralTrail_UpdateOrbitParticle	natural	magic-numbers		0cac652497cb	98f22bff27
+src/player/effects/spiral_trail/SpiralTrail_UpdateSlots.c	SpiralTrail_UpdateSlots	natural			509a576e09f6	98f22bff27
+src/player/effects/spiral_trail/moving_glyph.c	MovingGlyph_Create	natural			3a37f0a2e5bd	98f22bff27
+src/player/effects/spiral_trail/moving_glyph.c	MovingGlyph_CreateFromScript	natural			eb3c304f673d	98f22bff27
+src/player/effects/spiral_trail/moving_glyph.c	MovingGlyph_DestroyTask	natural			2c359490ac53	98f22bff27
+src/player/effects/spiral_trail/moving_glyph.c	MovingGlyph_InitializeFromScript	natural			cff201931661	98f22bff27
+src/player/effects/spiral_trail/moving_glyph.c	MovingGlyph_SetState	natural			8d8c911de058	98f22bff27
+src/player/effects/spiral_trail/moving_glyph.c	MovingGlyph_UpdateFlash	contrived	control-flow,magic-numbers	The helper `Flip` writes `flip = 8; if (kind > 4) { flip = 4; if (kind <= 5) flip = 0xC; }` with overwritten assignments, plus a nested `(p->angle >> 1) & 1 ? 2 : 0` (unsure, chose harsher).	143df4d16cd4	98f22bff27
+src/player/effects/spiral_trail/moving_glyph.c	MovingGlyph_UpdateTask	natural			609cb9c0389a	98f22bff27
+src/player/effects/spiral_trail/moving_glyph.c	MovingSprite_Initialize	minor	decl-order	Copies `frame = p->id; sprite->frame = frame;` through a temporary for no reason.	d58d95ed21f2	98f22bff27
+src/player/effects/spiral_trail/moving_glyph.c	MovingSprite_UpdateDelay	natural			92044b5abddf	98f22bff27
+src/player/effects/spiral_trail/moving_glyph.c	MovingSprite_UpdateMotion	natural			f254ad9313b9	98f22bff27
+src/player/effects/spiral_trail/sub_08236DC4.c	sub_08236DC4	natural			f371ec6f86dd	98f22bff27
+src/player/effects/spiral_trail/sub_08236F48.c	sub_08236F48	minor	cast-noise	Casts `*(const struct ContactPosition *)&p->parent->position` to copy the parent position.	a8f99a19598e	98f22bff27
+src/player/gun/Player_ConfigureActionSelectionDisplay.c	Player_ConfigureActionSelectionDisplay	contrived	control-flow,magic-numbers,value-reuse	Discards the result of `Player_GetSpecialAttackDescriptor(...)`, tests `if (!p)` after already dereferencing p, and branches on `statBOverrideEnabled` twice with repeated `SetVariant` calls.	8acdeb7e217a	98f22bff27
+src/player/gun/Player_IsStatBBelow.c	Player_IsStatBBelow	minor	control-flow	Has the duplicated branch `else if (... == 7) value = gGameState->unk77C; else value = p->currentStatB;` that repeats the first arm.	33d560895efc	98f22bff27
+src/player/gun/Player_OnChargedAttackExit.c	Player_OnChargedAttackExit	natural			384cc7f294a5	98f22bff27
+src/player/gun/Player_ReleaseActionEffectOnExit.c	Player_ReleaseActionEffectOnExit	natural			a03bfd1ddfa7	98f22bff27
+src/player/gun/Player_SpawnSelectedAttackProjectile.c	Player_SpawnSelectedAttackProjectile	contrived	control-flow,magic-numbers	Tests `!p->statModifierContext.statBOverrideEnabled && p &&` after dereferencing p, repeats the same bonus-flag condition twice, and has a `case 0: default:` switch ladder for sizes.	6d4736206d39	98f22bff27
+src/player/gun/Player_StopActionSongOnExit.c	Player_StopActionSongOnExit	natural			0b8031dac90c	98f22bff27
+src/player/gun/Player_SubtractStatB.c	Player_SubtractStatB	minor	control-flow	Repeats `else if (... == 7) ... else p->currentStatB = value;` where both non-override arms do the same thing.	f56452b823d9	98f22bff27
+src/player/gun/Player_UpdateAttachedAttackCharge.c	Player_UpdateAttachedAttackCharge	contrived	control-flow,magic-numbers	Case 1 sets `Player_SetActionPhase(p, 4)` or `2` and then tests the same `p && Player_ReadStatusBits(...)` again to overwrite the phase, and `FireCharge`/`FaceCharge` helpers duplicate inline code elsewhere.	5b549d301702	98f22bff27
+src/player/gun/Player_UpdateAttachedChargeTiers.c	Player_UpdateAttachedChargeTiers	minor	magic-numbers	Bare animation ids and sound ids like `ActorVariant_GetTableValue(p->actionMode, 0x23)` and `Sound_PlaySong(0x1F8)` throughout a long phase machine.	8222be40ad2f	98f22bff27
+src/player/gun/Player_UpdateAttachedEntryPosition.c	Player_UpdateAttachedEntryPosition	natural			79bd3c87ba16	98f22bff27
+src/player/gun/Player_UpdateSelectedAttackCharge.c	Player_UpdateSelectedAttackCharge	minor	magic-numbers,control-flow	Case 1 chains `if (...) { Player_SetActionPhase(p, 5); break; }` several times in a row and uses bare ids like `Sound_PlaySong(0x1F9)`.	d46d8d8bfb6b	98f22bff27
+src/player/gun/Player_UpdateSustainedSpinAttack.c	Player_UpdateSustainedSpinAttack	contrived	cast-noise,magic-numbers,value-reuse	Calls `Player_GetSpecialAttackDescriptor(p->statModifierContext.actionKind);` and discards the result, then calls it again for `[2]`, and copies position via `*(struct ContactPosition *)&p->position`.	7a2242ffcdb1	98f22bff27
+src/player/interaction/Player_CalculateMovementSpeed.c	Player_CalculateMovementSpeed	minor	control-flow,odd-helper	Calls `p && IsFixedSpeed(p)` with a null test before dereferencing p later, and `IsFixedSpeed` builds `u8 fixed = 0; if (...) fixed = 1;`.	3691cc38c66c	98f22bff27
+src/player/interaction/Player_CanRecoverResourceWhileFlagged.c	Player_CanRecoverResourceWhileFlagged	natural			20669aeb2117	98f22bff27
+src/player/interaction/Player_CanRecoverResourceWhileUnflagged.c	Player_CanRecoverResourceWhileUnflagged	natural			00f8ccfc8fd1	98f22bff27
+src/player/interaction/Player_ConstrainTetherTarget.c	Player_ConstrainTetherTarget	contrived	cast-noise,union-or-alias,control-flow	Uses a bitfield `struct PackedVec candidate` cast back with `(struct SceneVec *)&candidate`, and repeats `if (!TetherActor_GetStatusFlags()) candidate.y = heightAt(...)` in both branches.	ebe2486d6faa	98f22bff27
+src/player/interaction/Player_InvokeStoredCallback.c	Player_InvokeStoredCallback	natural			da18457508d2	98f22bff27
+src/player/interaction/Player_SetActionOrigin.c	Player_SetActionOrigin	natural			fa742a99ee37	98f22bff27
+src/player/interaction/Player_TestTetherTarget.c	Player_TestTetherTarget	minor	cast-noise,control-flow	Computes `properties(candidate)` twice and reads flags via `*(u16 *)(p + 2)` with a local `struct Map`.	55754cf36f79	98f22bff27
+src/player/interaction/Player_UpdateFlaggedResourceRecovery.c	Player_UpdateFlaggedResourceRecovery	natural	magic-numbers		cb36eb511f50	98f22bff27
+src/player/interaction/Player_UpdateHeldEnergyBurst.c	Player_UpdateHeldEnergyBurst	natural	magic-numbers		b92ad7c37035	98f22bff27
+src/player/interaction/Player_UpdateHeldInteraction.c	Player_UpdateHeldInteraction	natural	magic-numbers		e9d56c54197a	98f22bff27
+src/player/interaction/Player_UpdateObjectPush.c	Player_UpdateObjectPush	contrived	cast-noise,union-or-alias,pointer-temp,control-flow,decl-order	Uses `v = *(struct PackedVec *)&p->position;`, scratch pointers `struct PackedVec *probe = &v;` in bare blocks, `s = angle;`, `(p != 0) && isTwo(p)` and `a.y += 0; a.z += 0;`.	770df5cd1cc7	98f22bff27
+src/player/interaction/Player_UpdateObjectPushRecovery.c	Player_UpdateObjectPushRecovery	minor	control-flow,odd-helper	Tests `if (p && IsTwo(p))` after dereferencing p, with `IsTwo` building a `u8 result = 0; if (...) result = 1;`.	92f950984e54	98f22bff27
+src/player/interaction/Player_UpdateTetherMovement.c	Player_UpdateTetherMovement	contrived	control-flow,odd-helper,cast-noise	Uses `goto animate;`, a `PlayerRef` wrapper struct via `FlagMovement(PlayerRef_FromPlayer(p))`, and `if (p && ...)` null tests after dereferences.	f374943d0731	98f22bff27
+src/player/interaction/Player_UpdateUnflaggedResourceRecovery.c	Player_UpdateUnflaggedResourceRecovery	natural	magic-numbers		d1eea848e6f4	98f22bff27
