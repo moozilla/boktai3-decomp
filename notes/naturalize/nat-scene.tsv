@@ -1041,3 +1041,4 @@ src/scene/camera/CameraTracking_UpdatePosition.c	CameraTracking_UpdatePosition	m
 src/scene/actor/reaction/SceneActorReaction_RestoreAfterTurns.c	SceneActorReaction_RestoreAfterTurns	minor	minor	0	second pass: reused data local, parked wrap/mask and flag halfword temp all change register allocation when removed
 src/scene/actor/behavior/SceneActorRoute_UpdateContactRecovery.c	SceneActorRoute_UpdateContactRecovery	minor	minor	15	second pass: remaining parked masks and helpers stay (load order)
 src/scene/actor/behavior/SceneActorRoute_UpdateWaitPhase.c	SceneActorRoute_UpdateWaitPhase	minor	minor	15	second pass: remaining parked masks and helpers stay (load order)
+src/scene/actor/behavior/SceneActorReaction_BeginContactResponse.c	SceneActorReaction_BeginContactResponse	contrived	minor	15	second pass: remaining parked masks and helpers stay (load order)

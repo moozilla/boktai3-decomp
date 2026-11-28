@@ -3,9 +3,9 @@
 #include "global.h"
 #include "scene/actor/scene_actor_reset.h"
 #include "scene/motion/scene_actor_chase_shared.h"
+#include "scene/motion/scene_actor_chase.h"
 
 void *SceneActorContacts_SelectForActor(void *, u32);
-void SceneActorControl_OnIdle(void);
 static inline u32 SceneActorReaction_ReadFlags(struct ChaseActor *a, u32 mask, u32 **out)
 {
     u32 *f = &a->base.behaviorFlags;
@@ -20,7 +20,6 @@ u8 SceneActorReaction_BeginContactResponse(struct ChaseActor *a)
     void *contact;
     u32 *flags;
     u32 result;
-    u8 byteZero;
     s32 reactionMask;
     if (SceneActorBehavior_MotionBits(0x1010, a))
         goto fail;
@@ -34,8 +33,8 @@ u8 SceneActorReaction_BeginContactResponse(struct ChaseActor *a)
         if (result)
             goto fail;
     }
-    if (((u8 *)a->group.contactNode)) {
-        u32 attachmentFlags = (((u8 *)a->group.contactNode))[5];
+    if (a->group.contactNode) {
+        u32 attachmentFlags = ((u8 *)a->group.contactNode)[5];
         if (attachmentFlags & 1)
             goto fail;
         {
@@ -58,18 +57,13 @@ success: {
     struct SceneActorRegistryControl *control = &group->common.control;
     SceneActorChase_AndWordFlags(flags, 0xFFFEBE3F);
     control->counter = 0;
-    byteZero = 0;
     control->field14 = 0;
     control->timer = 0;
 }
 
     group->contactNode = contact;
     SceneActorTerrain_InstallControl(a, SceneActorControl_OnIdle, 0x10);
-    SceneActorBehavior_WriteSelector(3, &a->base.state2A8);
-    a->base.phase2A9 = 1;
-    a->base.behavior2AA = byteZero;
-    a->base.counter2AC = 0;
-    a->base.field2B1 = 1;
+    SceneActorTerrain_EnterState(a, 3, 1, 0);
     SceneActorChase_AndWordFlags(flags, ~0x10);
     reactionMask = 0x800;
     a->base.reactionFlags |= reactionMask;
