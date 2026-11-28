@@ -424,3 +424,4 @@ src/link/serial/sub_082222BC.c	sub_082222BC	contrived	natural	3
 src/link/serial/PolarInterpolation_SetCurrentFromPoint.c	PolarInterpolation_SetCurrentFromPoint	contrived	natural	1	
 src/link/serial/Interp_Step.c	Interp_Step	contrived	natural	7	
 src/link/serial/Serial_ServiceInterrupt.c	Serial_ServiceInterrupt	contrived	contrived	4	SERIAL_QUEUE_TAIL do-while macro and one-element savedDepth array stay: both decide register allocation
+src/link/session/SelectionSlots_ClearValue.c	SelectionSlots_ClearValue	contrived	natural	7	

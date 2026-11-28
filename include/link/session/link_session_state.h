@@ -9,6 +9,11 @@ struct AreaEffectLinkResourceSlot {
     u16 element;
     u8 unknown24[0x1C];
 };
+/* View of the data block at AreaEffectLinkState::sessionData that reaches past it. */
+struct LinkSessionData {
+    u8 unknown0[0x84];
+    s8 playerKinds[5];
+};
 struct AreaEffectLinkState {
     u8 unknown0[0x18];
     s16 localPlayer;
