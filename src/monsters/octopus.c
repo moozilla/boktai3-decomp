@@ -792,12 +792,11 @@ void Octopus_UpdateStagger(struct ChaseActor *actor, s32 frame)
         SceneActorAnimation_SelectDirectionalFlags((void *)actor, 3);
         actor->base.restart = 0;
         {
-            u16 *d = &actor->base.colliderA.flags;
-            u32 flags = *d;
+            u32 flags = actor->base.colliderA.flags;
             u32 mask = 4;
             mask |= flags;
             mask &= 0xFFF7;
-            *d = mask;
+            actor->base.colliderA.flags = mask;
         }
         {
             u32 bit = 0x800;
