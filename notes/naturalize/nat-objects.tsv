@@ -551,3 +551,4 @@ src/objects/moving_platforms/MovingPlatform_TryCapturePlayer.c	MovingPlatform_Tr
 src/objects/moving_platforms/MovingPlatform_UpdateEntryTrigger.c	MovingPlatform_UpdateEntryTrigger	contrived	minor	3	difference helper: body position is addressed before the player vector; position casts
 src/objects/moving_platforms/MovingPlatform_ConstrainTether.c	MovingPlatform_ConstrainTether	contrived	minor	3	difference helper: argument order
 src/objects/moving_platforms/MovingPlatform_ClampTetherAtBarrier.c	MovingPlatform_ClampTetherAtBarrier	contrived	minor	8	difference helper; attributes local: loaded value is the ands result
+src/objects/moving_platforms/MovingPlatform_ClampTetherToPlatform.c	MovingPlatform_ClampTetherToPlatform	contrived	minor	8	difference and attribute helpers: loaded value is the ands result
