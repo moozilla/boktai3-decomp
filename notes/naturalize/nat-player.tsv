@@ -672,3 +672,4 @@ src/player/motions/Player_UpdateStatARestoreAction.c	Player_UpdateStatARestoreAc
 src/player/motions/Player_UpdateStatBEffectAction.c	Player_UpdateStatBEffectAction	natural	natural	0	-
 src/player/movement/Player_ClampPositionToStoredTerrainCell.c	Player_ClampPositionToStoredTerrainCell	minor	natural	2	-
 src/player/movement/Player_BeginTerrainRecovery.c	Player_BeginTerrainRecovery	minor	minor	8	mask local set to 3 before the and (README fact 33)
+src/player/movement/Player_ClampAlternateTerrainPosition.c	Player_ClampAlternateTerrainPosition	minor	natural	1	-
