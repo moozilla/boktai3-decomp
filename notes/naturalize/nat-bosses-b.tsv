@@ -616,3 +616,4 @@ src/bosses/vanargand/SpriteGroup_RemoveSlot.c	SpriteGroup_RemoveSlot	contrived	p
 src/bosses/vanargand/SpriteGroup_UpdateSlots.c	SpriteGroup_UpdateSlots	contrived	natural	2	
 src/bosses/vanargand/VanargandHead_DestroyEffectPool.c	VanargandHead_DestroyEffectPool	contrived	natural	2	
 src/bosses/vanargand/sub_081F25A4.c	sub_081F25A4	contrived	partial	6	local flags pointer and mask stay for the entry flag clear
+src/bosses/vanargand/SpriteGroup_UpdateExpiringSlot.c	SpriteGroup_UpdateExpiringSlot	contrived	partial	2	collider pointer and local mask stay for the entry flag set
