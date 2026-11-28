@@ -679,3 +679,4 @@ src/scene/camera/Camera_ConsumePendingMessage.c	Camera_ConsumePendingMessage	nat
 src/scene/camera/Camera_DispatchCommands.c	Camera_DispatchCommands	minor	minor	0	guarded do loop stays: for and while loops duplicate the count load differently
 src/scene/camera/Camera_RunCompletionScript.c	Camera_RunCompletionScript	natural	natural	0	
 src/scene/camera/Camera_NotifyMoveComplete.c	Camera_NotifyMoveComplete	minor	natural	1	
+src/scene/camera/Camera_ClearSwayCounter.c	Camera_ClearSwayCounter	contrived	natural	1	
