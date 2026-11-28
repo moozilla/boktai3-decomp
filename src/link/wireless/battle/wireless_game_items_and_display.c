@@ -405,18 +405,7 @@ void WirelessGameItems_UpdateBlinkingItem(struct WirelessGameItems *p, struct Wi
     if (q->entered)
         q->entered = 0;
     if (q->timer & 1) {
-        int choice;
-        void *draw;
-        q->sprite.value = q->count;
-        q->sprite.flags &= ~1;
-        draw = &q->drawing;
-        p = (void *)&p->resource;
-        if (index > 7)
-            choice = (index & 3) + 4;
-        else
-            choice = index & 3;
-        Anim_LoadKeyframe(draw, p, gUnk_0824DE7C[choice], 0);
-        q->drawing.flags &= ~1;
+        Item_LoadFrame(p, q, index);
     } else {
         q->sprite.flags |= 1;
         q->drawing.flags |= 1;

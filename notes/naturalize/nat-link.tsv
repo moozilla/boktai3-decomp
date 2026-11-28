@@ -560,3 +560,4 @@ src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameItem_SetR
 src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameItems_ApplyMotionWave	contrived	minor	5	table pointer between the two angle steps stays: load order
 src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameItems_UpdateHiddenItem	natural	natural	0	
 src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameItems_UpdateSteadyItem	contrived	minor	3	shake tick pointer stays: store order
+src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameItems_UpdateBlinkingItem	contrived	natural	1	
