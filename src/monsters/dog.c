@@ -2320,10 +2320,9 @@ void Dog_ChasePlayer(struct ChaseActor *actor)
             {
                 u32 chasing = 0x80;
                 if (actor->base.motionFlags & chasing) {
-                    u16 *time = &actor->group.common.gate.counter;
-                    *time += 0x12C;
-                    if (*time > actor->group.common.gate.duration)
-                        *time = actor->group.common.gate.duration;
+                    actor->group.common.gate.counter += 0x12C;
+                    if (actor->group.common.gate.counter > actor->group.common.gate.duration)
+                        actor->group.common.gate.counter = actor->group.common.gate.duration;
                 }
             }
             return;
