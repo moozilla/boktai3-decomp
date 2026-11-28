@@ -916,3 +916,4 @@ src/ui/pause/display/PauseMenu_RefreshFruitAndUnlockIcons.c	PauseMenu_RefreshFru
 src/ui/pause/display/SceneHud_ShowSelectionDescription.c	SceneHud_ShowSelectionDescription	contrived	natural	1	
 src/ui/pause/display/GameState_ToggleUnlockEquipSlot.c	GameState_ToggleUnlockEquipSlot	contrived	natural	1	
 src/ui/pause/inventory/PauseInventory_UpdateConsumableDiscardAnimation.c	PauseInventory_UpdateConsumableDiscardAnimation	contrived	natural	1	
+src/ui/pause/inventory/PauseInventory_UpdateConsumableSortConfirmation.c	PauseInventory_UpdateConsumableSortConfirmation	contrived	natural	1	
