@@ -417,3 +417,4 @@ src/link/serial/Serial_StopCommunication.c	Serial_StopCommunication	contrived	mi
 src/link/serial/SerialLink_InitMultiplayer.c	SerialLink_InitMultiplayer	natural	natural	0	
 src/link/serial/SerialLink_ResetMultiplayer.c	SerialLink_ResetMultiplayer	natural	natural	0	
 src/link/serial/SerialLink_StartTransferIfIdle.c	SerialLink_StartTransferIfIdle	contrived	minor	1	
+src/link/serial/Serial_ReceivePacket.c	Serial_ReceivePacket	contrived	contrived	3	pointer-plus-offset reads stay: array indexing reorders the address
