@@ -756,3 +756,4 @@ src/effects/projectiles/pursuing_actor.c	SwooshProjectile_RemoveTrailSprites	con
 src/effects/projectiles/pursuing_actor.c	PursuingActor_InitColliders	minor	natural	1	
 src/effects/projectiles/pursuing_actor.c	SlashEffect_UpdateColliders	minor	natural	1	
 src/effects/projectiles/pursuing_actor.c	TwinSpriteEffect_InitGraphics	minor	natural	1	
+src/effects/projectiles/pursuing_actor.c	SwooshProjectile_OnPrimaryColliderContact	contrived	natural	1	
