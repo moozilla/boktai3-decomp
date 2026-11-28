@@ -295,3 +295,4 @@ src/bosses/hresvelgr/Hresvelgr_UpdateAdjacentBurstPhase.c	Hresvelgr_UpdateAdjace
 src/bosses/hresvelgr/Hresvelgr_UpdateRandomBurstPhase.c	Hresvelgr_UpdateRandomBurstPhase	contrived	minor	8	actor alias, side block and elapsed temporary stay: removing any changes register allocation
 src/bosses/hresvelgr/Hresvelgr_UpdateAdjacentRandomBurstPhase.c	Hresvelgr_UpdateAdjacentRandomBurstPhase	contrived	minor	11	actor alias, side block, elapsed and -128 step stay: constant folds change the multiply
 src/bosses/hresvelgr/Hresvelgr_UpdateRandomVolleyPhase.c	Hresvelgr_UpdateRandomVolleyPhase	minor	natural	3	
+src/bosses/hresvelgr/Hresvelgr_UpdateAlternatingVolley.c	Hresvelgr_UpdateAlternatingVolley	contrived	minor	12	actor alias, local random helper with table union, and address-arithmetic offset helper stay
