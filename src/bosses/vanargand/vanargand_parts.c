@@ -420,7 +420,6 @@ void Vanargand_UpdatePartOffsetStrike(struct VanargandAttackPair *boss, struct P
     switch (p->actionCounters[0]) {
         case 0: {
             struct ContactPosition delta;
-            void *motion;
             Vanargand_SetFlags(p, 8);
             entering = p->actionEntered;
             enter = &p->actionEntered;
@@ -428,12 +427,10 @@ void Vanargand_UpdatePartOffsetStrike(struct VanargandAttackPair *boss, struct P
                 *enter = 0;
                 Vanargand_MakeVector(&delta, (Vanargand_AimAngle(p) + 128) & 255, 128);
                 Vanargand_AddVectorReversedValue(&delta, &p->offset, &delta);
-                motion = &p->motion;
-                MotionTrack_Initialize(motion, &p->offset, &delta, 0, 1);
+                MotionTrack_Initialize(&p->motion, &p->offset, &delta, 0, 1);
                 {
                     void *data = boss->effectResource;
-                    struct DisplaySequenceState *seq = &p->graphics.sequence;
-                    Anim_SetSequence(seq, data, 7, (u8)p->mode, 4);
+                    Anim_SetSequence(&p->graphics.sequence, data, 7, (u8)p->mode, 4);
                     Vanargand_StepSequence(p);
                 }
             }
@@ -476,8 +473,7 @@ void Vanargand_UpdatePartOffsetStrike(struct VanargandAttackPair *boss, struct P
                 Vanargand_EmitPartTrail(p);
             if (Vanargand_MotionEnded(p)) {
                 Sound_PlaySong(0x3d9);
-                ImpactBurst_EmitBurst(&p->sprite.position, (s16)p->fieldB0, 0, 64, 4, 4, 4,
-                                            4);
+                ImpactBurst_EmitBurst(&p->sprite.position, (s16)p->fieldB0, 0, 64, 4, 4, 4, 4);
                 Vanargand_SetState(p, 3);
                 *enter = 1;
             }
