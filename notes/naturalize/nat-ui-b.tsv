@@ -653,3 +653,8 @@ src/ui/widgets/selection_menu.c	SelectionMenu_StepCursors	contrived	natural	1
 src/ui/widgets/selection_menu.c	SelectionMenu_RemovePanel	natural	natural	0	
 src/ui/widgets/selection_menu.c	SelectionMenu_RemoveCursors	contrived	natural	1	
 src/ui/widgets/selection_menu.c	SelectionMenu_RemoveMarkerAnim	contrived	natural	1	
+src/ui/widgets/selection_menu.c	SelectionMenu_RemoveHighlight	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_InitIconGrid	minor	minor	3	heading pointer local: &p->heading in the call reorders the address computation
+src/ui/widgets/selection_menu.c	SelectionMenu_PopulateActors	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_PopulateItems	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_RemoveIconGrid	contrived	natural	1	

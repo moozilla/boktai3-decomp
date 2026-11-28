@@ -458,13 +458,9 @@ void SelectionMenu_PopulateItems(struct SelectionMenu *p)
 
 void SelectionMenu_RemoveIconGrid(struct SelectionMenu *p)
 {
-    struct AnimSprite *e = p->icons;
-    s32 i = 0x12;
-    do {
-        Anim_Remove(e);
-        e++;
-        i--;
-    } while (i >= 0);
+    s32 i;
+    for (i = 0; i < 19; i++)
+        Anim_Remove(&p->icons[i]);
     Anim_Remove(&p->heading);
 }
 
