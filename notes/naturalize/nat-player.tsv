@@ -756,3 +756,4 @@ src/player/stats/Player_GetAttachmentId.c	Player_GetAttachmentId	contrived	natur
 src/player/stats/Player_AddAttachmentFlags.c	Player_AddAttachmentFlags	natural	natural	0	-
 src/player/stats/Player_ClearAttachmentFlags.c	Player_ClearAttachmentFlags	natural	natural	0	-
 src/player/stats/Player_SetPendingObject.c	Player_SetPendingObject	contrived	natural	1	-
+src/player/stats/Player_IsActiveInLocomotionState.c	Player_IsActiveInLocomotionState	contrived	natural	4	-
