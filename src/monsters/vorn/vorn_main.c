@@ -1434,16 +1434,14 @@ void Vorn_SelectRouteAwayFromTarget(struct ChaseActor *actor)
     struct SceneActorChaseGroup *group = &actor->group;
     struct SceneActorRouteCursor *route = (void *)&actor->group.homeRoute;
     u8 selected = 0;
-    struct SceneActorChaseTarget *t;
     struct ContactPosition dir;
     struct ContactPosition delta;
     u8 angle;
     struct SceneActorRoutePoint *entry;
     s32 i;
     u8 found;
-    t = actor->base.tracking.target;
-    angle = Math_Atan2(t->position.x - actor->base.body.position.x,
-                       t->position.z - actor->base.body.position.z);
+    angle = Math_Atan2(actor->base.tracking.target->position.x - actor->base.body.position.x,
+                       actor->base.tracking.target->position.z - actor->base.body.position.z);
     dir.x = (gUnk_086149C4[(angle + 64) & 255] * 10) >> 12;
     dir.z = (gUnk_086149C4[angle] * 10) >> 12;
     entry = (void *)Path_GetPointData((void *)route->definition);
