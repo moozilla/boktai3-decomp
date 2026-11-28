@@ -37,9 +37,7 @@ void SceneActorBehavior_ActivatePendingControl(struct RoomActor *actor)
     }
     clear = ~1;
     *flags &= clear;
-    {
-        control = (const void *)actor->pendingControl;
-    }
+    control = (const void *)actor->pendingControl;
     kind = actor->pendingControlKind;
     {
         u8 *field = &actor->field2B2;
