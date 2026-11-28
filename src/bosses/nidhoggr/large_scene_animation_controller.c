@@ -2232,30 +2232,19 @@ void Nidhoggr_ShufflePartOrder(struct Nidhoggr *p)
 {
     const u16 *tbl;
     s32 i;
-    u8 *q;
-    u8 *a;
     p->shuffleCursor = 0;
     tbl = gUnk_086141BC;
-    i = 8;
-    q = &p->shuffleOrder[8];
-    do {
-        *q = i;
-        q--;
-        i--;
-    } while (i >= 0);
-    i = 0;
-    do {
-        u8 t, *e;
+    for (i = 0; i < 9; i++)
+        p->shuffleOrder[i] = i;
+    for (i = 0; i < 9; i++) {
+        u8 t;
         s32 r;
         gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 0x3FF;
         r = sub_08249350(tbl[gEffectRandomTableIndex], 9);
-        a = p->shuffleOrder;
-        e = a + i;
-        t = *e;
-        *e = a[r];
-        a[r] = t;
-        i++;
-    } while (i <= 8);
+        t = p->shuffleOrder[i];
+        p->shuffleOrder[i] = p->shuffleOrder[r];
+        p->shuffleOrder[r] = t;
+    }
 }
 
 s32 Nidhoggr_GetNextShuffledPart(struct Nidhoggr *p)
