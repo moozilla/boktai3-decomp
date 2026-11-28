@@ -490,3 +490,4 @@ src/effects/particles/enemy_attacks/EnemyAttackParticle_UpdatePool.c	EnemyAttack
 src/effects/particles/enemy_attacks/EnemyAttackParticle_Emit.c	EnemyAttackParticle_Emit	contrived	minor	50	sprite pointer for the frame store; modes 4 and other keep identical branches
 src/effects/particles/enemy_attacks/EnemyAttackParticle_SetMotionParameters.c	EnemyAttackParticle_SetMotionParameters	contrived	natural	1	
 src/effects/particles/enemy_attacks/EnemyAttackParticle_SetGraphicsParameters.c	EnemyAttackParticle_SetGraphicsParameters	contrived	natural	1	
+src/effects/particles/enemy_attacks/EnemyAttackParticle_SetAnimationParameters.c	EnemyAttackParticle_SetAnimationParameters	contrived	natural	1	

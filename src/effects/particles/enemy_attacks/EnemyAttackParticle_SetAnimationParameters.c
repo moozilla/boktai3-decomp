@@ -1,14 +1,9 @@
-#include "global.h"
-struct S {
-    u8 a[7];
-    u8 b7;
-    u8 c[0x30 - 8];
-    u32 w30;
-    u32 w34;
-};
-void EnemyAttackParticle_SetAnimationParameters(struct S *p, u32 a, u32 b, u8 c)
+#include "effects/particles/enemy_particle.h"
+
+void EnemyAttackParticle_SetAnimationParameters(struct EnemyParticleParams *params, u32 script,
+                                                u32 sequence, u8 mode)
 {
-    p->w30 = a;
-    p->w34 = b;
-    p->b7 = c;
+    params->script = script;
+    params->sequence = sequence;
+    params->mode = mode;
 }
