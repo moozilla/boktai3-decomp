@@ -913,3 +913,4 @@ src/objects/solar_bomb/SolarBomb_SetState.c	SolarBomb_SetState	minor	natural	1	-
 src/objects/solar_bomb/sub_08233B78.c	sub_08233B78	contrived	minor	25	position and sine pointers: hoisted address order
 src/objects/solar_bomb/sub_08233CAC.c	sub_08233CAC	contrived	minor	12	position pointer for the height query
 src/objects/solar_bomb/MovingEffect_AdvanceLifetime.c	MovingEffect_AdvanceLifetime	contrived	natural	1	-
+src/objects/solar_bomb/SolarBomb_OnTaskUpdate.c	SolarBomb_OnTaskUpdate	contrived	natural	2	-
