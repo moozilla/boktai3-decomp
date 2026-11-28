@@ -749,12 +749,11 @@ void *WirelessGameItems_Create(int unused0, int unused1)
     void *p = Task_Create(11, 0xb5c);
     if (p) {
         Task_SetCallbacks(p, WirelessGameItems_Update, WirelessGameItems_Destroy);
-        if (WirelessGameItems_Init(p) >= 0)
-            goto ok;
-        Task_Kill(p);
-        return 0;
+        if (WirelessGameItems_Init(p) < 0) {
+            Task_Kill(p);
+            return 0;
+        }
     }
-ok:
     return p;
 }
 
