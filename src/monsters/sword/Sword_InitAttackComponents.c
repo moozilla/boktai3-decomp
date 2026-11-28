@@ -44,7 +44,7 @@ void Sword_InitAttackComponents(struct SwordTask *sword)
     else
         sword->count = 4;
     Anim_SetSequence(&sequence, (void *)ScriptProc_Start(0x922E, 0x3F72), 2,
-                     (u8)((sword->variant) << 2), 0);
+                     (u8)(sword->variant << 2), 0);
     /* Advance the same sequence once for each component. */
     for (i = 0; i < 4; i++) {
         struct SwordComponent *child = &sword->components[i];
