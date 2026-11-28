@@ -705,3 +705,20 @@ src/ui/pause/menu/pause_menu.c	PauseMenu_StartPaletteTransition	fudged	natural	2
 src/ui/pause/menu/pause_menu.c	PauseMenu_TickPaletteBlend	fudged	partial	48	channel mask local for the red extractions; ((u32)(c << 16) >> 21) shift pair for green and blue; destination pointer in the final copy
 src/ui/pause/menu/pause_menu.c	PauseMenu_BeginSpriteMotion	minor	natural	3	
 src/ui/pause/menu/pause_menu.c	PauseMenu_CloseTextWindows	fudged	natural	2	
+src/ui/pause/menu/pause_menu.c	PauseMenu_UpdateSpriteMotion	minor	minor	0	word test of both bend fields kept
+src/ui/pause/menu/pause_menu.c	PauseMenu_OpenPrompt	natural	natural	0	
+src/ui/pause/menu/pause_menu.c	PauseMenu_SetPromptIconPositions	natural	natural	0	
+src/ui/pause/menu/pause_menu.c	PauseMenu_GetPromptIconKeyframe	natural	natural	0	
+src/ui/pause/menu/pause_menu.c	PauseMenu_SetPairedIcons	natural	natural	0	
+src/ui/pause/menu/pause_menu.c	PauseMenu_HidePromptIcons	natural	natural	0	
+src/ui/pause/menu/pause_menu.c	PauseMenu_ShowPromptSprite	natural	natural	0	
+src/ui/pause/menu/pause_menu.c	PauseMenu_LoadCategoryIconFrame	natural	natural	0	
+src/ui/pause/menu/pause_menu.c	PauseMenu_LoadEquipmentIconFrame	natural	natural	0	
+src/ui/pause/menu/pause_menu.c	PauseMenu_LoadAttributeIconFrame	natural	natural	0	
+src/ui/pause/menu/pause_menu.c	PauseMenu_LoadStatusIconFrame	natural	natural	0	
+src/ui/pause/menu/pause_menu.c	PauseMenu_LoadEmptySlotFrame	natural	natural	0	
+src/ui/pause/menu/pause_menu.c	PauseMenu_LoadFixedIconKeyframe	natural	natural	0	
+src/ui/pause/menu/pause_menu.c	PauseMenu_LoadIndexedIconKeyframe	natural	natural	0	
+src/ui/pause/menu_display.c	MenuDisplay_SetPaletteOverrides	natural	natural	0	
+src/ui/pause/menu_display.c	MenuDisplay_UpdateHighlightPalette	natural	natural	0	
+src/ui/pause/menu_display.c	MenuDisplay_LoadAdjustedDigits	minor	natural	2	

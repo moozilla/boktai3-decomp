@@ -57,12 +57,12 @@ void MenuDisplay_LoadAdjustedDigits(s32 value, s32 adjustment, void *data, void 
     tens = Div(value, 10);
     value -= tens * 10;
     ones = value;
-    bank = 10;
-    if (adjustment <= 0) {
+    if (adjustment > 0)
+        bank = 10;
+    else if (adjustment < 0)
+        bank = 20;
+    else
         bank = 0;
-        if (adjustment < 0)
-            bank = 20;
-    }
     Anim_LoadKeyframe(hundredsAnim, data, (u16)(bank + hundreds), 1);
     Anim_LoadKeyframe(tensAnim, data, (u16)(bank + tens), 1);
     Anim_LoadKeyframe(onesAnim, data, (u16)(bank + ones), 1);
