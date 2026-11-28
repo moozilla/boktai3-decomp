@@ -729,9 +729,8 @@ void PileDriver_BeginArrivalRamp(void)
 
 void PileDriver_SetTransitionGate(void)
 {
-    struct PileDriver *panel = PILE_DRIVER_GLOBAL;
-    if (panel)
-        panel->gateC12 = 1;
+    if (gPileDriver)
+        gPileDriver->gateC12 = 1;
 }
 
 void PileDriver_ClearTransitionGate(void)
