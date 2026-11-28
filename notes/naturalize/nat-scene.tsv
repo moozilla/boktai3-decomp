@@ -763,3 +763,4 @@ src/scene/collision/collider.c	Collider_TestSegmentYAxis	natural	natural	0
 src/scene/collision/collider.c	Collider_TestSegmentZAxis	natural	natural	0	
 src/scene/collision/collider.c	Collider_TestSegmentBounds	natural	natural	0	
 src/scene/collision/collider.c	Collider_TestSegmentCollision	contrived	minor	2	segment bounds helper with a rewritten pointer and per-axis overlap helpers stay
+src/scene/collision/collider.c	PositionList_UpdateTranslatedCoordinates	contrived	minor	3	next-saving list walks stay: for loops reload the links differently
