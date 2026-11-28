@@ -542,42 +542,27 @@ u32 Navigation_FindContainingRegion(const struct ContactPosition *position)
     return 255;
 }
 
-struct Vec2 {
-    s32 x, y;
-};
-
-struct Probe {
-    u16 f0;
-    u16 f2;
-    u16 region;
-    u16 index;
-    s32 f8;
-    struct Vec2 pos0;
-    struct Vec2 pos1;
-    struct Vec2 pos2;
-};
-
 // Declared non-void without a return statement: r0 is left unset.
 
-u32 ProximityVolume_TranslateBounds(struct Probe *out, struct Vec2 *pos)
+u32 ProximityVolume_TranslateBounds(struct NavMeshRoute *route, struct ContactPosition *position)
 {
     struct NavMeshResource *resource = gTerrainMap->navigation;
     s32 i, j;
 
-    out->region = 0xff;
-    out->index = 0xff;
+    route->mesh = 0xff;
+    route->region = 0xff;
     for (i = 0; i < resource->count; i++) {
         struct NavMeshGraph *mesh = GetMesh(resource, i);
         struct NavMeshRegion *regions = (void *)((u8 *)mesh + mesh->regionOffset);
         for (j = 0; j < mesh->count; j++) {
-            if (NavMesh_IsPointInsideRegion(regions, (struct ContactPosition *)pos, j)) {
-                out->region = i;
-                out->index = j;
+            if (NavMesh_IsPointInsideRegion(regions, position, j)) {
+                route->mesh = i;
+                route->region = j;
             }
         }
     }
-    out->f0 = 0;
-    out->pos0 = *pos;
-    out->pos2 = *pos;
-    out->pos1 = *pos;
+    route->status = 0;
+    route->destination = *position;
+    route->waypoint = *position;
+    route->origin = *position;
 }
