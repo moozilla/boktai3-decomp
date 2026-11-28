@@ -58,19 +58,15 @@ u32 ShadowRegistry_OnUpdate(void)
 
 u32 ShadowRegistry_OnDestroy(struct ShadowRegistry *registry)
 {
-    struct ShadowRegistryEntry *entry = registry->head;
-    struct ShadowRegistryEntry *next;
-    while (entry != 0) {
+    struct ShadowRegistryEntry *entry, *next;
+    for (entry = registry->head; entry != 0; entry = next) {
         next = entry->next;
         Shadow_Destroy(&entry->shadow);
         ShadowRegistry_UnlinkEntry(registry, entry);
         Heap_Free(entry);
-        entry = next;
     }
-    {
-        registry->head = (void *)0;
-        gShadowRegistry = 0;
-    }
+    registry->head = 0;
+    gShadowRegistry = 0;
     return 0;
 }
 
