@@ -968,3 +968,4 @@ src/effects/scene/ground_effect.c	GroundEffect_InitializeManager	natural	natural
 src/effects/scene/ground_effect.c	GroundEffect_Link	minor	natural	1	
 src/effects/scene/scene_effect_schedule.c	SceneEffectSchedule_FindById	contrived	natural	1	
 src/effects/scene/scene_effect_schedule.c	SceneEffectSchedule_Tick	contrived	minor	1	stays: player status mask local, countdown loop over an entry pointer formed before the guards (register order)
+src/effects/scene/scene_effect_schedule.c	SceneEffectSchedule_AddFromScript	minor	natural	1	

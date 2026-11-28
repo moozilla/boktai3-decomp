@@ -122,10 +122,8 @@ void SceneEffectSchedule_AddFromScript(void)
 {
     struct SceneEffectScheduleEntry *entry;
     s32 time, delay;
-    {
-        if (Engine_PauseBits(0x400))
-            return;
-    }
+    if (Engine_PauseBits(0x400))
+        return;
     if (!gSceneEffectSchedule)
         return;
     entry = SceneEffectSchedule_Allocate(gSceneEffectSchedule);
