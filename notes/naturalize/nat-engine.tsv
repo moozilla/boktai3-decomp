@@ -1280,3 +1280,4 @@ src/effects/shadows/shadow_registry.c	ParticleManager_ClearTaskPtr	natural	natur
 src/effects/sprites/projected_display.c	ProjectedDisplay_UpdateEntries	minor	natural	1	
 src/effects/sprites/temporary_animation_pool.c	TemporaryAnimationPool_Update	minor	natural	1	
 src/effects/sprites/temporary_animation_pool.c	TemporaryAnimationPool_Destroy	minor	natural	1	
+src/effects/sprites/staged_effect.c	StagedEffect_BlendPalette	minor	natural	1	

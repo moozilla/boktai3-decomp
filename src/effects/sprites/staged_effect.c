@@ -33,8 +33,7 @@ void StagedEffect_BlendPalette(struct StagedEffect *effect, s32 first, s32 secon
     } else {
         out = effect->blendedPalette;
         inverse = 64 - blend;
-        i = 15;
-        do {
+        for (i = 0; i < 16; i++) {
             s32 redA = *a & 0x1F;
             s32 greenA = *a & 0x3E0;
             s32 blueA = *a & 0x7C00;
@@ -51,7 +50,7 @@ void StagedEffect_BlendPalette(struct StagedEffect *effect, s32 first, s32 secon
             a++;
             b++;
             out++;
-        } while (--i >= 0);
+        }
         effect->activePalette = effect->blendedPalette;
     }
 }
