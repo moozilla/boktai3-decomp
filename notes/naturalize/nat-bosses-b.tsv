@@ -555,3 +555,5 @@ src/bosses/vanargand/sub_081EEE30.c	sub_081EEE30	natural	natural	0
 src/bosses/vanargand/sub_081EEEBC.c	sub_081EEEBC	natural	natural	0	
 src/bosses/vanargand/VanargandHead_UpdateCoordinateAdvance.c	VanargandHead_UpdateCoordinateAdvance	contrived	natural	1	
 src/bosses/vanargand/SceneMover_InterpolateScreenX.c	SceneMover_InterpolateScreenX	contrived	partial	4	second actor pointer stays for the final duration compare; targetMode doubles as a signed duration here
+src/bosses/vanargand/sub_081EEEC0.c	sub_081EEEC0	natural	natural	0	
+src/bosses/vanargand/VanargandHead_UpdatePaletteDispersal.c	VanargandHead_UpdatePaletteDispersal	contrived	partial	4	left/right palette pointer locals stay (arguments load in another order); input/actor copies stay
