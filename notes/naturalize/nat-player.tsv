@@ -806,3 +806,4 @@ src/link/wireless/peer_panel.c	WirelessPeerPanel_SetNameFromPacket	contrived	nat
 src/link/wireless/peer_panel.c	WirelessPeerPanel_ClearName	contrived	natural	4	-
 src/link/wireless/peer_panel.c	WirelessPeerMenu_GetFirstConnectedPlayer	contrived	natural	1	-
 src/link/wireless/peer_panel.c	WirelessPeerPanel_Update	contrived	natural	1	-
+src/link/wireless/peer_panel.c	WirelessPeerMenu_UpdateCancelInput	minor	natural	1	-

@@ -144,8 +144,7 @@ void WirelessPeerMenu_UpdateCancelInput(struct WirelessPeerMenu *menu)
     if (menu->entered)
         menu->entered = 0;
     if (menu->timer > 15) {
-        int busy = Wireless_IsSessionActive();
-        if (busy) {
+        if (Wireless_IsSessionActive()) {
             if (gPadState[1] & 2) {
                 Wireless_RequestAdvanceConnection();
                 WirelessPeerMenu_SetState(menu, 7);
@@ -153,9 +152,7 @@ void WirelessPeerMenu_UpdateCancelInput(struct WirelessPeerMenu *menu)
         } else {
             if (gPadState[1] & 0x200) {
                 Wireless_RequestAdvanceConnection();
-                menu->state = 7;
-                menu->entered = 1;
-                menu->timer = busy;
+                WirelessPeerMenu_SetState(menu, 7);
             }
         }
     }
