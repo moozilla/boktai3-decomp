@@ -29,24 +29,21 @@ void Collider_ScheduleUpdates(void *unused, struct SpatialBucket *bucket, s32 bu
     do {
         delay = count - 1;
     } while (0);
-    if (link) {
-        do {
-            struct SpatialEntry *collider = link->entry;
-            if (SpatialEntry_TestFlags(collider, 1)) {
-                collider->flags |= 2;
-                collider->updateDelay = 0;
-            } else if (enabled >= quota) {
-                collider->flags |= 2;
-            } else if (collider->updateDelay > 0) {
-                collider->flags |= 2;
-                collider->updateDelay--;
-            } else {
-                collider->updateDelay = delay;
-                collider->flags &= ~2;
-                enabled++;
-            }
-            link = link->next;
-        } while (link);
+    for (; link; link = link->next) {
+        struct SpatialEntry *collider = link->entry;
+        if (SpatialEntry_TestFlags(collider, 1)) {
+            collider->flags |= 2;
+            collider->updateDelay = 0;
+        } else if (enabled >= quota) {
+            collider->flags |= 2;
+        } else if (collider->updateDelay > 0) {
+            collider->flags |= 2;
+            collider->updateDelay--;
+        } else {
+            collider->updateDelay = delay;
+            collider->flags &= ~2;
+            enabled++;
+        }
     }
 }
 
