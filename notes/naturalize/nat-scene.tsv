@@ -522,3 +522,4 @@ src/scene/actor/registry/SceneActorRegistry_RequestScriptState.c	SceneActorRegis
 src/scene/actor/registry/SceneActorRegistry_ResetCategoryControl.c	SceneActorRegistry_ResetCategoryControl	contrived	natural	4	-
 src/scene/actor/registry/SceneActorRegistry_DefeatActorsFromScript.c	SceneActorRegistry_DefeatActorsFromScript	contrived	contrived	35	parked zero/one/control constants, flag blocks and install block stay: literals and shared helpers change hoisted registers
 src/scene/actor/registry/SceneActorRegistry_ResetEligibleCategoryState.c	SceneActorRegistry_ResetEligibleCategoryState	contrived	contrived	18	goto availability helper and excluded/reject mask locals stay: plain predicate and literals change hoisted registers
+src/scene/actor/registry/sub_08070910.c	sub_08070910	contrived	contrived	12	goto availability helper, parked control constants and private reset helpers stay: shared helpers and plain |= change register order
