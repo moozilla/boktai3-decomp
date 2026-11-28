@@ -916,3 +916,4 @@ src/objects/solar_bomb/MovingEffect_AdvanceLifetime.c	MovingEffect_AdvanceLifeti
 src/objects/solar_bomb/SolarBomb_OnTaskUpdate.c	SolarBomb_OnTaskUpdate	contrived	natural	2	-
 src/objects/solar_bomb/SolarBomb_OnTaskDestroy.c	SolarBomb_OnTaskDestroy	contrived	natural	1	-
 src/objects/solar_bomb/SolarBomb_InitSprite.c	SolarBomb_InitSprite	contrived	natural	5	graphics and sprite pointer locals
+src/objects/solar_bomb/sub_08234138.c	sub_08234138	contrived	minor	20	random table union view and byte read of the first draw
