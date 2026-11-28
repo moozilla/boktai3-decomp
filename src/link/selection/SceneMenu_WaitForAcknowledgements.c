@@ -17,6 +17,7 @@ static inline u16 ReadInput(struct AreaEffectLinkState *p, s32 i)
 s32 SceneMenu_WaitForAcknowledgements(struct AreaEffectLinkState *p)
 {
     s32 completed, i, count;
+    u32 mask;
     if (LinkSession_ConsumeStateEntry(p)) {
         if (p->acknowledgeScript)
             Script_Call(p->acknowledgeScript, 0);
@@ -27,10 +28,16 @@ s32 SceneMenu_WaitForAcknowledgements(struct AreaEffectLinkState *p)
         return -1;
     }
     completed = 0;
-    for (i = 0, count = p->participantCount; i < count; i++) {
-        u16 v = ReadInput(p, i);
-        if (LinkSelection_IsReady(v, 0x3c00) && (v & 0x3F) == 1)
-            completed++;
+    i = 0;
+    count = p->participantCount;
+    if (completed < count) {
+        mask = 0x3C00;
+        do {
+            u16 v = ReadInput(p, i);
+            if (LinkSelection_IsReady(v, mask) && (v & 0x3F) == 1)
+                completed++;
+            i++;
+        } while (i < count);
     }
     if (completed == count)
         LinkSession_SetState(p, 0x19, LinkSession_WaitForReadyFlag);
