@@ -704,7 +704,6 @@ void Ghoul_SelectRetreatRoutePoint(struct ChaseActor *actor)
     struct SceneActorChaseGroup *group = &actor->group;
     struct SceneActorChaseRouteSelection *route = (void *)&actor->group.homeRoute;
     u8 selected = 0;
-    struct SceneActorChaseTarget *target;
     struct ContactPosition heading;
     struct ContactPosition offset;
     u8 angle;
@@ -713,9 +712,8 @@ void Ghoul_SelectRetreatRoutePoint(struct ChaseActor *actor)
     u8 found;
     u8 *cursor;
     void *mesh;
-    target = (void *)actor->base.tracking.target;
-    angle = Math_Atan2(target->position.x - actor->base.body.position.x,
-                       target->position.z - actor->base.body.position.z);
+    angle = Math_Atan2(actor->base.tracking.target->position.x - actor->base.body.position.x,
+                       actor->base.tracking.target->position.z - actor->base.body.position.z);
     heading.x = (gUnk_086149C4[(angle + 64) & 255] * 10) >> 12;
     heading.z = (gUnk_086149C4[angle] * 10) >> 12;
     entry = (u16 *)Path_GetPointData((void *)route->points);
@@ -750,7 +748,7 @@ void Ghoul_SelectRetreatRoutePoint(struct ChaseActor *actor)
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0);
         SceneActorChase_SetState(actor, 3, 0, 0);
     } else {
-        (group->destination)->pad = 1;
+        group->destination->pad = 1;
     }
 }
 
