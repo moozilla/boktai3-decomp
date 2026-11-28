@@ -323,42 +323,26 @@ s32 CutsceneSparkle_Initialize(struct SparkleEmitter *p, void *script)
 
 void CutsceneSparkle_ReconfigureFromScript(void)
 {
-    struct SparkleEmitter *p = (struct SparkleEmitter *)gSparkleEmitter;
+    struct SparkleEmitter *emitter = gSparkleEmitter;
     s32 speed;
-    s32 direction;
+    s32 angle;
     s32 palette;
 
-    if (p == 0)
+    if (emitter == 0)
         return;
-
-    if (Script_SeekToKeyword(0x70) != 0)
+    if (Script_SeekToKeyword('p'))
         speed = Script_GetValue();
     else
-        speed = p->speed;
-
-    if (Script_SeekToKeyword(0x64) != 0) {
-        u32 t = (u32)Script_GetValue();
-        direction = ((t << 29) + 0xA0000000) >> 24;
-    } else {
-        direction = p->angle;
-    }
-
-    if (Script_SeekToKeyword(0x63) != 0)
+        speed = emitter->speed;
+    if (Script_SeekToKeyword('d'))
+        angle = CutsceneSparkle_QuantizeDirection(Script_GetValue());
+    else
+        angle = emitter->angle;
+    if (Script_SeekToKeyword('c'))
         palette = Script_GetValue();
     else
-        palette = p->palette;
-
-    p->speed = speed;
-    p->angle = direction;
-    p->palette = palette;
-    if ((u32)palette <= 14)
-        AnimData_SelectPaletteBank(p->animation, (u32)palette + 0x255);
-    Sound_PlaySong(0x83);
-    {
-        void (*fn)(struct SparkleEmitter *) = CutsceneSparkle_UpdateEmitting;
-        p->update = fn;
-    }
-    p->timer = 0;
+        palette = emitter->palette;
+    CutsceneSparkle_Start(emitter, speed, angle, palette);
 }
 
 void CutsceneSparkle_StopEmitting(void)
