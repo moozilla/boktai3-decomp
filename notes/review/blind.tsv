@@ -9344,3 +9344,163 @@ src/system/clock/sun_clock.c	SunClock_SetSunset	minor	pointer-temp,magic-numbers
 src/system/clock/time_palette.c	TimePalette_GetSourceIndex	natural			4e4e5d650534	98f22bff27
 src/system/clock/time_palette.c	TimePalette_InitTransition	natural			5e353370dc8b	98f22bff27
 src/system/clock/time_palette.c	TimePalette_UpdateTransition	natural			01f9f3376dd9	98f22bff27
+src/system/game_state/Equipment_AssignUniqueSlot.c	Equipment_AssignUniqueSlot	minor	cast-noise	Index-first pointer arithmetic `*(i + gGameState->slots88) = -1;` where `gGameState->slots88[i]` would be written.	db5c9fe8931d	98f22bff27
+src/system/game_state/GameRecords_UpdateMinimum.c	GameRecords_UpdateMinimum	contrived	control-flow,decl-order,cast-noise	`goto update;` with a bare block for `state` and `record = (s32 *)(index * 4 + (u32)state + 0x7C8);` raw offset cast.	e61ae73533c9	98f22bff27
+src/system/game_state/GameState_AddEquipment.c	GameState_AddEquipment	minor	cast-noise	`*(i + gGameState->slots88) == -1` index-first form instead of `slots88[i]`.	543a65ec4671	98f22bff27
+src/system/game_state/GameState_AddEquipmentFromScript.c	GameState_AddEquipmentFromScript	natural			ac296c4261a2	98f22bff27
+src/system/game_state/GameState_AddListEntryFromScript.c	GameState_AddListEntryFromScript	natural			9879c885dafb	98f22bff27
+src/system/game_state/GameState_AddUnlock.c	GameState_AddUnlock	minor	cast-noise	`*(i + gGameState->table4C0) == 0` index-first form.	9094332baf86	98f22bff27
+src/system/game_state/GameState_AddUnlockFromScript.c	GameState_AddUnlockFromScript	natural			9252349668c4	98f22bff27
+src/system/game_state/GameState_ClearEquipmentSlot.c	GameState_ClearEquipmentSlot	minor	cast-noise	`*(i + gGameState->slots88) = -1;` index-first form.	54a3e11c8359	98f22bff27
+src/system/game_state/GameState_CountCollectedConsumableTypes.c	GameState_CountCollectedConsumableTypes	minor	magic-numbers	`i != 0x21 && i != 0x1a && i != 0x23 && i != 0x24` bare ids.	1ed88c746cea	98f22bff27
+src/system/game_state/GameState_EquipConsumableSlot.c	GameState_EquipConsumableSlot	contrived	cast-noise,magic-numbers	`*(GameState_GetConsumableDescriptor(*(slot + gGameState->table160))[0xc] + gGameState->party) = slot;` nested index-first expression with raw byte offset.	706037998e21	98f22bff27
+src/system/game_state/GameState_GetChallengeBestRank.c	GameState_GetChallengeBestRank	minor	cast-noise	`result = *(i + gGameState->unk800);` index-first form.	9b3e81a86114	98f22bff27
+src/system/game_state/GameState_GetChallengeBestScore.c	GameState_GetChallengeBestScore	minor	cast-noise	`result = *(i + gGameState->unk7C8);` index-first form.	bcb0fbffd01e	98f22bff27
+src/system/game_state/GameState_GetConsumableDescriptor.c	GameState_GetConsumableDescriptor	natural			a785977a6d0b	98f22bff27
+src/system/game_state/GameState_GetUnlockDescriptor.c	GameState_GetUnlockDescriptor	minor	cast-noise	`&gUnk_08E60F48[*(i + gGameState->table4C0)]` index-first form.	08c021ff6e6c	98f22bff27
+src/system/game_state/GameState_GetUnlockEntry.c	GameState_GetUnlockEntry	minor	cast-noise	`*(i + gGameState->table4C0) == 0` index-first form repeated twice.	36c6ec9754b7	98f22bff27
+src/system/game_state/GameState_HasEquipment.c	GameState_HasEquipment	natural			074f572f2f47	98f22bff27
+src/system/game_state/GameState_HasEquipmentFromScript.c	GameState_HasEquipmentFromScript	minor	control-flow	`if (Script_SeekToKeyword('m') != 0) return ...;` falls off the end without a return in the other path.	ed4489455bfb	98f22bff27
+src/system/game_state/GameState_HasEquippedConsumable.c	GameState_HasEquippedConsumable	minor	cast-noise	`Inventory_GetConsumableId(*(i + gGameState->party))` index-first form.	4e80e0ed6080	98f22bff27
+src/system/game_state/GameState_HasUnlockFromScript.c	GameState_HasUnlockFromScript	natural			e81bf16bba68	98f22bff27
+src/system/game_state/GameState_HasUnlockedInventoryEntry.c	GameState_HasUnlockedInventoryEntry	minor	cast-noise	`(&gGameState->inventory[8])[i] == value` address-of-element-8 indexing instead of a named array.	c36ac7b71e86	98f22bff27
+src/system/game_state/GameState_InsertUniqueListEntry.c	GameState_InsertUniqueListEntry	minor	cast-noise	`gGameState->unk828[i]` in one loop and `*(i + gGameState->unk828)` in the next.	3bc74693ab77	98f22bff27
+src/system/game_state/GameState_IsConsumableSlotEquipped.c	GameState_IsConsumableSlotEquipped	natural			84c3908aa470	98f22bff27
+src/system/game_state/GameState_MoveSlotEntry.c	GameState_MoveSlotEntry	minor	cast-noise	`(&gGameState->slots88[4])[i]` repeated three times as a second array.	8fd7c5dfbcb1	98f22bff27
+src/system/game_state/GameState_RecordChallengeRankFromScript.c	GameState_RecordChallengeRankFromScript	natural			08aec6205f3f	98f22bff27
+src/system/game_state/GameState_RecordChallengeScoreFromScript.c	GameState_RecordChallengeScoreFromScript	natural			07debfb7a7fc	98f22bff27
+src/system/game_state/GameState_ResetChallengeRecords.c	GameState_ResetChallengeRecords	minor	cast-noise	`*(i + gGameState->unk7C8) = -1;` index-first form.	246a6ffc7888	98f22bff27
+src/system/game_state/GameState_ResetListsFromScript.c	GameState_ResetListsFromScript	minor	cast-noise	`(&gGameState->flags720)[i] = 0;` and `*(i + gGameState->party) = -1;` indexing forms.	def19bab7c97	98f22bff27
+src/system/game_state/GameState_ResetSlotsFromScript.c	GameState_ResetSlotsFromScript	minor	cast-noise	`*(i + gGameState->slots88) = -1;` index-first form used three times.	49f8c6c61274	98f22bff27
+src/system/game_state/GameState_ResetUnlocksFromScript.c	GameState_ResetUnlocksFromScript	minor	cast-noise	`(&gGameState->inventory[8])[i] = -1;` second-array-by-offset indexing.	06d361690011	98f22bff27
+src/system/game_state/GameState_SetChallengeValueFromScript.c	GameState_SetChallengeValueFromScript	natural			8dea00c150ec	98f22bff27
+src/system/game_state/GameState_SetUnlockSlot.c	GameState_SetUnlockSlot	minor	cast-noise	`*(i + gGameState->table4C0) = v;` index-first form.	abe576dcc820	98f22bff27
+src/system/game_state/GameState_UnequipConsumableSlot.c	GameState_UnequipConsumableSlot	minor	cast-noise	`*(i + gGameState->party) == slot` index-first form.	5315088362fa	98f22bff27
+src/system/game_state/Inventory_AssignUniqueSecondarySlot.c	Inventory_AssignUniqueSecondarySlot	minor	cast-noise	`*(i + &gGameState->inventory[8]) = -1;` index-first on address of element 8.	85be2c518cf0	98f22bff27
+src/system/game_state/SceneState_IncrementCounters.c	SceneState_IncrementCounters	minor	control-flow	Three counters use `Increment(&...)` but the fourth open-codes `next = ... + 1; if (next > 9999)` clamp inconsistently.	18e338dc3113	98f22bff27
+src/system/game_state/SceneState_ResetRuntimeFields.c	SceneState_ResetRuntimeFields	contrived	cast-noise,odd-helper	`*SceneState_HalfwordAt((u8 *)gGameState, 0x7A0) = 0;` mixed with `*((u32 *)(((u8 *)gGameState) + 0x7B8)) = 1;` raw offset casts throughout.	a52b180b6d01	98f22bff27
+src/system/game_state/SolarFruit_AddFromScript.c	SolarFruit_AddFromScript	natural			880526c01b64	98f22bff27
+src/system/game_state/SolarFruit_ClearEquippedSlot.c	SolarFruit_ClearEquippedSlot	minor	cast-noise	`(&gGameState->slots88[4])[i] = -1;` indexing off element 4 of another array.	7cdd1971a4dd	98f22bff27
+src/system/game_state/SolarFruit_Command.c	SolarFruit_Command	minor	cast-noise	`(&gGameState->slots88[4])[i] = -1;` indexing off element 4 of another array.	2452b1523b45	98f22bff27
+src/system/game_state/SolarFruit_GetInventorySlot.c	SolarFruit_GetInventorySlot	minor	cast-noise	`*(i + gGameState->unk828)` index-first form.	72a75a6534aa	98f22bff27
+src/system/game_state/SolarFruit_IsInventorySlotEquipped.c	SolarFruit_IsInventorySlotEquipped	minor	pointer-temp,cast-noise	`s16 *entry = &gGameState->slots88[4]; for (; i < 8; entry++, i++)` walks a pointer beside an index.	ceed8d20449e	98f22bff27
+src/system/game_state/SolarFruit_SetInventorySlot.c	SolarFruit_SetInventorySlot	minor	cast-noise	`*(i + gGameState->unk828) = v;` index-first form.	fb8d424c707e	98f22bff27
+src/system/game_state/SolarFruit_SortInventorySlots.c	SolarFruit_SortInventorySlots	natural			8cfe4b588a19	98f22bff27
+src/system/game_state/sub_0811D600.c	sub_0811D600	minor	control-flow,cast-noise	`if (*(challenge + gGameState->unk800) == -1) ... = rank; else if (... > (s32)rank) ... = rank;` two branches with identical bodies.	a9f5fbc385fb	98f22bff27
+src/system/game_state/sub_0822E420.c	sub_0822E420	natural			c365d3454d41	98f22bff27
+src/system/game_state/sub_0822E43C.c	sub_0822E43C	minor	cast-noise	`*(gGameState->selected + gGameState->slots88)` index-first form.	e8350feb8b7b	98f22bff27
+src/system/game_state/sub_0822E6E4.c	sub_0822E6E4	contrived	control-flow,cast-noise	`for (i...) { if ((&gGameState->inventory[8])[index] > 0) count++; }` loops over i but tests index every time.	671e3aafc546	98f22bff27
+src/system/game_state/sub_0822E764.c	sub_0822E764	contrived	cast-noise,pointer-temp	`*p++ = i; n++;` pointer beside counter plus `*((s16)gGameState->unk50 + gGameState->inventory)` and `*(s16 *)&gGameState->unk50 = sel + 8;`.	a3ec2f877434	98f22bff27
+src/system/game_state/sub_0822E86C.c	sub_0822E86C	natural			97040b73064d	98f22bff27
+src/system/game_state/sub_0822EB14.c	sub_0822EB14	contrived	pointer-temp,cast-noise	`for (i = 0, p = list; ...) { *p++ = i; n++; }` redundant pointer and counter plus `(&gGameState->slots88[4])[i]` repeated eight times (harsher of minor and contrived).	b81eb236aee5	98f22bff27
+src/system/inventory/ActionRecord_CopyFromEntry.c	ActionRecord_CopyFromEntry	contrived	cast-noise,pointer-temp,control-flow	`src = (void *)((u8 *)src + 4); ... } while (--i >= 0);` hand-rolled three-word copy through casted pointers.	490a7ee82267	98f22bff27
+src/system/inventory/GameState_ApplySelectedItem.c	GameState_ApplySelectedItem	minor	cast-noise	`*((s16)gGameState->unk50 + gGameState->inventory)` index-first with cast.	947dc6c18486	98f22bff27
+src/system/inventory/GameState_ClearConsumableSlot.c	GameState_ClearConsumableSlot	minor	cast-noise	`*(i + gGameState->table160) = -1;` index-first form.	9cd77bdbae66	98f22bff27
+src/system/inventory/GameState_ResetEntriesFromScript.c	GameState_ResetEntriesFromScript	minor	cast-noise	`*(i + gGameState->inventory) = -1;` index-first form used twice.	8ae01b110058	98f22bff27
+src/system/inventory/GameState_SortConsumableSlots.c	GameState_SortConsumableSlots	natural			f4a08d6b9178	98f22bff27
+src/system/inventory/Inventory_AddAssignedSlot.c	Inventory_AddAssignedSlot	minor	cast-noise	`*(i + gGameState->inventory) = list[i];` index-first form.	88b90a08dbeb	98f22bff27
+src/system/inventory/Inventory_AddEquipmentFromRecord.c	Inventory_AddEquipmentFromRecord	minor	parked-constant	`const s32 empty = -1;` used only in `gGameState->inventory[i] > empty`.	72c52b302369	98f22bff27
+src/system/inventory/Inventory_AddItem.c	Inventory_AddItem	natural			ed187ee7c37d	98f22bff27
+src/system/inventory/Inventory_AddItemFromScript.c	Inventory_AddItemFromScript	natural			3ffd22cfcccc	98f22bff27
+src/system/inventory/Inventory_AddItemWithState.c	Inventory_AddItemWithState	minor	magic-numbers	`gUnk_08E61280[kind].limit * 32 < (value & 0x7fff)` bare shift and mask.	e7212d731809	98f22bff27
+src/system/inventory/Inventory_AddKeyItem.c	Inventory_AddKeyItem	natural			eb8a10797872	98f22bff27
+src/system/inventory/Inventory_CanAssignEquipment.c	Inventory_CanAssignEquipment	natural			8f8e9403840f	98f22bff27
+src/system/inventory/Inventory_CanReceiveItemFromScript.c	Inventory_CanReceiveItemFromScript	natural			cbe20a9ea31c	98f22bff27
+src/system/inventory/Inventory_ClearEquipmentEntry.c	Inventory_ClearEquipmentEntry	natural			143b1f416aa1	98f22bff27
+src/system/inventory/Inventory_ClearItemOverrideFlag.c	Inventory_ClearItemOverrideFlag	minor	cast-noise,magic-numbers	`*(i + gGameState->table100) &= 0x7FFF;` index-first with bare mask.	6cf1ce83ccfd	98f22bff27
+src/system/inventory/Inventory_ClearItemSlot.c	Inventory_ClearItemSlot	natural			db3c472e6b2b	98f22bff27
+src/system/inventory/Inventory_ClearKeyItemSlot.c	Inventory_ClearKeyItemSlot	natural			04daf75af357	98f22bff27
+src/system/inventory/Inventory_ContainsFromScript.c	Inventory_ContainsFromScript	minor	control-flow,magic-numbers	`n = 0x10; if (wide) n = 0x30; } else n = 0x10;` duplicated default.	24db4d6a312d	98f22bff27
+src/system/inventory/Inventory_CountEquipmentEffectEntries.c	Inventory_CountEquipmentEffectEntries	contrived	control-flow,cast-noise	`do { if (entry->kind == 0) break; count++; entry++; i++; } while (i < 5);` three parallel counters and `u8 *p` with `p[0xd]`.	bf0565ea4cc0	98f22bff27
+src/system/inventory/Inventory_GetAgedItemReplacement.c	Inventory_GetAgedItemReplacement	natural			3c6ff4d74d53	98f22bff27
+src/system/inventory/Inventory_GetConsumableCategory.c	Inventory_GetConsumableCategory	minor	cast-noise	`GameState_GetConsumableDescriptor(*(i + gGameState->table160))->slot` index-first form.	19871d621408	98f22bff27
+src/system/inventory/Inventory_GetConsumableId.c	Inventory_GetConsumableId	minor	cast-noise	`return *(i + gGameState->table160);` index-first form.	f1175fb8b066	98f22bff27
+src/system/inventory/Inventory_GetConsumableObtainedFlag.c	Inventory_GetConsumableObtainedFlag	natural			64f0420203e9	98f22bff27
+src/system/inventory/Inventory_GetEquipmentCondition.c	Inventory_GetEquipmentCondition	natural			bf807004d21d	98f22bff27
+src/system/inventory/Inventory_GetEquipmentDescriptor.c	Inventory_GetEquipmentDescriptor	natural			538edb4ae0f4	98f22bff27
+src/system/inventory/Inventory_GetEquipmentEntry.c	Inventory_GetEquipmentEntry	minor	cast-noise	`struct G { u8 pad[0x1c0]; struct E e[1]; }` locally invented padded struct to reach `gGameState->e[i]`.	3c0431698bfb	98f22bff27
+src/system/inventory/Inventory_GetEquipmentId.c	Inventory_GetEquipmentId	natural			17518270acbe	98f22bff27
+src/system/inventory/Inventory_GetEquipmentValueStub.c	Inventory_GetEquipmentValueStub	natural			63dae1213fef	98f22bff27
+src/system/inventory/Inventory_GetEquippedDescriptor.c	Inventory_GetEquippedDescriptor	minor	cast-noise	`*(i + gGameState->inventory) < 0` index-first form repeated twice.	2e873426e488	98f22bff27
+src/system/inventory/Inventory_GetItemId.c	Inventory_GetItemId	minor	cast-noise	`id = *(i + gGameState->table0A0);` index-first form.	9e052c42a630	98f22bff27
+src/system/inventory/Inventory_GetItemOverrideFlag.c	Inventory_GetItemOverrideFlag	minor	cast-noise,magic-numbers	`*(i + gGameState->table100) & 0x8000` index-first with bare mask.	67c92d00839f	98f22bff27
+src/system/inventory/Inventory_GetItemPackedState.c	Inventory_GetItemPackedState	minor	cast-noise	`return *(i + gGameState->table100);` index-first form.	6fab2ba29aa1	98f22bff27
+src/system/inventory/Inventory_GetItemStateValue.c	Inventory_GetItemStateValue	minor	cast-noise,magic-numbers	`*(i + gGameState->table100) & 0x7FFF` index-first with bare mask.	4bfae9083c67	98f22bff27
+src/system/inventory/Inventory_GetKeyItemId.c	Inventory_GetKeyItemId	minor	cast-noise	`*(s16 *)&gGameState->unk838[i]` cast to read an element.	33f5239d1663	98f22bff27
+src/system/inventory/Inventory_HasConsumable.c	Inventory_HasConsumable	natural			52ca3530f698	98f22bff27
+src/system/inventory/Inventory_HasItem.c	Inventory_HasItem	natural			d1db547f154f	98f22bff27
+src/system/inventory/Inventory_HasItemFromScript.c	Inventory_HasItemFromScript	natural			3e81fbb4f3bb	98f22bff27
+src/system/inventory/Inventory_HasValuable.c	Inventory_HasValuable	natural			128cf3db3d93	98f22bff27
+src/system/inventory/Inventory_InitEquipmentEntryFromDescriptor.c	Inventory_InitEquipmentEntryFromDescriptor	contrived	cast-noise,pointer-temp	`src = (const u32 *)descriptor; dst = (u32 *)record; ... dst[1] = src[3]; src++; dst++;` word copy through casted pointers beside the declared struct fields.	9bff4d2f4c9d	98f22bff27
+src/system/inventory/Inventory_IsEquipmentAssigned.c	Inventory_IsEquipmentAssigned	natural			6dd4f175e121	98f22bff27
+src/system/inventory/Inventory_IsKeyItemId.c	Inventory_IsKeyItemId	contrived	odd-helper	`static inline u8 gt(s32 x) { if (x > 0x26) return 1; return 0; }` wrapper called only by `return gt(x);` (harsher of minor and contrived).	bc3735a1650e	98f22bff27
+src/system/inventory/Inventory_MarkEquipmentObtained.c	Inventory_MarkEquipmentObtained	natural			d7335e246c83	98f22bff27
+src/system/inventory/Inventory_RemoveAllItemsOfKindFromScript.c	Inventory_RemoveAllItemsOfKindFromScript	minor	control-flow	`for (i = 0; i < 16; i++) Inventory_RemoveItem(a);` and the function ends with no return on that path.	1d53f5626ae5	98f22bff27
+src/system/inventory/Inventory_RemoveAssignedSlot.c	Inventory_RemoveAssignedSlot	minor	cast-noise	`*(i + gGameState->inventory) = list[i];` index-first form.	6531a2336a36	98f22bff27
+src/system/inventory/Inventory_RemoveConsumable.c	Inventory_RemoveConsumable	natural			2721bcffe483	98f22bff27
+src/system/inventory/Inventory_RemoveEquipmentEntry.c	Inventory_RemoveEquipmentEntry	minor	cast-noise	`*(i + gGameState->inventory) == slot` index-first form.	e9d1f401687e	98f22bff27
+src/system/inventory/Inventory_RemoveItem.c	Inventory_RemoveItem	natural			2f2ddd20b500	98f22bff27
+src/system/inventory/Inventory_RemoveItemFromScript.c	Inventory_RemoveItemFromScript	natural			f60897cc9b59	98f22bff27
+src/system/inventory/Inventory_RemoveValuable.c	Inventory_RemoveValuable	natural			866e893ea06f	98f22bff27
+src/system/inventory/Inventory_ResetConsumables.c	Inventory_ResetConsumables	natural			76546d056d0f	98f22bff27
+src/system/inventory/Inventory_ResetEquipmentAssignments.c	Inventory_ResetEquipmentAssignments	minor	cast-noise	`*(i + gGameState->inventory) = -1;` index-first form.	05fd4b10dacf	98f22bff27
+src/system/inventory/Inventory_ResetItemsFromScript.c	Inventory_ResetItemsFromScript	natural			7fd276f05da6	98f22bff27
+src/system/inventory/Inventory_ResetValuables.c	Inventory_ResetValuables	natural			c7f38dfd3c24	98f22bff27
+src/system/inventory/Inventory_RollIcePopStick.c	Inventory_RollIcePopStick	natural			e45b94024c6a	98f22bff27
+src/system/inventory/Inventory_SetConsumableEntry.c	Inventory_SetConsumableEntry	minor	cast-noise	`*(i + gGameState->table160) = id;` index-first form.	5f1780a4296d	98f22bff27
+src/system/inventory/Inventory_SetEntryFromScript.c	Inventory_SetEntryFromScript	natural			d3fbb07855dd	98f22bff27
+src/system/inventory/Inventory_SetEquipmentEntry.c	Inventory_SetEquipmentEntry	natural			a33a1ee7ec9f	98f22bff27
+src/system/inventory/Inventory_SetFlag.c	Inventory_SetFlag	natural			ef4b4046451e	98f22bff27
+src/system/inventory/Inventory_SetItemId.c	Inventory_SetItemId	minor	cast-noise	`*(i + gGameState->table0A0) = id;` index-first form.	bd2be517fea5	98f22bff27
+src/system/inventory/Inventory_SetItemOverrideFlag.c	Inventory_SetItemOverrideFlag	minor	cast-noise,magic-numbers	`*(index + gGameState->table100) |= 0x8000;` index-first with bare mask.	5bdfd3151c50	98f22bff27
+src/system/inventory/Inventory_SetItemPackedState.c	Inventory_SetItemPackedState	minor	cast-noise	`*(i + gGameState->table100) = value;` index-first form.	58141c6c12c5	98f22bff27
+src/system/inventory/Inventory_SetItemStateValue.c	Inventory_SetItemStateValue	minor	cast-noise,magic-numbers	`*(index + gGameState->table100) = (value & 0x7FFF) | (*(index + gGameState->table100) & 0x8000);` index-first twice with bare masks.	b0e25922b3fe	98f22bff27
+src/system/inventory/Inventory_SetKeyItemId.c	Inventory_SetKeyItemId	minor	cast-noise	`*(i + gGameState->unk838) = id;` index-first form.	b2a59126a434	98f22bff27
+src/system/inventory/Inventory_SortConsumables.c	Inventory_SortConsumables	natural			685350c965a2	98f22bff27
+src/system/inventory/Inventory_SortEquipment.c	Inventory_SortEquipment	natural			05ba1ec036c5	98f22bff27
+src/system/inventory/Inventory_SortValuables.c	Inventory_SortValuables	natural			e23400e9e05e	98f22bff27
+src/system/inventory/Inventory_SwapEquipmentEntries.c	Inventory_SwapEquipmentEntries	minor	cast-noise	`*(i + gGameState->inventory)` index-first used six times plus `*((s16)gGameState->unk50 + gGameState->inventory)`.	cb8307725651	98f22bff27
+src/system/inventory/Inventory_SwapSlots.c	Inventory_SwapSlots	minor	cast-noise	`*(first + gGameState->table160) = *(second + gGameState->table160);` and `*(i + gGameState->party)` index-first forms.	fb3e3b67c117	98f22bff27
+src/system/inventory/Inventory_SwapValuableSlots.c	Inventory_SwapValuableSlots	natural			5ee68de25b59	98f22bff27
+src/system/inventory/Inventory_TryAddEquipmentEntry.c	Inventory_TryAddEquipmentEntry	natural			3c77a76409cc	98f22bff27
+src/system/inventory/ItemDescriptor_Reset.c	ItemDescriptor_Reset	contrived	cast-noise,union-or-alias	`struct ItemDescriptorPackedView *record = (void *)descriptor;` with `record->values[i].bytes[0] = 0; ... bytes[3] = 0;` byte-by-byte zeroing of words.	ba61012184ef	98f22bff27
+src/system/inventory/ItemRecord_MeetsLevelRequirement.c	ItemRecord_MeetsLevelRequirement	natural			75bb6e57b027	98f22bff27
+src/system/inventory/RecordEntry_AddFromScript.c	RecordEntry_AddFromScript	minor	parked-constant	`s32 count = 3; ... for (i = 0; i < count; i++)` local only holding a literal.	b2cfa566e1e9	98f22bff27
+src/system/inventory/Selection_GetDisplayFrame.c	Selection_GetDisplayFrame	contrived	control-flow	`goto done;` and `goto resultDone;` with two exit labels `done:` and `resultDone:` in a plain range-to-frame mapping.	f32822566754	98f22bff27
+src/system/inventory/inventory.c	Inventory_BeginItemEffect	minor	cast-noise	`struct SD308 { u8 f0[0xa40]; ... u8 f2[0x4870 - 0x42a1]; }` padded local structs to reach fields.	c2cfa8a01cfd	98f22bff27
+src/system/inventory/inventory.c	Inventory_GetItemCategory	natural			9f9bbfcd3acd	98f22bff27
+src/system/inventory/inventory.c	Inventory_GetItemUseCondition	natural			c382bda8904a	98f22bff27
+src/system/inventory/inventory.c	Inventory_GetQuantityByStorage	natural			516ea127c12a	98f22bff27
+src/system/inventory/inventory.c	Inventory_GetUsePermissionFlag	natural			dd0a4eb72c26	98f22bff27
+src/system/inventory/inventory.c	Inventory_InitializeSelectionGrid	minor	magic-numbers	`if (kind & 0x20) grid->cells[8][1] = 0x26;` bare masks and cell values in four near-identical if/else blocks.	80aa378b852d	98f22bff27
+src/system/inventory/inventory.c	Inventory_RestoreLifePercent	natural			29a21fd74d7c	98f22bff27
+src/system/inventory/inventory.c	Inventory_RestoreLifePercentTimed	natural			26c3994a8252	98f22bff27
+src/system/inventory/inventory.c	Inventory_SetUsePermissionFlagsFromScript	natural			2d51d30b6844	98f22bff27
+src/system/inventory/inventory.c	PlayerStatusPanel_ResetScriptCounters	minor	cast-noise	`*(player->timedEventSlot + gGameState->counters628) = 0;` index-first form.	5f4a9f6d7597	98f22bff27
+src/system/inventory/inventory.c	SceneHud_ApplyStatBPercent	minor	control-flow	`s->appliedStatB = Div(p->maximumStatB * percent, 100); value = ... + Div(p->maximumStatB * percent, 100);` same Div computed twice, and `if (...== 14) sub_0813D834(p, 1, ...) else sub_0813D834(p, 0, ...)` duplicated call.	7b30a3fd4af4	98f22bff27
+src/system/inventory/inventory.c	SceneHud_ApplyTimedSceneMode	natural			5cf7bee4023f	98f22bff27
+src/system/inventory/inventory.c	SceneHud_IncreaseStatBonus	minor	cast-noise,value-reuse	`s->appliedStatIncrease = amount; increase = s->appliedStatIncrease;` write-then-read-back plus `*(s->selectedStat + gGameState->statBonuses) += increase;`.	ff3ffcd88adf	98f22bff27
+src/system/inventory/inventory.c	SceneHud_SelectUpgradeableStat	contrived	cast-noise,control-flow	`*(s16 *)&gGameState->baseStats[start] + *(s16 *)&gGameState->statBonuses[start] + increase > 100` clamp written out twice with s16 casts instead of using one helper.	d63ed16e11fa	98f22bff27
+src/system/inventory/sub_0822D080.c	sub_0822D080	minor	cast-noise	`*(a + gGameState->table0A0) = *(b + gGameState->table0A0);` index-first, mixed with getter calls for the packed state.	a860559eeeca	98f22bff27
+src/system/inventory/sub_0822D2E0.c	sub_0822D2E0	minor	control-flow	`for (slot = i + 4; !done && slot <= 15; slot += 4) { ... slot -= 4; ... done = 1; }` flag plus step-back of the loop variable.	e3644b8e7782	98f22bff27
+src/system/inventory/sub_0822D490.c	sub_0822D490	natural			4d8e5f091b8f	98f22bff27
+src/system/inventory/sub_0822D650.c	sub_0822D650	natural			a5711bb47806	98f22bff27
+src/system/inventory/sub_0822D6EC.c	sub_0822D6EC	natural			d57285a33bc6	98f22bff27
+src/system/inventory/sub_0822DB2C.c	sub_0822DB2C	natural			20f97e7ef3d1	98f22bff27
+src/system/inventory/sub_0822DF68.c	sub_0822DF68	natural			d0f728abdbfd	98f22bff27
+src/system/inventory/sub_0822DFA0.c	sub_0822DFA0	natural			a008c1461fc3	98f22bff27
+src/system/save/Background_ClearVisibilityFlagFromScript.c	Background_ClearVisibilityFlagFromScript	natural			4a8f1822bd3f	98f22bff27
+src/system/save/Background_SetVisibilityFlagFromScript.c	Background_SetVisibilityFlagFromScript	natural			4763e67979fb	98f22bff27
+src/system/save/Bg_LoadMapFromScript.c	Bg_LoadMapFromScript	minor	cast-noise	`CpuSet((u8 *)ScriptProc_Start(0x92B3, pal) + 0x1B4, gBgPaletteBank13, 0x30);` raw byte offset on a void pointer.	3e705a987448	98f22bff27
+src/system/save/ChoiceMenu_GetHighlightColor.c	ChoiceMenu_GetHighlightColor	natural			287a73423f8d	98f22bff27
+src/system/save/Clock_BeginRtcAccess.c	Clock_BeginRtcAccess	natural			d0cd47bc3454	98f22bff27
+src/system/save/Clock_EndRtcAccess.c	Clock_EndRtcAccess	natural			1ac4afd71501	98f22bff27
+src/system/save/Clock_WaitCycles.c	Clock_WaitCycles	minor	control-flow	`if (n > 0) { do { n--; } while (n != 0); }` guarded do-while for a plain countdown.	e3b823cd323f	98f22bff27
+src/system/save/DelayedScript_Create.c	DelayedScript_Create	natural			20fcdcb7ea91	98f22bff27
+src/system/save/DelayedScript_OnDestroy.c	DelayedScript_OnDestroy	natural			2013c033becc	98f22bff27
+src/system/save/DelayedScript_Update.c	DelayedScript_Update	contrived	control-flow	`goto kill;` jumps from the message loop into the `kill:` label inside a nested block, after `remaining--;` is done before the `count > 0` test.	9562fa65e730	98f22bff27
+src/system/save/Engine_SoftResetFromScript.c	Engine_SoftResetFromScript	natural			7c8ee3f72351	98f22bff27
+src/system/save/Equipment_GetDefinition.c	Equipment_GetDefinition	natural			5dcb46060898	98f22bff27
+src/system/save/GameState_SetSavedSceneFromScript.c	GameState_SetSavedSceneFromScript	natural			092e7f9322f0	98f22bff27
+src/system/save/GameState_UpdateCounterBalanceRank.c	GameState_UpdateCounterBalanceRank	natural			985df36042fe	98f22bff27
+src/system/save/GameStats_SelectLeadingCounter.c	GameStats_SelectLeadingCounter	minor	cast-noise	`Div(*(i + gGameState->counters640), 54000)` index-first form.	b457bcf250a9	98f22bff27
