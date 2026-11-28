@@ -575,3 +575,4 @@ src/bosses/vanargand/VanargandHead_BeginFinalTransition.c	VanargandHead_BeginFin
 src/bosses/vanargand/VanargandHead_BeginOffscreenSelection.c	VanargandHead_BeginOffscreenSelection	contrived	natural	4	head actor viewed as its transition struct by cast, as the ending scene already does
 src/bosses/vanargand/ScreenPhase_BeginSelection.c	ScreenPhase_BeginSelection	contrived	natural	4	head actor viewed as its transition struct by cast, as the ending scene already does
 src/bosses/vanargand/VanargandHead_UpdatePrimaryTransitionWait.c	VanargandHead_UpdatePrimaryTransitionWait	contrived	natural	1	
+src/bosses/vanargand/VanargandHead_UpdateSecondaryTransitionWait.c	VanargandHead_UpdateSecondaryTransitionWait	contrived	natural	1	
