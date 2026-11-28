@@ -440,10 +440,9 @@ void Ghoul_RefreshMotionRoute(struct ChaseActor *actor)
         }
         {
             u32 mask = 128;
-            u16 *flags = &actor->base.motionFlags;
-            u32 value = *flags;
+            u32 value = actor->base.motionFlags;
             mask |= value;
-            *flags = mask;
+            actor->base.motionFlags = mask;
         }
         actor->group.common.gate.counter = actor->group.common.gate.duration;
         if (SceneActorTurn_Flags(&actor->base.motionFlags, 0x100))
@@ -456,8 +455,7 @@ void Ghoul_RefreshMotionRoute(struct ChaseActor *actor)
     {
         struct SceneActorReactionMotion *motion = (void *)&actor->base.tracking.target;
         u32 mask = 8;
-        u32 value = motion->flags;
-        mask |= value;
+        mask |= motion->flags;
         motion->flags = mask;
     }
 }
