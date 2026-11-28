@@ -818,3 +818,4 @@ src/effects/projectiles/projectile/ProjectileTask_ResolveTerrainDirection.c	Proj
 src/effects/projectiles/projectile/ProjectileTask_SelectTerrainTurn.c	ProjectileTask_SelectTerrainTurn	contrived	contrived	12	u16 coordinate views of the center and positions, s16 direction: the tail layout depends on the zero-extending loads
 src/effects/projectiles/projectile/ProjectileTask_OnType7DirectionalAnimation.c	ProjectileTask_OnType7DirectionalAnimation	contrived	minor	1	parked facing mask: the sprite address is formed between the mask load and the and
 src/effects/projectiles/projectile/ProjectileTask_OnType8DirectionalAnimation.c	ProjectileTask_OnType8DirectionalAnimation	contrived	minor	1	parked facing mask: the sprite address is formed between the mask load and the and
+src/effects/projectiles/projectile/ProjectileTask_StartDirectionalAnimation.c	ProjectileTask_StartDirectionalAnimation	contrived	natural	1	
