@@ -549,3 +549,4 @@ src/effects/particles/impact_fragments/ImpactParticleGroup_Update.c	ImpactPartic
 src/effects/particles/impact_fragments/ImpactParticleManager_Update.c	ImpactParticleManager_Update	contrived	natural	1	-
 src/effects/particles/impact_fragments/ImpactParticleManager_Kill.c	ImpactParticleManager_Kill	contrived	natural	1	-
 src/effects/particles/impact_fragments/ImpactParticleManager_Initialize.c	ImpactParticleManager_Initialize	contrived	natural	5	-
+src/effects/particles/impact_fragments/ImpactParticleManager_Create.c	ImpactParticleManager_Create	minor	natural	1	-
