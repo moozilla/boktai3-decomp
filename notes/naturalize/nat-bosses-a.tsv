@@ -441,3 +441,6 @@ src/effects/weather/Weather_Stop.c	Weather_Stop	contrived	minor	1	falls off the 
 src/effects/weather/Weather_GetType.c	Weather_GetType	natural	natural	0	
 src/effects/weather/Weather_GetTypeFromScript.c	Weather_GetTypeFromScript	natural	natural	0	
 src/effects/weather/Weather_SpawnTerrainParticles.c	Weather_SpawnTerrainParticles	contrived	minor	14	last random draw open coded as *(index + table); position copy written *(positions + endpoint)
+src/effects/sun_discs/SunDiscPool_UpdateTravellingDisc.c	SunDiscPool_UpdateTravellingDisc	contrived	minor	12	shared entry struct and terrain height; pointer copies (sprite, anim, velocityZ, difference/previous), u8 flag predicate and vector helpers stay for the allocation
+src/effects/sun_discs/SunDiscPool_UpdateFallingDisc.c	SunDiscPool_UpdateFallingDisc	contrived	minor	8	shared entry struct, step helper (now in sun_disc.h) and terrain height; sprite/anim pointer copies stay
+src/effects/sun_discs/SunDiscPool_SpawnDisc.c	SunDiscPool_SpawnDisc	contrived	contrived	1	only ported to the changed header (velocity vector; field at 0xF0 renamed age -> fallFlags, 0xF6 is now age); not yet naturalized

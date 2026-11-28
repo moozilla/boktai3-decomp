@@ -20,11 +20,12 @@ static inline s32 TruncateShift(s32 value, u32 shift)
 }
 
 /* Each of the three callers passes -20 as the final argument. */
-void SunDiscPool_SpawnDisc(const struct SunDiscVec *fromArg, const struct SunDiscVec *toArg,
-                           s32 aArg, s32 bArg, s32 c, s32 d, u32 e, s32 speed, s32 unused)
+void SunDiscPool_SpawnDisc(const struct ContactPosition *fromArg,
+                           const struct ContactPosition *toArg, s32 aArg, s32 bArg, s32 c, s32 d,
+                           u32 e, s32 speed, s32 unused)
 {
     s32 a = aArg;
-    const struct SunDiscVec *to = toArg;
+    const struct ContactPosition *to = toArg;
     s32 b = bArg;
     u32 zero;
     struct SunDiscSprite *sprite;
@@ -44,24 +45,24 @@ void SunDiscPool_SpawnDisc(const struct SunDiscVec *fromArg, const struct SunDis
     if (!s)
         return;
     s->state = 1;
-    s->age = zero;
+    s->fallFlags = zero;
     s->timer = e;
     {
-        struct SunDiscVec *t = &s->target;
+        struct ContactPosition *t = &s->target;
         *t = *to;
     }
     s->resetPending = 1;
     sprite = s;
     Sprite_Init(s, pool->graphics, 0);
-    Anim_SetSequence(s->anim, pool->sequenceResource, 0, 0, zero);
+    Anim_SetSequence(&s->sequence, pool->sequenceResource, 0, 0, zero);
     AnimData_SelectPaletteBank(s->graphics, 1);
     {
-        const struct SunDiscVec *src = fromArg;
+        const struct ContactPosition *src = fromArg;
         s->position = *src;
     }
     {
         struct SunDiscDelta *out = &delta;
-        struct SunDiscVec *own = &s->position;
+        struct ContactPosition *own = &s->position;
         out->x = to->x - s->position.x;
         out->y = to->y - own->y;
         out->z = to->z - own->z;
@@ -70,15 +71,15 @@ void SunDiscPool_SpawnDisc(const struct SunDiscVec *fromArg, const struct SunDis
     {
         s32 sine = gUnk_086149C4[(angle + 0x40) & 0xFF];
         s32 spd = speed;
-        s->velX = TruncateShift(spd * sine, 12);
+        s->velocity.x = TruncateShift(spd * sine, 12);
     }
     {
         u32 d;
         s32 sine;
         sine = gUnk_086149C4[angle & 0xFF];
-        s->velZ = TruncateShift(sine * speed, 12);
+        s->velocity.z = TruncateShift(sine * speed, 12);
     }
-    s->velY = 0;
+    s->velocity.y = 0;
     {
         struct SunDiscSprite *t = sprite;
         t->flags |= 1;
