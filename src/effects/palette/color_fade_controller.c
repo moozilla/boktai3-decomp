@@ -218,7 +218,8 @@ s32 ColorFade_Init(struct ColorFadeController *s)
     gObjFadeApplied = 0x40;
     gObjFadeColor = 0x1084;
     gObjFadeFlags = 0;
-    return gObjPaletteEffect = 0;
+    gObjPaletteEffect = 0;
+    return 0;
 }
 
 void *ColorFade_Create(void)
