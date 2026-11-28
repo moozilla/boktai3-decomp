@@ -488,3 +488,6 @@ src/link/session/PlayerSlotDisplay_Initialize.c	PlayerSlotDisplay_Initialize	con
 src/link/session/PositionEffectDisplay_Create.c	PositionEffectDisplay_Create	natural	natural	0	
 src/link/session/SpriteSlots_AttachSource.c	SpriteSlots_AttachSource	minor	natural	3	initial/display split stays
 src/link/session/LinkSession_CallPositionScript.c	LinkSession_CallPositionScript	contrived	minor	4	flag pointer in the getter stays: address order
+src/link/wireless/character_table.c	WirelessText_GetCharacterTable	natural	natural	0	
+src/link/wireless/character_table.c	WirelessText_GetCharacterCode	natural	natural	0	
+src/link/wireless/character_table.c	WirelessText_FindCharacterIndex	contrived	natural	3	
