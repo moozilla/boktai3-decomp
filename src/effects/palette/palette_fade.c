@@ -300,8 +300,8 @@ void PaletteFade_SetScrollPosition(s32 horizontal, s32 vertical)
 
 void PaletteFade_SetWaveParameter(s32 index, u32 value)
 {
-    if (((struct PaletteFade *)gPaletteFade))
-        ((struct PaletteFade *)gPaletteFade)->scanline.waveParameters[index] = value;
+    if (gPaletteFade)
+        gPaletteFade->scanline.waveParameters[index] = value;
 }
 
 /* Registry routine 734C: fades palette slot -t (default 3) of the palette

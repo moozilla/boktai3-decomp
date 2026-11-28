@@ -389,3 +389,17 @@ src/effects/palette/palette_level_transitions.c	PaletteLevels_ConfigureFromScrip
 src/effects/palette/palette_level_transitions.c	PaletteLevels_Reset	natural	natural	0	
 src/effects/palette/palette_level_transitions.c	FloatingEffectManager_ClearActive	natural	natural	0	
 src/effects/palette/palette_fade.c	ScanlineScroll_AdvancePhases	minor	natural	5	
+src/effects/palette/palette_fade.c	ScanlineScroll_Update	natural	natural	0	
+src/effects/palette/palette_fade.c	BackgroundScroll_UpdateHorizontal	natural	natural	0	
+src/effects/palette/palette_fade.c	PaletteFade_OnTaskUpdate	natural	natural	0	
+src/effects/palette/palette_fade.c	PaletteFade_OnTaskDestroy	natural	natural	0	
+src/effects/palette/palette_fade.c	PaletteFade_AdvanceColors	minor	minor	0	destination address built in a u32: every indexed form swaps the slot load and index shift
+src/effects/palette/palette_fade.c	PaletteFade_UpdateTransition	natural	natural	0	
+src/effects/palette/palette_fade.c	PaletteFade_SetTransitionParameters	natural	natural	0	
+src/effects/palette/palette_fade.c	PaletteFade_BeginNextTarget	contrived	contrived	0	left: comma expressions, const mask array, owner accessor; plain indexed rewrite stays 46 shape away (red/green/blue extraction order and registers)
+src/effects/palette/palette_fade.c	PaletteFade_LoadPaletteResources	natural	natural	0	
+src/effects/palette/palette_fade.c	PaletteFade_SetupBackground	minor	minor	0	selectedLayer copy: &layer reorders the stack store
+src/effects/palette/palette_fade.c	PaletteFade_InitFromScript	minor	minor	0	goto fail/done and function-pointer cast: direct returns duplicate the exit block
+src/effects/palette/palette_fade.c	PaletteFade_CreateFromScript	natural	natural	0	
+src/effects/palette/palette_fade.c	PaletteFade_SetScrollPosition	natural	natural	0	
+src/effects/palette/palette_fade.c	PaletteFade_SetWaveParameter	minor	natural	1	
