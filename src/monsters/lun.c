@@ -1572,12 +1572,10 @@ s32 Lun_PlayResponseAndResetState(struct RoomActor *s)
         Sound_PlaySong(0x13E);
     if (s->hitReactionFlags & 0x40000)
         SetFlags(s, 0x20);
-    {
-        SceneActorChase_SetControl(s, s->onReaction, 0x12);
-        SceneActorChase_SetState(s, 3, 0, 0);
-        SceneActorChase_AndWordFlags(&s->statusFlags, 0xFEFFFFFF);
-        SceneActorPlacement_ClearFlags(&s->reactionFlags, 0xFFFFF636);
-    }
+    SceneActorChase_SetControl(s, s->onReaction, 0x12);
+    SceneActorChase_SetState(s, 3, 0, 0);
+    SceneActorChase_AndWordFlags(&s->statusFlags, 0xFEFFFFFF);
+    SceneActorPlacement_ClearFlags(&s->reactionFlags, 0xFFFFF636);
     return 1;
 }
 
