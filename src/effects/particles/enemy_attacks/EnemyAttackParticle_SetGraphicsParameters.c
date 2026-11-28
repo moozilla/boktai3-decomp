@@ -1,8 +1,9 @@
-#include "global.h"
+#include "effects/particles/enemy_particle.h"
 
-void EnemyAttackParticle_SetGraphicsParameters(u8 *p, u32 a, u32 b, u32 c)
+void EnemyAttackParticle_SetGraphicsParameters(struct EnemyParticleParams *params, u32 resource,
+                                               u32 frame, s32 bank)
 {
-    *(u32 *)(p + 0x14) = a;
-    *(u32 *)(p + 0x18) = b;
-    *(u32 *)(p + 0x1C) = c;
+    params->resource = resource;
+    params->frame = frame;
+    params->bank = bank;
 }
