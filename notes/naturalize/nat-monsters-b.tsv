@@ -517,3 +517,4 @@ src/monsters/bat.c	Bat_Create	natural	natural	0	-
 src/monsters/dog.c	Dog_RestoreRoute	TBD	TBD	10	TBD
 src/monsters/ghost.c	Ghost_EndPlayerSlowdown	TBD	TBD	10	TBD
 src/monsters/dog.c	Dog_SelectTargetAction	TBD	TBD	10	TBD
+src/monsters/ghost.c	Ghost_UpdateVisibility	TBD	TBD	10	TBD
