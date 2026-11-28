@@ -6,6 +6,7 @@
 #include "engine/engine.h"
 #include "engine/math/scene_vec.h"
 #include "engine/engine_globals.h"
+#include "engine/math/monster_particle_random.h"
 
 /* ScriptedParticle_ResetSingleton: Clears the global pool pointer without removing sprites */
 
@@ -348,36 +349,11 @@ u8 *BurstSpark_EnsurePool(void);
 
 void Sprite_InitUnlinked(void *, void *, s32);
 
-static inline u32 RandomValue(const u16 *table)
-{
-    u32 index = (gRandomIndex + 1) & 1023;
-    gRandomIndex = index;
-    return table[index];
-}
-
-static inline u32 LastRandom(void)
-{
-    u32 index = (gRandomIndex + 1) & 1023;
-    gRandomIndex = index;
-    {
-        u32 offset = index * 2;
-        const u16 *lastTable = (const u16 *)RANDOM_TABLE_ADDR;
-        return *(const u16 *)(offset + (u32)lastTable);
-    }
-}
-
 static inline s32 Truncate(s32 value)
 {
     if (value >= 0)
         return value >> 12;
     return -((-value) >> 12);
-}
-
-static inline s32 Scaled(s32 value, s32 speed)
-{
-    s32 sample = value;
-    s32 magnitude = speed;
-    return Truncate(sample * magnitude);
 }
 
 // confidence=low: creates a randomized radial spark with optional palette selection.
@@ -387,7 +363,6 @@ s32 BurstSpark_Create(const struct ContactPosition *position, s32 priority, s32 
 {
     struct BurstSparkPool *pool;
     struct BurstSpark *p, *sprite;
-    const u16 *table;
     struct ContactPosition *velocity;
     if (!position)
         return 0;
@@ -409,23 +384,16 @@ s32 BurstSpark_Create(const struct ContactPosition *position, s32 priority, s32 
     sprite->state = 1;
     sprite->age = 0;
     sprite->direction = direction;
-    table = (const u16 *)RANDOM_TABLE_ADDR;
-    sprite->delay = (RandomValue(table) & 7) + delay;
-    sprite->stepInterval = (RandomValue(table) & 7) + 1;
+    sprite->delay = (ParticleRandom_ReadDirectSample(gRandomTable) & 7) + delay;
+    sprite->stepInterval = (ParticleRandom_ReadDirectSample(gRandomTable) & 7) + 1;
     velocity = &sprite->velocity;
-    velocity->x = Scaled(gUnk_086149C4[(direction + 64) & 255], speed);
+    velocity->x = Truncate(gUnk_086149C4[(direction + 64) & 255] * speed);
     velocity->y = 0;
-    velocity->z = Scaled(gUnk_086149C4[direction & 255], speed);
-    p->velocity.y = LastRandom() & 31;
+    velocity->z = Truncate(gUnk_086149C4[direction & 255] * speed);
+    p->velocity.y = ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR) & 31;
     p->frameShift = mode;
-    {
-        s32 test = palette;
-        if (test > 0) {
-            void *anim = sprite->animation;
-            s32 bank = palette;
-            AnimData_SelectPaletteBank(anim, bank + 0x153);
-        }
-    }
+    if (palette > 0)
+        AnimData_SelectPaletteBank(sprite->animation, palette + 0x153);
     return 0;
 }
 

@@ -685,3 +685,4 @@ src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	BlinkingEf
 src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	BlinkingEffect_ResetSingleton	natural	natural	0	-
 src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	BlinkingEffect_RunIdleHook	natural	natural	0	-
 src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	BouncingParticle_Update	contrived	contrived	12	sprite alias for velocity and frame accesses (allocation)
+src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	BurstSpark_Create	contrived	minor	40	second p alias of the new spark and velocity pointer local
