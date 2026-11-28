@@ -1211,9 +1211,8 @@ void Lun_BeginMoveToPosition(struct ChaseActor *actor, struct ContactPosition *t
 
 void SceneActorControl_ResetTargetFlags(struct ChaseActor *input)
 {
-    struct ChaseActor *s = input;
-    struct Lun *q = s->base.context;
-    u16 *hp = &s->base.motionFlags;
+    struct Lun *q = input->base.context;
+    u16 *hp = &input->base.motionFlags;
     u32 hm = 0xFFFFFEFF;
     struct SceneActorChaseTracking *t;
     u32 bm;
@@ -1222,7 +1221,7 @@ void SceneActorControl_ResetTargetFlags(struct ChaseActor *input)
     hv = *hp & hm;
     zero = 0;
     *hp = hv;
-    t = &s->base.tracking;
+    t = &input->base.tracking;
     bm = ~8;
     t->flags = t->flags & bm;
     q->routeDelay = zero;
