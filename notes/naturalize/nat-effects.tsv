@@ -310,3 +310,4 @@ src/effects/orbits/orbit_effect/OrbitEffect_InitTrailSprites.c	OrbitEffect_InitT
 src/effects/orbits/orbit_effect/OrbitEffect_UpdateWideRadius.c	OrbitEffect_UpdateWideRadius	contrived	natural	3	
 src/effects/orbits/orbit_effect/OrbitEffect_UpdateNarrowRadius.c	OrbitEffect_UpdateNarrowRadius	contrived	natural	3	
 src/effects/orbits/orbit_effect/OrbitEffect_RemoveSlot.c	OrbitEffect_RemoveSlot	contrived	minor	10	collider pointer local
+src/effects/orbits/orbit_effect/OrbitEffect_DestroyManager.c	OrbitEffect_DestroyManager	contrived	minor	6	assignment in the return value
