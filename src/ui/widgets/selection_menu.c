@@ -735,13 +735,10 @@ void SelectionMenu_Choose(struct SelectionMenu *p)
                 }
 
                 if (gPadState[1] & 1) {
-                    if (Inventory_GetConsumableId(p->selectedSlot) >= 0) {
-                        int selected = p->selectedSlot;
-                        if ((1 << selected) & p->availableSlots)
-                            SelectionMenu_StartAnimateChoice(p);
-                        else
-                            Sound_PlaySong(0x192);
-                    } else
+                    if (Inventory_GetConsumableId(p->selectedSlot) >= 0 &&
+                        ((1 << p->selectedSlot) & p->availableSlots))
+                        SelectionMenu_StartAnimateChoice(p);
+                    else
                         Sound_PlaySong(0x192);
                     return;
                 } else if (gPadState[1] & 2) {
