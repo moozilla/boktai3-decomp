@@ -759,3 +759,5 @@ src/player/stats/Player_SetPendingObject.c	Player_SetPendingObject	contrived	nat
 src/player/stats/Player_IsActiveInLocomotionState.c	Player_IsActiveInLocomotionState	contrived	natural	4	-
 src/player/stats/Player_IncreaseLifeTowardLimit.c	Player_IncreaseLifeTowardLimit	natural	natural	0	-
 src/player/stats/Player_SubtractLifeNonlethal.c	Player_SubtractLifeNonlethal	minor	natural	1	-
+src/player/stats/Player_AddEnergy.c	Player_AddEnergy	natural	natural	0	-
+src/player/stats/Player_SubtractEnergy.c	Player_SubtractEnergy	contrived	natural	1	-
