@@ -51,34 +51,22 @@ s32 ScenePool_StateScheduleMotion(void *manager, struct ScenePoolActor *actor,
         history[0] = 0;
     if (history[0] > 9) {
         if (entry->direction > 0x14000 && entry->direction < 0x96000) {
-            entry->state = 5;
-            entry->stateFrame = 0;
-            entry->stateEntered = 1;
-            Memory_Clear(entry->history, 0x100);
+            ScenePool_EnterStateAndClearHistory(entry, 5);
             return 0;
         }
         if (entry->direction > -0x78000 && entry->direction < -0x14000) {
-            entry->state = 6;
-            entry->stateFrame = 0;
-            entry->stateEntered = 1;
-            Memory_Clear(entry->history, 0x100);
+            ScenePool_EnterStateAndClearHistory(entry, 6);
             return 0;
         }
         if (entry->direction > -0x14000 && entry->direction < 0x14000) {
-            entry->state = 4;
-            entry->stateFrame = 0;
-            entry->stateEntered = 1;
-            Memory_Clear(entry->history, 0x100);
+            ScenePool_EnterStateAndClearHistory(entry, 4);
             return 0;
         }
     }
     if (entry->stateFrame > 239) {
-        entry->state = 0;
-        entry->stateFrame = 0;
-        entry->stateEntered = 1;
-        Memory_Clear(entry->history, 0x100);
+        ScenePool_EnterStateAndClearHistory(entry, 0);
         return 0;
-    } else
-        entry->stateFrame++;
+    }
+    entry->stateFrame++;
     return 0;
 }
