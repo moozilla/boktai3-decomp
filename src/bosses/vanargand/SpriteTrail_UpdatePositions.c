@@ -1,7 +1,7 @@
 #include "bosses/vanargand/sprite_trail.h"
 
 #include "effects/screen/background_controller.h"
-#include "ui/tilemap_panel.h"
+#include "effects/particles/scene_debris_types.h"
 
 void Vector3_CopyComponents(struct TrailVector *, struct TrailVector *);
 
@@ -18,7 +18,7 @@ void SpriteTrail_UpdatePositions(struct SpriteTrail *p)
     if (!(p->frame & 1)) {
         struct TrailVector *position = &p->position;
         struct ContactPosition *out = &head->position;
-        out->x = (p->position.x >> 12) - ((struct TilemapPanel *)gSceneCamera)->scroll.x;
+        out->x = (p->position.x >> 12) - gSceneCamera->x;
         {
             s32 y = position->y;
             s32 z = position->z;
@@ -40,7 +40,7 @@ void SpriteTrail_UpdatePositions(struct SpriteTrail *p)
     }
     for (; i >= 0; i--, next++) {
         struct ContactPosition *out = &next->position;
-        out->x = (position->x >> 12) - ((struct TilemapPanel *)gSceneCamera)->scroll.x;
+        out->x = (position->x >> 12) - gSceneCamera->x;
         {
             s32 y = position->y;
             s32 z = position->z;

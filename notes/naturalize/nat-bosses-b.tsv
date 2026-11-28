@@ -647,3 +647,4 @@ src/bosses/vanargand/VanargandParticle_SetSpriteResource.c	VanargandParticle_Set
 src/bosses/vanargand/VanargandParticle_SetUpdateCallback.c	VanargandParticle_SetUpdateCallback	contrived	natural	1	
 src/bosses/vanargand/VanargandParticle_SetAnimationTrack.c	VanargandParticle_SetAnimationTrack	contrived	natural	1	
 src/bosses/vanargand/VanargandParticle_SetPlanarVelocity.c	VanargandParticle_SetPlanarVelocity	contrived	natural	1	
+src/bosses/vanargand/SpriteTrail_UpdatePositions.c	SpriteTrail_UpdatePositions	contrived	partial	1	history offset arithmetic, saved frame pointer and scoped y/z locals kept for allocation
