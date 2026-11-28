@@ -2969,13 +2969,11 @@ void Nidhoggr_UpdateLeftwardRetreat(struct Nidhoggr *t)
 
 void Nidhoggr_InitOffscreenPose(struct Nidhoggr *p)
 {
-    u8 *q = &p->state;
-    u32 z = *q;
-    if (z == 0) {
-        p->pos.x = z;
-        p->pos.y = z;
-        p->pos.z = 0xF980;
-        (*q)++;
+    if (p->state == 0) {
+        p->pos.x = 0;
+        p->pos.y = 0;
+        p->pos.z = -0x680;
+        p->state++;
     }
 }
 
