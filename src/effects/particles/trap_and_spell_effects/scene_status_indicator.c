@@ -152,9 +152,7 @@ void EffectPool_ReleaseSlot(void *unused, struct SceneStatusIndicator *effect)
     effect->state = 0;
 }
 
-#define SceneStatusIndicator_GetOrCreateManager BlinkingEffect_EnsurePool
-
-u8 *BlinkingEffect_EnsurePool(void);
+struct SceneStatusIndicatorManager *BlinkingEffect_EnsurePool(void);
 
 struct SceneStatusIndicator *SceneStatusIndicator_Allocate(struct SceneStatusIndicatorManager *);
 
@@ -170,7 +168,7 @@ SceneStatusIndicator_Create(struct SceneStatusIndicatorPosition *position)
     struct SceneStatusIndicatorManager *manager = gSceneStatusIndicatorManager;
     struct SceneStatusIndicator *entry;
     if (!manager) {
-        manager = (struct SceneStatusIndicatorManager *)BlinkingEffect_EnsurePool();
+        manager = BlinkingEffect_EnsurePool();
         if (!manager)
             return 0;
     }
@@ -232,20 +230,22 @@ s32 SceneStatusIndicator_UpdateManager(struct SceneStatusIndicatorManager *);
 
 u32 BlinkingEffect_DestroyPool(struct SceneStatusIndicatorManager *);
 
-u8 *BlinkingEffect_EnsurePool(void)
+struct SceneStatusIndicatorManager *BlinkingEffect_EnsurePool(void)
 {
-    u8 *p;
+    struct SceneStatusIndicatorManager *manager;
+
     if (gSceneStatusIndicatorManager != 0)
-        return gSceneStatusIndicatorManager;
-    p = Task_Create(0xa, 0x260);
-    if (p != 0) {
-        Task_SetCallbacks(p, SceneStatusIndicator_UpdateManager, BlinkingEffect_DestroyPool);
-        if (BlinkingEffect_InitPool(p) < 0) {
-            Task_Kill(p);
-            return 0;
+        return (struct SceneStatusIndicatorManager *)gSceneStatusIndicatorManager;
+    manager = Task_Create(10, sizeof(*manager));
+    if (manager != 0) {
+        Task_SetCallbacks(manager, (void (*)(void *))SceneStatusIndicator_UpdateManager,
+                          (void (*)(void *))BlinkingEffect_DestroyPool);
+        if (BlinkingEffect_InitPool(manager) < 0) {
+            Task_Kill(manager);
+            return NULL;
         }
     }
-    return p;
+    return manager;
 }
 
 void BlinkingEffect_ResetSingleton(void)

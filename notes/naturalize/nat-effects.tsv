@@ -681,3 +681,4 @@ src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	SceneStatu
 src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	SceneStatusIndicator_UpdateManager	contrived	minor	20	entries pointer for the callback argument (induction variable order); u8 occupancy predicate
 src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	BlinkingEffect_DestroyPool	natural	natural	0	-
 src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	BlinkingEffect_InitPool	minor	natural	1	-
+src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	BlinkingEffect_EnsurePool	contrived	natural	2	-
