@@ -347,9 +347,8 @@ void RoamingObjectB_InitializePosition(struct RoamingObject *owner)
 
 void RoamingObjectB_InitHomeBounds(struct RoamingObject *owner)
 {
-    struct RoamingObjectCellProbe *home = &owner->home;
-    CellObject_Init(home, &owner->body.position);
-    SceneBody_SetMovementProbe(&owner->body, home, 30, 30);
+    CellObject_Init(&owner->home, &owner->body.position);
+    SceneBody_SetMovementProbe(&owner->body, &owner->home, 30, 30);
 }
 
 void RoamingObjectB_InitGraphics(struct RoamingObject *owner)
