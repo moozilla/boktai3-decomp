@@ -962,3 +962,8 @@ src/scene/terrain/path/path.c	Path_GetPointData	natural	natural	0
 src/scene/terrain/path/path.c	Path_GetPointPosition	natural	natural	0	
 src/scene/terrain/path/path.c	Path_GetPointFacing	natural	natural	0	
 src/scene/terrain/path/path.c	Path_GetPointNodeId	minor	natural	1	
+src/scene/terrain/path/path.c	Path_GetPointHeightOffset	natural	natural	0	
+src/scene/terrain/path/path.c	Path_GetPointActionKind	natural	natural	0	
+src/scene/terrain/path/path.c	Route_GetCurrentPointXZ	natural	natural	0	
+src/scene/terrain/path/path.c	Route_GetCurrentPointFacing	natural	natural	0	
+src/scene/terrain/path/path.c	Route_GetCurrentPointNodeId	minor	natural	1	
