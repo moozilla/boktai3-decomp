@@ -653,3 +653,4 @@ src/effects/particles/spread_shot.c	SpreadShot_OnPoolDestroy	natural	natural	0	-
 src/effects/particles/spread_shot.c	SpreadShot_InitPool	natural	natural	0	-
 src/effects/particles/spread_shot.c	SpreadShot_EnsurePool	natural	natural	0	-
 src/effects/particles/spread_shot.c	SpreadShot_ResetPool	natural	natural	0	-
+src/effects/particles/tether_rings/TetherRing_TickParticle.c	TetherRing_TickParticle	contrived	natural	4	-
