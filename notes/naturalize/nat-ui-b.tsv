@@ -730,3 +730,4 @@ src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_Create	natural	n
 src/ui/widgets/selection_panel/RecordPanel_ResetInstance.c	RecordPanel_ResetInstance	natural	natural	0	
 src/ui/widgets/selection_panel/RecordPanel_Destroy.c	RecordPanel_Destroy	natural	natural	0	
 src/ui/widgets/selection_panel/hud_config_menu.c	MenuSelection_RefreshOptionText	minor	natural	2	
+src/ui/widgets/selection_panel/hud_config_menu.c	MenuSelection_RefreshAllOptionText	contrived	natural	1	
