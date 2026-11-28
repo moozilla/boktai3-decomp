@@ -801,15 +801,10 @@ void PileDriver_SelectMode(struct PileDriver *panel)
 s32 PileDriver_CountActiveSubjects(struct PileDriver *panel)
 {
     s32 active = 0;
-    s32 remaining = panel->subjectCount;
-    if (active < remaining) {
-        struct PileDriverSubject **subject = panel->subjects;
-        do {
-            if ((*subject)->state == 4)
-                active++;
-            subject++;
-            remaining--;
-        } while (remaining != 0);
+    s32 i;
+    for (i = 0; i < panel->subjectCount; i++) {
+        if (panel->subjects[i]->state == 4)
+            active++;
     }
     return active;
 }
