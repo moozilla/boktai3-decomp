@@ -832,3 +832,4 @@ src/monsters/mummy/mummy_entry.c	Mummy_Arrive_pursuit	contrived	contrived	1	arri
 src/monsters/mummy/mummy_entry.c	Mummy_ArriveWithDirectFallback	contrived	contrived	1	arrive helper keeps the shared fallback goto
 src/monsters/mummy/mummy_entry.c	Mummy_Arrive_path	contrived	contrived	1	arrive helper keeps the shared fallback goto
 src/monsters/slime.c	Slime_ApplyBodyHit	TBD	TBD	10	TBD
+src/monsters/slime.c	Slime_ResolveBodyContact	TBD	TBD	10	TBD

@@ -97,13 +97,11 @@ void Slime_ResolveBodyContact(struct ContactCollider *contact, void *other,
 {
     struct ContactPosition next, displacement, center, fromContact, adjusted;
     s32 angle;
-    u32 contactFlags;
     struct ChaseActor *checkActor = actor;
     if (Slime_ContactUnavailable(checkActor))
         return;
-    contactFlags = Slime_ContactFlags(contact, 0x800);
 
-    if (contactFlags) {
+    if (Slime_ContactFlags(contact, 0x800)) {
         Slime_AddPositions(&next, &actor->base.body.position, &actor->base.body.motion);
         SceneActorTerrain_Subtract(&displacement, (void *)&contact->x, &next);
         SceneActorTerrain_GetCenter(actor->base.terrainCell, &center);
@@ -130,9 +128,7 @@ void Slime_ResolveBodyContact(struct ContactCollider *contact, void *other,
         Slime_AddPositions(&adjusted, &actor->base.body.position, &displacement);
         {
             s32 cell = SceneActorChase_CellAt(&adjusted);
-            u32 ground = actor->base.groundHeight;
-            u8 *data = SceneActorTerrain_GetCell(cell);
-            if (ground != (*data & 15) << 8)
+            if (actor->base.groundHeight != (*(SceneActorTerrain_GetCell(cell)) & 15) << 8)
                 SceneActorMotion_ArmPrimaryCollider(actor);
             else {
                 actor->base.body.position.x += displacement.x;
