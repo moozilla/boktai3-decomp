@@ -8642,6 +8642,66 @@ src/scene/actor/scene_actors.c	SceneActors_Unregister	natural			ffc892a4022e	98f
 src/scene/actor/scene_actors.c	SceneActors_UpdateAnimation	minor	cast-noise	`Anim_Step(animation, (void *)delta)` passes an int through a pointer cast.	479bc84d2604	98f22bff27
 src/scene/actor/scene_actors.c	SceneActors_UpdateEffects	contrived	flag-accessor	`SceneActors_SetDamageEffectFlags(&actor->damageEffect, SCENE_ACTOR_DAMAGE_EFFECT_ACTIVE, FALSE)` in an if/else plus several `SceneActorState_SetFlags` calls wrap single flag operators.	a9245abbcfd2	98f22bff27
 src/scene/actor/scene_actors.c	SceneActors_UpdateTargetMetrics	natural			e21967d89bc7	98f22bff27
+src/scene/actor/steering_actor/SceneSteeringActor_Allocate.c	SceneSteeringActor_Allocate	minor	odd-helper,flag-accessor	The helper `Tst(u32 *m, s32 i)` wraps one `*m & (1 << i)` test that would be written inline.	aff0beb5ec7a	98f22bff27
+src/scene/actor/steering_actor/SceneSteeringActor_Appear.c	SceneSteeringActor_Appear	minor	cast-noise,magic-numbers	`PlayerCue_StepSequence((struct ContactSwarmSprite *)p, &p->sequence)` casts the actor to an unrelated sprite type, with bare state numbers like `p->state = 4`.	918b5440ddf3	98f22bff27
+src/scene/actor/steering_actor/SceneSteeringActor_AppearIdle.c	SceneSteeringActor_AppearIdle	minor	cast-noise,magic-numbers	`PlayerCue_StepSequence((struct ContactSwarmSprite *)p, &p->sequence)` casts the actor to an unrelated sprite type, with bare state numbers like `p->state = 3`.	a094c8a235d5	98f22bff27
+src/scene/actor/steering_actor/SceneSteeringActor_BobInPlace.c	SceneSteeringActor_BobInPlace	contrived	decl-order,pointer-temp,cast-noise	A bare block holds `struct ContactPosition *velocity = &p->velocity;` mixed with `p->velocity.z = 0` and `position = &p->position;` assigned mid-block, only to order evaluation.	15eaedc525d5	98f22bff27
+src/scene/actor/steering_actor/SceneSteeringActor_CreateBobbingActor.c	SceneSteeringActor_CreateBobbingActor	minor	pointer-temp,cast-noise,naming	`sprite = slot;` is a second alias of the same pointer used for `sprite->priority = 2`, plus the `(struct ContactSwarmSprite *)slot` cast and parameters named `a, b, c, d`.	cdd4e3eeb558	98f22bff27
+src/scene/actor/steering_actor/SceneSteeringActor_CreateFixedTravelActor.c	SceneSteeringActor_CreateFixedTravelActor	minor	cast-noise	`(void *)&gPlayers[0]->position` is cast twice to hand a player position to ContactPosition parameters.	8b1ec5b746ad	98f22bff27
+src/scene/actor/steering_actor/SceneSteeringActor_CreateTravelActor.c	SceneSteeringActor_CreateTravelActor	minor	pointer-temp,cast-noise,naming	`sprite = slot;` is a second alias of the same pointer used for `sprite->priority = 2`, plus the `(struct ContactSwarmSprite *)slot` cast and parameters named `a, b, c, d`.	a01879cc2b9e	98f22bff27
+src/scene/actor/steering_actor/SceneSteeringActor_DestroyPool.c	SceneSteeringActor_DestroyPool	minor	odd-helper,flag-accessor	The helper `Used(pool, 1U << i)` only wraps `pool->used & bit` and is called as `Used(pool, 1U << i)`.	465872ed90f7	98f22bff27
+src/scene/actor/steering_actor/SceneSteeringActor_DestroySlot.c	SceneSteeringActor_DestroySlot	natural			e77de5860c14	98f22bff27
+src/scene/actor/steering_actor/SceneSteeringActor_EmitRandomParticle.c	SceneSteeringActor_EmitRandomParticle	contrived	parked-constant,pointer-temp,decl-order,cast-noise,value-reuse	`mask = 255;` is parked then used in `(angle + 64) & mask`, `savedOrigin = origin;` is copied mid-expression, and nested bare blocks, `v = &velocity` and `(void *)(index * 2 + (u32)table)` exist only to steer the compiler.	3e1517140113	98f22bff27
+src/scene/actor/steering_actor/SceneSteeringActor_EnsurePool.c	SceneSteeringActor_EnsurePool	minor	cast-noise	`(void (*)(void *))SceneSteeringActor_UpdatePool` casts callbacks whose signatures return s32 and take a typed pool.	908af40ea8e5	98f22bff27
+src/scene/actor/steering_actor/SceneSteeringActor_FinishSettledAll.c	SceneSteeringActor_FinishSettledAll	natural			ce1d298c77b9	98f22bff27
+src/scene/actor/steering_actor/SceneSteeringActor_InitializeCollider.c	SceneSteeringActor_InitializeCollider	minor	pointer-temp,naming	`collider = &p->collider;` is a pointer local to one field, with unused parameters `unusedE, unusedF, unusedG` and `a, b, c, d` names.	51d3c9f47145	98f22bff27
+src/scene/actor/steering_actor/SceneSteeringActor_InitializePool.c	SceneSteeringActor_InitializePool	natural			ba4cfafa547b	98f22bff27
+src/scene/actor/steering_actor/SceneSteeringActor_NoOp.c	SceneSteeringActor_NoOp	natural			9fd518cdfb40	98f22bff27
+src/scene/actor/steering_actor/SceneSteeringActor_RefreshCollider.c	SceneSteeringActor_RefreshCollider	minor	pointer-temp	`struct ContactCollider *collider = &p->collider;` is a pointer local to a field used twice, a reasonable but unneeded temp (harsher of natural and minor).	e8f5a6e169cc	98f22bff27
+src/scene/actor/steering_actor/SceneSteeringActor_RequestDeparture.c	SceneSteeringActor_RequestDeparture	natural			786c466fb3dd	98f22bff27
+src/scene/actor/steering_actor/SceneSteeringActor_RequestRemovalAll.c	SceneSteeringActor_RequestRemovalAll	contrived	odd-helper,flag-accessor,pointer-temp,control-flow	`pool->slots` is read into `slots` before the `if (pool)` check and `Used(&pool->used, 1 << i)` is a helper wrapping one `&` through a pointer.	c2b53575ff9c	98f22bff27
+src/scene/actor/steering_actor/SceneSteeringActor_ResetPool.c	SceneSteeringActor_ResetPool	natural			1bc724b0225e	98f22bff27
+src/scene/actor/steering_actor/SceneSteeringActor_TurnTowardTarget.c	SceneSteeringActor_TurnTowardTarget	natural			63e0d4df30e2	98f22bff27
+src/scene/actor/steering_actor/SceneSteeringActor_UpdatePool.c	SceneSteeringActor_UpdatePool	minor	odd-helper,flag-accessor,pointer-temp	`Used(pool, 1U << i)` wraps one `&` test and `slots = pool->slots` plus `slot = &slots[i]` are extra temps.	b748e7ef37e5	98f22bff27
+src/scene/actor/steering_actor/sub_0806C3A0.c	sub_0806C3A0	minor	naming,magic-numbers,cast-noise	`p->unknown5[1] = -p->direction;` and `AddPosition(&p->position, &p->position, &p->velocity)` with hex constants like `dist2 <= 0x3FFFF` and placeholder names.	723ac3059cd9	98f22bff27
+src/scene/actor/steering_actor/sub_0806CCC8.c	sub_0806CCC8	contrived	odd-helper,flag-accessor,pointer-temp,control-flow	`struct SceneSteeringActor *slots = pool->slots;` is read before `if (pool)` and `Used(&pool->used, 1 << i)` wraps one `&` through a pointer.	ba979d9dff96	98f22bff27
+src/scene/areas/AreaEffect_AccumulatePlayerResource.c	AreaEffect_AccumulatePlayerResource	minor	decl-order,magic-numbers	`action = manager->player->actionMode; player = manager->player;` split for ordering, with one-use `s32 gain` locals in two branches and bare numbers like `<= 899`.	6f2ade49822e	98f22bff27
+src/scene/areas/AreaEffect_AddRectangleFromScript.c	AreaEffect_AddRectangleFromScript	minor	value-reuse,magic-numbers	`manager->entries[manager->count].tag = found;` stores the known-zero `found` instead of 0, with keyword numbers `0x6E` and `0x61`.	ed82b32020e5	98f22bff27
+src/scene/areas/AreaEffect_AddSpriteFromScript.c	AreaEffect_AddSpriteFromScript	minor	magic-numbers	Script keywords `Script_SeekToKeyword(0x6E)`, `0x70`, `0x74`, `0x72` are bare numbers where named constants are expected.	6a0240ccd8d1	98f22bff27
+src/scene/areas/AreaEffect_Create.c	AreaEffect_Create	natural			86eb25a8af77	98f22bff27
+src/scene/areas/AreaEffect_CreateLink.c	AreaEffect_CreateLink	natural			8bcffb9bbb11	98f22bff27
+src/scene/areas/AreaEffect_CreateOnce.c	AreaEffect_CreateOnce	natural			be5fec9be4a0	98f22bff27
+src/scene/areas/AreaEffect_Destroy.c	AreaEffect_Destroy	natural			0e252429edde	98f22bff27
+src/scene/areas/AreaEffect_DestroyLink.c	AreaEffect_DestroyLink	natural			760f0db7b1d0	98f22bff27
+src/scene/areas/AreaEffect_DisableEntryFromScript.c	AreaEffect_DisableEntryFromScript	natural			ecd2ea352682	98f22bff27
+src/scene/areas/AreaEffect_EnableEntryFromScript.c	AreaEffect_EnableEntryFromScript	natural			a207d8201acc	98f22bff27
+src/scene/areas/AreaEffect_FindContainingEntry.c	AreaEffect_FindContainingEntry	contrived	control-flow	`if (manager) goto search; goto none;` with `found:`/`search:`/`none:` labels is a goto maze for a simple loop.	c1fbe37c8305	98f22bff27
+src/scene/areas/AreaEffect_GetInitialParticleMode.c	AreaEffect_GetInitialParticleMode	natural			96e190d9c47d	98f22bff27
+src/scene/areas/AreaEffect_HasEnabledTerrainValue.c	AreaEffect_HasEnabledTerrainValue	contrived	control-flow	`if (!manager) goto none; if (manager->count) goto search; goto none;` with `found:` label is a goto maze for a simple loop.	c11dbd573565	98f22bff27
+src/scene/areas/AreaEffect_HideSprites.c	AreaEffect_HideSprites	natural			8e070ac32ecf	98f22bff27
+src/scene/areas/AreaEffect_Initialize.c	AreaEffect_Initialize	natural			d1631ae7f053	98f22bff27
+src/scene/areas/AreaEffect_InitializeEntry.c	AreaEffect_InitializeEntry	minor	union-or-alias,cast-noise	A local `struct Sprite { u8 unknown0[0x10]; u16 priority; }` is declared inside the function and reached via `(struct Sprite *)&entry->spriteFlags`.	e92f69bcf7e7	98f22bff27
+src/scene/areas/AreaEffect_InitializeLink.c	AreaEffect_InitializeLink	natural			25a33332c0fe	98f22bff27
+src/scene/areas/AreaEffect_IsLinkPlayerCovered.c	AreaEffect_IsLinkPlayerCovered	contrived	control-flow	`goto no;` / `goto yes;` with `no:` and `yes:` labels replace plain returns.	07625ada8274	98f22bff27
+src/scene/areas/AreaEffect_IsPositionCovered.c	AreaEffect_IsPositionCovered	contrived	control-flow	`if (manager) goto search; goto none;` with `found:`/`search:`/`none:` labels is a goto maze for a simple loop.	8d8d6583aae0	98f22bff27
+src/scene/areas/AreaEffect_KeepLinkVisibility.c	AreaEffect_KeepLinkVisibility	natural			6b6379590814	98f22bff27
+src/scene/areas/AreaEffect_ResetSingleton.c	AreaEffect_ResetSingleton	natural			fc872e08c81d	98f22bff27
+src/scene/areas/AreaEffect_ScaleGainAtPosition.c	AreaEffect_ScaleGainAtPosition	contrived	control-flow	`goto no;` / `goto yes;` with `no:` and `yes:` labels replace plain returns.	ee74e8de9f12	98f22bff27
+src/scene/areas/AreaEffect_ScaleLinkGainAtPosition.c	AreaEffect_ScaleLinkGainAtPosition	contrived	control-flow	`goto no;` / `goto yes;` with `no:` and `yes:` labels replace plain returns.	a0ad1ddba504	98f22bff27
+src/scene/areas/AreaEffect_ScaleLinkResourceGain.c	AreaEffect_ScaleLinkResourceGain	natural			f56277e9a384	98f22bff27
+src/scene/areas/AreaEffect_ScaleResourceGain.c	AreaEffect_ScaleResourceGain	natural			f8512ab6ea8b	98f22bff27
+src/scene/areas/AreaEffect_SetBounds.c	AreaEffect_SetBounds	natural			096f8f2da319	98f22bff27
+src/scene/areas/AreaEffect_SetModeFromScript.c	AreaEffect_SetModeFromScript	minor	value-reuse	`manager->mode = found;` stores the known-zero `found` instead of 0.	d92983192adf	98f22bff27
+src/scene/areas/AreaEffect_ShowEnabledSprites.c	AreaEffect_ShowEnabledSprites	minor	parked-constant,magic-numbers	`u32 mask = 32;` only holds a literal used in `flags & mask`, next to `flags & 16`.	62a833dcacb6	98f22bff27
+src/scene/areas/AreaEffect_TestParticleMode.c	AreaEffect_TestParticleMode	natural			f30f37970bf4	98f22bff27
+src/scene/areas/AreaEffect_TestPlayerCoverage.c	AreaEffect_TestPlayerCoverage	contrived	control-flow,parked-constant	`goto no;`/`goto yes;` labels plus `u32 r = 0; if (v == 1) r = 1; if (r != 0) goto yes;` is a convoluted way to write `gPlayerActionPending == 1`.	8b762cd527df	98f22bff27
+src/scene/areas/AreaEffect_Tick.c	AreaEffect_Tick	contrived	parked-constant,value-reuse	`u32 pending = 0; if (kind == 1) pending = 1; if (pending && ...)` launders `gPlayerActionPending == 1` through two locals.	a8a17319e1b7	98f22bff27
+src/scene/areas/AreaEffect_TickLink.c	AreaEffect_TickLink	natural			bef29b9530f3	98f22bff27
+src/scene/areas/AreaEffect_UpdateActionParticles.c	AreaEffect_UpdateActionParticles	minor	parked-constant,magic-numbers	`u32 mask = 32;` only holds a literal used in `flags & mask`, and the `active` flag nests several deep with bare tether numbers.	72102718f340	98f22bff27
+src/scene/areas/AreaEffect_UpdateGraphicsId.c	AreaEffect_UpdateGraphicsId	natural			8b69aa5d771d	98f22bff27
+src/scene/areas/AreaEffect_UpdateLinkPlayerResources.c	AreaEffect_UpdateLinkPlayerResources	minor	parked-constant,magic-numbers	The helper `AreaEffect_GetPlayerMode` holds `u32 mask = 32;` parked for `flags & mask`.	b509f81edf7b	98f22bff27
+src/scene/areas/AreaEffect_UpdateLinkVisibility.c	AreaEffect_UpdateLinkVisibility	natural			bdf616c41963	98f22bff27
+src/scene/areas/AreaEffect_UpdateResourceFromPlayerFlags.c	AreaEffect_UpdateResourceFromPlayerFlags	minor	parked-constant,magic-numbers	`u32 mask = 32;` only holds a literal used in `flags & mask`, next to `flags & 16`.	58572ef3f07c	98f22bff27
 src/scene/range_watch.c	SceneRangeWatch_CheckRange	minor	decl-order	A bare block holds `s32 values[3]; struct ScriptUtilityArguments args;` after a split `inside = 1; if (watch->inside == 1) return;` / else mirror.	c26ca68ed2a7	98f22bff27
 src/scene/range_watch.c	SceneRangeWatch_CreateFromScript	minor	cast-noise	`(void (*)(void *))SceneRangeWatch_Tick` casts both callbacks to a different signature.	4fdae599f760	98f22bff27
 src/scene/range_watch.c	SceneRangeWatch_Destroy	natural			87bd16da2f87	98f22bff27
