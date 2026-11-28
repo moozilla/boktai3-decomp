@@ -661,3 +661,4 @@ src/ui/modifier_menu/ModifierMenu_DrawOverview.c	ModifierMenu_DrawOverview	fudge
 src/ui/modifier_menu/ModifierMenu_DrawPendingChoice.c	ModifierMenu_DrawPendingChoice	fudged	natural	25	
 src/ui/modifier_menu/ModifierMenu_InitializePreview.c	ModifierMenu_InitializePreview	fudged	natural	2	header: preview model named at +0xE34
 src/ui/modifier_menu/ModifierMenu_DrawStateContents.c	ModifierMenu_DrawStateContents	fudged	natural	1	
+src/ui/modifier_menu/ModifierMenu_HideDisplayObjects.c	ModifierMenu_HideDisplayObjects	fudged	natural	1	
