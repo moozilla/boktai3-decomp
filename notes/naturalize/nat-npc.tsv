@@ -961,3 +961,4 @@ src/ui/pause/display/SceneMenuPanel_AdvanceAfterMotion.c	SceneMenuPanel_AdvanceA
 src/ui/pause/display/SceneHud_RefillActionStatB.c	SceneHud_RefillActionStatB	natural	natural	0	
 src/ui/pause/display/PauseMenu_BeginTypeFourteenItemUse.c	PauseMenu_BeginTypeFourteenItemUse	contrived	natural	2	
 src/ui/pause/display/PauseMenu_BeginTypeThirteenItemUse.c	PauseMenu_BeginTypeThirteenItemUse	contrived	natural	2	
+src/ui/pause/display/SceneHud_FinishStatBRefill.c	SceneHud_FinishStatBRefill	minor	natural	2	
