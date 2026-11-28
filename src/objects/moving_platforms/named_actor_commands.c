@@ -278,7 +278,7 @@ static inline u8 PlayExit(s32 cell, s32 height)
 void MovingPlatform_PlayAdjacentExitSound(struct NamedObject *object)
 {
     struct NamedObjectManager *manager = gNamedActorManager;
-    s32 x, z, cell, height;
+    s32 cell, height;
     if (!manager)
         return;
     if (!(object->field_E0 & 0x10)) {
@@ -289,15 +289,7 @@ void MovingPlatform_PlayAdjacentExitSound(struct NamedObject *object)
         if (object->field_E0 & 4)
             return;
     }
-    {
-        u16 *position = (u16 *)&object->body.position;
-        x = (s16)position[0] >> 8;
-        z = (s16)position[2] >> 8;
-    }
-    if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
-        cell = 0;
-    else
-        cell = gTerrainMap->rows[z] + x;
+    cell = SceneActorTerrain_GetCellIndex(&object->body.position);
     height = object->body.position.y >> 8;
     if (PlayExit(cell + 1, height))
         return;
