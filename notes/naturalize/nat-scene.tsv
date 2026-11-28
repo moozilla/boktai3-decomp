@@ -911,3 +911,4 @@ src/scene/terrain/nav_mesh.c	NavMesh_FindRoute	contrived	minor	10	link gathering
 src/scene/terrain/nav_mesh.c	Terrain_ApplyBlocked	contrived	natural	2	
 src/scene/terrain/nav_mesh.c	NavMesh_ClearProbeFlags	natural	natural	0	
 src/scene/terrain/nav_mesh.c	NavMesh_ConsumeProbeEvent	contrived	natural	2	
+src/scene/terrain/nav_mesh.c	NavMesh_UpdateContainingRegion	contrived	minor	4	void parameters with typed locals stay for the callers; j = 6 exit stays: break differs

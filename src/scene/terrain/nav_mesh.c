@@ -306,24 +306,22 @@ void NavMesh_UpdateContainingRegion(void *resource, void *query, void *position)
     struct ContactPosition *pos = position;
     struct NavMeshGraph *mesh = GetMesh(res, q->mesh);
     struct NavMeshRegion *regions = (void *)((u8 *)mesh + mesh->regionOffset);
-    struct NavMeshNode *links;
+    struct NavMeshNode *nodes;
     struct NavMeshRegion *region;
     s32 i, j;
 
     if (NavMesh_IsPointInsideRegion(regions, pos, q->region))
         return;
-    links = (void *)((u8 *)mesh + mesh->nodeOffset);
+    nodes = (void *)((u8 *)mesh + mesh->nodeOffset);
     region = &regions[q->region];
     for (i = 0; i < 12 && region->nodes[i] != 0xff; i++) {
-        struct NavMeshNode *link;
-        link = &links[region->nodes[i]];
+        struct NavMeshNode *node = &nodes[region->nodes[i]];
         for (j = 0; j < 6; j++) {
-            u8 *base = link->regions;
-            u8 *k = base + j;
-            if (*k == 0xff)
+            if (node->regions[j] == 0xff)
                 j = 6;
-            else if (*k != q->region && NavMesh_IsPointInsideRegion(regions, pos, *k)) {
-                q->region = *k;
+            else if (node->regions[j] != q->region &&
+                     NavMesh_IsPointInsideRegion(regions, pos, node->regions[j])) {
+                q->region = node->regions[j];
                 return;
             }
         }
