@@ -937,3 +937,4 @@ src/scene/terrain/grid/SceneGrid_ScanColumns.c	SceneGrid_ScanColumns	contrived	c
 src/scene/terrain/grid/SceneGrid_ScanTerrainDirection.c	SceneGrid_ScanTerrainDirection	minor	minor	0	stop flag helper stays: the plain test differs
 src/scene/terrain/path/Trap_GetDispatchStarted.c	Trap_GetDispatchStarted	natural	natural	0	
 src/scene/terrain/path/Terrain_LoadBoxesResource.c	Terrain_LoadBoxesResource	contrived	natural	2	
+src/scene/terrain/path/Terrain_SetBoxes.c	Terrain_SetBoxes	contrived	natural	2	
