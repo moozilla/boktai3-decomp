@@ -1521,11 +1521,7 @@ u32 Nidhoggr_IsSuspendedObjectReady(struct Nidhoggr *p)
 
 u32 Nidhoggr_IsSuspendedObjectHidden(struct Nidhoggr *p)
 {
-    u32 r = 0;
-    if (p->suspendedState == 0) {
-        r = 1;
-    }
-    return r;
+    return p->suspendedState == 0;
 }
 
 /* Tentative: the suspended object's per-frame state machine (states advanced by the
