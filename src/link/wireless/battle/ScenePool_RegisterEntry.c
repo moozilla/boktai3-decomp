@@ -1,14 +1,11 @@
 #include "global.h"
-struct Item {
-    u8 pad[0x30];
-    int id;
-};
+#include "link/wireless/scene_pool.h"
 void *ScenePool_PackResourceKey(int, void *);
 void HashNode_Init(void *, void *, void *);
 void HashTable_InsertNode(void *, void *);
-void ScenePool_RegisterEntry(u8 *p, struct Item *item)
+void ScenePool_RegisterEntry(struct ScenePoolManager *p, struct ScenePoolEntry *entry)
 {
-    void *resource = ScenePool_PackResourceKey(item->id, item);
-    HashNode_Init(item, resource, item);
-    HashTable_InsertNode(p + 0x2354, item);
+    void *key = ScenePool_PackResourceKey(entry->origin, entry);
+    HashNode_Init(entry, key, entry);
+    HashTable_InsertNode(p->registry, entry);
 }
