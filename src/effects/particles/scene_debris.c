@@ -228,21 +228,12 @@ void SceneDebris_UpdateAnimatedMotion(struct SceneDebris *debris)
 
 s32 SceneDebrisPool_Update(struct DebrisPool *pool)
 {
-    s32 index;
-    struct SceneDebris *debris;
-    index = 0;
-    debris = pool->entries;
-    do {
-        s32 offset = index * (s32)sizeof(*debris);
-        void (**callback)(struct SceneDebris *);
-        if (debris->active != 0) {
-            callback = &pool->entries[0].update;
-            callback = (void *)((u8 *)callback + offset);
-            Callback_InvokeActor(debris, *callback);
-        }
-        debris = debris + 1;
-        index++;
-    } while (index <= 0x3f);
+    s32 i;
+
+    for (i = 0; i < 64; i++) {
+        if (pool->entries[i].active)
+            Callback_InvokeActor(&pool->entries[i], pool->entries[i].update);
+    }
     return 0;
 }
 
