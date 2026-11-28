@@ -976,3 +976,4 @@ src/ui/pause/menu_transition/MenuTransition_UpdateSelectionMessage.c	MenuTransit
 src/ui/pause/menu_transition/PauseMenu_OnCharacterSelectionUpdate.c	PauseMenu_OnCharacterSelectionUpdate	minor	natural	1	
 src/ui/pause/menu_transition/PauseMenu_BeginCharacterItemUse.c	PauseMenu_BeginCharacterItemUse	minor	natural	1	
 src/ui/pause/display/PauseDisplay_BeginRandomTransition.c	PauseDisplay_BeginRandomTransition	contrived	natural	8	
+src/ui/pause/display/SceneHud_AnimateActionResult.c	SceneHud_AnimateActionResult	contrived	natural	4	
