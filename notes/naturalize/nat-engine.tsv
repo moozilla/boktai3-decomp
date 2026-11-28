@@ -823,3 +823,4 @@ src/effects/projectiles/projectile/ProjectileTask_StartType4TimedAnimation.c	Pro
 src/effects/projectiles/projectile/ProjectileTask_StartTimedImpact.c	ProjectileTask_StartTimedImpact	contrived	minor	1	collider pointer temp: the bounds copy goes through the collider address
 src/effects/projectiles/projectile/ProjectileTask_UpdateTimedSprite.c	ProjectileTask_UpdateTimedSprite	minor	minor	1	s32 trail frame local forces the signed load; parked flag mask for constant-before-load order
 src/effects/projectiles/projectile/ProjectileTask_UpdateTrailImpact.c	ProjectileTask_UpdateTrailImpact	contrived	minor	1	s32 locals force the signed loads; parked flag mask
+src/effects/projectiles/projectile/SpriteSequence_BeginStageAnimation.c	SpriteSequence_BeginStageAnimation	minor	minor	1	sprite pointer local: the frame store goes through the sprite address
