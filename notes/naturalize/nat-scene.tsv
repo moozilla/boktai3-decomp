@@ -656,3 +656,8 @@ src/scene/camera/Camera_SetOffset.c	Camera_SetOffset	contrived	natural	1
 src/scene/camera/Camera_RequestShake.c	Camera_RequestShake	contrived	natural	1	
 src/scene/camera/Camera_ClearTargetOffset.c	Camera_ClearTargetOffset	contrived	natural	1	
 src/scene/camera/Camera_SetTargetOffset.c	Camera_SetTargetOffset	contrived	minor	1	word-aligned vector copy over the three offset fields needs a cast
+src/scene/camera/Camera_SetIsometricOffset.c	Camera_SetIsometricOffset	contrived	contrived	0	packed word store of the grid pair: plain s16 or bitfield members store halfwords or mask differently
+src/scene/camera/Camera_Reset.c	Camera_Reset	natural	natural	0	
+src/scene/camera/Camera_SnapTo.c	Camera_SnapTo	minor	minor	0	inline projection block and repeated active camera casts stay
+src/scene/camera/Camera_SnapToWithoutCompletion.c	Camera_SnapToWithoutCompletion	natural	natural	0	
+src/scene/camera/Camera_PanTo.c	Camera_PanTo	contrived	natural	1	
