@@ -366,31 +366,24 @@ s32 Path_SnapToRandomFarPoint(struct Pos16 *out, struct Pos16 *ref, u32 pathId, 
     struct SceneActorRouteDefinition *def = Path_GetDefinition(pathId);
     s32 start, i;
     struct Pos16 pos;
-    struct {
-        s32 idx;
-    } L;
     if (!def || !def->pointCount) {
         out->x = 0;
         out->y = 0;
         out->z = 0;
         return -1;
     }
-    {
-        u32 r = (gRandomIndex + 1) & 0x3FF;
-        gRandomIndex = r;
-        start = Mod(*(const u16 *)((u8 *)gRandomTable + r * 2), def->pointCount);
-    }
+    start = Mod(RANDOM_NEXT(), def->pointCount);
     for (i = start; i < start + def->pointCount; i++) {
         s32 dx, dz;
-        L.idx = Mod(i, def->pointCount);
-        Path_GetPointPositionById(&pos, pathId, L.idx);
+        s32 index = Mod(i, def->pointCount);
+        Path_GetPointPositionById(&pos, pathId, index);
         dx = (s16)ref->x - (s16)pos.x;
         dz = (s16)ref->z - (s16)pos.z;
         if ((u32)(dx * dx + dz * dz) >= minDist) {
             out->x = pos.x;
             out->z = pos.z;
             Pos16_SnapToTerrain(out);
-            return L.idx;
+            return index;
         }
     }
     return start;
