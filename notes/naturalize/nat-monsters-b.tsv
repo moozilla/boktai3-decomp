@@ -231,3 +231,4 @@ src/monsters/sword/Sword_UpdateThrustExtension.c	Sword_UpdateThrustExtension	con
 src/monsters/sword/Sword_UpdateThrustRetraction.c	Sword_UpdateThrustRetraction	contrived	minor	1	
 src/monsters/sword/TargetMotion_AdvanceFollowSegment.c	TargetMotion_AdvanceFollowSegment	contrived	minor	1	
 src/monsters/sword/Sword_BeginRestOrbit.c	Sword_BeginRestOrbit	contrived	minor	8	Take helper; raw random-table read
+src/monsters/sword/Sword_UpdateBodyPaletteRestore.c	Sword_UpdateBodyPaletteRestore	contrived	minor	5	resource cast to the graphics struct
