@@ -1,12 +1,11 @@
 #include "global.h"
 #include "objects/pile_driver/pile_driver_schedule.h"
 #include "engine/ram.h"
-#define DirectionBurst_CreateSharedEmitter Hresvelgr_CreateShotPool
 void DirectionBurst_EmitConfigured(const void *, u32, u32, u32, u32, u32, u32, u32);
 void DirectionBurst_Emit(const void *origin, u32 angle, u32 kind, u32 parameter)
 {
     if (!gDirectionBurstEmitter) {
-        gDirectionBurstEmitter = DirectionBurst_CreateSharedEmitter(0, 0, 0);
+        gDirectionBurstEmitter = Hresvelgr_CreateShotPool(0, 0, 0);
         if (!gDirectionBurstEmitter)
             return;
     }
