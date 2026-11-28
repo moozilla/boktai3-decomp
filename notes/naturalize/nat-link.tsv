@@ -388,3 +388,4 @@ src/link/serial/sub_082225FC.c	sub_082225FC	contrived	natural	1
 src/link/serial/Serial_EnableReceiveInterrupt.c	Serial_EnableReceiveInterrupt	contrived	natural	1	
 src/link/serial/Serial_DisableReceiveInterrupt.c	Serial_DisableReceiveInterrupt	contrived	natural	1	
 src/link/serial/sub_082227D8.c	sub_082227D8	contrived	natural	1	
+src/link/serial/Serial_ResetMultiplayer.c	Serial_ResetMultiplayer	contrived	natural	1	
