@@ -284,24 +284,19 @@ void SpriteGroup_InitFourSprites(void *, u32);
 
 s32 TimedEffect_InitManager(struct TimedEffectManager *manager, s32 count)
 {
-    u8 *entry;
     s32 i;
-    u8 *heap;
+    struct TimedEffect *entry;
 
     manager->capacity = count;
-    heap = Heap_Alloc(count * 0x1AC);
-    manager->entries = heap;
-    if (heap == NULL)
+    manager->entries = Heap_Alloc(count * sizeof(struct TimedEffect));
+    if (manager->entries == NULL)
         return -1;
-    Memory_Clear(heap, manager->capacity * 0x1AC);
+    Memory_Clear(manager->entries, manager->capacity * sizeof(struct TimedEffect));
     ResourceRegistry_RegisterResource(0x4E01, manager, 0);
     manager->activeMask = 0;
     entry = manager->entries;
-    for (i = 0; i < manager->capacity;) {
+    for (i = 0; i < manager->capacity; i++, entry++)
         TimedEffect_InitEntry(manager, (struct Task4E01Projectile *)entry, i);
-        i++;
-        entry += 0x1AC;
-    }
     for (i = 0; i < 4; i++) {
         manager->categoryCounts[i] = 0;
         manager->totalCounts[i] = 0;

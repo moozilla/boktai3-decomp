@@ -849,3 +849,4 @@ src/effects/projectiles/projectile/projectile_impact.c	Projectile_InitFromType	n
 src/effects/projectiles/projectile/timed_effect.c	TimedEffect_UpdateTerrainTurn	contrived	minor	3	s16/u16 sector locals force the extensions
 src/effects/projectiles/projectile/timed_effect.c	TimedEffect_UpdateManager	contrived	contrived	1	parallel cursor and tail pointers, goto, always-true zero test
 src/effects/projectiles/projectile/timed_effect.c	TimedEffect_RemoveFromManager	minor	natural	1	
+src/effects/projectiles/projectile/timed_effect.c	TimedEffect_InitManager	minor	natural	1	
