@@ -1246,11 +1246,6 @@ void Collider_SetAttackPowerAndForce(struct SceneCollider *, s32, s32);
 
 s32 TerrainOverlay_QueueAddActor(struct SceneBody *);
 
-static inline void initializeCell(void *cell, s32 index, s32 height)
-{
-    TerrainModifiers_RegisterCell(cell, index, 0, height, 255, 0);
-}
-
 static inline void setStepFlags(struct SceneCollider *c)
 {
     c->contactFlags = 0x800;
@@ -1267,7 +1262,6 @@ s32 PuzzleBlock_CreateObject(u32 id, s32 type, u32 flags, struct SceneVec *posit
     struct SceneDraw *draw;
     struct SceneVec *pos;
     s32 x, z, index, height;
-    u8 *dynamic;
     struct SceneCell *cell;
     UpdateFn *slot;
     u16 *table = gRandomTable;
@@ -1323,15 +1317,11 @@ s32 PuzzleBlock_CreateObject(u32 id, s32 type, u32 flags, struct SceneVec *posit
         index = 0;
     else
         index = gTerrainMap->rows[z] + x;
-    dynamic = TerrainModifiers_FindCellOverride(index, 1);
-    if (dynamic)
-        cell = (struct SceneCell *)(dynamic + 4);
-    else
-        cell = (struct SceneCell *)(gTerrainMap->cells + 12 + index * 4);
+    cell = (struct SceneCell *)SceneActorTerrain_GetCell(index);
     height = cell->height & 15;
     if (height < 15)
         height++;
-    initializeCell(&p->cellRef, index, height);
+    TerrainModifiers_RegisterCell(&p->cellRef, index, 0, height, 255, 0);
     p->targetY = height << 8;
     size.x = 130;
     size.y = 128;

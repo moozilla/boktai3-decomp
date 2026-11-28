@@ -779,3 +779,4 @@ src/objects/puzzle_blocks.c	PuzzleBlock_UpdateObjectIdle	minor	minor	2	callback 
 src/objects/puzzle_blocks.c	PuzzleBlock_UpdateObjectStep	minor	minor	2	register-hinted callback locals: callback address allocation
 src/objects/puzzle_blocks.c	PuzzleBlock_TryPushNeighborByIndex	natural	natural	0	
 src/objects/puzzle_blocks.c	PuzzleBlock_Update	minor	minor	4	owner check helper and disable goto: region compare and shared tail
+src/objects/puzzle_blocks.c	PuzzleBlock_CreateObject	minor	minor	12	callback slot pointer, inline cell index and random sample: allocation
