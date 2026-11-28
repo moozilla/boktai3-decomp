@@ -404,9 +404,8 @@ void PileDriver_InitPaletteSprite(struct PileDriver *parent)
     }
 }
 
-void PileDriver_InitAuxiliarySprite(struct PileDriver *input)
+void PileDriver_InitAuxiliarySprite(struct PileDriver *parent)
 {
-    struct PileDriver *parent = (void *)input;
     struct PileDriverAuxSprite *sprite = &parent->auxiliary;
     void *graphics = sprite->graphics;
     AnimData_Load(graphics, 0x3641);
