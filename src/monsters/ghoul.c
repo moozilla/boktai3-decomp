@@ -288,7 +288,6 @@ void Ghoul_UpdateProbeApproach(struct ChaseActor *actor)
     struct SceneActorChaseGroup *group = &actor->group;
     struct Ghoul *control = actor->base.context;
     s32 speed;
-    u32 event;
     u16 *scale;
 
     if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
@@ -313,8 +312,7 @@ void Ghoul_UpdateProbeApproach(struct ChaseActor *actor)
     else
         Anim_SetFrameDurationScale(
             &((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile, *scale);
-    event = NavMesh_ConsumeProbeEvent(group->route);
-    if (event) {
+    if (NavMesh_ConsumeProbeEvent(group->route)) {
         if (SceneActorBehavior_RequestDescriptorTurn(actor, group->route, 0x20, 0x20, speed)) {
             SceneActorTerrain_EnterState(actor, 0, 0, 16);
         }
