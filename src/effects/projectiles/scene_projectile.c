@@ -73,7 +73,6 @@ s32 SceneProjectile_EmitPeriodicParticle(struct SceneProjectile *projectile)
 {
     struct SceneParticleLaunchParams particle;
     u32 scale;
-    u32 offset;
     if (projectile->age > projectile->params.lifetime)
         return 1;
     {
@@ -81,11 +80,7 @@ s32 SceneProjectile_EmitPeriodicParticle(struct SceneProjectile *projectile)
         projectile->flags = mask | projectile->flags;
     }
     if (Mod(projectile->age, 8) == 0) {
-        gRandomIndex = (gRandomIndex + 1) & 1023;
-        offset = gRandomIndex * 2;
-        scale = *(const u16 *)(offset + (u32)gRandomTable);
-        scale &= 1;
-        scale += 1;
+        scale = RANDOM_NEXT() % 2 + 1;
         SlotMotion_Initialize(&particle);
         Ratatosk_ConfigureParticle(&particle, 40, 0, 0, 1, scale << 9);
         SceneParticles_SpawnAtPosition(&particle, &projectile->sprite.position);
