@@ -559,3 +559,15 @@ src/bosses/vanargand/sub_081EEEC0.c	sub_081EEEC0	natural	natural	0
 src/bosses/vanargand/VanargandHead_UpdatePaletteDispersal.c	VanargandHead_UpdatePaletteDispersal	contrived	partial	4	left/right palette pointer locals stay (arguments load in another order); input/actor copies stay
 src/bosses/vanargand/VanargandHead_UpdateShakingDeparture.c	VanargandHead_UpdateShakingDeparture	unchanged	unchanged	4	the table address split into two stack halves stays: plain, struct and by-address forms keep the pointer in a register
 src/bosses/vanargand/sub_081EF12C.c	sub_081EF12C	contrived	natural	1	
+src/bosses/vanargand/VanargandHead_TickStateCallback.c	VanargandHead_TickStateCallback	natural	natural	0	
+src/bosses/vanargand/VanargandHead_EnterIdleState.c	VanargandHead_EnterIdleState	natural	natural	0	
+src/bosses/vanargand/VanargandHead_EnterMovementState.c	VanargandHead_EnterMovementState	natural	natural	0	
+src/bosses/vanargand/VanargandHead_EnterAlternateMovementState.c	VanargandHead_EnterAlternateMovementState	natural	natural	0	
+src/bosses/vanargand/VanargandHead_EnterRandomizedActionState.c	VanargandHead_EnterRandomizedActionState	natural	natural	0	
+src/bosses/vanargand/VanargandHead_EnterSequenceTwoActionState.c	VanargandHead_EnterSequenceTwoActionState	natural	natural	0	
+src/bosses/vanargand/VanargandHead_EnterDelayedMovementState.c	VanargandHead_EnterDelayedMovementState	natural	natural	0	
+src/bosses/vanargand/VanargandHead_UpdateMainStateTransition.c	VanargandHead_UpdateMainStateTransition	natural	natural	0	
+src/bosses/vanargand/VanargandHead_UpdateAlternateStateTransition.c	VanargandHead_UpdateAlternateStateTransition	natural	natural	0	
+src/bosses/vanargand/VanargandHead_UpdateDestroyTransition.c	VanargandHead_UpdateDestroyTransition	natural	natural	0	
+src/bosses/vanargand/VanargandHead_UpdateSecondaryDestroyTransition.c	VanargandHead_UpdateSecondaryDestroyTransition	natural	natural	0	
+src/bosses/vanargand/VanargandHead_EnterHorizontalTweenState.c	VanargandHead_EnterHorizontalTweenState	contrived	natural	4	head actor viewed as its transition struct by cast, as the ending scene already does
