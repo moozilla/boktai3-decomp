@@ -747,3 +747,4 @@ src/player/stats/Player_AddExperience.c	Player_AddExperience	contrived	minor	6	B
 src/player/stats/Player_RefreshLifeState.c	Player_RefreshLifeState	contrived	natural	1	-
 src/player/stats/Player_ClearSlotTimer.c	Player_ClearSlotTimer	contrived	minor	2	*(counters + slot) spelling: plain indexing adds the member offset before the index
 src/player/stats/Player_IsInActionTwelveOrThirtyEight.c	Player_IsInActionTwelveOrThirtyEight	contrived	natural	1	-
+src/player/stats/Player_IsSlotInActionTwelveOrThirtyEight.c	Player_IsSlotInActionTwelveOrThirtyEight	minor	natural	1	-
