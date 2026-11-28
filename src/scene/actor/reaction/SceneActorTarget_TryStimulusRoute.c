@@ -2,7 +2,6 @@
 #include "scene/collision/scene_actor_contact_list.h"
 #include "scene/motion/scene_actor_position_search.h"
 #include "scene/collision/scene_actor_stimulus.h"
-#include "engine/word_flags.h"
 #include "scene/actor/scene_actor_reaction.h"
 
 s8 SceneStimulus_FindOverlap(u32, u32, u32, u8, u16);
@@ -66,10 +65,19 @@ u32 SceneActorTarget_TryStimulusRoute(void *object)
         Callback_InvokeActor(actor, group->fallback);
         return 1;
     }
-    WordFlags_Set(0x10, &actor->base.behaviorFlags);
-    HalfwordFlags_Set(0x200, &actor->base.motionFlags);
+    {
+        u32 mask = 0x10;
+        actor->base.behaviorFlags |= mask;
+    }
+    {
+        u32 mask = 0x200;
+        SceneActorChase_OrHalfFlags(&actor->base.motionFlags, mask);
+    }
     actor->base.field2C2 = 0x20;
-    WordFlags_Set(ROOM_ACTOR_STATUS_INTERACTING, &actor->base.statusFlags);
+    {
+        u32 mask = ROOM_ACTOR_STATUS_INTERACTING;
+        actor->base.statusFlags |= mask;
+    }
     SceneActorAttachment_RetargetNearestPlayer(object, &group->common.control.targetPosition);
     if (started)
         return 1;
