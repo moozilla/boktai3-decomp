@@ -123,7 +123,7 @@ void WirelessGameItems_InitItem(struct WirelessGameItems *owner, struct Wireless
 void WirelessGameItems_DestroyItem(struct WirelessGameItems *a, struct WirelessGameItem *p,
                                    int index);
 void WirelessGameItems_PublishPendingEffects(struct WirelessGameItems *p);
-int WirelessGameItems_Update(struct WirelessGameItems *p);
+int WirelessGameItems_Update(struct WirelessGameItems *owner);
 int WirelessGameItems_Destroy(struct WirelessGameItems *p);
 int WirelessGameItems_Init(struct WirelessGameItems *p);
 void *WirelessGameItems_Create(int unused0, int unused1);
