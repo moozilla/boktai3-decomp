@@ -769,3 +769,5 @@ src/ui/pause/menu/sub_08168850.c	sub_08168850	contrived	partial	220	game state i
 src/ui/pause/menu/SceneHud_RebuildTertiaryOptions.c	SceneHud_RebuildTertiaryOptions	contrived	natural	20	
 src/ui/pause/menu/PauseMenu_ApplySelectedEquipment.c	PauseMenu_ApplySelectedEquipment	contrived	natural	1	
 src/ui/pause/menu/PauseMenu_ApplySelectedVariant.c	PauseMenu_ApplySelectedVariant	contrived	natural	1	
+src/ui/pause/menu/PauseMenu_BeginEquipmentSelection.c	PauseMenu_BeginEquipmentSelection	natural	natural	0	
+src/ui/pause/menu/SceneHud_RebuildPrimaryOptions.c	SceneHud_RebuildPrimaryOptions	minor	natural	14	empty countdown loop stays (compiled-out body); one option pointer in the variant branch
