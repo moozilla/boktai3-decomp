@@ -303,3 +303,4 @@ src/bosses/hresvelgr/Hresvelgr_UpdatePlayerRelease.c	Hresvelgr_UpdatePlayerRelea
 src/bosses/hresvelgr/Hresvelgr_UpdateTargetMotion.c	Hresvelgr_UpdateTargetMotion	minor	natural	1	
 src/bosses/hresvelgr/Hresvelgr_UpdateAlternatingOrbit.c	Hresvelgr_UpdateAlternatingOrbit	minor	natural	2	
 src/bosses/hresvelgr/Hresvelgr_PlayDelayedReposition.c	Hresvelgr_PlayDelayedReposition	minor	natural	1	
+src/bosses/hresvelgr/Hresvelgr_PlayAscentSequence.c	Hresvelgr_PlayAscentSequence	minor	minor	5	SetVector with a speed local stays: direct velocity stores change constant register order

@@ -27,9 +27,8 @@ void Hresvelgr_PlayAscentSequence(struct HresvelgrTravelActor *actor)
     switch (state->state) {
         case 0:
             if (state->frame == 0) {
-                void *animation = &actor->animation;
-                Hresvelgr_SetAnimation(actor, animation, &actor->animationData, 0, 1, 0);
-                Anim_SetFrameDurationScale(animation, 0x80);
+                Hresvelgr_SetAnimation(actor, &actor->animation, &actor->animationData, 0, 1, 0);
+                Anim_SetFrameDurationScale(&actor->animation, 0x80);
                 state->frame = 1;
             }
             if (actor->position.y > 0x1fff) {
