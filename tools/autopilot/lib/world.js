@@ -283,8 +283,13 @@ exports.navigate = function* (target, opts = {}) {
     // the same lines again: a scripted gate turned the player back
     if (opts.seen && [...opts.seen.values()].some((n) => n >= 2)) return done(false, 'gated', { lines: [...opts.seen.keys()] });
     const here = exports.cellOf(p.position.x, p.position.z);
+    // opts.allowStrikeTraps: set one-shot strike traps off on purpose (no coffin in tow)
     const traps = exports.floorTrapCells();
+    const strikes = opts.allowStrikeTraps ? exports.strikeTrapCells() : new Set();
+    for (const k of strikes) traps.delete(k);
     const obstacles = new Set([...blocked, ...avoid, ...traps]);
+    // Live spikes knock a dragged coffin loose: walls while dragging.
+    if (opts.avoidEnemies) for (const sp of exports.sceneSpikes()) if (sp.visible || sp.mode !== 2) obstacles.add(sp.cell.join(','));
     // opts.avoidEnemies (dragging the coffin): a contact knocks it loose, so keep
     // a cell away from live enemies where the room has another way round.
     // Costs, not walls: a corridor past a trap stays usable when it is the only way.
@@ -295,6 +300,13 @@ exports.navigate = function* (target, opts = {}) {
         danger.set(k, Math.max(danger.get(k) ?? 0, dx || dz ? ring : centre));
       }
     };
+    // Strike traps allowed: each crossing costs a hit, so cross as few as possible.
+    for (const k of strikes) danger.set(k, Math.max(danger.get(k) ?? 0, 30));
+    // Live spikes cost a hit on foot too: go round where the room allows.
+    for (const sp of exports.sceneSpikes()) if (sp.visible || sp.mode !== 2) {
+      const k = sp.cell.join(',');
+      danger.set(k, Math.max(danger.get(k) ?? 0, 40));
+    }
     if (opts.avoidEnemies) {
       for (const e of exports.fightTargets()) if (!e.boss && !e.barrier) near(e.x >> 8, e.z >> 8, 40, 12);
       for (const k of exports.dragHazards?.get(scene0) ?? []) near(...k.split(',').map(Number), 60, 15);

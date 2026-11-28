@@ -90,6 +90,7 @@ const UNREACHABLE = new Set(from && from.unreachable ? from.unreachable : []);  
 // Doors a coffin drag failed through twice (a patrol in a corridor): an escort
 // takes another way round while there is one.
 const COFFIN_FAILS = new Map();
+const HELD = new Set();  // rooms where a switch-holding block was tried this visit
 let escorting = false, draggedIn = false;  // draggedIn: the last door was taken with the coffin
 const distancesTo = (scene, locked, entrances) => routeDistances(STAGES, scene,
   escorting ? new Set([...UNREACHABLE, ...[...COFFIN_FAILS].filter(([, n]) => n >= 2).map(([edge]) => edge)]) : UNREACHABLE,
@@ -434,6 +435,7 @@ const GOALS = {
         dist = distancesTo(routeGoal);
       }
       VISITS.set(here, (VISITS.get(here) || 0) + 1);
+      HELD.delete(here);
       const distanceFromDoor = (d) => distanceFromEntrance(d, stageOf, dist);
       const hops = (d) => d.scene === routeGoal && arrival?.has(d.entrance) ? 0 : dist.get(d.scene) ?? 1e9;
       const returnDoor = (d) => landingDetour?.via === here && d.box === landingDetour.returnBox && d.entrance === landingDetour.entrance;
@@ -580,7 +582,14 @@ function* throughDoor(g, L, box, { stopIf, alternateLanding } = {}) {
   if (landing) event({ skill: 'lift', box, ...landing });
   if (L.where().scene !== scene) return true;
   if (L.coffinAvailable()) {
-    let foughtPatrol = false;
+    let foughtPatrol = false, struggles = 0;
+    // Spikes a release switch pauses: hold the switch with a block first.
+    if (!HELD.has(scene)) {
+      HELD.add(scene);
+      yield* untilControl(g, L, () => !g.fn.ScriptUtility_IsControlFlagSet(), 30, 2400);
+      const held = yield* L.holdSwitchWithBlock({ avoid, heal: () => heal(g, L, 0.9, 3, 0), trace: (e) => event({ skill: 'nav', ...e }) });
+      if (held) event({ skill: 'hold-switch', scene, ...held });
+    }
     for (let attempt = 0; attempt < 3 && L.coffinAvailable(); attempt++) {
       yield* untilControl(g, L, () => !g.fn.ScriptUtility_IsControlFlagSet(), 30, 2400);
       if (L.where().scene !== scene) return true;
@@ -590,6 +599,8 @@ function* throughDoor(g, L, box, { stopIf, alternateLanding } = {}) {
       event({ skill: 'coffin', box, ...L.where(), ...r });
       draggedIn = L.where().scene !== scene;
       if (r.reached || L.where().scene !== scene || stopIf?.()) return true;
+      // The coffin struggled and settled: grab it again, at most four extra times.
+      if (r.reason === 'struggle' && struggles++ < 4) { attempt--; continue; }
       if (r.reason !== 'lost grip') break;
       // A patrol that knocked the coffin loose would do it again: clear it
       // with the life bar topped up, then top up again before the drag.

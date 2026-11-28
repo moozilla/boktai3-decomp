@@ -16,3 +16,79 @@ exports.solvePlatePuzzle = function* (puzzle, opts) {
   }
   return { done: !exports.conditionsAllow(puzzle.cond), moves };
 };
+
+// A floor switch that releases when left (FloorSwitch on_release) can only be
+// held by a block. Where the room has live script-driven spikes, a switch's
+// press script usually pauses them (ancient tree 3219: SceneIndicator_Pause on
+// press, _Resume on release). Push a block onto each such switch, setting
+// one-shot strike traps off on the way. With the coffin in the room, setting
+// the traps off and pushing can shove it against the block where it can't be
+// grabbed: then park it first on a cell far from the strike traps.
+exports.holdSwitchWithBlock = function* (opts = {}) {
+  const spikes = () => exports.sceneSpikes().filter((s) => s.mode === 2 && s.visible);
+  if (!spikes().length) return null;
+  const plates = exports.floorSwitches().filter((sw) => sw.release && !sw.pressed);
+  if (!plates.length) return null;
+  const session = exports.session, root = session.snapshot(), life = exports.where().life;
+  const coffin = () => exports.coffinAvailable() && $.gTetherActor;
+  // The coffin is free when its cell is open floor with no block on it and not
+  // within 48 units of a block cell's edge.
+  const coffinFree = () => {
+    const c = coffin();
+    if (!c) return true;
+    const { x, z } = c.position;
+    return !exports.blocks().some((b) => x > b.x * 256 - 48 && x < b.x * 256 + 304 && z > b.z * 256 - 48 && z < b.z * 256 + 304);
+  };
+  const parking = [null];
+  if (coffin()) {
+    const grid = exports.grid(), strikes = [...exports.strikeTrapCells()].map((k) => k.split(',').map(Number));
+    const bad = new Set([...exports.floorTrapCells(), ...spikes().map((s) => s.cell.join(','))]);
+    const here = exports.cellOf(coffin().position.x, coffin().position.z), level = grid?.at(...here)?.level;
+    const far = ([x, z]) => Math.min(...strikes.map(([sx, sz]) => Math.hypot(sx - x, sz - z)), 99);
+    const cells = (grid?.cells || []).filter((c) => c.open && c.level === level && !bad.has(`${c.x},${c.z}`) &&
+      !exports.blocks().some((b) => Math.abs(b.x - c.x) <= 1 && Math.abs(b.z - c.z) <= 1) &&
+      exports.findPath(grid, here, new Set([`${c.x},${c.z}`]), bad));
+    cells.sort((a, b) => far([b.x, b.z]) - far([a.x, a.z]));
+    parking.push(...cells.slice(0, 3).map((c) => [c.x, c.z]));
+  }
+  for (const park of parking) for (const plate of plates) {
+    session.restore(root);
+    if (park) {
+      const r = yield* exports.dragCoffinTo([park[0] * 256 + 128, park[1] * 256 + 128], opts);
+      if (opts.trace) opts.trace({ park, ...r });
+      yield g.press(0, 20);
+      if (!r.reached) continue;
+    }
+    if (opts.heal) yield* opts.heal();
+    const [gx, gz] = exports.cellOf(plate.x, plate.z);
+    // The coffin or the player can press it too, but only a block stays.
+    const held = () => exports.floorSwitches().some((sw) => sw.addr === plate.addr && sw.pressed) &&
+      exports.blocks().some((b) => b.x === gx && b.z === gz);
+    let moves = 0;
+    while (moves < 12 && !held()) {
+      const grid = exports.grid(), { x, z } = exports.where();
+      if (!grid) break;
+      const walls = exports.floorTrapCells();
+      for (const k of exports.strikeTrapCells()) walls.delete(k);
+      const plan = exports.planPushes(grid, exports.cellOf(x, z), new Set([`${gx},${gz}`]), exports.blocks(), 20000, { occupy: true, avoidCells: walls });
+      if (!plan?.length) break;
+      const r = yield* exports.push(plan[0], { ...opts, allowStrikeTraps: true });
+      if (opts.trace) opts.trace({ hold: plate.name, push: plan[0], ...r });
+      if (!r.done) break;
+      moves++;
+    }
+    yield g.press(0, 30);
+    if (held() && !spikes().length && coffinFree() && exports.where().life > 0) {
+      // Away from the strike traps before healing: back to the coffin.
+      const c = coffin(), near = () => g.fn.Player_TestNearbyInteraction($.gPlayers[0].$addr);
+      if (c) yield* exports.navigate([c.position.x, c.position.z], { ...opts, noPush: true, noBreak: true, allowStrikeTraps: true, stopIf: near });
+      if (opts.heal) yield* opts.heal();
+    }
+    if (held() && !spikes().length && coffinFree() && exports.where().life > 0)
+      return { done: true, plate: plate.name, park, moves, life: exports.where().life, lifeBefore: life };
+    if (opts.trace) opts.trace({ hold: plate.name, park, held: held(), coffinFree: coffinFree(), coffin: coffin() && [coffin().position.x, coffin().position.z] });
+  }
+  session.restore(root);
+  yield g.press(0, 1);
+  return { done: false };
+};
