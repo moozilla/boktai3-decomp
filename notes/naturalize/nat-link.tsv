@@ -624,3 +624,4 @@ src/link/wireless/battle/ScenePool_ResumeAfterIdle.c	ScenePool_ResumeAfterIdle	n
 src/link/wireless/battle/ScenePool_ApplyMotionControls.c	ScenePool_ApplyMotionControls	contrived	contrived	8	pointer indirection on the actor argument fixes the register-copy order
 src/link/wireless/battle/ScenePool_SelectStateAtPositionLimit.c	ScenePool_SelectStateAtPositionLimit	contrived	natural	1	
 src/link/wireless/battle/ScenePool_SetSpeedControlSchedule.c	ScenePool_SetSpeedControlSchedule	contrived	minor	2	random index advance and halfword read written out
+src/link/wireless/battle/ScenePool_SetLateralControlSchedule.c	ScenePool_SetLateralControlSchedule	contrived	minor	2	random index advance and halfword read written out
