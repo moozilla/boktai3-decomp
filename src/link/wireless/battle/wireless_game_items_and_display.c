@@ -83,10 +83,9 @@ void WirelessGame_NotifyOpponentDefeated(void)
 u32 WirelessGame_ConsumePendingEvent(void)
 {
     struct WirelessGameExchange *p = WirelessExchange_Get();
-    u8 *flag;
-    if (p == NULL || *(flag = &p->pendingEvent) == 0)
+    if (p == NULL || !p->pendingEvent)
         return 0;
-    *flag = 0;
+    p->pendingEvent = 0;
     return 1;
 }
 
