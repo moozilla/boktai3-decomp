@@ -8862,8 +8862,137 @@ src/scene/collision/spatial_index.c	SpatialIndex_InitEntry	natural			856ebf9ef8d
 src/scene/collision/spatial_index.c	SpatialIndex_InsertEntry	natural			084ef5ad0365	98f22bff27
 src/scene/collision/spatial_index.c	SpatialIndex_RemoveEntry	contrived	control-flow	`goto activeRemoved;`, `goto passiveRemoved;` and `goto freeLink;` jump into the middle of later if-blocks with labels inside them.	fd0804937c07	98f22bff27
 src/scene/collision/spatial_index.c	SpatialIndex_SetPosition	contrived	control-flow,cast-noise	The two branches repeat `entry->position.x = x; ... entry->bucket = bucket;` and `((struct TilemapPanel *)gSceneCamera)->scroll.x` casts the camera.	9b96bab213a9	98f22bff27
+src/scene/collision/stimulus/SceneStimulus_AddExclusionRegionsFromScript.c	SceneStimulus_AddExclusionRegionsFromScript	natural			e36f7a5bb750	98f22bff27
+src/scene/collision/stimulus/SceneStimulus_AddFromScript.c	SceneStimulus_AddFromScript	minor	parked-constant,value-reuse	`zero = 0; sub_0822B6C8(a, b, c, zero, f, zero);` stores a parked zero local and passes it twice instead of the literal.	dc23285b60cf	98f22bff27
+src/scene/collision/stimulus/SceneStimulus_AddTagged.c	SceneStimulus_AddTagged	natural			ea31421c6550	98f22bff27
+src/scene/collision/stimulus/SceneStimulus_AddUntagged.c	SceneStimulus_AddUntagged	natural			d74d80bd532e	98f22bff27
+src/scene/collision/stimulus/SceneStimulus_ClearExclusionRegions.c	SceneStimulus_ClearExclusionRegions	natural			16a15ef50d3c	98f22bff27
+src/scene/collision/stimulus/SceneStimulus_CreateFromScript.c	SceneStimulus_CreateFromScript	natural			e339f465779b	98f22bff27
+src/scene/collision/stimulus/SceneStimulus_DestroyTask.c	SceneStimulus_DestroyTask	natural			3412b9e9755d	98f22bff27
+src/scene/collision/stimulus/SceneStimulus_FindExclusionRegionSlot.c	SceneStimulus_FindExclusionRegionSlot	natural			449c9917c0f3	98f22bff27
+src/scene/collision/stimulus/SceneStimulus_FindOverlap.c	SceneStimulus_FindOverlap	natural			751607d533ec	98f22bff27
+src/scene/collision/stimulus/SceneStimulus_FindOverlapFromIndex.c	SceneStimulus_FindOverlapFromIndex	natural			1ff051702555	98f22bff27
+src/scene/collision/stimulus/SceneStimulus_GetTaggedPosition.c	SceneStimulus_GetTaggedPosition	natural			ab444ad09e33	98f22bff27
+src/scene/collision/stimulus/SceneStimulus_InitFromScript.c	SceneStimulus_InitFromScript	natural			f835fc73e582	98f22bff27
+src/scene/collision/stimulus/SceneStimulus_RemoveExclusionRegionsFromScript.c	SceneStimulus_RemoveExclusionRegionsFromScript	natural			27471862c3f2	98f22bff27
+src/scene/collision/stimulus/SceneStimulus_Reset.c	SceneStimulus_Reset	natural			27e2405a5327	98f22bff27
+src/scene/collision/stimulus/SceneStimulus_TestSquareOverlap.c	SceneStimulus_TestSquareOverlap	natural			0482767caac5	98f22bff27
+src/scene/collision/stimulus/SceneStimulus_UpdateTask.c	SceneStimulus_UpdateTask	natural			69589cd51a19	98f22bff27
+src/scene/collision/stimulus/sub_0822B5FC.c	sub_0822B5FC	contrived	control-flow	`if (state != NULL) goto search; goto none; found: return 1; search: for (...) ... goto found;` is a goto maze around a plain loop.	bc5b93702bff	98f22bff27
+src/scene/collision/stimulus/sub_0822B640.c	sub_0822B640	minor	magic-numbers	`ctx->stimuli[i].id |= 0xFFFF;` is an odd way to set an id to -1, with bare flag 4.	8530da21235b	98f22bff27
+src/scene/collision/stimulus/sub_0822B6C8.c	sub_0822B6C8	natural			2f18a1d9eff1	98f22bff27
+src/scene/collision/stimulus/sub_0822B760.c	sub_0822B760	natural			c86e86e87055	98f22bff27
+src/scene/collision/stimulus/sub_0822B7E4.c	sub_0822B7E4	contrived	control-flow	`if (state != NULL) goto search; goto none; found: return index;` with `goto found` inside the loop replaces plain returns.	fa8d5d9a81df	98f22bff27
+src/scene/lifecycle/SceneLifecycle_DestroyTask.c	SceneLifecycle_DestroyTask	natural			989bddf9cb4e	98f22bff27
+src/scene/lifecycle/SceneLifecycle_DisablePlayTimeCounter.c	SceneLifecycle_DisablePlayTimeCounter	natural			27d79f436c3f	98f22bff27
+src/scene/lifecycle/SceneLifecycle_EnablePlayTimeCounter.c	SceneLifecycle_EnablePlayTimeCounter	natural			26dd0fa9c021	98f22bff27
+src/scene/lifecycle/SceneLifecycle_InitFrameCounterPointer.c	SceneLifecycle_InitFrameCounterPointer	minor	cast-noise,magic-numbers	`*(u32 *)0x030053F8 = 0x030025C0;` uses raw addresses with a cast instead of a named global.	548987e185ca	98f22bff27
+src/scene/lifecycle/SceneLifecycle_InitManager.c	SceneLifecycle_InitManager	minor	parked-constant,decl-order	`{ u32 value = 2; gGameState->unk12 = value; }` parks a literal in a bare block, and gSceneTransitionFlags is zeroed twice.	6a6b70dcff14	98f22bff27
+src/scene/lifecycle/SceneLifecycle_InitSceneState.c	SceneLifecycle_InitSceneState	minor	parked-constant	`m = 0x100; gDispCntShadow = m | gDispCntShadow;` parks the mask in a local.	f408dac61214	98f22bff27
+src/scene/lifecycle/SceneLifecycle_IsTransitionBlocked.c	SceneLifecycle_IsTransitionBlocked	natural			0224ebda68fc	98f22bff27
+src/scene/lifecycle/SceneLifecycle_OnTransitionCleanup.c	SceneLifecycle_OnTransitionCleanup	natural			cf8ed54212c2	98f22bff27
+src/scene/lifecycle/SceneLifecycle_PauseScene.c	SceneLifecycle_PauseScene	contrived	parked-constant,pointer-temp	`f = 2; p = &gEnginePauseFlags; *p = *p | f;` uses a pointer local and a parked mask instead of `gEnginePauseFlags |= 2`.	5015711741cf	98f22bff27
+src/scene/lifecycle/SceneLifecycle_ReleaseSceneResources.c	SceneLifecycle_ReleaseSceneResources	natural			3ff8f6f67d54	98f22bff27
+src/scene/lifecycle/SceneLifecycle_RequestRestart.c	SceneLifecycle_RequestRestart	minor	cast-noise,magic-numbers	`*(u32 *)0x030053E8 = 0x140;` raw address cast and bare value.	bbe3b3dd1a86	98f22bff27
+src/scene/lifecycle/SceneLifecycle_ResetSceneRegistries.c	SceneLifecycle_ResetSceneRegistries	natural			799baa43297b	98f22bff27
+src/scene/lifecycle/SceneLifecycle_ResetSubsystems.c	SceneLifecycle_ResetSubsystems	natural			e0fbc069b3e4	98f22bff27
+src/scene/lifecycle/SceneLifecycle_ResumeScene.c	SceneLifecycle_ResumeScene	contrived	parked-constant,pointer-temp	`p = &gEnginePauseFlags; m = ~2; *p = *p & m;` uses a pointer local and a parked mask instead of `gEnginePauseFlags &= ~2`.	88932623389c	98f22bff27
+src/scene/lifecycle/SceneLifecycle_UpdateTask.c	SceneLifecycle_UpdateTask	contrived	control-flow,parked-constant,pointer-temp,decl-order,magic-numbers	`if (!procedure) goto no_procedure; ... goto ran_procedure;` plus parked locals (`next = 1`, `u32 mask = ~14`, `u16 *ptr = &gDispCntShadow`) in bare blocks.	49c4aa3f4a6c	98f22bff27
+src/scene/lifecycle/SceneMessages_GetEventMessage.c	SceneMessages_GetEventMessage	natural			1b454bdff806	98f22bff27
+src/scene/lifecycle/Script_CallProcedureWrapper.c	Script_CallProcedureWrapper	natural			abb8f9a902cb	98f22bff27
+src/scene/lifecycle/Script_ExecuteBlockWrapper.c	Script_ExecuteBlockWrapper	natural			af0e207f77db	98f22bff27
+src/scene/lifecycle/System_ShutdownAndSoftReset.c	System_ShutdownAndSoftReset	contrived	control-flow	`if (rfu_waitREQComplete() == 0) SoftReset(0xDC); else SoftReset(0xDC);` has identical branches; chose harsher verdict.	017611fcc484	98f22bff27
+src/scene/lifecycle/WirelessPacketQueue_Pop.c	WirelessPacketQueue_Pop	natural			5bed38464c08	98f22bff27
+src/scene/lifecycle/sub_08224EFC.c	sub_08224EFC	natural			a2a3617ebed9	98f22bff27
+src/scene/lifecycle/sub_08224F14.c	sub_08224F14	natural			a9da894e9d75	98f22bff27
+src/scene/lifecycle/sub_082250AC.c	sub_082250AC	natural			daae6296d2bf	98f22bff27
 src/scene/range_watch.c	SceneRangeWatch_CheckRange	minor	decl-order	A bare block holds `s32 values[3]; struct ScriptUtilityArguments args;` after a split `inside = 1; if (watch->inside == 1) return;` / else mirror.	c26ca68ed2a7	98f22bff27
 src/scene/range_watch.c	SceneRangeWatch_CreateFromScript	minor	cast-noise	`(void (*)(void *))SceneRangeWatch_Tick` casts both callbacks to a different signature.	4fdae599f760	98f22bff27
 src/scene/range_watch.c	SceneRangeWatch_Destroy	natural			87bd16da2f87	98f22bff27
 src/scene/range_watch.c	SceneRangeWatch_Initialize	minor	odd-helper	Two tiny helpers `SceneRangeWatch_ReadOptionalValue(0)` and `for (i = 0; i < 2; i++) watch->arguments[i] = 0;` in the else branch; chose harsher.	9e0c8f6a4361	98f22bff27
 src/scene/range_watch.c	SceneRangeWatch_Tick	minor	control-flow	`if (watch->interval == 0) SceneRangeWatch_CheckRange(watch); else if (Mod(...) == 0) SceneRangeWatch_CheckRange(watch);` duplicates the call.	cde5821671d2	98f22bff27
+src/scene/room_queries/SceneActorQuery_FindInRectangle.c	SceneActorQuery_FindInRectangle	minor	decl-order	`do { ... { struct SceneActorBody *body = &a->base.body; ... continue; } } while (++i <= 19);` uses a bare block inside the loop.	be62f84245ee	98f22bff27
+src/scene/room_queries/SceneActorQuery_FindPlayerInBounds.c	SceneActorQuery_FindPlayerInBounds	natural			054d634f73be	98f22bff27
+src/scene/room_queries/sub_0806F06C.c	sub_0806F06C	contrived	control-flow,decl-order	`repeat: { ... if (++i <= 19) goto repeat; return 0; }` inside a do-while with nested bare blocks duplicates the loop increment.	2f87a1ddfaa0	98f22bff27
+src/scene/terrain/SceneObjects_ClearManager.c	SceneObjects_ClearManager	natural			bb75d3dee8b4	98f22bff27
+src/scene/terrain/TerrainModifiers_ResetState.c	TerrainModifiers_ResetState	minor	naming	`gChoiceMenu = 0;` in a function named TerrainModifiers_ResetState; the name does not match what it clears.	58a7d8e22844	98f22bff27
+src/scene/terrain/edge_marker/TerrainEdgeMarker_Add.c	TerrainEdgeMarker_Add	natural			cb2f679e2447	98f22bff27
+src/scene/terrain/edge_marker/TerrainEdgeMarker_AddFromScript.c	TerrainEdgeMarker_AddFromScript	natural			531f0f078362	98f22bff27
+src/scene/terrain/edge_marker/TerrainEdgeMarker_AddRegionFromScript.c	TerrainEdgeMarker_AddRegionFromScript	natural			460bc1ddcd4a	98f22bff27
+src/scene/terrain/edge_marker/TerrainEdgeMarker_CreateManager.c	TerrainEdgeMarker_CreateManager	minor	cast-noise	`(void (*)(void *))TerrainEdgeMarker_UpdateVisibility` casts both callbacks to a different signature.	8c6fd641cf3a	98f22bff27
+src/scene/terrain/edge_marker/TerrainEdgeMarker_DestroyManager.c	TerrainEdgeMarker_DestroyManager	natural			bc89ba5f70d0	98f22bff27
+src/scene/terrain/edge_marker/TerrainEdgeMarker_FindTerrainDirection.c	TerrainEdgeMarker_FindTerrainDirection	minor	control-flow,magic-numbers	`if (kind != 0) { if (kind != 1) break; }` is an odd nested form, with four unrolled copies using bare shape codes in `(outsideCell->height >> 4) == 2`.	ec4a66e35d68	98f22bff27
+src/scene/terrain/edge_marker/TerrainEdgeMarker_InitManager.c	TerrainEdgeMarker_InitManager	natural			4561497aa781	98f22bff27
+src/scene/terrain/edge_marker/TerrainEdgeMarker_SetModeFromScript.c	TerrainEdgeMarker_SetModeFromScript	natural			bcfbf22a6ee7	98f22bff27
+src/scene/terrain/edge_marker/TerrainEdgeMarker_UpdateVisibility.c	TerrainEdgeMarker_UpdateVisibility	minor	value-reuse,control-flow	`manager->blinkFrame = visible;` stores the known-zero local, and `if (visible) { for ... &= ~1 } else { for ... |= 1 }` splits one loop in two.	814c7d4e3344	98f22bff27
+src/scene/terrain/nav_mesh.c	Actor_MoveAlongAngle	contrived	pointer-temp,decl-order	`struct NavSteeringPosition *p = &d; ... q = &d; d.x = d.x + pos->x; q->y = pos->y + q->y;` uses two aliasing pointers to the same local and mixes d./q-> access.	e85bac7d188c	98f22bff27
+src/scene/terrain/nav_mesh.c	NavMesh_ClearProbeFlags	natural			a30674fedd64	98f22bff27
+src/scene/terrain/nav_mesh.c	NavMesh_ConsumeProbeEvent	natural			f5b2adaf655e	98f22bff27
+src/scene/terrain/nav_mesh.c	NavMesh_FindRoute	contrived	control-flow,odd-helper,decl-order	`i = table->count; k = mesh->count;` as loop exits, `i = NavMesh_NextNodeSlot(&currentSlot, i)` as a for-step, and NAV_MESH_GET_NODE/GATHER macros wrapping do-while(0) and a bare block.	dadcd6535162	98f22bff27
+src/scene/terrain/nav_mesh.c	NavMesh_IsPointInsideRegion	natural			37d9fc5396d8	98f22bff27
+src/scene/terrain/nav_mesh.c	NavMesh_LoadResource	minor	control-flow	`if (navigation) gTerrainMap->navigation = navigation; else gTerrainMap->navigation = NULL;` duplicates one assignment across both branches.	d2f6daff75f1	98f22bff27
+src/scene/terrain/nav_mesh.c	NavMesh_SteerCardinal	minor	magic-numbers	`if ((u32)(diff - 0x30) <= 0xA0)` and `& 0xC0` use bare constants for angle ranges.	ffd540aa94c8	98f22bff27
+src/scene/terrain/nav_mesh.c	NavMesh_SteerOctant	minor	magic-numbers	`if ((u32)(diff - 0x18) <= 0xD0)` and `& 0xE0` use bare constants for angle ranges.	338693b110f1	98f22bff27
+src/scene/terrain/nav_mesh.c	NavMesh_StepTowardTarget	natural			cbf5fb84261a	98f22bff27
+src/scene/terrain/nav_mesh.c	NavMesh_UpdateContainingRegion	minor	control-flow	`if (link->regions[j] == 0xff) j = 6;` ends the loop by assigning the counter instead of break.	fe365f0e059b	98f22bff27
+src/scene/terrain/nav_mesh.c	NavMesh_UpdateProbe	natural			c820d21175d6	98f22bff27
+src/scene/terrain/nav_mesh.c	Nav_IsPositionInMesh	minor	cast-noise	`u8 *props = SceneActorTerrain_GetCell(...); u32 flags = ((struct TerrainCell *)props)->flags;` casts a byte pointer to the cell struct.	24a90c6004fb	98f22bff27
+src/scene/terrain/nav_mesh.c	Navigation_FindContainingRegion	natural			47aea9b9c7fe	98f22bff27
+src/scene/terrain/nav_mesh.c	PairTable_Lookup	natural			7ce572b69543	98f22bff27
+src/scene/terrain/nav_mesh.c	ProximityVolume_TranslateBounds	minor	naming	Declared u32 with no return statement and named ProximityVolume_TranslateBounds though it fills a NavMeshRoute from `gTerrainMap->navigation`.	15294fb8dfbe	98f22bff27
+src/scene/terrain/nav_mesh.c	Terrain_ApplyBlocked	minor	cast-noise	`u8 *props = ...; ((struct TerrainCell *)props)->flags` casts a byte pointer to the cell struct.	2f7dc36fb218	98f22bff27
+src/scene/terrain/nav_mesh.c	Terrain_SetNavMeshes	natural			0ec5ebab1df4	98f22bff27
+src/scene/terrain/terrain.c	CellObject_Init	natural			9772e3f996d8	98f22bff27
+src/scene/terrain/terrain.c	TerrainModifiers_FindCellOverride	natural			00229c885ae7	98f22bff27
+src/scene/terrain/terrain.c	TerrainModifiers_InitCell	natural			cddeda372163	98f22bff27
+src/scene/terrain/terrain.c	TerrainModifiers_RegisterCell	natural			c0f02a2e7ba8	98f22bff27
+src/scene/terrain/terrain.c	TerrainModifiers_UnregisterCell	natural			4d721affe20e	98f22bff27
+src/scene/terrain/terrain.c	Terrain_AdjustBlockedMovement	contrived	control-flow,decl-order	`goto copy;` jumps into a nested if body (`copy: *to = candidate; break;`), with duplicated branches per case and an AcceptPosition helper.	507f6135de59	98f22bff27
+src/scene/terrain/terrain.c	Terrain_AreCellsConnected	contrived	control-flow,decl-order,cast-noise	`goto blocked; ... goto lookupNeighbor;` jumps into the middle of a nested if, `goto success`, bare blocks, and a one-use TerrainCell_MoveToPreviousRow helper.	3cfb69fced9b	98f22bff27
+src/scene/terrain/terrain.c	Terrain_BuildRowOffsets	minor	cast-noise	`((struct TerrainGrid *)gTerrainMap->cells)->width` and `->height` cast the cells pointer twice.	16fbb5208a89	98f22bff27
+src/scene/terrain/terrain.c	Terrain_GetCardinalDirectionToCell	minor	magic-numbers	`gTerrainMap->neighborOffsets[i & 3]` masks an index already below 4, and `(192 + i * 64) & 0xff` uses bare angles.	c8677796ccbf	98f22bff27
+src/scene/terrain/terrain.c	Terrain_GetCellFlagsAt	natural			cf03635aa807	98f22bff27
+src/scene/terrain/terrain.c	Terrain_GetHeightAt	natural			82c8abe803af	98f22bff27
+src/scene/terrain/terrain.c	Terrain_GetHeightDifference	natural			6c78ea8be309	98f22bff27
+src/scene/terrain/terrain.c	Terrain_GetHigherNeighborMask	minor	cast-noise	`Terrain_GetCellIndex((struct ContactPosition *)&sample)` casts at every one of five repeated probes.	f31b94e993ef	98f22bff27
+src/scene/terrain/terrain.c	Terrain_HasHigherCorner	minor	cast-noise,value-reuse	`low = 255; ... low &= (u16)p->z;` masks a parked constant, and `cellIndexAt((struct Pos16 *)&sample)` casts repeat; chose the harsher verdict.	74e978a31923	98f22bff27
+src/scene/terrain/terrain.c	Terrain_Init	natural			364550bdcaaf	98f22bff27
+src/scene/terrain/terrain.c	Terrain_IsSegmentBelowHeightLimit	minor	cast-noise	`cellIndexAt((struct Pos16 *)&cur)` casts a ContactPosition to Pos16.	001b2eecb252	98f22bff27
+src/scene/terrain/terrain.c	Terrain_LoadGridResource	natural			10b405a36d2c	98f22bff27
+src/scene/terrain/terrain.c	Terrain_MoveFootprint	contrived	control-flow,cast-noise,decl-order	PROBE_DIAGONAL macros contain labels and `goto finished` / `goto xBlocked` between expansions, plus `*(struct TerrainProbe *)pos` casts.	30bad329efd2	98f22bff27
+src/scene/terrain/terrain.c	Terrain_MovePoint	minor	cast-noise	`Terrain_SampleSurface(track, (struct Pos16 *)position, (struct Pos16 *)&target);` casts between position types.	af5fa7230bc1	98f22bff27
+src/scene/terrain/terrain.c	Terrain_ResetMap	natural			3222e9590afb	98f22bff27
+src/scene/terrain/terrain.c	Terrain_SampleSurface	minor	decl-order,cast-noise	`u32 sampleCell = cellIndexAt(in);` recomputes the same cell in a bare block and `props[0] >> 4` with `(struct TerrainCell *)props` casts.	af5871df508e	98f22bff27
+src/scene/terrain/terrain.c	Terrain_SetGrid	natural			cc2851c1f807	98f22bff27
+src/scene/terrain/terrain.c	Terrain_SetNeighborOffsets	minor	cast-noise	`struct TerrainGrid *grid = (struct TerrainGrid *)map->cells;` casts the cells pointer.	c94ac64d369c	98f22bff27
+src/scene/terrain/terrain.c	Terrain_StepTowardCellBoundary	minor	magic-numbers	`flags = 0x100; if (dx > 0) flags = 0x1000; ... flags & 0x10` uses bare direction bit flags and return codes.	60b25b224433	98f22bff27
+src/scene/terrain/terrain.c	Terrain_UpdateSize	minor	cast-noise	`gTerrainWidth = ((struct TerrainGrid *)gTerrainMap->cells)->width;` cast on both lines.	803bd0a0d9d2	98f22bff27
+src/scene/terrain/terrain_modifier.c	TerrainModifierManager_Create	natural			29c38e29d475	98f22bff27
+src/scene/terrain/terrain_modifier.c	TerrainModifierManager_Destroy	natural			ad474f91bb09	98f22bff27
+src/scene/terrain/terrain_modifier.c	TerrainModifierManager_Init	natural			f0a774e37844	98f22bff27
+src/scene/terrain/terrain_modifier.c	TerrainModifierManager_Update	natural			3ecaa8f5e9ea	98f22bff27
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_Activate	natural			b3e47fba6206	98f22bff27
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_ActivateFromScript	natural			357663ac5a00	98f22bff27
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_AddToList	natural			5bf49322c962	98f22bff27
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_Change	natural			24f2f3b925ad	98f22bff27
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_ChangeFromScript	natural			96e107c5d95f	98f22bff27
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_ClearGlobal	natural			15cf333678a7	98f22bff27
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_Create	natural			c1eb1bb4975a	98f22bff27
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_CreateFromScript	natural			331fa66b7c66	98f22bff27
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_Deactivate	natural			cecf71b82217	98f22bff27
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_DeactivateFromScript	natural			59ebe72a1a34	98f22bff27
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_Destroy	natural			adf82dd2b981	98f22bff27
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_DestroyAll	natural			ce09c6fa4cb0	98f22bff27
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_DestroyById	natural			6434843611ff	98f22bff27
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_DestroyFromScript	natural			d43f1661c5ea	98f22bff27
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_RemoveFromList	natural			c7e813db160c	98f22bff27
+src/scene/terrain/terrain_overlay.c	CentipedeOverlay_Create	natural			e3a676ca5c5c	98f22bff27
+src/scene/terrain/terrain_overlay.c	TerrainOverlay_AddActor	natural			9101f90ca4b8	98f22bff27
+src/scene/terrain/terrain_overlay.c	TerrainOverlay_CreateFromScript	natural			c012ca94748c	98f22bff27
+src/scene/terrain/terrain_overlay.c	TerrainOverlay_DestroyDrawables	natural			33629db4390b	98f22bff27
+src/scene/terrain/terrain_overlay.c	TerrainOverlay_Initialize	natural			49ec69aea338	98f22bff27
+src/scene/terrain/terrain_overlay.c	TerrainOverlay_QueueAddActor	natural			1bf1e0c956fe	98f22bff27
+src/scene/terrain/terrain_overlay.c	TerrainOverlay_QueueCommand	natural			d3dc8c1299c2	98f22bff27
+src/scene/terrain/terrain_overlay.c	TerrainOverlay_QueueRemoveActor	natural			791ae40acce0	98f22bff27
+src/scene/terrain/terrain_overlay.c	TerrainOverlay_RemoveActor	natural			fc9cda832fb4	98f22bff27
+src/scene/terrain/terrain_overlay.c	TerrainOverlay_Update	minor	magic-numbers	`tiles[0] = 255; ... (cell->flags & 16)` and `(actor->position.x & 255) <= 63` use bare constants for tile sentinel, flags and quadrant thresholds.	97650d6c2226	98f22bff27
