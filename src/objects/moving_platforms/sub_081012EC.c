@@ -1,30 +1,19 @@
-#include "global.h"
+#include "objects/moving_platforms/named_object.h"
 
-struct NamedObjectChase {
-    u8 pad0[0x58];
-    u8 step[8];
-    u8 pad60[0xB6 - 0x60];
-    u16 state;
-    u8 padB8[2];
-    u8 entered;
-    u8 padBB;
-    u8 padBC[2];
-    s16 near;
-    u8 padC0[0xF4 - 0xC0];
-    u8 target[0x0C];
-    u8 body[1];
-};
-u32 MovingPlatform_StepTowardTarget(void *, void *, void *, s32, s32, s32);
-void MovingPlatform_PlayAdjacentExitSound(void *);
-void MovingPlatform_EmitMovementTrail(void *);
+void MovingPlatform_PlayAdjacentExitSound(struct NamedObject *);
+void MovingPlatform_EmitMovementTrail(struct NamedObject *);
+u32 MovingPlatform_StepTowardTarget(struct SceneActorBody *, struct SceneActorRouteCursor *,
+                                    struct ContactPosition *, u32, u32, s32);
 
-void sub_081012EC(struct NamedObjectChase *o)
+void sub_081012EC(struct NamedObject *object)
 {
-    if ((u8)MovingPlatform_StepTowardTarget(o->body, o->target, o->step, o->near, o->near, o->near)) {
-        o->state = 3;
-        o->entered = 1;
-        MovingPlatform_PlayAdjacentExitSound(o);
+    if ((u8)MovingPlatform_StepTowardTarget(&object->body, &object->route, &object->motion,
+                                            (s16)object->speed, (s16)object->speed,
+                                            (s16)object->speed)) {
+        object->state = 3;
+        object->stage = 1;
+        MovingPlatform_PlayAdjacentExitSound(object);
     } else {
-        MovingPlatform_EmitMovementTrail(o);
+        MovingPlatform_EmitMovementTrail(object);
     }
 }
