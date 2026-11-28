@@ -683,3 +683,4 @@ src/monsters/dog.c	Dog_ResumeAfterReaction	TBD	TBD	10	TBD
 src/monsters/ghoul.c	Ghoul_TickCooldown	TBD	TBD	10	TBD
 src/monsters/dog.c	Dog_UpdateContactRecovery	TBD	TBD	10	TBD
 src/monsters/ghoul.c	Ghoul_SelectRetreatRoutePoint	TBD	TBD	10	TBD
+src/monsters/ghoul.c	Ghoul_ResumePendingRoute	TBD	TBD	10	TBD

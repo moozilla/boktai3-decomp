@@ -952,11 +952,9 @@ s32 Ghoul_ResumePendingRoute(struct ChaseActor *actor)
     if (context->routeDelay)
         context->routeDelay--;
     else {
-        {
-            u32 *p = &actor->base.statusFlags;
-            u32 mask = ~4;
-            *p = mask & (*p);
-        }
+        u32 *p = &actor->base.statusFlags;
+        u32 mask = ~4;
+        *p = mask & (*p);
         body = &actor->base.body.id;
         routeSlot = &group->route;
         route = *routeSlot;
@@ -970,8 +968,7 @@ s32 Ghoul_ResumePendingRoute(struct ChaseActor *actor)
         {
             void *route = *routeSlot;
             struct ContactPosition *position = &actor->base.body.position;
-            struct ContactPosition *target = Ghoul_InitialDiscTarget(context);
-            SceneActorChase_TryRoute(actor, route, position, target);
+            SceneActorChase_TryRoute(actor, route, position, (Ghoul_InitialDiscTarget(context)));
         }
         {
             u32 mask = ~1;
