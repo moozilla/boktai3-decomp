@@ -56,5 +56,6 @@ static inline void SceneObjSlot_ApplyActivation(struct SceneObjSlot *slot,
 }
 void SlidingDoors_UpdatePoseA(struct SceneObjSlot *);
 void SlidingDoors_UpdatePoseB(struct SceneObjSlot *);
+void SlidingDoors_UpdatePoseC(struct SceneObjSlot *);
 
 #endif
