@@ -76,14 +76,12 @@ void TimedEffect_RemoveFromManager(struct TimedEffectManager *manager, struct Ti
 {
     struct TimedEffectConfig *config = &effect->config;
     struct ContactSwarmSprite *sprite;
-    u32 flags;
     if (!(config->flags & 0x2010))
         manager->categoryCounts[config->category]--;
     manager->totalCounts[config->category]--;
     ProjectileTask_ClearTrailSprites(manager);
     sprite = &effect->sprite;
-    flags = sprite->flags;
-    sprite->flags = flags | 1;
+    sprite->flags |= 1;
     Sprite_Remove(sprite);
     manager->activeMask &= ~(1 << slot);
 }
