@@ -620,3 +620,4 @@ src/effects/particles/scene_debris.c	SceneDebrisPool_EnsureSingleton	natural	nat
 src/effects/particles/scene_debris.c	SceneDebris_Create	natural	natural	0	-
 src/effects/particles/spark_explosions/SparkExplosion_EmitFrame.c	SparkExplosion_EmitFrame	contrived	minor	30	random cases 2 and 3 keep a table local (loop hoist order)
 src/effects/particles/spark_explosions/SparkExplosion_PlayAmbientSound.c	SparkExplosion_PlayAmbientSound	contrived	natural	8	-
+src/effects/particles/spark_explosions/SparkExplosion_InitCollider.c	SparkExplosion_InitCollider	contrived	natural	1	-
