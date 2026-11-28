@@ -628,3 +628,5 @@ src/link/wireless/battle/ScenePool_SetLateralControlSchedule.c	ScenePool_SetLate
 src/link/wireless/battle/ScenePool_ScheduleSpeedControl.c	ScenePool_ScheduleSpeedControl	minor	minor	0	range predicate inline and written-out random read
 src/link/wireless/battle/ScenePool_ApplyScheduledSpeedControl.c	ScenePool_ApplyScheduledSpeedControl	minor	natural	1	
 src/link/wireless/battle/ScenePool_UpdateLateralControlPulse.c	ScenePool_UpdateLateralControlPulse	contrived	natural	2	
+src/link/wireless/battle/ScenePool_UpdateSpeedPulse.c	ScenePool_UpdateSpeedPulse	minor	minor	0	range predicate inline, flag local reused as the zero pulse and written-out random read
+src/link/wireless/battle/ScenePool_SpawnEntriesNearPlayers.c	ScenePool_SpawnEntriesNearPlayers	contrived	minor	10	region and bucket-count pointers fix the load order
