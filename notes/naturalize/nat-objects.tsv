@@ -499,3 +499,4 @@ src/objects/loot_deposits/LootDepositPool_OnStateNoOp.c	LootDepositPool_OnStateN
 src/objects/loot_deposits/LootDepositPool_ResetManager.c	LootDepositPool_ResetManager	natural	natural	0	
 src/objects/loot_deposits/LootDepositCallbackPool_UpdateEntries.c	LootDepositCallbackPool_UpdateEntries	minor	minor	1	entries base and index pointer kept; only shared slot test
 src/objects/loot_deposits/LootDepositCallbackPool_DestroyEntries.c	LootDepositCallbackPool_DestroyEntries	minor	minor	1	shared slot test moved to the header
+src/objects/markers/interaction/InteractionMarker_InitializeFromScript.c	InteractionMarker_InitializeFromScript	contrived	minor	40	terrain lookup with a point alias and draw-part pointers set in both branches: shared helpers and field access change 4-98 insns
