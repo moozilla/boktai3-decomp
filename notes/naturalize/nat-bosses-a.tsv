@@ -321,3 +321,5 @@ src/bosses/hresvelgr/Hresvelgr_UpdateRisingProjectile.c	Hresvelgr_UpdateRisingPr
 src/bosses/hresvelgr/Hresvelgr_UpdateTimedPose.c	Hresvelgr_UpdateTimedPose	contrived	minor	5	saved actor alias and SetPose inline stay
 src/bosses/hresvelgr/ActorReaction_BeginCollisionPhase.c	ActorReaction_BeginCollisionPhase	natural	natural	0	
 src/bosses/hresvelgr/Hresvelgr_UpdateFlaggedMotionBurst.c	Hresvelgr_UpdateFlaggedMotionBurst	contrived	minor	2	saved actor alias and single-field random table union stay
+src/bosses/hresvelgr/ActorReaction_UpdateCallbackGate.c	ActorReaction_UpdateCallbackGate	contrived	contrived	6	parked one and saved alias stay: plain constants change register order
+src/bosses/hresvelgr/Hresvelgr_ApplyRequestedAction.c	Hresvelgr_ApplyRequestedAction	contrived	natural	1	
