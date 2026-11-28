@@ -59,5 +59,6 @@ void SlidingDoors_UpdatePoseB(struct SceneObjSlot *);
 void SlidingDoors_UpdatePoseC(struct SceneObjSlot *);
 void SlidingDoors_Lock(struct SceneObjPool *, u16);
 void SlidingDoors_Unlock(struct SceneObjPool *, u16);
+int SlidingDoors_HasPrimaryId(struct SceneObjPool *, u16);
 
 #endif

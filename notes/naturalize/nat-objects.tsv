@@ -871,3 +871,4 @@ src/objects/sliding_doors/SlidingDoors_UpdatePoseB.c	SlidingDoors_UpdatePoseB	co
 src/objects/sliding_doors/SlidingDoors_UpdatePoseC.c	SlidingDoors_UpdatePoseC	contrived	natural	1	-
 src/objects/sliding_doors/SlidingDoors_Lock.c	SlidingDoors_Lock	contrived	natural	1	-
 src/objects/sliding_doors/SlidingDoors_Unlock.c	SlidingDoors_Unlock	contrived	natural	1	-
+src/objects/sliding_doors/SlidingDoors_HasPrimaryId.c	SlidingDoors_HasPrimaryId	contrived	natural	1	-

@@ -8,7 +8,6 @@ void SlidingDoors_BeginActivation(struct SceneObjPool *, u16);
 void SlidingDoors_BeginDeactivation(struct SceneObjPool *, u16);
 void SlidingDoors_SetActive(struct SceneObjPool *, u16);
 void SlidingDoors_SetInactive(struct SceneObjPool *, u16);
-int SlidingDoors_HasPrimaryId(u8 *, u16);
 int SlidingDoors_HasSecondaryId(u8 *, u16);
 void SlidingDoors_AddPrimaryId(u8 *, u8 *);
 u32 TetherActor_CopyPosition(void *);
@@ -99,7 +98,7 @@ s32 SlidingDoors_UpdateController(struct SceneObjPool *self)
                 delta.y -= gGameState->positionY;
                 delta.z -= gGameState->positionZ;
                 if (delta.x * delta.x + delta.z * delta.z <= 0x12CC7 &&
-                    Obj1F_Abs(delta.y) <= 0xFE && !SlidingDoors_HasPrimaryId((u8 *)self, o->id)) {
+                    Obj1F_Abs(delta.y) <= 0xFE && !SlidingDoors_HasPrimaryId(self, o->id)) {
                     self->primary[self->primaryCount] = o->id;
                     self->primaryCount++;
                 }
@@ -111,8 +110,7 @@ s32 SlidingDoors_UpdateController(struct SceneObjPool *self)
                     delta.y -= (&tether)->y;
                     delta.z -= (&tether)->z;
                     if (delta.x * delta.x + delta.z * delta.z <= 0x12CC7 &&
-                        Obj1F_Abs(delta.y) <= 0xFE &&
-                        !SlidingDoors_HasPrimaryId((u8 *)self, o->id)) {
+                        Obj1F_Abs(delta.y) <= 0xFE && !SlidingDoors_HasPrimaryId(self, o->id)) {
                         self->primary[self->primaryCount] = o->id;
                         self->primaryCount++;
                     }
@@ -141,7 +139,7 @@ s32 SlidingDoors_UpdateController(struct SceneObjPool *self)
                 delta.y -= gGameState->positionY;
                 delta.z -= gGameState->positionZ;
                 if (delta.x * delta.x + delta.z * delta.z <= 0x12CC7 &&
-                    Obj1F_Abs(delta.y) <= 0xFE && !SlidingDoors_HasPrimaryId((u8 *)self, o->id)) {
+                    Obj1F_Abs(delta.y) <= 0xFE && !SlidingDoors_HasPrimaryId(self, o->id)) {
                     if (!o->autoActivate) {
                         if ((gPadState[1] & 1) &&
                             !SlidingDoors_CheckActorCompatibility((u8 *)self, (u8 *)o) &&
@@ -162,8 +160,8 @@ s32 SlidingDoors_UpdateController(struct SceneObjPool *self)
                     delta.y -= (&tether)->y;
                     delta.z -= (&tether)->z;
                     if (delta.x * delta.x + delta.z * delta.z <= 0x12CC7 &&
-                        Obj1F_Abs(delta.y) <= 0xFE &&
-                        !SlidingDoors_HasPrimaryId((u8 *)self, o->id) && o->autoActivate) {
+                        Obj1F_Abs(delta.y) <= 0xFE && !SlidingDoors_HasPrimaryId(self, o->id) &&
+                        o->autoActivate) {
                         self->primary[self->primaryCount] = o->id;
                         self->primaryCount++;
                     }
@@ -181,7 +179,7 @@ s32 SlidingDoors_UpdateController(struct SceneObjPool *self)
                 delta.y -= gGameState->positionY;
                 delta.z -= gGameState->positionZ;
                 if (delta.x * delta.x + delta.z * delta.z <= 0x12CC7 &&
-                    Obj1F_Abs(delta.y) <= 0xFE && !SlidingDoors_HasPrimaryId((u8 *)self, o->id)) {
+                    Obj1F_Abs(delta.y) <= 0xFE && !SlidingDoors_HasPrimaryId(self, o->id)) {
                     self->primary[self->primaryCount] = o->id;
                     self->primaryCount++;
                 }
@@ -193,8 +191,7 @@ s32 SlidingDoors_UpdateController(struct SceneObjPool *self)
                     delta.y -= (&tether)->y;
                     delta.z -= (&tether)->z;
                     if (delta.x * delta.x + delta.z * delta.z <= 0x12CC7 &&
-                        Obj1F_Abs(delta.y) <= 0xFE &&
-                        !SlidingDoors_HasPrimaryId((u8 *)self, o->id)) {
+                        Obj1F_Abs(delta.y) <= 0xFE && !SlidingDoors_HasPrimaryId(self, o->id)) {
                         self->primary[self->primaryCount] = o->id;
                         self->primaryCount++;
                     }
@@ -212,7 +209,7 @@ s32 SlidingDoors_UpdateController(struct SceneObjPool *self)
                 delta.y -= gGameState->positionY;
                 delta.z -= gGameState->positionZ;
                 if (delta.x * delta.x + delta.z * delta.z <= 0x12CC7 &&
-                    Obj1F_Abs(delta.y) <= 0xFE && !SlidingDoors_HasPrimaryId((u8 *)self, o->id)) {
+                    Obj1F_Abs(delta.y) <= 0xFE && !SlidingDoors_HasPrimaryId(self, o->id)) {
                     self->primary[self->primaryCount] = o->id;
                     self->primaryCount++;
                 }
@@ -224,8 +221,7 @@ s32 SlidingDoors_UpdateController(struct SceneObjPool *self)
                     delta.y -= (&tether)->y;
                     delta.z -= (&tether)->z;
                     if (delta.x * delta.x + delta.z * delta.z <= 0x12CC7 &&
-                        Obj1F_Abs(delta.y) <= 0xFE &&
-                        !SlidingDoors_HasPrimaryId((u8 *)self, o->id)) {
+                        Obj1F_Abs(delta.y) <= 0xFE && !SlidingDoors_HasPrimaryId(self, o->id)) {
                         self->primary[self->primaryCount] = o->id;
                         self->primaryCount++;
                     }
@@ -243,7 +239,7 @@ s32 SlidingDoors_UpdateController(struct SceneObjPool *self)
                 delta.y -= gGameState->positionY;
                 delta.z -= gGameState->positionZ;
                 if (delta.x * delta.x + delta.z * delta.z <= 0x12CC7 &&
-                    Obj1F_Abs(delta.y) <= 0xFE && !SlidingDoors_HasPrimaryId((u8 *)self, o->id)) {
+                    Obj1F_Abs(delta.y) <= 0xFE && !SlidingDoors_HasPrimaryId(self, o->id)) {
                     self->primary[self->primaryCount] = o->id;
                     self->primaryCount++;
                 }
@@ -255,8 +251,7 @@ s32 SlidingDoors_UpdateController(struct SceneObjPool *self)
                     delta.y -= (&tether)->y;
                     delta.z -= (&tether)->z;
                     if (delta.x * delta.x + delta.z * delta.z <= 0x12CC7 &&
-                        Obj1F_Abs(delta.y) <= 0xFE &&
-                        !SlidingDoors_HasPrimaryId((u8 *)self, o->id)) {
+                        Obj1F_Abs(delta.y) <= 0xFE && !SlidingDoors_HasPrimaryId(self, o->id)) {
                         self->primary[self->primaryCount] = o->id;
                         self->primaryCount++;
                     }
@@ -277,7 +272,7 @@ s32 SlidingDoors_UpdateController(struct SceneObjPool *self)
                 delta.y -= gGameState->positionY;
                 delta.z -= gGameState->positionZ;
                 if (delta.x * delta.x + delta.z * delta.z <= 0x12CC7 &&
-                    Obj1F_Abs(delta.y) <= 0xFE && !SlidingDoors_HasPrimaryId((u8 *)self, o->id)) {
+                    Obj1F_Abs(delta.y) <= 0xFE && !SlidingDoors_HasPrimaryId(self, o->id)) {
                     self->primary[self->primaryCount] = o->id;
                     self->primaryCount++;
                 }
@@ -295,7 +290,7 @@ s32 SlidingDoors_UpdateController(struct SceneObjPool *self)
                 delta.y -= gGameState->positionY;
                 delta.z -= gGameState->positionZ;
                 if (delta.x * delta.x + delta.z * delta.z <= 0x12CC7 &&
-                    Obj1F_Abs(delta.y) <= 0xFE && !SlidingDoors_HasPrimaryId((u8 *)self, o->id)) {
+                    Obj1F_Abs(delta.y) <= 0xFE && !SlidingDoors_HasPrimaryId(self, o->id)) {
                     if (!o->autoActivate) {
                         if ((gPadState[1] & 1) &&
                             !SlidingDoors_CheckActorCompatibility((u8 *)self, (u8 *)o) &&
@@ -316,8 +311,8 @@ s32 SlidingDoors_UpdateController(struct SceneObjPool *self)
                     delta.y -= (&tether)->y;
                     delta.z -= (&tether)->z;
                     if (delta.x * delta.x + delta.z * delta.z <= 0x12CC7 &&
-                        Obj1F_Abs(delta.y) <= 0xFE &&
-                        !SlidingDoors_HasPrimaryId((u8 *)self, o->id) && o->autoActivate) {
+                        Obj1F_Abs(delta.y) <= 0xFE && !SlidingDoors_HasPrimaryId(self, o->id) &&
+                        o->autoActivate) {
                         self->primary[self->primaryCount] = o->id;
                         self->primaryCount++;
                     }
@@ -327,7 +322,7 @@ s32 SlidingDoors_UpdateController(struct SceneObjPool *self)
         }
     }
     for (i = 0; i < self->secondaryCount; i++) {
-        if (!SlidingDoors_HasPrimaryId((u8 *)self, self->secondary[i]))
+        if (!SlidingDoors_HasPrimaryId(self, self->secondary[i]))
             SlidingDoors_BeginDeactivation(self, self->secondary[i]);
     }
     for (i = 0; i < self->primaryCount; i++) {
