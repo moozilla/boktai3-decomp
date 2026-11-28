@@ -861,3 +861,4 @@ src/ui/pause/presentation.c	SceneHud_RefreshEquipmentAvailability	contrived	natu
 src/ui/pause/presentation.c	SceneHud_ConfigureEquipmentTransfer	minor	natural	1	
 src/ui/pause/presentation.c	Presentation_InitListValues	contrived	natural	1	
 src/ui/pause/presentation.c	InventoryGrid_LayoutStatMarkers	contrived	minor	5	base+i then constant index keeps the original address order
+src/ui/pause/presentation.c	Presentation_CommitListValues	contrived	minor	10	pointer-plus-index form: the subscript adds the member offset first

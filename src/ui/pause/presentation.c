@@ -479,8 +479,7 @@ void Presentation_CommitListValues(struct SceneHudState *panel)
 {
     s32 i;
     for (i = 0; i <= 2; i++) {
-        *(u16 *)((u8 *)gGameState + i * sizeof(u16) + (u32) & ((struct GameState *)0)->baseStats) +=
-            panel->comparisonOffsets[i];
+        *(gGameState->baseStats + i) += panel->comparisonOffsets[i];
         panel->comparisonOffsets[i] = 0;
     }
     *(u16 *)gGameState->unk42 = panel->entryCount;
