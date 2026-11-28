@@ -1627,9 +1627,8 @@ s32 SceneActorPlacement_BeginDefaultResponse(struct ChaseActor *p)
         Sound_PlaySong(0x112);
     if (p->base.hitReactionFlags & 0x40000) {
         u32 mask = 32;
-        u16 *flags = &p->base.motionFlags;
-        mask |= *flags;
-        *flags = mask;
+        mask |= p->base.motionFlags;
+        p->base.motionFlags = mask;
     }
     Chase_SetCtl(p, p->base.onReaction, 18);
     Chase_SetState(p, 3, 0, 0);
