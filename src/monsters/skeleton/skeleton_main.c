@@ -857,10 +857,9 @@ static inline void SetFlags(struct ChaseActor *p, u32 mask)
 void SceneActorReaction_UpdateGate(struct ChaseActor *p)
 {
     struct Skeleton *context = p->base.context;
-    u8 active = SceneActorChase_TrackingFlags(&p->base.tracking, 8);
     u32 v;
     u16 *f;
-    if (active) {
+    if (SceneActorChase_TrackingFlags(&p->base.tracking, 8)) {
         Or16(&p->group.common.gate.flags, 4);
         v = 0x80;
         f = &p->base.motionFlags;
