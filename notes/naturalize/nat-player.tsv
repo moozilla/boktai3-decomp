@@ -859,3 +859,4 @@ src/link/wireless/battle/ScenePool_SpawnEntriesNearPlayers.c	ScenePool_SpawnEntr
 src/link/wireless/battle/ScenePool_UpdateManager.c	ScenePool_UpdateManager	contrived	contrived	60	union scan word, region offset and cursor pointers: without the union only i and offset registers swap; plain indexed loop is 29-43 insns off
 src/link/wireless/battle/ScenePool_DestroyManager.c	ScenePool_DestroyManager	contrived	natural	1	-
 src/link/wireless/battle/ScenePool_InitializeManager.c	ScenePool_InitializeManager	contrived	natural	3	-
+src/link/wireless/battle/ScenePool_CreateManager.c	ScenePool_CreateManager	minor	natural	1	-
