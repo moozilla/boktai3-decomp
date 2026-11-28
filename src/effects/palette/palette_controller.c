@@ -547,11 +547,12 @@ void Palette_ReplaceResource(u32 set, u32 slot, u32 resource, u32 flags)
 void Palette_ReplaceResourceFromScript(void)
 {
     if (gPaletteController != 0) {
-        s32 a = Script_GetKeywordValue(0x73, 0);
-        s32 b = Script_GetKeywordValue(0x69, 0);
-        s32 c = Script_GetKeywordValue(0x6e, 0);
-        s32 d = Script_GetKeywordValue(0x66, 0);
-        Palette_ReplaceResource(a, b, c, d);
+        s32 set = Script_GetKeywordValue('s', 0);
+        s32 slot = Script_GetKeywordValue('i', 0);
+        s32 resource = Script_GetKeywordValue('n', 0);
+        s32 flags = Script_GetKeywordValue('f', 0);
+
+        Palette_ReplaceResource(set, slot, resource, flags);
     }
 }
 
