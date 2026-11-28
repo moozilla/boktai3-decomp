@@ -1023,11 +1023,9 @@ void SceneActor_BeginReactionAnimation(struct ChaseActor *actor);
 void SceneActorReaction_WaitHiddenForAdjacentTarget(struct ChaseActor *a)
 {
     if (SceneActorControl_TakeFlag(&a->base.field2B1)) {
-        {
-            struct ContactCollider *c = &a->base.colliderA;
-            u16 v = 4 | c->flags;
-            c->flags = v & 0xfff7;
-        }
+        struct ContactCollider *c = &a->base.colliderA;
+        u16 v = 4 | c->flags;
+        c->flags = v & 0xfff7;
         HalfwordFlags_Set(0x800, &a->base.placementFlags);
         ActorStatus_SetBodyBit(a, 1);
     }
