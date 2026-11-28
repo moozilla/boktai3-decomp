@@ -858,3 +858,4 @@ src/monsters/lun.c	Lun_Init	TBD	TBD	10	TBD
 src/monsters/spider.c	Spider_AdvanceTurnAnimation	TBD	TBD	10	TBD
 src/monsters/spider.c	Spider_SelectRecoveryRoute	TBD	TBD	10	TBD
 src/monsters/spider.c	Spider_UpdateContactWindup	TBD	TBD	10	TBD
+src/monsters/spider.c	Spider_UpdateDefeat	TBD	TBD	10	TBD
