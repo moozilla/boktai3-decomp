@@ -40,9 +40,8 @@ s32 PileDriver_AreSubjectsSettled(struct PileDriver *panel)
     return 1;
 }
 
-s32 PileDriver_CanAcceptPlayer(struct PileDriver *input)
+s32 PileDriver_CanAcceptPlayer(struct PileDriver *panel)
 {
-    struct PileDriver *panel = (void *)input;
     struct PileDriverInteractionPlayer *player = PILE_DRIVER_PLAYER;
     if (player->kindValue != 1)
         return 0;

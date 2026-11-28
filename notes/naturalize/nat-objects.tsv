@@ -689,3 +689,4 @@ src/objects/pile_driver/PileDriverRig_InitSprites.c	PileDriverRig_InitSprites	na
 src/objects/pile_driver/PileDriverRig_InitPayloadVectors.c	PileDriverRig_InitPayloadVectors	natural	natural	0	
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_CanAcquireTether	minor	natural	1	
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_AreSubjectsSettled	contrived	natural	2	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_CanAcceptPlayer	minor	natural	1	
