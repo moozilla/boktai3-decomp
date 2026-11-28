@@ -762,3 +762,4 @@ src/effects/projectiles/pursuing_actor.c	PursuingActor_TurnTowardPlayer	contrive
 src/effects/projectiles/pursuing_actor.c	SlashEffect_AllocateSlot	minor	minor	2	u8 predicate inline Tst: a plain mask test lets jump.c skip the 0/1 flag the ROM keeps
 src/effects/projectiles/pursuing_actor.c	TwinSpriteEffect_EmitTrail	minor	minor	0	casts between the trail sprite, sequence and the shared sprite views of other headers
 src/effects/projectiles/pursuing_actor.c	PursuingActor_AdvanceChase	contrived	natural	5	
+src/effects/projectiles/pursuing_actor.c	PursuingActor_UpdateRecoil	contrived	minor	30	random table read through RANDOM_TABLE_ADDR with a named index (register choice), angle masked in its own statement

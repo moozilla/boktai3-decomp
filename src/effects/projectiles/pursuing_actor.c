@@ -1,5 +1,6 @@
 #include "effects/projectiles/pursuing_actor.h"
 #include "player/player.h"
+#include "link/wireless/random.h"
 #include "engine/math/scene_vec_polar.h"
 
 void TwinSpriteEffect_InitGraphics(struct PursuingActor *effect)
@@ -233,42 +234,18 @@ void PursuingActor_AdvanceChase(struct PursuingActorManager *unused, struct Purs
 
 void PursuingActor_UpdateRecoil(struct PursuingActorManager *pool, struct PursuingActor *p)
 {
-    struct SceneVec *position;
-    struct SceneVec *velocity;
     s32 angle;
-    s32 magnitude;
     s32 height;
     if (p->entered) {
         p->timer = 0;
+        angle = Math_Atan2(p->velocity.x, p->velocity.z);
+        angle += 128;
+        angle &= 255;
+        SceneVec_SetPolarXZ(&p->velocity, angle, 12);
         {
-            angle = Math_Atan2(p->velocity.x, p->velocity.z) + 128;
-            angle &= 255;
-        }
-        velocity = &p->velocity;
-        magnitude = 12;
-        {
-            const s16 *sine = gUnk_086149C4;
-            velocity->x = Truncate(sine[(angle + 64) & 255] * magnitude);
-        }
-        velocity->y = 0;
-        {
-            const s16 *sine = gUnk_086149C4;
-            u32 masked = 255;
-            masked &= angle;
-            velocity->z = Truncate(sine[masked] * magnitude);
-        }
-        {
-            u32 index = (gRandomIndex + 1) & 1023;
+            u32 index = (gRandomIndex + 1) & 0x3FF;
             gRandomIndex = index;
-            {
-                u32 offset = index * 2;
-                const u16 *source;
-                source = (const u16 *)RANDOM_TABLE_ADDR;
-                {
-                    u32 sample = *((const u16 *)(((u32)source) + offset));
-                    p->velocity.y = (sample & 15) + 8;
-                }
-            }
+            p->velocity.y = ((const u16 *)RANDOM_TABLE_ADDR)[index] % 16 + 8;
         }
         Disable(&p->primary);
         Disable(&p->secondary);
@@ -277,9 +254,8 @@ void PursuingActor_UpdateRecoil(struct PursuingActorManager *pool, struct Pursui
     }
     TimedEffect_UpdateVisibility(p);
     AddPosition(&p->position, &p->velocity, &p->position);
-    position = &p->position;
     p->velocity.y -= 2;
-    height = ((*CellData(CellIndex(position))) & 15) << 8;
+    height = ((*CellData(CellIndex(&p->position))) & 15) << 8;
     if (p->position.y < height) {
         p->velocity.x = 0;
         p->velocity.y = 0;
