@@ -235,7 +235,7 @@ void SceneActorReaction_HandleColliderContact(struct ContactCollider *source,
         u32 mask = 0x800;
         if (Test(gGameState->flags868, mask) || ReadReactionFlags(0x40, source)) {
             destination->cost = 0;
-            SetContactResult(actor, 0);
+            actor->base.reactionSoundVariant = 0;
             actor->base.field2E6 = 1;
         }
     }
