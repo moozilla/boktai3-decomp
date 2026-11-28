@@ -588,27 +588,23 @@ static inline u8 Bee_HasRouteFlag(const struct Bee *state, u32 bits)
 void Bee_UpdateFlightHeight(struct ChaseActor *actor)
 {
     s32 delta, absolute;
-    u16 *g;
     struct Bee *state = actor->base.context;
 
     if (SceneActor_ActionsBlocked(actor))
         return;
-    g = &actor->base.groundHeight;
     {
-        u32 diff = *g - state->previousGround;
+        u32 diff = actor->base.groundHeight - state->previousGround;
         actor->base.heightOffset -= diff;
-        state->previousGround = *g;
+        state->previousGround = actor->base.groundHeight;
     }
     if (!Bee_FlightActorFlags(actor, 0x100000, 0x2D0)) {
-        actor->base.body.position.y = *g + actor->base.heightOffset;
+        actor->base.body.position.y = actor->base.groundHeight + actor->base.heightOffset;
         return;
     }
     if ((s16)actor->base.heightOffset <= 259) {
-        {
-            if (Bee_HasRouteFlag(state, 1)) {
-                actor->base.body.position.y = actor->base.groundHeight;
-                return;
-            }
+        if (Bee_HasRouteFlag(state, 1)) {
+            actor->base.body.position.y = actor->base.groundHeight;
+            return;
         }
         actor->base.heightOffset += Math_ShiftTowardZero(gUnk_086149C4[state->flightPhase], 9);
         if (state->flightPhase <= 63)
