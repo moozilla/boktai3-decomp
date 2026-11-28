@@ -1,3 +1,4 @@
+#include "engine/engine_pause_flags.h"
 #include "minigames/result_game/result_tutorial.h"
 #include "script/script_utility.h"
 
@@ -27,31 +28,27 @@ void Sound_PlayTrackedSong(int);
 void ResultMenu_OnTaskExit(void *);
 int ResultTutorial_FadeIn(struct ResultMenu *tutorial)
 {
-    int result;
-    if (tutorial->alpha != 16) {
-        int fade = tutorial->timer >> 1;
-        Blend_SetAlpha(0, 8 - fade, fade + 8);
-        tutorial->alpha = fade + 8;
-        ++tutorial->timer;
-        result = 0;
-    } else
-        result = 1;
-    return result;
+    int fade;
+    if (tutorial->alpha == 16)
+        return 1;
+    fade = tutorial->timer >> 1;
+    Blend_SetAlpha(0, 8 - fade, fade + 8);
+    tutorial->alpha = fade + 8;
+    ++tutorial->timer;
+    return 0;
 }
 
 int ResultTutorial_FadeOut(struct ResultMenu *tutorial)
 {
-    int result;
-    if (tutorial->alpha != 8) {
-        int fade = tutorial->timer >> 1;
-        int alpha = 16 - fade;
-        Blend_SetAlpha(0, fade, alpha);
-        tutorial->alpha = alpha;
-        ++tutorial->timer;
-        result = 0;
-    } else
-        result = 1;
-    return result;
+    int fade, alpha;
+    if (tutorial->alpha == 8)
+        return 1;
+    fade = tutorial->timer >> 1;
+    alpha = 16 - fade;
+    Blend_SetAlpha(0, fade, alpha);
+    tutorial->alpha = alpha;
+    ++tutorial->timer;
+    return 0;
 }
 
 int ResultTutorial_ShowPrompt(struct ResultMenu *tutorial)
@@ -63,10 +60,7 @@ int ResultTutorial_ShowPrompt(struct ResultMenu *tutorial)
             tutorial->timer = 0;
         case 1:
             if (ResultTutorial_FadeIn(tutorial)) {
-                {
-                    struct AnimSprite *promptWidget = &tutorial->widgets[14];
-                    promptWidget->flags &= ~1;
-                }
+                AnimSprite_Show(&tutorial->widgets[14]);
                 return 1;
             }
             break;
@@ -77,13 +71,10 @@ int ResultTutorial_ShowPrompt(struct ResultMenu *tutorial)
 int ResultTutorial_HidePrompt(struct ResultMenu *tutorial)
 {
     switch (tutorial->phase) {
-        case 0: {
-            struct AnimSprite *promptWidget;
+        case 0:
             tutorial->phase = 1;
             tutorial->timer = 0;
-            promptWidget = &tutorial->widgets[14];
-            promptWidget->flags |= 1;
-        }
+            AnimSprite_Hide(&tutorial->widgets[14]);
         case 1:
             if (ResultTutorial_FadeOut(tutorial))
                 return 1;
@@ -116,8 +107,7 @@ int ResultTutorial_SlideMarkerIn(struct ResultMenu *tutorial)
 
 int ResultTutorial_BlinkPlayer(struct ResultMenu *tutorial)
 {
-    int state = tutorial->phase;
-    switch (state) {
+    switch (tutorial->phase) {
         case 0:
             tutorial->phase = 1;
             tutorial->timer = 0;
@@ -127,21 +117,16 @@ int ResultTutorial_BlinkPlayer(struct ResultMenu *tutorial)
             int visible;
             if (frame == 0)
                 Sound_PlaySong(0x2b0);
-            visible = 1;
             if (frame <= 19)
-                goto show;
-            if (frame <= 29)
+                visible = 1;
+            else if (frame <= 29)
                 visible = 0;
+            else
+                visible = 1;
             if (visible)
-            show: {
-                struct AnimSprite *playerWidget = &tutorial->widgets[4];
-                playerWidget->flags &= ~1;
-            }
-                else
-                {
-                    struct AnimSprite *playerWidget = &tutorial->widgets[4];
-                    playerWidget->flags |= state;
-                }
+                AnimSprite_Show(&tutorial->widgets[4]);
+            else
+                AnimSprite_Hide(&tutorial->widgets[4]);
             if ((tutorial->timer >> 5) > 2)
                 return 1;
             ++tutorial->timer;
@@ -163,13 +148,13 @@ int ResultTutorial_BlinkTarget(struct ResultMenu *tutorial)
             int visible;
             if (frame == 0)
                 Sound_PlaySong(0x2b0);
-            visible = 1;
             if (frame <= 19)
-                goto show;
-            if (frame <= 29)
+                visible = 1;
+            else if (frame <= 29)
                 visible = 0;
+            else
+                visible = 1;
             if (visible)
-            show:
                 ResultGame_ShowTargetMarker(tutorial);
             else
                 ResultGame_HideTargetMarker(tutorial);
@@ -188,29 +173,20 @@ extern u8 gUnk_0824DB64[], gUnk_0824DB6F[];
 
 int ResultTutorial_MovePlayer(struct ResultMenu *tutorial, int input)
 {
-    int *velocity;
     if (input) {
-        int *initial = &tutorial->playerVelocity;
-        *initial = gUnk_0824DB38[4];
-        velocity = initial;
+        tutorial->playerVelocity = gUnk_0824DB38[4];
+    } else if (tutorial->playerVelocity > 0) {
+        tutorial->playerVelocity = 0;
+        tutorial->accelerationDelay = 0;
+    } else if (tutorial->accelerationDelay < gUnk_0824DB64[4]) {
+        tutorial->playerVelocity = 0;
+        ++tutorial->accelerationDelay;
     } else {
-        int *initial = &tutorial->playerVelocity;
-        int value;
-        value = *initial;
-        velocity = initial;
-        if (value > 0) {
-            *velocity = input;
-            tutorial->accelerationDelay = input;
-        } else if (tutorial->accelerationDelay < gUnk_0824DB64[4]) {
-            *velocity = input;
-            ++tutorial->accelerationDelay;
-        } else {
-            *velocity = value - gUnk_0824DB6F[4];
-            if (*velocity < -22)
-                *velocity = -22;
-        }
+        tutorial->playerVelocity -= gUnk_0824DB6F[4];
+        if (tutorial->playerVelocity < -22)
+            tutorial->playerVelocity = -22;
     }
-    tutorial->playerPosition += *velocity;
+    tutorial->playerPosition += tutorial->playerVelocity;
 }
 
 u32 ResultTutorial_DemonstrateMovement(struct ResultMenu *tutorial)
@@ -382,8 +358,7 @@ int ResultTutorial_InitializePressDemo(struct ResultMenu *tutorial)
 
 int ResultTutorial_BlinkPressMarker(struct ResultMenu *tutorial)
 {
-    int state = tutorial->phase;
-    switch (state) {
+    switch (tutorial->phase) {
         case 0:
             tutorial->phase = 1;
             tutorial->timer = 0;
@@ -393,21 +368,16 @@ int ResultTutorial_BlinkPressMarker(struct ResultMenu *tutorial)
             int visible;
             if (frame == 0)
                 Sound_PlaySong(0x2b0);
-            visible = 1;
             if (frame <= 19)
-                goto show;
-            if (frame <= 29)
+                visible = 1;
+            else if (frame <= 29)
                 visible = 0;
+            else
+                visible = 1;
             if (visible)
-            show: {
-                struct AnimSprite *playerWidget = &tutorial->widgets[4];
-                playerWidget->flags &= ~1;
-            }
-                else
-                {
-                    struct AnimSprite *playerWidget = &tutorial->widgets[4];
-                    playerWidget->flags |= state;
-                }
+                AnimSprite_Show(&tutorial->widgets[4]);
+            else
+                AnimSprite_Hide(&tutorial->widgets[4]);
             if ((tutorial->timer >> 5) > 2)
                 return 1;
             ++tutorial->timer;
@@ -419,15 +389,11 @@ int ResultTutorial_BlinkPressMarker(struct ResultMenu *tutorial)
 
 void ResultTutorial_Press(struct ResultMenu *tutorial, int pressed)
 {
-    int state = (s8)tutorial->pressState;
-    if (state == 0 && pressed) {
+    if ((s8)tutorial->pressState == 0 && pressed) {
         tutorial->pressState = 1;
         tutorial->pressed = 1;
         ResultGame_ScorePress(tutorial);
-        {
-            u32 v = tutorial->lastPressScore;
-            tutorial->pressScore = v;
-        }
+        tutorial->pressScore = tutorial->lastPressScore;
         ResultGame_ShowPressMarker(tutorial);
     }
 }
@@ -506,14 +472,12 @@ int ResultTutorial_DemonstrateLatePress(struct ResultMenu *tutorial)
 
 int ResultTutorial_DemonstrateAccuratePress(struct ResultMenu *tutorial)
 {
-    int state = tutorial->phase;
-    int *alias;
-    switch (state) {
+    switch (tutorial->phase) {
         case 0:
             tutorial->phase = 1;
             tutorial->pressState = 255;
-            tutorial->pressed = state;
-            tutorial->timer = state;
+            tutorial->pressed = 0;
+            tutorial->timer = 0;
             break;
 
         case 1:
@@ -527,26 +491,21 @@ int ResultTutorial_DemonstrateAccuratePress(struct ResultMenu *tutorial)
             break;
 
         case 2:
-            alias = &tutorial->playerPosition;
-            *alias -= gUnk_0824DB94[4];
-            state = tutorial->playerPosition;
-            if ((state - (tutorial->targetPosition)) <= 95) {
+            tutorial->playerPosition -= gUnk_0824DB94[4];
+            if (tutorial->playerPosition - tutorial->targetPosition <= 95)
                 ResultTutorial_Press(tutorial, 1);
-            }
-            if ((tutorial->playerPosition) <= 0) {
+            if (tutorial->playerPosition <= 0) {
                 tutorial->playerPosition = 0;
                 return 1;
             }
             break;
     }
-
     return 0;
 }
 
 int ResultTutorial_BlinkScore(struct ResultMenu *tutorial)
 {
-    int state = tutorial->phase;
-    switch (state) {
+    switch (tutorial->phase) {
         case 0:
             tutorial->phase = 1;
             tutorial->timer = 0;
@@ -557,16 +516,16 @@ int ResultTutorial_BlinkScore(struct ResultMenu *tutorial)
             int visible;
             if (frame == 0)
                 Sound_PlaySong(0x2b0);
-            visible = 1;
             if (frame <= 19)
-                goto show;
-            if (frame <= 29)
+                visible = 1;
+            else if (frame <= 29)
                 visible = 0;
+            else
+                visible = 1;
             if (visible)
-            show:
                 *flags &= ~1;
             else
-                *flags |= state;
+                *flags |= 1;
             if ((tutorial->timer >> 5) > 2) {
                 *flags |= 1;
                 return 1;
@@ -580,8 +539,7 @@ int ResultTutorial_BlinkScore(struct ResultMenu *tutorial)
 
 int ResultTutorial_BlinkTimer(struct ResultMenu *tutorial)
 {
-    int state = tutorial->phase;
-    switch (state) {
+    switch (tutorial->phase) {
         case 0:
             tutorial->phase = 1;
             tutorial->timer = 0;
@@ -591,16 +549,16 @@ int ResultTutorial_BlinkTimer(struct ResultMenu *tutorial)
             int visible;
             if (frame == 0)
                 Sound_PlaySong(0x2b0);
-            visible = 1;
             if (frame <= 19)
-                goto show;
-            if (frame <= 29)
+                visible = 1;
+            else if (frame <= 29)
                 visible = 0;
+            else
+                visible = 1;
             if (visible)
-            show:
                 tutorial->hideTimer = 0;
             else
-                tutorial->hideTimer = state;
+                tutorial->hideTimer = 1;
             if ((tutorial->timer >> 5) > 2)
                 return 1;
             ++tutorial->timer;
@@ -612,8 +570,7 @@ int ResultTutorial_BlinkTimer(struct ResultMenu *tutorial)
 
 int ResultTutorial_BlinkLevel(struct ResultMenu *tutorial)
 {
-    int state = tutorial->phase;
-    switch (state) {
+    switch (tutorial->phase) {
         case 0:
             tutorial->phase = 1;
             tutorial->timer = 0;
@@ -623,16 +580,16 @@ int ResultTutorial_BlinkLevel(struct ResultMenu *tutorial)
             int visible;
             if (frame == 0)
                 Sound_PlaySong(0x2b0);
-            visible = 1;
             if (frame <= 19)
-                goto show;
-            if (frame <= 29)
+                visible = 1;
+            else if (frame <= 29)
                 visible = 0;
+            else
+                visible = 1;
             if (visible)
-            show:
                 tutorial->hideLevel = 0;
             else
-                tutorial->hideLevel = state;
+                tutorial->hideLevel = 1;
             if ((tutorial->timer >> 5) > 2)
                 return 1;
             ++tutorial->timer;
@@ -682,12 +639,7 @@ int ResultTutorial_Close(struct ResultMenu *tutorial)
                 args.values = &value;
                 if (tutorial->completionScript)
                     Script_Call(tutorial->completionScript, &args);
-                {
-                    u32 *flags = &gEnginePauseFlags;
-                    u32 mask;
-                    mask = ~4;
-                    *flags &= mask;
-                }
+                Engine_ClearPauseFlags(4);
                 ScrollingDialogue_RequestHide();
                 Task_Kill(tutorial);
                 return 1;
@@ -715,10 +667,7 @@ void ResultTutorial_Open(struct ResultMenu *tutorial)
             break;
         case 1:
             if (++tutorial->timer > 31) {
-                {
-                    struct AnimSprite *promptWidget = &tutorial->widgets[14];
-                    promptWidget->flags &= ~1;
-                }
+                AnimSprite_Show(&tutorial->widgets[14]);
                 tutorial->alpha = 16;
                 ResultMenu_SetPhase(tutorial, ResultTutorial_UpdateSequence);
             }
@@ -790,13 +739,10 @@ u32 ResultTutorial_Finish(struct ResultMenu *tutorial)
 
 int ResultTutorial_ReadScript(struct ResultMenu *tutorial)
 {
-    int result;
     tutorial->completionScript = Script_GetKeywordValue(0x65, 0);
     if (!Script_SeekToKeyword(0x6b) || !(tutorial->messageTable = Script_GetTextSourcePc()))
-        result = -1;
-    else
-        result = 0;
-    return result;
+        return -1;
+    return 0;
 }
 
 int ResultTutorial_Initialize(struct ResultMenu *tutorial, void *owner, void *unused)
@@ -831,14 +777,13 @@ int ResultTutorial_Initialize(struct ResultMenu *tutorial, void *owner, void *un
 
 void *ResultTutorial_CreateTask(void *a, void *b)
 {
-    void *obj;
-    obj = Task_Create(11, 0x7F4);
-    if (obj != 0) {
-        Task_SetCallbacks(obj, (void (*)(void *))ResultTutorial_Finish, ResultMenu_OnTaskExit);
-        if (ResultTutorial_Initialize(obj, a, b) < 0) {
-            Task_Kill(obj);
+    struct ResultMenu *tutorial = Task_Create(11, sizeof(*tutorial));
+    if (tutorial != 0) {
+        Task_SetCallbacks(tutorial, (void (*)(void *))ResultTutorial_Finish, ResultMenu_OnTaskExit);
+        if (ResultTutorial_Initialize(tutorial, a, b) < 0) {
+            Task_Kill(tutorial);
             return 0;
         }
     }
-    return obj;
+    return tutorial;
 }

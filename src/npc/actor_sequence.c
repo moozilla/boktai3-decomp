@@ -1,4 +1,5 @@
 #include "global.h"
+#include "gba/io_reg.h"
 #include "npc/actor_sequence.h"
 #include "engine/math/fixed8_interpolation.h"
 #include "engine/video/render.h"
@@ -29,12 +30,8 @@ void SceneActorSequence_UpdateFadeIn(struct SceneActorSequence *p)
     p->layer3X = Fixed8_Interpolate(320, 192, 160, p->timer);
     p->layer1X = Fixed8_Interpolate(224, 32, 160, p->timer);
 
-    {
-        s32 n = p->timer + 1;
-        p->timer = n;
-        if (n > 159)
-            SceneActorSequence_BeginDownwardMotion(p);
-    }
+    if (++p->timer > 159)
+        SceneActorSequence_BeginDownwardMotion(p);
 }
 
 void SceneTarget_BeginMove(void *, void *, void *, int, int, int, int);
@@ -70,10 +67,7 @@ void SceneActorSequence_UpdateFadeInHold(struct SceneActorSequence *p)
     p->layer3X = Fixed8_Interpolate(192, 168, 64, p->timer);
     p->layer1X = Fixed8_Interpolate(32, 16, 64, p->timer);
 
-    {
-        s32 n = p->timer + 1;
-        p->timer = n;
-    }
+    p->timer++;
 
     if (PopInSprite_GetStateResult(p->actor)) {
         if (p->timer > 63)
@@ -257,16 +251,8 @@ void SceneActorSequence_InitDisplayResources(struct SceneActorSequence *p)
     u8 *resource;
     u8 *palette;
     s32 layers[2];
-    {
-        u16 *control = &gDispCntShadow;
-        u32 mask = 0xfffff0ff;
-        u16 value = *control;
-        mask &= value;
-        {
-            u16 enabled = 0xa00;
-            *control = mask | enabled;
-        }
-    }
+    Bg_DisableDisplay(DISPCNT_BG_ALL_ON);
+    Bg_EnableDisplay(DISPCNT_BG1_ON | DISPCNT_BG3_ON);
     resource = sub_08216E54(0x98e2);
     p->background = resource;
     layers[0] = 1;
