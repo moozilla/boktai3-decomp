@@ -1282,3 +1282,4 @@ src/effects/sprites/temporary_animation_pool.c	TemporaryAnimationPool_Update	min
 src/effects/sprites/temporary_animation_pool.c	TemporaryAnimationPool_Destroy	minor	natural	1	
 src/effects/sprites/staged_effect.c	StagedEffect_BlendPalette	minor	natural	1	
 src/effects/sprites/staged_effect.c	StagedEffect_CheckScriptCompletion	minor	natural	1	
+src/effects/sprites/staged_effect.c	StagedEffect_WaitForScript	contrived	contrived	1	stays: state pointer and parked zero for the state change

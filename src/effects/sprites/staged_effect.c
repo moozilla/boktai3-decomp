@@ -93,12 +93,9 @@ void StagedEffect_WaitForScript(struct StagedEffect *effect)
 {
     if (StagedEffect_CheckScriptCompletion(effect)) {
         u16 *state = &effect->state;
-        u32 mask = ~1;
-        struct DisplaySequenceSprite *sprite = &effect->sprites[1];
-        do {
-            sprite->flags &= mask;
-            sprite++;
-        } while ((s32)sprite <= (s32)&effect->sprites[4]);
+        s32 i;
+        for (i = 1; i < 5; i++)
+            effect->sprites[i].flags &= ~1;
         {
             u32 zero = 0;
             *state = STAGED_EFFECT_CONTRACT_SPREAD;
