@@ -950,3 +950,4 @@ src/ui/pause/display/PauseMenu_OnSortConfirmationUpdate.c	PauseMenu_OnSortConfir
 src/ui/pause/inventory/PauseInventory_InitEquipmentPage.c	PauseInventory_InitEquipmentPage	contrived	natural	2	
 src/ui/pause/display/SceneHud_UpdateActionFeedback.c	SceneHud_UpdateActionFeedback	natural	natural	0	
 src/ui/pause/display/SceneHud_InitializeActionInput.c	SceneHud_InitializeActionInput	contrived	natural	1	
+src/ui/pause/display/SceneHud_LayoutActionGrid.c	SceneHud_LayoutActionGrid	contrived	minor	4	position built through blocks; the fourth action panel widget is addressed by offset
