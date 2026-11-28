@@ -653,12 +653,9 @@ void VanargandAfterimagePool_Update(struct VanargandAfterimagePool *pool)
 
 void VanargandAfterimagePool_Destroy(struct VanargandAfterimagePool *pool)
 {
-    s32 count;
-    struct ContactSwarmSprite *sprite = &pool->slots[0].sprite;
-    for (count = 7; count >= 0; count--) {
-        Sprite_Remove(sprite);
-        sprite = (struct ContactSwarmSprite *)((u8 *)sprite + sizeof(struct VanargandAfterimage));
-    }
+    s32 i;
+    for (i = 0; i < 8; i++)
+        Sprite_Remove(&pool->slots[i].sprite);
 }
 
 s32 VanargandAfterimagePool_Init(struct VanargandAfterimagePool *pool)
