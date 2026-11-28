@@ -20,16 +20,23 @@ void ScriptedParticle_RunIdleHook(void)
 {
 }
 
-#define SmallEffectPool_Allocate SceneStatusIndicator_Allocate
+static inline u8 SceneStatusIndicator_TestMask(u32 *mask, s32 index)
+{
+    if (*mask & (1 << index))
+        return TRUE;
+    return FALSE;
+}
 
 struct SceneStatusIndicator *SceneStatusIndicator_Allocate(struct SceneStatusIndicatorManager *pool)
 {
-    s32 index;
-    for (index = 0; index < 12; index++) {
-        if (!SceneStatusIndicator_IsAllocated(&pool->allocated, 1, index)) {
-            struct SceneStatusIndicator *entry = &pool->entries[index];
-            pool->allocated |= 1U << index;
-            entry->slotIndex = index;
+    s32 i;
+
+    for (i = 0; i < 12; i++) {
+        if (!SceneStatusIndicator_TestMask(&pool->allocated, i)) {
+            struct SceneStatusIndicator *entry = &pool->entries[i];
+
+            pool->allocated |= 1 << i;
+            entry->slotIndex = i;
             return entry;
         }
     }
@@ -225,13 +232,6 @@ s32 SceneStatusIndicator_UpdateManager(struct SceneStatusIndicatorManager *manag
         i++;
     } while (i <= 11);
     return 0;
-}
-
-static inline u8 SceneStatusIndicator_TestMask(u32 *mask, s32 index)
-{
-    if (*mask & (1 << index))
-        return TRUE;
-    return FALSE;
 }
 
 u32 BlinkingEffect_DestroyPool(struct SceneStatusIndicatorManager *manager)
