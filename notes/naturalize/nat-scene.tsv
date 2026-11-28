@@ -524,3 +524,5 @@ src/scene/actor/registry/SceneActorRegistry_DefeatActorsFromScript.c	SceneActorR
 src/scene/actor/registry/SceneActorRegistry_ResetEligibleCategoryState.c	SceneActorRegistry_ResetEligibleCategoryState	contrived	contrived	18	goto availability helper and excluded/reject mask locals stay: plain predicate and literals change hoisted registers
 src/scene/actor/registry/sub_08070910.c	sub_08070910	contrived	contrived	12	goto availability helper, parked control constants and private reset helpers stay: shared helpers and plain |= change register order
 src/scene/actor/registry/SceneActorRegistry_SetScriptActorMovementMode.c	SceneActorRegistry_SetScriptActorMovementMode	minor	minor	2	u8 predicate stays: testing the field directly drops the byte normalization
+src/scene/actor/registry/SceneActorRegistry_SetMovementModesFromScript.c	SceneActorRegistry_SetMovementModesFromScript	contrived	contrived	0	goto availability helper stays: goto-free and shared forms change the saved-flags registers (7 tries)
+src/scene/actor/registry/SceneActorRegistry_FindAvailableAfterId.c	SceneActorRegistry_FindAvailableAfterId	contrived	natural	1	-
