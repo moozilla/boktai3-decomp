@@ -310,3 +310,5 @@ src/bosses/hresvelgr/Hresvelgr_PlayDescent.c	Hresvelgr_PlayDescent	minor	minor	1
 src/bosses/hresvelgr/OffsetActor_PlayBoundarySequence.c	OffsetActor_PlayBoundarySequence	minor	minor	1	u8 boolean inline stays: plain condition compiles without the materialized flag
 src/bosses/hresvelgr/OffsetActor_PlayTargetSequence.c	OffsetActor_PlayTargetSequence	minor	minor	3	object alias and SetTarget inline stay: removing either changes allocation or store order
 src/bosses/hresvelgr/Hresvelgr_PlayTargetedTravel.c	Hresvelgr_PlayTargetedTravel	minor	natural	1	
+src/bosses/hresvelgr/Hresvelgr_PlayNearestPointTravel.c	Hresvelgr_PlayNearestPointTravel	minor	minor	1	body/actor alias stays: removing it changes allocation
+src/bosses/hresvelgr/Hresvelgr_EmitRandomMotionBurst.c	Hresvelgr_EmitRandomMotionBurst	contrived	minor	14	single-field random table union and mixed shared random helpers stay (direct read in three draws, randomValue in the fourth)
