@@ -1,7 +1,7 @@
 #include "effects/particles/proximity_emitter.h"
 struct ProximityEmitter *TetherRing_CreateFromScript(u32 a, u32 b)
 {
-    struct ProximityEmitter *emitter = Task_Create(9, 0x268);
+    struct ProximityEmitter *emitter = Task_Create(9, sizeof(*emitter));
     if (emitter) {
         Task_SetCallbacks(emitter, (void (*)(void *))TetherRing_Tick,
                           (void (*)(void *))TetherRing_Destroy);
