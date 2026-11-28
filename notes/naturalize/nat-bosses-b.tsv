@@ -416,3 +416,4 @@ src/bosses/vanargand/HresvelgrChild_Init.c	HresvelgrChild_Init	contrived	natural
 src/bosses/vanargand/Vanargand_InitBackgroundAttachment.c	Vanargand_InitBackgroundAttachment	contrived	natural	3	display-control clear through an inline (mask loaded first)
 src/bosses/vanargand/Vanargand_InitSpriteGroup.c	Vanargand_InitSpriteGroup	unchanged	unchanged	6	zero/position locals and pointer walk needed
 src/bosses/vanargand/SceneBackdrop_Initialize.c	SceneBackdrop_Initialize	contrived	natural	2	
+src/bosses/vanargand/Vanargand_InitAnimatedAttachment.c	Vanargand_InitAnimatedAttachment	contrived	partial	6	width/height constant locals kept (store order)
