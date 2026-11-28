@@ -1035,9 +1035,8 @@ void Slime_RunPendingActionScript(struct ChaseActor *actor)
         context->splitScript = 0;
         {
             u32 flags = 8;
-            u16 *p = &context->flags;
-            flags |= *p;
-            *p = flags;
+            flags |= context->flags;
+            context->flags = flags;
         }
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
         SceneActorTerrain_EnterState(actor, 0, 0, 2);
