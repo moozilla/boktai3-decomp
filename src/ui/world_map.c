@@ -358,12 +358,12 @@ void WorldMap_UpdateTimedEffect(struct WorldMapMenu *menu)
 
 void WorldMap_UpdateSelection(struct WorldMapMenu *menu)
 {
-    s32 v;
+    s32 selectedIndex;
     if (menu->selectionCursor == 0)
-        v = -1;
+        selectedIndex = -1;
     else
-        v = menu->selectionCursor->selectedIndex;
-    menu->selection = v;
+        selectedIndex = menu->selectionCursor->selectedIndex;
+    menu->selection = selectedIndex;
     WorldMap_ProcessConfirm(menu);
 }
 

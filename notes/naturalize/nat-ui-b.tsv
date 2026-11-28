@@ -795,3 +795,4 @@ src/ui/world_map.c	WorldMap_InitializeBackground	contrived	natural	9	-
 src/ui/world_map.c	WorldMap_CreateSelectionCursor	contrived	minor	13	Entry_TestFlags accessor kept: the plain test loads the flags before the mask
 src/ui/world_map.c	WorldMap_InitializeFromScript	contrived	natural	1	-
 src/ui/world_map.c	WorldMap_SetVisibleFromScript	contrived	natural	1	-
+src/ui/world_map.c	WorldMap_UpdateSelection	minor	natural	2	-
