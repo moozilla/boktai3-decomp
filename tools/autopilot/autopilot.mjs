@@ -173,6 +173,22 @@ const GOALS = {
     const updateGoal = () => {
       if (fixedGoal >= 0) return;
       if (L.story() !== storyAt) { storyAt = L.story(); sinceBeat = 0; }
+      // A coffin in tow goes to the nearest Pile Driver the story allows
+      // (escort-targets.py). Scripts on the way can test the drag itself
+      // (3124's exit trap plays story 58 only in player tether mode 6).
+      if (L.coffinAvailable()) {
+        const here = L.where().scene;
+        const escort = Object.entries(ESCORT_TARGETS)
+          .filter(([, targets]) => targets.some(({ cond }) => L.conditionsAllow(cond)))
+          .map(([scene]) => ({ scene: +scene, hops: distancesTo(+scene).get(here) ?? (+scene === here ? 0 : Infinity) }))
+          .sort((a, b) => a.hops - b.hops)[0];
+        if (escort && escort.hops < Infinity) {
+          if (escort.scene !== routeGoal) event({ skill: 'story-goal', story: L.story(), escort: true, scene: escort.scene, hops: escort.hops });
+          routeGoal = escort.scene;
+          milestone = -1;
+          return;
+        }
+      }
       const beat = ++sinceBeat > 24 ? nextBeat(L.story()) : undefined, here = L.where().scene;
       const key = beat && `${beat.value}:${beat.scene}`;
       if (beat && here === beat.scene) beatArrivals.set(key, (beatArrivals.get(key) || 0) + 1);
@@ -216,8 +232,8 @@ const GOALS = {
       if (targets.some((t) => t.boss || t.barrier) || (targets.length && !doorsHere(false).length)) {
         // A boss can take most of the life bar in one exchange: enter it
         // near full when the item bag has something that restores life.
-        if (targets.some((t) => t.boss || t.barrier)) yield* heal(g, L, 3 / 4, 3);
-        const f = yield* L.fight({ trace: (e) => event({ skill: 'fight', ...e }) });
+        if (targets.some((t) => t.boss || t.barrier)) yield* heal(g, L, 0.9, 3);
+        const f = yield* L.fight({ heal: () => heal(g, L, 0.9, 2, 0), trace: (e) => event({ skill: 'fight', ...e }) });
         event({ skill: 'fought', ...f, scene: L.where().scene });
         if (!(yield* untilControl(g, L, ready, 60, 30000))) { event({ skill: 'stop', why: 'no control after the fight', ...L.where() }); return !endpoint && rooms > 0; }
         if (reached()) { rooms--; continue; }
@@ -468,7 +484,7 @@ const GOALS = {
           }
         }
       }
-      if (!moved && bossActive() && (bossRetries.get(here) || 0) < 3) {
+      if (!moved && bossActive() && (bossRetries.get(here) || 0) < 6) {
         bossRetries.set(here, (bossRetries.get(here) || 0) + 1);
         event({ skill: 'retry', why: 'boss active', attempt: bossRetries.get(here), ...L.where() });
         continue;
@@ -617,7 +633,7 @@ function* throughDoor(g, L, box, { stopIf, alternateLanding } = {}) {
 
 // Healing: below FRACTION of the life bar with something in the item bag, find the
 // use of an item in the pause menu that raises life (menuSearch), at most USES times.
-function* heal(g, L, fraction, uses) {
+function* heal(g, L, fraction, uses, idle = 120) {
   const life = () => g.$.gPlayers[0] ? g.$.gPlayers[0].currentStatA : 0;
   for (let i = 0; i < uses; i++) {
     const p = $player(g) && g.$.gPlayers[0];
@@ -627,7 +643,7 @@ function* heal(g, L, fraction, uses) {
     // passes over items with unrelated effects.
     const r = yield* L.menuSearch(() => life() > life0,
       { max: 300, page: 1, keys: ['down', 'right', 'up', 'left', 'a', 'b'], settle: 90 });
-    if (r.done) yield g.press(0, 120);
+    if (r.done && idle) yield g.press(0, idle);
     event({ skill: 'heal', from: life0, to: life(), max: p.maximumStatA, ...r });
     if (!r.done) return;
   }

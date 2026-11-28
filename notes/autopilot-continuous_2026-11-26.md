@@ -106,3 +106,20 @@ verified on the ROM). Story 58 is set in scene 3124 in the same dungeon. Explora
 left for the overworld and looped between the hubs 2569 and 2553.
 A story-goal fallback (story.py: the scene that sets the next value) now
 takes over after 24 rooms without a beat. It is still being tested.
+
+Later the same night (still unverified): from a blank save the Count wins
+only on later attempts. Life drops by about 45 per hit, more than a 60-frame
+preview shows. After a fifth of the bar goes in one exchange, the fight now
+previews 120 frames and weighs life at 8. Below half life it uses items from
+the pause menu without idling afterward. A failed menu open is retried 20
+steps later. Six Continue retries are allowed per room. From the story-54 checkpoint, the Count fell on
+the fourth attempt. While the coffin is available, the planner routes to
+the nearest escort target the story allows (the Pile Driver in 6201). It
+keeps a cell away from live enemies, and from cells where dragging cost
+life earlier in that room. The run then carried the coffin through 3219, 3148,
+3141, 3124 and 3112 out to 6201. Story 58 still did not fire: 3124's CD22
+trap requires tether mode 6 on entry. The next check is whether the drag was
+attached at that door, or whether the door's proc 937 path ran instead.
+A blank-save `--until-story 57 --verify --coverage` run was still in flight.
+The previous one stopped at story 54 and matched the ROM with 4,158 of
+11,384 functions executed.
