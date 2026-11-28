@@ -403,3 +403,4 @@ src/monsters/vorn/vorn_main.c	Vorn_RunPendingScript	contrived	minor	4	u8 pointer
 src/monsters/crow.c	Crow_UpdateWanderTimer	TBD	TBD	10	TBD
 src/monsters/crow.c	Crow_ReadSpawnScript	TBD	TBD	10	TBD
 src/monsters/crow.c	Crow_Init	TBD	TBD	10	TBD
+src/monsters/bat_restore.c	Bat_RestoreSavedState	TBD	TBD	10	TBD
