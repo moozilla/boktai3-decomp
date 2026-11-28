@@ -191,18 +191,13 @@ static inline void Nearby(struct ContactCollider *a, struct ContactCollider *b, 
     }
 }
 
-static inline u32 AttackFlags(struct ContactCollider *a, u32 mask)
-{
-    return a->reactionFlags & mask;
-}
-
 void Collision_CalculateDamageResponse(struct ContactCollider *a, struct ContactCollider *b)
 {
     u32 damage;
     u32 defense, kind, attack;
     if (b->cost)
         return;
-    if (AttackFlags(a, 0x1000))
+    if (ContactCollider_TestReactionFlags(a, 0x1000))
         damage = a->unknown3C;
     else
         damage = a->unknown3C;
