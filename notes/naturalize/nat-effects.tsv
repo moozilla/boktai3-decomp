@@ -384,3 +384,4 @@ src/effects/palette/palette_level_transitions.c	PaletteLevels_Update	natural	nat
 src/effects/palette/palette_level_transitions.c	PaletteLevels_Destroy	natural	natural	0	
 src/effects/palette/palette_level_transitions.c	PaletteLevels_Initialize	natural	natural	0	
 src/effects/palette/palette_level_transitions.c	PaletteLevels_Create	minor	natural	1	
+src/effects/palette/palette_level_transitions.c	PaletteLevels_Configure	minor	natural	4	
