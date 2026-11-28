@@ -5,6 +5,8 @@
 #include "scene/terrain/terrain_cell_probe.h"
 #include "engine/ram.h"
 
+int abs(int);
+
 struct SceneActorRoutePoint *Route_GetNextPoint(struct SceneActorRouteCursor *cursor)
 {
     s32 next;
@@ -37,7 +39,6 @@ s32 Route_GetMovementTowardCurrentPoint(struct SceneActorRouteCursor *ctx, s16 *
     struct TerrainProbe t;
     s32 dx, dz;
     u8 angle;
-    u32 a;
 
     t.x = ctx->point->x;
     t.z = ctx->point->z;
@@ -45,18 +46,10 @@ s32 Route_GetMovementTowardCurrentPoint(struct SceneActorRouteCursor *ctx, s16 *
     dz = (s16)t.z - pos[2];
     angle = Math_Atan2(dx, dz);
     *dir = angle;
-    a = dx;
-    if (dx < 0)
-        a = -dx;
-    if (a <= rangeX) {
-        a = dz;
-        if (dz < 0)
-            a = -dz;
-        if (a <= rangeZ) {
-            out[0] = dx;
-            out[2] = dz;
-            return 1;
-        }
+    if (abs(dx) <= rangeX && abs(dz) <= rangeZ) {
+        out[0] = dx;
+        out[2] = dz;
+        return 1;
     }
     out[0] = scale(gUnk_086149C4[(angle + 0x40) & 0xff] * speed);
     out[2] = scale(gUnk_086149C4[angle] * speed);

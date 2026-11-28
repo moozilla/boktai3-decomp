@@ -954,3 +954,6 @@ src/scene/terrain/path/Terrain_IsPositionInBox.c	Terrain_IsPositionInBox	minor	n
 src/scene/terrain/path/Terrain_LoadPathsResource.c	Terrain_LoadPathsResource	contrived	natural	2	
 src/scene/terrain/path/Terrain_SetPaths.c	Terrain_SetPaths	contrived	natural	1	
 src/scene/terrain/path/Route_Start.c	Route_Start	contrived	contrived	8	record union stays: two definition pointers lose the copy
+src/scene/terrain/path/Route_AdvancePoint.c	Route_AdvancePoint	contrived	contrived	0	private layouts stay: the shared header declares a void parameter and a typed local copy adds a register
+src/scene/terrain/path/path.c	Route_GetNextPoint	minor	minor	0	two step increment stays: the one line sum differs
+src/scene/terrain/path/path.c	Route_GetMovementTowardCurrentPoint	contrived	minor	2	probe temporary for the target stays
