@@ -90,7 +90,8 @@ const UNREACHABLE = new Set(from && from.unreachable ? from.unreachable : []);  
 // Doors a coffin drag failed through twice (a patrol in a corridor): an escort
 // takes another way round while there is one.
 const COFFIN_FAILS = new Map();
-const HELD = new Set();  // rooms where a switch-holding block was tried this visit
+const HELD = new Set();
+const HUB_FAILS = new Map();  // 'scene:hub' world-map entries that failed this run  // rooms where a switch-holding block was tried this visit
 let escorting = false, draggedIn = false;  // draggedIn: the last door was taken with the coffin
 const distancesTo = (scene, locked, entrances) => routeDistances(STAGES, scene,
   escorting ? new Set([...UNREACHABLE, ...[...COFFIN_FAILS].filter(([, n]) => n >= 2).map(([edge]) => edge)]) : UNREACHABLE,
@@ -458,6 +459,9 @@ const GOALS = {
           event({ skill: 'key', scene: here, box: lock.box, item: lock.item, toward: route.scene });
         }
       }
+      // World-map entries that failed this run go last (a later story beat
+      // can open them, so they are not marked unreachable).
+      doors.sort((a, b) => (HUB_FAILS.get(`${here}:${a.hub}`) || 0) - (HUB_FAILS.get(`${here}:${b.hub}`) || 0));
       event({ skill: 'room', ...L.where(), doors: doors.map((d) => `${d.hub !== undefined ? 'hub' + d.hub : d.box}->${d.scene}`) });
       let moved = false;
       // a room can still be playing its arrival event (a dialogue that starts late, the
@@ -479,6 +483,7 @@ const GOALS = {
             event({ skill: 'hub', entry: d.hub, to: d.scene, ...r });
             yield g.until(() => L.where().scene !== here, 600);
             if (L.where().scene !== here) { moved = true; break; }
+            HUB_FAILS.set(`${here}:${d.hub}`, (HUB_FAILS.get(`${here}:${d.hub}`) || 0) + 1);
             continue;
           }
           const edge = `${here}:${d.box}`;
