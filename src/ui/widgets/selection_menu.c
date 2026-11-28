@@ -377,13 +377,9 @@ void SelectionMenu_RemovePanel(struct SelectionMenu *p)
 
 void SelectionMenu_RemoveCursors(struct SelectionMenu *p)
 {
-    struct AnimSprite *e = &p->cursors[0];
-    s32 i = 2;
-    do {
-        Anim_Remove(e);
-        e++;
-        i--;
-    } while (i >= 0);
+    s32 i;
+    for (i = 0; i < 3; i++)
+        Anim_Remove(&p->cursors[i]);
 }
 
 void SelectionMenu_RemoveMarkerAnim(struct SelectionMenu *p)

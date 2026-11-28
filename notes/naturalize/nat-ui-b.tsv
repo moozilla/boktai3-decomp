@@ -650,3 +650,5 @@ src/ui/widgets/selection_menu.c	SelectionMenu_PositionInventoryMarkers	contrived
 src/ui/widgets/selection_menu.c	SelectionMenu_PositionEquipmentMarkers	contrived	minor	2	index-first sum into party: party[i] swaps the operands of the address add
 src/ui/widgets/selection_menu.c	SelectionMenu_HideMarkers	natural	natural	0	
 src/ui/widgets/selection_menu.c	SelectionMenu_StepCursors	contrived	natural	1	
+src/ui/widgets/selection_menu.c	SelectionMenu_RemovePanel	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_RemoveCursors	contrived	natural	1	
