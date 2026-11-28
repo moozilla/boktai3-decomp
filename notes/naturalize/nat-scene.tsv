@@ -745,3 +745,4 @@ src/scene/collision/collider.c	Collider_Refresh	contrived	natural	1
 src/scene/collision/collider.c	Collider_Remove	natural	natural	0	
 src/scene/collision/collider.c	Collider_Init	contrived	natural	1	
 src/scene/collision/collider.c	Collider_SetPosition	contrived	natural	1	
+src/scene/collision/collider.c	Collider_SetSegment	contrived	natural	1	

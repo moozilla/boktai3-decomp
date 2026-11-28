@@ -106,15 +106,12 @@ void Collider_SetPosition(struct ContactCollider *collider, struct ContactPositi
     collider->unknown8 = value;
 }
 
-struct Pair {
-    u32 a, b;
-};
-
-void Collider_SetSegment(u8 *p, struct Pair *first, struct Pair *second, u16 value)
+void Collider_SetSegment(struct ContactCollider *collider, struct ContactPosition *start,
+                         struct ContactPosition *end, u16 value)
 {
-    *(struct Pair *)(p + 0xc) = *first;
-    *(struct Pair *)(p + 0x14) = *second;
-    *(u16 *)(p + 8) = value;
+    collider->position = *start;
+    collider->offset = *end;
+    collider->unknown8 = value;
 }
 
 struct AttackCollider {
