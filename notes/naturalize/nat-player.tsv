@@ -696,3 +696,6 @@ src/player/movement/Player_BlendCameraTarget.c	Player_BlendCameraTarget	minor	na
 src/player/movement/Player_NotifyActionCategories.c	Player_NotifyActionCategories	natural	natural	0	-
 src/player/movement/Player_PlayPositionEffect.c	Player_PlayPositionEffect	natural	natural	0	-
 src/player/movement/ActorVariant_GetTableValue.c	ActorVariant_GetTableValue	minor	natural	4	-
+src/player/movement/Player_SelectHistoryDirection.c	Player_SelectHistoryDirection	natural	natural	0	-
+src/player/movement/Player_BeginVariantAction.c	Player_BeginVariantAction	natural	natural	0	-
+src/player/movement/Player_GetMovementSpeed.c	Player_GetMovementSpeed	contrived	minor	6	HasFastMovement keeps its goto and u8 result: double test after the inline
