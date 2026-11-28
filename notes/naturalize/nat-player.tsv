@@ -725,3 +725,5 @@ src/player/state/Player_EndState25.c	Player_EndState25	contrived	natural	1	-
 src/player/state/Player_ResetPositionState.c	Player_ResetPositionState	natural	natural	0	-
 src/player/state/Player_ResetModePosition.c	Player_ResetModePosition	natural	natural	0	-
 src/player/state/Player_ApplyForcedFacing.c	Player_ApplyForcedFacing	contrived	natural	2	-
+src/player/state/Player_RequestTimedReset.c	Player_RequestTimedReset	natural	natural	0	-
+src/player/state/Player_TryStartStun.c	Player_TryStartStun	minor	natural	4	-
