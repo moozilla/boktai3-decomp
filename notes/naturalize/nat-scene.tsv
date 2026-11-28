@@ -655,3 +655,4 @@ src/scene/camera/Camera_SetPosition.c	Camera_SetPosition	minor	minor	0	second re
 src/scene/camera/Camera_SetOffset.c	Camera_SetOffset	contrived	natural	1	
 src/scene/camera/Camera_RequestShake.c	Camera_RequestShake	contrived	natural	1	
 src/scene/camera/Camera_ClearTargetOffset.c	Camera_ClearTargetOffset	contrived	natural	1	
+src/scene/camera/Camera_SetTargetOffset.c	Camera_SetTargetOffset	contrived	minor	1	word-aligned vector copy over the three offset fields needs a cast
