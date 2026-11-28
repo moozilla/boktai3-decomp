@@ -69,7 +69,7 @@ exports.cellOf = (x, z) => [x >> 8, z >> 8];
 // A* over open cells (8 neighbors; a diagonal needs both sides open). goals: a set
 // of "x,z" keys. blocked: extra "x,z" keys learned from failed moves. Returns
 // [[x, z], ...] from start to a goal, or null.
-exports.findPath = (grid, start, goals, blocked = new Set(), loose = false) => {
+exports.findPath = (grid, start, goals, blocked = new Set(), loose = false, penalty = undefined) => {
   const key = (x, z) => x + ',' + z;
   const open = (x, z) => { const c = grid.at(x, z); return c && c.open && !blocked.has(key(x, z)); };
   // a step between cells: the same level, or through a slope at most one level apart
@@ -100,7 +100,7 @@ exports.findPath = (grid, start, goals, blocked = new Set(), loose = false) => {
       const side = (cx, cz) => open(cx, cz) && step(from, grid.at(cx, cz), cx - x, cz - z);
       if (dx && dz && !(loose ? side(x + dx, z) || side(x, z + dz) : side(x + dx, z) && side(x, z + dz))) continue;
       // Prefer a longer solid route while the gap is exposed.
-      const gapCost = (to?.flags & 0x40) || to?.gatedGap ? 8 : 0;
+      const gapCost = ((to?.flags & 0x40) || to?.gatedGap ? 8 : 0) + (penalty?.get(`${nx},${nz}`) ?? 0);
       const nk = key(nx, nz), c = cost.get(k) + (dx && dz ? 1.414 : 1) + gapCost;
       if (c < (cost.get(nk) ?? Infinity)) { cost.set(nk, c); came.set(nk, k); frontier.push([c + hfn(nx, nz), nx, nz]); }
     }
@@ -287,19 +287,19 @@ exports.navigate = function* (target, opts = {}) {
     const obstacles = new Set([...blocked, ...avoid, ...traps]);
     // opts.avoidEnemies (dragging the coffin): a contact knocks it loose, so keep
     // a cell away from live enemies where the room has another way round.
-    const danger = new Set();
-    const near = (cx, cz) => {
+    // Costs, not walls: a corridor past a trap stays usable when it is the only way.
+    const danger = new Map();
+    const near = (cx, cz, centre, ring) => {
       for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
         const k = `${cx + dx},${cz + dz}`;
-        if (k !== here.join(',') && !goals.has(k)) danger.add(k);
+        danger.set(k, Math.max(danger.get(k) ?? 0, dx || dz ? ring : centre));
       }
     };
     if (opts.avoidEnemies) {
-      for (const e of exports.fightTargets()) if (!e.boss && !e.barrier) near(e.x >> 8, e.z >> 8);
-      for (const k of exports.dragHazards?.get(scene0) ?? []) near(...k.split(',').map(Number));
+      for (const e of exports.fightTargets()) if (!e.boss && !e.barrier) near(e.x >> 8, e.z >> 8, 40, 12);
+      for (const k of exports.dragHazards?.get(scene0) ?? []) near(...k.split(',').map(Number), 60, 15);
     }
-    let path = goals.has(here.join(',')) ? [here] :
-      (danger.size && exports.findPath(grid, here, goals, new Set([...obstacles, ...danger]))) || exports.findPath(grid, here, goals, obstacles);
+    let path = goals.has(here.join(',')) ? [here] : exports.findPath(grid, here, goals, obstacles, false, danger.size ? danger : undefined);
     if (!path && blocked.size) path = exports.findPath(grid, here, goals, obstacles, true);
     plans++;
     if (opts.trace) opts.trace({ plan: plans, here, path: path && simplify(path), blocked: [...blocked],
@@ -538,6 +538,9 @@ exports.menuSearch = function* (goal, opts = {}) {
   // remembered cursors of other grids are left out (they multiply states, not choices)
   const keyOf = () => { const m = exports.menuState(); return m ? [m.callback, m.sub, m.page, ...m.grid.slice(0, 4), m.extra[1]].join(',') : ''; };
   yield g.press('start', 2); yield g.press(0, 60);
+  // START is ignored while the player reels from a hit or swings: try again
+  const opened = () => exports.menuState() && exports.menuState().callback !== fieldCb;
+  for (let i = 0; i < 4 && !opened(); i++) { yield g.press(0, 16); yield g.press('start', 2); yield g.press(0, 60); }
   // the menu opens on the page it was left on: L/R to the page asked for (1 items, 3 Solar Gun)
   for (let i = 0; i < 8 && opts.page !== undefined && exports.menuState() && exports.menuState().page !== opts.page; i++) {
     yield g.press(exports.menuState().page > opts.page ? 'l' : 'r', 2); yield g.press(0, 40);
@@ -785,7 +788,7 @@ exports.fightTargets = () => {
     ignored = new Set();
   }
   // The scene heap can give a later enemy the same address.
-  const reg = exports.barrierTargets().concat(exports.vampireTargets(), exports.hresvelgrTargets());
+  const reg = exports.barrierTargets().concat(exports.vampireTargets(), exports.hresvelgrTargets(), exports.axeArmorTargets());
   const owners = new Set(reg.map((e) => e.addr));
   for (const enemy of exports.enemies()) {
     if (!enemy.alive || ignored.has(enemy.addr) || owners.has(enemy.addr)) continue;
@@ -822,14 +825,14 @@ exports.fight = function* (opts = {}) {
       continue;
     }
     // A boss can take a third of the life bar in one exchange, more than
-    // the preview window shows. Below 40% life, the caller may use items.
+    // the preview window shows. Below half life, a caller that passes heal uses items.
     {
       const max = p.maximumStatA || 0;
       // A boss that takes a fifth of the bar in one exchange needs a longer
       // preview to show the hit, and life weighs more against damage dealt.
       if (max && lastLife - life() >= max / 5 && living().some((e) => e.boss)) heavyHits = true;
       lastLife = life();
-      if (opts.heal && steps >= healAfter && max && life() * 2 < max && living().some((e) => e.boss)) {
+      if (opts.heal && steps >= healAfter && max && life() * 2 < max) {
         const before = life();
         yield* opts.heal();
         if (life() <= before) healAfter = steps + 20;  // the menu stays shut while the player reels

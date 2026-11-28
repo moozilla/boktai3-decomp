@@ -1,22 +1,21 @@
-#include "global.h"
-#include "engine/engine.h"
-void *SceneActors_GetBySlot(u32 slot);
-/* Script: for the actor in singleton slot 7 (registry 5856): +0x5DC = -t
-   (default 128), +0x5A6 = 3, +0x5EA = 0, +0x5EC = 1 (tentative). */
+#include "bosses/vanargand/scene_departure_display.h"
+
+void *SceneActors_GetBySlot(u32);
+s32 Script_SeekToKeyword(s32);
+s32 Script_GetValue(void);
+
+/* Script: restarts the burst on the actor in singleton slot 7 (registry 5856)
+   with the timer given by keyword 't' (default 128). */
 void VanargandHead_SetTimerFromScript(void)
 {
-    s32 t = 0x80;
-    u8 *p = SceneActors_GetBySlot(7);
-    if (p) {
-        u16 zero;
-        u16 *timer;
+    s32 time = 0x80;
+    struct DepartureActor *actor = SceneActors_GetBySlot(7);
+    if (actor) {
         if (Script_SeekToKeyword('t'))
-            t = Script_GetValue();
-        timer = (u16 *)(p + 0x5DC);
-        zero = 0;
-        *timer = t;
-        *(u16 *)(p + 0x5A6) = 3;
-        *(u16 *)(p + 0x5EA) = zero;
-        *(u16 *)(p + 0x5EC) = 1;
+            time = Script_GetValue();
+        actor->burstTimer = time;
+        actor->effectStyle = 3;
+        actor->blinkFrame = 0;
+        actor->blinkActive = 1;
     }
 }

@@ -8,20 +8,20 @@ void Hresvelgr_SetAnimation(struct HresvelgrTravelActor *, void *, void *, u32, 
 void Sound_PlaySong(u32);
 int Hresvelgr_UpdateTravel(struct HresvelgrTravelActor *);
 
-void Hresvelgr_PlayTargetedTravel(struct HresvelgrTravelActor *p)
+void Hresvelgr_PlayTargetedTravel(struct HresvelgrTravelActor *actor)
 {
     struct SceneVec target;
-    if (p->changed) {
-        p->changed = 0;
-        Hresvelgr_GetTravelTarget(p, &target);
-        ColliderActor_SetTargetPosition(p, &target);
-        Hresvelgr_SetAnimation(p, &p->animation, &p->animationData, 0, 1, 0);
+    if (actor->changed) {
+        actor->changed = 0;
+        Hresvelgr_GetTravelTarget(actor, &target);
+        ColliderActor_SetTargetPosition(actor, &target);
+        Hresvelgr_SetAnimation(actor, &actor->animation, &actor->animationData, 0, 1, 0);
     }
-    Hresvelgr_SetFlags(p, 0x200040);
-    if (!(u8)Callback_InvokeActor(p, p->callback)) {
-        if (p->pulse)
+    Hresvelgr_SetFlags(actor, 0x200040);
+    if (!(u8)Callback_InvokeActor(actor, actor->callback)) {
+        if (actor->pulse)
             Sound_PlaySong(0x3d9);
-        if (Hresvelgr_UpdateTravel(p) || p->tick > 128)
-            p->finished = 1;
+        if (Hresvelgr_UpdateTravel(actor) || actor->tick > 128)
+            actor->finished = 1;
     }
 }

@@ -22,7 +22,7 @@ struct WeatherState {
     u8 alternateScroll, unknown27;
     u16 stormDuration, stormDurationRange;
     u16 thunderInterval, thunderIntervalRange;
-    u16 stormVolumeScale, stormVolume;
+    s16 stormVolumeScale, stormVolume;
     s32 scrollX[2], scrollY[2];
     s32 drift, targetDrift, driftTimer;
     s32 tilemapLayer;

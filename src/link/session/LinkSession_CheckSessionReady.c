@@ -1,13 +1,11 @@
 #include "global.h"
-u8 LinkSession_HasParticipantCount(u8 *, u32);
-s32 LinkSession_CheckSessionReady(u8 *p)
+#include "scene/areas/area_effect_link.h"
+u8 LinkSession_HasParticipantCount(struct AreaEffectLinkState *, u32);
+s32 LinkSession_CheckSessionReady(struct AreaEffectLinkState *p)
 {
-    s32 v = *(s32 *)(p + 0x48);
-    if (v >= 0 && v == *(s16 *)(p + 0x18) && p[0x1f] <= 0xe) {
-        if (LinkSession_HasParticipantCount(p, *(u16 *)(p + 0x1a)))
-            goto zero;
-    }
-    return -1;
-zero:
+    s32 slot = p->playerSlot;
+    if (slot < 0 || slot != p->localPlayer || p->lostFrames > 0xE ||
+        !LinkSession_HasParticipantCount(p, p->participantCount))
+        return -1;
     return 0;
 }

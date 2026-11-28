@@ -48,11 +48,8 @@ void PlayStats_SetState(struct PlayStatsScreen *screen, u32 screenId)
 void PlayStats_RemoveAnimations(struct PlayStatsScreen *screen)
 {
     s32 i;
-    struct AnimSprite *animation = screen->entries;
-    for (i = 7; i >= 0; i--) {
-        Anim_Remove(animation);
-        animation++;
-    }
+    for (i = 0; i < 8; i++)
+        Anim_Remove(&screen->entries[i]);
     Anim_Remove(&screen->entries[8]);
     Anim_Remove(&screen->entries[9]);
 }
@@ -96,28 +93,14 @@ static inline void PlayStats_Enter(struct PlayStatsScreen *task, s32 state)
     }
 }
 
-static inline s32 PlayStats_RandomDigit(const u16 *table, u32 *index)
-{
-    u32 sample, next;
-    next = *index + 1;
-    next &= 1023;
-    *index = next;
-    sample = table[next];
-    return Mod(sample, 10);
-}
-
 void PlayStats_UpdateResults(struct PlayStatsScreen *task)
 {
     u8 text[12];
     u8 blank[12];
-    s32 wasSet;
-    s32 wasBit;
     s32 i;
-    s32 state;
     s16 v;
 
-    wasSet = PlayStats_TakeFlag(task, 1);
-    if (wasSet) {
+    if (PlayStats_TakeFlag(task, 1)) {
         Bg_ClearTilemap(0);
         BgGfx_LoadTilemapSimple(0, 0, 0, 0, 0);
         Bg_ClearTilemap(2);
@@ -136,43 +119,34 @@ void PlayStats_UpdateResults(struct PlayStatsScreen *task)
         PlayStats_Enter(task, 0);
     }
 
-    state = task->state;
-    switch (state) {
+    switch (task->state) {
         case 0:
-            wasBit = PlayStats_TakeFlag(task, 2);
-            if (wasBit)
-                ScreenTransition_SendCommand(0, 5, 4, 4, 4, 0xFFFF, state);
+            if (PlayStats_TakeFlag(task, 2))
+                ScreenTransition_SendCommand(0, 5, 4, 4, 4, 0xFFFF, 0);
             if (task->timer > 0x20)
                 PlayStats_Enter(task, 1);
             break;
         case 1:
-            wasBit = PlayStats_TakeFlag(task, 2);
-            if (wasBit)
+            if (PlayStats_TakeFlag(task, 2))
                 task->soundCued = 0;
             text[2] = text[5] = ':';
             if (task->timer <= 0x3b) {
-                const u16 *table = gRandomTable;
-                u32 *index = &gRandomIndex;
-                text[0] = PlayStats_RandomDigit(table, index) + '0';
-                text[1] = PlayStats_RandomDigit(table, index) + '0';
+                text[0] = Mod(ParticleRandom_ReadDirectSample(gRandomTable), 10) + '0';
+                text[1] = Mod(ParticleRandom_ReadDirectSample(gRandomTable), 10) + '0';
             } else {
                 text[0] = task->timeText[0];
                 text[1] = task->timeText[1];
             }
             if (task->timer <= 0x68) {
-                const u16 *table = gRandomTable;
-                u32 *index = &gRandomIndex;
-                text[3] = PlayStats_RandomDigit(table, index) + '0';
-                text[4] = PlayStats_RandomDigit(table, index) + '0';
+                text[3] = Mod(ParticleRandom_ReadDirectSample(gRandomTable), 10) + '0';
+                text[4] = Mod(ParticleRandom_ReadDirectSample(gRandomTable), 10) + '0';
             } else {
                 text[3] = task->timeText[3];
                 text[4] = task->timeText[4];
             }
             if (task->timer <= 0x95) {
-                const u16 *table = gRandomTable;
-                u32 *index = &gRandomIndex;
-                text[6] = PlayStats_RandomDigit(table, index) + '0';
-                text[7] = PlayStats_RandomDigit(table, index) + '0';
+                text[6] = Mod(ParticleRandom_ReadDirectSample(gRandomTable), 10) + '0';
+                text[7] = Mod(ParticleRandom_ReadDirectSample(gRandomTable), 10) + '0';
                 if (task->timer & 1)
                     Sound_PlaySong(0x273);
             } else {
@@ -195,8 +169,7 @@ void PlayStats_UpdateResults(struct PlayStatsScreen *task)
             }
             break;
         case 2:
-            wasBit = PlayStats_TakeFlag(task, 2);
-            if (wasBit) {
+            if (PlayStats_TakeFlag(task, 2)) {
                 Menu_EraseRect(0x14, 4, 8, 2);
                 Menu_DrawText(0x14, 4, task->timeText);
                 task->soundCued = 0;
@@ -248,8 +221,7 @@ void PlayStats_UpdateResults(struct PlayStatsScreen *task)
             }
             break;
         case 3:
-            wasBit = PlayStats_TakeFlag(task, 2);
-            if (wasBit) {
+            if (PlayStats_TakeFlag(task, 2)) {
                 PlayStats_HideEntryAnimations(task);
                 Menu_EraseRect(0x12, 7, 0xa, 2);
                 Menu_DrawText(0x12, 7, task->valueText);
@@ -298,10 +270,7 @@ void PlayStats_UpdateResults(struct PlayStatsScreen *task)
         case 5:
             PlayStats_TakeFlag(task, 2);
             if (task->timer > 0x3c) {
-                {
-                    struct AnimSprite *entry = &task->entries[9];
-                    entry->flags &= ~1;
-                }
+                AnimSprite_Show(&task->entries[9]);
                 PlayStats_Enter(task, 6);
             }
             break;
@@ -313,8 +282,7 @@ void PlayStats_UpdateResults(struct PlayStatsScreen *task)
             }
             break;
         case 7:
-            wasBit = PlayStats_TakeFlag(task, 2);
-            if (wasBit)
+            if (PlayStats_TakeFlag(task, 2))
                 ScreenTransition_SendCommand(1, 5, 4, 4, 4, 0xFFFF, 0);
             if (task->timer > 0x20)
                 PlayStats_Enter(task, 0x63);
@@ -388,7 +356,8 @@ void PlayStats_InitializeWidgets(struct PlayStatsScreen *screen)
 
     for (i = 0; i <= 7; i++) {
         dims.x = data[i];
-        AnimSprite_InitLinked(&screen->entries[i], &screen->resources[0], 0, 0x30, 0, 0, 0x3c, &dims);
+        AnimSprite_InitLinked(&screen->entries[i], &screen->resources[0], 0, 0x30, 0, 0, 0x3c,
+                              &dims);
         AnimSprite_Hide(&screen->entries[i]);
     }
 
@@ -455,14 +424,9 @@ s32 PlayStats_Initialize(struct PlayStatsScreen *screen)
         c = Mod(seconds, 10) + '0';
         screen->timeText[6] = c;
     }
-    {
-        u8 *colon = &screen->timeText[5];
-        u8 zero = 0;
-        *colon = ':';
-        colon -= 3;
-        *colon = ':';
-        screen->timeText[8] = zero;
-    }
+    screen->timeText[5] = ':';
+    screen->timeText[2] = ':';
+    screen->timeText[8] = 0;
     value = gGameState->unk520;
     if (value > 99999999)
         value = 99999999;

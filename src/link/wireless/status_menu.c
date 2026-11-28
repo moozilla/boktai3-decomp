@@ -53,7 +53,6 @@ void WirelessStatusMenu_UpdateIdleState(struct WirelessStatusMenu *menu)
     menu->timer++;
 }
 
-
 void WirelessStatusMenu_UpdateDisconnectState(struct WirelessStatusMenu *menu)
 {
     Engine_SetPauseFlags(4);
@@ -152,7 +151,6 @@ int WirelessStatusMenu_Destroy(struct WirelessStatusMenu *menu)
 int WirelessStatusMenu_InitFromScript(struct WirelessStatusMenu *menu)
 {
     struct AnimSpriteResource *resource;
-    struct AnimSpriteResource *blob;
     gLinkMenu = (void *)menu;
     PaletteLevels_Reset();
     if (!Script_SeekToKeyword('s'))
@@ -164,12 +162,8 @@ int WirelessStatusMenu_InitFromScript(struct WirelessStatusMenu *menu)
     if (!resource)
         return -1;
     menu->resource = *resource;
-    blob = &menu->resource;
-    ResourceHeader_Relocate(blob, resource);
-    {
-        void *drawable = &menu->animSprite;
-        AnimSprite_InitLinked(drawable, blob, 3, 0x2011, 0, 0, 60, 0);
-    }
+    ResourceHeader_Relocate(&menu->resource, resource);
+    AnimSprite_InitLinked(&menu->animSprite, &menu->resource, 3, 0x2011, 0, 0, 60, 0);
     menu->completionProcedure = Script_GetKeywordValue('r', 0);
     menu->window = -1;
     WirelessStatusMenu_SetState(menu, 0);

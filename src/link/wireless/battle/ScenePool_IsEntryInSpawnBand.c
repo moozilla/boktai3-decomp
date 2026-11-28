@@ -1,31 +1,20 @@
 #include "global.h"
+#include "link/wireless/scene_pool.h"
 
-struct Q {
-    u8 pad[0x30];
-    u32 f30;
-    u8 pad2[4];
-    u8 f38;
-};
-struct P {
-    u8 pad[0x2314];
-    u32 a[2];
-    u32 b[2];
-};
-
-u32 ScenePool_IsEntryInSpawnBand(struct P *p, s32 i, struct Q *q)
+u32 ScenePool_IsEntryInSpawnBand(struct ScenePoolManager *p, s32 i, struct ScenePoolEntry *entry)
 {
-    u32 v;
-    switch (q->f38) {
+    u32 bound;
+    switch (entry->side) {
         case 0:
-            v = p->a[i];
-            if (v > 0x18FFFF) {
-                if (q->f30 <= v - 0x64000 && q->f30 >= v - 0xC8000)
+            bound = p->leftBounds[i];
+            if (bound > 0x18FFFF) {
+                if (entry->origin <= bound - 0x64000 && entry->origin >= bound - 0xC8000)
                     return 1;
             }
             break;
         case 1:
-            v = p->b[i];
-            if (q->f30 >= v + 0x64000 && q->f30 <= v + 0xC8000)
+            bound = p->rightBounds[i];
+            if (entry->origin >= bound + 0x64000 && entry->origin <= bound + 0xC8000)
                 return 1;
             break;
     }

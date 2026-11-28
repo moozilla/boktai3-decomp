@@ -1,36 +1,9 @@
-#define MovingSpritePool_GetOrCreate DirectionalProjectile_EnsurePool
-#define MovingSpritePool_Allocate    DirectionalProjectile_AllocateSprite
-#include "global.h"
+#include "effects/projectiles/timed_sprite.h"
 #include "engine/ram.h"
-struct SpritePosition {
-    u32 xy, z;
-};
-struct MovingSprite {
-    u32 flags;
-    u8 unknown04[3], priority;
-    u8 unknown08[0x14];
-    struct SpritePosition position;
-    u8 unknown24[8];
-    u8 animation[0x10];
-    s16 velocityX;
-    u16 initialRise;
-    s16 velocityZ;
-    u8 unknown42[0x56];
-    u16 age;
-    u8 active;
-    s8 slot;
-    u16 blinkAge;
-    u8 unknown9E, angle;
-};
-struct MovingSpritePool {
-    u8 unknown00[0x18];
-    u8 graphics[0x1c];
-    void *animationData;
-};
 extern const s16 gUnk_086149C4[];
-struct MovingSpritePool *DirectionalProjectile_EnsurePool(void);
-struct MovingSprite *DirectionalProjectile_AllocateSprite(struct MovingSpritePool *);
-void TimedSprite_InitCollider(struct MovingSprite *, u32, u32, u32, u32);
+struct TimedSpritePool *DirectionalProjectile_EnsurePool(void);
+struct DisplaySequenceSprite *DirectionalProjectile_AllocateSprite(struct TimedSpritePool *);
+void TimedSprite_InitCollider(struct TimedSprite *, u32, u32, u32, u32);
 void Sprite_Init(void *, void *, u32);
 u32 Anim_SetSequence(void *, void *, u32, u32, u32);
 static inline void SelectDirection(u8 *angle, u8 *row, u8 *flip)
@@ -50,34 +23,34 @@ static inline s32 Scale(s32 value)
         return value >> 12;
     return -((-value) >> 12);
 }
-void MovingSprite_Create(struct SpritePosition *position, u32 angle, u32 arg2, u32 arg3, u32 arg4,
+void MovingSprite_Create(struct ContactPosition *position, u32 angle, u32 arg2, u32 arg3, u32 arg4,
                          u32 arg5, s32 speed)
 {
-    struct MovingSpritePool *pool = gMovingSpritePool;
-    struct MovingSprite *slot;
-    struct MovingSprite *sprite;
+    struct TimedSpritePool *pool = (struct TimedSpritePool *)gMovingSpritePool;
+    struct TimedSprite *slot;
+    struct DisplaySequenceSprite *sprite;
     u8 row, flip;
     if (!pool) {
         pool = DirectionalProjectile_EnsurePool();
         if (!pool)
             return;
     }
-    slot = DirectionalProjectile_AllocateSprite(pool);
+    slot = (struct TimedSprite *)DirectionalProjectile_AllocateSprite(pool);
     if (!slot)
         return;
-    slot->active = 1;
+    slot->state = 1;
     slot->age = 0;
     slot->angle = angle;
     slot->blinkAge = 0;
     TimedSprite_InitCollider(slot, arg2, arg3, arg4, arg5);
-    sprite = slot;
-    Sprite_Init(sprite, pool->graphics, 0);
+    sprite = &slot->sprite;
+    Sprite_Init(sprite, &pool->graphics, 0);
     SelectDirection(&slot->angle, &row, &flip);
-    Anim_SetSequence(slot->animation, pool->animationData, 0x12, row, flip);
+    Anim_SetSequence(&slot->sequence, pool->sequenceData, 0x12, row, flip);
     sprite->position = *position;
-    slot->velocityX = Scale(gUnk_086149C4[(slot->angle + 0x40) & 0xff] * speed);
-    slot->velocityZ = Scale(gUnk_086149C4[slot->angle] * speed);
-    slot->initialRise = 10;
+    slot->velocity.x = Scale(gUnk_086149C4[(slot->angle + 0x40) & 0xff] * speed);
+    slot->velocity.z = Scale(gUnk_086149C4[slot->angle] * speed);
+    slot->velocity.y = 10;
     sprite->flags |= 1;
     sprite->priority = 1;
 }

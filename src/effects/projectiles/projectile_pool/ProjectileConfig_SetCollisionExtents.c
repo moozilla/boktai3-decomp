@@ -1,8 +1,8 @@
-#include "global.h"
+#include "effects/projectiles/projectile_pool.h"
 
-void ProjectileConfig_SetCollisionExtents(u8 *p, u16 a, u16 b, u16 c)
+void ProjectileConfig_SetCollisionExtents(struct ProjectileConfig *config, u16 x, u16 y, u16 z)
 {
-    *(u16 *)(p + 0x24) = a;
-    *(u16 *)(p + 0x26) = b;
-    *(u16 *)(p + 0x28) = c;
+    config->bounds.x = x;
+    config->bounds.y = y;
+    config->bounds.z = z;
 }

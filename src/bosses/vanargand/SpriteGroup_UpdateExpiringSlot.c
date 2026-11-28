@@ -15,7 +15,7 @@ void SpriteGroup_UpdateExpiringSlot(struct SpriteTrailPool *group, struct Sprite
         }
     }
     SpriteTrail_UpdatePositions(slot);
-    if ((s32)slot->frame > 0)
+    if (slot->frame > 0)
         SpriteGroup_RemoveSlot(group, slot, index);
     else
         slot->frame++;

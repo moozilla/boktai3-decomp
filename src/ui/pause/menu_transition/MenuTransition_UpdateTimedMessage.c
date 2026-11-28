@@ -1,9 +1,10 @@
 #define MenuTransition_SetCallback Hud_SetInteractionCallback
 #include "global.h"
 #include "engine/input.h"
+#include "ui/pause/scene_hud_display.h"
 void SceneHud_RefreshActionIcons(void *);
-void SceneHud_UpdateActionSelection(void);
-void Hud_SetInteractionCallback(void *, void (*)(void), int);
+void SceneHud_UpdateActionSelection(struct SceneHudState *);
+void Hud_SetInteractionCallback(void *, void (*)(struct SceneHudState *), int);
 void Inventory_InitializeSelectionGrid(void *, int, int);
 void SceneHud_GetActionIconPosition(void *, int);
 void SceneHud_ShowActionPreview(void *);
@@ -17,43 +18,28 @@ s32 MessageWindow_SetMessageTable(const void *);
 s32 MessageWindow_ShowMessage(s32);
 s32 MessageWindow_SetBounds(s32, s32, s32, s32);
 int MessageWindow_SetNumberArgument(int, int);
-struct MenuMessageView {
-    u8 pad[0x3c];
-    void *resource;
-    u8 unknown40[0xa4e - 0x40];
-    u16 timer;
-};
-void MenuTransition_UpdateTimedMessage(u8 *p)
+void MenuTransition_UpdateTimedMessage(struct SceneHudState *p)
 {
-    u16 *timer = &((struct MenuMessageView *)p)->timer;
-    u8 *q, *a;
-    u32 r;
-    if (*timer == 0) {
-        MessageWindow_SetMessageTable(((struct MenuMessageView *)p)->resource);
+    if (p->actionTransferDelay == 0) {
+        MessageWindow_SetMessageTable(p->actionTextScript);
         MessageWindow_SetDisplayMode(1);
         MessageWindow_SetBounds(0, 16, 30, 4);
-        MessageWindow_ShowMessage(p[0x4862] + 0x74);
-        MessageWindow_SetNumberArgument(0, p[0x4863]);
+        MessageWindow_ShowMessage(p->selectedStat + 0x74);
+        MessageWindow_SetNumberArgument(0, p->appliedStatIncrease);
     }
-    {
-        u32 next = *timer + 1;
-        r = 0;
-        *timer = next;
-    }
-    if (*timer > 89 || (*timer > 15 && (gPadState[1] & 1))) {
+    ++p->actionTransferDelay;
+    if (p->actionTransferDelay > 89 || (p->actionTransferDelay > 15 && (gPadState[1] & 1))) {
         MessageWindow_SetDisplayMode(1);
         MessageWindow_SetBounds(0, 16, 30, 2);
         SceneHud_RefreshActionIcons(p);
         Hud_SetInteractionCallback(p, SceneHud_UpdateActionSelection, 1);
-        q = p + 0x4384;
-        Inventory_InitializeSelectionGrid(q, 1, 0);
-        a = p + 0x1620;
-        SceneHud_GetActionIconPosition(a, p[0x4387]);
+        Inventory_InitializeSelectionGrid(p->actionInput, 1, 0);
+        SceneHud_GetActionIconPosition(&p->categoryWidgets[5].position, p->actionCursor);
         SceneHud_ShowActionPreview(p);
-        Hud_SaveGridSelection(q);
+        Hud_SaveGridSelection(p->actionInput);
         InventoryPanel_ShowStatusIcons(p);
         MenuDisplay_UpdateActionPrompt(p, 4);
-        InventoryPanel_DrawStatComparison(p, 0, 0, 0, 1, r);
-        MenuDisplay_SetPaletteOverrides(p, 1, 0, 0, r);
+        InventoryPanel_DrawStatComparison(p, 0, 0, 0, 1, 0);
+        MenuDisplay_SetPaletteOverrides(p, 1, 0, 0, 0);
     }
 }

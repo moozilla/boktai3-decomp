@@ -1,33 +1,18 @@
 #include "global.h"
-#include "engine/ram.h"
-struct E {
-    u8 f[8];
-    u32 fl;
-    u8 g[0xdc - 0xc];
-    u32 v;
-    u8 h[0xe8 - 0xe0];
-};
-struct G {
-    u8 f[0x62];
-    u16 n;
-    struct E e[16];
-};
-struct E *Hresvelgr_FindFreeProjectileSlot(void)
+#include "bosses/hresvelgr/hresvelgr_projectile.h"
+
+struct HresvelgrProjectile *Hresvelgr_FindFreeProjectileSlot(void)
 {
-    struct G *g = gHresvelgrProjectilePool;
-    struct E *e;
+    struct HresvelgrProjectilePool *pool = gHresvelgrProjectilePool;
+    struct HresvelgrProjectile *projectile;
     s32 i;
-    if (g->n <= 0xf)
-        goto setup;
-    goto none;
-found:
-    return e;
-setup:
-    e = g->e;
-    for (i = 0; i <= 0xf; e++, i++) {
-        if (e->v == 0 && (e->fl & 1) != 0)
-            goto found;
+
+    if (pool->count >= 16)
+        return 0;
+    projectile = pool->projectiles;
+    for (i = 0; i < 16; projectile++, i++) {
+        if (projectile->state == 0 && (projectile->sprite.flags & 1))
+            return projectile;
     }
-none:
     return 0;
 }

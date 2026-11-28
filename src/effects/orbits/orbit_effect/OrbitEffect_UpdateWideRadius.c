@@ -1,18 +1,16 @@
 #include "global.h"
-struct S {
-    u8 p[0x3a4];
-    s32 pos;
-    s32 vel;
-};
-void OrbitEffect_UpdateWideRadius(struct S *p)
+#include "objects/sun_orb/sun_orb_effect.h"
+
+/* Swells and shrinks the orb between 48 and 96 in 20.12 scale. */
+void OrbitEffect_UpdateWideRadius(struct OrbitEffect *effect)
 {
-    p->pos += p->vel;
-    if (p->pos > 0x60000) {
-        p->pos = 0x60000;
-        p->vel = -p->vel;
+    effect->scale += effect->unk_3A8;
+    if (effect->scale > 0x60000) {
+        effect->scale = 0x60000;
+        effect->unk_3A8 = -effect->unk_3A8;
     }
-    if (p->pos <= 0x2ffff) {
-        p->pos = 0x30000;
-        p->vel = -p->vel;
+    if (effect->scale < 0x30000) {
+        effect->scale = 0x30000;
+        effect->unk_3A8 = -effect->unk_3A8;
     }
 }

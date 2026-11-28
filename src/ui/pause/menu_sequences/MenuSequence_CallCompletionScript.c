@@ -1,28 +1,22 @@
-#define MenuSequence_SetPhase Hud_SetUpdateCallback
 #include "global.h"
-struct SceneSequence {
-    u8 unknown0[0xC4];
-    u8 animationData[0xA4C - 0xC4];
-    u16 phaseTimer;
-    u8 unknownA4E[0x3BE0 - 0xA4E];
-    u8 animation[0x48F0 - 0x3BE0];
-    u32 completionScript;
-};
+#include "ui/pause/scene_hud_display.h"
+#include "engine/engine.h"
+
 s32 Anim_Step(void *, void *);
 s32 MessageWindow_ShowMessage(s32);
-void Script_Call(u32, void *);
 int MessageWindow_SetNumberArgument(int, int);
-void Hud_SetUpdateCallback(void *, void (*)(void));
-void Hud_UpdateSecondPostScriptWait(void);
-void MenuSequence_CallCompletionScript(struct SceneSequence *s)
+void Hud_SetUpdateCallback(struct SceneHudState *, void (*)(struct SceneHudState *));
+void Hud_UpdateSecondPostScriptWait(struct SceneHudState *);
+
+void MenuSequence_CallCompletionScript(struct SceneHudState *p)
 {
-    Anim_Step(s->animation, s->animationData);
-    if (++s->phaseTimer > 149) {
+    Anim_Step(&p->accountAnimation, &p->accountResource);
+    if (++p->pageFadeTimer > 149) {
         MessageWindow_ShowMessage(5);
-        if (s->completionScript)
-            Script_Call(s->completionScript, 0);
+        if (p->accountCompletionScript)
+            Script_Call(p->accountCompletionScript, 0);
         else
             MessageWindow_SetNumberArgument(0, 3);
-        Hud_SetUpdateCallback(s, Hud_UpdateSecondPostScriptWait);
+        Hud_SetUpdateCallback(p, Hud_UpdateSecondPostScriptWait);
     }
 }

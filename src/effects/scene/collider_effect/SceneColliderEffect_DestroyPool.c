@@ -10,16 +10,20 @@ static inline u8 Tst(u32 *m, s32 i)
     return FALSE;
 }
 
-u32 SceneColliderEffect_DestroyPool(u8 *p)
-{
-    s32 i = 0;
+struct ColliderEffectPool {
+    u8 unknown0[0x38];
+    u32 used;
+    struct {
+        u8 unknown0[0xa4];
+    } slots[4];
+};
 
-    for (; i < 4; i++) {
-        if (Tst((u32 *)(p + 0x38), i)) {
-            u32 o = i * 0xA4 + 0x3C;
-            u8 *e = p + o;
-            Sprite_Remove(e);
-        }
+u32 SceneColliderEffect_DestroyPool(struct ColliderEffectPool *pool)
+{
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        if (Tst(&pool->used, i))
+            Sprite_Remove(&pool->slots[i]);
     }
     return gColliderEffectPool = 0;
 }

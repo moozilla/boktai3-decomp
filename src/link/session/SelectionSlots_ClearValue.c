@@ -1,37 +1,20 @@
 #include "global.h"
 #include "scene/areas/area_effect_link.h"
-struct SelectionSlots {
-    u8 pad0[0x53];
-    u8 busy;
-    u8 pad54[0xE0 - 0x54];
-    u8 slotView[0x84];
-    s8 values[5];
-};
-static inline void *SelectionSlots_GetView(void)
+static inline struct LinkSessionData *LinkSession_GetData(void)
 {
-    if (!((struct SelectionSlots *)gLinkSession) || ((struct SelectionSlots *)gLinkSession)->busy)
-        return 0;
-    return ((struct SelectionSlots *)gLinkSession)->slotView;
+    if (!gLinkSession || gLinkSession->unavailable)
+        return NULL;
+    return (struct LinkSessionData *)gLinkSession->sessionData;
 }
 s32 SelectionSlots_ClearValue(void *unused, s32 value)
 {
-    s8 *slot;
+    struct LinkSessionData *data = LinkSession_GetData();
     s32 i;
-    u32 m;
-    if (!SelectionSlots_GetView())
+    if (!data)
         return -1;
-    do {
-        m = 0xFF;
-    } while (0);
-    slot = ((struct SelectionSlots *)gLinkSession)->values;
-    i = 4;
-    do {
-        if (*slot == value) {
-            u32 cur = (u8)*slot;
-            *slot = cur | m;
-        }
-        slot++;
-        i--;
-    } while (i >= 0);
+    for (i = 0; i < 5; i++) {
+        if (data->playerKinds[i] == value)
+            data->playerKinds[i] = (u8)data->playerKinds[i] | 0xFF;
+    }
     return 0;
 }

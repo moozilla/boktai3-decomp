@@ -1,15 +1,20 @@
 #include "global.h"
-extern u8 *gGameState;
+#include "effects/weather/weather_state.h"
+#include "system/game_state/game_state.h"
+
 s32 SunClock_GetPhase(void);
-s32 Weather_GetStormVolume(s16 *p)
+
+s32 Weather_GetStormVolume(struct WeatherState *weather)
 {
-    s32 r, v;
-    if (*(s16 *)(gGameState + 0x612) != 0)
-        r = p[0x19];
+    s32 volume;
+    s32 phase;
+
+    if (gGameState->unk612 != 0)
+        volume = weather->stormVolume;
     else
-        r = (p[0x18] * p[0x19]) >> 6;
-    v = SunClock_GetPhase();
-    if ((u32)(v - 4) <= 1 || v == 0)
-        r >>= 1;
-    return r;
+        volume = (weather->stormVolumeScale * weather->stormVolume) >> 6;
+    phase = SunClock_GetPhase();
+    if (phase == 4 || phase == 5 || phase == 0)
+        volume >>= 1;
+    return volume;
 }

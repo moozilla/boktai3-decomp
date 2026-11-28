@@ -1,7 +1,9 @@
-#include "global.h"
+#include "bosses/vanargand/scene_departure_display.h"
+#include "engine/engine.h"
+
 extern const u32 gUnk_08613DF8[];
-void Callback_InvokeActor(void *, u32);
-void VanargandHead_DispatchPrimaryModeCallback(u8 *p)
+
+void VanargandHead_DispatchPrimaryModeCallback(struct DepartureActor *actor)
 {
-    Callback_InvokeActor(p, gUnk_08613DF8[p[0xAD]]);
+    Callback_InvokeActor(actor, (void *)gUnk_08613DF8[actor->substate]);
 }

@@ -1,18 +1,7 @@
-#include "global.h"
-struct Rect {
-    s16 x0, z0, x1, z1;
-    u8 y0, y1;
-    u16 id;
-};
-struct Ref {
-    u8 bytes[4];
-    u16 first, index;
-};
-u8 *Script_GetPc(void);
-u32 Script_GetValue(void);
-struct Rect *Terrain_FindBoxesById(u16, u16 *);
-void Script_ReadReference(struct Ref *);
-void Script_WriteReferenceValue(struct Ref *, s32, s32);
+#include "engine/runtime.h"
+#include "scene/terrain/path.h"
+#include "objects/warp_circle/engine_map.h"
+#include "engine/engine_globals.h"
 static inline s32 half(s32 value)
 {
     if (value >= 0)
@@ -30,40 +19,30 @@ static inline s32 half_shift(s32 value)
 s32 Terrain_ExportBoxBoundsFromScript(void)
 {
     u16 count;
-    struct Ref ref;
-    struct Rect *r;
-    s32 value, sum;
-    u8 *write;
+    struct ScriptUtilityReference ref;
+    struct TerrainBox *box;
     if (!Script_GetPc())
         return -1;
-    r = Terrain_FindBoxesById(Script_GetValue(), &count);
-    if (!r)
+    box = Terrain_FindBoxesById(Script_GetValue(), &count);
+    if (!box)
         return -1;
     Script_ReadReference(&ref);
-    Script_WriteReferenceValue(&ref, 0, r->x0);
+    Script_WriteReferenceValue(&ref, 0, box->minX);
     Script_ReadReference(&ref);
-    Script_WriteReferenceValue(&ref, 0, r->y0 << 4);
+    Script_WriteReferenceValue(&ref, 0, box->minY << 4);
     Script_ReadReference(&ref);
-    Script_WriteReferenceValue(&ref, 0, r->z0);
+    Script_WriteReferenceValue(&ref, 0, box->minZ);
     Script_ReadReference(&ref);
-    Script_WriteReferenceValue(&ref, 0, r->x1);
+    Script_WriteReferenceValue(&ref, 0, box->maxX);
     Script_ReadReference(&ref);
-    Script_WriteReferenceValue(&ref, 0, r->y1 << 4);
+    Script_WriteReferenceValue(&ref, 0, box->maxY << 4);
     Script_ReadReference(&ref);
-    Script_WriteReferenceValue(&ref, 0, r->z1);
+    Script_WriteReferenceValue(&ref, 0, box->maxZ);
     Script_ReadReference(&ref);
-    write = (u8 *)&ref;
-    sum = r->x1 + r->x0;
-    value = half(sum);
-    Script_WriteReferenceValue((struct Ref *)write, 0, value);
+    Script_WriteReferenceValue(&ref, 0, half(box->maxX + box->minX));
     Script_ReadReference(&ref);
-    write = (u8 *)&ref;
-    sum = r->y1 + r->y0;
-    Script_WriteReferenceValue((struct Ref *)write, 0, half_shift(sum));
+    Script_WriteReferenceValue(&ref, 0, half_shift(box->maxY + box->minY));
     Script_ReadReference(&ref);
-    write = (u8 *)&ref;
-    sum = r->z1 + r->z0;
-    value = half(sum);
-    Script_WriteReferenceValue((struct Ref *)write, 0, value);
+    Script_WriteReferenceValue(&ref, 0, half(box->maxZ + box->minZ));
     return 0;
 }

@@ -1,7 +1,7 @@
-#include "global.h"
-void Callback_InvokeActor(void *, u32);
-u32 SolarBomb_OnTaskUpdate(u8 *s)
+#include "objects/solar_bomb.h"
+
+u32 SolarBomb_OnTaskUpdate(struct SolarBomb *bomb)
 {
-    Callback_InvokeActor(s, *(u32 *)(s + 0x1dc));
+    Callback_InvokeActor(bomb, bomb->state);
     return 0;
 }

@@ -8,22 +8,17 @@ void Inventory_InitializeSelectionGrid(void *, int, int);
 void SceneHud_GetActionIconPosition(void *, int);
 void SceneHud_InitializeActionInput(struct SceneHudState *s)
 {
-    u8 *r, *v, *a;
     if (s->actionCategory == 0)
         Inventory_InitializeSelectionGrid(s->actionInput, 1, 0xe1);
     else
         Inventory_InitializeSelectionGrid(s->actionInput, 1, 0x61);
     Hud_SetGridPosition(s->actionInput, 8, 0);
-    a = (u8 *)s + 0x15c0;
-    r = &s->actionCursor;
-    SceneHud_GetActionIconPosition(a, *r);
+    SceneHud_GetActionIconPosition(&s->categoryWidgets[4].position, s->actionCursor);
     PauseMenu_AddSpriteFlags(s, 5, 1);
-    a = (u8 *)s + 0x1600;
-    v = s->widgetResource;
-    Anim_LoadKeyframe(a, v, 0x4d, 0);
+    Anim_LoadKeyframe(&s->categoryWidgets[5], s->widgetResource, 0x4d, 0);
     PauseMenu_AddSpriteFlags(s, 6, 1);
-    Anim_LoadKeyframe(&s->categoryWidgets[6], v, 0x4e, 0);
+    Anim_LoadKeyframe(&s->categoryWidgets[6], s->widgetResource, 0x4e, 0);
     PauseMenu_ClearSpriteFlags(s, 4, 1);
-    SceneHud_GetActionIconPosition(&s->categoryWidgets[5].position, *r);
+    SceneHud_GetActionIconPosition(&s->categoryWidgets[5].position, s->actionCursor);
     MenuDisplay_SetPaletteOverrides(s, 0, 1, 0, 0);
 }

@@ -1,6 +1,7 @@
-#include "global.h"
+#include "bosses/vanargand/sprite_particles.h"
 
-void VanargandParticle_SetUpdateCallback(u8 *p, u32 a)
+void VanargandParticle_SetUpdateCallback(struct VanargandParticleParams *params,
+                                         u32 (*update)(struct VanargandParticle *, s32))
 {
-    *(u32 *)(p + 0xC) = a;
+    params->update = update;
 }

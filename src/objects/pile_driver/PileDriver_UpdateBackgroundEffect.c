@@ -1,3 +1,4 @@
+#include "engine/math/monster_particle_random.h"
 #include "objects/pile_driver/pile_driver.h"
 #include "objects/pile_driver/pile_driver_effects.h"
 #include "gba/io_reg.h"
@@ -7,6 +8,7 @@ void PileDriver_UpdateBackgroundEffect(struct PileDriver *panel, s32 tileX, s32 
                                        s32 screenY)
 {
     s32 effectAlpha;
+    s32 blend;
     if (gGameState->unk618 > 0) {
         u32 frame = panel->mode;
         u32 shifted = (u32)frame << 16;
@@ -19,12 +21,8 @@ void PileDriver_UpdateBackgroundEffect(struct PileDriver *panel, s32 tileX, s32 
         if (value > 31) {
             alpha = 16;
             if (value > 35) {
-                gRandomIndex = (gRandomIndex + 1) & 1023;
-                {
-                    u32 offset = gRandomIndex * 2;
-                    s32 sample = *(u16 *)(offset + RANDOM_TABLE_ADDR);
-                    panel->shakeOffset = (sample >> 3) & 7;
-                }
+                panel->shakeOffset =
+                    ((s32)ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR) >> 3) & 7;
             } else
                 panel->shakeOffset = 5;
         } else {
@@ -35,10 +33,8 @@ void PileDriver_UpdateBackgroundEffect(struct PileDriver *panel, s32 tileX, s32 
             if (!mask && panel->shakeOffset > 0)
                 panel->shakeOffset--;
         }
-        {
-            u32 blend = ((16 - alpha) >> 1) + 8;
-            REG_BLDALPHA = (blend << 8) | alpha;
-        }
+        blend = ((16 - alpha) >> 1) + 8;
+        REG_BLDALPHA = BLDALPHA_BLEND(alpha, blend);
         BgGfx_LoadTilemapSimple(1, tileX, tileY, screenX, screenY + panel->shakeOffset);
         panel->mode--;
     } else {
@@ -54,125 +50,45 @@ void PileDriver_UpdateBackgroundEffect(struct PileDriver *panel, s32 tileX, s32 
             else
                 count = panel->mode >> 3;
             effectAlpha = count + 12;
-            {
-                u32 blend = ((16 - effectAlpha) >> 1) + 8;
-                REG_BLDALPHA = (blend << 8) | effectAlpha;
-            }
-            gRandomIndex = (gRandomIndex + 1) & 1023;
-            {
-                u32 offset = gRandomIndex * 2;
-                s32 sample = *(u16 *)(offset + RANDOM_TABLE_ADDR);
-                panel->shakeOffset = (sample >> 3) & 7;
-            }
+            blend = ((16 - effectAlpha) >> 1) + 8;
+            REG_BLDALPHA = BLDALPHA_BLEND(effectAlpha, blend);
+            panel->shakeOffset =
+                ((s32)ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR) >> 3) & 7;
             BgGfx_LoadTilemapSimple(1, tileX, tileY, screenX, screenY + panel->shakeOffset);
-            {
-                s32 zero = panel->mode & 3;
-                if (zero == 0) {
-                    struct ContactPackedVector position =
-                                                   (*(struct ContactPackedVector *)&panel->center),
-                                               velocity;
-                    position.x += 64;
-                    position.z += 64;
-                    velocity.x = 300;
-                    velocity.y = 300;
-                    velocity.z = 300;
-                    SparkParticle_Spawn(&position, 1, &velocity, 0, zero, 48, 2, 1);
-                }
+            if (!(panel->mode & 3)) {
+                struct ContactPackedVector position =
+                                               (*(struct ContactPackedVector *)&panel->center),
+                                           velocity;
+                position.x += 64;
+                position.z += 64;
+                velocity.x = 300;
+                velocity.y = 300;
+                velocity.z = 300;
+                SparkParticle_Spawn(&position, 1, &velocity, 0, 0, 48, 2, 1);
             }
         } else {
-            u16 *frame = &panel->mode;
-            if (*frame == 0)
+            if (panel->mode == 0)
                 goto hide;
             {
                 union PileDriverPosition position, velocity;
-                const u16 *table;
-                u32 highMask;
-                union PileDriverPosition *positionWords;
-                u32 next;
                 position.world = *(struct SceneVec *)&panel->center;
-                table = gRandomTable;
-                gRandomIndex = (gRandomIndex + 1) & 1023;
-                {
-                    s32 offset = Mod(table[gRandomIndex], 500);
-                    s32 coordinate;
-                    {
-                        union PileDriverPosition *lowPosition = &position;
-                        positionWords = lowPosition;
-                        coordinate = (u16)lowPosition->world.x - 250;
-                    }
-                    coordinate += offset;
-                    {
-                        u16 narrowed = coordinate;
-                        coordinate = narrowed;
-                    }
-                    highMask = 0xFFFF0000;
-                    position.words[0] = (position.words[0] & highMask) | coordinate;
-                }
-                gRandomIndex = (gRandomIndex + 1) & 1023;
-                {
-                    s32 offset = Mod(table[gRandomIndex], 500);
-                    s32 coordinate = ((s32)position.words[0] >> 16) - 250;
-                    coordinate += offset;
-                    coordinate = (u32)coordinate << 16;
-                    {
-                        u32 previous = position.words[0];
-                        u32 lowMask = 0xFFFF;
-                        lowMask &= previous;
-                        position.words[0] = lowMask | coordinate;
-                    }
-                }
-                gRandomIndex = (gRandomIndex + 1) & 1023;
-                {
-                    s32 offset = Mod(table[gRandomIndex], 500);
-                    union PileDriverPosition *lowPosition = positionWords;
-                    s32 coordinate;
-                    coordinate = (u16)lowPosition->world.z - 250;
-                    coordinate += offset;
-                    {
-                        u16 narrowed = coordinate;
-                        coordinate = narrowed;
-                    }
-                    lowPosition->words[1] = (lowPosition->words[1] & highMask) | coordinate;
-                }
-                velocity.words[0] &= highMask;
-                {
-                    next = gRandomIndex + 1;
-                    next &= 1023;
-                    {
-                        u32 sample = table[next];
-                        sample &= 31;
-                        sample += 16;
-                        velocity.words[0] = sample << 16;
-                    }
-                    velocity.world.z = 0;
-                    gRandomIndex = (next + 1) & 1023;
-                }
-                {
-                    u32 life = table[gRandomIndex];
-                    life &= 7;
-                    life += 8;
-                    PileDriver_AddParticle(panel, positionWords, &velocity, life, 1);
-                }
+                position.world.x += Mod(ParticleRandom_ReadDirectSample(gRandomTable), 500) - 250;
+                position.world.y += Mod(ParticleRandom_ReadDirectSample(gRandomTable), 500) - 250;
+                position.world.z += Mod(ParticleRandom_ReadDirectSample(gRandomTable), 500) - 250;
+                velocity.world.x = 0;
+                velocity.world.y = (ParticleRandom_ReadDirectSample(gRandomTable) & 31) + 16;
+                velocity.world.z = 0;
+                PileDriver_AddParticle(panel, &position, &velocity,
+                                       (ParticleRandom_ReadDirectSample(gRandomTable) & 7) + 8, 1);
             }
             Bg_EnableDisplay(DISPCNT_BG1_ON);
+            effectAlpha = panel->mode >> 2;
             {
-                u16 *lowFrame = frame;
-                u32 frameValue;
-                frameValue = *lowFrame;
-                effectAlpha = frameValue >> 2;
-                {
-                    u32 blend = ((16 - effectAlpha) >> 1) + 8;
-                    REG_BLDALPHA = (blend << 8) | effectAlpha;
-                }
+                blend = ((16 - effectAlpha) >> 1) + 8;
+                REG_BLDALPHA = BLDALPHA_BLEND(effectAlpha, blend);
             }
-            {
-                u16 *conditionFrame = frame;
-                if (!(*conditionFrame & 7)) {
-                    s16 *shake = &panel->shakeOffset;
-                    if (*shake <= 6)
-                        (*shake)++;
-                }
-            }
+            if (!(panel->mode & 7) && panel->shakeOffset <= 6)
+                panel->shakeOffset++;
             BgGfx_LoadTilemapSimple(1, tileX, tileY, screenX, screenY + panel->shakeOffset);
             if (--panel->mode == 0)
                 PileDriver_CallPendingScript(gPileDriver, 9);

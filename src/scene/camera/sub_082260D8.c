@@ -1,12 +1,7 @@
 #include "global.h"
+#include "scene/camera/scene_camera_controller.h"
 #include "engine/video/render.h"
 #include "engine/ram.h"
-struct Camera {
-    u8 pad[0x7e];
-    u16 shake;
-    u16 offsetX;
-    u16 offsetZ;
-};
 struct Vec {
     s16 x, y, z;
 };
@@ -43,12 +38,12 @@ static inline void project(struct Vec *out, struct CameraPosition *in)
 }
 void sub_082260D8(void)
 {
-    if (((struct Camera *)gActiveCamera)) {
-        gCamera.position.x -= ((struct Camera *)gActiveCamera)->offsetX;
-        gCamera.position.z -= ((struct Camera *)gActiveCamera)->offsetZ;
+    if (gActiveCamera) {
+        gCamera.position.x -= ((struct SceneCameraController *)gActiveCamera)->field80;
+        gCamera.position.z -= ((struct SceneCameraController *)gActiveCamera)->field82;
         project(&gCameraOrigin, &gCamera.position);
-        ((struct Camera *)gActiveCamera)->shake = 0;
-        ((struct Camera *)gActiveCamera)->offsetX = 0;
-        ((struct Camera *)gActiveCamera)->offsetZ = 0;
+        ((struct SceneCameraController *)gActiveCamera)->field7E = 0;
+        ((struct SceneCameraController *)gActiveCamera)->field80 = 0;
+        ((struct SceneCameraController *)gActiveCamera)->field82 = 0;
     }
 }

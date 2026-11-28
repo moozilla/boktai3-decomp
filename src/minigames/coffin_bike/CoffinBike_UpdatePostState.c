@@ -52,13 +52,9 @@ static inline s32 LocalParticipant(void)
         return -1;
     return p->localPlayer;
 }
-static inline s16 Participant_Index(s32 slot)
-{
-    return slot;
-}
 static inline u8 ParticipantStatIndexed(s32 slot)
 {
-    s32 index = Participant_Index(slot);
+    s32 index = (s16)slot;
     struct AreaEffectLinkState *p = gLinkSession;
     if (!p || slot < 0)
         return 0;
@@ -172,10 +168,7 @@ void CoffinBike_UpdatePostState(struct CoffinBike *p)
                 resource = &view->style.initialHalfword;
                 if (balance > 6) {
                     s32 delta = Div(*accumulator, 6);
-                    {
-                        s32 v1 = (u16)*resource + delta;
-                        *resource = v1;
-                    }
+                    *resource += delta;
                     *accumulator -= delta * 6;
                     if ((*accumulator) < 0)
                         *accumulator = 0;

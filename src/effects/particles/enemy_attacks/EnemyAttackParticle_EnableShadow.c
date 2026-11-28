@@ -1,6 +1,6 @@
-#include "global.h"
+#include "effects/particles/enemy_particle.h"
 
-void EnemyAttackParticle_EnableShadow(u8 *p)
+void EnemyAttackParticle_EnableShadow(struct EnemyParticleParams *params)
 {
-    *(u16 *)(p + 0x2E) = 1;
+    params->shadow = 1;
 }

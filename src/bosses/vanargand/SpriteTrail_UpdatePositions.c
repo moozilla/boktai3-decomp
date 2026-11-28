@@ -1,7 +1,7 @@
 #include "bosses/vanargand/sprite_trail.h"
 
 #include "effects/screen/background_controller.h"
-#include "ui/tilemap_panel.h"
+#include "effects/particles/scene_debris_types.h"
 
 void Vector3_CopyComponents(struct TrailVector *, struct TrailVector *);
 
@@ -13,13 +13,12 @@ void SpriteTrail_UpdatePositions(struct SpriteTrail *p)
     struct TrailVector *position;
     enum { LAST_HISTORY_INDEX = sizeof(p->history) / sizeof(p->history[0]) - 1 };
     s32 index, i;
-    u32 *flags = &p->frame;
     u32 *savedFlags;
     /* Record and project a new leading position on even frames. */
-    if (!(*flags & 1)) {
+    if (!(p->frame & 1)) {
         struct TrailVector *position = &p->position;
         struct ContactPosition *out = &head->position;
-        out->x = (p->position.x >> 12) - ((struct TilemapPanel *)gSceneCamera)->scroll.x;
+        out->x = (p->position.x >> 12) - gSceneCamera->x;
         {
             s32 y = position->y;
             s32 z = position->z;
@@ -32,7 +31,7 @@ void SpriteTrail_UpdatePositions(struct SpriteTrail *p)
         index = LAST_HISTORY_INDEX;
     next = head;
     next++;
-    savedFlags = flags;
+    savedFlags = &p->frame;
     i = 2;
     {
         u32 offset =
@@ -41,7 +40,7 @@ void SpriteTrail_UpdatePositions(struct SpriteTrail *p)
     }
     for (; i >= 0; i--, next++) {
         struct ContactPosition *out = &next->position;
-        out->x = (position->x >> 12) - ((struct TilemapPanel *)gSceneCamera)->scroll.x;
+        out->x = (position->x >> 12) - gSceneCamera->x;
         {
             s32 y = position->y;
             s32 z = position->z;

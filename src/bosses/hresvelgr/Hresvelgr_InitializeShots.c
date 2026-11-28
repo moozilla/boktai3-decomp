@@ -10,32 +10,27 @@ struct HresvelgrShotPool {
 s32 AnimData_Load(void *, u32);
 void AnimData_SelectPaletteBank(void *, u32);
 void Sprite_Init(void *, void *, u32);
+static inline void SetPosition(struct ContactPosition *position, s32 x, s32 y, s32 z)
+{
+    position->x = x;
+    position->y = y;
+    position->z = z;
+}
+
 s32 Hresvelgr_InitializeShots(struct HresvelgrShotPool *pool)
 {
     struct HresvelgrShot *shot;
     s32 i;
-    struct DisplaySequenceSprite *sprite;
-    u16 zero, x, y, z;
     AnimData_Load(pool->animationData, 0x3070);
     AnimData_SelectPaletteBank(pool->animationData, 0x2F4);
     shot = pool->shots;
-    zero = 0;
-    i = 31;
-    sprite = &shot->sprite;
-    x = 0x708;
-    y = 0x100;
-    z = 0x4B0;
-    do {
+    for (i = 0; i < 32; shot++, i++) {
         Sprite_Init(shot, pool->animationData, 0);
-        sprite->frame = zero;
-        sprite->position.x = x;
-        sprite->position.y = y;
-        sprite->position.z = z;
-        sprite->flags |= 1;
-        shot->lifetime = zero;
+        shot->sprite.frame = 0;
+        SetPosition(&shot->sprite.position, 0x708, 0x100, 0x4B0);
+        shot->sprite.flags |= 1;
+        shot->lifetime = 0;
         Hresvelgr_InitShotCollider(shot, pool->attackA, pool->attackB, pool->attackC);
-        sprite = (struct DisplaySequenceSprite *)((u8 *)sprite + sizeof(*shot));
-        shot++;
-    } while (--i >= 0);
+    }
     return 0;
 }

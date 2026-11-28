@@ -1,8 +1,9 @@
 #include "global.h"
 #include "engine/ram.h"
+#include "scene/camera/scene_camera_controller.h"
 void Camera_ClearSwayCounter(void)
 {
-    u8 *p = gActiveCamera;
-    if (p)
-        *(u16 *)(p + 0x8c) = 0;
+    struct SceneCameraController *camera = (struct SceneCameraController *)gActiveCamera;
+    if (camera)
+        camera->boundsMode = 0;
 }

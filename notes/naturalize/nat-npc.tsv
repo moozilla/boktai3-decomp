@@ -742,3 +742,287 @@ src/minigames/coffin_bike/actor_recoil.c	CoffinBike_InitCollisionVolumes	natural
 src/minigames/coffin_bike/actor_recoil.c	CoffinBike_UpdateMotion	natural	natural	0	
 src/minigames/coffin_bike/MotionActor_UpdateMovementAudio.c	MotionActor_UpdateMovementAudio	natural	natural	0	
 src/minigames/coffin_bike/MotionActor_ParsePosition.c	MotionActor_ParsePosition	contrived	minor	6	zero local kept: the ROM materializes the cleared motion.x before loading the position
+src/minigames/coffin_bike/Player_GetHorizontalVelocity.c	Player_GetHorizontalVelocity	minor	natural	1	
+src/minigames/coffin_bike/Player_GetWorldPosition.c	Player_GetWorldPosition	minor	natural	1	
+src/minigames/coffin_bike/Player_SaveCurrentHealth.c	Player_SaveCurrentHealth	minor	minor	1	savedLife pointer kept: plain store loads the value before the destination address
+src/minigames/coffin_bike/CoffinBike_OnActionComplete.c	CoffinBike_OnActionComplete	contrived	contrived	1	flag set and clear stay mask-first through parked locals: plain |= and &= load the constant after the field
+src/minigames/coffin_bike/MotionActor_RunPendingScript.c	MotionActor_RunPendingScript	contrived	contrived	11	flag set and clear stay mask-first through parked locals: plain |= and &= load the constant after the field
+src/minigames/coffin_bike/MotionActor_RunDelayedScript.c	MotionActor_RunDelayedScript	contrived	contrived	0	same shape as RunPendingScript; flag set and clear stay mask-first through parked locals: plain |= and &= load the constant after the field
+src/minigames/coffin_bike/Player_RestoreCurrentHealth.c	Player_RestoreCurrentHealth	natural	natural	0	
+src/minigames/coffin_bike/LinkParticipant_IsLocallySelected.c	LinkParticipant_IsLocallySelected	natural	natural	0	
+src/minigames/coffin_bike/MotionActor_DispatchRequestedState.c	MotionActor_DispatchRequestedState	contrived	contrived	24	flag test inlines, mask-first clears and an empty do-while around the zero: without it the zero loads before the flag store
+src/minigames/coffin_bike/CoffinBike_CreateFromScript.c	CoffinBike_CreateFromScript	minor	natural	1	
+src/minigames/coffin_bike/CoffinBike_CreateStageIconFromScript.c	CoffinBike_CreateStageIconFromScript	minor	natural	1	
+src/minigames/coffin_bike/MotionActor_Destroy.c	MotionActor_Destroy	contrived	natural	1	
+src/minigames/coffin_bike/CoffinBike_GetHorizontalBounds.c	CoffinBike_GetHorizontalBounds	contrived	natural	8	
+src/minigames/coffin_bike/Terrain_GetCellClearance.c	Terrain_GetCellClearance	contrived	natural	22	
+src/minigames/coffin_bike/Terrain_GetCellHighByte.c	Terrain_GetCellHighByte	contrived	natural	1	
+src/minigames/coffin_bike/sub_0811ACCC.c	sub_0811ACCC	contrived	natural	1	
+src/minigames/coffin_bike/sub_0811ACCC.c	sub_0811AD2C	contrived	natural	1	
+src/minigames/coffin_bike/sub_0811ABD8.c	sub_0811ABD8	contrived	natural	1	
+src/minigames/coffin_bike/Terrain_GetHeightAtPosition.c	Terrain_GetHeightAtPosition	contrived	natural	1	
+src/minigames/coffin_bike/Terrain_GetHeightAtFixedPosition.c	Terrain_GetHeightAtFixedPosition	minor	natural	3	
+src/minigames/coffin_bike/CoffinBike_BeginStopping.c	CoffinBike_BeginStopping	contrived	contrived	1	state change stores keep parked callback, field pointer and constant locals; plain stores load them in another order
+src/minigames/coffin_bike/CoffinBike_StartFromScript.c	CoffinBike_StartFromScript	contrived	contrived	3	state change stores keep parked callback, field pointer and constant locals; plain stores load them in another order
+src/minigames/coffin_bike/CoffinBike_StopFromScript.c	CoffinBike_StopFromScript	contrived	contrived	1	state change stores keep parked callback, field pointer and constant locals; plain stores load them in another order; mask-first flag clear helper
+src/minigames/coffin_bike/CoffinBike_StopWithMessage.c	CoffinBike_StopWithMessage	contrived	contrived	0	state change stores keep parked callback, field pointer and constant locals; plain stores load them in another order; same shape as the script stop
+src/minigames/coffin_bike/CoffinBike_RegisterMessageReceiver.c	CoffinBike_RegisterMessageReceiver	natural	natural	0	
+src/minigames/coffin_bike/CoffinBike_SetAnimationKeyframes.c	CoffinBike_SetAnimationKeyframes	natural	natural	0	
+src/minigames/coffin_bike/CoffinBike_UpdateTask.c	CoffinBike_UpdateTask	natural	natural	0	
+src/minigames/coffin_bike/Terrain_SetColumnDefinitions.c	Terrain_SetColumnDefinitions	natural	natural	0	
+src/minigames/coffin_bike/Terrain_SetColumnLayout.c	Terrain_SetColumnLayout	natural	natural	0	
+src/minigames/coffin_bike/sub_0811AC54.c	sub_0811AC54	natural	natural	0	
+src/minigames/coffin_bike/CoffinBike_UpdateStopping.c	CoffinBike_UpdateStopping	contrived	contrived	40	motion-step pointer temps, binding structs and flag/model wrappers: removing them moves register allocation across the whole function; greedy removal of each one fails
+src/minigames/coffin_bike/Terrain_ResolveActorMotion.c	Terrain_ResolveActorMotion	contrived	minor	14	Offset helper kept: it forces the order of the clearance subtraction
+src/minigames/coffin_bike/Terrain_ResolveActorMotion.c	SpatialIndex_ScanBuckets	natural	natural	0	
+src/minigames/coffin_bike/CoffinBike_UpdatePostState.c	CoffinBike_UpdatePostState	contrived	contrived	24	presentation branches duplicated, flag reader inlines, offset pointer and parked radius: each removal changes allocation
+src/minigames/coffin_bike/CoffinBike_InitializeStyleModifiers.c	CoffinBike_InitializeStyleModifiers	contrived	minor	5	session reader and participant test inlines force the materialized boolean and the participant store order
+src/minigames/coffin_bike/sub_08116E44.c	sub_08116E44	contrived	contrived	10	shared motion step keeps parked field pointers, a speed limit local and sign-test locals; a plain rewrite or removing any one moves register allocation across the function
+src/minigames/coffin_bike/CoffinBike_UpdateRisingCue.c	CoffinBike_UpdateRisingCue	contrived	contrived	10	shared motion step keeps parked field pointers, a speed limit local and sign-test locals; a plain rewrite or removing any one moves register allocation across the function
+src/minigames/coffin_bike/CoffinBike_UpdateLaunchSlowdown.c	CoffinBike_UpdateLaunchSlowdown	contrived	contrived	10	shared motion step keeps parked field pointers, a speed limit local and sign-test locals; a plain rewrite or removing any one moves register allocation across the function
+src/minigames/coffin_bike/CoffinBike_UpdateRecoveryFlash.c	CoffinBike_UpdateRecoveryFlash	contrived	contrived	10	shared motion step keeps parked field pointers, a speed limit local and sign-test locals; a plain rewrite or removing any one moves register allocation across the function
+src/minigames/coffin_bike/CoffinBike_UpdateDefeatEffects.c	CoffinBike_UpdateDefeatEffects	contrived	contrived	10	shared motion step keeps parked field pointers, a speed limit local and sign-test locals; a plain rewrite or removing any one moves register allocation across the function
+src/minigames/coffin_bike/CoffinBike_UpdateRecoil.c	CoffinBike_UpdateRecoil	contrived	contrived	10	shared motion step keeps parked field pointers, a speed limit local and sign-test locals; a plain rewrite or removing any one moves register allocation across the function
+src/minigames/coffin_bike/CoffinBike_UpdateImpactRecoil.c	CoffinBike_UpdateImpactRecoil	contrived	contrived	10	shared motion step keeps parked field pointers, a speed limit local and sign-test locals; a plain rewrite or removing any one moves register allocation across the function
+src/minigames/coffin_bike/CoffinBike_UpdateStaggerRecoil.c	CoffinBike_UpdateStaggerRecoil	contrived	contrived	10	shared motion step keeps parked field pointers, a speed limit local and sign-test locals; a plain rewrite or removing any one moves register allocation across the function
+src/minigames/coffin_bike/CoffinBike_UpdateEmitterRecoil.c	CoffinBike_UpdateEmitterRecoil	contrived	contrived	10	shared motion step keeps parked field pointers, a speed limit local and sign-test locals; a plain rewrite or removing any one moves register allocation across the function
+src/minigames/coffin_bike/CoffinBike_UpdateRecoilReturn.c	CoffinBike_UpdateRecoilReturn	contrived	contrived	10	shared motion step keeps parked field pointers, a speed limit local and sign-test locals; a plain rewrite or removing any one moves register allocation across the function
+src/minigames/coffin_bike/CoffinBike_UpdateStaggerReturn.c	CoffinBike_UpdateStaggerReturn	contrived	contrived	10	shared motion step keeps parked field pointers, a speed limit local and sign-test locals; a plain rewrite or removing any one moves register allocation across the function
+src/minigames/coffin_bike/CoffinBike_UpdateRestingMotion.c	CoffinBike_UpdateRestingMotion	contrived	contrived	12	shared motion step keeps parked field pointers, a speed limit local and sign-test locals; a plain rewrite or removing any one moves register allocation across the function
+src/minigames/coffin_bike/CoffinBike_DispatchCommands.c	CoffinBike_DispatchCommands	contrived	contrived	7	guarded do/while, flag test and command reader inlines, field pointer blocks: each removal breaks the match
+src/minigames/coffin_bike/CoffinBike_InitFromScript.c	CoffinBike_InitFromScript	contrived	contrived	9	state-change inlines with a parked zero, motion pointer temps and sign locals
+src/minigames/dark_generator.c	DarkGenerator_ShowRewardBalanceDigits	contrived	natural	1	
+src/minigames/dark_generator.c	DarkGenerator_TickMultiplierTimer	contrived	natural	1	
+src/minigames/dark_generator.c	DarkGenerator_ClearPlayerInputHistory	contrived	natural	3	
+src/minigames/dark_generator.c	DarkGenerator_ApplyMultiplierMode	contrived	minor	5	per-branch marker pointer: indexing panel->markers[1] folds the field offset
+src/minigames/dark_generator.c	DarkGenerator_UpdateAmbientIndicator	minor	natural	2	
+src/minigames/dark_generator.c	DarkGenerator_ClearActivePanel	natural	natural	0	
+src/minigames/dark_generator.c	DarkGenerator_SetUpdate	natural	natural	0	
+src/minigames/dark_generator.c	DarkGenerator_ResetPlayerForInteractionPrompt	natural	natural	0	
+src/minigames/dark_generator.c	DarkGenerator_UpdateGaugeIndicator	natural	natural	0	
+src/minigames/dark_generator.c	DarkGenerator_ShowValueDisplay	natural	natural	0	
+src/minigames/dark_generator.c	DarkGenerator_HideValueDisplay	natural	natural	0	
+src/minigames/dark_generator.c	DarkGenerator_UpdateSustainedInputTimer	natural	natural	0	
+src/minigames/dark_generator.c	DarkGenerator_GetInputMultiplier	natural	natural	0	
+src/minigames/dark_generator.c	DarkGenerator_HideMultiplierSprites	natural	natural	0	
+src/minigames/dark_generator.c	DarkGenerator_UpdatePlayerSegments	natural	natural	0	
+src/minigames/dark_generator.c	DarkGenerator_ShowInputGauge	natural	natural	0	
+src/minigames/dark_generator.c	DarkGenerator_HideInputGauge	natural	natural	0	
+src/minigames/dark_generator.c	DarkGenerator_ShowInteractionDisplay	natural	natural	0	
+src/minigames/dark_generator.c	DarkGenerator_HideInteractionDisplay	natural	natural	0	
+src/minigames/dark_generator.c	DarkGenerator_OnStartPromptComplete	natural	natural	0	
+src/minigames/dark_generator.c	DarkGenerator_CallEndScript	natural	natural	0	
+src/minigames/dark_generator.c	DarkGenerator_CallLimitScript	natural	natural	0	
+src/minigames/dark_generator.c	DarkGenerator_BeginInteraction	natural	natural	0	
+src/minigames/dark_generator.c	DarkGenerator_UpdateIdle	natural	natural	0	
+src/minigames/dark_generator.c	DarkGenerator_BeginIdle	natural	natural	0	
+src/minigames/dark_generator.c	DarkGenerator_UpdateScreenBrightness	natural	natural	0	
+src/minigames/dark_generator.c	DarkGenerator_OnTaskUpdate	natural	natural	0	
+src/minigames/dark_generator.c	DarkGenerator_Destroy	natural	natural	0	
+src/minigames/dark_generator.c	DarkGenerator_CreateFromScript	natural	natural	0	
+src/minigames/dark_generator.c	DarkGenerator_InitializeMultiplierIcons	contrived	natural	1	
+src/minigames/dark_generator.c	DarkGenerator_AccumulateInput	contrived	minor	5	assignment inside the condition: a separate statement reloads the field
+src/minigames/dark_generator.c	DarkGenerator_InitializeSegments	contrived	natural	14	
+src/minigames/dark_generator.c	DarkGenerator_InitializeMultiplierIcons	minor	natural	1	
+src/minigames/dark_generator.c	DarkGenerator_InitializeValueWidgets	minor	minor	3	zero local kept for the first widget argument: a literal zero is materialized later
+src/minigames/dark_generator.c	DarkGenerator_InitializeFromScript	contrived	natural	11	
+src/minigames/dark_generator.c	DarkGenerator_UpdateInteraction	contrived	natural	11	
+src/ui/pause/play_stats.c	PlayStats_UpdateResults	contrived	minor	18	bit local in PlayStats_Enter, game pointer, mapId local and keyframe loop cursors: each plain form moves load or constant order
+src/ui/pause/play_stats.c	PlayStats_RemoveAnimations	contrived	natural	1	
+src/ui/pause/play_stats.c	PlayStats_Initialize	contrived	natural	1	
+src/ui/pause/play_stats.c	PlayStats_SetState	contrived	contrived	5	mask local keeps the constant loading before the flags and lets the two flag stores merge
+src/ui/pause/play_stats.c	SceneActorManager_Exists	natural	natural	0	
+src/ui/pause/play_stats.c	PlayStats_HideEntryAnimations	natural	natural	0	
+src/ui/pause/play_stats.c	PlayStats_DrawLabels	natural	natural	0	
+src/ui/pause/play_stats.c	PlayStats_Update	natural	natural	0	
+src/ui/pause/play_stats.c	PlayStats_OnTaskDestroy	natural	natural	0	
+src/ui/pause/play_stats.c	PlayStats_LoadBackground	natural	natural	0	
+src/ui/pause/play_stats.c	PlayStats_LoadPalette	natural	natural	0	
+src/ui/pause/play_stats.c	PlayStats_InitializeWidgets	natural	natural	0	
+src/ui/pause/play_stats.c	PlayStats_LoadResources	natural	natural	0	
+src/ui/pause/play_stats.c	PlayStats_Create	natural	natural	0	
+src/ui/pause/menu_sequences/StatGauge_Draw.c	StatGauge_Draw	minor	natural	9	
+src/ui/pause/status/status_options.c	MenuSelection_ProcessConfirmation	contrived	natural	3	
+src/ui/pause/status/status_options.c	StatusOptions_SaveOptions	contrived	contrived	9	scoped pointers to the two game state option fields: direct stores schedule the address load differently
+src/ui/pause/status/status_options.c	StatusOptions_GetLevelScaledValue	minor	minor	7	pointer advanced by the level: indexing swaps the add operands
+src/ui/pause/status/status_options.c	StatusOptions_SetDescription	natural	natural	0	
+src/ui/pause/status/status_options.c	StatusOptions_SetSelection	natural	natural	0	
+src/ui/pause/status/status_options.c	Hud_DrawStatusDayNightIndicators	natural	natural	0	
+src/ui/pause/status/status_options.c	StatusOptions_SelectDescription	natural	natural	0	
+src/ui/pause/status/status_options.c	StatusOptions_GetMappedState	natural	natural	0	
+src/ui/pause/status/status_options.c	StatusOptions_MapSelectionMask	natural	natural	0	
+src/ui/pause/status/status_options.c	SelectionPanel_CaptureSettings	natural	natural	0	
+src/ui/pause/status/status_options.c	Hud_InitStatusMenu	contrived	natural	6	
+src/ui/pause/status/status_options.c	InventoryGrid_UpdateModifierPreview	minor	natural	1	
+src/ui/pause/status/status_options.c	StatusOptions_ResetTextWindow	minor	natural	1	
+src/ui/pause/status/status_options.c	MenuSelection_DrawNumericSummary	contrived	natural	3	
+src/ui/pause/status/status_options.c	Presentation_UpdateAllocationSelection	contrived	natural	6	
+src/ui/pause/presentation.c	SceneHud_RefreshEquipmentAvailability	contrived	natural	3	
+src/ui/pause/presentation.c	SceneHud_ConfigureEquipmentTransfer	minor	natural	1	
+src/ui/pause/presentation.c	Presentation_InitListValues	contrived	natural	1	
+src/ui/pause/presentation.c	InventoryGrid_LayoutStatMarkers	contrived	minor	5	base+i then constant index keeps the original address order
+src/ui/pause/presentation.c	Presentation_CommitListValues	contrived	minor	10	pointer-plus-index form: the subscript adds the member offset first
+src/ui/pause/presentation.c	SceneHud_RefreshEquipmentPreview	contrived	minor	5	goto to the shared show path: nested ifs duplicate the hide block
+src/ui/pause/presentation.c	SceneHud_GetEquipmentActionFlags	contrived	contrived	6	split table/offset locals and a game state pointer: plain indexing shares the row address and drops the original high-register copies
+src/ui/pause/presentation.c	InventoryGrid_UpdateStatPreview	contrived	natural	5	
+src/ui/pause/presentation.c	SceneHud_RefreshEquipmentValues	contrived	contrived	12	flags cursor and offsetof-through-null for the digit sprites: indexed or sprite-pointer loops lose the second induction variable
+src/ui/pause/presentation.c	Presentation_UpdateListCursor	natural	natural	0	
+src/ui/pause/presentation.c	Presentation_SetAmountGlyphRows	natural	natural	0	
+src/ui/pause/presentation.c	Presentation_DrawEntryCount	natural	natural	0	
+src/ui/pause/presentation.c	InventoryGrid_GetSlotPosition	natural	natural	0	
+src/ui/pause/presentation.c	Presentation_SelectGraphicResource	natural	natural	0	
+src/ui/pause/presentation.c	Presentation_ApplyPackedGraphicData	natural	natural	0	
+src/ui/pause/presentation.c	Presentation_ApplyGraphicSettings	natural	natural	0	
+src/ui/pause/presentation.c	Presentation_ApplyIndexedGraphicData	natural	natural	0	
+src/ui/pause/presentation.c	Presentation_ApplyGraphicData	natural	natural	0	
+src/ui/pause/presentation.c	TextLabel_DisplaySuffix	natural	natural	0	
+src/ui/pause/presentation.c	TextLabel_FormatSuffix	natural	natural	0	
+src/ui/pause/display/Hud_InitInventoryMenu.c	Hud_InitInventoryMenu	contrived	natural	2	
+src/ui/pause/display/Hud_UpdateInventoryDiscardAnimation.c	Hud_UpdateInventoryDiscardAnimation	contrived	natural	2	
+src/ui/pause/display/Hud_UpdateInventorySortConfirmation.c	Hud_UpdateInventorySortConfirmation	contrived	natural	2	
+src/ui/pause/display/Hud_UpdateInventorySwapAnimation.c	Hud_UpdateInventorySwapAnimation	contrived	natural	2	
+src/ui/pause/display/Hud_UpdateInventoryMenuInput.c	Hud_UpdateInventoryMenuInput	contrived	natural	2	
+src/ui/pause/inventory/PauseInventory_BeginItemDiscardSelection.c	PauseInventory_BeginItemDiscardSelection	contrived	natural	2	
+src/ui/pause/inventory/PauseInventory_BeginItemSwapSelection.c	PauseInventory_BeginItemSwapSelection	contrived	natural	2	
+src/ui/pause/inventory/PauseInventory_BeginItemUseSelection.c	PauseInventory_BeginItemUseSelection	contrived	natural	2	
+src/ui/pause/display/SceneHud_TickEquipmentFeedback.c	SceneHud_TickEquipmentFeedback	natural	natural	0	
+src/ui/pause/display/MotionSequence_ResolveAlternateSelection.c	MotionSequence_ResolveAlternateSelection	natural	natural	0	
+src/ui/pause/display/SceneHud_BeginEquipmentSelection.c	SceneHud_BeginEquipmentSelection	natural	natural	0	
+src/ui/pause/inventory/MotionSequence_BeginResetPrompt.c	MotionSequence_BeginResetPrompt	natural	natural	0	
+src/ui/pause/inventory/PauseInventory_GetItemCursorPosition.c	PauseInventory_GetItemCursorPosition	minor	minor	2	zero local in the position helper keeps the branch tails from cross-jumping
+src/ui/pause/display/SceneHud_TickEquipmentSwap.c	SceneHud_TickEquipmentSwap	contrived	natural	3	
+src/ui/pause/display/SceneHud_InitEquipmentTransfer.c	SceneHud_InitEquipmentTransfer	contrived	natural	1	
+src/ui/pause/display/SceneHud_TickEquipmentToggle.c	SceneHud_TickEquipmentToggle	contrived	natural	4	
+src/ui/pause/inventory/PauseInventory_InitEquipmentSelectionPage.c	PauseInventory_InitEquipmentSelectionPage	contrived	minor	3	block computing the prompt flag: a comparison or ternary argument compiles differently
+src/ui/pause/inventory/SceneHud_ShowEquipmentDetails.c	SceneHud_ShowEquipmentDetails	contrived	natural	1	
+src/ui/pause/inventory/SceneHud_LayoutEquipmentGrid.c	SceneHud_LayoutEquipmentGrid	contrived	minor	8	the fourth action panel widget is still addressed by offset (it overlaps the field after the three-element array)
+src/ui/pause/inventory/PauseInventory_InitItemCursors.c	PauseInventory_InitItemCursors	contrived	natural	2	
+src/ui/pause/inventory/SceneHud_RefreshEquipmentIcons.c	SceneHud_RefreshEquipmentIcons	contrived	contrived	24	widget offset and flag base induction variables and the mask-taking clear helper: indexed forms change the loop's register set
+src/ui/pause/inventory/PauseInventory_InitializeActionCells.c	PauseInventory_InitializeActionCells	contrived	contrived	28	mask local, per-slot pointers and manual second loop: plain indexed loops either fold the or into a store or change the loop strength reduction
+src/ui/pause/display/scene_hud_animation.c	SceneHud_UpdateSecondaryActionSelection	contrived	minor	5	input accessor inline for the fruit branch keeps its pointer in a saved register; block computing the prompt flag
+src/ui/pause/display/scene_hud_animation.c	SceneHud_FinishActionTransfer	contrived	natural	4	
+src/ui/pause/display/scene_hud_animation.c	MotionSequence_ConfirmReset	natural	natural	0	
+src/ui/pause/display/scene_hud_animation.c	SceneHud_UpdateActionGridInput	contrived	minor	10	group flag and prompt blocks: comparison expressions compile to a different sequence
+src/ui/pause/display/scene_hud_animation.c	SceneHud_UpdateActionChoice	contrived	minor	4	block computing the prompt flag: a comparison argument compiles differently
+src/ui/pause/display/scene_hud_animation.c	SceneHud_LoadActionMotion	contrived	natural	2	
+src/ui/pause/display/scene_hud_animation.c	SceneHud_UpdateActionTransferSelection	contrived	minor	8	cursor value temp before the swap check; block computing the prompt flag
+src/ui/pause/display/PauseInventory_ReturnToEquipmentSelection.c	PauseInventory_ReturnToEquipmentSelection	contrived	minor	3	pointer local for the action animation flag store; block computing the prompt flag
+src/ui/pause/display/PauseInventory_EnterEquipmentSelection.c	PauseInventory_EnterEquipmentSelection	contrived	natural	2	
+src/ui/pause/display/PauseMenu_LayoutCategoryWidgets.c	PauseMenu_LayoutCategoryWidgets	minor	natural	3	
+src/ui/pause/display/SceneHud_RefreshEquippedActionIcons.c	SceneHud_RefreshEquippedActionIcons	minor	natural	1	
+src/ui/pause/display/SceneHud_ConfigureActionGrid.c	SceneHud_ConfigureActionGrid	minor	minor	0	
+src/ui/pause/display/SceneHud_SetActionCursorPosition.c	SceneHud_SetActionCursorPosition	natural	natural	0	
+src/ui/pause/display/PauseMenu_RefreshFruitAndUnlockIcons.c	PauseMenu_RefreshFruitAndUnlockIcons	minor	minor	0	
+src/ui/pause/display/SceneHud_ShowSelectionDescription.c	SceneHud_ShowSelectionDescription	contrived	natural	1	
+src/ui/pause/display/GameState_ToggleUnlockEquipSlot.c	GameState_ToggleUnlockEquipSlot	contrived	natural	1	
+src/ui/pause/inventory/PauseInventory_UpdateConsumableDiscardAnimation.c	PauseInventory_UpdateConsumableDiscardAnimation	contrived	natural	1	
+src/ui/pause/inventory/PauseInventory_UpdateConsumableSortConfirmation.c	PauseInventory_UpdateConsumableSortConfirmation	contrived	natural	1	
+src/ui/pause/inventory/PauseInventory_UpdateConsumableSwapAnimation.c	PauseInventory_UpdateConsumableSwapAnimation	contrived	natural	1	
+src/ui/pause/inventory/PauseInventory_UpdateConsumableActions.c	PauseInventory_UpdateConsumableActions	contrived	natural	1	
+src/ui/pause/inventory/PauseInventory_UpdateDiscardBounce.c	PauseInventory_UpdateDiscardBounce	natural	natural	0	
+src/ui/pause/inventory/MotionSequence_ResolveSelection.c	MotionSequence_ResolveSelection	natural	natural	0	
+src/ui/pause/inventory/SceneHud_TickStatTransfer.c	SceneHud_TickStatTransfer	natural	natural	0	
+src/ui/pause/inventory/SceneHud_UpdateActionSwapSelection.c	SceneHud_UpdateActionSwapSelection	contrived	natural	2	
+src/ui/pause/inventory/SceneHud_PrepareActionTransferToSlot.c	SceneHud_PrepareActionTransferToSlot	contrived	natural	2	
+src/ui/pause/inventory/SceneHud_PrepareActionTransfer.c	SceneHud_PrepareActionTransfer	contrived	natural	2	
+src/ui/pause/inventory/PauseInventory_UpdateConsumableOptionSelection.c	PauseInventory_UpdateConsumableOptionSelection	contrived	minor	3	one local: the confirm test masks a register loaded with 1
+src/ui/pause/inventory/SceneHud_UpdateStatComparison.c	SceneHud_UpdateStatComparison	contrived	contrived	8	pointer countdown clear, none and slot locals: indexed clears and literal -1 change the register set
+src/ui/pause/display/SolarFruit_ToggleEquipSlot.c	SolarFruit_ToggleEquipSlot	contrived	natural	1	
+src/ui/pause/inventory/PauseInventory_ReturnToConsumableActions.c	PauseInventory_ReturnToConsumableActions	contrived	natural	1	
+src/ui/pause/inventory/PauseInventory_BeginConsumableDiscardSelection.c	PauseInventory_BeginConsumableDiscardSelection	contrived	natural	1	
+src/ui/pause/inventory/PauseInventory_BeginConsumableSwapSelection.c	PauseInventory_BeginConsumableSwapSelection	contrived	natural	1	
+src/ui/pause/inventory/PauseInventory_BeginConsumableSortConfirmation.c	PauseInventory_BeginConsumableSortConfirmation	contrived	natural	1	
+src/ui/pause/inventory/PauseInventory_InitConsumableCursors.c	PauseInventory_InitConsumableCursors	contrived	natural	1	
+src/ui/pause/inventory/SceneHud_LayoutAlternateActionGrid.c	SceneHud_LayoutAlternateActionGrid	contrived	minor	1	position built through a block with u16 locals; the fourth action panel widget is addressed by offset
+src/ui/pause/inventory/PauseInventory_RefreshConsumableDescription.c	PauseInventory_RefreshConsumableDescription	contrived	natural	3	
+src/ui/pause/inventory/PauseInventory_AccumulateConsumableEffects.c	PauseInventory_AccumulateConsumableEffects	minor	natural	1	
+src/ui/pause/inventory/SceneHud_OpenStatComparison.c	SceneHud_OpenStatComparison	contrived	contrived	4	pointer countdown clear with a zero local: indexed clears change the register set
+src/ui/pause/inventory/PauseInventory_RefreshConsumableIcons.c	PauseInventory_RefreshConsumableIcons	contrived	minor	11	manual do/while with the slot counter, extra zeroing of i, and a byte-offset read of the party array
+src/ui/pause/inventory/PauseInventory_GetConsumableCursorPosition.c	PauseInventory_GetConsumableCursorPosition	minor	minor	0	zero local in the position helper keeps the branch tails from cross-jumping (as in the item version)
+src/ui/pause/inventory/SceneInput_BuildActionGrid.c	SceneInput_BuildActionGrid	contrived	contrived	0	same shape as PauseInventory_InitializeActionCells: mask local and per-slot pointers
+src/ui/pause/inventory/SceneHud_DrawComparisonBars.c	SceneHud_DrawComparisonBars	contrived	contrived	5	local panel views, a show helper taking the mask by pointer, and a computed panel base: plain flag clears reorder the three address computations
+src/ui/pause/inventory/PauseMenu_ResetItemCursor.c	PauseMenu_ResetItemCursor	contrived	natural	2	
+src/ui/pause/display/PauseMenu_OnSwapSelectionUpdate.c	PauseMenu_OnSwapSelectionUpdate	contrived	natural	2	
+src/ui/pause/display/PauseMenu_OnItemUseSelectionUpdate.c	PauseMenu_OnItemUseSelectionUpdate	contrived	natural	2	
+src/ui/pause/display/PauseMenu_OnItemSelectionTransitionUpdate.c	PauseMenu_OnItemSelectionTransitionUpdate	contrived	natural	2	
+src/ui/pause/display/PauseMenu_OnItemUseConfirmationUpdate.c	PauseMenu_OnItemUseConfirmationUpdate	contrived	natural	2	
+src/ui/pause/display/PauseMenu_OnSortConfirmationUpdate.c	PauseMenu_OnSortConfirmationUpdate	contrived	natural	2	
+src/ui/pause/inventory/PauseInventory_InitEquipmentPage.c	PauseInventory_InitEquipmentPage	contrived	natural	2	
+src/ui/pause/display/SceneHud_UpdateActionFeedback.c	SceneHud_UpdateActionFeedback	natural	natural	0	
+src/ui/pause/display/SceneHud_InitializeActionInput.c	SceneHud_InitializeActionInput	contrived	natural	1	
+src/ui/pause/display/SceneHud_LayoutActionGrid.c	SceneHud_LayoutActionGrid	contrived	minor	4	position built through blocks; the fourth action panel widget is addressed by offset
+src/ui/pause/display/SceneHud_FinishActionSlide.c	SceneHud_FinishActionSlide	contrived	minor	5	cursor address built through a long long offset for the slot swap call: a direct argument loads it differently
+src/ui/pause/display/SceneHud_ResolveActionConfirmation.c	SceneHud_ResolveActionConfirmation	minor	natural	2	
+src/ui/pause/display/SceneHud_UpdateActionSelection.c	SceneHud_UpdateActionSelection	minor	natural	2	
+src/ui/pause/display/SceneHud_UpdateActionSwap.c	SceneHud_UpdateActionSwap	contrived	minor	6	
+src/ui/pause/display/SceneHud_UpdateActionSwap.c	SceneHud_UpdateActionSwap	minor	natural	3	
+src/ui/pause/display/MotionSequence_AdvanceAfterDelay.c	MotionSequence_AdvanceAfterDelay	natural	natural	0	
+src/ui/pause/display/SceneMenuPanel_AdvanceAfterMotion.c	SceneMenuPanel_AdvanceAfterMotion	natural	natural	0	
+src/ui/pause/display/SceneHud_RefillActionStatB.c	SceneHud_RefillActionStatB	natural	natural	0	
+src/ui/pause/display/PauseMenu_BeginTypeFourteenItemUse.c	PauseMenu_BeginTypeFourteenItemUse	contrived	natural	2	
+src/ui/pause/display/PauseMenu_BeginTypeThirteenItemUse.c	PauseMenu_BeginTypeThirteenItemUse	contrived	natural	2	
+src/ui/pause/display/SceneHud_FinishStatBRefill.c	SceneHud_FinishStatBRefill	minor	natural	2	
+src/ui/pause/display/SceneHud_ShowActionResultText.c	SceneHud_ShowActionResultText	minor	natural	2	frame holds the incremented timer: testing the field twice reloads it
+src/ui/pause/display/SceneHud_UpdateTimedMessage.c	SceneHud_UpdateTimedMessage	minor	natural	2	
+src/ui/pause/display/SceneHud_DispatchSelectedAction.c	SceneHud_DispatchSelectedAction	minor	minor	2	case 7 jumps into the shared item-apply tail; removing the goto needs a new helper or a copied block
+src/ui/pause/display/PauseMenu_UpdateItemActions.c	PauseMenu_UpdateItemActions	contrived	natural	1	
+src/ui/pause/menu_transition/MenuTransition_UpdateWidgetFlicker.c	MenuTransition_UpdateWidgetFlicker	contrived	natural	1	
+src/ui/pause/menu_transition/MenuTransition_AnimateMetersToTarget.c	MenuTransition_AnimateMetersToTarget	contrived	natural	1	
+src/ui/pause/menu_transition/SceneMenuPanel_FinishResultMotion.c	SceneMenuPanel_FinishResultMotion	natural	natural	0	
+src/ui/pause/menu_transition/SceneMenuPanel_ShowTimedResult.c	SceneMenuPanel_ShowTimedResult	natural	natural	0	
+src/ui/pause/menu_transition/MenuTransition_FinishSelectionMessage.c	MenuTransition_FinishSelectionMessage	contrived	natural	1	
+src/ui/pause/menu_transition/MenuTransition_UpdateSelectionFade.c	MenuTransition_UpdateSelectionFade	contrived	natural	1	
+src/ui/pause/menu_transition/MenuTransition_UpdateSelectionMessage.c	MenuTransition_UpdateSelectionMessage	contrived	natural	1	
+src/ui/pause/menu_transition/PauseMenu_OnCharacterSelectionUpdate.c	PauseMenu_OnCharacterSelectionUpdate	minor	natural	1	
+src/ui/pause/menu_transition/PauseMenu_BeginCharacterItemUse.c	PauseMenu_BeginCharacterItemUse	minor	natural	1	
+src/ui/pause/display/PauseDisplay_BeginRandomTransition.c	PauseDisplay_BeginRandomTransition	contrived	natural	8	
+src/ui/pause/display/SceneHud_AnimateActionResult.c	SceneHud_AnimateActionResult	contrived	natural	4	
+src/ui/pause/display/SceneHud_TickActionResult.c	SceneHud_TickActionResult	natural	natural	0	
+src/ui/pause/menu_transition/PauseMenu_BeginVitalRatioExchange.c	PauseMenu_BeginVitalRatioExchange	contrived	natural	1	
+src/ui/pause/menu_transition/SceneMenuPanel_FinishMotionDelay.c	SceneMenuPanel_FinishMotionDelay	natural	natural	0	
+src/ui/pause/menu_transition/MenuTransition_UpdateTimedMessage.c	MenuTransition_UpdateTimedMessage	contrived	natural	1	
+src/ui/pause/menu_transition/PauseMenu_OnItemUseDelayUpdate.c	PauseMenu_OnItemUseDelayUpdate	minor	natural	1	
+src/ui/pause/menu_transition/MenuTransition_BeginSelectedWidget.c	MenuTransition_BeginSelectedWidget	contrived	natural	1	
+src/ui/pause/inventory_grid.c	InventoryGrid_FinishNumberPhase	minor	natural	1	
+src/ui/pause/inventory_grid.c	InventoryGrid_BeginIconTransfer	contrived	natural	1	
+src/ui/pause/inventory_grid.c	InventoryGrid_ShowNumber	contrived	minor	10	digit and sprite pointers advance at the end of the loop body: indexed forms reorder the strength-reduced induction variables
+src/ui/pause/inventory_grid.c	InventoryGrid_BeginNumberPhaseAlternate	natural	natural	0	
+src/ui/pause/inventory_grid.c	InventoryGrid_BeginNumberPhase	natural	natural	0	
+src/ui/pause/inventory_grid.c	InventoryGrid_UpdateNumberPhase	natural	natural	0	
+src/ui/pause/display/scene_hud.c	SceneHud_FinishRandomActionReturn	minor	natural	1	
+src/ui/pause/display/scene_hud.c	SceneHud_BeginRandomActionReturn	contrived	natural	1	
+src/ui/pause/display/scene_hud.c	SceneHud_BeginSelectedActionTransfer	contrived	natural	1	
+src/ui/pause/display/scene_hud.c	SceneHud_ReturnToActionGrid	minor	natural	1	
+src/ui/pause/display/scene_hud.c	SceneHud_BeginActionIconMotion	contrived	natural	1	
+src/ui/pause/display/scene_hud.c	SceneHud_RefreshActionIcons	contrived	contrived	11	category, base, flags and widget cursors plus a final owner = NULL: each one removed changes the strength-reduced registers
+src/ui/pause/display/scene_hud.c	SceneHud_GetActionIconPosition	natural	natural	0	
+src/ui/pause/display/scene_hud.c	PauseMenu_CanUseSelectedItem	natural	natural	0	
+src/ui/pause/display/scene_hud.c	SceneHud_ShowActionPreview	natural	natural	0	
+src/ui/pause/display/scene_hud.c	PauseDisplay_GetItemConditionFrame	natural	natural	0	
+src/ui/pause/menu/pause_menu_actions.c	PauseMenu_SwapItemSlots	natural	natural	0	
+src/ui/pause/menu/pause_menu_actions.c	PauseMenu_ClearItemSlot	natural	natural	0	
+src/ui/pause/menu/pause_menu_actions.c	PauseMenu_ClearItemSlotValues	natural	natural	0	
+src/ui/pause/menu/pause_menu_actions.c	PauseMenu_RequestSecondaryEffectMode	natural	natural	0	
+src/ui/pause/menu/pause_menu_actions.c	PlayerStatusPanel_RestoreStats	natural	natural	0	
+src/ui/pause/menu/pause_menu_actions.c	PauseMenu_RequestRecoveryRefresh	natural	natural	0	
+src/ui/pause/menu/pause_menu_actions.c	PauseMenu_RequestEffectMode	natural	natural	0	
+src/ui/pause/menu/pause_menu_actions.c	PauseMenu_ApplyCharacterSelection	minor	minor	0	
+src/ui/pause/menu/pause_menu_actions.c	PauseMenu_ApplyItemSlot	contrived	minor	8	identical if/else arms around the last clear: a single call drops the (item - 10) range test the ROM keeps
+src/ui/pause/menu/pause_menu_actions.c	PauseMenu_ClearEquippedItemState	minor	natural	6	
+src/ui/pause/menu/pause_menu_actions.c	SceneHud_CanApplySelectedAction	minor	minor	6	goto success shares the true return between cases
+src/ui/pause/map/GameState_GetWorldMapFlag.c	GameState_GetWorldMapFlag	minor	natural	1	
+src/ui/pause/map/GameState_SetWorldMapFlagFromScript.c	GameState_SetWorldMapFlagFromScript	minor	natural	2	
+src/ui/pause/map/MapScreen_InitAreaView.c	MapScreen_InitAreaView	contrived	minor	3	unnamed map and background fields keep a cast
+src/ui/pause/map/MapMenu_DrawLocationIcons.c	MapMenu_DrawLocationIcons	minor	minor	12	i = 0 initializer and an integer-address table lookup: indexing the table loads its address before the shift
+src/ui/pause/map/MapMenu_ResetMarkers.c	MapMenu_ResetMarkers	natural	natural	0	
+src/ui/pause/map/MapMenu_RefreshMarkers.c	MapMenu_RefreshMarkers	natural	natural	0	
+src/ui/pause/map/MapScreen_GetPositionMarkerKeyframe.c	MapScreen_GetPositionMarkerKeyframe	natural	natural	0	
+src/ui/pause/map/MapMenu_PositionMarkers.c	MapMenu_PositionMarkers	natural	natural	0	
+src/ui/pause/map/MapMenu_UpdateInput.c	MapMenu_UpdateInput	natural	natural	0	
+src/ui/pause/map/MapMenu_SelectDirection.c	MapMenu_SelectDirection	natural	natural	0	
+src/ui/pause/map/MapScreen_RefreshAreaDisplay.c	MapScreen_RefreshAreaDisplay	natural	natural	0	
+src/ui/pause/map/MapScreen_ClearMapLayer.c	MapScreen_ClearMapLayer	natural	natural	0	
+src/ui/pause/map/MapMenu_InitializeDisplay.c	MapMenu_InitializeDisplay	minor	minor	2	zero stays: Bg_SetupLayers takes its address
+src/ui/pause/map/MapScreen_StepDirectionalIndicators.c	MapScreen_StepDirectionalIndicators	contrived	natural	1	
+src/ui/pause/map/MapMenu_ClampScrollAndUpdateArrows.c	MapMenu_ClampScrollAndUpdateArrows	natural	natural	0	
+src/ui/pause/map/MapMenu_RefreshNavigationArrows.c	MapMenu_RefreshNavigationArrows	natural	natural	0	

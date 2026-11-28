@@ -5,59 +5,48 @@ struct WirelessLinkIndicator *WirelessLinkIndicator_Get(void)
     return gWirelessLinkIndicator;
 }
 
-void WirelessLinkIndicator_SelectStrengthFrame(struct WirelessLinkIndicator *input, s32 strength)
+void WirelessLinkIndicator_SelectStrengthFrame(struct WirelessLinkIndicator *indicator,
+                                               s32 strength)
 {
-    struct WirelessLinkIndicator *indicator = input;
-    u32 tick;
     u32 frame;
     if (strength > 228) {
-        u32 elapsed = indicator->animationTick;
-        s32 phase = 31;
-        phase &= elapsed;
-        frame = 34;
-        tick = elapsed;
-        if (phase > 7) {
+        s32 phase = indicator->animationTick & 31;
+        if (phase <= 7) {
+            frame = 34;
+        } else if (phase <= 15) {
             frame = 35;
-            if (phase > 15) {
-                frame = 37;
-                if (phase <= 23)
-                    frame = 36;
-            }
+        } else if (phase <= 23) {
+            frame = 36;
+        } else {
+            frame = 37;
         }
     } else if (strength > 126) {
-        u32 elapsed = indicator->animationTick;
-        s32 phase = 31;
-        phase &= elapsed;
-        frame = 34;
-        tick = elapsed;
-        if (phase > 9) {
+        s32 phase = indicator->animationTick & 31;
+        if (phase <= 9) {
+            frame = 34;
+        } else if (phase <= 19) {
+            frame = 35;
+        } else {
             frame = 36;
-            if (phase <= 19)
-                frame = 35;
         }
     } else if (strength > 24) {
-        u32 elapsed = indicator->animationTick;
-        s32 phase = 31;
-        phase &= elapsed;
-        frame = 33;
-        tick = elapsed;
-        if (phase > 9) {
+        s32 phase = indicator->animationTick & 31;
+        if (phase <= 9) {
+            frame = 33;
+        } else if (phase <= 19) {
+            frame = 34;
+        } else {
             frame = 35;
-            if (phase <= 19)
-                frame = 34;
         }
     } else {
-        s32 phase;
-        tick = indicator->animationTick;
-        phase = tick & 31;
-        frame = 33;
-        if (phase <= 15)
+        s32 phase = indicator->animationTick & 31;
+        if (phase <= 15) {
             frame = 34;
+        } else {
+            frame = 33;
+        }
     }
-    {
-        u32 nextTick = tick + 1;
-        indicator->animationTick = nextTick;
-    }
+    indicator->animationTick++;
     if (frame != indicator->selectedFrame) {
         indicator->selectedFrame = frame;
         Anim_LoadKeyframe(&indicator->animation, &indicator->resource, frame, 0);
@@ -126,19 +115,15 @@ s32 AnimSprite_InitLinked(void *, void *, u32, u32, u32, u32, u32, void *);
 s32 WirelessLinkIndicator_Initialize(struct WirelessLinkIndicator *indicator)
 {
     const struct ProjectedDisplayResource *resource;
-    struct ProjectedDisplayResource *relocated;
-    s32 result;
     gWirelessLinkIndicator = indicator;
     resource = ScriptProc_Start(0xCB05, 0x7C8B);
-    if (resource) {
-        indicator->resource = *resource;
-        relocated = &indicator->resource;
-        ResourceHeader_Relocate(relocated, (void *)resource);
-        AnimSprite_InitLinked(&indicator->animation, relocated, 34, 17, 0, 0, 60, NULL);
-        result = 0;
-    } else
-        result = -1;
-    return result;
+    if (!resource) {
+        return -1;
+    }
+    indicator->resource = *resource;
+    ResourceHeader_Relocate(&indicator->resource, (void *)resource);
+    AnimSprite_InitLinked(&indicator->animation, &indicator->resource, 34, 17, 0, 0, 60, NULL);
+    return 0;
 }
 
 struct WirelessLinkIndicator *WirelessLinkIndicator_Create(void)

@@ -1,22 +1,10 @@
 #include "objects/pile_driver/pile_driver_rig.h"
 void PileDriverRig_HideSprites(struct PileDriverRig *rig)
 {
-    struct SceneRigSprite *sprite;
     s32 i;
-    u32 mask;
     rig->main.flags |= 1;
-    mask = 1;
-    sprite = rig->primary;
-    i = 7;
-    do {
-        sprite->flags |= mask;
-        sprite++;
-    } while (--i >= 0);
-    mask = 1;
-    sprite = rig->secondary;
-    i = 5;
-    do {
-        sprite->flags |= mask;
-        sprite++;
-    } while (--i >= 0);
+    for (i = 0; i < 8; i++)
+        rig->primary[i].flags |= 1;
+    for (i = 0; i < 6; i++)
+        rig->secondary[i].flags |= 1;
 }

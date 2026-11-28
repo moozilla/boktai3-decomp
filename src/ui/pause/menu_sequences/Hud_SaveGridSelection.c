@@ -1,7 +1,9 @@
 #include "global.h"
-void Hud_SaveGridSelection(u8 *p)
+#include "ui/widgets/scene_input_navigation.h"
+
+void Hud_SaveGridSelection(struct SceneInputGridView *grid)
 {
-    p[4] = p[1];
-    p[5] = p[2];
-    p[6] = p[3];
+    grid->savedX = grid->cursorX;
+    grid->savedY = grid->cursorY;
+    grid->savedSelection = grid->selection;
 }

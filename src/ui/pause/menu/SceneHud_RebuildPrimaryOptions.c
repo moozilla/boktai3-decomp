@@ -13,17 +13,11 @@ void SceneHud_RebuildPrimaryOptions(struct SceneHudState *p)
 
     p->primarySelection = -1;
     if (p->actionOwner->actionMode != 6) {
-        struct GameState *state;
-        s16 *slots;
-        s16 **output = &p->primarySelectionOutput;
-        state = gGameState;
-        slots = state->slots88;
-        *output = &state->selected;
+        p->primarySelectionOutput = &gGameState->selected;
         for (i = 0; i < 4; i++) {
-            if (slots[i] >= 0) {
-                option = &p->primaryOptions[count];
-                option->value = i;
-                option->icon = slots[i];
+            if (gGameState->slots88[i] >= 0) {
+                p->primaryOptions[count].value = i;
+                p->primaryOptions[count].icon = gGameState->slots88[i];
                 if (i == *p->primarySelectionOutput)
                     p->primarySelection = count;
                 count++;
@@ -31,8 +25,7 @@ void SceneHud_RebuildPrimaryOptions(struct SceneHudState *p)
         }
     } else {
         p->primarySelectionOutput = &gGameState->abilityVariant;
-        i = 0;
-        for (; i < 2; i++) {
+        for (i = 0; i < 2; i++) {
             option = &p->primaryOptions[count];
             option->value = i;
             if (i == 0)
@@ -46,15 +39,14 @@ void SceneHud_RebuildPrimaryOptions(struct SceneHudState *p)
     }
     p->primaryVisible = count;
     for (; count < 4; count++) {
-        option = &p->primaryOptions[count];
-        option->value |= 0xFFu;
-        option->icon |= 0xFFu;
+        p->primaryOptions[count].value = -1;
+        p->primaryOptions[count].icon = -1;
     }
     for (i = 3; i >= 0; i--) {
         DEBUG_PRINT();
     }
     if ((gEngineFlags & 0x1000) && p->primarySelection < 0) {
-        *p->primarySelectionOutput = (s8)p->primaryOptions[0].value;
+        *p->primarySelectionOutput = p->primaryOptions[0].value;
         p->primarySelection = 0;
     }
     if (p->primaryVisible && p->primarySelection < 0) {
@@ -63,7 +55,7 @@ void SceneHud_RebuildPrimaryOptions(struct SceneHudState *p)
             if (*(gGameState->slots88 + slot) >= 0) {
                 *p->primarySelectionOutput = (*p->primarySelectionOutput + i) & 3;
                 for (j = 0; j < 4; j++) {
-                    if ((s8)p->primaryOptions[j].value == *p->primarySelectionOutput)
+                    if (p->primaryOptions[j].value == *p->primarySelectionOutput)
                         p->primarySelection = j;
                 }
                 break;

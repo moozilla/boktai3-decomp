@@ -95,19 +95,15 @@ static inline void SetFlags(struct ChaseActor *p, u32 mask)
 void Dog_UpdateTargetGate(struct ChaseActor *p)
 {
     struct Dog *context = p->base.context;
-    u8 active;
     u32 v;
-    u16 *f;
     context->actionTimer = context->actionDelay;
-    active = SceneActorChase_TrackingFlags(&p->base.tracking, 8);
-    if (active) {
+    if (SceneActorChase_TrackingFlags(&p->base.tracking, 8)) {
         SceneActorChase_GroupSetFlags(&p->group, 4);
         v = 0x80;
-        f = &p->base.motionFlags;
-        v |= *f;
-        *f = v;
+        v |= p->base.motionFlags;
+        p->base.motionFlags = v;
         p->group.common.gate.counter = p->group.common.gate.duration;
-        if (SceneActorTurn_Flags(f, 0x100) || !Dog_IsActionTimerExpired(p)) {
+        if (SceneActorTurn_Flags(&p->base.motionFlags, 0x100) || !Dog_IsActionTimerExpired(p)) {
             if (!ContextBlocked(context))
                 Dog_SelectRetreatOrChase(p);
             return;
@@ -141,16 +137,14 @@ void Dog_RestoreRoute(struct ChaseActor *actor)
         actor->base.field2C2 = 0x20;
         SceneActorDelay_Prepare((void *)&actor->group.saved, group->common.gate.control, 0xC, 0x14);
         if (*flags & chasing) {
-            u16 *time = &group->common.gate.counter;
-            *time += 0x12C;
-            if (*time > actor->group.common.gate.duration)
-                *time = actor->group.common.gate.duration;
+            group->common.gate.counter += 0x12C;
+            if (group->common.gate.counter > actor->group.common.gate.duration)
+                group->common.gate.counter = actor->group.common.gate.duration;
         }
         {
             u16 *field = (u16 *)&group->common.gate.flags;
             u32 mask = 4;
-            u32 value = *field;
-            mask |= value;
+            mask |= *field;
             *field = mask;
         }
     } else {
@@ -159,7 +153,7 @@ void Dog_RestoreRoute(struct ChaseActor *actor)
         SceneActorDelay_Prepare((void *)&actor->group.saved, actor->base.onAlternateEntry, 7, 0x3C);
     }
     Chase_SnapToRoute(group->destination, (u8 *)&group->homeRoute);
-    (group->destination)->pad = 0;
+    group->destination->pad = 0;
     if (!Chase_TryRoute(actor, group->route, &actor->base.body.position,
                         &actor->base.tracking.target->position))
         Callback_InvokeActor(actor, group->fallback);
@@ -194,18 +188,14 @@ void Dog_SelectTargetAction(struct ChaseActor *actor)
     if (actor->base.tracking.distance < actor->base.tracking.range) {
         struct ContactPosition delta;
         s32 angle;
-        {
-            struct ContactPosition *out = &delta;
-            struct ContactPosition *from = &actor->base.body.position;
-            struct ContactPosition *to =
-                &((struct ChaseTarget *)actor->base.tracking.target)->position;
-            SceneActorTerrain_Subtract(out, to, from);
-        }
+        struct ContactPosition *out = &delta;
+        struct ContactPosition *from = &actor->base.body.position;
+        struct ContactPosition *to = &((struct ChaseTarget *)actor->base.tracking.target)->position;
+        SceneActorTerrain_Subtract(out, to, from);
         angle =
             RotationPhase_HeadingDistance(Math_Atan2(delta.x, delta.z), actor->base.body.direction);
         if (angle <= 23) {
-            u32 mode = actor->base.paletteOffset;
-            if (mode == 0 || mode == 2) {
+            if (actor->base.paletteOffset == 0 || actor->base.paletteOffset == 2) {
                 if (actor->base.tracking.distance < context->nearRangeSquared &&
                     !context->nearTimer) {
                     Response(actor, nav, 0, 0x75);
@@ -269,7 +259,6 @@ static inline void SetTurn(struct ChaseActor *a, u32 value)
 u8 Dog_RequestHeadingTurn(struct ChaseActor *a, s32 heading)
 {
     s32 difference = heading - a->base.body.direction;
-    u16 motion;
     if (difference > 128)
         difference -= 256;
     else if (difference < -128)
@@ -277,8 +266,7 @@ u8 Dog_RequestHeadingTurn(struct ChaseActor *a, s32 heading)
     if (Absolute(difference) < a->base.tracking.fieldEA || a->base.controlKind == 2)
         return 0;
     Chase_SetCtl(a, SceneActorControl_OnIdle, 0x10);
-    motion = Motion(a, 0x80);
-    if (motion)
+    if (Motion(a, 0x80))
         Chase_SetBehavior(a, 13);
     else
         Chase_SetBehavior(a, 6);
@@ -365,7 +353,7 @@ u16 Dog_UpdateItemDrop(struct ChaseActor *actor)
     if (sequence->elapsed == 0) {
         alternate = SceneActorChase_QueryMotionFlags(actor, 0x80) != 0;
         MonsterInit_SetStatusFlags(actor, 0x10000);
-        palette = ReadPaletteOffset(&actor->base.paletteOffset);
+        palette = actor->base.paletteOffset;
         paletteOffset = &actor->base.paletteOffset;
         if (palette == 3 || palette == 1) {
             if (sequence->index == 7 || sequence->index == 5 || sequence->index == 1) {
@@ -497,14 +485,12 @@ void Dog_UpdateCollisionBounds(struct ChaseActor *a)
         return;
     position.position = a->base.body.position;
     heading = Math_ShiftTowardZero((a->base.body.direction + 32) & 255, 6) << 6;
-    {
-        if (TestContext(context, 2, &flags)) {
-            position.packed.x += Math_ShiftTowardZero(gUnk_086149C4[(heading + 64) & 255] << 9, 12);
-            position.packed.z += Math_ShiftTowardZero(gUnk_086149C4[heading & 255] << 9, 12);
-        } else {
-            position.packed.x += Math_ShiftTowardZero(gUnk_086149C4[(heading + 64) & 255] << 7, 12);
-            position.packed.z += Math_ShiftTowardZero(gUnk_086149C4[heading & 255] << 7, 12);
-        }
+    if (TestContext(context, 2, &flags)) {
+        position.packed.x += Math_ShiftTowardZero(gUnk_086149C4[(heading + 64) & 255] << 9, 12);
+        position.packed.z += Math_ShiftTowardZero(gUnk_086149C4[heading & 255] << 9, 12);
+    } else {
+        position.packed.x += Math_ShiftTowardZero(gUnk_086149C4[(heading + 64) & 255] << 7, 12);
+        position.packed.z += Math_ShiftTowardZero(gUnk_086149C4[heading & 255] << 7, 12);
     }
     Collider_SetPosition(&context->collider, &position, 0);
     context->collider.direction = heading;
@@ -589,13 +575,11 @@ static inline void QueueAction(struct ChaseActor *actor)
 void SceneActorControl_TickActionCooldown(struct ChaseActor *actor)
 {
     struct Dog *cooldown = actor->base.context;
-    u32 flags;
     if (SceneActor_ActionsBlocked(actor))
         return;
     {
         u32 mask = 0xE33F;
-        flags = actor->base.motionFlags;
-        if (mask & flags)
+        if (mask & actor->base.motionFlags)
             return;
     }
     if (SceneActorTurn_ActorFlags(actor, 0x10))
@@ -606,14 +590,13 @@ void SceneActorControl_TickActionCooldown(struct ChaseActor *actor)
         cooldown->actionTimer--;
         return;
     }
-    if (flags & 0x80)
+    if (actor->base.motionFlags & 0x80)
         cooldown->actionTimer = cooldown->alternateActionDelay;
     else
         cooldown->actionTimer = cooldown->actionDelay;
     {
         u32 one = 1;
-        u32 *p = &cooldown->flags;
-        *p |= one;
+        cooldown->flags |= one;
     }
     if (HasPending(&actor->base.context)) {
         QueueAction(actor);
@@ -625,12 +608,9 @@ void SceneActorControl_CallContextScript(struct RoomActor *actor)
     s32 values[12];
     struct ScriptUtilityArguments arguments;
     struct Dog *context;
-    {
-        u32 mask = 0x80000;
-        u32 *field = &actor->statusFlags;
-        if (*field & mask)
-            return;
-    }
+    u32 mask = 0x80000;
+    if (actor->statusFlags & mask)
+        return;
     context = actor->context;
     if (!actor->script1F4)
         return;
@@ -896,7 +876,6 @@ void Dog_SelectRetreatOrChase(struct ChaseActor *a)
             }
         }
         if (a->base.tracking.distance > context->chaseRangeSquared) {
-            struct ChaseTarget *target;
             if (a->base.controlKind == 0x1A)
                 return;
             if ((*(u32 *)&a->base.state2A8 & 0xFFFFFF) == 0xC0000)
@@ -908,11 +887,8 @@ void Dog_SelectRetreatOrChase(struct ChaseActor *a)
                 SceneActorChase_TrackPlayer(a);
             {
                 void *route = group->route;
-                struct ContactPosition *from = &a->base.body.position;
-                struct ContactPosition *to;
-                target = (void *)a->base.tracking.target;
-                to = &target->position;
-                if (!Chase_TryRoute(a, route, from, to)) {
+                if (!Chase_TryRoute(a, route, &a->base.body.position,
+                                    &a->base.tracking.target->position)) {
                     Callback_InvokeActor(a, group->fallback);
                     return;
                 }
@@ -986,7 +962,6 @@ void Dog_OnItemContact(void *unused, struct ContactCollider *contact, struct Cha
     struct Dog *context;
     u32 palette;
     struct SceneActorEffectsOffset position;
-    struct ContactPosition *actorPosition;
     s32 responseValue, spawned, health;
     if (SceneActorChase_Test(gEngineFlags, 0x4800))
         return;
@@ -1006,7 +981,6 @@ void Dog_OnItemContact(void *unused, struct ContactCollider *contact, struct Cha
         return;
     spawned = FloatingItemEffect_Spawn(0, context->stolenKind, 3, 0, &position,
                                        &actor->base.body.position, 24, actor);
-    actorPosition = &actor->base.body.position;
     if (spawned < 0) {
         SceneActorChase_SetFlagComponent((struct SceneActorChaseFlags16 *)&context->stolenSlot,
                                          0xFFFF);
@@ -1022,13 +996,11 @@ void Dog_OnItemContact(void *unused, struct ContactCollider *contact, struct Cha
             return;
     }
     responseValue = Div((u16)actor->base.defaultHealth * context->itemDamagePercent, 100);
-    {
-        health = actor->base.health;
-        if (health - responseValue <= 0)
-            actor->base.reactionSoundVariant = health;
-        else
-            actor->base.reactionSoundVariant = responseValue;
-    }
+    health = actor->base.health;
+    if (health - responseValue <= 0)
+        actor->base.reactionSoundVariant = health;
+    else
+        actor->base.reactionSoundVariant = responseValue;
     context->stolenSlot = -1;
     actor->base.tracking.target = &((struct SceneActorChasePlayer *)gPlayers[0])->target;
     actor->base.hitOwners = 1;
@@ -1045,7 +1017,7 @@ void Dog_OnItemContact(void *unused, struct ContactCollider *contact, struct Cha
         return;
     {
         struct SceneActorChaseTarget *target = actor->base.tracking.target;
-        s32 dx = target->position.x - actorPosition->x;
+        s32 dx = target->position.x - actor->base.body.position.x;
         s32 dz = target->position.z - actor->base.body.position.z;
         actor->base.tracking.heading = Math_Atan2(dx, dz);
         actor->base.tracking.distance = dx * dx + dz * dz;
@@ -1060,16 +1032,14 @@ void SceneActorAnimation_SpawnTrailAtPosition(void *position, u32 palette)
     struct ContactPackedVector *planar;
     u32 randomOrigin;
     const u16 *earlyTable;
-    u32 mask, sampleOrigin;
+    u32 sampleOrigin;
     s32 heading;
     s32 speed, vertical;
-    struct ContactPackedVector *result;
 
     /* The recovered bank origin cancels when converting a sample address to its table offset. */
     randomOrigin = (u32)&gHeapHead + RESOURCE_REGISTRY_ENTRIES_ADDR;
     earlyTable = (const u16 *)RANDOM_TABLE_ADDR;
-    mask = 255;
-    heading = ParticleRandom_ReadDirectSample(earlyTable) & mask;
+    heading = ParticleRandom_ReadDirectSample(earlyTable) & 255;
     {
         s32 raw = ParticleRandom_ReadDirectSample(earlyTable);
         s32 speedMask = 31;
@@ -1079,7 +1049,7 @@ void SceneActorAnimation_SpawnTrailAtPosition(void *position, u32 palette)
     }
     {
         s32 x, rawX;
-        rawX = gUnk_086149C4[(heading + 64) & mask] * speed;
+        rawX = gUnk_086149C4[(heading + 64) & 255] * speed;
         sampleOrigin = randomOrigin;
         x = Math_ShiftTowardZero(rawX, 12);
         planar->x = x;
@@ -1089,12 +1059,11 @@ void SceneActorAnimation_SpawnTrailAtPosition(void *position, u32 palette)
     vertical = ParticleRandom_ReadRelativeSample(sampleOrigin, (const u16 *)RANDOM_TABLE_ADDR);
     vertical &= 63;
     vertical -= 48;
-    result = &velocity;
-    result->y = vertical;
+    velocity.y = vertical;
     if (palette == 3)
-        DebrisMote_CreateWithOptions(position, result, 60, 3, 3);
+        DebrisMote_CreateWithOptions(position, &velocity, 60, 3, 3);
     else
-        DebrisMote_CreateWithOptions(position, result, 60, 4, 3);
+        DebrisMote_CreateWithOptions(position, &velocity, 60, 4, 3);
 }
 
 void Dog_OnSensorContact(struct ContactCollider *unused, struct ContactCollider *other,
@@ -1115,13 +1084,11 @@ void Dog_OnAttackContact(struct ContactCollider *collider, struct ContactCollide
 {
     union SceneActorRegistryPackedPosition position;
     struct ContactPosition delta;
-    s32 direction;
     struct ChaseActor *facingActor = actor;
     if (ActorStatus_IsDown(actor))
         return;
     position.position = *(struct ContactPosition *)&collider->x;
-    direction = ((facingActor->base.body.direction + 0x20) & 0xFF) >> 6;
-    switch (direction) {
+    switch ((((facingActor->base.body.direction + 0x20) & 0xFF) >> 6)) {
         case 0:
             position.packed.x -= 0x100;
             break;
@@ -1294,17 +1261,15 @@ void Dog_UpdateDefeatDelay(struct ChaseActor *actor, s32 frame)
     u32 mask;
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
         u32 test;
-        u16 *flags;
         u32 value;
         SceneActorAnimation_SelectDirectionalEntry((u8 *)actor, 6);
         test = 2;
-        flags = &actor->base.motionFlags;
-        value = *flags;
+        value = actor->base.motionFlags;
         test &= value;
         if (test == 0) {
             test = 1;
             test |= value;
-            *flags = test;
+            actor->base.motionFlags = test;
         }
     }
     if (Mod(frame, 60) == 0)
@@ -1333,23 +1298,19 @@ void Dog_UpdateDefeatFinish(struct ChaseActor *actor, s32 frame)
 void Dog_UpdateArrivalAnimation(struct ChaseActor *a)
 {
     u16 saved;
-    u16 *flags;
-    u16 *originalScale;
     if (SceneActorReaction_TakePrepared(a)) {
         SceneActorAnimation_SelectDirectionalEntry(a, 11);
         a->base.restart = 0;
     }
-    originalScale = &a->base.field2C2;
-    saved = *originalScale;
+    saved = a->base.field2C2;
     {
         u32 mask = 0x80;
-        flags = &a->base.motionFlags;
-        if (SceneActorTurn_Flags(flags, mask)) {
-            *originalScale = Div(0x40, 3);
+        if (SceneActorTurn_Flags(&a->base.motionFlags, mask)) {
+            a->base.field2C2 = Div(0x40, 3);
         }
     }
 
-    SceneActorTurn_ApplyDuration(a, flags);
+    SceneActorTurn_ApplyDuration(a, &a->base.motionFlags);
     a->base.field2C2 = saved;
     if (a->base.restart) {
         a->base.stepDone = 1;
@@ -1361,7 +1322,6 @@ void Dog_UpdateArrivalAnimation(struct ChaseActor *a)
 void Dog_ResumeAfterReaction(struct ChaseActor *a)
 {
     struct SceneActorChaseGroup *group;
-    u16 flags;
     if (SceneActorReaction_TakePrepared(a)) {
         SceneActorAnimation_SelectDirectionalEntry(a, 11);
         a->base.restart = 0;
@@ -1371,8 +1331,7 @@ void Dog_ResumeAfterReaction(struct ChaseActor *a)
     }
     group = &a->group;
     a->base.stepDone = 1;
-    flags = SceneActorChase_QueryMotionFlags(a, 0x80);
-    if (flags) {
+    if (SceneActorChase_QueryMotionFlags(a, 0x80)) {
         SceneActor_SetPositionXZ(&a->base.body,
                                  ((struct ChaseRouteProbe *)group->route)->destination.x,
                                  ((struct ChaseRouteProbe *)group->route)->destination.z);
@@ -1541,10 +1500,8 @@ void Dog_UpdateContactRecovery(struct ChaseActor *actor)
     if (SceneActorReaction_TakePrepared(actor)) {
         u16 *flags;
         u32 mask;
-        {
-            s32 value = Dog_ReadSecondaryX(actor);
-            actor->base.secondaryMotion.x = Dog_QuarterDisplacement(&value);
-        }
+        s32 value = actor->base.secondaryMotion.x;
+        actor->base.secondaryMotion.x = Dog_QuarterDisplacement(&value);
         {
             s32 value = Dog_ReadSecondaryZ(actor);
             actor->base.secondaryMotion.z = Dog_QuarterDisplacement(&value);
@@ -1940,14 +1897,7 @@ void SceneActorControl_BeginHiddenDefeat(struct ChaseActor *actor)
             control->field14 = 0;
             control->timer = 0;
         }
-        {
-            u16 *colliderFlags = &actor->base.colliderA.flags;
-            u32 mask;
-            u32 value = *colliderFlags;
-            mask = 4;
-            mask |= value;
-            *colliderFlags = mask;
-        }
+        actor->base.colliderA.flags |= 4;
     }
     SceneActorTerrain_ClearCollisionTimers((void *)actor);
     SceneActorMovement_UpdateAirborne(actor);
@@ -2103,10 +2053,8 @@ s32 Dog_ChooseReactionBehavior(struct ChaseActor *a)
             return 1;
         SceneActorChase_SetControl(a, SceneActorControl_OnIdle, 16);
         SceneActorChase_SetBehavior(a, 18);
-        {
-            s32 angle = Math_ShiftTowardZero((a->base.tracking.heading + 0xA0) & 255, 5);
-            a->base.nextDirection = (angle + 3) & 7;
-        }
+        a->base.nextDirection =
+            ((Math_ShiftTowardZero((a->base.tracking.heading + 0xA0) & 255, 5)) + 3) & 7;
         {
             s32 direction = a->base.body.direction;
             a->base.body.direction = (((direction + 0xA0) & 255) >> 6) << 6;
@@ -2150,9 +2098,8 @@ void Dog_UpdateScriptedAction(struct ChaseActor *actor)
         SceneActorChase_GroupSetFlags(&actor->group, 4);
         {
             u32 flag = 0x80;
-            u16 *flags = &actor->base.motionFlags;
-            flag |= *flags;
-            *flags = flag;
+            flag |= actor->base.motionFlags;
+            actor->base.motionFlags = flag;
         }
         actor->group.common.gate.counter = actor->group.common.gate.duration;
     }
@@ -2347,10 +2294,9 @@ void Dog_ChasePlayer(struct ChaseActor *actor)
             {
                 u32 chasing = 0x80;
                 if (actor->base.motionFlags & chasing) {
-                    u16 *time = &actor->group.common.gate.counter;
-                    *time += 0x12C;
-                    if (*time > actor->group.common.gate.duration)
-                        *time = actor->group.common.gate.duration;
+                    actor->group.common.gate.counter += 0x12C;
+                    if (actor->group.common.gate.counter > actor->group.common.gate.duration)
+                        actor->group.common.gate.counter = actor->group.common.gate.duration;
                 }
             }
             return;
@@ -2510,17 +2456,14 @@ static inline u8 Dog_Arrive_BeginDelayedRouteRecovery(void *obj)
     SceneActorTerrain_RequestRetreatRoute(obj);
     actor->base.field2C2 = 0x20;
     return 0;
-reroute: {
+reroute:
     SceneActorChase_CellCenter(cell, &target);
     if (SceneActorChase_TryRoute(obj, group->route, &actor->base.body.position, &target))
-        goto success;
-}
+        return 1;
     callback = &group->fallback;
 invoke:
     Callback_InvokeActor(actor, *callback);
     return 0;
-success:
-    return 1;
 }
 
 /* Re-arm the saved controller, then resume the delayed pursuit route. */
@@ -2574,7 +2517,6 @@ void Dog_UpdateProbeApproach(struct ChaseActor *actor)
     struct SceneActorChaseGroup *nav = &actor->group;
     struct Dog *control = actor->base.context;
     s32 speed;
-    u32 event;
 
     if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
         SceneActorChase_SetControl(actor, SceneActorMotion_UpdateTargetTransition, 0x2A);
@@ -2587,8 +2529,7 @@ void Dog_UpdateProbeApproach(struct ChaseActor *actor)
     speed = Callback_InvokeActor(actor, actor->base.animationQuery.opaque);
     actor->base.field2C2 = 0x20;
     SceneActorTurn_ApplyActorDuration(actor);
-    event = NavMesh_ConsumeProbeEvent(nav->route);
-    if (event) {
+    if (NavMesh_ConsumeProbeEvent(nav->route)) {
         if (SceneActorBehavior_RequestDescriptorTurn(actor, nav->route, 0x20, 0x20, speed)) {
             Chase_SetBehavior(actor, 18);
         }
@@ -2618,8 +2559,7 @@ void Dog_UpdateProbeApproach(struct ChaseActor *actor)
 void Dog_UpdateActionPhase(struct ChaseActor *p)
 {
     if (SceneActorControl_TakeFlag(&p->base.field2B1)) {
-        void *control = p->base.onEntry;
-        SceneActorChase_SetControl(p, control, 2);
+        SceneActorChase_SetControl(p, p->base.onEntry, 2);
     }
     if (Dog_IsActionTimerExpired(p)) {
         if ((u8)Callback_InvokeActor(p, p->base.contactQuery.opaque))
@@ -2649,8 +2589,7 @@ static inline void Dog_QueueEntryRecoveryState(struct ChaseActor *actor)
 void Dog_UpdateEntryRecovery(struct ChaseActor *actor)
 {
     if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
-        void *control = actor->base.onEntry;
-        SceneActorChase_SetControl(actor, control, 2);
+        SceneActorChase_SetControl(actor, actor->base.onEntry, 2);
     }
     if (Dog_IsActionTimerExpired(actor)) {
         if ((u8)Callback_InvokeActor(actor, actor->base.contactQuery.opaque))
@@ -2901,8 +2840,8 @@ s32 Dog_Init(void *object)
         MonsterInit_MaskColliderFlags(&actor->base.colliderA, ~0x100);
     if (Script_GetKeywordValue('S', 0) != 0 || !MonsterInit_IsInCurrentRegion(actor))
         SceneActorPlacement_HideActor(actor, 0);
-    SceneActorAnimation_SelectDirectionalEntry(actor, 0);
-    if (MonsterInit_GetDrawableKind(actor) == 0)
+    SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
+    if (actor->base.drawableKind == 0)
         DisplaySequence_Step(actor->base.drawable);
     else {
         struct SceneActorAnimationTileDrawable *drawable = actor->base.drawable;
@@ -2919,9 +2858,8 @@ s32 Dog_Init(void *object)
             context->retreatRangeSquared = 0xFFFF;
             context->chaseRangeSquared = *speed;
         } else {
-            u32 *primary = &context->nearRangeSquared;
-            *primary = 0x40000;
-            speed = primary;
+            context->nearRangeSquared = 0x40000;
+            speed = &context->nearRangeSquared;
             context->farRangeSquared = 0x38400;
             context->retreatRangeSquared = 0xFFFF;
             context->chaseRangeSquared = *speed;
@@ -3088,8 +3026,7 @@ void Dog_UpdateShadowlessApproach(struct ChaseActor *actor)
     }
     if (actor->base.stepDone) {
         u16 *flags;
-        u32 active = Dog_TestApproachFlag(context, 1, &flags);
-        if (active) {
+        if (Dog_TestApproachFlag(context, 1, &flags)) {
             if (context->terrainCell == actor->base.terrainCell) {
                 u32 bit = 1;
 

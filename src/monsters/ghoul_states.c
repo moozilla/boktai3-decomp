@@ -25,7 +25,7 @@ void Ghoul_OnAttackCollision(struct ContactCollider *unused, struct ContactColli
 {
     int mask;
     u32 *flags;
-    if ((SceneActor_ActionsBlocked((void *)actor) == 0) && (contact->contactFlags & 0xF)) {
+    if ((SceneActor_ActionsBlocked(actor) == 0) && (contact->contactFlags & 0xF)) {
         actor->base.counter304 = contact->collisionId;
         flags = &actor->base.statusFlags;
         mask = 0xFEFFFFFF;
@@ -72,32 +72,29 @@ void Ghoul_UpdateAimedDiscThrow(struct ChaseActor *actor)
         if (Ghoul_Abs(delta) < 32) {
             Ghoul_CaptureTarget(actor, context, 1);
         } else {
-            s32 cell = Ghoul_ForwardCell(actor, 1);
-            SceneActorTerrain_GetCenter(cell, &context->discTargets[1]);
+            SceneActorTerrain_GetCenter(Ghoul_ForwardCell(actor, 1), &context->discTargets[1]);
+            switch (delta = Ghoul_QuarterDirection(actor->base.body.direction + 32) & 3) {
+                case 0:
+                    context->discTargets[1].x += 127;
+                    context->discTargets[1].z = actor->base.body.position.z;
+                    break;
+                case 1:
+                    context->discTargets[1].x = actor->base.body.position.x;
+                    context->discTargets[1].z += 127;
+                    break;
+                case 2:
+                    context->discTargets[1].x -= 127;
+                    context->discTargets[1].z = actor->base.body.position.z;
+                    break;
+                case 3:
+                    context->discTargets[1].x = actor->base.body.position.x;
+                    context->discTargets[1].z -= 127;
+                    break;
+            }
             {
-                switch (delta = Ghoul_QuarterDirection(actor->base.body.direction + 32) & 3) {
-                    case 0:
-                        context->discTargets[1].x += 127;
-                        context->discTargets[1].z = actor->base.body.position.z;
-                        break;
-                    case 1:
-                        context->discTargets[1].x = actor->base.body.position.x;
-                        context->discTargets[1].z += 127;
-                        break;
-                    case 2:
-                        context->discTargets[1].x -= 127;
-                        context->discTargets[1].z = actor->base.body.position.z;
-                        break;
-                    case 3:
-                        context->discTargets[1].x = actor->base.body.position.x;
-                        context->discTargets[1].z -= 127;
-                        break;
-                }
-                {
-                    struct ContactPosition *position = &context->discTargets[1];
-                    context->discTargets[1].y =
-                        SceneActorChase_HeightAt(MonsterInit_CellIndex(position), position);
-                }
+                struct ContactPosition *position = &context->discTargets[1];
+                context->discTargets[1].y =
+                    SceneActorChase_HeightAt(MonsterInit_CellIndex(position), position);
             }
         }
         origin = actor->base.body.position;
@@ -245,21 +242,18 @@ void SceneActorAttachment_ReplaceResponseSlot(void *, s32, s32, u32);
 void Ghoul_UpdateDyingState(struct ChaseActor *actor, s32 frame)
 {
     struct SceneActorChaseGroup *group = &actor->group;
-    s32 blockingFlags;
     u32 mask;
     if (SceneActorReaction_TakePrepared(actor)) {
         u32 test;
-        u16 *flags;
         u32 value;
         SceneActorAnimation_SelectDirectionalEntry((void *)actor, 8);
         test = 2;
-        flags = &actor->base.motionFlags;
-        value = *flags;
+        value = actor->base.motionFlags;
         test &= value;
         if (test == 0) {
             test = 1;
             test |= value;
-            *flags = test;
+            actor->base.motionFlags = test;
         }
     }
     if (Mod(frame, 60) == 0) {
@@ -268,8 +262,7 @@ void Ghoul_UpdateDyingState(struct ChaseActor *actor, s32 frame)
     if ((s16)group->field5C6 <= 0) {
         mask = 0x80;
         mask <<= 5;
-        blockingFlags = actor->base.statusFlags & mask;
-        if (blockingFlags == 0) {
+        if ((actor->base.statusFlags & mask) == 0) {
             SceneActorChase_SetControl(actor, Ghoul_UpdateDeathAnimation, 6);
         }
     }

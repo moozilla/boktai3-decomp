@@ -738,3 +738,210 @@ src/ui/widgets/selection_panel/hud_config_menu.c	Hud_SetConfigFirstValueBounds	n
 src/ui/widgets/selection_panel/hud_config_menu.c	Hud_SetConfigSecondValueBounds	natural	natural	0	
 src/ui/widgets/selection_panel/hud_config_menu.c	Hud_SetConfigThirdValueBounds	natural	natural	0	
 src/ui/widgets/selection_panel/hud_config_menu.c	MenuSelection_ProcessOptionInput	contrived	contrived	1	unfinished (usage limit): plain if/else rewrite differs (17 insns); retry
+src/ui/widgets/selection_panel/hud_config_menu.c	MenuSelection_ProcessOptionInput	contrived	natural	34	
+src/ui/widgets/selection_panel/hud_config_menu.c	SelectionPanel_UpdateCursor	contrived	contrived	34	row pointer, bare y block and s8 first = 0x4e: without them the reload registers of the hide branch and the second row read differ
+src/ui/widgets/selection_panel/hud_config_menu.c	SelectionPanel_ConfirmSettings	natural	natural	0	
+src/ui/widgets/selection_panel/hud_config_menu.c	PauseMenu_UpdateConfigChoice	natural	natural	0	
+src/ui/widgets/selection_panel/hud_config_menu.c	SelectionPanel_WaitConfirmDelay	natural	natural	0	
+src/ui/widgets/selection_panel/hud_config_menu.c	PauseMenu_InitConfigChoice	natural	natural	0	
+src/ui/widgets/selection_panel/hud_config_menu.c	SelectionPanel_ProcessChoice	natural	natural	0	
+src/ui/widgets/selection_panel/hud_config_menu.c	SelectionPanel_WaitThenSleep	natural	natural	0	
+src/ui/widgets/selection_panel/scene_dialog.c	SceneHud_UpdatePageInput	contrived	natural	1	
+src/ui/widgets/selection_panel/scene_dialog.c	PauseMenu_InitSleepTab	natural	natural	0	
+src/ui/widgets/selection_panel/scene_dialog.c	SelectionPanel_ConfirmTransition	natural	natural	0	
+src/ui/widgets/selection_panel/scene_dialog.c	SelectionPanel_ProcessFlaggedChoice	natural	natural	0	
+src/ui/widgets/selection_panel/scene_dialog.c	SelectionPanel_ProcessSecondChoice	natural	natural	0	
+src/ui/widgets/selection_panel/scene_dialog.c	SceneDialog_BeginTimedMessage	natural	natural	0	
+src/ui/widgets/selection_panel/scene_dialog.c	SceneDialog_SelectResultPhase	natural	natural	0	
+src/ui/widgets/selection_panel/scene_dialog.c	SceneDialog_FinishSuccessfulResult	natural	natural	0	
+src/ui/widgets/selection_panel/scene_dialog.c	SceneDialog_FinishFailedResult	natural	natural	0	
+src/ui/widgets/selection_panel/scene_dialog.c	PauseMenu_EnterPrompt	natural	natural	0	
+src/ui/widgets/selection_panel/scene_dialog.c	SceneDialog_ConfigureVariantSlot	natural	natural	0	
+src/ui/widgets/selection_panel/scene_dialog.c	PauseMenu_SaveDisplayState	contrived	contrived	7	bgEnable = 0x100 local and flags &= chain: direct or merged masks differ; Bg_DisableDisplay matches but adds literal-param warnings
+src/ui/widgets/selection_panel/scene_dialog.c	PauseMenu_RestoreDisplayState	contrived	contrived	7	bgEnable = 0x100 local and flags &= chain, same as the save function
+src/ui/widgets/selection_panel/scene_dialog.c	SceneDialog_FindNextEnabledEntry	natural	natural	0	
+src/ui/widgets/selection_panel/scene_dialog.c	SceneDialog_FindPreviousEnabledEntry	natural	natural	0	
+src/ui/widgets/selection_panel/scene_dialog.c	SceneDialog_UpdateEntryFade	natural	natural	0	
+src/ui/widgets/selection_panel/scene_dialog.c	Hud_UpdateBlendRamp	natural	natural	0	
+src/ui/widgets/menu_cursor.c	MenuCursor_Create	contrived	natural	2	
+src/ui/widgets/menu_cursor.c	MenuCursor_ProcessInput	contrived	minor	40	u32 mask = 1 and entry pointer for the disabled test: a literal moves the movs after the flag load
+src/ui/widgets/menu_cursor.c	MenuCursor_FindEntryAtPosition	contrived	minor	30	u32 mask = 1 in the loop: a literal moves the movs after the flag load
+src/ui/widgets/menu_cursor.c	MenuCursor_TickShake	minor	natural	2	
+src/ui/widgets/menu_cursor.c	MenuCursor_CopyEntries	minor	natural	1	
+src/ui/widgets/menu_cursor.c	MenuCursor_SetUpdate	natural	natural	0	
+src/ui/widgets/menu_cursor.c	MenuCursor_SetPositionFromSelection	natural	natural	0	
+src/ui/widgets/menu_cursor.c	MenuCursor_SelectNearestEnabledEntry	minor	minor	1	u16 one = 1 for the disabled test: a literal moves the loop-invariant load
+src/ui/widgets/menu_cursor.c	MenuCursor_OnSelectionFlag	natural	natural	0	
+src/ui/widgets/menu_cursor.c	MenuCursor_OnHidden	minor	minor	1	u32 m = 1: a literal moves the movs after the address
+src/ui/widgets/menu_cursor.c	MenuCursor_UpdateInput	minor	minor	2	u32 m = 2: a literal moves the movs after the flag load
+src/ui/widgets/menu_cursor.c	MenuCursor_UpdateState	contrived	contrived	13	one/mask/clear locals and state pointer: the ROM materializes each constant before the flag load
+src/ui/widgets/menu_cursor.c	MenuCursor_OnDestroy	natural	natural	0	
+src/ui/widgets/menu_cursor.c	MenuCursor_Initialize	natural	natural	0	
+src/ui/widgets/menu_cursor.c	MenuCursor_Destroy	natural	natural	0	
+src/ui/widgets/menu_cursor.c	MenuCursor_SetSelection	natural	natural	0	
+src/ui/widgets/menu_cursor.c	MenuCursor_Hide	natural	natural	0	
+src/ui/widgets/menu_cursor.c	MenuCursor_EnableInput	natural	natural	0	
+src/ui/widgets/menu_cursor.c	MenuCursor_SetSelectionFlag	natural	natural	0	
+src/ui/widgets/menu_cursor.c	MenuCursor_GetEntry	natural	natural	0	
+src/ui/world_map.c	WorldMap_StartTimedEffect	contrived	natural	1	-
+src/ui/world_map.c	WorldMap_Destroy	minor	natural	1	-
+src/ui/world_map.c	WorldMap_UpdateIndicators	contrived	minor	12	Test(cursor, 2) accessor kept: the plain operator loads the mask after the flags (inline parameter is born first); sprites pointer is reused for the two marker sprites
+src/ui/world_map.c	WorldMap_BlendPaletteBanks	contrived	natural	1	-
+src/ui/world_map.c	WorldMap_ApplyPalettePhase	minor	natural	2	flags local is read like the sibling blend function (inlining availableEntries into the condition does not match)
+src/ui/world_map.c	WorldMap_BlendTimedPalettes	minor	natural	2	flags local kept (inlining it does not match)
+src/ui/world_map.c	WorldMap_ProcessConfirm	contrived	minor	10	mask = 4 local: the constant is built before the flags load
+src/ui/world_map.c	WorldMap_InitializeAnimations	contrived	minor	11	sprite pointer advanced in the loop body next to the index (indexing the array does not match)
+src/ui/world_map.c	WorldMap_InitializeBackground	contrived	natural	9	-
+src/ui/world_map.c	WorldMap_CreateSelectionCursor	contrived	minor	13	Entry_TestFlags accessor kept: the plain test loads the flags before the mask
+src/ui/world_map.c	WorldMap_InitializeFromScript	contrived	natural	1	-
+src/ui/world_map.c	WorldMap_SetVisibleFromScript	contrived	natural	1	-
+src/ui/world_map.c	WorldMap_UpdateSelection	minor	natural	2	-
+src/ui/world_map.c	WorldMap_UpdateOpeningDelay	minor	natural	2	-
+src/ui/world_map.c	PositionMotion_InitTimedInterpolation	natural	natural	0	-
+src/ui/world_map.c	WorldMap_SetUpdate	natural	natural	0	-
+src/ui/world_map.c	WorldMap_ShowIndicators	minor	minor	4	two sprites cleared with flags &= ~1 and the rest with AnimSprite_Show: the inline computes the sprite address before the load, which only matches the middle sites
+src/ui/world_map.c	WorldMap_OnUnusedTransition	natural	natural	0	-
+src/ui/world_map.c	WorldMap_ConfigureDisplay	natural	natural	0	-
+src/ui/world_map.c	WorldMap_BeginFadeIn	natural	natural	0	-
+src/ui/world_map.c	WorldMap_BeginFadeOut	natural	natural	0	-
+src/ui/world_map.c	WorldMap_BeginSelection	natural	natural	0	-
+src/ui/world_map.c	WorldMap_UpdateTimedEffect	natural	natural	0	-
+src/ui/world_map.c	WorldMap_UpdateScriptDelay	natural	natural	0	-
+src/ui/world_map.c	WorldMap_OnUpdate	natural	natural	0	-
+src/ui/world_map.c	WorldMap_StartTimedEffectFromScript	natural	natural	0	-
+src/ui/world_map.c	WorldMap_Create	natural	natural	0	-
+src/scene/terrain/terrain_overlay.c	TerrainOverlay_Update	contrived	minor	16	SceneBody_TestFlags accessor, rowOffset and baseCell helpers and the slot pointer over the key list stay: the plain forms change load order and register allocation
+src/scene/terrain/terrain_overlay.c	TerrainOverlay_AddActor	minor	natural	1	-
+src/scene/terrain/terrain_overlay.c	TerrainOverlay_DestroyDrawables	contrived	natural	3	-
+src/scene/terrain/terrain_overlay.c	TerrainOverlay_RemoveActor	natural	natural	0	-
+src/scene/terrain/terrain_overlay.c	TerrainOverlay_QueueCommand	natural	natural	0	-
+src/scene/terrain/terrain_overlay.c	TerrainOverlay_QueueAddActor	natural	natural	0	-
+src/scene/terrain/terrain_overlay.c	TerrainOverlay_QueueRemoveActor	natural	natural	0	-
+src/scene/terrain/terrain_overlay.c	TerrainOverlay_Initialize	natural	natural	0	-
+src/scene/terrain/terrain_overlay.c	TerrainOverlay_CreateFromScript	natural	natural	0	-
+src/scene/terrain/terrain_overlay.c	CentipedeOverlay_Create	natural	natural	0	-
+src/scene/terrain/SceneObjects_ClearManager.c	SceneObjects_ClearManager	natural	natural	0	-
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_AddToList	minor	natural	1	-
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_Activate	contrived	natural	2	-
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_ChangeFromScript	minor	natural	1	-
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_ClearGlobal	natural	natural	0	-
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_RemoveFromList	natural	natural	0	-
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_Create	natural	natural	0	-
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_Destroy	natural	natural	0	-
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_DestroyAll	natural	natural	0	-
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_DestroyById	natural	natural	0	-
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_Deactivate	natural	natural	0	-
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_Change	natural	natural	0	-
+src/scene/terrain/terrain_modifier.c	TerrainModifierManager_Update	natural	natural	0	-
+src/scene/terrain/terrain_modifier.c	TerrainModifierManager_Destroy	natural	natural	0	-
+src/scene/terrain/terrain_modifier.c	TerrainModifierManager_Init	natural	natural	0	-
+src/scene/terrain/terrain_modifier.c	TerrainModifierManager_Create	natural	natural	0	-
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_DestroyFromScript	natural	natural	0	-
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_DeactivateFromScript	natural	natural	0	-
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_ActivateFromScript	natural	natural	0	-
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_CreateFromScript	natural	natural	0	-
+src/scene/terrain/TerrainModifiers_ResetState.c	TerrainModifiers_ResetState	natural	natural	0	-
+src/scene/terrain/edge_marker/TerrainEdgeMarker_Add.c	TerrainEdgeMarker_Add	contrived	natural	4	-
+src/scene/terrain/edge_marker/TerrainEdgeMarker_AddRegionFromScript.c	TerrainEdgeMarker_AddRegionFromScript	contrived	natural	4	-
+src/scene/terrain/edge_marker/TerrainEdgeMarker_UpdateVisibility.c	TerrainEdgeMarker_UpdateVisibility	contrived	minor	5	stores the zero visible flag into blinkFrame in the else branch (a literal reorders the branches)
+src/scene/terrain/edge_marker/TerrainEdgeMarker_DestroyManager.c	TerrainEdgeMarker_DestroyManager	contrived	natural	1	-
+src/scene/terrain/edge_marker/TerrainEdgeMarker_SetModeFromScript.c	TerrainEdgeMarker_SetModeFromScript	natural	natural	0	-
+src/scene/terrain/edge_marker/TerrainEdgeMarker_AddFromScript.c	TerrainEdgeMarker_AddFromScript	natural	natural	0	-
+src/scene/terrain/edge_marker/TerrainEdgeMarker_FindTerrainDirection.c	TerrainEdgeMarker_FindTerrainDirection	minor	minor	6	IsOccupied helper, switch casts and the nested kind test stay: plain forms change the branch layout
+src/scene/terrain/edge_marker/TerrainEdgeMarker_InitManager.c	TerrainEdgeMarker_InitManager	natural	natural	0	-
+src/scene/terrain/edge_marker/TerrainEdgeMarker_CreateManager.c	TerrainEdgeMarker_CreateManager	natural	natural	0	-
+src/scene/terrain/grid/SceneGrid_TryRandomNearbyPosition.c	SceneGrid_TryRandomNearbyPosition	contrived	minor	2	random table pointer local and hand-advanced index stay (ParticleRandom_ReadSample differs)
+src/scene/terrain/grid/SceneGrid_ComputeCellDelta.c	SceneGrid_ComputeCellDelta	contrived	natural	2	-
+src/scene/terrain/grid/SceneGrid_ScanRows.c	SceneGrid_ScanRows	minor	minor	4	goto into the steps == 0 return stays (plain returns move the shared block)
+src/scene/terrain/grid/SceneGrid_ScanColumns.c	SceneGrid_ScanColumns	contrived	minor	4	goto into the steps == 0 return stays (plain returns move the shared block)
+src/scene/terrain/grid/SceneGrid_ResolveEndpoint.c	SceneGrid_ResolveEndpoint	natural	natural	0	-
+src/scene/terrain/grid/sub_0806EB70.c	sub_0806EB70	contrived	minor	7	goto done on the from == to path stays: cross-jumping merges the final store only that way
+src/scene/terrain/grid/SceneGrid_ScanTerrainDirection.c	SceneGrid_ScanTerrainDirection	minor	minor	1	IsCellStop helper with a flags copy stays (plain flag test allocates differently)
+src/scene/terrain/terrain.c	Terrain_BuildRowOffsets	minor	natural	1	-
+src/scene/terrain/terrain.c	CellObject_Init	contrived	minor	4	separate grid base pointer stays (the ROM reads the cells pointer once)
+src/scene/terrain/terrain.c	Terrain_GetHeightAt	contrived	natural	1	-
+src/scene/terrain/terrain.c	Terrain_GetCellFlagsAt	contrived	minor	6	index-first pointer sum for the cell: grid->cells[index] swaps the address add operands
+src/scene/terrain/terrain.c	Terrain_SampleSurface	contrived	minor	2	props byte pointer with a cell cast stays from the shared cell probe helpers
+src/scene/terrain/terrain.c	Terrain_IsSegmentBelowHeightLimit	minor	minor	1	cellHeightAt helper stays (its cell argument differs from Terrain_SampleHeight)
+src/scene/terrain/terrain.c	Terrain_AreCellsConnected	contrived	contrived	14	goto blocked/success/lookupNeighbor and the previous-row pointer helper stay: returns and a plain subtraction change block layout and registers
+src/scene/terrain/terrain.c	Terrain_AdjustBlockedMovement	contrived	contrived	6	AcceptPosition helper, goto copy, the to/kind aliases and parenthesized width tests stay: plain forms move the shared tails
+src/scene/terrain/terrain.c	Terrain_GetHigherNeighborMask	minor	minor	1	probe structs are cast to ContactPosition for the shared cell index helper
+src/scene/terrain/terrain.c	Terrain_Init	natural	natural	0	-
+src/scene/terrain/terrain.c	Terrain_ResetMap	natural	natural	0	-
+src/scene/terrain/terrain.c	Terrain_SetNeighborOffsets	natural	natural	0	-
+src/scene/terrain/terrain.c	Terrain_UpdateSize	natural	natural	0	-
+src/scene/terrain/terrain.c	Terrain_LoadGridResource	natural	natural	0	-
+src/scene/terrain/terrain.c	Terrain_SetGrid	natural	natural	0	-
+src/scene/terrain/terrain.c	Terrain_GetCardinalDirectionToCell	natural	natural	0	-
+src/scene/terrain/terrain.c	Terrain_GetHeightDifference	natural	natural	0	-
+src/scene/terrain/terrain.c	Terrain_MovePoint	natural	natural	0	-
+src/scene/terrain/terrain.c	Terrain_MoveFootprint	contrived	contrived	1	unchanged: probe macros with per-direction exit labels reproduce the shared blocked exits
+src/scene/terrain/terrain.c	Terrain_StepTowardCellBoundary	natural	natural	0	-
+src/scene/terrain/terrain.c	TerrainModifiers_InitCell	natural	natural	0	-
+src/scene/terrain/terrain.c	TerrainModifiers_FindCellOverride	natural	natural	0	-
+src/scene/terrain/terrain.c	TerrainModifiers_RegisterCell	natural	natural	0	-
+src/scene/terrain/terrain.c	TerrainModifiers_UnregisterCell	natural	natural	0	-
+src/scene/terrain/terrain.c	Terrain_HasHigherCorner	contrived	minor	6	sample probes are cast to Pos16 for the shared cell helpers
+src/scene/terrain/path/Terrain_LoadBoxesResource.c	Terrain_LoadBoxesResource	contrived	natural	2	-
+src/scene/terrain/path/Terrain_SetBoxes.c	Terrain_SetBoxes	contrived	natural	1	-
+src/scene/terrain/path/sub_0821DE0C.c	sub_0821DE0C	contrived	natural	1	-
+src/scene/terrain/path/sub_0821E0D0.c	sub_0821E0D0	contrived	minor	5	index initialized before the list load
+src/scene/terrain/path/Terrain_FindBoxesById.c	Terrain_FindBoxesById	minor	minor	1	boxes is an untyped engine map pointer, cast at both uses
+src/scene/terrain/path/Trap_FindBySerial.c	Trap_FindBySerial	contrived	minor	4	boxes cast for the count; index initialized before the map load
+src/scene/terrain/path/Terrain_GetBoxMinPosition.c	Terrain_GetBoxMinPosition	minor	natural	1	-
+src/scene/terrain/path/Terrain_GetBoxMaxPosition.c	Terrain_GetBoxMaxPosition	contrived	natural	1	-
+src/scene/terrain/path/Terrain_LoadPathsResource.c	Terrain_LoadPathsResource	contrived	natural	2	-
+src/scene/terrain/path/Terrain_SetPaths.c	Terrain_SetPaths	contrived	natural	1	-
+src/scene/terrain/path/Route_AdvancePoint.c	Route_AdvancePoint	contrived	natural	6	-
+src/scene/terrain/path/Trap_UpdateProbeContacts.c	Trap_UpdateProbeContacts	contrived	minor	3	Pressed computes its boolean as (-value 
+src/scene/terrain/path/Trap_Register.c	Trap_Register	natural	natural	1	-
+src/scene/terrain/path/Trap_GetDispatchStarted.c	Trap_GetDispatchStarted	natural	natural	0	-
+src/scene/terrain/path/Trap_DispatchEvent.c	Trap_DispatchEvent	natural	natural	0	-
+src/scene/terrain/path/sub_0821E2F8.c	sub_0821E2F8	minor	minor	4	trap and top pointers walked beside the index stay (indexing differs)
+src/scene/terrain/path/Trap_Init.c	Trap_Init	natural	natural	0	-
+src/scene/terrain/path/Terrain_IsPositionInBox.c	Terrain_IsPositionInBox	natural	natural	0	-
+src/scene/terrain/path/Route_Start.c	Route_Start	contrived	contrived	4	union record reused for the definition, count and point pointer: separate locals change register allocation
+src/scene/terrain/path/Terrain_ExportBoxBoundsFromScript.c	Terrain_ExportBoxBoundsFromScript	contrived	natural	3	-
+src/scene/terrain/path/path.c	Path_GetPointNodeId	minor	natural	1	-
+src/scene/terrain/path/path.c	Route_GetCurrentPointNodeId	minor	natural	1	-
+src/scene/terrain/path/path.c	Path_GetPointPositionById	contrived	natural	2	-
+src/scene/terrain/path/path.c	Path_GetPointFacingById	minor	natural	2	-
+src/scene/terrain/path/path.c	Path_GetPointNodeIdById	minor	natural	2	-
+src/scene/terrain/path/path.c	Path_GetPointFromScript	contrived	natural	2	-
+src/scene/terrain/path/path.c	Path_PickRandomPoint	contrived	minor	2	random sample block stays
+src/scene/terrain/path/path.c	Path_SnapToNearestPoint	contrived	natural	3	-
+src/scene/terrain/path/path.c	Path_SnapToFarthestPoint	contrived	natural	3	-
+src/scene/terrain/path/path.c	Path_FindNearestDistantPoint	minor	minor	1	minimum copy of the argument and ContactPosition probe casts stay
+src/scene/terrain/path/path.c	Path_SnapToRandomFarPoint	contrived	minor	4	random sample block with a byte-offset table read stays
+src/scene/terrain/path/path.c	Path_SnapToRandomPointInBox	contrived	contrived	4	random table read through its numeric address (see source comment) and PosInBox casts stay
+src/scene/terrain/path/path.c	Route_GetNextPoint	natural	natural	1	-
+src/scene/terrain/path/path.c	Route_GetMovementTowardCurrentPoint	minor	minor	1	packed probe copy of the point stays: reading the point directly changes the load widths
+src/scene/terrain/path/path.c	Path_GetDefinition	natural	natural	0	-
+src/scene/terrain/path/path.c	Path_GetPointData	natural	natural	0	-
+src/scene/terrain/path/path.c	Path_GetPointPosition	natural	natural	0	-
+src/scene/terrain/path/path.c	Path_GetPointFacing	natural	natural	0	-
+src/scene/terrain/path/path.c	Path_GetPointHeightOffset	natural	natural	0	-
+src/scene/terrain/path/path.c	Path_GetPointActionKind	natural	natural	0	-
+src/scene/terrain/path/path.c	Route_GetCurrentPointXZ	natural	natural	0	-
+src/scene/terrain/path/path.c	Route_GetCurrentPointFacing	natural	natural	0	-
+src/scene/terrain/path/path.c	SceneActorRoute_IsOutsidePointBounds	contrived	contrived	2	unchanged: coordinate word union and one-element array keep the stack layout
+src/scene/terrain/path/path.c	Path_SelectPoint	minor	minor	1	distance copy before squaring stays
+src/scene/terrain/nav_mesh.c	Nav_IsPositionInMesh	contrived	natural	12	
+src/scene/terrain/nav_mesh.c	Terrain_ApplyBlocked	contrived	natural	10	
+src/scene/terrain/nav_mesh.c	NavMesh_ConsumeProbeEvent	minor	natural	2	
+src/scene/terrain/nav_mesh.c	Navigation_FindContainingRegion	contrived	natural	2	
+src/scene/terrain/nav_mesh.c	NavMesh_FindRoute	contrived	contrived	3	macro node/link gathering, next-slot helper in the destination loop, pointer parameter copies
+src/scene/terrain/nav_mesh.c	ProximityVolume_TranslateBounds	contrived	minor	1	no return value despite u32 (checked next)
+src/scene/terrain/nav_mesh.c	ProximityVolume_TranslateBounds	minor	natural	1	no return statement in a u32 function (return register unset in the ROM)
+src/scene/terrain/nav_mesh.c	NavMesh_StepTowardTarget	contrived	natural	1	
+src/scene/terrain/nav_mesh.c	NavMesh_UpdateContainingRegion	contrived	minor	10	loop ends by setting the index to its limit (break moves the block)
+src/scene/terrain/nav_mesh.c	NavMesh_SteerCardinal	contrived	natural	12	
+src/scene/terrain/nav_mesh.c	NavMesh_SteerOctant	contrived	natural	12	
+src/scene/terrain/nav_mesh.c	NavMesh_FindRoute	contrived	contrived	40	destination loop still steps through NavMesh_NextNodeSlot and the node macro (plain i++ moves 50 instructions)
+src/scene/terrain/nav_mesh.c	NavMesh_LoadResource	natural	natural	0	
+src/scene/terrain/nav_mesh.c	Terrain_SetNavMeshes	natural	natural	0	
+src/scene/terrain/nav_mesh.c	NavMesh_IsPointInsideRegion	natural	natural	0	
+src/scene/terrain/nav_mesh.c	PairTable_Lookup	natural	natural	0	
+src/scene/terrain/nav_mesh.c	NavMesh_ClearProbeFlags	natural	natural	0	
+src/scene/terrain/nav_mesh.c	NavMesh_UpdateProbe	natural	natural	0	
+src/scene/terrain/nav_mesh.c	Actor_MoveAlongAngle	contrived	contrived	40	pointer aliases p and q: no single-pointer or direct form keeps the two address copies of d

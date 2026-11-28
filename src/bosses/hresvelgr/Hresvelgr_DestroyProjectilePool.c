@@ -1,30 +1,19 @@
 #include "global.h"
-#include "engine/ram.h"
+#include "bosses/hresvelgr/hresvelgr_projectile.h"
 
-struct E {
-    u8 f[4];
-    u8 a;
-    u8 g[0x6b];
-    u8 b;
-    u8 h[0x77];
-};
-struct A {
-    u8 f[0x64];
-    struct E e[16];
-};
 void Anim_Remove(void *);
-void ScaledShadow_Destroy(void *);
+void ScaledShadow_Destroy(struct ScaledShadow *);
 
-void Hresvelgr_DestroyProjectilePool(struct A *p)
+void Hresvelgr_DestroyProjectilePool(struct HresvelgrProjectilePool *pool)
 {
     s32 i;
-    struct E *e = p->e;
-    for (i = 15; i >= 0; i--) {
-        if (e->a != 0)
-            Anim_Remove(e);
-        if (e->b != 0)
-            ScaledShadow_Destroy(&e->b);
-        e++;
+    struct HresvelgrProjectile *projectile = pool->projectiles;
+
+    for (i = 0; i < 16; projectile++, i++) {
+        if (projectile->sprite.active)
+            Anim_Remove(&projectile->sprite);
+        if (projectile->shadow.active)
+            ScaledShadow_Destroy(&projectile->shadow);
     }
     gHresvelgrProjectilePool = 0;
 }

@@ -82,7 +82,6 @@ static inline void Slime_AddPositions(struct ContactPosition *out, struct Contac
     out->z = b->z + a->z;
 }
 
-
 static inline s32 Slime_QuarterDirectionForContact(s32 angle)
 {
     return angle >= 0 ? angle >> 6 : -(-angle >> 6);
@@ -176,24 +175,21 @@ void Slime_StartWalkChoice(struct ChaseActor *actor)
 void Slime_RollMoveFlag(struct ChaseActor *actor)
 {
     if (SceneActorReaction_TakePrepared(actor)) {
-        u16 *scale = &actor->base.field2C2;
-        *scale = 0x40;
+        actor->base.field2C2 = 0x40;
         Anim_SetDurationScale(
             &((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sequence, 0x40);
         SceneActorAnimation_SelectProfileEntry((void *)actor, 0x10);
     }
     {
-        u32 *cur = &gRandomIndex;
         u32 index;
         s32 roll;
-        index = (*cur + 1) & 0x3ff;
-        *cur = index;
+        index = (gRandomIndex + 1) & 0x3ff;
+        gRandomIndex = index;
         roll = *(u8 *)(index * 2 + RANDOM_TABLE_ADDR);
         if (roll <= 7) {
             u32 mask = 0x10;
-            u16 *flags = &actor->base.reactionFlags;
-            mask |= *flags;
-            *flags = mask;
+            mask |= actor->base.reactionFlags;
+            actor->base.reactionFlags = mask;
         } else if (roll <= 13) {
             u32 mask = 0x20;
             u16 *flags = &actor->base.reactionFlags;
@@ -335,7 +331,6 @@ void Slime_TickWaitTimer(struct ChaseActor *actor)
 
 void Anim_SetDurationScale(void *, u32);
 
-
 void Slime_UpdateWalkTransition(struct ChaseActor *p)
 {
     if (SceneActorReaction_TakePrepared(p)) {
@@ -361,7 +356,6 @@ void Slime_OnUnusedControlEvent(void)
 }
 
 // confidence=low: motion converges to saved displacement before choosing idle or the next Slime control.
-
 
 static inline s32 Slime_ClampMotion(s32 v)
 {
@@ -411,8 +405,10 @@ void Slime_ConvergeReactionMotion(struct ChaseActor *actor)
     u32 *actorFlags;
     u32 *t;
     if (SceneActorReaction_TakePrepared(actor)) {
-        actor->base.secondaryMotion.x = SceneActorDisplacement_Quarter(actor->base.secondaryMotion.x);
-        actor->base.secondaryMotion.z = SceneActorDisplacement_Quarter(actor->base.secondaryMotion.z);
+        actor->base.secondaryMotion.x =
+            SceneActorDisplacement_Quarter(actor->base.secondaryMotion.x);
+        actor->base.secondaryMotion.z =
+            SceneActorDisplacement_Quarter(actor->base.secondaryMotion.z);
         SceneActorAnimation_SelectProfileEntry((void *)actor, 3);
         {
             u16 *flags = &actor->base.motionFlags;
@@ -425,17 +421,15 @@ void Slime_ConvergeReactionMotion(struct ChaseActor *actor)
     MonsterInit_SetStatusFlags(actor, 0x10000);
     {
         s32 current = actor->base.reactionStart.x;
-        s16 *field = &actor->base.reactionEnd.x;
-        s32 difference = current - *field;
+        s32 difference = current - actor->base.reactionEnd.x;
         actorFlags = t;
-        priorX = field;
+        priorX = &actor->base.reactionEnd.x;
         x = SceneActorDisplacement_Quarter(difference);
     }
     {
         s32 current = actor->base.reactionStart.z;
-        s16 *field = &actor->base.reactionEnd.z;
-        s32 difference = current - *field;
-        priorZ = field;
+        s32 difference = current - actor->base.reactionEnd.z;
+        priorZ = &actor->base.reactionEnd.z;
         z = SceneActorDisplacement_Quarter(difference);
     }
     x = Slime_ClampMotion(x);
@@ -488,9 +482,8 @@ void Slime_UpdateShake(struct ChaseActor *actor, s32 elapsed)
     st->elapsed = 5;
     if (Mod(elapsed, 4) == 0) {
         u32 mask = 0x20;
-        u16 *flags = &actor->base.reactionFlags;
-        mask |= *flags;
-        *flags = mask;
+        mask |= actor->base.reactionFlags;
+        actor->base.reactionFlags = mask;
     }
     if (elapsed > 30)
         SceneActorChase_SetControl(actor, Slime_UpdateLaunch, 0x2B);
@@ -634,7 +627,6 @@ void Slime_RunDefeatScript(struct ChaseActor *actor, s32 frame)
 
 void SceneActorBehavior_CallActionScript(u8 *);
 
-
 void Slime_UpdateActionScript(struct ChaseActor *obj)
 {
     struct Slime *context = obj->base.context;
@@ -645,9 +637,8 @@ void Slime_UpdateActionScript(struct ChaseActor *obj)
     }
     if (obj->base.stepDone) {
         u32 flag = 4;
-        u16 *h = &context->flags;
-        flag |= *h;
-        *h = flag;
+        flag |= context->flags;
+        context->flags = flag;
     } else {
         ++obj->base.counter2AC;
     }
@@ -665,8 +656,6 @@ s32 Math_Atan2(s32, s32);
 s32 Callback_InvokeActor(void *, void *);
 
 void Anim_SetFrameDurationScale(void *, u32);
-
-
 
 static inline u8 Slime_ApproachWanderTarget(struct ChaseActor *actor,
                                             struct SceneActorMotionSubject *target, s32 speed)
@@ -746,8 +735,8 @@ void Slime_SetPrimaryStateTable(struct ChaseActor *actor)
     actor->base.callbacks284 = gUnk_08605D18;
 }
 
-void SceneActorCollision_InitBody(u8 *, struct ContactPackedVector *,
-                                  struct ContactPackedVector *, void *, u8 *);
+void SceneActorCollision_InitBody(u8 *, struct ContactPackedVector *, struct ContactPackedVector *,
+                                  void *, u8 *);
 
 void SceneActorCollision_InitAttack(u8 *, struct ContactPackedVector *,
                                     struct ContactPackedVector *, void *, u32, u8 *);
@@ -811,10 +800,7 @@ s32 Slime_GetAnimationMovePulse(struct ChaseActor *actor)
     else {
         MonsterInit_SetStatusFlags(actor, 0x10000);
         result = Mod(sequence->index, 6);
-        {
-            const u16 *table = gUnk_08605D58;
-            result = table[result];
-        }
+        result = gUnk_08605D58[result];
     }
     return result;
 }
@@ -979,8 +965,8 @@ void Slime_FollowPlayer(struct ChaseActor *actor)
 
 void Slime_OnInterrupt(struct ChaseActor *actor)
 {
-    u8 kind = actor->base.controlKind;
-    if (kind != 0x26 && kind != 0x22 && kind != 0x23 && kind != 0x24) {
+    if (actor->base.controlKind != 0x26 && actor->base.controlKind != 0x22 &&
+        actor->base.controlKind != 0x23 && actor->base.controlKind != 0x24) {
         SceneActorChase_SetControl(actor, Slime_StartRandomWait, 0x26);
         SceneActorChase_SetState(actor, 0, 0, 0xF);
     }
@@ -1049,9 +1035,8 @@ void Slime_RunPendingActionScript(struct ChaseActor *actor)
         context->splitScript = 0;
         {
             u32 flags = 8;
-            u16 *p = &context->flags;
-            flags |= *p;
-            *p = flags;
+            flags |= context->flags;
+            context->flags = flags;
         }
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
         SceneActorTerrain_EnterState(actor, 0, 0, 2);
@@ -1174,7 +1159,6 @@ static inline void Slime_TargetBurstPolarMotion(struct ContactPosition *v, s32 a
     v->z = Slime_TargetBurstFixed12(gUnk_086149C4[angle & 255] * radius);
 }
 
-
 static inline u16 *Slime_TargetBurstPalette(struct ChaseActor *actor)
 {
     return &actor->base.basePaletteBank;
@@ -1209,8 +1193,7 @@ void Slime_EmitTargetedReactionBurst(struct ChaseActor *input)
     s32 angle;
     u32 variant = Slime_GetRandomVariantFlags(actor);
     s16 jitter = Slime_TargetBurstRandom() & 15;
-    Chase_Delta(&velocity, &actor->base.body.position,
-                           &actor->base.tracking.target->position);
+    Chase_Delta(&velocity, &actor->base.body.position, &actor->base.tracking.target->position);
     angle = Math_Atan2(velocity.x, velocity.z);
     Slime_TargetBurstPolarMotion(&velocity, angle + jitter, (Slime_TargetBurstRandom() & 7) + 6);
     velocity.y = 48;
@@ -1220,7 +1203,6 @@ void Slime_EmitTargetedReactionBurst(struct ChaseActor *input)
         u16 *power;
         u16 *parameter;
         u32 *flags;
-        u16 *value;
         struct ContactPosition *position;
         u32 sum, attack, response, bits, v;
         palette = Slime_TargetBurstPalette(actor);
@@ -1232,8 +1214,7 @@ void Slime_EmitTargetedReactionBurst(struct ChaseActor *input)
         response = *parameter;
         flags = Slime_TargetBurstFlags(actor);
         bits = *flags | variant;
-        value = &actor->base.attacks.parameter[1];
-        v = *value;
+        v = actor->base.attacks.parameter[1];
         position = &actor->base.body.position;
         SpriteProjectile_Create(position, &velocity, 0xB96C, 0xA929, 6, 24, 0, 0, sum, 0, 0, attack,
                                 response, bits, v);
@@ -1314,7 +1295,6 @@ static inline void Slime_SetPolarMotion(struct ContactPosition *v, s32 angle, s3
     v->z = Slime_TruncateFixed12(gUnk_086149C4[angle & 255] * radius);
 }
 
-
 static inline u16 *Slime_PaletteBase(struct ChaseActor *actor)
 {
     return &actor->base.basePaletteBank;
@@ -1359,8 +1339,7 @@ void Slime_EmitScatteredReactionBurst(struct ChaseActor *input)
     s32 angle;
     u32 variant = Slime_GetRandomVariantFlags(actor);
     s32 jitter = Slime_RandomSample() & 15;
-    Chase_Delta(&velocity, &actor->base.body.position,
-                            &actor->base.tracking.target->position);
+    Chase_Delta(&velocity, &actor->base.body.position, &actor->base.tracking.target->position);
     angle = Slime_RandomSample() & 255;
     Slime_SetPolarMotion(&velocity, angle + jitter, (Slime_RandomSample() & 7) + 12);
     velocity.y = 48;
@@ -1478,10 +1457,7 @@ void SceneActorMotion_ArmPrimaryCollider(struct SceneActorMotionView *actor)
     health = actor->health;
     actor->primaryCollider.cost = health;
     actor->result2E4 = health;
-    {
-        u16 *field = &actor->primaryCollider.responseParameter;
-        *field = 40;
-    }
+    actor->primaryCollider.responseParameter = 40;
     actor->parameter2D8 = 0;
     actor->field2DC = 0;
     actor->mode2E6 = 1;
@@ -1504,8 +1480,6 @@ static inline u8 Slime_TestReactionFlag(struct Slime *s, u32 mask)
         return 1;
     return 0;
 }
-
-
 
 static inline u32 Slime_CollisionDamageFlags(struct ContactCollider *p)
 {
@@ -1586,10 +1560,7 @@ s32 SceneActorMotion_RefreshGroundHeight(struct Slime *slime)
             actor->groundHeight = slime->previousGround;
         }
     }
-    {
-        u16 value = actor->groundHeight;
-        slime->previousGround = value;
-    }
+    slime->previousGround = actor->groundHeight;
     return 1;
 }
 
@@ -1846,8 +1817,8 @@ s32 Slime_Init(void *object)
         res = ScriptProc_Start(0xCB05, 0xB96C);
         *(struct DisplayResourceHeader *)heap = *(struct DisplayResourceHeader *)res;
         ResourceHeader_Relocate(heap, res);
-        AnimSprite_InitLinked((void *)&((struct SceneActorAnimationTileDrawable *)heap)->tile, heap, 0,
-                          0, 2, 2, 0x3C, &tmp);
+        AnimSprite_InitLinked((void *)&((struct SceneActorAnimationTileDrawable *)heap)->tile, heap,
+                              0, 0, 2, 2, 0x3C, &tmp);
         actor->base.animationIndex = 0xFF;
     }
     MonsterInit_InitializeBody(actor, &zero);

@@ -110,71 +110,48 @@ void MenuSelection_RefreshAllOptionText(struct SceneHudState *menu)
 
 s32 MenuSelection_ProcessOptionInput(struct SceneHudState *menu)
 {
-    u32 keys = gPadState[1];
-    u16 up;
-    u32 m;
-    u8 *row;
-    if (keys & 0x10) {
-        row = &menu->settingsRow;
-        if (*row > 1)
-            goto toggle;
-        {
-            u8 *option = &menu->savedSettings[0];
-            option += *row;
-            if (*option > 1)
-                *option = 0;
+    if (gPadState[1] & 0x10) {
+        if (menu->settingsRow <= 1) {
+            if (menu->savedSettings[menu->settingsRow] > 1)
+                menu->savedSettings[menu->settingsRow] = 0;
             else
-                *option += 1;
-            goto changed;
+                menu->savedSettings[menu->settingsRow]++;
+        } else {
+            menu->savedSettings[menu->settingsRow] = 1 - menu->savedSettings[menu->settingsRow];
         }
+        Sound_PlaySong(0x19A);
+        MenuSelection_RefreshOptionText(menu);
+        return 1;
     }
-    if (!(keys & 0x20))
-        goto vertical;
-    row = &menu->settingsRow;
-    if (*row <= 1) {
-        {
-            u8 *option = &menu->savedSettings[0];
-            option += *row;
-            if (*option == 0)
-                *option = 2;
+    if (gPadState[1] & 0x20) {
+        if (menu->settingsRow <= 1) {
+            if (menu->savedSettings[menu->settingsRow] == 0)
+                menu->savedSettings[menu->settingsRow] = 2;
             else
-                *option -= 1;
-            goto changed;
+                menu->savedSettings[menu->settingsRow]--;
+        } else {
+            menu->savedSettings[menu->settingsRow] = 1 - menu->savedSettings[menu->settingsRow];
         }
+        Sound_PlaySong(0x19A);
+        MenuSelection_RefreshOptionText(menu);
+        return 1;
     }
-toggle: {
-    u8 *option = &menu->savedSettings[0];
-    option += *row;
-    *option = 1 - *option;
-}
-changed:
-    Sound_PlaySong(0x19A);
-    MenuSelection_RefreshOptionText(menu);
-    return 1;
-vertical:
-    m = 0x40;
-    up = keys & m;
-    if (up) {
-        row = &menu->settingsRow;
-        if (*row == 0)
-            *row = 2;
+    if (gPadState[1] & 0x40) {
+        if (menu->settingsRow == 0)
+            menu->settingsRow = 2;
         else
-            *row -= 1;
-    } else {
-        m = 0x80;
-        m &= keys;
-        if (m) {
-            row = &menu->settingsRow;
-            if (*row == 2)
-                *row = up;
-            else
-                *row += 1;
-        } else
-            goto none;
+            menu->settingsRow--;
+        Sound_PlaySong(0xDC);
+        return 1;
     }
-    Sound_PlaySong(0xDC);
-    return 1;
-none:
+    if (gPadState[1] & 0x80) {
+        if (menu->settingsRow == 2)
+            menu->settingsRow = 0;
+        else
+            menu->settingsRow++;
+        Sound_PlaySong(0xDC);
+        return 1;
+    }
     return 0;
 }
 

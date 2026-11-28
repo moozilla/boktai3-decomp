@@ -64,28 +64,16 @@ void PauseMenu_BeginSpriteMotion(void *, u32, s32, u32, void *, void *, u32, u32
 void InventoryGrid_BeginIconTransfer(struct SceneHudState *s)
 {
     struct ContactPosition from, to;
-    u8 *kind;
-    u32 index;
-    u32 later;
-    u32 *flags;
-    s32 result;
-    kind = &s->actionSelection;
-    index = *kind + 10;
-    {
-        u32 off = index * sizeof(struct AnimSprite);
-        u8 *base = (u8 *)&s->categoryWidgets[0].flags;
-        flags = (u32 *)(base + off);
-    }
-    *flags |= 1;
+    s32 frame;
+    s->categoryWidgets[s->actionSelection + 10].flags |= 1;
     SceneHud_GetActionIconPosition(&from, s->actionCursor);
     to.x = 16;
     to.y = 48;
     to.z = 0;
-    result = Selection_GetDisplayFrame(
-        Inventory_GetQuantityByStorage(s->actionCategory, *kind));
-    later = *kind + 10;
-    PauseMenu_BeginSpriteMotion(s, 0, result, s->categoryWidgets[later].paletteBank, &from, &to,
-                             24, 16);
+    frame = Selection_GetDisplayFrame(
+        Inventory_GetQuantityByStorage(s->actionCategory, s->actionSelection));
+    PauseMenu_BeginSpriteMotion(
+        s, 0, frame, s->categoryWidgets[s->actionSelection + 10].paletteBank, &from, &to, 24, 16);
     Sound_PlaySong(0x38A);
     Hud_SetInteractionCallback(s, InventoryGrid_BeginNumberPhaseAlternate, 1);
 }
@@ -121,13 +109,10 @@ void InventoryGrid_ShowNumber(struct SceneHudState *s, s32 value,
         position = *origin;
         position.x -= (4 - first) * 4;
         position.y -= 4;
-        i = 0;
-        number = digits;
-        digit = s->numberDigits;
-        do {
-            if (i < first)
+        for (i = 0, number = digits, digit = s->numberDigits; i < 4; i++) {
+            if (i < first) {
                 digit->flags |= 1;
-            else {
+            } else {
                 digit->flags &= ~1;
                 SpriteDrawable_SelectTileFrame(&s->numberDigits[i], s->numberDigitResource,
                                                *number + 42);
@@ -136,7 +121,7 @@ void InventoryGrid_ShowNumber(struct SceneHudState *s, s32 value,
             }
             number++;
             digit++;
-        } while (++i <= 3);
+        }
     }
 }
 
@@ -187,14 +172,12 @@ void InventoryGrid_FinishNumberPhase(struct SceneHudState *s)
                 s->numberDigits[i].position.y--;
         }
     } else if (PauseMenu_TickPaletteBlend(s)) {
-        void *selection;
         SceneHud_RefreshActionIcons(s);
         Hud_SetInteractionCallback(s, SceneHud_UpdateActionSelection, 1);
-        selection = s->actionInput;
-        Inventory_InitializeSelectionGrid(selection, 1, 0);
+        Inventory_InitializeSelectionGrid(s->actionInput, 1, 0);
         SceneHud_GetActionIconPosition(&s->categoryWidgets[5].position, s->actionCursor);
         SceneHud_ShowActionPreview(s);
-        Hud_SaveGridSelection(selection);
+        Hud_SaveGridSelection(s->actionInput);
         InventoryPanel_ShowStatusIcons(s);
         MenuDisplay_UpdateActionPrompt(s, 4);
         InventoryPanel_DrawStatComparison(s, 0, 0, 0, 1, 0);

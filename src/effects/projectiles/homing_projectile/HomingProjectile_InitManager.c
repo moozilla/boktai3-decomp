@@ -1,38 +1,20 @@
-#include "global.h"
+#include "effects/projectiles/homing_projectile.h"
 #include "engine/ram.h"
-void HomingProjectile_InitializeSlot(u8 *, u8 *, s32);
-u32 HomingProjectile_InitManager(u8 *a)
+
+void HomingProjectile_InitializeSlot(struct HomingManager *, struct HomingSlot *, s32);
+
+u32 HomingProjectile_InitManager(struct HomingManager *manager)
 {
-    u8 *e;
+    struct HomingSlot *p;
     s32 i;
-    u16 *q;
-    u32 z;
-    gHomingManager = a;
-    *(u32 *)(a + 0x18) = 0;
-    e = a + 0x1c;
-    i = 0;
-    do {
-        HomingProjectile_InitializeSlot(a, e, i);
-        i++;
-        e += 0x160;
-    } while (i <= 2);
-    z = 0;
-    i = 0xf;
-    q = (u16 *)(a + 0x45e);
-    do {
-        *q = z;
-        q--;
-        i--;
-    } while (i >= 0);
-    {
-        u32 w = 0x7FFF;
-        i = 0xf;
-        q = (u16 *)(a + 0x47e);
-        do {
-            *q = w;
-            q--;
-            i--;
-        } while (i >= 0);
-    }
+    gHomingManager = manager;
+    manager->activeMask = 0;
+    p = manager->slots;
+    for (i = 0; i < 3; i++, p++)
+        HomingProjectile_InitializeSlot(manager, p, i);
+    for (i = 0; i < 16; i++)
+        manager->palettes[0][i] = 0;
+    for (i = 0; i < 16; i++)
+        manager->palettes[1][i] = 0x7FFF;
     return 0;
 }

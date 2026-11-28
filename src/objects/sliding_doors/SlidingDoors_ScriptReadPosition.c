@@ -1,25 +1,25 @@
 #include "global.h"
-u8 *ResourceRegistry_GetResource(int);
+#include "objects/sliding_doors/scene_object_controller.h"
+
+void *ResourceRegistry_GetResource(int);
 int Script_SeekToKeyword(int);
 int Script_GetValue(void);
 void Script_ReadReference(void *);
 void Script_WriteReferenceValue(void *, int, int);
+
 void SlidingDoors_ScriptReadPosition(void)
 {
-    u8 *p = ResourceRegistry_GetResource(0x85e6);
+    struct SceneObjPool *pool = ResourceRegistry_GetResource(0x85e6);
     int id, i, count, index;
     u32 output[2];
-    if (!p)
+    if (!pool)
         return;
-    if (!Script_SeekToKeyword(0x6e))
+    if (!Script_SeekToKeyword('n'))
         return;
     id = Script_GetValue();
-    i = 0;
-    count = 0;
-    index = 0;
-    for (; i < *(u16 *)(p + 0x1a); i++) {
-        u8 *s = *(u8 **)(p + 0x42c) + i * 140;
-        if (*(u16 *)(s + 0x34) == id) {
+    for (i = 0, count = 0, index = 0; i < pool->count; i++) {
+        struct SceneObjSlot *slot = &pool->slots[i];
+        if (slot->id == id) {
             count++;
             index = i;
         }
@@ -28,12 +28,12 @@ void SlidingDoors_ScriptReadPosition(void)
         return;
     if (count > 1)
         return;
-    if (!Script_SeekToKeyword(0x70))
+    if (!Script_SeekToKeyword('p'))
         return;
     Script_ReadReference(output);
-    Script_WriteReferenceValue(output, 0, *(s16 *)(*(u8 **)(p + 0x42c) + index * 140 + 0x1c));
+    Script_WriteReferenceValue(output, 0, pool->slots[index].sprite.position.x);
     Script_ReadReference(output);
-    Script_WriteReferenceValue(output, 0, *(s16 *)(*(u8 **)(p + 0x42c) + index * 140 + 0x1e));
+    Script_WriteReferenceValue(output, 0, pool->slots[index].sprite.position.y);
     Script_ReadReference(output);
-    Script_WriteReferenceValue(output, 0, *(s16 *)(*(u8 **)(p + 0x42c) + index * 140 + 0x20));
+    Script_WriteReferenceValue(output, 0, pool->slots[index].sprite.position.z);
 }

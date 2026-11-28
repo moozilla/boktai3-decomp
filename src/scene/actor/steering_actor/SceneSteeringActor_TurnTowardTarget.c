@@ -1,3 +1,5 @@
+#include "scene/motion/scene_actor_chase.h"
+int abs(int);
 #include "scene/motion/scene_steering_actor.h"
 void SceneSteeringActor_TurnTowardTarget(struct SceneSteeringActor *p)
 {
@@ -6,26 +8,15 @@ void SceneSteeringActor_TurnTowardTarget(struct SceneSteeringActor *p)
         return;
     }
     if (p->steeringTimer) {
-        struct ContactPosition differenceVector;
-        struct ContactPosition *delta = &differenceVector;
-        s32 angle, difference, magnitude;
-        {
-            const struct ContactPosition *right = &p->position;
-            const struct ContactPosition *left = &p->target;
-            differenceVector.x = p->target.x - p->position.x;
-            delta->y = left->y - right->y;
-            delta->z = left->z - right->z;
-        }
-        angle = Math_Atan2(differenceVector.x, delta->z);
-        difference = angle - p->direction;
+        struct ContactPosition delta;
+        s32 difference;
+        Chase_Delta(&delta, &p->position, &p->target);
+        difference = Math_Atan2(delta.x, delta.z) - p->direction;
         if (difference > 128)
             difference -= 256;
         else if (difference < -128)
             difference += 256;
-        magnitude = difference;
-        if (difference < 0)
-            magnitude = -difference;
-        if (magnitude > 18) {
+        if (abs(difference) > 18) {
             if (difference > 0)
                 p->direction += p->turnStep;
             else

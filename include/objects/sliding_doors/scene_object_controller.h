@@ -3,6 +3,7 @@
 
 #include "scene/scene_animation.h"
 #include "objects/scene_object_slot.h"
+#include "engine/message_queue.h"
 
 struct SceneObjPool {
     struct Task task;
@@ -12,7 +13,7 @@ struct SceneObjPool {
     u16 selection;
     s32 capacity;
     s32 separatePalettes;
-    u8 *messages;
+    struct QueueMessage *messages;
     struct SceneAnimation animationData[7][5];
     struct SceneAnimation *paletteAnimationData[7];
     struct SceneObjSlot *slots;
@@ -54,5 +55,14 @@ static inline void SceneObjSlot_ApplyActivation(struct SceneObjSlot *slot,
     SceneObjSlot_ResetPose(
         slot, (state == SCENE_OBJ_INACTIVE || state == SCENE_OBJ_DEACTIVATING) ? 2 : 0);
 }
+void SlidingDoors_UpdatePoseA(struct SceneObjSlot *);
+void SlidingDoors_UpdatePoseB(struct SceneObjSlot *);
+void SlidingDoors_UpdatePoseC(struct SceneObjSlot *);
+void SlidingDoors_Lock(struct SceneObjPool *, u16);
+void SlidingDoors_Unlock(struct SceneObjPool *, u16);
+int SlidingDoors_HasPrimaryId(struct SceneObjPool *, u16);
+int SlidingDoors_HasSecondaryId(struct SceneObjPool *, u16);
+void SlidingDoors_AddPrimaryId(struct SceneObjPool *, struct SceneObjSlot *);
+int SlidingDoors_CheckActorCompatibility(struct SceneObjPool *, struct SceneObjSlot *);
 
 #endif

@@ -1,9 +1,7 @@
 #include "global.h"
 #include "scene/areas/area_effect_link.h"
-
 void LinkSession_NotifyMenuClosed(void)
 {
-    u8 *p = gLinkSession;
-    if (p != 0)
-        p[0x1e] = 1;
+    if (gLinkSession)
+        gLinkSession->finished = 1;
 }

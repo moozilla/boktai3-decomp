@@ -13,8 +13,12 @@ void SceneHud_ShowSelectionDescription(struct SceneHudState *p)
     s32 text;
     if (p->actionCursor <= 7) {
         entry = SolarFruit_GetInventorySlot(p->actionCursor);
-        if (entry == -1)
-            goto empty;
+        if (entry == -1) {
+            p->actionAnimation.flags |= 1;
+            MessageWindow_Clear();
+            ScrollingDialogue_ClearScript();
+            return;
+        }
         PauseMenu_ClearSpriteFlags(p, 0x3B, 1);
         Anim_LoadKeyframe(&p->actionAnimation, p->motionResource, 0x18A, 1);
         MessageWindow_SetDisplayMode(1);
@@ -29,7 +33,6 @@ void SceneHud_ShowSelectionDescription(struct SceneHudState *p)
     } else if (p->actionCursor <= 0x13) {
         entry = GameState_GetUnlockEntry(p->actionCursor - 8);
         if (!entry) {
-        empty:
             p->actionAnimation.flags |= 1;
             MessageWindow_Clear();
             ScrollingDialogue_ClearScript();

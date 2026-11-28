@@ -5,7 +5,35 @@ exports.coffinAvailable = () => $.gTetherActor?.interactionScriptId === 841;
 // Player_TestNearbyInteraction checks the range and the two actors' terrain.
 // Face the coffin and press A. Once player mode 6 is active, keep A held
 // through walking and snapshot moves until a script takes over.
+// Strike traps and axe armors swing on timers. Where the coffin lies in their
+// reach, try the whole drag after a range of waits from one snapshot and keep
+// the first that reaches the door without being hit (else the plain attempt).
 exports.carryCoffin = function* (door, opts) {
+  const session = exports.session, player = $.gPlayers[0], scene = exports.where().scene;
+  const hazards = exports.dragHazards.get(scene);
+  const near = hazards && [...hazards].some((k) => {
+    const [cx, cz] = k.split(',').map(Number), c = $.gTetherActor?.position;
+    return c && Math.abs((c.x >> 8) - cx) <= 1 && Math.abs((c.z >> 8) - cz) <= 1;
+  });
+  if (!session || !near) return yield* dragOnce(door, opts);
+  const root = session.snapshot(), life = player.currentStatA;
+  for (let wait = 0; wait <= 144; wait += 12) {
+    session.restore(root);
+    if (wait) yield g.press(0, wait);
+    const r = yield* dragOnce(door, opts);
+    if (exports.where().scene !== scene && player.currentStatA >= life) {
+      if (opts.trace) opts.trace({ timing: wait });
+      session.restore(root);
+      if (wait) yield g.press(0, wait);
+      return yield* dragOnce(door, opts);
+    }
+  }
+  session.restore(root);
+  if (opts.trace) opts.trace({ timing: null, hazards: [...hazards] });
+  return yield* dragOnce(door, opts);
+};
+
+function* dragOnce(door, opts) {
   const player = $.gPlayers[0], coffin = $.gTetherActor;
   const attached = () => player.tetherMode === 6;
   const nearby = () => g.fn.Player_TestNearbyInteraction(player.$addr);
@@ -55,4 +83,4 @@ exports.carryCoffin = function* (door, opts) {
   } finally {
     g.keys = keys;
   }
-};
+}

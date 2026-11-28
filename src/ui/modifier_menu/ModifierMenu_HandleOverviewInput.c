@@ -53,9 +53,9 @@ void ModifierMenu_HandleOverviewInput(struct ModifierMenu *menu)
         s32 mode = menu->mode;
         menu->choice.word = menu->savedChoices[mode].word;
         menu->state = 1;
-        menu->stateFrame = close;
+        menu->stateFrame = 0;
         if (menu->choice.cursor.category >= gUnk_086058E8[mode])
-            menu->choice.cursor.category = close;
+            menu->choice.cursor.category = 0;
         menu->dirtyFlags = -1;
         Sound_PlaySong(0xdd);
         return;

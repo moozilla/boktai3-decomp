@@ -4,6 +4,9 @@
 #include "engine/engine.h"
 #include "scene/terrain/terrain_cell_probe.h"
 #include "engine/ram.h"
+#include "link/wireless/random.h"
+
+int abs(int);
 
 struct SceneActorRoutePoint *Route_GetNextPoint(struct SceneActorRouteCursor *cursor)
 {
@@ -37,7 +40,6 @@ s32 Route_GetMovementTowardCurrentPoint(struct SceneActorRouteCursor *ctx, s16 *
     struct TerrainProbe t;
     s32 dx, dz;
     u8 angle;
-    u32 a;
 
     t.x = ctx->point->x;
     t.z = ctx->point->z;
@@ -45,18 +47,10 @@ s32 Route_GetMovementTowardCurrentPoint(struct SceneActorRouteCursor *ctx, s16 *
     dz = (s16)t.z - pos[2];
     angle = Math_Atan2(dx, dz);
     *dir = angle;
-    a = dx;
-    if (dx < 0)
-        a = -dx;
-    if (a <= rangeX) {
-        a = dz;
-        if (dz < 0)
-            a = -dz;
-        if (a <= rangeZ) {
-            out[0] = dx;
-            out[2] = dz;
-            return 1;
-        }
+    if (abs(dx) <= rangeX && abs(dz) <= rangeZ) {
+        out[0] = dx;
+        out[2] = dz;
+        return 1;
     }
     out[0] = scale(gUnk_086149C4[(angle + 0x40) & 0xff] * speed);
     out[2] = scale(gUnk_086149C4[angle] * speed);
@@ -92,7 +86,7 @@ u32 Path_GetPointFacing(struct SceneActorRoutePoint *points, u32 index)
 
 u32 Path_GetPointNodeId(struct SceneActorRoutePoint *points, u32 index)
 {
-    return *(u8 *)&points[index].nodeAndFacing;
+    return points[index].nodeAndFacing & 255;
 }
 
 /* Path_GetPointHeightOffset: Extracts the point's low attribute nibble as a fixed-point height offset tentatively */
@@ -123,24 +117,23 @@ u32 Route_GetCurrentPointFacing(struct SceneActorRouteCursor *cursor)
 
 u32 Route_GetCurrentPointNodeId(struct SceneActorRouteCursor *cursor)
 {
-    return *(u8 *)&cursor->point->nodeAndFacing;
+    return cursor->point->nodeAndFacing & 255;
 }
 
-s32 Path_GetPointPositionById(struct Pos16 *a, u32 b, u32 c)
+s32 Path_GetPointPositionById(struct Pos16 *out, u32 path, u32 point)
 {
-    s32 r;
-    s32 x;
-    x = (s32)Path_GetPointData(Path_GetDefinition(b));
-    if (x != 0) {
-        Path_GetPointPosition(a, (struct SceneActorRoutePoint *)x, c);
-        r = 0;
+    struct SceneActorRoutePoint *data = Path_GetPointData(Path_GetDefinition(path));
+    s32 result;
+    if (data) {
+        Path_GetPointPosition(out, data, point);
+        result = 0;
     } else {
-        a->x = x;
-        a->y = x;
-        a->z = x;
-        r = -1;
+        out->x = 0;
+        out->y = 0;
+        out->z = 0;
+        result = -1;
     }
-    return r;
+    return result;
 }
 
 s32 Path_GetPointFacingById(s32 path, s32 point)
@@ -167,20 +160,18 @@ s32 Path_GetPointNodeIdById(s32 path, s32 point)
 
 s32 Path_GetPointFromScript(void)
 {
-    s16 vector[4];
+    struct Pos16 position;
     struct ScriptUtilityReference ref;
-    s16 *saved;
     u32 first = Script_GetValue();
     u32 second = Script_GetValue();
-    saved = vector;
-    if (Path_GetPointPositionById((struct Pos16 *)vector, first, second) < 0)
+    if (Path_GetPointPositionById(&position, first, second) < 0)
         return -1;
     Script_ReadReference(&ref);
-    Script_WriteReferenceValue(&ref, 0, vector[0]);
+    Script_WriteReferenceValue(&ref, 0, (s16)position.x);
     Script_ReadReference(&ref);
-    Script_WriteReferenceValue(&ref, 0, saved[1]);
+    Script_WriteReferenceValue(&ref, 0, (s16)position.y);
     Script_ReadReference(&ref);
-    Script_WriteReferenceValue(&ref, 0, saved[2]);
+    Script_WriteReferenceValue(&ref, 0, (s16)position.z);
     return 0;
 }
 
@@ -230,46 +221,15 @@ s32 Path_PickRandomPoint(struct Pos16 *out, u32 pathId)
 {
     struct SceneActorRouteDefinition *def = Path_GetDefinition(pathId);
     s32 point;
-    s32 x, z, cell, height;
-    u8 *props;
-    u32 surface;
     if (def == 0 || def->pointCount == 0) {
         out->x = 0;
         out->y = 0;
         out->z = 0;
         return -1;
     }
-    gRandomIndex = (gRandomIndex + 1) & 1023;
-    {
-        s32 sample = ((const u16 *)gRandomTable)[gRandomIndex];
-        point = Mod(sample, def->pointCount);
-    }
+    point = Mod(RANDOM_NEXT(), def->pointCount);
     Path_GetPointPositionById(out, pathId, point);
-    x = (s16)out->x >> 8;
-    z = (s16)out->z >> 8;
-    if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
-        cell = 0;
-    else
-        cell = gTerrainMap->rows[z] + x;
-    props = TerrainModifiers_FindCellOverride(cell, 1);
-    if (props)
-        props = (u8 *)&((struct TerrainCellOverride *)props)->cell;
-    else {
-        struct EngineMap *map = gTerrainMap;
-        u32 index = cell;
-        props = (u8 *)&((struct TerrainGrid *)map->cells)->cells[index];
-    }
-    surface = *props >> 4;
-    height = (*props & 15) << 8;
-    switch (surface) {
-        case 1:
-            height -= (u8)out->z;
-            break;
-        case 2:
-            height -= (u8)out->x;
-            break;
-    }
-    out->y = height;
+    Pos16_SnapToTerrain(out);
     return point;
 }
 
@@ -279,9 +239,7 @@ s32 Path_SnapToNearestPoint(struct Pos16 *out, struct Pos16 *ref, u32 pathId, s3
     s32 best = -1;
     struct SceneActorRouteDefinition *def = Path_GetDefinition(pathId);
     s32 i;
-    struct {
-        struct SceneActorRoutePoint *data;
-    } L;
+    struct SceneActorRoutePoint *data;
     struct Pos16 pos;
     if (!def || !def->pointCount) {
         out->x = 0;
@@ -289,18 +247,18 @@ s32 Path_SnapToNearestPoint(struct Pos16 *out, struct Pos16 *ref, u32 pathId, s3
         out->z = 0;
         return best;
     }
-    L.data = Path_GetPointData(def);
-    if (!L.data) {
-        out->x = *(u16 *)&L.data;
-        out->y = *(u16 *)&L.data;
-        out->z = *(u16 *)&L.data;
+    data = Path_GetPointData(def);
+    if (!data) {
+        out->x = 0;
+        out->y = 0;
+        out->z = 0;
         return best;
     }
     minDist = best;
     for (i = 0; i < def->pointCount; i++) {
         s32 dx, dz;
         u32 d;
-        Path_GetPointPosition(&pos, L.data, i);
+        Path_GetPointPosition(&pos, data, i);
         dx = (s16)ref->x - (s16)pos.x;
         dz = (s16)ref->z - (s16)pos.z;
         d = dx * dx + dz * dz;
@@ -321,9 +279,7 @@ s32 Path_SnapToFarthestPoint(struct Pos16 *out, struct Pos16 *ref, u32 pathId, s
     s32 best = -1;
     struct SceneActorRouteDefinition *def = Path_GetDefinition(pathId);
     s32 i;
-    struct {
-        struct SceneActorRoutePoint *data;
-    } L;
+    struct SceneActorRoutePoint *data;
     struct Pos16 pos;
     if (!def || !def->pointCount) {
         out->x = 0;
@@ -331,18 +287,18 @@ s32 Path_SnapToFarthestPoint(struct Pos16 *out, struct Pos16 *ref, u32 pathId, s
         out->z = 0;
         return best;
     }
-    L.data = Path_GetPointData(def);
-    if (!L.data) {
-        out->x = *(u16 *)&L.data;
-        out->y = *(u16 *)&L.data;
-        out->z = *(u16 *)&L.data;
+    data = Path_GetPointData(def);
+    if (!data) {
+        out->x = 0;
+        out->y = 0;
+        out->z = 0;
         return best;
     }
     maxDist = 0;
     for (i = 0; i < def->pointCount; i++) {
         s32 dx, dz;
         u32 d;
-        Path_GetPointPosition(&pos, L.data, i);
+        Path_GetPointPosition(&pos, data, i);
         dx = (s16)ref->x - (s16)pos.x;
         dz = (s16)ref->z - (s16)pos.z;
         d = dx * dx + dz * dz;
@@ -357,27 +313,11 @@ s32 Path_SnapToFarthestPoint(struct Pos16 *out, struct Pos16 *ref, u32 pathId, s
     return best;
 }
 
-static inline s32 Height(struct ContactPosition *p)
-{
-    u8 *data = cellProps(Terrain_GetCellIndex(p));
-    s32 shape = *data >> 4, h = (*data & 15) << 8;
-    switch (shape) {
-        case 1:
-            h -= (u8)p->z;
-            break;
-        case 2:
-            h -= (u8)p->x;
-            break;
-    }
-    return h;
-}
-
 // confidence=low: selects the nearest path point outside the minimum squared distance.
 
 s32 Path_FindNearestDistantPoint(struct ContactPosition *out, struct ContactPosition *from, u32 id,
-                                 u32 minArg)
+                                 u32 minimum)
 {
-    u32 minimum = minArg;
     struct ContactPosition point;
     s32 chosen = -1;
     struct SceneActorRouteDefinition *def = Path_GetDefinition(id);
@@ -415,7 +355,7 @@ s32 Path_FindNearestDistantPoint(struct ContactPosition *out, struct ContactPosi
             out->z = point.z;
         }
     }
-    out->y = Height(out);
+    Pos16_SnapToTerrain((struct Pos16 *)out);
     return chosen;
 }
 
@@ -424,39 +364,31 @@ s32 Path_SnapToRandomFarPoint(struct Pos16 *out, struct Pos16 *ref, u32 pathId, 
     struct SceneActorRouteDefinition *def = Path_GetDefinition(pathId);
     s32 start, i;
     struct Pos16 pos;
-    struct {
-        s32 idx;
-    } L;
     if (!def || !def->pointCount) {
         out->x = 0;
         out->y = 0;
         out->z = 0;
         return -1;
     }
-    {
-        u32 r = (gRandomIndex + 1) & 0x3FF;
-        gRandomIndex = r;
-        start = Mod(*(const u16 *)((u8 *)gRandomTable + r * 2), def->pointCount);
-    }
+    start = Mod(RANDOM_NEXT(), def->pointCount);
     for (i = start; i < start + def->pointCount; i++) {
         s32 dx, dz;
-        L.idx = Mod(i, def->pointCount);
-        Path_GetPointPositionById(&pos, pathId, L.idx);
+        s32 index = Mod(i, def->pointCount);
+        Path_GetPointPositionById(&pos, pathId, index);
         dx = (s16)ref->x - (s16)pos.x;
         dz = (s16)ref->z - (s16)pos.z;
         if ((u32)(dx * dx + dz * dz) >= minDist) {
             out->x = pos.x;
             out->z = pos.z;
             Pos16_SnapToTerrain(out);
-            return L.idx;
+            return index;
         }
     }
     return start;
 }
 
-// The random table (gRandomTable) is addressed by its numeric address here; the
-
-// symbol form changes reload order and register choice in the loop.
+// The random table is addressed by RANDOM_TABLE_ADDR here; the gRandomTable symbol changes
+// reload order and register choice in the loop.
 
 static inline u8 PosInBox(struct ContactPosition *p, struct ContactPosition *lo,
                           struct ContactPosition *hi)
@@ -483,15 +415,15 @@ s32 Path_SnapToRandomPointInBox(struct Pos16 *out, struct Pos16 *lo, struct Pos1
     }
     data = Path_GetPointData(def);
     if (!data) {
-        out->x = data;
-        out->y = data;
-        out->z = data;
+        out->x = 0;
+        out->y = 0;
+        out->z = 0;
         return best;
     }
     {
         u32 r = (gRandomIndex + 1) & 0x3FF;
         gRandomIndex = r;
-        start = Mod(*(const u16 *)((u8 *)0x0203B400 + r * 2), def->pointCount);
+        start = Mod(*(const u16 *)((u8 *)RANDOM_TABLE_ADDR + r * 2), def->pointCount);
     }
     Path_GetPointPosition(&pos, data, 0);
     out->x = pos.x;

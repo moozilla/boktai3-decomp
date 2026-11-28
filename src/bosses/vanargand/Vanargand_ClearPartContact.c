@@ -1,6 +1,7 @@
 #include "global.h"
+#include "bosses/vanargand/paired_scene_actor.h"
 
-void Vanargand_ClearPartContact(u8 *p)
+void Vanargand_ClearPartContact(struct PairedSceneHalf *part)
 {
-    *(u32 *)(p + 0x160) = 0;
+    part->actionFlags = 0;
 }

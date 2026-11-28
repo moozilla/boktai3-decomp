@@ -8,17 +8,17 @@ u8 *Script_DecodeOperand(u8 *, s32 *, s32 *);
 void Camera_ReadMoveRate(struct SceneCameraController *camera)
 {
     s32 type, operand;
-    u32 found;
     if (camera) {
         camera->completionMode = 1;
         if (Script_SeekToKeyword('e')) {
             Script_DecodeOperand(Script_GetPc(), &type, &operand);
             camera->rate = operand;
             camera->rateIsValue = 0;
-        } else if ((found = Script_SeekToKeyword('R'))) {
+        } else if (Script_SeekToKeyword('R')) {
             camera->rate = Script_GetValue();
             camera->rateIsValue = 1;
-        } else
-            camera->rate = found;
+        } else {
+            camera->rate = 0;
+        }
     }
 }

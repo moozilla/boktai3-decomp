@@ -1,81 +1,48 @@
 #include "global.h"
 #include "engine/engine.h"
-#include "engine/ram.h"
-#include "scene/collision/contact_position.h"
+#include "bosses/hresvelgr/hresvelgr_projectile.h"
 #include "scene/terrain/terrain_sampling.h"
 
 // confidence=low: advances falling projectiles and switches to impact on terrain contact.
-struct FallingProjectile {
-    u8 unknown0[8];
-    u32 flags;
-    u8 unknownC[0x14];
-    struct ContactPosition position;
-    u8 unknown28[0x38];
-    struct ContactPosition precisePosition, velocity;
-    u8 shadow[0x6C];
-    void *callback;
-    u16 timer, phase, unknownE4, delay;
-};
-u8 *TerrainModifiers_FindCellOverride(s32, s32);
+
 void ScaledShadow_Initialize(void *, void *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void ScaledShadow_SetGraphic(void *, s32, s32);
-void Hresvelgr_EmitImpactExplosions(void *);
-void Hresvelgr_RepelNearbyTetherActor(void *);
-void Hresvelgr_UpdateProjectileImpact(void *);
-void Hresvelgr_SetFallingAttackState(void *, void (*)(void *));
-static inline void AddPosition(struct ContactPosition *out, struct ContactPosition *v)
+void Hresvelgr_EmitImpactExplosions(struct HresvelgrProjectile *);
+void Hresvelgr_RepelNearbyTetherActor(struct HresvelgrProjectile *);
+void Hresvelgr_UpdateProjectileImpact(struct HresvelgrProjectile *);
+void Hresvelgr_SetFallingAttackState(void *, void (*)(struct HresvelgrProjectile *));
+
+void Hresvelgr_UpdateFallingProjectile(struct HresvelgrProjectile *projectile)
 {
-    out->x = out->x + v->x;
-    out->y = out->y + v->y;
-    out->z = out->z + v->z;
-}
-static inline u8 *CellProperties(s32 cell)
-{
-    u8 *p = TerrainModifiers_FindCellOverride(cell, 1);
-    if (p)
-        return p + 4;
-    return (cell * 4 + 12) + gTerrainMap->cells;
-}
-static inline u32 Height(struct ContactPosition *p)
-{
-    u8 *cell = CellProperties(Terrain_GetCellIndex(p));
-    u32 shape = *cell >> 4;
-    s32 height = (*cell & 15) << 8;
-    switch (shape) {
-        case 1:
-            height -= *(u8 *)&p->z;
-            break;
-        case 2:
-            height -= *(u8 *)&p->x;
-            break;
-    }
-    return height;
-}
-void Hresvelgr_UpdateFallingProjectile(struct FallingProjectile *p)
-{
-    u8 *pool = gHresvelgrProjectilePool;
-    if (p->delay) {
-        if (--p->delay == 0) {
-            ScaledShadow_Initialize(p->shadow, &p->position, 64, 64, 64, 64, 6400, 1, 6, 1, 0);
-            ScaledShadow_SetGraphic(p->shadow, 0x1C1B, 7);
-            p->flags &= ~1;
+    struct HresvelgrProjectilePool *pool = gHresvelgrProjectilePool;
+    struct ContactPosition *position, *velocity;
+
+    if (projectile->delay) {
+        if (--projectile->delay == 0) {
+            ScaledShadow_Initialize(&projectile->shadow, &projectile->sprite.position, 64, 64, 64,
+                                    64, 6400, 1, 6, 1, 0);
+            ScaledShadow_SetGraphic(&projectile->shadow, 0x1C1B, 7);
+            projectile->sprite.flags &= ~1;
         }
-    } else {
-        u16 phase = p->phase;
-        void *resource = pool + 0x18;
-        if (!phase && p->position.y <= 0x2FF) {
-            Anim_SetKeyframes(p, resource, 34, 1, 0);
-            p->phase++;
-        }
-        p->velocity.y--;
-        AddPosition(&p->precisePosition, &p->velocity);
-        p->position = p->precisePosition;
-        Anim_Step(p, resource);
-        if ((u32)p->precisePosition.y <= Height(&p->precisePosition)) {
-            Hresvelgr_EmitImpactExplosions(p);
-            Hresvelgr_RepelNearbyTetherActor(p);
-            Hresvelgr_SetFallingAttackState(p, Hresvelgr_UpdateProjectileImpact);
-        } else
-            p->timer++;
+        return;
     }
+    if (!projectile->phase && projectile->sprite.position.y < 0x300) {
+        Anim_SetKeyframes(projectile, &pool->resource, 34, 1, 0);
+        projectile->phase++;
+    }
+    projectile->velocity.y--;
+    position = &projectile->precisePosition;
+    velocity = &projectile->velocity;
+    position->x += velocity->x;
+    position->y += velocity->y;
+    position->z += velocity->z;
+    projectile->sprite.position = projectile->precisePosition;
+    Anim_Step(projectile, &pool->resource);
+    if (projectile->precisePosition.y <= (u32)Terrain_SampleHeight(&projectile->precisePosition)) {
+        Hresvelgr_EmitImpactExplosions(projectile);
+        Hresvelgr_RepelNearbyTetherActor(projectile);
+        Hresvelgr_SetFallingAttackState(projectile, Hresvelgr_UpdateProjectileImpact);
+        return;
+    }
+    projectile->timer++;
 }

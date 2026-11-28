@@ -1,6 +1,7 @@
 #ifndef GUARD_SCENE_POOL_H
 #define GUARD_SCENE_POOL_H
 #include "engine/engine.h"
+#include "link/serial/hash_table.h"
 #include "scene/actor/modifier_list.h"
 #include "scene/collision/spatial_entry.h"
 
@@ -15,7 +16,7 @@ struct ScenePoolVec32 {
  * occupy 0x17c bytes; the manager also owns four 0x8b0 actor slots.
  * State meanings remain provisional until the dispatcher's callers are mapped. */
 struct ScenePoolEntry {
-    u8 unknown0[0x0c];
+    struct HashNode node; /* chained into the manager's registry */
     s32 scriptId;
     u32 index;
     struct ScenePoolVec32 position;
@@ -73,11 +74,15 @@ struct ScenePoolActor {
     u8 unknown4d[3];
     u8 sourceIds[4];
     u8 modifierCount;
-    u8 unknown55[3];
+    u8 unknown55;
+    s8 attributeId; /* looked up as a script attribute modifier */
+    u8 unknown57;
     u16 timerA, timerB;
     s32 currentAmount, amountLimit, halfAmount;
     u32 unknown68;
-    u8 unknown6c[0x18];
+    u8 unknown6c[0x12];
+    u16 recoveryValue;
+    u8 unknown80[4];
     s32 acceleration, turnAcceleration;
     u8 unknown8c[4];
     s32 drainIncrement;
@@ -96,7 +101,12 @@ struct ScenePoolActor {
     u8 emissionProfile[0xc]; /* observed descriptor prefix; full extent is unknown */
     u8 unknown2c0[0x48];
     u16 unknown308;
-    u8 unknown30a[0x30];
+    u8 unknown30a[0xe];
+    u8 attributeModifier[0xc];
+    u8 attributeModifierEnabled;
+    u8 unknown325;
+    u16 unknown326;
+    u8 unknown328[0x12];
     u16 drainQuarter;
     s32 biasClampMode;
     u8 unknown340[0x1dc];
@@ -146,7 +156,7 @@ struct ScenePoolManager {
     s32 playerPositions[2][4];
     u32 configuration, currentConfiguration;
     u32 firstId, lastId;
-    u32 registry[3];
+    struct HashTable registry;
 };
 /* Five signed thresholds used by the adjacent forward-speed callbacks. */
 struct ScenePoolSpeedBounds {

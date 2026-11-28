@@ -1,21 +1,22 @@
 #include "global.h"
+#include "scene/actor/scene_actor_components.h"
+#include "scene/collision/scene_body_registry.h"
 
-void SceneBody_AppendToRegistry(u8 *n)
+void SceneBody_AppendToRegistry(struct SceneActorBody *body)
 {
-    u8 *s = *(u8 **)0x030025F8;
-    if (s != 0) {
-        u32 v = *(u32 *)(s + 0x18);
-        if (v == 0) {
-            *(u8 **)(s + 0x18) = n;
-            *(u8 **)(s + 0x1c) = n;
-            *(u32 *)(n + 0x40) = v;
-            *(u32 *)(n + 0x44) = v;
+    struct SceneBodyRegistry *registry = gSceneBodyRegistry;
+    if (registry != NULL) {
+        if (registry->first == NULL) {
+            registry->first = body;
+            registry->last = body;
+            body->prev = NULL;
+            body->next = NULL;
         } else {
-            u8 *t = *(u8 **)(s + 0x1c);
-            *(u8 **)(t + 0x44) = n;
-            *(u8 **)(n + 0x40) = t;
-            *(u32 *)(n + 0x44) = 0;
-            *(u8 **)(s + 0x1c) = n;
+            struct SceneActorBody *last = registry->last;
+            last->next = body;
+            body->prev = last;
+            body->next = NULL;
+            registry->last = body;
         }
     }
 }

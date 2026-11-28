@@ -1,11 +1,12 @@
 #include "global.h"
+#include "effects/weather/weather_state.h"
 #include "engine/ram.h"
 
-void Weather_ClearEffects(void *);
+void Weather_ClearEffects(struct WeatherState *);
 
-u32 Weather_Destroy(void *weather)
+u32 Weather_Destroy(struct WeatherState *weather)
 {
     Weather_ClearEffects(weather);
-    gWeatherState = 0;
+    gWeatherState = NULL;
     return 0;
 }

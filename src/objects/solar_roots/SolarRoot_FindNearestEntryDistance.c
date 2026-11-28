@@ -1,39 +1,21 @@
-#include "global.h"
-#include "objects/solar_roots/growth_hazard_position_layout.h"
+#include "objects/solar_roots/solar_root.h"
 
-struct GrowthHazardEntry {
-    u8 unk0[0xE4];
-    struct GrowthHazardPosition position;
-    u8 unkEC[0x16];
-    u8 state;
-    u8 unk103[0x15];
-};
-struct GrowthHazardManager {
-    u8 unk0[0x18];
-    u8 count;
-    u8 eventFlags;
-    u8 unk1A[0x42];
-    struct GrowthHazardEntry entries[1];
-};
-
-s32 SolarRoot_FindNearestEntryDistance(void *object, struct GrowthHazardPosition *position,
-                 struct GrowthHazardPosition *out)
+s32 SolarRoot_FindNearestEntryDistance(struct SolarRootManager *manager,
+                                       struct ContactPosition *position,
+                                       struct ContactPosition *out)
 {
-    struct GrowthHazardManager *collection = object;
-    struct GrowthHazardEntry *entry = collection->entries;
+    struct SolarRootEntry *entry = manager->entries;
     s32 bestDistance = 0x7FFFFFFF;
-    struct GrowthHazardPosition *best = NULL;
+    struct ContactPosition *best = NULL;
     s32 i;
-    for (i = 0; i < collection->count; i++) {
-        {
-            struct GrowthHazardPosition *point = &entry->position;
-            s32 x = position->x - point->x;
-            s32 z = position->z - point->z;
-            s32 distance = x * x + z * z;
-            if (distance < bestDistance) {
-                bestDistance = distance;
-                best = point;
-            }
+    for (i = 0; i < manager->count; i++) {
+        struct ContactPosition *point = &entry->position;
+        s32 x = position->x - point->x;
+        s32 z = position->z - point->z;
+        s32 distance = x * x + z * z;
+        if (distance < bestDistance) {
+            bestDistance = distance;
+            best = point;
         }
         entry++;
     }

@@ -11,22 +11,21 @@ s32 MessageWindow_ShowMessage(s32);
 void Hud_InitSelectionBounds(s32, s32);
 s32 Anim_Step(void *, void *);
 void SceneHud_FadeOutPage(void *);
-void Hud_SetupBackgroundLayer(void *, u32, s32, s32, u32);
+void Hud_SetupBackgroundLayer(void *, void *, s32, s32, u32);
 s32 Anim_LoadKeyframe(void *, void *, u32, u32);
 
 void PauseMenu_HideAllSprites(void *);
 
-void MenuPrompt_BeginPulseDisplay(u8 *hud)
+void MenuPrompt_BeginPulseDisplay(struct SceneHudState *p)
 {
-    u16 zero;
-    PauseMenu_HideAllSprites(hud);
-    Hud_SetupBackgroundLayer(hud, *(u32 *)(hud + 0x24), 0, 5, *(u32 *)(hud + 0x34));
-    *(u32 *)(hud + 0x3be8) &= ~1;
-    *(u16 *)(hud + 0x3c00) = zero = 0;
-    *(u16 *)(hud + 0x3c02) = zero;
-    Anim_SetKeyframes(hud + 0x3be0, hud + 0xc4, 6, 2, zero);
+    PauseMenu_HideAllSprites(p);
+    Hud_SetupBackgroundLayer(p, p->accountLayerMap, 0, 5, p->config34);
+    p->accountAnimation.flags &= ~1;
+    p->accountAnimation.position.x = 0;
+    p->accountAnimation.position.y = 0;
+    Anim_SetKeyframes(&p->accountAnimation, &p->accountResource, 6, 2, 0);
     MessageWindow_ShowMessage(13);
-    Hud_SetUpdateCallback(hud, MenuPrompt_PulseDisplay);
+    Hud_SetUpdateCallback(p, MenuPrompt_PulseDisplay);
 }
 
 void MenuPrompt_RampDisplay(struct SceneHudState *p)
@@ -84,18 +83,17 @@ void MenuPrompt_UpdateDetail(struct SceneHudState *p)
         if (p->valueRate == 0)
             Sound_PlaySong(0xDE);
         else {
-            s32 *total;
-            s32 value;
+            s32 total;
+
             p->actionOwner->currentStatB += p->valueRate;
             {
                 s32 *balance = &gGameState->menuRewardBalance;
                 *balance += p->valueRate * p->selectedQuantity;
             }
-            total = &gGameState->unk51C;
-            value = *total + p->valueRate * p->selectedQuantity;
-            if (value < 0)
-                value = 0x7FFFFFFF;
-            *total = value;
+            total = gGameState->unk51C + p->valueRate * p->selectedQuantity;
+            if (total < 0)
+                total = 0x7FFFFFFF;
+            gGameState->unk51C = total;
             Sound_PlaySong(0xDD);
         }
         StatusPanel_BeginAnimatedTransition(p);
@@ -131,27 +129,25 @@ u32 ScrollingDialogue_ClearScript(void);
 
 void ScrollingDialogue_RequestHide(void);
 
-void PauseMenu_RestoreDisplayState(u8 *);
+void PauseMenu_RestoreDisplayState(struct SceneHudState *);
 
-void SceneHud_FinishPageExit(u8 *);
+void SceneHud_FinishPageExit(struct SceneHudState *);
 
-void MenuPrompt_UpdatePageExit(u8 *hud)
+void MenuPrompt_UpdatePageExit(struct SceneHudState *p)
 {
-    u16 *timer;
-    if (*(u16 *)(hud + 0xa4c) <= 15)
-        Hud_InitSelectionBounds(0x40 - *(u16 *)(hud + 0xa4c) * 4, 0x1084);
+    if (p->pageFadeTimer <= 15)
+        Hud_InitSelectionBounds(0x40 - p->pageFadeTimer * 4, 0x1084);
     else
         Hud_InitSelectionBounds(0, 0x1084);
-    timer = (u16 *)(hud + 0xa4c);
-    if (*timer == 15) {
+    if (p->pageFadeTimer == 15) {
         MessageWindow_Clear();
         ScrollingDialogue_ClearScript();
         ScrollingDialogue_RequestHide();
     }
-    if (++*timer > 18) {
-        PauseMenu_RestoreDisplayState(hud);
-        gFadeMultiplier = *(u16 *)(hud + 0xa12);
-        Hud_SetUpdateCallback(hud, SceneHud_FinishPageExit);
+    if (++p->pageFadeTimer > 18) {
+        PauseMenu_RestoreDisplayState(p);
+        gFadeMultiplier = p->savedMenuMode;
+        Hud_SetUpdateCallback(p, SceneHud_FinishPageExit);
     }
 }
 
@@ -165,12 +161,11 @@ void MenuPrompt_WaitForChildPhase(struct SceneHudState *p)
     }
 }
 
-void Hud_UpdateFirstPostScriptWait(u8 *s)
+void Hud_UpdateFirstPostScriptWait(struct SceneHudState *p)
 {
-    Anim_Step(s + 0x3BE0, s + 0xC4);
-    (*(u16 *)(s + 0xA4C))++;
-    if (*(u16 *)(s + 0xA4C) > 0x95)
-        Hud_SetUpdateCallback(s, SceneHud_FadeOutPage);
+    Anim_Step(&p->accountAnimation, &p->accountResource);
+    if (++p->pageFadeTimer > 149)
+        Hud_SetUpdateCallback(p, SceneHud_FadeOutPage);
 }
 
 void MenuPrompt_PulseDisplay(struct SceneHudState *p)
@@ -229,36 +224,24 @@ void MenuPrompt_UpdateSelectionSprites(struct SceneHudState *p)
 
 void MenuSequence_UpdateAccountIntro(void);
 
-void Hud_InitRetryPanel(u8 *s)
+void Hud_InitRetryPanel(struct SceneHudState *p)
 {
-    u32 zero;
-    u16 *p;
-    u8 *a, *b, *initial;
-
     MessageWindow_Clear();
     ScrollingDialogue_ClearScript();
     ScrollingDialogue_RequestHide();
     MessageWindow_SetBounds(1, 1, 28, 6);
-    MessageWindow_SetMessageTable(*(u32 *)(s + 0x58));
+    MessageWindow_SetMessageTable(p->optionLScript);
     MessageWindow_SetDisplayMode(1);
-    Hud_SetupBackgroundLayer(s, *(u32 *)(s + 0x18), 0, 2, *(u32 *)(s + 0x2C));
-    PauseMenu_HideAllSprites(s);
-    *(u32 *)(s + 0x3BE8) &= ~1;
-    p = (u16 *)(s + 0x3C00);
-    zero = 0;
-    {
-        u32 v = 0xFFA8;
-        *p = v;
-    }
-    *(u16 *)(s + 0x3C02) = 0x20;
-    initial = s + 0x3BE0;
-    b = s + 0xC4;
-    Anim_SetKeyframes(initial, b, 4, 2, zero);
-    a = s + 0x3D00;
-    Anim_LoadKeyframe(a, b, 0x1D, 1);
-    Anim_SetKeyframes(a, b, 10, 1, zero);
+    Hud_SetupBackgroundLayer(p, p->panelResource, 0, 2, p->panelConfig);
+    PauseMenu_HideAllSprites(p);
+    p->accountAnimation.flags &= ~1;
+    p->accountAnimation.position.x = -88;
+    p->accountAnimation.position.y = 32;
+    Anim_SetKeyframes(&p->accountAnimation, &p->accountResource, 4, 2, 0);
+    Anim_LoadKeyframe(&p->accountCursor, &p->accountResource, 0x1D, 1);
+    Anim_SetKeyframes(&p->accountCursor, &p->accountResource, 10, 1, 0);
     MessageWindow_ShowMessage(0);
-    Hud_SetUpdateCallback(s, MenuSequence_UpdateAccountIntro);
+    Hud_SetUpdateCallback(p, MenuSequence_UpdateAccountIntro);
 }
 
 s32 MessageWindow_SetBounds(s32, s32, s32, s32);
@@ -271,9 +254,6 @@ void MenuSequence_UpdateRamp64(void);
 
 void MenuPrompt_BeginAccountMenu(struct SceneHudState *p)
 {
-    u32 zero;
-    s16 *coord;
-    struct AnimSprite *anim;
     MessageWindow_Clear();
     ScrollingDialogue_ClearScript();
     ScrollingDialogue_RequestHide();
@@ -283,21 +263,15 @@ void MenuPrompt_BeginAccountMenu(struct SceneHudState *p)
     Hud_SetupBackgroundLayer(p, p->panelResource, 0, 2, p->panelConfig);
     PauseMenu_HideAllSprites(p);
     p->accountAnimation.flags &= ~1;
-    coord = &p->accountAnimation.position.x;
-    zero = 0;
-    {
-        u32 v = 0xFFE4;
-        *coord = v;
-    }
+    p->accountAnimation.position.x = -28;
     p->accountAnimation.position.y = 32;
-    Anim_SetKeyframes(&p->accountAnimation, &p->accountResource, 7, 2, zero);
+    Anim_SetKeyframes(&p->accountAnimation, &p->accountResource, 7, 2, 0);
     p->accountChoices[0].flags &= ~1;
     if (p->actionOwner->actionMode != 6)
         p->accountChoices[1].flags &= ~1;
     p->accountCursor.flags &= ~1;
-    anim = &p->accountCursor;
-    Anim_LoadKeyframe(anim, &p->accountResource, 0x1D, 1);
-    Anim_SetKeyframes(anim, &p->accountResource, 10, 1, zero);
+    Anim_LoadKeyframe(&p->accountCursor, &p->accountResource, 0x1D, 1);
+    Anim_SetKeyframes(&p->accountCursor, &p->accountResource, 10, 1, 0);
     MenuPrompt_UpdateSelectionSprites(p);
     MessageWindow_ShowMessage(7);
     Hud_SetUpdateCallback(p, MenuSequence_UpdateRamp64);

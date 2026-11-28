@@ -15,7 +15,7 @@ struct SpriteTrail {
     u32 style;
     s32 collisionArg0, collisionArg1;
     s32 historyIndex;
-    u32 frame;
+    s32 frame;
     u8 collider[0x40], renderCollider[0x40];
     struct DisplaySequenceSprite head[4], tail[3];
     struct SpriteRenderResource graphics;

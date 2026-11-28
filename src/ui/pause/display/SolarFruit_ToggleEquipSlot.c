@@ -15,8 +15,10 @@ void SolarFruit_ToggleEquipSlot(u8 *p)
     s32 slot, i, n, sel;
 
     slot = p[2] * 2 + p[1];
-    if (SolarFruit_GetInventorySlot(slot) == -1)
-        goto fail;
+    if (SolarFruit_GetInventorySlot(slot) == -1) {
+        Sound_PlaySong(0x192);
+        return;
+    }
     if (SolarFruit_IsInventorySlotEquipped(slot)) {
         n = 0;
         for (i = 0; i <= 7; i++) {
@@ -41,8 +43,10 @@ void SolarFruit_ToggleEquipSlot(u8 *p)
             for (; n <= 7; n++)
                 FRUIT_SLOT(n) = -1;
             Sound_PlaySong(0xdd);
-        } else
-            goto fail;
+        } else {
+            Sound_PlaySong(0x192);
+            return;
+        }
     } else {
         for (i = 0; i <= 7; i++)
             buf[i] = FRUIT_SLOT(i);
@@ -50,19 +54,22 @@ void SolarFruit_ToggleEquipSlot(u8 *p)
         sel = -1;
         for (i = 0; i <= 7; i++) {
             if (i == slot) {
-                if (n > 7)
-                    goto fail;
+                if (n > 7) {
+                    Sound_PlaySong(0x192);
+                    return;
+                }
                 buf[n] = i;
                 sel = n++;
             } else if (SolarFruit_IsInventorySlotEquipped(i)) {
-                if (n > 7)
-                    goto fail;
+                if (n > 7) {
+                    Sound_PlaySong(0x192);
+                    return;
+                }
                 buf[n] = i;
                 n++;
             }
         }
         if (sel < 0) {
-        fail:
             Sound_PlaySong(0x192);
         } else {
             for (; n <= 7; n++)

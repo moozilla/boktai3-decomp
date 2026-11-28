@@ -8,15 +8,13 @@ struct EffectGroup {
 s32 EffectGroup_FadeFirstActive(struct EffectGroup *group)
 {
     s32 found = 0;
-    s32 i = 0;
-    u16 zero = 0;
-    u8 fading = 2;
-    struct EffectGroupEntry *entry = group->entries;
-    for (; i <= 3; entry++, i++) {
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        struct EffectGroupEntry *entry = &group->entries[i];
         if (entry->state == 1) {
-            entry->state = fading;
+            entry->state = 2;
             entry->fadeTimer = 10;
-            entry->frame = zero;
+            entry->frame = 0;
             found = 1;
             break;
         }

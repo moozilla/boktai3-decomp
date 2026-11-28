@@ -8,31 +8,30 @@ void AreaEffect_UpdateActionParticles(struct AreaEffectManager *);
 void AreaEffect_HideSprites(struct AreaEffectManager *);
 void AreaEffect_UpdateResourceFromPlayerFlags(struct AreaEffectManager *);
 void AreaEffect_ShowEnabledSprites(struct AreaEffectManager *);
-s32 AreaEffect_Tick(struct AreaEffectManager *o)
+s32 AreaEffect_Tick(struct AreaEffectManager *manager)
 {
-    if (o->override != 0)
-        o->override = 0;
-    o->player = gPlayers[0];
-    if (o->player != 0) {
-        struct GameState *s = gGameState;
-        if (s->unk874 == 0) {
-            if (AreaEffect_TestParticleMode(o) != 0)
-                AreaEffect_UpdateActionParticles(o);
+    if (manager->override != 0)
+        manager->override = 0;
+    manager->player = gPlayers[0];
+    if (manager->player != 0) {
+        if (gGameState->unk874 == 0) {
+            if (AreaEffect_TestParticleMode(manager) != 0)
+                AreaEffect_UpdateActionParticles(manager);
             else
-                AreaEffect_HideSprites(o);
+                AreaEffect_HideSprites(manager);
         } else {
-            if (s->flags868 & 2)
-                AreaEffect_UpdateResourceFromPlayerFlags(o);
+            if (gGameState->flags868 & 2)
+                AreaEffect_UpdateResourceFromPlayerFlags(manager);
             else
-                AreaEffect_ShowEnabledSprites(o);
+                AreaEffect_ShowEnabledSprites(manager);
         }
         {
-            u32 v = gPlayerActionPending;
-            u32 r = 0;
-            if (v == 1)
-                r = 1;
-            if (r != 0 && gPlayerEffectPendingCount != 0)
-                o->override = 1;
+            u32 kind = gPlayerActionPending;
+            u32 pending = 0;
+            if (kind == 1)
+                pending = 1;
+            if (pending && gPlayerEffectPendingCount != 0)
+                manager->override = 1;
         }
     }
     return 0;

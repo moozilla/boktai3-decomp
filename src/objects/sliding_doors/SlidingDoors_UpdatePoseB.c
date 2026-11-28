@@ -1,16 +1,16 @@
 #include "global.h"
-typedef struct {
-    u32 words[2];
-} Vec;
+#include "objects/sliding_doors/scene_object_controller.h"
+
 extern u32 gUnk_08604CC4[][3];
-void SlidingDoors_UpdatePoseB(u8 *p)
+
+void SlidingDoors_UpdatePoseB(struct SceneObjSlot *slot)
 {
-    p[7] = gUnk_08604CC4[p[0x38]][p[0x39]];
-    if (p[0x38] <= 1 || p[0x38] == 4 || p[0x38] == 5)
-        *(Vec *)(p + 0x1c) = *(Vec *)(p + 0x70);
-    else {
-        *(u16 *)(p + 0x1c) = *(u16 *)(p + 0x70) + 40;
-        *(u16 *)(p + 0x1e) = *(u16 *)(p + 0x72) + 90;
-        *(u16 *)(p + 0x20) = *(u16 *)(p + 0x74) + 40;
+    slot->sprite.priority = gUnk_08604CC4[slot->dir][slot->pose];
+    if (slot->dir <= 1 || slot->dir == 4 || slot->dir == 5) {
+        slot->sprite.position = slot->q0.signedPosition;
+    } else {
+        slot->sprite.position.x = slot->q0.position.x + 40;
+        slot->sprite.position.y = slot->q0.position.y + 90;
+        slot->sprite.position.z = slot->q0.position.z + 40;
     }
 }

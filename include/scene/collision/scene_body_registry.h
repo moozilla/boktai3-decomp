@@ -4,9 +4,11 @@
 #include "global.h"
 #include "engine/task.h"
 
+struct SceneActorBody;
+
 struct SceneBodyRegistry {
     struct Task task;
-    void *first, *last;
+    struct SceneActorBody *first, *last;
 };
 
 /* 0x030025F8 */

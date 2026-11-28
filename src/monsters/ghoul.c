@@ -35,7 +35,6 @@
 
 // confidence=low: animation-three state eases stored displacement into motion until animation completion.
 
-
 static inline u32 Ghoul_RandomEffectVariant(void)
 {
     u32 index = (gRandomIndex + 1) & 1023;
@@ -90,17 +89,13 @@ void Ghoul_UpdateDisplacementRecovery(struct ChaseActor *actor, s32 frame)
                             actor->base.body.direction + 128, 10, 6, 2, 2);
     }
     {
-        s32 current = actor->base.reactionStart.x;
-        s16 *field = &actor->base.reactionEnd.x;
-        s32 difference = current - *field;
-        x = field;
+        s32 difference = actor->base.reactionStart.x - actor->base.reactionEnd.x;
+        x = &actor->base.reactionEnd.x;
         dx = Ghoul_QuarterDisplacement(difference);
     }
     {
-        s32 current = actor->base.reactionStart.z;
-        s16 *field = &actor->base.reactionEnd.z;
-        s32 difference = current - *field;
-        z = field;
+        s32 difference = actor->base.reactionStart.z - actor->base.reactionEnd.z;
+        z = &actor->base.reactionEnd.z;
         dz = Ghoul_QuarterDisplacement(difference);
     }
     if (dx > 200)
@@ -132,8 +127,8 @@ void Ghoul_UpdateDiscThrow(struct ChaseActor *actor)
     if (SceneActorControl_TakeFlag(&actor->base.field2B2))
         SceneActorAnimation_SelectDirectionalEntry((void *)actor, 5);
     if (sequence->index == 5 && sequence->elapsed == 0) {
-        s32 direction = (((actor->base.body.direction + 32) & 255) >> 6) << 6;
-        s32 delta = actor->base.body.direction - direction;
+        s32 delta =
+            actor->base.body.direction - ((((actor->base.body.direction + 32) & 255) >> 6) << 6);
         struct ContactPosition origin;
         if (delta > 128)
             delta -= 256;
@@ -142,32 +137,29 @@ void Ghoul_UpdateDiscThrow(struct ChaseActor *actor)
         if (Ghoul_Abs(delta) < 32) {
             context->discTargets[1] = actor->base.tracking.target->position;
         } else {
-            s32 cell = Ghoul_ForwardCell(actor, 1);
-            SceneActorTerrain_GetCenter(cell, &context->discTargets[1]);
+            SceneActorTerrain_GetCenter(Ghoul_ForwardCell(actor, 1), &context->discTargets[1]);
+            switch (delta = Ghoul_QuarterDirection(actor->base.body.direction + 32) & 3) {
+                case 0:
+                    context->discTargets[1].x += 127;
+                    context->discTargets[1].z = actor->base.body.position.z;
+                    break;
+                case 1:
+                    context->discTargets[1].x = actor->base.body.position.x;
+                    context->discTargets[1].z += 127;
+                    break;
+                case 2:
+                    context->discTargets[1].x -= 127;
+                    context->discTargets[1].z = actor->base.body.position.z;
+                    break;
+                case 3:
+                    context->discTargets[1].x = actor->base.body.position.x;
+                    context->discTargets[1].z -= 127;
+                    break;
+            }
             {
-                switch (delta = Ghoul_QuarterDirection(actor->base.body.direction + 32) & 3) {
-                    case 0:
-                        context->discTargets[1].x += 127;
-                        context->discTargets[1].z = actor->base.body.position.z;
-                        break;
-                    case 1:
-                        context->discTargets[1].x = actor->base.body.position.x;
-                        context->discTargets[1].z += 127;
-                        break;
-                    case 2:
-                        context->discTargets[1].x -= 127;
-                        context->discTargets[1].z = actor->base.body.position.z;
-                        break;
-                    case 3:
-                        context->discTargets[1].x = actor->base.body.position.x;
-                        context->discTargets[1].z -= 127;
-                        break;
-                }
-                {
-                    struct ContactPosition *position = &context->discTargets[1];
-                    context->discTargets[1].y =
-                        SceneActorChase_HeightAt(MonsterInit_CellIndex(position), position);
-                }
+                struct ContactPosition *position = &context->discTargets[1];
+                context->discTargets[1].y =
+                    SceneActorChase_HeightAt(MonsterInit_CellIndex(position), position);
             }
         }
         origin = actor->base.body.position;
@@ -195,15 +187,11 @@ void Ghoul_UpdateScriptedAction(struct ChaseActor *obj)
     struct Ghoul *control = obj->base.context;
     if (SceneActorControl_TakeFlag(&obj->base.field2B1)) {
         u16 *h;
-        u16 value;
         SceneActorChase_SetControl(obj, SceneActorReaction_PlayAnimationBUntilComplete, 10);
-        {
-            u32 byte = obj->base.tracking.heading;
-            obj->base.body.direction = byte;
-        }
+        obj->base.body.direction = obj->base.tracking.heading;
         SceneActorAttachment_ReplaceResponseSlot((u8 *)obj, 0, 0, obj->base.category);
         SceneActorBehavior_CallActionScript((u8 *)obj);
-        h = (void *)&obj->group.common.gate.flags;
+        h = &obj->group.common.gate.flags;
         {
             u32 flag = 4;
             flag |= *h;
@@ -211,20 +199,17 @@ void Ghoul_UpdateScriptedAction(struct ChaseActor *obj)
         }
         {
             u32 flag = 0x80;
-            u16 *flags = &obj->base.motionFlags;
-            flag |= *flags;
-            *flags = flag;
+            flag |= obj->base.motionFlags;
+            obj->base.motionFlags = flag;
         }
-        value = obj->group.common.gate.duration;
-        obj->group.common.gate.counter = value;
+        obj->group.common.gate.counter = obj->group.common.gate.duration;
     }
     if (obj->base.stepDone) {
         Ghoul_EnterIdleControl(obj);
         {
             u32 flag = 4;
-            u16 *flags = &control->discFlags;
-            flag |= *flags;
-            *flags = flag;
+            flag |= control->discFlags;
+            control->discFlags = flag;
         }
     } else {
         ++obj->base.counter2AC;
@@ -301,7 +286,6 @@ void Ghoul_UpdateProbeApproach(struct ChaseActor *actor)
     struct SceneActorChaseGroup *group = &actor->group;
     struct Ghoul *control = actor->base.context;
     s32 speed;
-    u32 event;
     u16 *scale;
 
     if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
@@ -326,8 +310,7 @@ void Ghoul_UpdateProbeApproach(struct ChaseActor *actor)
     else
         Anim_SetFrameDurationScale(
             &((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile, *scale);
-    event = NavMesh_ConsumeProbeEvent(group->route);
-    if (event) {
+    if (NavMesh_ConsumeProbeEvent(group->route)) {
         if (SceneActorBehavior_RequestDescriptorTurn(actor, group->route, 0x20, 0x20, speed)) {
             SceneActorTerrain_EnterState(actor, 0, 0, 16);
         }
@@ -346,8 +329,7 @@ void SceneActorControl_RestartOrAdvance(struct ChaseActor *actor)
 {
     struct Ghoul *control = actor->base.context;
     if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
-        void *target = actor->base.onEntry;
-        SceneActorChase_SetControl(actor, target, 2);
+        SceneActorChase_SetControl(actor, actor->base.onEntry, 2);
     }
     if (!control->discCooldown) {
         if ((u8)Callback_InvokeActor(actor, actor->base.contactQuery.opaque)) {
@@ -369,8 +351,7 @@ void Ghoul_WaitForRouteResult(struct ChaseActor *actor)
 {
     u8 busy;
     if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
-        void *control = actor->base.onEntry;
-        SceneActorChase_SetControl(actor, control, 2);
+        SceneActorChase_SetControl(actor, actor->base.onEntry, 2);
     }
     busy = Callback_InvokeActor(actor, actor->base.contactQuery.opaque);
     if (!busy) {
@@ -454,10 +435,9 @@ void Ghoul_RefreshMotionRoute(struct ChaseActor *actor)
         }
         {
             u32 mask = 128;
-            u16 *flags = &actor->base.motionFlags;
-            u32 value = *flags;
+            u32 value = actor->base.motionFlags;
             mask |= value;
-            *flags = mask;
+            actor->base.motionFlags = mask;
         }
         actor->group.common.gate.counter = actor->group.common.gate.duration;
         if (SceneActorTurn_Flags(&actor->base.motionFlags, 0x100))
@@ -470,8 +450,7 @@ void Ghoul_RefreshMotionRoute(struct ChaseActor *actor)
     {
         struct SceneActorReactionMotion *motion = (void *)&actor->base.tracking.target;
         u32 mask = 8;
-        u32 value = motion->flags;
-        mask |= value;
+        mask |= motion->flags;
         motion->flags = mask;
     }
 }
@@ -511,7 +490,6 @@ static inline void Ghoul_PrepareSavedReturnAction(struct ChaseActor *actor, u32 
 void Ghoul_ResumeContactRoute(struct ChaseActor *actor)
 {
     struct SceneActorChaseGroup *group;
-    struct ContactPosition *destination;
 
     u16 blocked = SceneActorChase_QueryMotionFlags(actor, 0x100);
     if (blocked)
@@ -525,19 +503,17 @@ void Ghoul_ResumeContactRoute(struct ChaseActor *actor)
         Ghoul_PrepareReturnAction((void *)&group->saved, 30, group->common.gate.control, 12);
         SceneActorChase_GroupSetFlags(group, 4);
         if (SceneActorChase_QueryMotionFlags(actor, 0x80)) {
-            u16 *timer = &group->common.gate.counter;
-            *timer += 300;
-            if (*timer > group->common.gate.duration)
-                *timer = group->common.gate.duration;
+            group->common.gate.counter += 300;
+            if (group->common.gate.counter > group->common.gate.duration)
+                group->common.gate.counter = group->common.gate.duration;
         }
     } else {
         SceneActorChase_SetActorFlags(actor, 16);
         actor->base.field2C2 = 32;
         Ghoul_PrepareSavedReturnAction(actor, 60, 7);
     }
-    destination = group->destination;
-    SceneActorChase_SnapToRoute(destination, &group->homeRoute);
-    (group->destination)->pad = 0;
+    SceneActorChase_SnapToRoute(group->destination, &group->homeRoute);
+    group->destination->pad = 0;
     if (!SceneActorChase_TryRoute(
             actor, group->route, &actor->base.body.position,
             &((struct SceneActorChaseTarget *)actor->base.tracking.target)->position)) {
@@ -630,9 +606,8 @@ u32 Bat_LookupAnimationEntry(void *object)
 void Ghoul_TickCooldown(struct ChaseActor *actor)
 {
     struct Ghoul *context = actor->base.context;
-    u16 v = context->discCooldown;
-    if (v != 0)
-        context->discCooldown = v - 1;
+    if (context->discCooldown != 0)
+        context->discCooldown--;
 }
 
 /* Ghoul_SelectRandomRoutePoint: Chooses a random entry different from the current index and resets its progress byte */
@@ -728,7 +703,6 @@ void Ghoul_SelectRetreatRoutePoint(struct ChaseActor *actor)
     struct SceneActorChaseGroup *group = &actor->group;
     struct SceneActorChaseRouteSelection *route = (void *)&actor->group.homeRoute;
     u8 selected = 0;
-    struct SceneActorChaseTarget *target;
     struct ContactPosition heading;
     struct ContactPosition offset;
     u8 angle;
@@ -737,9 +711,8 @@ void Ghoul_SelectRetreatRoutePoint(struct ChaseActor *actor)
     u8 found;
     u8 *cursor;
     void *mesh;
-    target = (void *)actor->base.tracking.target;
-    angle = Math_Atan2(target->position.x - actor->base.body.position.x,
-                       target->position.z - actor->base.body.position.z);
+    angle = Math_Atan2(actor->base.tracking.target->position.x - actor->base.body.position.x,
+                       actor->base.tracking.target->position.z - actor->base.body.position.z);
     heading.x = (gUnk_086149C4[(angle + 64) & 255] * 10) >> 12;
     heading.z = (gUnk_086149C4[angle] * 10) >> 12;
     entry = (u16 *)Path_GetPointData((void *)route->points);
@@ -769,12 +742,12 @@ void Ghoul_SelectRetreatRoutePoint(struct ChaseActor *actor)
         cursor = (u8 *)&group->homeRoute;
     }
     Ghoul_SnapToRoutePoint(group->destination, (void *)cursor);
-    mesh = group->route;
-    if (!SceneActorChase_TryRoute(actor, mesh, &actor->base.body.position, group->destination)) {
+    if (!SceneActorChase_TryRoute(actor, group->route, &actor->base.body.position,
+                                  group->destination)) {
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0);
         SceneActorChase_SetState(actor, 3, 0, 0);
     } else {
-        (group->destination)->pad = 1;
+        group->destination->pad = 1;
     }
 }
 
@@ -978,11 +951,9 @@ s32 Ghoul_ResumePendingRoute(struct ChaseActor *actor)
     if (context->routeDelay)
         context->routeDelay--;
     else {
-        {
-            u32 *p = &actor->base.statusFlags;
-            u32 mask = ~4;
-            *p = mask & (*p);
-        }
+        u32 *p = &actor->base.statusFlags;
+        u32 mask = ~4;
+        *p = mask & (*p);
         body = &actor->base.body.id;
         routeSlot = &group->route;
         route = *routeSlot;
@@ -996,8 +967,7 @@ s32 Ghoul_ResumePendingRoute(struct ChaseActor *actor)
         {
             void *route = *routeSlot;
             struct ContactPosition *position = &actor->base.body.position;
-            struct ContactPosition *target = Ghoul_InitialDiscTarget(context);
-            SceneActorChase_TryRoute(actor, route, position, target);
+            SceneActorChase_TryRoute(actor, route, position, Ghoul_InitialDiscTarget(context));
         }
         {
             u32 mask = ~1;
@@ -1176,7 +1146,7 @@ s32 Ghoul_Init(void *object)
         actor->base.body.direction = 0;
     } else {
         u8 *heap;
-        heap = MonsterInit_Drawable(Ghoul_AllocateDrawable(actor, 0x80));
+        heap = ((Ghoul_AllocateDrawable(actor, 0x80))->base.drawable);
         ZeroFill8(&origin);
         MonsterInit_InitializeWidget(heap, 0xCB05, 0x9247, &origin);
         actor->base.animationIndex = 0xFF;

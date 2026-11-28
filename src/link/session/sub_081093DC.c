@@ -1,9 +1,8 @@
 #include "global.h"
 #include "scene/areas/area_effect_link.h"
-
 bool32 sub_081093DC(void)
 {
-    if (((u8 *)gLinkSession) == 0 || ((u8 *)gLinkSession)[0x1e] == 0)
+    if (!gLinkSession || !gLinkSession->finished)
         return FALSE;
     return TRUE;
 }

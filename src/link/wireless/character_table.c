@@ -13,24 +13,14 @@ u16 WirelessText_GetCharacterCode(u8 i)
 u8 WirelessText_FindCharacterIndex(u32 character)
 {
     u16 code = character;
-    u16 *base = WirelessText_GetCharacterTable();
-    u16 *table;
-    int i = 0;
-    int result;
-    table = base;
-    do {
-        if (*table == code) {
-            {
-                u32 narrowed = i << 24;
-                result = narrowed >> 24;
-            }
-            goto done;
+    u16 *table = WirelessText_GetCharacterTable();
+    int i;
+    for (i = 0; i < 256; i++) {
+        if (table[i] == code) {
+            return i;
         }
-        table++;
-    } while (++i <= 255);
-    result = 0;
-done:
-    return result;
+    }
+    return 0;
 }
 
 void WirelessText_DecodeString(const u8 *source, u8 *destination, int count)
@@ -52,29 +42,16 @@ void WirelessText_DecodeString(const u8 *source, u8 *destination, int count)
 
 void WirelessText_EncodeString(const u8 *source, u8 *destination, int count)
 {
-    const u8 **alias;
-    int i = 0;
-    while (i < count) {
-        u32 first = *source;
-        u32 code;
-        if (!first) {
-            break;
-        }
-        first <<= 24;
-        alias = &source;
-        if (((s32)first) >= 0) {
-            code = *(source++);
+    int i;
+    for (i = 0; i < count && *source; i++) {
+        u16 code;
+        if ((s8)*source >= 0) {
+            code = *source++;
         } else {
-            {
-                int high;
-                code = source[0];
-                high = (*alias)[1] << 8;
-                code |= high;
-            }
+            code = source[0] | source[1] << 8;
             source += 2;
         }
         destination[i] = WirelessText_FindCharacterIndex(code);
-        i++;
     }
 
     while (i < count) {
@@ -88,10 +65,8 @@ void WirelessText_InitCharacterTableFromScript(void)
 {
     void *script;
     u16 *table;
-    struct {
-        int stringIndex, characterCount;
-    } progress;
-    int capacity;
+    int stringIndex;
+    int characterCount;
     if (Script_SeekToKeyword('s')) {
         script = Script_GetPc();
     } else {
@@ -101,39 +76,18 @@ void WirelessText_InitCharacterTableFromScript(void)
         return;
     }
     table = WirelessText_GetCharacterTable();
-    progress.characterCount = 0;
-    progress.stringIndex = 0;
-    capacity = 256;
-    do {
-        const u8 *text = Text_LookupString(Script_ParseStringRef(script) + progress.stringIndex);
-        int first = *text;
-        u16 *entry;
-        progress.stringIndex++;
-        if (!first) {
-            continue;
-        }
-        if (progress.characterCount == capacity) {
-            continue;
-        }
-        entry = (u16 *)((progress.characterCount * sizeof(*table)) + (u32)table);
-        do {
-            int sign = first << 24;
-            if (sign >= 0) {
-                *entry = *text;
-                text++;
+    characterCount = 0;
+    for (stringIndex = 0; stringIndex < 5; stringIndex++) {
+        const u8 *text = Text_LookupString(Script_ParseStringRef(script) + stringIndex);
+        while (*text && characterCount != 256) {
+            if ((s8)*text >= 0) {
+                table[characterCount] = *text++;
             } else {
-                int high = text[1] << 8;
-                int code = text[0] | high;
-                *entry = code;
+                table[characterCount] = text[1] << 8 | text[0];
                 text += 2;
             }
-            entry++;
-            progress.characterCount++;
-            first = *text;
-            if (!first) {
-                break;
-            }
-        } while (progress.characterCount != capacity);
-    } while (progress.stringIndex <= 4);
+            characterCount++;
+        }
+    }
     table[0] = 0;
 }

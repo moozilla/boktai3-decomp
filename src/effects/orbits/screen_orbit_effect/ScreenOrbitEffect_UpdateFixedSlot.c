@@ -1,83 +1,39 @@
 #include "global.h"
-#include "engine/video/render.h"
-#include "effects/orbits/orbit_vec_layout.h"
+#include "effects/orbits/screen_orbit_effect.h"
 #include "scene/actor/scene_actor_control_phase.h"
-#include "effects/orbits/orbit_slot_layout.h"
-#include "effects/orbits/orbit_owner_layout.h"
-// confidence=low: projects the source and positions a timed icon around the screen center.
-extern const s16 gUnk_086149C4[];
-s32 Math_Atan2(s32, s32);
-static inline s32 Scale32(s32 n)
-{
-    return n >= 0 ? n >> 5 : -(-n >> 5);
-}
-static inline s32 Scale4096(s32 n)
-{
-    return n >= 0 ? n >> 12 : -(-n >> 12);
-}
-static inline u32 Distance(struct OrbitVec *p, struct OrbitOwner *owner)
-{
-    struct OrbitVec *center = &owner->center;
-    s32 dx = p->x - center->x, dz = p->z - center->z;
-    return dx * dx + dz * dz;
-}
-static inline void Place(struct OrbitSlot *p)
-{
-    p->flags &= ~1;
-    p->position.x = Scale4096(gUnk_086149C4[(p->angle + 64) & 255] * 50) + 120;
-    p->position.y = Scale4096(gUnk_086149C4[p->angle] * 50) + 80;
-    p->position.z = 0;
-    p->priority = 160 - p->angle;
-}
-static inline void Project(struct OrbitVec *out, struct OrbitVec *world)
-{
-    s32 sum;
-    s32 height;
-    s32 low;
-    s32 x = world->x;
-    s32 z = world->z;
-    out->x = Scale32((x - z) * 3);
-    sum = Scale32((x + z) * 3);
-    height = Scale32(world->y * 3);
-    low = sum - height;
-    sum += height;
-    out->x = out->x - (*(struct OrbitVec *)gCameraOrigin).x + 120;
-    out->y = low - (*(struct OrbitVec *)gCameraOrigin).y + 80;
-    sum -= (u16)(*(struct OrbitVec *)gCameraOrigin).z;
-    out->z = sum;
-}
 
-void ScreenOrbitEffect_UpdateFixedSlot(struct OrbitOwner *context, struct OrbitSlot *input0)
+s32 Math_Atan2(s32, s32);
+
+void ScreenOrbitEffect_UpdateFixedSlot(struct ScreenOrbitEffect *effect,
+                                       struct ScreenOrbitSlot *slot)
 {
-    struct OrbitOwner *owner = context;
-    struct OrbitSlot *input = input0;
-    u32 entered = SceneActorControl_TakeFlag(&input->enter);
-    if (entered) {
-        struct OrbitVec projected;
-        Project(&projected, &input->world);
-        {
-            struct OrbitVec *center = &owner->center;
-            struct OrbitVec *screen = &projected;
-            input->angle = Math_Atan2(projected.x - owner->center.x, screen->z - center->z);
-        }
-        {
-            if ((Distance(&projected, owner) <= 4095) || ((input->age & 31) > 16))
-                input->flags |= 1;
-            else
-                Place(input);
-        }
-    } else {
-        struct OrbitVec projected;
-        Project(&projected, &input->world);
-        if ((Distance(&projected, owner) <= 4095) || ((input->age & 31) > 16))
-            input->flags |= 1;
+
+    if (SceneActorControl_TakeFlag(&slot->entered)) {
+        struct ContactPosition projected;
+        struct ContactPosition *center;
+        struct ContactPosition *screen;
+
+        Project(&projected, &slot->world);
+        center = &effect->center;
+        screen = &projected;
+        slot->angle = Math_Atan2(projected.x - effect->center.x, screen->z - center->z);
+        if (DistanceSquared(&projected, &effect->center) <= 4095 || (slot->age & 31) > 16)
+            slot->sprite.flags |= 1;
         else
-            Place(input);
+            PlaceOnRing(slot);
+    } else {
+        struct ContactPosition projected;
+
+        Project(&projected, &slot->world);
+        if (DistanceSquared(&projected, &effect->center) <= 4095 || (slot->age & 31) > 16)
+            slot->sprite.flags |= 1;
+        else
+            PlaceOnRing(slot);
     }
-    if (input->age > 59) {
-        input->state = 0;
-        input->age = 0;
-        input->enter = 1;
+    if (slot->age > 59) {
+        slot->state = 0;
+        slot->age = 0;
+        slot->entered = 1;
     }
-    input->age++;
+    slot->age++;
 }

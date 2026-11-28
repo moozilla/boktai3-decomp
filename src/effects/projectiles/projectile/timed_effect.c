@@ -3,6 +3,8 @@
 #include "player/player.h"
 #include "engine/engine.h"
 #include "scene/motion/scene_actor_terrain.h"
+#include "scene/terrain/terrain_sampling.h"
+#include "engine/math/scene_vec_polar.h"
 
 /* TimedEffect_OnContact.c */
 
@@ -11,29 +13,21 @@ void ProjectileTask_SpawnImpactChildren(void);
 void Boss_FinalExplosions(void);
 void ProjectileTask_StartTerminalAnimation(void *);
 
-void TimedEffect_OnContact(struct ContactCollider *self,
-                                 struct ContactCollider *other, void *owner)
+void TimedEffect_OnContact(struct ContactCollider *self, struct ContactCollider *other, void *owner)
 {
     struct TimedEffect *entry = owner;
     struct TimedEffectConfig *config = &entry->config;
-    struct ContactCollider *o;
-    struct TimedEffect *e;
 
     if (config->type == 3) {
-        entry->config.flags |= 0x80;
+        config->flags |= 0x80;
         Projectile_SetUpdateCallback(config, ProjectileTask_SpawnImpactChildren);
     } else if (config->type != 8) {
         if (config->type == 9) {
             Projectile_SetUpdateCallback(config, Boss_FinalExplosions);
-        } else {
-            e = entry;
-            if ((self->contactFlags & 1) || (other->contactFlags & 1)) {
-                o = other;
-                if (!(o->contactFlags & 0x20)) {
-                    e->config.flags |= 0x80;
-                    ProjectileTask_StartTerminalAnimation(e);
-                }
-            }
+        } else if (((self->contactFlags & 1) || (other->contactFlags & 1)) &&
+                   !(other->contactFlags & 0x20)) {
+            config->flags |= 0x80;
+            ProjectileTask_StartTerminalAnimation(entry);
         }
     }
 }
@@ -75,14 +69,12 @@ void TimedEffect_RemoveFromManager(struct TimedEffectManager *manager, struct Ti
 {
     struct TimedEffectConfig *config = &effect->config;
     struct ContactSwarmSprite *sprite;
-    u32 flags;
     if (!(config->flags & 0x2010))
         manager->categoryCounts[config->category]--;
     manager->totalCounts[config->category]--;
     ProjectileTask_ClearTrailSprites(manager);
     sprite = &effect->sprite;
-    flags = sprite->flags;
-    sprite->flags = flags | 1;
+    sprite->flags |= 1;
     Sprite_Remove(sprite);
     manager->activeMask &= ~(1 << slot);
 }
@@ -90,80 +82,52 @@ void TimedEffect_RemoveFromManager(struct TimedEffectManager *manager, struct Ti
 /* sub_081DA1DC.c */
 // confidence=low: timed-effect projectile update that turns at terrain steps.
 
-struct TimedEffectTerrainView {
-    u32 frame;
-    u8 pad4[0xC];
-    struct ContactPosition velocity;
-    struct TimedEffectConfig config;
-    u8 pad[0x174 - 0x18 - sizeof(struct TimedEffectConfig)];
-    u16 previous[4];
-    s16 turn;
-};
-static inline s32 CellIndex(u16 *a)
-{
-    s32 x = ((s16)a[0]) >> 8;
-    s32 z = ((s16)a[2]) >> 8;
-    if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
-        return 0;
-    return gTerrainMap->rows[z] + x;
-}
-
 void Projectile_SetUpdateCallback(void *, void *);
 void ProjectileTask_SpawnImpactChildren(void);
 void Sound_PlaySong(u32);
 s32 ProjectileTask_SelectTerrainTurn(u16 *a, u16 *b, s32 original);
 
-static inline s32 trunc12(s32 x)
+s32 TimedEffect_UpdateTerrainTurn(void *ctx, struct Task4E01Projectile *e, s32 index)
 {
-    return x >= 0 ? x >> 12 : -((-x) >> 12);
-}
-static inline void polar(struct ContactPosition *v, s32 angle, s32 speed)
-{
-    s32 x = trunc12(gUnk_086149C4[(angle + 64) & 255] * speed);
-    v->x = x;
-    v->y = 0;
-    v->z = trunc12(gUnk_086149C4[angle & 255] * speed);
-}
-
-s32 TimedEffect_UpdateTerrainTurn(void *ctx, struct TimedEffectTerrainView *e, s32 index)
-{
-    struct ContactSwarmSprite *sp = (struct ContactSwarmSprite *)((u8 *)e + 0x8C);
-    struct TimedEffectConfig *config = &e->config;
-    u8 *attr;
+    struct ContactSwarmSprite *sprite = &e->sprite;
+    struct Task4E01Params *params = &e->params;
+    u8 *cell = SceneActorTerrain_GetCell(Terrain_GetCellIndex(&e->sprite.position));
     s32 type;
-    attr = SceneActorTerrain_GetCell(CellIndex((u16 *)((u8 *)e + 0xA8)));
-    if ((u32)((*attr & 15) << 8) > (u32)(s16)((u16 *)&sp->position)[1]) {
-        type = config->type;
+    if ((u32)((*cell & 15) << 8) > (u32)sprite->position.y) {
+        type = params->type;
+
         if (type == 5 && e->frame != 0) {
-            e->turn = ProjectileTask_SelectTerrainTurn((u16 *)&sp->position, e->previous, e->turn);
+            e->runtime.turn = ProjectileTask_SelectTerrainTurn(
+                (u16 *)&sprite->position, (u16 *)&e->runtime.previousPosition, e->runtime.turn);
             {
-                s32 n = e->turn;
-                config->direction = (n << 5) - 0x60;
+                s32 turn = e->runtime.turn;
+                params->direction = (turn << 5) - 0x60;
             }
-            polar(&e->velocity, config->direction, config->speed);
+            SceneVec_SetPolarXZ(&e->velocity, params->direction, params->speed);
             Sound_PlaySong(0x3D0);
             return 0;
-        } else if (type == 3 && !(config->flags & 0x10)) {
-            s16 a = (((u16)config->direction + 0x70) >> 5) & 7;
+        } else if (type == 3 && !(params->flags & 0x10)) {
+            s16 a = (((u16)params->direction + 0x70) >> 5) & 7;
             u16 ub = a;
             s16 b = ub;
-            s32 t = ProjectileTask_SelectTerrainTurn((u16 *)&sp->position, e->previous, e->turn);
-            e->turn = t;
+            s32 t = ProjectileTask_SelectTerrainTurn(
+                (u16 *)&sprite->position, (u16 *)&e->runtime.previousPosition, e->runtime.turn);
+            e->runtime.turn = t;
             if (!(t & 1)) {
                 if ((s16)t == 0 && a == 6) {
-                    e->turn = 1;
-                } else if (e->turn == 6 && b == 0) {
-                    e->turn = 5;
+                    e->runtime.turn = 1;
+                } else if (e->runtime.turn == 6 && b == 0) {
+                    e->runtime.turn = 5;
                 } else {
-                    e->turn = (e->turn - b) / 2 + (u16)e->turn;
+                    e->runtime.turn = (e->runtime.turn - b) / 2 + (u16)e->runtime.turn;
                 }
             }
             {
-                s32 n = e->turn;
-                config->direction = (n << 5) - 0x60;
+                s32 turn = e->runtime.turn;
+                params->direction = (turn << 5) - 0x60;
             }
-            config->flags |= 0x20;
-            Projectile_SetUpdateCallback(config, ProjectileTask_SpawnImpactChildren);
+            params->flags |= 0x20;
+            Projectile_SetUpdateCallback(params, ProjectileTask_SpawnImpactChildren);
             Sound_PlaySong(0x161);
             return 0;
         } else if (type == 9) {
@@ -178,22 +142,10 @@ s32 TimedEffect_UpdateTerrainTurn(void *ctx, struct TimedEffectTerrainView *e, s
 
 /* sub_081DA3D8.c */
 
-extern const s16 gUnk_086149C4[];
 void TimedEffect_RemoveFromManager(struct TimedEffectManager *, struct TimedEffect *, s32);
-s32 TimedEffect_UpdateTerrainTurn(void *, struct TimedEffectTerrainView *, s32);
+s32 TimedEffect_UpdateTerrainTurn(void *, struct Task4E01Projectile *, s32);
 void ProjectileTask_BeginImpactAnimation(struct TimedEffect *);
 
-static inline s32 Scale(s32 value)
-{
-    return value >= 0 ? value >> 12 : -((-value) >> 12);
-}
-static inline void Polar(struct ContactPosition *output, s32 direction, s32 speed)
-{
-    s32 x = Scale(gUnk_086149C4[(direction + 64) & 255] * speed);
-    output->x = x;
-    output->y = 0;
-    output->z = Scale(gUnk_086149C4[direction & 255] * speed);
-}
 s32 TimedEffect_UpdateManager(struct TimedEffectManager *manager)
 {
     struct TimedEffect *entry = manager->entries;
@@ -216,7 +168,7 @@ s32 TimedEffect_UpdateManager(struct TimedEffectManager *manager)
                     goto next;
                 }
                 if (cursor->flags & 1) {
-                    Polar(&entry->velocity, config->direction, config->speed);
+                    SceneVec_SetPolarXZ(&entry->velocity, config->direction, config->speed);
                     {
                         s32 mask = ~1;
                         cursor->flags &= mask;
@@ -247,7 +199,7 @@ s32 TimedEffect_UpdateManager(struct TimedEffectManager *manager)
                         savedVelocity = &velocity;
                         velocity = cursor->velocity;
                         status = TimedEffect_UpdateTerrainTurn(
-                            manager, (struct TimedEffectTerrainView *)entry, i);
+                            manager, (struct Task4E01Projectile *)entry, i);
                         if (status <= 0) {
                             if (status == -1) {
                                 config->flags |= 0x20;
@@ -325,24 +277,19 @@ void SpriteGroup_InitFourSprites(void *, u32);
 
 s32 TimedEffect_InitManager(struct TimedEffectManager *manager, s32 count)
 {
-    u8 *entry;
     s32 i;
-    u8 *heap;
+    struct TimedEffect *entry;
 
     manager->capacity = count;
-    heap = Heap_Alloc(count * 0x1AC);
-    manager->entries = heap;
-    if (heap == NULL)
+    manager->entries = Heap_Alloc(count * sizeof(struct TimedEffect));
+    if (manager->entries == NULL)
         return -1;
-    Memory_Clear(heap, manager->capacity * 0x1AC);
+    Memory_Clear(manager->entries, manager->capacity * sizeof(struct TimedEffect));
     ResourceRegistry_RegisterResource(0x4E01, manager, 0);
     manager->activeMask = 0;
     entry = manager->entries;
-    for (i = 0; i < manager->capacity;) {
+    for (i = 0; i < manager->capacity; i++, entry++)
         TimedEffect_InitEntry(manager, (struct Task4E01Projectile *)entry, i);
-        i++;
-        entry += 0x1AC;
-    }
     for (i = 0; i < 4; i++) {
         manager->categoryCounts[i] = 0;
         manager->totalCounts[i] = 0;

@@ -1,22 +1,18 @@
 #include "global.h"
-struct Weather {
-    u8 pad[24];
-    u32 timer;
-    u8 entered;
-};
+#include "effects/weather/weather_state.h"
+
 void Palette_SetBrightnessMode(int);
-void Weather_EnterPhase(void *, int);
-int Weather_WaitForStorm(struct Weather *p)
+
+int Weather_WaitForStorm(struct WeatherState *weather)
 {
-    if (p->entered) {
-        p->entered = 0;
+    if (weather->entered) {
+        weather->entered = 0;
         Palette_SetBrightnessMode(1);
     }
-    if (p->timer > 99) {
-        Weather_EnterPhase(p, 2);
+    if (weather->phaseTimer > 99) {
+        Weather_EnterPhase(weather, 2);
         return 1;
-    } else {
-        p->timer++;
-        return 0;
     }
+    weather->phaseTimer++;
+    return 0;
 }

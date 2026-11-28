@@ -68,17 +68,14 @@ void sub_08121504(struct SceneColliderEffectPool *pool, struct SceneColliderEffe
 {
     struct SceneColliderEffect *sprite = effect;
     struct DisplaySequenceState *state;
-    u32 ended;
     struct ParticleEmissionVector *position;
-    void *collider;
     sprite->flags &= ~1;
     state = &effect->sequence;
     if (!TestFlag(effect, 0x20)) {
         state->index = 0;
         state->elapsed = 0;
     }
-    ended = PlayerCue_StepSequenceEnded((struct ContactSwarmSprite *)sprite, state);
-    if (ended) {
+    if (PlayerCue_StepSequenceEnded((struct ContactSwarmSprite *)sprite, state)) {
         effect->timer = 0;
         sprite->flags |= 1;
         pool->used &= ~(1 << effect->slot);
@@ -105,8 +102,7 @@ void sub_08121504(struct SceneColliderEffectPool *pool, struct SceneColliderEffe
                 effect->velocity.z = 0;
             }
         }
-        collider = effect->collider;
-        Collider_SetPosition(collider, position, 0);
-        Collider_Refresh(collider);
+        Collider_SetPosition(effect->collider, position, 0);
+        Collider_Refresh(effect->collider);
     }
 }

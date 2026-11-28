@@ -1,6 +1,7 @@
 #include "global.h"
 
+#include "system/game_state/game_state.h"
 u8 *PlayerName_GetBuffer(void)
 {
-    return *(u8 **)0x02000710 + 0x780;
+    return gGameState->playerName;
 }

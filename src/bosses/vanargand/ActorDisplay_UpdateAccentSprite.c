@@ -1,9 +1,5 @@
 #include "bosses/vanargand/scene_departure_display.h"
 
-static inline u32 StepPlayback(struct DepartureDrawable *owner)
-{
-    return PlayerCue_StepSequenceEnded(&owner->sprite, &owner->sequence);
-}
 void ActorDisplay_UpdateAccentSprite(struct DepartureActor *actor)
 {
     struct DepartureDrawable *draw = &actor->accent;
@@ -20,7 +16,7 @@ void ActorDisplay_UpdateAccentSprite(struct DepartureActor *actor)
     if (++draw->ended > 2)
         draw->ended = 0;
     if (draw->mode == 0) {
-        if (StepPlayback(draw) == 1)
+        if (PlayerCue_StepSequenceEnded(&draw->sprite, &draw->sequence) == 1)
             draw->ended = 0;
     } else
         draw->ended = 0;

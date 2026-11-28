@@ -1,22 +1,11 @@
 #include "global.h"
-struct S {
-    u8 p[2];
-    u8 b;
-    u8 pad;
-    u32 c;
-    u32 d;
-};
-static inline u8 t(struct S *s)
+#include "effects/orbits/screen_orbit_effect.h"
+#include "scene/actor/scene_actor_control_phase.h"
+
+void ScreenOrbitEffect_UpdateIdleSlot(struct ScreenOrbitEffect *effect,
+                                      struct ScreenOrbitSlot *slot)
 {
-    if (s->b != 0) {
-        s->b = 0;
-        return 1;
-    }
-    return 0;
-}
-void ScreenOrbitEffect_UpdateIdleSlot(u32 a, struct S *s)
-{
-    if (t(s))
-        s->d |= 1;
-    s->c++;
+    if (SceneActorControl_TakeFlag(&slot->entered))
+        slot->sprite.flags |= 1;
+    slot->age++;
 }

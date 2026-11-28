@@ -1,16 +1,9 @@
+#include "bosses/vanargand/timed_sprite.h"
 #include "engine/video/sprite.h"
 #include "engine/task.h"
 
-struct TimedSprite {
-    struct Task task;
-    struct DisplaySequenceSprite sprite;
-    struct SpriteRenderResource resource;
-    u16 age;
-    u8 unknown62[2];
-    s32 sinkSpeed;
-};
 void VanargandHead_InitImpactSprite(struct DisplaySequenceSprite *, struct SpriteRenderResource *,
-                                     struct ContactPosition *, s32);
+                                    struct ContactPosition *, s32);
 u32 TimedSprite_Init(struct TimedSprite *p, struct ContactPosition *pos, s32 frame, s32 sinkSpeed)
 {
     VanargandHead_InitImpactSprite(&p->sprite, &p->resource, pos, frame);

@@ -1,9 +1,7 @@
 #include "global.h"
-struct S {
-    u8 pad[0x1c];
-    u32 f1c;
-};
-void SceneBody_ClearMovementProbe(struct S *p)
+#include "scene/actor/scene_actor_components.h"
+
+void SceneBody_ClearMovementProbe(struct SceneActorBody *body)
 {
-    p->f1c = 0;
+    body->movementProbe = NULL;
 }

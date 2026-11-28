@@ -731,7 +731,7 @@ src/bosses/nidhoggr/Nidhoggr_UpdateDistanceLimitedEffect.c	Nidhoggr_UpdateDistan
 src/bosses/nidhoggr/Nidhoggr_CreateAttachedAttackEffect.c	Nidhoggr_CreateAttachedAttackEffect	contrived	minor	0	effect pool and boss struct members instead of byte offsets; callback, flag-constant and pointer locals stay: pool constant load order and saved-register choice
 src/bosses/nidhoggr/Nidhoggr_CreateSeekingAttackEffect.c	Nidhoggr_CreateSeekingAttackEffect	contrived	minor	0	effect pool and boss struct members instead of byte offsets; callback, flag-constant and pointer locals stay: pool constant load order and saved-register choice
 src/bosses/nidhoggr/Nidhoggr_CreateFallingAttackEffect.c	Nidhoggr_CreateFallingAttackEffect	contrived	minor	0	effect pool and boss struct members instead of byte offsets; callback, flag-constant and pointer locals stay: pool constant load order and saved-register choice
-src/bosses/nidhoggr/Nidhoggr_CreateDistanceLimitedEffect.c	Nidhoggr_CreateDistanceLimitedEffect	contrived	minor	0	effect pool and boss struct members instead of byte offsets; callback, flag-constant and pointer locals stay: pool constant load order and saved-register choice
+src/bosses/nidhoggr/Nidhoggr_CreateDistanceLimitedEffect.c	Nidhoggr_CreateDistanceLimitedEffect	contrived	minor	0	effect pool and boss struct members instead of byte offsets; callback, flag-constant and pointer locals stay: pool constant load order and saved-register choice; u8 zero local (const-local, was a literal-local before) goes away with a shared sprite frame setter: IndicatorSprite_SetFrame matches but belongs to another object
 src/bosses/nidhoggr/effect_pool.c	Nidhoggr_CreateOwnedSeekingEffect	contrived	minor	0	typed collider pointers instead of casts; flag-constant and callback locals stay: shared constant register
 src/bosses/nidhoggr/effect_pool.c	Nidhoggr_UpdateOwnedSeekingEffect	contrived	natural	0	state switch replaces the goto layout; effect struct members
 src/bosses/nidhoggr/Nidhoggr_UpdateSeekingAttackEffect.c	Nidhoggr_UpdateSeekingAttackEffect	contrived	natural	0	state switch replaces the goto layout; effect struct members
@@ -744,3 +744,126 @@ src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlot
 src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation1	contrived	natural	0	row state read as the member; pointer and byte locals gone
 src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation13	contrived	natural	0	row state read as the member; pointer and byte locals gone
 src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation14	contrived	natural	0	row state read as the member; pointer and byte locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation12	natural	natural	0	plain animation row update
+src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation3	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation15	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation16	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation17	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation18	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation19	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation20	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation21	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation22	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation23	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation45	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation46	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateLoopAnimation29	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateLoopAnimation2B	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateLoopAnimation2A	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateLoopAnimation2C	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateOneShotAnimation2F	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateOneShotAnimation30	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateOneShotAnimation31	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateOneShotAnimation32	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateOneShotAnimation33	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateOneShotAnimation34	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateOneShotAnimation35	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateOneShotAnimation36	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateOneShotAnimation37	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateOneShotAnimation15	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateOneShotAnimation39	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateOneShotAnimation3A	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateOneShotAnimation18	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateOneShotAnimation19	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateOneShotAnimation1A	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateOneShotAnimation1B	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdatePartAnimation1C	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdatePartAnimation1D	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdatePartAnimation1E	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdatePartAnimation1F	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdatePartAnimation20	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdatePartAnimation21	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdatePartAnimation22	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdatePartAnimation23	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdatePartAnimation24	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdatePartAnimation25	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdatePartAnimation26	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdatePartAnimation28	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdatePartAnimation27	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdatePartMotion	contrived	contrived	7	per-loop pointers to pos and to rows 20/21 kept: plain forms change strength reduction and register allocation
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_InitBackgrounds	minor	minor	1	Or16 helper and shared index word kept: plain |= loads the operands in another order
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateBackgroundScroll	minor	natural	1	plain members and returns
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_SetBackgroundMode	contrived	natural	2	pointer, byte and zero locals replaced by members and indexed loops
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_RegisterTerrainCells	natural	natural	0	
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UnregisterTerrainCells	natural	natural	0	
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_SetTerrainCellFlag40	minor	natural	1	plain members and returns
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_EmitSparks	contrived	natural	0	takes the contact point instead of an integer address
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_ReceivePartContact	contrived	minor	2	slotState reused as a zero (shared register); GetGroupStages accessor
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_ApplyPartDamage	contrived	contrived	1	goto ladder to one stage store: a plain if chain stores in every branch (agbcc does not cross-jump a single strb)
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_InitParts	contrived	contrived	6	offset arithmetic for the first two colliders, hoisted constant and callback locals, loop exit in the body: address materialization and load order
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_DestroyParts	natural	natural	0	
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_InitSuspendedObject	contrived	minor	3	zero local for two byte stores kept: zero register choice
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_DestroySuspendedObjectSprite	natural	natural	0	
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_StartSuspendedObjectDescent	minor	natural	1	plain members and returns
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_StartSuspendedObjectRetraction	minor	natural	1	plain members and returns
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_StartSuspendedObjectShake	minor	natural	1	plain members and returns
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_IsSuspendedObjectReady	minor	natural	1	plain members and returns
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_IsSuspendedObjectHidden	minor	natural	1	plain members and returns
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateSuspendedObject	contrived	minor	6	sprite pointer kept in some cases: base address materialization
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_RestoreFirstPartRanges	contrived	contrived	1	macro and goto share the second copy: plain copies reload the ROM table addresses
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_RestoreSecondPartRanges	contrived	contrived	0	macro and goto share the second copy: plain copies reload the ROM table addresses
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_StartFirstPartAction	natural	natural	0	
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_StartSecondPartAction	natural	natural	0	
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_ResetPart22Animation	contrived	natural	0	takes the boss pointer
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_ResetPart23Animation	contrived	natural	0	takes the boss pointer
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_SelectRandomPart22Animation	minor	minor	1	flag byte pointer kept: member access recomputes the address
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_SelectRandomPart23Animation	minor	minor	1	flag byte pointer kept: member access recomputes the address
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_SelectRandomPart22AlternateAnimation	minor	minor	4	flag byte pointer kept: member access recomputes the address
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_SelectRandomPart23AlternateAnimation	minor	minor	1	flag byte pointer kept: member access recomputes the address
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_SetPart23SpecialAnimation	contrived	natural	0	takes the boss pointer
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_PlayNearbyRandomSound	natural	natural	0	
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateDamageFlashAndPartAnimations	contrived	minor	5	pointer and mask locals for the gDispCntShadow clear: the constant is built before the load
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_InitBobbingMotion	natural	natural	0	
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_InitRelativeMotion	natural	natural	0	
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateAnchoredSway	contrived	natural	3	pointer, byte and zero locals replaced by members and indexed loops
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateHorizontalSway	minor	natural	1	plain members and returns
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateWideSway	contrived	natural	3	pointer, byte and zero locals replaced by members and indexed loops
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_TrackPlayerDepth	natural	natural	0	
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdatePartSequences	natural	natural	0	
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_ShufflePartOrder	contrived	natural	1	pointer, byte and zero locals replaced by members and indexed loops
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_GetNextShuffledPart	contrived	natural	2	pointer, byte and zero locals replaced by members and indexed loops
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_ActivateRandomPart	natural	natural	0	
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_ActivateRandomParts2	natural	natural	0	
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_InitFirstPhaseParts	natural	natural	0	
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_ResetAllPartHealth	natural	natural	0	
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_ClearTargetValues	natural	natural	0	
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_SetConfiguredTargetValues	natural	natural	0	
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_SetBehavior	natural	natural	0	
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_InitWaitingPose	contrived	natural	1	pointer, byte and zero locals replaced by members and indexed loops
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateEntrance	natural	natural	0	
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateFirstPartPhase	contrived	natural	1	indexed health scan
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateSecondPhaseTransition	contrived	natural	1	pointer, byte and zero locals replaced by members and indexed loops
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateSecondPartPhase	contrived	natural	1	pointer, byte and zero locals replaced by members and indexed loops
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateSlowReturn	natural	natural	0	
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateFastReturn	natural	natural	0	
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateTimedAttackSequence	natural	natural	0	
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateRetreat	contrived	natural	1	pointer, byte and zero locals replaced by members and indexed loops
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateEffectAttack	natural	natural	0	
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateLeftwardRetreat	contrived	natural	1	pointer, byte and zero locals replaced by members and indexed loops
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_InitOffscreenPose	contrived	natural	1	pointer, byte and zero locals replaced by members and indexed loops
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateDescendingExit	natural	natural	0	
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateRightwardPass	natural	natural	0	
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateLeftwardExit	natural	natural	0	
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateDepartureTransition	natural	natural	0	
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateArrival	natural	natural	0	
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateState	minor	natural	2	plain expression
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_ApproachCameraTarget	natural	natural	0	
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_CheckActivationTriggers	natural	natural	0	
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_Update	natural	natural	0	
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_Destroy	natural	natural	0	
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateCutscene	natural	natural	0	
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_DestroyCutscene	natural	natural	0	
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_ReadOptions	minor	natural	1	plain expression
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_Init	contrived	minor	4	maximum-life pointer block and Fill32 helper kept: address built before the value load
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_Create	natural	natural	0	
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_CreateCutscene	minor	natural	1	plain expression

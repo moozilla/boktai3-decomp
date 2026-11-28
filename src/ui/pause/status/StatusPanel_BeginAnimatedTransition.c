@@ -1,5 +1,3 @@
-// Tentative StatusPanel family and semantic names; based on static consumers.
-#define Panel_SetUpdateCallback Hud_SetUpdateCallback
 #include "ui/pause/menu_prompt.h"
 #include "player/player.h"
 void PauseMenu_HideAllSprites(void *);

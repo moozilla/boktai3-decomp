@@ -1,8 +1,9 @@
 #include "global.h"
-u32 LinkSession_ConsumeStateEntry(u8 *p)
+#include "scene/areas/area_effect_link.h"
+u32 LinkSession_ConsumeStateEntry(struct AreaEffectLinkState *p)
 {
-    if (p[0x22]) {
-        p[0x22] = 0;
+    if (p->stateEntered) {
+        p->stateEntered = 0;
         return 1;
     }
     return 0;

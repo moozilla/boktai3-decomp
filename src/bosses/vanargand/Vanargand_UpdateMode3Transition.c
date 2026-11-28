@@ -13,9 +13,8 @@ void Vanargand_UpdateMode3Transition(void *object)
     struct VanargandPairAttack *p = object;
     u32 consumed = Vanargand_ConsumeActionEntry(p);
     if (consumed) {
-        u8 mode = p->player->actionMode;
         ((struct VanargandPairAttack *)object)->actionSequence.playerReady =
-            Vanargand_IsPlayerReadyMode(mode);
+            Vanargand_IsPlayerReadyMode(p->player->actionMode);
         Vanargand_EnterAction(p, 3);
     } else if (p->finished) {
         if (((struct VanargandPairAttack *)object)->mode == 0)

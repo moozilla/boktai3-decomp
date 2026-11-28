@@ -1,12 +1,9 @@
-#include "global.h"
+#include "engine/runtime.h"
+#include "scene/terrain/path.h"
+#include "objects/warp_circle/engine_map.h"
 #include "engine/engine_globals.h"
-struct A {
-    u8 p[0x10];
-    void *f10;
-};
-void *ScriptProc_Start(u32, u16);
-u32 Terrain_LoadPathsResource(u16 v)
+u32 Terrain_LoadPathsResource(u16 id)
 {
-    ((struct A *)gTerrainMap)->f10 = ScriptProc_Start(0xD4FB, v);
+    gTerrainMap->routes = ScriptProc_Start(0xD4FB, id);
     return 0;
 }

@@ -75,11 +75,9 @@ static inline void SetAnimation(struct PairedSceneHalf *p, struct VanargandAttac
                                 u32 options)
 {
     void *data = (void *)boss->effectResource;
-    struct DisplaySequenceState *seq;
     u32 playbackOptions;
     playbackOptions = options;
-    seq = &p->graphics.sequence;
-    Anim_SetSequence(seq, data, id, (u8)p->mode, playbackOptions);
+    Anim_SetSequence(&p->graphics.sequence, data, id, (u8)p->mode, playbackOptions);
     StepSequence(p);
 }
 
@@ -123,11 +121,8 @@ void VanargandCombat_UpdateRisingStrike(struct VanargandAttackPair *boss, struct
         switch (currentState) {
             case 0: {
                 u32 entered;
-                {
-                    u8 *address = &p->actionEntered;
-                    entered = *address;
-                    enter = address;
-                }
+                entered = p->actionEntered;
+                enter = &p->actionEntered;
                 motion = &p->motion;
                 if (entered) {
                     u32 zero = 0;
@@ -149,11 +144,8 @@ void VanargandCombat_UpdateRisingStrike(struct VanargandAttackPair *boss, struct
 
             case 1: {
                 u32 entered;
-                {
-                    u8 *address = &p->actionEntered;
-                    entered = *address;
-                    enter = address;
-                }
+                entered = p->actionEntered;
+                enter = &p->actionEntered;
                 if (entered) {
                     *enter = 0;
                     Sound_PlaySong(0x596);
@@ -168,11 +160,8 @@ void VanargandCombat_UpdateRisingStrike(struct VanargandAttackPair *boss, struct
 
             case 2: {
                 u32 entered;
-                {
-                    u8 *address = &p->actionEntered;
-                    entered = *address;
-                    enter = address;
-                }
+                entered = p->actionEntered;
+                enter = &p->actionEntered;
                 motion = &p->motion;
                 if (entered) {
                     u32 zero = 0;

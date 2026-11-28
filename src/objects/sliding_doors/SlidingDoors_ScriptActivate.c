@@ -1,26 +1,29 @@
 #include "global.h"
-u8 *ResourceRegistry_GetResource(int);
+#include "objects/sliding_doors/scene_object_controller.h"
+
+void *ResourceRegistry_GetResource(int);
 int Script_SeekToKeyword(int);
 int Script_GetValue(void);
-void SlidingDoors_BeginRaising(void);
+void SlidingDoors_BeginRaising(struct SceneObjSlot *);
+
 int SlidingDoors_ScriptActivate(void)
 {
-    u8 *p = ResourceRegistry_GetResource(0x85e6);
+    struct SceneObjPool *pool = ResourceRegistry_GetResource(0x85e6);
     int found, id, i;
-    if (!p)
+    if (!pool)
         return -1;
     found = 0;
-    if (!Script_SeekToKeyword(0x6e))
+    if (!Script_SeekToKeyword('n'))
         return 0;
     id = Script_GetValue();
-    for (i = 0; i < *(u16 *)(p + 0x1a); i++) {
-        u8 *s = *(u8 **)(p + 0x42c) + i * 140;
-        if (*(u16 *)(s + 0x34) == id) {
-            if (Script_SeekToKeyword(0x70))
-                *(int *)(s + 0x60) = Script_GetValue();
-            if (s[0x37] == 1 || s[0x37] == 3) {
-                s[0x37] = 2;
-                *(void **)(s + 0x30) = SlidingDoors_BeginRaising;
+    for (i = 0; i < pool->count; i++) {
+        struct SceneObjSlot *slot = &pool->slots[i];
+        if (slot->id == id) {
+            if (Script_SeekToKeyword('p'))
+                slot->raisedScript = Script_GetValue();
+            if (slot->variant == SCENE_OBJ_ACTIVE || slot->variant == SCENE_OBJ_DEACTIVATING) {
+                slot->variant = SCENE_OBJ_ACTIVATING;
+                slot->callback = SlidingDoors_BeginRaising;
             }
             found = 1;
         }

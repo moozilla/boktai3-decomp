@@ -1,25 +1,20 @@
 #include "global.h"
+#include "scene/actor/scene_actor_components.h"
 #include "scene/collision/scene_body_registry.h"
-struct N {
-    u8 pad[0x40];
-    struct N *prev;
-    struct N *next;
-};
-s32 SceneBody_FindByPointer(struct N *);
-s32 SceneBody_Unregister(struct N *n)
+
+struct SceneActorBody *SceneBody_FindByPointer(struct SceneActorBody *);
+s32 SceneBody_Unregister(struct SceneActorBody *body)
 {
-    struct SceneBodyRegistry *h = gSceneBodyRegistry;
-    if (h == 0 || n == 0 || SceneBody_FindByPointer(n) == 0)
+    struct SceneBodyRegistry *registry = gSceneBodyRegistry;
+    if (registry == NULL || body == NULL || SceneBody_FindByPointer(body) == NULL)
         return 0;
-    {
-        if (n->prev == 0)
-            h->first = n->next;
-        else
-            n->prev->next = n->next;
-        if (n->next == 0)
-            h->last = n->prev;
-        else
-            n->next->prev = n->prev;
-    }
+    if (body->prev == NULL)
+        registry->first = body->next;
+    else
+        body->prev->next = body->next;
+    if (body->next == NULL)
+        registry->last = body->prev;
+    else
+        body->next->prev = body->prev;
     return 1;
 }

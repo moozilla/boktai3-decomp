@@ -1,9 +1,9 @@
 #include "global.h"
 #include "player/player.h"
 
-s32 Player_IsInActionTwelveOrThirtyEight(u8 *);
+s32 Player_IsInActionTwelveOrThirtyEight(struct Player *);
 
-s32 Player_IsSlotInActionTwelveOrThirtyEight(s32 idx)
+s32 Player_IsSlotInActionTwelveOrThirtyEight(s32 slot)
 {
-    return Player_IsInActionTwelveOrThirtyEight((u8 *)gPlayers[idx]);
+    return Player_IsInActionTwelveOrThirtyEight(gPlayers[slot]);
 }

@@ -33,7 +33,6 @@ void Skeleton_InitializeCategoryProfile(struct ChaseActor *actor);
 void Skeleton_InitVariantMotion(void *);
 void SceneActorRecord_RecordPair(u32, u32);
 
-
 static inline void Count(s16 *p)
 {
     if (*p < 9999)
@@ -97,67 +96,67 @@ static inline void Polar(struct ContactPosition *v, s32 angle, s32 radius)
         SpriteProjectile_Create(&pos, &vec, 0xD45E, 0x1DC3, kind, 0x1A, 2, 0, 0x13C, 0, 0, 0, 0,   \
                                 0, 0);                                                             \
     } while (0)
-#define FLAG_COUNTS()                                                                              \
-    {                                                                                              \
-        if (flags & 0x80)                                                                          \
-            ((struct EnemyDefeatStatistics *)gGameState)->reactionCounts[0] =                      \
-                Clamp(((struct EnemyDefeatStatistics *)gGameState)->reactionCounts[0] + 1);        \
-        else if (flags & 0x100)                                                                    \
-            ((struct EnemyDefeatStatistics *)gGameState)->reactionCounts[1] =                      \
-                Clamp(((struct EnemyDefeatStatistics *)gGameState)->reactionCounts[1] + 1);        \
-        else if (flags & 0x200)                                                                    \
-            ((struct EnemyDefeatStatistics *)gGameState)->reactionCounts[2] =                      \
-                Clamp(((struct EnemyDefeatStatistics *)gGameState)->reactionCounts[2] + 1);        \
-        else if (flags & 0x400)                                                                    \
-            ((struct EnemyDefeatStatistics *)gGameState)->reactionCounts[3] =                      \
-                Clamp(((struct EnemyDefeatStatistics *)gGameState)->reactionCounts[3] + 1);        \
-        else if (flags & 0x800)                                                                   \
-            ((struct EnemyDefeatStatistics *)gGameState)->reactionCounts[4] =                      \
-                Clamp(((struct EnemyDefeatStatistics *)gGameState)->reactionCounts[4] + 1);        \
-    }
+static inline void RecordReaction(u32 flags)
+{
+    if (flags & 0x80)
+        ((struct EnemyDefeatStatistics *)gGameState)->reactionCounts[0] =
+            Clamp(((struct EnemyDefeatStatistics *)gGameState)->reactionCounts[0] + 1);
+    else if (flags & 0x100)
+        ((struct EnemyDefeatStatistics *)gGameState)->reactionCounts[1] =
+            Clamp(((struct EnemyDefeatStatistics *)gGameState)->reactionCounts[1] + 1);
+    else if (flags & 0x200)
+        ((struct EnemyDefeatStatistics *)gGameState)->reactionCounts[2] =
+            Clamp(((struct EnemyDefeatStatistics *)gGameState)->reactionCounts[2] + 1);
+    else if (flags & 0x400)
+        ((struct EnemyDefeatStatistics *)gGameState)->reactionCounts[3] =
+            Clamp(((struct EnemyDefeatStatistics *)gGameState)->reactionCounts[3] + 1);
+    else if (flags & 0x800)
+        ((struct EnemyDefeatStatistics *)gGameState)->reactionCounts[4] =
+            Clamp(((struct EnemyDefeatStatistics *)gGameState)->reactionCounts[4] + 1);
+}
 static inline void RecordKill(struct ContactCollider *collider, u8 *category)
 {
     switch (*category) {
         case 4: {
             u32 flags = collider->reactionFlags;
             Count(&((struct EnemyDefeatStatistics *)gGameState)->category4);
-            FLAG_COUNTS();
+            RecordReaction(flags);
             break;
         }
         case 1: {
             u32 flags = collider->reactionFlags;
             Count(&((struct EnemyDefeatStatistics *)gGameState)->category1);
-            FLAG_COUNTS();
+            RecordReaction(flags);
             break;
         }
         case 2: {
             u32 flags = collider->reactionFlags;
             Count(&((struct EnemyDefeatStatistics *)gGameState)->category2);
-            FLAG_COUNTS();
+            RecordReaction(flags);
             break;
         }
         case 3: {
             u32 flags = collider->reactionFlags;
             Count(&((struct EnemyDefeatStatistics *)gGameState)->category3);
-            FLAG_COUNTS();
+            RecordReaction(flags);
             break;
         }
         case 14: {
             u32 flags = collider->reactionFlags;
             Count(&((struct EnemyDefeatStatistics *)gGameState)->category14);
-            FLAG_COUNTS();
+            RecordReaction(flags);
             break;
         }
         case 24: {
             u32 flags = collider->reactionFlags;
             Count(&((struct EnemyDefeatStatistics *)gGameState)->category24);
-            FLAG_COUNTS();
+            RecordReaction(flags);
             break;
         }
         case 10: {
             u32 flags = collider->reactionFlags;
             Count(&((struct EnemyDefeatStatistics *)gGameState)->category10);
-            FLAG_COUNTS();
+            RecordReaction(flags);
             break;
         }
         case 5:
@@ -165,68 +164,68 @@ static inline void RecordKill(struct ContactCollider *collider, u8 *category)
         case 7: {
             u32 flags = collider->reactionFlags;
             Count(&((struct EnemyDefeatStatistics *)gGameState)->category5To7);
-            FLAG_COUNTS();
+            RecordReaction(flags);
             break;
         }
         case 21: {
             u32 flags = collider->reactionFlags;
             Count(&((struct EnemyDefeatStatistics *)gGameState)->category21);
-            FLAG_COUNTS();
+            RecordReaction(flags);
             break;
         }
         case 18: {
             u32 flags = collider->reactionFlags;
             Count(&((struct EnemyDefeatStatistics *)gGameState)->category18);
-            FLAG_COUNTS();
+            RecordReaction(flags);
             break;
         }
         case 19: {
             u32 flags = collider->reactionFlags;
             Count(&((struct EnemyDefeatStatistics *)gGameState)->category19);
-            FLAG_COUNTS();
+            RecordReaction(flags);
             break;
         }
         case 17: {
             u32 flags = collider->reactionFlags;
             Count(&((struct EnemyDefeatStatistics *)gGameState)->category17);
-            FLAG_COUNTS();
+            RecordReaction(flags);
             break;
         }
         case 22: {
             u32 flags = collider->reactionFlags;
             Count(&((struct EnemyDefeatStatistics *)gGameState)->category22);
-            FLAG_COUNTS();
+            RecordReaction(flags);
             break;
         }
         case 20: {
             u32 flags = collider->reactionFlags;
             Count(&((struct EnemyDefeatStatistics *)gGameState)->category20);
-            FLAG_COUNTS();
+            RecordReaction(flags);
             break;
         }
         case 9: {
             u32 flags = collider->reactionFlags;
             Count(&((struct EnemyDefeatStatistics *)gGameState)->category9);
-            FLAG_COUNTS();
+            RecordReaction(flags);
             break;
         }
         case 23: {
             u32 flags = collider->reactionFlags;
             Count(&((struct EnemyDefeatStatistics *)gGameState)->category23);
-            FLAG_COUNTS();
+            RecordReaction(flags);
             break;
         }
         case 12:
         case 13: {
             u32 flags = collider->reactionFlags;
             Count(&((struct EnemyDefeatStatistics *)gGameState)->category12And13);
-            FLAG_COUNTS();
+            RecordReaction(flags);
             break;
         }
         case 25: {
             u32 flags = collider->reactionFlags;
             Count(&((struct EnemyDefeatStatistics *)gGameState)->category25);
-            FLAG_COUNTS();
+            RecordReaction(flags);
             break;
         }
     }
@@ -275,7 +274,7 @@ void Skeleton_UpdateDefeat(struct ChaseActor *actor)
     u8 *categoryp;
     const u16 *lateTable;
     if (SceneActorReaction_TakePrepared(actor)) {
-        SceneActorAnimation_SelectDirectionalEntry((void *)actor, 10);
+        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 10);
         actor->base.restart = 0;
         SceneActorAttachment_ReplaceResponseSlot(actor, 0, 127, 0);
         SceneActorAttachment_ReplaceResponseSlot(actor, 1, 127, 0);
@@ -301,7 +300,7 @@ void Skeleton_UpdateDefeat(struct ChaseActor *actor)
             actor->base.placementFlags = m | actor->base.placementFlags;
         }
     }
-    SceneActorTerrain_ClearCollisionTimers((void *)actor);
+    SceneActorTerrain_ClearCollisionTimers(&actor->base);
     /* Allocation-only: the two bounded exit arms preserve this global table
      * lifetime until jump2; neither arm nor this initial copy emits code. */
     lateTable = (const u16 *)actor;
@@ -324,28 +323,26 @@ void Skeleton_UpdateDefeat(struct ChaseActor *actor)
         }
         {
             struct ContactPosition range;
-            const u16 *table;
             u8 category;
             range.x = 80;
             range.y = 60;
             range.z = 60;
-            table = gRandomTable;
-            SparkParticle_Spawn(&actor->base.body.position, RandomFrom(table, wrap, bits), &range,
-                                0x20, count, life, size, state.one = 1);
-            SparkParticle_Spawn(&actor->base.body.position, RandomFrom(table, wrap, bits), &range,
-                                0x40, count, life, size, state.one);
-            SparkParticle_Spawn(&actor->base.body.position, RandomFrom(table, wrap, bits), &range,
-                                0x5E, count, life, size, state.one);
-            SparkParticle_Spawn(&actor->base.body.position, RandomFrom(table, wrap, bits), &range,
-                                0x80, count, life, size, state.one);
-            SparkParticle_Spawn(&actor->base.body.position, RandomFrom(table, wrap, bits), &range,
-                                0xC4, count, life, size, state.one);
-            SparkParticle_Spawn(&actor->base.body.position, RandomFrom(table, wrap, bits), &range,
-                                0xF0, count, life, size, state.one);
+            SparkParticle_Spawn(&actor->base.body.position, RandomFrom(gRandomTable, wrap, bits),
+                                &range, 0x20, count, life, size, state.one = 1);
+            SparkParticle_Spawn(&actor->base.body.position, RandomFrom(gRandomTable, wrap, bits),
+                                &range, 0x40, count, life, size, 1);
+            SparkParticle_Spawn(&actor->base.body.position, RandomFrom(gRandomTable, wrap, bits),
+                                &range, 0x5E, count, life, size, 1);
+            SparkParticle_Spawn(&actor->base.body.position, RandomFrom(gRandomTable, wrap, bits),
+                                &range, 0x80, count, life, size, 1);
+            SparkParticle_Spawn(&actor->base.body.position, RandomFrom(gRandomTable, wrap, bits),
+                                &range, 0xC4, count, life, size, 1);
+            SparkParticle_Spawn(&actor->base.body.position, RandomFrom(gRandomTable, wrap, bits),
+                                &range, 0xF0, count, life, size, 1);
             category = *categoryp;
             if (category == 4 || category == 1 || category == 5 || category == 7 || category == 6 ||
                 category == 0x18 || category == 0x19)
-                /* The late zero retains the response/table conflict through combine. */
+                /* The late zero retains the response/gRandomTable conflict through combine. */
                 Sound_PlaySong(0xE5 | (((u32)response.flags & 31) >> 5));
         }
 
@@ -372,9 +369,8 @@ void Skeleton_UpdateDefeat(struct ChaseActor *actor)
     }
     {
         u32 m = 0x1800;
-        u32 *f = &state.context->actionFlags;
-        u32 v = *f & m;
-        ctxFlags = f;
+        u32 v = state.context->actionFlags & m;
+        ctxFlags = &state.context->actionFlags;
         blocked = SceneActorChase_Test(v, ~0);
     }
     if (!blocked) {
@@ -406,11 +402,8 @@ void Skeleton_UpdateDefeat(struct ChaseActor *actor)
             *ctxFlags |= m;
         }
         Sound_PlaySong(0x3AD);
-        {
-            u32 bound = ((u32)actor & 4095);
-            if ((s32)bound < 0)
-                Sound_PlaySong((u32)lateTable);
-        }
+        if ((s32)(((u32)actor & 4095)) < 0)
+            Sound_PlaySong((u32)lateTable);
 
     } else {
     defeated:
@@ -423,9 +416,7 @@ void Skeleton_UpdateDefeat(struct ChaseActor *actor)
                 *categoryp = 7;
         }
         SceneActorBehavior_CallTerrainScript(&actor->base);
-        {
-            Skeleton_RunDefeatScript(actor);
-        }
+        Skeleton_RunDefeatScript(actor);
         if (!Masked16(response.flags, 0x4000) && (u32)(*categoryp - 11) > 2)
             Bestiary_UnlockEntry(Bestiary_GetEntryForActor(*categoryp, actor->base.paletteOffset));
         Player_AddExperience(state.context->defeatExperience);
@@ -443,15 +434,15 @@ void Skeleton_UpdateDefeat(struct ChaseActor *actor)
             SparkParticle_Spawn(&actor->base.body.position, RandomFrom(lateTable, wrap, bits),
                                 &range, 0x20, count, life, size, response.one = 1);
             SparkParticle_Spawn(&actor->base.body.position, RandomFrom(lateTable, wrap, bits),
-                                &range, 0x40, count, life, size, response.one);
+                                &range, 0x40, count, life, size, 1);
             SparkParticle_Spawn(&actor->base.body.position, RandomFrom(lateTable, wrap, bits),
-                                &range, 0x5E, count, life, size, response.one);
+                                &range, 0x5E, count, life, size, 1);
             SparkParticle_Spawn(&actor->base.body.position, RandomFrom(lateTable, wrap, bits),
-                                &range, 0x80, count, life, size, response.one);
+                                &range, 0x80, count, life, size, 1);
             SparkParticle_Spawn(&actor->base.body.position, RandomFrom(lateTable, wrap, bits),
-                                &range, 0xC4, count, life, size, response.one);
+                                &range, 0xC4, count, life, size, 1);
             SparkParticle_Spawn(&actor->base.body.position, RandomFrom(lateTable, wrap, bits),
-                                &range, 0xF0, count, life, size, response.one);
+                                &range, 0xF0, count, life, size, 1);
             category = *categoryp;
             if (category == 4 || category == 1 || category == 5 || category == 7 || category == 6 ||
                 category == 0x18 || category == 0x19)

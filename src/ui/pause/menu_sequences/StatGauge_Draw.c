@@ -30,18 +30,14 @@ void StatGauge_Draw(s32 style, s32 x, s32 y, s32 current, s32 maximum, s32 attr)
     if (gUnk_03005178 != attr)
         gUnk_03005178 = attr;
     for (i = 0; i < whole; i++) {
-        *(out++) = filled | 0xd000;
+        *out++ = filled | 0xd000;
     }
 
     if (partial) {
-        s32 diff = partial;
-        diff -= 8;
-        diff = filled - diff;
-        *(out++) = diff | 0xd000;
+        s32 offset = partial - 8;
+        *out++ = (filled - offset) | 0xd000;
         i++;
     }
-    while (i <= 9) {
-        *(out++) = empty | 0xd000;
-        i++;
-    }
+    for (; i < 10; i++)
+        *out++ = empty | 0xd000;
 }

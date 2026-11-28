@@ -15,7 +15,7 @@ struct Vorn {
     s16 field680;
     s16 field682;
     s32 field684;
-    void *field688;
+    u32 field688; /* script to run once at the pending moment */
     u8 field68C; /* 1: Vorn starts hidden, in state 3, with its shadow off */
     u8 timer68D;
     u8 unknown68E[2];

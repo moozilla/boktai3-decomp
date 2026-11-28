@@ -1,20 +1,11 @@
-// COMPILER: old_agbcc
 #include "global.h"
+#include "monsters/chase_actor.h"
 
-struct SceneActorScriptCursor {
-    u8 unknown0[8];
-    u16 unknown8;
-    u8 unknownA[0x14 - 0xA];
-    u16 unknown14;
-    u8 unknown16[2];
-    u32 unknown18;
-};
-
-// confidence=low: clears a script cursor's position fields and the owner's word at +0xDC.
-void sub_08136F48(u8 *owner, struct SceneActorScriptCursor *cursor)
+// confidence=low: clears the control's timer and counters and the actor's tracked target.
+void sub_08136F48(struct ChaseActor *actor, struct SceneActorRegistryControl *control)
 {
-    cursor->unknown18 = 0;
-    cursor->unknown14 = 0;
-    cursor->unknown8 = 0;
-    *(u32 *)(owner + 0xdc) = 0;
+    control->counter = 0;
+    control->field14 = 0;
+    control->timer = 0;
+    actor->base.tracking.target = NULL;
 }

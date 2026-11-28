@@ -1,6 +1,8 @@
 #include "global.h"
-void Anim_Remove(u8 *);
-void PauseMenu_RemoveHeaderAnimation(u8 *p)
+#include "engine/engine.h"
+#include "ui/pause/scene_hud_display.h"
+
+void PauseMenu_RemoveHeaderAnimation(struct SceneHudState *p)
 {
-    Anim_Remove(p + 0xA9C);
+    Anim_Remove(&p->controlAnimation);
 }

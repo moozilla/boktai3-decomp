@@ -1,4 +1,6 @@
 #include "effects/particles/sparkle_emitter.h"
+#include "engine/math/math_shift.h"
+#include "engine/math/monster_particle_random.h"
 
 static inline s32 Sparkle_ProjectScale(s32 value)
 {
@@ -29,16 +31,16 @@ static inline void CutsceneSparkle_RemoveParticle(struct SparkleEmitter *emitter
     emitter->count--;
 }
 
-void CutsceneSparkle_UpdateParticles(struct SparkleEmitter *arg0)
+void CutsceneSparkle_UpdateParticles(struct SparkleEmitter *emitter)
 {
-    struct SparkleEmitter *emitter = (struct SparkleEmitter *)arg0;
     struct SparkleParticle *particle = emitter->particles;
     s32 i;
-    i = 0;
-    do {
+
+    for (i = 0; i < 32; particle++, i++) {
         if (!(particle->sprite.flags & 1)) {
             struct ContactPosition screen;
             struct ContactPosition *position = &particle->sprite.position;
+
             position->x += particle->velocity.x;
             position->y += particle->velocity.y;
             position->z += particle->velocity.z;
@@ -50,65 +52,28 @@ void CutsceneSparkle_UpdateParticles(struct SparkleEmitter *arg0)
                 CutsceneSparkle_RemoveParticle(emitter);
             }
         }
-        particle++;
-        i++;
-    } while (i < 32);
+    }
 }
 
 /* Tentative particle pool: caller clears bit zero and increments the count. */
 
-struct SparkleParticle *ParticlePool_FindFreeEntry(struct SparkleEmitter *p)
+struct SparkleParticle *ParticlePool_FindFreeEntry(struct SparkleEmitter *emitter)
 {
-    s32 i, offset;
-    u32 mask;
-    struct SparkleEmitter *cursor;
-    if (p->count > 31)
+    s32 i;
+
+    if (emitter->count > 31)
         return NULL;
-    i = 0;
-    mask = 1;
-    cursor = p;
-    offset = 0;
-    for (; i <= 31; i++) {
-        if (cursor->particles[0].sprite.flags & mask)
-            return (void *)((u8 *)p + (offset + (u32) & ((struct SparkleEmitter *)0)->particles));
-        cursor = (void *)((u8 *)cursor + sizeof(struct SparkleParticle));
-        offset += sizeof(struct SparkleParticle);
+    for (i = 0; i < 32; i++) {
+        if ((emitter->particles + i)->sprite.flags & 1)
+            return emitter->particles + i;
     }
-    return 0;
-}
-
-extern const s16 gUnk_086149C4[];
-
-static inline s32 random(void)
-{
-    const u16 *table = gRandomTable;
-    u32 *indexPtr = &gRandomIndex;
-    u32 index = *indexPtr + 1;
-    index &= 1023;
-    *indexPtr = index;
-    return table[index];
-}
-
-static inline s32 randomCircle(void)
-{
-    /* The shared random table resides in work RAM. */
-    return ((const u16 *)0x0203B400)[gRandomIndex = (gRandomIndex + 1) & 1023];
-}
-
-static inline s32 scale12(s32 x)
-{
-    return x >= 0 ? x >> 12 : -((-x) >> 12);
-}
-
-static inline s32 half(s32 x)
-{
-    return x >= 0 ? x >> 1 : -((-x) >> 1);
+    return NULL;
 }
 
 static inline void circle(s32 angle, struct ContactPosition *p, s32 radius)
 {
-    p->x = scale12(gUnk_086149C4[(angle + 64) & 255] * radius);
-    p->y = scale12(gUnk_086149C4[angle] * radius);
+    p->x = Math_ShiftTowardZero(gUnk_086149C4[(angle + 64) & 255] * radius, 12);
+    p->y = Math_ShiftTowardZero(gUnk_086149C4[angle] * radius, 12);
     p->z = 0;
 }
 
@@ -116,25 +81,25 @@ static inline void unproject(struct ContactPosition *p, struct ContactPosition *
 {
     s32 x = screen->x + ((s16 *)gCameraOrigin)[0] - 120;
     s32 y = screen->y + ((s16 *)gCameraOrigin)[1] - 80;
-    p->x = half(((x + y) << 5) / 3 + 1024);
+    p->x = Math_ShiftTowardZero(((x + y) << 5) / 3 + 1024, 1);
     p->y = 1024;
-    p->z = half(((y - x) << 5) / 3 + 1024);
+    p->z = Math_ShiftTowardZero(((y - x) << 5) / 3 + 1024, 1);
 }
 
 static inline void polar(struct ContactPosition *p, s32 angle, s32 speed)
 {
-    p->x = scale12(gUnk_086149C4[(angle + 64) & 255] * speed);
+    p->x = Math_ShiftTowardZero(gUnk_086149C4[(angle + 64) & 255] * speed, 12);
     p->y = 0;
-    p->z = scale12(gUnk_086149C4[angle & 255] * speed);
+    p->z = Math_ShiftTowardZero(gUnk_086149C4[angle & 255] * speed, 12);
 }
 
-void CutsceneSparkle_EmitParticle(struct SparkleEmitter *input)
+void CutsceneSparkle_EmitParticle(struct SparkleEmitter *emitter)
 {
-    struct SparkleEmitter *emitter = input;
     struct SparkleParticle *particle;
     struct ContactPosition screen;
     s32 angle;
-    s32 baseAngle;
+    s32 base;
+
     if (emitter->speed <= 1)
         return;
     particle = ParticlePool_FindFreeEntry(emitter);
@@ -142,15 +107,16 @@ void CutsceneSparkle_EmitParticle(struct SparkleEmitter *input)
         return;
     emitter->count++;
     particle->sprite.flags &= ~1;
-    angle = randomCircle();
-    baseAngle = emitter->angle;
-    angle = ((angle >> 4) & 63) + baseAngle;
+    angle = (s32)ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR);
+    base = emitter->angle;
+    angle = ((angle >> 4) & 63) + base;
     circle((angle + 128) & 255, &screen, 150);
     screen.x += 120;
     screen.y += 80;
     unproject(&particle->sprite.position, &screen);
-    polar(&particle->velocity, (emitter->angle + ((random() >> 4) & 15)) - 8,
-          emitter->speed + ((random() >> 4) & 3));
+    polar(&particle->velocity,
+          (emitter->angle + (((s32)ParticleRandom_ReadDirectSample(gRandomTable) >> 4) & 15)) - 8,
+          emitter->speed + (((s32)ParticleRandom_ReadDirectSample(gRandomTable) >> 4) & 3));
     particle->age = 0;
 }
 
@@ -158,20 +124,18 @@ void CutsceneSparkle_OnUpdateHook(void *unused)
 {
 }
 
-void CutsceneSparkle_UpdateEmitting(struct SparkleEmitter *p)
+void CutsceneSparkle_UpdateEmitting(struct SparkleEmitter *emitter)
 {
-    u32 *c = (u32 *)&p->timer;
-    if ((*c & 1) == 0) {
-        CutsceneSparkle_EmitParticle(p);
-    }
-    CutsceneSparkle_UpdateParticles(p);
-    *c = *c + 1;
+    if (!(emitter->timer & 1))
+        CutsceneSparkle_EmitParticle(emitter);
+    CutsceneSparkle_UpdateParticles(emitter);
+    emitter->timer++;
 }
 
-void CutsceneSparkle_UpdateDraining(struct SparkleEmitter *p)
+void CutsceneSparkle_UpdateDraining(struct SparkleEmitter *emitter)
 {
-    CutsceneSparkle_UpdateParticles(p);
-    p->timer += 1;
+    CutsceneSparkle_UpdateParticles(emitter);
+    emitter->timer++;
 }
 
 void Sound_PauseChannel12(u32);
@@ -183,7 +147,7 @@ static inline u8 Entry_MessageCount(struct SceneEventReceiver *entry)
 }
 
 static inline void CutsceneSparkle_SetUpdate(struct SparkleEmitter *p,
-                                            void (*update)(struct SparkleEmitter *))
+                                             void (*update)(struct SparkleEmitter *))
 {
     p->update = update;
 }
@@ -206,39 +170,45 @@ static inline u8 CutsceneSparkle_QuantizeDirection(s16 direction)
     return (u32)phase << 5;
 }
 
+static inline void CutsceneSparkle_Start(struct SparkleEmitter *p, s32 speed, s32 angle,
+                                         u32 palette)
+{
+    p->speed = speed;
+    p->angle = angle;
+    p->palette = palette;
+    if (palette <= 14)
+        AnimData_SelectPaletteBank(p->animation, palette + 0x255);
+    Sound_PlaySong(0x83);
+    CutsceneSparkle_SetUpdate(p, CutsceneSparkle_UpdateEmitting);
+    CutsceneSparkle_SetTimer(p, 0);
+}
+
 // confidence=low: handles the emitter's cutscene messages: 0xC starts emitting with a speed,
 
 // direction and palette from the message, 0xD drains it.
 
-void CutsceneSparkle_ProcessMessages(struct SparkleEmitter *p)
+void CutsceneSparkle_ProcessMessages(struct SparkleEmitter *emitter)
 {
-    struct SceneEventReceiver *entry = &p->receiver;
+    struct SceneEventReceiver *receiver = &emitter->receiver;
     s32 i;
-    for (i = 0; i < Entry_MessageCount(entry); i++) {
-        struct SparkleEmitterCommand *m = Entry_GetMessage(entry, i);
-        SceneMessages_SetPendingTrigger(entry, (struct SceneEventCommand *)m);
-        switch (m->command.kind) {
+    for (i = 0; i < Entry_MessageCount(receiver); i++) {
+        struct SparkleEmitterCommand *message = Entry_GetMessage(receiver, i);
+        SceneMessages_SetPendingTrigger(receiver, (struct SceneEventCommand *)message);
+        switch (message->command.kind) {
             case 12: {
-                s32 speed = m->command.value;
-                s16 direction = CutsceneSparkle_QuantizeDirection(m->command.parameterA);
-                u32 palette = m->palette;
-                p->speed = speed;
-                p->angle = direction;
-                p->palette = palette;
-                if (palette <= 14)
-                    AnimData_SelectPaletteBank(p->animation, palette + 0x255);
-                Sound_PlaySong(0x83);
-                CutsceneSparkle_SetUpdate(p, CutsceneSparkle_UpdateEmitting);
-                CutsceneSparkle_SetTimer(p, 0);
-                Trigger_ConsumePending(entry, 1);
+                s32 speed = message->command.value;
+                s32 direction = CutsceneSparkle_QuantizeDirection(message->command.parameterA);
+                u32 palette = message->palette;
+                CutsceneSparkle_Start(emitter, speed, direction, palette);
+                Trigger_ConsumePending(receiver, 1);
                 break;
             }
 
             case 13:
                 Sound_PauseChannel12(8);
-                CutsceneSparkle_SetUpdate(p, CutsceneSparkle_UpdateDraining);
-                p->timer = 0;
-                Trigger_ConsumePending(entry, 1);
+                CutsceneSparkle_SetUpdate(emitter, CutsceneSparkle_UpdateDraining);
+                emitter->timer = 0;
+                Trigger_ConsumePending(receiver, 1);
                 break;
         }
     }
@@ -255,141 +225,106 @@ void CutsceneSparkle_OnTaskUpdate(void *arg)
 
 void SceneMessages_UnregisterReceiver(void *);
 
-void CutsceneSparkle_OnTaskDestroy(void *arg)
+void CutsceneSparkle_OnTaskDestroy(void *task)
 {
-    struct SparkleEmitter *p = arg;
+    struct SparkleEmitter *emitter = task;
     s32 i;
-    struct SparkleParticle *e = p->particles;
-    u32 z;
-    for (i = 31; i >= 0; i--) {
-        Sprite_Remove(e);
-        e++;
-    }
-    z = 0;
-    SceneMessages_UnregisterReceiver(&p->receiver);
-    gSparkleEmitter = z;
+
+    for (i = 0; i < 32; i++)
+        Sprite_Remove(&emitter->particles[i]);
+    SceneMessages_UnregisterReceiver(&emitter->receiver);
+    gSparkleEmitter = 0;
 }
 
 void SceneMessages_RegisterReceiver(void *, void *, u32);
 
-static inline void CutsceneSparkle_Start(struct SparkleEmitter *p, s32 speed, s32 angle, u32 palette)
+s32 CutsceneSparkle_Initialize(struct SparkleEmitter *emitter, void *script)
 {
-    p->speed = speed;
-    p->angle = angle;
-    p->palette = palette;
-    if (palette <= 14)
-        AnimData_SelectPaletteBank(p->animation, palette + 0x255);
-    Sound_PlaySong(0x83);
-    CutsceneSparkle_SetUpdate(p, CutsceneSparkle_UpdateEmitting);
-    CutsceneSparkle_SetTimer(p, 0);
-}
-
-s32 CutsceneSparkle_Initialize(struct SparkleEmitter *p, void *script)
-{
-    void *animation;
-    struct SparkleParticle *sprite;
+    struct SparkleParticle *particle;
     s32 i;
 
-    p->script = script;
-    animation = p->animation;
-    AnimData_Load(animation, 0xCC88);
-    AnimData_SelectPaletteBank(animation, 0x255);
-    sprite = p->particles;
-    i = 0;
-    do {
+    emitter->script = script;
+    AnimData_Load(emitter->animation, 0xCC88);
+    AnimData_SelectPaletteBank(emitter->animation, 0x255);
+    particle = emitter->particles;
+    for (i = 0; i < 32; i++) {
         u32 flags;
-        Sprite_Init(sprite, p->animation, 0);
-        flags = sprite->sprite.flags | 1;
-        sprite->sprite.flags = flags;
+
+        Sprite_Init(particle, emitter->animation, 0);
+        flags = particle->sprite.flags | 1;
+        particle->sprite.flags = flags;
         if (i & 1)
             flags |= 0x200;
         else
             flags |= 0x400;
-        sprite->sprite.flags = flags;
-        sprite++;
-        i++;
-    } while (i <= 31);
-    SceneMessages_RegisterReceiver(&p->receiver, p->script, 10);
-    CutsceneSparkle_SetUpdate(p, CutsceneSparkle_UpdateEmitting);
-    CutsceneSparkle_SetTimer(p, 0);
-    p->count = 0;
-    p->angle = CutsceneSparkle_QuantizeDirection(Script_GetKeywordValue('d', 5));
-    p->speed = Script_GetKeywordValue('p', 64);
-    p->palette = Script_GetKeywordValue('c', 8);
+        particle->sprite.flags = flags;
+        particle++;
+    }
+    SceneMessages_RegisterReceiver(&emitter->receiver, emitter->script, 10);
+    CutsceneSparkle_SetUpdate(emitter, CutsceneSparkle_UpdateEmitting);
+    CutsceneSparkle_SetTimer(emitter, 0);
+    emitter->count = 0;
+    emitter->angle = CutsceneSparkle_QuantizeDirection(Script_GetKeywordValue('d', 5));
+    emitter->speed = Script_GetKeywordValue('p', 64);
+    emitter->palette = Script_GetKeywordValue('c', 8);
     if (Script_GetKeywordValue('i', 1)) {
-        CutsceneSparkle_Start(p, p->speed, p->angle, p->palette);
+        CutsceneSparkle_Start(emitter, emitter->speed, emitter->angle, emitter->palette);
     } else {
         Sound_PauseChannel12(8);
-        CutsceneSparkle_SetUpdate(p, CutsceneSparkle_UpdateDraining);
-        CutsceneSparkle_SetTimer(p, 0);
+        CutsceneSparkle_SetUpdate(emitter, CutsceneSparkle_UpdateDraining);
+        CutsceneSparkle_SetTimer(emitter, 0);
     }
     return 0;
 }
 
 void CutsceneSparkle_ReconfigureFromScript(void)
 {
-    struct SparkleEmitter *p = (struct SparkleEmitter *)gSparkleEmitter;
+    struct SparkleEmitter *emitter = gSparkleEmitter;
     s32 speed;
-    s32 direction;
+    s32 angle;
     s32 palette;
 
-    if (p == 0)
+    if (emitter == 0)
         return;
-
-    if (Script_SeekToKeyword(0x70) != 0)
+    if (Script_SeekToKeyword('p'))
         speed = Script_GetValue();
     else
-        speed = p->speed;
-
-    if (Script_SeekToKeyword(0x64) != 0) {
-        u32 t = (u32)Script_GetValue();
-        direction = ((t << 29) + 0xA0000000) >> 24;
-    } else {
-        direction = p->angle;
-    }
-
-    if (Script_SeekToKeyword(0x63) != 0)
+        speed = emitter->speed;
+    if (Script_SeekToKeyword('d'))
+        angle = CutsceneSparkle_QuantizeDirection(Script_GetValue());
+    else
+        angle = emitter->angle;
+    if (Script_SeekToKeyword('c'))
         palette = Script_GetValue();
     else
-        palette = p->palette;
-
-    p->speed = speed;
-    p->angle = direction;
-    p->palette = palette;
-    if ((u32)palette <= 14)
-        AnimData_SelectPaletteBank(p->animation, (u32)palette + 0x255);
-    Sound_PlaySong(0x83);
-    {
-        void (*fn)(struct SparkleEmitter *) = CutsceneSparkle_UpdateEmitting;
-        p->update = fn;
-    }
-    p->timer = 0;
+        palette = emitter->palette;
+    CutsceneSparkle_Start(emitter, speed, angle, palette);
 }
 
 void CutsceneSparkle_StopEmitting(void)
 {
-    struct SparkleEmitter *p = gSparkleEmitter;
-    if (p != 0) {
-        void (*f)(struct SparkleEmitter *);
+    struct SparkleEmitter *emitter = gSparkleEmitter;
+
+    if (emitter != 0) {
         Sound_PauseChannel12(8);
-        f = CutsceneSparkle_UpdateDraining;
-        p->update = f;
-        p->timer = 0;
+        CutsceneSparkle_SetUpdate(emitter, CutsceneSparkle_UpdateDraining);
+        emitter->timer = 0;
     }
 }
 
-void *CutsceneSparkle_CreateFromScript(void *a)
+void *CutsceneSparkle_CreateFromScript(void *script)
 {
-    void *p;
+    struct SparkleEmitter *emitter;
+
     if (gSparkleEmitter != 0)
         return gSparkleEmitter;
-    p = gSparkleEmitter = Task_Create(8, 0x780);
-    if (p != 0) {
-        Task_SetCallbacks(p, CutsceneSparkle_OnTaskUpdate, CutsceneSparkle_OnTaskDestroy);
-        if (CutsceneSparkle_Initialize(p, a) < 0) {
-            Task_Kill(p);
+    emitter = gSparkleEmitter = Task_Create(8, sizeof(*emitter));
+    if (emitter != 0) {
+        Task_SetCallbacks(emitter, CutsceneSparkle_OnTaskUpdate, CutsceneSparkle_OnTaskDestroy);
+        if (CutsceneSparkle_Initialize(emitter, script) < 0) {
+            Task_Kill(emitter);
             return 0;
         }
     }
-    return p;
+    return emitter;
 }

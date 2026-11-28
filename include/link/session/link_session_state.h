@@ -9,15 +9,28 @@ struct AreaEffectLinkResourceSlot {
     u16 element;
     u8 unknown24[0x1C];
 };
+/* View of the data block at AreaEffectLinkState::sessionData that reaches past it. */
+struct LinkSessionData {
+    u8 unknown0[0x84];
+    s8 playerKinds[5];
+};
 struct AreaEffectLinkState {
-    u8 unknown0[0x18];
+    u8 unknown0[0x10]; /* RuntimeTask header */
+    u16 taskId;
+    u8 unknown12[2];
+    u8 taskPriority; /* 0x14 */
+    u8 unknown15;
+    u8 taskPersistent; /* 0x16 */
+    u8 unknown17;
     s16 localPlayer;
     u16 participantCount; /* 0x1A */
     u8 unknown1C;
     u8 exchangeBusy; /* 0x1D */
-    u8 unknown1E[3];
+    u8 finished;      /* 0x1E: the session task is killed after this frame */
+    u8 lostFrames;    /* 0x1F: consecutive frames without a packet */
+    u8 shutdownState; /* 0x20: state when shutdown began */
     u8 readyPhase; /* 0x21 */
-    u8 unknown22;
+    u8 stateEntered; /* 0x22 */
     u8 menuEvent;  /* 0x23; session menu callbacks */
     s8 menuChoice; /* 0x24 */
     u8 unknown25[2];
@@ -34,7 +47,7 @@ struct AreaEffectLinkState {
     u8 unknown36[8];
     u16 requestedMode; /* 0x3E */
     u16 *selection;    /* 0x40; packed mode in bits 10-13 */
-    u8 unknown44[4];
+    s32 sendResult; /* 0x44 */
     s32 playerSlot;   /* 0x48: negative while there is no packet for us */
     u8 selectionPage; /* 0x4C */
     u8 previousSelectionPage;
@@ -48,27 +61,32 @@ struct AreaEffectLinkState {
     u8 playerValues[4];
     u16 playerValueSum; /* +0x60: sum of selection bytes multiplied by four, 081381CC. */
     u16 value;
-    u8 peerStates[2]; /* 0x64: confidence=low */
-    u8 unknown66[0xA];
+    u8 peerStates[4];     /* 0x64: confidence=low */
+    u16 receivedWords[4]; /* 0x68 */
     u8 readyFrames[2]; /* 0x70: confidence=low */
     u8 unknown72[2];
     u8 missedFrames[2]; /* 0x74: confidence=low */
-    u8 unknown76[6];
+    u8 unknown76[4];
+    u16 unknown7A;
     u16 receivedByteCounts[4]; /* +0x7C: per-participant assembly cursors, 08138300. */
     s16 actorValues[2];        /* 0x84: drawn on the link lobby panel; confidence=low */
     u8 unknown88[4];
     s16 menuResults[2]; /* 0x8C: selected local result in 081100A0 */
     u8 unknown90[4];
     u32 energyConsumed; /* 0x94: ability energy spent this session; confidence=low */
-    u8 unknown98[0x1C];
+    u8 unknown98[0x18];
+    void (*stateCallback)(void); /* 0xB0 */
     void (*menuCallback)(void); /* 0xB4 */
     s32 menuTextWindow;         /* 0xB8 */
-    u8 unknownBC[8];
+    u32 unknownBC;
+    u32 unknownC0;
     u32 acknowledgeScript; /* 0xC4 */
     u32 readyScript; /* 0xC8 */
-    u8 unknownCC[4];
+    u32 shutdownScript; /* 0xCC */
     u32 confirmScript; /* 0xD0 */
-    u8 unknownD4[0xC];
+    u32 unknownD4;
+    u8 *unknownD8; /* text source */
+    u8 unknownDC[4];
     u8 sessionData[0x84]; /* 0xE0 */
     s8 playerKinds[5];    /* 0x164 */
     u8 unknown169[3];
@@ -89,7 +107,7 @@ struct AreaEffectLinkState {
     u8 unknown248[4];
     u32 recordTicks[2];            /* 0x24C: each player's time, in frames; confidence=low */
     const u8 *choiceMessageScript; /* 0x254 */
-    u8 unknown258[4];
+    u8 *unknown258; /* script */
     const u8 *menuMessageScript; /* 0x25C */
     u32 unknown260[0x20]; /* [0] and [1] are cleared when the timed message starts */
     u32 positionScript; /* 0x2E0 */

@@ -1,13 +1,14 @@
 #include "global.h"
+#include "link/wireless/scene_pool.h"
 
-void CharacterModel_RemoveAnimations(u8 *);
-void SpatialIndex_RemoveEntry(u8 *);
+void CharacterModel_RemoveAnimations(void *);
+void SpatialIndex_RemoveEntry(struct SpatialEntry *);
 void ActorMarkerPool_RemoveMarker(s32);
 
-void ScenePool_DestroyActorSlot(u32 a, u8 *p)
+void ScenePool_DestroyActorSlot(struct ScenePoolManager *p, struct ScenePoolActor *actor)
 {
-    CharacterModel_RemoveAnimations(p + 0x600);
-    *(s32 *)(p + 0x854) = -1;
-    SpatialIndex_RemoveEntry(p + 0x860);
-    ActorMarkerPool_RemoveMarker(*(s8 *)(p + 0x850));
+    CharacterModel_RemoveAnimations(actor->model);
+    actor->entryIndex = -1;
+    SpatialIndex_RemoveEntry(&actor->proximityCollider);
+    ActorMarkerPool_RemoveMarker(actor->marker);
 }

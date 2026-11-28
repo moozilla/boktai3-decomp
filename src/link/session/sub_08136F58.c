@@ -7,7 +7,7 @@
 #include "scene/actor/scene_actor_reset.h"
 s32 Callback_InvokeActor(void *, void *);
 void SceneActorAttachment_ReplaceResponseSlot(void *, u32, u32, u32);
-void sub_08136F48(void *, struct SceneActorRegistryControl *);
+void sub_08136F48(struct ChaseActor *, struct SceneActorRegistryControl *);
 
 #define GROUP_FIELD(g, off, T) (*(T *)((u8 *)(g) + (off)))
 
@@ -37,12 +37,11 @@ void sub_08136F58(struct ChaseActor *actor)
         SceneActorContact_ResetEntry(actor);
     }
     if (((u8)Callback_InvokeActor(actor, actor->base.contactQuery.opaque)) == 0) {
-        u32 *counter = &actor->base.counter2AC;
-        if ((*counter) == 30) {
+        if (actor->base.counter2AC == 30) {
             SceneActorAttachment_ReplaceResponseSlot(actor, 0, 2, actor->base.category);
             sub_08136F48(actor, &group->common.control);
         }
-        if (((s32)(*counter)) > 60) {
+        if ((s32)actor->base.counter2AC > 60) {
             u32 bit;
             SceneActorTerrain_EnterState(actor, 0, 0, 7);
             SceneActorControl_Begin(actor, actor->base.onAlternateEntry, 1, 0);
@@ -51,7 +50,7 @@ void sub_08136F58(struct ChaseActor *actor)
             do {
                 bit = 0x200;
             } while (0);
-            (*((struct ContactPosition **)(((u8 *)group) + bit)))->pad = 1;
+            group->destination->pad = 1;
             if (!MoveTo(actor, group, bit)) {
                 Callback_InvokeActor(actor, group->fallback);
             } else {
@@ -69,7 +68,7 @@ void sub_08136F58(struct ChaseActor *actor)
                 }
             }
         } else {
-            (*counter)++;
+            actor->base.counter2AC++;
         }
     }
 }

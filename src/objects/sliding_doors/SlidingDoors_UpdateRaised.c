@@ -8,7 +8,7 @@ void SlidingDoors_UpdateRaised(struct SceneObjSlot *s)
         s->timer--;
     } else if (s->raisedScript) {
         Script_Call(s->raisedScript, 0);
-        s->raisedScript = timer;
+        s->raisedScript = 0;
     }
     s->sprite.priority = 2;
 }

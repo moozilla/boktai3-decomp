@@ -1,30 +1,19 @@
-#include "global.h"
-struct E {
-    u8 p[0xa];
-    u16 id;
-};
-struct T {
-    u8 n;
-    u8 p[3];
-    struct E e[1];
-};
-struct A {
-    u8 p[0xc];
-    struct T *fc;
-};
-extern struct A *gTerrainMap;
-struct E *Terrain_FindBoxesById(u16 id, u16 *cnt)
+#include "engine/runtime.h"
+#include "scene/terrain/path.h"
+#include "objects/warp_circle/engine_map.h"
+#include "engine/engine_globals.h"
+struct TerrainBox *Terrain_FindBoxesById(u16 id, u16 *count)
 {
-    struct E *first;
+    struct TerrainBox *first;
     s32 i;
-    *cnt = 0;
+    *count = 0;
     first = 0;
-    for (i = 0; i < gTerrainMap->fc->n; i++) {
-        struct E *e = &gTerrainMap->fc->e[i];
-        if (e->id == id) {
+    for (i = 0; i < ((struct TerrainBoxList *)gTerrainMap->boxes)->count; i++) {
+        struct TerrainBox *box = &((struct TerrainBoxList *)gTerrainMap->boxes)->boxes[i];
+        if (box->id == id) {
             if (first == 0)
-                first = e;
-            (*cnt)++;
+                first = box;
+            (*count)++;
         }
     }
     return first;

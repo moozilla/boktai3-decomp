@@ -15,7 +15,8 @@ struct Sub0803CEE8Actor {
     u8 unk44[4];
     struct SceneActorStyle style;
     u8 unk64[4];
-    u8 unk68[0x58];
+    u8 unk68[0x48];
+    u8 drain[0x10];
     s32 forwardBias;
     u8 unkC4[0x4E8];
     s32 forwardSpeed;
@@ -57,18 +58,18 @@ void Actor_ClampMovementSpeed(void *);
 void ScenePool_UpdateActorDrawablePosition(void *);
 
 static inline void Wireless_SetStyle(u8 adjustedA, u8 adjustedC, u8 adjustedB, u8 parameterE,
-                                     struct Sub0803CEE8Actor *a)
+                                     struct Sub0803CEE8Actor *actor)
 {
-    a->style.adjustedA = adjustedA;
-    a->style.adjustedC = adjustedC;
-    a->style.adjustedB = adjustedB;
+    actor->style.adjustedA = adjustedA;
+    actor->style.adjustedC = adjustedC;
+    actor->style.adjustedB = adjustedB;
     {
-        u8 *styleParameter = &a->style.parameterE;
+        u8 *styleParameter = &actor->style.parameterE;
         *styleParameter = parameterE;
     }
 }
-// confidence=low: wireless scene actor setup; initializes model, style and drain state, steps the impulse decay, derives heading and a terrain bounce, then clears the index.
-int sub_0803CEE8(void *unused, struct Sub0803CEE8Actor *a)
+// confidence=low: wireless scene actor setup; initializes model, style and drain state, steps the impulse decay, derives heading and actor terrain bounce, then clears the index.
+int sub_0803CEE8(void *unused, struct Sub0803CEE8Actor *actor)
 {
     s32 frames;
     s32 limit;
@@ -80,79 +81,77 @@ int sub_0803CEE8(void *unused, struct Sub0803CEE8Actor *a)
     s32 *ox;
     s32 *i1;
     s32 *i2;
-    s32 v;
     u32 above, below;
 
-    WirelessObj_InitCollisionVolumes(a);
-    a->selfPtr = a;
-    Wireless_SetStyle(0xC, 0x12, 6, 0, a);
-    ActorSprite_InitPartDrawings(a, a->model, 0x3D99);
-    CharacterModel_SetAnimationFlags(a->model, 1);
+    WirelessObj_InitCollisionVolumes(actor);
+    actor->selfPtr = actor;
+    Wireless_SetStyle(0xC, 0x12, 6, 0, actor);
+    ActorSprite_InitPartDrawings(actor, actor->model, 0x3D99);
+    CharacterModel_SetAnimationFlags(actor->model, 1);
 
-    speed = a->forwardSpeed + a->forwardBias;
+    speed = actor->forwardSpeed + actor->forwardBias;
     if (speed > 0xF000)
         speed = 0xF000;
-    a->verticalSpeed += 0x200;
-    frames = a->impulseFrames;
-    vert = &a->verticalSpeed;
+    actor->verticalSpeed += 0x200;
+    frames = actor->impulseFrames;
+    vert = &actor->verticalSpeed;
     if (frames > 0) {
-        a->offsetX += a->impulse[0];
-        a->impulse[0] += Div(-a->impulse[0], a->impulseFrames);
-        a->impulse[1] += Div(-a->impulse[1], a->impulseFrames);
-        a->impulse[2] += Div(-a->impulse[2], a->impulseFrames);
-        a->impulseFrames--;
-        ox = &a->offsetX;
-        i1 = &a->impulse[1];
-        i2 = &a->impulse[2];
+        actor->offsetX += actor->impulse[0];
+        actor->impulse[0] += Div(-actor->impulse[0], actor->impulseFrames);
+        actor->impulse[1] += Div(-actor->impulse[1], actor->impulseFrames);
+        actor->impulse[2] += Div(-actor->impulse[2], actor->impulseFrames);
+        actor->impulseFrames--;
+        ox = &actor->offsetX;
+        i1 = &actor->impulse[1];
+        i2 = &actor->impulse[2];
     } else {
-        Memory_Clear(a->impulse, 0x10);
-        ox = &a->offsetX;
-        i1 = &a->impulse[1];
-        i2 = &a->impulse[2];
+        Memory_Clear(actor->impulse, sizeof(actor->impulse));
+        ox = &actor->offsetX;
+        i1 = &actor->impulse[1];
+        i2 = &actor->impulse[2];
     }
 
-    Actor_ClampMovementSpeed(a);
-    a->motion[0] = *ox + speed - a->previousX;
-    a->motion[1] = *vert + *i1;
-    a->motion[2] = a->lateralSpeed + *i2;
+    Actor_ClampMovementSpeed(actor);
+    actor->motion[0] = *ox + speed - actor->previousX;
+    actor->motion[1] = *vert + *i1;
+    actor->motion[2] = actor->lateralSpeed + *i2;
 
-    dx = (*ox - a->previousX) >> 12;
-    dz = (a->position.z - a->previousZ) >> 12;
+    dx = (*ox - actor->previousX) >> 12;
+    dz = (actor->position.z - actor->previousZ) >> 12;
     limit = 0x3000;
-    previousX = &a->previousX;
-    previousZ = &a->previousZ;
+    previousX = &actor->previousX;
+    previousZ = &actor->previousZ;
     if (speed > limit)
         dx = 0x80;
-    if (dx == 0 && dz == 0) {
-        a->heading = 0xFFFF;
-    } else {
-        a->heading = (Math_Atan2(dx, dz) >> 5) << 5;
-    }
+    if (dx == 0 && dz == 0)
+        actor->heading = 0xFFFF;
+    else
+        actor->heading = (Math_Atan2(dx, dz) >> 5) << 5;
     *previousX = *ox;
-    *previousZ = a->position.z;
+    *previousZ = actor->position.z;
 
-    Terrain_ResolveActorMotion(a);
-    above = (u32) ~(a->heightB >> 12) >> 31;
-    below = (u32) ~(a->heightA >> 12) >> 31;
-    if (a->terrainFlags != a->previousTerrainFlags && (a->terrainFlags & 0x1000) &&
-        !(a->previousTerrainFlags & 0xF000) && below <= 1 && above == 1) {
-        v = ((a->forwardSpeed >> 10) + (a->forwardBias >> 8)) >> 1;
+    Terrain_ResolveActorMotion(actor);
+    above = (u32) ~(actor->heightB >> 12) >> 31;
+    below = (u32) ~(actor->heightA >> 12) >> 31;
+    if (actor->terrainFlags != actor->previousTerrainFlags && (actor->terrainFlags & 0x1000) &&
+        !(actor->previousTerrainFlags & 0xF000) && below <= 1 && above == 1) {
+        s32 v = ((actor->forwardSpeed >> 10) + (actor->forwardBias >> 8)) >> 1;
         if (v < 4)
             v = 4;
         if (v > 0x12)
             v = 0x12;
         *vert -= v << 9;
-        a->flags40 &= ~1;
+        actor->flags40 &= ~1;
     }
 
-    ScenePool_UpdateActorDrawablePosition(a);
-    Modifier_InitDrainState((u8 *)a + 0xB0, a->model + 0x20, 0x78, 0);
-    ActorStats_ConfigureScaledParameters(a, 0x1000, 0x2000, 0xFFFFE000, 0x2000, 0, 0x4000);
-    CharacterModel_SetPrimaryAppearance(a->model, &a->position);
-    ActorMarkerPool_HideMarker(a->marker);
-    SceneActorStyle_Initialize(&a->style, 0, 0, 0, 0, 0, 0, 0x64, 0x64);
-    ActorAction_InitializeMode(a, a, 0);
-    CharacterPreview_InitializePalette(&a->unk68, a->model, 1);
-    a->index = -1;
+    ScenePool_UpdateActorDrawablePosition(actor);
+    Modifier_InitDrainState(actor->drain, actor->model + 0x20, 0x78, 0);
+    ActorStats_ConfigureScaledParameters(actor, 0x1000, 0x2000, -0x2000, 0x2000, 0, 0x4000);
+    CharacterModel_SetPrimaryAppearance(actor->model, &actor->position);
+    ActorMarkerPool_HideMarker(actor->marker);
+    SceneActorStyle_Initialize(&actor->style, 0, 0, 0, 0, 0, 0, 0x64, 0x64);
+    ActorAction_InitializeMode(actor, actor, 0);
+    CharacterPreview_InitializePalette(&actor->unk68, actor->model, 1);
+    actor->index = -1;
     return 0;
 }

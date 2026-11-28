@@ -16,4 +16,7 @@ void *HomingProjectile_CreateManager(void)
         }
         return r;
     }
+#ifdef UBFIX
+    return 0; /* the original falls off the end and returns Task_Create's null result */
+#endif
 }

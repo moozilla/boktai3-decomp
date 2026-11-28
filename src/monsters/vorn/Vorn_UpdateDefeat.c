@@ -7,6 +7,7 @@
 #include "effects/particles/spark_particle.h"
 #include "ui/books/bestiary.h"
 #include "engine/math/monster_particle_random.h"
+#include "scene/actor/scene_actor_part_burst.h"
 
 void SceneActorAttachment_ReplaceResponseSlot(void *, u32, u32, u32);
 void SceneActorEffects_AdvanceSteps(void *, u32);
@@ -14,16 +15,20 @@ void SceneActor_CallContextScriptB(struct RoomActor *actor);
 void Vorn_SendMessage(struct ChaseActor *actor);
 void SceneActorPlacement_PlayCategoryEventSound(struct ChaseActor *actor);
 
-static inline u8 Vorn_RandomSparkCount(const u16 *table, u32 *cursor)
+union HitSparkTable {
+    const u16 *table;
+    struct {
+        u16 offset;
+        u8 page;
+        u8 region;
+    } encoded;
+};
+
+static inline const u16 *ReadSparkTable(const union HitSparkTable *r)
 {
-    u32 index = (*cursor + 1) & 1023;
-    u32 value;
-    *cursor = index;
-    index *= 2;
-    PARTICLE_RANDOM_READ_SAMPLE(value, (const u16 *)(index + (u32)table), 0);
-    value &= 3;
-    return value + 1;
+    return r->table;
 }
+
 static inline void Vorn_ClearRoute(struct ChaseActor *actor,
                                    struct SceneActorRegistryControl *control, u32 cleared)
 {
@@ -47,29 +52,16 @@ static inline void Vorn_PrepareDefeatStateEntry(struct ChaseActor *actor, u32 pr
     actor->base.counter2AC = 0;
     actor->base.field2B1 = prepared;
 }
-union VornSpreadVector {
-    struct ContactPackedVector bits;
-    struct ContactPosition position;
-    u32 words[2];
-};
 /* Completes the defeat sequence, dispatches its script, and enters idle control. */
 void Vorn_UpdateDefeat(struct ChaseActor *actor)
 {
     s32 values[8];
-    union VornSpreadVector range;
+    union SceneActorRegistryPackedPosition range;
     struct ScriptUtilityArguments arguments;
     u16 script;
-    u32 workValue;
-    u32 completedState;
-    u32 *cursor = &gRandomIndex;
-    completedState = 1;
     if (SceneActorReaction_TakePrepared(actor)) {
         SceneActorAnimation_SelectDirectionalEntry(&actor->base, 10);
-        {
-            u8 *entry = &actor->base.restart;
-            workValue = 0;
-            *entry = workValue;
-        }
+        actor->base.restart = 0;
         SceneActorAttachment_ReplaceResponseSlot(actor, 0, 127, 0);
         SceneActorAttachment_ReplaceResponseSlot(actor, 1, 127, 0);
         SceneActorAttachment_ReplaceResponseSlot(actor, 3, 127, 0);
@@ -77,7 +69,7 @@ void Vorn_UpdateDefeat(struct ChaseActor *actor)
         SceneActorPlacement_PlayCategoryEventSound(actor);
         if (SceneActorChase_QueryMotionFlagComponent(actor, 8))
             Sound_PlaySong(0x12A);
-        Vorn_ClearRoute(actor, &actor->group.common.control, workValue);
+        Vorn_ClearRoute(actor, &actor->group.common.control, 0);
         {
             struct ContactCollider *collider = &actor->base.colliderA;
             collider->flags |= 4;
@@ -91,34 +83,18 @@ void Vorn_UpdateDefeat(struct ChaseActor *actor)
     if (!SceneActorTurn_ActorFlags(actor, 0x400)) {
         u8 category;
         SceneActor_CallContextScriptB(&actor->base);
+        range.packed.x = 80;
+        range.packed.y = 60;
+        range.packed.z = 60;
         {
-            union VornSpreadVector *spread;
-            const struct ContactPosition *origin;
-            u32 sparkKind;
-            range.bits.x = 80;
-            range.bits.y = 60;
-            spread = &range;
-            /* Preserve the unused upper half of the packed depth word. */
-            spread->words[1] = (spread->words[1] & 0xFFFF0000) | 60;
-            workValue = (u32)gRandomTable;
-            SparkParticle_Spawn(
-                (origin = (const struct ContactPosition *)&actor->base.body.position),
-                Vorn_RandomSparkCount((const u16 *)workValue, cursor),
-                &spread->position, 0x20, 4, 20, (sparkKind = 2), 1);
-            /* Keep the three shared spark values distinct through CSE. */
-            sparkKind |= ((u32)actor & 255) >> 8;
-            spread = (union VornSpreadVector *)((u32)spread + (((u32)actor & 31) >> 5));
-            origin = (const struct ContactPosition *)((u32)origin + (((u32)actor & 127) >> 7));
-            SparkParticle_Spawn(origin, Vorn_RandomSparkCount((const u16 *)workValue, cursor),
-                                &spread->position, 0x40, 4, 20, sparkKind, 1);
-            SparkParticle_Spawn(origin, Vorn_RandomSparkCount((const u16 *)workValue, cursor),
-                                &spread->position, 0x5E, 4, 20, sparkKind, 1);
-            SparkParticle_Spawn(origin, Vorn_RandomSparkCount((const u16 *)workValue, cursor),
-                                &spread->position, 0x80, 4, 20, sparkKind, 1);
-            SparkParticle_Spawn(origin, Vorn_RandomSparkCount((const u16 *)workValue, cursor),
-                                &spread->position, 0xC4, 4, 20, sparkKind, 1);
-            SparkParticle_Spawn(origin, Vorn_RandomSparkCount((const u16 *)workValue, cursor),
-                                &spread->position, 0xF0, 4, 20, sparkKind, 1);
+            union HitSparkTable source = {0};
+            const u16 *table;
+            source.encoded.offset = (u16)RANDOM_TABLE_ADDR;
+            source.encoded.page = (u8)(RANDOM_TABLE_ADDR >> 16);
+            source.encoded.region = (u8)(RANDOM_TABLE_ADDR >> 24);
+            table = ReadSparkTable(&source);
+            SceneActorEffects_SpawnDefeatSparks(actor, &range.position, table,
+                                                SceneActorEffects_NextSparkCount(table));
         }
         category = actor->base.category;
         if (category == 4 || category == 1 || category == 5 || category == 7 || category == 6 ||
@@ -145,8 +121,8 @@ void Vorn_UpdateDefeat(struct ChaseActor *actor)
             Bestiary_GetEntryForActor(actor->base.category, actor->base.paletteOffset));
     actor->base.attachmentTimer = 0;
     ActorStatus_SetDrawableFlags(actor, 1);
-    Vorn_InstallIdleControl(actor, SceneActorControl_OnIdle, 16, completedState);
-    SceneActorChase_SelectState(actor, completedState, 0, 2);
-    Vorn_PrepareDefeatStateEntry(actor, completedState);
+    Vorn_InstallIdleControl(actor, SceneActorControl_OnIdle, 16, 1);
+    SceneActorChase_SelectState(actor, 1, 0, 2);
+    Vorn_PrepareDefeatStateEntry(actor, 1);
     ActorShadow_Disable(actor->base.shadow);
 }

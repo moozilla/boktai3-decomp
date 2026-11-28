@@ -6,41 +6,18 @@ static inline u8 Used(struct SceneSteeringActorPool *pool, u32 bit)
         return 1;
     return 0;
 }
-s32 SceneSteeringActor_DestroyPool(struct SceneSteeringActorPool *input)
+s32 SceneSteeringActor_DestroyPool(struct SceneSteeringActorPool *pool)
 {
-    struct SceneSteeringActorPool *pool = input;
-    u8 *status;
-    void *shadow;
-    u32 offset;
-    u32 shared;
-    s32 i = 0;
-    status = &pool->slots[0].shadowStatus;
-    shadow = pool->slots[0].shadow;
-    offset = 0;
-    do {
+    s32 i;
+    for (i = 0; i < 8; i++) {
         if (Used(pool, 1U << i)) {
-            if (!*status) {
-                ScaledShadow_Destroy(shadow);
-                *status = 255;
+            if (!pool->slots[i].shadowStatus) {
+                ScaledShadow_Destroy(pool->slots[i].shadow);
+                pool->slots[i].shadowStatus = 255;
             }
-            {
-                u32 location = offset;
-                location += 0x3C;
-                Sprite_Remove((void *)((shared = (u32)pool) + location));
-            }
+            Sprite_Remove(&pool->slots[i]);
         }
-        {
-            u32 stride = sizeof(pool->slots[0]);
-            shared = stride;
-            status = (void *)((u32)status + stride);
-            shadow = (void *)((u32)shadow + shared);
-            offset += shared;
-        }
-        i++;
-    } while (i < 8);
-    {
-        u32 zero = 0;
-        gSceneSteeringActorPool = (void *)zero;
     }
+    gSceneSteeringActorPool = NULL;
     return 0;
 }

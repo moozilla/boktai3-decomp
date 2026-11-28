@@ -52,8 +52,7 @@ static inline u16 VanargandProjectile_GetResetValue(void)
 
 static inline void VanargandProjectile_FillPosition(u32 fill, struct ContactPosition *pos)
 {
-    u32 zero = fill;
-    CpuSet((const void *)&zero, pos, 0x05000002);
+    CpuSet((const void *)&fill, pos, 0x05000002);
 }
 
 // confidence=low: initializes the six trail sprites and two projectile colliders.
@@ -160,12 +159,10 @@ void VanargandProjectile_UpdateRadialTrail(struct VanargandProjectile *effect)
     s32 index = effect->trailIndex - 1;
     s32 i;
     struct ContactPosition delta;
-    struct ContactPosition *position;
     struct ContactSwarmSprite *sprite;
     if (index < 0)
         index = 5;
     for (i = 0, sprite = effect->sprites; i <= 5; i++, sprite++) {
-        position = &sprite->position;
         if (i * 2 > effect->timer) {
             sprite->position = effect->history[index];
             index--;
@@ -173,7 +170,7 @@ void VanargandProjectile_UpdateRadialTrail(struct VanargandProjectile *effect)
                 index = 5;
         } else {
             MakeOffset(&delta, effect->angles[i], effect->radii[i]);
-            AddOffset(position, &delta);
+            AddOffset(&sprite->position, &delta);
         }
     }
     if (!(effect->timer & 1)) {
@@ -240,11 +237,10 @@ void VanargandProjectile_UpdateHomingFlight(void *owner, struct VanargandProject
     }
     {
         struct ContactPosition *position = &effect->position;
-        const struct ContactPosition *read = &delta;
         const struct ContactPosition *first = &delta;
         effect->position.x += first->x;
-        position->y += read->y;
-        position->z += read->z;
+        position->y += delta.y;
+        position->z += delta.z;
         Collider_SetPosition(&effect->collider, position, 0);
         Collider_SetPosition(&effect->healthCollider, position, 0);
     }
@@ -276,13 +272,7 @@ void VanargandProjectile_UpdateApproachLaunch(void *owner, struct VanargandProje
             effect->target = SceneActors_GetAvailablePosition();
         angle = Math_Atan2(effect->target->x - effect->position.x,
                            effect->target->z - effect->position.z);
-        gRandomIndex = (gRandomIndex + 1) & 1023;
-        {
-            u32 off = gRandomIndex << 1;
-            const u8 *table4;
-            table4 = (const u8 *)RANDOM_TABLE_ADDR;
-            byte = *(const u8 *)(off + (u32)table4);
-        }
+        byte = (u8)ParticleRandom_ReadSample((const u16 *)RANDOM_TABLE_ADDR);
         if (byte <= 0x7F)
             effect->direction = angle - 0x40;
         else
@@ -305,11 +295,10 @@ void VanargandProjectile_UpdateApproachLaunch(void *owner, struct VanargandProje
     }
     {
         struct ContactPosition *position = &effect->position;
-        const struct ContactPosition *read = &delta;
         const struct ContactPosition *first = &delta;
         effect->position.x += first->x;
-        position->y += read->y;
-        position->z += read->z;
+        position->y += delta.y;
+        position->z += delta.z;
         Collider_SetPosition(&effect->collider, position, 0);
         Collider_SetPosition(&effect->healthCollider, position, 0);
     }
@@ -345,19 +334,17 @@ void VanargandProjectile_UpdateRadialExpiry(struct VanargandProjectilePool *owne
             u8 *radii;
             union ParticleRandomTableSource source;
             const u16 *table;
-            u32 *randomIndex;
             i = 0;
             angles = effect->angles;
             radii = effect->radii;
             source.halves[0] = (u16)RANDOM_TABLE_ADDR;
             source.halves[1] = RANDOM_TABLE_ADDR >> 16;
             table = ParticleRandom_GetTable(&source);
-            randomIndex = &gRandomIndex;
             do {
                 angles[i] =
-                    (s16)((ParticleRandom_NextSample(table, randomIndex, 1023) & 31) + 240) +
+                    (s16)((ParticleRandom_NextSample(table, &gRandomIndex, 1023) & 31) + 240) +
                     effect->direction;
-                radii[i] = (ParticleRandom_NextSample(table, randomIndex, 1023) & 15) + 24;
+                radii[i] = (ParticleRandom_NextSample(table, &gRandomIndex, 1023) & 15) + 24;
             } while (++i < 6);
         }
     }
@@ -453,20 +440,18 @@ s32 VanargandProjectile_Create(struct VanargandProjectilePool *pool,
     struct ContactPosition *pos;
     if (!projectile)
         return -1;
-    {
-        projectile->state = 0;
-        projectile->entered = 1;
-        projectile->timer = 0;
-        projectile->direction = direction;
-        projectile->targetAngle = direction << 8;
-        projectile->angle = direction << 8;
-        projectile->speed = speed;
-        projectile->type = type;
-        projectile->steeringTimer = 64;
-        projectile->trailIndex = 0;
-        projectile->target = target;
-        projectile->targetSource = (void *)0;
-    }
+    projectile->state = 0;
+    projectile->entered = 1;
+    projectile->timer = 0;
+    projectile->direction = direction;
+    projectile->targetAngle = direction << 8;
+    projectile->angle = direction << 8;
+    projectile->speed = speed;
+    projectile->type = type;
+    projectile->steeringTimer = 64;
+    projectile->trailIndex = 0;
+    projectile->target = target;
+    projectile->targetSource = (void *)0;
     projectile->position = *position;
     sprite = projectile->sprites;
     i = 0;
@@ -504,7 +489,6 @@ initializeSprite:
 
 // confidence=low: the extra source position is retained for the approach-launch state.
 
-
 s32 VanargandProjectile_CreateWithSource(struct VanargandProjectilePool *pool,
                                          struct ContactPosition *position,
                                          struct ContactPosition *target,
@@ -519,19 +503,17 @@ s32 VanargandProjectile_CreateWithSource(struct VanargandProjectilePool *pool,
     struct ContactPosition *pos;
     if (!projectile)
         return -1;
-    {
-        projectile->state = 0;
-        projectile->entered = 1;
-        projectile->timer = 0;
-        projectile->direction = direction;
-        projectile->targetAngle = direction << 8;
-        projectile->angle = direction << 8;
-        projectile->speed = speed;
-        projectile->type = type;
-        projectile->steeringTimer = 64;
-        projectile->trailIndex = 0;
-        projectile->target = target;
-    }
+    projectile->state = 0;
+    projectile->entered = 1;
+    projectile->timer = 0;
+    projectile->direction = direction;
+    projectile->targetAngle = direction << 8;
+    projectile->angle = direction << 8;
+    projectile->speed = speed;
+    projectile->type = type;
+    projectile->steeringTimer = 64;
+    projectile->trailIndex = 0;
+    projectile->target = target;
     projectile->position = *position;
     projectile->targetSource = source;
     sprite = projectile->sprites;
@@ -551,9 +533,8 @@ initialize_trail: {
     if (i <= 5)
         goto initialize_trail;
     {
-        void *animation = &projectile->graphics;
         s16 paletteType = projectile->type;
-        AnimData_SelectPaletteBank(animation, paletteType + 0x1db);
+        AnimData_SelectPaletteBank(&projectile->graphics, paletteType + 0x1db);
     }
     Collider_SetPosition(attack, pos, 0);
     Collider_SetPosition(body, pos, 0);
@@ -666,23 +647,17 @@ void VanargandAfterimagePool_Update(struct VanargandAfterimagePool *pool)
 
 void VanargandAfterimagePool_Destroy(struct VanargandAfterimagePool *pool)
 {
-    s32 count;
-    struct ContactSwarmSprite *sprite = &pool->slots[0].sprite;
-    for (count = 7; count >= 0; count--) {
-        Sprite_Remove(sprite);
-        sprite = (struct ContactSwarmSprite *)((u8 *)sprite + sizeof(struct VanargandAfterimage));
-    }
+    s32 i;
+    for (i = 0; i < 8; i++)
+        Sprite_Remove(&pool->slots[i].sprite);
 }
 
 s32 VanargandAfterimagePool_Init(struct VanargandAfterimagePool *pool)
 {
     s32 i;
-    struct VanargandAfterimage *afterimage;
     pool->count = 0;
-    for (i = 0, afterimage = pool->slots; i <= 7; i++) {
-        VanargandAfterimagePool_InitializeSlot(pool, afterimage, i);
-        afterimage++;
-    }
+    for (i = 0; i < 8; i++)
+        VanargandAfterimagePool_InitializeSlot(pool, &pool->slots[i], i);
     return 0;
 }
 

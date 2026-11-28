@@ -1,6 +1,7 @@
 #include "global.h"
-extern u8 *gGameState;
+#include "system/game_state/game_state.h"
+
 u32 GameState_GetWorldMapFlag(u32 n)
 {
-    return *(u32 *)(gGameState + 0x5bc) & (1 << n);
+    return gGameState->unk5BC & (1 << n);
 }

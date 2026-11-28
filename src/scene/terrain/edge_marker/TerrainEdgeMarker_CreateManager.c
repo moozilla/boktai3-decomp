@@ -1,7 +1,7 @@
 #include "scene/terrain/terrain_edge_marker.h"
 struct TerrainMarkerManager *TerrainEdgeMarker_CreateManager(void)
 {
-    struct TerrainMarkerManager *manager = Task_Create(9, 0x2c8);
+    struct TerrainMarkerManager *manager = Task_Create(9, sizeof(*manager));
     if (manager) {
         Task_SetCallbacks(manager, (void (*)(void *))TerrainEdgeMarker_UpdateVisibility,
                           (void (*)(void *))TerrainEdgeMarker_DestroyManager);

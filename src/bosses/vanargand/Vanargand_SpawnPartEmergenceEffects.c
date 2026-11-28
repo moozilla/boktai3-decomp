@@ -2,13 +2,8 @@
 #include "engine/engine.h"
 #include "engine/math/monster_particle_random.h"
 #include "bosses/vanargand/vanargand_parts.h"
+#include "bosses/vanargand/paired_scene_actor.h"
 
-struct VanargandPart {
-    u8 unk_00[0x90];
-    struct MotionTrackVector *basePosition;
-    u8 unk_94[0x15c - 0x94];
-    u32 variant;
-};
 extern const s16 gUnk_086149C4[];
 
 static inline void Vector(struct MotionTrackVector *out, s32 angle, s32 radius)
@@ -27,7 +22,7 @@ static inline void Add(struct MotionTrackVector *out, struct MotionTrackVector *
 
 void Vanargand_SpawnPartEmergenceEffects(void *arg0)
 {
-    struct VanargandPart *part = arg0;
+    struct PairedSceneHalf *part = arg0;
     struct MotionTrackVector position;
     struct MotionTrackVector velocity;
     s32 i;
@@ -37,12 +32,12 @@ void Vanargand_SpawnPartEmergenceEffects(void *arg0)
         const u16 *table;
         u32 *index;
         s32 sample, sampleRadius, shifted;
-        if (part->variant == 0)
-            angle = (i << 3) + 48;
+        if (part->mode == 0)
+            angle = i * 8 + 48;
         else
-            angle = 255 - (i << 3);
+            angle = 255 - i * 8;
         Vector(&position, angle, 640);
-        Add(&position, part->basePosition, &position);
+        Add(&position, (struct MotionTrackVector *)part->origin, &position);
         position.y += 256;
         table = gRandomTable;
         index = &gRandomIndex;
@@ -54,6 +49,6 @@ void Vanargand_SpawnPartEmergenceEffects(void *arg0)
         PARTICLE_RANDOM_READ_SAMPLE(sampleRadius, table, *index);
         radius = (sampleRadius >> 3) % 8;
         Vector(&velocity, angle + offset, radius + 12);
-        VanargandEffect_Create(0, 0, &position, &velocity, 1 - part->variant);
+        VanargandEffect_Create(0, 0, &position, &velocity, 1 - part->mode);
     }
 }

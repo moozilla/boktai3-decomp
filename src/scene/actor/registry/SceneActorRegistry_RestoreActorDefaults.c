@@ -13,9 +13,8 @@ static inline u8 SceneActorRegistry_HasNoObject(struct ChaseActor *actor)
         return 1;
     return 0;
 }
-void SceneActorRegistry_RestoreActorDefaults(struct ChaseActor *argument)
+void SceneActorRegistry_RestoreActorDefaults(struct ChaseActor *actor)
 {
-    struct ChaseActor *actor = (void *)argument;
     u32 *flags;
     u32 responseIndex = 0x3DB;
     SceneActorRegistry_ResetRouteAndColliders((void *)actor);

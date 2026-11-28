@@ -45,39 +45,37 @@ void Bat_RestoreSavedState(struct ChaseActor *actor)
     }
     if (!Bat_IsRevivalReady(actor))
         return;
-    {
-        Ghoul_ResetRouteState(actor);
-        actor->base.behaviorFlags = actor->base.saved.behaviorFlags;
-        actor->base.statusFlags = actor->base.saved.statusFlags;
-        actor->base.body.direction = actor->base.saved.direction;
-        actor->base.state2A8 = actor->base.saved.state;
-        actor->base.phase2A9 = actor->base.saved.phase;
-        actor->base.behavior2AA = actor->base.saved.behavior;
-        actor->base.target = (void *)actor->base.saved.control;
-        actor->base.controlKind = actor->base.saved.kind;
-        actor->base.placementFlags = actor->base.saved.motionFlags;
-        actor->base.heightOffset = actor->base.saved.heightOffset;
-        health = actor->base.defaultHealth;
-        if (health <= 0)
-            health = 0;
-        actor->base.health = health;
-        actor->base.reactionFlags = 0;
-        actor->base.motionFlags = 0;
-        actor->base.stepDone = 0;
-        actor->base.field2B1 = 1;
-        actor->base.field2B2 = 1;
-        actor->base.restart = 0;
-        actor->base.counter304 = 0;
-        actor->base.reactionDirection = 0;
-        actor->base.field2C2 = 64;
-        actor->base.hitAttributes = 0;
-        actor->base.hitReactionFlags = 0;
-        actor->base.hitOwners = 0;
-        actor->base.field2E6 = 0;
-        actor->base.field3CC = 0;
-        actor->base.tracking.target = 0;
-        SceneActorPalette_ClearCompletedTransitions();
-    }
+    Ghoul_ResetRouteState(actor);
+    actor->base.behaviorFlags = actor->base.saved.behaviorFlags;
+    actor->base.statusFlags = actor->base.saved.statusFlags;
+    actor->base.body.direction = actor->base.saved.direction;
+    actor->base.state2A8 = actor->base.saved.state;
+    actor->base.phase2A9 = actor->base.saved.phase;
+    actor->base.behavior2AA = actor->base.saved.behavior;
+    actor->base.target = (void *)actor->base.saved.control;
+    actor->base.controlKind = actor->base.saved.kind;
+    actor->base.placementFlags = actor->base.saved.motionFlags;
+    actor->base.heightOffset = actor->base.saved.heightOffset;
+    health = actor->base.defaultHealth;
+    if (health <= 0)
+        health = 0;
+    actor->base.health = health;
+    actor->base.reactionFlags = 0;
+    actor->base.motionFlags = 0;
+    actor->base.stepDone = 0;
+    actor->base.field2B1 = 1;
+    actor->base.field2B2 = 1;
+    actor->base.restart = 0;
+    actor->base.counter304 = 0;
+    actor->base.reactionDirection = 0;
+    actor->base.field2C2 = 64;
+    actor->base.hitAttributes = 0;
+    actor->base.hitReactionFlags = 0;
+    actor->base.hitOwners = 0;
+    actor->base.field2E6 = 0;
+    actor->base.field3CC = 0;
+    actor->base.tracking.target = 0;
+    SceneActorPalette_ClearCompletedTransitions();
 }
 
 static inline void Bat_RewindAnimation(struct DisplaySequenceState *sequence)
@@ -114,19 +112,16 @@ void Bat_ResumeSavedTarget(struct ChaseActor *actor, s32 frame)
         actor->base.restart = 0;
     }
     if (frame > 60) {
-        u16 blocked;
         if (!actor->base.restart)
             return;
         actor->base.stepDone = 1;
-        blocked = SceneActorChase_QueryMotionFlags(actor, 0x80);
-        if (blocked) {
+        if (SceneActorChase_QueryMotionFlags(actor, 0x80)) {
             void *target;
             SceneActor_SetPositionXZ(&actor->base.body,
                                      ((struct ChaseRouteProbe *)group->route)->destination.x,
                                      ((struct ChaseRouteProbe *)group->route)->destination.z);
             SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
-            target = group->common.gate.control;
-            SceneActorChase_SetControl(actor, target, 0x1A);
+            SceneActorChase_SetControl(actor, group->common.gate.control, 0x1A);
             SceneActorChase_SetState(actor, 0, 0, 12);
             SceneActorChase_SetFlagComponent(
                 (struct SceneActorChaseFlags16 *)&group->common.gate.flags, 4);
@@ -145,9 +140,7 @@ void Bat_ResumeSavedTarget(struct ChaseActor *actor, s32 frame)
         struct DisplaySequenceState *anim =
             &((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sequence;
         if (anim->index == 2) {
-            u16 f = anim->elapsed;
-            u8 loop = anim->duration;
-            if (f == (loop != 0) && loop != 1)
+            if (anim->elapsed == (anim->duration != 0) && anim->duration != 1)
                 anim->elapsed = 0;
         }
     }
@@ -226,17 +219,14 @@ static inline u8 Bat_Arrive(void *obj)
     SceneActorTerrain_RequestRetreatRoute(obj);
     actor->base.field2C2 = 0x20;
     return 0;
-reroute: {
+reroute:
     SceneActorChase_CellCenter(cell, &target);
     if (SceneActorChase_TryRoute(obj, group->route, &actor->base.body.position, &target))
-        goto success;
-}
+        return 1;
     callback = &group->fallback;
 invoke:
     Callback_InvokeActor(actor, *callback);
     return 0;
-success:
-    return 1;
 }
 
 static inline u16 *Bat_PrepareLanding(struct ChaseActor *actor, s32 frame)
@@ -698,15 +688,12 @@ void Bat_UpdateDefeat(struct ChaseActor *actor, s32 frame)
         rangeB.z = 60;
         {
             union HitSparkTable source = {0};
-            const u16 *table;
-            u8 firstCount;
             source.encoded.offset = (u16)RANDOM_TABLE_ADDR;
             source.encoded.page = (u8)(RANDOM_TABLE_ADDR >> 16);
             source.encoded.region = (u8)(RANDOM_TABLE_ADDR >> 24);
-            table = ReadSparkTable(&source);
-            firstCount = SceneActorEffects_NextSparkCount(table);
             SceneActorEffects_SpawnDefeatSparks(actor, (const struct ContactPosition *)&rangeB,
-                                                table, firstCount);
+                                                source.table,
+                                                (SceneActorEffects_NextSparkCount(source.table)));
         }
         category = actor->base.category;
         if (category == 4 || category == 1 || category == 5 || category == 7 || category == 6 ||
@@ -729,17 +716,15 @@ void Bat_UpdateDefeat(struct ChaseActor *actor, s32 frame)
     }
     {
         u16 *flags;
-        u16 masked;
-        u32 test = Bat_ReadDefeatMotionFlags(actor, 0x4000, &flags);
-        if (!test && (u32)(actor->base.category - 11) > 2)
+        if (!Bat_ReadDefeatMotionFlags(actor, 0x4000, &flags) &&
+            (u32)(actor->base.category - 11) > 2)
             Bestiary_UnlockEntry(
                 Bestiary_GetEntryForActor(actor->base.category, actor->base.paletteOffset));
         actor->base.attachmentTimer = 0;
         drawable->sprite.palette = 0x40;
         drawable->sprite.paletteVariant = 0x40;
         drawable->sprite.flags = (drawable->sprite.flags & ~2) | 1;
-        masked = SceneActorChase_FlagComponentBits((struct SceneActorChaseFlags16 *)flags, 0x4000);
-        if (!masked) {
+        if (!SceneActorChase_FlagComponentBits((struct SceneActorChaseFlags16 *)flags, 0x4000)) {
             SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
             SceneActorChase_SetState(actor, 1, 0, 2);
         }

@@ -1,65 +1,47 @@
+#include "scene/actor/scene_actor_components.h"
 #include "global.h"
 #include "engine/video/render.h"
 
-struct Obj {
-    u8 pad0[8];
-    u8 f8;
-    u8 pad9[3];
-    u16 fC;
-    u16 fE;
-    u16 f10;
-    u16 f12;
-    u16 f14;
-    u16 f16;
-    u16 f18;
-    u8 pad1A[2];
-    void *f1C;
-    u16 f20;
-    u16 f22;
-    u8 pad24[8];
-    u32 *f2C;
-    u32 *f30;
-};
 void Terrain_MoveFootprint(void *, void *, void *, u16, u16, u8);
 
-void Obj_StepPosition(struct Obj *o)
+void Obj_StepPosition(struct SceneActorBody *body)
 {
-    void *p = o->f1C;
-    if (p != 0) {
+    if (body->movementProbe != NULL) {
         switch (gCamera.mode) {
             case 0:
-                Terrain_MoveFootprint(p, &o->fC, &o->f14, o->f20, o->f22, o->f8);
+                Terrain_MoveFootprint(body->movementProbe, &body->position, &body->motion,
+                                      body->probeExtentX, body->probeExtentZ, body->mode);
                 break;
             case 1:
-                o->fC += o->f14;
-                o->fE += o->f18;
-                o->f10 = 0;
+                body->position.x += body->motion.x;
+                body->position.y += body->motion.z;
+                body->position.z = 0;
                 break;
         }
     } else {
-        o->fC += o->f14;
-        o->fE += o->f16;
-        o->f10 += o->f18;
+        body->position.x += body->motion.x;
+        body->position.y += body->motion.y;
+        body->position.z += body->motion.z;
     }
     {
-        u32 *q = o->f2C;
+        u32 *q = body->sprite;
         if (q != 0) {
-            u32 x = *(u32 *)&o->fC;
-            u32 y = *(u32 *)&o->f10;
+            u32 x = *(u32 *)&body->position.x;
+            u32 y = *(u32 *)&body->position.z;
             q[7] = x;
             q[8] = y;
         }
     }
     {
-        u32 *q = o->f30;
+        u32 *q = (u32 *)body->keyframeDisplay;
         if (q != 0) {
-            u32 x = *(u32 *)&o->fC;
-            u32 y = *(u32 *)&o->f10;
+            u32 x = *(u32 *)&body->position.x;
+            u32 y = *(u32 *)&body->position.z;
             q[8] = x;
             q[9] = y;
         }
     }
-    o->f14 = 0;
-    o->f16 = 0;
-    o->f18 = 0;
+    body->motion.x = 0;
+    body->motion.y = 0;
+    body->motion.z = 0;
 }

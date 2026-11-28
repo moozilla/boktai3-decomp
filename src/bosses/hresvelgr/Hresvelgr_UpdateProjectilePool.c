@@ -1,23 +1,13 @@
 #include "global.h"
+#include "bosses/hresvelgr/hresvelgr_projectile.h"
 
-struct E {
-    u8 f[0xdc];
-    u32 v;
-    u8 g[8];
-};
-struct A {
-    u8 f[0x64];
-    struct E e[16];
-};
-void Callback_InvokeActor(void *, u32);
-
-void Hresvelgr_UpdateProjectilePool(struct A *p)
+void Hresvelgr_UpdateProjectilePool(struct HresvelgrProjectilePool *pool)
 {
     s32 i;
-    struct E *e = p->e;
-    for (i = 15; i >= 0; i--) {
-        if (e->v != 0)
-            Callback_InvokeActor(e, e->v);
-        e++;
+    struct HresvelgrProjectile *projectile = pool->projectiles;
+
+    for (i = 0; i < 16; projectile++, i++) {
+        if (projectile->state != 0)
+            projectile->state(projectile);
     }
 }

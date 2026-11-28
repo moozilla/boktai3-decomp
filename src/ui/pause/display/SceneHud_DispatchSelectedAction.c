@@ -29,7 +29,6 @@ void MenuDisplay_SetPaletteOverrides(void *, int, int, int, int);
 void SceneHud_DispatchSelectedAction(struct SceneHudState *p)
 {
     int index = Inventory_GetQuantityByStorage(p->actionCategory, p->actionSelection);
-    void *q;
     switch (gUnk_08E61280[index].actionKind) {
         case 1:
         case 2:
@@ -66,11 +65,10 @@ void SceneHud_DispatchSelectedAction(struct SceneHudState *p)
             PauseMenu_ApplyItemSlot(p, p->actionSelection);
             SceneHud_RefreshActionIcons(p);
             Hud_SetInteractionCallback(p, SceneHud_UpdateActionSelection, 1);
-            q = p->actionInput;
-            Inventory_InitializeSelectionGrid(q, 1, 0);
+            Inventory_InitializeSelectionGrid(p->actionInput, 1, 0);
             SceneHud_GetActionIconPosition(&p->categoryWidgets[5].position, p->actionCursor);
             SceneHud_ShowActionPreview(p);
-            Hud_SaveGridSelection(q);
+            Hud_SaveGridSelection(p->actionInput);
             InventoryPanel_ShowStatusIcons(p);
             MenuDisplay_UpdateActionPrompt(p, 4);
             InventoryPanel_DrawStatComparison(p, 0, 0, 0, 1, 0);

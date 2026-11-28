@@ -15,19 +15,15 @@ void Presentation_ApplyGraphicSettings(void *, const void *);
 void SceneHud_ShowEquipmentDetails(struct SceneHudState *p)
 {
     u8 values[0x20];
-    u8 *cursor = &p->actionCursor;
     struct SceneValueEquipment *equipment;
-    void *anim;
-    void *data;
-    if (*cursor > 15 || Inventory_GetEquipmentId(*cursor) == 0xff) {
+    if (p->actionCursor > 15 || Inventory_GetEquipmentId(p->actionCursor) == 0xff) {
         sub_08173450(p);
     } else {
-        equipment = Inventory_GetEquipmentEntry(*cursor);
+        equipment = Inventory_GetEquipmentEntry(p->actionCursor);
         ActionRecord_CopyFromEntry(equipment, values);
         PauseMenu_ClearSpriteFlags(p, 0x3b, 1);
-        anim = &p->actionAnimation;
-        data = p->motionResource;
-        Anim_LoadKeyframe(anim, data, (u16)Presentation_SelectGraphicResource(equipment), 1);
+        Anim_LoadKeyframe(&p->actionAnimation, p->motionResource,
+                          (u16)Presentation_SelectGraphicResource(equipment), 1);
         MessageWindow_SetDisplayMode(1);
         MessageWindow_SetMessageTable(p->timedMessageScript);
         MessageWindow_SetBounds(2, 0x10, 0x1c, 2);

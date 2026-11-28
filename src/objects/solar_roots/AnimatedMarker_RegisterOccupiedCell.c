@@ -1,16 +1,14 @@
-#include "global.h"
-void TerrainModifiers_RegisterCell(void *, u32, u32, u32, u32, u32);
-static inline int trunc8(int x)
+#include "objects/solar_roots/solar_root.h"
+
+static inline s32 TruncateFixed8(s32 value)
 {
-    return x >= 0 ? x >> 8 : -(-x >> 8);
+    return value >= 0 ? value >> 8 : -(-value >> 8);
 }
-void AnimatedMarker_RegisterOccupiedCell(u8 *p)
+
+void AnimatedMarker_RegisterOccupiedCell(struct SolarRootEntry *entry)
 {
-    u32 f = *(u32 *)p & 4;
-    u32 kind = 1;
-    if (f)
-        kind = 2;
-    TerrainModifiers_RegisterCell(p + 0x104, *(u16 *)(p + 0xf2), kind,
-                                  trunc8(*(s16 *)(p + 0xe6)) + 1, 0xff, 0);
-    p[0x103] = 1;
+    u32 kind = (entry->sprite.flags & 4) ? 2 : 1;
+    TerrainModifiers_RegisterCell(entry->cellOverride, entry->terrainCell, kind,
+                                  TruncateFixed8(entry->position.y) + 1, 0xff, 0);
+    entry->occupiesCell = 1;
 }

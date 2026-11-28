@@ -1,17 +1,11 @@
-#include "global.h"
+#include "objects/solar_roots/solar_root.h"
 
-struct A {
-    u8 f[0x18];
-    u8 b;
-    u8 g[0x4a3];
-    u32 w;
-};
-u32 SceneActors_GetBySlot(s32);
-s32 Hresvelgr_SetLinkedActor(u32, void *);
+void *SceneActors_GetBySlot(s32);
+s32 Hresvelgr_SetLinkedActor(void *, void *);
 
-s32 SolarRoot_InitManager(struct A *p)
+s32 SolarRoot_InitManager(struct SolarRootManager *manager)
 {
-    p->b = 0;
-    p->w = SceneActors_GetBySlot(1);
-    return Hresvelgr_SetLinkedActor(p->w, p);
+    manager->count = 0;
+    manager->source = SceneActors_GetBySlot(1);
+    return Hresvelgr_SetLinkedActor(manager->source, manager);
 }

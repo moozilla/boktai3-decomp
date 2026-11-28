@@ -1,21 +1,19 @@
-#include "global.h"
+#include "bosses/vanargand/timed_sprite.h"
 
 void Sound_PlaySong(u32);
-void Task_Kill(void *);
 
 // confidence=low: ExplosionEffect_Update without the start delay or collider: fades in by age,
 // plays sound 0x195 on the first frame, dies after 24 frames and sinks by the speed at 0x64.
-s32 sub_081F2BB0(u8 *p)
+s32 sub_081F2BB0(struct TimedSprite *effect)
 {
-    u16 *age = (u16 *)(p + 0x60);
-    *(u16 *)(p + 0x28) = *age >> 2;
-    if (*age == 0) {
-        *(u32 *)(p + 0x18) &= ~1;
+    effect->sprite.frame = effect->age >> 2;
+    if (effect->age == 0) {
+        effect->sprite.flags &= ~1;
         Sound_PlaySong(0x195);
     }
-    (*age)++;
-    if (*age > 23)
-        Task_Kill(p);
-    *(u16 *)(p + 0x34) -= *(u32 *)(p + 0x64);
+    effect->age++;
+    if (effect->age > 23)
+        Task_Kill(effect);
+    effect->sprite.position.x -= effect->sinkSpeed;
     return 0;
 }

@@ -3,6 +3,7 @@
 #include "system/game_state/game_state.h"
 #include "player/player.h"
 #include "ui/pause/inventory_panel.h"
+#include "ui/pause/menu_display.h"
 #include "ui/pause/scene_hud_display.h"
 #include "engine/math/monster_particle_random.h"
 #include "engine/engine.h"
@@ -25,13 +26,10 @@ s32 InventoryPanel_CreateEntry(void **out, s32 position, s32 index, s32 slotMode
     if (slotMode) {
         if (index > 7) {
             kind = 4;
-            data[0] = GameState_GetUnlockEntry(
-                          ((struct GameState *)((u8 *)gGameState + index * 2))->inventory[0]) -
-                      1;
+            data[0] = GameState_GetUnlockEntry(*(gGameState->inventory + index)) - 1;
         } else {
             kind = 0;
-            equipment = Inventory_GetEquipmentEntry(
-                ((struct GameState *)((u8 *)gGameState + index * 2))->inventory[0]);
+            equipment = Inventory_GetEquipmentEntry(*(gGameState->inventory + index));
             ActionRecord_CopyFromEntry(equipment, data);
         }
     } else if (kind == 4) {
@@ -51,22 +49,7 @@ s32 InventoryPanel_CreateEntry(void **out, s32 position, s32 index, s32 slotMode
     return result;
 }
 
-struct MenuDigit {
-    u8 unknown0[8];
-    u32 flags;
-    u8 unknownC[0x14];
-    s16 x, y;
-    u8 unknown24[0x3C];
-};
-
-struct MenuDisplay {
-    u8 unknown0[0x1420];
-    struct MenuDigit digits[1];
-};
-
 void Hud_FillDigitCells(s32, s32, s32, s32);
-
-void MenuDisplay_LoadDecimalDigits(struct MenuDisplay *, s32, s32, s32, s32);
 
 void InventoryPanel_SetEntryRow(struct MenuDisplay *p, s32 x, s32 y, s32 value, s32 frameBase,
                                 s32 first)
@@ -74,14 +57,14 @@ void InventoryPanel_SetEntryRow(struct MenuDisplay *p, s32 x, s32 y, s32 value, 
     s32 i;
     if (value < 0) {
         for (i = 0; i < 3; i++)
-            p->digits[first + i].flags |= 1;
+            p->hud.categoryWidgets[first + i].flags |= 1;
         Hud_FillDigitCells(3, x, y, 0);
     } else {
         Hud_FillDigitCells(3, x, y, -1);
         for (i = 0; i < 3; i++) {
-            p->digits[first + i].x = x * 8 + i * 8;
-            p->digits[first + i].y = y * 8;
-            p->digits[first + i].flags &= ~1;
+            p->hud.categoryWidgets[first + i].position.x = x * 8 + i * 8;
+            p->hud.categoryWidgets[first + i].position.y = y * 8;
+            p->hud.categoryWidgets[first + i].flags &= ~1;
         }
         MenuDisplay_LoadDecimalDigits(p, value, 100, frameBase, first);
     }
@@ -93,92 +76,83 @@ s32 InventoryPanel_CreateEntry(void **, s32, s32, s32, s32);
 
 void InventoryPanel_SetEntryRow(struct MenuDisplay *, s32, s32, s32, s32, s32);
 
-static inline void HideSelected(struct InventoryPanel *p, s32 x, s32 y)
+static inline void HideSelected(struct MenuDisplay *p, s32 x, s32 y)
 {
     s32 i;
     for (i = 0; i < 3; i++)
-        p->selected[i].flags |= 1;
+        p->hud.categoryWidgets[0x47 + i].flags |= 1;
     Hud_FillDigitCells(3, x, y, 0);
 }
 
-s32 InventoryPanel_UpdateSelectedUnlock(struct InventoryPanel *p, s32 x, s32 y, s32 query,
+s32 InventoryPanel_UpdateSelectedUnlock(struct MenuDisplay *p, s32 x, s32 y, s32 query,
                                         s32 position)
 {
     void *value;
     s32 kind = InventoryPanel_CreateEntry(&value, position, (s16)gGameState->unk50, 1, 0);
     if (query) {
-        if (kind != 4) {
-            kind = -1;
-            goto done;
-        }
+        if (kind != 4)
+            return -1;
     } else {
         if (kind != 4) {
             HideSelected(p, x, y);
             return -1;
         }
         if ((s32)value > 0)
-            InventoryPanel_SetEntryRow((struct MenuDisplay *)p, x, y, (s32)value, query, 0x47);
+            InventoryPanel_SetEntryRow(p, x, y, (s32)value, query, 0x47);
         else
             HideSelected(p, x, y);
     }
-    kind = (s32)value;
-done:
-    return kind;
+    return (s32)value;
 }
 
 /* Tentative inventory display family, inferred from slot and item consumers. */
 
-s32 InventoryPanel_UpdateSelectedEquipment(struct InventoryPanel *p, s32 x, s32 y, s32 query,
+s32 InventoryPanel_UpdateSelectedEquipment(struct MenuDisplay *p, s32 x, s32 y, s32 query,
                                            s32 position)
 {
     void *value;
     s32 kind = InventoryPanel_CreateEntry(&value, position, (s16)gGameState->unk50, 1, 0);
     if (query) {
-        if (kind != 0) {
-            kind = -1;
-            goto done;
-        }
+        if (kind != 0)
+            return -1;
     } else {
         if (kind != 0) {
             Hud_FillDigitCells(3, x, y, 0);
             return -1;
         }
         if ((s32)value > 0)
-            InventoryPanel_SetEntryRow((struct MenuDisplay *)p, x, y, (s32)value, kind, 0x47);
+            InventoryPanel_SetEntryRow(p, x, y, (s32)value, 0, 0x47);
         else
             HideSelected(p, x, y);
     }
-    kind = (s32)value;
-done:
-    return kind;
+    return (s32)value;
 }
 
-s32 InventoryPanel_UpdateSelectedUnlock(struct InventoryPanel *, s32, s32, s32, s32);
+s32 InventoryPanel_UpdateSelectedUnlock(struct MenuDisplay *, s32, s32, s32, s32);
 
-s32 InventoryPanel_UpdateSelectedEquipment(struct InventoryPanel *, s32, s32, s32, s32);
+s32 InventoryPanel_UpdateSelectedEquipment(struct MenuDisplay *, s32, s32, s32, s32);
 
-static inline void DrawComparison(void *p, s32 x, s32 y, s32 value, s32 delta, s32 old)
+static inline void DrawComparison(struct MenuDisplay *p, s32 x, s32 y, s32 value, s32 delta,
+                                  s32 old)
 {
     if (delta > 0)
-        InventoryPanel_SetEntryRow((struct MenuDisplay *)p, x, y, value, 10, 0x47);
+        InventoryPanel_SetEntryRow(p, x, y, value, 10, 0x47);
     else if (delta < 0)
-        InventoryPanel_SetEntryRow((struct MenuDisplay *)p, x, y, value, 20, 0x47);
+        InventoryPanel_SetEntryRow(p, x, y, value, 20, 0x47);
     else
-        InventoryPanel_SetEntryRow((struct MenuDisplay *)p, x, y, old, 0, 0x47);
+        InventoryPanel_SetEntryRow(p, x, y, old, 0, 0x47);
 }
 
-void InventoryPanel_DrawStatComparison(u8 *p, s32 unlock, s32 equipment, s32 selected, s32 active,
-                                       s32 position)
+void InventoryPanel_DrawStatComparison(struct MenuDisplay *p, s32 unlock, s32 equipment,
+                                       s32 selected, s32 active, s32 position)
 {
     s32 value, old, delta, item, kind;
     if (active) {
         if ((s16)gGameState->unk50 <= 7) {
-            item =
-                ((struct GameState *)((s16)gGameState->unk50 * 2 + (u32)gGameState))->inventory[0];
+            item = *(gGameState->inventory + (s16)gGameState->unk50);
             kind = 0;
         } else {
-            item =
-                ((struct GameState *)((s16)gGameState->unk50 * 2 + (u32)gGameState))->inventory[0];
+            item = *(gGameState->inventory + (s16)gGameState->unk50);
             kind = 4;
         }
         if (InventoryPanel_CreateEntry(&value, position, item, 0, kind) < 0) {
@@ -197,12 +171,10 @@ void InventoryPanel_DrawStatComparison(u8 *p, s32 unlock, s32 equipment, s32 sel
         }
     } else if (selected) {
         if ((s16)gGameState->unk50 <= 7) {
-            item =
-                ((struct GameState *)((s16)gGameState->unk50 * 2 + (u32)gGameState))->inventory[0];
+            item = *(gGameState->inventory + (s16)gGameState->unk50);
             kind = 0;
         } else {
-            item =
-                ((struct GameState *)((s16)gGameState->unk50 * 2 + (u32)gGameState))->inventory[0];
+            item = *(gGameState->inventory + (s16)gGameState->unk50);
             kind = 4;
         }
         if (InventoryPanel_CreateEntry(&value, position, item, 0, kind) < 0) {
@@ -220,7 +192,7 @@ void InventoryPanel_DrawStatComparison(u8 *p, s32 unlock, s32 equipment, s32 sel
             DrawComparison(p, 8, 3, value, delta, old);
         }
     } else if (equipment) {
-        if (InventoryPanel_CreateEntry(&value, position, p[0x4387], 0, 0) < 0) {
+        if (InventoryPanel_CreateEntry(&value, position, p->hud.actionCursor, 0, 0) < 0) {
             InventoryPanel_UpdateSelectedUnlock(p, 8, 3, 0, 0);
             InventoryPanel_UpdateSelectedEquipment(p, 8, 4, 0, 0);
         } else {
@@ -230,7 +202,7 @@ void InventoryPanel_DrawStatComparison(u8 *p, s32 unlock, s32 equipment, s32 sel
             DrawComparison(p, 8, 4, value, delta, old);
         }
     } else if (unlock) {
-        if (InventoryPanel_CreateEntry(&value, 0, p[0x4387] - 8, 0, 4) < 0)
+        if (InventoryPanel_CreateEntry(&value, 0, p->hud.actionCursor - 8, 0, 4) < 0)
             InventoryPanel_UpdateSelectedUnlock(p, 3, 14, 0, 0);
         else {
             old = InventoryPanel_UpdateSelectedUnlock(p, 0, 0, 1, 0);
@@ -263,8 +235,7 @@ void InventoryPanel_ShowStatusIcons(struct SceneHudState *p)
     pos.x = 0;
     pos.y = 0;
     pos.z = 0;
-    if (((struct GameState *)(p->actionOwner->timedEventSlot * 4 + (u32)gGameState))
-            ->counters628[0] > 0) {
+    if (*(gGameState->counters628 + p->actionOwner->timedEventSlot) > 0) {
         Anim_LoadKeyframe(&p->statusIcons[n], p->widgetResource, 0x5e, 1);
         p->statusIcons[n].flags &= ~1;
         *(struct SceneInputPackedPosition *)&p->statusIcons[n].position = pos;
@@ -314,30 +285,20 @@ u32 MenuParticle_UpdateMotion(struct InventoryPanelCallback *particle, void *con
 
 void InventoryPanel_UpdateCallbackGroups(struct InventoryPanel *panel)
 {
-    s32 i = 0;
-    do {
-        struct InventoryPanelCallbackGroup *group;
-        s32 enabled;
-        s32 next;
-        group = &panel->groups[i];
-        enabled = group->active;
-        next = i + 1;
-        if (enabled) {
+    s32 i, j;
+    for (i = 0; i <= 1; i++) {
+        struct InventoryPanelCallbackGroup *group = &panel->groups[i];
+        if (group->active) {
             s32 active = 0;
-            struct InventoryPanelCallbackState *state = &group->entries[0].state;
-            struct InventoryPanelCallback *entry = group->entries;
-            s32 j = 7;
-            do {
-                if (state->active &&
-                    sub_08249240(entry, group->context, state->callback))
+            for (j = 0; j < 8; j++) {
+                struct InventoryPanelCallback *entry = &group->entries[j];
+                if (entry->state.active &&
+                    sub_08249240(entry, group->context, entry->state.callback))
                     active = 1;
-                state = (struct InventoryPanelCallbackState *)((u8 *)state + sizeof(*entry));
-                entry++;
-            } while (--j >= 0);
+            }
             group->active = active;
         }
-        i = next;
-    } while (i <= 1);
+    }
 }
 
 /* Tentative inventory display family, inferred from slot and item consumers. */
@@ -346,76 +307,43 @@ extern const s16 gUnk_086149C4[];
 
 void *AnimData_FindEntry(s32);
 
-static inline u32 Arg1(u32 k_, s32 angle)
-{
-    return angle + k_;
-}
-
 void InventoryPanel_StartCallbackBurst(struct InventoryPanel *panel, s32 index, s32 x, s32 y)
 {
     struct InventoryPanelCallbackGroup *group = &panel->groups[index];
-    struct InventoryPanelCallbackState *state;
-    struct InventoryPanelCallback *entry;
-    struct SpriteDrawable *sprite;
     s32 i;
     group->context = AnimData_FindEntry(0x1C1C);
     group->active = 1;
-    i = 0;
-    {
-        const u16 *table = gRandomTable;
-        state = &group->entries[0].state;
-        entry = group->entries;
-        sprite = &entry->sprite;
-        for (; i < 8; i++) {
-            s32 angle;
-            s32 scale;
-            u32 flags = entry->sprite.flags & (~1);
-            entry->sprite.flags = flags;
-            if ((u8)ParticleRandom_ReadSample(table) & 1)
-                flags |= 4;
-            else
-                flags &= ~4;
-            entry->sprite.flags = flags;
-            SpriteDrawable_SelectTileFrame(sprite, group->context, 0x15);
-            Effect_SetPalette(sprite, 0);
-            angle = ((i * 32) + (((s32)ParticleRandom_ReadSample(table) >> 3) & 0xf)) - 8;
-            scale = (((s32)ParticleRandom_ReadDirectSample(table) >> 3) & 1) + 3;
-            entry->velocityX = VanargandProjectile_Scale(gUnk_086149C4[Arg1(0x40, angle) & 0xff] * scale);
-            entry->velocityY = VanargandProjectile_Scale(gUnk_086149C4[angle & 0xff] * scale) - 2;
-            entry->sprite.position.x = entry->velocityX + x;
-            entry->sprite.position.y = entry->velocityY + y;
-            state->active = 1;
-            state->age = 0;
-            entry->state.callback = MenuParticle_UpdateMotion;
-            state = (struct InventoryPanelCallbackState *)((u8 *)state + sizeof(*entry));
-            entry++;
-            sprite = (struct SpriteDrawable *)((u8 *)sprite + sizeof(*entry));
-        }
+    for (i = 0; i < 8; i++) {
+        struct InventoryPanelCallback *entry = &group->entries[i];
+        s32 angle;
+        s32 scale;
+        entry->sprite.flags &= ~1;
+        if (ParticleRandom_ReadSample(gRandomTable) & 1)
+            entry->sprite.flags |= 4;
+        else
+            entry->sprite.flags &= ~4;
+        SpriteDrawable_SelectTileFrame(&entry->sprite, group->context, 0x15);
+        Effect_SetPalette(&entry->sprite, 0);
+        angle = ((i * 32) + (((s32)ParticleRandom_ReadSample(gRandomTable) >> 3) & 0xf)) - 8;
+        scale = (((s32)ParticleRandom_ReadDirectSample(gRandomTable) >> 3) & 1) + 3;
+        entry->velocityX = VanargandProjectile_Scale(gUnk_086149C4[(angle + 0x40) & 0xff] * scale);
+        entry->velocityY = VanargandProjectile_Scale(gUnk_086149C4[angle & 0xff] * scale) - 2;
+        entry->sprite.position.x = entry->velocityX + x;
+        entry->sprite.position.y = entry->velocityY + y;
+        entry->state.active = 1;
+        entry->state.age = 0;
+        entry->state.callback = MenuParticle_UpdateMotion;
     }
 }
 
 void PlayerPanel_RemoveEffects(struct InventoryPanel *panel)
 {
-    s32 group = 0;
-    u32 offset = 0;
-    s32 i;
-    do {
-        struct InventoryPanelCallback *particle =
-            (struct InventoryPanelCallback *)((u8 *)panel + (offset + 0x4458));
-        for (i = 7; i >= 0; i--) {
-            Effect_Remove(&particle->sprite);
-            particle++;
-        }
-        offset += sizeof(struct InventoryPanelCallbackGroup);
-        (*(&group))++;
-    } while (group < 2);
-    {
-        struct SpriteDrawable *effect = panel->numberDigits;
-        for (group = 3; group >= 0; group--) {
-            Effect_Remove(effect);
-            effect++;
-        }
-    }
+    s32 i, j;
+    for (i = 0; i < 2; i++)
+        for (j = 0; j < 8; j++)
+            Effect_Remove(&panel->groups[i].entries[j].sprite);
+    for (i = 0; i < 4; i++)
+        Effect_Remove(&panel->numberDigits[i]);
 }
 
 /* Tentative inventory display family, inferred from slot and item consumers. */

@@ -17,7 +17,7 @@ void SlidingDoors_UpdateLowering(struct SceneObjSlot *slot)
         Sound_PlaySong(0x153);
         slot->timer = 30;
         slot->variant = SceneObjSlot_LiftVariant(SCENE_OBJ_LIFT_LOWERED);
-        SceneObjSlot_ResetPose(slot, *(u8 *)&slot->loweredPose);
+        SceneObjSlot_ResetPose(slot, slot->loweredPose);
         slot->callback = SlidingDoors_UpdateLowered;
 
         jitter.x = jitter.y = jitter.z = 0;

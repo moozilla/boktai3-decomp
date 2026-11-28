@@ -2,5 +2,5 @@
 u32 PassageBarrier_Destroy(struct CellGate *p)
 {
     if (p->registered != 0)
-        TerrainModifiers_UnregisterCell(p->registration);
+        TerrainModifiers_UnregisterCell(&p->registration);
 }

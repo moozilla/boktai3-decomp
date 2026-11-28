@@ -1,6 +1,7 @@
 #include "global.h"
 #include "effects/particles/scene_particle_burst_api.h"
 #include "objects/scene_object.h"
+#include "scene/motion/scene_actor_terrain.h"
 #include "engine/ram.h"
 #include "engine/math/monster_particle_random.h"
 #include "script/script_call_arguments_layout.h"
@@ -48,27 +49,22 @@ u8 PuzzleBlock_CanEnterNeighborCell(struct SceneObject *object, s32 index, s32 d
     u8 *reference = &object->cellRef.cell.height;
     s32 delta = 0, neighbor;
     struct SceneCell *cell;
-    u8 *dynamic;
     switch (direction) {
         case 0:
-            delta = -((s16 *)gTerrainMap->cells)[2];
+            delta = -SceneActorTerrain_Width();
             break;
         case 1:
             delta = 1;
             break;
         case 2:
-            delta = ((s16 *)gTerrainMap->cells)[2];
+            delta = SceneActorTerrain_Width();
             break;
         case 3:
             delta = -1;
             break;
     }
     neighbor = index + delta;
-    dynamic = TerrainModifiers_FindCellOverride(neighbor, 1);
-    if (dynamic)
-        cell = (struct SceneCell *)(dynamic + 4);
-    else
-        cell = (struct SceneCell *)(gTerrainMap->cells + 12 + neighbor * 4);
+    cell = (struct SceneCell *)SceneActorTerrain_GetCell(neighbor);
     if (cell) {
         if (!(cell->height >> 4)) {
             if ((u32)(cell->height & 15) < (u32)(*reference & 15))
@@ -100,27 +96,22 @@ u8 PuzzleBlock_CheckNeighborHeight(struct SceneObject *object, s32 index, s32 di
     u8 *reference = &object->cellRef.cell.height;
     s32 delta = 0, neighbor;
     struct SceneCell *cell;
-    u8 *dynamic;
     switch (direction) {
         case 0:
-            delta = -((s16 *)gTerrainMap->cells)[2];
+            delta = -SceneActorTerrain_Width();
             break;
         case 1:
             delta = 1;
             break;
         case 2:
-            delta = ((s16 *)gTerrainMap->cells)[2];
+            delta = SceneActorTerrain_Width();
             break;
         case 3:
             delta = -1;
             break;
     }
     neighbor = index + delta;
-    dynamic = TerrainModifiers_FindCellOverride(neighbor, 1);
-    if (dynamic)
-        cell = (struct SceneCell *)(dynamic + 4);
-    else
-        cell = (struct SceneCell *)(gTerrainMap->cells + 12 + neighbor * 4);
+    cell = (struct SceneCell *)SceneActorTerrain_GetCell(neighbor);
     if (cell) {
         if ((u32)(cell->height & 15) >= (u32)(*reference & 15))
             return 1;
@@ -135,12 +126,11 @@ u8 PuzzleBlock_CheckNeighborHeight(struct SceneObject *object, s32 index, s32 di
 u8 PuzzleBlock_IsObjectSurrounded(struct SceneObject *object)
 {
     s32 c = 0;
-    s32 i = 0;
-    do {
+    s32 i;
+    for (i = 0; i < 4; i++) {
         if (PuzzleBlock_CanEnterNeighborCell(object, object->cellRef.index, i))
             c++;
-        i++;
-    } while (i <= 3);
+    }
     if (c > 2)
         return 1;
     return 0;
@@ -227,7 +217,7 @@ void PuzzleBlock_PlayPushSound(s32 type)
 void ImpactBurst_EmitBurst(struct SceneVec *, s32, s32, s32, s32, s32, s32, s32);
 
 void PuzzleBlock_ApplyTerrainInteraction(struct SceneCollider *contact, void *unused,
-                                   struct SceneObject *object)
+                                         struct SceneObject *object)
 {
     s32 applied;
     struct SceneObject *actor;
@@ -688,7 +678,7 @@ s32 PuzzleBlock_TryStepDown(struct SceneObject *actor, s32 index, s32 direction)
     switch (direction) {
         case 0:
             dz = -step;
-            delta = -((s16 *)gTerrainMap->cells)[2];
+            delta = -SceneActorTerrain_Width();
             break;
         case 1:
             dx = step;
@@ -696,7 +686,7 @@ s32 PuzzleBlock_TryStepDown(struct SceneObject *actor, s32 index, s32 direction)
             break;
         case 2:
             dz = step;
-            delta = ((s16 *)gTerrainMap->cells)[2];
+            delta = SceneActorTerrain_Width();
             break;
         case 3:
             dx = -step;
@@ -772,14 +762,6 @@ s32 PuzzleBlock_TryStepDown(struct SceneObject *actor, s32 index, s32 direction)
     return 0;
 }
 
-static inline s32 cellIndex(struct SceneVec *pos)
-{
-    s32 x = pos->x >> 8, z = pos->z >> 8;
-    if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
-        return 0;
-    return gTerrainMap->rows[z] + x;
-}
-
 static inline struct SceneCell *getCell(s32 index)
 {
     u8 *dynamic = TerrainModifiers_FindCellOverride(index, 1);
@@ -800,18 +782,18 @@ s32 PuzzleBlock_TryPushNeighbor(struct SceneVec *position, s32 direction)
     s32 i;
     if (!manager)
         return -1;
-    origin = getCell(cellIndex(position));
-    index = cellIndex(position);
+    origin = getCell(SceneActorTerrain_GetCellIndex((const struct ContactPosition *)position));
+    index = SceneActorTerrain_GetCellIndex((const struct ContactPosition *)position);
     delta = 0;
     switch (direction) {
         case 0:
-            delta = -((s16 *)gTerrainMap->cells)[2];
+            delta = -SceneActorTerrain_Width();
             break;
         case 1:
             delta = 1;
             break;
         case 2:
-            delta = ((s16 *)gTerrainMap->cells)[2];
+            delta = SceneActorTerrain_Width();
             break;
         case 3:
             delta = -1;
@@ -830,7 +812,7 @@ s32 PuzzleBlock_TryPushNeighbor(struct SceneVec *position, s32 direction)
             continue;
         if ((origin->height & 15) + 1 != (reference->height & 15))
             continue;
-        neighborHeight = getCell(neighbor)->height & 15;
+        neighborHeight = ((struct SceneCell *)SceneActorTerrain_GetCell(neighbor))->height & 15;
         if (neighborHeight != (reference->height & 15))
             continue;
         if (p->pushLimited && !p->pushesLeft)
@@ -905,7 +887,8 @@ void PuzzleBlock_UpdateObjectStep(struct SceneObject *p)
         if (p->type == 1) {
             if (p->kind == 2) {
                 {
-                    register void (*callback)(struct SceneObject *) = PuzzleBlock_UpdateFallingObject;
+                    register void (*callback)(struct SceneObject *) =
+                        PuzzleBlock_UpdateFallingObject;
                     p->update = callback;
                 }
                 p->timer = 0;
@@ -931,7 +914,8 @@ void PuzzleBlock_UpdateObjectStep(struct SceneObject *p)
         } else {
             if (p->kind == 2) {
                 {
-                    register void (*callback)(struct SceneObject *) = PuzzleBlock_UpdateFallingObject;
+                    register void (*callback)(struct SceneObject *) =
+                        PuzzleBlock_UpdateFallingObject;
                     p->update = callback;
                 }
                 p->timer = 0;
@@ -1000,7 +984,6 @@ void PuzzleBlock_UpdateFallingObject(struct SceneObject *p)
         p->kind = 0;
     }
 }
-
 
 s32 Mod(s32, s32);
 
@@ -1091,14 +1074,6 @@ static inline u8 ownerIsCurrent(u32 owner)
     return 0;
 }
 
-static inline void disableCollision(u16 *flags)
-{
-    u32 value = *flags;
-    u32 state = 4;
-    state |= value;
-    *flags = state;
-}
-
 s32 PuzzleBlock_Update(struct SceneObjectManager *manager)
 {
     struct SceneObject *p = manager->objects;
@@ -1152,7 +1127,7 @@ s32 PuzzleBlock_Update(struct SceneObjectManager *manager)
             Collider_SetPosition(&p->collider, &p->body.position, 0);
         } else {
         disable:
-            disableCollision(&p->collider.state);
+            p->collider.state |= 4;
         }
         if (p->animationTimer && !--p->animationTimer)
             AnimData_SelectPaletteBank(&p->animationData, p->basePalette);
@@ -1271,11 +1246,6 @@ void Collider_SetAttackPowerAndForce(struct SceneCollider *, s32, s32);
 
 s32 TerrainOverlay_QueueAddActor(struct SceneBody *);
 
-static inline void initializeCell(void *cell, s32 index, s32 height)
-{
-    TerrainModifiers_RegisterCell(cell, index, 0, height, 255, 0);
-}
-
 static inline void setStepFlags(struct SceneCollider *c)
 {
     c->contactFlags = 0x800;
@@ -1283,8 +1253,8 @@ static inline void setStepFlags(struct SceneCollider *c)
 }
 
 s32 PuzzleBlock_CreateObject(u32 id, s32 type, u32 flags, struct SceneVec *position,
-                              u32 animationResource, s32 drawMode, s32 health, s32 basePalette,
-                              s32 animation, u32 script)
+                             u32 animationResource, s32 drawMode, s32 health, s32 basePalette,
+                             s32 animation, u32 script)
 {
     struct SceneExtent size, offset;
     struct SceneObjectManager *manager = gSceneObjectManager;
@@ -1292,7 +1262,6 @@ s32 PuzzleBlock_CreateObject(u32 id, s32 type, u32 flags, struct SceneVec *posit
     struct SceneDraw *draw;
     struct SceneVec *pos;
     s32 x, z, index, height;
-    u8 *dynamic;
     struct SceneCell *cell;
     UpdateFn *slot;
     u16 *table = gRandomTable;
@@ -1348,15 +1317,11 @@ s32 PuzzleBlock_CreateObject(u32 id, s32 type, u32 flags, struct SceneVec *posit
         index = 0;
     else
         index = gTerrainMap->rows[z] + x;
-    dynamic = TerrainModifiers_FindCellOverride(index, 1);
-    if (dynamic)
-        cell = (struct SceneCell *)(dynamic + 4);
-    else
-        cell = (struct SceneCell *)(gTerrainMap->cells + 12 + index * 4);
+    cell = (struct SceneCell *)SceneActorTerrain_GetCell(index);
     height = cell->height & 15;
     if (height < 15)
         height++;
-    initializeCell(&p->cellRef, index, height);
+    TerrainModifiers_RegisterCell(&p->cellRef, index, 0, height, 255, 0);
     p->targetY = height << 8;
     size.x = 130;
     size.y = 128;
@@ -1470,7 +1435,7 @@ s32 PuzzleBlock_CreateFromScript(void)
     animation = 0x192;
     script = Script_GetKeywordValue('b', 0);
     PuzzleBlock_CreateObject(id, type, flags, (struct SceneVec *)&position, resource, drawMode,
-                              health, initial, animation, script);
+                             health, initial, animation, script);
     return 0;
 }
 

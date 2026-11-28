@@ -1,6 +1,8 @@
 #include "global.h"
+#include "scene/camera/scene_camera_controller.h"
+#include "engine/ram.h"
 
 void Camera_ClearInstance(void)
 {
-    *(u32 *)0x03005420 = 0;
+    gActiveCamera = NULL;
 }
