@@ -668,3 +668,5 @@ src/scene/camera/Camera_FollowPlayer.c	Camera_FollowPlayer	natural	natural	0
 src/scene/camera/Camera_FollowPlayerWithoutCompletion.c	Camera_FollowPlayerWithoutCompletion	natural	natural	0	
 src/scene/camera/Camera_SetSway.c	Camera_SetSway	contrived	minor	1	repeated active camera casts reload the global
 src/scene/camera/Camera_ReadMoveRate.c	Camera_ReadMoveRate	minor	natural	1	
+src/scene/camera/Camera_ResetFromScript.c	Camera_ResetFromScript	natural	natural	0	
+src/scene/camera/Camera_SnapToFromScript.c	Camera_SnapToFromScript	minor	natural	1	
