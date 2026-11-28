@@ -165,16 +165,12 @@ void SceneTransition_StartChildTransition(struct SceneFade *fade)
 
 void SceneFade_BeginSecondMove(struct SceneFade *fade)
 {
-    s16 a[3];
-    s16 *q = a;
-    s32 x = 0x668, y = 0x200, z = 0x768;
-    s32 zero = 0;
-    a[0] = x;
-    q[1] = y;
-    q[2] = z;
-    SceneTarget_BeginMove(fade->target, 0, q, 0x20, 0xc, fade->secondDuration, 0x3c);
+    struct SceneFadePosition to;
+    SetVec(&to, 0x668, 0x200, 0x768);
+    SceneTarget_BeginMove(fade->target, 0, (struct ContactPosition *)&to, 0x20, 0xc,
+                          fade->secondDuration, 0x3c);
     fade->update = MoveSequence_UpdateSecondMovement;
-    fade->timer = zero;
+    fade->timer = 0;
 }
 
 // Provisional object-family interpretation.
