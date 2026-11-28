@@ -7909,3 +7909,89 @@ src/player/interaction/Player_UpdateObjectPush.c	Player_UpdateObjectPush	contriv
 src/player/interaction/Player_UpdateObjectPushRecovery.c	Player_UpdateObjectPushRecovery	minor	control-flow,odd-helper	Tests `if (p && IsTwo(p))` after dereferencing p, with `IsTwo` building a `u8 result = 0; if (...) result = 1;`.	92f950984e54	98f22bff27
 src/player/interaction/Player_UpdateTetherMovement.c	Player_UpdateTetherMovement	contrived	control-flow,odd-helper,cast-noise	Uses `goto animate;`, a `PlayerRef` wrapper struct via `FlagMovement(PlayerRef_FromPlayer(p))`, and `if (p && ...)` null tests after dereferences.	f374943d0731	98f22bff27
 src/player/interaction/Player_UpdateUnflaggedResourceRecovery.c	Player_UpdateUnflaggedResourceRecovery	natural	magic-numbers		d1eea848e6f4	98f22bff27
+src/player/motions/PileTrap_UpdatePlacementAction.c	PileTrap_UpdatePlacementAction	minor	control-flow	`if (p->tetherStatusFlags) p->actionEighteenEnabled = 0; else if (Player_CanSpendSharedResource(p, 3)) ... = 1; else ... = 0;` assigns 0 in two separate branches.	1d01e00979e8	98f22bff27
+src/player/motions/PileTrap_UpdateSolarPileRecovery.c	PileTrap_UpdateSolarPileRecovery	natural			92def21bf4d5	98f22bff27
+src/player/motions/Player_GetWalkSpeed.c	Player_GetWalkSpeed	natural			1e5b45e99930	98f22bff27
+src/player/motions/Player_OnChargeMotionExit.c	Player_OnChargeMotionExit	natural			412dc4d4fe8e	98f22bff27
+src/player/motions/Player_OnFadeMotionExit.c	Player_OnFadeMotionExit	minor	pointer-temp	`struct AnimSprite *animation = &p->animation; animation->flags &= ~2;` pointer local used once.	e1bdb9d4f1e8	98f22bff27
+src/player/motions/Player_OnMotion10Exit.c	Player_OnMotion10Exit	natural			6bbca383abe3	98f22bff27
+src/player/motions/Player_OnMotion11Exit.c	Player_OnMotion11Exit	natural			5fd3a17c0d02	98f22bff27
+src/player/motions/Player_OnRecoveryActionEnd.c	Player_OnRecoveryActionEnd	natural			cd2b00e46307	98f22bff27
+src/player/motions/Player_ResetIdleMotion.c	Player_ResetIdleMotion	natural			ee80a20a5810	98f22bff27
+src/player/motions/Player_UpdateActionEighteen.c	Player_UpdateActionEighteen	natural			e221f639ee70	98f22bff27
+src/player/motions/Player_UpdateAlternateFormCue.c	Player_UpdateAlternateFormCue	contrived	control-flow,magic-numbers	`if (p->actionEighteenEnabled || p->kind == 2) ActorAttachment_Create(p, 0, &v, 50, 50, 1); else ActorAttachment_Create(p, 0, &v, 50, 50, 0);` plus the whole stand-up block pasted twice in case 4 (chose the harsher verdict).	94ae7b37639c	98f22bff27
+src/player/motions/Player_UpdateAttachmentCue.c	Player_UpdateAttachmentCue	minor	parked-constant	`s32 facing = 7; facing &= direction;` parks a mask in a local.	1b398ab7d9cf	98f22bff27
+src/player/motions/Player_UpdateBriefAction.c	Player_UpdateBriefAction	natural			782d6f67107f	98f22bff27
+src/player/motions/Player_UpdateChargeMotion.c	Player_UpdateChargeMotion	minor	cast-noise	`(int)&p->positionResetTimer` passes a pointer cast to int into the attachment call.	f6422d25bddc	98f22bff27
+src/player/motions/Player_UpdateChargedBurst.c	Player_UpdateChargedBurst	minor	cast-noise,union-or-alias	`pos = *(struct BurstPosition *)&p->position;` copies the position through a bitfield view.	f814e1903a51	98f22bff27
+src/player/motions/Player_UpdateContactKnockdown.c	Player_UpdateContactKnockdown	minor	value-reuse	`p->terrainRecoveryCounter = 0;` stored inside a branch already testing `p->terrainRecoveryCounter == 0`.	1e848b439b2d	98f22bff27
+src/player/motions/Player_UpdateCountdownAnimation.c	Player_UpdateCountdownAnimation	natural			f82a8b06093e	98f22bff27
+src/player/motions/Player_UpdateDeathSequence.c	Player_UpdateDeathSequence	natural			fd44cec9a392	98f22bff27
+src/player/motions/Player_UpdateDecayingRecoil.c	Player_UpdateDecayingRecoil	natural			17acb1cc2274	98f22bff27
+src/player/motions/Player_UpdateDefeatRecoil.c	Player_UpdateDefeatRecoil	natural			bc88c78ea80d	98f22bff27
+src/player/motions/Player_UpdateDefeatSlide.c	Player_UpdateDefeatSlide	natural			27d09bcf7350	98f22bff27
+src/player/motions/Player_UpdateDirectionRecovery.c	Player_UpdateDirectionRecovery	minor	pointer-temp	`u8 *facing = &p->facing;` pointer local to a field used for the following comparisons.	42b5ef4d8144	98f22bff27
+src/player/motions/Player_UpdateEnergyBurst.c	Player_UpdateEnergyBurst	natural			48800bc2fad9	98f22bff27
+src/player/motions/Player_UpdateFallPose.c	Player_UpdateFallPose	natural			b18b5526b149	98f22bff27
+src/player/motions/Player_UpdateFormChangeCue.c	Player_UpdateFormChangeCue	contrived	flag-accessor,control-flow	`static inline u32 TestModeFlags(u32 mask) { return gUnk_02000560 & mask; }` used as `TestModeFlags(2)`, and the stand-up block is duplicated in both arms of case 4 plus the duplicate `ActorAttachment_Create(..., 1)` / `(..., 0)` branches (harsher verdict).	24c7a9e65764	98f22bff27
+src/player/motions/Player_UpdateInputCadenceCue.c	Player_UpdateInputCadenceCue	natural			a979ebd9ffee	98f22bff27
+src/player/motions/Player_UpdateInterpolatedMotion.c	Player_UpdateInterpolatedMotion	contrived	pointer-temp,decl-order,odd-helper	`u16 *duration = &p->movementDuration; u16 *elapsed = &p->tetherFrame;` in a bare block, with `ScaleStep` wrapping `scale8` while the z axis calls `scale8` directly.	3b09d892b9ca	98f22bff27
+src/player/motions/Player_UpdateMovementFacing.c	Player_UpdateMovementFacing	natural			58dad71cc045	98f22bff27
+src/player/motions/Player_UpdateMovementPose.c	Player_UpdateMovementPose	natural			3dab05fb5d18	98f22bff27
+src/player/motions/Player_UpdateOddDirectionPose.c	Player_UpdateOddDirectionPose	contrived	pointer-temp,decl-order	`u8 *slot = &p->heading; *slot = heading;` and `u8 *facing = &p->facing;` with differently typed heading temporaries per branch.	2888952f951d	98f22bff27
+src/player/motions/Player_UpdatePoseRecovery.c	Player_UpdatePoseRecovery	natural			5a6a4c9399d9	98f22bff27
+src/player/motions/Player_UpdateRearSpiralCue.c	Player_UpdateRearSpiralCue	natural			a2cb7df3cd89	98f22bff27
+src/player/motions/Player_UpdateRecoilMotion.c	Player_UpdateRecoilMotion	natural			d702a33a2acd	98f22bff27
+src/player/motions/Player_UpdateScaleTransition.c	Player_UpdateScaleTransition	minor	pointer-temp	`struct AnimSprite *animation; ... animation = &p->animation; animation->flags |= 2;` mixed with direct `p->animation.scaleY` use.	1c2a40f2f103	98f22bff27
+src/player/motions/Player_UpdateSpiralAfterglow.c	Player_UpdateSpiralAfterglow	natural			61957207aedf	98f22bff27
+src/player/motions/Player_UpdateSpiralBurst.c	Player_UpdateSpiralBurst	minor	cast-noise,union-or-alias	`pos = *(struct BurstPosition *)&p->position;` copies the position through a bitfield view.	41393c71e3a2	98f22bff27
+src/player/motions/Player_UpdateSpiralDisorientation.c	Player_UpdateSpiralDisorientation	minor	cast-noise	`p->animation.position = *(struct ContactPosition *)&p->position;` cast to copy position.	faf3630dce2e	98f22bff27
+src/player/motions/Player_UpdateSpiralRelease.c	Player_UpdateSpiralRelease	natural			065658db7568	98f22bff27
+src/player/motions/Player_UpdateSpiralTrailAction.c	Player_UpdateSpiralTrailAction	minor	cast-noise	`p->animation.position = *(struct ContactPosition *)&p->position;` cast to copy position.	d80104079f5c	98f22bff27
+src/player/motions/Player_UpdateStatARestoreAction.c	Player_UpdateStatARestoreAction	natural			c53126b9598a	98f22bff27
+src/player/motions/Player_UpdateStatBAction.c	Player_UpdateStatBAction	natural			37fbcd4880e4	98f22bff27
+src/player/motions/Player_UpdateStatBEffectAction.c	Player_UpdateStatBEffectAction	natural			88119ff345d8	98f22bff27
+src/player/motions/Player_UpdateTerrainRecoil.c	Player_UpdateTerrainRecoil	minor	naming	`p->unk461[0]++` used as a frame counter in all three branches, and `p->unk461[0] = 0;` repeated in both final branches.	a5226ac50c8a	98f22bff27
+src/player/motions/Player_UpdateTimedCuePhase.c	Player_UpdateTimedCuePhase	natural			31f41b72d8dd	98f22bff27
+src/player/motions/Player_UpdateTimedMovementRecovery.c	Player_UpdateTimedMovementRecovery	natural			bbaa69a50bbe	98f22bff27
+src/player/motions/Player_UpdateTimedScreenTransition.c	Player_UpdateTimedScreenTransition	natural			9ae47c299990	98f22bff27
+src/player/motions/Player_UpdateWalkFootsteps.c	Player_UpdateWalkFootsteps	natural			ad0a1c44e02f	98f22bff27
+src/player/motions/Player_UpdateWaveringMovement.c	Player_UpdateWaveringMovement	contrived	pointer-temp,decl-order,cast-noise	`u32 randomOrigin = (u32)&gHeapHead + RESOURCE_REGISTRY_ENTRIES_ADDR; ... sampleOrigin = randomOrigin;` and `u8 *timer = &p->directionHold` mixed with `p->directionHold = 9`.	4d2ee8e727d0	98f22bff27
+src/player/motions/sub_08144F40.c	sub_08144F40	minor	naming	Function is still named `sub_08144F40` though the body is a readable departure cue.	cf958b8ea958	98f22bff27
+src/player/motions/sub_081481E4.c	sub_081481E4	minor	naming	Function is still named `sub_081481E4`; body is plain.	1479cff94ee4	98f22bff27
+src/player/motions/sub_08148E4C.c	sub_08148E4C	minor	naming	Function is still named `sub_08148E4C`; body is plain.	78539589c2e0	98f22bff27
+src/player/movement/ActorVariant_GetTableValue.c	ActorVariant_GetTableValue	natural			a6d7e3216997	98f22bff27
+src/player/movement/Player_AccumulateAction.c	Player_AccumulateAction	minor	odd-helper,control-flow	`if (p && Player_IsInModeSeven(p))` checks p for null after dereferencing it, via a helper with `u32 result = 0; if (...) result = 1;`.	49984f687132	98f22bff27
+src/player/movement/Player_ApplyDirectionalForce.c	Player_ApplyDirectionalForce	minor	odd-helper	`if (p && Player_ReadStatusBits(...))` and `Player_IsActiveInSceneFive(p)` null-check p after `p->tetherMode` was already read.	f3f138533c14	98f22bff27
+src/player/movement/Player_BeginDirectionalCameraOffset.c	Player_BeginDirectionalCameraOffset	natural			84b17c8db8d7	98f22bff27
+src/player/movement/Player_BeginTerrainCellRecovery.c	Player_BeginTerrainCellRecovery	minor	parked-constant,cast-noise	`direction = 3; direction &= angle;` and repeated `((struct TerrainGrid *)gTerrainMap->cells)->width` casts.	d16b43e5ac73	98f22bff27
+src/player/movement/Player_BeginTerrainFacingAction.c	Player_BeginTerrainFacingAction	minor	parked-constant	`u32 mask; mask = 3; mask &= direction;` parks a constant in a local.	d2ff8445e979	98f22bff27
+src/player/movement/Player_BeginTerrainRecovery.c	Player_BeginTerrainRecovery	minor	parked-constant	`mask = 3; mask &= direction;` parks a constant in a local.	43916c6ee675	98f22bff27
+src/player/movement/Player_BeginVariantAction.c	Player_BeginVariantAction	natural			1d4fb3f2edef	98f22bff27
+src/player/movement/Player_BlendCameraTarget.c	Player_BlendCameraTarget	natural			610355c5637f	98f22bff27
+src/player/movement/Player_CanUseSceneFeature.c	Player_CanUseSceneFeature	natural			b68748228edd	98f22bff27
+src/player/movement/Player_ClampAlternateTerrainPosition.c	Player_ClampAlternateTerrainPosition	minor	cast-noise	`(struct TerrainCell *)TerrainModifiers_FindCellOverride(cell, 1)` and repeated `((struct TerrainGrid *)gTerrainMap->cells)->width` casts.	afc98844d3a6	98f22bff27
+src/player/movement/Player_ClampCameraOffsets.c	Player_ClampCameraOffsets	natural			a9a5a80f0c65	98f22bff27
+src/player/movement/Player_ClampPositionToStoredTerrainCell.c	Player_ClampPositionToStoredTerrainCell	minor	cast-noise	`(struct TerrainCell *)TerrainModifiers_FindCellOverride(cell, 1)` and repeated `((struct TerrainGrid *)gTerrainMap->cells)->width` casts.	159bd40959e5	98f22bff27
+src/player/movement/Player_EmitMovementEffects.c	Player_EmitMovementEffects	contrived	odd-helper,control-flow	`PlayerRef_TestMovementFlag(PlayerRef_FromPlayer(p))` wraps the player in a one-field struct just to test one flag, beside a hand-rolled `IsMode` helper.	92d01634314f	98f22bff27
+src/player/movement/Player_EmitPeriodicEffect.c	Player_EmitPeriodicEffect	natural			cba86763e35a	98f22bff27
+src/player/movement/Player_GetForceDirection.c	Player_GetForceDirection	contrived	control-flow,cast-noise	`goto fail;` with `do { do { d = (d + 1) << 5; return d; } while (0); } while (0);` and raw `gTerrainMap->cells + 12 + i * 4` offsets.	ecb9354b47d2	98f22bff27
+src/player/movement/Player_GetMovementRateScale.c	Player_GetMovementRateScale	natural			7c10b0d62f67	98f22bff27
+src/player/movement/Player_GetMovementSpeed.c	Player_GetMovementSpeed	contrived	control-flow,odd-helper	`HasFastMovement` uses `result = 1; if (flags) goto done; ... done:` and `IsFastMovement(p) || (p && Player_ReadStatusBits(&p->actionFlags, 0x40))` tests the same flag twice.	5177a8657320	98f22bff27
+src/player/movement/Player_GetSmoothedDirection.c	Player_GetSmoothedDirection	natural			5d309790aa62	98f22bff27
+src/player/movement/Player_IsActionAllowed.c	Player_IsActionAllowed	natural			196446dd8da2	98f22bff27
+src/player/movement/Player_IsTurnTerrainBlocked.c	Player_IsTurnTerrainBlocked	minor	cast-noise	`cell = SceneActorTerrain_GetCellIndex(position);` recomputed a second time and `((const struct SceneCell *)SceneActorTerrain_GetCell(cell))->flags` cast.	d8b62928f268	98f22bff27
+src/player/movement/Player_IsWithinCoordinateBand.c	Player_IsWithinCoordinateBand	minor	parked-constant	`low = 0xFF; low &= coordinate;` parks a mask in a local.	88df1f04a9a2	98f22bff27
+src/player/movement/Player_NotifyActionCategories.c	Player_NotifyActionCategories	natural			3cc0848587d7	98f22bff27
+src/player/movement/Player_PlayPositionEffect.c	Player_PlayPositionEffect	minor	cast-noise	`(struct HiddenEffectOwner *)p` and `(struct HiddenEffectPosition *)spritePosition` casts to forward-declared opaque structs.	4dada0ece59e	98f22bff27
+src/player/movement/Player_RequestNearbyEffectTarget.c	Player_RequestNearbyEffectTarget	minor	cast-noise	`((struct TerrainGrid *)gTerrainMap->cells)->width` cast repeated for the terrain width.	7a6e6ebc9ba7	98f22bff27
+src/player/movement/Player_RestoreCameraFollow.c	Player_RestoreCameraFollow	natural			91ed76a39ac4	98f22bff27
+src/player/movement/Player_SelectHistoryDirection.c	Player_SelectHistoryDirection	minor	odd-helper	`return Player_ReadHistoryDirection(player);` is a pure forwarding wrapper.	9700ff9f7754	98f22bff27
+src/player/movement/Player_SelectLockedTurnDirection.c	Player_SelectLockedTurnDirection	minor	union-or-alias	`union TerrainProbePosition { struct SceneVec position; struct ContactPosition contact; }` used only to pass one position under another type.	00750dc28484	98f22bff27
+src/player/movement/Player_TickModeParticles.c	Player_TickModeParticles	natural			86a972d81c50	98f22bff27
+src/player/movement/Player_UpdateCameraInput.c	Player_UpdateCameraInput	natural			2c588ddca6a8	98f22bff27
+src/player/movement/Player_UpdateCameraOffset.c	Player_UpdateCameraOffset	natural			01214bcab2ef	98f22bff27
+src/player/movement/Player_UpdateLockedMovement.c	Player_UpdateLockedMovement	natural			4ebe658ed597	98f22bff27
+src/player/movement/Player_UpdateMovement.c	Player_UpdateMovement	contrived	flag-accessor,odd-helper	`HasFlag0`, `HasFlag1`, `HasFlag2` each wrap one `Player_ReadStatusBits(&p->actionFlags, 0x100/0x200/0x400)`, and `Player_GetMovementRateScale(speed);` is called with its result discarded.	66fe1dcbc84a	98f22bff27
+src/player/movement/Player_UpdateResourceDash.c	Player_UpdateResourceDash	minor	odd-helper	`HasDashFlag(p)` wraps one status-bit read with a null check and is called twice.	0174bd29b1c5	98f22bff27
+src/player/movement/Player_UpdateTimedScriptEvent.c	Player_UpdateTimedScriptEvent	natural			692aebaea32b	98f22bff27
