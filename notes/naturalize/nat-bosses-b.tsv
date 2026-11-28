@@ -641,3 +641,4 @@ src/bosses/vanargand/sub_081FEFFC.c	sub_081FEFFC	contrived	natural	1
 src/bosses/vanargand/VanargandParticle_CreateManager.c	VanargandParticle_CreateManager	contrived	natural	1	
 src/bosses/vanargand/VanargandParticle_FindFreeSlot.c	VanargandParticle_FindFreeSlot	contrived	natural	1	
 src/bosses/vanargand/VanargandParticle_Emit.c	VanargandParticle_Emit	contrived	partial	1	sprite and heading pointers and the shift-toward-zero helper kept
+src/bosses/vanargand/VanargandParticle_InitParams.c	VanargandParticle_InitParams	contrived	natural	1	
