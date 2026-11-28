@@ -13,7 +13,6 @@ void SceneActorControl_TickJitter(void *unused, struct SceneActorControlSlot *sl
             union ParticleRandomTableSource source;
             const u16 *table;
             u32 *seed;
-            u32 mask;
             source.halves[0] = (u16)RANDOM_TABLE_ADDR;
             source.halves[1] = RANDOM_TABLE_ADDR >> 16;
             table = ParticleRandom_GetTable(&source);
@@ -21,13 +20,12 @@ void SceneActorControl_TickJitter(void *unused, struct SceneActorControlSlot *sl
             {
                 u32 index = *seed + 1;
                 const u16 *sample;
-                mask = 0x3FF;
-                index &= mask;
+                index &= 0x3FF;
                 *seed = index;
                 sample = ParticleRandom_SampleAddress(table, *seed);
                 slot->position.x += Mod(*sample, 40) - 20;
             }
-            slot->position.z += Mod(ParticleRandom_NextSample(table, seed, mask), 40) - 20;
+            slot->position.z += Mod(ParticleRandom_NextSample(table, seed, 0x3FF), 40) - 20;
         }
         slot->timer--;
     }
