@@ -44,11 +44,9 @@ u8 SceneActorReaction_ApplyEscalatingHit(struct ChaseActor *actor)
             }
             hits = (u8 *)actor + 0x47E;
             if (*hits <= 3) {
-                u16 *count;
                 SceneActorEffects_EmitRandomOffsets(actor, 1, 1, 10, 20, -1);
-                count = &actor->group.field5C0;
                 {
-                    u32 idx = *count * 2;
+                    u32 idx = actor->group.field5C0 * 2;
                     u8 *arr = (u8 *)&actor->group.motion5B8;
                     {
                         u16 *slot = (u16 *)(arr + idx);
@@ -56,8 +54,8 @@ u8 SceneActorReaction_ApplyEscalatingHit(struct ChaseActor *actor)
                         *slot = v;
                     }
                 }
-                actor->group.field5C2 |= 1 << *count;
-                (*count)++;
+                actor->group.field5C2 |= 1 << actor->group.field5C0;
+                actor->group.field5C0++;
             }
             actor->base.reactionSoundVariant = 1 << *hits;
             {
