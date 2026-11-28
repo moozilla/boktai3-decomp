@@ -1013,3 +1013,4 @@ src/ui/pause/menu/pause_menu_actions.c	SceneHud_CanApplySelectedAction	minor	min
 src/ui/pause/map/GameState_GetWorldMapFlag.c	GameState_GetWorldMapFlag	minor	natural	1	
 src/ui/pause/map/GameState_SetWorldMapFlagFromScript.c	GameState_SetWorldMapFlagFromScript	minor	natural	2	
 src/ui/pause/map/MapScreen_InitAreaView.c	MapScreen_InitAreaView	contrived	minor	3	unnamed map and background fields keep a cast
+src/ui/pause/map/MapMenu_DrawLocationIcons.c	MapMenu_DrawLocationIcons	minor	minor	12	i = 0 initializer and an integer-address table lookup: indexing the table loads its address before the shift
