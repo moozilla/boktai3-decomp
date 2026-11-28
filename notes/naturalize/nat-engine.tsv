@@ -946,3 +946,4 @@ src/effects/projectiles/timed_sprite/DirectionalProjectile_DestroyPool.c	Directi
 src/effects/projectiles/timed_sprite/DirectionalProjectile_ResetPool.c	DirectionalProjectile_ResetPool	natural	natural	0	
 src/effects/projectiles/timed_sprite/TimedSprite_UpdateBallisticFlight.c	TimedSprite_UpdateBallisticFlight	contrived	minor	1	sprite alias; cell lookup helper that stores the position pointer
 src/effects/scene/scene_arc.c	SceneArc_ReleaseSlot	minor	natural	1	
+src/effects/scene/scene_arc.c	SceneArc_UpdateManager	minor	natural	1	
