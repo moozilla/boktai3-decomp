@@ -841,3 +841,4 @@ src/objects/ship_wheel.c	SceneMessageSprite_StartFalling	contrived	natural	4	exi
 src/objects/ship_wheel.c	SceneMessageSprite_UpdateHiddenState	minor	natural	2	existing callback setter helper
 src/objects/ship_wheel.c	SceneMessageSprite_UpdateLandingAnimation	minor	natural	1	-
 src/objects/ship_wheel.c	SceneMessageSprite_UpdateFlickerState	contrived	natural	2	-
+src/objects/ship_wheel.c	SceneMessageSprite_UpdateFalling	contrived	natural	4	position pointer local

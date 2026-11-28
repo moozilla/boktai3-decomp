@@ -386,35 +386,11 @@ void SceneMessageSprite_UpdateFlickerState(struct FallingSceneSprite *actor)
 
 void SceneMessageSprite_UpdateFalling(struct FallingSceneSprite *actor)
 {
-    u8 *q = (u8 *)&actor->animation.position;
-    s32 x = actor->animation.position.x >> 8;
-    s32 z = ((struct ContactPosition *)q)->z >> 8;
-    s32 cellIndex;
-    u8 *cell;
-    u32 kind;
+    struct ContactPosition *at;
     s32 height;
 
-    if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
-        cellIndex = 0;
-    else
-        cellIndex = gTerrainMap->rows[z] + x;
-
-    cell = TerrainModifiers_FindCellOverride(cellIndex, 1);
-    if (cell)
-        cell += 4;
-    else
-        cell = gTerrainMap->cells + 12 + cellIndex * 4;
-
-    kind = *cell >> 4;
-    height = (*cell & 0xf) << 8;
-    switch (kind) {
-        case 1:
-            height -= q[4];
-            break;
-        case 2:
-            height -= q[0];
-            break;
-    }
+    at = (struct ContactPosition *)&actor->animation.position;
+    height = SceneActorTerrain_GetHeight(SceneActorTerrain_GetCellIndex(at), at);
 
     actor->velocityY -= 2;
     actor->animation.position.y += actor->velocityY;
@@ -423,9 +399,8 @@ void SceneMessageSprite_UpdateFalling(struct FallingSceneSprite *actor)
         if (actor->velocityY > -2) {
             SceneMessageSprite_StartLandingAnimation(actor);
             return;
-        } else {
-            actor->velocityY = (-actor->velocityY * 3) / 4;
         }
+        actor->velocityY = (-actor->velocityY * 3) / 4;
     }
     actor->timer++;
 }
