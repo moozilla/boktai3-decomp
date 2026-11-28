@@ -697,9 +697,9 @@ void Bat_UpdateDefeat(struct ChaseActor *actor, s32 frame)
             source.encoded.offset = (u16)RANDOM_TABLE_ADDR;
             source.encoded.page = (u8)(RANDOM_TABLE_ADDR >> 16);
             source.encoded.region = (u8)(RANDOM_TABLE_ADDR >> 24);
-            SceneActorEffects_SpawnDefeatSparks(
-                actor, (const struct ContactPosition *)&rangeB, ((source.table)),
-                (SceneActorEffects_NextSparkCount(((source.table)))));
+            SceneActorEffects_SpawnDefeatSparks(actor, (const struct ContactPosition *)&rangeB,
+                                                source.table,
+                                                (SceneActorEffects_NextSparkCount(source.table)));
         }
         category = actor->base.category;
         if (category == 4 || category == 1 || category == 5 || category == 7 || category == 6 ||
