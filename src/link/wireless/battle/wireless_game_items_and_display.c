@@ -284,17 +284,14 @@ void WirelessGameItem_SetRandomNegativeArcVelocity(struct WirelessGameItem *p, i
     }
 }
 
-void WirelessGameItems_ApplyMotionWave(struct WirelessGamePosition *arg, int angleArg, int scale)
+void WirelessGameItems_ApplyMotionWave(struct WirelessGamePosition *p, int angle, int scale)
 {
-    struct WirelessGamePosition *p = arg;
     const s16 *table;
-    int angle = angleArg;
     int product;
     int delta;
     angle *= 4;
     table = gUnk_086149C4;
-    angle &= 255;
-    product = table[angle] * scale;
+    product = table[angle & 255] * scale;
     if (product >= 0)
         delta = product >> 12;
     else
