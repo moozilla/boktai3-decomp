@@ -304,3 +304,8 @@ src/bosses/hresvelgr/Hresvelgr_UpdateTargetMotion.c	Hresvelgr_UpdateTargetMotion
 src/bosses/hresvelgr/Hresvelgr_UpdateAlternatingOrbit.c	Hresvelgr_UpdateAlternatingOrbit	minor	natural	2	
 src/bosses/hresvelgr/Hresvelgr_PlayDelayedReposition.c	Hresvelgr_PlayDelayedReposition	minor	natural	1	
 src/bosses/hresvelgr/Hresvelgr_PlayAscentSequence.c	Hresvelgr_PlayAscentSequence	minor	minor	5	SetVector with a speed local stays: direct velocity stores change constant register order
+src/bosses/hresvelgr/Hresvelgr_UpdateAlternatingMotion.c	Hresvelgr_UpdateAlternatingMotion	natural	natural	0	
+src/bosses/hresvelgr/Hresvelgr_PlaySideTargetSequence.c	Hresvelgr_PlaySideTargetSequence	natural	natural	0	
+src/bosses/hresvelgr/Hresvelgr_PlayDescent.c	Hresvelgr_PlayDescent	minor	minor	1	void * parameter with actor alias stays: typed parameter changes allocation
+src/bosses/hresvelgr/OffsetActor_PlayBoundarySequence.c	OffsetActor_PlayBoundarySequence	minor	minor	1	u8 boolean inline stays: plain condition compiles without the materialized flag
+src/bosses/hresvelgr/OffsetActor_PlayTargetSequence.c	OffsetActor_PlayTargetSequence	minor	minor	3	object alias and SetTarget inline stay: removing either changes allocation or store order
