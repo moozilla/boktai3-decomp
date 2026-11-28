@@ -671,3 +671,11 @@ src/scene/camera/Camera_ReadMoveRate.c	Camera_ReadMoveRate	minor	natural	1
 src/scene/camera/Camera_ResetFromScript.c	Camera_ResetFromScript	natural	natural	0	
 src/scene/camera/Camera_SnapToFromScript.c	Camera_SnapToFromScript	minor	natural	1	
 src/scene/camera/Camera_PanToFromScript.c	Camera_PanToFromScript	minor	natural	1	
+src/scene/camera/Camera_ReturnToDefaultFromScript.c	Camera_ReturnToDefaultFromScript	natural	natural	0	
+src/scene/camera/Camera_FollowPlayerFromScript.c	Camera_FollowPlayerFromScript	natural	natural	0	
+src/scene/camera/Camera_SetFollowFromScript.c	Camera_SetFollowFromScript	natural	natural	0	
+src/scene/camera/Camera_SetMessageCompletionMode.c	Camera_SetMessageCompletionMode	natural	natural	0	
+src/scene/camera/Camera_ConsumePendingMessage.c	Camera_ConsumePendingMessage	natural	natural	0	
+src/scene/camera/Camera_DispatchCommands.c	Camera_DispatchCommands	minor	minor	0	guarded do loop stays: for and while loops duplicate the count load differently
+src/scene/camera/Camera_RunCompletionScript.c	Camera_RunCompletionScript	natural	natural	0	
+src/scene/camera/Camera_NotifyMoveComplete.c	Camera_NotifyMoveComplete	minor	natural	1	
