@@ -3,8 +3,8 @@ void ScenePool_UpdateSpeedPulse(struct ScenePoolActor *, struct ScenePoolEntry *
                                 const struct ScenePoolSpeedBounds *);
 extern const struct ScenePoolSpeedBounds gUnk_086058B4[];
 s32 Player_GetHorizontalVelocity(s32);
-void ProjectileEffect_CreateFromProfile(struct ScenePoolVec32 *, s32, struct ScenePoolVec32 *, void *,
-                                    s32, s32, s32, s32);
+void ProjectileEffect_CreateFromProfile(struct ScenePoolVec32 *, s32, struct ScenePoolVec32 *,
+                                        void *, s32, s32, s32, s32);
 s32 ScenePool_StateEmitBursts(void *manager, struct ScenePoolActor *actor,
                               struct ScenePoolEntry *entry)
 {
@@ -61,24 +61,22 @@ s32 ScenePool_StateEmitBursts(void *manager, struct ScenePoolActor *actor,
                 velocity.z = 0;
                 level = actor->restrictionMetric - 0x16000;
                 ProjectileEffect_CreateFromProfile(&actor->position, level, &velocity,
-                                               actor->emissionProfile, 5, 0, 3, 0);
+                                                   actor->emissionProfile, 5, 0, 3, 0);
                 break;
             }
             case 3: {
-                struct ScenePoolVec32 *position;
-                void *profile;
                 velocity.x = Player_GetHorizontalVelocity(entry->motionPhase) + 1;
                 velocity.y = 0;
                 velocity.z = 0;
                 level = actor->restrictionMetric - 0x8000;
-                position = &actor->position;
-                profile = actor->emissionProfile;
-                ProjectileEffect_CreateFromProfile(position, level, &velocity, profile, 5, 1, 4, 0);
+                ProjectileEffect_CreateFromProfile(&actor->position, level, &velocity,
+                                                   actor->emissionProfile, 5, 1, 4, 0);
                 velocity.x = Player_GetHorizontalVelocity(entry->motionPhase) + 1;
                 velocity.y = 0;
                 velocity.z = 0;
-                ProjectileEffect_CreateFromProfile(position, level, &velocity, profile, 5, 0, 4, 1);
-                Anim_SetKeyframes((u8 *)actor + 0x660, (u8 *)actor + 0x7e0, 30, 2, 0);
+                ProjectileEffect_CreateFromProfile(&actor->position, level, &velocity,
+                                                   actor->emissionProfile, 5, 0, 4, 1);
+                Anim_SetKeyframes(actor->model + 0x60, actor->model + 0x1e0, 30, 2, 0);
                 actor->unknown308 = 60;
                 break;
             }
@@ -104,10 +102,7 @@ s32 ScenePool_StateEmitBursts(void *manager, struct ScenePoolActor *actor,
                 break;
             }
             case 1:
-                entry->state = 0;
-                entry->stateFrame = 0;
-                entry->stateEntered = 1;
-                Memory_Clear(entry->history, 0x100);
+                ScenePool_EnterStateAndClearHistory(entry, 0);
                 break;
             case 2:
                 if (random <= 63) {
@@ -127,16 +122,10 @@ s32 ScenePool_StateEmitBursts(void *manager, struct ScenePoolActor *actor,
                 break;
             case 3:
                 if (random <= 63) {
-                    entry->state = 2;
-                    entry->stateFrame = 0;
-                    entry->stateEntered = 1;
-                    Memory_Clear(entry->history, 0x100);
+                    ScenePool_EnterStateAndClearHistory(entry, 2);
                     break;
                 }
-                entry->state = 1;
-                entry->stateFrame = 0;
-                entry->stateEntered = 1;
-                Memory_Clear(entry->history, 0x100);
+                ScenePool_EnterStateAndClearHistory(entry, 1);
                 return 0;
             default:
                 return 0;

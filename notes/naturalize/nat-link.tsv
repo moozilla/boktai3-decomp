@@ -637,3 +637,4 @@ src/link/wireless/battle/ScenePool_StateScheduleMotion.c	ScenePool_StateSchedule
 src/link/wireless/battle/ScenePool_StateLateralWeave.c	ScenePool_StateLateralWeave	minor	natural	2	
 src/link/wireless/battle/ScenePool_StateLaunchArc.c	ScenePool_StateLaunchArc	contrived	contrived	8	case 0 pointer block and case 2 shared clear tail keep register and zero reuse
 src/link/wireless/battle/ScenePool_StateLaunchShortArc.c	ScenePool_StateLaunchShortArc	contrived	contrived	8	case 0 pointer block and case 2 shared clear tail keep register and zero reuse
+src/link/wireless/battle/ScenePool_StateEmitBursts.c	ScenePool_StateEmitBursts	contrived	contrived	5	kind address pointer, goto into the steering block, case 0 pointer block and case 2 shared clear tail
