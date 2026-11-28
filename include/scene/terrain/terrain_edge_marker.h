@@ -27,6 +27,22 @@ struct TerrainMarkerRegion {
     s16 minX, minZ, maxX, maxZ;
     u16 unknown8, tag;
 };
+static inline u32 TerrainMarker_GetCellIndex(union TerrainMarkerPosition *position)
+{
+    s32 x = position->world.x >> 8;
+    s32 z = position->world.z >> 8;
+    if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
+        return 0;
+    return gTerrainMap->rows[z] + x;
+}
+static inline struct SceneCell *TerrainMarker_GetCell(u32 index)
+{
+    u8 *cells = gTerrainMap->cells;
+    if (!cells)
+        return 0;
+    return (struct SceneCell *)(cells + (index * 4 + 12));
+}
+
 struct TerrainMarkerManager *ResourceRegistry_GetResource(u16);
 void TerrainEdgeMarker_Add(union TerrainMarkerPosition *, s32, s32, s32);
 s32 TerrainEdgeMarker_FindTerrainDirection(struct TerrainMarkerRegion *);
