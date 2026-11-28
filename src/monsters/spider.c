@@ -1478,7 +1478,6 @@ u8 SceneActorPlacement_BeginNearbyPlayerContact(struct ChaseActor *a)
     u8 *c = (void *)SceneActorControl_GetState(a);
     struct SceneActorChaseGroup *group = &a->group;
     u8 *transform = (u8 *)&a->base.body;
-    u8 *player;
     u16 *flags;
     struct ContactPosition delta;
     s32 angle;
@@ -1486,14 +1485,13 @@ u8 SceneActorPlacement_BeginNearbyPlayerContact(struct ChaseActor *a)
         return 0;
     if (SceneActorPlacement_BeginContactRoute(a))
         return 1;
-    player = ((u8 **)gPlayers)[0];
-    if (SceneActorChase_Bits32((void *)(player + 0x20), 0x20000))
+    if (SceneActorChase_Bits32((void *)((((u8 **)gPlayers)[0]) + 0x20), 0x20000))
         return 0;
     if (SaveFlags(a, &flags, 128))
         return 0;
     if (a->base.tracking.distance > a->base.tracking.limit)
         return 0;
-    Chase_Delta(&delta, &a->base.body.position, (void *)(player + 0x30));
+    Chase_Delta(&delta, &a->base.body.position, (void *)((((u8 **)gPlayers)[0]) + 0x30));
     angle = Facing(a, &delta);
     if (angle < 0)
         angle = -angle;
