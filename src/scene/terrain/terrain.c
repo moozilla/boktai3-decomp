@@ -917,7 +917,7 @@ u32 Terrain_GetHigherNeighborMask(struct ContactPosition *p)
     sample.z = center.z + 256;
     if ((*cellProps(Terrain_GetCellIndex((struct ContactPosition *)&sample)) & 15u) > height)
         result |= 1;
-    sample.x = center.x + 0;
+    sample.x = center.x;
     sample.y = center.y;
     sample.z = center.z + 256;
     if ((*cellProps(Terrain_GetCellIndex((struct ContactPosition *)&sample)) & 15u) > height)
@@ -929,7 +929,7 @@ u32 Terrain_GetHigherNeighborMask(struct ContactPosition *p)
         result |= 4;
     sample.x = center.x + 256;
     sample.y = center.y;
-    sample.z = center.z + 0;
+    sample.z = center.z;
     if ((*cellProps(Terrain_GetCellIndex((struct ContactPosition *)&sample)) & 15u) > height)
         result |= 8;
     sample.x = center.x + 256;
