@@ -746,10 +746,9 @@ void Octopus_ReturnToRoutePoint(struct ChaseActor *actor)
         HideCollider(actor);
         SceneActorAnimation_SelectProfileEntry(actor, 0x14);
         {
-            u16 *b = &actor->base.basePaletteBank;
-            u32 v = *b + 3;
+            u32 v = actor->base.basePaletteBank + 3;
             u32 kind = actor->base.drawableKind;
-            bank = b;
+            bank = &actor->base.basePaletteBank;
             if (kind == 0)
                 AnimData_SelectPaletteBank((u8 *)actor->base.drawable + 0x2C, v);
             else
@@ -762,8 +761,7 @@ void Octopus_ReturnToRoutePoint(struct ChaseActor *actor)
         SceneActorTerrain_DisableCollision(actor);
         {
             u16 *offset = &actor->base.paletteOffset;
-            u32 value = *bank + *offset;
-            Palette(actor, value);
+            Palette(actor, (*bank + *offset));
         }
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
         SceneActorChase_SetState(actor, 3, 0, 0);
