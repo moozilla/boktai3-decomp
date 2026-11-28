@@ -446,3 +446,5 @@ src/link/session/LinkSession_SetSelectionResponse.c	LinkSession_SetSelectionResp
 src/link/session/LinkSession_WaitForCompletionFlag.c	LinkSession_WaitForCompletionFlag	contrived	natural	1	falls off the end
 src/link/session/LinkSession_EnterCompletedState.c	LinkSession_EnterCompletedState	contrived	natural	1	falls off the end
 src/link/session/LinkSession_RunSession.c	LinkSession_RunSession	contrived	minor	3	q copy of p, bare block and shared return stay: register assignment
+src/link/session/SessionMenu_Destroy.c	SessionMenu_Destroy	natural	natural	0	
+src/link/session/LinkSession_Create.c	LinkSession_Create	contrived	minor	18	goto fail, separate heap pointer and entry cursor, 16-bit bitfield store for the all-ones slots, sessionData script view: register and branch layout
