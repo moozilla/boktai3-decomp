@@ -2441,11 +2441,9 @@ u8 Vorn_SelectHitRecovery(struct ChaseActor *actor)
 {
     struct Vorn *context = actor->base.context;
     u32 blocked;
-    {
-        u16 *flags = &context->flags6D4;
-        s32 mask = ~8;
-        *flags = *flags & mask;
-    }
+    u16 *flags = &context->flags6D4;
+    s32 mask = ~8;
+    *flags = *flags & mask;
     if (!(actor->base.hitAttributes & 0x20000)) {
         if (actor->base.reactionSoundVariant == 0)
             Sound_PlaySong(0x211);
@@ -2457,19 +2455,15 @@ u8 Vorn_SelectHitRecovery(struct ChaseActor *actor)
         blocked = mask & actor->base.motionFlags;
     }
     if (blocked) {
-        {
-            u32 mask = ~0x20;
-            mask &= actor->base.motionFlags;
-            actor->base.motionFlags = mask;
-        }
+        u32 mask = ~0x20;
+        mask &= actor->base.motionFlags;
+        actor->base.motionFlags = mask;
         return 0;
     }
     if (actor->base.hitReactionFlags & 0xC0000) {
         Chase_SetCtl(actor, actor->base.onReaction, 0x12);
         Chase_SetState(actor, 3, 0, 0);
-        {
-            SceneActorChase_ClearWordFlags(&actor->base.statusFlags, 0x1000000);
-        }
+        SceneActorChase_ClearWordFlags(&actor->base.statusFlags, 0x1000000);
         return 1;
     }
     {
