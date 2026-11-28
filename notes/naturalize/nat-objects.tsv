@@ -702,3 +702,4 @@ src/objects/pile_driver/control_and_lifecycle.c	PileDriver_WaitTransitionGate	mi
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_WaitTetherDirectedState	minor	natural	1	
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_WaitRigRelease	contrived	natural	3	
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_WaitRigIdle	minor	natural	1	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_AdvanceTetherReturn	minor	natural	2	

@@ -332,9 +332,8 @@ void PileDriver_WaitTetherReturn(struct PileDriver *input)
     }
 }
 
-void PileDriver_AdvanceTetherReturn(struct PileDriver *input)
+void PileDriver_AdvanceTetherReturn(struct PileDriver *panel)
 {
-    struct PileDriver *panel = (void *)input;
     panel->effectFrame++;
     switch (panel->effectFrame) {
         case 33: {
@@ -359,7 +358,7 @@ void PileDriver_AdvanceTetherReturn(struct PileDriver *input)
             PlayerCue_Kneel(PILE_DRIVER_PLAYER, -1, 0);
             break;
         case 360:
-            PileDriver_CallPendingScript(input, 7);
+            PileDriver_CallPendingScript(panel, 7);
             break;
     }
 }
