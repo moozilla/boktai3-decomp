@@ -423,24 +423,18 @@ static inline u8 Skeleton_ArriveAfterDelay_UpdateDelayedArrival(void *obj)
                                                          group->destination);
         group->destination->pad = 0;
     }
-    {
-        u8 saved = actor->base.body.direction;
-        Skeleton_BeginDelayedTurn_UpdateDelayedArrival(obj, saved, randomSamples);
-    }
+    Skeleton_BeginDelayedTurn_UpdateDelayedArrival(obj, actor->base.body.direction, randomSamples);
     SceneActorTerrain_RequestRetreatRoute(obj);
     actor->base.field2C2 = 0x20;
     return 0;
-reroute: {
+reroute:
     SceneActorChase_CellCenter(cell, &target);
     if (SceneActorChase_TryRoute(obj, group->route, &actor->base.body.position, &target))
-        goto success;
-}
+        return 1;
     callback = &group->fallback;
 invoke:
     Callback_InvokeActor(actor, *callback);
     return 0;
-success:
-    return 1;
 }
 
 void Skeleton_UpdateDelayedArrival(struct ChaseActor *actor)
@@ -461,14 +455,15 @@ void Skeleton_UpdateDelayedArrival(struct ChaseActor *actor)
             SceneActorChase_SetState(actor, 3, 1, 0);
             SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
             SceneActorAttachment_ReplaceResponseSlot(actor, 0, 2, actor->base.category);
-            SceneActorDelay_Prepare((void *)&group->saved, actor->base.onAlternateEntry, 7, 30);
+            SceneActorDelay_Prepare(&group->saved, actor->base.onAlternateEntry, 7, 30);
             Skeleton_SnapDelayedRoute_UpdateDelayedArrival(group->destination, &group->homeRoute);
             if (!SceneActorChase_TryRoute(actor, group->route, &actor->base.body.position,
                                           group->destination)) {
                 SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0);
                 SceneActorChase_SetState(actor, 3, 0, 0);
-            } else
+            } else {
                 group->destination->pad = 1;
+            }
         }
     } else
         actor->base.counter2AC++;
