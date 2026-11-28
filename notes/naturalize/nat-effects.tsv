@@ -306,3 +306,4 @@ src/effects/orbits/orbit_effect/OrbitEffect_UpdateHomingTrail.c	OrbitEffect_Upda
 src/effects/orbits/orbit_effect/OrbitEffect_SpawnOrbitTrail.c	OrbitEffect_SpawnOrbitTrail	contrived	natural	8	
 src/effects/orbits/orbit_effect/OrbitEffect_SpawnHomingTrail.c	OrbitEffect_SpawnHomingTrail	contrived	natural	6	
 src/effects/orbits/orbit_effect/OrbitEffect_RemoveTrailSprites.c	OrbitEffect_RemoveTrailSprites	contrived	natural	3	
+src/effects/orbits/orbit_effect/OrbitEffect_InitTrailSprites.c	OrbitEffect_InitTrailSprites	contrived	minor	10	SpriteDrawable cast of the trail
