@@ -84,11 +84,7 @@ void PairedSceneActor_UpdateHalfPresentation(struct VanargandAttackPair *owner,
                 dst->y = (u16)dst->y + (u16)jitter.y;
                 dst->z = (u16)dst->z + (u16)jitter.z;
             }
-            {
-                s32 *shake;
-                shake = (s32 *)&half->shake;
-                (*shake)--;
-            }
+            half->shake--;
         }
     }
     collider = &half->bodyCollider;
@@ -124,44 +120,22 @@ void PairedSceneActor_UpdateHalfPresentation(struct VanargandAttackPair *owner,
             control->flags |= mask;
         }
     }
-    {
-        u16 *timer;
-        timer = &half->flashTimer;
-        if (*timer) {
-            (*timer)--;
-            if (!*timer) {
-                u16 **palp;
-                void *src;
-                palp = &half->palettes[0];
-                src = *palp;
-                CpuSet(src, half->graphics.palette, 0x04000008);
-            }
-        }
+    if (half->flashTimer) {
+        half->flashTimer--;
+        if (!half->flashTimer)
+            CpuSet(half->palettes[0], half->graphics.palette, 0x04000008);
     }
     if (testFlagsP(flagsp, 0x80) || (half->sprite.flags & 1)) {
         ScaledShadow_Disable(half->shadow);
     } else {
         ScaledShadow_Enable(half->shadow);
     }
-    {
-        u8 *psp;
-        psp = &half->requestedState;
-        if (*psp == 0x16) {
-            u8 *php;
-            php = &half->finished;
-            if (*php) {
-                if (half->mode == 0) {
-                    u32 *am;
-                    u32 cur;
-                    am = &owner->selectedMask;
-                    cur = *am;
-                    *am = cur & ~1;
-                } else {
-                    owner->selectedMask &= ~2;
-                }
-                setReady(half, flagsp);
-            }
-        }
+    if (half->requestedState == 0x16 && half->finished) {
+        if (half->mode == 0)
+            owner->selectedMask &= ~1;
+        else
+            owner->selectedMask &= ~2;
+        setReady(half, flagsp);
     }
     half->state = 0;
 }

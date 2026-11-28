@@ -440,3 +440,4 @@ src/bosses/vanargand/Vanargand_ClearPartContact.c	Vanargand_ClearPartContact	con
 src/bosses/vanargand/VanargandCombat_Deactivate.c	VanargandCombat_Deactivate	unchanged	unchanged	40	mask local and finished pointer stay (expanded state-entry inline); every plain form changes size or allocation
 src/bosses/vanargand/Vanargand_OnPartIdle.c	Vanargand_OnPartIdle	natural	natural	0	
 src/bosses/vanargand/PairedSceneActor_InitializeHalf.c	PairedSceneActor_InitializeHalf	contrived	natural	18	
+src/bosses/vanargand/PairedSceneActor_UpdateHalfPresentation.c	PairedSceneActor_UpdateHalfPresentation	contrived	partial	25	flag helpers (setFlags/testFlagsP) with a cached flags pointer, mask locals, position/jitter pointer blocks and setReady stay: each plain form changes register allocation
