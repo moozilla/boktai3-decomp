@@ -759,3 +759,4 @@ src/ui/pause/menu/sub_08167FC0.c	sub_08167FC0	contrived	natural	2
 src/ui/pause/menu/PauseMenu_IsEquipmentSelectionEnabled.c	PauseMenu_IsEquipmentSelectionEnabled	contrived	natural	3	
 src/ui/pause/menu/Hud_LoadConditionalPaletteRows.c	Hud_LoadConditionalPaletteRows	contrived	natural	2	
 src/ui/pause/menu/PauseMenu_GetSelectedListEntryType.c	PauseMenu_GetSelectedListEntryType	fudged	natural	2	
+src/ui/pause/menu/SelectionPanel_ClearTileColumns.c	SelectionPanel_ClearTileColumns	contrived	natural	1	
