@@ -52,8 +52,6 @@ int PaletteSet_Initialize(struct PaletteSet *p, u16 id)
 {
     u16 offsets[6];
     int i;
-    struct PaletteSetEntry *entry;
-    u16 *overlay;
     p->id = id;
     p->count = 0;
     if (Script_SeekToKeyword(111)) {
@@ -66,15 +64,16 @@ int PaletteSet_Initialize(struct PaletteSet *p, u16 id)
             offsets[i] = 0;
     }
     if (Script_SeekToKeyword(112)) {
-        for (i = 0, overlay = p->palettes[0].overlay, entry = p->palettes; i < 6 && Script_GetPc();
-             overlay += 56, entry++, i++) {
+        for (i = 0; i < 6 && Script_GetPc(); i++) {
+            struct PaletteSetEntry *entry = &p->palettes[i];
+
             entry->id = Script_GetValue();
             entry->slot = PaletteSet_GetSlotForId(entry->id) + offsets[i];
             entry->source[0] = gPaletteBankData + (entry->slot << 5);
             entry->source[1] = (u8 *)entry->source[0] + 32;
             entry->source[2] = (u8 *)entry->source[1] + 32;
             entry->slot = PaletteSet_GetSlotForId(entry->id);
-            Palette_BlendBank(overlay, entry->source[2], 0, 14, 6);
+            Palette_BlendBank(entry->overlay, entry->source[2], 0, 14, 6);
             p->count++;
         }
     }

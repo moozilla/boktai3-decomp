@@ -370,3 +370,5 @@ src/effects/palette/color_fade_controller.c	ColorFade_FromScript	minor	natural	1
 src/effects/palette/palette_set.c	PaletteSet_BlendSourceColors	natural	natural	0	
 src/effects/palette/palette_set.c	PaletteSet_BlendOverlayColors	natural	natural	0	
 src/effects/palette/palette_set.c	PaletteSet_Update	contrived	natural	1	
+src/effects/palette/palette_set.c	PaletteSet_Destroy	natural	natural	0	
+src/effects/palette/palette_set.c	PaletteSet_Initialize	contrived	natural	1	
