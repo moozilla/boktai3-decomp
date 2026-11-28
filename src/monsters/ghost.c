@@ -2602,9 +2602,8 @@ s32 Ghost_Init(void *object)
     if (Ghost_ReadRoute(a, route)) {
         {
             struct ContactPosition *dest = &a->base.body.position;
-            struct SceneActorRegistryRoute *link = route;
-            dest->x = MonsterInit_RoutePointXRaw(link);
-            dest->z = MonsterInit_RoutePointZRaw(link);
+            dest->x = MonsterInit_RoutePointXRaw(route);
+            dest->z = MonsterInit_RoutePointZRaw(route);
             dest->y = MonsterInit_TerrainHeight(MonsterInit_CellIndex(dest), dest);
         }
         MonsterInit_DrawablePosition(a);
