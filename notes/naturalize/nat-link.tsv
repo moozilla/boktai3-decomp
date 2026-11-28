@@ -493,3 +493,4 @@ src/link/wireless/character_table.c	WirelessText_GetCharacterCode	natural	natura
 src/link/wireless/character_table.c	WirelessText_FindCharacterIndex	contrived	natural	3	
 src/link/wireless/character_table.c	WirelessText_DecodeString	natural	natural	0	
 src/link/wireless/character_table.c	WirelessText_EncodeString	contrived	natural	2	
+src/link/wireless/character_table.c	WirelessText_InitCharacterTableFromScript	contrived	contrived	8	entry pointer arithmetic, progress struct, capacity local and guarded do loop stay: loop shape

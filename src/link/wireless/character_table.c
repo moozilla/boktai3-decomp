@@ -90,8 +90,7 @@ void WirelessText_InitCharacterTableFromScript(void)
         }
         entry = (u16 *)((progress.characterCount * sizeof(*table)) + (u32)table);
         do {
-            int sign = first << 24;
-            if (sign >= 0) {
+            if ((s8)first >= 0) {
                 *entry = *text;
                 text++;
             } else {
