@@ -428,3 +428,4 @@ src/bosses/vanargand/Vanargand_InitTransientEffect.c	Vanargand_InitTransientEffe
 src/bosses/vanargand/Vanargand_CreateTransientEffect.c	Vanargand_CreateTransientEffect	natural	natural	0	
 src/bosses/vanargand/sub_081AF738.c	sub_081AF738	natural	natural	0	
 src/bosses/vanargand/Vanargand_EmitPartTrail.c	Vanargand_EmitPartTrail	contrived	natural	1	
+src/bosses/vanargand/sub_081AFABC.c	sub_081AFABC	natural	natural	0	
