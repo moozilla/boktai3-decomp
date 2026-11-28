@@ -1,5 +1,3 @@
-#define PlayerAction_SetResponseValue Player_SetResistance
-#define gActionRecords                gUnk_08E6092C
 #include "global.h"
 #include "player/player.h"
 struct PlayerActionRecord {
@@ -60,7 +58,7 @@ void PlayerAction_RefreshModifiers(struct Player *p)
     if (p->actionMode != 6)
         ActionRecord_CopyFromEntry(p->statModifierContext.actionEntry, &record);
     else
-        record = gActionRecords[47];
+        record = gUnk_08E6092C[47];
     Player_BuildActionModifiers(p, &p->statModifierContext, &record);
     PlayerAction_RefreshFlagState(p, p->actionFlagState, -1);
 }

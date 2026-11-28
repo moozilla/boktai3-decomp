@@ -764,3 +764,4 @@ src/player/stats/Player_SubtractEnergy.c	Player_SubtractEnergy	contrived	natural
 src/player/stats/Player_SetResistance.c	Player_SetResistance	contrived	natural	1	-
 src/player/stats/Player_AddResistance.c	Player_AddResistance	contrived	natural	1	-
 src/player/stats/Player_SubtractResistance.c	Player_SubtractResistance	contrived	natural	1	-
+src/player/stats/PlayerAction_RefreshModifiers.c	PlayerAction_RefreshModifiers	minor	natural	1	-
