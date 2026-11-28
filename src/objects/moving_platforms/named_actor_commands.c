@@ -191,14 +191,12 @@ void MovingPlatform_ReleaseFromScript(void)
 {
     struct NamedObjectManager *manager = gNamedActorManager;
     struct NamedObject *actor = MovingPlatform_GetFollowTarget();
+
     manager->followName = 0;
-    {
-        struct Player *player = gPlayers[0];
-        player->followTarget = &player->movementContactFlags;
-        Player_ClearAttachmentFlags(player, 1);
-    }
+    gPlayers[0]->followTarget = &gPlayers[0]->movementContactFlags;
+    Player_ClearAttachmentFlags(gPlayers[0], 1);
     MovingPlatform_DisableFlags(8, actor);
-    gPlayers[0]->shadow[1] &= 0xFE;
+    gPlayers[0]->shadow[1] &= ~1;
 }
 
 /* Script: for actor -n, a positive -h goes to +0xD8 and a positive -l to
