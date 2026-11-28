@@ -187,7 +187,7 @@ s32 SceneActorMotion_Update(struct ChaseActor *object)
             MonsterInit_SetStatusFlags(actor, 0x10000);
         if (!SceneActorMotion_Elapsed(actor)) {
             u32 mask = 0x10000;
-            if (SceneActorMotion_TestStatus(&actor->base.statusFlags, mask)) {
+            if (actor->base.statusFlags & mask) {
                 RepeatedEffect_RequestNearby((void *)position);
                 SceneActorChase_ClearWordFlags(&actor->base.statusFlags, 0x10000);
             }
