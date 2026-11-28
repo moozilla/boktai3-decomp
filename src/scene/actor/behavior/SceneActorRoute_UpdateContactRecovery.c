@@ -80,13 +80,11 @@ void SceneActorRoute_UpdateContactRecovery(struct ChaseActor *actor)
         }
     }
     if (((s32)actor->base.counter2AC) > 60) {
-        struct ContactPosition **destination;
         SceneActorTerrain_EnterState(actor, 0, 0, 7);
         SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
-        destination = &group->destination;
-        (*destination)->pad = 1;
-        if (!TryRoute(actor, group->route, &actor->base.body.position, *destination, motionFlags,
-                      0x200)) {
+        group->destination->pad = 1;
+        if (!TryRoute(actor, group->route, &actor->base.body.position, group->destination,
+                      motionFlags, 0x200)) {
             Callback_InvokeActor(actor, group->fallback);
             return;
         }
