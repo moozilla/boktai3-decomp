@@ -9918,6 +9918,40 @@ src/ui/dialogue/scrolling_dialogue/scrolling_dialogue.c	ScrollingDialogue_SetStr
 src/ui/dialogue/scrolling_dialogue/scrolling_dialogue.c	ScrollingDialogue_SetStringReferenceFromScript	natural			a2a35020634d	98f22bff27
 src/ui/dialogue/scrolling_dialogue/scrolling_dialogue.c	ScrollingDialogue_Show	natural			5ee567b4eec5	98f22bff27
 src/ui/dialogue/scrolling_dialogue/scrolling_dialogue.c	ScrollingDialogue_UpdatePlayback	minor	control-flow,magic-numbers	`while (1) { if (*cursor == '<') { ... continue; } break; }` and the unconditional tail `if (!dialogue->scrolling) ScrollingDialogue_UpdatePlayback(dialogue);` recursion read oddly, with bare masks like `(dialogue->ticks & 15) == 8`.	174ebddc3af4	98f22bff27
+src/ui/dialogue/text_interpreter/TextState_AdvanceCursor.c	TextState_AdvanceCursor	natural			ee02d9b6a8f8	98f22bff27
+src/ui/dialogue/text_interpreter/TextState_AdvanceLine.c	TextState_AdvanceLine	natural			0f200dd9abaa	98f22bff27
+src/ui/dialogue/text_interpreter/TextState_ClearSelectedChoices.c	TextState_ClearSelectedChoices	minor	cast-noise	Takes `void *playback` and immediately assigns it to `struct MessagePlaybackState *state` instead of typing the parameter.	4466b97f153a	98f22bff27
+src/ui/dialogue/text_interpreter/TextState_DrawNarrowGlyph.c	TextState_DrawNarrowGlyph	natural			7ea466bc2496	98f22bff27
+src/ui/dialogue/text_interpreter/TextState_DrawWideGlyph.c	TextState_DrawWideGlyph	natural			5a129b5b5dbd	98f22bff27
+src/ui/dialogue/text_interpreter/TextState_GetActiveStream.c	TextState_GetActiveStream	natural			ee1d3b07689c	98f22bff27
+src/ui/dialogue/text_interpreter/TextState_GetNumberWidth.c	TextState_GetNumberWidth	minor	decl-order	`int width = (u32)value >> 31; int magnitude = value; if (value < 0) magnitude = -value; value = magnitude;` is a roundabout abs and sign count.	dd96a05415aa	98f22bff27
+src/ui/dialogue/text_interpreter/TextState_GetPairSpeakerLabel.c	TextState_GetPairSpeakerLabel	minor	control-flow,magic-numbers	`case 1: case 6: return 32; default: return 32;` duplicates the default branch (harsher of minor/contrived).	33ea08e48ed6	98f22bff27
+src/ui/dialogue/text_interpreter/TextState_GetPlayerSpeakerLabel.c	TextState_GetPlayerSpeakerLabel	contrived	control-flow,magic-numbers	`case 0: return 0; case 1: return 0; ... default: return 0;` is a switch whose arms nearly all return the same value, with bare `GameState_TestWorldFlags(128)` and `return 28`.	b6abb09aa121	98f22bff27
+src/ui/dialogue/text_interpreter/TextState_Init.c	TextState_Init	minor	naming	`p->padC = p->mode;` and `p->pad14 = 1;` store into padding-named fields.	33fac764e083	98f22bff27
+src/ui/dialogue/text_interpreter/TextState_MeasureStringLine.c	TextState_MeasureStringLine	contrived	cast-noise,control-flow,decl-order	`c = *text; c <<= 24; if ((s32)c >= 0) { c >>= 24;` shifts to test the high bit instead of a plain `& 0x80` check, plus `Text_FindChar(end, '>')` results discarded.	4f5312f75d9e	98f22bff27
+src/ui/dialogue/text_interpreter/TextState_MeasureTextColumns.c	TextState_MeasureTextColumns	contrived	cast-noise,control-flow	`c <<= 24; if ((s32)c >= 0) { c >>= 24;` shift-and-sign-test idiom instead of a plain high-bit check.	573f6e53b845	98f22bff27
+src/ui/dialogue/text_interpreter/TextState_ParseTagValue.c	TextState_ParseTagValue	contrived	cast-noise,naming	Declares a local `struct Tag { u8 pad[0x30]; int hasValue, length; u8 text[64]; }` overlay instead of using the real playback struct (callers pass a MessagePlaybackState).	8b23051a6fa9	98f22bff27
+src/ui/dialogue/text_interpreter/TextState_PlayGlyphSound.c	TextState_PlayGlyphSound	contrived	control-flow	`goto clear;` jumps into the body of `if (state->toggle) { clear: state->toggle = 0; }`.	23b2bace6ab3	98f22bff27
+src/ui/dialogue/text_interpreter/TextState_PopStream.c	TextState_PopStream	natural			09d36d1dfdf7	98f22bff27
+src/ui/dialogue/text_interpreter/TextState_ProcessTag.c	TextState_ProcessTag	contrived	cast-noise,pointer-temp,value-reuse,control-flow,magic-numbers	`result = (int)name; if (!Text_ComparePrefix((const u8 *)result, ...` and `result = 0;` reuse a scratch int, and `{ s8 *selection = &state->speaker; *selection = speaker; }` is a pointer temp for one store, in a 40-arm prefix chain with bare speaker numbers.	44d39d0bfe34	98f22bff27
+src/ui/dialogue/text_interpreter/TextState_PushStream.c	TextState_PushStream	natural			942697eb95a9	98f22bff27
+src/ui/dialogue/text_interpreter/TextState_RenderNextGlyph.c	TextState_RenderNextGlyph	contrived	cast-noise,control-flow	`c = *text; c <<= 24; if ((s32)c >= 0) { c >>= 24;` shift trick to test the high bit, with `u32 code = (u16)Text_DecodeGlyphEscape(text)`.	e91201249520	98f22bff27
+src/ui/dialogue/text_interpreter/TextState_Reset.c	TextState_Reset	minor	cast-noise	`void *playback` immediately assigned to `struct MessagePlaybackState *state`.	6116d4bea856	98f22bff27
+src/ui/dialogue/text_interpreter/TextState_ResetPlaybackMode.c	TextState_ResetPlaybackMode	minor	decl-order	`{ s32 mode = (s16)gGameState->unk12; state->mode = mode; }` bare block with a temp for one store.	029769e85695	98f22bff27
+src/ui/dialogue/text_interpreter/TextState_RunSelectedProcedures.c	TextState_RunSelectedProcedures	minor	cast-noise	`void *playback` immediately assigned to a typed `state` pointer.	84f3ad44398a	98f22bff27
+src/ui/dialogue/text_interpreter/TextState_SetBounds.c	TextState_SetBounds	minor	cast-noise	`void *playback` assigned to `struct MessagePlaybackState *state`, and bounds taken as `u32`.	738656c643a2	98f22bff27
+src/ui/dialogue/text_interpreter/TextState_SetChoiceProcedures.c	TextState_SetChoiceProcedures	natural			680e77ebdce1	98f22bff27
+src/ui/dialogue/text_interpreter/TextState_SetNumber.c	TextState_SetNumber	minor	cast-noise	`void *playback` assigned to a typed pointer, and a `u32` return with no return.	fa4d275f86a1	98f22bff27
+src/ui/dialogue/text_interpreter/TextState_SetString.c	TextState_SetString	minor	cast-noise	`void *playback` assigned to a typed pointer and `state->strings[index] = (const u8 *)string;` casts a u32 parameter.	0eff51f210e6	98f22bff27
+src/ui/dialogue/text_interpreter/TextState_StepPlayback.c	TextState_StepPlayback	minor	control-flow	Cases 1 to 4 repeat the same block with `state->streams[0]` through `[3]` rather than indexing by style.	78b8f554d855	98f22bff27
+src/ui/dialogue/text_interpreter/TextWindow_ClearSingleton.c	TextWindow_ClearSingleton	natural			bfda82767374	98f22bff27
+src/ui/dialogue/text_interpreter/Text_ComparePrefix.c	Text_ComparePrefix	natural			ec37c2525b67	98f22bff27
+src/ui/dialogue/text_interpreter/Text_CopyStringPair.c	Text_CopyStringPair	minor	value-reuse	Ends with `*dst = c;` storing the loop variable known to be 0 instead of the constant.	443873417b97	98f22bff27
+src/ui/dialogue/text_interpreter/Text_DecodeGlyphEscape.c	Text_DecodeGlyphEscape	natural			c0577ba7b8f4	98f22bff27
+src/ui/dialogue/text_interpreter/Text_ExtractDecimalDigit.c	Text_ExtractDecimalDigit	natural			8a0f2da7316e	98f22bff27
+src/ui/dialogue/text_interpreter/Text_FindChar.c	Text_FindChar	natural			ac0745d98aba	98f22bff27
+src/ui/dialogue/text_interpreter/Text_FormatDecimal.c	Text_FormatDecimal	minor	control-flow	Unrolled digit blocks end with `digit = 0; while (value > 0) { digit++; value--; }` counting down by one instead of using the extractor.	2fe89f969dc7	98f22bff27
+src/ui/dialogue/text_interpreter/Text_ParseDecimal.c	Text_ParseDecimal	natural			6af0339a3b1a	98f22bff27
 src/ui/dialogue/text_sequence.c	TextSequence_CreateFromScript	minor	cast-noise	`TextSequence_InitializeFromScript(p, (u32)a)` and `(void (*)(void *))TextSequence_Update` casts.	2bb6760f9ac0	98f22bff27
 src/ui/dialogue/text_sequence.c	TextSequence_InitializeFromScript	natural			700003c01803	98f22bff27
 src/ui/dialogue/text_sequence.c	TextSequence_OnDestroy	natural			f8c7df2edd97	98f22bff27
@@ -9928,6 +9962,152 @@ src/ui/dialogue/text_sequence.c	TextSequence_UpdateFadeIn	minor	decl-order	`s32 
 src/ui/dialogue/text_sequence.c	TextSequence_UpdateFadeOut	natural			31444424423b	98f22bff27
 src/ui/dialogue/text_sequence.c	TextSequence_UpdateHiddenWait	natural			fbd8444ab241	98f22bff27
 src/ui/dialogue/text_sequence.c	TextSequence_UpdateHold	natural			806acf7caff9	98f22bff27
+src/ui/dialogue/text_window/DialogueTransition_Init.c	DialogueTransition_Init	natural			7c89911b53c6	98f22bff27
+src/ui/dialogue/text_window/TextWindowManager_AllocateWindowId.c	TextWindowManager_AllocateWindowId	natural			e9680dfb9077	98f22bff27
+src/ui/dialogue/text_window/TextWindowManager_Create.c	TextWindowManager_Create	minor	cast-noise	`struct WindowManager *manager = (void *)gWindowManager;` and casts of the callbacks to `void (*)(void *)`.	541122ec3313	98f22bff27
+src/ui/dialogue/text_window/TextWindowManager_DestroyAllWindows.c	TextWindowManager_DestroyAllWindows	minor	cast-noise	`struct WindowManager *manager = (void *)gWindowManager;` casts a global that should already have the type.	6a94490345a6	98f22bff27
+src/ui/dialogue/text_window/TextWindowManager_FindWindow.c	TextWindowManager_FindWindow	natural			f0ea141262c1	98f22bff27
+src/ui/dialogue/text_window/TextWindowManager_Init.c	TextWindowManager_Init	minor	cast-noise	`gWindowManager = (void *)manager;` casts to void pointer on assignment.	b2c2e84188ba	98f22bff27
+src/ui/dialogue/text_window/TextWindowManager_OnDestroy.c	TextWindowManager_OnDestroy	minor	cast-noise	Redundant prototype style aside, `gWindowManager = 0;` is fine but the file's global is accessed through `(void *)` casts elsewhere; weakly odd (harsher of natural/minor).	ad78b8ad0285	98f22bff27
+src/ui/dialogue/text_window/TextWindowManager_OnUpdate.c	TextWindowManager_OnUpdate	minor	pointer-temp	`struct TextState *text = &window->text;` is a pointer to one embedded field used for two calls, with a blank line separating decls.	0f115afd3d86	98f22bff27
+src/ui/dialogue/text_window/TextWindow_Clear.c	TextWindow_Clear	natural			d8841e8fa081	98f22bff27
+src/ui/dialogue/text_window/TextWindow_Create.c	TextWindow_Create	natural			602b8706b5c7	98f22bff27
+src/ui/dialogue/text_window/TextWindow_Destroy.c	TextWindow_Destroy	contrived	pointer-temp,cast-noise,control-flow	`link = (struct TextWindow **)window->next; nextSlot = &window->next; ... link = &((struct TextWindow *)link)->previous;` juggles slot pointers and a reused `link` instead of a plain doubly-linked unlink.	d7abcf4eb7c0	98f22bff27
+src/ui/dialogue/text_window/TextWindow_Find.c	TextWindow_Find	minor	cast-noise	`struct WindowManager *manager = (void *)gWindowManager;` casts the global.	8a00e2e3c039	98f22bff27
+src/ui/dialogue/text_window/TextWindow_GetBounds.c	TextWindow_GetBounds	natural			1057fbf64e5f	98f22bff27
+src/ui/dialogue/text_window/TextWindow_GetNumberWidth.c	TextWindow_GetNumberWidth	natural			fc52453d9707	98f22bff27
+src/ui/dialogue/text_window/TextWindow_GetStringWidth.c	TextWindow_GetStringWidth	natural			5b443fe7f21e	98f22bff27
+src/ui/dialogue/text_window/TextWindow_OnIdle.c	TextWindow_OnIdle	minor	pointer-temp	`struct TextState *t = &w->text; t->fresh = 0;` uses a pointer temp for a single store.	ff6f0a64be50	98f22bff27
+src/ui/dialogue/text_window/TextWindow_OnPlayback.c	TextWindow_OnPlayback	natural			bbcb1eaeb2e3	98f22bff27
+src/ui/dialogue/text_window/TextWindow_OnPlaybackComplete.c	TextWindow_OnPlaybackComplete	natural			429bfb071209	98f22bff27
+src/ui/dialogue/text_window/TextWindow_Refresh.c	TextWindow_Refresh	natural			8d0e949f5dc3	98f22bff27
+src/ui/dialogue/text_window/TextWindow_ResolveString.c	TextWindow_ResolveString	natural			4017ca345a84	98f22bff27
+src/ui/dialogue/text_window/TextWindow_SetBounds.c	TextWindow_SetBounds	minor	pointer-temp	`struct TextState *text = &window->text;` declared inside the block for a single call.	1c715f4ad567	98f22bff27
+src/ui/dialogue/text_window/TextWindow_SetNumber.c	TextWindow_SetNumber	natural			0af5d9d230cf	98f22bff27
+src/ui/dialogue/text_window/TextWindow_SetPlaybackRate.c	TextWindow_SetPlaybackRate	natural			80925cf9365e	98f22bff27
+src/ui/dialogue/text_window/TextWindow_SetScript.c	TextWindow_SetScript	natural			fdee805eff0d	98f22bff27
+src/ui/dialogue/text_window/TextWindow_SetString.c	TextWindow_SetString	natural			3841d028f0d7	98f22bff27
+src/ui/dialogue/text_window/TextWindow_SetText.c	TextWindow_SetText	natural			40fd46bf15cf	98f22bff27
+src/ui/dialogue/text_window/TextWindow_StartPlayback.c	TextWindow_StartPlayback	natural			8f464c8dd99f	98f22bff27
+src/ui/dialogue/text_window/TextWindow_StopPlayback.c	TextWindow_StopPlayback	natural			643dce491548	98f22bff27
+src/ui/dialogue/text_window/sub_080338A8.c	sub_080338A8	natural			7911d5c0f2de	98f22bff27
+src/ui/game_over/game_over.c	GameOver_Create	natural			2d457c2882be	98f22bff27
+src/ui/game_over/game_over.c	GameOver_FinishDelay	natural			74b7b6c4066b	98f22bff27
+src/ui/game_over/game_over.c	GameOver_InitExpansion	natural			e0f49c394c8f	98f22bff27
+src/ui/game_over/game_over.c	GameOver_InitOverlay	natural			40f0ea7ca95d	98f22bff27
+src/ui/game_over/game_over.c	GameOver_InitSprites	natural			f9073699fec8	98f22bff27
+src/ui/game_over/game_over.c	GameOver_Initialize	minor	cast-noise	`gGameOver = (void *)panel;` casts to void pointer on assignment.	dd7e634dee64	98f22bff27
+src/ui/game_over/game_over.c	GameOver_OnDestroy	natural			22c4199af9ed	98f22bff27
+src/ui/game_over/game_over.c	GameOver_OnUpdate	natural			fc5a4a1aa8b8	98f22bff27
+src/ui/game_over/game_over.c	GameOver_ShowGraphics	natural			acf3cc0fd50a	98f22bff27
+src/ui/game_over/game_over.c	GameOver_StartFromScript	natural			6864d5054fb7	98f22bff27
+src/ui/game_over/game_over.c	GameOver_StopPresentation	minor	odd-helper	`SceneActorChase_AndWordFlags(&gEngineFlags, ~0x400);` uses a helper from an unrelated scene object to clear an engine flag.	d2cd224feb02	98f22bff27
+src/ui/game_over/game_over.c	GameOver_TryBeginClose	natural			4a21ff9bc8c0	98f22bff27
+src/ui/game_over/game_over.c	GameOver_UpdateCostPrompt	natural			4c5b7ff9053d	98f22bff27
+src/ui/game_over/game_over.c	GameOver_UpdateCostSelection	natural			4881de864326	98f22bff27
+src/ui/game_over/game_over.c	GameOver_UpdateExit	minor	odd-helper	`SceneActorChase_AndWordFlags(&gEngineFlags, ~0x400);` uses an unrelated scene helper to clear an engine flag.	b61ee6097209	98f22bff27
+src/ui/game_over/game_over.c	GameOver_UpdateExitDelay	natural			633fc1a5c601	98f22bff27
+src/ui/game_over/game_over.c	GameOver_UpdateExpansion	natural			0082adaa4789	98f22bff27
+src/ui/game_over/game_over.c	GameOver_UpdateLetterAnimation	natural			f51ea13bc236	98f22bff27
+src/ui/game_over/game_over.c	GameOver_UpdateLetterExpand	natural			1c22684d5bba	98f22bff27
+src/ui/game_over/game_over.c	GameOver_UpdateLetterHold	natural			aac76295dc14	98f22bff27
+src/ui/game_over/game_over.c	GameOver_UpdateLetterRebound	natural			48c0189ed551	98f22bff27
+src/ui/game_over/game_over.c	GameOver_UpdateLetterSettle	natural			cb38a23b92ee	98f22bff27
+src/ui/game_over/game_over.c	GameOver_UpdateLetterTransforms	minor	odd-helper	`spread = AddScaledLetterSpacing(spread - 16, panel);` uses a tiny inline helper that just adds `extentX >> 2`.	7c0a2a67a6c6	98f22bff27
+src/ui/game_over/game_over.c	GameOver_UpdateOpening	natural			d360eca9b655	98f22bff27
+src/ui/game_over/particle_pool.c	CollisionVolume_InitCollider	natural			1d086866af9a	98f22bff27
+src/ui/game_over/particle_pool.c	Palette_UpdateHighlightPulse	natural			80a65f611210	98f22bff27
+src/ui/game_over/particle_pool.c	ParticlePool_Create	natural			07fef4f157c2	98f22bff27
+src/ui/game_over/particle_pool.c	ParticlePool_Destroy	natural			f6f7c81f27b0	98f22bff27
+src/ui/game_over/particle_pool.c	ParticlePool_EmitTriple	minor	pointer-temp	`struct ParticlePool *self = pool;` copies the parameter to an identical local for no reason.	fcb46ba5526c	98f22bff27
+src/ui/game_over/particle_pool.c	ParticlePool_Init	natural			c377463ea96a	98f22bff27
+src/ui/game_over/particle_pool.c	ParticlePool_InitParticles	contrived	parked-constant,value-reuse,decl-order,cast-noise	`zero = 0; ... CpuFill32(zero, ...); tail->control.animationPhase = zero;` parks a zero local and reuses it, with `table = (const u16 *)RANDOM_TABLE_ADDR;` assigned twice per iteration and a hand-advanced `tail` cast pointer.	23daade4f8e8	98f22bff27
+src/ui/game_over/particle_pool.c	ParticlePool_OnDestroy	natural			ce01e2f810e7	98f22bff27
+src/ui/game_over/particle_pool.c	ParticlePool_OnUpdate	natural			380f4a1c0529	98f22bff27
+src/ui/game_over/particle_pool.c	ParticlePool_SpawnJitteredParticle	contrived	union-or-alias,decl-order,cast-noise	`randomSource.halves[0] = (u16)RANDOM_TABLE_ADDR; randomSource.halves[1] = RANDOM_TABLE_ADDR >> 16;` builds the table pointer through a union inside nested bare blocks with `u32 *randomIndex` and `range` temps.	af899c73af7a	98f22bff27
+src/ui/game_over/particle_pool.c	ParticlePool_UpdateLinearParticle	natural			e1bce2087b58	98f22bff27
+src/ui/game_over/particle_pool.c	SpiralParticles_UpdateParticle	natural			dd1bb24da958	98f22bff27
+src/ui/game_over/particle_pool.c	SpriteParticles_UpdateEntries	natural			0179cedbf080	98f22bff27
+src/ui/hud/countdown_controller.c	Countdown_CreateFromScript	natural			973d4656cb83	98f22bff27
+src/ui/hud/countdown_controller.c	Countdown_Destroy	natural			896c28e8b4eb	98f22bff27
+src/ui/hud/countdown_controller.c	Countdown_InitializeFromScript	natural			c058cf4a016b	98f22bff27
+src/ui/hud/countdown_controller.c	Countdown_Tick	minor	pointer-temp	`s32 *remaining = &gGameState->unk618;` is a pointer local to one field while the same field is also read directly as `gGameState->unk618`.	d9ef14231b1a	98f22bff27
+src/ui/hud/countdown_timer.c	CountdownTimer_AddFromScript	natural			0ddb11fa1034	98f22bff27
+src/ui/hud/countdown_timer.c	CountdownTimer_CreateFromScript	natural			6d8a6daccbd6	98f22bff27
+src/ui/hud/countdown_timer.c	CountdownTimer_Destroy	natural			6183af1214e9	98f22bff27
+src/ui/hud/countdown_timer.c	CountdownTimer_GetRemaining	natural			1b794b9ebafc	98f22bff27
+src/ui/hud/countdown_timer.c	CountdownTimer_InitFromScript	natural			f074209a0411	98f22bff27
+src/ui/hud/countdown_timer.c	CountdownTimer_Stop	natural			9644ef2bfc5d	98f22bff27
+src/ui/hud/countdown_timer.c	CountdownTimer_StopFromScript	natural			ca93312d8e34	98f22bff27
+src/ui/hud/countdown_timer.c	CountdownTimer_Update	natural			1e3daef8f19f	98f22bff27
+src/ui/hud/damage_numbers/DamageNumberDisplay_ResetInstance.c	DamageNumberDisplay_ResetInstance	natural			8ad9bd784cef	98f22bff27
+src/ui/hud/damage_numbers/TransientSpriteEffects_ResetInstance.c	TransientSpriteEffects_ResetInstance	natural			c730b22794ac	98f22bff27
+src/ui/hud/damage_numbers/damage_number_display.c	DamageNumberDisplay_ClearActiveBit	natural			d90050d686f5	98f22bff27
+src/ui/hud/damage_numbers/damage_number_display.c	DamageNumberDisplay_Create	natural			f48cd54d373d	98f22bff27
+src/ui/hud/damage_numbers/damage_number_display.c	DamageNumberDisplay_Destroy	natural			b05b93ba69ef	98f22bff27
+src/ui/hud/damage_numbers/damage_number_display.c	DamageNumberDisplay_FindAvailableGroup	natural			997532427229	98f22bff27
+src/ui/hud/damage_numbers/damage_number_display.c	DamageNumberDisplay_FindSource	natural			60643013efac	98f22bff27
+src/ui/hud/damage_numbers/damage_number_display.c	DamageNumberDisplay_GetActiveBit	natural			f0f3370bbfb4	98f22bff27
+src/ui/hud/damage_numbers/damage_number_display.c	DamageNumberDisplay_Initialize	natural			35c68eb5f051	98f22bff27
+src/ui/hud/damage_numbers/damage_number_display.c	DamageNumberDisplay_RemoveGroup	natural			7eae82100dd8	98f22bff27
+src/ui/hud/damage_numbers/damage_number_display.c	DamageNumberDisplay_RenderDigits	minor	control-flow	`if (amount > 9999) { do { amount -= 10000; } while (amount > 9999); }` is a guarded do-while where a plain while or modulo would do.	0a01f56dcc66	98f22bff27
+src/ui/hud/damage_numbers/damage_number_display.c	DamageNumberDisplay_SetActiveBit	natural			e7f90b510c7b	98f22bff27
+src/ui/hud/damage_numbers/damage_number_display.c	DamageNumberDisplay_SetGroup	minor	magic-numbers	`!kind ? 32 : 42` and `!kind ? 52 : 62` bare glyph bases.	0d75b6f76bfa	98f22bff27
+src/ui/hud/damage_numbers/damage_number_display.c	DamageNumberDisplay_Show	minor	cast-noise	`key = ((u32)source << 16) | source->id;` and `return (s32)DamageNumberDisplay_SetGroup(...)` cast pointers to integers.	e00fdbd64bbc	98f22bff27
+src/ui/hud/damage_numbers/damage_number_display.c	DamageNumberDisplay_Update	minor	cast-noise	`sub_08249244(display, group, i, (void *)gUnk_086059D4[group->phase]);` casts a function pointer to void *.	a6e36f105a70	98f22bff27
+src/ui/hud/damage_numbers/damage_number_display.c	DamageNumberDisplay_UpdateBouncing	natural			7fa52709a58c	98f22bff27
+src/ui/hud/damage_numbers/damage_number_display.c	DamageNumberDisplay_UpdateLeaving	contrived	pointer-temp,control-flow,decl-order	`if (index < count) { struct ContactPosition *projected = &screen; const u32 *centers; const s16 *sine; ... do { ... } while (index < count); }` hoists pointer temps and a guarded do-while instead of a for loop.	0a5781a511dd	98f22bff27
+src/ui/hud/damage_numbers/damage_number_display.c	DamageNumberGroup_AdvancePhase	natural			9306e07882de	98f22bff27
+src/ui/hud/display/FieldHud_RefreshModeEight.c	FieldHud_RefreshModeEight	natural			4cc473a7df11	98f22bff27
+src/ui/hud/display/Hud_BeginModeSixCue.c	Hud_BeginModeSixCue	minor	cast-noise	`struct SceneHudState *hud = (struct SceneHudState *)gFieldHud;` casts the global to its struct type.	9dbf619f3c6e	98f22bff27
+src/ui/hud/display/Hud_BeginSavedBlend.c	Hud_BeginSavedBlend	natural			c1ab6730755d	98f22bff27
+src/ui/hud/display/Hud_ClearTimer.c	Hud_ClearTimer	minor	cast-noise	`struct SceneHudState *hud = (struct SceneHudState *)gFieldHud;` casts the global to its struct type.	ae9a13cd2c97	98f22bff27
+src/ui/hud/display/Hud_CloseMessageFromScript.c	Hud_CloseMessageFromScript	minor	cast-noise	`((struct SceneHudState *)gFieldHud)->messageDisplayTimer = 0;` casts the global at the use site.	13989c298420	98f22bff27
+src/ui/hud/field_hud.c	Background_GetWrappedTileEntry	natural			32b521a55165	98f22bff27
+src/ui/hud/field_hud.c	FieldHud_InitializeGauge	minor	cast-noise	`(const u16 *)((u8 *)ScriptProc_Start(0x92B3, 0x6458) + 0x14)` raw offset cast into a palette pointer.	c62947f4991c	98f22bff27
+src/ui/hud/field_hud.c	FieldHud_InitializeNumber	minor	cast-noise	`CpuSet((u8 *)ScriptProc_Start(0x92B3, 0x6458) + 0x1B4, widgets->numberResource, 8);` uses a raw byte offset into a returned pointer.	7d5ecd3b1540	98f22bff27
+src/ui/hud/field_hud.c	FieldHud_InitializeWidgets	natural			56c3e37b8731	98f22bff27
+src/ui/hud/field_hud.c	FieldHud_OnUnusedCleanup	natural			1306b4e5b925	98f22bff27
+src/ui/hud/field_hud.c	FieldHud_OnUnusedUpdate	natural			88ab929e9015	98f22bff27
+src/ui/hud/field_hud.c	FieldHud_RefreshGaugeIndex	natural			b43dde2d0dd4	98f22bff27
+src/ui/hud/field_hud.c	FieldHud_UpdateGaugePalette	natural			67ade2b6498c	98f22bff27
+src/ui/hud/field_hud.c	FieldHud_UpdateNumberDisplay	natural			e3ab2bc35839	98f22bff27
+src/ui/hud/field_hud.c	FieldHud_UpdateTimeDigits	natural			fe8a9190053a	98f22bff27
+src/ui/hud/field_hud.c	FieldHud_UpdateWidgets	natural			3054cf5e348b	98f22bff27
+src/ui/hud/field_hud.c	MeterDisplay_InitializeWidgets	contrived	parked-constant,value-reuse,control-flow,pointer-temp,cast-noise	`zero = 0;` is passed for all the zero args and `animSprite->position.x = result;` stores the known-zero result, with `flags = (u32 *)((u8 *)flags + i * sizeof(*animSprite));` recomputing an address in a `do { } while (++i <= 1)` loop.	d037d675c4a9	98f22bff27
+src/ui/hud/field_hud.c	MeterDisplay_UpdateOwnerMeters	natural			bdd8efed578b	98f22bff27
+src/ui/hud/field_hud.c	NumericDisplay_InitializeWidgets	minor	control-flow,magic-numbers	`switch (i) { case 0: x = 0x58; ... default: x = 0; }` hand-spells a per-digit x table.	f5192c50ea98	98f22bff27
+src/ui/hud/field_hud.c	Palette_InitColorTransition	natural			da925c0d41dd	98f22bff27
+src/ui/hud/field_hud.c	ViewportGauge_ComputeFill	natural			30f765232237	98f22bff27
+src/ui/hud/hud_tilemaps.c	SceneHud_DrawCenteredMeter	contrived	parked-constant,cast-noise,control-flow	`u32 offset = 0; ... *cell++ = *(const u16 *)(offset + (u32)selected); empty++;` indexes by hand-advanced byte offset, and both branches do `empty++`, inside a `do { } while (i <= 7)`.	491f1135160c	98f22bff27
+src/ui/hud/hud_tilemaps.c	SceneHud_DrawClock	minor	value-reuse,magic-numbers	`SceneHud_DrawDecimal(SunClock_GetBaseHour(), 10, 24, 0, mode);` passes `mode` (known 0) as the style while the other branches pass literal 0, with bare 0xF0BD tile words.	bafaf82713ce	98f22bff27
+src/ui/hud/hud_tilemaps.c	SceneHud_DrawDecimal	minor	pointer-temp	`u16 *cell = SceneHud_GetMapCell(0, x, y); DrawDecimalDigits(cell, ...)` splits a trivial wrapper around a forced static inline.	efd540c29416	98f22bff27
+src/ui/hud/hud_tilemaps.c	SceneHud_DrawNumericStatus	minor	value-reuse,magic-numbers	`SceneHud_DrawDecimal(..., 10000, 24, 1, mode);` passes `mode` as style in two branches and literal `0` in the third.	d7dfae21cf50	98f22bff27
+src/ui/hud/hud_tilemaps.c	SceneHud_FillDigitBacking	natural			c79376e88adc	98f22bff27
+src/ui/hud/hud_tilemaps.c	SceneHud_FillEmptyDigitRow	natural			099d4bdb0e31	98f22bff27
+src/ui/hud/hud_tilemaps.c	SceneHud_GetMapCell	natural			484d95f558c9	98f22bff27
+src/ui/hud/hud_tilemaps.c	SceneHud_HideFourDigits	natural			22f94e7f9549	98f22bff27
+src/ui/hud/hud_tilemaps.c	SceneHud_SetKeyframePaletteBank	natural			d741f942eb15	98f22bff27
+src/ui/hud/hud_tilemaps.c	SceneHud_ShowFourDigits	natural			25c05f55edb5	98f22bff27
+src/ui/hud/hud_tilemaps.c	SceneHud_UpdateFeaturePalettes	contrived	flag-accessor,odd-helper,control-flow,magic-numbers	`SceneInput_TestGridFlags(owner, 4)` / `(owner, 8)` / `(owner, 16)` use another object's flag helper three times with bare masks, in three copy-pasted if/else blocks with bare 0x374/0x373.	411c475e8980	98f22bff27
+src/ui/hud/scene_indicator.c	SceneIndicator_CreateFromScript	contrived	control-flow,decl-order,cast-noise,magic-numbers	`case 2: p->frame = 4; break; case 6: p->frame = 4; ... case 0: case 4: case 10: case 14: default:` lists duplicate arms, with `position` assigned twice and `int row = gTerrainMap->rows[z]; row += x; p->value = row;` (harsher of minor/contrived).	d295b110f45f	98f22bff27
+src/ui/hud/scene_indicator.c	SceneIndicator_Destroy	natural			43ed6eca27ca	98f22bff27
+src/ui/hud/scene_indicator.c	SceneIndicator_Initialize	natural			508143c64885	98f22bff27
+src/ui/hud/scene_indicator.c	SceneIndicator_Pause	natural			5d8998a01f64	98f22bff27
+src/ui/hud/scene_indicator.c	SceneIndicator_Resume	natural			b58d503dbd61	98f22bff27
+src/ui/hud/scene_indicator.c	SceneIndicator_Update	minor	decl-order	`{ int visible = p->visible; if (old != visible) ... }` bare block with a temp just before the compare.	123d86e3c30b	98f22bff27
+src/ui/hud/scene_indicator.c	SceneIndicators_Create	minor	magic-numbers	`Task_Create(0x8, 0xbd0)` uses a bare size instead of `sizeof(struct SceneIndicators)`.	2a431fe5c8c2	98f22bff27
+src/ui/hud/scene_indicator.c	SceneIndicators_Destroy	natural			b1ee7a670bf4	98f22bff27
+src/ui/hud/scene_indicator.c	SceneIndicators_FindById	natural			dfb1c7fdb070	98f22bff27
+src/ui/hud/scene_indicator.c	SceneIndicators_FindFreeSlot	natural			e5822d441c24	98f22bff27
+src/ui/hud/scene_indicator.c	SceneIndicators_GetInstance	natural			03037f3fc3dc	98f22bff27
+src/ui/hud/scene_indicator.c	SceneIndicators_Initialize	minor	decl-order	`{ int has = Script_SeekToKeyword('p'); first = m->indicators; ...}` and `{ struct SceneIndicator *p = first; ...}` bare blocks and a duplicated tile lookup.	cf4b96b36997	98f22bff27
+src/ui/hud/scene_indicator.c	SceneIndicators_Update	minor	decl-order	`{ int x = ..., y = ..., tile; if (x < 0 || ...) tile = 0; else tile = ...; m->tile = tile; }` bare block with a temp, duplicating the tile lookup in Initialize.	44afaec0561d	98f22bff27
+src/ui/hud/shake_icon_display.c	ShakeIconDisplay_CreateFromScript	natural			817f43501381	98f22bff27
+src/ui/hud/shake_icon_display.c	ShakeIconDisplay_Destroy	natural			6ca97862ca6b	98f22bff27
+src/ui/hud/shake_icon_display.c	ShakeIconDisplay_Initialize	natural			168cc61b4012	98f22bff27
+src/ui/hud/shake_icon_display.c	ShakeIconDisplay_Tick	natural			5a7607c561d9	98f22bff27
+src/ui/hud/shake_icon_display.c	ShakeIconDisplay_TickShake	natural			dbac45e66961	98f22bff27
 src/ui/world_map.c	PositionMotion_InitTimedInterpolation	natural			1cfc29d134ca	98f22bff27
 src/ui/world_map.c	WorldMap_ApplyPalettePhase	minor	cast-noise,magic-numbers	`(u8 *)gBgPaletteBuffer + 0x40` casts and bare offsets like `base + 0xc0` and `0x04000018` appear in every case.	d6264395e8fc	98f22bff27
 src/ui/world_map.c	WorldMap_BeginFadeIn	natural			7be3f1450a53	98f22bff27
