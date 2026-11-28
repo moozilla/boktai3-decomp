@@ -751,3 +751,4 @@ src/minigames/coffin_bike/MotionActor_RunDelayedScript.c	MotionActor_RunDelayedS
 src/minigames/coffin_bike/Player_RestoreCurrentHealth.c	Player_RestoreCurrentHealth	natural	natural	0	
 src/minigames/coffin_bike/LinkParticipant_IsLocallySelected.c	LinkParticipant_IsLocallySelected	natural	natural	0	
 src/minigames/coffin_bike/MotionActor_DispatchRequestedState.c	MotionActor_DispatchRequestedState	contrived	contrived	24	flag test inlines, mask-first clears and an empty do-while around the zero: without it the zero loads before the flag store
+src/minigames/coffin_bike/CoffinBike_CreateFromScript.c	CoffinBike_CreateFromScript	minor	natural	1	
