@@ -895,3 +895,10 @@ src/scene/terrain/path/Terrain_SetPaths.c	Terrain_SetPaths	contrived	natural	1	-
 src/scene/terrain/path/Route_AdvancePoint.c	Route_AdvancePoint	contrived	natural	6	-
 src/scene/terrain/path/Trap_UpdateProbeContacts.c	Trap_UpdateProbeContacts	contrived	minor	3	Pressed computes its boolean as (-value 
 src/scene/terrain/path/Trap_Register.c	Trap_Register	natural	natural	1	-
+src/scene/terrain/path/Trap_GetDispatchStarted.c	Trap_GetDispatchStarted	natural	natural	0	-
+src/scene/terrain/path/Trap_DispatchEvent.c	Trap_DispatchEvent	natural	natural	0	-
+src/scene/terrain/path/sub_0821E2F8.c	sub_0821E2F8	minor	minor	4	trap and top pointers walked beside the index stay (indexing differs)
+src/scene/terrain/path/Trap_Init.c	Trap_Init	natural	natural	0	-
+src/scene/terrain/path/Terrain_IsPositionInBox.c	Terrain_IsPositionInBox	natural	natural	0	-
+src/scene/terrain/path/Route_Start.c	Route_Start	contrived	contrived	4	union record reused for the definition, count and point pointer: separate locals change register allocation
+src/scene/terrain/path/Terrain_ExportBoxBoundsFromScript.c	Terrain_ExportBoxBoundsFromScript	contrived	natural	3	-
