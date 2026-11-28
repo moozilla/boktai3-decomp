@@ -701,3 +701,4 @@ src/monsters/octopus.c	Octopus_Init	TBD	TBD	10	TBD
 src/monsters/ghoul_states.c	Ghoul_OnAttackCollision	TBD	TBD	10	TBD
 src/monsters/ghoul_states.c	Ghoul_UpdateAimedDiscThrow	TBD	TBD	10	TBD
 src/monsters/ghoul_states.c	Ghoul_UpdateStandingState	TBD	TBD	10	TBD
+src/monsters/ghoul_states.c	Ghoul_TurnTowardRoute	TBD	TBD	10	TBD
