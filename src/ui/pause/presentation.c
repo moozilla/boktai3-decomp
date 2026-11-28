@@ -156,11 +156,8 @@ void SceneHud_RefreshEquipmentPreview(struct SceneHudState *p)
     return;
 show:
     p->actionAnimation.flags &= ~1;
-    {
-        void *anim = &p->actionAnimation;
-        void *data = p->motionResource;
-        Anim_LoadKeyframe(anim, data, (u16)Presentation_SelectGraphicResource(equipment), 1);
-    }
+    Anim_LoadKeyframe(&p->actionAnimation, p->motionResource,
+                      (u16)Presentation_SelectGraphicResource(equipment), 1);
     MessageWindow_SetDisplayMode(1);
     MessageWindow_SetMessageTable(p->timedMessageScript);
     MessageWindow_SetBounds(2, 16, 28, 2);
