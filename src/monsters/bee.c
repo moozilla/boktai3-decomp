@@ -755,9 +755,8 @@ void Bee_GetDirectionalFrameAndFlip(u16 a, s32 *b, s32 *c)
 void Bee_TickBehaviorCooldown(struct ChaseActor *actor)
 {
     struct Bee *context = actor->base.context;
-    u8 v = context->behaviorCooldown;
-    if (v != 0)
-        context->behaviorCooldown = v - 1;
+    if (context->behaviorCooldown != 0)
+        context->behaviorCooldown--;
 }
 
 static inline void Bee_InterpolatePoint(struct ContactPosition *out, struct ContactPosition *start,

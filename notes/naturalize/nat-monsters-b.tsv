@@ -392,3 +392,4 @@ src/monsters/bee.c	Bee_ResetRoute	TBD	TBD	10	TBD
 src/monsters/bee.c	Bee_UpdateFlightHeight	TBD	TBD	10	TBD
 src/monsters/bee.c	Bee_GetMovementAnimationCode	TBD	TBD	10	TBD
 src/monsters/bee.c	Bee_BeginMoveToPosition	TBD	TBD	10	TBD
+src/monsters/bee.c	Bee_TickBehaviorCooldown	TBD	TBD	10	TBD
