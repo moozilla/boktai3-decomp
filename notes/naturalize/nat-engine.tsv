@@ -1123,3 +1123,12 @@ src/effects/screen/scanline_presentation.c	ScanlinePresentation_Destroy	minor	na
 src/effects/screen/scanline_presentation.c	sub_0800DC90	contrived	minor	1	stays: tilemap and layer flag byte stores, mode and digitsB pointers, handle reuse
 src/effects/screen/scanline_presentation.c	ScanlinePresentation_Create	natural	natural	1	
 src/effects/screen/blend_transition.c	BlendTransition_InitializeFromScript	contrived	contrived	1	stays: goto read loop with byte pointer compare, pointer countdown, output aliases for the zero fills
+src/effects/screen/scanline_presentation.c	ScanlinePresentation_Update	natural	natural	0	
+src/effects/screen/scanline_wave.c	ScanlineWave_Update	natural	natural	0	
+src/effects/screen/scanline_wave.c	ScanlineWave_Destroy	natural	natural	0	
+src/effects/screen/scanline_wave.c	ScanlineWave_Initialize	contrived	contrived	4	stays: do-while fill with parked limit, wrap and table locals (for loops compile differently)
+src/effects/screen/scanline_wave.c	ScanlineWave_Create	natural	natural	0	
+src/effects/screen/blend_transition.c	BlendTransition_Update	natural	natural	0	
+src/effects/screen/blend_transition.c	BlendTransition_Destroy	natural	natural	0	
+src/effects/screen/blend_transition.c	BlendTransition_Create	natural	natural	0	
+src/effects/screen/blend_transition.c	CircleWindow_InitManager	natural	natural	0	
