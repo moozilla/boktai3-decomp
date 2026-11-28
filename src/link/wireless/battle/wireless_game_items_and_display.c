@@ -711,16 +711,14 @@ int WirelessGameItems_Update(struct WirelessGameItems *owner)
     return 0;
 }
 
-int WirelessGameItems_Destroy(struct WirelessGameItems *p)
+int WirelessGameItems_Destroy(struct WirelessGameItems *owner)
 {
-    struct WirelessGameItem *q = p->items;
-    int i = 0;
-    do {
-        WirelessGameItems_DestroyItem(p, q, i);
-        i++;
-        q++;
-    } while (i <= 15);
-    return (int)(gWirelessGameItems = 0);
+    struct WirelessGameItem *item = owner->items;
+    int i;
+    for (i = 0; i < 16; i++, item++)
+        WirelessGameItems_DestroyItem(owner, item, i);
+    gWirelessGameItems = NULL;
+    return 0;
 }
 
 int WirelessGameItems_Init(struct WirelessGameItems *p)

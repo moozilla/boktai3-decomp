@@ -922,3 +922,4 @@ src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameItems_Ini
 src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameItems_DestroyItem	natural	natural	0	-
 src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameItems_PublishPendingEffects	natural	natural	0	-
 src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameItems_Update	minor	natural	5	-
+src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameItems_Destroy	contrived	natural	6	-

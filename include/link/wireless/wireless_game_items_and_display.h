@@ -124,7 +124,7 @@ void WirelessGameItems_DestroyItem(struct WirelessGameItems *a, struct WirelessG
                                    int index);
 void WirelessGameItems_PublishPendingEffects(struct WirelessGameItems *p);
 int WirelessGameItems_Update(struct WirelessGameItems *owner);
-int WirelessGameItems_Destroy(struct WirelessGameItems *p);
+int WirelessGameItems_Destroy(struct WirelessGameItems *owner);
 int WirelessGameItems_Init(struct WirelessGameItems *p);
 void *WirelessGameItems_Create(int unused0, int unused1);
 int WirelessGameItems_QueueIncomingItem(int indexArg, int amountArg, int pendingArg);
