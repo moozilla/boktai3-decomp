@@ -586,15 +586,13 @@ void Crow_UpdateWanderTimer(struct ChaseActor *actor)
         SceneActorChase_SetControl(actor, actor->base.onStanding, 0);
         context->wanderTicks = (Crow_NextWanderRandom() & 0x7F) + 0x14;
     }
-    {
-        if (!SceneActorPlacement_TestValue(4, context->flags)) {
-            u8 result = Callback_InvokeActor(actor, actor->base.contactQuery.opaque);
-            if (!result) {
-                if ((s32)actor->base.counter2AC > context->wanderTicks && actor->base.restart) {
-                    SceneActorChase_SetBehavior(actor, 2);
-                } else {
-                    actor->base.counter2AC++;
-                }
+    if (!SceneActorPlacement_TestValue(4, context->flags)) {
+        u8 result = Callback_InvokeActor(actor, actor->base.contactQuery.opaque);
+        if (!result) {
+            if ((s32)actor->base.counter2AC > context->wanderTicks && actor->base.restart) {
+                SceneActorChase_SetBehavior(actor, 2);
+            } else {
+                actor->base.counter2AC++;
             }
         }
     }

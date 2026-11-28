@@ -400,3 +400,4 @@ src/monsters/vorn/Vorn_UpdateDefeat.c	Vorn_UpdateDefeat	contrived	contrived	14	s
 src/monsters/crow.c	Crow_OnBodyContact	TBD	TBD	10	TBD
 src/monsters/crow.c	Crow_UpdateDirectionalPose	TBD	TBD	10	TBD
 src/monsters/vorn/vorn_main.c	Vorn_RunPendingScript	contrived	minor	4	u8 pointer parameter kept to match the shared prototype
+src/monsters/crow.c	Crow_UpdateWanderTimer	TBD	TBD	10	TBD
