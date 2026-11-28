@@ -495,3 +495,5 @@ src/bosses/vanargand/vanargand_projectiles.c	VanargandAfterimagePool_Destroy	con
 src/bosses/vanargand/vanargand_projectiles.c	VanargandAfterimagePool_Init	contrived	natural	1	
 src/bosses/vanargand/vanargand_projectiles.c	VanargandAfterimagePool_Create	natural	natural	0	
 src/bosses/vanargand/vanargand_projectiles.c	VanargandAfterimagePool_Spawn	natural	natural	0	
+src/bosses/vanargand/vanargand_projectiles.c	VanargandProjectilePool_FindFreeSlot	contrived	unchanged	2	goto exit and `one` local stay: a for loop with early return changes layout
+src/bosses/vanargand/vanargand_projectiles.c	VanargandAfterimagePool_FindFreeSlot	contrived	unchanged	1	goto scan with integer offsets stays: for loop changes layout
