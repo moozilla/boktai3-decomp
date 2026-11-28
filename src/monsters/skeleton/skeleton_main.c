@@ -2146,17 +2146,14 @@ void SceneActorReaction_TickContactAnimation(struct ChaseActor *p)
     struct Skeleton *state = p->base.context;
     struct SceneActorAnimationTileDrawable *drawable = p->base.drawable;
     struct AnimSprite *animation = &drawable->tile;
-    u8 *category;
-    u32 kind;
     if (SceneActorReaction_TakePrepared(p))
         SceneActorAnimation_SelectDirectionalEntry(&p->base, 5);
-    kind = p->base.category;
-    category = &p->base.category;
-    if (kind == MONSTER_CATEGORY_SKELETON && animation->frameIndex == 2 && animation->elapsed == 0)
+    if (p->base.category == MONSTER_CATEGORY_SKELETON && animation->frameIndex == 2 &&
+        animation->elapsed == 0)
         Sound_PlaySong(0x3A9);
     if (animation->frameIndex == 3) {
         Collider_Refresh(&state->attackCollider);
-        if (animation->elapsed == 0 && *category == MONSTER_CATEGORY_SKELETON_GUARD)
+        if (animation->elapsed == 0 && p->base.category == MONSTER_CATEGORY_SKELETON_GUARD)
             Sound_PlaySong(0x3AA);
     }
     if (p->base.restart)
