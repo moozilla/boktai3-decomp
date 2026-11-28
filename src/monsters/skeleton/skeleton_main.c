@@ -1467,8 +1467,8 @@ s32 SceneActorTarget_ResolvePendingObjectSkeleton(struct ChaseActor *actor)
     struct SceneActorChaseTracking *state;
     if (actor->base.counter304 > 0) {
         struct ContactPosition delta;
-        struct ContactPosition *target;
         s32 x, z;
+        struct ContactPosition *target;
         u32 cell;
         SceneActorTarget_ResetContactResponse((void *)actor);
         {
@@ -1514,13 +1514,7 @@ s32 SceneActorTarget_ResolvePendingObjectSkeleton(struct ChaseActor *actor)
             }
             out->y = (u16)target->y - (u16)source->y;
             out->z = (u16)target->z - (u16)source->z;
-            {
-                u32 direction;
-                u8 *field;
-                direction = Math_Atan2(delta.x, out->z);
-                field = &actor->base.body.direction;
-                *field = direction;
-            }
+            actor->base.body.direction = Math_Atan2(delta.x, out->z);
         }
         {
             struct Skeleton *context = actor->base.context;
