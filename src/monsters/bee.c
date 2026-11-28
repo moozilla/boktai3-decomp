@@ -912,10 +912,9 @@ u32 Bee_GetMovementVariant(struct ChaseActor *actor)
 
 void Bee_TickActionCooldown(struct Bee *context)
 {
-    u8 *q = &context->actionCooldown;
-    u8 v = *q;
+    u8 v = context->actionCooldown;
     if (v != 0)
-        *q = v - 1;
+        context->actionCooldown = v - 1;
 }
 
 u32 Bee_UpdateGroundHeight(struct ChaseActor *actor)
