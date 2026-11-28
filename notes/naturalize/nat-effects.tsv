@@ -522,3 +522,4 @@ src/effects/particles/hit_effects/SceneParticle_AllocateSlot.c	SceneParticle_All
 src/effects/particles/hit_effects/SceneParticle_CreateParticles.c	SceneParticle_CreateParticles	natural	natural	0	-
 src/effects/particles/hit_effects/SceneParticle_CreateDefaultPriority.c	SceneParticle_CreateDefaultPriority	natural	natural	0	-
 src/effects/particles/hit_effects/SceneParticle_CreateAnchoredRanges.c	SceneParticle_CreateAnchoredRanges	contrived	contrived	40	iteration struct keeps the table pointer in a stack slot (a plain pointer local is rematerialized); local union and shared u32 operand for the Z padding clear; offset-first random read macro
+src/effects/particles/hit_effects/SceneParticlePool_Update.c	SceneParticlePool_Update	minor	natural	30	SlotMask accessor and u8 predicate; early return and for-clause init
