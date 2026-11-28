@@ -527,3 +527,4 @@ src/scene/actor/registry/SceneActorRegistry_SetScriptActorMovementMode.c	SceneAc
 src/scene/actor/registry/SceneActorRegistry_SetMovementModesFromScript.c	SceneActorRegistry_SetMovementModesFromScript	contrived	contrived	0	goto availability helper stays: goto-free and shared forms change the saved-flags registers (7 tries)
 src/scene/actor/registry/SceneActorRegistry_FindAvailableAfterId.c	SceneActorRegistry_FindAvailableAfterId	contrived	natural	1	-
 src/scene/actor/registry/SceneActorRegistry_FindAvailableFilteredAfterId.c	SceneActorRegistry_FindAvailableFilteredAfterId	minor	minor	4	mask local stays: a literal is not hoisted out of the loop
+src/scene/actor/registry/SceneActorRegistry_FindNearestCategoryActor.c	SceneActorRegistry_FindNearestCategoryActor	contrived	minor	16	mask parameters, delta pointer and position pointer stay: they fix the hoisted and address registers
