@@ -3,8 +3,8 @@
 s32 TemporaryAnimationPool_Update(struct TemporaryAnimationPool *pool)
 {
     struct TemporaryAnimationSlot *slot = pool->slots;
-    s32 remaining = 15;
-    do {
+    s32 i;
+    for (i = 0; i < 16; i++, slot++) {
         if (slot->active) {
             --slot->lifetime;
             if (slot->lifetime <= 0) {
@@ -12,9 +12,7 @@ s32 TemporaryAnimationPool_Update(struct TemporaryAnimationPool *pool)
                 slot->active = 0;
             }
         }
-        --remaining;
-        ++slot;
-    } while (remaining >= 0);
+    }
     return 0;
 }
 
