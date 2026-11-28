@@ -1,25 +1,18 @@
 #include "global.h"
-
-struct ByteSequence {
-    u8 unknown0[0x3E];
-    u16 encodedValue;
-    u8 unknown40[4];
-    s32 status;
-    u8 unknown48[0x32];
-    u16 index;
-};
-s32 ByteSequence_AdvanceEncodedValue(struct ByteSequence *sequence, const u8 *bytes, s32 count)
+#include "scene/areas/area_effect_link.h"
+s32 ByteSequence_AdvanceEncodedValue(struct AreaEffectLinkState *session, const u8 *bytes,
+                                     s32 count)
 {
-    if (sequence->index < count) {
-        if (sequence->status < 0)
+    if (session->unknown7A < count) {
+        if (session->sendResult < 0)
             return 0;
         {
-            u32 value = bytes[sequence->index] | ((sequence->index & 3) << 8);
+            u32 value = bytes[session->unknown7A] | ((session->unknown7A & 3) << 8);
             value |= 0x800;
-            sequence->encodedValue = value;
+            session->requestedMode = value;
         }
-        sequence->index++;
-        if (sequence->index < count)
+        session->unknown7A++;
+        if (session->unknown7A < count)
             return 0;
     }
     return 1;

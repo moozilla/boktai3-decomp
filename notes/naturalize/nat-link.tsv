@@ -472,3 +472,4 @@ src/link/session/LinkSession_ToggleConnectionRole.c	LinkSession_ToggleConnection
 src/link/session/LinkSession_UpdatePlayerValueAverage.c	LinkSession_UpdatePlayerValueAverage	minor	minor	0	band alias define and sum read-back
 src/link/session/LinkSession_HasParticipantCount.c	LinkSession_HasParticipantCount	contrived	natural	1	
 src/link/session/LinkSession_CheckSessionReady.c	LinkSession_CheckSessionReady	contrived	natural	3	
+src/link/session/ByteSequence_AdvanceEncodedValue.c	ByteSequence_AdvanceEncodedValue	contrived	natural	3	
