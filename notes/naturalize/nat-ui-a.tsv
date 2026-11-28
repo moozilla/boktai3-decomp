@@ -856,3 +856,5 @@ src/ui/pause/map/GameState_SetMapRevealFlagFromScript.c	GameState_SetMapRevealFl
 src/ui/pause/map/GameState_GetMapRevealFlag.c	GameState_GetMapRevealFlag	fudged	natural	1	-
 src/ui/pause/map/Script_GetSelectedStateSlot.c	Script_GetSelectedStateSlot	contrived	minor	4	unk5C0 is a byte array in the shared game state header, so the word view is cast at the site
 src/ui/pause/map/GameState_ClearAreaFlagsFromScript.c	GameState_ClearAreaFlagsFromScript	fudged	minor	2	word view cast of the byte array unk5C0
+src/ui/pause/map/GameState_SetAreaFlagFromScript.c	GameState_SetAreaFlagFromScript	natural	natural	0	-
+src/ui/pause/map/GameState_ClearAreaFlagFromScript.c	GameState_ClearAreaFlagFromScript	fudged	minor	1	word view cast of the byte array unk5C0
