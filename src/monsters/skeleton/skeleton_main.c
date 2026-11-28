@@ -1315,22 +1315,17 @@ u8 SceneActorReaction_IsRangeReady(struct ChaseActor *actor)
     return 0;
 }
 
-void Skeleton_TickActionCooldowns(u8 *actor)
+void Skeleton_TickActionCooldowns(u8 *object)
 {
-    u8 *p = *(u8 **)(actor + 0x3D0);
-    s16 *t;
-    t = (s16 *)(p + 0x6F0);
-    if (*t > 0)
-        (*t)--;
-    t = (s16 *)(p + 0x6F2);
-    if (*t > 0)
-        (*t)--;
-    t = (s16 *)(p + 0x6F4);
-    if (*t > 0)
-        (*t)--;
-    t = (s16 *)(p + 0x6F6);
-    if (*t > 0)
-        (*t)--;
+    struct Skeleton *context = ((struct ChaseActor *)object)->base.context;
+    if (context->pursuitTimer > 0)
+        context->pursuitTimer--;
+    if (context->timer6F2 > 0)
+        context->timer6F2--;
+    if (context->timer6F4 > 0)
+        context->timer6F4--;
+    if (context->timer6F6 > 0)
+        context->timer6F6--;
 }
 
 // confidence=low: neighboring Skeleton controls establish provisional role
