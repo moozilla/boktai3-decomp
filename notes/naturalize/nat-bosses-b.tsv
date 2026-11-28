@@ -600,3 +600,5 @@ src/bosses/vanargand/VanargandHead_InitBackgroundAndMotion.c	VanargandHead_InitB
 src/bosses/vanargand/VanargandHead_RemoveSprites.c	VanargandHead_RemoveSprites	contrived	natural	1	
 src/bosses/vanargand/VanargandHead_ResetDisplayState.c	VanargandHead_ResetDisplayState	contrived	natural	1	
 src/bosses/vanargand/VanargandHead_InitDisplaySprites.c	VanargandHead_InitDisplaySprites	contrived	partial	14	accent block with its own sequence pointer and the playback inline stay
+src/bosses/vanargand/VanargandHead_UpdatePresentation.c	VanargandHead_UpdatePresentation	unchanged	unchanged	5	local mask flag writes, the palette macros and the u8 mode pointer stay: plain operators change allocation in this large frame
+src/bosses/vanargand/VanargandHead_Update.c	VanargandHead_Update	contrived	partial	5	second actor pointer, callback getter, player-flag inline, two-entry scroll buffer and local mask flag write stay
