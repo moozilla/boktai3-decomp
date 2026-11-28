@@ -1083,7 +1083,7 @@ s32 Mimic_Init(void *object)
     SceneActorRegistry_SetObjectContext(actor, actor, 0, 1);
     MonsterInit_SetCategory(actor, MONSTER_CATEGORY_MIMIC);
     Mimic_InitProfile(actor);
-    if (MonsterInit_GetDrawableKind(actor) == 0) {
+    if (actor->base.drawableKind == 0) {
         u8 *heap;
         actor->base.drawable = Heap_Alloc(0x5C);
         Memory_Clear(actor->base.drawable, 0x5C);
@@ -1098,7 +1098,7 @@ s32 Mimic_Init(void *object)
         u8 *heap;
         actor->base.drawable = Heap_Alloc(0x80);
         Memory_Clear(actor->base.drawable, 0x80);
-        heap = MonsterInit_Drawable(actor);
+        heap = actor->base.drawable;
         MonsterInit_ClearPosition(&zero, &tmp);
         MonsterInit_InitializeWidget(heap, 0xCB05, 0x3876, &tmp);
         actor->base.animationIndex = 0xFF;
@@ -1153,7 +1153,7 @@ s32 Mimic_Init(void *object)
     if (Script_GetKeywordValue('S', 0) != 0 || !MonsterInit_IsInCurrentRegion(actor))
         SceneActorPlacement_HideActor(actor, 0);
     SceneActorAnimation_SelectDirectionalEntry(actor, 0);
-    if (MonsterInit_GetDrawableKind(actor) == 0)
+    if (actor->base.drawableKind == 0)
         DisplaySequence_Step(actor->base.drawable);
     else
         Anim_Step(&((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile,
