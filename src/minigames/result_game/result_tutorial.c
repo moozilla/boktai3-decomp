@@ -695,10 +695,7 @@ void ResultTutorial_Open(struct ResultMenu *tutorial)
             break;
         case 1:
             if (++tutorial->timer > 31) {
-                {
-                    struct AnimSprite *promptWidget = &tutorial->widgets[14];
-                    promptWidget->flags &= ~1;
-                }
+                AnimSprite_Show(&tutorial->widgets[14]);
                 tutorial->alpha = 16;
                 ResultMenu_SetPhase(tutorial, ResultTutorial_UpdateSequence);
             }
