@@ -1,14 +1,10 @@
 #include "global.h"
+#include "player/player.h"
 
-struct P08159844 {
-    u8 f0[0x430];
-    u16 f430;
-};
-
-void Player_SubtractActionGauge(struct P08159844 *p, s32 d)
+void Player_SubtractActionGauge(struct Player *p, s32 amount)
 {
-    if (p->f430 <= d)
-        p->f430 = 0;
+    if (p->statusValue <= amount)
+        p->statusValue = 0;
     else
-        p->f430 -= d;
+        p->statusValue -= amount;
 }
