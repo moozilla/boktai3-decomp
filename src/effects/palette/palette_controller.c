@@ -183,18 +183,18 @@ void Palette_BlendTransitionColors(struct PaletteController *p, struct PaletteTr
 
 void Palette_BlendOverlay(struct PaletteController *p, struct PaletteTransition *t)
 {
-    u16 *r;
-    u16 *d;
-    if (p->flags & 1) {
-        r = p->blendBuffer;
-    } else if (p->flags & 8) {
-        r = p->palettes[p->selected];
-    } else {
-        r = Palette_GetColorSet(p, 0, p->selected);
-    }
-    d = p->effectBuffer;
-    Palette_BlendRange(d, r, t->colors, t->brightness, 0, 0xD0);
-    p->current = d;
+    u16 *source;
+    u16 *colors;
+
+    if (p->flags & 1)
+        source = p->blendBuffer;
+    else if (p->flags & 8)
+        source = p->palettes[p->selected];
+    else
+        source = Palette_GetColorSet(p, PALETTE_SET_SOURCE, p->selected);
+    colors = p->effectBuffer;
+    Palette_BlendRange(colors, source, t->colors, t->brightness, 0, 0xD0);
+    p->current = colors;
     p->dirty = 1;
 }
 
