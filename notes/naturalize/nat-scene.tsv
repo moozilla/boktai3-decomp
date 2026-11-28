@@ -634,3 +634,4 @@ src/scene/areas/AreaEffect_InitializeLink.c	AreaEffect_InitializeLink	minor	natu
 src/scene/areas/AreaEffect_CreateLink.c	AreaEffect_CreateLink	natural	natural	0	
 src/scene/areas/AreaEffect_CreateOnce.c	AreaEffect_CreateOnce	minor	natural	1	
 src/scene/camera/sub_08225F40.c	sub_08225F40	contrived	natural	1	
+src/scene/camera/sub_082260D8.c	sub_082260D8	contrived	minor	1	projection helpers and repeated global camera casts stay
