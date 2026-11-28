@@ -8702,6 +8702,72 @@ src/scene/areas/AreaEffect_UpdateGraphicsId.c	AreaEffect_UpdateGraphicsId	natura
 src/scene/areas/AreaEffect_UpdateLinkPlayerResources.c	AreaEffect_UpdateLinkPlayerResources	minor	parked-constant,magic-numbers	The helper `AreaEffect_GetPlayerMode` holds `u32 mask = 32;` parked for `flags & mask`.	b509f81edf7b	98f22bff27
 src/scene/areas/AreaEffect_UpdateLinkVisibility.c	AreaEffect_UpdateLinkVisibility	natural			bdf616c41963	98f22bff27
 src/scene/areas/AreaEffect_UpdateResourceFromPlayerFlags.c	AreaEffect_UpdateResourceFromPlayerFlags	minor	parked-constant,magic-numbers	`u32 mask = 32;` only holds a literal used in `flags & mask`, next to `flags & 16`.	58572ef3f07c	98f22bff27
+src/scene/camera/CameraFollow_ConvertDistanceScale.c	CameraFollow_ConvertDistanceScale	natural			5ad656c26243	98f22bff27
+src/scene/camera/CameraFollow_Initialize.c	CameraFollow_Initialize	natural			640507d8c640	98f22bff27
+src/scene/camera/CameraTracking_Update.c	CameraTracking_Update	contrived	flag-accessor,naming	Uses `WordFlags_Test(&tracking->requests, 1)` instead of a plain mask test, plus `#define Camera_SetFollowMode Camera_ResetOffset` and an unused `testRequest` inline.	4ee0d166b1c8	98f22bff27
+src/scene/camera/CameraTracking_UpdatePosition.c	CameraTracking_UpdatePosition	contrived	odd-helper,flag-accessor	Camera code calls Vanargand helpers `Vanargand_TruncateShift(tracking->scale * tracking->blend, 7)` and `Vanargand_MaskedFlags(&tracking->flags, 1)` for a plain shift and flag test.	5b24c63b83a7	98f22bff27
+src/scene/camera/Camera_ApplyPositionBounds.c	Camera_ApplyPositionBounds	natural			b1299a35f8f7	98f22bff27
+src/scene/camera/Camera_CalculateDistanceScale.c	Camera_CalculateDistanceScale	natural			adb043a60f45	98f22bff27
+src/scene/camera/Camera_ClampCenteredPosition.c	Camera_ClampCenteredPosition	minor	cast-noise	Takes `s16 *position` and indexes `position[1] >> 1`, `position[2]` instead of a typed position struct.	33af63ce1ea5	98f22bff27
+src/scene/camera/Camera_ClampDiagonalPosition.c	Camera_ClampDiagonalPosition	natural			aacfd92aac8c	98f22bff27
+src/scene/camera/Camera_ClearInstance.c	Camera_ClearInstance	natural			36051ab74117	98f22bff27
+src/scene/camera/Camera_ClearSwayCounter.c	Camera_ClearSwayCounter	minor	naming	Named for a sway counter but writes `camera->boundsMode = 0;` through `(struct SceneCameraController *)gActiveCamera`.	4ced9089066c	98f22bff27
+src/scene/camera/Camera_ClearTargetOffset.c	Camera_ClearTargetOffset	natural			d4d614d29c86	98f22bff27
+src/scene/camera/Camera_ConsumePendingMessage.c	Camera_ConsumePendingMessage	natural			2fb0d88d00ab	98f22bff27
+src/scene/camera/Camera_Create.c	Camera_Create	natural			30ac9898f862	98f22bff27
+src/scene/camera/Camera_Destroy.c	Camera_Destroy	natural			6b5915f21845	98f22bff27
+src/scene/camera/Camera_DispatchCommands.c	Camera_DispatchCommands	minor	control-flow	Loop is written as `if (i < count) do { ... } while (i < count)` with a redundant re-read of `gSceneEventDispatchState`.	41abebb6c98f	98f22bff27
+src/scene/camera/Camera_FollowPlayer.c	Camera_FollowPlayer	natural			5572cb11e957	98f22bff27
+src/scene/camera/Camera_FollowPlayerFromScript.c	Camera_FollowPlayerFromScript	natural			042e9e6f6d1b	98f22bff27
+src/scene/camera/Camera_FollowPlayerWithoutCompletion.c	Camera_FollowPlayerWithoutCompletion	natural			fbe5704f7e76	98f22bff27
+src/scene/camera/Camera_Initialize.c	Camera_Initialize	minor	control-flow	Calls `updateScroll();` twice in a row with nothing between that changes the camera position.	224cc8c69607	98f22bff27
+src/scene/camera/Camera_NotifyMoveComplete.c	Camera_NotifyMoveComplete	natural			aa812a5eec79	98f22bff27
+src/scene/camera/Camera_PanTo.c	Camera_PanTo	natural			6fd23e4da09d	98f22bff27
+src/scene/camera/Camera_PanToActor.c	Camera_PanToActor	contrived	cast-noise	Repeats `((struct SceneCameraController *)gActiveCamera)->targetId` and copies the vector via `*(struct SceneCameraVector *)&camera->offsetX = *offset;`.	de7f9005870e	98f22bff27
+src/scene/camera/Camera_PanToFromScript.c	Camera_PanToFromScript	natural			8cd9b708ad02	98f22bff27
+src/scene/camera/Camera_ReadMoveRate.c	Camera_ReadMoveRate	natural			42f1a2a56ae4	98f22bff27
+src/scene/camera/Camera_RequestShake.c	Camera_RequestShake	natural			3a34fed09d15	98f22bff27
+src/scene/camera/Camera_Reset.c	Camera_Reset	natural			c17d63c22b64	98f22bff27
+src/scene/camera/Camera_ResetFromScript.c	Camera_ResetFromScript	natural			ace42f237420	98f22bff27
+src/scene/camera/Camera_ResetOffset.c	Camera_ResetOffset	natural			4a78913720a7	98f22bff27
+src/scene/camera/Camera_ReturnToDefault.c	Camera_ReturnToDefault	natural			a99af59a0223	98f22bff27
+src/scene/camera/Camera_ReturnToDefaultFromScript.c	Camera_ReturnToDefaultFromScript	natural			280cc8f624b9	98f22bff27
+src/scene/camera/Camera_ReturnZero.c	Camera_ReturnZero	natural			7b649c20f0a8	98f22bff27
+src/scene/camera/Camera_RunCompletionScript.c	Camera_RunCompletionScript	minor	control-flow	`camera->rate = 0;` is duplicated in both branches of `if (camera->rateIsValue == 0)`.	400870facf4d	98f22bff27
+src/scene/camera/Camera_SetBounds.c	Camera_SetBounds	natural			815ea763f768	98f22bff27
+src/scene/camera/Camera_SetBoundsFromScript.c	Camera_SetBoundsFromScript	natural			247012ad7141	98f22bff27
+src/scene/camera/Camera_SetCenteredBounds.c	Camera_SetCenteredBounds	natural			15228b8a6a2e	98f22bff27
+src/scene/camera/Camera_SetCenteredBoundsFromScript.c	Camera_SetCenteredBoundsFromScript	natural			26b72badbcbd	98f22bff27
+src/scene/camera/Camera_SetFollowFromScript.c	Camera_SetFollowFromScript	natural			c26ab8f555f3	98f22bff27
+src/scene/camera/Camera_SetIsometricOffset.c	Camera_SetIsometricOffset	contrived	union-or-alias,cast-noise,decl-order	Packs arguments with `lo = x << 16; hi = y << 16; b = (lo >> 16) | hi; *(u32 *)&in = b;` just to read back `in.x` and `in.y`.	b4c5e79e37d3	98f22bff27
+src/scene/camera/Camera_SetMessageCompletionMode.c	Camera_SetMessageCompletionMode	natural			dc5b0b65f70e	98f22bff27
+src/scene/camera/Camera_SetOffset.c	Camera_SetOffset	natural			95328a6a12b6	98f22bff27
+src/scene/camera/Camera_SetPosition.c	Camera_SetPosition	minor	cast-noise	Takes `u16 *pos`, indexes `pos[0]` and passes `&c->target.x` as the position, and re-reads `c = (void *)gActiveCamera;` mid-function.	f143ebd3f033	98f22bff27
+src/scene/camera/Camera_SetScreenOffsetFromScript.c	Camera_SetScreenOffsetFromScript	natural			e0103dfaa3a2	98f22bff27
+src/scene/camera/Camera_SetSway.c	Camera_SetSway	contrived	cast-noise,value-reuse	Stores `b` as zero (`field84 = b; field85 = b;`) and repeats `((struct SceneCameraController *)gActiveCamera)->` on nearly every line.	e771a4947523	98f22bff27
+src/scene/camera/Camera_SetTargetOffset.c	Camera_SetTargetOffset	minor	cast-noise	`*(struct SceneCameraVector *)&camera->offsetX = *offset;` casts a field address to copy a vector.	1a74da89cac6	98f22bff27
+src/scene/camera/Camera_SnapTo.c	Camera_SnapTo	contrived	decl-order,cast-noise	Projection is in a bare block and the end uses `((struct SceneCameraController *)gActiveCamera)->moving = 1;` after already holding `c`.	84c9f608d2d8	98f22bff27
+src/scene/camera/Camera_SnapToFromScript.c	Camera_SnapToFromScript	natural			6edd18a8f408	98f22bff27
+src/scene/camera/Camera_SnapToWithoutCompletion.c	Camera_SnapToWithoutCompletion	minor	cast-noise	Declares `void Camera_SnapTo(u32);` and passes a `u32 a` that is really a position pointer.	76a237c893cf	98f22bff27
+src/scene/camera/Camera_TrackActor.c	Camera_TrackActor	contrived	cast-noise	Same cast chain as PanToActor: `((struct SceneCameraController *)gActiveCamera)->targetId = id;` and `*(struct SceneCameraVector *)&camera->offsetX = *offset;`.	0e7b4547fb6c	98f22bff27
+src/scene/camera/Camera_Update.c	Camera_Update	minor	decl-order	Scroll projection sits in a bare block with `u16 *out = gCameraOrigin;` and a local `Scale` inline duplicating the same projection elsewhere.	375e62d04e98	98f22bff27
+src/scene/camera/Camera_UpdatePositionMode.c	Camera_UpdatePositionMode	contrived	union-or-alias	`struct PackedVec { s32 x : 16, y : 16, z : 16, pad : 16; }` bitfield is used only to truncate the target coordinates (chose harsher verdict).	58b286902b42	98f22bff27
+src/scene/camera/Camera_UpdateShake.c	Camera_UpdateShake	minor	control-flow	Assigns inside the index expression `gRandomTable[gRandomIndex = (gRandomIndex + 1) & 0x3FF]` twice.	36e50065f5eb	98f22bff27
+src/scene/camera/Engine_ClearControlFlags.c	Engine_ClearControlFlags	natural			62122284df4e	98f22bff27
+src/scene/camera/PlayerName_GetBuffer.c	PlayerName_GetBuffer	natural			9af1a7775683	98f22bff27
+src/scene/camera/PlayerName_SetFromScript.c	PlayerName_SetFromScript	minor	magic-numbers	Default name written as eight bare bytes `name[0] = 0x80; name[1] = 0xA2; ...`.	545cf808c2a5	98f22bff27
+src/scene/camera/sub_08225F40.c	sub_08225F40	natural			f6b78178efae	98f22bff27
+src/scene/camera/sub_082260D8.c	sub_082260D8	contrived	decl-order,cast-noise	Two near-identical inlines `scale` and `scaleHeight`, a bare block `{ s32 sum = x + z; h = scale(sum); }`, and repeated `((struct SceneCameraController *)gActiveCamera)->field80`.	4ff8dac5fe24	98f22bff27
+src/scene/camera/sub_0822624C.c	sub_0822624C	natural			42ecaa47de78	98f22bff27
+src/scene/camera/sub_08226380.c	sub_08226380	natural			d435ccdf9ad3	98f22bff27
+src/scene/camera/sub_082263DC.c	sub_082263DC	minor	cast-noise	Declares `Camera_TrackActor(void *, s32)` and passes `void *target` where the real function takes an actor id.	eef2c3a4c441	98f22bff27
+src/scene/camera/sub_08226454.c	sub_08226454	minor	cast-noise	Declares `Camera_PanToActor(void *, s32, s32)` with a `void *target` that is really an id.	f3f0096f5fd7	98f22bff27
+src/scene/camera/sub_082264B0.c	sub_082264B0	minor	cast-noise	Declares `Camera_ReturnToDefault(void *)` and passes `void *target` where the real parameter is a duration.	536b5225c880	98f22bff27
+src/scene/camera/sub_08226528.c	sub_08226528	natural			21629f0c730c	98f22bff27
+src/scene/camera/sub_082265D8.c	sub_082265D8	minor	cast-noise	Declares `Camera_SetSway(void *, s32, s32)` with a `void *target` argument that is a number.	8a0f3db8215e	98f22bff27
+src/scene/camera/sub_08226748.c	sub_08226748	natural			53f2bb96a29b	98f22bff27
+src/scene/camera/sub_082267D0.c	sub_082267D0	natural			b94297497a14	98f22bff27
+src/scene/camera/sub_08226CF8.c	sub_08226CF8	contrived	decl-order,control-flow,pointer-temp	Nested bare blocks with `s16 index; if (link && (index = link->localPlayer) >= 0)` and pointer temps `table`, `p = table + index` instead of `gPlayers[index]`.	64717da43e8b	98f22bff27
 src/scene/range_watch.c	SceneRangeWatch_CheckRange	minor	decl-order	A bare block holds `s32 values[3]; struct ScriptUtilityArguments args;` after a split `inside = 1; if (watch->inside == 1) return;` / else mirror.	c26ca68ed2a7	98f22bff27
 src/scene/range_watch.c	SceneRangeWatch_CreateFromScript	minor	cast-noise	`(void (*)(void *))SceneRangeWatch_Tick` casts both callbacks to a different signature.	4fdae599f760	98f22bff27
 src/scene/range_watch.c	SceneRangeWatch_Destroy	natural			87bd16da2f87	98f22bff27
