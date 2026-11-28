@@ -545,3 +545,4 @@ src/effects/particles/impact_bursts/ImpactBurst_EmitChargeSparkle.c	ImpactBurst_
 src/effects/particles/impact_bursts/ImpactBurst_EmitOffset.c	ImpactBurst_EmitOffset	contrived	minor	22	sample pointer built from RANDOM_TABLE_ADDR (offset-first add, reload register)
 src/effects/particles/impact_bursts/ImpactBurst_EmitRandomBurst.c	ImpactBurst_EmitRandomBurst	contrived	contrived	40	index pointer, mask and table locals plus table = 0 store: fix the order loop.c hoists the three constants
 src/effects/particles/impact_bursts/sub_08015F54.c	sub_08015F54	natural	natural	0	-
+src/effects/particles/impact_fragments/ImpactParticleGroup_Update.c	ImpactParticleGroup_Update	contrived	natural	18	-
