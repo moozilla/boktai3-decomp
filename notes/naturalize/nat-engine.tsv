@@ -810,3 +810,7 @@ src/effects/projectiles/projectile/ProjectileTask_ClearTrailSprites.c	Projectile
 src/effects/projectiles/projectile/ProjectileTask_StartDefaultTimedAnimation.c	ProjectileTask_StartDefaultTimedAnimation	minor	minor	1	sprite pointer local: the frame store goes through the sprite address
 src/effects/projectiles/projectile/ProjectileTask_StartAlternateTimedAnimation.c	ProjectileTask_StartAlternateTimedAnimation	minor	minor	1	sprite pointer local: the frame store goes through the sprite address
 src/effects/projectiles/projectile/ProjectileTask_OnDefaultDirectionalAnimation.c	ProjectileTask_OnDefaultDirectionalAnimation	contrived	minor	12	parked facing mask: the sprite address is formed between the mask load and the and
+src/effects/projectiles/projectile/ProjectileTask_OnDefaultTimedAnimation.c	ProjectileTask_OnDefaultTimedAnimation	minor	minor	2	parked flag mask: constant-before-load order
+src/effects/projectiles/projectile/ProjectileTask_OnAlternateTimedAnimation.c	ProjectileTask_OnAlternateTimedAnimation	minor	minor	2	parked flag mask: constant-before-load order
+src/effects/projectiles/projectile/ProjectileTask_StartTerminalAnimation.c	ProjectileTask_StartTerminalAnimation	minor	minor	6	per-case sprite temporaries and parked flag mask keep the cases from merging
+src/effects/projectiles/projectile/ProjectileTask_BeginImpactAnimation.c	ProjectileTask_BeginImpactAnimation	contrived	minor	8	parked flag byte: constant-before-load order
