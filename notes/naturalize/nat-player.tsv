@@ -743,3 +743,4 @@ src/player/stats/Player_EvaluateItemStatA.c	Player_EvaluateItemStatA	contrived	n
 src/player/stats/Player_GetEquipmentValue.c	Player_GetEquipmentValue	natural	natural	0	-
 src/player/stats/Player_GetEquipmentLevelBonus.c	Player_GetEquipmentLevelBonus	minor	natural	1	-
 src/player/stats/sub_0815910C.c	sub_0815910C	contrived	minor	1	item bytes read by index: item layout unknown
+src/player/stats/Player_AddExperience.c	Player_AddExperience	contrived	minor	6	Both/Bonus flag helpers with parked mask locals; reward pointer and total block

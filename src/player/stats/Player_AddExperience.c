@@ -29,11 +29,9 @@ static inline u32 Both(struct Player *p)
     return 1;
 }
 // confidence=low: enemy and script rewards add capped experience with opposing player bonuses.
-void Player_AddExperience(s32 input)
+void Player_AddExperience(s32 amount)
 {
-    s32 amount = input;
-    struct GameState *save = gGameState;
-    if (save->form == 6)
+    if (gGameState->form == 6)
         return;
     if (!Both(gPlayers[0])) {
         if (Bonus(gPlayers[0], 0x8000))
