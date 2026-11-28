@@ -710,3 +710,5 @@ src/objects/pile_driver/control_and_lifecycle.c	PileDriver_WaitTetherReturn	mino
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_InitPaletteSprite	contrived	minor	6	position sprite alias: allocation
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_InitAuxiliarySprite	minor	natural	1	
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_CreateSubjects	minor	natural	1	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_InitAnchorPositions	natural	natural	0	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_InitScriptProperty	minor	natural	1	

@@ -506,9 +506,8 @@ void PileDriver_InitAnchorPositions(struct PileDriver *parent)
     parent->center.z -= 20;
 }
 
-void PileDriver_InitScriptProperty(struct PileDriver *input)
+void PileDriver_InitScriptProperty(struct PileDriver *parent)
 {
-    struct PileDriver *parent = (void *)input;
     s32 value = Script_SeekToKeyword('p');
     if (value)
         parent->property = Script_GetValue();
