@@ -130,14 +130,9 @@ void Collider_SetAttackProperties(struct ContactCollider *collider, s32 power, s
     collider->responseValue = invincibilityFrames;
 }
 
-struct ContactColliderManagerodeCollider {
-    u8 p[0x48];
-    u8 f48;
-};
-
-void Collider_SetContactMode(struct ContactColliderManagerodeCollider *o, u8 a)
+void Collider_SetContactMode(struct ContactCollider *collider, u8 scale)
 {
-    o->f48 = a;
+    collider->damageScale = scale;
 }
 
 void Collider_SetBodyProperties(void *raw, u16 power, u32 reactionFlags, u32 rewardFlags)
