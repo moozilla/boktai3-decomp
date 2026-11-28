@@ -1577,10 +1577,8 @@ u8 Vorn_BeginPursuitRoute(struct Vorn *actor, u32 reset)
     if (reset != 1 && Vorn_HasPursuitFlag(&flags, 4) && !Vorn_TestResponseFlags(flags, 2))
         return 0;
     context->pursuitCooldown = 60;
-    {
-        Vorn_SetResponseFlags(flags, 4);
-        flags->bits &= ~2;
-    }
+    Vorn_SetResponseFlags(flags, 4);
+    flags->bits &= ~2;
     context->field6EC = 60;
     if (reset == 1)
         StartRoute(&actor->chase.base.body.id, &group->homeRoute, group);
@@ -1595,9 +1593,8 @@ u8 Vorn_BeginPursuitRoute(struct Vorn *actor, u32 reset)
     MonsterInit_SetMotionControl(&actor->chase, Vorn_UpdatePursuitDistance, 37);
     {
         u16 bit = 4;
-        u16 *field = &actor->chase.group.common.gate.flags;
-        bit |= *field;
-        *field = bit;
+        bit |= actor->chase.group.common.gate.flags;
+        actor->chase.group.common.gate.flags = bit;
     }
     SetFlags(0x80, &actor->chase.base.motionFlags);
     actor->chase.group.common.gate.counter = actor->chase.group.common.gate.duration;
