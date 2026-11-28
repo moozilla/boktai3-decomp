@@ -287,3 +287,4 @@ src/bosses/hresvelgr/sub_0819EBD0.c	sub_0819EBD0	minor	natural	2
 src/bosses/hresvelgr/sub_0819E7B0.c	sub_0819E7B0	minor	natural	1	
 src/bosses/hresvelgr/ActorAction_UpdateDirectionalAnimation.c	ActorAction_UpdateDirectionalAnimation	minor	natural	2	
 src/bosses/hresvelgr/Hresvelgr_UpdateGroundSlam.c	Hresvelgr_UpdateGroundSlam	minor	minor	7	SetVector inline stays: five direct assignment spellings change the store order
+src/bosses/hresvelgr/Hresvelgr_UpdateHazardVisit.c	Hresvelgr_UpdateHazardVisit	minor	minor	9	self alias stays: replacing any of its seven uses changes allocation

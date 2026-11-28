@@ -13,47 +13,47 @@ s32 Hresvelgr_UpdateTravel(struct HresvelgrTravelActor *);
 void Anim_SetFrameDurationScale(void *, u32);
 void SolarRoot_ResetEntryCooldown(void *, s32);
 
-void Hresvelgr_UpdateHazardVisit(struct HresvelgrTravelActor *p)
+void Hresvelgr_UpdateHazardVisit(struct HresvelgrTravelActor *actor)
 {
-    struct HresvelgrTravelActor *self = p;
-    Hresvelgr_SetFlags(p, 0x40);
-    if (p->changed) {
-        p->changed = 0;
+    struct HresvelgrTravelActor *self = actor;
+    Hresvelgr_SetFlags(actor, 0x40);
+    if (actor->changed) {
+        actor->changed = 0;
         gHresvelgrHazardIndex =
-            SolarRoot_FindNearestActiveEntry(p->hazards, &p->position, &p->target);
+            SolarRoot_FindNearestActiveEntry(actor->hazards, &actor->position, &actor->target);
         if (gHresvelgrHazardIndex >= 0) {
-            Hresvelgr_SetAnimation(p, &p->animation, &p->animationData, 0, 1, 4);
-            ColliderActor_SetTargetPosition(p, &p->target);
-            p->phase = 0;
-            p->phaseFrame = 0;
+            Hresvelgr_SetAnimation(actor, &actor->animation, &actor->animationData, 0, 1, 4);
+            ColliderActor_SetTargetPosition(actor, &actor->target);
+            actor->phase = 0;
+            actor->phaseFrame = 0;
         } else {
-            Hresvelgr_EnterPhase(p, 2);
+            Hresvelgr_EnterPhase(actor, 2);
         }
     }
-    if (p->pulse)
+    if (actor->pulse)
         Sound_PlaySong(0x3D9);
-    switch (p->phase) {
+    switch (actor->phase) {
         case 0:
             if (Hresvelgr_UpdateTravel(self)) {
-                p->phase = 1;
-                p->phaseFrame = 0;
+                actor->phase = 1;
+                actor->phaseFrame = 0;
             }
             break;
         case 1:
-            if (p->phaseFrame == 0) {
+            if (actor->phaseFrame == 0) {
                 Hresvelgr_SetAnimation(self, &self->animation, &self->animationData, 0x13, 1, 0);
                 Anim_SetFrameDurationScale(&self->animation, 0x20);
-                p->phaseFrame++;
+                actor->phaseFrame++;
             }
-            if (p->pulse && p->animationCompletions > 4) {
+            if (actor->pulse && actor->animationCompletions > 4) {
                 SolarRoot_ResetEntryCooldown(self->hazards, gHresvelgrHazardIndex);
                 Anim_SetFrameDurationScale(&self->animation, 0x40);
-                Hresvelgr_EnterPhase(p, 2);
+                Hresvelgr_EnterPhase(actor, 2);
             }
             break;
         case 2:
-            p->finished = 1;
+            actor->finished = 1;
             break;
     }
-    Callback_InvokeActor(p, p->callback);
+    Callback_InvokeActor(actor, actor->callback);
 }
