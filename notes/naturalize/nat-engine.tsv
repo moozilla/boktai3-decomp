@@ -911,3 +911,4 @@ src/effects/projectiles/projectile_pool/ProjectilePool_ReleaseSlot.c	ProjectileP
 src/effects/projectiles/projectile_pool/ProjectilePool_Destroy.c	ProjectilePool_Destroy	minor	natural	1	
 src/effects/projectiles/projectile_pool/ProjectilePool_Init.c	ProjectilePool_Init	minor	natural	1	
 src/effects/projectiles/projectile_pool/ProjectileConfig_Init.c	ProjectileConfig_Init	minor	natural	1	
+src/effects/projectiles/projectile_pool/ProjectilePool_Create.c	ProjectilePool_Create	minor	natural	1	

@@ -1,20 +1,18 @@
-#include "global.h"
-void *Task_Create(u32, u32);
-void Task_SetCallbacks(void *, void (*)(void), void (*)(void));
-s32 ProjectilePool_Init(void *);
-void Task_Kill(void *);
-void ProjectilePool_Update(void);
-void ProjectilePool_Destroy(void);
-void *ProjectilePool_Create(void)
+#include "effects/projectiles/projectile_pool.h"
+s32 ProjectilePool_Init(struct TimedProjectilePool *);
+s32 ProjectilePool_Update(struct TimedProjectilePool *);
+u32 ProjectilePool_Destroy(struct TimedProjectilePool *);
+
+struct TimedProjectilePool *ProjectilePool_Create(void)
 {
-    void *p = Task_Create(8, 0x129C);
-    if (p) {
-        Task_SetCallbacks(p, ProjectilePool_Update, ProjectilePool_Destroy);
-        if (ProjectilePool_Init(p) >= 0)
-            goto ok;
-        Task_Kill(p);
-        return 0;
+    struct TimedProjectilePool *pool = Task_Create(8, sizeof(struct TimedProjectilePool));
+    if (pool) {
+        Task_SetCallbacks(pool, (void (*)(void *))ProjectilePool_Update,
+                          (void (*)(void *))ProjectilePool_Destroy);
+        if (ProjectilePool_Init(pool) < 0) {
+            Task_Kill(pool);
+            return 0;
+        }
     }
-ok:
-    return p;
+    return pool;
 }
