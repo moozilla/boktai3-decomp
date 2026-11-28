@@ -909,3 +909,4 @@ src/effects/projectiles/projectile_pool/TimedSpriteEffect_UpdateDefault.c	TimedS
 src/effects/projectiles/projectile_pool/sub_08202F48.c	sub_08202F48	contrived	minor	1	sign-extension locals; parked flag
 src/effects/projectiles/projectile_pool/ProjectilePool_ReleaseSlot.c	ProjectilePool_ReleaseSlot	contrived	natural	1	
 src/effects/projectiles/projectile_pool/ProjectilePool_Destroy.c	ProjectilePool_Destroy	minor	natural	1	
+src/effects/projectiles/projectile_pool/ProjectilePool_Init.c	ProjectilePool_Init	minor	natural	1	
