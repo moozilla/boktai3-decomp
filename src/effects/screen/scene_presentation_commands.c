@@ -56,7 +56,7 @@ void SceneCommands_Fade(struct ScenePresentation *presentation, void *unused,
     if (args[7])
         mask |= 0xE000;
     {
-        s32 enabled = message->arguments[0];
+        s32 enabled = args[0];
         mode = 3;
         if (!enabled)
             mode = 2;

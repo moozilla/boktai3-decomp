@@ -1132,3 +1132,4 @@ src/effects/screen/blend_transition.c	BlendTransition_Update	natural	natural	0
 src/effects/screen/blend_transition.c	BlendTransition_Destroy	natural	natural	0	
 src/effects/screen/blend_transition.c	BlendTransition_Create	natural	natural	0	
 src/effects/screen/blend_transition.c	CircleWindow_InitManager	natural	natural	0	
+src/effects/screen/scene_presentation_commands.c	SceneCommands_Fade	minor	minor	1	stays: mode preset with an enabled local (the conditional expression differs)
