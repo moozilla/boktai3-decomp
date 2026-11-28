@@ -502,3 +502,10 @@ src/objects/loot_deposits/LootDepositCallbackPool_DestroyEntries.c	LootDepositCa
 src/objects/markers/interaction/InteractionMarker_InitializeFromScript.c	InteractionMarker_InitializeFromScript	contrived	minor	40	terrain lookup with a point alias and draw-part pointers set in both branches: shared helpers and field access change 4-98 insns
 src/objects/markers/interaction/InteractionMarker_TickIdle.c	InteractionMarker_TickIdle	minor	minor	7	button and blocked mask locals: constant loaded before the word
 src/objects/markers/interaction/InteractionMarker_CreateFromScript.c	InteractionMarker_CreateFromScript	minor	natural	1	
+src/objects/markers/interaction/InteractionMarker_IsPlayerNearby.c	InteractionMarker_IsPlayerNearby	natural	natural	0	
+src/objects/markers/interaction/InteractionMarker_SetState.c	InteractionMarker_SetState	natural	natural	0	
+src/objects/markers/interaction/InteractionMarker_TickInteraction.c	InteractionMarker_TickInteraction	natural	natural	0	
+src/objects/markers/interaction/InteractionMarker_TickDormant.c	InteractionMarker_TickDormant	natural	natural	0	
+src/objects/markers/interaction/InteractionMarker_Tick.c	InteractionMarker_Tick	natural	natural	0	
+src/objects/markers/interaction/InteractionMarker_Destroy.c	InteractionMarker_Destroy	natural	natural	0	
+src/objects/markers/saved_position/SavedPositionMarker_InitializeFromScript.c	SavedPositionMarker_InitializeFromScript	contrived	minor	16	draw-part pointers set in both branches and palette tile locals: spill slot order and cross-jumping
