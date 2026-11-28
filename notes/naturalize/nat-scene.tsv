@@ -846,3 +846,4 @@ src/scene/room_queries/SceneActorQuery_FindInRectangle.c	SceneActorQuery_FindInR
 src/scene/room_queries/SceneActorQuery_FindPlayerInBounds.c	SceneActorQuery_FindPlayerInBounds	natural	natural	0	
 src/scene/room_queries/sub_0806F06C.c	sub_0806F06C	contrived	contrived	0	goto back to the loop head stays: continue in a do or for loop moves the loop test
 src/scene/terrain/terrain_overlay.c	TerrainOverlay_Update	contrived	minor	6	rowOffset and the private flag test stay: the plain forms reorder the loads
+src/scene/terrain/terrain_overlay.c	TerrainOverlay_AddActor	minor	natural	1	

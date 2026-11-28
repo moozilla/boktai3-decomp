@@ -9,21 +9,19 @@ int abs(int);
 
 struct SceneActorBody *SceneBody_GetById(u16);
 
-void TerrainOverlay_AddActor(struct TerrainOverlay *s, u16 id)
+void TerrainOverlay_AddActor(struct TerrainOverlay *overlay, u16 id)
 {
-    struct TerrainOverlayEntry *e = s->entries;
-    s32 i = 0;
-    while (i < s->actorCount) {
-        if (e->used == 0)
+    struct TerrainOverlayEntry *entry = overlay->entries;
+    s32 i;
+    for (i = 0; i < overlay->actorCount; entry++, i++) {
+        if (!entry->used)
             break;
-        e++;
-        i++;
     }
-    if (i != s->actorCount) {
-        e->actor = SceneBody_GetById(id);
-        if (e->actor != 0) {
-            e->used = 1;
-            e->id = id;
+    if (i != overlay->actorCount) {
+        entry->actor = SceneBody_GetById(id);
+        if (entry->actor != 0) {
+            entry->used = 1;
+            entry->id = id;
         }
     }
 }
