@@ -713,3 +713,6 @@ src/player/pile_trap/SceneMarker_InitSprites.c	SceneMarker_InitSprites	minor	min
 src/player/pile_trap/PileTrap_Create.c	PileTrap_Create	natural	natural	0	-
 src/player/pile_trap/PileTrap_TryPlace.c	PileTrap_TryPlace	minor	minor	5	x/y/z locals and draw vector pointer: they order the masks, loads and stores
 src/player/pile_trap/PileTrap_TryActivate.c	PileTrap_TryActivate	minor	natural	2	-
+src/player/pile_trap/PileTrap_BeginRecovery.c	PileTrap_BeginRecovery	natural	natural	0	-
+src/player/pile_trap/PileTrap_Hide.c	PileTrap_Hide	natural	natural	0	-
+src/player/pile_trap/PileTrap_IsActive.c	PileTrap_IsActive	natural	natural	0	-
