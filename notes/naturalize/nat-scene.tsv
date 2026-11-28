@@ -567,3 +567,5 @@ src/scene/actor/route_sprite_actor/RouteSpritePool_AllocateSlot.c	RouteSpritePoo
 src/scene/actor/route_sprite_actor/RouteSpritePool_TryAllocateSlot.c	RouteSpritePool_TryAllocateSlot	minor	natural	1	-
 src/scene/actor/route_sprite_actor/RouteSpriteActor_Create.c	RouteSpriteActor_Create	contrived	natural	2	-
 src/scene/actor/route_sprite_actor/RouteSpritePool_Tick.c	RouteSpritePool_Tick	minor	minor	8	pause mask helper and slot pointer stay: literal test and field indexing differ by one instruction or more
+src/scene/actor/route_sprite_actor/RouteSpritePool_Destroy.c	RouteSpritePool_Destroy	minor	minor	0	parked zero for the singleton store stays: a literal NULL differs
+src/scene/actor/route_sprite_actor/RouteSpritePool_RequestFinishAll.c	RouteSpritePool_RequestFinishAll	contrived	natural	4	-
