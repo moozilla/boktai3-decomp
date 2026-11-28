@@ -1662,11 +1662,10 @@ void Skeleton_SelectRandomBehavior(struct ChaseActor *actor)
 void SceneActorScript_ReadCallScriptConfig(struct ChaseActor *actor)
 {
     struct Skeleton *context = actor->base.context;
-    s32 found = Script_SeekToKeyword('x');
     s32 a;
     s32 b;
 
-    if (found) {
+    if (Script_SeekToKeyword('x')) {
         if (Script_GetPc())
             a = Script_GetValue();
         else
