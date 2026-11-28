@@ -935,3 +935,4 @@ src/effects/projectiles/timed_sprite/TimedSprite_InitCollider.c	TimedSprite_Init
 src/effects/projectiles/timed_sprite/DirectionalProjectile_AllocateSlot.c	DirectionalProjectile_AllocateSlot	contrived	minor	1	mask test predicate
 src/effects/projectiles/timed_sprite/DirectionalProjectile_AllocateSprite.c	DirectionalProjectile_AllocateSprite	contrived	minor	1	the member address keeps the null test
 src/effects/projectiles/timed_sprite/DirectionalProjectile_InitPool.c	DirectionalProjectile_InitPool	contrived	natural	1	
+src/effects/projectiles/timed_sprite/DirectionalProjectile_EnsurePool.c	DirectionalProjectile_EnsurePool	minor	natural	1	
