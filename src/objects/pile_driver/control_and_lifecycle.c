@@ -30,20 +30,12 @@ s32 PileDriver_CanAcquireTether(struct PileDriver *panel)
     return 0;
 }
 
-s32 PileDriver_AreSubjectsSettled(struct PileDriver *input)
+s32 PileDriver_AreSubjectsSettled(struct PileDriver *panel)
 {
-    struct PileDriver *panel = (void *)input;
-    s32 i = 0;
-    s32 count = panel->subjectCount;
-    if (i < count) {
-        s32 limit = count;
-        struct PileDriverSubject **subject = panel->subjects;
-        do {
-            if ((*subject)->state != 2)
-                return 0;
-            subject++;
-            i++;
-        } while (i < limit);
+    s32 i;
+    for (i = 0; i < panel->subjectCount; i++) {
+        if (panel->subjects[i]->state != 2)
+            return 0;
     }
     return 1;
 }
