@@ -669,10 +669,7 @@ u8 Vorn_FindSlotByValue(s16 *p0, s16 *p1, s16 *p2, s32 p3)
         if (*p1 != p3)
             continue;
         *p0 = i;
-        {
-            s32 w = Inventory_GetItemPackedState(*p0);
-            *p2 = w;
-        }
+        *p2 = Inventory_GetItemPackedState(*p0);
         return 1;
     }
     return 0;
