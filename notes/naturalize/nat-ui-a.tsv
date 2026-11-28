@@ -654,3 +654,5 @@ src/ui/modifier_menu/modifier_selection_and_stat_previews.c	ModifierMenu_DrawSec
 src/ui/modifier_menu/ModifierMenu_InitializeGraphics.c	ModifierMenu_InitializeGraphics	fudged	natural	1	
 src/ui/modifier_menu/ModifierMenu_DestroyDisplayObjects.c	ModifierMenu_DestroyDisplayObjects	fudged	natural	4	
 src/ui/modifier_menu/ModifierMenu_PositionSelectionMarker.c	ModifierMenu_PositionSelectionMarker	fudged	natural	1	
+src/ui/modifier_menu/ModifierMenu_GetHeaderFrame.c	ModifierMenu_GetHeaderFrame	natural	natural	0	
+src/ui/modifier_menu/ModifierMenu_InitHeaderBackdrop.c	ModifierMenu_InitHeaderBackdrop	fudged	natural	3	
