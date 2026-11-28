@@ -150,20 +150,17 @@ void PileDriver_WaitSettledSubjects(struct PileDriver *panel)
     }
 }
 
-void PileDriver_WaitTetherOrActiveSubject(struct PileDriver *input)
+void PileDriver_WaitTetherOrActiveSubject(struct PileDriver *panel)
 {
-    struct PileDriver *panel = (void *)input;
-    s32 i, count;
-    if (gTetherActor->state != 12 && PileDriver_CanAcquireTether((void *)panel)) {
+    s32 i;
+    if (gTetherActor->state != 12 && PileDriver_CanAcquireTether(panel)) {
         PlayerCue_MoveTo(PILE_DRIVER_PLAYER, 0, -1, 0, 0);
         panel->variant = 1;
-        PileDriver_SetEffectState((void *)panel, 1);
+        PileDriver_SetEffectState(panel, 1);
     }
-    i = 0;
-    count = panel->subjectCount;
-    for (; i < count; i++) {
+    for (i = 0; i < panel->subjectCount; i++) {
         if (panel->subjects[i]->state == 4) {
-            PileDriver_SetEffectState((void *)panel, 4);
+            PileDriver_SetEffectState(panel, 4);
             break;
         }
     }
