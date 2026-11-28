@@ -682,3 +682,6 @@ src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	SceneStatu
 src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	BlinkingEffect_DestroyPool	natural	natural	0	-
 src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	BlinkingEffect_InitPool	minor	natural	1	-
 src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	BlinkingEffect_EnsurePool	contrived	natural	2	-
+src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	BlinkingEffect_ResetSingleton	natural	natural	0	-
+src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	BlinkingEffect_RunIdleHook	natural	natural	0	-
+src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	BouncingParticle_Update	contrived	contrived	12	sprite alias for velocity and frame accesses (allocation)

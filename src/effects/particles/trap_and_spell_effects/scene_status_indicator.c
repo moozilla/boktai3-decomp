@@ -299,7 +299,7 @@ void BouncingParticle_Update(void *unused, struct BurstSpark *particle)
         particle->delay--;
     } else {
         if ((s8)particle->delay == 0)
-            particle->delay |= 0xFF;
+            particle->delay = -1;
         particle->age++;
         frame = particle->age >> particle->frameShift;
         if (frame == 6) {
@@ -310,11 +310,11 @@ void BouncingParticle_Update(void *unused, struct BurstSpark *particle)
         } else {
             if (!particle->queued)
                 Sprite_LinkToList(particle, 0);
-            sprite->position.x += sprite->velocity.x;
-            sprite->position.y += sprite->velocity.y;
-            sprite->position.z += sprite->velocity.z;
-            sprite->velocity.x = (s16)sprite->velocity.x >> 1;
-            sprite->velocity.z = (s16)sprite->velocity.z >> 1;
+            particle->position.x += sprite->velocity.x;
+            particle->position.y += sprite->velocity.y;
+            particle->position.z += sprite->velocity.z;
+            sprite->velocity.x = sprite->velocity.x >> 1;
+            sprite->velocity.z = sprite->velocity.z >> 1;
             sprite->frame = frame;
         }
     }
