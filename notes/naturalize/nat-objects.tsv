@@ -594,3 +594,4 @@ src/objects/passage_barriers/PassageBarrier_TestPassage.c	PassageBarrier_TestPas
 src/objects/passage_barriers/PassageBarrier_ClampPlayerEdge.c	PassageBarrier_ClampPlayerEdge	contrived	natural	3	
 src/objects/passage_barriers/PassageBarrier_TestPlayerCell.c	PassageBarrier_TestPlayerCell	natural	natural	1	
 src/objects/passage_barriers/PassageBarrier_TestPlayerEdge.c	PassageBarrier_TestPlayerEdge	minor	natural	8	
+src/objects/passage_barriers/PassageBarrier_InitializeFromScript.c	PassageBarrier_InitializeFromScript	contrived	natural	1	
