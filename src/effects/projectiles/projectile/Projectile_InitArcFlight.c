@@ -2,19 +2,16 @@
 
 void TimedEffect_UpdateDeceleration(void);
 
-static inline void ClearFlags(u32 *flags, u32 mask)
-{
-    *flags = mask & *flags;
-}
-
 s32 Projectile_InitArcFlight(struct Task4E01Projectile *projectile)
 {
-    Projectile_SetUpdateCallback(&projectile->params.flags, TimedEffect_UpdateDeceleration);
+    struct ContactSwarmSprite *sprite;
+    Projectile_SetUpdateCallback(&projectile->params, TimedEffect_UpdateDeceleration);
+    sprite = &projectile->sprite;
+    sprite->frame = 25;
     {
-        struct ContactSwarmSprite *sprite = &projectile->sprite;
-        sprite->frame = 25;
+        u32 mask = ~1;
+        projectile->flags = mask & projectile->flags;
     }
-    ClearFlags(&projectile->flags, ~1);
     projectile->runtime.arcStartHeight = projectile->sprite.position.y;
     return 0;
 }

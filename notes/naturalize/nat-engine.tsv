@@ -830,3 +830,4 @@ src/effects/projectiles/projectile/Projectile_UpdateTimedRemoval.c	Projectile_Up
 src/effects/projectiles/projectile/ProjectileTask_UpdateGrowingImpact.c	ProjectileTask_UpdateGrowingImpact	minor	minor	2	collider pointer temp; parked flag value reused as the return value
 src/effects/projectiles/projectile/Projectile_InitAlternatingExpiry.c	Projectile_InitAlternatingExpiry	contrived	minor	1	sprite pointer local: the frame store goes through the sprite address
 src/effects/projectiles/projectile/Projectile_InitSecondaryExpiry.c	Projectile_InitSecondaryExpiry	contrived	minor	1	sprite pointer local: the frame store goes through the sprite address
+src/effects/projectiles/projectile/Projectile_InitArcFlight.c	Projectile_InitArcFlight	minor	minor	1	parked flag mask; sprite pointer local
