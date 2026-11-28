@@ -140,13 +140,11 @@ u32 SceneHud_CanApplySelectedAction(u32 action)
             if (GetTimedCounter(p->timedEventSlot) > 0 && (gUnk_08E61280[action].effectValueA & 8))
                 return 1;
             break;
-        case 5: {
-            s16 *selected =
-                ((struct GameState *)((s16)gGameState->unk50 * 2 + (u32)gGameState))->inventory;
-            if (*selected < 0)
+        case 5:
+            if (*(gGameState->inventory + (s16)gGameState->unk50) < 0)
                 return 0;
-            Inventory_GetEquipmentEntry(*selected);
-        } break;
+            Inventory_GetEquipmentEntry(*(gGameState->inventory + (s16)gGameState->unk50));
+            break;
     }
     return 0;
 }

@@ -1009,3 +1009,4 @@ src/ui/pause/menu/pause_menu_actions.c	PauseMenu_RequestEffectMode	natural	natur
 src/ui/pause/menu/pause_menu_actions.c	PauseMenu_ApplyCharacterSelection	minor	minor	0	
 src/ui/pause/menu/pause_menu_actions.c	PauseMenu_ApplyItemSlot	contrived	minor	8	identical if/else arms around the last clear: a single call drops the (item - 10) range test the ROM keeps
 src/ui/pause/menu/pause_menu_actions.c	PauseMenu_ClearEquippedItemState	minor	natural	6	
+src/ui/pause/menu/pause_menu_actions.c	SceneHud_CanApplySelectedAction	minor	minor	6	goto success shares the true return between cases
