@@ -519,3 +519,38 @@ src/monsters/ghost.c	Ghost_EndPlayerSlowdown	TBD	TBD	10	TBD
 src/monsters/dog.c	Dog_SelectTargetAction	TBD	TBD	10	TBD
 src/monsters/ghost.c	Ghost_UpdateVisibility	TBD	TBD	10	TBD
 src/monsters/dog.c	Dog_RequestHeadingTurn	TBD	TBD	10	TBD
+src/monsters/mummy/mummy_entry.c	SceneActorAnimation_UpdateDirectionalEntry	natural	natural	0	-
+src/monsters/mummy/mummy_entry.c	Mummy_UpdateDying	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation)
+src/monsters/mummy/mummy_entry.c	Mummy_UpdateDeath	natural	natural	0	-
+src/monsters/mummy/mummy_entry.c	Mummy_UpdateDisplacementRecovery	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); struct pointer casts; local inline helpers kept from the match
+src/monsters/mummy/mummy_entry.c	Mummy_UpdateBehavior	natural	natural	0	-
+src/monsters/mummy/mummy_entry.c	Mummy_UpdateSpecialFlags	natural	natural	0	-
+src/monsters/mummy/mummy_entry.c	Mummy_UpdateScriptedAction	minor	minor	0	field pointer locals (register allocation)
+src/monsters/mummy/mummy_entry.c	Mummy_InitActionHandlers	natural	natural	0	-
+src/monsters/mummy/mummy_entry.c	Mummy_WaitReplaceResponse	natural	natural	0	-
+src/monsters/mummy/mummy_entry.c	Mummy_UpdatePlayerRouteTransition	natural	natural	0	-
+src/monsters/mummy/mummy_entry.c	Mummy_SetControlPreset	natural	natural	0	-
+src/monsters/mummy/mummy_entry.c	Mummy_EnterIdleControl	natural	natural	0	-
+src/monsters/mummy/mummy_entry.c	Mummy_TryDirectPursuit	contrived	contrived	0	struct pointer casts; local inline helpers kept from the match
+src/monsters/mummy/mummy_entry.c	Mummy_IsPlayerFlag8Set	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order)
+src/monsters/mummy/mummy_entry.c	Mummy_CanPassMovementThreshold	natural	natural	0	-
+src/monsters/mummy/mummy_entry.c	Mummy_OnMovementUpdate	natural	natural	0	-
+src/monsters/mummy/mummy_entry.c	Mummy_InitCollision	natural	natural	0	-
+src/monsters/mummy/mummy_entry.c	Mummy_InitProfile	natural	natural	0	-
+src/monsters/mummy/mummy_entry.c	Mummy_UpdateAttackCollider	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); struct pointer casts; local inline helpers kept from the match
+src/monsters/mummy/mummy_entry.c	Mummy_UpdateMovementTimers	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order)
+src/monsters/mummy/mummy_entry.c	Mummy_GetAnimationStepOffset	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order)
+src/monsters/mummy/mummy_entry.c	Mummy_UpdateMovementCooldown	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order)
+src/monsters/mummy/mummy_entry.c	SceneActor_FindDirectionalCell	contrived	contrived	0	local inline helpers kept from the match
+src/monsters/mummy/mummy_entry.c	SceneGrid_SnapPositionToCellCenter	natural	natural	0	-
+src/monsters/mummy/mummy_entry.c	Mummy_ResetMotionState	natural	natural	0	-
+src/monsters/mummy/mummy_entry.c	Mummy_ResetRevivalMotion	natural	natural	0	-
+src/monsters/mummy/mummy_entry.c	Mummy_OnClearActivityFlag	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation)
+src/monsters/mummy/mummy_entry.c	SceneEffect_EmitPositionPattern	natural	natural	0	-
+src/monsters/mummy/mummy_entry.c	Mummy_ClearInactiveActionFlags	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); hex complement masks
+src/monsters/mummy/mummy_entry.c	Mummy_SetBehaviorTable	natural	natural	0	-
+src/monsters/mummy/mummy_entry.c	Mummy_OnUpdate	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order)
+src/monsters/mummy/mummy_entry.c	Mummy_OnInteractionUpdate	natural	natural	0	-
+src/monsters/mummy/mummy_entry.c	Mummy_OnReleaseResources	natural	natural	0	-
+src/monsters/mummy/mummy_entry.c	Mummy_Create	natural	natural	0	-
+src/monsters/mummy/Mummy_ResumeSavedRouteAfterAnimation.c	Mummy_ResumeSavedRouteAfterAnimation	contrived	contrived	0	struct pointer casts; void pointer casts for shared prototypes
