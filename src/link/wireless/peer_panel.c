@@ -57,29 +57,18 @@ u32 WirelessPeerPanel_SetUnavailable(void *owner, struct WirelessPeerPanel *pane
     panel->sprite.flags |= 1;
 }
 
-int WirelessPeerPanel_SetNameFromPacket(void *ownerArg, struct WirelessPeerPanel *panel,
-                                        int peerArg, int playerArg, const u8 *packetArg)
+int WirelessPeerPanel_SetNameFromPacket(struct WirelessPeerMenu *owner,
+                                        struct WirelessPeerPanel *panel, int peer, int player,
+                                        const u8 *packet)
 {
-    struct WirelessPeerMenu *owner = ownerArg;
-    struct WirelessPeerPanel *panelState = panel;
-    int peer = peerArg;
-    int player = playerArg;
-    const struct WirelessPeerRoster *roster = (const void *)packetArg;
-    void *name;
-    u8 *destination;
-
-    name = WirelessExchange_GetPeerEntry(peer);
-    panelState->flags = 0;
+    const struct WirelessPeerRoster *roster = (const void *)packet;
+    void *name = WirelessExchange_GetPeerEntry(peer);
+    panel->flags = 0;
     CpuFill32(0, owner->scratch, sizeof(u32));
     Memory_Copy(owner->scratch, roster->names[player], 16);
-    destination = panelState->name;
-    WirelessText_DecodeString(owner->scratch, destination, 8);
-    Memory_Copy(name, destination, 16);
-    {
-        int window = owner->windows[peer];
-        peer += 3;
-        TextWindow_Refresh(window, peer);
-    }
+    WirelessText_DecodeString(owner->scratch, panel->name, 8);
+    Memory_Copy(name, panel->name, 16);
+    TextWindow_Refresh(owner->windows[peer], peer + 3);
 }
 
 static inline void WirelessPeerPanel_FillName(struct WirelessPeerPanel *panel, u8 value)
