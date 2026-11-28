@@ -303,10 +303,9 @@ void StatusOptions_SetSelection(struct SceneHudState *s, u32 selection)
 
 void StatusOptions_ResetTextWindow(struct SceneHudState *s)
 {
-    s32 *window = &s->primaryTextWindow;
-    TextWindow_SetScript(*window, s->optionUpperEScript);
-    TextWindow_Refresh(*window, 0);
-    TextWindow_StartPlayback(*window);
+    TextWindow_SetScript(s->primaryTextWindow, s->optionUpperEScript);
+    TextWindow_Refresh(s->primaryTextWindow, 0);
+    TextWindow_StartPlayback(s->primaryTextWindow);
 }
 
 void Hud_DrawStatusDayNightIndicators(struct SceneHudState *s)
