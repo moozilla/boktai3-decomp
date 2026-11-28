@@ -702,3 +702,16 @@ src/scene/camera/PlayerName_SetFromScript.c	PlayerName_SetFromScript	contrived	n
 src/scene/collision/spatial_index.c	Collider_ScheduleUpdates	minor	minor	14	empty do-while around the delay computation stays: without it delay and quota swap registers
 src/scene/collision/spatial_index.c	SpatialIndex_SetPosition	contrived	minor	3	one reinsert predicate helper stays: writing the condition in place changes the branch layout
 src/scene/collision/spatial_index.c	Collider_SetFixedPositionWithYOffset	minor	natural	2	
+src/scene/collision/spatial_index.c	Collider_OnContactDefault	natural	natural	0	
+src/scene/collision/spatial_index.c	Collider_SetContactCallback	natural	natural	0	
+src/scene/collision/spatial_index.c	Collider_SetExtents	natural	natural	0	
+src/scene/collision/spatial_index.c	Collider_SetOffset	natural	natural	0	
+src/scene/collision/spatial_index.c	Collider_SetCategory	natural	natural	0	
+src/scene/collision/spatial_index.c	Collider_SetContactParameter	natural	natural	0	
+src/scene/collision/spatial_index.c	SpatialIndex_InitEntry	natural	natural	0	
+src/scene/collision/spatial_index.c	SpatialIndex_InsertEntry	natural	natural	0	
+src/scene/collision/spatial_index.c	SpatialIndex_RemoveEntry	minor	minor	0	gotos into the shared count decrement and free tail stay: merged conditionals re-test the flags differently
+src/scene/collision/collision_manager.c	Bounds_TestOverlap	minor	minor	0	goto to the shared separated exit stays: early returns lay the return block out differently
+src/scene/collision/collision_manager.c	Collision_DispatchOverlaps	minor	minor	0	continue with an explicit advance stays: for loop and nested if move the advance block
+src/scene/collision/collision_manager.c	Collision_ProcessGroups	natural	natural	0	
+src/scene/collision/collision_manager.c	CategoryLists_Destroy	minor	natural	1	

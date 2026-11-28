@@ -28,8 +28,8 @@ void Collision_DispatchOverlaps(struct SpatialEntry *body, struct SpatialLink *l
     position.z = body->position.z + body->offset.z;
     while (link) {
         other = link->entry;
-        if (SpatialEntry_TestFlags(other, 3) || other == body ||
-            other->mask == body->mask || other->hit == 1) {
+        if (SpatialEntry_TestFlags(other, 3) || other == body || other->mask == body->mask ||
+            other->hit == 1) {
             link = link->next;
             continue;
         }
@@ -72,8 +72,8 @@ s32 Collision_ProcessGroups(struct SpatialIndex *manager)
 
 s32 CategoryLists_Destroy(struct SpatialIndex *manager)
 {
-    s32 index = 0;
-    do {
+    s32 index;
+    for (index = 0; index < 10; index++) {
         struct SpatialLink *node = manager->buckets[index].passive;
         while (node) {
             struct SpatialLink *next = node->next;
@@ -86,8 +86,7 @@ s32 CategoryLists_Destroy(struct SpatialIndex *manager)
             Heap_Free(node);
             node = next;
         }
-        index++;
-    } while (index <= 9);
+    }
     gSpatialIndex = 0;
     return 0;
 }
