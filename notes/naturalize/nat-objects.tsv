@@ -522,3 +522,4 @@ src/objects/markers/proximity_icon.c	ProximityIcon_Update	natural	natural	0
 src/objects/markers/proximity_icon.c	ProximityIcon_Destroy	natural	natural	0	
 src/objects/markers/proximity_icon.c	ProximityIcon_InitFromScript	minor	minor	22	shared value local before assigning frame: switch cases keep their own result register
 src/objects/markers/proximity_icon.c	ProximityIcon_CreateFromScript	natural	natural	0	
+src/objects/moving_platforms/sub_0810103C.c	sub_0810103C	contrived	natural	1	
