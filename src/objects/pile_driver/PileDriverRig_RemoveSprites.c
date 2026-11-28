@@ -1,21 +1,10 @@
 #include "objects/pile_driver/pile_driver_rig_setup.h"
 void PileDriverRig_RemoveSprites(struct PileDriverRig *rig)
 {
-    struct SceneRigSprite *sprite;
-    s32 remaining;
+    s32 i;
     Sprite_Remove(&rig->main);
-    sprite = rig->primary;
-    remaining = 7;
-    do {
-        Sprite_Remove(sprite);
-        sprite++;
-        remaining--;
-    } while (remaining >= 0);
-    sprite = rig->secondary;
-    remaining = 5;
-    do {
-        Sprite_Remove(sprite);
-        sprite++;
-        remaining--;
-    } while (remaining >= 0);
+    for (i = 0; i < 8; i++)
+        Sprite_Remove(&rig->primary[i]);
+    for (i = 0; i < 6; i++)
+        Sprite_Remove(&rig->secondary[i]);
 }

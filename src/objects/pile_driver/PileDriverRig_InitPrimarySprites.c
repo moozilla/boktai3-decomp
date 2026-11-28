@@ -11,47 +11,22 @@ void PileDriverRig_InitPrimarySprites(struct PileDriverRig *rig)
             void *graphics;
             const u16 *table;
         } work;
-        void *resource;
-        u16 animationKey;
         work.graphics = sprite->graphics;
         AnimData_Load(work.graphics, (u16)String_Hash(gUnk_0824DEAC));
-        {
-            u32 parity = i;
-            if (parity & 1) {
-                struct SceneRigSprite *arg0 = sprite;
-                void *arg1 = work.graphics;
-                Sprite_Init(arg0, arg1, 512);
-            } else {
-                struct SceneRigSprite *arg0 = sprite;
-                void *arg1 = work.graphics;
-                Sprite_Init(arg0, arg1, 1024);
-            }
-        }
-        {
-            sprite->frame = 0;
-            sprite->renderMode = 1;
-        }
+        if (i & 1)
+            Sprite_Init(sprite, work.graphics, 512);
+        else
+            Sprite_Init(sprite, work.graphics, 1024);
+        sprite->frame = 0;
+        sprite->renderMode = 1;
         sprite->position = rig->position;
-        {
-            u32 phase;
-            u32 phaseIndex = i;
-            phase = phaseIndex << 5;
-            animated->phase = phase;
-        }
+        animated->phase = i << 5;
         work.table = gRandomTable;
         animated->randomPhase = (u8)ParticleRandom_ReadDirectSample(work.table);
-        animationKey = (u16)String_Hash(gUnk_0824DEB0);
-        resource = ScriptProc_Start(0x922E, animationKey);
-        animated->animationResource = resource;
+        animated->animationResource = ScriptProc_Start(0x922E, (u16)String_Hash(gUnk_0824DEB0));
         Anim_SetSequence(&animated->sequence, animated->animationResource,
                          (u16)(Mod(ParticleRandom_ReadDirectSample(work.table), 3) + 1), 0, 0);
-        {
-            u32 sample = ParticleRandom_ReadDirectSample(work.table);
-            {
-                sample &= 1;
-                if (sample)
-                    sprite->flags |= 4;
-            }
-        }
+        if (ParticleRandom_ReadDirectSample(work.table) & 1)
+            sprite->flags |= 4;
     }
 }

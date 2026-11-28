@@ -1,47 +1,25 @@
-#include "objects/solar_roots/animated_marker_collider_layout.h"
-#define AnimatedMarker_RegisterEmptyCell SolarRoot_RegisterCellEffect
-#define AnimatedMarker_TickReveal        SolarRoot_UpdateIdle
-#include "global.h"
-/* Tentative proximity-marker family; collider extent interpretation is provisional. */
-struct AnimatedMarker {
-    u32 flags;
-    u8 pad4[3];
-    u8 mode;
-    u8 pad8[8];
-    u16 timer;
-    u8 pad12[0x48 - 0x12];
-    struct AnimatedMarkerCollider collider;
-    u8 pad54[0xf4 - 0x54];
-    u16 phaseTimer;
-    u16 padf6;
-    u16 animationTimer;
-    u8 padfa[8];
-    u8 state;
-    u8 pad103;
-    u8 cellRef[0x10];
-    void (*update)(struct AnimatedMarker *);
-};
-void TerrainModifiers_UnregisterCell(void *);
-void SolarRoot_RegisterCellEffect(struct AnimatedMarker *);
-void SolarRoot_UpdateIdle(struct AnimatedMarker *);
-static inline void AnimatedMarker_SetUpdate(struct AnimatedMarker *marker,
-                                            void (*update)(struct AnimatedMarker *))
+#include "objects/solar_roots/solar_root.h"
+
+static inline void SolarRoot_SetUpdate(struct SolarRootEntry *entry,
+                                       void (*update)(struct SolarRootEntry *), u8 state)
 {
-    marker->update = update;
-    marker->phaseTimer = 0;
-    marker->state = 0;
+    entry->update = update;
+    entry->stateTimer = 0;
+    entry->state = state;
 }
-void AnimatedMarker_BeginReveal(struct AnimatedMarker *marker)
+
+void AnimatedMarker_BeginReveal(struct SolarRootEntry *entry)
 {
-    struct AnimatedMarkerCollider *collider;
-    marker->flags &= ~0x200;
-    marker->animationTimer = 0;
-    marker->state = 0;
-    marker->mode = 3;
-    TerrainModifiers_UnregisterCell(marker->cellRef);
-    SolarRoot_RegisterCellEffect(marker);
-    collider = &marker->collider;
-    collider->extent = 16;
-    marker->timer = 0;
-    AnimatedMarker_SetUpdate(marker, SolarRoot_UpdateIdle);
+    entry->sprite.flags &= ~0x200;
+    entry->hitCount = 0;
+    entry->state = SOLAR_ROOT_STATE_IDLE;
+    entry->sprite.priority = 3;
+    TerrainModifiers_UnregisterCell(entry->cellOverride);
+    SolarRoot_RegisterCellEffect(entry);
+    {
+        struct ContactCollider *collider = &entry->collider;
+        collider->contactFlags = 16;
+    }
+    entry->sprite.frame = 0;
+    SolarRoot_SetUpdate(entry, SolarRoot_UpdateIdle, SOLAR_ROOT_STATE_IDLE);
 }

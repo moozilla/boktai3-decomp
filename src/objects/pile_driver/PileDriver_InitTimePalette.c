@@ -7,8 +7,6 @@ void PileDriver_InitTimePalette(struct PileDriver *input)
     u32 resourceIds[3];
     s32 i;
     const u16 *colors;
-    const u16 *source;
-    u16 *destination;
     if (Script_SeekToKeyword('A')) {
         for (i = 0; i < 3; i++)
             resourceIds[i] = Script_GetValue();
@@ -28,21 +26,10 @@ void PileDriver_InitTimePalette(struct PileDriver *input)
     colors = panel->paletteSources[panel->targetPalette];
     for (i = 0; i < 16; i++)
         CpuCopy32(&colors[i * 16], panel->paletteColors[i], 32);
-    destination = gBgPaletteBuffer;
-    source = colors;
-    i = 2;
-    do {
-        CpuCopy32(source, destination, 32);
-        destination += 16;
-        source += 16;
-    } while (--i >= 0);
-    i = 2;
-    {
-        u16 *channel = &panel->channels[2];
-        do {
-            *channel-- = i;
-        } while (--i >= 0);
-    }
+    for (i = 0; i < 3; i++)
+        CpuCopy32(&colors[i * 16], &gBgPaletteBuffer[i * 16], 32);
+    for (i = 0; i < 3; i++)
+        panel->channels[i] = i;
     {
         struct PileDriverMainSprite *sprite = &panel->mainSprite;
         if (PileDriver_IsSpriteVisible(sprite)) {

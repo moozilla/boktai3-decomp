@@ -1,6 +1,9 @@
 #include "global.h"
 #include "objects/moving_platforms/named_object.h"
 #include "player/player.h"
+
+u32 Player_TestAttachmentFlags(struct Player *, u32);
+
 static inline u8 Active(u32 mask, u32 bit)
 {
     if (mask & bit)
@@ -13,10 +16,10 @@ static inline void Stop(void)
     Sound_StopSong(0x28A);
     Sound_StopSong(0x289);
 }
-static inline void Play(struct NamedObject *o)
+static inline void Play(struct NamedObject *object)
 {
     u32 song;
-    switch (o->kind) {
+    switch (object->kind) {
         case 0:
             song = 0x28A;
             break;
@@ -32,22 +35,22 @@ static inline void Play(struct NamedObject *o)
 void MovingPlatform_UpdateMovementSound(struct NamedObjectManager *manager)
 {
     u32 attached = 0;
-    struct NamedObject *objects = manager->slots;
+    struct NamedObject *object = manager->slots;
     s32 i;
-    struct NamedObject *o;
+
     for (i = 0; i < 12; i++) {
-        u32 *mask = (u32 *)&manager->used;
-        if (Active(*mask, 1 << i)) {
-            o = (struct NamedObject *)(i * (s32)sizeof(*objects) + (u32)objects);
-            if ((s16)o->state != 6 && (o->field_E0 & 0x10)) {
-                if ((s16)o->state != 1) {
+        u32 *used = &manager->used;
+
+        if (Active(*used, 1 << i)) {
+            if (object[i].state != 6 && (object[i].field_E0 & 0x10)) {
+                if (object[i].state != 1) {
                     if (manager->movementSoundActive == 1) {
                         Stop();
                         manager->movementSoundActive = 0;
                     }
                 } else {
                     if (!manager->movementSoundActive) {
-                        Play(o);
+                        Play(&object[i]);
                         manager->movementSoundActive = 1;
                     }
                 }
@@ -57,27 +60,27 @@ void MovingPlatform_UpdateMovementSound(struct NamedObjectManager *manager)
     }
     if (Player_TestAttachmentFlags(gPlayers[0], 1))
         attached = 1;
-    objects = MovingPlatform_FindByName(gPlayers[0]->tetherStatusTag);
-    if (!objects)
+    object = MovingPlatform_FindByName(gPlayers[0]->tetherStatusTag);
+    if (!object)
         return;
-    if (objects->field_E0 & 4)
+    if (object->field_E0 & 4)
         return;
     if (attached) {
-        if ((s16)objects->state != 1) {
+        if (object->state != 1) {
             if (manager->movementSoundActive == 1) {
                 Stop();
                 manager->movementSoundActive = 0;
             }
         } else {
             if (!manager->movementSoundActive) {
-                Play(objects);
+                Play(object);
                 manager->movementSoundActive = 1;
             }
         }
     } else {
         if (manager->movementSoundActive == 1) {
             Stop();
-            manager->movementSoundActive = attached;
+            manager->movementSoundActive = 0;
         }
     }
 }

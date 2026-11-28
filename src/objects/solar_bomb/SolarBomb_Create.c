@@ -1,21 +1,18 @@
-#include "global.h"
+#include "objects/solar_bomb.h"
 
-void *Task_Create(s32, s32);
-void Task_SetCallbacks(void *, void (*)(void), void (*)(void));
-s32 SolarBomb_Init(void *, s32, s32, s32);
-void Task_Kill(void *);
-void SolarBomb_OnTaskUpdate(void);
-void SolarBomb_OnTaskDestroy(void);
+s32 SolarBomb_Init(struct SolarBomb *, struct Player *, struct ContactPosition *, s32);
 
-void *SolarBomb_Create(s32 a, s32 b, s32 c)
+struct SolarBomb *SolarBomb_Create(struct Player *owner, struct ContactPosition *position,
+                                   s32 primed)
 {
-    void *r = Task_Create(8, 0x1e0);
-    if (r != 0) {
-        Task_SetCallbacks(r, SolarBomb_OnTaskUpdate, SolarBomb_OnTaskDestroy);
-        if (SolarBomb_Init(r, a, b, c) < 0) {
-            Task_Kill(r);
+    struct SolarBomb *bomb = Task_Create(8, sizeof(*bomb));
+    if (bomb != 0) {
+        Task_SetCallbacks(bomb, (void (*)(void *))SolarBomb_OnTaskUpdate,
+                          (void (*)(void *))SolarBomb_OnTaskDestroy);
+        if (SolarBomb_Init(bomb, owner, position, primed) < 0) {
+            Task_Kill(bomb);
             return 0;
         }
     }
-    return r;
+    return bomb;
 }

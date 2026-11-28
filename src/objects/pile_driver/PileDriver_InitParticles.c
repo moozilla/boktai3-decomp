@@ -6,8 +6,7 @@ void PileDriver_InitParticles(struct PileDriver *input)
     s32 i;
     particles->resource = AnimData_FindEntry(0x1C1E);
     particles->active = 0;
-    i = 0;
-    for (; i < 32; i++) {
+    for (i = 0; i < 32; i++) {
         struct PileDriverParticle *particle = &particles->entries[i];
         ParticleSprite_Initialize(particle, particles->resource, 1);
         Effect_SetOrigin(particle, -4, -4);

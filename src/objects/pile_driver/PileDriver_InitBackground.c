@@ -1,21 +1,27 @@
+#include "gba/defines.h"
+#include "gba/io_reg.h"
+#include "engine/video/palette_resource.h"
+#include "gba/syscall.h"
 #include "objects/pile_driver/pile_driver.h"
 void PileDriver_InitBackground(struct PileDriver *panel)
 {
     void *map = ScriptProc_Start(0xC091, gUnk_08605A88[panel->resourceIndex]);
     s32 id;
+    struct PaletteResource *resource;
     panel->backgroundMap = map;
     id = 0;
     Bg_SetupLayers(3, 0, map, 0, 0, 1, &id);
     Bg_SetLayerMap(1, panel->backgroundMap, 0);
     {
         u16 *control = &gDispCntShadow;
-        s32 mask = ~0x200;
+        s32 mask = ~DISPCNT_BG1_ON;
         *control = mask & *control;
     }
     Bg_SetPriority(1, 0);
-    *(vu16 *)0x04000050 = 0x3C42;
-    *(vu16 *)0x04000052 = 0x810;
-    *(vu16 *)0x04000054 = 0;
-    panel->palette = (u8 *)ScriptProc_Start(0x92B3, 0xF308) + 0x194;
-    CpuSet(panel->palette, (void *)0x03005140, 0x04000008);
+    REG_BLDCNT = 0x3C42;
+    REG_BLDALPHA = BLDALPHA_BLEND(0x10, 8);
+    REG_BLDY = 0;
+    resource = ScriptProc_Start(0x92B3, 0xF308);
+    panel->palette = resource->banks[12];
+    CpuCopy32(panel->palette, gBgPaletteBank12, 32);
 }

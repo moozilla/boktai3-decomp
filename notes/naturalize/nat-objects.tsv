@@ -540,3 +540,404 @@ src/objects/moving_platforms/MovingPlatform_ReleaseMember.c	MovingPlatform_Relea
 src/objects/moving_platforms/MovingPlatform_UpdateRouteFollower.c	MovingPlatform_UpdateRouteFollower	contrived	minor	40	managerSlot pointer: the global address is loaded before the follow-state call
 src/objects/moving_platforms/MovingPlatform_UpdateContactTrigger.c	MovingPlatform_UpdateContactTrigger	contrived	minor	1	separate manager locals
 src/objects/moving_platforms/MovingPlatform_UpdateMovementSound.c	MovingPlatform_UpdateMovementSound	contrived	contrived	1	unchanged: plain slot indexing drops the mask/slot pointer registers the ROM keeps; stopped at the usage limit, retry later
+src/objects/moving_platforms/MovingPlatform_IsPlayerWithinContactBounds.c	MovingPlatform_IsPlayerWithinContactBounds	natural	natural	0	
+src/objects/moving_platforms/MovingPlatform_UpdateMovementSound.c	MovingPlatform_UpdateMovementSound	contrived	minor	30	used-mask pointer and the slot pointer reused for the tracked platform: loop hoists both addresses
+src/objects/moving_platforms/MovingPlatform_InitLookupHooks.c	MovingPlatform_InitLookupHooks	natural	natural	0	
+src/objects/moving_platforms/MovingPlatform_InitFollowHooks.c	MovingPlatform_InitFollowHooks	natural	natural	0	
+src/objects/moving_platforms/MovingPlatform_RegisterFollowCells.c	MovingPlatform_RegisterFollowCells	contrived	minor	30	flag mask/pointer block and bit test helpers: mask loads before the halfword; flag test keeps a 0/1 value
+src/objects/moving_platforms/MovingPlatform_UpdateTerrainRegistration.c	MovingPlatform_UpdateTerrainRegistration	contrived	minor	6	SetFlag helper: the mask is the register the result is built in (a plain |= differs by one insn)
+src/objects/moving_platforms/MovingPlatform_IsMapCellOccupied.c	MovingPlatform_IsMapCellOccupied	minor	natural	1	
+src/objects/moving_platforms/MovingPlatform_TryCapturePlayer.c	MovingPlatform_TryCapturePlayer	contrived	minor	6	attr local; position casts between SceneVec and ContactPosition
+src/objects/moving_platforms/MovingPlatform_UpdateEntryTrigger.c	MovingPlatform_UpdateEntryTrigger	contrived	minor	3	difference helper: body position is addressed before the player vector; position casts
+src/objects/moving_platforms/MovingPlatform_ConstrainTether.c	MovingPlatform_ConstrainTether	contrived	minor	3	difference helper: argument order
+src/objects/moving_platforms/MovingPlatform_ClampTetherAtBarrier.c	MovingPlatform_ClampTetherAtBarrier	contrived	minor	8	difference helper; attributes local: loaded value is the ands result
+src/objects/moving_platforms/MovingPlatform_ClampTetherToPlatform.c	MovingPlatform_ClampTetherToPlatform	contrived	minor	8	difference and attribute helpers: loaded value is the ands result
+src/objects/moving_platforms/MovingPlatform_ConstrainPlayer.c	MovingPlatform_ConstrainPlayer	contrived	contrived	22	split x shift, one SceneVec cast and difference helper: the terrain lookup helper swaps r5/r6
+src/objects/moving_platforms/MovingPlatform_ClearAttachmentFlag.c	MovingPlatform_ClearAttachmentFlag	contrived	minor	6	(slots + i) operand order for the flag stores; isActive bit local
+src/objects/moving_platforms/MovingPlatform_UpdatePlayerFollowFlags.c	MovingPlatform_UpdatePlayerFollowFlags	minor	natural	2	
+src/objects/moving_platforms/MovingPlatform_UpdateTetherFollowFlags.c	MovingPlatform_UpdateTetherFollowFlags	minor	natural	2	
+src/objects/moving_platforms/MovingPlatform_UpdatePlayerAttachment.c	MovingPlatform_UpdatePlayerAttachment	minor	minor	1	IN_BOUNDS macro for the repeated box test
+src/objects/moving_platforms/MovingPlatform_UpdateTetherAttachment.c	MovingPlatform_UpdateTetherAttachment	contrived	natural	1	
+src/objects/moving_platforms/MovingPlatform_ResolveAttachmentPosition.c	MovingPlatform_ResolveAttachmentPosition	natural	natural	0	
+src/objects/moving_platforms/MovingPlatform_UpdateFollowers.c	MovingPlatform_UpdateFollowers	contrived	natural	1	
+src/objects/moving_platforms/MovingPlatform_MoveAttachedPlayer.c	MovingPlatform_MoveAttachedPlayer	minor	minor	4	mask local clearing the flag: mask loads before the halfword; the accessor would add a lint warning
+src/objects/moving_platforms/MovingPlatform_MoveAttachedTether.c	MovingPlatform_MoveAttachedTether	contrived	minor	4	mask local clearing the flag: mask loads before the halfword
+src/objects/moving_platforms/MovingPlatform_SnapTetherToPlatform.c	MovingPlatform_SnapTetherToPlatform	minor	natural	1	
+src/objects/moving_platforms/MovingPlatform_InitManager.c	MovingPlatform_InitManager	natural	natural	0	
+src/objects/moving_platforms/MovingPlatform_CreateManager.c	MovingPlatform_CreateManager	contrived	natural	1	
+src/objects/moving_platforms/MovingPlatform_UpdatePool.c	MovingPlatform_UpdatePool	contrived	minor	6	used-mask pointer in the loop, slot pointer base
+src/objects/moving_platforms/MovingPlatform_Destroy.c	MovingPlatform_Destroy	minor	minor	2	unchanged: used-mask pointer initialized apart from the loop index keeps the loop register order
+src/objects/moving_platforms/MovingPlatform_CreateFromScript.c	MovingPlatform_CreateFromScript	contrived	contrived	25	empty do-while around the follow read, sprite/route union view, option and palette helpers: each changes allocation or literal pool placement
+src/objects/moving_platforms/named_actor_commands.c	MovingPlatformActor_SetModeFromScript	minor	natural	1	
+src/objects/moving_platforms/named_actor_commands.c	MovingPlatform_ReleaseFromScript	minor	natural	1	
+src/objects/moving_platforms/named_actor_commands.c	MovingPlatform_PlayAdjacentExitSound	contrived	minor	1	exit predicate helpers keep the 0/1 results
+src/objects/moving_platforms/named_actor_commands.c	MovingPlatformActor_ClearScriptLatch	minor	minor	4	flag pointer and mask locals: mask loads before the halfword
+src/objects/moving_platforms/named_actor_commands.c	MovingPlatform_ResetManager	natural	natural	0	
+src/objects/moving_platforms/named_actor_commands.c	MovingPlatformActor_SetFlag20FromScript	natural	natural	0	
+src/objects/moving_platforms/named_actor_commands.c	MovingPlatformActor_SetMoveModeFromScript	natural	natural	0	
+src/objects/moving_platforms/named_actor_commands.c	MovingPlatformActor_SetRouteFromScript	natural	natural	0	
+src/objects/moving_platforms/named_actor_commands.c	MovingPlatform_SetPaletteFromScript	natural	natural	0	
+src/objects/moving_platforms/named_actor_commands.c	MovingPlatformActor_SetSpeedFromScript	natural	natural	0	
+src/objects/moving_platforms/named_actor_commands.c	MovingPlatformActor_SetRangeFromScript	natural	natural	0	
+src/objects/moving_platforms/named_actor_commands.c	MovingPlatform_GetPositionByName	natural	natural	0	
+src/objects/moving_platforms/named_actor_commands.c	MovingPlatform_GetPosition	natural	natural	0	
+src/objects/moving_platforms/named_actor_commands.c	MovingPlatform_RemoveFromScript	minor	minor	1	unchanged: member index local keeps the shift operand order
+src/objects/moving_platforms/named_actor_commands.c	MovingPlatform_GetSelectedMemberId	contrived	contrived	1	unchanged: shared fail label and found block outside the loop; structured returns emit a second return path
+src/objects/moving_platforms/MovingPlatform_UpdateVerticalTravel.c	MovingPlatform_UpdateVerticalTravel	minor	minor	1	unchanged: player-pointer delta helper sets the address load order; duplicated arrival blocks are the source shape
+src/objects/passage_barriers/PassageBarrier_UpdateForcedDirection.c	PassageBarrier_UpdateForcedDirection	contrived	minor	14	result reused for the zero stores
+src/objects/passage_barriers/PassageBarrier_UpdateConditionalBarrier.c	PassageBarrier_UpdateConditionalBarrier	contrived	natural	4	
+src/objects/passage_barriers/PassageBarrier_UpdatePassageBarrier.c	PassageBarrier_UpdatePassageBarrier	minor	natural	2	
+src/objects/passage_barriers/PassageBarrier_Destroy.c	PassageBarrier_Destroy	natural	natural	1	
+src/objects/passage_barriers/PassageBarrier_TestTraversalMode.c	PassageBarrier_TestTraversalMode	contrived	natural	1	
+src/objects/passage_barriers/PassageBarrier_TestForcedPassage.c	PassageBarrier_TestForcedPassage	contrived	natural	6	
+src/objects/passage_barriers/PassageBarrier_TestPassage.c	PassageBarrier_TestPassage	contrived	natural	6	
+src/objects/passage_barriers/PassageBarrier_ClampPlayerEdge.c	PassageBarrier_ClampPlayerEdge	contrived	natural	3	
+src/objects/passage_barriers/PassageBarrier_TestPlayerCell.c	PassageBarrier_TestPlayerCell	natural	natural	1	
+src/objects/passage_barriers/PassageBarrier_TestPlayerEdge.c	PassageBarrier_TestPlayerEdge	minor	natural	8	
+src/objects/passage_barriers/PassageBarrier_InitializeFromScript.c	PassageBarrier_InitializeFromScript	contrived	natural	1	
+src/objects/passage_barriers/PassageBarrier_CreateFromScript.c	PassageBarrier_CreateFromScript	minor	natural	1	
+src/objects/passage_barriers/PassageBarrier_TestPlayerHeight.c	PassageBarrier_TestPlayerHeight	natural	natural	0	
+src/objects/passage_barriers/PassageBarrier_Tick.c	PassageBarrier_Tick	natural	natural	0	
+src/objects/pile_driver/PileDriver_SetEffectState.c	PileDriver_SetEffectState	natural	natural	0	
+src/objects/pile_driver/PileDriver_CallPendingScript.c	PileDriver_CallPendingScript	contrived	natural	2	
+src/objects/pile_driver/PileDriver_UpdateParticles.c	PileDriver_UpdateParticles	natural	natural	0	
+src/objects/pile_driver/PileDriver_AddParticle.c	PileDriver_AddParticle	natural	natural	0	
+src/objects/pile_driver/PileDriver_DestroyParticles.c	PileDriver_DestroyParticles	minor	natural	1	
+src/objects/pile_driver/PileDriver_InitParticles.c	PileDriver_InitParticles	minor	natural	1	
+src/objects/pile_driver/PileDriver_SelectTimePalette.c	PileDriver_SelectTimePalette	natural	natural	0	
+src/objects/pile_driver/PileDriver_IsSpriteVisible.c	PileDriver_IsSpriteVisible	natural	natural	0	
+src/objects/pile_driver/PileDriver_AdvancePaletteFrame.c	PileDriver_AdvancePaletteFrame	natural	natural	0	
+src/objects/pile_driver/PileDriver_InitTimePalette.c	PileDriver_InitTimePalette	contrived	minor	14	graphics pointer and bank/frame locals: palette bank sum order
+src/objects/pile_driver/PileDriver_UpdateTimePalette.c	PileDriver_UpdateTimePalette	contrived	minor	40	sprite bank offset locals and graphics/frame locals: bank sum order and shared base load
+src/objects/pile_driver/PileDriver_UpdatePaletteState.c	PileDriver_UpdatePaletteState	natural	natural	0	
+src/objects/pile_driver/PileDriver_SetChannelValue.c	PileDriver_SetChannelValue	natural	natural	0	
+src/objects/pile_driver/PileDriver_SetState.c	PileDriver_SetState	natural	natural	0	
+src/objects/pile_driver/PileDriver_SetChannelTwo.c	PileDriver_SetChannelTwo	natural	natural	0	
+src/objects/pile_driver/PileDriver_SetChannelFive.c	PileDriver_SetChannelFive	natural	natural	0	
+src/objects/pile_driver/PileDriver_LoadModePalette.c	PileDriver_LoadModePalette	contrived	natural	2	
+src/objects/pile_driver/PileDriver_InitBackground.c	PileDriver_InitBackground	contrived	natural	6	
+src/objects/pile_driver/PileDriver_BeginForwardSequence.c	PileDriver_BeginForwardSequence	natural	natural	0	
+src/objects/pile_driver/PileDriver_TickForwardThree.c	PileDriver_TickForwardThree	natural	natural	0	
+src/objects/pile_driver/PileDriver_TickForwardFour.c	PileDriver_TickForwardFour	natural	natural	0	
+src/objects/pile_driver/PileDriver_BeginReverseSequence.c	PileDriver_BeginReverseSequence	natural	natural	0	
+src/objects/pile_driver/PileDriver_TickReverseFour.c	PileDriver_TickReverseFour	natural	natural	0	
+src/objects/pile_driver/PileDriver_TickReverseThree.c	PileDriver_TickReverseThree	natural	natural	0	
+src/objects/pile_driver/PileDriver_BeginLongSequence.c	PileDriver_BeginLongSequence	natural	natural	0	
+src/objects/pile_driver/PileDriver_TickLongSix.c	PileDriver_TickLongSix	natural	natural	0	
+src/objects/pile_driver/PileDriver_TickLongSeven.c	PileDriver_TickLongSeven	natural	natural	0	
+src/objects/pile_driver/PileDriver_TickLongEight.c	PileDriver_TickLongEight	natural	natural	0	
+src/objects/pile_driver/PileDriver_TickLongNine.c	PileDriver_TickLongNine	natural	natural	0	
+src/objects/pile_driver/PileDriver_TickLongTen.c	PileDriver_TickLongTen	natural	natural	0	
+src/objects/pile_driver/PileDriver_TickLongEleven.c	PileDriver_TickLongEleven	natural	natural	0	
+src/objects/pile_driver/PileDriver_BeginPulseSequence.c	PileDriver_BeginPulseSequence	natural	natural	0	
+src/objects/pile_driver/PileDriver_TickPulseRest.c	PileDriver_TickPulseRest	natural	natural	0	
+src/objects/pile_driver/PileDriver_TickPulseTwelve.c	PileDriver_TickPulseTwelve	natural	natural	0	
+src/objects/pile_driver/PileDriver_TickPulseThirteen.c	PileDriver_TickPulseThirteen	natural	natural	0	
+src/objects/pile_driver/PileDriver_TickPulseTwo.c	PileDriver_TickPulseTwo	natural	natural	0	
+src/objects/pile_driver/PileDriver_GetPaletteOffset.c	PileDriver_GetPaletteOffset	natural	natural	0	
+src/objects/pile_driver/PileDriver_SetPresentationMode.c	PileDriver_SetPresentationMode	natural	natural	0	
+src/objects/pile_driver/PileDriver_BeginBackgroundBurst.c	PileDriver_BeginBackgroundBurst	natural	natural	0	
+src/objects/pile_driver/PileDriver_UpdateBackgroundEffect.c	PileDriver_UpdateBackgroundEffect	contrived	minor	62	frame/shifted truncation locals (register choice); hide block mask local; shake read through table address
+src/objects/pile_driver/PileDriver_InitBackground.c	PileDriver_InitBackground	contrived	minor	8	display mask local (a helper argument would only move the constant)
+src/objects/pile_driver/PileDriver_InitOverlay.c	PileDriver_InitOverlay	minor	natural	1	
+src/objects/pile_driver/PileDriver_CycleOverlayPalette.c	PileDriver_CycleOverlayPalette	contrived	natural	2	
+src/objects/pile_driver/PileDriver_TickAngleBurst.c	PileDriver_TickAngleBurst	minor	minor	2	angle destination pointer: address computed before the mask constant
+src/objects/pile_driver/PileDriver_DrawBackgroundLayers.c	PileDriver_DrawBackgroundLayers	natural	natural	0	
+src/objects/pile_driver/PileDriver_RunScheduledAction.c	PileDriver_RunScheduledAction	natural	natural	0	
+src/objects/pile_driver/PileDriver_NoOpAction.c	PileDriver_NoOpAction	natural	natural	0	
+src/objects/pile_driver/PileDriver_TickHazardSpawner.c	PileDriver_TickHazardSpawner	natural	natural	0	
+src/objects/pile_driver/PileDriver_TickHandlePosition.c	PileDriver_TickHandlePosition	natural	natural	0	
+src/objects/pile_driver/PileDriver_TickHandleActionA.c	PileDriver_TickHandleActionA	natural	natural	0	
+src/objects/pile_driver/PileDriver_TickHandleActionB.c	PileDriver_TickHandleActionB	natural	natural	0	
+src/objects/pile_driver/PileDriver_InitScheduledAction.c	PileDriver_InitScheduledAction	natural	natural	0	
+src/objects/pile_driver/PileDriver_DrawOverlay.c	PileDriver_DrawOverlay	minor	minor	0	signed shift-toward-zero helper and statement macros: not a plain division
+src/objects/pile_driver/PileDriverRig_HideSprites.c	PileDriverRig_HideSprites	contrived	natural	1	
+src/objects/pile_driver/PileDriverRig_ShowSprites.c	PileDriverRig_ShowSprites	contrived	natural	1	
+src/objects/pile_driver/PileDriverRig_SetState.c	PileDriverRig_SetState	minor	natural	1	
+src/objects/pile_driver/PileDriverRig_SelectActiveSubject.c	PileDriverRig_SelectActiveSubject	contrived	minor	5	random sample read through table address
+src/objects/pile_driver/PileDriverRig_ApplyContact.c	PileDriverRig_ApplyContact	minor	minor	6	rig parameter alias and mask locals: parameter copy sinks into the branch
+src/objects/pile_driver/PileDriverRig_InitMovement.c	PileDriverRig_InitMovement	natural	natural	0	
+src/objects/pile_driver/PileDriverRig_IsSubjectState.c	PileDriverRig_IsSubjectState	natural	natural	0	
+src/objects/pile_driver/PileDriverRig_SetSubjectState.c	PileDriverRig_SetSubjectState	natural	natural	0	
+src/objects/pile_driver/PileDriverRig_GetActiveCount.c	PileDriverRig_GetActiveCount	natural	natural	0	
+src/objects/pile_driver/PileDriverRig_GetParentMode.c	PileDriverRig_GetParentMode	natural	natural	0	
+src/objects/pile_driver/PileDriverRig_RequestSubject.c	PileDriverRig_RequestSubject	natural	natural	0	
+src/objects/pile_driver/PileDriverRig_TickResourceDrain.c	PileDriverRig_TickResourceDrain	contrived	natural	4	
+src/objects/pile_driver/PileDriverRig_RandomizeMovement.c	PileDriverRig_RandomizeMovement	contrived	minor	22	table union halves, seed/mask locals: constant materialization and register choice
+src/objects/pile_driver/PileDriverRig_TickApproachSubject.c	PileDriverRig_TickApproachSubject	contrived	minor	40	distance/table union, address reuse and x/z position temporaries: register allocation
+src/objects/pile_driver/PileDriverRig_TickWandering.c	PileDriverRig_TickWandering	contrived	minor	32	scale macro for x/z (plain call changes registers); turn step u32 copy
+src/objects/pile_driver/PileDriverRig_TickHoverSelection.c	PileDriverRig_TickHoverSelection	contrived	contrived	8	random sample origin trick and originY pointer: constant materialization
+src/objects/pile_driver/PileDriverRig_TickRise.c	PileDriverRig_TickRise	contrived	contrived	4	do-while(0) and counter pointer: cse restarts after loop note
+src/objects/pile_driver/PileDriverRig_TickHidden.c	PileDriverRig_TickHidden	natural	natural	0	
+src/objects/pile_driver/PileDriverRig_TickReturn.c	PileDriverRig_TickReturn	natural	natural	0	
+src/objects/pile_driver/PileDriverRig_TickSubjectAction.c	PileDriverRig_TickSubjectAction	contrived	natural	2	
+src/objects/pile_driver/PileDriverRig_TickKnockback.c	PileDriverRig_TickKnockback	contrived	natural	6	
+src/objects/pile_driver/PileDriverRig_TickContactPause.c	PileDriverRig_TickContactPause	contrived	natural	1	
+src/objects/pile_driver/PileDriverRig_TickHideBurst.c	PileDriverRig_TickHideBurst	contrived	natural	2	
+src/objects/pile_driver/PileDriverRig_CheckContactTransition.c	PileDriverRig_CheckContactTransition	natural	natural	0	
+src/objects/pile_driver/PileDriverRig_TickSprites.c	PileDriverRig_TickSprites	contrived	natural	3	
+src/objects/pile_driver/PileDriverRig_TickSecondarySprites.c	PileDriverRig_TickSecondarySprites	contrived	contrived	25	register-sharing unions and output alias: allocation order
+src/objects/pile_driver/PileDriverRig_TickPrimarySprites.c	PileDriverRig_TickPrimarySprites	minor	minor	1	output alias of sprite: allocation
+src/objects/pile_driver/PileDriver_TickRig.c	PileDriver_TickRig	minor	minor	6	collider flag mask locals: operand register order
+src/objects/pile_driver/PileDriverRig_RemoveSprites.c	PileDriverRig_RemoveSprites	contrived	natural	1	
+src/objects/pile_driver/PileDriverRig_InitPrimarySprites.c	PileDriverRig_InitPrimarySprites	contrived	minor	14	animated alias and graphics/table union: allocation order
+src/objects/pile_driver/PileDriver_InitRig.c	PileDriver_InitRig	contrived	natural	40	
+src/objects/pile_driver/PileDriverRig_InitSecondarySprites.c	PileDriverRig_InitSecondarySprites	minor	minor	10	local random helper and sprite alias: shared helpers change code
+src/objects/pile_driver/PileDriverRig_InitCollider.c	PileDriverRig_InitCollider	natural	natural	0	
+src/objects/pile_driver/PileDriverRig_InitMainSprite.c	PileDriverRig_InitMainSprite	natural	natural	0	
+src/objects/pile_driver/PileDriverRig_InitSprites.c	PileDriverRig_InitSprites	natural	natural	0	
+src/objects/pile_driver/PileDriverRig_InitPayloadVectors.c	PileDriverRig_InitPayloadVectors	natural	natural	0	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_CanAcquireTether	minor	natural	1	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_AreSubjectsSettled	contrived	natural	2	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_CanAcceptPlayer	minor	natural	1	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_IsTetherDistant	minor	natural	1	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_AdvanceTetherAcquisition	contrived	minor	12	sourceX local and facing byte casts: operand load order
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_WaitSettledSubjects	minor	natural	1	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_WaitTetherOrActiveSubject	minor	natural	3	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_UpdateActiveSubjects	contrived	natural	3	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_AdvancePlayerArrival	minor	natural	2	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_AdvanceSubjectDeparture	minor	natural	2	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_AdvanceArrivalRamp	contrived	natural	3	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_WaitTransitionGate	minor	natural	2	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_WaitTetherDirectedState	minor	natural	1	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_WaitRigRelease	contrived	natural	3	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_WaitRigIdle	minor	natural	1	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_AdvanceTetherReturn	minor	natural	2	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_IsWithinHorizontalRadius	natural	natural	0	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_WaitInitialTether	natural	natural	0	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_HoldInteraction	natural	natural	0	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_WaitTetherReturn	minor	minor	3	sourceX local and duplicated direction: operand load order
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_InitPaletteSprite	contrived	minor	6	position sprite alias: allocation
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_InitAuxiliarySprite	minor	natural	1	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_CreateSubjects	minor	natural	1	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_InitAnchorPositions	natural	natural	0	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_InitScriptProperty	minor	natural	1	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_InitResourceConfiguration	minor	minor	2	gate resource pointer: store address before constant
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_AreSubjectsIdle	contrived	natural	2	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_InitializeInteraction	contrived	minor	5	tether state pointer: address before zero
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_ReadInitialMode	minor	natural	1	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_SuppressMainPresentation	contrived	natural	1	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_WriteFullScriptStatus	minor	natural	2	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_WriteScriptStatus	minor	natural	2	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_UpdateApproachSprite	contrived	natural	2	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_BeginArrivalRamp	minor	natural	2	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_SetTransitionGate	minor	natural	2	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_ClearTransitionGate	minor	natural	2	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_DispatchCommands	contrived	minor	4	loop guard if/do and globals pointer: bank reload order
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_CountActiveSubjects	contrived	natural	1	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_TickLifecycle	minor	natural	1	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_DestroyLifecycle	minor	natural	1	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_InitializeLifecycle	minor	minor	4	player and mode temporaries: store address order
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_Create	minor	natural	1	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_UnregisterReceiver	natural	natural	0	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_RegisterReceiver	natural	natural	0	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_ClearGlobal	natural	natural	0	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_IsPresent	natural	natural	0	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_SelectMode	natural	natural	0	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_SubmitPlayerMidpoint	natural	natural	0	
+src/objects/pile_driver/PileDriverSubject_SetState.c	PileDriverSubject_SetState	minor	natural	1	
+src/objects/pile_driver/PileDriverSubject_ResetPosition.c	PileDriverSubject_ResetPosition	contrived	natural	1	
+src/objects/pile_driver/PileDriverSubject_ApplyContact.c	PileDriverSubject_ApplyContact	minor	minor	2	reaction mask local: constant loaded before the flags
+src/objects/pile_driver/PileDriverSubject_TickAppearing.c	PileDriverSubject_TickAppearing	minor	natural	1	
+src/objects/pile_driver/PileDriverSubject_KeepPlayerOutside.c	PileDriverSubject_KeepPlayerOutside	natural	natural	0	
+src/objects/pile_driver/PileDriverSubject_TickInactive.c	PileDriverSubject_TickInactive	natural	natural	0	
+src/objects/pile_driver/PileDriverSubject_TickActivating.c	PileDriverSubject_TickActivating	contrived	natural	7	
+src/objects/pile_driver/PileDriverSubject_TickIdle.c	PileDriverSubject_TickIdle	natural	natural	0	
+src/objects/pile_driver/PileDriverSubject_TickActive.c	PileDriverSubject_TickActive	natural	natural	0	
+src/objects/pile_driver/PileDriverSubject_TickDeparting.c	PileDriverSubject_TickDeparting	natural	natural	0	
+src/objects/pile_driver/PileDriverSubject_TickResetDelay.c	PileDriverSubject_TickResetDelay	natural	natural	0	
+src/objects/pile_driver/PileDriverSubject_Update.c	PileDriverSubject_Update	contrived	natural	2	
+src/objects/pile_driver/PileDriverSubject_Initialize.c	PileDriverSubject_Initialize	minor	natural	2	
+src/objects/pile_driver/PileDriverSubject_UpdateTimedEffect.c	PileDriverSubject_UpdateTimedEffect	natural	natural	0	
+src/objects/pile_driver/PileDriverSubject_UpdatePaletteBank.c	PileDriverSubject_UpdatePaletteBank	natural	natural	0	
+src/objects/pile_driver/PileDriverSubject_Destroy.c	PileDriverSubject_Destroy	natural	natural	0	
+src/objects/pile_driver/PileDriverSubject_InitCollider.c	PileDriverSubject_InitCollider	natural	natural	0	
+src/objects/pile_driver/PileDriverSubject_Create.c	PileDriverSubject_Create	natural	natural	0	
+src/objects/puzzle_blocks.c	PuzzleBlock_CanEnterNeighborCell	contrived	minor	6	reference pointer and goto success/fail returns: two return blocks
+src/objects/puzzle_blocks.c	PuzzleBlock_CheckNeighborHeight	contrived	minor	3	reference height pointer
+src/objects/puzzle_blocks.c	PuzzleBlock_IsObjectSurrounded	minor	natural	1	
+src/objects/puzzle_blocks.c	PuzzleBlock_SpawnEdgeParticles	contrived	contrived	6	scatter helper and table=0 null argument: random table register reuse
+src/objects/puzzle_blocks.c	PuzzleBlock_ApplyTerrainInteraction	minor	minor	2	actor alias and goto sound: parameter copy and shared sound tail
+src/objects/puzzle_blocks.c	PuzzleBlock_DropObjectsAbove	contrived	contrived	3	callback helper and height pointers: address materialization order
+src/objects/puzzle_blocks.c	PuzzleBlock_StopSelectedObject	minor	minor	2	repeated p++ before continue: loop increment placement
+src/objects/puzzle_blocks.c	PuzzleBlock_DestroyAllObjects	minor	minor	1	object increment as statement
+src/objects/puzzle_blocks.c	PuzzleBlock_PlayNeighborStepSound	natural	natural	0	
+src/objects/puzzle_blocks.c	PuzzleBlock_PlayMovementEffect	natural	natural	0	
+src/objects/puzzle_blocks.c	PuzzleBlock_PlayNeighborMovementEffect	natural	natural	0	
+src/objects/puzzle_blocks.c	PuzzleBlock_PlayPushSound	natural	natural	0	
+src/objects/puzzle_blocks.c	PuzzleBlock_NoOpUpdate	natural	natural	0	
+src/objects/puzzle_blocks.c	PuzzleBlock_DestroyObject	natural	natural	0	
+src/objects/puzzle_blocks.c	PuzzleBlock_ActivateTypeOneObjects	natural	natural	0	
+src/objects/puzzle_blocks.c	PuzzleBlock_DestroyObjectsByScriptId	natural	natural	0	
+src/objects/puzzle_blocks.c	PuzzleBlock_PlayObjectBreakEffect	natural	natural	0	
+src/objects/puzzle_blocks.c	PuzzleBlock_PlayObjectSplashEffect	natural	natural	0	
+src/objects/puzzle_blocks.c	PuzzleBlock_SpawnDirectionalDust	contrived	contrived	5	word masking, address macro and scatter helpers: plain halfword form differs 70+ instructions
+src/objects/puzzle_blocks.c	PuzzleBlock_PlayObjectImpactEffect	natural	natural	0	
+src/objects/puzzle_blocks.c	PuzzleBlock_TryStepDown	contrived	minor	4	callback locals and saved index: cell computed before sum
+src/objects/puzzle_blocks.c	PuzzleBlock_TryPushNeighbor	minor	minor	5	getCell helper for origin: return block order
+src/objects/puzzle_blocks.c	PuzzleBlock_UpdateObjectIdle	minor	minor	2	callback and type locals: constant reuse
+src/objects/puzzle_blocks.c	PuzzleBlock_UpdateObjectStep	minor	minor	2	register-hinted callback locals: callback address allocation
+src/objects/puzzle_blocks.c	PuzzleBlock_TryPushNeighborByIndex	natural	natural	0	
+src/objects/puzzle_blocks.c	PuzzleBlock_Update	minor	minor	4	owner check helper and disable goto: region compare and shared tail
+src/objects/puzzle_blocks.c	PuzzleBlock_CreateObject	minor	minor	12	callback slot pointer, inline cell index and random sample: allocation
+src/objects/puzzle_blocks.c	PuzzleBlock_UpdateFallingObject	minor	minor	1	register-hinted callback local: callback address allocation
+src/objects/puzzle_blocks.c	PuzzleBlock_UpdateObjectFlash	minor	minor	1	register-hinted callback local: callback address allocation
+src/objects/puzzle_blocks.c	PuzzleBlock_UpdateObjectDisappearance	natural	natural	0	
+src/objects/puzzle_blocks.c	PuzzleBlock_DestroyTask	natural	natural	0	
+src/objects/puzzle_blocks.c	PuzzleBlock_InitPool	natural	natural	0	
+src/objects/puzzle_blocks.c	PuzzleBlock_CreateTask	natural	natural	0	
+src/objects/puzzle_blocks.c	PuzzleBlock_FindFreeSlot	natural	natural	0	
+src/objects/puzzle_blocks.c	PuzzleBlock_FindByScriptId	natural	natural	0	
+src/objects/puzzle_blocks.c	PuzzleBlock_CreateFromScript	natural	natural	0	
+src/objects/puzzle_blocks.c	PuzzleBlock_SwitchPaletteFromScript	natural	natural	0	
+src/objects/quest_barriers/QuestBarrier_RequestBreakOnContact.c	QuestBarrier_RequestBreakOnContact	minor	minor	1	reward mask local: constant loaded before the flags
+src/objects/quest_barriers/QuestBarrier_EmitBreakParticles.c	QuestBarrier_EmitBreakParticles	contrived	contrived	20	word masking and proxy pointers: plain vector math differs 30+ instructions
+src/objects/quest_barriers/QuestBarrier_Tick.c	QuestBarrier_Tick	minor	minor	1	script id pointer: register allocation
+src/objects/quest_barriers/QuestBarrier_Destroy.c	QuestBarrier_Destroy	natural	natural	0	
+src/objects/quest_barriers/QuestBarrier_InitializeSprite.c	QuestBarrier_InitializeSprite	natural	natural	0	
+src/objects/quest_barriers/QuestBarrier_InitializeCollider.c	QuestBarrier_InitializeCollider	minor	minor	1	collider byte pointer: address held in register
+src/objects/quest_barriers/QuestBarrier_InitializeFromScript.c	QuestBarrier_InitializeFromScript	minor	minor	2	point aliases: cell index address recomputed
+src/objects/quest_barriers/QuestBarrier_CreateFromScript.c	QuestBarrier_CreateFromScript	natural	natural	0	
+src/objects/roaming_object.c	RoamingObject_SteerWander	contrived	minor	3	direction += 252 keeps the u8 wrap constant
+src/objects/roaming_object.c	RoamingObject_ApplyImpulse	contrived	minor	12	listener pointer and mask local: compiler loads the constant before the memory word
+src/objects/roaming_object.c	RoamingObject_InitializePosition	contrived	natural	8	position pointer local
+src/objects/roaming_object.c	RoamingObject_InitCollider	minor	natural	5	collider pointer local
+src/objects/roaming_object.c	RoamingObjectB_SteerWander	contrived	minor	3	direction += 252 keeps the u8 wrap constant
+src/objects/roaming_object.c	RoamingObjectB_ApplyImpulse	contrived	minor	12	listener pointer and mask local: compiler loads the constant before the memory word
+src/objects/roaming_object.c	RoamingObjectB_InitializePosition	contrived	natural	8	position pointer local
+src/objects/roaming_object.c	RoamingObjectB_InitCollider	minor	natural	5	collider pointer local
+src/objects/roaming_object.c	RoamingObject_UpdateAnimation	minor	natural	2	-
+src/objects/roaming_object.c	RoamingObject_InitGraphics	minor	natural	2	-
+src/objects/roaming_object.c	RoamingObject_InitHomeBounds	minor	natural	1	-
+src/objects/roaming_object.c	RoamingObject_OnDamage	minor	minor	6	listener pointer: address computed before the or
+src/objects/roaming_object.c	RoamingObject_SetState	natural	natural	0	
+src/objects/roaming_object.c	RoamingObject_FlashPalette	natural	natural	0	
+src/objects/roaming_object.c	RoamingObject_Tick	natural	natural	0	
+src/objects/roaming_object.c	RoamingObject_Destroy	natural	natural	0	
+src/objects/roaming_object.c	RoamingObject_Initialize	natural	natural	0	
+src/objects/roaming_object.c	RoamingObject_Create	natural	natural	0	
+src/objects/roaming_object.c	RoamingObjectB_UpdateAnimation	minor	natural	2	-
+src/objects/roaming_object.c	RoamingObjectB_InitGraphics	minor	natural	2	-
+src/objects/roaming_object.c	RoamingObjectB_InitHomeBounds	minor	natural	1	-
+src/objects/roaming_object.c	RoamingObjectB_OnDamage	minor	minor	6	listener pointer: address computed before the or
+src/objects/roaming_object.c	RoamingObjectB_SetState	natural	natural	0	
+src/objects/roaming_object.c	RoamingObjectB_FlashPalette	natural	natural	0	
+src/objects/roaming_object.c	RoamingObjectB_Tick	natural	natural	0	
+src/objects/roaming_object.c	RoamingObjectB_Destroy	natural	natural	0	
+src/objects/roaming_object.c	RoamingObjectB_Initialize	natural	natural	0	
+src/objects/roaming_object.c	RoamingObjectB_Create	natural	natural	0	
+src/objects/ship_wheel.c	SceneFade_BeginSoundFade	contrived	natural	4	-
+src/objects/ship_wheel.c	SceneFade_BeginTargetMove	contrived	natural	2	ContactPosition casts
+src/objects/ship_wheel.c	SceneFade_BeginSecondMove	contrived	natural	5	ContactPosition cast
+src/objects/ship_wheel.c	SceneFade_BeginFinalMove	contrived	natural	2	ContactPosition cast
+src/objects/ship_wheel.c	ShipWheel_ProcessMessages	contrived	minor	3	receiver alias and globals local: removing them reorders address computation
+src/objects/ship_wheel.c	ShipWheel_Initialize	minor	minor	3	sprite alias: member form moves the sprite address computation
+src/objects/ship_wheel.c	ShipWheel_Create	minor	natural	2	callback casts
+src/objects/ship_wheel.c	MoveSequence_Create	minor	natural	1	-
+src/objects/ship_wheel.c	SceneMessageSprite_EnterHiddenState	minor	natural	2	existing callback setter helper
+src/objects/ship_wheel.c	SceneMessageSprite_StartVisibilityFlicker	minor	natural	2	existing callback setter helper
+src/objects/ship_wheel.c	SceneMessageSprite_StartLandingAnimation	minor	natural	3	existing callback setter helper
+src/objects/ship_wheel.c	SceneMessageSprite_StartFalling	contrived	natural	4	existing callback setter helper
+src/objects/ship_wheel.c	SceneMessageSprite_UpdateHiddenState	minor	natural	2	existing callback setter helper
+src/objects/ship_wheel.c	SceneMessageSprite_UpdateLandingAnimation	minor	natural	1	-
+src/objects/ship_wheel.c	SceneMessageSprite_UpdateFlickerState	contrived	natural	2	-
+src/objects/ship_wheel.c	SceneMessageSprite_UpdateFalling	contrived	natural	4	position pointer local
+src/objects/ship_wheel.c	FallingSceneSprite_ProcessMessages	contrived	minor	3	globals local: removing it reorders address computation
+src/objects/ship_wheel.c	FallingSceneSprite_Initialize	contrived	minor	5	ClearVector zero buffer: CpuFill32 form differs
+src/objects/ship_wheel.c	SceneMessageSprite_Create	minor	natural	1	-
+src/objects/ship_wheel.c	SceneMessageSprite_UpdateVisibilityFlicker	contrived	natural	9	-
+src/objects/ship_wheel.c	SceneFade_Initialize	minor	minor	4	keyword value blocks: Script_GetKeywordValue and ternary add an extra path
+src/objects/ship_wheel.c	ShipWheel_SlideOpen	natural	natural	0	
+src/objects/ship_wheel.c	ShipWheel_Update	natural	natural	0	
+src/objects/ship_wheel.c	ShipWheel_OnDestroy	natural	natural	0	
+src/objects/ship_wheel.c	ShipWheel_RequestStop	natural	natural	0	
+src/objects/ship_wheel.c	SceneTransition_Finish	natural	natural	0	
+src/objects/ship_wheel.c	SceneTransition_StartFadeOut	natural	natural	0	
+src/objects/ship_wheel.c	SceneTransition_StartCompletionDelay	natural	natural	0	
+src/objects/ship_wheel.c	SceneTransition_StartChildTransition	natural	natural	0	
+src/objects/ship_wheel.c	MoveSequence_UpdateOpeningDelay	natural	natural	0	
+src/objects/ship_wheel.c	MoveSequence_UpdateFirstMovement	natural	natural	0	
+src/objects/ship_wheel.c	MoveSequence_UpdateRepositioning	natural	natural	0	
+src/objects/ship_wheel.c	MoveSequence_UpdateSecondMovement	natural	natural	0	
+src/objects/ship_wheel.c	MoveSequence_UpdateFinalMovement	natural	natural	0	
+src/objects/ship_wheel.c	MoveSequence_UpdateClosingDelay	natural	natural	0	
+src/objects/ship_wheel.c	MoveSequence_UpdateClosingFade	natural	natural	0	
+src/objects/ship_wheel.c	MoveSequence_Update	natural	natural	0	
+src/objects/ship_wheel.c	MoveSequence_Destroy	natural	natural	0	
+src/objects/ship_wheel.c	SceneMessageSprite_Update	natural	natural	0	
+src/objects/ship_wheel.c	SceneMessageSprite_Destroy	natural	natural	0	
+src/objects/sliding_doors/SlidingDoors_UpdatePoseA.c	SlidingDoors_UpdatePoseA	contrived	natural	1	-
+src/objects/sliding_doors/SlidingDoors_UpdatePoseB.c	SlidingDoors_UpdatePoseB	contrived	natural	1	-
+src/objects/sliding_doors/SlidingDoors_UpdatePoseC.c	SlidingDoors_UpdatePoseC	contrived	natural	1	-
+src/objects/sliding_doors/SlidingDoors_Lock.c	SlidingDoors_Lock	contrived	natural	1	-
+src/objects/sliding_doors/SlidingDoors_Unlock.c	SlidingDoors_Unlock	contrived	natural	1	-
+src/objects/sliding_doors/SlidingDoors_HasPrimaryId.c	SlidingDoors_HasPrimaryId	contrived	natural	1	-
+src/objects/sliding_doors/SlidingDoors_HasSecondaryId.c	SlidingDoors_HasSecondaryId	contrived	natural	1	-
+src/objects/sliding_doors/SlidingDoors_AddPrimaryId.c	SlidingDoors_AddPrimaryId	contrived	natural	1	second parameter is passed by the controller and unused
+src/objects/sliding_doors/SlidingDoors_CheckActorCompatibility.c	SlidingDoors_CheckActorCompatibility	contrived	natural	6	int i initialized before the player read
+src/objects/sliding_doors/SlidingDoors_ScriptActivate.c	SlidingDoors_ScriptActivate	contrived	natural	1	-
+src/objects/sliding_doors/SlidingDoors_ScriptDeactivate.c	SlidingDoors_ScriptDeactivate	contrived	natural	1	-
+src/objects/sliding_doors/SlidingDoors_ScriptReadPosition.c	SlidingDoors_ScriptReadPosition	contrived	natural	5	-
+src/objects/sliding_doors/SlidingDoors_HasTypeTwoResource.c	SlidingDoors_HasTypeTwoResource	contrived	natural	4	-
+src/objects/sliding_doors/SlidingDoors_InitPlacement.c	SlidingDoors_InitPlacement	contrived	natural	20	sprite pointer local; flags set with two ors as in the ROM
+src/objects/sliding_doors/SlidingDoors_InitSlotPlacement.c	SlidingDoors_InitSlotPlacement	contrived	minor	20	sprite pointer local; shared palette bank goto
+src/objects/sliding_doors/SlidingDoors_InitLiftPlacement.c	SlidingDoors_InitLiftPlacement	contrived	natural	15	sprite pointer local
+src/objects/sliding_doors/SlidingDoors_AnimateInactive.c	SlidingDoors_AnimateInactive	contrived	natural	1	-
+src/objects/sliding_doors/SlidingDoors_AnimateActive.c	SlidingDoors_AnimateActive	contrived	natural	1	-
+src/objects/sliding_doors/SlidingDoors_UpdateRaising.c	SlidingDoors_UpdateRaising	minor	natural	2	-
+src/objects/sliding_doors/SlidingDoors_UpdateRaised.c	SlidingDoors_UpdateRaised	minor	natural	1	-
+src/objects/sliding_doors/SlidingDoors_BeginDeactivation.c	SlidingDoors_BeginDeactivation	minor	natural	1	-
+src/objects/sliding_doors/SlidingDoors_UpdateLowering.c	SlidingDoors_UpdateLowering	minor	natural	3	two identical burst calls: merging the branches changes the call layout
+src/objects/sliding_doors/SlidingDoors_ScriptLower.c	SlidingDoors_ScriptLower	minor	minor	2	callback local: address loaded before the resource lookup; byte read of loweredPose
+src/objects/sliding_doors/SlidingDoors_ClearSelection.c	SlidingDoors_ClearSelection	natural	natural	0	
+src/objects/sliding_doors/SlidingDoors_ScriptSetSelection.c	SlidingDoors_ScriptSetSelection	natural	natural	0	
+src/objects/sliding_doors/SlidingDoors_ScriptRaise.c	SlidingDoors_ScriptRaise	natural	natural	0	
+src/objects/sliding_doors/SlidingDoors_ScriptPromote.c	SlidingDoors_ScriptPromote	natural	natural	0	
+src/objects/sliding_doors/SlidingDoors_BeginActivation.c	SlidingDoors_BeginActivation	natural	natural	0	
+src/objects/sliding_doors/SlidingDoors_SetActive.c	SlidingDoors_SetActive	natural	natural	0	
+src/objects/sliding_doors/SlidingDoors_SetInactive.c	SlidingDoors_SetInactive	natural	natural	0	
+src/objects/sliding_doors/SlidingDoors_UpdateInactiveIdle.c	SlidingDoors_UpdateInactiveIdle	natural	natural	0	
+src/objects/sliding_doors/SlidingDoors_UpdateActiveIdle.c	SlidingDoors_UpdateActiveIdle	natural	natural	0	
+src/objects/sliding_doors/SlidingDoors_BeginRaising.c	SlidingDoors_BeginRaising	natural	natural	0	
+src/objects/sliding_doors/SlidingDoors_BeginLowering.c	SlidingDoors_BeginLowering	natural	natural	0	
+src/objects/sliding_doors/SlidingDoors_UpdateLowered.c	SlidingDoors_UpdateLowered	natural	natural	0	
+src/objects/sliding_doors/SlidingDoors_UpdateIdleA.c	SlidingDoors_UpdateIdleA	natural	natural	0	
+src/objects/sliding_doors/SlidingDoors_UpdateIdleB.c	SlidingDoors_UpdateIdleB	natural	natural	0	
+src/objects/sliding_doors/SlidingDoors_Destroy.c	SlidingDoors_Destroy	natural	natural	0	
+src/objects/sliding_doors/SlidingDoors_CreateController.c	SlidingDoors_CreateController	natural	natural	0	
+src/objects/sliding_doors/SlidingDoors_UpdateController.c	SlidingDoors_UpdateController	minor	minor	6	repeated range checks per door type kept inline; msg word read as u16
+src/objects/sliding_doors/SlidingDoors_Init.c	SlidingDoors_Init	contrived	natural	3	-
+src/objects/sliding_doors/SlidingDoors_ScriptAppend.c	SlidingDoors_ScriptAppend	contrived	natural	3	-
+src/objects/sliding_doors/SlidingDoors_Append.c	SlidingDoors_Append	natural	natural	0	
+src/objects/solar_bomb/SolarBomb_SetState.c	SolarBomb_SetState	minor	natural	1	-
+src/objects/solar_bomb/sub_08233B78.c	sub_08233B78	contrived	minor	25	position and sine pointers: hoisted address order
+src/objects/solar_bomb/sub_08233CAC.c	sub_08233CAC	contrived	minor	12	position pointer for the height query
+src/objects/solar_bomb/MovingEffect_AdvanceLifetime.c	MovingEffect_AdvanceLifetime	contrived	natural	1	-
+src/objects/solar_bomb/SolarBomb_OnTaskUpdate.c	SolarBomb_OnTaskUpdate	contrived	natural	2	-
+src/objects/solar_bomb/SolarBomb_OnTaskDestroy.c	SolarBomb_OnTaskDestroy	contrived	natural	1	-
+src/objects/solar_bomb/SolarBomb_InitSprite.c	SolarBomb_InitSprite	contrived	natural	5	graphics and sprite pointer locals
+src/objects/solar_bomb/sub_08234138.c	sub_08234138	contrived	minor	20	random table union view and byte read of the first draw
+src/objects/solar_bomb/SolarBomb_Init.c	SolarBomb_Init	contrived	natural	1	mismatched s32 mode declaration lives in the creator
+src/objects/solar_bomb/SolarBomb_Create.c	SolarBomb_Create	minor	natural	4	creator declares Init with an s32 mode
+src/objects/solar_roots/SolarRoot_ResetEntryCooldown.c	SolarRoot_ResetEntryCooldown	contrived	natural	1	-
+src/objects/solar_roots/SolarRoot_FindNearestEntryDistance.c	SolarRoot_FindNearestEntryDistance	minor	natural	3	-
+src/objects/solar_roots/AnimatedMarker_RegisterOccupiedCell.c	AnimatedMarker_RegisterOccupiedCell	contrived	natural	3	-
+src/objects/solar_roots/SolarRoot_RegisterCellEffect.c	SolarRoot_RegisterCellEffect	contrived	natural	1	-
+src/objects/solar_roots/SolarRoot_PlayImpactEffect.c	SolarRoot_PlayImpactEffect	minor	natural	1	-
+src/objects/solar_roots/AnimatedMarker_BeginReveal.c	AnimatedMarker_BeginReveal	minor	minor	4	collider pointer local: store order
+src/objects/solar_roots/AnimatedMarker_BeginActive.c	AnimatedMarker_BeginActive	minor	minor	3	collider pointer local: store order
+src/objects/solar_roots/AnimatedMarker_TickActive.c	AnimatedMarker_TickActive	minor	natural	1	-
+src/objects/solar_roots/SolarRoot_RevealWhenCellVacant.c	SolarRoot_RevealWhenCellVacant	minor	minor	3	collider pointer local
+src/objects/solar_roots/GrowthManager_Destroy.c	GrowthManager_Destroy	minor	natural	1	-
+src/objects/solar_roots/GrowthEffect_InitCollider.c	GrowthEffect_InitCollider	contrived	minor	7	collider pointer local
+src/objects/solar_roots/SolarRoot_UpdateManager.c	SolarRoot_UpdateManager	contrived	natural	1	-
+src/objects/solar_roots/SolarRoot_InitManager.c	SolarRoot_InitManager	contrived	natural	1	-
+src/objects/solar_roots/SolarRoot_CreateManager.c	SolarRoot_CreateManager	minor	natural	1	-
+src/objects/solar_roots/sub_081B8104.c	sub_081B8104	contrived	natural	1	-
+src/objects/solar_roots/SolarRoot_FindNearestActiveEntry.c	SolarRoot_FindNearestActiveEntry	contrived	contrived	4	typed draft 14 insns off
+src/objects/solar_roots/SolarRoot_ApplyAnimationEvent.c	SolarRoot_ApplyAnimationEvent	contrived	contrived	4	typed draft 1 insn off
+src/objects/solar_roots/SolarRoot_BeginCooldown.c	SolarRoot_BeginCooldown	contrived	contrived	4	typed draft 1 insn off
+src/objects/solar_roots/AnimatedMarker_BeginStateThree.c	AnimatedMarker_BeginStateThree	contrived	contrived	4	typed draft 8 insns off
+src/objects/solar_roots/SolarRoot_UpdateIdle.c	SolarRoot_UpdateIdle	contrived	contrived	4	matches only with ContactCollider_ClearFlags and a literal mask; kept
+src/objects/solar_roots/SolarRoot_UpdateCooldown.c	SolarRoot_UpdateCooldown	contrived	contrived	4	matches only with ContactCollider_ClearFlags and a literal mask; kept
+src/objects/solar_roots/SolarRoot_AddFromScript.c	SolarRoot_AddFromScript	contrived	contrived	4	typed draft 2 insns off

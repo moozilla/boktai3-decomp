@@ -15,19 +15,10 @@ void PileDriver_UpdateTimePalette(struct PileDriverEffectsView *panel)
     if (panel->paletteBlendActive) {
         panel->channelsDirty = 1;
         if (++panel->paletteBlendFrame > 63) {
-            u16 *destination;
-            const u16 *source;
-            u32 offset = panel->targetPalette * 4;
-            const u16 **sources = panel->paletteSources;
+            const u16 *source = panel->paletteSources[panel->targetPalette];
             s32 i;
-            sources = (const u16 **)((u8 *)sources + offset);
-            destination = panel->paletteColors[0];
-            source = *sources;
-            for (i = 15; i >= 0; i--) {
-                CpuSet(source, destination, 0x04000008);
-                destination += 16;
-                source += 16;
-            }
+            for (i = 0; i < 16; i++)
+                CpuCopy32(&source[i * 16], panel->paletteColors[i], 32);
             panel->paletteBlendActive = 0;
             {
                 struct PileDriverMainSprite *sprite = &panel->mainSprite;

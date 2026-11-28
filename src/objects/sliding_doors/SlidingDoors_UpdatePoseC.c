@@ -1,19 +1,20 @@
 #include "global.h"
-typedef struct {
-    u32 words[2];
-} Vec;
+#include "objects/sliding_doors/scene_object_controller.h"
+
 extern u32 gUnk_08604D24[][3];
-void SlidingDoors_UpdatePoseC(u8 *p)
+
+void SlidingDoors_UpdatePoseC(struct SceneObjSlot *slot)
 {
-    p[7] = gUnk_08604D24[p[0x38]][p[0x39]];
-    if (p[0x39] == 2) {
-        *(u16 *)(p + 0x1c) = *(u16 *)(p + 0x70) - 40;
-        *(u16 *)(p + 0x1e) = *(u16 *)(p + 0x72) - 90;
-        *(u16 *)(p + 0x20) = *(u16 *)(p + 0x74) - 40;
-    } else if (p[0x39] == 0 && (u8)(p[0x38] - 2) <= 1) {
-        *(u16 *)(p + 0x1c) = *(u16 *)(p + 0x70) + 80;
-        *(u16 *)(p + 0x1e) = *(u16 *)(p + 0x72) + 180;
-        *(u16 *)(p + 0x20) = *(u16 *)(p + 0x74) + 80;
-    } else
-        *(Vec *)(p + 0x1c) = *(Vec *)(p + 0x70);
+    slot->sprite.priority = gUnk_08604D24[slot->dir][slot->pose];
+    if (slot->pose == 2) {
+        slot->sprite.position.x = slot->q0.position.x - 40;
+        slot->sprite.position.y = slot->q0.position.y - 90;
+        slot->sprite.position.z = slot->q0.position.z - 40;
+    } else if (slot->pose == 0 && (slot->dir == 2 || slot->dir == 3)) {
+        slot->sprite.position.x = slot->q0.position.x + 80;
+        slot->sprite.position.y = slot->q0.position.y + 180;
+        slot->sprite.position.z = slot->q0.position.z + 80;
+    } else {
+        slot->sprite.position = slot->q0.signedPosition;
+    }
 }

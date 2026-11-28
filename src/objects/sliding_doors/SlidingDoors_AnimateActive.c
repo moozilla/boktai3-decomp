@@ -2,7 +2,7 @@
 
 void SlidingDoors_AnimateActive(struct SceneObjSlot *s)
 {
-    if ((*(u32 *)&s->dir & 0xffff00) == 0) {
+    if (s->pose == 0 && s->poseFrame == 0) {
         Sound_PlaySongChecked(0xce);
         s->terrain->cell.flags &= ~3;
 

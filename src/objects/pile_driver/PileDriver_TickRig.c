@@ -4,9 +4,8 @@ extern void *gUnk_08605A94[];
 void PileDriverRig_CheckContactTransition(struct PileDriverRig *);
 void PileDriverRig_TickResourceDrain(struct PileDriverRig *);
 void PileDriverRig_TickSprites(struct PileDriverRig *, u32);
-void PileDriver_TickRig(struct PileDriver *input)
+void PileDriver_TickRig(struct PileDriver *parent)
 {
-    struct PileDriver *parent = input;
     struct PileDriverRig *rig = &parent->rig;
     u32 palette;
     PileDriverRig_CheckContactTransition(rig);

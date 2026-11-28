@@ -1,17 +1,12 @@
 #include "global.h"
-int SlidingDoors_HasSecondaryId(u8 *p, u16 id)
+#include "objects/sliding_doors/scene_object_controller.h"
+
+int SlidingDoors_HasSecondaryId(struct SceneObjPool *pool, u16 id)
 {
-    int i = 0;
-    int initial = p[0x1d];
-    if (i < initial) {
-        int count = initial;
-        u16 *ids = (u16 *)(p + 0x26);
-        do {
-            if (*ids == id)
-                return 1;
-            ids++;
-            i++;
-        } while (i < count);
+    int i;
+    for (i = 0; i < pool->secondaryCount; i++) {
+        if (pool->secondary[i] == id)
+            return 1;
     }
     return 0;
 }

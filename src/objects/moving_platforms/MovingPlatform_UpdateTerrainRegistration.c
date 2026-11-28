@@ -1,5 +1,6 @@
 #include "global.h"
 #include "objects/moving_platforms/named_object.h"
+#include "scene/motion/scene_actor_terrain.h"
 #include "player/player.h"
 #include "objects/moving_platforms/named_object_flags.h"
 
@@ -11,22 +12,11 @@ static inline void SetFlag(u16 *flags, u32 mask)
     m |= *flags;
     *flags = m;
 }
-static inline s32 GetCell(struct ContactPosition *position, struct EngineMap *map)
-{
-    s32 x, z, cell;
-    x = position->x >> 8;
-    z = position->z >> 8;
-    if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
-        cell = 0;
-    else
-        cell = map->rows[z] + x;
-    return cell;
-}
 void MovingPlatform_UpdateTerrainRegistration(struct NamedObject *object)
 {
-    struct EngineMap *map;
     s32 cell;
-    if ((u16)(object->state - 3) > 1) {
+
+    if (object->state != 3 && object->state != 4) {
         if (NamedObjectFlags_Has(1, &object->flags)) {
             TerrainModifiers_UnregisterCell(&object->registration);
             MovingPlatform_DisableFlags(1, object);
@@ -34,12 +24,11 @@ void MovingPlatform_UpdateTerrainRegistration(struct NamedObject *object)
     } else {
         if (NamedObjectFlags_Has(1, &object->flags))
             return;
-        map = gTerrainMap;
-        if (!map)
+        if (!gTerrainMap)
             return;
         if (object->body.position.y != gPlayers[0]->position.y)
             return;
-        cell = GetCell(&object->body.position, map);
+        cell = SceneActorTerrain_GetCellIndex(&object->body.position);
         TerrainModifiers_RegisterCell(&object->registration, cell, 0, object->body.position.y >> 8,
                                       0xFF, 4);
         SetFlag((u16 *)&object->flags, 1);

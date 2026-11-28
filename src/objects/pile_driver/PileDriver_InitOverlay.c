@@ -1,3 +1,4 @@
+#include "engine/video/palette_resource.h"
 #include "objects/pile_driver/pile_driver.h"
 #include "gba/io_reg.h"
 void PileDriver_InitOverlay(struct PileDriver *panel)
@@ -13,7 +14,10 @@ void PileDriver_InitOverlay(struct PileDriver *panel)
     resource.pointers[2] += (u32)original;
     Bg_EnableDisplay(DISPCNT_BG3_ON);
     Bg_SetPriority(3, 1);
-    panel->overlayPalette = (u8 *)ScriptProc_Start(0x92B3, 0xE2BA) + 0x114;
+    {
+        struct PaletteResource *palette = ScriptProc_Start(0x92B3, 0xE2BA);
+        panel->overlayPalette = palette->banks[8];
+    }
     {
         s32 i;
         for (i = 0; i < 4; i++) {

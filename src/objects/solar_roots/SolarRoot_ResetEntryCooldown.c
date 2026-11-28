@@ -1,23 +1,10 @@
-#include "global.h"
+#include "objects/solar_roots/solar_root.h"
 
-struct E {
-    u8 f[0xfc];
-    u16 h;
-    u8 g[2];
-    u8 a;
-    u8 g2;
-    u8 b;
-};
-struct A {
-    u8 f[0x5c];
-    struct E e[1];
-};
-
-void SolarRoot_ResetEntryCooldown(u8 *p, s32 i)
+void SolarRoot_ResetEntryCooldown(struct SolarRootManager *manager, s32 index)
 {
-    struct E *e = (struct E *)(p + 0x5c + i * 0x118);
-    if (e->b == 2) {
-        e->a = 0;
-        e->h = 0;
+    struct SolarRootEntry *entry = &manager->entries[index];
+    if (entry->state == SOLAR_ROOT_STATE_ACTIVE) {
+        entry->flashTimer = 0;
+        entry->health = 0;
     }
 }
