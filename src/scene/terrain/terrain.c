@@ -11,6 +11,8 @@ void ResourceRegistry_RegisterResource(u32, void *, u32);
 
 s32 Terrain_ResetMap(void);
 
+int abs(int);
+
 void Terrain_Init(void)
 {
     struct EngineMap *map = Heap_Alloc(sizeof(*map));
@@ -166,14 +168,8 @@ u16 Terrain_GetCellFlagsAt(struct ContactPosition *position)
 
 u16 Terrain_GetHeightDifference(struct ContactPosition *a, struct ContactPosition *b)
 {
-    s32 ha = Terrain_SampleHeight(a);
-    s32 d = ha - Terrain_SampleHeight(b);
-    if (d < 0)
-        d = -d;
-    return d;
+    return abs(Terrain_SampleHeight(a) - Terrain_SampleHeight(b));
 }
-
-u16 Terrain_GetHeightDifference(struct ContactPosition *a, struct ContactPosition *b);
 
 #define CELL_AT(cell, index)                                                                       \
     {                                                                                              \
