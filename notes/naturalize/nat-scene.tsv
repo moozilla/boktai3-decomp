@@ -814,3 +814,8 @@ src/scene/collision/stimulus/SceneStimulus_AddExclusionRegionsFromScript.c	Scene
 src/scene/collision/stimulus/SceneStimulus_RemoveExclusionRegionsFromScript.c	SceneStimulus_RemoveExclusionRegionsFromScript	minor	natural	1	
 src/scene/collision/stimulus/SceneStimulus_ClearExclusionRegions.c	SceneStimulus_ClearExclusionRegions	contrived	natural	1	
 src/scene/collision/stimulus/SceneStimulus_Reset.c	SceneStimulus_Reset	natural	natural	0	
+src/scene/lifecycle/sub_08224EFC.c	sub_08224EFC	natural	natural	0	
+src/scene/lifecycle/sub_08224F14.c	sub_08224F14	natural	natural	0	
+src/scene/lifecycle/sub_082250AC.c	sub_082250AC	natural	natural	0	
+src/scene/lifecycle/SceneLifecycle_ResetSubsystems.c	SceneLifecycle_ResetSubsystems	natural	natural	0	
+src/scene/lifecycle/WirelessPacketQueue_Pop.c	WirelessPacketQueue_Pop	contrived	natural	1	
