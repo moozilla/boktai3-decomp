@@ -2548,9 +2548,7 @@ void Skeleton_UpdateHomingBurst(struct ChaseActor *p, s32 tick)
         s32 angle, diff;
         struct ContactPosition *dp = &delta;
         struct ContactPosition *pos = &p->base.body.position;
-        struct ContactPosition *target;
-        target = (struct ContactPosition *)(context + 0x710);
-        Difference(dp, target, pos);
+        Difference(dp, ((struct ContactPosition *)(context + 0x710)), pos);
         angle = Math_Atan2(dp->x, dp->z);
         diff = Wrap(angle - base);
         HeadingStep_UpdateHomingBurst(&step, base, 10);
@@ -2564,13 +2562,12 @@ void Skeleton_UpdateHomingBurst(struct ChaseActor *p, s32 tick)
         else
             base = (u8)angle;
         {
-            struct ContactPackedVector *sp = &spawn;
             u32 b8, c0, d4, c8;
             b8 = p->base.attacks.first[2];
             c0 = p->base.attacks.second[2];
             d4 = p->base.attacks.flags[2];
             c8 = p->base.attacks.parameter[2];
-            MovingSprite_Create(sp, base, b8, c0, d4, c8, 0x2A);
+            MovingSprite_Create(&spawn, base, b8, c0, d4, c8, 0x2A);
         }
         Sound_PlaySong(0x3A8);
     }

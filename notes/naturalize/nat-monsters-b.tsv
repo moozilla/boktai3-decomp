@@ -308,3 +308,4 @@ src/monsters/skeleton/skeleton_main.c	Skeleton_ShedBones	contrived	contrived	15	
 src/monsters/skeleton/skeleton_main.c	SceneActorReaction_TickForwardBurst	contrived	contrived	19	remaining flag/pointer locals and mask constants stay: stripping them changes agbcc load order
 src/monsters/skeleton/skeleton_main.c	Skeleton_TickDecayingLunge	contrived	contrived	18	remaining flag/pointer locals and mask constants stay: stripping them changes agbcc load order
 src/monsters/skeleton/skeleton_main.c	SceneActorReaction_TickMultiHitAnimation	minor	minor	10	remaining flag/pointer locals and mask constants stay: stripping them changes agbcc load order
+src/monsters/skeleton/skeleton_main.c	Skeleton_UpdateHomingBurst	contrived	contrived	17	remaining flag/pointer locals and mask constants stay: stripping them changes agbcc load order
