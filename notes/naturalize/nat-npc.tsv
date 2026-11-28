@@ -892,3 +892,4 @@ src/ui/pause/inventory/MotionSequence_BeginResetPrompt.c	MotionSequence_BeginRes
 src/ui/pause/inventory/PauseInventory_GetItemCursorPosition.c	PauseInventory_GetItemCursorPosition	minor	minor	2	zero local in the position helper keeps the branch tails from cross-jumping
 src/ui/pause/display/SceneHud_TickEquipmentSwap.c	SceneHud_TickEquipmentSwap	contrived	natural	3	
 src/ui/pause/display/SceneHud_InitEquipmentTransfer.c	SceneHud_InitEquipmentTransfer	contrived	natural	1	
+src/ui/pause/display/SceneHud_TickEquipmentToggle.c	SceneHud_TickEquipmentToggle	contrived	natural	4	
