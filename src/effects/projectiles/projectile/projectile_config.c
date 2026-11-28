@@ -328,12 +328,9 @@ s32 SceneEntry_SetPosition(s32 index, struct ContactPosition *position)
 
 s32 ProjectileTask_Destroy(void)
 {
-    s32 r;
     struct TimedEffectManager *manager = ResourceRegistry_GetResource(0x4E01);
-    if (manager) {
-        Task_Kill(manager);
-        r = 0;
-    } else
-        r = -1;
-    return r;
+    if (!manager)
+        return -1;
+    Task_Kill(manager);
+    return 0;
 }

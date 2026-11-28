@@ -862,3 +862,4 @@ src/effects/projectiles/projectile/projectile_config.c	Projectile_InitializePara
 src/effects/projectiles/projectile/projectile_config.c	TimedEffect_SpawnProjectile	contrived	contrived	8	saved collider alias, 'special' flag local, heading block
 src/effects/projectiles/projectile/projectile_config.c	Projectile_SetEntryDirection	contrived	minor	3	flags and lifetime locals before the direction cast
 src/effects/projectiles/projectile/projectile_config.c	SceneEntry_SetPosition	contrived	natural	5	
+src/effects/projectiles/projectile/projectile_config.c	ProjectileTask_Destroy	minor	natural	1	
