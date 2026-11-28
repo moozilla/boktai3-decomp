@@ -5,7 +5,7 @@ void TetherActor_RemoveStatusFlags(u32);
 
 void MovingPlatform_UpdateTetherFollowFlags(struct NamedObject *object)
 {
-    if ((u16)(object->state - 3) > 1) {
+    if (object->state != 3 && object->state != 4) {
         TetherActor_AddStatusFlags(7, object->name);
     } else {
         TetherActor_AddStatusFlags(3, object->name);
