@@ -556,3 +556,6 @@ src/effects/particles/impact_fragments/fragment_group.c	ImpactFragmentGroup_Upda
 src/effects/particles/impact_fragments/fragment_group.c	ImpactFragmentManager_Update	contrived	natural	1	-
 src/effects/particles/impact_fragments/fragment_group.c	ImpactFragmentManager_Destroy	contrived	natural	1	-
 src/effects/particles/impact_fragments/fragment_group.c	ImpactFragmentManager_Initialize	contrived	natural	1	-
+src/effects/particles/impact_fragments/fragment_group.c	ImpactFragmentManager_Create	natural	natural	0	-
+src/effects/particles/impact_fragments/fragment_group.c	AnimatedParticleManager_ClearSingleton	natural	natural	0	-
+src/effects/particles/impact_fragments/ImpactFragment_Update.c	ImpactFragment_Update	natural	natural	0	-
