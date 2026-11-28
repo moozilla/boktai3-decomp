@@ -617,9 +617,8 @@ s32 ScrollingBackground_Update(struct ScrollingBackground *p)
         s32 speed = gPlayerBackgroundState * (s16)p->speedScale;
         s32 angle = (gPlayerBackgroundMode + 160) & 255;
         s32 x, y;
-        const s16 *sine = gUnk_086149C4;
-        p->accumulatedX += sine[(angle + 64) & 255] * speed;
-        p->accumulatedY += sine[angle & 255] * speed;
+        p->accumulatedX += gUnk_086149C4[(angle + 64) & 255] * speed;
+        p->accumulatedY += gUnk_086149C4[angle & 255] * speed;
         x = fixedToInt(p->accumulatedX);
         y = fixedToInt(p->accumulatedY);
         if (x > width)
@@ -655,14 +654,12 @@ s32 ScrollingBackground_Update(struct ScrollingBackground *p)
     if (p->width)
         layer->x += Mod(cx - 120, p->width);
     else {
-        s32 shifted = (u16)layer->x - 120;
-        layer->x = shifted + cx;
+        layer->x += cx - 120;
     }
     if (p->height)
         layer->y += Mod(cy - 80, p->height);
     else {
-        s32 shifted = (u16)layer->y - 80;
-        layer->y = shifted + cy;
+        layer->y += cy - 80;
     }
     if (p->fadeActive == 1) {
         p->blendX += p->blendStepX;
