@@ -1,4 +1,5 @@
 #include "global.h"
+#include "gba/io_reg.h"
 #include "engine/ram.h"
 
 void Serial_CheckMultiplayerReady(void)
@@ -6,7 +7,7 @@ void Serial_CheckMultiplayerReady(void)
     u32 status;
     gSerialConnectionRole = -1;
     gSerialTransferStatus = 0;
-    status = *(vu16 *)0x04000128;
+    status = REG_SIOCNT;
     if ((u16)(status & 0x88) != 8) {
         gSerialTransferStatus = -1;
     } else {
@@ -14,6 +15,6 @@ void Serial_CheckMultiplayerReady(void)
             gSerialConnectionRole = 0;
         else
             gSerialConnectionRole = -1;
-        *(vu16 *)0x0400012A = 0x4000;
+        REG_SIOMLT_SEND = 0x4000;
     }
 }
