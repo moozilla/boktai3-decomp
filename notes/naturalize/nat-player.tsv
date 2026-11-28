@@ -689,3 +689,4 @@ src/player/movement/Player_TickModeParticles.c	Player_TickModeParticles	minor	na
 src/player/movement/Player_ClampCameraOffsets.c	Player_ClampCameraOffsets	natural	natural	0	-
 src/player/movement/Player_UpdateCameraOffset.c	Player_UpdateCameraOffset	natural	natural	0	-
 src/player/movement/Player_BeginDirectionalCameraOffset.c	Player_BeginDirectionalCameraOffset	minor	natural	1	-
+src/player/movement/Player_RestoreCameraFollow.c	Player_RestoreCameraFollow	contrived	natural	1	-
