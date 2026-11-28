@@ -409,3 +409,4 @@ src/link/serial/Serial_StartTransfer.c	Serial_StartTransfer	minor	natural	1
 src/link/serial/Serial_EnableInterrupt.c	Serial_EnableInterrupt	contrived	natural	1	
 src/link/serial/Serial_ResetTransferHardware.c	Serial_ResetTransferHardware	contrived	natural	1	
 src/link/serial/sub_08223044.c	sub_08223044	contrived	natural	1	
+src/link/serial/Serial_ReinitializeMultiplayerLines.c	Serial_ReinitializeMultiplayerLines	contrived	natural	1	
