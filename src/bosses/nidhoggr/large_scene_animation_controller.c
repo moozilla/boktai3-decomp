@@ -860,10 +860,7 @@ void Nidhoggr_UpdateBackgroundScroll(struct Nidhoggr *t)
     d.x = gCameraOrigin[0] - d.x;
     d.y = gCameraOrigin[1] + 10 - d.y;
     d.z = d.z - gCameraOrigin[2];
-    {
-        s16 tmp = d.x;
-        t->bgScrollX = tmp;
-    }
+    t->bgScrollX = d.x;
     t->bgScrollY = d.y;
     BgGfx_LoadTilemapAtPosition(3, t->bgScrollX, t->bgScrollY);
     BgGfx_LoadTilemapAtPosition(1, t->bgScrollX, t->bgScrollY);
