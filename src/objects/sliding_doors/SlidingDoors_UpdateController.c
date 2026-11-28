@@ -8,7 +8,6 @@ void SlidingDoors_BeginActivation(struct SceneObjPool *, u16);
 void SlidingDoors_BeginDeactivation(struct SceneObjPool *, u16);
 void SlidingDoors_SetActive(struct SceneObjPool *, u16);
 void SlidingDoors_SetInactive(struct SceneObjPool *, u16);
-void SlidingDoors_Unlock(u8 *, u16);
 int SlidingDoors_HasPrimaryId(u8 *, u16);
 int SlidingDoors_HasSecondaryId(u8 *, u16);
 void SlidingDoors_AddPrimaryId(u8 *, u8 *);
@@ -71,7 +70,7 @@ s32 SlidingDoors_UpdateController(struct SceneObjPool *self)
                 SlidingDoors_Lock(self, (*(u16 **)(msg + 4))[1]);
                 break;
             case 5:
-                SlidingDoors_Unlock((u8 *)self, (*(u16 **)(msg + 4))[1]);
+                SlidingDoors_Unlock(self, (*(u16 **)(msg + 4))[1]);
                 break;
         }
     }
