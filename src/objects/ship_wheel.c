@@ -441,30 +441,21 @@ static inline void ClearVector(void *dest, u32 *zero)
 s32 FallingSceneSprite_Initialize(struct FallingSceneSprite *actor, u32 id)
 {
     struct ProjectedDisplayResource *resource = ScriptProc_Start(0xCB05, 0x35E3);
-    struct ProjectedDisplayResource *header, *savedHeader;
     u8 zero[4];
     struct SceneFadePosition position;
-    struct SceneFadePosition *pos;
     if (!resource)
         return -1;
     actor->resource = *resource;
-    header = &actor->resource;
-    ResourceHeader_Relocate(header, resource);
-    {
-        u32 found = Script_SeekToKeyword('p');
-        savedHeader = header;
-        if (found) {
-            position.x = Script_GetValue();
-            position.y = Script_GetValue();
-            position.z = Script_GetValue();
-            pos = &position;
-        } else {
-            ClearVector(&position, (u32 *)zero);
-            pos = &position;
-        }
+    ResourceHeader_Relocate(&actor->resource, resource);
+    if (Script_SeekToKeyword('p')) {
+        position.x = Script_GetValue();
+        position.y = Script_GetValue();
+        position.z = Script_GetValue();
+    } else {
+        ClearVector(&position, (u32 *)zero);
     }
-    AnimSprite_InitLinked(&actor->animation, savedHeader, 0, 0, 2, 0, 60, pos);
-    Anim_Step(&actor->animation, savedHeader);
+    AnimSprite_InitLinked(&actor->animation, &actor->resource, 0, 0, 2, 0, 60, &position);
+    Anim_Step(&actor->animation, &actor->resource);
     actor->id = id;
     SceneMessages_RegisterReceiver(&actor->receiver, id, 10);
     SceneMessageSprite_EnterHiddenState(actor);
