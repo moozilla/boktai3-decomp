@@ -528,3 +528,4 @@ src/bosses/vanargand/SceneMover_ApproachScreenX.c	SceneMover_ApproachScreenX	con
 src/bosses/vanargand/SceneMover_StepPastScreenX.c	SceneMover_StepPastScreenX	contrived	partial	7	parameter copy and file-local projection inline stay: expanded writes reload the position address
 src/bosses/vanargand/VanargandHead_UpdateIdleDisplay.c	VanargandHead_UpdateIdleDisplay	contrived	natural	7	
 src/bosses/vanargand/VanargandHead_UpdateMovingDisplay.c	VanargandHead_UpdateMovingDisplay	contrived	natural	6	
+src/bosses/vanargand/VanargandHead_UpdateDelayedMovement.c	VanargandHead_UpdateDelayedMovement	contrived	natural	6	
