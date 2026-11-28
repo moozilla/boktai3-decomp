@@ -332,3 +332,4 @@ src/effects/orbits/screen_orbit_effect/TransientSpritePool_Destroy.c	TransientSp
 src/effects/orbits/screen_orbit_effect/TransientSpritePool_Init.c	TransientSpritePool_Init	contrived	natural	3	
 src/effects/orbits/screen_orbit_effect/SpritePool_CreateSingleton.c	SpritePool_CreateSingleton	contrived	natural	1	
 src/effects/orbits/screen_orbit_effect/TransientSpritePool_FindFreeSlot.c	TransientSpritePool_FindFreeSlot	minor	natural	3	
+src/effects/orbits/screen_orbit_effect/TransientSprite_Spawn.c	TransientSprite_Spawn	minor	minor	8	sprite and graphics pointer locals
