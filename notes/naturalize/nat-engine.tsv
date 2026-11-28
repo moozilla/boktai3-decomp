@@ -913,3 +913,4 @@ src/effects/projectiles/projectile_pool/ProjectilePool_Init.c	ProjectilePool_Ini
 src/effects/projectiles/projectile_pool/ProjectileConfig_Init.c	ProjectileConfig_Init	minor	natural	1	
 src/effects/projectiles/projectile_pool/ProjectilePool_Create.c	ProjectilePool_Create	minor	natural	1	
 src/effects/projectiles/projectile_pool/Projectile_SpawnFromConfig.c	Projectile_SpawnFromConfig	contrived	minor	10	drawable block, variant locals, sequence sprite cast
+src/effects/projectiles/projectile_pool/ProjectilePool_Update.c	ProjectilePool_Update	contrived	contrived	6	open-coded sequence step with alias pointers; goto release and alive; terrain index and sequence inlines do not match
