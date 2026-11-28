@@ -918,3 +918,4 @@ src/scene/terrain/nav_mesh.c	Actor_MoveAlongAngle	minor	minor	0	offset pointer t
 src/scene/terrain/nav_mesh.c	NavMesh_SteerCardinal	minor	natural	3	blocked flag macro stays
 src/scene/terrain/nav_mesh.c	NavMesh_SteerOctant	minor	natural	3	blocked flag macro stays
 src/scene/terrain/nav_mesh.c	Navigation_FindContainingRegion	contrived	natural	2	
+src/scene/terrain/nav_mesh.c	ProximityVolume_TranslateBounds	contrived	natural	5	
