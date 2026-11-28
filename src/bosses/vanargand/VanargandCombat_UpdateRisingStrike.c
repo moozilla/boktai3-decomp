@@ -75,11 +75,9 @@ static inline void SetAnimation(struct PairedSceneHalf *p, struct VanargandAttac
                                 u32 options)
 {
     void *data = (void *)boss->effectResource;
-    struct DisplaySequenceState *seq;
     u32 playbackOptions;
     playbackOptions = options;
-    seq = &p->graphics.sequence;
-    Anim_SetSequence(seq, data, id, (u8)p->mode, playbackOptions);
+    Anim_SetSequence(&p->graphics.sequence, data, id, (u8)p->mode, playbackOptions);
     StepSequence(p);
 }
 
