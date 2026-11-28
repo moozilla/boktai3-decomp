@@ -746,7 +746,6 @@ static inline void setTargetFlags(struct ChaseActor *actor)
 s32 SceneActor_AcquireCollisionTarget(struct ChaseActor *actor)
 {
     struct SceneActorChaseGroup *group = &actor->group;
-    struct SceneActorChaseTarget *target;
     s32 d;
     if (!SceneActorChase_TrackingFlags(&actor->base.tracking, 2))
         goto zero;
@@ -775,12 +774,12 @@ yes:
     setTargetFlags(actor);
     return 1;
 collision:
-    target = actor->base.tracking.target;
-    if (!target)
+    if (!actor->base.tracking.target)
         return 0;
     if (actor->base.tracking.distance >= actor->base.tracking.limit)
         goto zero;
-    if (!Nav_IsPositionInMesh(group->route, &actor->base.body.position, &target->position))
+    if (!Nav_IsPositionInMesh(group->route, &actor->base.body.position,
+                              &actor->base.tracking.target->position))
         goto zero;
     if (!SceneActorChase_TrackingFlags(&actor->base.tracking, 8))
         goto zero;
