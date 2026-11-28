@@ -937,3 +937,4 @@ src/ui/pause/inventory/SceneHud_LayoutAlternateActionGrid.c	SceneHud_LayoutAlter
 src/ui/pause/inventory/PauseInventory_RefreshConsumableDescription.c	PauseInventory_RefreshConsumableDescription	contrived	natural	3	
 src/ui/pause/inventory/PauseInventory_AccumulateConsumableEffects.c	PauseInventory_AccumulateConsumableEffects	minor	natural	1	
 src/ui/pause/inventory/SceneHud_OpenStatComparison.c	SceneHud_OpenStatComparison	contrived	contrived	4	pointer countdown clear with a zero local: indexed clears change the register set
+src/ui/pause/inventory/PauseInventory_RefreshConsumableIcons.c	PauseInventory_RefreshConsumableIcons	contrived	minor	11	manual do/while with the slot counter, extra zeroing of i, and a byte-offset read of the party array
