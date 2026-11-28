@@ -468,3 +468,4 @@ src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_OnUpdateHook	natural	n
 src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_OnTaskUpdate	natural	natural	0	
 src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_UpdateParticles	contrived	natural	14	
 src/effects/particles/cutscene_sparkles.c	ParticlePool_FindFreeEntry	contrived	minor	10	particles + i spelling: indexed brackets move the base into the loop pointer
+src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_StopEmitting	minor	natural	3	

@@ -338,13 +338,12 @@ void CutsceneSparkle_ReconfigureFromScript(void)
 
 void CutsceneSparkle_StopEmitting(void)
 {
-    struct SparkleEmitter *p = gSparkleEmitter;
-    if (p != 0) {
-        void (*f)(struct SparkleEmitter *);
+    struct SparkleEmitter *emitter = gSparkleEmitter;
+
+    if (emitter != 0) {
         Sound_PauseChannel12(8);
-        f = CutsceneSparkle_UpdateDraining;
-        p->update = f;
-        p->timer = 0;
+        CutsceneSparkle_SetUpdate(emitter, CutsceneSparkle_UpdateDraining);
+        emitter->timer = 0;
     }
 }
 
