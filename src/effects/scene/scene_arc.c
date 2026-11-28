@@ -273,16 +273,13 @@ struct SceneArcManager *SceneArc_CreateManager(void)
 struct SceneArcSlot *SceneArc_FindFreeSlot(struct SceneArcManager *manager, s32 *out)
 {
     struct SceneArcSlot *slot = manager->slots;
-    s32 index = 0;
-    do {
-        if (manager->activeMask & (1 << index)) {
-            index++;
-            slot++;
-        } else {
+    s32 index;
+    for (index = 0; index < 8; index++, slot++) {
+        if (!(manager->activeMask & (1 << index))) {
             *out = index;
             return slot;
         }
-    } while (index <= 7);
+    }
     return 0;
 }
 

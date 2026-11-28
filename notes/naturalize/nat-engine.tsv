@@ -949,3 +949,4 @@ src/effects/scene/scene_arc.c	SceneArc_ReleaseSlot	minor	natural	1
 src/effects/scene/scene_arc.c	SceneArc_UpdateManager	minor	natural	1	
 src/effects/scene/scene_arc.c	SceneArc_DestroyManager	minor	natural	1	
 src/effects/scene/scene_arc.c	SceneArc_InitializeManager	minor	natural	1	
+src/effects/scene/scene_arc.c	SceneArc_FindFreeSlot	minor	natural	1	
