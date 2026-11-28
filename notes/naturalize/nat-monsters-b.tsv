@@ -872,3 +872,4 @@ src/monsters/mimic.c	SceneActor_EnterFlaggedEntryPhase	TBD	TBD	10	TBD
 src/monsters/spider.c	Spider_Init	TBD	TBD	10	TBD
 src/monsters/mimic.c	SceneActor_LeapTowardTarget	TBD	TBD	10	TBD
 src/monsters/mimic.c	SceneActor_EnterShadowlessPhase	TBD	TBD	10	TBD
+src/monsters/mimic.c	SceneActor_RestoreSavedTargetOnCompletion	TBD	TBD	10	TBD
