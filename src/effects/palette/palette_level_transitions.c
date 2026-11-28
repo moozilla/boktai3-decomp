@@ -161,9 +161,8 @@ s32 PaletteLevels_ConfigureFromScript(void)
         Array_FillDescending(out[0], out[3], 0);
     }
     if (Script_SeekToKeyword('i')) {
-        u16 *out = periodValues;
         for (i = 0; i <= 3; i++)
-            *out++ = Script_GetValue();
+            periodValues[i] = Script_GetValue();
     } else {
         u16 *out = periodValues;
         Array_FillDescending(out[0], out[3], 0);
