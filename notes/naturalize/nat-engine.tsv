@@ -919,3 +919,4 @@ src/effects/projectiles/projectile_pool/ProjectilePool_FindFreeSlot.c	Projectile
 src/effects/projectiles/projectile_pool/ProximitySequence_EmitBurst.c	ProximitySequence_EmitBurst	minor	minor	6	position copy helper and random table helper keep the load order
 src/effects/projectiles/projectile_pool/ProximitySequence_TestPlayerDistance.c	ProximitySequence_TestPlayerDistance	minor	minor	0	position pointer alias
 src/effects/projectiles/sprite_projectile/PooledSprite_UpdateRemoval.c	PooledSprite_UpdateRemoval	contrived	natural	1	
+src/effects/projectiles/sprite_projectile/SpriteProjectile_DestroyPool.c	SpriteProjectile_DestroyPool	contrived	natural	1	mask test predicate
