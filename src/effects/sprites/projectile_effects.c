@@ -301,13 +301,7 @@ void ProjectileEffect_UpdateRotatingFlight(struct ScenePoolSlot *effect)
     ProjectileEffect_Project(&projected, &effect->position, effect->height);
     *(struct NativeEffectPacked *)&effect->sprite.position = projected;
     PlayerCue_StepSequenceEnded(&effect->sprite, &effect->animation);
-    {
-        void *c = &effect->collider;
-        s32 *hp = &effect->height;
-        s32 h;
-        h = *hp;
-        Collider_SetFixedPositionWithYOffset(c, &effect->position, h);
-    }
+    Collider_SetFixedPositionWithYOffset(&effect->collider, &effect->position, effect->height);
     SpatialIndex_InsertEntry(&effect->collider);
     if ((u8)SceneGroundEffect_IsBelowGround(effect, 8)) {
         ProjectileEffect_SetState(

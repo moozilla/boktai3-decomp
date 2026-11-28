@@ -1316,3 +1316,4 @@ src/effects/sprites/staged_effect.c	StagedEffect_Tick	minor	natural	1
 src/effects/sprites/staged_effect.c	StagedEffect_Destroy	minor	natural	1	
 src/effects/sprites/staged_effect.c	StagedEffect_Initialize	contrived	contrived	1	stays: pointer temporaries for the palette index and travel distance
 src/effects/sprites/projectile_effects.c	ProjectileEffect_DestroyEntry	contrived	natural	1	
+src/effects/sprites/projectile_effects.c	ProjectileEffect_UpdateRotatingFlight	minor	minor	1	stays: casts on the callback and projected position
