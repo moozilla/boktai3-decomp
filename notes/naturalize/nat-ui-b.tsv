@@ -854,3 +854,5 @@ src/scene/terrain/grid/SceneGrid_TryRandomNearbyPosition.c	SceneGrid_TryRandomNe
 src/scene/terrain/grid/SceneGrid_ComputeCellDelta.c	SceneGrid_ComputeCellDelta	contrived	natural	2	-
 src/scene/terrain/grid/SceneGrid_ScanRows.c	SceneGrid_ScanRows	minor	minor	4	goto into the steps == 0 return stays (plain returns move the shared block)
 src/scene/terrain/grid/SceneGrid_ScanColumns.c	SceneGrid_ScanColumns	contrived	minor	4	goto into the steps == 0 return stays (plain returns move the shared block)
+src/scene/terrain/grid/SceneGrid_ResolveEndpoint.c	SceneGrid_ResolveEndpoint	natural	natural	0	-
+src/scene/terrain/grid/sub_0806EB70.c	sub_0806EB70	contrived	minor	7	goto done on the from == to path stays: cross-jumping merges the final store only that way
