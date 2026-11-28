@@ -668,7 +668,7 @@ void PileDriver_WriteFullScriptStatus(void)
         struct ScriptUtilityReference reference;
         s32 i;
         Script_ReadReference(&reference);
-        Script_WriteReferenceValue(&reference, 0, PILE_DRIVER_GLOBAL->initialMode);
+        Script_WriteReferenceValue(&reference, 0, gPileDriver->initialMode);
         Script_ReadReference(&reference);
         if (gTetherActor) {
             if (gTetherActor->state == 12)
@@ -677,19 +677,17 @@ void PileDriver_WriteFullScriptStatus(void)
                 Script_WriteReferenceValue(&reference, 0, 0);
         } else
             Script_WriteReferenceValue(&reference, 0, 0);
-        i = 0;
-        do {
+        for (i = 0; i < 4; i++) {
             struct PileDriverSubject *subject;
             Script_ReadReference(&reference);
-            subject = PILE_DRIVER_GLOBAL->subjects[i];
+            subject = gPileDriver->subjects[i];
             if (!subject || subject->state <= 1)
                 Script_WriteReferenceValue(&reference, 0, 0);
             else if (subject->state == 4)
                 Script_WriteReferenceValue(&reference, 0, 4);
             else
                 Script_WriteReferenceValue(&reference, 0, 2);
-            i++;
-        } while (i <= 3);
+        }
     }
 }
 

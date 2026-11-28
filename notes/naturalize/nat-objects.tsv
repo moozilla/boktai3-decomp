@@ -717,3 +717,4 @@ src/objects/pile_driver/control_and_lifecycle.c	PileDriver_AreSubjectsIdle	contr
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_InitializeInteraction	contrived	minor	5	tether state pointer: address before zero
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_ReadInitialMode	minor	natural	1	
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_SuppressMainPresentation	contrived	natural	1	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_WriteFullScriptStatus	minor	natural	2	
