@@ -22,12 +22,10 @@ void SceneActorApproach_RunCategoryAction(struct ChaseActor *actor)
     struct Skeleton *context = actor->base.context;
     if (SceneActorControl_TakeStateEntry(actor)) {
         SceneActorReaction_EnableMotionFlags(0x100, &actor->base.motionFlags);
-        {
-            if (actor->base.category == MONSTER_CATEGORY_SKELETON_ARMED)
-                SceneActorChase_SetControl(actor, SceneActorReaction_TickQueuedContact, 3);
-            else
-                SceneActorChase_SetControl(actor, SceneActorReaction_TickContactAnimation, 3);
-        }
+        if (actor->base.category == MONSTER_CATEGORY_SKELETON_ARMED)
+            SceneActorChase_SetControl(actor, SceneActorReaction_TickQueuedContact, 3);
+        else
+            SceneActorChase_SetControl(actor, SceneActorReaction_TickContactAnimation, 3);
         Vorn_SpawnHazard(actor, 1);
         context->pursuitTimer = context->parameters6F8[0];
     }
@@ -150,8 +148,7 @@ static inline u8 Skeleton_ApproachTargetCell(void *obj)
         player = 0;
     }
     if (cell != actor->base.terrainCell &&
-        !SceneActorChase_Bits32(&gPlayers[player]->statusFlags,
-                                0x20000))
+        !SceneActorChase_Bits32(&gPlayers[player]->statusFlags, 0x20000))
         goto reroute;
     if (SceneActorChase_MotionFlags(actor, 0x400))
         return 0;
@@ -189,13 +186,11 @@ success:
     return 1;
 }
 
-static inline void Skeleton_ApplyApproachMotion(struct ChaseActor *actor,
-                                                struct Skeleton *body, u32 angle,
-                                                s32 speed)
+static inline void Skeleton_ApplyApproachMotion(struct ChaseActor *actor, struct Skeleton *body,
+                                                u32 angle, s32 speed)
 {
     SceneActorTurn_ApplyActorDuration(actor);
-    actor->base.body.motion.x +=
-        Chase_Scale16(gUnk_086149C4[(angle + 0x40) & 0xFF] * speed);
+    actor->base.body.motion.x += Chase_Scale16(gUnk_086149C4[(angle + 0x40) & 0xFF] * speed);
     actor->base.body.motion.z += Chase_Scale16(gUnk_086149C4[angle & 0xFF] * speed);
     {
         u32 mask = 0x2000;

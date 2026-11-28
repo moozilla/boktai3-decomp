@@ -263,3 +263,5 @@ src/monsters/sword/TargetMotion_UpdateFlashingExit.c	TargetMotion_UpdateFlashing
 src/monsters/sword/Sword_InitAttackComponents.c	Sword_InitAttackComponents	contrived	minor	4	graphics and sprite pointer temps in the child loop; raw clears of the child flags
 src/monsters/sword/Sword_UpdateDamage.c	Sword_UpdateDamage	contrived	minor	12	three do/while(0) wrappers around the defeat block; counter cast through EnemyDefeatStatistics
 src/monsters/spider.c	Spider_Destroy	contrived	minor	1	shadow+0x40 offset: second shadow object inside RoomActor.shadow
+src/monsters/ghoul.c	Ghoul_Destroy	natural	natural	0	
+src/monsters/skeleton/scene_actor_approach.c	SceneActorApproach_RunCategoryAction	minor	natural	2	-
