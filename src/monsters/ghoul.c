@@ -1147,7 +1147,7 @@ s32 Ghoul_Init(void *object)
         actor->base.body.direction = 0;
     } else {
         u8 *heap;
-        heap = MonsterInit_Drawable(Ghoul_AllocateDrawable(actor, 0x80));
+        heap = ((Ghoul_AllocateDrawable(actor, 0x80))->base.drawable);
         ZeroFill8(&origin);
         MonsterInit_InitializeWidget(heap, 0xCB05, 0x9247, &origin);
         actor->base.animationIndex = 0xFF;
