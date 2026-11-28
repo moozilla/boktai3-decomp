@@ -645,3 +645,4 @@ src/effects/particles/spread_shot.c	SpreadShot_NoopCollisionHook	natural	natural
 src/effects/particles/spread_shot.c	SpriteNotice_CreateBetweenPositions	minor	minor	0	delta pointer alias and goto fail: both required by allocation
 src/effects/particles/spread_shot.c	SpreadShot_NoopTrailHook	natural	natural	0	-
 src/effects/particles/spread_shot.c	SpreadShot_Step	contrived	minor	4	cell and velocity pointer locals; inlined cell height helper per file comment
+src/effects/particles/spread_shot.c	SpreadShot_DestroyEntry	contrived	minor	3	index local before the mask clear

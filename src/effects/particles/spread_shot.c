@@ -492,16 +492,14 @@ void SceneBody_Unregister(void *);
 
 void SpreadShot_DestroyEntry(struct PairSlotPool *pool, struct SpreadShot *shot)
 {
-    u8 *slotIndex;
     s32 index;
     shot->state = 0;
-    slotIndex = (u8 *)&shot->index;
-    index = *(s8 *)slotIndex;
+    index = shot->index;
     pool->allocated &= ~(1 << index);
     TerrainOverlay_QueueRemoveActor(shot);
     SceneBody_Unregister(shot);
     Memory_Clear(shot, sizeof(*shot));
-    *slotIndex = 0xff;
+    shot->index = -1;
 }
 
 static inline u8 PairSlotPool_IsAllocated(struct PairSlotPool *pool, s32 index)
