@@ -835,3 +835,4 @@ src/monsters/slime.c	Slime_ApplyBodyHit	TBD	TBD	10	TBD
 src/monsters/slime.c	Slime_ResolveBodyContact	TBD	TBD	10	TBD
 src/monsters/slime.c	Slime_ResetAnimation	TBD	TBD	10	TBD
 src/monsters/slime.c	Slime_UpdateShake	TBD	TBD	10	TBD
+src/monsters/lun.c	Lun_HandlePlayerContact	TBD	TBD	10	TBD
