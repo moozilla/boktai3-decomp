@@ -385,12 +385,10 @@ void Mimic_UpdateDefeatBlink(struct ChaseActor *actor, s32 frame)
             arguments.values = values;
             Script_Call(script, &arguments);
         }
-        {
-            if (!SceneActorChase_QueryMotionFlagComponent(actor, 0x4000) &&
-                (u32)(actor->base.category - 11) > 2)
-                Bestiary_UnlockEntry(
-                    Bestiary_GetEntryForActor(actor->base.category, actor->base.paletteOffset));
-        }
+        if (!SceneActorChase_QueryMotionFlagComponent(actor, 0x4000) &&
+            (u32)(actor->base.category - 11) > 2)
+            Bestiary_UnlockEntry(
+                Bestiary_GetEntryForActor(actor->base.category, actor->base.paletteOffset));
     } else if (SceneActorVisibility_IsHidden(actor))
         ActorShadow_Disable(actor->base.shadow);
     else
