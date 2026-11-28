@@ -66,11 +66,8 @@ s32 VanargandHead_InitFromScript(struct DepartureActor *actor, s32 id)
     SceneActors_Initialize(owner, id, type, &vec, zero);
     owner->messageType = zero;
     SceneActors_Register(actor, type);
-    {
-        s32 v = Script_GetKeywordValue(0x69, 0);
-        modePtr = &owner->motionMode;
-        *modePtr = v;
-    }
+    owner->motionMode = Script_GetKeywordValue(0x69, 0);
+    modePtr = &owner->motionMode;
     SetResponse(sub_081F0678, &owner->response);
     SceneActors_SetHealthLimits(owner, health, health, extra);
     actor->healthSeventh = Div(health, 7);
@@ -106,7 +103,7 @@ s32 VanargandHead_InitFromScript(struct DepartureActor *actor, s32 id)
             actor->targetMode = 1;
             DepartureActor_StartPhase(owner, 1, 0, 3);
         } else {
-            actor->screen.x = hasShared;
+            actor->screen.x = 0;
             DepartureActor_StartPhase(owner, 1, 0, 2);
         }
         if (gSceneCamera)

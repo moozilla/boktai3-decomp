@@ -79,15 +79,11 @@ void VanargandHead_UpdatePlayerFollowingDisplay(struct DepartureActor *input, s3
     {
         struct SceneVec *screen = &actor->screen;
         struct ScenePoolVec32 *pos = &actor->position;
-        {
-            s32 x = pos->x >> 12;
-            struct Camera *cam = gSceneCamera;
-            screen->x = x - cam->x;
-        }
+        s32 x = pos->x >> 12;
+        screen->x = x - gSceneCamera->x;
         {
             s32 y = pos->y;
-            s32 z = pos->z;
-            screen->y = ((z + y) >> 12) + 96;
+            screen->y = ((pos->z + y) >> 12) + 96;
         }
         screen->z = pos->z >> 12;
     }

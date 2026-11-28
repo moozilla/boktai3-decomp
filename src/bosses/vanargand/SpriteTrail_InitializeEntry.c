@@ -1,18 +1,5 @@
 #include "bosses/vanargand/sprite_trail.h"
 
-struct PackedCoordinate {
-    u32 lo : 16, hi : 16;
-};
-struct PackedVector {
-    struct PackedCoordinate xy, z;
-};
-void AnimData_Load(void *, u32);
-void AnimData_SelectPaletteBank(void *, u32);
-void Sprite_InitUnlinked(void *, void *, s32);
-void Position_GetHeightAdjustedCoordinates(void *, s32, void *);
-void SpatialIndex_InitEntry(void *, struct PackedVector *, struct PackedVector *,
-                            struct PackedVector *, u32, u32, u32, u32, u32, void (*)(void *),
-                            void *);
 void SpatialIndex_InsertEntry(void *);
 void MotionEffectPool_OnRenderComplete(void *);
 void VanargandHead_OnEffectMotionComplete(void *);
@@ -21,7 +8,7 @@ s32 SpriteTrail_InitializeEntry(void *pool, struct SpriteTrail *p, s32 index)
 {
     struct DisplaySequenceSprite *sprite;
     s32 i;
-    struct PackedVector position, size, offset;
+    struct ContactPosition position, size, offset;
     void *collider;
 
     p->state = 0;
@@ -45,22 +32,23 @@ s32 SpriteTrail_InitializeEntry(void *pool, struct SpriteTrail *p, s32 index)
     }
     collider = p->renderCollider;
     Position_GetHeightAdjustedCoordinates(&p->position, 0, &position);
-    size.xy.lo = 4;
-    size.xy.hi = 4;
-    size.z.lo = 4;
-    *(u32 *)&offset.xy = 0;
-    *(u32 *)&offset.z &= 0xFFFF0000;
+    size.x = 4;
+    size.y = 4;
+    size.z = 4;
+    offset.x = 0;
+    offset.y = 0;
+    offset.z = 0;
     SpatialIndex_InitEntry(collider, &position, &size, &offset, 20, 5, 1, 0, 0,
                            MotionEffectPool_OnRenderComplete, p);
     SpatialIndex_InsertEntry(collider);
     collider = p->collider;
     Position_GetHeightAdjustedCoordinates(&p->position, 0, &position);
-    size.xy.lo = 4;
-    size.xy.hi = 4;
-    size.z.lo = 4;
-    offset.xy.lo = 0;
-    offset.xy.hi = 0;
-    offset.z.lo = 0;
+    size.x = 4;
+    size.y = 4;
+    size.z = 4;
+    offset.x = 0;
+    offset.y = 0;
+    offset.z = 0;
     SpatialIndex_InitEntry(collider, &position, &size, &offset, 12, 5, 1, p->collisionArg0,
                            p->collisionArg1, VanargandHead_OnEffectMotionComplete, p);
 }

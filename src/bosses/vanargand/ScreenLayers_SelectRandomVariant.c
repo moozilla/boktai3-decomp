@@ -1,18 +1,12 @@
-#define gVariantRandomCursor gEffectRandomTableIndex
-#define gVariantRandomTable  gUnk_086141BC
-#include "global.h"
+#include "bosses/vanargand/scene_departure_display.h"
 #include "engine/ram.h"
-struct ScreenVariant {
-    u8 unknown0[0x288];
-    u32 variant;
-    u8 unknown28C[0x319];
-    u8 width;
-};
+
 extern const u16 gUnk_086141BC[];
-void ScreenLayers_SelectRandomVariant(struct ScreenVariant *screen)
+
+void ScreenLayers_SelectRandomVariant(struct DepartureActor *actor)
 {
     u32 mask;
-    switch (screen->width) {
+    switch (actor->effectEnabled) {
         case 1:
             mask = 1;
             break;
@@ -30,6 +24,6 @@ void ScreenLayers_SelectRandomVariant(struct ScreenVariant *screen)
     gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 0x3FF;
     {
         u32 value = gUnk_086141BC[gEffectRandomTableIndex];
-        screen->variant = value & mask;
+        actor->jitter = value & mask;
     }
 }

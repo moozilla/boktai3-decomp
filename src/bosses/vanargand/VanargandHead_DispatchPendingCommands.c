@@ -18,21 +18,9 @@ struct PendingCommand {
         (owner)->accentTo = (nextAccentBank);                                                      \
         for (i = 0; i < 4; i++)                                                                    \
             CpuSet(gUnk_03005040[i], (owner)->savedPalettes[i], 16);                               \
-        {                                                                                          \
-            u16 *source, **row, *dest;                                                             \
-            i = 0;                                                                                 \
-            source = (owner)->savedPalettes[0];                                                    \
-            row = (owner)->paletteLinks.rows;                                                      \
-            dest = (owner)->target[0];                                                             \
-            do {                                                                                   \
-                row[0] = source;                                                                   \
-                row[4] = dest;                                                                     \
-                source += 16;                                                                      \
-                row++;                                                                             \
-                dest += 16;                                                                        \
-                if (++i > 3)                                                                       \
-                    break;                                                                         \
-            } while (1);                                                                           \
+        for (i = 0; i < 4; i++) {                                                                  \
+            (owner)->paletteLinks.banks.from[i] = (owner)->savedPalettes[i];                       \
+            (owner)->paletteLinks.banks.to[i] = (owner)->target[i];                                \
         }                                                                                          \
     }
 
@@ -134,9 +122,6 @@ void VanargandHead_DispatchPendingCommands(struct DepartureActor *owner)
                     Trigger_ConsumePending(&owner->messages, 1);
                     break;
             }
-            i++;
-            if (i >= receiver->count[gSceneEventDispatchState->phase])
-                break;
-        } while (1);
+        } while (++i < receiver->count[gSceneEventDispatchState->phase]);
     }
 }

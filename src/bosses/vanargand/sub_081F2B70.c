@@ -1,21 +1,14 @@
-#include "global.h"
-struct Slot {
-    u8 state;
-    u8 mode;
-    u8 pad[0x82];
-    u32 timer;
-    u8 pad2[600 - 0x88];
-};
+#include "bosses/vanargand/sprite_trail.h"
 
-s32 sub_081F2B70(u8 *p)
+s32 sub_081F2B70(struct SpriteTrailPool *pool)
 {
-    struct Slot *slot = (struct Slot *)(p + 0x20);
+    struct SpriteTrail *trail = pool->entries;
     s32 i;
-    for (i = 0; i <= 3; i++, slot++) {
-        if ((*(u32 *)(p + 0x18) & (1 << i)) && slot->mode == 0) {
-            slot->mode = 2;
-            slot->state = 1;
-            slot->timer = 0;
+    for (i = 0; i < 4; i++, trail++) {
+        if ((pool->activeMask & (1 << i)) && trail->state == 0) {
+            trail->state = 2;
+            trail->entered = 1;
+            trail->frame = 0;
         }
     }
 }

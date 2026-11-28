@@ -4,8 +4,8 @@
 // confidence=low: initializes a half's sprite, origin, collision, target registration and shadow.
 void AnimData_Load(void *, u32);
 void Sprite_Init(void *, void *, u32);
-void VanargandCombat_InitializeCollider(void *, s32, s32, s32);
-void VanargandCombat_InitializeBodyCollider(void *);
+void VanargandCombat_InitializeCollider(struct PairedSceneHalf *, s32, s32, s32);
+void VanargandCombat_InitializeBodyCollider(struct PairedSceneHalf *);
 s32 VanargandCombat_BeginTimedState(struct ActorStatusOwner *, s32, s32);
 s32 TargetRegistry_RegisterSceneActor(struct PairedHalfTarget *, struct ContactCollider *,
                                       s32 (*)(struct ActorStatusOwner *, s32, s32));
@@ -15,85 +15,43 @@ void ScaledShadow_Enable(void *);
 
 void PairedSceneActor_InitializeHalf(struct PairedSceneHalf *half, void *origin, s32 mode)
 {
-    struct PairedSceneHalf *part = half;
-    void *data;
-    void *shadow;
-    u16 zero;
-    u16 clearedState;
-    u32 scale;
-    u32 one;
-    u32 initialFrame;
-    part->mode = mode;
-    data = &part->graphics;
-    AnimData_Load(data, 0x89CA);
-    Sprite_Init(half, data, 0);
-    initialFrame = 0;
-    part->sprite.frame = initialFrame;
-    part->sprite.priority = 2;
+    half->mode = mode;
+    AnimData_Load(&half->graphics, 0x89CA);
+    Sprite_Init(half, &half->graphics, 0);
+    half->sprite.frame = 0;
+    half->sprite.priority = 2;
     if (mode == 1)
-        part->sprite.flags |= 4;
-    part->sprite.flags |= 1;
-    ZeroFill8(&part->offset);
-    part->origin = origin;
+        half->sprite.flags |= 4;
+    half->sprite.flags |= 1;
+    ZeroFill8(&half->offset);
+    half->origin = origin;
     if (mode == 0)
-        part->heading = 64;
+        half->heading = 64;
     else
-        part->heading = initialFrame;
-    {
-        u16 *size = &half->scale;
-        clearedState = 0;
-        zero = initialFrame;
-        scale = 1024;
-        *size = scale;
-    }
-    {
-        u16 *fieldB0 = &half->fieldB0;
-        *fieldB0 = 3;
-    }
-    {
-        u16 *active = &half->active;
-        one = 1;
-        *active = one;
-    }
+        half->heading = 0;
+    half->scale = 1024;
+    half->fieldB0 = 3;
+    half->active = 1;
     VanargandCombat_InitializeCollider(half, 30, 128, 60);
     VanargandCombat_InitializeBodyCollider(half);
-    {
-        u16 *field188 = &half->field188;
-        *field188 = zero;
-    }
-    half->state = clearedState;
-    half->requestedState = clearedState;
-    {
-        struct MotionTrack *track = &half->motion;
-        track->data = (void *)(u32)zero;
-        half->motion.active = clearedState;
-        half->motion.mode = clearedState;
-        track->cursor = zero;
-    }
+    half->field188 = 0;
+    half->state = 0;
+    half->requestedState = 0;
+    MotionTrack_Reset(&half->motion);
     TargetRegistry_RegisterSceneActor(&half->target, &half->damageCollider,
                                       VanargandCombat_BeginTimedState);
-    shadow = half->shadow;
-    ScaledShadow_Initialize(shadow, &half->sprite.position, 128, 128, 128, 128, scale, one, 6, zero,
-                            zero);
-    ScaledShadow_SetGraphic(shadow, 0x1C1B, 7);
-    ScaledShadow_Enable(shadow);
-    {
-        u16 *damage = &half->damage;
-        *damage = zero;
-    }
-    half->hitFlags = zero;
-    {
-        u16 *specialDamage = &half->specialDamage;
-        *specialDamage = zero;
-    }
-    half->hiddenTimer = clearedState;
-    {
-        u16 *flashTimer = &half->flashTimer;
-        *flashTimer = zero;
-    }
-    half->field187 = clearedState;
-    half->shake = zero;
-    half->fieldB2 = one;
+    ScaledShadow_Initialize(half->shadow, &half->sprite.position, 128, 128, 128, 128, 1024, 1, 6, 0,
+                            0);
+    ScaledShadow_SetGraphic(half->shadow, 0x1C1B, 7);
+    ScaledShadow_Enable(half->shadow);
+    half->damage = 0;
+    half->hitFlags = 0;
+    half->specialDamage = 0;
+    half->hiddenTimer = 0;
+    half->flashTimer = 0;
+    half->field187 = 0;
+    half->shake = 0;
+    half->fieldB2 = 1;
     half->maxHealth = 300;
-    half->health = zero;
+    half->health = 0;
 }

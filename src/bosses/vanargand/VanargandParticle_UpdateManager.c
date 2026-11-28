@@ -1,57 +1,35 @@
-#include "global.h"
+#include "bosses/vanargand/sprite_particles.h"
 #include "engine/video/display_sprite_playback.h"
-struct Entry {
-    u32 timer;
-    u8 pad4[0x14];
-    s32 x, y, z;
-    u8 pad24[4];
-    struct DisplaySequenceState anim;
-    u8 pad38[2];
-    u16 lifetime;
-    u8 pad3c[8];
-    u32 callback;
-    s32 vx, vy, vz;
-    u8 pad54[0x10];
-    u32 script;
-    u8 pad68[4];
-    u8 pad6c[0x1c];
-    struct ContactSwarmSprite sprite;
-    u8 padtail[0xb8 - 0x88 - sizeof(struct ContactSwarmSprite)];
-};
-struct Pool {
-    u8 pad[0x18];
-    u32 mask;
-    struct Entry e[32];
-};
-void sub_081FEDE8(struct Pool *, struct Entry *, s32);
-s32 sub_08249240(struct Entry *, s32, u32);
-s32 VanargandParticle_UpdateManager(struct Pool *pool)
+
+void sub_081FEDE8(struct VanargandParticlePool *, struct VanargandParticle *, s32);
+
+s32 VanargandParticle_UpdateManager(struct VanargandParticlePool *pool)
 {
-    struct Entry *base = pool->e, *cursor;
+    struct VanargandParticle *particle = pool->entries, *current;
     s32 i;
-    for (i = 0, cursor = base; i <= 31; i++, cursor++, base++) {
-        if (pool->mask & (1 << i)) {
-            struct ContactSwarmSprite *o = &base->sprite;
-            int done = 0;
-            if (sub_08249240(base, i, cursor->callback) == 1) {
-                sub_081FEDE8(pool, base, i);
+    for (i = 0, current = particle; i < 32; i++, current++, particle++) {
+        if (pool->activeMask & (1 << i)) {
+            struct ContactSwarmSprite *sprite = &particle->sprite;
+            u32 ended = 0;
+            if (current->params.update(particle, i) == 1) {
+                sub_081FEDE8(pool, particle, i);
                 continue;
             }
-            cursor->x += cursor->vx;
-            cursor->y += cursor->vy;
-            cursor->z += cursor->vz;
-            o->position.x = cursor->x >> 12;
-            o->position.y = cursor->y >> 12;
-            o->position.z = cursor->z >> 12;
-            if (cursor->script) {
-                struct ContactSwarmSprite *sprite = o;
-                struct DisplaySequenceState *sequence = &base->anim;
-                const u16 *command = cursor->anim.commands + cursor->anim.index;
-                done = PlayerCue_AdvanceCommand(sprite, sequence, command, 1);
+            current->x += current->params.velocityX;
+            current->y += current->params.velocityY;
+            current->z += current->params.velocityZ;
+            sprite->position.x = current->x >> 12;
+            sprite->position.y = current->y >> 12;
+            sprite->position.z = current->z >> 12;
+            if (current->params.script) {
+                struct ContactSwarmSprite *target = sprite;
+                struct DisplaySequenceState *sequence = &particle->animation;
+                const u16 *command = current->animation.commands + current->animation.index;
+                ended = PlayerCue_AdvanceCommand(target, sequence, command, 1);
             }
-            if (cursor->timer > cursor->lifetime || done == 1)
-                sub_081FEDE8(pool, base, i);
-            cursor->timer++;
+            if (current->timer > current->params.lifetime || ended == 1)
+                sub_081FEDE8(pool, particle, i);
+            current->timer++;
         }
     }
     return 0;

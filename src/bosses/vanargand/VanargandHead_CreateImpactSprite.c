@@ -1,21 +1,21 @@
-#include "global.h"
+#include "bosses/vanargand/timed_sprite.h"
 
 void *Task_Create(s32, s32);
 void Task_SetCallbacks(void *, void *, void *);
-s32 TimedSprite_Init(void *, void *, void *, void *);
-void Task_Kill(void *);
-void sub_081F2BB0(void);
-void VanargandHead_DestroyImpactSprite(void);
+s32 TimedSprite_Init(struct TimedSprite *, struct ContactPosition *, s32, s32);
+s32 sub_081F2BB0(struct TimedSprite *);
+u32 VanargandHead_DestroyImpactSprite(struct TimedSprite *);
 
-void *VanargandHead_CreateImpactSprite(void *a, void *b, void *c)
+struct TimedSprite *VanargandHead_CreateImpactSprite(struct ContactPosition *position, s32 frame,
+                                                     s32 sinkSpeed)
 {
-    void *r = Task_Create(10, 0x68);
-    if (r != 0) {
-        Task_SetCallbacks(r, sub_081F2BB0, VanargandHead_DestroyImpactSprite);
-        if (TimedSprite_Init(r, a, b, c) < 0) {
-            Task_Kill(r);
+    struct TimedSprite *effect = Task_Create(10, sizeof(struct TimedSprite));
+    if (effect) {
+        Task_SetCallbacks(effect, sub_081F2BB0, VanargandHead_DestroyImpactSprite);
+        if (TimedSprite_Init(effect, position, frame, sinkSpeed) < 0) {
+            Task_Kill(effect);
             return 0;
         }
     }
-    return r;
+    return effect;
 }

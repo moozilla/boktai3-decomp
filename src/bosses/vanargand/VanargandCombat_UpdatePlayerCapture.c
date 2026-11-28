@@ -54,11 +54,9 @@ void VanargandCombat_UpdatePlayerCapture(struct VanargandAttackPair *boss,
                 u8 *enter;
                 struct MotionTrack *motion;
                 register u32 entered;
-                {
-                    register u8 *address = &p->actionEntered;
-                    entered = *address;
-                    enter = address;
-                }
+                register u8 *address = &p->actionEntered;
+                entered = *address;
+                enter = address;
                 if (entered) {
                     *enter = currentState;
                     SetVector(&target, 640, 528, 640);

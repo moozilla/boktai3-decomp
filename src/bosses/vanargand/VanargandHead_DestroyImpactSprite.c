@@ -1,9 +1,9 @@
-#include "global.h"
+#include "bosses/vanargand/timed_sprite.h"
 
-void Sprite_Remove(u8 *);
+void Sprite_Remove(void *);
 
-u32 VanargandHead_DestroyImpactSprite(u8 *p)
+u32 VanargandHead_DestroyImpactSprite(struct TimedSprite *effect)
 {
-    Sprite_Remove(p + 0x18);
+    Sprite_Remove(&effect->sprite);
     return 0;
 }

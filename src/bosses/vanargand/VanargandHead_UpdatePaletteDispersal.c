@@ -28,31 +28,24 @@ void VanargandHead_UpdatePaletteDispersal(struct DepartureActor *input)
     }
     switch (actor->motionState) {
         case 0: {
-            u16 *from, *to;
             actor->fadeFrame++;
             {
                 u8 *left = gPaletteBankData + 0x60;
                 u8 *right = gPaletteBankData + 0x3EC0;
-                u16 *dst = actor->foregroundPalette;
-                Palette_InterpolateBanks(dst, left, right, actor->fadeFrame, actor->fadeShift);
+                Palette_InterpolateBanks(actor->foregroundPalette, left, right, actor->fadeFrame,
+                                         actor->fadeShift);
             }
             actor->foregroundGraphics.paletteData = actor->foregroundPalette;
             {
                 u8 *left = gPaletteBankData + 0x40;
                 u8 *right = gPaletteBankData + 0x3EA0;
-                u16 *dst = actor->accentPalette;
-                Palette_InterpolateBanks(dst, left, right, actor->fadeFrame, actor->fadeShift);
+                Palette_InterpolateBanks(actor->accentPalette, left, right, actor->fadeFrame,
+                                         actor->fadeShift);
             }
             actor->accentGraphics.paletteData = actor->accentPalette;
-            i = 0;
-            to = actor->fadeTo[0];
-            from = actor->fadeFrom[0];
-            do {
-                Palette_InterpolateBanks(gUnk_03005040[i], from, to, actor->fadeFrame,
-                                         actor->fadeShift);
-                to += 16;
-                from += 16;
-            } while (++i <= 3);
+            for (i = 0; i < 4; i++)
+                Palette_InterpolateBanks(gUnk_03005040[i], actor->fadeFrom[i], actor->fadeTo[i],
+                                         actor->fadeFrame, actor->fadeShift);
             if (actor->fadeFrame > (1 << actor->fadeShift)) {
                 actor->foreground.mode = 1;
                 actor->accent.mode = 1;

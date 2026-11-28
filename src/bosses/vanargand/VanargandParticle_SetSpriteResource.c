@@ -1,8 +1,9 @@
-#include "global.h"
+#include "bosses/vanargand/sprite_particles.h"
 
-void VanargandParticle_SetSpriteResource(u8 *p, u32 a, u32 b, u32 c)
+void VanargandParticle_SetSpriteResource(struct VanargandParticleParams *params, u32 resource,
+                                         u32 frame, s32 paletteBank)
 {
-    *(u32 *)(p + 0x20) = a;
-    *(u32 *)(p + 0x24) = b;
-    *(u32 *)(p + 0x28) = c;
+    params->resource = resource;
+    params->frame = frame;
+    params->paletteBank = paletteBank;
 }

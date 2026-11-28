@@ -1,8 +1,10 @@
 #include "global.h"
-void Vanargand_SetPartAnimationParameter(u8 *p, u32 v)
+#include "bosses/vanargand/paired_scene_actor.h"
+
+void Vanargand_SetPartAnimationParameter(struct VanargandAttackPair *pair, u32 value)
 {
-    if (p) {
-        *(u16 *)(p + 0x14A) = v;
-        *(u16 *)(p + 0x366) = v;
+    if (pair) {
+        pair->halves[0].fieldB2 = value;
+        pair->halves[1].fieldB2 = value;
     }
 }
