@@ -596,3 +596,5 @@ src/objects/passage_barriers/PassageBarrier_TestPlayerCell.c	PassageBarrier_Test
 src/objects/passage_barriers/PassageBarrier_TestPlayerEdge.c	PassageBarrier_TestPlayerEdge	minor	natural	8	
 src/objects/passage_barriers/PassageBarrier_InitializeFromScript.c	PassageBarrier_InitializeFromScript	contrived	natural	1	
 src/objects/passage_barriers/PassageBarrier_CreateFromScript.c	PassageBarrier_CreateFromScript	minor	natural	1	
+src/objects/passage_barriers/PassageBarrier_TestPlayerHeight.c	PassageBarrier_TestPlayerHeight	natural	natural	0	
+src/objects/passage_barriers/PassageBarrier_Tick.c	PassageBarrier_Tick	natural	natural	0	
