@@ -1,40 +1,41 @@
 #include "global.h"
-void PauseMenu_CloseTextWindows(u8 *);
-void Hud_SetupBackgroundLayer(u8 *, u32, u32, u32, u32);
-void PauseMenu_HideAllSprites(u8 *);
-void PauseMenu_LoadSpriteKeyframe(u8 *, u32, u32);
-void PauseMenu_ClearSpriteFlags(u8 *, u32, u32);
-void PauseMenu_ShowPromptSprite(u8 *, u32, u32);
-void Hud_DrawDefaultHealthMeter(u8 *, u32, u32, u32);
-void Hud_DrawDefaultEnergyMeter(u8 *, u32, u32, u32, u32, u32);
+#include "ui/pause/scene_hud_display.h"
+#include "player/player.h"
+void PauseMenu_CloseTextWindows(void *);
+void Hud_SetupBackgroundLayer(void *, u32, u32, u32, u32);
+void PauseMenu_HideAllSprites(void *);
+void PauseMenu_LoadSpriteKeyframe(void *, u32, u32);
+void PauseMenu_ClearSpriteFlags(void *, u32, u32);
+void PauseMenu_ShowPromptSprite(void *, u32, u32);
+void Hud_DrawDefaultHealthMeter(void *, u32, u32, u32);
+void Hud_DrawDefaultEnergyMeter(void *, u32, u32, u32, u32, u32);
 void Hud_DrawHeaderCounter(void);
-void InventoryPanel_UpdateSelectedUnlock(u8 *, u32, u32, u32, u32);
-void InventoryPanel_UpdateSelectedEquipment(u8 *, u32, u32, u32, u32);
-void MenuDisplay_SnapshotValues(u8 *);
-void MenuDisplay_DrawStatComparison(u8 *, u32, u32);
-void PauseInventory_InitItemCursors(u8 *);
-void SceneHud_LayoutEquipmentGrid(u8 *);
-void InventoryPanel_ShowStatusIcons(u8 *);
-void SceneHud_RefreshEquipmentIcons(u8 *, u32);
-void Hud_SetInteractionCallback(u8 *, void (*)(void), u32);
+void InventoryPanel_UpdateSelectedUnlock(void *, u32, u32, u32, u32);
+void InventoryPanel_UpdateSelectedEquipment(void *, u32, u32, u32, u32);
+void MenuDisplay_SnapshotValues(void *);
+void MenuDisplay_DrawStatComparison(void *, u32, u32);
+void PauseInventory_InitItemCursors(void *);
+void SceneHud_LayoutEquipmentGrid(void *);
+void InventoryPanel_ShowStatusIcons(void *);
+void SceneHud_RefreshEquipmentIcons(void *, u32);
+void Hud_SetInteractionCallback(void *, void (*)(void), u32);
 void Hud_UpdateInventoryMenuInput(void);
-void PauseMenu_SetPromptIconPositions(u8 *, u32, s32);
-void MenuDisplay_UpdateActionPrompt(u8 *, u32);
-void MenuDisplay_SetPaletteOverrides(u8 *, u32, u32, u32, u32);
+void PauseMenu_SetPromptIconPositions(void *, u32, s32);
+void MenuDisplay_UpdateActionPrompt(void *, u32);
+void MenuDisplay_SetPaletteOverrides(void *, u32, u32, u32, u32);
 void ScrollingDialogue_HideImmediately(void);
-void Hud_InitInventoryMenu(u8 *s)
+void Hud_InitInventoryMenu(struct SceneHudState *s)
 {
-    u8 *p;
     PauseMenu_CloseTextWindows(s);
-    Hud_SetupBackgroundLayer(s, *(u32 *)(s + 0x18), 0, 6, *(u32 *)(s + 0x2C));
+    Hud_SetupBackgroundLayer(s, s->panelResource, 0, 6, s->panelConfig);
     PauseMenu_HideAllSprites(s);
     PauseMenu_LoadSpriteKeyframe(s, 0, 0x55);
     PauseMenu_ClearSpriteFlags(s, 0x4D, 1);
     PauseMenu_LoadSpriteKeyframe(s, 8, 0x65);
     PauseMenu_ShowPromptSprite(s, 8, 0x20);
     Hud_DrawDefaultHealthMeter(s, 1, 2, 12);
-    p = *(u8 **)(s + 0xA40);
-    Hud_DrawDefaultEnergyMeter(s, 1, 2, 14, *(u16 *)(p + 0x428), *(u16 *)(p + 0x42A));
+    Hud_DrawDefaultEnergyMeter(s, 1, 2, 14, s->actionOwner->currentStatB,
+                               s->actionOwner->maximumStatB);
     Hud_DrawHeaderCounter();
     InventoryPanel_UpdateSelectedUnlock(s, 8, 3, 0, 0);
     InventoryPanel_UpdateSelectedEquipment(s, 8, 4, 0, 0);

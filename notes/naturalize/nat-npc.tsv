@@ -865,3 +865,16 @@ src/ui/pause/presentation.c	Presentation_CommitListValues	contrived	minor	10	poi
 src/ui/pause/presentation.c	SceneHud_RefreshEquipmentPreview	contrived	minor	5	goto to the shared show path: nested ifs duplicate the hide block
 src/ui/pause/presentation.c	SceneHud_GetEquipmentActionFlags	contrived	contrived	6	split table/offset locals and a game state pointer: plain indexing shares the row address and drops the original high-register copies
 src/ui/pause/presentation.c	InventoryGrid_UpdateStatPreview	contrived	natural	5	
+src/ui/pause/presentation.c	SceneHud_RefreshEquipmentValues	contrived	contrived	12	flags cursor and offsetof-through-null for the digit sprites: indexed or sprite-pointer loops lose the second induction variable
+src/ui/pause/presentation.c	Presentation_UpdateListCursor	natural	natural	0	
+src/ui/pause/presentation.c	Presentation_SetAmountGlyphRows	natural	natural	0	
+src/ui/pause/presentation.c	Presentation_DrawEntryCount	natural	natural	0	
+src/ui/pause/presentation.c	InventoryGrid_GetSlotPosition	natural	natural	0	
+src/ui/pause/presentation.c	Presentation_SelectGraphicResource	natural	natural	0	
+src/ui/pause/presentation.c	Presentation_ApplyPackedGraphicData	natural	natural	0	
+src/ui/pause/presentation.c	Presentation_ApplyGraphicSettings	natural	natural	0	
+src/ui/pause/presentation.c	Presentation_ApplyIndexedGraphicData	natural	natural	0	
+src/ui/pause/presentation.c	Presentation_ApplyGraphicData	natural	natural	0	
+src/ui/pause/presentation.c	TextLabel_DisplaySuffix	natural	natural	0	
+src/ui/pause/presentation.c	TextLabel_FormatSuffix	natural	natural	0	
+src/ui/pause/display/Hud_InitInventoryMenu.c	Hud_InitInventoryMenu	contrived	natural	2	
