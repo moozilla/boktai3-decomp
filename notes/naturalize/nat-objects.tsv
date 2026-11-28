@@ -600,3 +600,6 @@ src/objects/passage_barriers/PassageBarrier_TestPlayerHeight.c	PassageBarrier_Te
 src/objects/passage_barriers/PassageBarrier_Tick.c	PassageBarrier_Tick	natural	natural	0	
 src/objects/pile_driver/PileDriver_SetEffectState.c	PileDriver_SetEffectState	natural	natural	0	
 src/objects/pile_driver/PileDriver_CallPendingScript.c	PileDriver_CallPendingScript	contrived	natural	2	
+src/objects/pile_driver/PileDriver_UpdateParticles.c	PileDriver_UpdateParticles	natural	natural	0	
+src/objects/pile_driver/PileDriver_AddParticle.c	PileDriver_AddParticle	natural	natural	0	
+src/objects/pile_driver/PileDriver_DestroyParticles.c	PileDriver_DestroyParticles	minor	natural	1	
