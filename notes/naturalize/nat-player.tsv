@@ -901,3 +901,8 @@ src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGame_ToggleIt
 src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGame_GetRoundCount	natural	natural	0	-
 src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGame_SuppressPlayerReset	natural	natural	0	-
 src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGame_IsRoundActive	minor	natural	1	-
+src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGame_ResetCyclingItemLatch	natural	natural	0	-
+src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGame_InitDisplayAndLinkCallbacks	natural	natural	0	-
+src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGame_RestartSession	natural	natural	0	-
+src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGame_BeginResults	natural	natural	0	-
+src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGame_GetSelectedEquipmentEffect	contrived	minor	16	pointer-sum spelling *(slots88 + selected): subscripting adds the member offset to the base first; (s16) of item-6 is the switch operand
