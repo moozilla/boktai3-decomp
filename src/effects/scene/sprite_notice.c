@@ -102,33 +102,17 @@ extern void *gUnk_08610728[];
 
 s32 sub_08249240(void *, void *, void *);
 
-static inline u32 *SpriteNotice_GetOccupiedMask(struct SpriteNoticeManager *manager)
-{
-    return &manager->occupied;
-}
-
 s32 SpriteNotice_TickManager(struct SpriteNoticeManager *manager)
 {
-    struct SpriteNotice *start;
+    struct SpriteNotice *slots;
     s32 i;
-    u32 *mask;
-    void **table;
-    u8 *state;
-    struct SpriteNotice *slot;
     if (!manager->occupied)
         return 0;
-    i = 0;
-    start = manager->slots;
-    mask = SpriteNotice_GetOccupiedMask(manager);
-    table = gUnk_08610728;
-    state = &manager->slots[0].state;
-    slot = start;
-    for (; i < 32;) {
-        if (SpriteNotice_IsOccupied(mask, i))
-            sub_08249240(manager, slot, table[*state]);
-        state += sizeof(*slot);
-        slot++;
-        i++;
+    slots = manager->slots;
+    for (i = 0; i < 32; i++) {
+        struct SpriteNotice *slot = &slots[i];
+        if (SpriteNotice_IsOccupied(&manager->occupied, i))
+            sub_08249240(manager, slot, gUnk_08610728[slot->state]);
     }
     return 0;
 }
