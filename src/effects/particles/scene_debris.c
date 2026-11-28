@@ -199,19 +199,19 @@ void SceneDebris_UpdateAnimatedMotion(struct SceneDebris *debris)
         }
         debris->entered = 0;
     }
-    debris->position.x = debris->position.x + debris->velocity.x;
-    debris->position.y = debris->position.y + debris->velocity.y;
+    debris->position.x += debris->velocity.x;
+    debris->position.y += debris->velocity.y;
     projected.x = debris->position.x - gSceneCamera->x;
     projected.y = debris->position.y - gSceneCamera->y;
     output = (void *)&projected;
     if (!debris->visualType) {
         struct DisplayAnimationSequence *visual = &debris->visual->sequence;
-        visual->sprite.position.x = ((struct ContactPosition *)&projected)->x;
+        visual->sprite.position.x = output->x;
         visual->sprite.position.y = output->y;
         visual->sprite.position.z = output->z;
     } else {
         struct DisplayAnimationKeyframes *visual = &debris->visual->keyframes;
-        visual->sprite.position.x = ((struct ContactPosition *)&projected)->x;
+        visual->sprite.position.x = output->x;
         visual->sprite.position.y = output->y;
         visual->sprite.position.z = output->z;
     }

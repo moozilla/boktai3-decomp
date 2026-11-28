@@ -612,3 +612,4 @@ src/effects/particles/scene_debris.c	SceneDebris_ReleaseAnimation	natural	natura
 src/effects/particles/scene_debris.c	SceneDebris_ReleaseVisual	natural	natural	0	-
 src/effects/particles/scene_debris.c	SceneDebris_OnMotionEnd	natural	natural	0	-
 src/effects/particles/scene_debris.c	SceneDebris_UpdateBouncingMotion	contrived	minor	8	mask local loads the constant before the flags word; halfword view of the packed screen position
+src/effects/particles/scene_debris.c	SceneDebris_UpdateAnimatedMotion	contrived	minor	8	mask local loads the constant before the flags word; halfword view of the packed screen position
