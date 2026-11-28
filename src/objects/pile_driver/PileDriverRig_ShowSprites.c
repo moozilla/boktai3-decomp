@@ -3,22 +3,8 @@ void PileDriverRig_ShowSprites(struct PileDriverRig *rig)
 {
     s32 i;
     rig->main.flags &= ~1;
-    {
-        u32 mask = ~1;
-        struct SceneRigSprite *sprite = rig->primary;
-        i = 7;
-        do {
-            sprite->flags &= mask;
-            sprite++;
-        } while (--i >= 0);
-    }
-    {
-        u32 mask = ~1;
-        struct SceneRigSprite *sprite = rig->secondary;
-        i = 5;
-        do {
-            sprite->flags &= mask;
-            sprite++;
-        } while (--i >= 0);
-    }
+    for (i = 0; i < 8; i++)
+        rig->primary[i].flags &= ~1;
+    for (i = 0; i < 6; i++)
+        rig->secondary[i].flags &= ~1;
 }
