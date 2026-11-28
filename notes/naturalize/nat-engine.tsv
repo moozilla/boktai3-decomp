@@ -939,3 +939,9 @@ src/effects/projectiles/timed_sprite/DirectionalProjectile_EnsurePool.c	Directio
 src/effects/projectiles/timed_sprite/TimedSpritePool_UpdateActive.c	TimedSpritePool_UpdateActive	contrived	minor	1	mask test predicate
 src/effects/projectiles/timed_sprite/MovingSprite_Create.c	MovingSprite_Create	contrived	minor	1	direction quadrant helper
 src/effects/projectiles/timed_sprite/TimedSprite_UpdateBlinkAnimation.c	TimedSprite_UpdateBlinkAnimation	contrived	minor	1	sprite and incoming aliases; flip returned by pointer
+src/effects/projectiles/timed_sprite/TimedSprite_BlinkAndRemove.c	TimedSprite_BlinkAndRemove	minor	minor	2	sprite alias: the original keeps the pointer twice
+src/effects/projectiles/timed_sprite/sub_08127994.c	sub_08127994	natural	natural	0	
+src/effects/projectiles/timed_sprite/DirectionalProjectile_NoOpState.c	DirectionalProjectile_NoOpState	natural	natural	0	
+src/effects/projectiles/timed_sprite/DirectionalProjectile_DestroyPool.c	DirectionalProjectile_DestroyPool	natural	natural	0	
+src/effects/projectiles/timed_sprite/DirectionalProjectile_ResetPool.c	DirectionalProjectile_ResetPool	natural	natural	0	
+src/effects/projectiles/timed_sprite/TimedSprite_UpdateBallisticFlight.c	TimedSprite_UpdateBallisticFlight	contrived	minor	1	sprite alias; cell lookup helper that stores the position pointer
