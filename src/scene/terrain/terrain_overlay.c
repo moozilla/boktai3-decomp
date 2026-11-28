@@ -321,9 +321,9 @@ void *TerrainOverlay_CreateFromScript(u16 id, u16 resource)
 
 s32 CentipedeOverlay_Create(void)
 {
-    s32 a = Script_GetKeywordValue(0x6d, 0);
-    s32 b = Script_GetKeywordValue(0x6e, 0);
-    if (b == 0)
+    s32 type = Script_GetKeywordValue('m', 0);
+    s32 id = Script_GetKeywordValue('n', 0);
+    if (id == 0)
         return -1;
-    return TerrainOverlay_QueueCommand(a, b);
+    return TerrainOverlay_QueueCommand(type, id);
 }

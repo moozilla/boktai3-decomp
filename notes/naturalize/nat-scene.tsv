@@ -855,3 +855,4 @@ src/scene/terrain/terrain_overlay.c	TerrainOverlay_Initialize	natural	natural	0
 src/scene/terrain/terrain_overlay.c	TerrainOverlay_DestroyDrawables	contrived	natural	5	
 src/scene/terrain/terrain_overlay.c	TerrainOverlay_Initialize	natural	natural	0	
 src/scene/terrain/terrain_overlay.c	TerrainOverlay_CreateFromScript	contrived	natural	2	
+src/scene/terrain/terrain_overlay.c	CentipedeOverlay_Create	minor	natural	1	
