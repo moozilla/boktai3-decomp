@@ -747,3 +747,4 @@ src/objects/pile_driver/PileDriverSubject_TickActive.c	PileDriverSubject_TickAct
 src/objects/pile_driver/PileDriverSubject_TickDeparting.c	PileDriverSubject_TickDeparting	natural	natural	0	
 src/objects/pile_driver/PileDriverSubject_TickResetDelay.c	PileDriverSubject_TickResetDelay	natural	natural	0	
 src/objects/pile_driver/PileDriverSubject_Update.c	PileDriverSubject_Update	contrived	natural	2	
+src/objects/pile_driver/PileDriverSubject_Initialize.c	PileDriverSubject_Initialize	minor	natural	2	
