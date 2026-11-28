@@ -585,3 +585,9 @@ src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameDisplay_U
 src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameDisplay_UpdateRoundAnnouncement	minor	minor	3	random table address is built as two halfwords through the table-source union; the plain table read changes the load
 src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameDisplay_Update	contrived	natural	1	
 src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameDisplay_Destroy	contrived	natural	8	walking drawing pointer beside the index
+src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameDisplay_Init	natural	natural	0	
+src/link/wireless/battle/ScenePool_FindFreeActorSlot.c	ScenePool_FindFreeActorSlot	natural	natural	0	
+src/link/wireless/battle/ScenePool_FindFreeActorSlot.c	ScenePool_UpdateActorDrawablePosition	natural	natural	0	
+src/link/wireless/battle/ScenePool_FindFreeActorSlot.c	ScenePool_ResetProximityContact	natural	natural	0	
+src/link/wireless/battle/ScenePool_InitActorBounds.c	ScenePool_InitActorBounds	minor	minor	0	local views copy the 44-byte movement block between the actor and the participant; no shared type covers it
+src/link/wireless/battle/ScenePool_InitActorAppearance.c	ScenePool_InitActorAppearance	contrived	natural	1	
