@@ -1006,15 +1006,12 @@ void WirelessGameDisplay_UpdateAlternatingNotice(struct WirelessGameDisplay *p)
         Anim_LoadKeyframe(drawing, &p->resource, 25, 0);
         drawing->flags &= ~1;
     }
-    {
-        u32 phase = p->timer & 127;
-        if (phase == 63) {
-            drawing = p->drawings;
-            Anim_LoadKeyframe(drawing, &p->resource, 24, 0);
-        } else if (phase == 127) {
-            drawing = p->drawings;
-            Anim_LoadKeyframe(drawing, &p->resource, 25, 0);
-        }
+    if ((p->timer & 127) == 63) {
+        drawing = p->drawings;
+        Anim_LoadKeyframe(drawing, &p->resource, 24, 0);
+    } else if ((p->timer & 127) == 127) {
+        drawing = p->drawings;
+        Anim_LoadKeyframe(drawing, &p->resource, 25, 0);
     }
     if (p->finished) {
         p->finished = 0;
