@@ -682,3 +682,6 @@ src/ui/widgets/input_grid/SceneInput_BeginChoice.c	SceneInput_BeginChoice	natura
 src/ui/widgets/input_grid/SceneInput_TickChoice.c	SceneInput_TickChoice	minor	natural	1	
 src/ui/widgets/input_grid/SceneInput_InitGlyphPair.c	SceneInput_InitGlyphPair	minor	natural	1	
 src/ui/widgets/input_grid/SceneInput_DestroyGlyphPair.c	SceneInput_DestroyGlyphPair	contrived	natural	1	
+src/ui/widgets/input_grid/SceneInput_MapGlyphIndex.c	SceneInput_MapGlyphIndex	natural	natural	0	
+src/ui/widgets/input_grid/SceneInput_SetGlyphPair.c	SceneInput_SetGlyphPair	natural	natural	0	
+src/ui/widgets/input_grid/SceneInput_GetGridPosition.c	SceneInput_GetGridPosition	minor	natural	2	

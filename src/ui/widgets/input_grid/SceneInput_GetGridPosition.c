@@ -2,18 +2,12 @@
 void SceneInput_GetGridPosition(struct SceneInputPosition *position, s32 index)
 {
     if (index <= 15) {
-        s32 column = index & 3;
-        position->x = column * 24 + 112;
-        {
-            s32 row = index >> 2;
-            position->y = row * 24 + 32;
-        }
+        position->x = (index & 3) * 24 + 112;
+        position->y = (index >> 2) * 24 + 32;
     } else if (index <= 23) {
         s32 slot = index - 16;
-        s32 column = slot & 3;
-        position->x = column * 24 + 8;
-        slot >>= 2;
-        position->y = slot * 24 + 32;
+        position->x = (slot & 3) * 24 + 8;
+        position->y = (slot >> 2) * 24 + 32;
     } else if (index == 24) {
         position->x = 216;
         position->y = 104;
