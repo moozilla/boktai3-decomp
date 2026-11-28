@@ -272,13 +272,7 @@ void VanargandProjectile_UpdateApproachLaunch(void *owner, struct VanargandProje
             effect->target = SceneActors_GetAvailablePosition();
         angle = Math_Atan2(effect->target->x - effect->position.x,
                            effect->target->z - effect->position.z);
-        gRandomIndex = (gRandomIndex + 1) & 1023;
-        {
-            u32 off = gRandomIndex << 1;
-            const u8 *table4;
-            table4 = (const u8 *)RANDOM_TABLE_ADDR;
-            byte = *(const u8 *)(off + (u32)table4);
-        }
+        byte = (u8)ParticleRandom_ReadSample((const u16 *)RANDOM_TABLE_ADDR);
         if (byte <= 0x7F)
             effect->direction = angle - 0x40;
         else
