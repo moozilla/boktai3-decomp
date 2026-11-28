@@ -1544,13 +1544,12 @@ s32 Bee_Init(void *object)
             s32 groundHeight =
                 MonsterInit_TerrainHeight(actor->base.terrainCell, &bee->initialPosition);
             s32 offset;
-            u16 *ground = &actor->base.groundHeight;
-            *ground = groundHeight;
+            actor->base.groundHeight = groundHeight;
             offset = (u16)actor->base.body.position.y - groundHeight;
             actor->base.heightOffset = offset;
             bee->initialHeight = offset;
-            actor->base.body.position.y = *ground;
-            bee->previousGround = *ground;
+            actor->base.body.position.y = actor->base.groundHeight;
+            bee->previousGround = actor->base.groundHeight;
         }
     }
     bee->anchor = 0;
