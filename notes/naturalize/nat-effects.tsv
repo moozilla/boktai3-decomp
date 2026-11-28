@@ -451,3 +451,9 @@ src/effects/palette/palette_controller.c	Palette_ReplaceResource	minor	natural	4
 src/effects/palette/palette_controller.c	Palette_GetBrightness	minor	minor	5	result local with both branches: an early return changes the branch layout
 src/effects/palette/palette_controller.c	Palette_InitializeFromScript	contrived	minor	3	blendEnabled u16 accessor: the plain flag test drops the truncation the ROM keeps
 src/effects/palette/palette_controller.c	Palette_GetOrCreate	minor	natural	1	
+src/effects/palette/palette_controller.c	Palette_SetBrightnessMode	natural	natural	0	
+src/effects/palette/palette_controller.c	Palette_IsDirty	natural	natural	0	
+src/effects/palette/palette_controller.c	Palette_SetBlend	natural	natural	0	
+src/effects/palette/palette_controller.c	Palette_SetBlendFromScript	natural	natural	0	
+src/effects/palette/palette_controller.c	Palette_GetTransitionLevel	natural	natural	0	
+src/effects/palette/palette_controller.c	Palette_SetBrightnessFromScript	contrived	minor	140	complete/fadeOut/waiting labels (jump2 cross-jump order puts the mode write after the callback call); flags |= 16 repeated as in the ROM

@@ -586,8 +586,7 @@ void Palette_SetBrightnessFromScript(void)
     if (p) {
         struct PaletteTransition *t = &p->transition;
         s32 enabled = Script_GetKeywordValue('n', 0);
-        u32 query = Script_SeekToKeyword('q');
-        u32 immediate = ((0 - query) | query) >> 31;
+        u8 immediate = Script_SeekToKeyword('q') != 0;
         s32 callback = Script_GetKeywordValue('p', 0);
         p->transition.callback = 0;
         if (!(p->flags & 16)) {
@@ -602,31 +601,22 @@ void Palette_SetBrightnessFromScript(void)
             if (immediate) {
                 t->mode = 2;
                 t->brightness = Palette_GetBrightnessThreshold();
-                goto complete;
-            }
-            if (t->mode == 1) {
+            } else if (t->mode == 1) {
+                t->callback = callback;
+                return;
+            } else if (t->mode != 2) {
+                t->mode = 1;
                 t->callback = callback;
                 return;
             }
-            if (t->mode == 2) {
-                goto complete;
-            }
-            t->mode = 1;
-            t->callback = callback;
-            return;
-        } else {
-            if (!immediate) {
-                if (t->mode == 0) {
-                    goto complete;
-                }
-                if (t->mode != 3) {
-                    goto fadeOut;
-                }
-                goto waiting;
-            }
+        } else if (immediate) {
             t->mode = 0;
             t->brightness = 0;
             p->flags &= ~16;
+        } else if (t->mode != 0) {
+            if (t->mode != 3)
+                goto fadeOut;
+            goto waiting;
         }
     complete:
         if (callback) {
