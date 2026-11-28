@@ -1492,11 +1492,9 @@ void Nidhoggr_DestroySuspendedObjectSprite(struct Nidhoggr *p)
 
 void Nidhoggr_StartSuspendedObjectDescent(struct Nidhoggr *p)
 {
-    u8 *q = &p->suspendedState;
-    u8 v = *q;
-    if (v == 0) {
-        *q = 1;
-        p->suspendedTimer = v;
+    if (p->suspendedState == 0) {
+        p->suspendedState = 1;
+        p->suspendedTimer = 0;
     }
 }
 
