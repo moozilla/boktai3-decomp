@@ -547,3 +547,4 @@ src/objects/moving_platforms/MovingPlatform_InitFollowHooks.c	MovingPlatform_Ini
 src/objects/moving_platforms/MovingPlatform_RegisterFollowCells.c	MovingPlatform_RegisterFollowCells	contrived	minor	30	flag mask/pointer block and bit test helpers: mask loads before the halfword; flag test keeps a 0/1 value
 src/objects/moving_platforms/MovingPlatform_UpdateTerrainRegistration.c	MovingPlatform_UpdateTerrainRegistration	contrived	minor	6	SetFlag helper: the mask is the register the result is built in (a plain |= differs by one insn)
 src/objects/moving_platforms/MovingPlatform_IsMapCellOccupied.c	MovingPlatform_IsMapCellOccupied	minor	natural	1	
+src/objects/moving_platforms/MovingPlatform_TryCapturePlayer.c	MovingPlatform_TryCapturePlayer	contrived	minor	6	attr local; position casts between SceneVec and ContactPosition
