@@ -904,12 +904,9 @@ void SceneActor_SelectDistantRoutePoint(struct Vorn *p, struct ContactPosition *
     route.ended = 0;
     route.current = (struct RouteSpriteRoutePoint *)Path_GetPointData(route.resource);
     route.current += route.index;
-    {
-        struct ContactPosition *dest = out;
-        dest->x = route.current->x;
-        dest->y = actor->groundHeight;
-        dest->z = route.current->z;
-    }
+    out->x = route.current->x;
+    out->y = actor->groundHeight;
+    out->z = route.current->z;
 }
 
 static inline s32 Height(struct ContactPosition *p)
