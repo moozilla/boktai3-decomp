@@ -653,3 +653,4 @@ src/scene/camera/Camera_ApplyPositionBounds.c	Camera_ApplyPositionBounds	natural
 src/scene/camera/Camera_ResetOffset.c	Camera_ResetOffset	contrived	natural	1	
 src/scene/camera/Camera_SetPosition.c	Camera_SetPosition	minor	minor	0	second read of the active camera after the bounds call and the projection helpers stay
 src/scene/camera/Camera_SetOffset.c	Camera_SetOffset	contrived	natural	1	
+src/scene/camera/Camera_RequestShake.c	Camera_RequestShake	contrived	natural	1	
