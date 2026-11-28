@@ -116,22 +116,24 @@ void SceneTransition_StartCompletionDelay(struct SceneFade *fade)
     }
 }
 
+static inline void SetVec(struct SceneFadePosition *v, s32 x, s32 y, s32 z)
+{
+    v->x = x;
+    v->y = y;
+    v->z = z;
+}
+
 // Provisional object-family interpretation.
 
 void SceneFade_BeginSoundFade(struct SceneFade *fade)
 {
-    u16 a[3];
-    u16 *q = a;
-    s32 x = 0x868, y = 0x276;
-    s32 zero = 0;
-    a[0] = x;
-    q[1] = y;
-    q[2] = x;
-    Camera_SetOffset(0x3c, a);
-    ScreenTransition_SendCommand(0, 4, 0x1f, 0x1f, 0x1f, 0xffff, zero);
+    struct SceneFadePosition offset;
+    SetVec(&offset, 0x868, 0x276, 0x868);
+    Camera_SetOffset(0x3c, &offset);
+    ScreenTransition_SendCommand(0, 4, 0x1f, 0x1f, 0x1f, 0xffff, 0);
     Sound_PlaySong(0x47e);
     fade->update = MoveSequence_UpdateOpeningDelay;
-    fade->timer = zero;
+    fade->timer = 0;
 }
 
 // Provisional object-family interpretation.
@@ -262,13 +264,6 @@ void MoveSequence_Destroy(void *fade)
 {
 }
 
-static inline void SetVec(struct SceneFadePosition *v, s32 x, s32 y, s32 z)
-{
-    v->x = x;
-    v->y = y;
-    v->z = z;
-}
-
 s32 SceneFade_Initialize(struct SceneFade *fade)
 {
     struct SceneFadePosition from, to;
@@ -326,7 +321,7 @@ void *MoveSequence_Create(void)
 }
 
 s32 SceneMessageSprite_UpdateVisibilityFlicker(struct ProjectedDisplayEntry *actor, s32 elapsed,
-                                         s32 intervals)
+                                               s32 intervals)
 {
     s32 interval;
     u32 flags;

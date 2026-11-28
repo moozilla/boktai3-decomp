@@ -819,3 +819,11 @@ src/objects/roaming_object.c	RoamingObject_Create	natural	natural	0
 src/objects/roaming_object.c	RoamingObjectB_UpdateAnimation	minor	natural	2	-
 src/objects/roaming_object.c	RoamingObjectB_InitGraphics	minor	natural	2	-
 src/objects/roaming_object.c	RoamingObjectB_InitHomeBounds	minor	natural	1	-
+src/objects/roaming_object.c	RoamingObjectB_OnDamage	minor	minor	6	listener pointer: address computed before the or
+src/objects/roaming_object.c	RoamingObjectB_SetState	natural	natural	0	
+src/objects/roaming_object.c	RoamingObjectB_FlashPalette	natural	natural	0	
+src/objects/roaming_object.c	RoamingObjectB_Tick	natural	natural	0	
+src/objects/roaming_object.c	RoamingObjectB_Destroy	natural	natural	0	
+src/objects/roaming_object.c	RoamingObjectB_Initialize	natural	natural	0	
+src/objects/roaming_object.c	RoamingObjectB_Create	natural	natural	0	
+src/objects/ship_wheel.c	SceneFade_BeginSoundFade	contrived	natural	4	-
