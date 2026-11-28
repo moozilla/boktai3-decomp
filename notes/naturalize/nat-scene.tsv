@@ -979,3 +979,4 @@ src/scene/terrain/path/path.c	Path_FindNearestDistantPoint	contrived	natural	4
 src/scene/terrain/path/path.c	Path_SnapToRandomFarPoint	contrived	natural	4	
 src/scene/terrain/path/path.c	Path_SnapToRandomPointInBox	contrived	minor	7	random table is read through its address: the symbol form changes register choice
 src/scene/terrain/path/path.c	Path_SelectPoint	minor	minor	0	squared distance copy stays: squaring the parameter differs
+src/scene/actor/control/SceneActorControl_SetCollisionResponse.c	SceneActorControl_SetCollisionResponse	contrived	minor	70	second pass: tracking mask stays a named local (agbcc loads the mask before the byte only that way); 0x100 test/set and the 0x3D4 test keep existing accessors (plain operators load the field first)
