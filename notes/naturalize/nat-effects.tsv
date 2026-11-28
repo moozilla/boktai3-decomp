@@ -518,3 +518,7 @@ src/effects/particles/hit_effects/SceneParticleBurst_CreateWithPause.c	ScenePart
 src/effects/particles/hit_effects/SceneParticleBurst_CreateWhilePaused.c	SceneParticleBurst_CreateWhilePaused	natural	natural	0	-
 src/effects/particles/hit_effects/SceneParticle_UpdateSlot.c	SceneParticle_UpdateSlot	minor	natural	4	-
 src/effects/particles/hit_effects/SceneParticle_ReleaseSlot.c	SceneParticle_ReleaseSlot	contrived	natural	5	index local so it loads before the mask address
+src/effects/particles/hit_effects/SceneParticle_AllocateSlot.c	SceneParticle_AllocateSlot	natural	natural	0	u8 predicate helper is how the flag test is written
+src/effects/particles/hit_effects/SceneParticle_CreateParticles.c	SceneParticle_CreateParticles	natural	natural	0	-
+src/effects/particles/hit_effects/SceneParticle_CreateDefaultPriority.c	SceneParticle_CreateDefaultPriority	natural	natural	0	-
+src/effects/particles/hit_effects/SceneParticle_CreateAnchoredRanges.c	SceneParticle_CreateAnchoredRanges	contrived	contrived	40	iteration struct keeps the table pointer in a stack slot (a plain pointer local is rematerialized); local union and shared u32 operand for the Z padding clear; offset-first random read macro
