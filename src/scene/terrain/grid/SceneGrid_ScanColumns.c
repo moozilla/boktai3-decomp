@@ -2,20 +2,6 @@
 /* The 10 x 8 board, placed at grid column 5, row 8. */
 extern const s8 gUnk_08605BC8[][8];
 
-static inline s32 SceneGrid_PreviousColumn(s32 column, s32 count)
-{
-    column++;
-    column -= count;
-    return column;
-}
-
-static inline s32 SceneGrid_NextColumn(s32 column, s32 count)
-{
-    column--;
-    column += count;
-    return column;
-}
-
 /* Negative results encode a cell two steps beyond a blocked candidate. */
 s32 SceneGrid_ScanColumns(s32 column, s32 row, s32 blocked, s32 kind, s32 steps)
 {
@@ -32,13 +18,13 @@ s32 SceneGrid_ScanColumns(s32 column, s32 row, s32 blocked, s32 kind, s32 steps)
              count <= -steps && column - count >= 0 && gUnk_08605BC8[row][column - count] == kind;
              count++)
             ;
-        column = SceneGrid_PreviousColumn(column, count);
+        column -= count - 1;
     } else {
         for (count = 1;
              count <= steps && column + count <= 7 && gUnk_08605BC8[row][column + count] == kind;
              count++)
             ;
-        column = SceneGrid_NextColumn(column, count);
+        column += count - 1;
     }
     gridRow = row + 8;
     width = SceneGrid_Width();
