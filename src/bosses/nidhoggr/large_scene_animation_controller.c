@@ -1014,7 +1014,7 @@ void Nidhoggr_ReceivePartContact(void *src, struct ContactCollider *c, struct Ni
             else
                 Sound_PlaySongChecked(0x13E);
             if (c->costFlags & 4)
-                Nidhoggr_EmitSparks((u32)c + 0x24);
+                Nidhoggr_EmitSparks((u32)&c->x);
         } else {
             if (slot)
                 t->flags[2] |= 8;
@@ -1099,7 +1099,7 @@ void Nidhoggr_ReceivePartContact(void *src, struct ContactCollider *c, struct Ni
         else
             Sound_PlaySongChecked(0x13E);
         if (c->costFlags & 4)
-            Nidhoggr_EmitSparks((u32)c + 0x24);
+            Nidhoggr_EmitSparks((u32)&c->x);
     }
     t->life -= dmg;
     if (t->life < total)
