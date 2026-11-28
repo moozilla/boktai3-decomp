@@ -7,6 +7,7 @@ void Serial_ProbeConnection(void)
     u16 busy;
     u16 control;
     *send = 0;
+    // concession-ok(literal-local): samples the live SIO hardware state once, not a constant
     control = REG_SIOCNT;
     if (!(control & 8)) {
         gSerialTransferStatus = -9;

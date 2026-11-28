@@ -7,8 +7,11 @@
    words, queues received data and sends the next queued byte. */
 void sub_082225FC(void)
 {
+    // concession-ok(literal-local): samples the live SIO hardware state once, not a constant
     u16 a = REG_SIOMULTI1;
+    // concession-ok(literal-local): samples the live SIO hardware state once, not a constant
     u32 b = REG_SIOMULTI2;
+    // concession-ok(literal-local): samples the live SIO hardware state once, not a constant
     u32 c = REG_SIOMULTI3;
     u32 send = 0;
     gSerialMultiplayer1Word = a;

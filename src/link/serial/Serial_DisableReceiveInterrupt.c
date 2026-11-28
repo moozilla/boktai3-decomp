@@ -8,6 +8,7 @@ void Serial_DisableReceiveInterrupt(void)
 {
     u16 ie;
     REG_IME = 0;
+    // concession-ok(literal-local): saves the live REG_IE value to restore it, not a constant
     ie = REG_IE;
     REG_IE = 0;
     gSerialInterruptState[1] = InterruptsAndVideo_OnUnusedInterrupt;
