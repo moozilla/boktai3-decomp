@@ -123,7 +123,7 @@ struct ModifierMenu {
     u8 unknown112[2];
     u8 changed;
     u8 errorFlash;
-    u8 unknown116, colorCycle;
+    u8 textReleased, colorCycle;
     u16 palette[16]; /* copied as 16 halfwords by 08217DB4; interpretation tentative. */
     u8 modeRepeat, indexRepeat, categoryRepeat, unknown13B;
     struct ModifierGraphicsResource graphicsA, graphicsB;
