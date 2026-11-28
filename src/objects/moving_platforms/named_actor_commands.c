@@ -221,13 +221,16 @@ void MovingPlatformActor_SetRangeFromScript(void)
 
 void MovingPlatformActor_ClearScriptLatch(void)
 {
-    s32 r = Script_GetKeywordValue(0x6e, 0);
-    if (gNamedActorManager != 0 && r != 0) {
-        struct NamedObject *p = MovingPlatform_FindByName(r);
-        if (p != 0) {
-            u16 *q = (u16 *)&p->flags;
-            u32 m = 0xFFFFEFFF;
-            *q = m & *q;
+    s32 name = Script_GetKeywordValue('n', 0);
+
+    if (gNamedActorManager && name) {
+        struct NamedObject *actor = MovingPlatform_FindByName(name);
+
+        if (actor) {
+            u16 *flags = (u16 *)&actor->flags;
+            u32 mask = ~0x1000;
+
+            *flags = mask & *flags;
         }
     }
 }
