@@ -172,15 +172,16 @@ s32 SabataFrost_Initialize(struct SabataFrost *emitter)
 
 struct SabataFrost *SabataFrost_CreateTask(void)
 {
-    struct SabataFrost *r = Task_Create(8, 0x3a8);
-    if (r != 0) {
-        Task_SetCallbacks(r, SabataFrost_Update, SabataFrost_Destroy);
-        if (SabataFrost_Initialize(r) < 0) {
-            Task_Kill(r);
+    struct SabataFrost *emitter = Task_Create(8, sizeof(*emitter));
+
+    if (emitter != 0) {
+        Task_SetCallbacks(emitter, SabataFrost_Update, SabataFrost_Destroy);
+        if (SabataFrost_Initialize(emitter) < 0) {
+            Task_Kill(emitter);
             return 0;
         }
     }
-    return r;
+    return emitter;
 }
 
 struct SabataFrost *SabataFrost_Create(void)
