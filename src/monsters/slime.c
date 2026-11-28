@@ -476,7 +476,7 @@ void Slime_UpdateShake(struct ChaseActor *actor, s32 elapsed)
         actor->base.field2C2 = 0x40;
         Anim_SetDurationScale(
             &((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sequence, 0x40);
-        SceneActorAnimation_SelectProfileEntry(actor, 1);
+        SceneActorAnimation_SelectProfileEntry((void *)actor, 1);
         SceneActorReaction_EnableMotionFlags(0x100, &actor->base.motionFlags);
     }
     st->index = 0;

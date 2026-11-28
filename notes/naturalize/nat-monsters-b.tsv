@@ -834,3 +834,4 @@ src/monsters/mummy/mummy_entry.c	Mummy_Arrive_path	contrived	contrived	1	arrive 
 src/monsters/slime.c	Slime_ApplyBodyHit	TBD	TBD	10	TBD
 src/monsters/slime.c	Slime_ResolveBodyContact	TBD	TBD	10	TBD
 src/monsters/slime.c	Slime_ResetAnimation	TBD	TBD	10	TBD
+src/monsters/slime.c	Slime_UpdateShake	TBD	TBD	10	TBD
