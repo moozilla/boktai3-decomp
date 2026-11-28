@@ -272,46 +272,25 @@ s32 ProjectileTask_RemoveEntry(s32 index)
     return 0;
 }
 
-static inline s32 scale(s32 value)
-{
-    if (value >= 0)
-        return value >> 12;
-    return -((-value) >> 12);
-}
-
 s32 Projectile_SetEntryDirection(u8 direction, s32 index)
 {
-    struct TimedEffectManager *task = ResourceRegistry_GetResource(0x4E01);
+    struct TimedEffectManager *manager = ResourceRegistry_GetResource(0x4E01);
     struct Task4E01Projectile *entry;
     struct Task4E01Params *params;
-    s32 dir;
-    s32 speed;
-    s16 *v;
-    s32 angle;
-    if (!task || index < 0 || index >= task->capacity)
+    s32 facing;
+    if (!manager || index < 0 || index >= manager->capacity)
         return 1;
-    entry = &task->entries[index];
+    entry = &manager->entries[index];
     params = &entry->params;
     {
-        u16 pa = entry->params.flags;
-        u16 pb = params->lifetime;
-        dir = (s8)direction;
-        Projectile_SetFlightParams(params, pa, pb, dir, params->speed);
+        u16 flags = params->flags;
+        u16 lifetime = params->lifetime;
+        facing = (s8)direction;
+        Projectile_SetFlightParams(params, flags, lifetime, facing, params->speed);
     }
-    entry->colliders[0].direction = dir;
-    entry->runtime.turn = ((u16)dir + 0x70 >> 5) & 7;
-    v = &entry->velocity.x;
-    angle = params->direction;
-    speed = params->speed;
-    {
-        s32 sv;
-        u32 zero;
-        sv = scale(gUnk_086149C4[(angle + 64) & 255] * speed);
-        zero = 0;
-        v[0] = sv;
-        v[1] = zero;
-    }
-    v[2] = scale(gUnk_086149C4[angle & 255] * speed);
+    entry->colliders[0].direction = facing;
+    entry->runtime.turn = (((u16)facing + 0x70) >> 5) & 7;
+    SceneVec_SetPolarXZ(&entry->velocity, params->direction, params->speed);
     return 0;
 }
 
