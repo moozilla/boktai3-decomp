@@ -795,3 +795,7 @@ src/link/wireless/link_indicator.c	WirelessLinkIndicator_UpdateLinkStatus	natura
 src/link/wireless/link_indicator.c	WirelessLinkIndicator_Update	natural	natural	0	-
 src/link/wireless/link_indicator.c	WirelessLinkIndicator_Destroy	natural	natural	0	-
 src/link/wireless/link_indicator.c	WirelessLinkIndicator_Initialize	minor	natural	2	-
+src/link/wireless/link_indicator.c	WirelessLinkIndicator_Create	natural	natural	0	-
+src/link/wireless/link_indicator.c	WirelessLinkIndicator_SetPosition	minor	minor	1	pointer to the animation member: ROM forms the member address once
+src/link/wireless/peer_panel.c	WirelessPeerMenu_InitBackground	natural	natural	0	-
+src/link/wireless/peer_panel.c	WirelessPeerPanel_Init	contrived	natural	3	-

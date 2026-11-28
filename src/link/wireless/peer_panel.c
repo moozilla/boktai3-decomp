@@ -18,61 +18,24 @@ void WirelessPeerMenu_InitBackground(struct WirelessPeerMenu *menu, int layer)
 int WirelessPeerPanel_Init(struct WirelessPeerMenu *owner, struct WirelessPeerPanel *panel,
                            int kind)
 {
-    struct WirelessPeerPanel *panelState = panel;
-    int type = kind;
     void *resource;
-    void *glyph;
-    const struct WirelessPeerStyle *style;
-    struct ContactSwarmSprite *sprite;
-    struct ContactSwarmSprite *initialSprite;
     struct DisplaySequenceState animation;
+    int i;
 
     resource = ScriptProc_Start(0x922E, 0x4BBF);
-    glyph = panelState->graphics;
-    {
-        const struct WirelessPeerStyle *table = gUnk_0824DE64;
-        {
-            int index = type;
-            {
-                u32 offset = index << 1;
-                offset += type;
-                offset <<= 2;
-                style = (const struct WirelessPeerStyle *)(offset + (u32)table);
-            }
-        }
-    }
-    AnimData_Load(glyph, style->resource);
-    AnimData_SelectPaletteBank(glyph, style->paletteBank + 503);
-    initialSprite = &panelState->sprite;
-    Sprite_Init(initialSprite, glyph, style->priority | 48);
-    Anim_RestartSequence(&animation, resource, style->animation, 0, 0);
-    sprite = initialSprite;
-    PlayerCue_StepSequenceEnded(sprite, &animation);
-    {
-        struct WirelessPeerPanel *write;
-        const struct WirelessPeerStyle *table;
-        int kind;
-        u32 offset;
-        const struct WirelessPeerStyle *entry;
-        write = panelState;
-        write->sprite.priority = 1;
-        table = gUnk_0824DE64;
-        kind = type;
-        offset = kind << 1;
-        offset += type;
-        offset <<= 2;
-        entry = (const struct WirelessPeerStyle *)(offset + (u32)table);
-        write->sprite.position.x = entry->x;
-        write->sprite.position.y = entry->y;
-    }
-    {
-        int i;
-        for (i = 0; i < 5; i++)
-            AnimSprite_InitLinked(&panelState->digits[i], &owner->digitResource, 0, 17, 1, 0, 60, NULL);
-    }
-    panelState->active = 0;
-    panelState->name[0] = 0;
-    panelState->confirmationName[0] = 0;
+    AnimData_Load(panel->graphics, gUnk_0824DE64[kind].resource);
+    AnimData_SelectPaletteBank(panel->graphics, gUnk_0824DE64[kind].paletteBank + 503);
+    Sprite_Init(&panel->sprite, panel->graphics, gUnk_0824DE64[kind].priority | 48);
+    Anim_RestartSequence(&animation, resource, gUnk_0824DE64[kind].animation, 0, 0);
+    PlayerCue_StepSequenceEnded(&panel->sprite, &animation);
+    panel->sprite.priority = 1;
+    panel->sprite.position.x = gUnk_0824DE64[kind].x;
+    panel->sprite.position.y = gUnk_0824DE64[kind].y;
+    for (i = 0; i < 5; i++)
+        AnimSprite_InitLinked(&panel->digits[i], &owner->digitResource, 0, 17, 1, 0, 60, NULL);
+    panel->active = 0;
+    panel->name[0] = 0;
+    panel->confirmationName[0] = 0;
     return 0;
 }
 
@@ -247,7 +210,7 @@ void WirelessPeerMenu_UpdateDismissibleNotice(struct WirelessPeerMenu *menu)
 }
 
 static inline struct AnimSprite *WirelessPeerPanel_GetDigit(struct WirelessPeerPanel *panel,
-                                                                  int index)
+                                                            int index)
 {
     u8 *row = (u8 *)panel + index * sizeof(panel->digits[0]);
     return (void *)(row + offsetof(struct WirelessPeerPanel, digits));
