@@ -791,3 +791,4 @@ src/ui/pause/menu/SceneHud_CyclePrimarySecondaryOptions.c	SceneHud_CyclePrimaryS
 src/ui/pause/menu/SelectionPanel_RefreshPrimaryIfReady.c	SelectionPanel_RefreshPrimaryIfReady	fudged	natural	1	-
 src/ui/pause/menu/SceneHud_UpdateOptionControls.c	SceneHud_UpdateOptionControls	minor	natural	1	-
 src/ui/pause/status/StatusPanel_DrawDecimalValue.c	StatusPanel_DrawDecimalValue	minor	natural	3	-
+src/ui/pause/status/StatusPanel_DrawFirstValue.c	StatusPanel_DrawFirstValue	minor	natural	1	-
