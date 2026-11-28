@@ -890,3 +890,4 @@ src/scene/terrain/terrain.c	Terrain_GetHeightAt	contrived	natural	1
 src/scene/terrain/terrain.c	Terrain_GetCellFlagsAt	contrived	natural	6	
 src/scene/terrain/terrain.c	Terrain_GetHeightDifference	minor	natural	2	
 src/scene/terrain/terrain.c	Terrain_AreCellsConnected	contrived	minor	8	success and blocked gotos and the previous row helper stay: structured exits reorder the return blocks
+src/scene/terrain/terrain.c	Terrain_AdjustBlockedMovement	contrived	minor	3	shared copy label and diff remap stay

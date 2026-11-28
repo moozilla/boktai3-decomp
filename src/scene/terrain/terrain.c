@@ -314,12 +314,6 @@ s32 Div(s32, s32);
 
 u32 Terrain_AreCellsConnected(struct ContactPosition *from, struct ContactPosition *to, u8 kind);
 
-#define WIDTH (grid->width)
-
-#define LO(v) (((v) << 8) + 1)
-
-#define HI(v) ((((v) + 1) << 8) - 1)
-
 static inline u32 AcceptPosition(struct ContactPosition *destination,
                                  const struct ContactPosition *candidate)
 {
@@ -327,14 +321,12 @@ static inline u32 AcceptPosition(struct ContactPosition *destination,
     return 1;
 }
 
-u32 Terrain_AdjustBlockedMovement(struct SurfaceTrack *t, struct ContactPosition *from,
-                                  struct ContactPosition *destination, u32 kindArg)
+u32 Terrain_AdjustBlockedMovement(struct SurfaceTrack *track, struct ContactPosition *from,
+                                  struct ContactPosition *to, u8 kind)
 {
-    struct ContactPosition *to = destination;
-    u8 kind = kindArg;
-    struct ContactPosition p;
+    struct ContactPosition candidate;
     struct TerrainGrid *grid;
-    u16 idx;
+    u16 cell;
     s32 diff;
     if (gTerrainMap->cells == 0)
         return 0;
@@ -346,11 +338,11 @@ u32 Terrain_AdjustBlockedMovement(struct SurfaceTrack *t, struct ContactPosition
             index = 0;
         else
             index = gTerrainMap->rows[z] + x;
-        idx = index;
+        cell = index;
     }
-    if ((t->cell == idx) || Terrain_AreCellsConnected(from, to, kind))
+    if ((track->cell == cell) || Terrain_AreCellsConnected(from, to, kind))
         return 0;
-    diff = idx - t->cell;
+    diff = cell - track->cell;
     if (diff <= ((-(grid->width)) + 1)) {
         s32 delta = diff + 1;
         diff = delta + grid->width;
@@ -362,131 +354,131 @@ u32 Terrain_AdjustBlockedMovement(struct SurfaceTrack *t, struct ContactPosition
         diff = diff + (6 - (grid->width));
     switch ((u32)diff) {
         case 0:
-            if (t->previousCell == (idx + 1)) {
-                p = *to;
-                p.x = (Mod(t->cell, grid->width) << 8) + 1;
-                if (Terrain_AreCellsConnected(from, &p, kind))
-                    return AcceptPosition(to, &p);
-                p = *to;
-                p.z = (Div(t->cell, grid->width) << 8) + 1;
-                if (Terrain_AreCellsConnected(from, &p, kind))
-                    return AcceptPosition(to, &p);
-                to->x = (Mod(t->cell, grid->width) << 8) + 1;
-                to->z = (Div(t->cell, grid->width) << 8) + 1;
+            if (track->previousCell == (cell + 1)) {
+                candidate = *to;
+                candidate.x = (Mod(track->cell, grid->width) << 8) + 1;
+                if (Terrain_AreCellsConnected(from, &candidate, kind))
+                    return AcceptPosition(to, &candidate);
+                candidate = *to;
+                candidate.z = (Div(track->cell, grid->width) << 8) + 1;
+                if (Terrain_AreCellsConnected(from, &candidate, kind))
+                    return AcceptPosition(to, &candidate);
+                to->x = (Mod(track->cell, grid->width) << 8) + 1;
+                to->z = (Div(track->cell, grid->width) << 8) + 1;
                 break;
             } else {
-                p = *to;
-                p.z = (Div(t->cell, grid->width) << 8) + 1;
-                if (Terrain_AreCellsConnected(from, &p, kind))
-                    return AcceptPosition(to, &p);
-                p = *to;
-                p.x = (Mod(t->cell, grid->width) << 8) + 1;
-                if (Terrain_AreCellsConnected(from, &p, kind))
-                    return AcceptPosition(to, &p);
-                to->x = (Mod(t->cell, grid->width) << 8) + 1;
-                to->z = (Div(t->cell, grid->width) << 8) + 1;
+                candidate = *to;
+                candidate.z = (Div(track->cell, grid->width) << 8) + 1;
+                if (Terrain_AreCellsConnected(from, &candidate, kind))
+                    return AcceptPosition(to, &candidate);
+                candidate = *to;
+                candidate.x = (Mod(track->cell, grid->width) << 8) + 1;
+                if (Terrain_AreCellsConnected(from, &candidate, kind))
+                    return AcceptPosition(to, &candidate);
+                to->x = (Mod(track->cell, grid->width) << 8) + 1;
+                to->z = (Div(track->cell, grid->width) << 8) + 1;
                 break;
             }
             break;
 
         case 1:
-            to->z = (Div(t->cell, grid->width) << 8) + 1;
+            to->z = (Div(track->cell, grid->width) << 8) + 1;
             break;
 
         case 2:
-            if (t->previousCell == (idx - 1)) {
-                p = *to;
-                p.x = ((Mod(t->cell, grid->width) + 1) << 8) - 1;
-                if (Terrain_AreCellsConnected(from, &p, kind))
-                    return AcceptPosition(to, &p);
-                p = *to;
-                p.z = (Div(t->cell, grid->width) << 8) + 1;
-                if (Terrain_AreCellsConnected(from, &p, kind))
-                    return AcceptPosition(to, &p);
-                to->x = ((Mod(t->cell, grid->width) + 1) << 8) - 1;
-                to->z = (Div(t->cell, grid->width) << 8) + 1;
+            if (track->previousCell == (cell - 1)) {
+                candidate = *to;
+                candidate.x = ((Mod(track->cell, grid->width) + 1) << 8) - 1;
+                if (Terrain_AreCellsConnected(from, &candidate, kind))
+                    return AcceptPosition(to, &candidate);
+                candidate = *to;
+                candidate.z = (Div(track->cell, grid->width) << 8) + 1;
+                if (Terrain_AreCellsConnected(from, &candidate, kind))
+                    return AcceptPosition(to, &candidate);
+                to->x = ((Mod(track->cell, grid->width) + 1) << 8) - 1;
+                to->z = (Div(track->cell, grid->width) << 8) + 1;
                 break;
             } else {
-                p = *to;
-                p.z = (Div(t->cell, grid->width) << 8) + 1;
-                if (Terrain_AreCellsConnected(from, &p, kind))
-                    return AcceptPosition(to, &p);
-                p = *to;
-                p.x = ((Mod(t->cell, grid->width) + 1) << 8) - 1;
-                if (Terrain_AreCellsConnected(from, &p, kind))
-                    return AcceptPosition(to, &p);
-                to->x = ((Mod(t->cell, grid->width) + 1) << 8) - 1;
-                to->z = (Div(t->cell, grid->width) << 8) + 1;
+                candidate = *to;
+                candidate.z = (Div(track->cell, grid->width) << 8) + 1;
+                if (Terrain_AreCellsConnected(from, &candidate, kind))
+                    return AcceptPosition(to, &candidate);
+                candidate = *to;
+                candidate.x = ((Mod(track->cell, grid->width) + 1) << 8) - 1;
+                if (Terrain_AreCellsConnected(from, &candidate, kind))
+                    return AcceptPosition(to, &candidate);
+                to->x = ((Mod(track->cell, grid->width) + 1) << 8) - 1;
+                to->z = (Div(track->cell, grid->width) << 8) + 1;
                 break;
             }
             break;
 
         case 3:
-            to->x = (Mod(t->cell, grid->width) << 8) + 1;
+            to->x = (Mod(track->cell, grid->width) << 8) + 1;
             break;
 
         case 4:
-            to->x = ((Mod(t->cell, grid->width) + 1) << 8) - 1;
+            to->x = ((Mod(track->cell, grid->width) + 1) << 8) - 1;
             break;
 
         case 5:
-            if (t->previousCell == (idx + 1)) {
-                p = *to;
-                p.x = (Mod(t->cell, grid->width) << 8) + 1;
-                if (Terrain_AreCellsConnected(from, &p, kind))
+            if (track->previousCell == (cell + 1)) {
+                candidate = *to;
+                candidate.x = (Mod(track->cell, grid->width) << 8) + 1;
+                if (Terrain_AreCellsConnected(from, &candidate, kind))
                     goto copy;
-                p = *to;
-                p.z = ((Div(t->cell, grid->width) + 1) << 8) - 1;
-                if (Terrain_AreCellsConnected(from, &p, kind))
+                candidate = *to;
+                candidate.z = ((Div(track->cell, grid->width) + 1) << 8) - 1;
+                if (Terrain_AreCellsConnected(from, &candidate, kind))
                     goto copy;
-                to->x = (Mod(t->cell, grid->width) << 8) + 1;
-                to->z = ((Div(t->cell, grid->width) + 1) << 8) - 1;
+                to->x = (Mod(track->cell, grid->width) << 8) + 1;
+                to->z = ((Div(track->cell, grid->width) + 1) << 8) - 1;
                 break;
             } else {
-                p = *to;
-                p.z = ((Div(t->cell, grid->width) + 1) << 8) - 1;
-                if (Terrain_AreCellsConnected(from, &p, kind))
+                candidate = *to;
+                candidate.z = ((Div(track->cell, grid->width) + 1) << 8) - 1;
+                if (Terrain_AreCellsConnected(from, &candidate, kind))
                     goto copy;
-                p = *to;
-                p.x = (Mod(t->cell, grid->width) << 8) + 1;
-                if (Terrain_AreCellsConnected(from, &p, kind))
+                candidate = *to;
+                candidate.x = (Mod(track->cell, grid->width) << 8) + 1;
+                if (Terrain_AreCellsConnected(from, &candidate, kind))
                     goto copy;
-                to->x = (Mod(t->cell, grid->width) << 8) + 1;
-                to->z = ((Div(t->cell, grid->width) + 1) << 8) - 1;
+                to->x = (Mod(track->cell, grid->width) << 8) + 1;
+                to->z = ((Div(track->cell, grid->width) + 1) << 8) - 1;
                 break;
             }
             break;
 
         case 6:
-            to->z = ((Div(t->cell, grid->width) + 1) << 8) - 1;
+            to->z = ((Div(track->cell, grid->width) + 1) << 8) - 1;
             break;
 
         case 7:
-            if (t->previousCell == (idx - 1)) {
-                p = *to;
-                p.x = ((Mod(t->cell, grid->width) + 1) << 8) - 1;
-                if (Terrain_AreCellsConnected(from, &p, kind))
+            if (track->previousCell == (cell - 1)) {
+                candidate = *to;
+                candidate.x = ((Mod(track->cell, grid->width) + 1) << 8) - 1;
+                if (Terrain_AreCellsConnected(from, &candidate, kind))
                     goto copy;
-                p = *to;
-                p.z = ((Div(t->cell, grid->width) + 1) << 8) - 1;
-                if (Terrain_AreCellsConnected(from, &p, kind))
+                candidate = *to;
+                candidate.z = ((Div(track->cell, grid->width) + 1) << 8) - 1;
+                if (Terrain_AreCellsConnected(from, &candidate, kind))
                     goto copy;
             } else {
-                p = *to;
-                p.z = ((Div(t->cell, grid->width) + 1) << 8) - 1;
-                if (Terrain_AreCellsConnected(from, &p, kind))
+                candidate = *to;
+                candidate.z = ((Div(track->cell, grid->width) + 1) << 8) - 1;
+                if (Terrain_AreCellsConnected(from, &candidate, kind))
                     goto copy;
-                p = *to;
-                p.x = ((Mod(t->cell, grid->width) + 1) << 8) - 1;
-                if (Terrain_AreCellsConnected(from, &p, kind)) {
+                candidate = *to;
+                candidate.x = ((Mod(track->cell, grid->width) + 1) << 8) - 1;
+                if (Terrain_AreCellsConnected(from, &candidate, kind)) {
                 copy:
-                    *to = p;
+                    *to = candidate;
 
                     break;
                 }
             }
-            to->x = ((Mod(t->cell, grid->width) + 1) << 8) - 1;
-            to->z = ((Div(t->cell, grid->width) + 1) << 8) - 1;
+            to->x = ((Mod(track->cell, grid->width) + 1) << 8) - 1;
+            to->z = ((Div(track->cell, grid->width) + 1) << 8) - 1;
             break;
     }
 
@@ -528,7 +520,7 @@ void Terrain_SampleSurface(struct SurfaceTrack *t, struct Pos16 *out, struct Pos
 }
 
 u32 Terrain_AdjustBlockedMovement(struct SurfaceTrack *, struct ContactPosition *,
-                                  struct ContactPosition *, u32);
+                                  struct ContactPosition *, u8);
 
 void Terrain_SampleSurface(struct SurfaceTrack *, struct Pos16 *, struct Pos16 *);
 
