@@ -720,3 +720,5 @@ src/player/state/Player_BeginPositionRequest.c	Player_BeginPositionRequest	natur
 src/player/state/Player_ApplyPositionRequest.c	Player_ApplyPositionRequest	natural	natural	0	-
 src/player/state/Player_InitState25.c	Player_InitState25	contrived	natural	1	-
 src/player/state/Player_BeginInterpolatedMovement.c	Player_BeginInterpolatedMovement	minor	natural	1	-
+src/player/state/Player_ApplyInterpolatedMovement.c	Player_ApplyInterpolatedMovement	natural	natural	0	-
+src/player/state/Player_EndState25.c	Player_EndState25	contrived	natural	1	-
