@@ -415,3 +415,5 @@ src/bosses/hresvelgr/HresvelgrDebug_NudgeScreenPositionWithB.c	HresvelgrDebug_Nu
 src/bosses/hresvelgr/Debug_NudgeWorldPositionWithA.c	Debug_NudgeWorldPositionWithA	contrived	minor	20	second screen pointer, shift helper and split locals stay for register allocation
 src/bosses/hresvelgr/Debug_NudgeWorldPositionWithB.c	Debug_NudgeWorldPositionWithB	contrived	minor	2	second screen pointer, shift helper and split locals stay for register allocation
 src/bosses/hresvelgr/sub_081A2C80.c	sub_081A2C80	contrived	minor	4	second actor pointer (state) stays: without it the parameter and its copy collapse; two local callback setters keep value-before-address order
+src/effects/weather/sub_08017428.c	sub_08017428	natural	natural	0	
+src/effects/weather/Weather_IsActive.c	Weather_IsActive	contrived	natural	1	
