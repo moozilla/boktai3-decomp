@@ -888,3 +888,4 @@ src/link/wireless/battle/ScenePool_StateBrake.c	ScenePool_StateBrake	natural	nat
 src/link/wireless/battle/ScenePool_StatePlayRemovalEffects.c	ScenePool_StatePlayRemovalEffects	natural	natural	0	-
 src/link/wireless/battle/ScenePool_StateDepartForward.c	ScenePool_StateDepartForward	contrived	contrived	9	flag pointer, mask and zero locals for the bit clear (mask set before the load; zero set before the store)
 src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGame_AddItem	minor	natural	2	-
+src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGame_TryAddCyclingItem	minor	natural	2	case 6 falls to default (source has both labels)

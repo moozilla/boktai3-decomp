@@ -23,20 +23,20 @@ void WirelessGame_AddItem(void *position, int index)
     }
 }
 
-int WirelessGame_TryAddCyclingItem(void *owner)
+int WirelessGame_TryAddCyclingItem(void *position)
 {
-    struct WirelessGameExchange *p = WirelessExchange_Get();
+    struct WirelessGameExchange *exchange = WirelessExchange_Get();
     int index;
     u8 *counts;
 
-    if (!p)
+    if (!exchange)
         return 0;
-    p->counter++;
-    if (!p->counter)
-        p->counter = 0xFF;
-    if (p->counter != 1)
+    exchange->counter++;
+    if (!exchange->counter)
+        exchange->counter = 0xFF;
+    if (exchange->counter != 1)
         return 0;
-    switch (p->choice) {
+    switch (exchange->choice) {
         case 8:
             index = 3;
             break;
@@ -48,19 +48,19 @@ int WirelessGame_TryAddCyclingItem(void *owner)
             index = 2;
             break;
     }
-    counts = p->local.counts;
+    counts = exchange->local.counts;
     if (counts[index] <= 4) {
-        int total = 0, i = 0;
-        do {
+        int total = 0;
+        int i;
+        for (i = 0; i < 4; i++)
             total += counts[i];
-        } while (++i <= 3);
         if (total <= 9) {
-            WirelessGameItems_QueueLocalItem(owner, index, 1);
+            WirelessGameItems_QueueLocalItem(position, index, 1);
             counts[index]++;
             WirelessGame_AddWeightedScore(2, 1);
             Sound_PlaySong(885);
-            if (++p->choice > 8)
-                p->choice = 6;
+            if (++exchange->choice > 8)
+                exchange->choice = 6;
         }
     }
     return 1;
