@@ -979,3 +979,5 @@ src/ui/pause/display/PauseDisplay_BeginRandomTransition.c	PauseDisplay_BeginRand
 src/ui/pause/display/SceneHud_AnimateActionResult.c	SceneHud_AnimateActionResult	contrived	natural	4	
 src/ui/pause/display/SceneHud_TickActionResult.c	SceneHud_TickActionResult	natural	natural	0	
 src/ui/pause/menu_transition/PauseMenu_BeginVitalRatioExchange.c	PauseMenu_BeginVitalRatioExchange	contrived	natural	1	
+src/ui/pause/menu_transition/SceneMenuPanel_FinishMotionDelay.c	SceneMenuPanel_FinishMotionDelay	natural	natural	0	
+src/ui/pause/menu_transition/MenuTransition_UpdateTimedMessage.c	MenuTransition_UpdateTimedMessage	contrived	natural	1	
