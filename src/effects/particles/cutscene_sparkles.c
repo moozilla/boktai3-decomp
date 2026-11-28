@@ -166,10 +166,10 @@ void CutsceneSparkle_UpdateEmitting(struct SparkleEmitter *emitter)
     emitter->timer++;
 }
 
-void CutsceneSparkle_UpdateDraining(struct SparkleEmitter *p)
+void CutsceneSparkle_UpdateDraining(struct SparkleEmitter *emitter)
 {
-    CutsceneSparkle_UpdateParticles(p);
-    p->timer += 1;
+    CutsceneSparkle_UpdateParticles(emitter);
+    emitter->timer++;
 }
 
 void Sound_PauseChannel12(u32);
