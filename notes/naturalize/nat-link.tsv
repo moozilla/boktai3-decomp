@@ -452,3 +452,4 @@ src/link/session/LinkSession_SetState.c	LinkSession_SetState	contrived	natural	1
 src/link/session/LinkSession_ConsumeStateEntry.c	LinkSession_ConsumeStateEntry	minor	natural	1	
 src/link/session/LinkSession_ClearParticipantCounters.c	LinkSession_ClearParticipantCounters	contrived	natural	1	
 src/link/session/LinkSession_BeginShutdown.c	LinkSession_BeginShutdown	contrived	natural	1	
+src/link/session/SceneActorScript_OnCommand.c	SceneActorScript_OnCommand	contrived	natural	1	
