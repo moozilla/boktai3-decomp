@@ -2351,14 +2351,13 @@ void SceneActorReaction_TickForwardBurst(struct ChaseActor *p_)
     HeadingStep(&scratch.step, heading, 32);
     {
         struct ContactPosition *v = &scratch.step;
-        AddHalf(&p_->base.body.motion.x, &v->x);
+        p_->base.body.motion.x += v->x;
         v = &p_->base.body.motion;
         AddZ(&v->z, &scratch.step);
     }
     {
         u32 mask = 0x2000;
-        u32 *fl = &p_->base.behaviorFlags;
-        *fl |= mask;
+        p_->base.behaviorFlags |= mask;
     }
     ZeroFill8(&scratch.step);
     jitter.x = 0x52;
