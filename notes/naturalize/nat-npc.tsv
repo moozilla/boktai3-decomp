@@ -929,3 +929,4 @@ src/ui/pause/inventory/PauseInventory_UpdateConsumableOptionSelection.c	PauseInv
 src/ui/pause/inventory/SceneHud_UpdateStatComparison.c	SceneHud_UpdateStatComparison	contrived	contrived	8	pointer countdown clear, none and slot locals: indexed clears and literal -1 change the register set
 src/ui/pause/display/SolarFruit_ToggleEquipSlot.c	SolarFruit_ToggleEquipSlot	contrived	natural	1	
 src/ui/pause/inventory/PauseInventory_ReturnToConsumableActions.c	PauseInventory_ReturnToConsumableActions	contrived	natural	1	
+src/ui/pause/inventory/PauseInventory_BeginConsumableDiscardSelection.c	PauseInventory_BeginConsumableDiscardSelection	contrived	natural	1	
