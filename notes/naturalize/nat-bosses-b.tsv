@@ -585,3 +585,4 @@ src/bosses/vanargand/VanargandHead_DispatchPhaseCallback.c	VanargandHead_Dispatc
 src/bosses/vanargand/VanargandHead_DispatchPrimaryModeCallback.c	VanargandHead_DispatchPrimaryModeCallback	contrived	natural	2	
 src/bosses/vanargand/VanargandHead_DispatchSecondaryModeCallback.c	VanargandHead_DispatchSecondaryModeCallback	contrived	natural	2	
 src/bosses/vanargand/VanargandHead_DispatchUpdateCallback.c	VanargandHead_DispatchUpdateCallback	contrived	natural	2	
+src/bosses/vanargand/ScreenPhase_DampenMotion.c	ScreenPhase_DampenMotion	contrived	natural	1	
