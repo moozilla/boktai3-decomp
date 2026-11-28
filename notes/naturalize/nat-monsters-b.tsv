@@ -845,3 +845,4 @@ src/monsters/sword/Sword_UpdateDamage.c	Sword_UpdateDamage	minor	minor	38	do/whi
 src/monsters/skeleton/skeleton_main.c	Skeleton_ShedBones	contrived	minor	2	polar motion and position helpers
 src/monsters/skeleton/skeleton_main.c	SceneActorReaction_TickForwardBurst	contrived	contrived	7	motion add pointer temps and the parked behavior mask stay: agbcc load order
 src/monsters/skeleton/skeleton_main.c	SceneActorControl_CanTurnTowardTarget	contrived	minor	6	motion pointer local; cast to the facing-target view
+src/monsters/sword/Sword_DecelerateReturn.c	Sword_DecelerateReturn	minor	natural	1	-
