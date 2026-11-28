@@ -356,7 +356,7 @@ u16 Dog_UpdateItemDrop(struct ChaseActor *actor)
     if (sequence->elapsed == 0) {
         alternate = SceneActorChase_QueryMotionFlags(actor, 0x80) != 0;
         MonsterInit_SetStatusFlags(actor, 0x10000);
-        palette = ReadPaletteOffset(&actor->base.paletteOffset);
+        palette = actor->base.paletteOffset;
         paletteOffset = &actor->base.paletteOffset;
         if (palette == 3 || palette == 1) {
             if (sequence->index == 7 || sequence->index == 5 || sequence->index == 1) {

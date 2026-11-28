@@ -557,3 +557,4 @@ src/monsters/mummy/Mummy_ResumeSavedRouteAfterAnimation.c	Mummy_ResumeSavedRoute
 src/monsters/ghost.c	ActorContact_UpdateColliderPositions	TBD	TBD	10	TBD
 src/monsters/dog.c	Dog_ResetActionState	TBD	TBD	10	TBD
 src/monsters/ghost.c	Ghost_Init	TBD	TBD	10	TBD
+src/monsters/dog.c	Dog_UpdateItemDrop	TBD	TBD	10	TBD
