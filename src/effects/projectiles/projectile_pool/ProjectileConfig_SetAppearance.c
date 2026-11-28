@@ -1,8 +1,9 @@
-#include "global.h"
+#include "effects/projectiles/projectile_pool.h"
 
-void ProjectileConfig_SetAppearance(u8 *p, u32 a, u32 b, u32 c)
+void ProjectileConfig_SetAppearance(struct ProjectileConfig *config, u32 graphicsId, u32 frame,
+                                    u32 palette)
 {
-    *(u32 *)(p + 0x34) = a;
-    *(u32 *)(p + 0x38) = b;
-    *(u32 *)(p + 0x3C) = c;
+    config->graphicsId = graphicsId;
+    config->frame = frame;
+    config->palette = palette;
 }
