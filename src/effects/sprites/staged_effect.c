@@ -230,8 +230,7 @@ s32 StagedEffect_Tick(struct StagedEffect *effect)
     s32 i;
     gUnk_08605A58[effect->state](effect);
     if (effect->state != STAGED_EFFECT_WAIT_FOR_SCRIPT) {
-        i = 0;
-        do {
+        for (i = 0; i < 5; i++) {
             struct DisplaySequenceSprite *sprite = &effect->sprites[i];
             s32 spread;
             sprite->position = *(struct ContactPosition *)&effect->position;
@@ -264,8 +263,7 @@ s32 StagedEffect_Tick(struct StagedEffect *effect)
             }
             sprite->position.x += effect->shakeX;
             sprite->position.z += effect->shakeZ;
-            i++;
-        } while (i <= 4);
+        }
     }
     return 0;
 }
