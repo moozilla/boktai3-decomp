@@ -17,14 +17,10 @@ static inline u8 Take(struct SwordComponent *s)
     }
     return 0;
 }
-void Sword_UpdateThrustAttack(struct SwordComponent *s)
+void Sword_UpdateThrustAttack(struct SwordComponent *component)
 {
-    if (Take(s)) {
-        s->thrustUpdate = Sword_BeginTargetOrbit;
-    }
-    {
-        void (*fn)(struct SwordComponent *) = s->thrustUpdate;
-        if (fn)
-            Callback_InvokeActor(s, fn);
-    }
+    if (Take(component))
+        component->thrustUpdate = Sword_BeginTargetOrbit;
+    if (component->thrustUpdate)
+        Callback_InvokeActor(component, component->thrustUpdate);
 }

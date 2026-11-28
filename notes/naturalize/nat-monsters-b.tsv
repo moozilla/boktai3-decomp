@@ -244,3 +244,4 @@ src/monsters/sword/Sword_UpdateLungeSpinup.c	Sword_UpdateLungeSpinup	contrived	n
 src/monsters/sword/Sword_DecelerateReturn.c	Sword_DecelerateReturn	contrived	natural	1	
 src/monsters/sword/IvyChild_UpdateAfterBob.c	IvyChild_UpdateAfterBob	contrived	minor	2	Take helper: parked mask test-and-clear
 src/monsters/sword/Sword_UpdateSpinningLungeAttack.c	Sword_UpdateSpinningLungeAttack	minor	minor	2	Take helper: parked mask test-and-clear
+src/monsters/sword/Sword_UpdateThrustAttack.c	Sword_UpdateThrustAttack	minor	minor	2	Take helper: parked mask test-and-clear
