@@ -9,7 +9,7 @@ void MenuPrompt_UpdateChoice(struct SceneHudState *hud);
 void MenuPrompt_FadeChoice(struct SceneHudState *hud);
 void MenuPrompt_UpdateDetail(struct SceneHudState *hud);
 void MenuPrompt_FinishDelayedChoice(struct SceneHudState *hud);
-void MenuPrompt_UpdatePageExit(u8 *hud);
+void MenuPrompt_UpdatePageExit(struct SceneHudState *hud);
 void MenuPrompt_WaitForChildPhase(struct SceneHudState *hud);
 void Hud_UpdateFirstPostScriptWait(u8 *hud);
 void MenuPrompt_PulseDisplay(struct SceneHudState *hud);

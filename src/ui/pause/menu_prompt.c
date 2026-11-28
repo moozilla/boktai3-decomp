@@ -129,27 +129,25 @@ u32 ScrollingDialogue_ClearScript(void);
 
 void ScrollingDialogue_RequestHide(void);
 
-void PauseMenu_RestoreDisplayState(u8 *);
+void PauseMenu_RestoreDisplayState(struct SceneHudState *);
 
-void SceneHud_FinishPageExit(u8 *);
+void SceneHud_FinishPageExit(struct SceneHudState *);
 
-void MenuPrompt_UpdatePageExit(u8 *hud)
+void MenuPrompt_UpdatePageExit(struct SceneHudState *p)
 {
-    u16 *timer;
-    if (*(u16 *)(hud + 0xa4c) <= 15)
-        Hud_InitSelectionBounds(0x40 - *(u16 *)(hud + 0xa4c) * 4, 0x1084);
+    if (p->pageFadeTimer <= 15)
+        Hud_InitSelectionBounds(0x40 - p->pageFadeTimer * 4, 0x1084);
     else
         Hud_InitSelectionBounds(0, 0x1084);
-    timer = (u16 *)(hud + 0xa4c);
-    if (*timer == 15) {
+    if (p->pageFadeTimer == 15) {
         MessageWindow_Clear();
         ScrollingDialogue_ClearScript();
         ScrollingDialogue_RequestHide();
     }
-    if (++*timer > 18) {
-        PauseMenu_RestoreDisplayState(hud);
-        gFadeMultiplier = *(u16 *)(hud + 0xa12);
-        Hud_SetUpdateCallback(hud, SceneHud_FinishPageExit);
+    if (++p->pageFadeTimer > 18) {
+        PauseMenu_RestoreDisplayState(p);
+        gFadeMultiplier = p->savedMenuMode;
+        Hud_SetUpdateCallback(p, SceneHud_FinishPageExit);
     }
 }
 
