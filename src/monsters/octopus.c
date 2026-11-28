@@ -1479,11 +1479,9 @@ struct SceneActorBody *SceneActorReaction_FindAdjacentTarget(struct ChaseActor *
     }
     other = SceneActorRegistry_FindNearestCategoryActor(&actor->base.body.position);
     if (other && actor->base.body.position.y == other->base.body.position.y) {
-        s32 distance;
         MovementCurve_SubtractPositions(&delta, &actor->base.body.position,
                                         &other->base.body.position);
-        distance = delta.x * delta.x + delta.z * delta.z;
-        if (best > distance)
+        if (best > (delta.x * delta.x + delta.z * delta.z))
             target = &other->base.body;
     }
     if (!target)
