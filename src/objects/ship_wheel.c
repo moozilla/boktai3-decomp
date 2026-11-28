@@ -346,10 +346,8 @@ void SceneMessageSprite_StartVisibilityFlicker(struct FallingSceneSprite *actor)
 
 void SceneMessageSprite_StartLandingAnimation(struct FallingSceneSprite *actor)
 {
-    void (*f)(struct FallingSceneSprite *);
-    Anim_SetKeyframes((u8 *)&actor->animation, (u8 *)&actor->resource, 0x3b, 2, 0);
-    f = SceneMessageSprite_UpdateLandingAnimation;
-    actor->update = f;
+    Anim_SetKeyframes(&actor->animation, &actor->resource, 0x3b, 2, 0);
+    SetFallingSpriteUpdate(SceneMessageSprite_UpdateLandingAnimation, &actor->update);
     actor->timer = 0;
 }
 
