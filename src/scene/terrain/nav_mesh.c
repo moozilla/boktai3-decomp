@@ -23,13 +23,14 @@ void Terrain_SetNavMeshes(void *v)
     gTerrainMap->navigation = v;
 }
 
-u32 NavMesh_IsPointInsideRegion(struct NavMeshRegion *r, const struct ContactPosition *pt, u32 i)
+u32 NavMesh_IsPointInsideRegion(struct NavMeshRegion *regions,
+                                const struct ContactPosition *position, u32 index)
 {
-    struct NavMeshRegion *e = r + i;
-    s32 x = pt->x;
-    if (x >= (e->x0 << 8) && x < (e->x1 << 8)) {
-        s32 y = pt->z;
-        if (y >= (e->z0 << 8) && y < (e->z1 << 8))
+    struct NavMeshRegion *region = &regions[index];
+    s32 x = position->x;
+    if (x >= (region->x0 << 8) && x < (region->x1 << 8)) {
+        s32 z = position->z;
+        if (z >= (region->z0 << 8) && z < (region->z1 << 8))
             return 1;
     }
     return 0;

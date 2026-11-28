@@ -902,3 +902,6 @@ src/scene/terrain/terrain.c	TerrainModifiers_RegisterCell	minor	natural	1
 src/scene/terrain/terrain.c	TerrainModifiers_UnregisterCell	natural	natural	0	
 src/scene/terrain/terrain.c	Terrain_HasHigherCorner	minor	minor	0	low accumulator stays: comparing the byte casts directly differs
 src/scene/terrain/terrain.c	Terrain_GetHigherNeighborMask	minor	minor	1	ContactPosition casts of the probes stay
+src/scene/terrain/nav_mesh.c	NavMesh_LoadResource	minor	minor	0	if and else stay: the direct assignment differs
+src/scene/terrain/nav_mesh.c	Terrain_SetNavMeshes	natural	natural	0	
+src/scene/terrain/nav_mesh.c	NavMesh_IsPointInsideRegion	minor	natural	1	
