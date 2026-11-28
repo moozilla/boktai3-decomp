@@ -14,7 +14,7 @@ static inline u8 *LinkSession_GetData(struct AreaEffectLinkState *p)
     flag = &p->unavailable;
     if (*flag)
         return NULL;
-    return flag + 0x8D;
+    return p->sessionData;
 }
 void LinkSession_CallPositionScript(struct SceneVec *position, s32 value)
 {
