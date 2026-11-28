@@ -470,7 +470,6 @@ struct SceneEffectActor *SceneEffect_AllocateActor(struct SceneEffectQueue *pool
                                                    s32 flag)
 {
     struct SceneEffectActor *actor = NULL;
-    struct SceneEffectActor *result;
     s32 i;
 
     for (i = 0; i < 1; i++) {
@@ -480,14 +479,11 @@ struct SceneEffectActor *SceneEffect_AllocateActor(struct SceneEffectQueue *pool
             break;
         }
     }
-    if (actor) {
-        actor->owner = pool;
-        SceneEffect_InitActor(actor, mode, flag);
-        result = actor;
-    } else {
-        result = NULL;
-    }
-    return result;
+    if (!actor)
+        return NULL;
+    actor->owner = pool;
+    SceneEffect_InitActor(actor, mode, flag);
+    return actor;
 }
 
 u32 SceneEffect_LoadRingAnimation(void)
