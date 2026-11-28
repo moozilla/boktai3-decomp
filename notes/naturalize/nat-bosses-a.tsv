@@ -393,3 +393,4 @@ src/bosses/hresvelgr/sub_081A47D0.c	sub_081A47D0	natural	natural	0
 src/bosses/hresvelgr/Hresvelgr_CreateEffectPool.c	Hresvelgr_CreateEffectPool	natural	natural	0	
 src/bosses/hresvelgr/Math_BlendWithTableFactor.c	Math_BlendWithTableFactor	natural	natural	0	
 src/bosses/hresvelgr/sub_0819F49C.c	sub_0819F49C	contrived	natural	8	
+src/bosses/hresvelgr/sub_0819F4D8.c	sub_0819F4D8	contrived	minor	60	second arc keeps its down-counted angle induction: an up-counted index swaps the pointer and direction registers
