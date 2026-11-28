@@ -1515,10 +1515,8 @@ void Dog_UpdateContactRecovery(struct ChaseActor *actor)
     if (SceneActorReaction_TakePrepared(actor)) {
         u16 *flags;
         u32 mask;
-        {
-            s32 value = Dog_ReadSecondaryX(actor);
-            actor->base.secondaryMotion.x = Dog_QuarterDisplacement(&value);
-        }
+        s32 value = actor->base.secondaryMotion.x;
+        actor->base.secondaryMotion.x = Dog_QuarterDisplacement(&value);
         {
             s32 value = Dog_ReadSecondaryZ(actor);
             actor->base.secondaryMotion.z = Dog_QuarterDisplacement(&value);
