@@ -967,74 +967,60 @@ void SceneActor_BeginLinkedIdleReaction(struct ChaseActor *actor)
 
 void Ghost_RequestVisibility(struct ChaseActor *input, const u16 *inputRequest)
 {
-    struct ChaseActor *actor = input;
-    const u16 *request = inputRequest;
-    struct Ghost *state = actor->base.context;
-    u32 unavailable = SceneActor_ActionsBlocked(actor);
-    if (unavailable)
+    struct Ghost *state = input->base.context;
+    if (SceneActor_ActionsBlocked(input))
         return;
-    if (!SceneActor_MaskedHalfword(0x4000, &actor->base.motionFlags))
+    if (!SceneActor_MaskedHalfword(0x4000, &input->base.motionFlags))
         return;
-    {
-        u32 requested = request[1];
-        if (requested == 0) {
-            u32 mask = 0x20;
-            u32 *flags;
-            u32 active;
-            u32 *savedFlags;
-            flags = &state->flags;
-            active = *flags & mask;
-            savedFlags = flags;
-            active = SceneActorControl_TestFlags(active, ~0);
-            if (!active) {
-                u32 hidden = SceneActorVisibility_IsHidden(actor);
-                if (hidden) {
-                    state->visibilityTimer = 0;
-                    {
-                        u32 mask = ~0x240;
-                        {
-                            u32 old = *savedFlags & mask;
-                            *savedFlags = old | 0x20;
-                        }
-                    }
-                    Sound_PlaySong(0x21E);
-                    {
-                        u32 mask = 0x800;
-                        u16 *flags;
-                        flags = &actor->base.placementFlags;
-                        mask |= *flags;
-                        *flags = mask;
-                    }
+    if (inputRequest[1] == 0) {
+        u32 mask = 0x20;
+        u32 *flags;
+        u32 active;
+        u32 *savedFlags;
+        flags = &state->flags;
+        active = *flags & mask;
+        savedFlags = flags;
+        active = SceneActorControl_TestFlags(active, ~0);
+        if (!active) {
+            if (SceneActorVisibility_IsHidden(input)) {
+                state->visibilityTimer = 0;
+                {
+                    u32 mask = ~0x240;
+                    *savedFlags = (*savedFlags & mask) | 0x20;
+                }
+                Sound_PlaySong(0x21E);
+                {
+                    u32 mask = 0x800;
+                    u16 *flags;
+                    flags = &input->base.placementFlags;
+                    mask |= *flags;
+                    *flags = mask;
                 }
             }
-        } else {
-            u32 mask = 0x40;
-            u32 *flags;
-            u32 active;
-            u32 *savedFlags;
-            flags = &state->flags;
-            active = *flags & mask;
-            savedFlags = flags;
-            active = SceneActorControl_TestFlags(active, ~0);
-            if (!active) {
-                u32 hidden = SceneActorVisibility_IsHidden(actor);
-                if (!hidden) {
-                    state->visibilityTimer = 0;
-                    {
-                        u32 mask = ~0x220;
-                        {
-                            u32 old = *savedFlags & mask;
-                            *savedFlags = old | 0x40;
-                        }
-                    }
-                    Sound_PlaySong(0x21E);
-                    {
-                        u32 mask = 0x800;
-                        u16 *flags;
-                        flags = &actor->base.placementFlags;
-                        mask |= *flags;
-                        *flags = mask;
-                    }
+        }
+    } else {
+        u32 mask = 0x40;
+        u32 *flags;
+        u32 active;
+        u32 *savedFlags;
+        flags = &state->flags;
+        active = *flags & mask;
+        savedFlags = flags;
+        active = SceneActorControl_TestFlags(active, ~0);
+        if (!active) {
+            if (!SceneActorVisibility_IsHidden(input)) {
+                state->visibilityTimer = 0;
+                {
+                    u32 mask = ~0x220;
+                    *savedFlags = (*savedFlags & mask) | 0x40;
+                }
+                Sound_PlaySong(0x21E);
+                {
+                    u32 mask = 0x800;
+                    u16 *flags;
+                    flags = &input->base.placementFlags;
+                    mask |= *flags;
+                    *flags = mask;
                 }
             }
         }

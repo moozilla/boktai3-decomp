@@ -506,3 +506,4 @@ src/monsters/vorn/vorn_main.c	Vorn_HasActiveResponse	minor	minor	0	local inline 
 src/monsters/vorn/SceneActor_AimArcAtPlayer.c	SceneActor_AimArcAtPlayer	contrived	contrived	0	local inline helpers kept from the match
 src/monsters/vorn/Centipede_SetSegmentPosition.c	Centipede_SetSegmentPosition	natural	natural	0	-
 src/monsters/ghost.c	Ghost_RecoilTowardEndpoint	TBD	TBD	10	TBD
+src/monsters/ghost.c	Ghost_RequestVisibility	TBD	TBD	10	TBD
