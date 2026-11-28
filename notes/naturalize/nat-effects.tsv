@@ -607,3 +607,8 @@ src/effects/particles/sabata_frost.c	SabataFrost_StopEmission	natural	natural	0	
 src/effects/particles/sabata_frost.c	SabataFrost_StartEmission	minor	minor	0	local function pointer orders the address load; a state setter helper would be needed
 src/effects/particles/scene_debris.c	PanelSprite_Create	natural	natural	0	-
 src/effects/particles/scene_debris.c	PanelKeyframeSprite_Create	contrived	contrived	12	zero-fill struct and ClearPosition helper: CpuFill32 loads the control word one instruction early
+src/effects/particles/scene_debris.c	SceneDebris_ReleaseSprite	natural	natural	0	-
+src/effects/particles/scene_debris.c	SceneDebris_ReleaseAnimation	natural	natural	0	-
+src/effects/particles/scene_debris.c	SceneDebris_ReleaseVisual	natural	natural	0	-
+src/effects/particles/scene_debris.c	SceneDebris_OnMotionEnd	natural	natural	0	-
+src/effects/particles/scene_debris.c	SceneDebris_UpdateBouncingMotion	contrived	minor	8	mask local loads the constant before the flags word; halfword view of the packed screen position

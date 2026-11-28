@@ -117,6 +117,7 @@ void SceneDebris_UpdateBouncingMotion(struct SceneDebris *debris)
 {
     struct Packed world, projected;
     s32 clearance;
+    struct ContactPosition *output;
     if (debris->entered) {
         u32 *flags;
         if (!debris->visualType)
@@ -152,16 +153,17 @@ void SceneDebris_UpdateBouncingMotion(struct SceneDebris *debris)
     projected.x = debris->position.x - gSceneCamera->x;
     projected.y = debris->position.y - gSceneCamera->y;
     projected.z = 0;
+    output = (void *)&projected;
     if (!debris->visualType) {
         struct DisplayAnimationSequence *visual = &debris->visual->sequence;
-        visual->sprite.position.x = ((struct ContactPosition *)&projected)->x;
-        visual->sprite.position.y = ((struct ContactPosition *)&projected)->y;
-        visual->sprite.position.z = ((struct ContactPosition *)&projected)->z;
+        visual->sprite.position.x = output->x;
+        visual->sprite.position.y = output->y;
+        visual->sprite.position.z = output->z;
     } else {
         struct DisplayAnimationKeyframes *visual = &debris->visual->keyframes;
-        visual->sprite.position.x = ((struct ContactPosition *)&projected)->x;
-        visual->sprite.position.y = ((struct ContactPosition *)&projected)->y;
-        visual->sprite.position.z = ((struct ContactPosition *)&projected)->z;
+        visual->sprite.position.x = output->x;
+        visual->sprite.position.y = output->y;
+        visual->sprite.position.z = output->z;
     }
     if (!debris->visualType)
         PlayerCue_StepSequenceEnded((void *)&debris->visual->sequence.sprite,
