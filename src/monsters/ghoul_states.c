@@ -25,7 +25,7 @@ void Ghoul_OnAttackCollision(struct ContactCollider *unused, struct ContactColli
 {
     int mask;
     u32 *flags;
-    if ((SceneActor_ActionsBlocked((void *)actor) == 0) && (contact->contactFlags & 0xF)) {
+    if ((SceneActor_ActionsBlocked(actor) == 0) && (contact->contactFlags & 0xF)) {
         actor->base.counter304 = contact->collisionId;
         flags = &actor->base.statusFlags;
         mask = 0xFEFFFFFF;
