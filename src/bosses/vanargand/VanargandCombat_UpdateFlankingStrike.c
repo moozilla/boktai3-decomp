@@ -38,11 +38,8 @@ void VanargandCombat_UpdateFlankingStrike(struct VanargandAttackPair *boss,
     switch (p->actionCounters[0]) {
         case 0: {
             u32 entered;
-            {
-                u8 *address = &p->actionEntered;
-                entered = *address;
-                enter = address;
-            }
+            entered = p->actionEntered;
+            enter = &p->actionEntered;
             if (entered) {
                 u32 zero = 0;
                 *enter = zero;
@@ -71,11 +68,8 @@ void VanargandCombat_UpdateFlankingStrike(struct VanargandAttackPair *boss,
         case 1: {
             struct DisplaySequenceState *seq;
             u32 entered;
-            {
-                u8 *address = &p->actionEntered;
-                entered = *address;
-                enter = address;
-            }
+            entered = p->actionEntered;
+            enter = &p->actionEntered;
             seq = &p->graphics.sequence;
             if (entered) {
                 u32 zero = 0;
@@ -83,10 +77,8 @@ void VanargandCombat_UpdateFlankingStrike(struct VanargandAttackPair *boss,
                 Anim_SetSequence(seq, (void *)boss->effectResource, 8, (u8)p->mode, zero);
             }
             if (PlayerCue_StepSequenceEnded(&p->sprite, seq)) {
-                {
-                    u32 next = 2;
-                    p->actionCounters[0] = next;
-                }
+                u32 next = 2;
+                p->actionCounters[0] = next;
                 p->actionCounters[1] = 0;
                 *enter = 1;
             }
