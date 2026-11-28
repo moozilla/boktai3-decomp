@@ -974,7 +974,6 @@ void Dog_OnItemContact(void *unused, struct ContactCollider *contact, struct Cha
     struct Dog *context;
     u32 palette;
     struct SceneActorEffectsOffset position;
-    struct ContactPosition *actorPosition;
     s32 responseValue, spawned, health;
     if (SceneActorChase_Test(gEngineFlags, 0x4800))
         return;
@@ -994,7 +993,6 @@ void Dog_OnItemContact(void *unused, struct ContactCollider *contact, struct Cha
         return;
     spawned = FloatingItemEffect_Spawn(0, context->stolenKind, 3, 0, &position,
                                        &actor->base.body.position, 24, actor);
-    actorPosition = &actor->base.body.position;
     if (spawned < 0) {
         SceneActorChase_SetFlagComponent((struct SceneActorChaseFlags16 *)&context->stolenSlot,
                                          0xFFFF);
@@ -1010,13 +1008,11 @@ void Dog_OnItemContact(void *unused, struct ContactCollider *contact, struct Cha
             return;
     }
     responseValue = Div((u16)actor->base.defaultHealth * context->itemDamagePercent, 100);
-    {
-        health = actor->base.health;
-        if (health - responseValue <= 0)
-            actor->base.reactionSoundVariant = health;
-        else
-            actor->base.reactionSoundVariant = responseValue;
-    }
+    health = actor->base.health;
+    if (health - responseValue <= 0)
+        actor->base.reactionSoundVariant = health;
+    else
+        actor->base.reactionSoundVariant = responseValue;
     context->stolenSlot = -1;
     actor->base.tracking.target = &((struct SceneActorChasePlayer *)gPlayers[0])->target;
     actor->base.hitOwners = 1;
@@ -1033,7 +1029,7 @@ void Dog_OnItemContact(void *unused, struct ContactCollider *contact, struct Cha
         return;
     {
         struct SceneActorChaseTarget *target = actor->base.tracking.target;
-        s32 dx = target->position.x - actorPosition->x;
+        s32 dx = target->position.x - actor->base.body.position.x;
         s32 dz = target->position.z - actor->base.body.position.z;
         actor->base.tracking.heading = Math_Atan2(dx, dz);
         actor->base.tracking.distance = dx * dx + dz * dz;
