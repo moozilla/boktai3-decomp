@@ -10481,6 +10481,90 @@ src/ui/pause/map/Script_GetSelectedStateSlot.c	Script_GetSelectedStateSlot	minor
 src/ui/pause/map/sub_0816CB50.c	sub_0816CB50	minor	cast-noise	Repeats `((s16)p->mapScrollY >> 3) & 0xFFFFFFFE` with `(s16)` casts at every use instead of a local.	e07d7f097441	98f22bff27
 src/ui/pause/menu/Hud_InitializePanelTransition.c	Hud_InitializePanelTransition	natural	magic-numbers		5107ebc56a68	98f22bff27
 src/ui/pause/menu/Hud_InitializeThreeIcons.c	Hud_InitializeThreeIcons	natural	magic-numbers		e891f6898887	98f22bff27
+src/ui/pause/menu/Hud_LoadConditionalPaletteRows.c	Hud_LoadConditionalPaletteRows	natural			372ae58a6e5c	98f22bff27
+src/ui/pause/menu/Hud_RefreshActivePanel.c	Hud_RefreshActivePanel	natural			c1a5684f49e3	98f22bff27
+src/ui/pause/menu/Hud_SetElementGroupFlags.c	Hud_SetElementGroupFlags	contrived	cast-noise,pointer-temp	Builds `struct SceneHudState *row = (struct SceneHudState *)((u8 *)hud + i * sizeof(struct AnimSprite))` just to reach `row->secondaryWidgets` instead of indexing `hud->secondaryWidgets[i]`.	b349714df6cf	98f22bff27
+src/ui/pause/menu/Hud_UpdateEquipmentPrompt.c	Hud_UpdateEquipmentPrompt	contrived	value-reuse,parked-constant,pointer-temp	Uses `s32 zero; zero = 0;` passed through the effect call, `v = &velocity` temp, and parked `u32 effectType = 0x1C1E;` locals.	43ad00f1e807	98f22bff27
+src/ui/pause/menu/PauseMenu_ApplySelectedEquipment.c	PauseMenu_ApplySelectedEquipment	natural			97eab732ffd2	98f22bff27
+src/ui/pause/menu/PauseMenu_ApplySelectedVariant.c	PauseMenu_ApplySelectedVariant	natural			48c6ded7c740	98f22bff27
+src/ui/pause/menu/PauseMenu_BeginEquipmentSelection.c	PauseMenu_BeginEquipmentSelection	minor	cast-noise	Takes `u8 *p` and passes it through untyped prototypes (`Hud_LoadConditionalPaletteRows(u8 *)`) instead of the HUD struct.	cc40e2e75412	98f22bff27
+src/ui/pause/menu/PauseMenu_CreateSelectionWidgets.c	PauseMenu_CreateSelectionWidgets	natural			7b84f22d3ca0	98f22bff27
+src/ui/pause/menu/PauseMenu_FinishEquipmentSelection.c	PauseMenu_FinishEquipmentSelection	minor	odd-helper	Clears a pause flag with `SceneActorChase_AndWordFlags(&gEnginePauseFlags, ~4)`, a helper from another object.	3ea1f1a261a7	98f22bff27
+src/ui/pause/menu/PauseMenu_GetEquipmentRowY.c	PauseMenu_GetEquipmentRowY	minor	naming	Signature `(s32 a, s32 b, s32 c, s32 d, s32 e)` ignores a, c and d, with a `top` temp for `0x88 - e * 3`.	8b06e6cf7dd0	98f22bff27
+src/ui/pause/menu/PauseMenu_GetSelectedListEntryType.c	PauseMenu_GetSelectedListEntryType	minor	cast-noise	Reaches the options through `((struct SceneHudSecondaryView *)p)->options[p->selection].enabled`.	d9deabd4c4e5	98f22bff27
+src/ui/pause/menu/PauseMenu_InitHeaderTilemap.c	PauseMenu_InitHeaderTilemap	natural			134b4ad41c31	98f22bff27
+src/ui/pause/menu/PauseMenu_IsEquipmentSelectionEnabled.c	PauseMenu_IsEquipmentSelectionEnabled	natural			3ce7aee5b025	98f22bff27
+src/ui/pause/menu/PauseMenu_RefreshEquipmentPanel.c	PauseMenu_RefreshEquipmentPanel	natural			f7de4db74907	98f22bff27
+src/ui/pause/menu/PauseMenu_RefreshEquipmentSlotIcons.c	PauseMenu_RefreshEquipmentSlotIcons	natural			38081805fc21	98f22bff27
+src/ui/pause/menu/PauseMenu_RemoveEquipmentSlotAnimations.c	PauseMenu_RemoveEquipmentSlotAnimations	natural			528883800a11	98f22bff27
+src/ui/pause/menu/PauseMenu_RemoveHeaderAnimation.c	PauseMenu_RemoveHeaderAnimation	natural			bea9db3c3378	98f22bff27
+src/ui/pause/menu/PauseMenu_TryBeginEquipmentSelection.c	PauseMenu_TryBeginEquipmentSelection	natural			e2eb680207e1	98f22bff27
+src/ui/pause/menu/PauseMenu_UpdateEquipmentSelection.c	PauseMenu_UpdateEquipmentSelection	contrived	control-flow,decl-order,cast-noise	Two near-identical inline lock checks written with `goto zero; ... goto one;` labels, plus bare blocks `{ u16 *out = &gGameState->unk50; ... }` and `((struct SceneHudSecondaryView *)p)->options`.	e56153186d18	98f22bff27
+src/ui/pause/menu/PauseMenu_UpdateSelectedEquipmentIcons.c	PauseMenu_UpdateSelectedEquipmentIcons	contrived	cast-noise,pointer-temp,magic-numbers	Reads the icon via the raw offset `s8 *icon = (s8 *)p + p->primarySelection * 4 + 0xC79;` and repeated `((struct SceneHudSecondaryView *)p)->options` casts.	8ebe2da3b5a7	98f22bff27
+src/ui/pause/menu/PlayerPanel_ClearNoticeTiles.c	PlayerPanel_ClearNoticeTiles	natural			17103c0bf818	98f22bff27
+src/ui/pause/menu/SceneHud_ApplySecondarySelection.c	SceneHud_ApplySecondarySelection	contrived	cast-noise	Four repeated `((struct SceneHudSecondaryView *)p)->options[p->selection]` casts plus `*(s16 *)&gGameState->unk50` (chose harsher).	7f1d9045d50f	98f22bff27
+src/ui/pause/menu/SceneHud_CanOpenSecondarySelection.c	SceneHud_CanOpenSecondarySelection	minor	control-flow	Dereferences `owner->actionMode` before the later `if (!owner) return 0;` null check.	4ede1905d64c	98f22bff27
+src/ui/pause/menu/SceneHud_CyclePrimarySecondaryOptions.c	SceneHud_CyclePrimarySecondaryOptions	minor	cast-noise	Uses `*(s16 *)&gGameState->unk50 = ((struct SceneHudSecondaryView *)p)->options[p->selection].value;`.	e162e26abaa0	98f22bff27
+src/ui/pause/menu/SceneHud_RebuildPrimaryOptions.c	SceneHud_RebuildPrimaryOptions	contrived	control-flow,pointer-temp,magic-numbers	Contains `for (i = 3; i >= 0; i--) { DEBUG_PRINT(); }`, `if (i == 0) option->icon = 4; else option->icon = 5;` and `*(gGameState->slots88 + slot)`.	f40df333adaa	98f22bff27
+src/ui/pause/menu/SceneHud_RebuildTertiaryOptions.c	SceneHud_RebuildTertiaryOptions	minor	cast-noise	Indexes `(gGameState->slots88 + 4)[i]` twice instead of a named field.	8156bce8f629	98f22bff27
+src/ui/pause/menu/SceneHud_RefreshSecondaryOptions.c	SceneHud_RefreshSecondaryOptions	minor	cast-noise	Repeats `((struct SceneHudSecondaryView *)p)->options[index]` casts.	216f1e4d1d2e	98f22bff27
+src/ui/pause/menu/SceneHud_RefreshWidgetVisibility.c	SceneHud_RefreshWidgetVisibility	contrived	cast-noise,pointer-temp	Builds `struct SceneHudState *row = (struct SceneHudState *)((u8 *)p + i * sizeof(struct AnimSprite))` to reach `row->extraWidgetsB`.	4e6890a2df09	98f22bff27
+src/ui/pause/menu/SceneHud_RemoveAnimations.c	SceneHud_RemoveAnimations	natural			b3899fe7c6a5	98f22bff27
+src/ui/pause/menu/SceneHud_TickWidgetSlides.c	SceneHud_TickWidgetSlides	minor	odd-helper	Slides secondary and tertiary rows via `PauseMenu_GetEquipmentRowY(hud, row, ..., 3, timer)`, an equipment-named helper with unused args.	1299fa5efedd	98f22bff27
+src/ui/pause/menu/SceneHud_UpdateOptionControls.c	SceneHud_UpdateOptionControls	natural			392ec4184292	98f22bff27
+src/ui/pause/menu/SceneHud_UpdateSecondaryWidgets.c	SceneHud_UpdateSecondaryWidgets	minor	cast-noise,odd-helper	Repeats `((struct SceneHudSecondaryView *)p)->options[index]` and uses equipment-named `PauseMenu_GetEquipmentRowY`.	505416a7333b	98f22bff27
+src/ui/pause/menu/SceneHud_UpdateTertiaryWidgets.c	SceneHud_UpdateTertiaryWidgets	minor	odd-helper	Positions rows with `PauseMenu_GetEquipmentRowY(p, i, p->tertiarySelection, 3, 0)`, equipment-named helper with unused args.	f7fe00cc175c	98f22bff27
+src/ui/pause/menu/SelectionPanel_ClearTileColumns.c	SelectionPanel_ClearTileColumns	natural			e06daeca3154	98f22bff27
+src/ui/pause/menu/SelectionPanel_RefreshAttachedPanel.c	SelectionPanel_RefreshAttachedPanel	natural			138b04b51d13	98f22bff27
+src/ui/pause/menu/SelectionPanel_RefreshPrimaryIfReady.c	SelectionPanel_RefreshPrimaryIfReady	natural			d5a278d0b9b2	98f22bff27
+src/ui/pause/menu/SelectionPanel_RefreshSecondaryEntries.c	SelectionPanel_RefreshSecondaryEntries	natural			be9ca5e8a7e4	98f22bff27
+src/ui/pause/menu/SelectionPanel_RefreshVisibleEntries.c	SelectionPanel_RefreshVisibleEntries	natural			b7582624a53c	98f22bff27
+src/ui/pause/menu/SelectionPanel_ResetSecondarySelection.c	SelectionPanel_ResetSecondarySelection	natural			21ec29f790db	98f22bff27
+src/ui/pause/menu/SelectionPanel_UpdateBlink.c	SelectionPanel_UpdateBlink	minor	cast-noise	Reads `*(s16 *)gGameState->unk42 > 0` through a cast.	8e1418319d01	98f22bff27
+src/ui/pause/menu/pause_menu.c	PauseMenu_AddSpriteFlags	contrived	cast-noise,pointer-temp	Gets the sprite via `(struct SceneHudState *)(index * sizeof(struct AnimSprite) + (u32)hud)` cast arithmetic.	16f5c420ed35	98f22bff27
+src/ui/pause/menu/pause_menu.c	PauseMenu_BeginSpriteMotion	minor	cast-noise	Writes `*(struct SceneVec *)&animSprite->position = motion->from;` and `motion->bendX = bend` in the zero branch.	c351876da52b	98f22bff27
+src/ui/pause/menu/pause_menu.c	PauseMenu_ClearSpriteFlags	contrived	cast-noise,pointer-temp	Gets the sprite via `(struct SceneHudState *)(index * sizeof(struct AnimSprite) + (u32)hud)` cast arithmetic.	1a9f1e305276	98f22bff27
+src/ui/pause/menu/pause_menu.c	PauseMenu_ClearTileRect	natural			88b0b012ada9	98f22bff27
+src/ui/pause/menu/pause_menu.c	PauseMenu_CloseTextWindows	minor	pointer-temp,cast-noise	Walks eight fields with `s32 *window = &hud->primaryTextWindow; ... TextWindow_Clear(*window++)`.	5d7e24213b30	98f22bff27
+src/ui/pause/menu/pause_menu.c	PauseMenu_GetPlayerStatusValue	minor	magic-numbers	Sets `status = 0; if (ticks > 0) status = 6;` and reads `*(gGameState->counters628 + slot)`.	1ac10cd41f89	98f22bff27
+src/ui/pause/menu/pause_menu.c	PauseMenu_GetPromptIconKeyframe	natural			699c82ed31fa	98f22bff27
+src/ui/pause/menu/pause_menu.c	PauseMenu_HideAllSprites	minor	pointer-temp	Reuses `sprite = &hud->comparisonUnlockWidget; sprite->flags |= 1;` for single fields.	ea118bdef61b	98f22bff27
+src/ui/pause/menu/pause_menu.c	PauseMenu_HidePromptIcons	natural			dd3f01b8e18d	98f22bff27
+src/ui/pause/menu/pause_menu.c	PauseMenu_LoadAttributeIconFrame	natural			31f5be8d17b1	98f22bff27
+src/ui/pause/menu/pause_menu.c	PauseMenu_LoadCategoryIconFrame	natural			51976e0b89be	98f22bff27
+src/ui/pause/menu/pause_menu.c	PauseMenu_LoadEmptySlotFrame	natural			d47301459853	98f22bff27
+src/ui/pause/menu/pause_menu.c	PauseMenu_LoadEquipmentIconFrame	natural			3e72d72cbde1	98f22bff27
+src/ui/pause/menu/pause_menu.c	PauseMenu_LoadFixedIconKeyframe	natural			a929ea80f143	98f22bff27
+src/ui/pause/menu/pause_menu.c	PauseMenu_LoadIndexedIconKeyframe	natural			544321c2dcd3	98f22bff27
+src/ui/pause/menu/pause_menu.c	PauseMenu_LoadSpriteKeyframe	contrived	cast-noise,pointer-temp	Computes `&((struct SceneHudState *)(index * sizeof(struct AnimSprite) + (u32)hud))->categoryWidgets[0]` instead of `&hud->categoryWidgets[index]`, which it then uses on the next line.	6bafbfe1d172	98f22bff27
+src/ui/pause/menu/pause_menu.c	PauseMenu_LoadStatusIconFrame	natural			a7c82a194303	98f22bff27
+src/ui/pause/menu/pause_menu.c	PauseMenu_OpenPrompt	natural			72a8bf93f315	98f22bff27
+src/ui/pause/menu/pause_menu.c	PauseMenu_ReadDirectionRepeat	natural			1c07839751b3	98f22bff27
+src/ui/pause/menu/pause_menu.c	PauseMenu_SetConfirmationIndicator	natural			3e0663020248	98f22bff27
+src/ui/pause/menu/pause_menu.c	PauseMenu_SetPairedIcons	natural			21de8bac6892	98f22bff27
+src/ui/pause/menu/pause_menu.c	PauseMenu_SetPromptIconPositions	natural			a5ea48e7b822	98f22bff27
+src/ui/pause/menu/pause_menu.c	PauseMenu_SetSpritePalette	minor	cast-noise	Writes `animSprite->palette = (u16 *)((u8 *)gPaletteBankData + (animSprite->paletteBank << 5))`.	71dc784f9a09	98f22bff27
+src/ui/pause/menu/pause_menu.c	PauseMenu_SetSpritePosition	contrived	cast-noise,pointer-temp	Gets `position` via `((struct SceneHudState *)(index * sizeof(struct AnimSprite) + (u32)hud))->categoryWidgets[0].position`.	b0fa69033994	98f22bff27
+src/ui/pause/menu/pause_menu.c	PauseMenu_ShowPromptSprite	natural			8dab52e81848	98f22bff27
+src/ui/pause/menu/pause_menu.c	PauseMenu_SmoothPoint	minor	decl-order	Assigns `divisor = weight + 1` inside the first Div call argument to reuse it in the second.	2e6a096e1902	98f22bff27
+src/ui/pause/menu/pause_menu.c	PauseMenu_StartPaletteTransition	natural			f2f9f8ede65b	98f22bff27
+src/ui/pause/menu/pause_menu.c	PauseMenu_TickPaletteBlend	contrived	parked-constant,cast-noise	Parks `u32 channelMask = 31;` and extracts channels with `((u32)(from << 16) >> 21) & 31` (chose harsher).	52640132bf3e	98f22bff27
+src/ui/pause/menu/pause_menu.c	PauseMenu_UpdateBinaryChoice	minor	control-flow	Uses a `changed = 0;` flag set in split if/else branches (`if (hud->binaryChoice) { if (gPadState[1] & 0x10) changed = 1; } else {...}`).	34fae513c95e	98f22bff27
+src/ui/pause/menu/pause_menu.c	PauseMenu_UpdateSpriteMotion	minor	cast-noise	Tests `if (*(u32 *)&motion->bendX)` and copies via `*(struct SceneVec *)&animSprite->position`.	a27af1449ae3	98f22bff27
+src/ui/pause/menu/pause_menu_actions.c	PauseMenu_ApplyCharacterSelection	contrived	odd-helper,value-reuse	Wraps plain stores in `PauseMenu_SetFlag(&gGameState->unk612, status)` where status is known zero, four calls to a one-operator helper.	193a9ccadbc6	98f22bff27
+src/ui/pause/menu/pause_menu_actions.c	PauseMenu_ApplyItemSlot	contrived	control-flow	Ends with `if ((u32)(item - 10) <= 1) { PauseMenu_ClearItemSlot(p, slot); } else { PauseMenu_ClearItemSlot(p, slot); }` duplicated branches, plus repeated duration blocks.	db42414bc638	98f22bff27
+src/ui/pause/menu/pause_menu_actions.c	PauseMenu_ClearEquippedItemState	minor	cast-noise	Indexes `*(gGameState->inventory + (s16)gGameState->unk50)` instead of an array subscript.	2729bc4385b1	98f22bff27
+src/ui/pause/menu/pause_menu_actions.c	PauseMenu_ClearItemSlot	natural			69d9557f8fd0	98f22bff27
+src/ui/pause/menu/pause_menu_actions.c	PauseMenu_ClearItemSlotValues	natural			b273accfa33d	98f22bff27
+src/ui/pause/menu/pause_menu_actions.c	PauseMenu_RequestEffectMode	natural			0b87659557f2	98f22bff27
+src/ui/pause/menu/pause_menu_actions.c	PauseMenu_RequestRecoveryRefresh	natural			2628b5368ba8	98f22bff27
+src/ui/pause/menu/pause_menu_actions.c	PauseMenu_RequestSecondaryEffectMode	natural			4d4e86598989	98f22bff27
+src/ui/pause/menu/pause_menu_actions.c	PauseMenu_SwapItemSlots	natural			5dac442bfbb1	98f22bff27
+src/ui/pause/menu/pause_menu_actions.c	PlayerStatusPanel_RestoreStats	natural			601ef9b7ea2b	98f22bff27
+src/ui/pause/menu/pause_menu_actions.c	SceneHud_CanApplySelectedAction	contrived	control-flow,cast-noise	Uses `goto success;` into a switch `case 1: success:` label and a `GetTimedCounter` helper that casts `(struct GameState *)(slot * 4 + (u32)state)`.	159749bef74c	98f22bff27
+src/ui/pause/menu/sub_08167FC0.c	sub_08167FC0	minor	odd-helper,naming	Wraps `(u32)r + 0x1B4` in `Resource_MapData` and stores `p->config30` twice with `resource1C`-style placeholder names.	18845822d0f7	98f22bff27
+src/ui/pause/menu/sub_08168214.c	sub_08168214	contrived	cast-noise,parked-constant,pointer-temp	Steps `row = (struct SceneHudState *)((u8 *)row + sizeof(struct AnimSprite))` alongside `third++`, parks `hidden = 1` and uses a `hideWithMask` helper.	0f8c259b4df5	98f22bff27
+src/ui/pause/menu/sub_08168850.c	sub_08168850	contrived	cast-noise,magic-numbers,parked-constant	Writes `*(u8 *)((u8 *)p + i)` with `i = 0xf4d`, reads `state = (struct GameState **)0x02000710` repeatedly and parks `equipmentType = 0; noAction = 0`.	96252b29fea6	98f22bff27
 src/ui/pause/menu_display.c	MenuDisplay_BeginActionTransfer	minor	control-flow,magic-numbers	Four near-identical mode branches each repeating the index/flag/position triple for `activePairIndices[0]` and `[1]`.	7a657c4c055c	98f22bff27
 src/ui/pause/menu_display.c	MenuDisplay_CanSwapCategoryEntries	natural			c451c199afeb	98f22bff27
 src/ui/pause/menu_display.c	MenuDisplay_CountAvailableEntries	natural			8d03a722428d	98f22bff27
@@ -10510,6 +10594,48 @@ src/ui/pause/menu_prompt.c	MenuPrompt_UpdateDetail	minor	pointer-temp,decl-order
 src/ui/pause/menu_prompt.c	MenuPrompt_UpdatePageExit	natural			3994b9131518	98f22bff27
 src/ui/pause/menu_prompt.c	MenuPrompt_UpdateSelectionSprites	natural			e32fe5a13498	98f22bff27
 src/ui/pause/menu_prompt.c	MenuPrompt_WaitForChildPhase	natural			a6eb04781ac6	98f22bff27
+src/ui/pause/menu_sequences/Hud_BeginRetryPanel.c	Hud_BeginRetryPanel	natural			5cfe1a8eab8a	98f22bff27
+src/ui/pause/menu_sequences/Hud_GetGridSelection.c	Hud_GetGridSelection	natural			14fc6b1b1e9b	98f22bff27
+src/ui/pause/menu_sequences/Hud_MoveGridDown.c	Hud_MoveGridDown	natural			9b0476e277ca	98f22bff27
+src/ui/pause/menu_sequences/Hud_MoveGridLeft.c	Hud_MoveGridLeft	natural			fcce21b75991	98f22bff27
+src/ui/pause/menu_sequences/Hud_MoveGridRight.c	Hud_MoveGridRight	natural			46d32da5d9b8	98f22bff27
+src/ui/pause/menu_sequences/Hud_MoveGridUp.c	Hud_MoveGridUp	natural			c11620bd9c78	98f22bff27
+src/ui/pause/menu_sequences/Hud_RestoreGridSelection.c	Hud_RestoreGridSelection	natural			69f73f5913ed	98f22bff27
+src/ui/pause/menu_sequences/Hud_RestoreSecondaryGridSelection.c	Hud_RestoreSecondaryGridSelection	contrived	cast-noise,magic-numbers	Works on raw bytes with `void Hud_RestoreSecondaryGridSelection(u8 *p) { p[1] = p[7]; p[2] = p[8]; p[3] = p[9]; }` instead of struct fields.	d1134541f972	98f22bff27
+src/ui/pause/menu_sequences/Hud_SaveGridSelection.c	Hud_SaveGridSelection	natural			d7b443a7e42e	98f22bff27
+src/ui/pause/menu_sequences/Hud_SaveSecondaryGridSelection.c	Hud_SaveSecondaryGridSelection	contrived	cast-noise,magic-numbers	Works on raw bytes with `p[7] = p[1]; p[8] = p[2]; p[9] = p[3];` instead of struct fields.	226f86aa05b8	98f22bff27
+src/ui/pause/menu_sequences/Hud_SetGridPosition.c	Hud_SetGridPosition	natural			56f1e00c60ee	98f22bff27
+src/ui/pause/menu_sequences/Hud_UpdateSecondPostScriptWait.c	Hud_UpdateSecondPostScriptWait	natural			bf5ec6f1416c	98f22bff27
+src/ui/pause/menu_sequences/MenuSequence_BeginAccountExit.c	MenuSequence_BeginAccountExit	natural			559563af1f13	98f22bff27
+src/ui/pause/menu_sequences/MenuSequence_BeginAnimation6.c	MenuSequence_BeginAnimation6	natural			09a2984e4462	98f22bff27
+src/ui/pause/menu_sequences/MenuSequence_CallCompletionScript.c	MenuSequence_CallCompletionScript	natural			2aae26cc4711	98f22bff27
+src/ui/pause/menu_sequences/MenuSequence_GetSelectedMessage.c	MenuSequence_GetSelectedMessage	natural			50fad0536af3	98f22bff27
+src/ui/pause/menu_sequences/MenuSequence_SelectEntryMessage.c	MenuSequence_SelectEntryMessage	natural			7894cce3b3dc	98f22bff27
+src/ui/pause/menu_sequences/MenuSequence_SlideAnimationLeft.c	MenuSequence_SlideAnimationLeft	natural			35905c4acdb6	98f22bff27
+src/ui/pause/menu_sequences/MenuSequence_UpdateAccountIntro.c	MenuSequence_UpdateAccountIntro	natural			40e08bd972cb	98f22bff27
+src/ui/pause/menu_sequences/MenuSequence_UpdateRamp64.c	MenuSequence_UpdateRamp64	natural			0da22fdee4c7	98f22bff27
+src/ui/pause/menu_sequences/MenuSequence_UpdateRampDown64.c	MenuSequence_UpdateRampDown64	natural			cf367ba25dfd	98f22bff27
+src/ui/pause/menu_sequences/SceneInput_NavigateGridKeys.c	SceneInput_NavigateGridKeys	natural			d1f6672667dd	98f22bff27
+src/ui/pause/menu_sequences/SceneInput_ReadRepeatingDirections.c	SceneInput_ReadRepeatingDirections	natural			7929cdf2c005	98f22bff27
+src/ui/pause/menu_sequences/SelectionMenu_ApplyConfirmedReward.c	SelectionMenu_ApplyConfirmedReward	contrived	decl-order,pointer-temp,value-reuse	Wraps the balance update in a bare block with `s32 *balance = &gGameState->menuRewardBalance;` and then stores `p->primaryEffectRequested = result;` (the known value 1).	6606ae853528	98f22bff27
+src/ui/pause/menu_sequences/SelectionMenu_UpdateConfirmInput.c	SelectionMenu_UpdateConfirmInput	natural			d1d1320231d7	98f22bff27
+src/ui/pause/menu_sequences/StatGauge_Draw.c	StatGauge_Draw	minor	control-flow	Writes `if (gUnk_03005178 != attr) gUnk_03005178 = attr;` instead of a plain store.	9442eb4297f1	98f22bff27
+src/ui/pause/menu_transition/MenuTransition_AnimateMetersToTarget.c	MenuTransition_AnimateMetersToTarget	natural			2a78dcccb400	98f22bff27
+src/ui/pause/menu_transition/MenuTransition_BeginSelectedWidget.c	MenuTransition_BeginSelectedWidget	minor	cast-noise,naming	Builds the target in a differently typed `struct SceneInputPackedPosition to;` and passes both positions as `void *`, with an unused `#define MenuTransition_SetCallback Hud_SetInteractionCallback`.	60b9a53601fb	98f22bff27
+src/ui/pause/menu_transition/MenuTransition_FinishSelectionMessage.c	MenuTransition_FinishSelectionMessage	natural			2fbf0075b609	98f22bff27
+src/ui/pause/menu_transition/MenuTransition_UpdateSelectionFade.c	MenuTransition_UpdateSelectionFade	natural			70470fc8f7bf	98f22bff27
+src/ui/pause/menu_transition/MenuTransition_UpdateSelectionMessage.c	MenuTransition_UpdateSelectionMessage	natural			e472ceabded9	98f22bff27
+src/ui/pause/menu_transition/MenuTransition_UpdateTimedMessage.c	MenuTransition_UpdateTimedMessage	natural			f0a0e99eed07	98f22bff27
+src/ui/pause/menu_transition/MenuTransition_UpdateWidgetFlicker.c	MenuTransition_UpdateWidgetFlicker	natural			89f97e958dbb	98f22bff27
+src/ui/pause/menu_transition/PauseMenu_BeginCharacterItemUse.c	PauseMenu_BeginCharacterItemUse	natural			43d17e31d4ec	98f22bff27
+src/ui/pause/menu_transition/PauseMenu_BeginVitalRatioExchange.c	PauseMenu_BeginVitalRatioExchange	natural			4e255f8671fd	98f22bff27
+src/ui/pause/menu_transition/PauseMenu_OnCharacterSelectionUpdate.c	PauseMenu_OnCharacterSelectionUpdate	natural			58603d2ffc93	98f22bff27
+src/ui/pause/menu_transition/PauseMenu_OnItemUseDelayUpdate.c	PauseMenu_OnItemUseDelayUpdate	natural			5a44ae0e90cc	98f22bff27
+src/ui/pause/menu_transition/SceneMenuPanel_FinishMotionDelay.c	SceneMenuPanel_FinishMotionDelay	minor	naming,odd-helper	Renames callees with `#define SceneMenuPanel_UpdateMotion PauseMenu_UpdateSpriteMotion` and calls them under the alias names.	80d7983de754	98f22bff27
+src/ui/pause/menu_transition/SceneMenuPanel_FinishResultMotion.c	SceneMenuPanel_FinishResultMotion	minor	naming,odd-helper	Calls `SceneMenuPanel_SetCallback` and `SceneMenuPanel_StartPaletteTransition`, which are `#define` aliases of other-object functions.	315e4b50a13a	98f22bff27
+src/ui/pause/menu_transition/SceneMenuPanel_ShowTimedResult.c	SceneMenuPanel_ShowTimedResult	minor	naming	Calls the alias `SceneMenuPanel_SetCallback` defined as `Hud_SetInteractionCallback`.	d20e5e2ebe5e	98f22bff27
+src/ui/pause/menu_transition/sub_0816E570.c	sub_0816E570	contrived	union-or-alias,decl-order,pointer-temp,cast-noise	Builds the random table pointer via `union RandomTableAddress address; address.bits.odd = 0; address.bits.halfword = RANDOM_TABLE_ADDR >> 1;` in a bare block, plus `kind = &ui->actionSelection` and `s16 *spin = (s16 *)&ui->widgetMotions[0].timer`.	6dbe13556b46	98f22bff27
+src/ui/pause/menu_transition/sub_0816E6F0.c	sub_0816E6F0	contrived	cast-noise,value-reuse,decl-order,magic-numbers	Takes `u8 *m` and reaches fields through `HUD_OFFSET(widgetMotions[0].from)` offsets, with `zero = 0` locals and many bare blocks like `{ u16 t = pos[0] - 8; *((u16 *)(m + HUD_OFFSET(...))) = t; }`.	b9d14a4b5974	98f22bff27
 src/ui/pause/play_stats.c	PlayStats_Create	natural			fc91b9389368	98f22bff27
 src/ui/pause/play_stats.c	PlayStats_DrawLabels	natural			e284323f0247	98f22bff27
 src/ui/pause/play_stats.c	PlayStats_HideEntryAnimations	natural			462c9b79ae0b	98f22bff27
@@ -10544,6 +10670,39 @@ src/ui/pause/presentation.c	SceneHud_RefreshEquipmentPreview	contrived	control-f
 src/ui/pause/presentation.c	SceneHud_RefreshEquipmentValues	contrived	cast-noise,pointer-temp,value-reuse,control-flow	Writes position via `((struct AnimSprite *)((u8 *)display - (u32) & ((struct AnimSprite *)0)->flags))->position`, runs a parallel `display` pointer, sets `changed = 0; difference = 0;`, and has a discarded `Hud_GetTilemapCell(0, 11, 6)`.	a4c08c9447be	98f22bff27
 src/ui/pause/presentation.c	TextLabel_DisplaySuffix	natural			630faeeed81a	98f22bff27
 src/ui/pause/presentation.c	TextLabel_FormatSuffix	natural			6d5979efca3c	98f22bff27
+src/ui/pause/status/Hud_OnUnpausedRefresh.c	Hud_OnUnpausedRefresh	natural			34219c0691d6	98f22bff27
+src/ui/pause/status/PauseMenu_RefreshPriceDigits.c	PauseMenu_RefreshPriceDigits	contrived	cast-noise,magic-numbers	Indexes widgets via `#define WIDGET(p, n) (((struct SceneHudWidgetTable *)(p))->widgets[n])` with `u8 unknown0[0x1420]` and indices like `i + 113`, with the digit split duplicated.	a753dcc71485	98f22bff27
+src/ui/pause/status/PauseMenu_RefreshStatusPanel.c	PauseMenu_RefreshStatusPanel	natural			bdcb3d5cd865	98f22bff27
+src/ui/pause/status/PauseMenu_UpdateQuantityInput.c	PauseMenu_UpdateQuantityInput	minor	cast-noise,magic-numbers	Ends with `AnimData_SelectPaletteBank((u8 *)p + 0xC54, bank + 0x1B4);` raw offset cast.	1385b15ac544	98f22bff27
+src/ui/pause/status/SceneHud_EnterOptionControls.c	SceneHud_EnterOptionControls	minor	pointer-temp	Uses `struct SceneHudControlAnimation *box = &p->controlAnimation;` for two uses in one branch.	c4d66063a6bd	98f22bff27
+src/ui/pause/status/StatusPanel_BeginAnimatedTransition.c	StatusPanel_BeginAnimatedTransition	natural			d0d8dea8593d	98f22bff27
+src/ui/pause/status/StatusPanel_BeginDetail.c	StatusPanel_BeginDetail	minor	cast-noise	Ends with `AnimData_SelectPaletteBank((u8 *)p + 0xC54, 0x1B4);` and loads cursor keyframe 0x12 twice.	155b9a523d85	98f22bff27
+src/ui/pause/status/StatusPanel_BeginRefresh.c	StatusPanel_BeginRefresh	minor	pointer-temp	Sets `box = &p->controlAnimation; box->flags |= 1;` through a one-use pointer.	4dec0a18e009	98f22bff27
+src/ui/pause/status/StatusPanel_BeginSelection.c	StatusPanel_BeginSelection	natural			4a7f213bdd1a	98f22bff27
+src/ui/pause/status/StatusPanel_ClearLowerRows.c	StatusPanel_ClearLowerRows	natural			78892b8940e5	98f22bff27
+src/ui/pause/status/StatusPanel_DrawDecimalValue.c	StatusPanel_DrawDecimalValue	natural			9dbb02a97760	98f22bff27
+src/ui/pause/status/StatusPanel_DrawFirstValue.c	StatusPanel_DrawFirstValue	natural			4ccd09c14dc4	98f22bff27
+src/ui/pause/status/StatusPanel_DrawSecondValue.c	StatusPanel_DrawSecondValue	natural			b78919c160bb	98f22bff27
+src/ui/pause/status/StatusPanel_GetDirectionAxis.c	StatusPanel_GetDirectionAxis	natural			ac2250c9dde5	98f22bff27
+src/ui/pause/status/StatusPanel_ResetSelectionAnimations.c	StatusPanel_ResetSelectionAnimations	natural			08a2300f1308	98f22bff27
+src/ui/pause/status/StatusPanel_UpdateGaugePosition.c	StatusPanel_UpdateGaugePosition	minor	value-reuse	Initializes `s32 position = player->maximumStatB;` and then overwrites it with `position = 0` or the Div result.	9ce66be7c220	98f22bff27
+src/ui/pause/status/status_options.c	Hud_DrawStatusDayNightIndicators	natural			155d72dbc154	98f22bff27
+src/ui/pause/status/status_options.c	Hud_InitStatusMenu	natural			a447098575c2	98f22bff27
+src/ui/pause/status/status_options.c	InventoryGrid_UpdateModifierPreview	natural			e50090b987ea	98f22bff27
+src/ui/pause/status/status_options.c	MenuSelection_DrawNumericSummary	natural			cd5aa7409ed9	98f22bff27
+src/ui/pause/status/status_options.c	MenuSelection_ProcessConfirmation	natural			5eff5a41a51d	98f22bff27
+src/ui/pause/status/status_options.c	Presentation_UpdateAllocationSelection	natural			980e47e25336	98f22bff27
+src/ui/pause/status/status_options.c	SelectionPanel_CaptureSettings	natural			03a418b513cb	98f22bff27
+src/ui/pause/status/status_options.c	StatusOptions_GetLevelScaledValue	minor	pointer-temp	Uses `values += gGameState->level; return *values * 10;` on a cast pointer instead of indexing.	4691d955d740	98f22bff27
+src/ui/pause/status/status_options.c	StatusOptions_GetMappedState	natural			0d59eb0ff29e	98f22bff27
+src/ui/pause/status/status_options.c	StatusOptions_MapSelectionMask	natural			4cb6963964c1	98f22bff27
+src/ui/pause/status/status_options.c	StatusOptions_ResetTextWindow	natural			2e9f47e9a79b	98f22bff27
+src/ui/pause/status/status_options.c	StatusOptions_SaveOptions	contrived	decl-order,pointer-temp	Stores through two bare blocks `{ u16 *option = &gGameState->unk12; *option = mapped; }` and `{ s16 *option = &gGameState->unk14; ... }` instead of direct assignments.	b2c9afe99c83	98f22bff27
+src/ui/pause/status/status_options.c	StatusOptions_SelectDescription	natural			855108ad5ec0	98f22bff27
+src/ui/pause/status/status_options.c	StatusOptions_SetDescription	natural			8094d399a204	98f22bff27
+src/ui/pause/status/status_options.c	StatusOptions_SetSelection	natural			4b1ad1b9e4da	98f22bff27
+src/ui/pause/status/sub_0816A0D0.c	sub_0816A0D0	minor	union-or-alias	Writes `p->categoryWidgets[i + 62]` and loads `&p->motionWidgets[i + 2]` for the same sprite, as its own comment admits.	dc05d1e3c81c	98f22bff27
+src/ui/pause/status/sub_0816A578.c	sub_0816A578	natural			e3d0b2f545d0	98f22bff27
 src/ui/world_map.c	PositionMotion_InitTimedInterpolation	natural			1cfc29d134ca	98f22bff27
 src/ui/world_map.c	WorldMap_ApplyPalettePhase	minor	cast-noise,magic-numbers	`(u8 *)gBgPaletteBuffer + 0x40` casts and bare offsets like `base + 0xc0` and `0x04000018` appear in every case.	d6264395e8fc	98f22bff27
 src/ui/world_map.c	WorldMap_BeginFadeIn	natural			7be3f1450a53	98f22bff27
