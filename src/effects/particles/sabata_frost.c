@@ -119,12 +119,10 @@ void SabataFrost_Update(struct SabataFrost *emitter)
 
 void SabataFrost_Destroy(struct SabataFrost *emitter)
 {
-    struct FrostParticle *particle = emitter->particles;
     s32 i;
-    for (i = 11; i >= 0; i--) {
-        Sprite_Remove(&particle->sprite);
-        particle++;
-    }
+
+    for (i = 0; i < 12; i++)
+        Sprite_Remove(&emitter->particles[i].sprite);
 }
 
 s32 SabataFrost_Initialize(struct SabataFrost *emitter)

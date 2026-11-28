@@ -597,3 +597,6 @@ src/effects/particles/projectile_motes.c	EffectPool_CreateManager	natural	natura
 src/effects/particles/sabata_frost.c	SceneNpc_SetSpecialModeFromScript	minor	minor	0	u8 mode local sets the constant load order
 src/effects/particles/sabata_frost.c	SabataFrost_SpawnParticle	contrived	contrived	40	origin-relative third draw; mask local, owner alias and sample temp keep register allocation
 src/effects/particles/sabata_frost.c	SabataFrost_UpdateParticle	minor	natural	2	-
+src/effects/particles/sabata_frost.c	SabataFrost_Step	natural	natural	0	-
+src/effects/particles/sabata_frost.c	SabataFrost_Update	natural	natural	0	-
+src/effects/particles/sabata_frost.c	SabataFrost_Destroy	minor	natural	1	-
