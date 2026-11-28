@@ -826,3 +826,4 @@ src/monsters/octopus.c	Octopus_UpdateInteraction	natural	natural	0	-
 src/monsters/octopus.c	Octopus_Create	minor	minor	0	field pointer locals (register allocation)
 src/monsters/mummy/mummy_entry.c	Mummy_TryStimulusRoute	TBD	TBD	10	TBD
 src/monsters/mummy/mummy_entry.c	Mummy_UpdateDelayedPursuit	TBD	TBD	10	TBD
+src/monsters/mummy/mummy_entry.c	Mummy_ResumeDelayedRoute	TBD	TBD	10	TBD
