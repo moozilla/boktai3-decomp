@@ -153,13 +153,11 @@ s32 Vanargand_Init(struct VanargandPairAttack *p, void *arg)
             p->partThresholds[i] = 200;
     }
     if (Script_SeekToKeyword('V')) {
-        u16 *out = p->thresholds;
-        for (i = 2; i >= 0; i--)
-            *out++ = ReadScriptHalfword();
+        for (i = 0; i < 3; i++)
+            p->thresholds[i] = ReadScriptHalfword();
     } else {
-        s32 value = 200;
-        for (i = 2; i >= 0; i--)
-            p->thresholds[i] = value;
+        for (i = 0; i < 3; i++)
+            p->thresholds[i] = 200;
     }
     if (Script_SeekToKeyword('W')) {
         Script_GetValue();
@@ -187,13 +185,11 @@ s32 Vanargand_Init(struct VanargandPairAttack *p, void *arg)
     p->attachment = Script_GetKeywordValue('E', 0);
     mode = Script_GetKeywordValue('D', 0);
     if (Script_SeekToKeyword('e')) {
-        u32 *out = p->stageQueued;
-        for (i = 2; i >= 0; i--)
-            *out++ = Script_GetValue();
+        for (i = 0; i < 3; i++)
+            p->stageQueued[i] = Script_GetValue();
     } else {
-        s32 value = 0;
-        for (i = 2; i >= 0; i--)
-            p->stageQueued[i] = value;
+        for (i = 0; i < 3; i++)
+            p->stageQueued[i] = 0;
     }
     if (Script_SeekToKeyword('c')) {
         s32 a = Script_GetValue();
