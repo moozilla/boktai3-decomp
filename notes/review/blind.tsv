@@ -10959,6 +10959,13 @@ src/ui/title/sound_test.c	SoundTest_ShowCategory	natural			a3ccf1acc5ea	98f22bff
 src/ui/title/sound_test.c	SoundTest_StopSelection	natural			b206326f0969	98f22bff27
 src/ui/title/sound_test.c	SoundTest_Update	natural			767b722190c6	98f22bff27
 src/ui/title/sound_test.c	SoundTest_UpdatePlaybackIndicators	minor	control-flow	`switch (i) { case 0: table = gUnk_086136F0; index = p->lastFirstIndex; ... default: return; }` inside a for loop over i instead of indexing parallel tables.	ff62f55e9d86	98f22bff27
+src/ui/title/tutorial_otenko.c	TimeDisplay_GetCurrentMonth	natural			0689445f302d	98f22bff27
+src/ui/title/tutorial_otenko.c	TimeDisplay_GetLightPhaseGroup	natural			b77ac56fc0b1	98f22bff27
+src/ui/title/tutorial_otenko.c	TimeDisplay_HideAnimatedObjects	natural			19dde94c49bd	98f22bff27
+src/ui/title/tutorial_otenko.c	TimeDisplay_InitAnimatedObjects	natural			aa4599afc42f	98f22bff27
+src/ui/title/tutorial_otenko.c	TimeDisplay_InitBackgrounds	natural			528cd1f7e7db	98f22bff27
+src/ui/title/tutorial_otenko.c	TimeDisplay_RemoveAnimatedObjects	natural			6c61045e377f	98f22bff27
+src/ui/title/tutorial_otenko.c	TimeDisplay_SetSelectionKeyframe	natural			0c3caae619ca	98f22bff27
 src/ui/title/tutorial_otenko.c	TutorialOtenkoPalette_BeginFade	natural			31a00c693607	98f22bff27
 src/ui/title/tutorial_otenko.c	TutorialOtenkoPalette_BeginReverseFade	natural			47b7872c2f01	98f22bff27
 src/ui/title/tutorial_otenko.c	TutorialOtenkoPalette_UpdateFade	minor	decl-order	`c.r = Div(...) + a.r; c.g = a.g + Div(...); c.b = Div(...) + a.b;` flips operand order for one channel and uses a local bitfield struct of s32:8 members.	7f7d8bb534c7	98f22bff27
@@ -10986,10 +10993,18 @@ src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginRadialBurst	contrived	parked-
 src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginReverseFadeAnimation	minor	cast-noise	`g->completionHandle = (void *)Script_GetKeywordValue(0x70, 0);` casts an int into a pointer with a cast controller global.	08cdfaa94084	98f22bff27
 src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginScriptedAnimationPhaseNine	minor	cast-noise	`(struct ActorAnimController *)gScriptedActorController` is cast and SetState hides an `u8 one = 1` local.	0a5940031d63	98f22bff27
 src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginScriptedCurve	minor	cast-noise	`g->handle = (void *)Script_GetKeywordValue(0x70, 0);` and `g->targetY = 0; g->targetX = 0;` in the else branch with a cast controller global.	19617add59a0	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_CheckResourceLifetime	natural			0092573dfc06	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_ConfigureFromScript	minor	magic-numbers,pointer-temp	Keywords are bare numbers (`Script_SeekToKeyword(0x70)`, `0x63`, `0x73`) and `obj = &g->obj` is used alongside `g->obj.priority`.	10b75218986b	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_ConfigureInteractionChildFromScript	contrived	pointer-temp,cast-noise,control-flow,decl-order,parked-constant,flag-accessor	It keeps parallel cursors `regions`, `world`, `orientation`, `control`, `handler`, `slot` advanced by hand, uses `SCRIPT_CHILD_BASE`/`SET_CHILD_SCRIPT` macros with `do { } while (0)`, an `interactionMode = 1` local, and a no-op `do { remaining--; } while (remaining != 0);`.	9e6846cd75b9	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_DestroyController	natural			0487bc36e26f	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_DispatchAnimationPhase	natural			ad03a9b85b17	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_EnsureController	natural			3470213af9e5	98f22bff27
 src/ui/title/tutorial_otenko.c	TutorialOtenko_GetFacingDirection	minor	cast-noise	`(struct ActorAnimController *)gScriptedActorController` is cast and the lookup boilerplate is copy-pasted.	0d78113ee00f	98f22bff27
 src/ui/title/tutorial_otenko.c	TutorialOtenko_HideAndResetChildren	contrived	cast-noise,pointer-temp,parked-constant	`(struct ActorChildCallbackView *)&p->children[i].fn;` with `void (*fn)(void *, void *) = (void (*)(void *, void *))TutorialOtenko_OnInteractionChildUpdate; u8 one = 1; child->fn = fn;`.	06b3a0e12fad	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_HideAuxiliarySprites	minor	pointer-temp,naming	`struct TextEntryWidget *left = &p->widgets[4], *right;` are one-use pointer temps and the name says Hide while it clears the hide flag (`flags &= ~1`).	f9a0e2d62eaa	98f22bff27
 src/ui/title/tutorial_otenko.c	TutorialOtenko_InitInteractionSoundDelay	natural			e0ba0240daaf	98f22bff27
 src/ui/title/tutorial_otenko.c	TutorialOtenko_InitPaletteEffectPose	natural			1c9a558d6e66	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_InitializeController	contrived	parked-constant,pointer-temp,decl-order	It parks `mask = 0xffff` for `*dst = *src & mask`, writes `dst[16] = *src` in a copy loop, and uses a bare block `const u16 **saved = &p->savedPalette; *saved = data->palette;` plus `ActorInit_*` inline wrappers.	8203bfd01415	98f22bff27
 src/ui/title/tutorial_otenko.c	TutorialOtenko_MoveAlongCurveToRest	contrived	decl-order,cast-noise	`{ s32 delta = p->targetX - p->startX; ... } { s32 delta ...; s32 y = (u16)p->startY + ...; s32 bend = p->bend; }` uses bare blocks and a `(u16)` cast to order evaluation.	0a9b8f829719	98f22bff27
 src/ui/title/tutorial_otenko.c	TutorialOtenko_MoveAlongScriptedCurve	contrived	decl-order,value-reuse	`s32 product = bend * 30; product *= sine; sine = product >= 0 ? product >> 12 : -((-product) >> 12);` reuses `sine` and `product` inside a bare block.	51b551f195d0	98f22bff27
 src/ui/title/tutorial_otenko.c	TutorialOtenko_MoveTowardTarget	contrived	decl-order,parked-constant,odd-helper	`{ s32 facing = SetApproachDirection(...); facing -= 4; facing &= 7; }` and `s8 row; u32 flip = 0; row = (u8)(8 - row);` plus a FinishApproach helper with `u8 set = 1; p->flags = set | p->flags`.	fdbf6a53e33f	98f22bff27
@@ -11000,6 +11015,7 @@ src/ui/title/tutorial_otenko.c	TutorialOtenko_OnInteractionChildDelay	minor	poin
 src/ui/title/tutorial_otenko.c	TutorialOtenko_OnInteractionChildRelease	contrived	pointer-temp,parked-constant	`struct ActorAnimController *p = input;` plus `void (*fn)(void *, void *) = TutorialOtenko_OnInteractionChildUpdate; c->fn = fn;` and `{ u8 one = 1; c->control |= one; }`.	29aa0695de8d	98f22bff27
 src/ui/title/tutorial_otenko.c	TutorialOtenko_OnInteractionChildUpdate	minor	pointer-temp	`struct ActorAnimController *p = input;` aliases the parameter to a second pointer for no purpose.	08f4cb51bdf2	98f22bff27
 src/ui/title/tutorial_otenko.c	TutorialOtenko_ProjectAndClampToScreen	minor	cast-noise	`screen(&pos, (struct Vec *)&p->obj.position.x);` casts a member address to a local Vec view.	7b86c39050e1	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_RequestControllerRemoval	natural			45721fac92af	98f22bff27
 src/ui/title/tutorial_otenko.c	TutorialOtenko_RestoreSavedAnimationPlayback	natural			49490fe1c822	98f22bff27
 src/ui/title/tutorial_otenko.c	TutorialOtenko_SelectNearestInteraction	contrived	cast-noise,pointer-temp,parked-constant	`s32 offset = p->group * 0xdc; u8 *base = (u8 *)p + 0xf0; if (q->distance < *(s32 *)(base + offset))` reads the field through raw offsets and `s8 a, b, c` locals.	9520753a37ad	98f22bff27
 src/ui/title/tutorial_otenko.c	TutorialOtenko_SetAnimationPhase	minor	cast-noise,magic-numbers	`(struct ActorAnimController *)gScriptedActorController` cast, `phase == 12` / `phase == 14` bare numbers, and `(u16)phase`.	0a1425e7105c	98f22bff27
@@ -11011,13 +11027,20 @@ src/ui/title/tutorial_otenko.c	TutorialOtenko_TryInteraction	contrived	parked-co
 src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateAppearanceAnimation	minor	parked-constant	`{ u8 one = 1; p->flags |= one; }` and `void *h = p->handle;` temps, with three separate `p->obj.flags &= ~...` lines.	c3c7256c0a28	98f22bff27
 src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateBlinkBurstDisappearance	contrived	cast-noise,parked-constant,pointer-temp	`--(*(u16 *)&p->blinkInterval)`, `s32 duration = 10;` threaded through eight unrolled SpawnRadial calls, and the child loop with `(struct ActorChildCallbackView *)` and `void (*fn)(void *, void *)` temps.	9c2d96ccc4bf	98f22bff27
 src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateCompactEntryAnimation	minor	magic-numbers	`p->targetX = 25; p->targetY = 102;` and `p->obj.flags |= 48;` use bare numbers, with a `void *handle` temp.	e33383ab3208	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateController	natural			2c7d31a3b571	98f22bff27
 src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateFadeAnimation	natural			b7607524ee4b	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateFinishingAnimation	contrived	parked-constant,cast-noise	The loop reads children through a cast view `(struct ActorChildCallbackView *)&p->children[i].fn` and does `u8 one = 1; child->flags |= one;` after casting the function pointer.	70b90ca42f0f	98f22bff27
 src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateIdlePhaseRestoration	minor	cast-noise	`if (*(s32 *)gPadState)` reads the pad array through a cast.	2f143370a2da	98f22bff27
 src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateIdleWait	minor	cast-noise,parked-constant	`if (*(s32 *)gPadState)` casts the pad array and `{ u8 one = 1; p->flags |= one; }` parks the flag value.	ca953f34dec2	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateInactiveAnimation	natural			db80f1cd347a	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateInteractionMode	natural			795318552680	98f22bff27
 src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateInteractionSoundDelay	natural			a13ff8b1c503	98f22bff27
 src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateLargeRestAnimation	minor	parked-constant	`{ u8 one = 1; p->flags |= one; }` and a `void *handle` temp, with `paletteVariant = 127; palette = 127`.	acf73db6c4ad	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateMotionPhase	natural			3b76e1aec10a	98f22bff27
 src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateNotifyingAnimation	minor	control-flow	`if (p->done) { ... if (p->done) p->anim.index = 1; }` repeats the same test inside itself.	e858a918d29c	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdatePairedSpriteAnimation	natural			0288c0dbc97e	98f22bff27
 src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateProjectedEntryAnimation	minor	parked-constant	`{ u8 one = 1; p->flags |= one; }` after SetPhase, plus bare coordinates 25/102.	b2d8af092463	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRegionChildren	contrived	pointer-temp,control-flow	Inside the loop it declares `struct ActorRegionChild *children = p->children; s32 visible = 0; if (visible < p->children[i].regionCount)` and mixes `children[i]` with `p->children[i]`, plus a one-use `ActorChild_IsCurrentRegion` helper.	69675a991620	98f22bff27
 src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateReverseFadeAnimation	natural			4a071e231a47	98f22bff27
 src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation	minor	pointer-temp,odd-helper	`o = &p->obj; a = &p->anim; done = DisplaySequence_StepSprite(o, a); p->done = done;` goes through three locals and `take(p)`/`rotate(p)` wrappers.	96bad999a800	98f22bff27
 src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation2	minor	odd-helper	`take(p); ... rotate(p);` call wrapper inlines whose names hide a flag test and a one-line forward to ApplyBob.	7383f9b4b72a	98f22bff27
@@ -11028,9 +11051,148 @@ src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation6	minor	cas
 src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation7	minor	odd-helper	`take(p); ... rotate(p);` call wrapper inlines whose names hide a flag test and a one-line forward to ApplyBob.	497edcb95d59	98f22bff27
 src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation8	minor	odd-helper	`take(p); ... rotate(p);` call wrapper inlines whose names hide a flag test and a one-line forward to ApplyBob.	8aefd41c6610	98f22bff27
 src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation9	minor	odd-helper	`take(p); ... rotate(p);` call wrapper inlines whose names hide a flag test and a one-line forward to ApplyBob.	0afd03aa9e3d	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingGrowth	minor	naming	Scale is stored through `p->obj.palette` and `p->obj.paletteVariant` with `(s8)` casts, so the field names do not say what the game does (unsure, chose harsher).	100513bb13c8	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingShrink	minor	naming	Scale is stored through `p->obj.palette` and `p->obj.paletteVariant` with `(s8)` casts, so the field names do not say what the game does (unsure, chose harsher).	c0c8632b92aa	98f22bff27
 src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateScaleGrowth	minor	naming	`(s8)p->obj.palette` and `p->obj.paletteVariant = scaleY` store scale in fields named palette.	a387f9ce230f	98f22bff27
 src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateShadowedRestAnimation	minor	parked-constant	`{ u8 one = 1; p->flags |= one; }` and a `void *handle` temp, with three separate flag-clear lines.	515e2fcc7f12	98f22bff27
 src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateSilentProjectedEntryAnimation	minor	parked-constant	`{ u8 one = 1; p->flags |= one; }` after SetPhase, plus bare coordinates 25/102.	55af48ec7327	98f22bff27
+src/ui/title/tutorial_otenko.c	sub_081E99EC	natural			69811b6404a1	98f22bff27
+src/ui/town/ScriptPanel_IsCallbackActive.c	ScriptPanel_IsCallbackActive	natural			f4fb2c89e0ee	98f22bff27
+src/ui/town/dark_loan.c	DarkLoan_BeginAdjustment	natural			efedec08570f	98f22bff27
+src/ui/town/dark_loan.c	DarkLoan_BeginAlternateOpening	natural			c6daba662ca0	98f22bff27
+src/ui/town/dark_loan.c	DarkLoan_BeginClosing	natural			90ed79f9cf18	98f22bff27
+src/ui/town/dark_loan.c	DarkLoan_BeginOpening	natural			52e534036cd4	98f22bff27
+src/ui/town/dark_loan.c	DarkLoan_BuildDisplay	contrived	value-reuse,parked-constant	It sets `playback.priority = 0;` then `priority = playback.priority;` and passes `priority, priority` as arguments while `playback` is otherwise unused.	0a0ea9d2f609	98f22bff27
+src/ui/town/dark_loan.c	DarkLoan_CloseAfterDelay	natural			4f081ec1ff13	98f22bff27
+src/ui/town/dark_loan.c	DarkLoan_ConfirmPreview	natural			586ef1df7222	98f22bff27
+src/ui/town/dark_loan.c	DarkLoan_Create	natural			59f0b5cd9de0	98f22bff27
+src/ui/town/dark_loan.c	DarkLoan_CreateHiddenDisplay	contrived	control-flow,pointer-temp	It wraps `rateField = &panel->rate; *rateField = rate; if (rate < 2 || rate > 9) *rateField = ...` in `do { } while (0);` with a one-field pointer temp.	933c3a617180	98f22bff27
+src/ui/town/dark_loan.c	DarkLoan_DrawPreview	minor	cast-noise	It reads `*(s16 *)gGameState->unk2E` and `(s16)gGameState->unk2c` with casts that the right field types would remove.	0a9d9d506dee	98f22bff27
+src/ui/town/dark_loan.c	DarkLoan_EnableAlternateRenderMode	contrived	parked-constant,pointer-temp,cast-noise	It parks `u32 bit = 0x80;` and walks `current = (void *)((u8 *)current + sizeof(struct AnimSprite))` over the panel instead of indexing widgets, then writes `panel->sprite.flags |= 0x80` literally.	3ff9b703f8f1	98f22bff27
+src/ui/town/dark_loan.c	DarkLoan_FinishOpening	natural			fd57fe521e41	98f22bff27
+src/ui/town/dark_loan.c	DarkLoan_GetDefaultRate	natural			fa409be067d5	98f22bff27
+src/ui/town/dark_loan.c	DarkLoan_GetSelectionGroup	natural			00fd6a3bb38c	98f22bff27
+src/ui/town/dark_loan.c	DarkLoan_HideDisplay	natural			71bd6b2dad06	98f22bff27
+src/ui/town/dark_loan.c	DarkLoan_HideSprites	natural			ec5fb377fa52	98f22bff27
+src/ui/town/dark_loan.c	DarkLoan_InitializeFromScript	natural			7e8b0312707c	98f22bff27
+src/ui/town/dark_loan.c	DarkLoan_InitializeProcedure	natural			25bd832185b6	98f22bff27
+src/ui/town/dark_loan.c	DarkLoan_OnDestroy	natural			66e02b023b04	98f22bff27
+src/ui/town/dark_loan.c	DarkLoan_OnUpdate	natural			32cebfa46dc8	98f22bff27
+src/ui/town/dark_loan.c	DarkLoan_OpenDisplay	natural			fd64e72ee4f2	98f22bff27
+src/ui/town/dark_loan.c	DarkLoan_RelocateMapHeaderCopy	contrived		It copies `struct DarkLoanMapHeader h = *src;` and adjusts `h.offsets[0] += (u32)src;` but never uses or stores the local copy.	1031884cfb16	98f22bff27
+src/ui/town/dark_loan.c	DarkLoan_ResetBackground	natural			0b2aa8313865	98f22bff27
+src/ui/town/dark_loan.c	DarkLoan_SetState	natural			7c2bb115d01b	98f22bff27
+src/ui/town/dark_loan.c	DarkLoan_ShowCompletionMessage	minor	cast-noise	It tests `*(s16 *)&gGameState->unk524[0x10]` repeatedly through a raw offset cast.	44debb4e4889	98f22bff27
+src/ui/town/dark_loan.c	DarkLoan_ShowPrompt	natural			dcf80f52c6aa	98f22bff27
+src/ui/town/dark_loan.c	DarkLoan_StartDisplayScript	natural			a20af0b41816	98f22bff27
+src/ui/town/dark_loan.c	DarkLoan_UpdateAdjustment	minor	cast-noise	It does `*(u32 *)&gGameState->menuRewardBalance += panel->adjustment * panel->rate;` and `limit = (u16 *)gGameState->unk2E`, casts a typed field would not need.	d65018e98bb6	98f22bff27
+src/ui/town/dark_loan.c	DarkLoan_UpdateAdjustmentDigits	natural			c0baaefdccae	98f22bff27
+src/ui/town/dark_loan.c	DarkLoan_UpdateBalanceDigits	natural			f06f983a289b	98f22bff27
+src/ui/town/dark_loan.c	DarkLoan_UpdateClosing	natural			6149d71a92d1	98f22bff27
+src/ui/town/dark_loan.c	DarkLoan_UpdateConfirmation	natural			f6d621bb33e0	98f22bff27
+src/ui/town/dark_loan.c	DarkLoan_UpdateHidden	natural			b69834ff710c	98f22bff27
+src/ui/town/dark_loan.c	DarkLoan_UpdateOpeningAnimation	natural			1aed9328ab99	98f22bff27
+src/ui/town/dark_loan.c	DarkLoan_WaitAfterConfirm	minor	cast-noise	It tests `*(s16 *)&gGameState->unk524[0x10] == 0` through a raw offset cast.	2b14baa0ddb9	98f22bff27
+src/ui/town/dark_loan.c	DarkLoan_WaitBeforeConfirmation	natural			3c9b11287cbc	98f22bff27
+src/ui/town/dark_loan.c	DarkLoan_WaitBeforeFade	natural			04b4d787b3f3	98f22bff27
+src/ui/town/shop/SceneInputPanel_AdjustSlidingY.c	SceneInputPanel_AdjustSlidingY	natural			a72004c3e770	98f22bff27
+src/ui/town/shop/SceneInputPanel_GetEquippedValues.c	SceneInputPanel_GetEquippedValues	contrived	cast-noise,decl-order	It casts `struct SceneInputEquipmentView *equipment = (void *)gGameState;`, indexes with `*(index + equipment->primary)`, and reloads the same pointer as `reloaded = (void *)gGameState` near the end.	8ee36f8c0c95	98f22bff27
+src/ui/town/shop/SceneInputPanel_HighlightCompare.c	SceneInputPanel_HighlightCompare	natural			f88ff09c815e	98f22bff27
+src/ui/town/shop/SceneInputPanel_HighlightMode.c	SceneInputPanel_HighlightMode	natural			45c86ab90f7a	98f22bff27
+src/ui/town/shop/SceneInputPanel_HighlightPrompt.c	SceneInputPanel_HighlightPrompt	natural			3e926d190574	98f22bff27
+src/ui/town/shop/SceneInputPanel_InitBackground.c	SceneInputPanel_InitBackground	natural			02412e5af952	98f22bff27
+src/ui/town/shop/SceneInputPanel_InitHighlight.c	SceneInputPanel_InitHighlight	natural			07e98c49498a	98f22bff27
+src/ui/town/shop/SceneInputPanel_InitWidgets.c	SceneInputPanel_InitWidgets	contrived	value-reuse,parked-constant,pointer-temp	It aliases `struct SceneInputPanel *panel = owner;` and does `playback.priority = 0; ... priority = playback.priority;` then passes `priority, priority` while `playback.mode` is set and never used.	33e1f6ef25d0	98f22bff27
+src/ui/town/shop/SceneInputPanel_PositionModeCursor.c	SceneInputPanel_PositionModeCursor	minor	pointer-temp	It aliases `struct SceneInputPanel *base = panel;` yet the default case uses `panel->modeCursor`, and the cases repeat `position.x = 216` with the same Show call.	08100a801ba3	98f22bff27
+src/ui/town/shop/SceneInputPanel_RequestAction.c	SceneInputPanel_RequestAction	minor	union-or-alias	It takes a one-off `struct SceneInputPanelActionView` with `u8 unknown0[0x1AEE]` padding just to reach two fields of the panel.	55b2fef43036	98f22bff27
+src/ui/town/shop/SceneInputPanel_ResetHighlights.c	SceneInputPanel_ResetHighlights	natural			4955050da1e9	98f22bff27
+src/ui/town/shop/SceneInputPanel_SetMeterGlyph.c	SceneInputPanel_SetMeterGlyph	natural			826df263ae23	98f22bff27
+src/ui/town/shop/SceneInputPanel_ShowAttributeComparison.c	SceneInputPanel_ShowAttributeComparison	minor	control-flow	The same `comparison = 1; if (current >= target) {...}` block and digit loop is pasted three times with `current0..2`/`target0..2` locals instead of a loop.	43aaf56dab4e	98f22bff27
+src/ui/town/shop/SceneInputPanel_ShowDescription.c	SceneInputPanel_ShowDescription	minor	cast-noise	It takes `void *owner` and casts `(void *)panel->unknown1A88` for `MessageWindow_SetMessageTable`.	d73dff62bfbb	98f22bff27
+src/ui/town/shop/SceneInputPanel_ShowItemComparison.c	SceneInputPanel_ShowItemComparison	contrived	parked-constant,control-flow	It writes `offset = 0;` then `digits[i] + offset` in the secondary loop, and both branches of `if (candidate)` repeat the same `comparison = 0; if (value > primaryValue) ...` block.	77596a248359	98f22bff27
+src/ui/town/shop/SceneInputPanel_SplitThreeDigits.c	SceneInputPanel_SplitThreeDigits	natural			5b45bd4139a6	98f22bff27
+src/ui/town/shop/SceneInputPanel_TickHighlight.c	SceneInputPanel_TickHighlight	natural			573636c31c29	98f22bff27
+src/ui/town/shop/SceneItemValue_CalculateConsumable.c	SceneItemValue_CalculateConsumable	natural			a66d2a4371a9	98f22bff27
+src/ui/town/shop/SceneItemValue_CalculateEquipment.c	SceneItemValue_CalculateEquipment	minor	control-flow	It has an empty branch `else if (equipment->condition <= 500) { DEBUG_PRINT(); }` that exists only to skip the percent assignment.	a81d0afbfd65	98f22bff27
+src/ui/town/shop/SceneItemValue_CalculateItem.c	SceneItemValue_CalculateItem	natural			5a410d0b92e4	98f22bff27
+src/ui/town/shop/SceneItemValue_GetConsumableBaseValue.c	SceneItemValue_GetConsumableBaseValue	natural			6c38ee3b744a	98f22bff27
+src/ui/town/shop/SceneItemValue_GetItemBaseValue.c	SceneItemValue_GetItemBaseValue	natural			0d99c577551b	98f22bff27
+src/ui/town/shop/Shop_BeginActionSelection.c	Shop_BeginActionSelection	minor	magic-numbers,cast-noise	It sets `panel->interactionFlags = 100;` as a bare number and casts the callback `(ShopCallback)Shop_TickActionSelection`.	7786a9a6f3d5	98f22bff27
+src/ui/town/shop/Shop_BeginAlternateConsumableSelection.c	Shop_BeginAlternateConsumableSelection	minor	magic-numbers	It uses bare masks `panel->interactionFlags |= 0x80;` and `SceneInput_SetGridFlags(&panel->grid, 0x1E)`.	7a1ded1164e7	98f22bff27
+src/ui/town/shop/Shop_BeginAlternateItemSelection.c	Shop_BeginAlternateItemSelection	minor	magic-numbers	It uses bare masks `panel->interactionFlags |= 0x80;` and `SceneInput_SetGridFlags(&panel->grid, 0x1E)`.	1b45f42a89d5	98f22bff27
+src/ui/town/shop/Shop_BeginAlternateSelection.c	Shop_BeginAlternateSelection	minor	magic-numbers	It writes `panel->interactionFlags |= 144;` in decimal next to `|= 1` and `0x1C` in hex.	dcc0770b8695	98f22bff27
+src/ui/town/shop/Shop_BeginBrowse.c	Shop_BeginBrowse	minor	magic-numbers,cast-noise	It assigns `interactionFlags = 0x40;` then `0x41` and casts `(ShopCallback)Shop_TickModeMenu`.	af518166abe3	98f22bff27
+src/ui/town/shop/Shop_BeginCatalogTransition.c	Shop_BeginCatalogTransition	minor	cast-noise	It calls `Shop_BeginEquipmentCatalogMove((void *)panel)` and the other two with `(void *)panel` casts, plus a `(ShopCallback)` cast.	6b1cc34292f9	98f22bff27
+src/ui/town/shop/Shop_BeginConsumableCatalogMove.c	Shop_BeginConsumableCatalogMove	minor	cast-noise,magic-numbers	It reaches the transition through `&((struct ShopTransitionView *)panel)->pair` and zeroes `starts[1].x/y/z` and `targets[1].x/y/z` one by one with bare `0x373`/`0x121` values.	e2311524c216	98f22bff27
+src/ui/town/shop/Shop_BeginConsumableRemoveMove.c	Shop_BeginConsumableRemoveMove	contrived	cast-noise,union-or-alias	It views one panel through two casts, `((struct ShopActionFlagsView *)panel)->widgets[panel->savedSelection + 5].flags |= 1` and `&((struct ShopTransitionView *)panel)->pair`, and reads `*(panel->savedSelection + gGameState->table160)`.	a2025240e2f8	98f22bff27
+src/ui/town/shop/Shop_BeginConsumableSelection.c	Shop_BeginConsumableSelection	minor	magic-numbers	It passes a bare mask `SceneInput_SetGridFlags(&panel->grid, 0x1E)`.	a6468d7c42c0	98f22bff27
+src/ui/town/shop/Shop_BeginConsumableSpecialMove.c	Shop_BeginConsumableSpecialMove	contrived	cast-noise,union-or-alias	It views one panel through two casts, `((struct ShopActionFlagsView *)panel)->widgets[...]` and `((struct ShopTransitionView *)panel)->pair`, and reads `*(panel->savedSelection + gGameState->table160)`.	d8aefdf1ac59	98f22bff27
+src/ui/town/shop/Shop_BeginConsumableSwapPair.c	Shop_BeginConsumableSwapPair	contrived	cast-noise,union-or-alias	It uses `((struct ShopActionFlagsView *)panel)->widgets[slot + 5]` and `((struct ShopActionFlagsView *)panel)->widgets[assigned + 41]` plus `&((struct ShopTransitionView *)panel)->pair`, and `*(slot + gGameState->table160)`.	3f770fb1d632	98f22bff27
+src/ui/town/shop/Shop_BeginEquipmentCatalogMove.c	Shop_BeginEquipmentCatalogMove	minor	cast-noise,magic-numbers	It reaches the transition through `&((struct ShopTransitionView *)panel)->pair` and zeroes the second start and target field by field with bare `0x189`/`0x373`.	eaf82c232757	98f22bff27
+src/ui/town/shop/Shop_BeginEquipmentRemoveMove.c	Shop_BeginEquipmentRemoveMove	contrived	cast-noise,union-or-alias	It views one panel through two casts, `((struct ShopActionFlagsView *)panel)->widgets[panel->savedSelection + 5].flags |= 1` and `&((struct ShopTransitionView *)panel)->pair`.	685fcd354b68	98f22bff27
+src/ui/town/shop/Shop_BeginEquipmentSpecialMove.c	Shop_BeginEquipmentSpecialMove	contrived	cast-noise,union-or-alias	It views one panel through two casts, `((struct ShopActionFlagsView *)panel)->widgets[panel->savedSelection + 5].flags |= 1` and `&((struct ShopTransitionView *)panel)->pair`.	c2f8e57ab3c3	98f22bff27
+src/ui/town/shop/Shop_BeginEquipmentSwapPair.c	Shop_BeginEquipmentSwapPair	contrived	cast-noise,union-or-alias	It uses `((struct ShopActionFlagsView *)panel)->widgets[slot + 5]` and `widgets[equipped + 41]` plus `&((struct ShopTransitionView *)panel)->pair`, with `0xF0`/`0xFF` bare values.	4247e2e43dca	98f22bff27
+src/ui/town/shop/Shop_BeginExitConfirmation.c	Shop_BeginExitConfirmation	minor	control-flow,cast-noise	The switch repeats `SceneInputPanel_ShowDescription(panel, 3, panel->itemText, -1)` in cases 1 and 2 and casts `(ShopCallback)Shop_TickResetConfirmation`.	6d607a1b6241	98f22bff27
+src/ui/town/shop/Shop_BeginItemCatalogMove.c	Shop_BeginItemCatalogMove	minor	cast-noise,magic-numbers	It reaches the transition through `&((struct ShopTransitionView *)panel)->pair` and zeroes the second start and target field by field with bare `0x151`/`0x373`.	4c9700db4f48	98f22bff27
+src/ui/town/shop/Shop_BeginItemRemoveMove.c	Shop_BeginItemRemoveMove	contrived	cast-noise,union-or-alias	It views one panel through two casts, `((struct ShopActionFlagsView *)panel)->widgets[panel->savedSelection + 5].flags |= 1` and `&((struct ShopTransitionView *)panel)->pair`.	4edc3e35572b	98f22bff27
+src/ui/town/shop/Shop_BeginItemSelection.c	Shop_BeginItemSelection	minor	magic-numbers	It passes a bare mask `SceneInput_SetGridFlags(&panel->grid, 0x1E)`.	1b0aa1ecf362	98f22bff27
+src/ui/town/shop/Shop_BeginItemSpecialMove.c	Shop_BeginItemSpecialMove	contrived	cast-noise,union-or-alias	It views one panel through two casts, `((struct ShopActionFlagsView *)panel)->widgets[panel->savedSelection + 5].flags |= 1` and `&((struct ShopTransitionView *)panel)->pair`.	886fc4d41623	98f22bff27
+src/ui/town/shop/Shop_BeginItemSwapPair.c	Shop_BeginItemSwapPair	contrived	cast-noise,union-or-alias	It uses `((struct ShopActionFlagsView *)panel)->widgets[slot + 5].flags |= 1` and `&((struct ShopTransitionView *)panel)->pair` as two separate struct views of the same panel.	afa9bd98c851	98f22bff27
+src/ui/town/shop/Shop_BeginMoveSelection.c	Shop_BeginMoveSelection	minor	magic-numbers	It ORs bare masks `interactionFlags |= 16;` and `|= 1` and passes `0x1C` to `SceneInput_SetGridFlags`.	c5899a615068	98f22bff27
+src/ui/town/shop/Shop_BeginPurchaseConfirmation.c	Shop_BeginPurchaseConfirmation	contrived	pointer-temp,cast-noise	Cases 1 and 2 each declare a one-use `const void *message = panel->itemText;` and index `((struct ShopCatalogView *)panel)->entries[...]` through a cast (unsure, chose harsher).	e0a4eecf0b3b	98f22bff27
+src/ui/town/shop/Shop_BeginRemovalConfirmation.c	Shop_BeginRemovalConfirmation	minor	control-flow,cast-noise	The switch repeats `SceneInputPanel_ShowDescription(panel, 2, panel->itemText, -1)` in cases 1 and 2 and casts `(ShopCallback)Shop_TickDiscardConfirmation`.	9cdd17e8ae48	98f22bff27
+src/ui/town/shop/Shop_BeginRemovalTransition.c	Shop_BeginRemovalTransition	minor	cast-noise	It calls `Shop_BeginEquipmentRemoveMove((void *)panel)` and the other two with `(void *)panel` casts, plus a `(ShopCallback)` cast.	14970091831d	98f22bff27
+src/ui/town/shop/Shop_BeginReposition.c	Shop_BeginReposition	minor	pointer-temp,magic-numbers	It declares `struct SceneInputGridView *grid = &panel->grid;` for two calls and sets `interactionFlags = 0x2C;` as a bare number.	ebd7bb60018e	98f22bff27
+src/ui/town/shop/Shop_BeginSaleConfirmation.c	Shop_BeginSaleConfirmation	minor	pointer-temp	Cases 1 and 2 declare one-use `const void *message = panel->itemText;` locals before passing them to `SceneInputPanel_ShowDescription`.	2e693cd40ecf	98f22bff27
+src/ui/town/shop/Shop_BeginSpecialTransition.c	Shop_BeginSpecialTransition	minor	cast-noise	It calls `Shop_BeginEquipmentSpecialMove((void *)panel)` and the other two with `(void *)panel` casts, plus a `(ShopCallback)` cast.	815d222cddd3	98f22bff27
+src/ui/town/shop/Shop_BeginSwapTransition.c	Shop_BeginSwapTransition	minor	cast-noise	It calls `Shop_BeginEquipmentSwapPair((void *)panel)` and the other two with `(void *)panel` casts, plus a `(ShopCallback)` cast.	f01c7c5e730b	98f22bff27
+src/ui/town/shop/Shop_BeginThirdSelection.c	Shop_BeginThirdSelection	minor	magic-numbers	It uses bare masks `panel->interactionFlags |= 0x80;` and `SceneInput_SetGridFlags(&panel->grid, 0x1E)`.	6c061e3e13df	98f22bff27
+src/ui/town/shop/Shop_BuildConsumableCatalog.c	Shop_BuildConsumableCatalog	minor	pointer-temp,magic-numbers	It copies via a one-use `s32 kind = gUnk_0824DF7C[...]; p->catalog[...] = kind;` and seeks keyword `0x61` as a bare number.	529afd74ab08	98f22bff27
+src/ui/town/shop/Shop_BuildUnlockedEquipmentCatalog.c	Shop_BuildUnlockedEquipmentCatalog	contrived	cast-noise,decl-order	It stores `((u8 *)p->catalog)[page * 8 + i] = -1;` through a byte cast and then conditionally rewrites `p->catalog[page * 8 + i] = kind;`.	1be5b9da2e13	98f22bff27
+src/ui/town/shop/Shop_BuildUnlockedItemCatalog.c	Shop_BuildUnlockedItemCatalog	contrived	cast-noise,decl-order	It stores `((u8 *)p->catalog)[page * 8 + i] = -1;` through a byte cast and then conditionally rewrites `p->catalog[page * 8 + i] = kind;`.	e313e07467f9	98f22bff27
+src/ui/town/shop/Shop_ClassifyConsumableAction.c	Shop_ClassifyConsumableAction	minor	cast-noise	It reads `((struct ShopCatalogView *)panel)->entries[pageIndex + panel->grid.selection]` through a cast and `*(panel->grid.selection + gGameState->table160)`.	fb408290749c	98f22bff27
+src/ui/town/shop/Shop_ClassifyConsumableMove.c	Shop_ClassifyConsumableMove	minor	cast-noise	It indexes with the reversed form `*(panel->grid.savedSelection + gGameState->table160)` instead of `table160[...]`.	1d6341df1570	98f22bff27
+src/ui/town/shop/Shop_ClassifyEquipmentAction.c	Shop_ClassifyEquipmentAction	contrived	decl-order,cast-noise	It uses a bare block `{ u8 raw = ((struct ShopCatalogView *)panel)->entries[...]; entry = (s8)raw; }` and a discarded call `Inventory_GetEquipmentId(selected);`.	d9c9a40b74cd	98f22bff27
+src/ui/town/shop/Shop_ClassifyEquipmentMove.c	Shop_ClassifyEquipmentMove	contrived	parked-constant,cast-noise,union-or-alias	It reaches cursor fields through `struct ShopRestoreView *restore = (void *)panel;` and computes `column = 3; column &= fallback; restore->cursorX = column + 4;`.	b707c62ff4f4	98f22bff27
+src/ui/town/shop/Shop_ClassifyItemAction.c	Shop_ClassifyItemAction	minor	cast-noise	It reads `((struct ShopCatalogView *)panel)->entries[...]` through a cast and compares against `(s32)SceneItemValue_GetItemBaseValue(item)`.	ef87e83ce113	98f22bff27
+src/ui/town/shop/Shop_ClassifyItemMove.c	Shop_ClassifyItemMove	natural			9c6f8810950d	98f22bff27
+src/ui/town/shop/Shop_ClassifySelectedAction.c	Shop_ClassifySelectedAction	natural			df181930831c	98f22bff27
+src/ui/town/shop/Shop_ClearDescription.c	Shop_ClearDescription	natural			d4006c6007b0	98f22bff27
+src/ui/town/shop/Shop_ConfirmConsumableAction.c	Shop_ConfirmConsumableAction	natural			44bfd6bade16	98f22bff27
+src/ui/town/shop/Shop_ConfirmEquipmentAction.c	Shop_ConfirmEquipmentAction	natural			59191518f356	98f22bff27
+src/ui/town/shop/Shop_ConfirmItemAction.c	Shop_ConfirmItemAction	natural			41caf072a8bb	98f22bff27
+src/ui/town/shop/Shop_CreateAccessoryShop.c	Shop_CreateAccessoryShop	natural			ae8e58c1d8a6	98f22bff27
+src/ui/town/shop/Shop_CreateGariGariKunStall.c	Shop_CreateGariGariKunStall	natural			db573a6955a6	98f22bff27
+src/ui/town/shop/Shop_CreateItemShop.c	Shop_CreateItemShop	natural			1522c51f9325	98f22bff27
+src/ui/town/shop/Shop_CreateTravelingMerchant.c	Shop_CreateTravelingMerchant	natural			7796401116d2	98f22bff27
+src/ui/town/shop/Shop_CreateWeaponShop.c	Shop_CreateWeaponShop	natural			b8aa8de48599	98f22bff27
+src/ui/town/shop/Shop_DestroyController.c	Shop_DestroyController	natural			2e805232a076	98f22bff27
+src/ui/town/shop/Shop_FindActionDestination.c	Shop_FindActionDestination	natural			afabb1d755f4	98f22bff27
+src/ui/town/shop/Shop_FindConsumableAssignment.c	Shop_FindConsumableAssignment	natural			1f1689fb1bda	98f22bff27
+src/ui/town/shop/Shop_FindEmptyConsumableSlot.c	Shop_FindEmptyConsumableSlot	natural			9111d5e9b8da	98f22bff27
+src/ui/town/shop/Shop_FindEmptyEquipmentSlot.c	Shop_FindEmptyEquipmentSlot	natural			51fa9419a403	98f22bff27
+src/ui/town/shop/Shop_FindEmptyItemSlot.c	Shop_FindEmptyItemSlot	natural			3d84cab82ffb	98f22bff27
+src/ui/town/shop/Shop_FindEquippedSlot.c	Shop_FindEquippedSlot	natural			e2055b11fec3	98f22bff27
+src/ui/town/shop/Shop_FinishAndCallScript.c	Shop_FinishAndCallScript	natural			7ee1b444e26a	98f22bff27
+src/ui/town/shop/Shop_HandleClockShortcut.c	Shop_HandleClockShortcut	minor	magic-numbers	It clears a flag with `panel->interactionFlags &= 0xFD;` and tests `gPadState[0] & 4` / `gPadState[1] & 1` as bare masks.	eac1b1e9ff08	98f22bff27
+src/ui/town/town_map.c	TownMap_ApplyPaletteStep	natural			13422b9ccb15	98f22bff27
+src/ui/town/town_map.c	TownMap_ConfigureDisplay	natural			d3c527f9e5ba	98f22bff27
+src/ui/town/town_map.c	TownMap_ConfirmSelection	minor	flag-accessor	It uses `TestFlags(menu->cursor, 2)` instead of `menu->cursor->stateFlags & 2`.	5ab8d87c8e33	98f22bff27
+src/ui/town/town_map.c	TownMap_Create	natural			d8ebb5680b5e	98f22bff27
+src/ui/town/town_map.c	TownMap_CreateSelectionCursor	natural			ab880b57796c	98f22bff27
+src/ui/town/town_map.c	TownMap_InitAnimations	natural			370bbdfeb110	98f22bff27
+src/ui/town/town_map.c	TownMap_InitBackground	contrived	decl-order,parked-constant,pointer-temp	It uses bare blocks `{ u16 *control = &gDispCntShadow; u32 mask = ~0xF00; u32 flags = *control; mask &= flags; *control = mask; }` and `u32 flags = 0xC00; flags |= gDispCntShadow; flags |= 0x100;` instead of `gDispCntShadow &= ~0xF00; gDispCntShadow |= 0xD00;`.	a61831bdca44	98f22bff27
+src/ui/town/town_map.c	TownMap_InitFromScript	natural			487c53f7b534	98f22bff27
+src/ui/town/town_map.c	TownMap_OnDestroy	natural			9e531772e8ec	98f22bff27
+src/ui/town/town_map.c	TownMap_OnUpdate	natural			f57a4cb099b3	98f22bff27
+src/ui/town/town_map.c	TownMap_SetState	natural			23c4dcfae5ef	98f22bff27
+src/ui/town/town_map.c	TownMap_StartClosingFade	natural			d9cb3c494702	98f22bff27
+src/ui/town/town_map.c	TownMap_StartOpeningFade	natural			146d40100df8	98f22bff27
+src/ui/town/town_map.c	TownMap_StartSelection	natural			79b544a92209	98f22bff27
+src/ui/town/town_map.c	TownMap_UpdateAnimations	minor	flag-accessor,pointer-temp	It tests `TestFlags(menu->cursor, 2)` where `cursor->stateFlags & 2` would be written directly, and `anim` is reassigned across three widgets.	580ee49ea12d	98f22bff27
+src/ui/town/town_map.c	TownMap_UpdateOpeningDelay	natural			f84fe69c20c7	98f22bff27
+src/ui/town/town_map.c	TownMap_UpdateScriptDelay	natural			ff80d3f8a575	98f22bff27
+src/ui/town/town_map.c	TownMap_UpdateSelection	natural			78f81f3ae934	98f22bff27
 src/ui/world_map.c	PositionMotion_InitTimedInterpolation	natural			1cfc29d134ca	98f22bff27
 src/ui/world_map.c	WorldMap_ApplyPalettePhase	minor	cast-noise,magic-numbers	`(u8 *)gBgPaletteBuffer + 0x40` casts and bare offsets like `base + 0xc0` and `0x04000018` appear in every case.	d6264395e8fc	98f22bff27
 src/ui/world_map.c	WorldMap_BeginFadeIn	natural			7be3f1450a53	98f22bff27
