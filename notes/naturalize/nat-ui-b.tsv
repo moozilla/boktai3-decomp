@@ -732,3 +732,4 @@ src/ui/widgets/selection_panel/RecordPanel_Destroy.c	RecordPanel_Destroy	natural
 src/ui/widgets/selection_panel/hud_config_menu.c	MenuSelection_RefreshOptionText	minor	natural	2	
 src/ui/widgets/selection_panel/hud_config_menu.c	MenuSelection_RefreshAllOptionText	contrived	natural	1	
 src/ui/widgets/selection_panel/hud_config_menu.c	Hud_InitConfigMenu	contrived	natural	1	
+src/ui/widgets/selection_panel/hud_config_menu.c	PauseMenu_BeginSleepPrompt	minor	natural	1	

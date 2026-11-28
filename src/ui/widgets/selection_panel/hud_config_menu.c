@@ -271,7 +271,6 @@ void Hud_InitConfigMenu(struct SceneHudState *menu)
 
 void PauseMenu_BeginSleepPrompt(struct SceneHudState *menu)
 {
-    s32 *window;
     if (gPadState[1] & 1) {
         Sound_PlaySong(0xDD);
         PauseMenu_SetConfirmationIndicator(menu, 0);
@@ -279,11 +278,10 @@ void PauseMenu_BeginSleepPrompt(struct SceneHudState *menu)
         PauseMenu_HidePromptIcons(menu);
         Hud_SetInteractionCallback(menu, SelectionPanel_ProcessChoice, 1);
         MenuDisplay_SetPaletteOverrides(menu, 0, 0, 1, 0);
-        window = &menu->timedMessageWindow;
-        TextWindow_SetBounds(*window, 4, 6, 0x16, 6);
-        TextWindow_SetScript(*window, menu->optionUpperEScript);
-        TextWindow_Refresh(*window, 0x10);
-        TextWindow_StartPlayback(*window);
+        TextWindow_SetBounds(menu->timedMessageWindow, 4, 6, 0x16, 6);
+        TextWindow_SetScript(menu->timedMessageWindow, menu->optionUpperEScript);
+        TextWindow_Refresh(menu->timedMessageWindow, 0x10);
+        TextWindow_StartPlayback(menu->timedMessageWindow);
     }
 }
 
