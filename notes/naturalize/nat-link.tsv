@@ -463,3 +463,4 @@ src/link/session/sub_081376B4.c	sub_081376B4	contrived	natural	1
 src/link/session/sub_0813727C.c	sub_0813727C	contrived	contrived	16	offset-selector flag helper, halfword-flag views, mask locals, flags pointer copies and goto cell height stay: each plain form changes allocation or load order
 src/link/session/sub_08137ADC.c	sub_08137ADC	natural	natural	0	
 src/link/session/SceneActorTarget_FindNearestEligiblePlayer.c	SceneActorTarget_FindNearestEligiblePlayer	contrived	minor	8	value mask helper stays: plain & changes the operand order
+src/link/session/sub_08137AFC.c	sub_08137AFC	contrived	minor	4	value mask helper, flag clearing helper and slot pointer stay: register assignment
