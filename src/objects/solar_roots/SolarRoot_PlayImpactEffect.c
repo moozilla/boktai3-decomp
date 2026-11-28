@@ -1,16 +1,12 @@
-#include "global.h"
-#include "engine/math/scene_vec.h"
+#include "objects/solar_roots/solar_root.h"
 
-struct GrowthHazard {
-    u8 unk0[0x1C];
-    struct SceneVec position;
-};
-void ImpactFragmentGroup_SpawnRadial(u32, u32, struct SceneVec *, u32, u32, u32, u32, u32, u32, u32,
-                                     u32, u32);
+void ImpactFragmentGroup_SpawnRadial(u32, u32, struct ContactPosition *, u32, u32, u32, u32, u32,
+                                     u32, u32, u32, u32);
 
-void SolarRoot_PlayImpactEffect(struct GrowthHazard *hazard)
+void SolarRoot_PlayImpactEffect(struct SolarRootEntry *entry)
 {
-    struct SceneVec *p = &hazard->position;
-    ImpactFragmentGroup_SpawnRadial(3, 4, p, 0x3c, 0x1e, 0x10, 8, 8, 0, 0x100, 0x18, 0x10);
-    ImpactFragmentGroup_SpawnRadial(8, 8, p, 0x3c, 0x1e, 0x16, 8, 8, 0, 0x100, 0x18, 0x10);
+    ImpactFragmentGroup_SpawnRadial(3, 4, &entry->sprite.position, 0x3c, 0x1e, 0x10, 8, 8, 0, 0x100,
+                                    0x18, 0x10);
+    ImpactFragmentGroup_SpawnRadial(8, 8, &entry->sprite.position, 0x3c, 0x1e, 0x16, 8, 8, 0, 0x100,
+                                    0x18, 0x10);
 }

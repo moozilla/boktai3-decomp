@@ -923,3 +923,4 @@ src/objects/solar_roots/SolarRoot_ResetEntryCooldown.c	SolarRoot_ResetEntryCoold
 src/objects/solar_roots/SolarRoot_FindNearestEntryDistance.c	SolarRoot_FindNearestEntryDistance	minor	natural	3	-
 src/objects/solar_roots/AnimatedMarker_RegisterOccupiedCell.c	AnimatedMarker_RegisterOccupiedCell	contrived	natural	3	-
 src/objects/solar_roots/SolarRoot_RegisterCellEffect.c	SolarRoot_RegisterCellEffect	contrived	natural	1	-
+src/objects/solar_roots/SolarRoot_PlayImpactEffect.c	SolarRoot_PlayImpactEffect	minor	natural	1	-
