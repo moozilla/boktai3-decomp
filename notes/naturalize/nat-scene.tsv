@@ -696,3 +696,5 @@ src/scene/camera/Camera_CalculateDistanceScale.c	Camera_CalculateDistanceScale	c
 src/scene/camera/CameraFollow_ConvertDistanceScale.c	CameraFollow_ConvertDistanceScale	natural	natural	0	
 src/scene/camera/CameraFollow_Initialize.c	CameraFollow_Initialize	contrived	natural	2	
 src/scene/camera/CameraTracking_Update.c	CameraTracking_Update	minor	minor	2	plain mask test loads the flags before the constant
+src/scene/camera/Engine_ClearControlFlags.c	Engine_ClearControlFlags	natural	natural	0	
+src/scene/camera/PlayerName_GetBuffer.c	PlayerName_GetBuffer	contrived	natural	1	
