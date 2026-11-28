@@ -1076,14 +1076,13 @@ void SceneActor_EasePlayerHeight(struct ChaseActor *actor)
 void Ghost_UpdateCurveSway(struct ChaseActor *actor)
 {
     struct Ghost *context = actor->base.context;
-    s16 *amplitude = &context->curve;
-    s32 value = *amplitude;
+    s32 value = context->curve;
     if (value > 0x140) {
         context->curveDirection = 0xff;
-        *amplitude = 0x140;
+        context->curve = 0x140;
     } else if (value < -0x140) {
         context->curveDirection = 1;
-        *amplitude = -0x140;
+        context->curve = -0x140;
     }
     *(u16 *)&context->curve += context->curveDirection * 12;
 }
