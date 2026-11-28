@@ -741,3 +741,4 @@ src/ui/pause/inventory_panel.c	InventoryPanel_DrawStatComparison	fudged	natural	
 src/ui/pause/inventory_panel.c	InventoryPanel_ShowStatusIcons	fudged	partial	35	PlaceStatusIcon offset helpers stay: plain categoryWidgets indexing adds the offset before the member base, the ROM adds it after
 src/ui/pause/inventory_panel.c	MenuParticle_UpdateMotion	natural	natural	0	
 src/ui/pause/inventory_panel.c	InventoryPanel_UpdateCallbackGroups	fudged	natural	2	
+src/ui/pause/inventory_panel.c	InventoryPanel_StartCallbackBurst	fudged	natural	3	
