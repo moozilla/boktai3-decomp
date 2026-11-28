@@ -434,3 +434,4 @@ src/effects/palette/palette_controller.c	Palette_BlendVariants	contrived	natural
 src/effects/palette/palette_controller.c	Palette_SetVariantsFromSource	contrived	natural	1	
 src/effects/palette/palette_controller.c	Palette_SetVariantsFromPalettes	contrived	natural	1	
 src/effects/palette/palette_controller.c	Palette_StartSlide	minor	natural	1	
+src/effects/palette/palette_controller.c	Palette_PickTransitionColors	contrived	natural	4	
