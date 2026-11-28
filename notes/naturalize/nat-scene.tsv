@@ -992,3 +992,4 @@ src/scene/actor/behavior/SceneActorRoute_UpdateRouteCompletion.c	SceneActorRoute
 src/scene/actor/control/SceneActorControl_GetTravelProfile.c	SceneActorControl_GetTravelProfile	minor	minor	4	second pass: some parked locals or pointer temps remain; each of those failed to match when inlined (agbcc load order)
 src/scene/actor/control/SceneActorControl_TickHiddenResponse.c	SceneActorControl_TickHiddenResponse	contrived	minor	4	second pass: some parked locals or pointer temps remain; each of those failed to match when inlined (agbcc load order)
 src/scene/actor/control/SceneActorControl_TickJitter.c	SceneActorControl_TickJitter	contrived	minor	4	second pass: no parked literals or member pointer temps left
+src/scene/actor/motion_track.c	OrbitMotion_BeginArc	minor	minor	4	second pass: some parked locals or pointer temps remain; each of those failed to match when inlined (agbcc load order)
