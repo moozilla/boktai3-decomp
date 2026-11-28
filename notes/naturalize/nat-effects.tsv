@@ -693,3 +693,7 @@ src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	BurstSpark
 src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	BurstSpark_ResetSingleton	natural	natural	0	-
 src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	BurstSpark_EnsurePool	contrived	natural	2	- (committed with BurstSpark_InitPool)
 src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	EffectPool_UpdateActive	contrived	contrived	40	two cursors (entry and state byte) with a callback table local: indexed forms swap induction variable setup order
+src/effects/particles/trap_and_spell_effects/SpriteParticle_Create.c	SpriteParticle_Create	natural	natural	0	-
+src/effects/particles/trap_and_spell_effects/SpriteParticle_ForwardCreate.c	SpriteParticle_ForwardCreate	natural	natural	0	-
+src/effects/particles/trap_and_spell_effects/TrapSpellParticles_CreateBurst.c	TrapSpellParticles_CreateBurst	natural	natural	0	-
+src/effects/particles/trap_and_spell_effects/TrapSpellParticles_CreateDefaultBurst.c	TrapSpellParticles_CreateDefaultBurst	natural	natural	0	-
