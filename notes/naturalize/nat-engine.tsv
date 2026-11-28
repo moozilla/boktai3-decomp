@@ -1232,3 +1232,22 @@ src/effects/shadows/scaled_shadow.c	ScaledShadowManager_AddShadow	minor	natural	
 src/effects/shadows/scaled_shadow.c	ScaledShadowManager_UpdateAll	minor	natural	1	
 src/effects/shadows/scaled_shadow.c	ScaledShadow_Initialize	minor	minor	1	stays: sprite pointer local
 src/effects/shadows/scaled_shadow.c	ScaledShadow_Initialize	minor	minor	1	stays: sprite pointer local
+src/effects/shadows/terrain_shadow.c	ShadowList_Remove	natural	natural	0	
+src/effects/shadows/terrain_shadow.c	ActorShadow_Enable	natural	natural	0	
+src/effects/shadows/terrain_shadow.c	ActorShadow_Disable	natural	natural	0	
+src/effects/shadows/terrain_shadow.c	ActorShadow_UpdateNone	natural	natural	0	
+src/effects/shadows/terrain_shadow.c	ShadowTask_Destroy	natural	natural	0	
+src/effects/shadows/terrain_shadow.c	ShadowTask_Init	natural	natural	0	
+src/effects/shadows/terrain_shadow.c	ShadowTask_Create	natural	natural	0	
+src/effects/shadows/terrain_shadow.c	Shadow_Destroy	natural	natural	0	
+src/effects/shadows/terrain_shadow.c	ScaledShadowTask_Destroy	natural	natural	0	
+src/effects/shadows/terrain_shadow.c	Shadow_UpdateTerrain	minor	minor	3	stays: pointer locals for the sprite flags and position
+src/effects/shadows/scaled_shadow.c	ScaledShadowManager_RemoveShadow	natural	natural	0	
+src/effects/shadows/scaled_shadow.c	ScaledShadow_Enable	natural	natural	0	
+src/effects/shadows/scaled_shadow.c	ScaledShadow_Disable	natural	natural	0	
+src/effects/shadows/scaled_shadow.c	ScaledShadow_UpdateNoOp	natural	natural	0	
+src/effects/shadows/scaled_shadow.c	ScaledShadow_Update	natural	natural	0	
+src/effects/shadows/scaled_shadow.c	ScaledShadowManager_OnTaskDestroy	natural	natural	0	
+src/effects/shadows/scaled_shadow.c	ScaledShadowManager_Init	natural	natural	0	
+src/effects/shadows/scaled_shadow.c	ScaledShadowManager_Create	natural	natural	0	
+src/effects/shadows/scaled_shadow.c	ScaledShadow_InitializeDefault	natural	natural	0	
