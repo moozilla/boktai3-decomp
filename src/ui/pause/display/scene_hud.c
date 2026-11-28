@@ -147,7 +147,7 @@ void SceneHud_RefreshActionIcons(struct SceneHudState *owner)
 
 #define SceneHud_FindCategoryAction Inventory_GetQuantityByStorage
 
-#define SceneHud_SetIconPalette     PauseMenu_SetSpritePalette
+#define SceneHud_SetIconPalette PauseMenu_SetSpritePalette
 
 s32 SceneHud_FindCategoryAction(u32, u32);
 
@@ -172,12 +172,11 @@ void SceneHud_BeginActionIconMotion(struct SceneHudState *s, s32 index, s32 sour
 
 #define SceneHud_ClearWidgetFlags PauseMenu_ClearSpriteFlags
 
-#define SceneHud_SetWidgetFlags   PauseMenu_AddSpriteFlags
+#define SceneHud_SetWidgetFlags PauseMenu_AddSpriteFlags
 
 void Hud_RestoreSecondaryGridSelection(void *);
 
 void Inventory_InitializeSelectionGrid(void *, s32, s32);
-
 
 void SceneHud_SetWidgetFlags(void *, s32, u32);
 
@@ -238,15 +237,15 @@ void SceneHud_BeginSelectedActionTransfer(struct SceneHudState *s)
     keyframe =
         Selection_GetDisplayFrame(SceneHud_FindCategoryAction(s->actionCategory, *selection));
     later = *selection + 10;
-    PauseMenu_BeginSpriteMotion(s, 0, keyframe, s->categoryWidgets[later].paletteBank, &from, &to, 24,
-                             16);
+    PauseMenu_BeginSpriteMotion(s, 0, keyframe, s->categoryWidgets[later].paletteBank, &from, &to,
+                                24, 16);
     Sound_PlaySong(0x38a);
     Hud_SetInteractionCallback(s, InventoryGrid_BeginNumberPhase, 1);
 }
 
 #define SceneItem_SelectRandomSpecialItem Inventory_RollIcePopStick
 
-#define SceneItem_SetSlotItem             Inventory_SetItemId
+#define SceneItem_SetSlotItem Inventory_SetItemId
 
 u32 SceneItem_SelectRandomSpecialItem(void);
 
@@ -276,13 +275,13 @@ void SceneHud_BeginRandomActionReturn(struct SceneHudState *s)
     SceneItem_SetSlotItem(*selection, SceneItem_SelectRandomSpecialItem());
     keyframe = Selection_GetDisplayFrame(item);
     later = *selection + 10;
-    PauseMenu_BeginSpriteMotion(s, 0, keyframe, s->categoryWidgets[later].paletteBank, &from, &to, 24,
-                             16);
+    PauseMenu_BeginSpriteMotion(s, 0, keyframe, s->categoryWidgets[later].paletteBank, &from, &to,
+                                24, 16);
     Sound_PlaySong(0x38a);
     Hud_SetInteractionCallback(s, SceneHud_FinishRandomActionReturn, 1);
 }
 
-#define SceneItem_GetSlotItem   Inventory_GetItemId
+#define SceneItem_GetSlotItem Inventory_GetItemId
 
 #define SceneHud_TickIconMotion PauseMenu_UpdateSpriteMotion
 
