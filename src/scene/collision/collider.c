@@ -143,16 +143,13 @@ void Collider_SetBodyProperties(void *raw, u16 power, u32 reactionFlags, u32 rew
     collider->statRewardFlags = rewardFlags;
 }
 
-struct CallbackCollider {
-    u8 p[0x4c];
-    u32 f4c;
-    u32 f50;
-};
-
-void Collider_SetCallback(struct CallbackCollider *o, u32 a, u32 b)
+void Collider_SetCallback(struct ContactCollider *collider,
+                          void (*callback)(struct ContactCollider *, struct ContactCollider *,
+                                           void *),
+                          void *owner)
 {
-    o->f4c = a;
-    o->f50 = b;
+    collider->callback = callback;
+    collider->owner = owner;
 }
 
 s32 Div(s32, s32);

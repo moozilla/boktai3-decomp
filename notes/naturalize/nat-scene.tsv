@@ -749,3 +749,5 @@ src/scene/collision/collider.c	Collider_SetSegment	contrived	natural	1
 src/scene/collision/collider.c	Collider_SetAttackPowerAndForce	contrived	natural	1	
 src/scene/collision/collider.c	Collider_SetAttackProperties	natural	natural	0	
 src/scene/collision/collider.c	Collider_SetContactMode	contrived	natural	1	
+src/scene/collision/collider.c	Collider_SetBodyProperties	natural	natural	0	
+src/scene/collision/collider.c	Collider_SetCallback	contrived	natural	1	
