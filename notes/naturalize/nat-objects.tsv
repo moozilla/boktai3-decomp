@@ -756,3 +756,21 @@ src/objects/pile_driver/PileDriverSubject_Create.c	PileDriverSubject_Create	natu
 src/objects/puzzle_blocks.c	PuzzleBlock_CanEnterNeighborCell	contrived	minor	6	reference pointer and goto success/fail returns: two return blocks
 src/objects/puzzle_blocks.c	PuzzleBlock_CheckNeighborHeight	contrived	minor	3	reference height pointer
 src/objects/puzzle_blocks.c	PuzzleBlock_IsObjectSurrounded	minor	natural	1	
+src/objects/puzzle_blocks.c	PuzzleBlock_SpawnEdgeParticles	contrived	contrived	6	scatter helper and table=0 null argument: random table register reuse
+src/objects/puzzle_blocks.c	PuzzleBlock_ApplyTerrainInteraction	minor	minor	2	actor alias and goto sound: parameter copy and shared sound tail
+src/objects/puzzle_blocks.c	PuzzleBlock_DropObjectsAbove	contrived	contrived	3	callback helper and height pointers: address materialization order
+src/objects/puzzle_blocks.c	PuzzleBlock_StopSelectedObject	minor	minor	2	repeated p++ before continue: loop increment placement
+src/objects/puzzle_blocks.c	PuzzleBlock_DestroyAllObjects	minor	minor	1	object increment as statement
+src/objects/puzzle_blocks.c	PuzzleBlock_PlayNeighborStepSound	natural	natural	0	
+src/objects/puzzle_blocks.c	PuzzleBlock_PlayMovementEffect	natural	natural	0	
+src/objects/puzzle_blocks.c	PuzzleBlock_PlayNeighborMovementEffect	natural	natural	0	
+src/objects/puzzle_blocks.c	PuzzleBlock_PlayPushSound	natural	natural	0	
+src/objects/puzzle_blocks.c	PuzzleBlock_NoOpUpdate	natural	natural	0	
+src/objects/puzzle_blocks.c	PuzzleBlock_DestroyObject	natural	natural	0	
+src/objects/puzzle_blocks.c	PuzzleBlock_ActivateTypeOneObjects	natural	natural	0	
+src/objects/puzzle_blocks.c	PuzzleBlock_DestroyObjectsByScriptId	natural	natural	0	
+src/objects/puzzle_blocks.c	PuzzleBlock_PlayObjectBreakEffect	natural	natural	0	
+src/objects/puzzle_blocks.c	PuzzleBlock_PlayObjectSplashEffect	natural	natural	0	
+src/objects/puzzle_blocks.c	PuzzleBlock_SpawnDirectionalDust	contrived	contrived	5	word masking, address macro and scatter helpers: plain halfword form differs 70+ instructions
+src/objects/puzzle_blocks.c	PuzzleBlock_PlayObjectImpactEffect	natural	natural	0	
+src/objects/puzzle_blocks.c	PuzzleBlock_TryStepDown	contrived	minor	4	callback locals and saved index: cell computed before sum

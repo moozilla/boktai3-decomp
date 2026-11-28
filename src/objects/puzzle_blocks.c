@@ -678,7 +678,7 @@ s32 PuzzleBlock_TryStepDown(struct SceneObject *actor, s32 index, s32 direction)
     switch (direction) {
         case 0:
             dz = -step;
-            delta = -((s16 *)gTerrainMap->cells)[2];
+            delta = -SceneActorTerrain_Width();
             break;
         case 1:
             dx = step;
@@ -686,7 +686,7 @@ s32 PuzzleBlock_TryStepDown(struct SceneObject *actor, s32 index, s32 direction)
             break;
         case 2:
             dz = step;
-            delta = ((s16 *)gTerrainMap->cells)[2];
+            delta = SceneActorTerrain_Width();
             break;
         case 3:
             dx = -step;
