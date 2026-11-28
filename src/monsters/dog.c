@@ -147,8 +147,7 @@ void Dog_RestoreRoute(struct ChaseActor *actor)
         {
             u16 *field = (u16 *)&group->common.gate.flags;
             u32 mask = 4;
-            u32 value = *field;
-            mask |= value;
+            mask |= *field;
             *field = mask;
         }
     } else {
@@ -157,7 +156,7 @@ void Dog_RestoreRoute(struct ChaseActor *actor)
         SceneActorDelay_Prepare((void *)&actor->group.saved, actor->base.onAlternateEntry, 7, 0x3C);
     }
     Chase_SnapToRoute(group->destination, (u8 *)&group->homeRoute);
-    (group->destination)->pad = 0;
+    group->destination->pad = 0;
     if (!Chase_TryRoute(actor, group->route, &actor->base.body.position,
                         &actor->base.tracking.target->position))
         Callback_InvokeActor(actor, group->fallback);
