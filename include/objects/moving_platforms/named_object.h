@@ -60,6 +60,8 @@ static inline void MovingPlatform_DisableFlags(u16 mask, struct NamedObject *obj
     object->flags &= ~mask;
 }
 struct NamedObject *MovingPlatform_AllocateSlot(struct NamedObjectManager *);
+struct NamedObject *MovingPlatform_FindByName(u32);
+struct NamedObject *MovingPlatform_GetFollowTarget(void);
 void MovingPlatformActor_PlayMovementSound(struct NamedObject *);
 void MovingPlatform_TryCapturePlayer(struct NamedObject *);
 void MovingPlatform_ClampTetherAtBarrier(struct NamedObject *);

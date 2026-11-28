@@ -530,3 +530,4 @@ src/objects/moving_platforms/MovingPlatform_AllocateSlot.c	MovingPlatform_Alloca
 src/objects/moving_platforms/MovingPlatform_EmitMovementTrail.c	MovingPlatform_EmitMovementTrail	natural	natural	0	
 src/objects/moving_platforms/MovingPlatform_IsWithinRoutePointBounds.c	MovingPlatform_IsWithinRoutePointBounds	minor	minor	7	coordinate locals: all four loads precede both subtractions
 src/objects/moving_platforms/MovingPlatform_StepTowardTarget.c	MovingPlatform_StepTowardTarget	contrived	natural	4	
+src/objects/moving_platforms/MovingPlatform_FindByName.c	MovingPlatform_FindByName	contrived	natural	1	
