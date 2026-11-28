@@ -1,35 +1,8 @@
-#include "global.h"
-#include "engine/engine_globals.h"
+#include "effects/projectiles/timed_sprite.h"
 #include "player/cutscene/player_cue_sequence.h"
-#include "effects/particles/particle_emission_vector_layout.h"
-#include "engine/video/display_sequence.h"
-struct Projectile {
-    u32 flags;
-    u8 unknown4[0xC];
-    u16 frame;
-    u8 unknown12[10];
-    struct ParticleEmissionVector position;
-    u8 unknown24[8];
-    struct DisplaySequenceState sequence;
-    struct ParticleEmissionVector velocity;
-    u8 collider[0x56];
-    u8 active;
-    s8 slot;
-    u16 age;
-    u8 enter, angle;
-};
-struct TerrainMap {
-    u32 unknown0;
-    u8 *cells;
-    u8 unknown8[0x1C];
-    u16 rows[1];
-};
-void *TerrainModifiers_FindCellOverride(u32, u32);
-struct TimedSpritePool {
-    u8 unknown0[0x34];
-    void *resource;
-};
-void TimedSprite_BlinkAndRemove(struct TimedSpritePool *, struct Projectile *);
+
+void TimedSprite_BlinkAndRemove(struct TimedSpritePool *, struct TimedSprite *);
+
 static inline u8 *SelectDirection(u8 *angle, u8 *row, u8 *flip)
 {
     u8 *f;
@@ -46,22 +19,18 @@ static inline u8 *SelectDirection(u8 *angle, u8 *row, u8 *flip)
     return f;
 }
 // confidence=low: initializes direction-dependent playback before the blinking removal state.
-void TimedSprite_UpdateBlinkAnimation(struct TimedSpritePool *pool, struct Projectile *input)
+void TimedSprite_UpdateBlinkAnimation(struct TimedSpritePool *pool, struct TimedSprite *input)
 {
-    struct Projectile *const p = input;
+    struct TimedSprite *const sprite = input;
     u8 direction, mirrored;
-    struct Projectile *incoming = input;
-    if (p->enter) {
+    struct TimedSprite *incoming = input;
+    if (sprite->enter) {
         u8 *flip = SelectDirection(&incoming->angle, &direction, &mirrored);
-        Anim_SetSequence(&p->sequence, pool->resource, 19, direction, *flip);
-        p->age = 0;
-        p->enter = 0;
+        Anim_SetSequence(&sprite->sequence, pool->sequenceData, 19, direction, *flip);
+        sprite->blinkAge = 0;
+        sprite->enter = 0;
     }
-    PlayerCue_StepSequence((struct ContactSwarmSprite *)p,
-                           (struct DisplaySequenceState *)&p->sequence);
-    TimedSprite_BlinkAndRemove(pool, p);
-    {
-        u16 *const age = &p->age;
-        (*age)++;
-    }
+    PlayerCue_StepSequence((struct ContactSwarmSprite *)&sprite->sprite, &sprite->sequence);
+    TimedSprite_BlinkAndRemove(pool, sprite);
+    sprite->blinkAge++;
 }
