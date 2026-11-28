@@ -79,7 +79,9 @@ struct ScenePoolActor {
     u16 timerA, timerB;
     s32 currentAmount, amountLimit, halfAmount;
     u32 unknown68;
-    u8 unknown6c[0x18];
+    u8 unknown6c[0x12];
+    u16 recoveryValue;
+    u8 unknown80[4];
     s32 acceleration, turnAcceleration;
     u8 unknown8c[4];
     s32 drainIncrement;
@@ -101,7 +103,9 @@ struct ScenePoolActor {
     u8 unknown30a[0xe];
     u8 attributeModifier[0xc];
     u8 attributeModifierEnabled;
-    u8 unknown325[0x15];
+    u8 unknown325;
+    u16 unknown326;
+    u8 unknown328[0x12];
     u16 drainQuarter;
     s32 biasClampMode;
     u8 unknown340[0x1dc];
