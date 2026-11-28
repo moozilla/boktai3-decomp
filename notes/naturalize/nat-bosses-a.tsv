@@ -386,3 +386,10 @@ src/bosses/hresvelgr/Hresvelgr_UpdateFallingProjectile.c	Hresvelgr_UpdateFalling
 src/bosses/hresvelgr/Hresvelgr_UpdateProjectilePool.c	Hresvelgr_UpdateProjectilePool	minor	natural	2	
 src/bosses/hresvelgr/Hresvelgr_DestroyProjectilePool.c	Hresvelgr_DestroyProjectilePool	minor	natural	2	
 src/bosses/hresvelgr/Hresvelgr_InitializeProjectilePool.c	Hresvelgr_InitializeProjectilePool	minor	natural	2	
+src/bosses/hresvelgr/sub_081A4ED8.c	sub_081A4ED8	natural	natural	0	
+src/bosses/hresvelgr/Hresvelgr_CreateProjectilePool.c	Hresvelgr_CreateProjectilePool	natural	natural	0	
+src/bosses/hresvelgr/Hresvelgr_SpawnProjectile.c	Hresvelgr_SpawnProjectile	natural	natural	0	
+src/bosses/hresvelgr/sub_081A47D0.c	sub_081A47D0	natural	natural	0	
+src/bosses/hresvelgr/Hresvelgr_CreateEffectPool.c	Hresvelgr_CreateEffectPool	natural	natural	0	
+src/bosses/hresvelgr/Math_BlendWithTableFactor.c	Math_BlendWithTableFactor	natural	natural	0	
+src/bosses/hresvelgr/sub_0819F49C.c	sub_0819F49C	contrived	natural	8	
