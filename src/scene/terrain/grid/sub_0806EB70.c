@@ -41,33 +41,42 @@ s32 sub_0806EB70(struct ContactPosition *out, const struct ContactPosition *from
     if (rowsFirst == 0) {
         if (rowDelta) {
             first = result = SceneGrid_ScanRows(column, row, fromIndex, height, rowDelta);
-            if (result >= 0)
-                goto found;
+            if (result < 0) {
+                result = SceneGrid_ScanColumns(column, row, fromIndex, height, columnDelta);
+                if (result < 0) {
+                    if (SceneGrid_ResolveEndpoint(out, to, result, first) == -1)
+                        return 1;
+                    return 0;
+                }
+            }
+        } else {
             result = SceneGrid_ScanColumns(column, row, fromIndex, height, columnDelta);
-        resolve2:
-            if (result >= 0)
-                goto found;
-            if (SceneGrid_ResolveEndpoint(out, to, result, first) == -1)
-                return 1;
-            return 0;
+            if (result < 0) {
+                if (SceneGrid_ResolveEndpoint(out, to, result, result) == -1)
+                    return 1;
+                return 0;
+            }
         }
-        result = SceneGrid_ScanColumns(column, row, fromIndex, height, columnDelta);
     } else {
         if (columnDelta) {
             first = result = SceneGrid_ScanColumns(column, row, fromIndex, height, columnDelta);
-            if (result >= 0)
-                goto found;
+            if (result < 0) {
+                result = SceneGrid_ScanRows(column, row, fromIndex, height, rowDelta);
+                if (result < 0) {
+                    if (SceneGrid_ResolveEndpoint(out, to, result, first) == -1)
+                        return 1;
+                    return 0;
+                }
+            }
+        } else {
             result = SceneGrid_ScanRows(column, row, fromIndex, height, rowDelta);
-            goto resolve2;
+            if (result < 0) {
+                if (SceneGrid_ResolveEndpoint(out, to, result, result) == -1)
+                    return 1;
+                return 0;
+            }
         }
-        result = SceneGrid_ScanRows(column, row, fromIndex, height, rowDelta);
     }
-    if (result >= 0)
-        goto found;
-    if (SceneGrid_ResolveEndpoint(out, to, result, result) == -1)
-        return 1;
-    return 0;
-found:
     if (result == toIndex) {
         if (follow == 1) {
             result = SceneGrid_ScanTerrainDirection(result, angle);

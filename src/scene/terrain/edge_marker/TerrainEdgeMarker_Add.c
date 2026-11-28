@@ -1,5 +1,4 @@
 #include "scene/terrain/terrain_edge_marker.h"
-#include "scene/terrain/terrain_sampling.h"
 void ParticleSprite_Initialize(struct TerrainMarkerSprite *, void *, u32);
 void SpriteDrawable_SelectTileFrame(struct TerrainMarkerSprite *, void *, u32);
 void Effect_SetOrigin(struct TerrainMarkerSprite *, s32, s32);
@@ -18,14 +17,8 @@ void TerrainEdgeMarker_Add(union TerrainMarkerPosition *position, s32 direction,
         Effect_SetOrigin(marker, -8, -8);
         marker->position = *position;
         if (!preserveHeight) {
-            s32 index = Terrain_GetCellIndex((struct ContactPosition *)position);
-            struct TerrainGrid *grid = (struct TerrainGrid *)gTerrainMap->cells;
-            struct TerrainCell *cell;
-            if (!grid)
-                cell = 0;
-            else
-                cell = &grid->cells[index];
-            marker->position.world.y = (cell->shapeAndHeight & 15) * 256 + 128;
+            struct SceneCell *cell = TerrainMarker_GetCell(TerrainMarker_GetCellIndex(position));
+            marker->position.world.y = (cell->height & 15) * 256 + 128;
         }
         marker->renderMode = 1;
         if (direction) {

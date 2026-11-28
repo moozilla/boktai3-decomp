@@ -160,20 +160,18 @@ s32 Path_GetPointNodeIdById(s32 path, s32 point)
 
 s32 Path_GetPointFromScript(void)
 {
-    s16 vector[4];
+    struct Pos16 position;
     struct ScriptUtilityReference ref;
-    s16 *saved;
     u32 first = Script_GetValue();
     u32 second = Script_GetValue();
-    saved = vector;
-    if (Path_GetPointPositionById((struct Pos16 *)vector, first, second) < 0)
+    if (Path_GetPointPositionById(&position, first, second) < 0)
         return -1;
     Script_ReadReference(&ref);
-    Script_WriteReferenceValue(&ref, 0, vector[0]);
+    Script_WriteReferenceValue(&ref, 0, (s16)position.x);
     Script_ReadReference(&ref);
-    Script_WriteReferenceValue(&ref, 0, saved[1]);
+    Script_WriteReferenceValue(&ref, 0, (s16)position.y);
     Script_ReadReference(&ref);
-    Script_WriteReferenceValue(&ref, 0, saved[2]);
+    Script_WriteReferenceValue(&ref, 0, (s16)position.z);
     return 0;
 }
 

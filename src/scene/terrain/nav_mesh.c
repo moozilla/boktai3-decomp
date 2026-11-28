@@ -2,9 +2,9 @@
 #include "engine/engine.h"
 #include "scene/terrain/nav_mesh.h"
 #include "engine/engine_globals.h"
-#include "scene/terrain/nav_steering.h"
-#include "scene/terrain/terrain_cell_probe.h"
+#include "scene/motion/scene_actor_terrain.h"
 #include "scene/terrain/terrain_sampling.h"
+#include "scene/terrain/nav_steering.h"
 
 void *ScriptProc_Start(u16, u16);
 
@@ -25,14 +25,13 @@ void Terrain_SetNavMeshes(void *v)
     gTerrainMap->navigation = v;
 }
 
-u32 NavMesh_IsPointInsideRegion(struct NavMeshRegion *regions,
-                                const struct ContactPosition *position, u32 index)
+u32 NavMesh_IsPointInsideRegion(struct NavMeshRegion *r, const struct ContactPosition *pt, u32 i)
 {
-    struct NavMeshRegion *region = &regions[index];
-    s32 x = position->x;
-    if (x >= (region->x0 << 8) && x < (region->x1 << 8)) {
-        s32 z = position->z;
-        if (z >= (region->z0 << 8) && z < (region->z1 << 8))
+    struct NavMeshRegion *e = r + i;
+    s32 x = pt->x;
+    if (x >= (e->x0 << 8) && x < (e->x1 << 8)) {
+        s32 y = pt->z;
+        if (y >= (e->z0 << 8) && y < (e->z1 << 8))
             return 1;
     }
     return 0;
@@ -55,11 +54,11 @@ static inline struct NavMeshGraph *GetMesh(struct NavMeshResource *res, u32 idx)
     return (void *)((u8 *)res + *offset);
 }
 
-u32 Nav_IsPositionInMesh(struct NavMeshQuery *query, void *unused, struct ContactPosition *position)
+u32 Nav_IsPositionInMesh(struct NavMeshQuery *q, void *unused, struct ContactPosition *pos)
 {
     struct NavMeshResource *resource = gTerrainMap->navigation;
-    struct TerrainCell *cell = (struct TerrainCell *)cellProps(Terrain_GetCellIndex(position));
-    u32 flags = cell->flags;
+    u8 *props = SceneActorTerrain_GetCell(Terrain_GetCellIndex(pos));
+    u32 flags = ((struct TerrainCell *)props)->flags;
     s32 meshIndex;
     if (flags & 2)
         return 0;
@@ -68,8 +67,8 @@ u32 Nav_IsPositionInMesh(struct NavMeshQuery *query, void *unused, struct Contac
         struct NavMeshRegion *regions = (void *)((u8 *)mesh + mesh->regionOffset);
         s32 i;
         for (i = 0; i < mesh->count; i++) {
-            if (NavMesh_IsPointInsideRegion(regions, position, i)) {
-                if (meshIndex == query->mesh)
+            if (NavMesh_IsPointInsideRegion(regions, pos, i)) {
+                if (meshIndex == q->mesh)
                     return 1;
                 return 0;
             }
@@ -272,15 +271,15 @@ u32 NavMesh_FindRoute(struct NavMeshRoute *route, const struct ContactPosition *
     return 0;
 }
 
-int Terrain_ApplyBlocked(struct NavMeshRoute *route, void *origin, struct ContactPosition *position)
+int Terrain_ApplyBlocked(struct NavMeshRoute *route, void *origin, struct ContactPosition *pos)
 {
-    struct TerrainCell *cell = (struct TerrainCell *)cellProps(Terrain_GetCellIndex(position));
-    u32 flags = cell->flags;
+    u8 *props = SceneActorTerrain_GetCell(Terrain_GetCellIndex(pos));
+    u32 flags = ((struct TerrainCell *)props)->flags;
     if (flags & 2) {
         route->status = 0;
         return 0;
     }
-    return NavMesh_FindRoute(route, origin, position);
+    return NavMesh_FindRoute(route, origin, pos);
 }
 
 /* NavMesh_ClearProbeFlags: Clears the navigation probe's flag word */
@@ -290,57 +289,56 @@ void NavMesh_ClearProbeFlags(u16 *p)
     *p = 0;
 }
 
-u32 NavMesh_ConsumeProbeEvent(u16 *flags)
+u32 NavMesh_ConsumeProbeEvent(u16 *p)
 {
-    if (*flags & 2) {
-        *flags &= ~2;
+    if (*p & 2) {
+        *p &= ~2;
         return 1;
     }
     return 0;
 }
 
-void NavMesh_UpdateContainingRegion(void *resource, void *query, void *position)
+void NavMesh_UpdateContainingRegion(struct NavMeshResource *resource, struct NavMeshQuery *query,
+                                    struct ContactPosition *position)
 {
-    struct NavMeshResource *res = resource;
-    struct NavMeshQuery *q = query;
-    struct ContactPosition *pos = position;
-    struct NavMeshGraph *mesh = GetMesh(res, q->mesh);
+    struct NavMeshGraph *mesh = GetMesh(resource, query->mesh);
     struct NavMeshRegion *regions = (void *)((u8 *)mesh + mesh->regionOffset);
-    struct NavMeshNode *nodes;
+    struct NavMeshNode *links;
     struct NavMeshRegion *region;
     s32 i, j;
 
-    if (NavMesh_IsPointInsideRegion(regions, pos, q->region))
+    if (NavMesh_IsPointInsideRegion(regions, position, query->region))
         return;
-    nodes = (void *)((u8 *)mesh + mesh->nodeOffset);
-    region = &regions[q->region];
+    links = (void *)((u8 *)mesh + mesh->nodeOffset);
+    region = &regions[query->region];
     for (i = 0; i < 12 && region->nodes[i] != 0xff; i++) {
-        struct NavMeshNode *node = &nodes[region->nodes[i]];
+        struct NavMeshNode *link;
+        link = &links[region->nodes[i]];
         for (j = 0; j < 6; j++) {
-            if (node->regions[j] == 0xff)
+            if (link->regions[j] == 0xff)
                 j = 6;
-            else if (node->regions[j] != q->region &&
-                     NavMesh_IsPointInsideRegion(regions, pos, node->regions[j])) {
-                q->region = node->regions[j];
+            else if (link->regions[j] != query->region &&
+                     NavMesh_IsPointInsideRegion(regions, position, link->regions[j])) {
+                query->region = link->regions[j];
                 return;
             }
         }
     }
     for (i = 0; i < mesh->count; i++) {
-        if (i != q->region && NavMesh_IsPointInsideRegion(regions, pos, i)) {
-            q->region = i;
+        if (i != query->region && NavMesh_IsPointInsideRegion(regions, position, i)) {
+            query->region = i;
             return;
         }
     }
-    for (i = 0; i < res->count; i++) {
-        if (i == q->mesh)
+    for (i = 0; i < resource->count; i++) {
+        if (i == query->mesh)
             continue;
-        mesh = GetMesh(res, i);
+        mesh = GetMesh(resource, i);
         regions = (void *)((u8 *)mesh + mesh->regionOffset);
         for (j = 0; j < mesh->count; j++) {
-            if (NavMesh_IsPointInsideRegion(regions, pos, j)) {
-                q->mesh = i;
-                q->region = j;
+            if (NavMesh_IsPointInsideRegion(regions, position, j)) {
+                query->mesh = i;
+                query->region = j;
                 return;
             }
         }
@@ -351,18 +349,16 @@ void NavMesh_UpdateContainingRegion(void *resource, void *query, void *position)
  * picks the neighbouring node with the smallest pair-table distance to the
  * target node and makes it the next waypoint (tentative). */
 
-void NavMesh_StepTowardTarget(void *meshData, void *probeData, void *position)
+void NavMesh_StepTowardTarget(struct NavMeshResource *resource, struct NavMeshRoute *route,
+                              struct ContactPosition *position)
 {
-    struct NavMeshResource *resource = meshData;
-    struct NavMeshRoute *route = probeData;
-    struct ContactPosition *pos = position;
-    struct NavMeshGraph *graph = GetMesh(resource, route->mesh);
-    struct NavMeshRegion *regions = (struct NavMeshRegion *)((u8 *)graph + graph->regionOffset);
-    struct NavMeshNode *nodes = (struct NavMeshNode *)((u8 *)graph + graph->nodeOffset);
-    u16 *dist = (u16 *)((u8 *)graph + graph->distanceOffset);
+    struct NavMeshGraph *mesh = GetMesh(resource, route->mesh);
+    struct NavMeshRegion *regions = (void *)((u8 *)mesh + mesh->regionOffset);
+    struct NavMeshNode *nodes = (void *)((u8 *)mesh + mesh->nodeOffset);
+    u16 *dist = (void *)((u8 *)mesh + mesh->distanceOffset);
     struct NavMeshNode *node = &nodes[route->waypointNode];
-    s32 dx = pos->x - node->x;
-    s32 dz = pos->z - node->z;
+    s32 dx = position->x - node->x;
+    s32 dz = position->z - node->z;
     s32 best;
     s32 bestNode;
     s32 i, j;
@@ -378,7 +374,7 @@ void NavMesh_StepTowardTarget(void *meshData, void *probeData, void *position)
                 struct NavMeshRegion *region = &regions[node->regions[i]];
                 for (j = 0; j < 12 && region->nodes[j] != 0xFF; j++) {
                     if (region->nodes[j] != bestNode) {
-                        u16 d = PairTable_Lookup(dist, graph->nodeCount, route->targetNode,
+                        u16 d = PairTable_Lookup(dist, mesh->nodeCount, route->targetNode,
                                                  region->nodes[j]);
                         if (d < best) {
                             best = d;
@@ -443,7 +439,7 @@ s32 NavMesh_SteerCardinal(struct NavSteeringProbe *probe, struct NavSteeringPosi
                           s32 angle, s32 dist)
 {
     struct NavSteeringPosition d;
-    s32 a, diff, ret;
+    s32 a, diff;
 
     NavMesh_UpdateProbe(probe, target);
     probe->flags &= ~2;
@@ -451,15 +447,16 @@ s32 NavMesh_SteerCardinal(struct NavSteeringProbe *probe, struct NavSteeringPosi
     a = Math_Atan2(d.x, d.z);
     diff = (a - angle) & 0xFF;
     if ((u32)(diff - 0x30) <= 0xA0) {
-        ret = (a + 0x20) & 0xC0;
+        a = (a + 0x20) & 0xC0;
         probe->flags |= 2;
-        return ret;
+        return a;
     }
     if (Actor_MoveAlongAngle(target, angle, dist) == 0) {
         if (diff <= 0x3F)
-            a += 0x40;
-        a &= 0xC0;
-        NAV_STEERING_MARK_BLOCKED(probe);
+            a = (a + 0x40) & 0xC0;
+        else
+            a &= 0xC0;
+        probe->flags |= 2;
         return a;
     }
     return angle;
@@ -473,7 +470,7 @@ s32 NavMesh_SteerOctant(struct NavSteeringProbe *probe, struct NavSteeringPositi
                         s32 angle, s32 dist)
 {
     struct NavSteeringPosition d;
-    s32 a, diff, ret;
+    s32 a, diff;
 
     NavMesh_UpdateProbe(probe, target);
     probe->flags &= ~2;
@@ -481,15 +478,16 @@ s32 NavMesh_SteerOctant(struct NavSteeringProbe *probe, struct NavSteeringPositi
     a = Math_Atan2(d.x, d.z);
     diff = (a - angle) & 0xFF;
     if ((u32)(diff - 0x18) <= 0xD0) {
-        ret = (a + 0x10) & 0xE0;
+        a = (a + 0x10) & 0xE0;
         probe->flags |= 2;
-        return ret;
+        return a;
     }
     if (Actor_MoveAlongAngle(target, angle, dist) == 0) {
         if (diff <= 0x1F)
-            a += 0x20;
-        a &= 0xE0;
-        NAV_STEERING_MARK_BLOCKED(probe);
+            a = (a + 0x20) & 0xE0;
+        else
+            a &= 0xE0;
+        probe->flags |= 2;
         return a;
     }
     return angle;

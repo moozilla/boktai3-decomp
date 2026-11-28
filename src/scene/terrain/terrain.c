@@ -131,11 +131,11 @@ s32 Terrain_GetCardinalDirectionToCell(s32 start, s32 target)
 {
     s32 i, j;
     for (i = 0; i < 4; i++) {
-        s32 offset = gTerrainMap->neighborOffsets[i & 3];
-        s32 cell = start;
+        s32 off = gTerrainMap->neighborOffsets[i & 3];
+        s32 pos = start;
         for (j = 0; j < 4; j++) {
-            cell += offset;
-            if (cell == target)
+            pos += off;
+            if (pos == target)
                 return (192 + i * 64) & 0xff;
         }
     }

@@ -1,4 +1,5 @@
 #include "ui/world_map.h"
+#include "engine/video/render.h"
 
 void Palette_InterpolateBanks(void *, void *, void *, int, int);
 
@@ -55,8 +56,7 @@ void PositionMotion_InitTimedInterpolation(struct PositionMotion *motion,
     motion->active = 1;
 }
 
-void WorldMap_SetUpdate(struct WorldMapMenu *menu,
-                                 void (*update)(struct WorldMapMenu *))
+void WorldMap_SetUpdate(struct WorldMapMenu *menu, void (*update)(struct WorldMapMenu *))
 {
     menu->update = update;
     menu->timer = 0;
@@ -80,97 +80,89 @@ void WorldMap_UpdateIndicators(struct WorldMapMenu *menu)
 {
     u32 available = menu->availableEntries;
     struct AnimSpriteResource *resource = &menu->resource;
-    struct AnimSprite *widgets = menu->animations;
-    struct AnimSprite *animSprite;
+    struct AnimSprite *sprites = menu->animations;
     struct MenuCursorEntry *entry;
     if (available & 2)
-        Anim_LoadKeyframe(widgets + 1, resource, 14, 0);
+        Anim_LoadKeyframe(&sprites[1], resource, 14, 0);
     else
-        Anim_LoadKeyframe(widgets + 1, resource, 13, 0);
+        Anim_LoadKeyframe(&sprites[1], resource, 13, 0);
     if (available & 4)
-        Anim_LoadKeyframe(widgets + 2, resource, 16, 0);
+        Anim_LoadKeyframe(&sprites[2], resource, 16, 0);
     else
-        Anim_LoadKeyframe(widgets + 2, resource, 15, 0);
+        Anim_LoadKeyframe(&sprites[2], resource, 15, 0);
     if (available & 8)
-        Anim_LoadKeyframe(widgets + 3, resource, 18, 0);
+        Anim_LoadKeyframe(&sprites[3], resource, 18, 0);
     else
-        Anim_LoadKeyframe(widgets + 3, resource, 17, 0);
+        Anim_LoadKeyframe(&sprites[3], resource, 17, 0);
     if (available & 16)
-        Anim_LoadKeyframe(widgets + 4, resource, 20, 0);
+        Anim_LoadKeyframe(&sprites[4], resource, 20, 0);
     else
-        Anim_LoadKeyframe(widgets + 4, resource, 19, 0);
+        Anim_LoadKeyframe(&sprites[4], resource, 19, 0);
     if (available & 32)
-        Anim_LoadKeyframe(widgets + 5, resource, 22, 0);
+        Anim_LoadKeyframe(&sprites[5], resource, 22, 0);
     else
-        Anim_LoadKeyframe(widgets + 5, resource, 21, 0);
+        Anim_LoadKeyframe(&sprites[5], resource, 21, 0);
     if (available & 64) {
-        animSprite = widgets + 6;
-        Anim_LoadKeyframe(animSprite, resource, 23, 0);
-        animSprite->flags &= ~1;
+        Anim_LoadKeyframe(&sprites[6], resource, 23, 0);
+        AnimSprite_Show(&sprites[6]);
     } else
-        (widgets + 6)->flags |= 1;
+        AnimSprite_Hide(&sprites[6]);
     if (available & 128) {
-        animSprite = widgets + 7;
-        Anim_LoadKeyframe(animSprite, resource, 24, 0);
-        animSprite->flags &= ~1;
+        Anim_LoadKeyframe(&sprites[7], resource, 24, 0);
+        AnimSprite_Show(&sprites[7]);
     } else
-        (widgets + 7)->flags |= 1;
+        AnimSprite_Hide(&sprites[7]);
     if (available & 256) {
-        animSprite = widgets + 8;
-        Anim_LoadKeyframe(animSprite, resource, 26, 0);
-        animSprite->flags &= ~1;
+        Anim_LoadKeyframe(&sprites[8], resource, 26, 0);
+        AnimSprite_Show(&sprites[8]);
     } else
-        (widgets + 8)->flags |= 1;
+        AnimSprite_Hide(&sprites[8]);
     if (available & 1)
-        Anim_LoadKeyframe(widgets, resource, 28, 0);
+        Anim_LoadKeyframe(&sprites[0], resource, 28, 0);
     else
-        Anim_LoadKeyframe(widgets, resource, 27, 0);
+        Anim_LoadKeyframe(&sprites[0], resource, 27, 0);
     if (menu->selection >= 0 && Test(menu->selectionCursor, 2)) {
-        (widgets + 9)->flags &= ~1;
-        Anim_LoadKeyframe(widgets + 9, resource, (u16)(menu->selection + 29), 0);
+        AnimSprite_Show(&sprites[9]);
+        Anim_LoadKeyframe(&sprites[9], resource, (u16)(menu->selection + 29), 0);
     } else
-        (widgets + 9)->flags |= 1;
+        AnimSprite_Hide(&sprites[9]);
     if (menu->update == WorldMap_UpdateTimedEffect || !menu->update) {
-        (&menu->animations[11])->flags |= 1;
-        (&menu->animations[12])->flags |= 1;
+        AnimSprite_Hide(&menu->animations[11]);
+        AnimSprite_Hide(&menu->animations[12]);
     } else {
-        widgets = &menu->animations[11];
+        sprites = &menu->animations[11];
         entry = MenuCursor_GetEntry(menu->selectionCursor, menu->initialSelection);
         if (entry) {
-            widgets->width = entry->x;
-            widgets->height = entry->y;
-            widgets->flags &= ~1;
+            sprites->width = entry->x;
+            sprites->height = entry->y;
+            AnimSprite_Show(sprites);
         } else {
-            widgets->width = 0;
-            widgets->height = 0;
-            widgets->flags |= 1;
+            sprites->width = 0;
+            sprites->height = 0;
+            AnimSprite_Hide(sprites);
         }
         if ((u16)menu->cancelSelection <= 8) {
-            widgets = &menu->animations[12];
+            sprites = &menu->animations[12];
             entry = MenuCursor_GetEntry(menu->selectionCursor, menu->cancelSelection);
             if (entry) {
-                widgets->width = entry->x + 16;
-                widgets->height = entry->y;
-                widgets->flags &= ~1;
+                sprites->width = entry->x + 16;
+                sprites->height = entry->y;
+                AnimSprite_Show(sprites);
             } else {
-                widgets->width = 0;
-                widgets->height = 0;
-                widgets->flags |= 1;
+                sprites->width = 0;
+                sprites->height = 0;
+                AnimSprite_Hide(sprites);
             }
         } else
-            (&menu->animations[12])->flags |= 1;
+            AnimSprite_Hide(&menu->animations[12]);
     }
 }
 
-void WorldMap_BlendPaletteBanks(u8 *output, u8 *from, u8 *to, int amount, int shift,
-                                         int bankCount)
+void WorldMap_BlendPaletteBanks(u8 *output, u8 *from, u8 *to, int amount, int shift, int bankCount)
 {
-    u16(*outputBank)[16] = (u16(*)[16])output;
-    u16(*firstBank)[16] = (u16(*)[16])from;
-    u16(*secondBank)[16] = (u16(*)[16])to;
     int bank;
     for (bank = 0; bank < bankCount; bank++) {
-        Palette_InterpolateBanks(outputBank[bank], firstBank[bank], secondBank[bank], amount,
+        Palette_InterpolateBanks(output + bank * 32, from + bank * 32, to + bank * 32, amount,
                                  shift);
     }
 }
@@ -186,37 +178,34 @@ void WorldMap_ApplyPalettePhase(struct WorldMapMenu *menu, u32 phase)
         extra = 0;
     switch (phase) {
         case 0:
-            WorldMap_BlendPaletteBanks(((u8 *)gBgPaletteBuffer), base, base + 0xc0, 0x30,
-                                                6, 3);
+            WorldMap_BlendPaletteBanks((u8 *)gBgPaletteBuffer, base, base + 0xc0, 0x30, 6, 3);
             if (extra)
-                WorldMap_BlendPaletteBanks(((u8 *)gBgPaletteBuffer) + 0x40, base + 0x40,
-                                                    extra, 0x30, 6, 1);
+                WorldMap_BlendPaletteBanks((u8 *)gBgPaletteBuffer + 0x40, base + 0x40, extra, 0x30,
+                                           6, 1);
             break;
         case 1:
-            WorldMap_BlendPaletteBanks(((u8 *)gBgPaletteBuffer), base, base + 0xc0, 0x10,
-                                                6, 3);
+            WorldMap_BlendPaletteBanks((u8 *)gBgPaletteBuffer, base, base + 0xc0, 0x10, 6, 3);
             if (extra)
-                WorldMap_BlendPaletteBanks(((u8 *)gBgPaletteBuffer) + 0x40, base + 0x40,
-                                                    extra, 0x10, 6, 1);
+                WorldMap_BlendPaletteBanks((u8 *)gBgPaletteBuffer + 0x40, base + 0x40, extra, 0x10,
+                                           6, 1);
             break;
         case 2:
-            CpuSet(base, ((u8 *)gBgPaletteBuffer), 0x04000018);
+            CpuSet(base, gBgPaletteBuffer, 0x04000018);
             break;
         case 3:
-            WorldMap_BlendPaletteBanks(((u8 *)gBgPaletteBuffer), base, base + 0x60, 0x10,
-                                                6, 3);
+            WorldMap_BlendPaletteBanks((u8 *)gBgPaletteBuffer, base, base + 0x60, 0x10, 6, 3);
             break;
         case 4:
-            WorldMap_BlendPaletteBanks(((u8 *)gBgPaletteBuffer), base + 0x60, base + 0xc0,
-                                                0x30, 6, 3);
+            WorldMap_BlendPaletteBanks((u8 *)gBgPaletteBuffer, base + 0x60, base + 0xc0, 0x30, 6,
+                                       3);
             if (extra)
-                WorldMap_BlendPaletteBanks(((u8 *)gBgPaletteBuffer) + 0x40, base + 0xa0,
-                                                    extra, 0x30, 6, 1);
+                WorldMap_BlendPaletteBanks((u8 *)gBgPaletteBuffer + 0x40, base + 0xa0, extra, 0x30,
+                                           6, 1);
             break;
         case 5:
-            CpuSet(base + 0xc0, ((u8 *)gBgPaletteBuffer), 0x04000018);
+            CpuSet(base + 0xc0, gBgPaletteBuffer, 0x04000018);
             if (extra)
-                CpuSet(base + 0x120, ((u8 *)gBgPaletteBuffer) + 0x40, 0x04000008);
+                CpuSet(base + 0x120, (u8 *)gBgPaletteBuffer + 0x40, 0x04000008);
             break;
     }
 }
@@ -235,19 +224,19 @@ void WorldMap_BlendTimedPalettes(struct WorldMapMenu *menu)
         case 2:
             if (!extra)
                 extra = base + 0x100;
-            WorldMap_BlendPaletteBanks(((u8 *)gBgPaletteBuffer), base + 0x60, base + 0xc0,
-                                                menu->elapsed, menu->shift, 2);
-            WorldMap_BlendPaletteBanks(((u8 *)gBgPaletteBuffer) + 0x40, base + 0xa0, extra,
-                                                menu->elapsed, menu->shift, 1);
+            WorldMap_BlendPaletteBanks((u8 *)gBgPaletteBuffer, base + 0x60, base + 0xc0,
+                                       menu->elapsed, menu->shift, 2);
+            WorldMap_BlendPaletteBanks((u8 *)gBgPaletteBuffer + 0x40, base + 0xa0, extra,
+                                       menu->elapsed, menu->shift, 1);
             break;
         case 1:
         case 3:
             if (!extra)
                 extra = base + 0x100;
-            WorldMap_BlendPaletteBanks(((u8 *)gBgPaletteBuffer), base + 0xc0, base,
-                                                menu->elapsed, menu->shift, 2);
-            WorldMap_BlendPaletteBanks(((u8 *)gBgPaletteBuffer) + 0x40, extra, base + 0x40,
-                                                menu->elapsed, menu->shift, 1);
+            WorldMap_BlendPaletteBanks((u8 *)gBgPaletteBuffer, base + 0xc0, base, menu->elapsed,
+                                       menu->shift, 2);
+            WorldMap_BlendPaletteBanks((u8 *)gBgPaletteBuffer + 0x40, extra, base + 0x40,
+                                       menu->elapsed, menu->shift, 1);
             break;
     }
 }
@@ -255,12 +244,11 @@ void WorldMap_BlendTimedPalettes(struct WorldMapMenu *menu)
 void WorldMap_ProcessConfirm(struct WorldMapMenu *menu)
 {
     if (gPadState[1] & 1) {
-        struct MenuCursor *list = menu->selectionCursor;
+        struct MenuCursor *cursor = menu->selectionCursor;
         u32 mask = 4;
-        u32 flags = list->stateFlags;
-        if (flags & mask)
+        if (cursor->stateFlags & mask)
             Sound_PlaySong(0x192);
-        else if ((flags & 2) && menu->selection >= 0) {
+        else if ((cursor->stateFlags & 2) && menu->selection >= 0) {
             if (menu->entryValues[menu->selection])
                 WorldMap_BeginFadeOut(menu);
             MenuCursor_SetSelectionFlag(menu->selectionCursor);
@@ -278,20 +266,17 @@ void WorldMap_InitializeAnimations(struct WorldMapMenu *menu)
     if (resource) {
         struct AnimSprite *anim;
         void *palette;
-        s32 count;
-        u32 zero;
+        s32 i;
         menu->resource = *resource;
         ResourceHeader_Relocate(&menu->resource, resource);
         anim = menu->animations;
         palette = gPaletteBankData + 0x63c0;
-        zero = 0;
-        count = 12;
-        do {
-            AnimSprite_InitLinked(anim, &menu->resource, 0, 0x10, 2, zero, 0x3c, (void *)zero);
+        for (i = 0; i < 13; i++) {
+            AnimSprite_InitLinked(anim, &menu->resource, 0, 0x10, 2, 0, 0x3c, 0);
             anim->palette = palette;
             anim->attribute1A = 3;
             anim++;
-        } while (--count >= 0);
+        }
         Anim_LoadKeyframe(&menu->animations[10], &menu->resource, 12, 0);
         menu->animations[10].attribute1A = 1;
         Anim_LoadKeyframe(&menu->animations[9], &menu->resource, 30, 0);
@@ -307,15 +292,10 @@ void WorldMap_InitializeBackground(struct WorldMapMenu *menu)
 {
     u8 *background;
     s32 config[2];
-    u16 *display = &gDispCntShadow;
-    s32 clearMask = ~0xf00;
-    *display = clearMask & *display;
+    Bg_DisableDisplay(0xf00);
     Bg_ResetDisplay();
     Hud_SetMode(7);
-    {
-        u32 enabledLayers = 0xd00;
-        *display = enabledLayers | *display;
-    }
+    Bg_EnableDisplay(0xd00);
     background = sub_08216E54(0xdcf7);
     config[0] = 1;
     config[1] = 0;
@@ -355,14 +335,13 @@ void WorldMap_BeginSelection(struct WorldMapMenu *menu)
 
 void WorldMap_StartTimedEffect(struct WorldMapMenu *menu, s32 shift, s32 mode)
 {
-    u32 one;
     if (shift > 0)
         menu->shift = shift;
     else
         menu->shift = 7;
     menu->elapsed = 0;
     menu->mode = mode;
-    menu->inputDisabled = one = 1;
+    menu->inputDisabled = 1;
     MenuCursor_Hide(menu->selectionCursor);
     AnimSprite_Hide(&menu->animations[11]);
     AnimSprite_Hide(&menu->animations[12]);
@@ -379,23 +358,23 @@ void WorldMap_UpdateTimedEffect(struct WorldMapMenu *menu)
 
 void WorldMap_UpdateSelection(struct WorldMapMenu *menu)
 {
-    s32 v;
+    s32 selectedIndex;
     if (menu->selectionCursor == 0)
-        v = -1;
+        selectedIndex = -1;
     else
-        v = menu->selectionCursor->selectedIndex;
-    menu->selection = v;
+        selectedIndex = menu->selectionCursor->selectedIndex;
+    menu->selection = selectedIndex;
     WorldMap_ProcessConfirm(menu);
 }
 
 void WorldMap_UpdateOpeningDelay(struct WorldMapMenu *menu)
 {
-    s32 v;
+    s32 selectedIndex;
     if (menu->selectionCursor == 0)
-        v = -1;
+        selectedIndex = -1;
     else
-        v = menu->selectionCursor->selectedIndex;
-    menu->selection = v;
+        selectedIndex = menu->selectionCursor->selectedIndex;
+    menu->selection = selectedIndex;
     menu->timer++;
     if (menu->timer > 0x3c)
         WorldMap_BeginSelection(menu);
@@ -418,13 +397,11 @@ void WorldMap_OnUpdate(struct WorldMapMenu *menu)
 
 void WorldMap_Destroy(struct WorldMapMenu *menu)
 {
-    struct AnimSprite *animation = menu->animations;
-    s32 i = 12;
-    do {
-        if (animation->active)
-            Anim_Remove(animation);
-        ++animation;
-    } while (--i >= 0);
+    s32 i;
+    for (i = 0; i < 13; i++) {
+        if (menu->animations[i].active)
+            Anim_Remove(&menu->animations[i]);
+    }
     if (menu->selectionCursor)
         menu->selectionCursor = 0;
     gSelectionPanel = 0;
@@ -434,36 +411,29 @@ void WorldMap_CreateSelectionCursor(struct WorldMapMenu *menu, s32 selection)
 {
     struct MenuCursorEntry entries[9];
     s32 i;
-    s32 available;
-    struct MenuCursorEntry *entry8, *entry6, *entry7;
     memcpy(entries, gUnk_0824F7E8, sizeof(entries));
-    i = 0;
-    entry8 = &entries[8];
-    entry6 = &entries[6];
-    entry7 = &entries[7];
-    available = menu->availableEntries;
-    for (; i < 9; i++) {
-        if ((available >> i) & 1)
+    for (i = 0; i < 9; i++) {
+        if (menu->availableEntries & (1 << i))
             entries[i].bounds.flags = 0;
-        else if ((u32)(i - 6) <= 2)
+        else if (i >= 6 && i <= 8)
             entries[i].bounds.flags |= 3;
         else
             entries[i].bounds.flags |= 2;
     }
-    if (!Entry_TestFlags(entry8, 1)) {
+    if (!Entry_TestFlags(&entries[8], 1)) {
         entries[1].bounds.previous = 8;
         entries[5].bounds.next = 8;
     }
-    if (!Entry_TestFlags(entry6, 1)) {
+    if (!Entry_TestFlags(&entries[6], 1)) {
         entries[2].bounds.next = 6;
-        if (!Entry_TestFlags(entry7, 1))
+        if (!Entry_TestFlags(&entries[7], 1))
             entries[6].bounds.next = 7;
         else
             entries[3].bounds.previous = 6;
     }
-    if (!Entry_TestFlags(entry7, 1)) {
+    if (!Entry_TestFlags(&entries[7], 1)) {
         entries[3].bounds.previous = 7;
-        if (!Entry_TestFlags(entry6, 1))
+        if (!Entry_TestFlags(&entries[6], 1))
             entries[7].bounds.previous = 6;
         else
             entries[2].bounds.next = 7;
@@ -474,23 +444,16 @@ void WorldMap_CreateSelectionCursor(struct WorldMapMenu *menu, s32 selection)
 s32 WorldMap_InitializeFromScript(struct WorldMapMenu *menu, void *arg)
 {
     s32 i;
-    s32 *value;
     Video_SetRenderCallbacks(0, SpriteOam_QueueProjectedSprites, Sprite_RenderScaledList,
                              sub_08219624);
     WorldMap_InitializeBackground(menu);
     WorldMap_InitializeAnimations(menu);
     if (Script_SeekToKeyword(0x70)) {
-        value = menu->entryValues;
-        i = 8;
-        do {
-            *value++ = Script_GetValue();
-        } while (--i >= 0);
+        for (i = 0; i < 9; i++)
+            menu->entryValues[i] = Script_GetValue();
     } else {
-        s32 zero = 0;
-        i = 8;
-        do {
-            menu->entryValues[i] = zero;
-        } while (--i >= 0);
+        for (i = 0; i < 9; i++)
+            menu->entryValues[i] = 0;
     }
     if (Script_SeekToKeyword(0x50))
         menu->initialSelection = Script_GetValue();
@@ -535,18 +498,16 @@ void WorldMap_StartTimedEffectFromScript(void)
 void WorldMap_SetVisibleFromScript(void)
 {
     struct WorldMapMenu *menu = (void *)gSelectionPanel;
-    struct MenuCursor **child;
     if (!menu)
         return;
-    child = &menu->selectionCursor;
-    if (!*child)
+    if (!menu->selectionCursor)
         return;
     if (Script_GetKeywordValue('v', 0)) {
         menu->inputDisabled = 0;
-        MenuCursor_EnableInput(*child);
+        MenuCursor_EnableInput(menu->selectionCursor);
     } else {
         menu->inputDisabled = 1;
-        MenuCursor_Hide(*child);
+        MenuCursor_Hide(menu->selectionCursor);
     }
 }
 
