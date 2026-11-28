@@ -900,3 +900,4 @@ src/ui/pause/inventory/PauseInventory_InitItemCursors.c	PauseInventory_InitItemC
 src/ui/pause/inventory/SceneHud_RefreshEquipmentIcons.c	SceneHud_RefreshEquipmentIcons	contrived	contrived	24	widget offset and flag base induction variables and the mask-taking clear helper: indexed forms change the loop's register set
 src/ui/pause/inventory/PauseInventory_InitializeActionCells.c	PauseInventory_InitializeActionCells	contrived	contrived	28	mask local, per-slot pointers and manual second loop: plain indexed loops either fold the or into a store or change the loop strength reduction
 src/ui/pause/display/scene_hud_animation.c	SceneHud_UpdateSecondaryActionSelection	contrived	minor	5	input accessor inline for the fruit branch keeps its pointer in a saved register; block computing the prompt flag
+src/ui/pause/display/scene_hud_animation.c	SceneHud_FinishActionTransfer	contrived	natural	4	

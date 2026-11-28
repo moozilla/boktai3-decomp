@@ -231,19 +231,16 @@ void MenuDisplay_SetPaletteOverrides(void *, int, int, int, int);
 
 void SceneHud_FinishActionTransfer(struct SceneHudState *p)
 {
-    u16 *timer = &p->actionTransferDelay;
-    if (!*timer)
+    if (!p->actionTransferDelay)
         Sound_PlaySong(0x38a);
-    (*timer)++;
-    if (*timer <= 11) {
-        s32 n = 12 - *timer;
+    p->actionTransferDelay++;
+    if (p->actionTransferDelay <= 11) {
+        s32 n = 12 - p->actionTransferDelay;
         PauseMenu_SmoothPoint(&p->motionWidgets[0].position, &p->actionTargets[0], n);
         PauseMenu_SmoothPoint(&p->motionWidgets[1].position, &p->actionTargets[1], n);
         MenuDisplay_InterpolateActivePairPositions(p, n);
     } else {
-        u32 *q = &p->motionWidgets[0].flags;
-        u32 v = *q;
-        *q = v | 1;
+        p->motionWidgets[0].flags |= 1;
         p->motionWidgets[1].flags |= 1;
         p->transferWidgets[0].flags |= 1;
         p->transferWidgets[1].flags |= 1;
