@@ -444,7 +444,7 @@ s32 NavMesh_SteerCardinal(struct NavSteeringProbe *probe, struct NavSteeringPosi
                           s32 angle, s32 dist)
 {
     struct NavSteeringPosition d;
-    s32 a, diff, ret;
+    s32 a, diff;
 
     NavMesh_UpdateProbe(probe, target);
     probe->flags &= ~2;
@@ -452,16 +452,16 @@ s32 NavMesh_SteerCardinal(struct NavSteeringProbe *probe, struct NavSteeringPosi
     a = Math_Atan2(d.x, d.z);
     diff = (a - angle) & 0xFF;
     if ((u32)(diff - 0x30) <= 0xA0) {
-        ret = a + 0x20;
-        ret &= 0xC0;
+        a = (a + 0x20) & 0xC0;
         probe->flags |= 2;
-        return ret;
+        return a;
     }
     if (Actor_MoveAlongAngle(target, angle, dist) == 0) {
         if (diff <= 0x3F)
-            a += 0x40;
-        a &= 0xC0;
-        NAV_STEERING_MARK_BLOCKED(probe);
+            a = (a + 0x40) & 0xC0;
+        else
+            a &= 0xC0;
+        probe->flags |= 2;
         return a;
     }
     return angle;
@@ -475,7 +475,7 @@ s32 NavMesh_SteerOctant(struct NavSteeringProbe *probe, struct NavSteeringPositi
                         s32 angle, s32 dist)
 {
     struct NavSteeringPosition d;
-    s32 a, diff, ret;
+    s32 a, diff;
 
     NavMesh_UpdateProbe(probe, target);
     probe->flags &= ~2;
@@ -483,16 +483,16 @@ s32 NavMesh_SteerOctant(struct NavSteeringProbe *probe, struct NavSteeringPositi
     a = Math_Atan2(d.x, d.z);
     diff = (a - angle) & 0xFF;
     if ((u32)(diff - 0x18) <= 0xD0) {
-        ret = a + 0x10;
-        ret &= 0xE0;
+        a = (a + 0x10) & 0xE0;
         probe->flags |= 2;
-        return ret;
+        return a;
     }
     if (Actor_MoveAlongAngle(target, angle, dist) == 0) {
         if (diff <= 0x1F)
-            a += 0x20;
-        a &= 0xE0;
-        NAV_STEERING_MARK_BLOCKED(probe);
+            a = (a + 0x20) & 0xE0;
+        else
+            a &= 0xE0;
+        probe->flags |= 2;
         return a;
     }
     return angle;
