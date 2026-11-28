@@ -115,19 +115,15 @@ s32 AnimSprite_InitLinked(void *, void *, u32, u32, u32, u32, u32, void *);
 s32 WirelessLinkIndicator_Initialize(struct WirelessLinkIndicator *indicator)
 {
     const struct ProjectedDisplayResource *resource;
-    struct ProjectedDisplayResource *relocated;
-    s32 result;
     gWirelessLinkIndicator = indicator;
     resource = ScriptProc_Start(0xCB05, 0x7C8B);
-    if (resource) {
-        indicator->resource = *resource;
-        relocated = &indicator->resource;
-        ResourceHeader_Relocate(relocated, (void *)resource);
-        AnimSprite_InitLinked(&indicator->animation, relocated, 34, 17, 0, 0, 60, NULL);
-        result = 0;
-    } else
-        result = -1;
-    return result;
+    if (!resource) {
+        return -1;
+    }
+    indicator->resource = *resource;
+    ResourceHeader_Relocate(&indicator->resource, (void *)resource);
+    AnimSprite_InitLinked(&indicator->animation, &indicator->resource, 34, 17, 0, 0, 60, NULL);
+    return 0;
 }
 
 struct WirelessLinkIndicator *WirelessLinkIndicator_Create(void)
