@@ -15,7 +15,6 @@ void ScaledShadow_Enable(void *);
 
 void PairedSceneActor_InitializeHalf(struct PairedSceneHalf *half, void *origin, s32 mode)
 {
-    struct PairedSceneHalf *part = half;
     void *data;
     void *shadow;
     u16 zero;
@@ -23,22 +22,22 @@ void PairedSceneActor_InitializeHalf(struct PairedSceneHalf *half, void *origin,
     u32 scale;
     u32 one;
     u32 initialFrame;
-    part->mode = mode;
-    data = &part->graphics;
+    half->mode = mode;
+    data = &half->graphics;
     AnimData_Load(data, 0x89CA);
     Sprite_Init(half, data, 0);
     initialFrame = 0;
-    part->sprite.frame = initialFrame;
-    part->sprite.priority = 2;
+    half->sprite.frame = initialFrame;
+    half->sprite.priority = 2;
     if (mode == 1)
-        part->sprite.flags |= 4;
-    part->sprite.flags |= 1;
-    ZeroFill8(&part->offset);
-    part->origin = origin;
+        half->sprite.flags |= 4;
+    half->sprite.flags |= 1;
+    ZeroFill8(&half->offset);
+    half->origin = origin;
     if (mode == 0)
-        part->heading = 64;
+        half->heading = 64;
     else
-        part->heading = initialFrame;
+        half->heading = initialFrame;
     {
         u16 *size = &half->scale;
         clearedState = 0;
