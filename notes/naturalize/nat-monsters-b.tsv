@@ -252,3 +252,4 @@ src/monsters/sword/Sword_UpdateTask.c	Sword_UpdateTask	contrived	minor	4	status 
 src/monsters/sword/Sword_InitializeFromScript.c	Sword_InitializeFromScript	minor	minor	2	Sword_ClampKind helper
 src/monsters/sword/Sword_AccelerateReturnTurn.c	Sword_AccelerateReturnTurn	minor	minor	2	cast to the shared wave helper's view: plain stores allocate differently
 src/monsters/sword/Sword_UpdateDepthWaveReturn.c	Sword_UpdateDepthWaveReturn	minor	minor	2	cast to the shared wave helper's view: plain stores allocate differently
+src/monsters/sword/Sword_UpdateHorizontalWaveReturn.c	Sword_UpdateHorizontalWaveReturn	minor	minor	2	cast to the shared wave helper's view: plain stores allocate differently
