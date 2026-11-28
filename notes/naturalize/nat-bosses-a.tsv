@@ -417,3 +417,5 @@ src/bosses/hresvelgr/Debug_NudgeWorldPositionWithB.c	Debug_NudgeWorldPositionWit
 src/bosses/hresvelgr/sub_081A2C80.c	sub_081A2C80	contrived	minor	4	second actor pointer (state) stays: without it the parameter and its copy collapse; two local callback setters keep value-before-address order
 src/effects/weather/sub_08017428.c	sub_08017428	natural	natural	0	
 src/effects/weather/Weather_IsActive.c	Weather_IsActive	contrived	natural	1	
+src/effects/weather/Weather_TestFlags.c	Weather_TestFlags	natural	natural	0	
+src/effects/weather/Weather_SetRandomDuration.c	Weather_SetRandomDuration	contrived	minor	8	random draw written *(index + table): the ROM loads the table address after scaling the index, which table[index] does not
