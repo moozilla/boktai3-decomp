@@ -532,23 +532,17 @@ void Ghost_UpdateDefeat(struct ChaseActor *actor)
         Ghost_EndPlayerSlowdown(actor);
         if (!Ghost_ReadDefeatFlags(actor, 0x4000)) {
             s32 i;
-            struct ContactPosition *pos;
             u32 index = (gRandomIndex + 1) & 1023;
             u32 count;
             gRandomIndex = index;
             count = Mod(*((u16 *)(0x0203B400 + (index * 2))), 3) + 1;
-            pos = &actor->base.body.position;
-            {
-                u16 *x = (u16 *)&pos->x;
-                u16 *y = (u16 *)&actor->base.body.position.y;
-                u16 *z = (u16 *)&actor->base.body.position.z;
-                for (i = 0; i < 3; i++) {
-                    pieces[i].x = *x;
-                    pieces[i].y = *y;
-                    pieces[i].z = *z;
-                }
+            for (i = 0; i < 3; i++) {
+                pieces[i].x = *((u16 *)&actor->base.body.position.x);
+                pieces[i].y = *((u16 *)&actor->base.body.position.y);
+                pieces[i].z = *((u16 *)&actor->base.body.position.z);
             }
-            EffectManager_SpawnParticlesAt(count, 0, ctx->particleStyle, pos, pieces, 300, 120);
+            EffectManager_SpawnParticlesAt(count, 0, ctx->particleStyle, &actor->base.body.position,
+                                           pieces, 300, 120);
         }
     }
     if (!actor->base.restart)
