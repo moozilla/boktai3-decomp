@@ -790,3 +790,4 @@ src/effects/projectiles/homing_projectile/HomingProjectile_InitManager.c	HomingP
 src/effects/projectiles/homing_projectile/HomingProjectile_FindFreeSlot.c	HomingProjectile_FindFreeSlot	contrived	natural	1	
 src/effects/projectiles/homing_projectile/HomingProjectile_SetMotionParams.c	HomingProjectile_SetMotionParams	contrived	natural	1	
 src/effects/projectiles/homing_projectile/HomingProjectile_SetPrimaryColliderParams.c	HomingProjectile_SetPrimaryColliderParams	contrived	natural	1	
+src/effects/projectiles/homing_projectile/HomingProjectile_SetSecondaryColliderParams.c	HomingProjectile_SetSecondaryColliderParams	contrived	natural	1	
