@@ -406,3 +406,4 @@ src/link/serial/Serial_GetRole.c	Serial_GetRole	contrived	natural	1
 src/link/serial/Serial_DisableGlobalInterrupts.c	Serial_DisableGlobalInterrupts	minor	natural	1	
 src/link/serial/Serial_EnableGlobalInterrupts.c	Serial_EnableGlobalInterrupts	minor	natural	1	
 src/link/serial/Serial_StartTransfer.c	Serial_StartTransfer	minor	natural	1	
+src/link/serial/Serial_EnableInterrupt.c	Serial_EnableInterrupt	contrived	natural	1	
