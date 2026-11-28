@@ -20,6 +20,7 @@ struct TerrainMotion {
 s32 Terrain_GetCellClearance(s16 *);
 s32 Terrain_GetCellHighByte(s16 *);
 void Memory_Clear(void *, u32);
+int abs(int);
 static inline s32 Offset(s32 z)
 {
     s32 offset = z + 96;
