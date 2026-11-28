@@ -808,3 +808,4 @@ src/effects/projectiles/projectile/ProjectileTask_UpdateTrailSprites.c	Projectil
 src/effects/projectiles/projectile/ProjectileTask_SpawnTrailSprite.c	ProjectileTask_SpawnTrailSprite	contrived	minor	12	parked angle bias, table pointer with two random draws through Rand2 and a halfword radius temporary: each changes register allocation
 src/effects/projectiles/projectile/ProjectileTask_ClearTrailSprites.c	ProjectileTask_ClearTrailSprites	natural	natural	0	
 src/effects/projectiles/projectile/ProjectileTask_StartDefaultTimedAnimation.c	ProjectileTask_StartDefaultTimedAnimation	minor	minor	1	sprite pointer local: the frame store goes through the sprite address
+src/effects/projectiles/projectile/ProjectileTask_StartAlternateTimedAnimation.c	ProjectileTask_StartAlternateTimedAnimation	minor	minor	1	sprite pointer local: the frame store goes through the sprite address
