@@ -255,11 +255,9 @@ s32 Skeleton_UpdateBehaviorCallbacks(struct ChaseActor *actor)
         SceneActorTarget_OnBindingChanged(actor);
         return 1;
     }
-    {
-        if (!(actor->base.behaviorFlags & 1) && sameRegion(&actor->base.regionId))
-            SceneActorPlacement_ShowActor(actor, 0);
-        SceneActorTarget_OnBindingChanged(actor);
-    }
+    if (!(actor->base.behaviorFlags & 1) && sameRegion(&actor->base.regionId))
+        SceneActorPlacement_ShowActor(actor, 0);
+    SceneActorTarget_OnBindingChanged(actor);
     return 0;
 }
 

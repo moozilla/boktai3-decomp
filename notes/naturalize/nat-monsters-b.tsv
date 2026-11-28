@@ -869,3 +869,4 @@ src/monsters/skeleton/skeleton_main.c	Skeleton_TurnTowardRouteFacing	contrived	c
 src/monsters/skeleton/skeleton_main.c	Skeleton_UpdateDownedState	contrived	contrived	341	still present: pointer temporaries
 src/monsters/skeleton/scene_actor_approach.c	Skeleton_UpdateTargetApproach	contrived	contrived	900	still present: pointer temporaries, parked constants, bare blocks, struct casts
 src/monsters/sword/Sword_InitTask.c	Sword_InitTask	contrived	contrived	900	still present: void casts, pointer temporaries, parked constants, bare blocks
+src/monsters/skeleton/skeleton.c	Skeleton_UpdateBehaviorCallbacks	contrived	contrived	192	still present: void casts, pointer temporaries
