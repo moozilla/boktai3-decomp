@@ -978,3 +978,4 @@ src/scene/terrain/path/path.c	Path_SnapToFarthestPoint	contrived	natural	1
 src/scene/terrain/path/path.c	Path_FindNearestDistantPoint	contrived	natural	4	
 src/scene/terrain/path/path.c	Path_SnapToRandomFarPoint	contrived	natural	4	
 src/scene/terrain/path/path.c	Path_SnapToRandomPointInBox	contrived	minor	7	random table is read through its address: the symbol form changes register choice
+src/scene/terrain/path/path.c	Path_SelectPoint	minor	minor	0	squared distance copy stays: squaring the parameter differs
