@@ -174,29 +174,20 @@ extern u8 gUnk_0824DB64[], gUnk_0824DB6F[];
 
 int ResultTutorial_MovePlayer(struct ResultMenu *tutorial, int input)
 {
-    int *velocity;
     if (input) {
-        int *initial = &tutorial->playerVelocity;
-        *initial = gUnk_0824DB38[4];
-        velocity = initial;
+        tutorial->playerVelocity = gUnk_0824DB38[4];
+    } else if (tutorial->playerVelocity > 0) {
+        tutorial->playerVelocity = 0;
+        tutorial->accelerationDelay = 0;
+    } else if (tutorial->accelerationDelay < gUnk_0824DB64[4]) {
+        tutorial->playerVelocity = 0;
+        ++tutorial->accelerationDelay;
     } else {
-        int *initial = &tutorial->playerVelocity;
-        int value;
-        value = *initial;
-        velocity = initial;
-        if (value > 0) {
-            *velocity = input;
-            tutorial->accelerationDelay = input;
-        } else if (tutorial->accelerationDelay < gUnk_0824DB64[4]) {
-            *velocity = input;
-            ++tutorial->accelerationDelay;
-        } else {
-            *velocity = value - gUnk_0824DB6F[4];
-            if (*velocity < -22)
-                *velocity = -22;
-        }
+        tutorial->playerVelocity -= gUnk_0824DB6F[4];
+        if (tutorial->playerVelocity < -22)
+            tutorial->playerVelocity = -22;
     }
-    tutorial->playerPosition += *velocity;
+    tutorial->playerPosition += tutorial->playerVelocity;
 }
 
 u32 ResultTutorial_DemonstrateMovement(struct ResultMenu *tutorial)

@@ -720,3 +720,4 @@ src/minigames/result_game/result_tutorial.c	ResultTutorial_FadeIn	minor	natural	
 src/minigames/result_game/result_tutorial.c	ResultTutorial_ShowPrompt	contrived	natural	1	
 src/minigames/result_game/result_tutorial.c	ResultTutorial_Open	contrived	natural	1	
 src/minigames/result_game/result_tutorial.c	ResultTutorial_HidePrompt	contrived	natural	1	
+src/minigames/result_game/result_tutorial.c	ResultTutorial_MovePlayer	contrived	minor	2	non-void with no return value, as before
