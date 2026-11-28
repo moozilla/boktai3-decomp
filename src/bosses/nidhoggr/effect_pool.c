@@ -30,7 +30,6 @@ void ScaledShadow_InitializeDefaultSmall(void *, void *);
 
 void ScaledShadow_Disable(void *);
 
-
 extern const u16 gUnk_086141BC[];
 
 extern const struct ContactPosition gUnk_0824F2D4, gUnk_0824F2CC;
@@ -54,7 +53,6 @@ static inline void AddPosition(struct ContactPosition *out, struct ContactPositi
     out->y += position->y;
     out->z += position->z;
 }
-
 
 u32 NidhoggrEffect_UpdateTask(struct NidhoggrEffect *effect)
 {
@@ -89,7 +87,7 @@ void NidhoggrEffect_OnContact(u32 first, u32 second, struct NidhoggrOwnedEffect 
 }
 
 void NidhoggrEffect_CreatePositionEffect(const struct ContactPosition *position,
-                                           struct NidhoggrEffect *effect)
+                                         struct NidhoggrEffect *effect)
 {
     ExplosionEffect_Create((u32)position, 0x10, effect->impactVariant, 0xa, 0);
 }
@@ -180,14 +178,13 @@ void Nidhoggr_UpdateOwnedSeekingEffect(struct NidhoggrOwnedEffect *owner)
     }
 }
 
-void Nidhoggr_CreateOwnedSeekingEffect(struct NidhoggrEffect *owner,
-                                       struct ContactPosition *anchor,
+void Nidhoggr_CreateOwnedSeekingEffect(struct NidhoggrEffect *owner, struct ContactPosition *anchor,
                                        struct ContactPosition *offset)
 {
     struct NidhoggrOwnedEffect *effect;
-    u8 *animation, *collider, *shadow;
     struct ContactPosition *position;
-    void (*callback)(void *);
+    struct ContactCollider *attack, *body;
+
     if (Engine_PauseBits(0x400))
         return;
     if (PlayerSlot_ReadStatus(0, 4))
@@ -199,47 +196,41 @@ void Nidhoggr_CreateOwnedSeekingEffect(struct NidhoggrEffect *owner,
     {
         void (*update)(void *) = Nidhoggr_UpdateOwnedSeekingEffect;
         void (*destroy)(void *) = Nidhoggr_DestroyShadowedEffect;
+
         effect->update = update;
         effect->onComplete = destroy;
     }
-    animation = effect->animationData;
-    AnimData_Load(animation, 0xc7ed);
-    AnimData_SelectPaletteBank(animation, 0x1a6);
-    Sprite_Init(&effect->sprite, animation, 0);
+    AnimData_Load(effect->animationData, 0xc7ed);
+    AnimData_SelectPaletteBank(effect->animationData, 0x1a6);
+    Sprite_Init(&effect->sprite, effect->animationData, 0);
     Anim_RestartSequence(&effect->sequence, owner->pool.sequenceResource, 0, 0, 0);
     position = &effect->sprite.position;
     position->x = anchor->x + offset->x;
     position->y = anchor->y + offset->y;
     position->z = anchor->z + offset->z;
     effect->owner = owner;
-    animation = (u8 *)&effect->attackCollider;
-    collider = animation;
-    ((struct ContactCollider *)collider)->bounds = gUnk_0824F2D4;
-    ((struct ContactCollider *)collider)->offset = gUnk_0824F2DC;
+    attack = &effect->attackCollider;
+    attack->bounds = gUnk_0824F2D4;
+    attack->offset = gUnk_0824F2DC;
     {
-        struct ContactCollider *attack = (void *)collider;
         u32 attackFlag = 4;
+
         attack->flags |= attackFlag;
-        Collider_SetAttackProperties(collider, 0, 0, 0, 0, 0);
-        callback = Nidhoggr_OnEffectCollision;
-        Collider_SetCallback(collider, callback, effect);
+        Collider_SetAttackProperties(attack, 0, 0, 0, 0, 0);
+        Collider_SetCallback(attack, Nidhoggr_OnEffectCollision, effect);
+        body = &effect->bodyCollider;
+        body->bounds = gUnk_0824F2CC;
+        body->offset = gUnk_0824F2DC;
+        body->flags &= ~attackFlag;
         {
-            struct ContactCollider *body;
-            collider = (u8 *)&effect->bodyCollider;
-            ((struct ContactCollider *)collider)->bounds = gUnk_0824F2CC;
-            ((struct ContactCollider *)collider)->offset = gUnk_0824F2DC;
-            body = (void *)collider;
-            body->flags &= ~attackFlag;
-            {
-                u32 bodyFlags = 0x1008;
-                body->flags |= bodyFlags;
-            }
-            Collider_SetBodyProperties(collider, 1, 0x120, 16);
+            u32 bodyFlags = 0x1008;
+
+            body->flags |= bodyFlags;
         }
+        Collider_SetBodyProperties(body, 1, 0x120, 16);
     }
-    Collider_SetCallback(collider, NidhoggrEffect_OnContact, effect);
-    Collider_Refresh(collider);
-    shadow = effect->shadow;
-    ScaledShadow_InitializeDefaultSmall(shadow, position);
+    Collider_SetCallback(body, NidhoggrEffect_OnContact, effect);
+    Collider_Refresh(body);
+    ScaledShadow_InitializeDefaultSmall(effect->shadow, position);
     Sound_PlaySongChecked(0x1b9);
 }
