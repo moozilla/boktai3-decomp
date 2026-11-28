@@ -2429,6 +2429,12 @@ src/effects/screen/blend_transition.c	BlendTransition_Destroy	natural			a3286f37
 src/effects/screen/blend_transition.c	BlendTransition_InitializeFromScript	contrived	control-flow,cast-noise,pointer-temp	Reads the start values with a `read_start:` label and `goto read_start` using byte pointers `u8 *s` and `(s32)s <= (s32)(start + 1)`.	1d6130833186	98f22bff27
 src/effects/screen/blend_transition.c	BlendTransition_Update	natural			c3044229acf2	98f22bff27
 src/effects/screen/blend_transition.c	CircleWindow_InitManager	natural			980b48938e9d	98f22bff27
+src/effects/screen/circle_window/CircleWindow_Create.c	CircleWindow_Create	minor	magic-numbers	Bare task kinds and size in `Task_Create(0xb, 0x2b0)` / `Task_Create(9, 0x2b0)` with the keyword read hoisted into `u32 r`.	898c2a47f357	98f22bff27
+src/effects/screen/circle_window/CircleWindow_Destroy.c	CircleWindow_Destroy	natural			670e0509cb33	98f22bff27
+src/effects/screen/circle_window/CircleWindow_GenerateScanlines.c	CircleWindow_GenerateScanlines	contrived	control-flow,value-reuse	Dead `int savedRadius = radius;` and `if (savedRadius - p->y > 0) i = 0;` exist only to steer the compiler, plus a comment admitting it.	d4353a204111	98f22bff27
+src/effects/screen/circle_window/CircleWindow_Initialize.c	CircleWindow_Initialize	contrived	cast-noise,decl-order	`((u8 **)gPlayers)[0] + 48` cast into `struct Vec *in`, a nested bare block redeclaring `z`, and `*(struct Vec *)gCameraOrigin` casts.	5437ead4444a	98f22bff27
+src/effects/screen/circle_window/CircleWindow_ResetState.c	CircleWindow_ResetState	natural			343c59355945	98f22bff27
+src/effects/screen/circle_window/CircleWindow_Update.c	CircleWindow_Update	minor	magic-numbers	Bare literals `p->radius >= 4000`, `<= 512` and `(void *)0x04000040` with the Task_Kill branch duplicated in both arms.	93d7bdba4430	98f22bff27
 src/effects/screen/magic_cannon_departure.c	MagicCannonDeparture_Create	natural			67322a2985f6	98f22bff27
 src/effects/screen/magic_cannon_departure.c	MagicCannonDeparture_OnDestroy	natural			7e3a522c9647	98f22bff27
 src/effects/screen/magic_cannon_departure.c	MagicCannonDeparture_StartFadeIn	contrived	pointer-temp,value-reuse,cast-noise	Writes `(&transition->scroll.x)[0] = a;` and `v[1] = b; v[2] = z;` through `s16 *v` with a parked `s32 z = 0;` reused for the timer.	cfbe6b4e32e8	98f22bff27
@@ -2450,6 +2456,39 @@ src/effects/screen/magic_cannon_departure.c	SceneTransition_SpawnFlyingParticle	
 src/effects/screen/magic_cannon_departure.c	SceneTransition_SpawnParticleBurst	contrived	pointer-temp,cast-noise,decl-order	Hand-inlines the random table read with `seed = &gRandomIndex; index = *seed + 1; index &= 0x3FF;`, uses `pos = &position;` for three stores, and reassigns `table = gRandomTable;` at loop end.	6a5cc59f352f	98f22bff27
 src/effects/screen/magic_cannon_departure.c	SceneTransition_StartSunScript	natural			97116f433a38	98f22bff27
 src/effects/screen/magic_cannon_departure.c	SceneTransition_UpdateShakingBackground	minor	pointer-temp,decl-order	Hand-inlines the random read with `seed = &gRandomIndex; ... *seed = index;` written twice, plus `timer = transition->timer;` and `range` temps.	c4d5869e9c30	98f22bff27
+src/effects/screen/orbit_background/OrbitBackground_ClearSingleton.c	OrbitBackground_ClearSingleton	natural			d7454dcf655a	98f22bff27
+src/effects/screen/orbit_background/OrbitBackground_Create.c	OrbitBackground_Create	minor	cast-noise	Callbacks passed through `(void (*)(void *))OrbitBackground_Tick` casts and bare `Task_Create(9, 0x38)`.	1ca5c5254693	98f22bff27
+src/effects/screen/orbit_background/OrbitBackground_CreateFromScript.c	OrbitBackground_CreateFromScript	minor	parked-constant	`k2 = 1; player = -k2;` instead of writing -1.	8c67376d22f3	98f22bff27
+src/effects/screen/orbit_background/OrbitBackground_Disable.c	OrbitBackground_Disable	natural			8451df5f10ad	98f22bff27
+src/effects/screen/orbit_background/OrbitBackground_Enable.c	OrbitBackground_Enable	natural			66a521d4fe17	98f22bff27
+src/effects/screen/orbit_background/OrbitBackground_HoldCamera.c	OrbitBackground_HoldCamera	natural			704ed6b8bc3f	98f22bff27
+src/effects/screen/orbit_background/OrbitBackground_HoldCameraFromScript.c	OrbitBackground_HoldCameraFromScript	natural			66750dcaf588	98f22bff27
+src/effects/screen/orbit_background/OrbitBackground_Initialize.c	OrbitBackground_Initialize	minor	decl-order	A bare block `{ struct Player *actor = gPlayers[background->playerIndex]; ... }` in the middle of the position computation.	8cb3affe732a	98f22bff27
+src/effects/screen/orbit_background/OrbitBackground_IsEnabled.c	OrbitBackground_IsEnabled	contrived	parked-constant,control-flow	`u32 special = 0; if (value == 1) special = 1; if (!special) {` spells a one-line condition through a parked flag.	bfc6b03a8e20	98f22bff27
+src/effects/screen/orbit_background/OrbitBackground_LoadResource.c	OrbitBackground_LoadResource	contrived	parked-constant,control-flow	`pending = gPlayerActionPending; specialMode = 0; if (pending == 1) specialMode = 1; if (specialMode != 0)` plus a one-element `layers[1]` array.	a2af70a66a6d	98f22bff27
+src/effects/screen/orbit_background/OrbitBackground_QueryEnabledFromScript.c	OrbitBackground_QueryEnabledFromScript	natural			41d9585b64b9	98f22bff27
+src/effects/screen/orbit_background/OrbitBackground_ReleaseCamera.c	OrbitBackground_ReleaseCamera	natural			3d4317e20b8f	98f22bff27
+src/effects/screen/orbit_background/OrbitBackground_ReleaseCameraFromScript.c	OrbitBackground_ReleaseCameraFromScript	natural			cb7836d89af6	98f22bff27
+src/effects/screen/orbit_background/OrbitBackground_ResetOrbit.c	OrbitBackground_ResetOrbit	natural			99701676b75e	98f22bff27
+src/effects/screen/orbit_background/OrbitBackground_Tick.c	OrbitBackground_Tick	contrived	pointer-temp,decl-order	Nested bare blocks with `projected = &screen; position = &background->position;`, `sum = average;` and `centerX -= 120; destination = centerY; destination -= 80;`.	4e8506e5d5b2	98f22bff27
+src/effects/screen/orbit_background/OrbitBackground_UpdatePosition.c	OrbitBackground_UpdatePosition	contrived	decl-order,control-flow,cast-noise	Nested bare blocks such as `{ s32 adjusted = angle - 256; difference = (source - adjusted) & 255; }`, `(u16)` casts and the position blend spelled out three times with `finalZ`.	c62ff14628ae	98f22bff27
+src/effects/screen/orbit_background/OrbitBackground_UpdateVisibility.c	OrbitBackground_UpdateVisibility	minor	odd-helper,magic-numbers	`static inline bool32 isSpecial(void) { if (gPlayerActionPending == 1) return TRUE; return FALSE; }` wraps one comparison and the display bit is a bare `0x200`.	661432c91fc6	98f22bff27
+src/effects/screen/presentation/Actor_ClearSingletonInstance.c	Actor_ClearSingletonInstance	natural			d1873bf89f9c	98f22bff27
+src/effects/screen/presentation/Presentation_ClearTilemap.c	Presentation_ClearTilemap	natural	magic-numbers		6eb2d9d1f08d	98f22bff27
+src/effects/screen/presentation/Presentation_ConfigureFrameRange.c	Presentation_ConfigureFrameRange	minor	magic-numbers	Bare `MessageWindow_SetPalette(0x81b)`, `MessageWindow_SetBounds(1, 0, 30, 10)` and keyword chars with a padded `struct Sequence`.	f93d9c514827	98f22bff27
+src/effects/screen/presentation/Presentation_ConfigureLayout.c	Presentation_ConfigureLayout	minor	magic-numbers,control-flow	Two switches on `p->option` with bare keyframe numbers like `Anim_LoadKeyframe(p->layer0, p->resource, 17, 1)` and a padded `struct Sequence`.	ddfea886381c	98f22bff27
+src/effects/screen/presentation/Presentation_Create.c	Presentation_Create	natural			5d9e191da165	98f22bff27
+src/effects/screen/presentation/Presentation_Destroy.c	Presentation_Destroy	contrived	decl-order,cast-noise,value-reuse	`s32 mask = -3; mask &= value; { mask &= ~3; gDispCntShadow = mask; }` in nested blocks and `layer = p + 0x38` raw offsets.	0bd4f32e4c14	98f22bff27
+src/effects/screen/presentation/Presentation_Initialize.c	Presentation_Initialize	minor	value-reuse	`else p->option = found;` and `else p->parameter = found;` store the known-zero variable instead of 0.	830fb6452447	98f22bff27
+src/effects/screen/presentation/Presentation_InitializeBackground.c	Presentation_InitializeBackground	contrived	parked-constant,decl-order	`BgGfx_LoadTilemapSimple(2, 0, 0, 0, zero = 0);`, `one = 1;` and a bare block `{ u16 *g = &gDispCntShadow; u32 a = ~1; ... }`.	e8e0a173367f	98f22bff27
+src/effects/screen/presentation/Presentation_InitializeSprites.c	Presentation_InitializeSprites	contrived	parked-constant,cast-noise	`zero = 0, ... sixty = 0x3C` threaded through five calls with raw offsets `s + 0x98` and `(struct Blob *)(s + 0x18)`.	0d489049c8ba	98f22bff27
+src/effects/screen/presentation/Presentation_Update.c	Presentation_Update	minor	parked-constant,magic-numbers	`u32 value = 0x1084; *dest = value;` shadows the outer `value`, with bare `gPadState[1] & 11`.	b93aa0d188f4	98f22bff27
+src/effects/screen/presentation/Presentation_UpdateDropShakeBlink.c	Presentation_UpdateDropShakeBlink	contrived	union-or-alias,decl-order	`union { s16 *destination; u32 visibilityMask; } phase;` reused as pointer and flag mask, with bare blocks `{ s32 y = ...; phase.destination = &p->layers[1].position.y; *phase.destination = y; }`.	b578d34738fb	98f22bff27
+src/effects/screen/presentation/Presentation_UpdateLayerAnimations.c	Presentation_UpdateLayerAnimations	minor	cast-noise	Raw offsets on a byte pointer: `Anim_Step(p + 0x98, p + 0x18);` and `(*(u16 *)(p + 0x21e))++;` (harsher verdict chosen).	32bc4b11d888	98f22bff27
+src/effects/screen/presentation/TimedPresentation_Create.c	TimedPresentation_Create	natural			bcea54c0c971	98f22bff27
+src/effects/screen/presentation/timed_presentation.c	TimedPresentation_Destroy	minor	parked-constant	`u32 m = ~3; *r = m & *r;` instead of `gDispCntShadow &= ~3;`.	fc3bd053991c	98f22bff27
+src/effects/screen/presentation/timed_presentation.c	TimedPresentation_Initialize	minor	parked-constant,magic-numbers	`BgGfx_LoadTilemapSimple(0, 0, 0, 0, zero = 0);` reuses `zero` later, plus bare keyword codes `0x66`, `0x64`.	2f272b67cbc2	98f22bff27
+src/effects/screen/presentation/timed_presentation.c	TimedPresentation_Update	natural			ebba744c09e5	98f22bff27
 src/effects/screen/scanline_presentation.c	ScanlinePresentation_Create	natural			a16783bed981	98f22bff27
 src/effects/screen/scanline_presentation.c	ScanlinePresentation_Destroy	minor	control-flow	Removes four layers with explicit calls, then `layer = &p->layers[4]; for (i = 1; i >= 0; i--) { Anim_Remove(layer); layer++; }` for the last two.	026b6750016f	98f22bff27
 src/effects/screen/scanline_presentation.c	ScanlinePresentation_Update	natural	magic-numbers		406fe8a1ac54	98f22bff27
@@ -2475,6 +2514,57 @@ src/effects/screen/scene_presentation_commands.c	SceneCommands_StopShake	natural
 src/effects/screen/scene_presentation_commands.c	SceneCommands_TaskDestroy	natural			7309feaf10b2	98f22bff27
 src/effects/screen/scene_presentation_commands.c	SceneCommands_TaskInit	minor	cast-noise	Returns `(u32)(presentation->effect = 0)` as an s32 result, an assignment-as-return.	5fe3fb436430	98f22bff27
 src/effects/screen/scene_presentation_commands.c	SceneCommands_TaskUpdate	natural			7dda8d3e852c	98f22bff27
+src/effects/shadows/scaled_shadow.c	ScaledShadowManager_AddShadow	minor	value-reuse	`shadow->previous = (void *)active;` stores the known-zero `active` instead of 0, with a `result` variable.	dbbc784ffb65	98f22bff27
+src/effects/shadows/scaled_shadow.c	ScaledShadowManager_Create	minor	cast-noise	Callbacks cast through `(void *)ScaledShadowManager_UpdateAll` and `(void *)ScaledShadowManager_OnTaskDestroy`.	23f453d47985	98f22bff27
+src/effects/shadows/scaled_shadow.c	ScaledShadowManager_Init	minor	cast-noise	`gScaledShadowManager = (u32)manager;` stores a pointer in a u32 global.	353138fba10b	98f22bff27
+src/effects/shadows/scaled_shadow.c	ScaledShadowManager_OnTaskDestroy	natural			4db40f2dd8c9	98f22bff27
+src/effects/shadows/scaled_shadow.c	ScaledShadowManager_RemoveShadow	natural			afd30d4edd85	98f22bff27
+src/effects/shadows/scaled_shadow.c	ScaledShadowManager_UpdateAll	natural			ac5d13c67760	98f22bff27
+src/effects/shadows/scaled_shadow.c	ScaledShadow_Destroy	natural	cast-noise		315294408a19	98f22bff27
+src/effects/shadows/scaled_shadow.c	ScaledShadow_Disable	natural			58e4669bdbf9	98f22bff27
+src/effects/shadows/scaled_shadow.c	ScaledShadow_Enable	natural			5b11d444195c	98f22bff27
+src/effects/shadows/scaled_shadow.c	ScaledShadow_Initialize	minor	pointer-temp,cast-noise,magic-numbers	`resource = &shadow->resource; sprite = &shadow->sprite;` then `shadow->sprite.priority = 2` mixes both spellings, with `(void *)gScaledShadowManager` and a bare `514`.	a7c529d87a08	98f22bff27
+src/effects/shadows/scaled_shadow.c	ScaledShadow_InitializeDefault	natural	magic-numbers		fe866e796dce	98f22bff27
+src/effects/shadows/scaled_shadow.c	ScaledShadow_InitializeDefaultLarge	natural	magic-numbers		6cd4466de291	98f22bff27
+src/effects/shadows/scaled_shadow.c	ScaledShadow_InitializeDefaultSmall	natural	magic-numbers		b9d83d3751c4	98f22bff27
+src/effects/shadows/scaled_shadow.c	ScaledShadow_InitializeLargeRange	natural	magic-numbers		6b253774ee67	98f22bff27
+src/effects/shadows/scaled_shadow.c	ScaledShadow_InitializeRange	natural	magic-numbers		d535143a0217	98f22bff27
+src/effects/shadows/scaled_shadow.c	ScaledShadow_InitializeSmallRange	natural	magic-numbers		ad48c0bf80da	98f22bff27
+src/effects/shadows/scaled_shadow.c	ScaledShadow_SetFlag	natural			04556d56769a	98f22bff27
+src/effects/shadows/scaled_shadow.c	ScaledShadow_SetGraphic	minor	pointer-temp	`resource = &shadow->resource;` and `sprite = &shadow->sprite;` locals used once each.	fc557d344c13	98f22bff27
+src/effects/shadows/scaled_shadow.c	ScaledShadow_SetScaleRange	natural			a09340a5480f	98f22bff27
+src/effects/shadows/scaled_shadow.c	ScaledShadow_Update	minor	magic-numbers	`int slope = terrain->height >> 4, y = (terrain->height & 15) << 8;` with `(u8)source->z` and a `source` local declared only in the else block.	33cde299216d	98f22bff27
+src/effects/shadows/scaled_shadow.c	ScaledShadow_UpdateNoOp	natural			1dbc536379e0	98f22bff27
+src/effects/shadows/shadow_registry.c	ParticleManager_ClearTaskPtr	natural			ae7481542513	98f22bff27
+src/effects/shadows/shadow_registry.c	ShadowRegistry_Create	minor	pointer-temp	`destination = &entry->position;` is a single-use local passed to Shadow_Initialize.	a8442b638397	98f22bff27
+src/effects/shadows/shadow_registry.c	ShadowRegistry_CreateFromScript	natural			7bad78a34665	98f22bff27
+src/effects/shadows/shadow_registry.c	ShadowRegistry_CreateTask	minor	cast-noise	Callbacks cast through `(void *)ShadowRegistry_OnUpdate` and `(void *)gShadowRegistry` returned as the registry.	7670d8926ff0	98f22bff27
+src/effects/shadows/shadow_registry.c	ShadowRegistry_FindEntry	natural			fb2ed6b95ea7	98f22bff27
+src/effects/shadows/shadow_registry.c	ShadowRegistry_GetTask	natural			94b85bb9cb66	98f22bff27
+src/effects/shadows/shadow_registry.c	ShadowRegistry_InitTask	natural			3e11898f1f3e	98f22bff27
+src/effects/shadows/shadow_registry.c	ShadowRegistry_LinkEntry	minor	value-reuse	`entry->previous = (void *)active;` stores the known-zero `mode` copy instead of 0, with a `result` variable.	d9607f41a3b5	98f22bff27
+src/effects/shadows/shadow_registry.c	ShadowRegistry_OnDestroy	minor	decl-order	A bare block `{ registry->head = (void *)0; gShadowRegistry = 0; }` after the loop.	00753eac67f7	98f22bff27
+src/effects/shadows/shadow_registry.c	ShadowRegistry_OnUpdate	natural			2345b5b96ee6	98f22bff27
+src/effects/shadows/shadow_registry.c	ShadowRegistry_Remove	natural			2a7b41cb6d6a	98f22bff27
+src/effects/shadows/shadow_registry.c	ShadowRegistry_RemoveFromScript	natural			abee43fa8a16	98f22bff27
+src/effects/shadows/shadow_registry.c	ShadowRegistry_SetEntryMode	minor	control-flow	`if (registry == 0 || (entry = ShadowRegistry_FindEntry(registry, id)) == 0)` assigns inside the condition and tests `(u8)mode`.	4ee556924692	98f22bff27
+src/effects/shadows/shadow_registry.c	ShadowRegistry_SetEntryPosition	natural			fe7f64ed110f	98f22bff27
+src/effects/shadows/shadow_registry.c	ShadowRegistry_SetModeFromScript	natural			8397eafc4b50	98f22bff27
+src/effects/shadows/shadow_registry.c	ShadowRegistry_SetPositionFromScript	natural			0fe6d00f7588	98f22bff27
+src/effects/shadows/shadow_registry.c	ShadowRegistry_UnlinkEntry	natural			59f7816e2f47	98f22bff27
+src/effects/shadows/terrain_shadow.c	ActorShadow_Disable	natural			7c5ee22f18d1	98f22bff27
+src/effects/shadows/terrain_shadow.c	ActorShadow_Enable	natural			1375a69452ff	98f22bff27
+src/effects/shadows/terrain_shadow.c	ActorShadow_UpdateNone	natural			0ea8e1716f75	98f22bff27
+src/effects/shadows/terrain_shadow.c	ScaledShadowTask_Destroy	natural			fb6762f47744	98f22bff27
+src/effects/shadows/terrain_shadow.c	ShadowList_Insert	minor	value-reuse	`shadow->previous = (void *)active;` stores the known-zero `active` instead of 0, with a `result` variable.	378dc53a9814	98f22bff27
+src/effects/shadows/terrain_shadow.c	ShadowList_Remove	natural			d40c360f4dfa	98f22bff27
+src/effects/shadows/terrain_shadow.c	ShadowTask_Create	minor	cast-noise	Callbacks cast through `(void *)ShadowTask_Update` and `(void *)ShadowTask_Destroy`.	2542a14b9281	98f22bff27
+src/effects/shadows/terrain_shadow.c	ShadowTask_Destroy	natural			682d23fc5663	98f22bff27
+src/effects/shadows/terrain_shadow.c	ShadowTask_Init	natural			abce28f8c7b6	98f22bff27
+src/effects/shadows/terrain_shadow.c	ShadowTask_Update	natural			a0164b7de148	98f22bff27
+src/effects/shadows/terrain_shadow.c	Shadow_Destroy	natural			28d42911793a	98f22bff27
+src/effects/shadows/terrain_shadow.c	Shadow_Initialize	contrived	cast-noise,decl-order	`((struct TerrainShadowManager *)gShadowManager)` cast repeated four times and a bare block `{ struct ShadowTileResource *resource = ...; }` for the tile computation.	13ba10575540	98f22bff27
+src/effects/shadows/terrain_shadow.c	Shadow_UpdateTerrain	minor	pointer-temp,magic-numbers	`u32 *flags = &shadow->sprite.flags;` pointer local and `int slope = (terrain->height >> 2) >> 2;` split shift.	1dad2dbb78e0	98f22bff27
 src/effects/sprites/ability_scatter.c	AbilityScatter_DestroyManager	natural			ea18471eaf4d	98f22bff27
 src/effects/sprites/ability_scatter.c	AbilityScatter_EnsureManager	natural			c168c522f272	98f22bff27
 src/effects/sprites/ability_scatter.c	AbilityScatter_OnAnimationComplete	natural			353dc3b23ade	98f22bff27
@@ -2545,13 +2635,97 @@ src/effects/sprites/directional_sprite_effect.c	DirectionalSpriteEffect_InitSpri
 src/effects/sprites/directional_sprite_effect.c	DirectionalSpriteEffect_LaunchFromFacing	minor	magic-numbers	`sprite->position.axis.height += 190; ... scale(240 * gUnk_086149C4[(angle + 64) & 255])` bare numbers throughout.	5e87df1ac3b7	98f22bff27
 src/effects/sprites/directional_sprite_effect.c	DirectionalSpriteEffect_PlaceOppositeAngle	minor	magic-numbers	`scale(170 * gUnk_086149C4[(angle + 64) & 255])` and `axis.height += 230` unnamed constants.	3d368e890f0e	98f22bff27
 src/effects/sprites/directional_sprite_effect.c	DirectionalSpriteEffect_RemoveSprite	natural			250f6fe1db88	98f22bff27
+src/effects/sprites/display_track/DisplayTrack_AddFromScript.c	DisplayTrack_AddFromScript	contrived	value-reuse,decl-order,magic-numbers	Stores `sprite->position.x = value;` (known zero) three times, `track->sequenceResource = (void *)hasSequence;`, and wraps sections in bare blocks.	29df62424c74	98f22bff27
+src/effects/sprites/display_track/DisplayTrack_CreateManagerFromScript.c	DisplayTrack_CreateManagerFromScript	minor	decl-order	The body after `if (gDisplayTrackManager) return gDisplayTrackManager;` sits in a needless bare block `{ struct DisplayTrackManager *manager; ... }`.	81f1d1a915d1	98f22bff27
+src/effects/sprites/display_track/DisplayTrack_DestroyManager.c	DisplayTrack_DestroyManager	contrived	cast-noise,pointer-temp,magic-numbers	`Sprite_Remove((void *)(offset + (u32)manager + 0x44));` and `base = (u8 *)&manager->entries[0].ownedResource; resource = (void **)(base + offset);` use raw offsets instead of manager->entries[i].	969092be2326	98f22bff27
+src/effects/sprites/display_track/DisplayTrack_FindFromScript.c	DisplayTrack_FindFromScript	contrived	control-flow,cast-noise,union-or-alias	Uses `goto missing; goto search; found:` labels, a `struct DisplayTrackTagView` prefix view, and `(u8 *)current + addressOffset` instead of a simple loop over manager->entries.	e410d50f19c9	98f22bff27
+src/effects/sprites/display_track/DisplayTrack_HideFromScript.c	DisplayTrack_HideFromScript	natural			9989208646cf	98f22bff27
+src/effects/sprites/display_track/DisplayTrack_InitManager.c	DisplayTrack_InitManager	natural			6f4acaf61b05	98f22bff27
+src/effects/sprites/display_track/DisplayTrack_SetFrameFromScript.c	DisplayTrack_SetFrameFromScript	natural			ab874d3802a1	98f22bff27
+src/effects/sprites/display_track/DisplayTrack_SetPaletteTrackFromScript.c	DisplayTrack_SetPaletteTrackFromScript	natural			130c24077994	98f22bff27
+src/effects/sprites/display_track/DisplayTrack_SetPriorityFromScript.c	DisplayTrack_SetPriorityFromScript	natural			62298df8ffd9	98f22bff27
+src/effects/sprites/display_track/DisplayTrack_SetScaleTrackFromScript.c	DisplayTrack_SetScaleTrackFromScript	minor	decl-order	Bare block `{ u32 end = track->scaleEnd; track->sprite.unknown8[0] = end; track->sprite.unknown8[1] = end; }` and `(s8)track->sprite.unknown8[0] != 64`.	2fc267b0d1b5	98f22bff27
+src/effects/sprites/display_track/DisplayTrack_SetSequenceFromScript.c	DisplayTrack_SetSequenceFromScript	minor	value-reuse	`variant = 0; if (...) variant = ...;` and `event = Script_SeekToKeyword('o'); if (event) ... else track->sequenceEvent = event;` store a known zero via a reused local.	c6fa42d80afb	98f22bff27
+src/effects/sprites/display_track/DisplayTrack_SetTargetFromScript.c	DisplayTrack_SetTargetFromScript	natural			f563b27d707e	98f22bff27
+src/effects/sprites/display_track/DisplayTrack_ShowFromScript.c	DisplayTrack_ShowFromScript	natural			a3546d925fa5	98f22bff27
+src/effects/sprites/display_track/DisplayTrack_TickManager.c	DisplayTrack_TickManager	natural			4659b14814be	98f22bff27
+src/effects/sprites/display_track/DisplayTrack_Update.c	DisplayTrack_Update	contrived	pointer-temp,parked-constant,decl-order	Declares `u16 *frame, *defaultPalette, *initial, *period, *out;` aliases of track fields and `u32 redStart = 31; ... redStart &= from;` parking the mask in a local.	751bf4f85410	98f22bff27
+src/effects/sprites/glyph_trail.c	ActorGlyphTrail_Create	natural			d7f866bab3e4	98f22bff27
 src/effects/sprites/glyph_trail.c	ActorGlyphTrail_DestroyTask	contrived	cast-noise,magic-numbers	`Sprite_Remove((u8 *)p + 0x1C);` and `struct GlyphDestroyView { u8 pad[0x7c]; struct E e[8]; }` raw padding view.	0b8cc9072258	98f22bff27
 src/effects/sprites/glyph_trail.c	ActorGlyphTrail_EmitParticle	contrived	decl-order,pointer-temp,magic-numbers	`p->particles[p->particleIndex]` repeated everywhere, with bare blocks `{ s32 radiusX = p->particles[p->particleIndex].radius; ... }` and `WidenAngle`.	e12f8ffcbfca	98f22bff27
 src/effects/sprites/glyph_trail.c	ActorGlyphTrail_HideParticles	contrived	cast-noise,parked-constant,magic-numbers	`u8 *a = p + 0xA4; ... *(u32 *)(b + 0x7C) |= one; a += 0x30;` raw offsets on a u8 pointer.	7c7e836ad21a	98f22bff27
+src/effects/sprites/glyph_trail.c	ActorGlyphTrail_InitSprite	contrived	cast-noise,pointer-temp,magic-numbers	Works on a bare `u8 *s` with `u8 *p = s + 0x48;` and `*(u16 *)(q + 0x10) = 0;` instead of struct fields.	ba312a30cd53	98f22bff27
 src/effects/sprites/glyph_trail.c	ActorGlyphTrail_OnPhase	contrived	cast-noise,pointer-temp	`struct ActorGlyphTrailObj *o = (struct ActorGlyphTrailObj *)((u8 *)p + 0x1c); u8 *dp = &p->direction;` raw offset view of the sprite.	fac0b123d01c	98f22bff27
 src/effects/sprites/glyph_trail.c	ActorGlyphTrail_SetState	natural			8637f8e8107c	98f22bff27
 src/effects/sprites/glyph_trail.c	ActorGlyphTrail_Update	contrived	cast-noise,pointer-temp,magic-numbers	`u32 state = p->owner[0x457]; ... u16 *tmp = &p->timer; state &= *tmp; tp = tmp; q = &p->state; dp = q;` raw owner offsets and aliasing temps.	6d8bc12e9d01	98f22bff27
 src/effects/sprites/glyph_trail.c	ActorGlyphTrail_UpdateAnchor	minor	odd-helper	`Primary(cosine * 170) + Truncate(sine * 8)` where `Primary` only wraps `Truncate` into a temp.	43438ea47ae6	98f22bff27
 src/effects/sprites/glyph_trail.c	ActorGlyphTrail_UpdateParticles	contrived	cast-noise,parked-constant,pointer-temp	`struct GlyphParticleView *slot = (void *)&p->particles[0].position; ... u32 *flags = (u32 *)(offset + (u8 *)base);` with `mask = 255` and parallel byte-offset pointers.	6b3adbc4d573	98f22bff27
 src/effects/sprites/glyph_trail.c	ActorGlyphTrail_UpdateTask	contrived	cast-noise,magic-numbers	`Callback_InvokeActor(s, *(u32 *)(s + 0x13c));` raw byte offset on a u8 pointer.	2256c6e0220f	98f22bff27
+src/effects/sprites/glyph_trail.c	SpriteBurst_Init	natural			0a5ac0fa0da3	98f22bff27
+src/effects/sprites/glyph_trail.c	SpriteBurst_InitParticles	contrived	pointer-temp,cast-noise	Walks a parallel `active = &p->particles[0].active;` advanced by `active += 0x30;` next to `particle++` instead of writing particle->active.	68d1601d6c8d	98f22bff27
 src/effects/sprites/glyph_trail.c	TimedSprite_UpdateMotion	natural			02d8153949ee	98f22bff27
+src/effects/sprites/projected_display.c	ProjectedDisplay_Create	natural			e133ddf76a92	98f22bff27
+src/effects/sprites/projected_display.c	ProjectedDisplay_Destroy	natural			bb8fe8f8c68f	98f22bff27
+src/effects/sprites/projected_display.c	ProjectedDisplay_GetHeight	natural			8ff64f3e518b	98f22bff27
+src/effects/sprites/projected_display.c	ProjectedDisplay_Initialize	minor	value-reuse	`display->world = *position;` is stored twice, before and after the resource setup, for no reader-visible reason.	ab542ac1daf6	98f22bff27
+src/effects/sprites/projected_display.c	ProjectedDisplay_InitializeEntries	natural			cb49158c54c9	98f22bff27
+src/effects/sprites/projected_display.c	ProjectedDisplay_PositionEntry	natural			b5156f2d73e0	98f22bff27
+src/effects/sprites/projected_display.c	ProjectedDisplay_RemoveEntries	natural			221407389cdf	98f22bff27
+src/effects/sprites/projected_display.c	ProjectedDisplay_SetHeight	natural			3517996419e8	98f22bff27
+src/effects/sprites/projected_display.c	ProjectedDisplay_Update	natural			69a17e7d4a2f	98f22bff27
+src/effects/sprites/projected_display.c	ProjectedDisplay_UpdateEntries	natural			4ba75258902e	98f22bff27
+src/effects/sprites/projected_display.c	ProjectedDisplay_UpdateScreenPosition	natural			3f78a8c88b0c	98f22bff27
+src/effects/sprites/projectile_effects.c	ActorEffect_SpawnAtActorPos	minor	pointer-temp	`struct ContactPosition *position = &projected;` is a pointer to a local used only to fill it.	cb0bd1b494be	98f22bff27
+src/effects/sprites/projectile_effects.c	ActorParticles_CreateAtOffset	minor	pointer-temp	`struct ContactPosition *position = &projected;` is a pointer to a local used only to fill it.	6290ee430619	98f22bff27
+src/effects/sprites/projectile_effects.c	EffectActor_BeginHorizontalMotion	minor	decl-order	Bare block `{ s32 velocity = actor->velocity.x; actor->velocity.x = actor->speed - velocity; }` after speed was just copied from velocity.x.	a1fcd0a4fbce	98f22bff27
+src/effects/sprites/projectile_effects.c	EffectPool_CheckCapacity	minor	cast-noise	`u32 g = group & 0xff;` compared against `(u8)pool->slots[i].key.id` is an odd widening dance.	a2e194346f9d	98f22bff27
+src/effects/sprites/projectile_effects.c	ProjectileEffect_CreateFromProfile	contrived	control-flow,cast-noise,naming	Repeats `pool->slots[i]` dozens of times, has identical `damage = ProjectileEffect_ThresholdDamage(profile);` in both branches, and reassigns `group = ProjectileEffect_GroupId(pool->frame, group);` mid-loop.	ae7e4aef13f4	98f22bff27
+src/effects/sprites/projectile_effects.c	ProjectileEffect_DestroyEntry	contrived	parked-constant,pointer-temp	`u32 zero; ... zero = 0; *state = zero; ... *entered = zero;` with `u8 *entered = &effect->key.entered;` instead of plain assignments.	50be6ead5063	98f22bff27
+src/effects/sprites/projectile_effects.c	ProjectileEffect_DestroyManager	natural			6cbedbe439cb	98f22bff27
+src/effects/sprites/projectile_effects.c	ProjectileEffect_EnsureManager	natural			e70887c4ad55	98f22bff27
+src/effects/sprites/projectile_effects.c	ProjectileEffect_InitColliderWithDepth	contrived	cast-noise,union-or-alias,magic-numbers	`*(u32 *)&offset.a = 0xFFFC0000; *(u32 *)&offset.b &= 0xFFFF0000;` writes bitfield structs through u32 casts.	8b9195a5cf14	98f22bff27
+src/effects/sprites/projectile_effects.c	ProjectileEffect_InitDefaultCollider	contrived	cast-noise,union-or-alias,magic-numbers	`*(u32 *)&offset.a = 0xFFFC0000; *(u32 *)&offset.b &= 0xFFFF0000;` writes bitfield structs through u32 casts.	322f72c3147e	98f22bff27
+src/effects/sprites/projectile_effects.c	ProjectileEffect_InitDirectionalSprite	contrived	parked-constant,pointer-temp	`u8 *angle = &effect->angle; s32 initialAngle = 0x20; *angle = initialAngle; effect->direction = initialAngle - 0x21;` computes -1 from a parked constant.	cc4eb9373d46	98f22bff27
+src/effects/sprites/projectile_effects.c	ProjectileEffect_InitDirectionalTypeThreeSprite	contrived	parked-constant,pointer-temp	`u8 *angle = &effect->angle; s32 initialAngle = 0x60; *angle = initialAngle; effect->direction = initialAngle - 0x61;` computes -1 from a parked constant.	ffbd3fc068a9	98f22bff27
+src/effects/sprites/projectile_effects.c	ProjectileEffect_InitThresholdSprite	minor	pointer-temp	`sequenceSlot = &effect->data; *sequenceSlot = (void *)sequence;` and a duplicated palette call via `&effect->graphics`.	64bd4f4d6c33	98f22bff27
+src/effects/sprites/projectile_effects.c	ProjectileEffect_InitTypeZeroSprite	natural			dc5e5e948927	98f22bff27
+src/effects/sprites/projectile_effects.c	ProjectileEffect_InitUnsequencedSprite	natural			71040da3e665	98f22bff27
+src/effects/sprites/projectile_effects.c	ProjectileEffect_OnColliderExpire	natural			82b7c9f1cd40	98f22bff27
+src/effects/sprites/projectile_effects.c	ProjectileEffect_OnColliderIgnore	natural			968f1f2a56b5	98f22bff27
+src/effects/sprites/projectile_effects.c	ProjectileEffect_OnColliderImpact	natural			f85d3a0eaade	98f22bff27
+src/effects/sprites/projectile_effects.c	ProjectileEffect_SetState	natural			742c12c0761f	98f22bff27
+src/effects/sprites/projectile_effects.c	ProjectileEffect_UpdateAcceleratingTrail	contrived	parked-constant,cast-noise	`ProjectileEffect_IsOddFrame` parks `u32 k1 = 1; return t & k1;` in a nested block, and the offset is an anonymous 16-bit bitfield struct.	ec5e7b86d92a	98f22bff27
+src/effects/sprites/projectile_effects.c	ProjectileEffect_UpdateLinearFlight	minor	cast-noise	`*(struct NativeEffectPacked *)&effect->sprite.position = projected;` and callback function-pointer casts.	b42a35e28f59	98f22bff27
+src/effects/sprites/projectile_effects.c	ProjectileEffect_UpdateRotatingFlight	contrived	pointer-temp,decl-order	Bare block with `void *c = &effect->collider; s32 *hp = &effect->height; s32 h; h = *hp;` only to pass height to one call.	8416ba4cc3db	98f22bff27
+src/effects/sprites/projectile_effects.c	ProjectileEffect_UpdateTurningTrail	minor	cast-noise	Anonymous bitfield struct `offset` and `*(struct NativeEffectPacked *)&effect->sprite.position = projected;` casts; unsure between minor and contrived, kept minor as the logic reads plainly.	45e2ada9164b	98f22bff27
+src/effects/sprites/projectile_effects.c	SceneCallbackPool_Initialize	natural			4b165dd7b37c	98f22bff27
+src/effects/sprites/projectile_effects.c	SceneCallbackPool_Update	natural			025a1ef14279	98f22bff27
+src/effects/sprites/projectile_effects.c	SceneDebrisPool_ResetSingleton	natural			c1996b7ec7ff	98f22bff27
+src/effects/sprites/projectile_effects.c	SceneGroundEffect_IsBelowGround	minor	decl-order	`heightAdjustedY += height; projectedY = position->z; projectedY += heightAdjustedY;` splits one expression into stepwise temporaries.	05cd7b4be497	98f22bff27
+src/effects/sprites/projectile_effects.c	SlotRegistry_ClaimMatchingSlot	contrived	pointer-temp,cast-noise	Walks `slot = (struct NativeEffectSlotKey *)(offset + (u32)&registry->slots[0].key);` advanced by `(u8 *)slot + sizeof(struct ScenePoolSlot)` rather than indexing registry->slots[index].	aa0df9dab83e	98f22bff27
+src/effects/sprites/projectile_effects.c	SlotRegistry_RemoveSprite	natural			bbf5e4e26fb9	98f22bff27
+src/effects/sprites/projectile_effects.c	SpriteEffect_CreateAtPosition	minor	pointer-temp	`struct ContactPosition *position = &projected;` is a pointer to a local used only to fill it.	cd56f3cb9f0e	98f22bff27
+src/effects/sprites/projectile_effects.c	SpriteEffect_RemoveWithBurst	minor	cast-noise	Passes `(void *)&offset` of a `struct NativeEffectPackedBits` as the position argument.	ac47e5521b21	98f22bff27
+src/effects/sprites/staged_effect.c	StagedEffect_BlendAndShake	contrived	pointer-temp,decl-order	`indexCursor = &index; sample = random[*indexCursor];` takes the address of a local only to read it back, plus a bare block for `frame`.	77ad4b87c612	98f22bff27
+src/effects/sprites/staged_effect.c	StagedEffect_BlendPalette	natural			ec2ccf73593f	98f22bff27
+src/effects/sprites/staged_effect.c	StagedEffect_CheckScriptCompletion	minor	control-flow	`if (index < receiver->count[...]) { do { ... } while (...) }` with `struct SceneEventDispatchState *dispatch = gSceneEventDispatchState;` re-read inside the loop.	ac3b5cead410	98f22bff27
+src/effects/sprites/staged_effect.c	StagedEffect_ContractBurst	natural			c9beb0368664	98f22bff27
+src/effects/sprites/staged_effect.c	StagedEffect_ContractSpread	natural			245114e81469	98f22bff27
+src/effects/sprites/staged_effect.c	StagedEffect_CreateFromScript	natural			efe43f940c36	98f22bff27
+src/effects/sprites/staged_effect.c	StagedEffect_Destroy	natural			a1b1cf075195	98f22bff27
+src/effects/sprites/staged_effect.c	StagedEffect_GetPaletteIndex	natural			62474d6e8d23	98f22bff27
+src/effects/sprites/staged_effect.c	StagedEffect_Initialize	contrived	pointer-temp,decl-order,value-reuse	Keeps `paletteIndex`, `travel`, `savedPaletteIndex`, `savedTravel` pointer locals and bare blocks (`u32 value = ...; *travel = value;`) instead of assigning effect->travel directly.	1a960746b246	98f22bff27
+src/effects/sprites/staged_effect.c	StagedEffect_MarkOuterSprites	minor	naming	Identical body to StagedEffect_MarkOuterSpritesAlternate, both `StagedEffect_AddOuterSpriteFlags(effect, 1);`.	316c2134d3b5	98f22bff27
+src/effects/sprites/staged_effect.c	StagedEffect_MarkOuterSpritesAlternate	minor	naming	Identical body to StagedEffect_MarkOuterSprites, both `StagedEffect_AddOuterSpriteFlags(effect, 1);`, so the name implies a difference that does not exist.	a4fca52ecd3a	98f22bff27
+src/effects/sprites/staged_effect.c	StagedEffect_PlayShakeSequence	contrived	pointer-temp	`u32 *indexCursor; ... indexCursor = &index; sample = random[*indexCursor];` takes the address of a local only to read it back.	3b6c1270cf41	98f22bff27
+src/effects/sprites/staged_effect.c	StagedEffect_ReleaseScript	natural			b65f1e73b41f	98f22bff27
+src/effects/sprites/staged_effect.c	StagedEffect_ShakeAndReveal	contrived	pointer-temp,decl-order	`u32 *indexCursor; ... indexCursor = &index; sample = random[*indexCursor];` takes the address of a local only to read it back.	454bcaa82f63	98f22bff27
+src/effects/sprites/staged_effect.c	StagedEffect_Tick	natural			7f417473ac12	98f22bff27
+src/effects/sprites/staged_effect.c	StagedEffect_WaitBetweenShakes	natural			a49034fb6568	98f22bff27
+src/effects/sprites/staged_effect.c	StagedEffect_WaitForScript	contrived	parked-constant,pointer-temp,control-flow	`u16 *state = &effect->state; u32 mask = ~1; ... u32 zero = 0; *state = ...; effect->frame = zero;` plus `(s32)sprite <= (s32)&effect->sprites[4]` pointer-compare loop.	a8a07d586394	98f22bff27
+src/effects/sprites/temporary_animation_pool.c	TemporaryAnimationPool_Create	natural			bd8fb978a6c0	98f22bff27
+src/effects/sprites/temporary_animation_pool.c	TemporaryAnimationPool_CreateEntry	minor	control-flow	`if (animation->flags & 128) Anim_LinkToList(animation, 1); else Anim_LinkToList(animation, 0);` duplicates the call for a boolean argument.	3c74f8162544	98f22bff27
+src/effects/sprites/temporary_animation_pool.c	TemporaryAnimationPool_Destroy	natural			f65e807bd813	98f22bff27
+src/effects/sprites/temporary_animation_pool.c	TemporaryAnimationPool_FindInactive	natural			a9a6aa6a71e6	98f22bff27
+src/effects/sprites/temporary_animation_pool.c	TemporaryAnimationPool_Initialize	contrived	control-flow,pointer-temp	`goto done;` twice with `savedResource = relocated;` and an `initializeAnimation` helper that maps `value < 0` to `result = -1`.	8ce0e823589a	98f22bff27
+src/effects/sprites/temporary_animation_pool.c	TemporaryAnimationPool_Update	natural			28d1b6ef3fd6	98f22bff27
