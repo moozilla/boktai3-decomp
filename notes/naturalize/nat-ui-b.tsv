@@ -787,3 +787,4 @@ src/ui/world_map.c	WorldMap_StartTimedEffect	contrived	natural	1	-
 src/ui/world_map.c	WorldMap_Destroy	minor	natural	1	-
 src/ui/world_map.c	WorldMap_UpdateIndicators	contrived	minor	12	Test(cursor, 2) accessor kept: the plain operator loads the mask after the flags (inline parameter is born first); sprites pointer is reused for the two marker sprites
 src/ui/world_map.c	WorldMap_BlendPaletteBanks	contrived	natural	1	-
+src/ui/world_map.c	WorldMap_ApplyPalettePhase	minor	natural	2	flags local is read like the sibling blend function (inlining availableEntries into the condition does not match)
