@@ -690,3 +690,4 @@ src/objects/pile_driver/PileDriverRig_InitPayloadVectors.c	PileDriverRig_InitPay
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_CanAcquireTether	minor	natural	1	
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_AreSubjectsSettled	contrived	natural	2	
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_CanAcceptPlayer	minor	natural	1	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_IsTetherDistant	minor	natural	1	

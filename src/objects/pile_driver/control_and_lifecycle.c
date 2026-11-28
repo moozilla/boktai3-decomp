@@ -55,9 +55,8 @@ s32 PileDriver_CanAcceptPlayer(struct PileDriver *panel)
     return 0;
 }
 
-s32 PileDriver_IsTetherDistant(struct PileDriver *input)
+s32 PileDriver_IsTetherDistant(struct PileDriver *panel)
 {
-    struct PileDriver *panel = (void *)input;
     if (PileDriver_IsWithinHorizontalRadius(&gTetherActor->position, &panel->center, 800) != 0)
         return 0;
     return 1;
