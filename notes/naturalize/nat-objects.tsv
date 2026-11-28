@@ -583,3 +583,8 @@ src/objects/moving_platforms/named_actor_commands.c	MovingPlatform_GetPositionBy
 src/objects/moving_platforms/named_actor_commands.c	MovingPlatform_GetPosition	natural	natural	0	
 src/objects/moving_platforms/named_actor_commands.c	MovingPlatform_RemoveFromScript	minor	minor	1	unchanged: member index local keeps the shift operand order
 src/objects/moving_platforms/named_actor_commands.c	MovingPlatform_GetSelectedMemberId	contrived	contrived	1	unchanged: shared fail label and found block outside the loop; structured returns emit a second return path
+src/objects/moving_platforms/MovingPlatform_UpdateVerticalTravel.c	MovingPlatform_UpdateVerticalTravel	minor	minor	1	unchanged: player-pointer delta helper sets the address load order; duplicated arrival blocks are the source shape
+src/objects/passage_barriers/PassageBarrier_UpdateForcedDirection.c	PassageBarrier_UpdateForcedDirection	contrived	minor	14	result reused for the zero stores
+src/objects/passage_barriers/PassageBarrier_UpdateConditionalBarrier.c	PassageBarrier_UpdateConditionalBarrier	contrived	natural	4	
+src/objects/passage_barriers/PassageBarrier_UpdatePassageBarrier.c	PassageBarrier_UpdatePassageBarrier	minor	natural	2	
+src/objects/passage_barriers/PassageBarrier_Destroy.c	PassageBarrier_Destroy	natural	natural	1	
