@@ -663,3 +663,7 @@ src/scene/camera/Camera_SnapToWithoutCompletion.c	Camera_SnapToWithoutCompletion
 src/scene/camera/Camera_PanTo.c	Camera_PanTo	contrived	natural	1	
 src/scene/camera/Camera_TrackActor.c	Camera_TrackActor	contrived	minor	1	repeated active camera casts reload the global; offset copy needs a vector cast
 src/scene/camera/Camera_PanToActor.c	Camera_PanToActor	contrived	minor	1	repeated active camera casts reload the global; offset copy needs a vector cast
+src/scene/camera/Camera_ReturnToDefault.c	Camera_ReturnToDefault	natural	natural	0	
+src/scene/camera/Camera_FollowPlayer.c	Camera_FollowPlayer	natural	natural	0	
+src/scene/camera/Camera_FollowPlayerWithoutCompletion.c	Camera_FollowPlayerWithoutCompletion	natural	natural	0	
+src/scene/camera/Camera_SetSway.c	Camera_SetSway	contrived	minor	1	repeated active camera casts reload the global
