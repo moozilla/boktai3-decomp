@@ -2365,39 +2365,36 @@ static inline void AddZ(s16 *dst, const struct ContactPosition *src)
 void SceneActorReaction_TickForwardBurst(struct ChaseActor *p_)
 {
     u8 *heading;
-    struct ChaseActor *p = p_;
     struct {
         u32 zero;
         struct ContactPosition step;
     } scratch;
     struct ContactPosition jitter;
-    struct ContactPosition *step;
-    if (SceneActorReaction_TakePrepared(p)) {
-        SceneActorAnimation_SelectDirectionalEntry(&p->base, 0x14);
+    if (SceneActorReaction_TakePrepared(p_)) {
+        SceneActorAnimation_SelectDirectionalEntry(&p_->base, 0x14);
         Sound_PlaySong(0x3AB);
     }
-    heading = &p->base.body.direction;
+    heading = &p_->base.body.direction;
     HeadingStep(&scratch.step, heading, 32);
     {
         struct ContactPosition *v = &scratch.step;
-        AddHalf(&p->base.body.motion.x, &v->x);
-        v = &p->base.body.motion;
+        AddHalf(&p_->base.body.motion.x, &v->x);
+        v = &p_->base.body.motion;
         AddZ(&v->z, &scratch.step);
     }
-    step = &scratch.step;
     {
         u32 mask = 0x2000;
-        u32 *fl = &p->base.behaviorFlags;
+        u32 *fl = &p_->base.behaviorFlags;
         *fl |= mask;
     }
     scratch.zero = 0;
-    CpuSet_2(0x05000002, &scratch.zero, step);
+    CpuSet_2(0x05000002, &scratch.zero, &scratch.step);
     jitter.x = 0x52;
     jitter.y = 0;
     jitter.z = 0x52;
-    SceneParticleBurst_CreateWithPause(&p->base.body.position, step, &jitter, 1, 2, 4);
-    if (p->base.restart)
-        SceneActorChase_SetControl(p, Skeleton_TickDecayingLunge, 0x29);
+    SceneParticleBurst_CreateWithPause(&p_->base.body.position, &scratch.step, &jitter, 1, 2, 4);
+    if (p_->base.restart)
+        SceneActorChase_SetControl(p_, Skeleton_TickDecayingLunge, 0x29);
 }
 
 void Skeleton_UpdateAlternateAttackRecovery(struct ChaseActor *p);
