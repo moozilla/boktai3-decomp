@@ -283,10 +283,6 @@ void GroundEffect_EnableProjection(struct SceneGroundEffect *);
 s32 SceneArc_Create(const struct ScenePoolVec32 *from, const struct ScenePoolVec32 *to,
                     u32 flightDuration, u32 endFrame, s32 height)
 {
-    const struct ScenePoolVec32 *startArg = from;
-    const struct ScenePoolVec32 *targetArg = to;
-    u32 duration = flightDuration;
-    u32 end = endFrame;
     struct SceneArcManager *manager = ResourceRegistry_GetResource(0xfe2c);
     struct SceneArcSlot *slot;
     s32 index;
@@ -300,18 +296,18 @@ s32 SceneArc_Create(const struct ScenePoolVec32 *from, const struct ScenePoolVec
         return -1;
     sprite = &slot->sprite;
     slot->frame = 0;
-    slot->flightDuration = duration;
-    slot->endFrame = end;
-    slot->releaseFrame = end + 8;
+    slot->flightDuration = flightDuration;
+    slot->endFrame = endFrame;
+    slot->releaseFrame = endFrame + 8;
     slot->height = height;
-    slot->start = *startArg;
-    slot->position = *startArg;
-    slot->target = *targetArg;
+    slot->start = *from;
+    slot->position = *from;
+    slot->target = *to;
     slot->grounded = 0;
     {
         struct ScenePoolVec32 *position = &slot->position;
         struct ContactPosition *screen = &slot->sprite.position;
-        screen->x = (slot->position.x >> 12) - gSceneCamera->x;
+        screen->x = (position->x >> 12) - gSceneCamera->x;
         {
             s32 y = position->y;
             screen->y = ((position->z + y) >> 12) + 96;

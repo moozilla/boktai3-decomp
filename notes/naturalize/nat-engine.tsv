@@ -951,3 +951,4 @@ src/effects/scene/scene_arc.c	SceneArc_DestroyManager	minor	natural	1
 src/effects/scene/scene_arc.c	SceneArc_InitializeManager	minor	natural	1	
 src/effects/scene/scene_arc.c	SceneArc_FindFreeSlot	minor	natural	1	
 src/effects/scene/scene_arc.c	SceneArc_UpdateSlot	minor	minor	1	stays: explicit __divsi3 calls (the / operator lets cse reuse the flightDuration load), screen height locals and position alias assigned per branch, collider pointer local
+src/effects/scene/scene_arc.c	SceneArc_Create	contrived	minor	1	stays: y read into a local before the screen sum (operand load order), sprite pointer and position/screen pointers
