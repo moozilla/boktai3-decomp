@@ -545,3 +545,4 @@ src/bosses/vanargand/ScreenLayers_HidePair.c	ScreenLayers_HidePair	unchanged	unc
 src/bosses/vanargand/ActorDisplay_UpdateScreenAnchor.c	ActorDisplay_UpdateScreenAnchor	contrived	partial	7	position/screen pointers and a scoped y stay for the projection order; x/origin locals stay in both layer branches
 src/bosses/vanargand/ActorDisplay_UpdateForegroundSprite.c	ActorDisplay_UpdateForegroundSprite	natural	natural	0	
 src/bosses/vanargand/ActorDisplay_UpdateAccentSprite.c	ActorDisplay_UpdateAccentSprite	contrived	partial	7	u16 pointers to screen.x and shakeStrength stay: direct reads reorder the loads
+src/bosses/vanargand/ActorDisplay_RefreshScreenLayer.c	ActorDisplay_RefreshScreenLayer	contrived	partial	3	layerX/layerY locals stay in both branches: single expressions reassociate the adds
