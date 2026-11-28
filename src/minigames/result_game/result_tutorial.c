@@ -72,13 +72,10 @@ int ResultTutorial_ShowPrompt(struct ResultMenu *tutorial)
 int ResultTutorial_HidePrompt(struct ResultMenu *tutorial)
 {
     switch (tutorial->phase) {
-        case 0: {
-            struct AnimSprite *promptWidget;
+        case 0:
             tutorial->phase = 1;
             tutorial->timer = 0;
-            promptWidget = &tutorial->widgets[14];
-            promptWidget->flags |= 1;
-        }
+            AnimSprite_Hide(&tutorial->widgets[14]);
         case 1:
             if (ResultTutorial_FadeOut(tutorial))
                 return 1;
