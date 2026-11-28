@@ -824,3 +824,8 @@ src/effects/projectiles/projectile/ProjectileTask_StartTimedImpact.c	ProjectileT
 src/effects/projectiles/projectile/ProjectileTask_UpdateTimedSprite.c	ProjectileTask_UpdateTimedSprite	minor	minor	1	s32 trail frame local forces the signed load; parked flag mask for constant-before-load order
 src/effects/projectiles/projectile/ProjectileTask_UpdateTrailImpact.c	ProjectileTask_UpdateTrailImpact	contrived	minor	1	s32 locals force the signed loads; parked flag mask
 src/effects/projectiles/projectile/SpriteSequence_BeginStageAnimation.c	SpriteSequence_BeginStageAnimation	minor	minor	1	sprite pointer local: the frame store goes through the sprite address
+src/effects/projectiles/projectile/ProjectileTask_OnType4Animation.c	ProjectileTask_OnType4Animation	natural	natural	0	
+src/effects/projectiles/projectile/ProjectileTask_StepTimedSequence.c	ProjectileTask_StepTimedSequence	minor	minor	0	parked flag mask: constant-before-load order
+src/effects/projectiles/projectile/Projectile_UpdateTimedRemoval.c	Projectile_UpdateTimedRemoval	minor	minor	0	parked flag mask: constant-before-load order
+src/effects/projectiles/projectile/ProjectileTask_UpdateGrowingImpact.c	ProjectileTask_UpdateGrowingImpact	minor	minor	2	collider pointer temp; parked flag value reused as the return value
+src/effects/projectiles/projectile/Projectile_InitAlternatingExpiry.c	Projectile_InitAlternatingExpiry	contrived	minor	1	sprite pointer local: the frame store goes through the sprite address
