@@ -192,9 +192,8 @@ void PileDriver_UpdateActiveSubjects(struct PileDriver *panel)
     }
 }
 
-void PileDriver_AdvancePlayerArrival(struct PileDriver *input)
+void PileDriver_AdvancePlayerArrival(struct PileDriver *panel)
 {
-    struct PileDriver *panel = (void *)input;
     struct PileDriverInteractionPlayer *player = PILE_DRIVER_PLAYER;
     if (player->tetherMode == 0) {
         struct PileDriverInteractionPackedPosition position;
@@ -205,12 +204,12 @@ void PileDriver_AdvancePlayerArrival(struct PileDriver *input)
         if (panel->paletteMode) {
             PlayerCue_Motion7Front(PILE_DRIVER_PLAYER, 1, 0);
             Sound_PlaySong(5);
-            PileDriver_SetState(input, PileDriver_BeginForwardSequence);
-            PileDriver_SetEffectState(input, 7);
+            PileDriver_SetState(panel, PileDriver_BeginForwardSequence);
+            PileDriver_SetEffectState(panel, 7);
         } else {
             PlayerCue_Motion7Front(PILE_DRIVER_PLAYER, 0, 0);
             Sound_PlaySong(407);
-            PileDriver_SetEffectState(input, 6);
+            PileDriver_SetEffectState(panel, 6);
         }
     }
 }
