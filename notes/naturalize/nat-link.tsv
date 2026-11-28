@@ -389,3 +389,4 @@ src/link/serial/Serial_EnableReceiveInterrupt.c	Serial_EnableReceiveInterrupt	co
 src/link/serial/Serial_DisableReceiveInterrupt.c	Serial_DisableReceiveInterrupt	contrived	natural	1	
 src/link/serial/sub_082227D8.c	sub_082227D8	contrived	natural	1	
 src/link/serial/Serial_ResetMultiplayer.c	Serial_ResetMultiplayer	contrived	natural	1	
+src/link/serial/Serial_ProbeConnection.c	Serial_ProbeConnection	minor	natural	1	send register pointer stays

@@ -1,6 +1,5 @@
-#define gSerialStatus gSerialTransferStatus
-#define gSerialRole   gSerialConnectionRole
 #include "global.h"
+#include "gba/io_reg.h"
 #include "engine/ram.h"
 void Serial_ProbeConnection(void)
 {
@@ -8,7 +7,7 @@ void Serial_ProbeConnection(void)
     u16 busy;
     u16 control;
     *send = 0;
-    control = *(vu16 *)0x04000128;
+    control = REG_SIOCNT;
     if (!(control & 8)) {
         gSerialTransferStatus = -9;
     } else {
