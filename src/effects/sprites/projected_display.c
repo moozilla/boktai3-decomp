@@ -31,13 +31,11 @@ struct ProjectedDisplay *ProjectedDisplay_PositionEntry(struct ProjectedDisplay 
 void ProjectedDisplay_UpdateEntries(struct ProjectedDisplay *display)
 {
     struct AnimSprite *entry = display->entries;
-    s32 index = 0;
-    do {
+    s32 index;
+    for (index = 0; index < 5; index++, entry++) {
         Anim_Step(entry, &display->resource);
         ProjectedDisplay_PositionEntry(display, index);
-        index++;
-        entry++;
-    } while (index <= 4);
+    }
 }
 
 struct ProjectedDisplayFrame {

@@ -1276,3 +1276,5 @@ src/effects/shadows/shadow_registry.c	ShadowRegistry_RemoveFromScript	natural	na
 src/effects/shadows/shadow_registry.c	ShadowRegistry_SetEntryMode	natural	natural	0	
 src/effects/shadows/shadow_registry.c	ShadowRegistry_SetModeFromScript	natural	natural	0	
 src/effects/shadows/shadow_registry.c	ShadowRegistry_SetEntryPosition	natural	natural	0	
+src/effects/shadows/shadow_registry.c	ParticleManager_ClearTaskPtr	natural	natural	0	
+src/effects/sprites/projected_display.c	ProjectedDisplay_UpdateEntries	minor	natural	1	
