@@ -837,3 +837,4 @@ src/monsters/sword/Sword_BeginRestOrbit.c	Sword_BeginRestOrbit	minor	minor	1	ent
 src/monsters/sword/TargetMotion_UpdateFlashingExit.c	TargetMotion_UpdateFlashingExit	minor	minor	1	entry helper takes a mask and keeps a remainder local: the mask loads before the field address
 src/monsters/sword/ActorPhase_BeginLunge.c	ActorPhase_BeginLunge	minor	natural	12	-
 src/monsters/sword/Sword_BeginRestOrbit.c	Sword_BeginRestOrbit	minor	natural	8	-
+src/monsters/sword/Sword_BeginTargetOrbit.c	Sword_BeginTargetOrbit	minor	minor	40	angle block orders the subtraction before the target angle store
