@@ -475,13 +475,11 @@ s32 SceneProjectile_UpdatePool(struct SceneProjectilePool *pool)
 u32 SceneProjectile_OnPoolDestroy(struct SceneProjectilePool *pool)
 {
     struct SceneProjectile *projectile = pool->slots;
-    s32 i = 0;
-    do {
+    s32 i;
+    for (i = 0; i < 10; i++, projectile++) {
         if (pool->used & (1 << i))
             SceneProjectile_ReleaseSlot(pool, projectile, i);
-        i++;
-        projectile++;
-    } while (i <= 9);
+    }
     return gSceneProjectilePool = 0;
 }
 
