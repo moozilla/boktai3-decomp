@@ -928,3 +928,4 @@ src/scene/terrain/path/path.c	SceneActorRoute_IsOutsidePointBounds	contrived	con
 src/scene/terrain/path/path.c	Path_SelectPoint	minor	minor	1	distance copy before squaring stays
 src/scene/terrain/nav_mesh.c	Nav_IsPositionInMesh	contrived	natural	12	
 src/scene/terrain/nav_mesh.c	Terrain_ApplyBlocked	contrived	natural	10	
+src/scene/terrain/nav_mesh.c	NavMesh_ConsumeProbeEvent	minor	natural	2	

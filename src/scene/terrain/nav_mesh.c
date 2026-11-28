@@ -298,14 +298,11 @@ void NavMesh_ClearProbeFlags(u16 *p)
 
 u32 NavMesh_ConsumeProbeEvent(u16 *p)
 {
-    u32 r;
-    if ((*p & 2) == 0)
-        r = 0;
-    else {
-        *p &= 0xFFFD;
-        r = 1;
+    if (*p & 2) {
+        *p &= ~2;
+        return 1;
     }
-    return r;
+    return 0;
 }
 
 void NavMesh_UpdateContainingRegion(void *resource, void *query, void *position)
