@@ -837,28 +837,28 @@ void PileDriver_SubmitPlayerMidpoint(struct PileDriver *panel)
 s32 PileDriver_TickLifecycle(struct PileDriver *parent)
 {
     u32 playerKind;
-    PileDriver_DispatchCommands((void *)parent);
-    PileDriver_SelectMode((void *)parent);
-    parent->activeCount = PileDriver_CountActiveSubjects((void *)parent);
+    PileDriver_DispatchCommands(parent);
+    PileDriver_SelectMode(parent);
+    parent->activeCount = PileDriver_CountActiveSubjects(parent);
     playerKind = PILE_DRIVER_PLAYER->kindValue;
     if (playerKind == 4)
         return 0;
     if (parent->initialMode == 1 && parent->effectState != 14 && playerKind == 1 &&
         !gGameState->unk618) {
-        PileDriver_SetEffectState((void *)parent, 14);
+        PileDriver_SetEffectState(parent, 14);
         PileDriverRig_SetState(&parent->rig, 9);
-        PileDriver_NoOpAction((void *)parent);
-        PileDriver_CallPendingScript((void *)parent, 8);
+        PileDriver_NoOpAction(parent);
+        PileDriver_CallPendingScript(parent, 8);
     }
-    gUnk_08605ABC[parent->effectState]((void *)parent);
+    gUnk_08605ABC[parent->effectState](parent);
     if (parent->initialMode == 0)
-        PileDriver_UpdatePaletteState((void *)parent);
+        PileDriver_UpdatePaletteState(parent);
     else {
-        PileDriver_TickRig((void *)parent);
-        PileDriver_SubmitPlayerMidpoint((void *)parent);
-        PileDriver_DrawBackgroundLayers((void *)parent);
-        PileDriver_LoadModePalette((void *)parent);
-        PileDriver_UpdateApproachSprite((void *)parent);
+        PileDriver_TickRig(parent);
+        PileDriver_SubmitPlayerMidpoint(parent);
+        PileDriver_DrawBackgroundLayers(parent);
+        PileDriver_LoadModePalette(parent);
+        PileDriver_UpdateApproachSprite(parent);
         if (parent->activated) {
             if (!parent->skipMainSprite) {
                 if (gGameState->unk618 == 0) {
@@ -874,7 +874,7 @@ s32 PileDriver_TickLifecycle(struct PileDriver *parent)
         }
     }
     /* The non-void callback preserves the original fall-through return ABI. */
-    PileDriver_UpdateParticles((void *)parent);
+    PileDriver_UpdateParticles(parent);
 }
 
 s32 PileDriver_DestroyLifecycle(struct PileDriver *parent)
