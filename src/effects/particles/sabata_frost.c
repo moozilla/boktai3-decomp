@@ -83,9 +83,8 @@ static inline void FrostParticle_AddVelocity(struct ContactPosition *out, struct
     out->z = out->z + v->z;
 }
 
-void SabataFrost_UpdateParticle(struct FrostParticle *input)
+void SabataFrost_UpdateParticle(struct FrostParticle *particle)
 {
-    struct FrostParticle *particle = input;
     FrostParticle_AddVelocity(&particle->sprite.position, &particle->velocity);
     PlayerCue_StepSequence(&particle->sprite, &particle->sequence);
     if (!--particle->lifetime)
