@@ -798,3 +798,7 @@ src/scene/collision/stimulus/sub_0822B5FC.c	sub_0822B5FC	contrived	minor	2	goto 
 src/scene/collision/stimulus/sub_0822B640.c	sub_0822B640	minor	natural	1	
 src/scene/collision/stimulus/SceneStimulus_GetTaggedPosition.c	SceneStimulus_GetTaggedPosition	contrived	natural	2	
 src/scene/collision/stimulus/sub_0822B6C8.c	sub_0822B6C8	minor	natural	4	
+src/scene/collision/stimulus/sub_0822B760.c	sub_0822B760	natural	natural	0	
+src/scene/collision/stimulus/SceneStimulus_AddUntagged.c	SceneStimulus_AddUntagged	natural	natural	0	
+src/scene/collision/stimulus/SceneStimulus_AddTagged.c	SceneStimulus_AddTagged	natural	natural	0	
+src/scene/collision/stimulus/sub_0822B7E4.c	sub_0822B7E4	contrived	minor	2	goto success and failure exits keep the return block order
