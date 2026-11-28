@@ -368,3 +368,4 @@ src/link/selection/LinkSelection_WaitForReadyParticipants.c	LinkSelection_WaitFo
 src/link/selection/LinkSelection_WaitForParticipantChoices.c	LinkSelection_WaitForParticipantChoices	contrived	natural	7	
 src/link/selection/SceneMenu_BeginTimedMessage.c	SceneMenu_BeginTimedMessage	contrived	natural	1	
 src/link/selection/SceneMenu_UpdateRecords.c	SceneMenu_UpdateRecords	contrived	minor	8	falls off the end
+src/link/selection/SessionMenu_ShowTimedMessage.c	SessionMenu_ShowTimedMessage	minor	natural	1	falls off the end
