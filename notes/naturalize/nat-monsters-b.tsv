@@ -229,3 +229,4 @@ src/monsters/sword/Sword_UpdateHorizontalWaveReturn.c	Sword_UpdateHorizontalWave
 src/monsters/sword/Sword_UpdateSpinningLunge.c	Sword_UpdateSpinningLunge	contrived	minor	1	
 src/monsters/sword/Sword_UpdateThrustExtension.c	Sword_UpdateThrustExtension	contrived	minor	1	
 src/monsters/sword/Sword_UpdateThrustRetraction.c	Sword_UpdateThrustRetraction	contrived	minor	1	
+src/monsters/sword/TargetMotion_AdvanceFollowSegment.c	TargetMotion_AdvanceFollowSegment	contrived	minor	1	
