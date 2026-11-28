@@ -1147,9 +1147,8 @@ void Vanargand_UpdatePartVerticalOscillation(u8 *unused, struct PairedSceneHalf 
             u32 entered;
             void *motion;
             {
-                u8 *address = &p->actionEntered;
-                entered = *address;
-                enter = address;
+                entered = p->actionEntered;
+                enter = &p->actionEntered;
             }
             motion = &p->motion;
             if (entered) {
@@ -1175,9 +1174,8 @@ void Vanargand_UpdatePartVerticalOscillation(u8 *unused, struct PairedSceneHalf 
             u32 entered;
             void *motion;
             {
-                u8 *address = &p->actionEntered;
-                entered = *address;
-                enter = address;
+                entered = p->actionEntered;
+                enter = &p->actionEntered;
             }
             motion = &p->motion;
             if (entered) {
