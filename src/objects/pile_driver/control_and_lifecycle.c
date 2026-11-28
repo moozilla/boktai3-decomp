@@ -265,12 +265,11 @@ void PileDriver_WaitTransitionGate(struct PileDriver *panel)
     }
 }
 
-void PileDriver_WaitTetherDirectedState(struct PileDriver *input)
+void PileDriver_WaitTetherDirectedState(struct PileDriver *panel)
 {
-    struct PileDriver *panel = (void *)input;
     if (gTetherActor->state == 13) {
         PileDriverRig_SetState(&panel->rig, 1);
-        PileDriver_SetEffectState(input, 10);
+        PileDriver_SetEffectState(panel, 10);
     }
 }
 

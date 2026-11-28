@@ -699,3 +699,4 @@ src/objects/pile_driver/control_and_lifecycle.c	PileDriver_AdvancePlayerArrival	
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_AdvanceSubjectDeparture	minor	natural	2	
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_AdvanceArrivalRamp	contrived	natural	3	
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_WaitTransitionGate	minor	natural	2	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_WaitTetherDirectedState	minor	natural	1	
