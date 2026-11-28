@@ -261,39 +261,37 @@ void Vorn_RestoreSavedState(struct ChaseActor *s)
     }
     if (!peek_flag(s))
         return;
-    {
-        SceneActor_ResetContextAnimation((struct Vorn *)s);
-        s->base.behaviorFlags = s->base.saved.behaviorFlags;
-        s->base.statusFlags = s->base.saved.statusFlags;
-        s->base.body.direction = s->base.saved.direction;
-        s->base.state2A8 = s->base.saved.state;
-        s->base.phase2A9 = s->base.saved.phase;
-        s->base.behavior2AA = s->base.saved.behavior;
-        s->base.target = (void *)s->base.saved.control;
-        s->base.controlKind = s->base.saved.kind;
-        s->base.placementFlags = s->base.saved.motionFlags;
-        s->base.heightOffset = s->base.saved.heightOffset;
-        n = s->base.defaultHealth;
-        if (n <= 0)
-            n = 0;
-        s->base.health = n;
-        s->base.reactionFlags = 0;
-        s->base.motionFlags = 0;
-        s->base.stepDone = 0;
-        s->base.field2B1 = 1;
-        s->base.field2B2 = 1;
-        s->base.restart = 0;
-        s->base.counter304 = 0;
-        s->base.reactionDirection = 0;
-        s->base.field2C2 = 64;
-        s->base.hitAttributes = 0;
-        s->base.hitReactionFlags = 0;
-        s->base.hitOwners = 0;
-        s->base.field2E6 = 0;
-        s->base.field3CC = 0;
-        s->base.tracking.target = 0;
-        SceneActorPalette_ClearCompletedTransitions();
-    }
+    SceneActor_ResetContextAnimation((struct Vorn *)s);
+    s->base.behaviorFlags = s->base.saved.behaviorFlags;
+    s->base.statusFlags = s->base.saved.statusFlags;
+    s->base.body.direction = s->base.saved.direction;
+    s->base.state2A8 = s->base.saved.state;
+    s->base.phase2A9 = s->base.saved.phase;
+    s->base.behavior2AA = s->base.saved.behavior;
+    s->base.target = (void *)s->base.saved.control;
+    s->base.controlKind = s->base.saved.kind;
+    s->base.placementFlags = s->base.saved.motionFlags;
+    s->base.heightOffset = s->base.saved.heightOffset;
+    n = s->base.defaultHealth;
+    if (n <= 0)
+        n = 0;
+    s->base.health = n;
+    s->base.reactionFlags = 0;
+    s->base.motionFlags = 0;
+    s->base.stepDone = 0;
+    s->base.field2B1 = 1;
+    s->base.field2B2 = 1;
+    s->base.restart = 0;
+    s->base.counter304 = 0;
+    s->base.reactionDirection = 0;
+    s->base.field2C2 = 64;
+    s->base.hitAttributes = 0;
+    s->base.hitReactionFlags = 0;
+    s->base.hitOwners = 0;
+    s->base.field2E6 = 0;
+    s->base.field3CC = 0;
+    s->base.tracking.target = 0;
+    SceneActorPalette_ClearCompletedTransitions();
 }
 
 void SceneActor_SetPositionXZ(void *, s32, s32);

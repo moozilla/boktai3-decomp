@@ -360,3 +360,4 @@ src/monsters/skeleton/skeleton_main.c	SceneActorControl_CanTurnTowardTarget	cont
 src/monsters/skeleton/skeleton_main.c	Skeleton_ResetRouteReaction	contrived	contrived	0	flag clearing helpers and parked mask
 src/monsters/vorn/vorn.c	Vorn_OnCollisionResponse	TBD	TBD	4	TBD
 src/monsters/vorn/vorn.c	Vorn_BeginIdle	TBD	TBD	4	TBD
+src/monsters/vorn/vorn.c	Vorn_RestoreSavedState	TBD	TBD	4	TBD
