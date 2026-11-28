@@ -309,3 +309,4 @@ src/effects/orbits/orbit_effect/OrbitEffect_RemoveTrailSprites.c	OrbitEffect_Rem
 src/effects/orbits/orbit_effect/OrbitEffect_InitTrailSprites.c	OrbitEffect_InitTrailSprites	contrived	minor	10	SpriteDrawable cast of the trail
 src/effects/orbits/orbit_effect/OrbitEffect_UpdateWideRadius.c	OrbitEffect_UpdateWideRadius	contrived	natural	3	
 src/effects/orbits/orbit_effect/OrbitEffect_UpdateNarrowRadius.c	OrbitEffect_UpdateNarrowRadius	contrived	natural	3	
+src/effects/orbits/orbit_effect/OrbitEffect_RemoveSlot.c	OrbitEffect_RemoveSlot	contrived	minor	10	collider pointer local
