@@ -32,8 +32,6 @@ static inline void ApplyMotionControls(struct ScenePoolEntry *entry, struct Scen
 
 void ScenePool_ApplyMotionControls(struct ScenePoolActor *actor, struct ScenePoolEntry *entry)
 {
-    /* Initialized indirection retains the original register-copy order. */
     struct ScenePoolActor *owner = actor;
-    struct ScenePoolActor **ownerRef = &owner;
-    ApplyMotionControls(entry, *ownerRef);
+    ApplyMotionControls(entry, owner);
 }
