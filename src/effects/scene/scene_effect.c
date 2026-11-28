@@ -4,38 +4,32 @@
 
 void ScaledShadow_Enable(void *);
 
+static inline void ChangeState(struct SceneEffectActor *actor, u32 state)
+{
+    actor->state = state;
+    actor->entered = 0;
+    actor->phase = 0;
+}
+
 void ShadowActor_UpdateTransition(struct SceneEffectActor *actor)
 {
     if (!actor->entered) {
         Anim_SetKeyframes(&actor->animation, actor->animationData, 5, 2, 0);
         actor->entered++;
     } else if (actor->animationEnded) {
-        u32 zero;
-        Anim_SetKeyframes(&actor->animation, actor->animationData, 0, 2, zero = 0);
+        Anim_SetKeyframes(&actor->animation, actor->animationData, 0, 2, 0);
         ScaledShadow_Enable(actor->shadow);
-        {
-            s32 next = actor->state;
-            switch (next) {
-                case 3:
-                    next = 4;
-                    break;
-                case 6:
-                    next = 7;
-                    break;
-                case 0:
-                default:
-                    goto idle;
-            }
-            actor->state = next;
-            actor->entered = zero;
-            actor->phase = zero;
-            return;
-        idle: {
-            u8 one = 1;
-            actor->state = one;
-            actor->entered = 0;
-            actor->phase = 0;
-        }
+        switch (actor->state) {
+            case 3:
+                ChangeState(actor, 4);
+                break;
+            case 6:
+                ChangeState(actor, 7);
+                break;
+            case 0:
+            default:
+                ChangeState(actor, 1);
+                break;
         }
     }
 }
@@ -86,13 +80,6 @@ extern const struct ContactPosition gShadowActorMirroredActionVectors[];
 static inline void SetRegionFlag(struct ContactCollider *region, u32 bit)
 {
     region->flags = bit | (u16)region->flags;
-}
-
-static inline void ChangeState(struct SceneEffectActor *actor, u32 state)
-{
-    actor->state = state;
-    actor->entered = 0;
-    actor->phase = 0;
 }
 
 void ShadowActor_UpdateThreeStageAction(struct SceneEffectActor *actor)

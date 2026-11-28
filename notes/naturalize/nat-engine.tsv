@@ -996,3 +996,12 @@ src/effects/scene/sprite_notice.c	SceneScheduledEffect_Shutdown	natural	natural	
 src/effects/scene/sprite_notice.c	SequencedSprite_StepAnimation	minor	minor	1	stays: notice alias of the parameter, sprite data local before the step call
 src/effects/scene/sprite_notice.c	SpriteNotice_TickManager	contrived	natural	1	
 src/effects/scene/sprite_notice.c	SceneAnimatedEffect_OnTaskDestroy	minor	natural	1	
+src/effects/scene/sprite_notice.c	SceneAnimatedEffect_ReleaseEntry	minor	minor	3	stays: byte pointer to the signed slot index, read signed then reset through it
+src/effects/scene/sprite_notice.c	SpriteNotice_AllocateSlot	natural	natural	0	
+src/effects/scene/sprite_notice.c	SpriteNotice_Create	minor	minor	1	stays: one zero local shared by two Anim_SetSequence arguments (single constant register)
+src/effects/scene/sprite_notice.c	SceneAnimatedEffect_LoadResources	natural	natural	0	
+src/effects/scene/sprite_notice.c	SceneTrailEffect_InitPool	natural	natural	0	
+src/effects/scene/sprite_notice.c	SceneTrailEffect_EnsurePool	natural	natural	0	
+src/effects/scene/sprite_notice.c	SceneTrailEffect_ResetPool	natural	natural	0	
+src/effects/scene/ground_effect.c	GroundEffect_Initialize	minor	minor	0	stays: flags field address passed as the particle sprite (shared header layout), resource block
+src/effects/scene/scene_effect.c	ShadowActor_UpdateTransition	contrived	natural	1	
