@@ -637,9 +637,8 @@ void Slime_UpdateActionScript(struct ChaseActor *obj)
     }
     if (obj->base.stepDone) {
         u32 flag = 4;
-        u16 *h = &context->flags;
-        flag |= *h;
-        *h = flag;
+        flag |= context->flags;
+        context->flags = flag;
     } else {
         ++obj->base.counter2AC;
     }
