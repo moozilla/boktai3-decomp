@@ -17,12 +17,11 @@ int PaletteSet_Update(struct PaletteSet *p)
     struct PaletteSetEntry *palette;
     if (p->current != gSunClock[14]) {
         Palette_GetStateBlendIndices(&p->from, &p->to);
-        goto refresh;
-    }
-    if (p->blend != amount)
         changed = 1;
+    } else if (p->blend != amount) {
+        changed = 1;
+    }
     if (changed) {
-    refresh:
         p->blend = amount;
         for (i = 0; i < p->count; i++)
             PaletteSet_BlendSourceColors(p, &p->palettes[i]);
