@@ -1678,12 +1678,11 @@ void SceneActorScript_ReadCallScriptConfig(struct ChaseActor *actor)
 void SceneActorScript_TriggerCallOnCount(struct ChaseActor *actor)
 {
     struct Skeleton *context = actor->base.context;
-    u16 *script = &context->callScriptId;
 
-    if (*script != 0) {
+    if (context->callScriptId != 0) {
         if (++context->callCount >= context->callLimit) {
-            Script_Call(*script, 0);
-            *script = 0;
+            Script_Call(context->callScriptId, 0);
+            context->callScriptId = 0;
             context->callLimit = 0;
             context->callCount = 0;
         }
