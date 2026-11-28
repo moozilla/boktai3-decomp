@@ -3185,14 +3185,13 @@ void Nidhoggr_UpdateArrival(struct Nidhoggr *t)
     }
 }
 
-extern const u8 gUnk_0824F5C0[];
+extern const u32 gUnk_0824F5C0[];
 
 void Nidhoggr_UpdatePartSequences(struct Nidhoggr *);
 
 void Nidhoggr_UpdateState(struct Nidhoggr *p)
 {
-    const u32 *tbl = (const u32 *)gUnk_0824F5C0;
-    Callback_InvokeActor(p, tbl[p->mode]);
+    Callback_InvokeActor(p, gUnk_0824F5C0[p->mode]);
     Nidhoggr_UpdatePartSequences(p);
 }
 
