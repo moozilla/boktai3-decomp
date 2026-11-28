@@ -112,10 +112,8 @@ void PairedSceneActor_UpdatePlayerCapture(struct VanargandAttackPair *owner,
 {
     struct MotionTrackVector target;
     struct MotionTrackVector position;
-    {
-        u32 mask = 12;
-        half->actionFlags |= mask;
-    }
+    u32 mask = 12;
+    half->actionFlags |= mask;
     if (half->entered) {
         half->entered = 0;
         {
@@ -156,10 +154,8 @@ void PairedSceneActor_UpdatePlayerCapture(struct VanargandAttackPair *owner,
         }
         case 1:
             if ((++half->actionCounters[1]) > 120) {
-                {
-                    void *resource = (void *)owner->effectResource;
-                    SetCaptureAnimation(half, resource, 9, 0);
-                }
+                void *resource = (void *)owner->effectResource;
+                SetCaptureAnimation(half, resource, 9, 0);
                 Pair_StepSequence(half);
                 PairedSceneHalf_BeginActionPhase(half, 2);
             }
