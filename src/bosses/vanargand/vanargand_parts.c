@@ -287,9 +287,7 @@ void Vanargand_UpdatePartGroundStrike(struct VanargandAttackPair *boss, struct P
                 {
                     void *data = boss->effectResource;
                     register u32 flip = 4;
-                    struct DisplaySequenceState *seq;
-                    seq = &p->graphics.sequence;
-                    Anim_SetSequence(seq, data, 7, (u8)p->mode, flip);
+                    Anim_SetSequence(&p->graphics.sequence, data, 7, (u8)p->mode, flip);
                     Vanargand_StepSequenceEnded(p);
                 }
                 MotionTrack_Initialize(&p->motion, &p->offset, &delta, 0, 2);
@@ -330,8 +328,7 @@ void Vanargand_UpdatePartGroundStrike(struct VanargandAttackPair *boss, struct P
                 {
                     struct ContactPosition *player = Player_GetEffectivePosition(0);
                     u32 baseY = (u16)p->origin->y;
-                    u32 playerY = (u16)player->y;
-                    p->targetPosition.y = playerY - baseY;
+                    p->targetPosition.y = (u16)player->y - baseY;
                 }
                 MotionTrack_Initialize(&p->motion, &p->offset, &p->targetPosition, 0, 1);
                 p->shake = 0;
@@ -346,8 +343,7 @@ void Vanargand_UpdatePartGroundStrike(struct VanargandAttackPair *boss, struct P
             MotionTrack_Update(&p->motion);
             if (Vanargand_MotionEnded(p)) {
                 Sound_PlaySong(0x1ba);
-                ImpactBurst_EmitBurst(&p->sprite.position, (s16)p->fieldB0, 0, 64, 4, 4, 4,
-                                            4);
+                ImpactBurst_EmitBurst(&p->sprite.position, (s16)p->fieldB0, 0, 64, 4, 4, 4, 4);
                 PairedSceneHalf_BeginActionPhase(p, 4);
             } else if (!(tick & 1))
                 Vanargand_EmitPartTrail(p);
@@ -368,14 +364,12 @@ void Vanargand_UpdatePartGroundStrike(struct VanargandAttackPair *boss, struct P
             if (entering) {
                 *enter = 0;
                 {
-                    u16 saved = p->active;
-                    p->bodyCollider.unknown3C = saved;
+                    p->bodyCollider.unknown3C = p->active;
                 }
                 p->shake = 8;
             }
             if (!(p->actionCounters[1] & 15) && p->actionCounters[1] <= 44)
-                ImpactBurst_EmitBurst(&p->sprite.position, (s16)p->fieldB0, 0, 64, 4, 4, 4,
-                                            4);
+                ImpactBurst_EmitBurst(&p->sprite.position, (s16)p->fieldB0, 0, 64, 4, 4, 4, 4);
             {
                 u32 mask = 128;
                 *flags |= mask;
