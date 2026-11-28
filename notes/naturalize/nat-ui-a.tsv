@@ -745,3 +745,4 @@ src/ui/pause/inventory_panel.c	InventoryPanel_StartCallbackBurst	fudged	natural	
 src/ui/pause/inventory_panel.c	PlayerPanel_RemoveEffects	fudged	natural	2	
 src/ui/pause/inventory_panel.c	InventoryPanel_InitCallbackGroups	natural	natural	0	
 src/ui/pause/inventory_panel.c	InventoryPanel_StartCallbackBurst	natural	natural	2	second pass on the same function
+src/ui/pause/menu/PauseMenu_InitHeaderTilemap.c	PauseMenu_InitHeaderTilemap	contrived	natural	1	

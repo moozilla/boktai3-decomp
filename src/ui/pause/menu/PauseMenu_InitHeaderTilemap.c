@@ -1,19 +1,15 @@
 #include "global.h"
-struct P {
-    u8 f[0xA9A];
-    u8 v;
-};
+#include "ui/pause/scene_hud_display.h"
+
 u16 *Hud_GetTilemapCell(s32, s32, s32);
-void PauseMenu_InitHeaderTilemap(struct P *p)
+
+void PauseMenu_InitHeaderTilemap(struct SceneHudState *p)
 {
-    u16 *q;
-    s32 i;
-    if (p->v == 0) {
-        q = Hud_GetTilemapCell(0, 0, 0);
-        for (i = 0; i <= 8; i++) {
-            *q = (i + 0x90) | (s16)0xD000;
-            q++;
-        }
-        p->v = 1;
+    if (!p->pageTransitions[0]) {
+        u16 *cell = Hud_GetTilemapCell(0, 0, 0);
+        s32 i;
+        for (i = 0; i < 9; i++)
+            *cell++ = 0xd000 | (0x90 + i);
+        p->pageTransitions[0] = 1;
     }
 }
