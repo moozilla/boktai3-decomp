@@ -157,13 +157,13 @@ int ResultTutorial_BlinkTarget(struct ResultMenu *tutorial)
             int visible;
             if (frame == 0)
                 Sound_PlaySong(0x2b0);
-            visible = 1;
             if (frame <= 19)
-                goto show;
-            if (frame <= 29)
+                visible = 1;
+            else if (frame <= 29)
                 visible = 0;
+            else
+                visible = 1;
             if (visible)
-            show:
                 ResultGame_ShowTargetMarker(tutorial);
             else
                 ResultGame_HideTargetMarker(tutorial);
