@@ -1,3 +1,4 @@
+#include "engine/math/monster_particle_random.h"
 #include "objects/pile_driver/pile_driver_interaction.h"
 #include "objects/pile_driver/pile_driver_config.h"
 #include "objects/pile_driver/pile_driver_orchestration.h"
@@ -821,15 +822,11 @@ void PileDriver_UpdateApproachSprite(struct PileDriver *panel)
 {
     if (panel->paletteMode && panel->activeCount &&
         (panel->effectState == 10 || panel->effectState == 14)) {
-        u32 scale, offset;
+        u32 scale;
         struct PileDriverAuxSprite *sprite = &panel->auxiliary;
         sprite->flags &= ~1;
         sprite->frame = 1;
-        gRandomIndex = (gRandomIndex + 1) & 1023;
-        offset = gRandomIndex * 2;
-        scale = *(const u16 *)(offset + (u32)gRandomTable);
-        scale &= 15;
-        scale += 72;
+        scale = (ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR) & 15) + 72;
         panel->auxiliary.parameter9 = scale;
         panel->auxiliary.parameter8 = scale;
     } else
