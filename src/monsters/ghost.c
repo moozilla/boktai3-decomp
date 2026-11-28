@@ -1661,16 +1661,15 @@ static inline void Show(struct ChaseActor *input)
 
 void Ghost_TickVisibilityTransition(struct ChaseActor *input)
 {
-    struct ChaseActor *actor = input;
     struct Ghost *state;
-    u32 unavailable = SceneActor_ActionsBlocked(actor);
+    u32 unavailable = SceneActor_ActionsBlocked(input);
     if (unavailable)
         return;
     {
 
         u32 mask;
         u32 active;
-        state = actor->base.context;
+        state = input->base.context;
         mask = 0x60;
         active = SceneActorControl_TestFlags(state->flags, mask);
         if (!active)
@@ -1685,33 +1684,31 @@ void Ghost_TickVisibilityTransition(struct ChaseActor *input)
         value = counter >> 16;
         if (value <= 19) {
             if ((u8)(counter >> 18) & 1)
-                Show(actor);
+                Show(input);
             else
-                Hide(actor);
+                Hide(input);
         } else if (value <= 29) {
             if ((u8)(counter >> 17) & 1)
-                Show(actor);
+                Show(input);
             else
-                Hide(actor);
+                Hide(input);
         } else {
             u32 mask = 0x20;
-            u32 *inputFlags;
             u32 *flags;
             u32 active;
-            inputFlags = &state->flags;
-            active = *inputFlags & mask;
-            flags = inputFlags;
+            active = state->flags & mask;
+            flags = &state->flags;
             active = SceneActorControl_TestFlags(active, ~0);
             if (active) {
-                ((struct ActorSprite *)actor->base.drawable)->flags &= ~1;
+                ((struct ActorSprite *)input->base.drawable)->flags &= ~1;
                 {
                     u32 mask = ~0x20;
                     *flags &= mask;
                 }
-                ActorShadow_Enable(actor->base.shadow);
+                ActorShadow_Enable(input->base.shadow);
             } else {
                 {
-                    u32 *field = actor->base.drawable;
+                    u32 *field = input->base.drawable;
                     u32 value = *field;
                     *field = value | 1;
                 }
@@ -1719,14 +1716,11 @@ void Ghost_TickVisibilityTransition(struct ChaseActor *input)
                     u32 mask = ~0x40;
                     *flags &= mask;
                 }
-                ActorShadow_Disable(actor->base.shadow);
+                ActorShadow_Disable(input->base.shadow);
             }
         }
     }
-    {
-        u16 *counter = &state->visibilityTimer;
-        (*counter)++;
-    }
+    state->visibilityTimer++;
 }
 
 void ActorVisibility_TickRevealDelay(struct ChaseActor *actor)
