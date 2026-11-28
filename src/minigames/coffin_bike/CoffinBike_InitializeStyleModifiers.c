@@ -26,17 +26,14 @@ void Character_SetLowResourceColorEffect(void *, void *);
 static inline u8 ValidParticipant(s32 i)
 {
     if (i < 0)
-        goto invalid;
-    if (i <= 1)
-        goto valid;
-invalid:
-    return 0;
-valid:
+        return 0;
+    if (i > 1)
+        return 0;
     return 1;
 }
 
 static inline struct AreaEffectLinkState *CoffinBike_ReadStyleSession(struct CoffinBike *glove,
-                                                                s32 *participant)
+                                                                      s32 *participant)
 {
     s32 index = glove->participant;
     struct AreaEffectLinkState *session;
