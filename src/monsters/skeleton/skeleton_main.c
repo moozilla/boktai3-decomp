@@ -2623,8 +2623,7 @@ void Skeleton_TurnTowardRouteFacing(struct ChaseActor *a)
     tile = &((struct SceneActorAnimationTileDrawable *)a->base.drawable)->tile;
     if (tile->elapsed == 0 && (u16)(tile->frameIndex - 1) <= 1) {
         s32 targetDirection = SceneActorTurn_OctantDirection(a->base.nextDirection);
-        s32 difference = motion->direction - targetDirection;
-        if (abs(difference) <= 0x20)
+        if (abs(motion->direction - targetDirection) <= 0x20)
             motion->direction = targetDirection;
         else if (SceneActorTurn_ActorFlags(a, 0x10000))
             motion->direction += 0x20;
@@ -2633,8 +2632,7 @@ void Skeleton_TurnTowardRouteFacing(struct ChaseActor *a)
     }
     SceneActorTurn_ApplyDuration(a, motionFlags);
     if (a->base.restart) {
-        u8 *facing = &a->base.body.direction;
-        s32 current = SkeletonTurn_Octant(*facing);
+        s32 current = SkeletonTurn_Octant(a->base.body.direction);
         s32 octantMask = -8;
         a->base.stepDone = 1;
         delta = SkeletonTurn_OctantDistance(a->base.nextDirection, current | octantMask);
@@ -2642,7 +2640,7 @@ void Skeleton_TurnTowardRouteFacing(struct ChaseActor *a)
             delta = -delta;
         if (delta == 0) {
             a->base.stepDone = 1;
-            *facing = (a->base.nextDirection + 5) << 5;
+            a->base.body.direction = (a->base.nextDirection + 5) << 5;
             SceneActorAnimation_SelectDirectionalEntry(&a->base, 0);
             if (SceneActorTurn_Flags(motionFlags, 0x400)) {
                 SceneActorChase_SetState(a, 3, 1, 0);
