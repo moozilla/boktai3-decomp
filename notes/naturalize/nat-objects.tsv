@@ -718,3 +718,4 @@ src/objects/pile_driver/control_and_lifecycle.c	PileDriver_InitializeInteraction
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_ReadInitialMode	minor	natural	1	
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_SuppressMainPresentation	contrived	natural	1	
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_WriteFullScriptStatus	minor	natural	2	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_WriteScriptStatus	minor	natural	2	

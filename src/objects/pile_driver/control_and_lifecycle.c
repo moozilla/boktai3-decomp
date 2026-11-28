@@ -704,19 +704,17 @@ void PileDriver_WriteScriptStatus(void)
                 Script_WriteReferenceValue(&reference, 0, 0);
         } else
             Script_WriteReferenceValue(&reference, 0, 0);
-        i = 0;
-        do {
+        for (i = 0; i < 4; i++) {
             struct PileDriverSubject *subject;
             Script_ReadReference(&reference);
-            subject = PILE_DRIVER_GLOBAL->subjects[i];
+            subject = gPileDriver->subjects[i];
             if (!subject || subject->state <= 1)
                 Script_WriteReferenceValue(&reference, 0, 0);
             else if (subject->state == 4)
                 Script_WriteReferenceValue(&reference, 0, 4);
             else
                 Script_WriteReferenceValue(&reference, 0, 2);
-            i++;
-        } while (i <= 3);
+        }
     }
 }
 
