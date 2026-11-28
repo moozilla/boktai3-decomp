@@ -3941,6 +3941,21 @@ src/link/wireless/link_indicator.c	WirelessLinkIndicator_SetPosition	minor	point
 src/link/wireless/link_indicator.c	WirelessLinkIndicator_Update	natural			e739212070c5	98f22bff27
 src/link/wireless/link_indicator.c	WirelessLinkIndicator_UpdateChildStatus	natural			131abd453b29	98f22bff27
 src/link/wireless/link_indicator.c	WirelessLinkIndicator_UpdateLinkStatus	minor	control-flow	`strength = gRfuLinkStatus->strength[slot]` and `!gRfuLinkStatus->connSlotFlag` re-read the global although local `status` holds it, plus the split `SelectStrengthFrame(indicator, 0)` / `(indicator, strength)` branches.	7c9cb4264bc5	98f22bff27
+src/link/wireless/packet_exchange/WirelessExchange_CaptureLocalResult.c	WirelessExchange_CaptureLocalResult	minor	value-reuse	`u32 v = p->a; if (v) v = 2; else { v = p->b; if (v) v = 1; }` reuses one temp for the flag and the result code.	eb936432c84c	98f22bff27
+src/link/wireless/packet_exchange/WirelessExchange_ClearPeerCounts.c	WirelessExchange_ClearPeerCounts	contrived	parked-constant,cast-noise,control-flow	`z = 0; q = &e->bytes[3]; do { *q = z; q--; } while ((s32)q >= (s32)e->bytes);` is a backwards pointer walk with a parked zero and pointer casts instead of a plain loop.	6121d0470b0b	98f22bff27
+src/link/wireless/packet_exchange/WirelessExchange_OnPacketReceived.c	WirelessExchange_ApplyReceivedCounts	contrived	parked-constant,cast-noise,pointer-temp	`z = 0; t = q; d = q - 16;` walks two raw pointers with a parked zero where indexed array access would do.	016d19b8f3ec	98f22bff27
+src/link/wireless/packet_exchange/WirelessExchange_OnPacketReceived.c	WirelessExchange_OnPacketReceived	contrived	parked-constant,control-flow,decl-order,union-or-alias,magic-numbers	`mask = 3; kind &= mask;` inside nested bare blocks, a `shift` variable stepped in the for header, and a payload union all serve the compiler rather than the reader.	116b0bdcb2f0	98f22bff27
+src/link/wireless/packet_exchange/WirelessExchange_OnPacketReceived.c	WirelessExchange_OnPacketSent	contrived	control-flow,parked-constant,magic-numbers	`mask = 1; goto flags;` repeated in every case with a `flags:` label inside the final case instead of a plain `s->flags |= ...`.	f1fc1d0cd0d4	98f22bff27
+src/link/wireless/packet_exchange/WirelessExchange_OnPacketReceived.c	WirelessExchange_OnReceiveFailure	natural			6b34cca27674	98f22bff27
+src/link/wireless/packet_exchange/WirelessExchange_OnPacketReceived.c	WirelessExchange_OnSendFailure	natural			5235c27ba297	98f22bff27
+src/link/wireless/packet_exchange/WirelessExchange_ResolveOutcome.c	WirelessExchange_ResolveOutcome	contrived	control-flow	Labels `one`, `two`, `zero`, `notify` with `goto one;` / `goto notify;` jumping across branches in place of ordinary returns.	0a9ab9a7c333	98f22bff27
+src/link/wireless/packet_exchange/WirelessExchange_SendPacket.c	WirelessExchange_SendPacket	minor	control-flow	`if (count > 0) { dst = q->words; do { *dst++ = *src++; count--; } while (count); }` is a hand-rolled copy loop guarded by a redundant if.	35d161dba1fd	98f22bff27
+src/link/wireless/packet_exchange/WirelessPeerPanel_Initialize.c	WirelessExchange_Get	natural			1102a75f6fef	98f22bff27
+src/link/wireless/packet_exchange/WirelessPeerPanel_Initialize.c	WirelessExchange_GetPeerEntry	minor	cast-noise	`r = (u8 *)p + 0xf4 + i * 16;` reaches the peer entry with a raw offset instead of a struct array.	4b39e344ab66	98f22bff27
+src/link/wireless/packet_exchange/WirelessPeerPanel_Initialize.c	WirelessPeerPanel_Create	natural			daff23ff2cdf	98f22bff27
+src/link/wireless/packet_exchange/WirelessPeerPanel_Initialize.c	WirelessPeerPanel_Initialize	contrived	control-flow,pointer-temp,cast-noise	`w = &p->windows[0]; *w = TextWindow_Create(...)` repeated with `(u8 *)p + 0x25c` offsets and `goto fail` to a bare `return -1`.	4141a88211b5	98f22bff27
+src/link/wireless/packet_exchange/sub_08037B20.c	sub_08037B20	minor	pointer-temp	`q = p->panels; i = 0; do { ... i++; q++; } while (i <= 1);` carries both an index and a stepping pointer.	4cb3124f45ea	98f22bff27
+src/link/wireless/packet_exchange/sub_08037B6C.c	sub_08037B6C	contrived	control-flow,pointer-temp	`i = 2; do { TextWindow_Destroy(*w++); i--; } while (i >= 0);` counts down from 2 to run three times with a stepping pointer.	2bfa86f52960	98f22bff27
 src/link/wireless/peer_panel.c	WirelessPeerMenu_GetFirstConnectedPlayer	natural			a20ec0e4574a	98f22bff27
 src/link/wireless/peer_panel.c	WirelessPeerMenu_InitBackground	minor	decl-order	A bare block `{ struct PaletteResource *palette = ScriptProc_Start(0x92B3, 0x26BB); CpuSet(...); }` wraps one use.	eab1459abcc1	98f22bff27
 src/link/wireless/peer_panel.c	WirelessPeerMenu_UpdateCancelInput	natural			4361160f269d	98f22bff27
@@ -3959,6 +3974,63 @@ src/link/wireless/peer_panel.c	WirelessPeerPanel_SetAvailable	natural			828c077a
 src/link/wireless/peer_panel.c	WirelessPeerPanel_SetNameFromPacket	natural			528ab2f70079	98f22bff27
 src/link/wireless/peer_panel.c	WirelessPeerPanel_SetUnavailable	natural			92f04b68b6b9	98f22bff27
 src/link/wireless/peer_panel.c	WirelessPeerPanel_Update	natural			de6c9470e7e7	98f22bff27
+src/link/wireless/result_panel/ScenePool_GetInstance.c	ScenePool_GetInstance	natural			ed2c38338157	98f22bff27
+src/link/wireless/result_panel/ScenePool_PackResourceKey.c	ScenePool_PackResourceKey	minor	parked-constant	`u32 m = 0xFFFF; return ((a >> 24) << 16) | (b & m);` parks the mask in a local.	c53a4f0c1d11	98f22bff27
+src/link/wireless/result_panel/WirelessGameDisplay_RequestCompletion.c	WirelessGameDisplay_RequestCompletion	natural			8a7de01224e5	98f22bff27
+src/link/wireless/result_panel/WirelessGameDisplay_SetState.c	WirelessGameDisplay_SetState	natural			b36cdcee9e2c	98f22bff27
+src/link/wireless/result_panel/WirelessGameDisplay_UpdateStatusIcons.c	WirelessGameDisplay_UpdateStatusIcons	minor	decl-order,magic-numbers	The same category computation is duplicated inside a bare block with shadowed `value`/`category`, and `(u16)(category + 405)` vs `(u16)(category | 408)` differ oddly.	28b36ef3e417	98f22bff27
+src/link/wireless/result_panel/WirelessResultPanel_ClearStateEntry.c	WirelessResultPanel_ClearStateEntry	minor	control-flow	`if (p->a) p->a = 0;` tests before clearing a field in a padded struct.	f92a82504279	98f22bff27
+src/link/wireless/result_panel/WirelessResultPanel_Create.c	WirelessResultPanel_Create	natural			46b7dad22b6d	98f22bff27
+src/link/wireless/result_panel/WirelessResultPanel_Destroy.c	WirelessResultPanel_Destroy	contrived	parked-constant,pointer-temp,cast-noise,control-flow	`u16 *shadow = &gDispCntShadow; u32 mask; mask = ~0xC00; mask &= *shadow; *shadow = mask;` in a bare block, plus `Sprite_Remove((u8 *)p + 0x70)` and countdown do-while loops.	9c8a423a6b33	98f22bff27
+src/link/wireless/result_panel/WirelessResultPanel_GetInstance.c	WirelessResultPanel_GetInstance	natural			ac9765201d46	98f22bff27
+src/link/wireless/result_panel/WirelessResultPanel_Init.c	WirelessResultPanel_Init	contrived	decl-order,pointer-temp,parked-constant,control-flow,cast-noise	Many aliased pointers (`first`, `primary`, `savedSprite`, `sprite`), `bit = 1; first = (u8)(control.raw & bit);` and an inlined sequence-step block make it read as compiler steering.	ab0f134dddbe	98f22bff27
+src/link/wireless/result_panel/WirelessResultPanel_InitBackground.c	WirelessResultPanel_InitBackground	minor	cast-noise	`CpuSet((u8 *)ScriptProc_Start(0x92B3, 0x26BB) + 0x14, gBgPaletteBuffer, 256);` uses a cast and raw offset.	c8d8b18c1f19	98f22bff27
+src/link/wireless/result_panel/WirelessResultPanel_Show.c	WirelessResultPanel_Show	contrived	pointer-temp,cast-noise,parked-constant,magic-numbers	`d = (u8 *)&p->items[0]; ((struct ResultItem *)d)->frame.flags &= ~1;` and a `u8 *d` reassigned before each digit draw, `u32 m = ~0xE00` in a bare block.	5648d695843d	98f22bff27
+src/link/wireless/result_panel/WirelessResultPanel_Update.c	WirelessResultPanel_Update	minor	control-flow,pointer-temp	`int *w = p->windows; int i = 3; do { TextWindow_Destroy(*w++); } while (--i >= 0);` is a countdown loop with a stepping pointer.	7d5bb0715453	98f22bff27
+src/link/wireless/result_panel/WirelessResultPanel_UpdateDismissal.c	WirelessResultPanel_UpdateDismissal	natural	magic-numbers		2c00428726d7	98f22bff27
+src/link/wireless/result_panel/WirelessResultPanel_UpdateOutcomeReveal.c	WirelessResultPanel_UpdateOutcomeReveal	contrived	pointer-temp,decl-order,cast-noise,magic-numbers	`u8 *address = &p->result; int resultValue = *address; ... result = address;` in a bare block, `*(u16 *)(gSessionState + 0x14)` and identical else-if/else arms.	6b85e5946baf	98f22bff27
+src/link/wireless/result_panel/WirelessResultPanel_UpdatePointsReveal.c	WirelessResultPanel_UpdatePointsReveal	minor	cast-noise,magic-numbers	`drawing = (u8 *)p + 0x5F8;` and `(u8 *)p + 0x30` use raw offsets, with a redundant second clamp.	4141ba990cd5	98f22bff27
+src/link/wireless/result_panel/WirelessResultPanel_UpdatePointsTransfer.c	WirelessResultPanel_UpdatePointsTransfer	contrived	decl-order,parked-constant,pointer-temp,value-reuse	`maximum = 9999; descriptor = desc;` in nested bare blocks repeats a clamp inline next to the `clamp()` helper used a few lines above.	7cd5663b5eae	98f22bff27
+src/link/wireless/result_panel/WirelessResultPanel_UpdateRollingNumbers.c	WirelessResultPanel_UpdateRollingNumbers	contrived	cast-noise,pointer-temp,magic-numbers	`Anim_DrawDecimalDigits((u8 *)p + 0x238, base, b, ...)` with six raw offsets, repeated `u16 *table = gRandomTable;` locals per block.	2b0b66ab30f1	98f22bff27
+src/link/wireless/rfu_manager/RfuManager_ApplyRequestResult.c	RfuManager_ApplyRequestResult	natural			283ceb1b7ecd	98f22bff27
+src/link/wireless/rfu_manager/RfuManager_CheckVBlankSync.c	RfuManager_CheckVBlankSync	natural			4dc39c9d2586	98f22bff27
+src/link/wireless/rfu_manager/RfuManager_ClearState.c	RfuManager_ClearState	contrived	parked-constant,pointer-temp,cast-noise,magic-numbers	`u16 z; u16 *q = &z; *q = 0; p = (u8 *)0x03005390; CpuSet(&z, p, 0x01000020); p[6] = 0xff;` clears raw memory through a pointer to a stack zero and a bare address.	756d52dbef3d	98f22bff27
+src/link/wireless/rfu_manager/RfuManager_CompletePendingMscCycle.c	RfuManager_CompletePendingMscCycle	natural			f80dd3e54319	98f22bff27
+src/link/wireless/rfu_manager/RfuManager_DisconnectAndWait.c	RfuManager_DisconnectAndWait	contrived	cast-noise,magic-numbers	`u8 *p = (u8 *)0x03005390; u8 old = p[0xe]; p[0xe] = 1;` saves and restores a field via a raw address and offset instead of the manager struct.	1bbb6017d4fb	98f22bff27
+src/link/wireless/rfu_manager/RfuManager_DropFailingTargets.c	RfuManager_DropFailingTargets	natural			0845b5a7bd37	98f22bff27
+src/link/wireless/rfu_manager/RfuManager_FindAllowedParents.c	RfuManager_FindAllowedParents	natural			3e3bbcc617ce	98f22bff27
+src/link/wireless/rfu_manager/RfuManager_FinishSlotReception.c	RfuManager_FinishSlotReception	minor	cast-noise,magic-numbers	`extern u16 *gRfuSlotStatusNI[]; u16 **t = gRfuSlotStatusNI; if (*t[i] == 0x26)` reads slot state through a bare u16 pointer and a magic number.	88521a063acd	98f22bff27
+src/link/wireless/rfu_manager/RfuManager_Init.c	RfuManager_Init	contrived	parked-constant,pointer-temp,cast-noise,magic-numbers	`u16 *q = &z; *q = 0; p = (u8 *)0x03005390; ... *(u32 *)(p + 0x40) = a; *(u32 *)(p + 0x44) = b;` writes manager fields by raw offset.	af8b49411550	98f22bff27
+src/link/wireless/rfu_manager/RfuManager_NotifyEvent.c	RfuManager_NotifyEvent	contrived	cast-noise,magic-numbers	`u8 *p = (u8 *)0x03005390; u32 f = *(u32 *)(p + 0x40); ... *(u16 *)(p + 0x16) = 0;` all through raw offsets.	a3d459c11c2f	98f22bff27
+src/link/wireless/rfu_manager/RfuManager_RemoveSendTargets.c	RfuManager_RemoveSendTargets	natural			3ec0e390ef6a	98f22bff27
+src/link/wireless/rfu_manager/RfuManager_RequestMscCycleCompletion.c	RfuManager_RequestMscCycleCompletion	natural			ea71f8a9a3c5	98f22bff27
+src/link/wireless/rfu_manager/RfuManager_RequestStopMode.c	RfuManager_RequestStopMode	natural			bab2717defc9	98f22bff27
+src/link/wireless/rfu_manager/RfuManager_ResetAndCheckAdapter.c	RfuManager_ResetAndCheckAdapter	minor	decl-order	`c = gRfuLinkManager.state; s = &gRfuLinkManager;` takes a pointer late and mixes it with direct global access.	e2ea61ba607d	98f22bff27
+src/link/wireless/rfu_manager/RfuManager_ResetConnectionState.c	RfuManager_ResetConnectionState	natural			d786ba9e25ad	98f22bff27
+src/link/wireless/rfu_manager/RfuManager_SendData.c	RfuManager_SendData	contrived	cast-noise,value-reuse	`if (**(u8 **)0x03006A80 == 0) { u8 t = ...childClockSlave_flag; a = 0; if (t == 1) a = 1; }` uses a double-deref of a raw address and overwrites the parameter.	cb4d059d959a	98f22bff27
+src/link/wireless/rfu_manager/RfuManager_SetEventCallback.c	RfuManager_SetEventCallback	minor	cast-noise	`*(u32 *)(p + 0x40) = a;` through `(u8 *)0x03005390` instead of the manager struct.	819aff905baf	98f22bff27
+src/link/wireless/rfu_manager/RfuManager_SetMscCallback.c	RfuManager_SetMscCallback	minor	cast-noise	`*(u32 *)(p + 0x44) = a;` through `(u8 *)0x03005390` instead of the manager struct.	e205db20cfa5	98f22bff27
+src/link/wireless/rfu_manager/RfuManager_StartChildConnect.c	RfuManager_StartChildConnect	contrived	cast-noise,control-flow,pointer-temp	`*(&count) = gRfuLinkStatus->count;`, `do { ... } while (0);` and `((struct RfuLink *)((u8 *)l + (i << 5)))->id` are plain steering around an indexed search.	1dd1580ec9ca	98f22bff27
+src/link/wireless/rfu_manager/RfuManager_StartConfiguration.c	RfuManager_StartConfiguration	contrived	cast-noise,magic-numbers	`p[9] = q[0x11]; *(u16 *)(p + 0x32) = *(u16 *)(q + 0x12);` copies config fields by raw offsets in both structs.	95b2e36fcd7f	98f22bff27
+src/link/wireless/rfu_manager/RfuManager_StartConnect.c	RfuManager_StartConnect	minor	pointer-temp,magic-numbers	`if (*p++ != 0xFFFF) { do { i++; if (i > 0xf) break; } while (*p++ != 0xFFFF); }` is an awkward list-length scan.	e83bb1310959	98f22bff27
+src/link/wireless/rfu_manager/RfuManager_StartPendingRecovery.c	RfuManager_StartPendingRecovery	contrived	cast-noise,magic-numbers	`u8 *p = (u8 *)0x03005390; if (p[6] == 0 && p[0xa] == 1) { p[0x11] = p[4]; ...` all raw byte offsets.	ca6906a573e2	98f22bff27
+src/link/wireless/rfu_manager/RfuManager_StepSlotTimer.c	RfuManager_StepSlotTimer	natural	magic-numbers		ddba6ba970c1	98f22bff27
+src/link/wireless/rfu_manager/RfuManager_UpdateChildAdmissions.c	RfuManager_UpdateChildAdmissions	natural	magic-numbers		25944d345ffc	98f22bff27
+src/link/wireless/rfu_manager/RfuManager_UpdateLinkRecovery.c	RfuManager_UpdateLinkRecovery	natural	magic-numbers		28c1fe3635e3	98f22bff27
+src/link/wireless/rfu_manager/Rfu_ReqCallback.c	Rfu_ReqCallback	minor	value-reuse	`zero = *gRfuLinkStatus; if (zero == 0) {...} gRfuLinkManager.msc_exe_flag = zero;` stores a known-zero variable instead of the constant.	c3089ad13f92	98f22bff27
+src/link/wireless/rfu_manager/Wireless_CheckAdapterReady.c	Wireless_CheckAdapterReady	minor	cast-noise,magic-numbers	`if (*(u32 *)0x03004264 > 0x1C1)` reads a raw address with a magic limit.	da7bac0e7233	98f22bff27
+src/link/wireless/rfu_manager/Wireless_EnqueuePacket.c	Wireless_EnqueuePacket	minor	cast-noise,naming	`CpuSet(src, (u8 *)q + ((q->f2 << 4) + 4), 0x04000004);` indexes the queue with a cast and offset, and `f0..f3` names plus a missing final return.	f17a8f1e3a18	98f22bff27
+src/link/wireless/rfu_manager/Wireless_InitPacketQueue.c	Wireless_InitPacketQueue	minor	parked-constant	`u32 z = 0; CpuSet(&z, p, 0x05000081);` parks a zero in a local to fill the queue.	e79af27c5b06	98f22bff27
+src/link/wireless/rfu_manager/Wireless_InitRfuApi.c	Wireless_InitRfuApi	natural			a9ea30282c09	98f22bff27
+src/link/wireless/rfu_manager/Wireless_InitSessionConfig.c	Wireless_InitSessionConfig	natural			ddfbe4622684	98f22bff27
+src/link/wireless/rfu_manager/sub_08223884.c	sub_08223884	natural			5a42653feee0	98f22bff27
+src/link/wireless/rfu_manager/sub_082238F0.c	sub_082238F0	minor	value-reuse	`u8 event = 0; gRfuLinkManager.pcswitch_flag = event;` stores the event local as the zero for pcswitch_flag.	273c3dc4b982	98f22bff27
+src/link/wireless/rfu_manager/sub_08223BC0.c	sub_08223BC0	natural	magic-numbers		8a6d2b1ef180	98f22bff27
+src/link/wireless/rfu_manager/sub_082247CC.c	sub_082247CC	minor	cast-noise,magic-numbers	`u16 ime = *(vu16 *)0x04000208; *(vu16 *)0x04000208 = 0;` uses a raw register address with a cast rather than REG_IME.	e02889c09d8a	98f22bff27
+src/link/wireless/rfu_manager/sub_08224BC4.c	sub_08224BC4	natural			275ef9de2283	98f22bff27
+src/link/wireless/rfu_manager/sub_08224C08.c	sub_08224C08	natural			f26b8b0e9274	98f22bff27
+src/link/wireless/rfu_manager/sub_08224C44.c	sub_08224C44	natural			ce13bfe7c515	98f22bff27
+src/link/wireless/rfu_manager/sub_08224CCC.c	sub_08224CCC	natural	magic-numbers		bdd9d225b40c	98f22bff27
 src/link/wireless/status_menu.c	WirelessStatusMenu_Create	natural			d003f92ad62d	98f22bff27
 src/link/wireless/status_menu.c	WirelessStatusMenu_Destroy	natural			556620b503cc	98f22bff27
 src/link/wireless/status_menu.c	WirelessStatusMenu_Get	natural			3bedf06d54c6	98f22bff27
@@ -3971,6 +4043,33 @@ src/link/wireless/status_menu.c	WirelessStatusMenu_UpdateDisconnectState	natural
 src/link/wireless/status_menu.c	WirelessStatusMenu_UpdateDismissibleMessageState	natural			bfae4b375292	98f22bff27
 src/link/wireless/status_menu.c	WirelessStatusMenu_UpdateExitState	natural			0d9a47427349	98f22bff27
 src/link/wireless/status_menu.c	WirelessStatusMenu_UpdateIdleState	natural			de2c321ff9fe	98f22bff27
+src/link/wireless/trade_menu/WirelessGameMenu_ConsumeSelectedEquipment.c	WirelessGameMenu_ConsumeSelectedEquipment	natural			24df7b9e6bed	98f22bff27
+src/link/wireless/trade_menu/WirelessGameMenu_ConsumeSelectedEquipment.c	WirelessGameMenu_UpdateIdle	natural			1dc48d318f24	98f22bff27
+src/link/wireless/trade_menu/WirelessGameMenu_ConsumeSelectedItem.c	WirelessGameMenu_ConsumeSelectedItem	minor	cast-noise,pointer-temp	`s16 *selected = (s16 *)&save->unk50;` casts an unknown field to a pointer local.	417666342b80	98f22bff27
+src/link/wireless/trade_menu/WirelessGameMenu_InitEquipmentChoices.c	WirelessGameMenu_InitEquipmentChoices	contrived	union-or-alias,cast-noise,pointer-temp,decl-order	A `union { struct {s16 left, right;} sides; u32 word; } selected` plus a block with `Mod(0, 12); if (v0) { sum = v0 + v1 + v2 + v3; ...}` that does nothing meaningful.	dff6cb6c373b	98f22bff27
+src/link/wireless/trade_menu/WirelessGameMenu_InitItemChoices.c	WirelessGameMenu_InitItemChoices	contrived	parked-constant,control-flow,cast-noise	`range = 15; ... item = n & range;` and `i = 0; start = count; for (; i <= 7; i++)` with `*(gGameState->leftRows + i)` repeated everywhere.	498b1e750dd9	98f22bff27
+src/link/wireless/trade_menu/WirelessGameMenu_LoadBackground.c	WirelessGameMenu_LoadBackground	minor	cast-noise	`CpuSet((u8 *)ScriptProc_Start(0x92B3, 0xEFDA) + 0x14, gBgPaletteBuffer, 256);` uses a cast and raw offset.	72d53359ef26	98f22bff27
+src/link/wireless/trade_menu/WirelessGameMenu_OnResultPanelClosed.c	WirelessGameMenu_OnResultPanelClosed	natural			91f250a44ac9	98f22bff27
+src/link/wireless/trade_menu/WirelessGameMenu_SetStatusPanelState.c	WirelessGameMenu_SetStatusPanelState	natural			347c423b0c23	98f22bff27
+src/link/wireless/trade_menu/WirelessGameMenu_SignalStatusPanel.c	WirelessGameMenu_SignalStatusPanel	natural			4a9d8f7776db	98f22bff27
+src/link/wireless/trade_menu/WirelessGameMenu_UpdateActiveRound.c	WirelessGameMenu_UpdateActiveRound	contrived	control-flow,decl-order,value-reuse,pointer-temp	`do { ... } while (0);` blocks and `*score = (float)flag;` to store zero, plus `u8 *entered = &p->entered;` and a merged/packed temp chain.	e8fed61a844b	98f22bff27
+src/link/wireless/trade_menu/WirelessGameMenu_UpdateHealthIndicators.c	WirelessGameMenu_UpdateHealthIndicators	natural			e01a213f4555	98f22bff27
+src/link/wireless/trade_menu/WirelessGameMenu_UpdateOutcomeExchange.c	WirelessGameMenu_UpdateOutcomeExchange	natural			fe794c9585d5	98f22bff27
+src/link/wireless/trade_menu/WirelessGameMenu_UpdateReadyExchange.c	WirelessGameMenu_UpdateReadyExchange	minor	parked-constant	`u32 retry; retry = 0; WirelessExchange_SendPacket(p, 3, &retry, 1);` uses a second zero local beside `data = 0`.	3922d284e4f0	98f22bff27
+src/link/wireless/trade_menu/WirelessGameMenu_UpdateResultsDelay.c	WirelessGameMenu_UpdateResultsDelay	natural	magic-numbers		71510c86bc32	98f22bff27
+src/link/wireless/trade_menu/WirelessGameMenu_UpdateRoundHandshake.c	WirelessGameMenu_UpdateRoundHandshake	contrived	control-flow,parked-constant,magic-numbers	`bits = 128; flags = p->exchangeFlags; bits &= flags; if (bits) {...} else { if (...) goto tick; ...} ... tick: p->timer++;` uses a goto and a parked mask.	45bbc09bbdbe	98f22bff27
+src/link/wireless/trade_menu/WirelessGameMenu_UpdateRoundPreparation.c	WirelessGameMenu_UpdateRoundPreparation	minor	magic-numbers	`*(gGameState->slots88 + gGameState->selected)` is repeated in every arm of the switch rather than read once into a local.	e80bfb074b58	98f22bff27
+src/link/wireless/trade_menu/WirelessGameMenu_UpdateRoundResultExchange.c	WirelessGameMenu_UpdateRoundResultExchange	minor	parked-constant,decl-order	`u32 mask = 4; if (!(gPlayerSlotStatus[0] & mask))` in a bare block, and a bare block just to take `e = &p->local`.	41ebfb195a4a	98f22bff27
+src/link/wireless/trade_menu/WirelessGameMenu_UpdateSelection.c	WirelessGameMenu_UpdateSelection	natural	magic-numbers		c03956a547cb	98f22bff27
+src/link/wireless/trade_menu/WirelessGameMenu_UpdateSelectionExchange.c	WirelessGameMenu_UpdateSelectionExchange	contrived	control-flow,value-reuse,pointer-temp,parked-constant	`do { data = 0; peer = &p->local; ... } while (0);` and `*score = (float)flag;` plus a stepping `q++` pointer alongside `peer->counts[i]`.	04c3ef5194be	98f22bff27
+src/link/wireless/trade_menu/WirelessGameMenu_UpdateStartupDelay.c	WirelessGameMenu_UpdateStartupDelay	natural			75b2813e8335	98f22bff27
+src/link/wireless/trade_menu/WirelessTradeMenu_Create.c	WirelessTradeMenu_Create	natural			7042623e78f3	98f22bff27
+src/link/wireless/trade_menu/WirelessTradeMenu_Destroy.c	WirelessTradeMenu_Destroy	natural			01934e99ec93	98f22bff27
+src/link/wireless/trade_menu/WirelessTradeMenu_InitFromScript.c	WirelessTradeMenu_InitFromScript	minor	magic-numbers,cast-noise	`r += (u8)gRandomTable[gRandomIndex = (gRandomIndex + 1) & 1023];` and `s->counts[i] = 0` inside the `j` loop, with many bare keyword numbers.	1901eea2906e	98f22bff27
+src/link/wireless/trade_menu/WirelessTradeMenu_Update.c	WirelessTradeMenu_Update	natural			ffab465f4d48	98f22bff27
+src/link/wireless/trade_menu/WirelessTradeMenu_UpdateExit.c	WirelessTradeMenu_UpdateExit	natural			b676cf7f76b0	98f22bff27
+src/link/wireless/trade_menu/WirelessTradeMenu_UpdateResultsPanel.c	WirelessTradeMenu_UpdateResultsPanel	minor	cast-noise,pointer-temp	`(u32)WirelessGameMenu_OnResultPanelClosed` passes a function pointer as u32, and `int *window = &p->window;` is a pointer to one field.	2dd2e71264b3	98f22bff27
+src/link/wireless/trade_menu/WirelessTradeMenu_UpdateSaveResult.c	WirelessTradeMenu_UpdateSaveResult	minor	cast-noise,pointer-temp	`int *window = &p->window;` and `((struct SessionSave *)gSessionState)->points` repeated casts to reach one field.	8579a6208cca	98f22bff27
 src/minigames/coffin_bike/CoffinBike_BeginStopping.c	CoffinBike_BeginStopping	contrived	pointer-temp,parked-constant,cast-noise	`u8 *p = &s->active; u32 z = 0; *p = 1; s->update = f; s->timer = z;` with a function pointer cast into local `f`.	c963fcd07faf	98f22bff27
 src/minigames/coffin_bike/CoffinBike_CreateFromScript.c	CoffinBike_CreateFromScript	natural			c2e990d48ac2	98f22bff27
 src/minigames/coffin_bike/CoffinBike_CreateStageIconFromScript.c	CoffinBike_CreateStageIconFromScript	natural			40c294b0b1c1	98f22bff27
@@ -4063,3 +4162,163 @@ src/minigames/dark_generator.c	DarkGenerator_UpdateInteraction	minor	control-flo
 src/minigames/dark_generator.c	DarkGenerator_UpdatePlayerSegments	minor	odd-helper	Uses `DarkGenerator_SetSegmentFrame(&panel->segments[i], 1)` in place of `panel->segments[i].frame = 1`.	34c8261ffcc1	98f22bff27
 src/minigames/dark_generator.c	DarkGenerator_UpdateScreenBrightness	minor	pointer-temp,magic-numbers	`u16 *count = &gPlayers[0]->displaySegmentCount;` plus bare `REG_BLDCNT = 0xee`.	35f379e864ac	98f22bff27
 src/minigames/dark_generator.c	DarkGenerator_UpdateSustainedInputTimer	natural			c4cb0ba0f8cb	98f22bff27
+src/minigames/result_game/ResultGame_Finish.c	ResultGame_Finish	natural			2681f261361a	98f22bff27
+src/minigames/result_game/ResultGame_HandlePress.c	ResultGame_HandlePress	natural			3064def6424b	98f22bff27
+src/minigames/result_game/ResultGame_HidePressMarker.c	ResultGame_HidePressMarker	natural			8769f80a7cda	98f22bff27
+src/minigames/result_game/ResultGame_HideTargetMarker.c	ResultGame_HideTargetMarker	natural			23dcf2fbc300	98f22bff27
+src/minigames/result_game/ResultGame_InitializeDisplay.c	ResultGame_InitializeDisplay	minor	magic-numbers	Bare keyframe ids and widget indices such as `Anim_LoadKeyframe(sprite, &menu->primaryResource, 0xbd, 0)` and `u8 *halfWidths = gUnk_0824DB28 + 5;` with a switch repeating each halfWidth literal.	036118faeede	98f22bff27
+src/minigames/result_game/ResultGame_ScoreAlignment.c	ResultGame_ScoreAlignment	minor	control-flow	The same `if (value > 65535) value = 65535; menu->trackingScore = value;` clamp is repeated in all three branches, including the miss branch that adds nothing.	3a1c6cd730ed	98f22bff27
+src/minigames/result_game/ResultGame_ScorePress.c	ResultGame_ScorePress	minor	control-flow	The same `if (value > 65535) value = 65535; p->pressScoreTotal = value;` clamp is repeated in all three branches, including the miss branch that adds nothing.	cc785620ae74	98f22bff27
+src/minigames/result_game/ResultGame_SetPressVisibility.c	ResultGame_SetPressVisibility	natural			a1f3b0adbec3	98f22bff27
+src/minigames/result_game/ResultGame_SetTrackingVisibility.c	ResultGame_SetTrackingVisibility	natural			f003fdd23f66	98f22bff27
+src/minigames/result_game/ResultGame_SetUpdateCallback.c	ResultGame_SetUpdateCallback	natural			380ca51e4f04	98f22bff27
+src/minigames/result_game/ResultGame_ShowPressMarker.c	ResultGame_ShowPressMarker	natural			74da4a1c23d7	98f22bff27
+src/minigames/result_game/ResultGame_ShowTargetMarker.c	ResultGame_ShowTargetMarker	natural			d4913ed034bc	98f22bff27
+src/minigames/result_game/ResultGame_TimedPress.c	ResultGame_TimedPress	natural			e165db05b65f	98f22bff27
+src/minigames/result_game/ResultGame_TrackTarget.c	ResultGame_TrackTarget	minor	cast-noise	`(gUnk_0824DB7A + 1)[p->difficulty * 2] << 5` indexes the table through a pointer offset instead of a plain second-column read.	031fbefb0f73	98f22bff27
+src/minigames/result_game/ResultGame_Update.c	ResultGame_Update	natural			fa36896a9ea3	98f22bff27
+src/minigames/result_game/ResultGame_UpdatePlayerMarker.c	ResultGame_UpdatePlayerMarker	natural			4905428ed2ce	98f22bff27
+src/minigames/result_game/ResultMenu_ConfigureLayers.c	ResultMenu_ConfigureLayers	minor	value-reuse,decl-order	`int result;` is assigned `1` or `0` in the branches just to return the mode, and the palette copy sits in a bare `{ u8 *palette = ... }` block.	899d49f9fc30	98f22bff27
+src/minigames/result_game/ResultMenu_Countdown.c	ResultMenu_Countdown	natural			c76e83dfba96	98f22bff27
+src/minigames/result_game/ResultMenu_CreateGraphics.c	ResultMenu_CreateGraphics	natural			dd2cb9346bd9	98f22bff27
+src/minigames/result_game/ResultMenu_DestroyGraphics.c	ResultMenu_DestroyGraphics	natural			78a78fdfaf55	98f22bff27
+src/minigames/result_game/ResultMenu_EnqueueMarker.c	ResultMenu_EnqueueMarker	natural			4a2fbb158bdb	98f22bff27
+src/minigames/result_game/ResultMenu_Initialize.c	ResultMenu_Initialize	natural			3ed97a54b3c5	98f22bff27
+src/minigames/result_game/ResultMenu_InitializeLayer.c	ResultMenu_InitializeLayer	natural			f47f3ff95a7c	98f22bff27
+src/minigames/result_game/ResultMenu_IsPhaseStart.c	ResultMenu_IsPhaseStart	natural			e4ee265ef50c	98f22bff27
+src/minigames/result_game/ResultMenu_OnTaskExit.c	ResultMenu_OnTaskExit	natural			eb672ca8c435	98f22bff27
+src/minigames/result_game/ResultMenu_Open.c	ResultMenu_Open	natural			e1bfe559ed7c	98f22bff27
+src/minigames/result_game/ResultMenu_ReadScript.c	ResultMenu_ReadScript	minor	pointer-temp	`camera = &menu->cameraPosition;` is a pointer local used once for `Camera_SetPosition(camera)`.	9b2fffdd89a2	98f22bff27
+src/minigames/result_game/ResultMenu_SendCommand.c	ResultMenu_SendCommand	natural			ce0255cfe3c7	98f22bff27
+src/minigames/result_game/ResultMenu_SetPhase.c	ResultMenu_SetPhase	natural			8362745cd858	98f22bff27
+src/minigames/result_game/ResultMenu_Update.c	ResultMenu_Update	natural			7dbb2c5fef3c	98f22bff27
+src/minigames/result_game/ResultMenu_UpdateIntro.c	ResultMenu_UpdateIntro	natural			be371d65eb4b	98f22bff27
+src/minigames/result_game/ResultMenu_UpdateMarkers.c	ResultMenu_UpdateMarkers	natural			1a9295fe4608	98f22bff27
+src/minigames/result_game/TransformMarker_ClearVector.c	TransformMarker_ClearVector	natural			eb0eb2c10183	98f22bff27
+src/minigames/result_game/TransformMarker_CopyVector.c	TransformMarker_CopyVector	natural			6a8e32e4af34	98f22bff27
+src/minigames/result_game/TransformMarker_SetTypeFromTable.c	TransformMarker_SetTypeFromTable	natural			a98c94e6ba27	98f22bff27
+src/minigames/result_game/Transformation_Charge.c	Transformation_Charge	minor	pointer-temp	`struct Player *positionActor = actor;` duplicates `actor`, and `struct SceneVec *out = &pos;` is a pointer to a local used for one copy and one call.	440952801d0f	98f22bff27
+src/minigames/result_game/Transformation_Finish.c	Transformation_Finish	natural			209ceac05291	98f22bff27
+src/minigames/result_game/Transformation_ReportResult.c	Transformation_ReportResult	natural			e4bd31170f29	98f22bff27
+src/minigames/result_game/Transformation_Reveal.c	Transformation_Reveal	minor	pointer-temp	`struct SceneVec *out = &spawn; struct SceneVec *origin = &actor->position;` are pointer temps where `spawn` and `actor->position` could be used directly.	0733bebf6618	98f22bff27
+src/minigames/result_game/result_tutorial.c	ResultTutorial_AnimateLevel	natural			990477732db2	98f22bff27
+src/minigames/result_game/result_tutorial.c	ResultTutorial_BlinkLevel	minor	control-flow	`if (frame <= 19) visible = 1; else if (frame <= 29) visible = 0; else visible = 1;` splits one condition into a redundant three-way chain.	0bae30a2f66b	98f22bff27
+src/minigames/result_game/result_tutorial.c	ResultTutorial_BlinkPlayer	minor	control-flow	`if (frame <= 19) visible = 1; else if (frame <= 29) visible = 0; else visible = 1;` splits one condition into a redundant three-way chain.	17d9ecceab48	98f22bff27
+src/minigames/result_game/result_tutorial.c	ResultTutorial_BlinkPressMarker	minor	control-flow	`if (frame <= 19) visible = 1; else if (frame <= 29) visible = 0; else visible = 1;` splits one condition into a redundant three-way chain.	d9fa650248db	98f22bff27
+src/minigames/result_game/result_tutorial.c	ResultTutorial_BlinkScore	minor	pointer-temp,control-flow	`u32 *flags = &tutorial->markers[0].flags;` is a pointer temp, and the `visible` three-way chain `frame <= 19 ... else visible = 1` is redundant.	2774190e9462	98f22bff27
+src/minigames/result_game/result_tutorial.c	ResultTutorial_BlinkTarget	minor	control-flow	`if (frame <= 19) visible = 1; else if (frame <= 29) visible = 0; else visible = 1;` splits one condition into a redundant three-way chain.	b3eb7d4de522	98f22bff27
+src/minigames/result_game/result_tutorial.c	ResultTutorial_BlinkTimer	minor	control-flow	`if (frame <= 19) visible = 1; else if (frame <= 29) visible = 0; else visible = 1;` splits one condition into a redundant three-way chain.	f3998359499b	98f22bff27
+src/minigames/result_game/result_tutorial.c	ResultTutorial_Close	natural			65621c894b1e	98f22bff27
+src/minigames/result_game/result_tutorial.c	ResultTutorial_CreateTask	natural			699cb3b34d98	98f22bff27
+src/minigames/result_game/result_tutorial.c	ResultTutorial_DemonstrateAccuratePress	natural			c86d9f4c80aa	98f22bff27
+src/minigames/result_game/result_tutorial.c	ResultTutorial_DemonstrateEarlyPress	natural			b87da7020d28	98f22bff27
+src/minigames/result_game/result_tutorial.c	ResultTutorial_DemonstrateLatePress	natural			f782b2a54369	98f22bff27
+src/minigames/result_game/result_tutorial.c	ResultTutorial_DemonstrateMovement	natural			b717fdc36a5a	98f22bff27
+src/minigames/result_game/result_tutorial.c	ResultTutorial_DemonstrateTracking	natural			1278afdb57d0	98f22bff27
+src/minigames/result_game/result_tutorial.c	ResultTutorial_FadeIn	natural			d3ccb9ae0c7c	98f22bff27
+src/minigames/result_game/result_tutorial.c	ResultTutorial_FadeOut	natural			e44c8afcf37a	98f22bff27
+src/minigames/result_game/result_tutorial.c	ResultTutorial_Finish	natural			f774640c4dad	98f22bff27
+src/minigames/result_game/result_tutorial.c	ResultTutorial_HidePrompt	natural			bd9410383220	98f22bff27
+src/minigames/result_game/result_tutorial.c	ResultTutorial_Initialize	natural			8e959b61940a	98f22bff27
+src/minigames/result_game/result_tutorial.c	ResultTutorial_InitializePressDemo	natural			9dbac82a72c8	98f22bff27
+src/minigames/result_game/result_tutorial.c	ResultTutorial_LowerMarker	natural			ebdbca8a4a36	98f22bff27
+src/minigames/result_game/result_tutorial.c	ResultTutorial_MovePlayer	natural			0c7dcbdd3dc1	98f22bff27
+src/minigames/result_game/result_tutorial.c	ResultTutorial_Open	natural			c1ecf6f408f8	98f22bff27
+src/minigames/result_game/result_tutorial.c	ResultTutorial_Press	natural			22a676b4daaf	98f22bff27
+src/minigames/result_game/result_tutorial.c	ResultTutorial_RaiseMarker	natural			2441e6619a5c	98f22bff27
+src/minigames/result_game/result_tutorial.c	ResultTutorial_ReadScript	natural			aeb9ed27d1f8	98f22bff27
+src/minigames/result_game/result_tutorial.c	ResultTutorial_ShowPrompt	natural			4a732f5a0c2a	98f22bff27
+src/minigames/result_game/result_tutorial.c	ResultTutorial_SlideMarkerIn	natural			63af12dea2ed	98f22bff27
+src/minigames/result_game/result_tutorial.c	ResultTutorial_SlideMarkerOut	natural			81911b5f1d9d	98f22bff27
+src/minigames/result_game/result_tutorial.c	ResultTutorial_UpdateSequence	natural			5dc8cce4c80f	98f22bff27
+src/minigames/result_game/sub_0801B600.c	sub_0801B600	natural			9e7956685450	98f22bff27
+src/minigames/result_game/sub_0801B700.c	sub_0801B700	natural			776370e13860	98f22bff27
+src/minigames/result_game/sub_0801C24C.c	sub_0801C24C	contrived	value-reuse,pointer-temp	`hideTime = menu->hideTimer;` is later passed as the zero argument in `Bg_SetTilemapEntry(menu->layer, 0x17, 0x12, 0x2c, hideTime, 0xd)`, `range = &menu->targetLeft; left = *range;` is a pointer temp, and `Div(Mod(menu->countdown, 60) * 100, 60);` discards its result (chose harsher).	aee56f05e531	98f22bff27
+src/monsters/bat.c	Bat_Create	natural			b67e507264cf	98f22bff27
+src/monsters/bat.c	Bat_Init	contrived	flag-accessor,odd-helper,cast-noise,control-flow	`MonsterInit_SetStatusFlags(actor, 0x02100408); MonsterInit_SetMotionFlags(actor, 0x60);` use flag accessors throughout, `flag = 0; ... flag = 1; if (flag != 1)` is a parked flag, and `*(u8 **)(actor->base.drawable + 0x68)` plus `heap[7] = 1` are raw offsets.	874683713f59	98f22bff27
+src/monsters/bat_restore.c	Bat_RestoreSavedState	minor	odd-helper,cast-noise	`Bat_IsRevivalReady(actor)` wraps a single field read, and the bare block `&((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sequence` is a cast to reach a field.	b3d5b3bbc9f5	98f22bff27
+src/monsters/bat_restore.c	Bat_ResumeSavedTarget	contrived	cast-noise,control-flow,flag-accessor	`((struct ChaseRouteProbe *)group->route)->destination.x` casts are repeated, the two branches duplicate the same `SceneActor_SetPositionXZ` and select calls, and an unused `void *target;` is declared in the first branch.	fb238dcb48bf	98f22bff27
+src/monsters/bat_restore.c	Bat_UpdateAnimationRequest	contrived	odd-helper,cast-noise	`Bat_RewindAnimation(&((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sequence)` wraps `elapsed = 0` in a helper and repeats the cast, beside the odd `sequence->elapsed == (sequence->duration != 0) && sequence->duration != 1` (chose harsher).	00acc66923f1	98f22bff27
+src/monsters/bat_restore.c	Bat_UpdateDefeat	contrived	decl-order,union-or-alias,cast-noise,flag-accessor,odd-helper	Bare blocks around `struct SceneActorRegistryControl *control` and `struct ContactCollider *collider`, a `union HitSparkTable source = {0}` filled field by field, and `Bat_ReadDefeatMotionFlags(actor, 0x4000, &flags)` returning a flags pointer through an out parameter.	bb148b7a9d66	98f22bff27
+src/monsters/bat_restore.c	Bat_UpdateLandingRecovery	contrived	flag-accessor,odd-helper,control-flow	`Bat_PrepareLanding(actor, frame)` returns `&actor->base.reactionFlags` just to pass it on, and `SceneActorChase_QueryMotionFlagComponent(actor, 2)` / `SceneActorChase_ClearBits(reactionFlags, 0x983)` are flag accessors, with `Bat_Arrive` as a goto-laden inline.	d87a6b791bc9	98f22bff27
+src/monsters/bat_restore.c	Bat_UpdateProbeReaction	contrived	odd-helper,cast-noise	`Bat_TestProbeFlags(context, 2, &flags)` tests a mask and exports the field pointer through an out parameter via `(void *)&context->discFlags`, where `a->base.context->discFlags & 2` would do (chose harsher).	0cd45ae0d949	98f22bff27
+src/monsters/bat_restore.c	Bat_UpdateRecoilRecovery	contrived	flag-accessor,odd-helper,cast-noise,control-flow	`Bat_Arrive_UpdateRecoilRecovery` is a goto-based inline duplicating `Bat_Arrive`, `SceneActorChase_ClearMotionFlagComponent(actor, 0x120)` and `SceneActorChase_SetActorFlags` are flag accessors, and the random sample is read via `*(const u16 *)(RANDOM_TABLE_ADDR + index)`.	51c0c3facbf3	98f22bff27
+src/monsters/bee.c	Bee_AdvanceMovementCurve	natural			3916f316fe47	98f22bff27
+src/monsters/bee.c	Bee_ApplyContactReaction	contrived	parked-constant,pointer-temp,flag-accessor	`u32 *flags = &(SceneActorControl_GetState(actor))->flags3D4; u32 mask = ~4; *flags &= mask;` plus `SceneActor_MaskedHalfword(0x800, &source->flags)`.	22cbf4212830	98f22bff27
+src/monsters/bee.c	Bee_ApproachSavedPlayerPosition	minor	cast-noise,flag-accessor	`((struct SceneActorChasePlayer *)gPlayers[0])->target.position` cast and `SceneActorReaction_EnableMotionFlags(0x100, &actor->base.motionFlags)`.	d2bde82d5c00	98f22bff27
+src/monsters/bee.c	Bee_BeginMoveToPosition	natural			6f19f705dc9d	98f22bff27
+src/monsters/bee.c	Bee_BuildMovementCurve	contrived	cast-noise,decl-order	`struct ContactPosition *out = (void *)(i * sizeof(route->points[0]) + (u32)route); out = ((struct Bee *)out)->points;` instead of `&route->points[i]`.	eedc0ed1fd5e	98f22bff27
+src/monsters/bee.c	Bee_Create	natural			0fe99dd3a399	98f22bff27
+src/monsters/bee.c	Bee_Destroy	minor	flag-accessor,cast-noise	`MonsterInit_TestMotionFlags(actor, 0x100)` and `SceneActorPlacement_ReadFlags32(&actor->base, 0x2000000)` accessors with casts to `u8 *`.	ffbea7fb1b43	98f22bff27
+src/monsters/bee.c	Bee_DisableMovement	minor	flag-accessor	`SceneActorChase_ClearWordFlags(&context->flags, 3)` where a plain `&= ~3` would do.	271836a25deb	98f22bff27
+src/monsters/bee.c	Bee_FollowAnchorRoute	minor	odd-helper,cast-noise	Helper chain `Bee_OffsetAnchorHeading(Bee_NextAnchorRandom(), &actor->base.tracking.heading) & 255` and `(s16)route->remaining` casts.	131c1420bf6d	98f22bff27
+src/monsters/bee.c	Bee_FollowWanderRoute	contrived	flag-accessor,odd-helper,magic-numbers	`Bee_HasRouteFlag(body, 8)` and `Bee_ClearRouteFlags(body, 8)` flag accessors plus `Bee_OffsetHeading(Bee_NextRandom(), &actor->base.tracking.heading) & 255` helper chains.	790ff384e6f0	98f22bff27
+src/monsters/bee.c	Bee_GetDirectionalFrameAndFlip	natural			0feadeaf22dc	98f22bff27
+src/monsters/bee.c	Bee_GetMovementAnimationCode	minor	flag-accessor	`Bee_HasRouteFlag(state, 4)` wraps a single flag test.	aacbb42a0d89	98f22bff27
+src/monsters/bee.c	Bee_GetMovementVariant	minor	control-flow	Switch whose `case 1` and `default` both return 4 and a result variable `r`.	9cad8d3cc5de	98f22bff27
+src/monsters/bee.c	Bee_Init	contrived	control-flow,cast-noise,magic-numbers	`flag = 0; if (MonsterInit_TestMotionFlags(actor, 4)) { ... flag = 1; } if (flag != 1)` and `*(struct DisplayResourceHeader *)heap = *(struct DisplayResourceHeader *)res;`.	5d76012956bd	98f22bff27
+src/monsters/bee.c	Bee_InitActionPreset	natural			7f6c16aab108	98f22bff27
+src/monsters/bee.c	Bee_InitBehaviorHandlers	natural			57764640ab5d	98f22bff27
+src/monsters/bee.c	Bee_InitColliders	contrived	cast-noise,union-or-alias	`*(u32 *)&s2 = 0; ((u32 *)&s2)[1] &= 0xFFFF0000;` zeroing a packed vector through u32 casts.	a824c1acedec	98f22bff27
+src/monsters/bee.c	Bee_InitProfile	natural			6383454fba27	98f22bff27
+src/monsters/bee.c	Bee_InitReactionHandlers	natural			a1566dd9c71f	98f22bff27
+src/monsters/bee.c	Bee_OnAttackCollision	natural			09d9784f9ba9	98f22bff27
+src/monsters/bee.c	Bee_OnDetectionCheck	contrived	control-flow,parked-constant	`goto zero; ... goto one; zero: return 0; one: {` with `s32 mask = -3; mask &= p->flags; p->flags = mask;` and `u32 mask = 0x80;`.	29c1af7b5777	98f22bff27
+src/monsters/bee.c	Bee_OnPlayerInteraction	minor	cast-noise	`&((struct SceneActorChasePlayer *)gPlayers[0])->target` cast.	4639cefcd121	98f22bff27
+src/monsters/bee.c	Bee_OnUpdate	natural			0c3193b44b3b	98f22bff27
+src/monsters/bee.c	Bee_ResetIdleAnimation	minor	control-flow	`if (actor->base.field2B2 != 0) actor->base.field2B2 = 0;` is a guarded store of zero.	202c29caf9aa	98f22bff27
+src/monsters/bee.c	Bee_ResetReactionAnimation	minor	control-flow,magic-numbers	`if (actor->base.field2B2 != 0) actor->base.field2B2 = 0;` guarded zero store and bare `0xe` entry.	d3004edfea58	98f22bff27
+src/monsters/bee.c	Bee_ResetRoute	minor	cast-noise,magic-numbers	`bytes = (void *)&context->initialPosition; ... height -= bytes[4];` reads position bytes through a raw byte pointer.	6173baa295c9	98f22bff27
+src/monsters/bee.c	Bee_ReturnToPlayerWhenStopped	minor	cast-noise	`&((struct SceneActorChasePlayer *)gPlayers[0])->target.position` cast to reach the player position.	0dfa6f0567d3	98f22bff27
+src/monsters/bee.c	Bee_SetMovementEndpoints	natural			3206dbb6efae	98f22bff27
+src/monsters/bee.c	Bee_SetTrackingReactionFlag	minor	pointer-temp,flag-accessor	`struct SceneActorChaseTracking *tracking = &actor->base.tracking; MonsterInit_SetTargetingFlags(tracking, 8);`.	729f409820b8	98f22bff27
+src/monsters/bee.c	Bee_StartMoveToBody	contrived	odd-helper,flag-accessor,value-reuse	`Bee_AnchorActorFlags(actor, 0x4000, 0x2D4)` selecting a field by offset, and `Bee_ClearAnchorMotion(&work.fill, &body->motion)` storing a zero local then CpuSet from it.	d417e0223ad8	98f22bff27
+src/monsters/bee.c	Bee_SubVector	contrived	pointer-temp,naming	`struct BeeDisplacement *p = &d; d.x = ...; p->y = ...;` mixes alias and direct access and returns an unused first parameter.	f77e390307cd	98f22bff27
+src/monsters/bee.c	Bee_TickActionCooldown	natural			cff90ab57d19	98f22bff27
+src/monsters/bee.c	Bee_TickBehaviorCooldown	natural			e6665e5ab6aa	98f22bff27
+src/monsters/bee.c	Bee_UpdateDefeat	contrived	parked-constant,pointer-temp	`u16 *flags = &actor->base.colliderA.flags; u32 v = *flags; u32 m = 4; m |= v; *flags = m;` instead of `colliderA.flags |= 4`.	a43e9f442a42	98f22bff27
+src/monsters/bee.c	Bee_UpdateFacingAnimation	minor	cast-noise	Duplicated entry lookup in both branches and `(struct SceneActorAnimationSequenceDrawable *)actor->drawable` casts.	a839e3441b6c	98f22bff27
+src/monsters/bee.c	Bee_UpdateFlightHeight	contrived	odd-helper,flag-accessor,decl-order	`Bee_FlightActorFlags(actor, 0x100000, 0x2D0)` picks a field by offset argument, `Bee_HasRouteFlag(state, 1)` and bare blocks for `diff` and `currentGround`.	54a3ed944110	98f22bff27
+src/monsters/bee.c	Bee_UpdateGroundHeight	natural			381f930548d3	98f22bff27
+src/monsters/bee.c	Bee_UpdateMovementStop	contrived	parked-constant,flag-accessor,cast-noise,decl-order	`u32 value = 0x20; value |= *flags;`, `u32 mask = ~0x100;`, `struct BeeSignedFlag *f = (void *)&actor->base.motionFlags; s32 m = ~0x20; m &= (u16)f->bits;` in bare blocks and `Bee_SetRouteFlags(body, 8)`.	1e873ffd803e	98f22bff27
+src/monsters/bee.c	Bee_UpdateReactionPhase	natural			e866984640aa	98f22bff27
+src/monsters/bee.c	Bee_UpdateRecoveryAnimation	natural			83dae270c48f	98f22bff27
+src/monsters/bee.c	Bee_UpdateTimersAndContacts	natural			4bccd32e608b	98f22bff27
+src/monsters/bee.c	Bee_UpdateTurnAnimation	minor	cast-noise,decl-order	The bare block `{ struct DisplaySequenceState *sequence = &((struct SceneActorAnimationSequenceDrawable *)actor->drawable)->sequence; sequence->frameCount = 0; }` and the cast on `SceneActorProfiles_GetEntryAddress`.	106cfb9a05a4	98f22bff27
+src/monsters/bee.c	Bee_UpdateWanderPause	minor	pointer-temp,flag-accessor	`u8 *fp = &actor->base.tracking.heading; angle = (angle + *fp) & 0xFF;` and `SceneActorChase_ClearMotionFlagComponent(actor, 0x100)`.	ff3263dba5d0	98f22bff27
+src/monsters/bee.c	SceneActorCollision_FireSecondaryAttack	minor	control-flow,flag-accessor	Two near-identical blocks differing only in index `[1]` vs `[0]`, with `SceneActorChase_QueryMotionFlagComponent(actor, 0x100)`.	74f43b367610	98f22bff27
+src/monsters/bee.c	SceneActorControl_TickPendingTarget	minor	flag-accessor,naming	`Bee_SetRouteFlags(context, 8)` for a single `|=`.	d4d6883e8793	98f22bff27
+src/monsters/crow.c	Crow_ApproachPlayer	minor	cast-noise,pointer-temp	`pp = &gPlayers;` then `*pp` cast to SceneActorChasePlayer, and `*(u32 *)actor->base.drawable &= ~2;`.	81c3064b39dd	98f22bff27
+src/monsters/crow.c	Crow_ApproachPlayerThenRecoil	minor	cast-noise	`*(s16 *)&actor->base.heightOffset += body->vectors[2].y;` and `*(u16 *)&motion->motion.x +=` in the helper, plus `*(struct ContactPosition *)&gPlayers[0]->position`.	a401592fd6ac	98f22bff27
+src/monsters/crow.c	Crow_BeginReaction	contrived	odd-helper,parked-constant	`Crow_GetReactionTracking(actor, &extra)` returns a flag test and a pointer through an out parameter, then `u32 bit = 8; bit |= extra->flags;`.	8a0ea6e4e580	98f22bff27
+src/monsters/crow.c	Crow_BeginScriptedAction	minor	parked-constant,pointer-temp	`struct SceneActorChaseTracking *extra = &actor->base.tracking; u32 mask = 8; mask |= extra->flags; extra->flags = mask;`.	289e468317c8	98f22bff27
+src/monsters/crow.c	Crow_DisableAttackCollision	minor	flag-accessor	`SceneActorChase_ClearWordFlags(&q->flags, 1)` where `q->flags &= ~1` would do.	0ab6f0dd5ef1	98f22bff27
+src/monsters/crow.c	Crow_GetDirectionalFrameAndFlip	natural			c8f17fcc1cf1	98f22bff27
+src/monsters/crow.c	Crow_GetTimedAction	natural			382be58e65d8	98f22bff27
+src/monsters/crow.c	Crow_HopWithinHomeCell	contrived	odd-helper,control-flow	`Crow_TakeHopEntry(actor, &arrived)` hands back a flag pointer through an out parameter, and `actor->base.body.direction = angle = Crow_NextHopRandom(gRandomTable) & 255;`.	54f1ac6e23ec	98f22bff27
+src/monsters/crow.c	Crow_InitActionTable	natural			1f886e474545	98f22bff27
+src/monsters/crow.c	Crow_InitColliders	contrived	cast-noise,union-or-alias	`*(u32 *)&s2 = 0; ((u32 *)&s2)[1] &= 0xFFFF0000;` zeroing a packed vector through u32 casts.	ba2bfa73e758	98f22bff27
+src/monsters/crow.c	Crow_InitProfile	natural			9ff4e7613791	98f22bff27
+src/monsters/crow.c	Crow_OnAttackContact	minor	parked-constant,pointer-temp	`u32 *flags = &ctx->base.statusFlags; mask = 0xFEFFFFFF; *flags &= mask;`.	abb4d3e79db1	98f22bff27
+src/monsters/crow.c	Crow_OnBodyContact	minor	cast-noise,flag-accessor	`*(u16 *)(index + (u32)((const u16 *)0x0203B400))` raw address and `SceneActor_MaskedHalfword(0x800, &source->flags)`.	eb60712da4dd	98f22bff27
+src/monsters/crow.c	Crow_OnIdleAnimation	minor	control-flow	`if (actor->base.field2B2 != 0) actor->base.field2B2 = 0;` guarded zero store.	a8c29e337958	98f22bff27
+src/monsters/crow.c	Crow_OnSpecialAnimation	minor	control-flow	`if (actor->base.field2B2 != 0) actor->base.field2B2 = 0;` guarded zero store.	2ab2a4156e1d	98f22bff27
+src/monsters/crow.c	Crow_PlayAnimationCue	natural			8749d0604fec	98f22bff27
+src/monsters/crow.c	Crow_PlayEntry2	natural			ba8c7fb64acf	98f22bff27
+src/monsters/crow.c	Crow_ReadSpawnScript	contrived	pointer-temp,parked-constant,control-flow	`u32 *radius = &(s->orbitRange);` and `u32 mask = 4; u32 *flags = &(s->flags); *flags |= mask;` with a goto-based `Crow_GetGroundHeight` inline.	91b7323bd175	98f22bff27
+src/monsters/crow.c	Crow_RecoverFromDisplacement	contrived	parked-constant,cast-noise,decl-order,value-reuse	`u32 m = 0x20; m |= actor->base.motionFlags;`, `((struct CrowSignedFlags *)field)->bits &= mask;` and `actor->base.body.direction = actor->base.tracking.heading;` stored twice.	15efc4990a40	98f22bff27
+src/monsters/crow.c	Crow_ResetGroundState	natural			4e6e2bd2a1c4	98f22bff27
+src/monsters/crow.c	Crow_ReturnToGround	contrived	pointer-temp,decl-order,magic-numbers	`u16 *height = &actor->base.field2C2;` assigned in both branches and a bare block `y += -280; delta -= y;`.	b24196099675	98f22bff27
+src/monsters/crow.c	Crow_SteerAroundPlayer	contrived	control-flow,odd-helper,pointer-temp	`goto clamp;` jumping into the final else block, `Crow_ClampTurnSpeed(..., 4, &step)` out parameter and `u8 *speed = &state->speed; struct ContactPosition *out = &velocity;` in a bare block.	d1a7c7d04ce7	98f22bff27
+src/monsters/crow.c	Crow_StopAtRaisedTerrain	contrived	pointer-temp,flag-accessor	`struct ContactPosition *p = &target; ... *position ... *offset` pointer locals and `Crow_ClearFlags(context, 2)` / `Crow_SetFlags(context, 2)` accessors.	7131af2ac414	98f22bff27
+src/monsters/crow.c	Crow_TryActivatePlayerProximityResponse	contrived	control-flow,parked-constant	`goto zero; ... goto yes; zero: return 0; yes: {` with `u32 mask = 0x80; mask |= actor->base.reactionFlags;`.	2a46217c38e4	98f22bff27
+src/monsters/crow.c	Crow_UpdateAnimationSequence	natural			00b8edac1212	98f22bff27
+src/monsters/crow.c	Crow_UpdateDefeat	contrived	parked-constant,pointer-temp	`u16 *flags = &actor->base.colliderA.flags; u32 v = *flags; u32 m = 4; m |= v; *flags = m;`.	ebd6fb9ff8b6	98f22bff27
+src/monsters/crow.c	Crow_UpdateDirectionalPose	minor	cast-noise	`SceneActorControl_TakeFlag(&((struct ChaseActor *)actor)->base.field2B2)` casts the RoomActor to ChaseActor repeatedly.	fdc677af8ad1	98f22bff27
+src/monsters/crow.c	Crow_UpdateGroundHeight	contrived	control-flow,cast-noise,magic-numbers	`if (kind != 0x23) goto adjust;` jumping to a labeled block, `bias = -0x118;` local and `*(u16 *)&drawable->sprite.position.y` casts.	2e5256c4f846	98f22bff27
+src/monsters/crow.c	Crow_UpdateKnockback	minor	parked-constant,cast-noise	`u32 mask = 0x42;` parked at the top and `((struct SceneActorChaseTerrainCell *)SceneActorTerrain_GetCell(...))->flags & mask`.	83fe0db01fc5	98f22bff27
+src/monsters/crow.c	Crow_UpdatePeriodicAnimation	minor	flag-accessor,magic-numbers	`Crow_TestAnimationFlags(state, 4)` wraps one flag test.	1496ee7c649c	98f22bff27
+src/monsters/crow.c	Crow_UpdatePostAction	natural			fdbac88401b4	98f22bff27
+src/monsters/crow.c	Crow_UpdatePreAction	natural			1697609bc49f	98f22bff27
+src/monsters/crow.c	Crow_UpdateReturnAnimation	natural			5a89a6eca99e	98f22bff27
+src/monsters/crow.c	Crow_UpdateWanderTimer	minor	flag-accessor	`SceneActorPlacement_TestValue(4, context->flags)` tests a flag through a helper.	c1a353340bb6	98f22bff27
