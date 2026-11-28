@@ -1092,7 +1092,7 @@ mode_flags:
             default:
                 return;
         }
-        SetContextFlags(context, flags);
+        context->flags6DC |= flags;
     }
 }
 
