@@ -2869,8 +2869,8 @@ s32 Dog_Init(void *object)
         MonsterInit_MaskColliderFlags(&actor->base.colliderA, ~0x100);
     if (Script_GetKeywordValue('S', 0) != 0 || !MonsterInit_IsInCurrentRegion(actor))
         SceneActorPlacement_HideActor(actor, 0);
-    SceneActorAnimation_SelectDirectionalEntry(actor, 0);
-    if (MonsterInit_GetDrawableKind(actor) == 0)
+    SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
+    if (actor->base.drawableKind == 0)
         DisplaySequence_Step(actor->base.drawable);
     else {
         struct SceneActorAnimationTileDrawable *drawable = actor->base.drawable;
