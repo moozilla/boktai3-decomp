@@ -82,10 +82,12 @@ void MovingPlatformActor_SetMoveModeFromScript(void)
 
 void MovingPlatformActor_SetModeFromScript(void)
 {
-    s32 r = Script_GetKeywordValue(0x6e, 0);
-    if (gNamedActorManager != 0 && r != 0) {
-        struct NamedObject *p = MovingPlatform_FindByName(r);
-        p->field_E0 = Script_GetKeywordValue(0x6d, -1);
+    s32 name = Script_GetKeywordValue('n', 0);
+
+    if (gNamedActorManager && name) {
+        struct NamedObject *actor = MovingPlatform_FindByName(name);
+
+        actor->field_E0 = Script_GetKeywordValue('m', -1);
     }
 }
 
