@@ -438,3 +438,4 @@ src/link/session/LinkSession_SetCancelRequest.c	LinkSession_SetCancelRequest	con
 src/link/session/LinkSession_RequestHandshakeStart.c	LinkSession_RequestHandshakeStart	contrived	natural	1	
 src/link/session/LinkSession_RequestHandshakeContinue.c	LinkSession_RequestHandshakeContinue	contrived	natural	1	
 src/link/session/LinkSession_RequestHandshakeFinish.c	LinkSession_RequestHandshakeFinish	contrived	natural	1	
+src/link/session/LinkSession_SetMenuRequest.c	LinkSession_SetMenuRequest	contrived	natural	1	
