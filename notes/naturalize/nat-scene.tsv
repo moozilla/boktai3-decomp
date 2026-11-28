@@ -766,3 +766,4 @@ src/scene/collision/collider.c	Collider_TestSegmentCollision	contrived	minor	2	s
 src/scene/collision/collider.c	PositionList_UpdateTranslatedCoordinates	contrived	minor	3	next-saving list walks stay: for loops reload the links differently
 src/scene/collision/collider.c	Collision_ProcessPairs	minor	minor	0	function pointer local for the overlap test and parked flag masks stay: direct calls and literals change register allocation
 src/scene/collision/collider.c	Collision_CalculateDamageResponse	minor	minor	1	identical damage branches and the nearby and scale helpers stay
+src/scene/collision/collider.c	Collision_CalculateElementalResponse	minor	minor	2	parked reaction mask: a plain test loads the flags before the constant

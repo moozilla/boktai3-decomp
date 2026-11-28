@@ -152,6 +152,7 @@ void Collider_SetCallback(struct ContactCollider *collider,
     collider->owner = owner;
 }
 
+int abs(int);
 s32 Div(s32, s32);
 
 static inline s32 ScaleSigned(s32 value)
@@ -238,6 +239,7 @@ void Collision_CalculateDamageResponse(struct ContactCollider *a, struct Contact
 
 // Computes the damage `def` takes from `atk` (attribute vs. resistance), once per hit.
 
+int abs(int);
 void Collision_CalculateElementalResponse(struct ContactCollider *atk, struct ContactCollider *def)
 {
     s32 dmg;
@@ -284,10 +286,7 @@ void Collision_CalculateElementalResponse(struct ContactCollider *atk, struct Co
         def->costFlags = 1;
     }
     if ((def->flags & 0x100) && (atk->flags & 0x100)) {
-        s32 d = def->direction - atk->direction;
-        if (d < 0)
-            d = -d;
-        if (d <= 0x20) {
+        if (abs(def->direction - atk->direction) <= 32) {
             def->cost = (def->cost * 3u) >> 1;
             def->costFlags |= 8;
         }
