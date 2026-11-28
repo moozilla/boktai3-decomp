@@ -884,3 +884,4 @@ src/ui/pause/display/Hud_UpdateInventorySwapAnimation.c	Hud_UpdateInventorySwapA
 src/ui/pause/display/Hud_UpdateInventoryMenuInput.c	Hud_UpdateInventoryMenuInput	contrived	natural	2	
 src/ui/pause/inventory/PauseInventory_BeginItemDiscardSelection.c	PauseInventory_BeginItemDiscardSelection	contrived	natural	2	
 src/ui/pause/inventory/PauseInventory_BeginItemSwapSelection.c	PauseInventory_BeginItemSwapSelection	contrived	natural	2	
+src/ui/pause/inventory/PauseInventory_BeginItemUseSelection.c	PauseInventory_BeginItemUseSelection	contrived	natural	2	
