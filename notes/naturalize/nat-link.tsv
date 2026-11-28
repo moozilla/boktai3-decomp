@@ -383,3 +383,4 @@ src/link/serial/sub_08222504.c	sub_08222504	minor	natural	1
 src/link/serial/sub_0822253C.c	sub_0822253C	minor	natural	1	
 src/link/serial/sub_08222548.c	sub_08222548	minor	natural	1	
 src/link/serial/Serial_EnableTimer3Polling.c	Serial_EnableTimer3Polling	contrived	natural	1	
+src/link/serial/Serial_DisableTimer3Polling.c	Serial_DisableTimer3Polling	contrived	natural	1	
