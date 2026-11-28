@@ -538,3 +538,4 @@ src/link/wireless/link_indicator.c	WirelessLinkIndicator_Initialize	minor	natura
 src/link/wireless/link_indicator.c	WirelessLinkIndicator_Create	natural	natural	0	
 src/link/wireless/link_indicator.c	WirelessLinkIndicator_SetPosition	minor	minor	1	sprite pointer stays: address order
 src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGame_AddItem	contrived	natural	1	
+src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGame_TryAddCyclingItem	contrived	natural	1	

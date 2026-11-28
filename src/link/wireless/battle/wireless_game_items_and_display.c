@@ -49,10 +49,9 @@ int WirelessGame_TryAddCyclingItem(void *owner)
     }
     counts = p->local.counts;
     if (counts[index] <= 4) {
-        int total = 0, i = 0;
-        do {
+        int total = 0, i;
+        for (i = 0; i < 4; i++)
             total += counts[i];
-        } while (++i <= 3);
         if (total <= 9) {
             WirelessGameItems_QueueLocalItem(owner, index, 1);
             counts[index]++;
