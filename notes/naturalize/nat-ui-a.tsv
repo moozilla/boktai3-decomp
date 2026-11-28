@@ -874,3 +874,4 @@ src/ui/pause/map/MapMenu_UpdateInput.c	MapMenu_UpdateInput	natural	natural	0	-
 src/ui/pause/map/MapMenu_PositionMarkers.c	MapMenu_PositionMarkers	fudged	natural	1	-
 src/ui/pause/map/MapScreen_GetPositionMarkerKeyframe.c	MapScreen_GetPositionMarkerKeyframe	natural	natural	0	-
 src/ui/pause/map/MapMenu_RefreshMarkers.c	MapMenu_RefreshMarkers	fudged	minor	1	four neighbor link bytes are tested at once through an s32 view of navigationDestinations
+src/ui/pause/map/MapMenu_ResetMarkers.c	MapMenu_ResetMarkers	fudged	minor	1	same s32 view of navigationDestinations
