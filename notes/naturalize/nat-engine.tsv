@@ -1163,3 +1163,4 @@ src/effects/screen/magic_cannon_departure.c	MagicCannonDeparture_UpdateFadeOut	n
 src/effects/screen/background_flash/BackgroundFlash_TakeEntryFlag.c	BackgroundFlash_TakeEntryFlag	minor	natural	1	
 src/effects/screen/background_flash/BackgroundFlash_EmitEffect.c	BackgroundFlash_EmitEffect	minor	natural	1	
 src/effects/screen/background_flash/BackgroundFlash_UpdateAppearing.c	BackgroundFlash_UpdateAppearing	contrived	minor	1	stays: visible mask local and the flags copy reused for each clear
+src/effects/screen/background_flash/BackgroundFlash_UpdateScrolling.c	BackgroundFlash_UpdateScrolling	contrived	natural	1	
