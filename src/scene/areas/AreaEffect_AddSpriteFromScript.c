@@ -1,8 +1,7 @@
 #include "scene/areas/area_effect.h"
 #include "engine/engine.h"
 u8 *TerrainModifiers_FindCellOverride(s32, s32);
-void AreaEffect_InitializeEntry(struct AreaEffectEntry *, s32, struct SceneVec *, s32,
-                                u32);
+void AreaEffect_InitializeEntry(struct AreaEffectEntry *, s32, struct SceneVec *, s32, u32);
 static inline s32 AreaEffect_GetCellIndex(struct SceneVec *pos)
 {
     s32 x = pos->x >> 8, z = pos->z >> 8;
@@ -30,10 +29,6 @@ static inline s32 AreaEffect_GetGroundHeight(struct SceneVec *position)
             break;
     }
     return height;
-}
-static inline u32 AreaEffect_IsVisible(struct AreaEffectManager *manager)
-{
-    return manager->visible;
 }
 void AreaEffect_AddSpriteFromScript(void)
 {
@@ -65,11 +60,10 @@ void AreaEffect_AddSpriteFromScript(void)
             rotated = Script_GetValue();
         else
             rotated = 0;
-        AreaEffect_InitializeEntry(&manager->entries[manager->count], kind,
-                                   &position, rotated,
+        AreaEffect_InitializeEntry(&manager->entries[manager->count], kind, &position, rotated,
                                    manager->graphicsId);
         manager->entries[manager->count].enabled = 1;
-        if (!AreaEffect_IsVisible(manager))
+        if (!manager->visible)
             manager->entries[manager->count].spriteFlags |= 1;
         manager->count++;
     }

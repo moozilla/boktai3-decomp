@@ -15,15 +15,12 @@ void AreaEffect_UpdateActionParticles(struct AreaEffectManager *manager)
     }
     active = 0;
     if (manager->player->kind == 1) {
-        if (gGameState->flags868 & 2) {
-            goto action;
-        }
-        if (AreaEffect_FindContainingEntry(&manager->player->position) > (0 - 1)) {
+        if (gGameState->flags868 & 2)
             active = 1;
-        }
+        else if (AreaEffect_FindContainingEntry(&manager->player->position) >= 0)
+            active = 1;
     }
     if (active) {
-    action: {
         struct Player *player = manager->player;
         if (player->tetherMode == 7 && player->tetherPhase <= 3) {
             if ((u8)(player->tetherPhase - 2) <= 1 && manager->actionFrame <= 62) {
@@ -43,10 +40,8 @@ void AreaEffect_UpdateActionParticles(struct AreaEffectManager *manager)
         } else {
             manager->actionFrame = 0;
         }
-    }
-
     } else {
-        manager->actionFrame = active;
+        manager->actionFrame = 0;
     }
     AreaEffect_UpdateGraphicsId(manager);
     {
@@ -54,12 +49,12 @@ void AreaEffect_UpdateActionParticles(struct AreaEffectManager *manager)
         u32 mask = 32;
         u32 flags = player->statusFlags;
         u32 mode;
-        if (flags & mask) {
+        if (flags & mask)
             mode = 2;
-        } else {
-            u32 negative = 0 - (flags & 16);
-            mode = negative >> 31;
-        }
+        else if (flags & 16)
+            mode = 1;
+        else
+            mode = 0;
         AreaEffect_AccumulatePlayerResource(manager, mode);
     }
 }

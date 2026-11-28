@@ -11,10 +11,8 @@ static inline u8 IsUnavailable(struct ChaseActor *actor, u32 disabled, u32 exclu
     return 0;
 }
 
-u32 SceneActorRegistry_TestCategoryFlags(s32 inputCategory, u32 inputFlags)
+u32 SceneActorRegistry_TestCategoryFlags(s32 category, u32 flags)
 {
-    s32 category = inputCategory;
-    u32 flags = inputFlags;
     struct ChaseActor *actor = SceneActorRegistry_GetFirstActor();
     if (actor)
         goto initialize;
@@ -26,8 +24,7 @@ initialize: {
     u32 excluded = 0x20000;
     do {
         if (actor->base.category == category) {
-            u32 unavailable = IsUnavailable(actor, disabled, excluded);
-            if (!unavailable && (actor->base.behaviorFlags & flags))
+            if (!IsUnavailable(actor, disabled, excluded) && (actor->base.behaviorFlags & flags))
                 goto success;
         }
         actor = SceneActorRegistry_FindAvailableAfterId(actor->base.body.id);

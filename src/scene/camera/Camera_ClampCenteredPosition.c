@@ -5,23 +5,14 @@ void Camera_ClampCenteredPosition(struct SceneCameraController *bounds, s16 *pos
     s32 half = position[1] >> 1;
     s32 x = position[0] - half;
     s32 z = position[2] - half;
-    s32 limit;
-    limit = bounds->minBounds[0];
-    if (x < limit)
-        x = limit;
-    else {
-        limit = bounds->maxBounds[0];
-        if (x > limit)
-            x = limit;
-    }
-    limit = bounds->minBounds[1];
-    if (z < limit)
-        z = limit;
-    else {
-        limit = bounds->maxBounds[1];
-        if (z > limit)
-            z = limit;
-    }
+    if (x < bounds->minBounds[0])
+        x = bounds->minBounds[0];
+    else if (x > bounds->maxBounds[0])
+        x = bounds->maxBounds[0];
+    if (z < bounds->minBounds[1])
+        z = bounds->minBounds[1];
+    else if (z > bounds->maxBounds[1])
+        z = bounds->maxBounds[1];
     position[0] = x + half;
     position[2] = z + half;
 }

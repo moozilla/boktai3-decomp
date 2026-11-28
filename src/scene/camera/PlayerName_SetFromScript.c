@@ -8,22 +8,13 @@ const u8 *Script_ReadString(const u8 *pc);
 void PlayerName_SetFromScript(void)
 {
     u8 *name = PlayerName_GetBuffer();
-    u32 zero = 0;
-    CpuSet(&zero, name, 0x05000004);
+    CpuFill32(0, name, 16);
     if (Script_SeekToKeyword('n')) {
         const u8 *text = Script_ReadString(Script_GetPc());
         if (text) {
-            s32 i = 0;
-            if (*text) {
-                const u8 *src = text;
-                do {
-                    name[i] = *src;
-                    src++;
-                    i++;
-                    if (!*src)
-                        break;
-                } while (i <= 15);
-            }
+            s32 i;
+            for (i = 0; text[i] && i <= 15; i++)
+                name[i] = text[i];
         }
     } else {
         name[0] = 0x80;

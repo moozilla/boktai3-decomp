@@ -1,20 +1,15 @@
+#include "engine/video/render.h"
 #include "global.h"
 #include "engine/ram.h"
-struct CameraOffset {
-    u32 x : 16;
-    u32 y : 16;
-    u32 z : 16;
-    u32 w : 16;
-};
 u32 Script_SeekToKeyword(u32);
 s32 Script_GetValue(void);
 void Camera_ReadMoveRate(void *);
-void Camera_PanToActor(s32, s32, struct CameraOffset *);
+void Camera_PanToActor(s32, s32, struct CameraPosition *);
 void sub_082267D0(void)
 {
     s32 speed;
     s32 actor;
-    struct CameraOffset offset;
+    struct CameraPosition offset;
     if (!Script_SeekToKeyword('f'))
         return;
     speed = Script_GetValue();

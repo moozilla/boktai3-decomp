@@ -92,10 +92,6 @@ static inline void ClearField2B8(struct ChaseActor *p)
 {
     p->base.hitLockTimer = 0;
 }
-static inline u8 ActorCategory(struct ChaseActor *p)
-{
-    return p->base.category;
-}
 
 static inline u32 DefaultPalette(struct ChaseActor *actor)
 {
@@ -196,8 +192,8 @@ next:
         if (!MotionFlagSet(&flagField->halfword, 0x4000) &&
             !SceneActorChase_StatusFlags(actor, 8) && actor->base.enabled &&
             !SceneActorTurn_ActorFlags(actor, 2) && (RegistryCurrentGame()->flags868 & 2) &&
-            CurrentRegion(actor) && !ActorUnavailable(actor, motion) &&
-            RegistryCurrentGame()->unk876 > 0 && !PlayerActionPending()) {
+            CurrentRegion(actor) && !ActorUnavailable(actor, motion) && gGameState->unk876 > 0 &&
+            !PlayerActionPending()) {
             actor->base.colliderA.responseValue = 0;
             ClearField2B8(actor);
             ActorStatus_ClearDrawableFlags(actor, 1);
@@ -214,7 +210,7 @@ next:
 
         flagField = (void *)motion;
         if (!MotionFlagSet(&flagField->halfword, 0x4000) && ManagerFlagSet(manager, partMask)) {
-            category = ActorCategory(actor);
+            category = actor->base.category;
             if (category == 10 || category == 23) {
                 if (!SceneActorTurn_ActorFlags(actor, 0x02008000)) {
                     if (actor->base.drawableKind == 0) {
@@ -231,7 +227,7 @@ next:
                 if ((u8)SceneActorPalette_ApplyTransition((void *)manager, actor)) {
                     if (TransitionComplete(manager)) {
                         u32 bank;
-                        manager->flags &= 0xFFFDDFFF;
+                        manager->flags &= ~0x22000;
                         flagField = (void *)&actor->base.statusFlags;
                         SceneActorChase_ClearWordFlags(&flagField->word, 0x200000);
                         bank = DefaultPalette(actor);

@@ -1,3 +1,5 @@
+#include "scene/motion/scene_actor_chase_shared.h"
+#include "scene/motion/scene_actor_terrain_reaction.h"
 #include "global.h"
 
 #include "scene/actor/scene_actor_registry.h"
@@ -28,13 +30,6 @@ one:
 zero:
     mask = 0;
     return mask;
-}
-
-static inline u8 HasMovementFlag(struct ChaseActor *actor, u32 mask)
-{
-    if (actor->base.placementFlags & mask)
-        return 1;
-    return 0;
 }
 
 static inline void ResetState(struct ChaseActor *actor, u32 state, u32 zero)
@@ -89,7 +84,7 @@ void sub_08070910(void)
             u16 bits;
             u32 unavailable = IsUnavailable(actor, &flags, excluded);
             if (!unavailable) {
-                if (HasMovementFlag(actor, movementMask)) {
+                if (SceneActorChase_HasPlacementFlags(actor, movementMask)) {
                     ResetState(actor, 2, zero);
                     if (keyword == 0) {
                         ResetControl(actor, callback, substate, keyword);

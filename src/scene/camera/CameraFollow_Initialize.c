@@ -1,22 +1,19 @@
 #include "global.h"
-struct Object {
-    u32 w0, w4, w8, wc, w10, w14;
-    void *w18;
-    u32 w1c, w20, w24, w28, w2c;
-};
-void *CameraFollow_ConvertDistanceScale(void *, u32);
-void CameraFollow_Initialize(struct Object *p, u32 a, u32 b, u32 c)
+#include "scene/camera/camera_tracking.h"
+s32 CameraFollow_ConvertDistanceScale(struct CameraTracking *, s32);
+void CameraFollow_Initialize(struct CameraTracking *tracking, struct CameraPosition *first,
+                             struct CameraPosition *second, u32 flags)
 {
-    p->w0 = a;
-    p->w4 = b;
-    p->w8 = 0;
-    p->wc = 1;
-    p->w10 = 0;
-    p->w14 = 256;
-    p->w18 = CameraFollow_ConvertDistanceScale(p, 0x1000);
-    p->w1c = c;
-    p->w20 = 0;
-    p->w24 = 0;
-    p->w28 = 0;
-    p->w2c = 32;
+    tracking->first = first;
+    tracking->second = second;
+    tracking->scale = 0;
+    tracking->scaleStep = 1;
+    tracking->minimum = 0;
+    tracking->maximum = 256;
+    tracking->divisor = CameraFollow_ConvertDistanceScale(tracking, 0x1000);
+    tracking->flags = flags;
+    tracking->requests = 0;
+    tracking->active = 0;
+    tracking->blend = 0;
+    tracking->followMode = 32;
 }

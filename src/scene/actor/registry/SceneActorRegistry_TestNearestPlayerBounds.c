@@ -27,7 +27,7 @@ u32 SceneActorRegistry_TestNearestPlayerBounds(struct ChaseActor *actor,
             return 1;
         return 0;
     }
-    Path_GetPointPositionById((u16 *)&origin, actor->group.homeRoute.routeId,
+    Path_GetPointPositionById(&origin, actor->group.homeRoute.routeId,
                               actor->group.homeRoute.pointId);
     for (i = 0; i < gPlayerCount; i++) {
         struct Player *player = gPlayers[i];

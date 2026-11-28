@@ -1,12 +1,11 @@
 #include "global.h"
+#include "scene/camera/scene_camera_controller.h"
+#include "engine/ram.h"
+#include "scene/camera/scene_camera_vector_layout.h"
 
-void Camera_SetTargetOffset(u32 *q)
+void Camera_SetTargetOffset(struct SceneCameraVector *offset)
 {
-    u8 *p = *(u8 **)0x03005420;
-    if (p != 0) {
-        u32 a = q[0];
-        u32 b = q[1];
-        *(u32 *)(p + 0x74) = a;
-        *(u32 *)(p + 0x78) = b;
-    }
+    struct SceneCameraController *camera = (struct SceneCameraController *)gActiveCamera;
+    if (camera != NULL)
+        *(struct SceneCameraVector *)&camera->offsetX = *offset;
 }

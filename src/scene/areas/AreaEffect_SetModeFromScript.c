@@ -1,16 +1,17 @@
 #include "global.h"
-/* AreaEffect_SetModeFromScript: Sets the manager mode from script keyword 0x74 or defaults it to zero. */
 #include "engine/engine.h"
 #include "scene/areas/area_effect.h"
 
+/* AreaEffect_SetModeFromScript: Sets the manager mode from script keyword 0x74 or defaults it to zero. */
+
 void AreaEffect_SetModeFromScript(void)
 {
-    u8 *g = gAreaEffectManager;
-    if (g) {
-        s32 found = Script_SeekToKeyword(0x74);
+    struct AreaEffectManager *manager = gAreaEffectManager;
+    if (manager) {
+        s32 found = Script_SeekToKeyword('t');
         if (found)
-            g[0x27] = Script_GetValue();
+            manager->mode = Script_GetValue();
         else
-            g[0x27] = found;
+            manager->mode = found;
     }
 }

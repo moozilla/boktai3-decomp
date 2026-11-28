@@ -1,6 +1,6 @@
 #include "scene/areas/area_effect_link.h"
 s32 Div(s32, s32);
-static inline u16 linkResourceScale(struct AreaEffectLinkState *link)
+static inline u16 AreaEffect_GetLinkResourceValue(struct AreaEffectLinkState *link)
 {
     if (!link)
         return 0;
@@ -8,6 +8,6 @@ static inline u16 linkResourceScale(struct AreaEffectLinkState *link)
 }
 s32 AreaEffect_ScaleLinkResourceGain(s32 gain)
 {
-    u32 value = linkResourceScale(gLinkSession);
-    return Div((u32)value * gain, 140);
+    u32 value = AreaEffect_GetLinkResourceValue(gLinkSession);
+    return Div(value * gain, 140);
 }

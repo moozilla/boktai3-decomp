@@ -2,11 +2,10 @@
 #include "global.h"
 void Camera_RunCompletionScript(struct SceneCameraController *);
 void Camera_ConsumePendingMessage(struct SceneCameraController *);
-void Camera_NotifyMoveComplete(struct SceneCameraController *p)
+void Camera_NotifyMoveComplete(struct SceneCameraController *camera)
 {
-    u32 v = p->completionMode;
-    if (v == 1)
-        Camera_RunCompletionScript(p);
-    else if (v == 2)
-        Camera_ConsumePendingMessage(p);
+    if (camera->completionMode == 1)
+        Camera_RunCompletionScript(camera);
+    else if (camera->completionMode == 2)
+        Camera_ConsumePendingMessage(camera);
 }
