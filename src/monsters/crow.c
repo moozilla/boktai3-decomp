@@ -190,14 +190,12 @@ void Crow_UpdateDirectionalPose(struct RoomActor *actor)
     struct SceneActorProfileEntry *entry;
     struct SceneActorBody *body;
     s32 variant, flags;
-    u32 selection;
     if (!SceneActorControl_TakeFlag(&((struct ChaseActor *)actor)->base.field2B2))
         return;
     body = &((struct ChaseActor *)actor)->base.body;
     entry = (void *)SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 2);
     Crow_GetDirectionalFrameAndFlip(body->direction, &variant, &flags);
-    selection = entry->value;
-    Crow_SelectAnimation(actor, selection, variant, flags);
+    Crow_SelectAnimation(actor, entry->value, variant, flags);
 }
 
 void Crow_OnSpecialAnimation(struct ChaseActor *actor)
