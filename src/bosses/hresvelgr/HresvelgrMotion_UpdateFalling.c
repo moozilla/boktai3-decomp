@@ -19,18 +19,17 @@ static inline void HresvelgrMotion_AddVelocity(struct ContactPosition *out,
     out->y = out->y + v->y;
     out->z = out->z + v->z;
 }
-void HresvelgrMotion_UpdateFalling(struct MotionEntry *input)
+void HresvelgrMotion_UpdateFalling(struct MotionEntry *entry)
 {
-    struct MotionEntry *p = input;
-    HresvelgrMotion_AddVelocity(&p->sprite.position, &p->velocity);
-    if (p->velocity.y > (-4))
-        p->velocity.y--;
-    if (p->sprite.position.y <= 0) {
-        Hresvelgr_ReleaseEffect(p);
+    HresvelgrMotion_AddVelocity(&entry->sprite.position, &entry->velocity);
+    if (entry->velocity.y > (-4))
+        entry->velocity.y--;
+    if (entry->sprite.position.y <= 0) {
+        Hresvelgr_ReleaseEffect(entry);
     } else {
-        if (p->type != 3)
-            PlayerCue_StepSequenceEnded(&p->sprite, &p->sequence);
-        if ((--p->lifetime) == 0)
-            Hresvelgr_ReleaseEffect(p);
+        if (entry->type != 3)
+            PlayerCue_StepSequenceEnded(&entry->sprite, &entry->sequence);
+        if ((--entry->lifetime) == 0)
+            Hresvelgr_ReleaseEffect(entry);
     }
 }

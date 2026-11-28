@@ -369,3 +369,4 @@ src/bosses/hresvelgr/Hresvelgr_OnHomingShotCollision.c	Hresvelgr_OnHomingShotCol
 src/bosses/hresvelgr/HresvelgrMotion_UpdatePosition.c	HresvelgrMotion_UpdatePosition	natural	natural	0	
 src/bosses/hresvelgr/HresvelgrMotion_Create.c	HresvelgrMotion_Create	minor	minor	0	local random-table address macro and signed Mod calls stay
 src/bosses/hresvelgr/Hresvelgr_UpdateEffects.c	Hresvelgr_UpdateEffects	contrived	natural	3	
+src/bosses/hresvelgr/HresvelgrMotion_UpdateFalling.c	HresvelgrMotion_UpdateFalling	minor	natural	1	
