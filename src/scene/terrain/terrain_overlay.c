@@ -292,31 +292,31 @@ s32 TerrainOverlay_Initialize(struct TerrainOverlay *p, u32 id, u32 resource)
     return 0;
 }
 
-void *TerrainOverlay_CreateFromScript(u16 x, u16 y)
+void *TerrainOverlay_CreateFromScript(u16 id, u16 resource)
 {
-    struct TerrainOverlay *s;
-    s32 n;
-    s32 a;
-    s32 b;
-    if (Script_SeekToKeyword(0x6e))
-        n = Script_GetValue();
+    struct TerrainOverlay *overlay;
+    s32 actorCount;
+    s32 drawablesSize;
+    s32 drawablesOffset;
+    if (Script_SeekToKeyword('n'))
+        actorCount = Script_GetValue();
     else
-        n = 8;
-    a = n * 0x84;
-    b = n * 8 + 0x90;
-    s = Task_Create(9, a + b + n * 12);
-    if (s != 0) {
-        Task_SetCallbacks(s, TerrainOverlay_Update, TerrainOverlay_DestroyDrawables);
-        s->drawables = (struct DisplaySequenceSprite *)((u8 *)s + b);
-        s->keys = (u32 *)((u8 *)s->drawables + a);
-        s->actorCount = n;
-        s->drawableCount = n * 3;
-        if (TerrainOverlay_Initialize(s, x, y) < 0) {
-            Task_Kill(s);
+        actorCount = 8;
+    drawablesSize = actorCount * 3 * sizeof(struct DisplaySequenceSprite);
+    drawablesOffset = sizeof(*overlay) + (actorCount - 1) * sizeof(struct TerrainOverlayEntry);
+    overlay = Task_Create(9, drawablesSize + drawablesOffset + actorCount * 3 * sizeof(u32));
+    if (overlay != 0) {
+        Task_SetCallbacks(overlay, TerrainOverlay_Update, TerrainOverlay_DestroyDrawables);
+        overlay->drawables = (struct DisplaySequenceSprite *)((u8 *)overlay + drawablesOffset);
+        overlay->keys = (u32 *)((u8 *)overlay->drawables + drawablesSize);
+        overlay->actorCount = actorCount;
+        overlay->drawableCount = actorCount * 3;
+        if (TerrainOverlay_Initialize(overlay, id, resource) < 0) {
+            Task_Kill(overlay);
             return 0;
         }
     }
-    return s;
+    return overlay;
 }
 
 s32 CentipedeOverlay_Create(void)

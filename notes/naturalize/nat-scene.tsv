@@ -853,3 +853,5 @@ src/scene/terrain/terrain_overlay.c	TerrainOverlay_QueueAddActor	natural	natural
 src/scene/terrain/terrain_overlay.c	TerrainOverlay_QueueRemoveActor	natural	natural	0	
 src/scene/terrain/terrain_overlay.c	TerrainOverlay_Initialize	natural	natural	0	
 src/scene/terrain/terrain_overlay.c	TerrainOverlay_DestroyDrawables	contrived	natural	5	
+src/scene/terrain/terrain_overlay.c	TerrainOverlay_Initialize	natural	natural	0	
+src/scene/terrain/terrain_overlay.c	TerrainOverlay_CreateFromScript	contrived	natural	2	
