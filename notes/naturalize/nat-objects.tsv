@@ -934,3 +934,10 @@ src/objects/solar_roots/SolarRoot_UpdateManager.c	SolarRoot_UpdateManager	contri
 src/objects/solar_roots/SolarRoot_InitManager.c	SolarRoot_InitManager	contrived	natural	1	-
 src/objects/solar_roots/SolarRoot_CreateManager.c	SolarRoot_CreateManager	minor	natural	1	-
 src/objects/solar_roots/sub_081B8104.c	sub_081B8104	contrived	natural	1	-
+src/objects/solar_roots/SolarRoot_FindNearestActiveEntry.c	SolarRoot_FindNearestActiveEntry	contrived	contrived	4	typed draft 14 insns off
+src/objects/solar_roots/SolarRoot_ApplyAnimationEvent.c	SolarRoot_ApplyAnimationEvent	contrived	contrived	4	typed draft 1 insn off
+src/objects/solar_roots/SolarRoot_BeginCooldown.c	SolarRoot_BeginCooldown	contrived	contrived	4	typed draft 1 insn off
+src/objects/solar_roots/AnimatedMarker_BeginStateThree.c	AnimatedMarker_BeginStateThree	contrived	contrived	4	typed draft 8 insns off
+src/objects/solar_roots/SolarRoot_UpdateIdle.c	SolarRoot_UpdateIdle	contrived	contrived	4	matches only with ContactCollider_ClearFlags and a literal mask; kept
+src/objects/solar_roots/SolarRoot_UpdateCooldown.c	SolarRoot_UpdateCooldown	contrived	contrived	4	matches only with ContactCollider_ClearFlags and a literal mask; kept
+src/objects/solar_roots/SolarRoot_AddFromScript.c	SolarRoot_AddFromScript	contrived	contrived	4	typed draft 2 insns off
