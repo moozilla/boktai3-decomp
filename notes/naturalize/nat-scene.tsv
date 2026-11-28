@@ -930,3 +930,4 @@ src/scene/terrain/edge_marker/TerrainEdgeMarker_InitManager.c	TerrainEdgeMarker_
 src/scene/terrain/edge_marker/TerrainEdgeMarker_CreateManager.c	TerrainEdgeMarker_CreateManager	minor	natural	1	
 src/scene/terrain/grid/sub_0806EB70.c	sub_0806EB70	contrived	minor	4	shared result gotos stay: structured returns lose the cross jump
 src/scene/terrain/grid/SceneGrid_TryRandomNearbyPosition.c	SceneGrid_TryRandomNearbyPosition	contrived	natural	1	
+src/scene/terrain/grid/SceneGrid_ComputeCellDelta.c	SceneGrid_ComputeCellDelta	contrived	natural	2	
