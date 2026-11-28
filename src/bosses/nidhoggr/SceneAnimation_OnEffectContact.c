@@ -1,10 +1,11 @@
-#include "global.h"
+#include "bosses/nidhoggr/nidhoggr_animation.h"
 
 void PlayerStats_AddContactHundredths(u32, u32, s32);
 
-void SceneAnimation_OnEffectContact(u32 a, u32 b, u8 *p)
+void SceneAnimation_OnEffectContact(u32 first, u32 second, struct NidhoggrOwnedEffect *effect)
 {
-    u8 *q = *(u8 **)(p + 0x184);
-    *(p + 0x180) = 0xff;
-    PlayerStats_AddContactHundredths(a, b, *(s16 *)(q + 0x7274));
+    struct Nidhoggr *boss = (struct Nidhoggr *)effect->owner;
+
+    effect->state = 0xff;
+    PlayerStats_AddContactHundredths(first, second, boss->optionS);
 }
