@@ -51,7 +51,7 @@ void ModifierMenu_HandleOverviewInput(struct ModifierMenu *menu)
     }
     if (gPadState[1] & 1) {
         s32 mode = menu->mode;
-        menu->choice.word = menu->savedChoices[mode];
+        menu->choice.word = menu->savedChoices[mode].word;
         menu->state = 1;
         menu->stateFrame = close;
         if (menu->choice.cursor.category >= gUnk_086058E8[mode])

@@ -106,7 +106,7 @@ struct ModifierMenu {
     struct Task task;
     s32 state, mode;
     union ModifierCursorWord choice;
-    u32 savedChoices[3];
+    union ModifierCursorWord savedChoices[3];
     u32 stateFrame;
     void *backgroundResource;
     void *tilemap;
