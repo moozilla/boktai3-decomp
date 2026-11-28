@@ -409,3 +409,5 @@ src/bosses/hresvelgr/Hresvelgr_CreateMovingProjectile.c	Hresvelgr_CreateMovingPr
 src/bosses/hresvelgr/HresvelgrMotion_CreateConfigured.c	HresvelgrMotion_CreateConfigured	minor	natural	1	
 src/bosses/hresvelgr/HresvelgrMotion_CreateWithDelta.c	HresvelgrMotion_CreateWithDelta	minor	natural	1	
 src/bosses/hresvelgr/HresvelgrMotion_SetEnabled.c	HresvelgrMotion_SetEnabled	contrived	minor	55	difference helper and position pointers stay: member-wise differences lose the stack pointer order
+src/bosses/hresvelgr/DamageNumberDisplay_ShowWithDefaultScale.c	DamageNumberDisplay_ShowWithDefaultScale	minor	minor	1	local vector setter stays: member stores build the vector as words
+src/bosses/hresvelgr/HresvelgrDebug_NudgeScreenPositionWithA.c	HresvelgrDebug_NudgeScreenPositionWithA	contrived	natural	1	
