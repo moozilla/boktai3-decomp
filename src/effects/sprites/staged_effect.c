@@ -1,5 +1,6 @@
 #include "effects/sprites/staged_effect.h"
 #include "global.h"
+#include "engine/math/monster_particle_random.h"
 #include "system/game_state/game_state.h"
 
 enum StagedEffectState {
@@ -123,17 +124,8 @@ void StagedEffect_ShakeAndReveal(struct StagedEffect *effect)
 {
     u32 phase;
     if (effect->frame <= 3) {
-        u16 *random = (u16 *)RANDOM_TABLE_ADDR;
-        u32 *indexCursor;
-        u32 index = (gRandomIndex + 1) & 0x3FF;
-        u16 sample;
-        indexCursor = &index;
-        sample = random[*indexCursor];
-        effect->shakeX = StagedEffect_ShakeOffset(sample);
-        index = (index + 1) & 0x3FF;
-        gRandomIndex = index;
-        sample = random[index];
-        effect->shakeZ = StagedEffect_ShakeOffset(sample);
+        effect->shakeX = StagedEffect_ShakeOffset(ParticleRandom_ReadDirectSample(gRandomTable));
+        effect->shakeZ = StagedEffect_ShakeOffset(ParticleRandom_ReadDirectSample(gRandomTable));
     }
     phase = effect->frame & 3;
     if (phase == 0)
