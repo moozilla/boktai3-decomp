@@ -793,3 +793,4 @@ src/ui/world_map.c	WorldMap_ProcessConfirm	contrived	minor	10	mask = 4 local: th
 src/ui/world_map.c	WorldMap_InitializeAnimations	contrived	minor	11	sprite pointer advanced in the loop body next to the index (indexing the array does not match)
 src/ui/world_map.c	WorldMap_InitializeBackground	contrived	natural	9	-
 src/ui/world_map.c	WorldMap_CreateSelectionCursor	contrived	minor	13	Entry_TestFlags accessor kept: the plain test loads the flags before the mask
+src/ui/world_map.c	WorldMap_InitializeFromScript	contrived	natural	1	-

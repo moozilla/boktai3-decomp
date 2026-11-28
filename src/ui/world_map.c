@@ -444,23 +444,16 @@ void WorldMap_CreateSelectionCursor(struct WorldMapMenu *menu, s32 selection)
 s32 WorldMap_InitializeFromScript(struct WorldMapMenu *menu, void *arg)
 {
     s32 i;
-    s32 *value;
     Video_SetRenderCallbacks(0, SpriteOam_QueueProjectedSprites, Sprite_RenderScaledList,
                              sub_08219624);
     WorldMap_InitializeBackground(menu);
     WorldMap_InitializeAnimations(menu);
     if (Script_SeekToKeyword(0x70)) {
-        value = menu->entryValues;
-        i = 8;
-        do {
-            *value++ = Script_GetValue();
-        } while (--i >= 0);
+        for (i = 0; i < 9; i++)
+            menu->entryValues[i] = Script_GetValue();
     } else {
-        s32 zero = 0;
-        i = 8;
-        do {
-            menu->entryValues[i] = zero;
-        } while (--i >= 0);
+        for (i = 0; i < 9; i++)
+            menu->entryValues[i] = 0;
     }
     if (Script_SeekToKeyword(0x50))
         menu->initialSelection = Script_GetValue();
