@@ -782,3 +782,6 @@ src/player/target_registry/TargetRegistry_Update.c	TargetRegistry_Update	natural
 src/player/target_registry/TargetRegistry_Destroy.c	TargetRegistry_Destroy	natural	natural	0	-
 src/player/target_registry/TargetRegistry_Init.c	TargetRegistry_Init	natural	natural	0	-
 src/player/target_registry/TargetRegistry_Create.c	TargetRegistry_Create	natural	natural	0	-
+src/link/wireless/character_table.c	WirelessText_GetCharacterTable	natural	natural	0	-
+src/link/wireless/character_table.c	WirelessText_GetCharacterCode	natural	natural	0	-
+src/link/wireless/character_table.c	WirelessText_FindCharacterIndex	contrived	natural	1	-

@@ -13,24 +13,14 @@ u16 WirelessText_GetCharacterCode(u8 i)
 u8 WirelessText_FindCharacterIndex(u32 character)
 {
     u16 code = character;
-    u16 *base = WirelessText_GetCharacterTable();
-    u16 *table;
-    int i = 0;
-    int result;
-    table = base;
-    do {
-        if (*table == code) {
-            {
-                u32 narrowed = i << 24;
-                result = narrowed >> 24;
-            }
-            goto done;
+    u16 *table = WirelessText_GetCharacterTable();
+    int i;
+    for (i = 0; i < 256; i++) {
+        if (table[i] == code) {
+            return i;
         }
-        table++;
-    } while (++i <= 255);
-    result = 0;
-done:
-    return result;
+    }
+    return 0;
 }
 
 void WirelessText_DecodeString(const u8 *source, u8 *destination, int count)
