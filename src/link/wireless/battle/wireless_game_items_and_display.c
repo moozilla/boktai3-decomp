@@ -383,19 +383,14 @@ void WirelessGameItems_UpdateSteadyItem(struct WirelessGameItems *owner, struct 
             if (index > 7) {
                 int sum = owner->current[slot] + owner->pending[slot];
                 if (sum <= 0) {
-                    p->state = 2;
-                    p->entered = 1;
-                    p->timer = 0;
+                    WirelessGameItem_EnterState(p, WIRELESS_GAME_ITEM_BLINKING);
                 } else {
                     p->count = sum;
                 }
             } else {
-                p->state = 4;
-                p->entered = 1;
-                p->timer = 0;
+                WirelessGameItem_EnterState(p, WIRELESS_GAME_ITEM_OUTGOING);
             }
         }
-    load:
         Item_LoadFrame(owner, p, index);
     } else {
         p->sprite.flags |= 1;
