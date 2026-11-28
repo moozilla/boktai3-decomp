@@ -692,3 +692,4 @@ src/ui/modifier_menu/ModifierMenu_CreateTask.c	ModifierMenu_CreateTask	fudged	na
 src/ui/pause/menu/pause_menu.c	PauseMenu_ReadDirectionRepeat	minor	natural	1	
 src/ui/pause/menu/pause_menu.c	PauseMenu_SetConfirmationIndicator	natural	natural	0	
 src/ui/pause/menu/pause_menu.c	PauseMenu_UpdateBinaryChoice	minor	natural	3	
+src/ui/pause/menu/pause_menu.c	PauseMenu_HideAllSprites	fudged	natural	8	indexes past categoryWidgets through the following sprite arrays
