@@ -3,7 +3,6 @@
 #include "scene/motion/scene_actor_chase.h"
 #include "scene/actor/scene_actor_drawable_flags.h"
 #include "npc/manager/scene_actor_animation.h"
-#include "engine/word_flags.h"
 
 void SceneActorReaction_BeginFadedState(struct ChaseActor *actor)
 {
@@ -42,7 +41,10 @@ void SceneActorReaction_BeginFadedState(struct ChaseActor *actor)
         else
             ((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile.attribute1A =
                 state;
-        WordFlags_Set(0x80000, &actor->base.statusFlags);
+        {
+            u32 mask = 0x80000;
+            actor->base.statusFlags |= mask;
+        }
         ActorShadow_Disable(actor->base.shadow);
     }
 }
