@@ -591,3 +591,6 @@ src/effects/particles/projectile_motes.c	ProjectileMote_CreateWithFlag	natural	n
 src/effects/particles/projectile_motes.c	ProjectileMote_CreateWithoutFlag	natural	natural	0	-
 src/effects/particles/projectile_motes.c	EffectPool_UpdateEntries	contrived	natural	1	-
 src/effects/particles/projectile_motes.c	ProjectileMote_DestroyManager	contrived	natural	3	-
+src/effects/particles/projectile_motes.c	ProjectileMote_LoadResources	natural	natural	0	-
+src/effects/particles/projectile_motes.c	EffectPool_InitManager	natural	natural	0	-
+src/effects/particles/projectile_motes.c	EffectPool_CreateManager	natural	natural	0	-
