@@ -353,14 +353,11 @@ void SceneMessageSprite_StartLandingAnimation(struct FallingSceneSprite *actor)
 
 void SceneMessageSprite_StartFalling(struct FallingSceneSprite *actor)
 {
-    void (*f)(struct FallingSceneSprite *);
-    u32 z;
     actor->animation.flags &= ~1;
-    actor->velocityY = (z = 0);
-    Anim_SetKeyframes((u8 *)&actor->animation, (u8 *)&actor->resource, 0x3a, 1, z);
-    f = SceneMessageSprite_UpdateFalling;
-    actor->update = f;
-    actor->timer = z;
+    actor->velocityY = 0;
+    Anim_SetKeyframes(&actor->animation, &actor->resource, 0x3a, 1, 0);
+    SetFallingSpriteUpdate(SceneMessageSprite_UpdateFalling, &actor->update);
+    actor->timer = 0;
 }
 
 void SceneMessageSprite_UpdateHiddenState(struct FallingSceneSprite *actor)
