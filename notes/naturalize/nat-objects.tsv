@@ -933,3 +933,4 @@ src/objects/solar_roots/GrowthEffect_InitCollider.c	GrowthEffect_InitCollider	co
 src/objects/solar_roots/SolarRoot_UpdateManager.c	SolarRoot_UpdateManager	contrived	natural	1	-
 src/objects/solar_roots/SolarRoot_InitManager.c	SolarRoot_InitManager	contrived	natural	1	-
 src/objects/solar_roots/SolarRoot_CreateManager.c	SolarRoot_CreateManager	minor	natural	1	-
+src/objects/solar_roots/sub_081B8104.c	sub_081B8104	contrived	natural	1	-
