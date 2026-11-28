@@ -602,3 +602,6 @@ src/effects/particles/sabata_frost.c	SabataFrost_Update	natural	natural	0	-
 src/effects/particles/sabata_frost.c	SabataFrost_Destroy	minor	natural	1	-
 src/effects/particles/sabata_frost.c	SabataFrost_Initialize	contrived	contrived	40	pointer locals for graphics, status fields and lifetime; one/zero locals; do-while: loop.c hoist order
 src/effects/particles/sabata_frost.c	SabataFrost_CreateTask	minor	natural	1	-
+src/effects/particles/sabata_frost.c	SabataFrost_Create	natural	natural	0	-
+src/effects/particles/sabata_frost.c	SabataFrost_StopEmission	natural	natural	0	-
+src/effects/particles/sabata_frost.c	SabataFrost_StartEmission	minor	minor	0	local function pointer orders the address load; a state setter helper would be needed
