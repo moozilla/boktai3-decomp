@@ -624,3 +624,4 @@ src/scene/areas/AreaEffect_Create.c	AreaEffect_Create	natural	natural	0
 src/scene/areas/AreaEffect_Initialize.c	AreaEffect_Initialize	minor	natural	1	
 src/scene/areas/AreaEffect_ScaleLinkResourceGain.c	AreaEffect_ScaleLinkResourceGain	minor	minor	2	inline link value read stays: writing it in place changes the zero path
 src/scene/areas/AreaEffect_ScaleLinkGainAtPosition.c	AreaEffect_ScaleLinkGainAtPosition	contrived	minor	5	goto success and failure exits keep the return block order
+src/scene/areas/AreaEffect_IsLinkPlayerCovered.c	AreaEffect_IsLinkPlayerCovered	contrived	minor	5	goto success and failure exits keep the return block order
