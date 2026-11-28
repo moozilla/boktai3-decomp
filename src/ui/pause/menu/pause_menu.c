@@ -45,8 +45,8 @@ s32 PauseMenu_UpdateBinaryChoice(struct SceneHudState *hud)
     }
     changed = 0;
     if (hud->binaryChoice) {
-        u16 pressed = gPadState[1] & 0x10;
-        changed = pressed != 0;
+        if (gPadState[1] & 0x10)
+            changed = 1;
     } else {
         if (gPadState[1] & 0x20)
             changed = 1;
