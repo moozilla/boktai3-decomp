@@ -408,13 +408,14 @@ s32 EffectPool_UpdateActive(struct BurstSparkPool *pool)
     void **callbacks = gUnk_08610764;
     struct BurstSpark *effect = pool->entries;
     u8 *state = &effect->state;
-    s32 i = 127;
-    do {
+    s32 i;
+
+    for (i = 127; i >= 0; i--) {
         if (state[3] == 1)
             sub_08249240(pool, effect, callbacks[state[0]]);
         effect++;
         state += 0x40;
-    } while (--i >= 0);
+    }
     return 0;
 }
 

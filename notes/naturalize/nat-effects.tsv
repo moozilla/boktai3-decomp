@@ -688,6 +688,8 @@ src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	BouncingPa
 src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	BurstSpark_Create	contrived	minor	40	second p alias of the new spark and velocity pointer local
 src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	BurstSpark_ReleaseSlot	natural	natural	0	-
 src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	BurstSpark_AllocateSlot	natural	natural	0	-
-src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	EffectPool_UpdateActive	contrived	contrived	0	two-cursor do-while with a callback table alias: indexed forms swap induction variable setup order
 src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	BurstSpark_DestroyPool	contrived	natural	1	-
 src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	BurstSpark_InitPool	contrived	natural	2	-
+src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	BurstSpark_ResetSingleton	natural	natural	0	-
+src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	BurstSpark_EnsurePool	contrived	natural	2	- (committed with BurstSpark_InitPool)
+src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	EffectPool_UpdateActive	contrived	contrived	40	two cursors (entry and state byte) with a callback table local: indexed forms swap induction variable setup order
