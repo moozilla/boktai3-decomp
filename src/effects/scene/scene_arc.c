@@ -115,7 +115,6 @@ void SceneArc_UpdateSlot(struct SceneArcManager *manager, struct SceneArcSlot *s
     u32 duration = slot->flightDuration;
     struct ContactSwarmSprite *sprite;
     struct ScenePoolVec32 *position;
-    u32 paused;
     if (frame <= duration) {
         u32 remainder;
         s32 lift;
@@ -176,10 +175,9 @@ void SceneArc_UpdateSlot(struct SceneArcManager *manager, struct SceneArcSlot *s
             slot->position.z = 0x6000;
         else if (slot->position.z > 0x34000)
             slot->position.z = 0x34000;
-        if (interval != 0) {
+        if (interval) {
             s32 phase = Div(remaining << 7, interval);
-            const s16 *table = gUnk_086149C4;
-            lift = Math_ShiftTowardZero(table[phase & 255], 10);
+            lift = Math_ShiftTowardZero(gUnk_086149C4[phase & 255], 10);
         }
         ProjectArc(slot, sprite, lift);
         terrain = Terrain_GetHeightAtFixedPosition(&slot->position);
@@ -190,17 +188,16 @@ void SceneArc_UpdateSlot(struct SceneArcManager *manager, struct SceneArcSlot *s
             slot->grounded = 1;
         }
     }
-    paused = PlayerSuspendsArc();
-    if (!paused) {
+    if (!PlayerSuspendsArc()) {
         if (slot->frame >= slot->endFrame) {
             Collider_SetFixedPositionWithYOffset(collider, position, 0);
             SpatialIndex_InsertEntry(collider);
             if (slot->frame == slot->endFrame) {
                 Sound_PlaySongChecked(0x195);
                 slot->position.y = -(Terrain_GetHeightAtPosition(position) << 12);
-                SpriteEffect_CreateAtPosition(position, 0, 0, 0x8639, 0x75f6, paused, paused,
-                                              paused, paused, 0x153, 30, paused, paused, 1, paused);
-                HideSprite(&slot->sprite);
+                SpriteEffect_CreateAtPosition(position, 0, 0, 0x8639, 0x75f6, 0, 0, 0, 0, 0x153, 30,
+                                              0, 0, 1, 0);
+                slot->sprite.flags |= 1;
                 GroundEffect_DisableProjection(&slot->ground);
             }
         }
