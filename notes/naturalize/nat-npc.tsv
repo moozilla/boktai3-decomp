@@ -964,3 +964,4 @@ src/ui/pause/display/PauseMenu_BeginTypeThirteenItemUse.c	PauseMenu_BeginTypeThi
 src/ui/pause/display/SceneHud_FinishStatBRefill.c	SceneHud_FinishStatBRefill	minor	natural	2	
 src/ui/pause/display/SceneHud_ShowActionResultText.c	SceneHud_ShowActionResultText	minor	natural	2	frame holds the incremented timer: testing the field twice reloads it
 src/ui/pause/display/SceneHud_UpdateTimedMessage.c	SceneHud_UpdateTimedMessage	minor	natural	2	
+src/ui/pause/display/SceneHud_DispatchSelectedAction.c	SceneHud_DispatchSelectedAction	minor	minor	2	case 7 jumps into the shared item-apply tail; removing the goto needs a new helper or a copied block
