@@ -739,3 +739,10 @@ src/ui/widgets/selection_panel/hud_config_menu.c	Hud_SetConfigSecondValueBounds	
 src/ui/widgets/selection_panel/hud_config_menu.c	Hud_SetConfigThirdValueBounds	natural	natural	0	
 src/ui/widgets/selection_panel/hud_config_menu.c	MenuSelection_ProcessOptionInput	contrived	contrived	1	unfinished (usage limit): plain if/else rewrite differs (17 insns); retry
 src/ui/widgets/selection_panel/hud_config_menu.c	MenuSelection_ProcessOptionInput	contrived	natural	34	
+src/ui/widgets/selection_panel/hud_config_menu.c	SelectionPanel_UpdateCursor	contrived	contrived	34	row pointer, bare y block and s8 first = 0x4e: without them the reload registers of the hide branch and the second row read differ
+src/ui/widgets/selection_panel/hud_config_menu.c	SelectionPanel_ConfirmSettings	natural	natural	0	
+src/ui/widgets/selection_panel/hud_config_menu.c	PauseMenu_UpdateConfigChoice	natural	natural	0	
+src/ui/widgets/selection_panel/hud_config_menu.c	SelectionPanel_WaitConfirmDelay	natural	natural	0	
+src/ui/widgets/selection_panel/hud_config_menu.c	PauseMenu_InitConfigChoice	natural	natural	0	
+src/ui/widgets/selection_panel/hud_config_menu.c	SelectionPanel_ProcessChoice	natural	natural	0	
+src/ui/widgets/selection_panel/hud_config_menu.c	SelectionPanel_WaitThenSleep	natural	natural	0	
