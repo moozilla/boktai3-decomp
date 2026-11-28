@@ -887,3 +887,4 @@ src/objects/sliding_doors/SlidingDoors_AnimateActive.c	SlidingDoors_AnimateActiv
 src/objects/sliding_doors/SlidingDoors_UpdateRaising.c	SlidingDoors_UpdateRaising	minor	natural	2	-
 src/objects/sliding_doors/SlidingDoors_UpdateRaised.c	SlidingDoors_UpdateRaised	minor	natural	1	-
 src/objects/sliding_doors/SlidingDoors_BeginDeactivation.c	SlidingDoors_BeginDeactivation	minor	natural	1	-
+src/objects/sliding_doors/SlidingDoors_UpdateLowering.c	SlidingDoors_UpdateLowering	minor	natural	3	two identical burst calls: merging the branches changes the call layout
