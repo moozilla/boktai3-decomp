@@ -849,3 +849,4 @@ src/monsters/lun.c	ActorContact_InitializeBodyAndSecondary	TBD	TBD	10	TBD
 src/monsters/lun.c	SceneActorControl_ResetCollisionFlags	TBD	TBD	10	TBD
 src/monsters/lun.c	SceneActorControl_ResetTargetFlags	TBD	TBD	10	TBD
 src/monsters/lun.c	RouteActor_UpdateRandomDestination	TBD	TBD	10	TBD
+src/monsters/lun.c	Lun_OnTargetCheck	TBD	TBD	10	TBD
