@@ -10,16 +10,14 @@ void ParticleSprite_Initialize(void *, const void *, u32);
 void Effect_SetOrigin(void *, s32, s32);
 #include "engine/math/monster_particle_random.h"
 s32 SceneParticleBurst_CreateWithRanges(const struct ContactPosition *position,
-                                        const struct ContactPosition *velocity0,
-                                        const struct ContactPosition *jitter0, s32 count0,
+                                        const struct ContactPosition *velocity,
+                                        const struct ContactPosition *jitter, s32 count,
                                         u32 priority, u32 flip, u32 flags)
 {
-    const struct ContactPosition *jitter = jitter0;
-    s32 count = count0;
     struct SceneParticleBurstPool *pool;
     struct SceneParticleEffect *effect;
     s32 i;
-    register const u16 *table;
+
     if (!position)
         return -1;
     pool = gSceneParticleBurstPool;
@@ -28,55 +26,54 @@ s32 SceneParticleBurst_CreateWithRanges(const struct ContactPosition *position,
         if (!pool)
             return -1;
     }
-    i = 0;
-    if (i < count) {
-        table = gRandomTable;
-        do {
-            register struct SceneParticleBurstSlot *p;
-            s16 sequence;
-            p = SceneParticleBurst_AllocateSlot(pool);
-            if (!p)
-                return -1;
-            effect = &pool->effects[p->index];
-            p->position = *position;
-            if (jitter->x)
-                p->position.x += Mod(ParticleRandom_ReadSample(table), jitter->x * 2) - jitter->x;
-            if (jitter->y)
-                p->position.y += Mod(ParticleRandom_ReadSample(table), jitter->y * 2) - jitter->y;
-            if (jitter->z)
-                p->position.z += Mod(ParticleRandom_ReadSample(table), jitter->z * 2) - jitter->z;
-            if (!velocity0) {
-                p->velocity.x = 0;
-                p->velocity.y = 0;
-                p->velocity.z = 0;
-            } else {
-                struct ContactPackedVector value;
-                if (!velocity0->x)
-                    value.x = 0;
-                else
-                    value.x = Mod(ParticleRandom_ReadSample(table), velocity0->x);
-                if (!velocity0->y)
-                    value.y = 0;
-                else
-                    value.y = Mod(ParticleRandom_ReadSample(table), velocity0->y);
-                if (!velocity0->z)
-                    value.z = 0;
-                else
-                    value.z = Mod(ParticleRandom_ReadSample(table), velocity0->z);
-                *((struct ContactPackedVector *)(&p->velocity)) = value;
-            }
-            p->delay = Mod(ParticleRandom_ReadSample(table), 16);
-            ParticleSprite_Initialize(effect, pool->graphicsResource, 0);
-            Effect_SetOrigin(effect, -8, -8);
-            sequence = GameState_TestWorldFlags(8) ? (14) : (13);
-            Anim_SetSequence(&pool->sequences[p->index], pool->sequenceResource, sequence, 0,
-                             (u8)(Mod(ParticleRandom_ReadSample(table), 2) | flip));
-            effect->flags |= 0x201;
-            effect->priority = priority;
-            p->state = 1;
-            p->flags = flags;
-        } while (++i < count);
-    }
+    for (i = 0; i < count; i++) {
+        struct SceneParticleBurstSlot *slot = SceneParticleBurst_AllocateSlot(pool);
+        s16 sequence;
 
+        if (!slot)
+            return -1;
+        effect = &pool->effects[slot->index];
+        slot->position = *position;
+        if (jitter->x)
+            slot->position.x +=
+                Mod(ParticleRandom_ReadSample(gRandomTable), jitter->x * 2) - jitter->x;
+        if (jitter->y)
+            slot->position.y +=
+                Mod(ParticleRandom_ReadSample(gRandomTable), jitter->y * 2) - jitter->y;
+        if (jitter->z)
+            slot->position.z +=
+                Mod(ParticleRandom_ReadSample(gRandomTable), jitter->z * 2) - jitter->z;
+        if (!velocity) {
+            slot->velocity.x = 0;
+            slot->velocity.y = 0;
+            slot->velocity.z = 0;
+        } else {
+            struct ContactPosition value;
+
+            if (!velocity->x)
+                value.x = 0;
+            else
+                value.x = Mod(ParticleRandom_ReadSample(gRandomTable), velocity->x);
+            if (!velocity->y)
+                value.y = 0;
+            else
+                value.y = Mod(ParticleRandom_ReadSample(gRandomTable), velocity->y);
+            if (!velocity->z)
+                value.z = 0;
+            else
+                value.z = Mod(ParticleRandom_ReadSample(gRandomTable), velocity->z);
+            slot->velocity = value;
+        }
+        slot->delay = Mod(ParticleRandom_ReadSample(gRandomTable), 16);
+        ParticleSprite_Initialize(effect, pool->graphicsResource, 0);
+        Effect_SetOrigin(effect, -8, -8);
+        sequence = GameState_TestWorldFlags(8) ? 14 : 13;
+        Anim_SetSequence(&pool->sequences[slot->index], pool->sequenceResource, sequence, 0,
+                         (u8)(Mod(ParticleRandom_ReadSample(gRandomTable), 2) | flip));
+        effect->flags |= 0x201;
+        effect->priority = priority;
+        slot->state = 1;
+        slot->flags = flags;
+    }
     return 0;
 }

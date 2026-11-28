@@ -506,3 +506,4 @@ src/effects/particles/enemy_attacks/EnemyAttackParticle_UpdateLifetime.c	EnemyAt
 src/effects/particles/hit_effects/SceneParticleBurst_AllocateSlot.c	SceneParticleBurst_AllocateSlot	natural	natural	0	u8 predicate helper is how the flag test is written
 src/effects/particles/hit_effects/SceneParticleBurst_UpdateSlot.c	SceneParticleBurst_UpdateSlot	minor	natural	4	-
 src/effects/particles/hit_effects/SceneParticleBurst_ReleaseSlot.c	SceneParticleBurst_ReleaseSlot	contrived	natural	5	index local so it loads before the mask address
+src/effects/particles/hit_effects/SceneParticleBurst_CreateWithRanges.c	SceneParticleBurst_CreateWithRanges	contrived	natural	32	s16 sequence local
