@@ -875,3 +875,4 @@ src/link/wireless/battle/ScenePool_ScheduleSpeedControl.c	ScenePool_ScheduleSpee
 src/link/wireless/battle/ScenePool_ApplyScheduledSpeedControl.c	ScenePool_ApplyScheduledSpeedControl	contrived	natural	1	-
 src/link/wireless/battle/ScenePool_UpdateLateralControlPulse.c	ScenePool_UpdateLateralControlPulse	contrived	natural	1	-
 src/link/wireless/battle/ScenePool_UpdateSpeedPulse.c	ScenePool_UpdateSpeedPulse	minor	minor	0	within-range helper and high local kept
+src/link/wireless/battle/ScenePool_StateCruise.c	ScenePool_StateCruise	contrived	contrived	14	range helper, history pointer reused for the random table (register allocation), collider mask pointer and local, state flag helper
