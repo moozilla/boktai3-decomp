@@ -1,8 +1,6 @@
-#include "global.h"
+#include "bosses/nidhoggr/nidhoggr_effect_pool.h"
 
-u32 Sprite_Remove(u8 *);
-
-void Nidhoggr_DestroySpriteEffect(u8 *p)
+void Nidhoggr_DestroySpriteEffect(struct NidhoggrSmallEffect *effect)
 {
-    Sprite_Remove(p + 0x24);
+    Sprite_Remove(&effect->sprite);
 }
