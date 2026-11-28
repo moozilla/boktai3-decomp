@@ -394,3 +394,8 @@ src/bosses/hresvelgr/Hresvelgr_CreateEffectPool.c	Hresvelgr_CreateEffectPool	nat
 src/bosses/hresvelgr/Math_BlendWithTableFactor.c	Math_BlendWithTableFactor	natural	natural	0	
 src/bosses/hresvelgr/sub_0819F49C.c	sub_0819F49C	contrived	natural	8	
 src/bosses/hresvelgr/sub_0819F4D8.c	sub_0819F4D8	contrived	minor	60	second arc keeps its down-counted angle induction: an up-counted index swaps the pointer and direction registers
+src/bosses/hresvelgr/DirectionBurst_EmitOffset.c	DirectionBurst_EmitOffset	natural	natural	3	angle/offset locals stay: folding them reassociates the subtraction
+src/bosses/hresvelgr/DirectionBurst_EmitStaggeredLine.c	DirectionBurst_EmitStaggeredLine	natural	natural	3	angle/offset locals stay: folding them reassociates the subtraction
+src/bosses/hresvelgr/Hresvelgr_UpdateRecoveryPhase.c	Hresvelgr_UpdateRecoveryPhase	natural	natural	0	
+src/bosses/hresvelgr/Hresvelgr_UpdateFacingActionPhase.c	Hresvelgr_UpdateFacingActionPhase	natural	natural	0	
+src/bosses/hresvelgr/Hresvelgr_ResetMotionState.c	Hresvelgr_ResetMotionState	contrived	minor	30	local SetState and position/origin/offset pointers stay: direct member sums allocate the actor differently
