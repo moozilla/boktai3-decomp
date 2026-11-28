@@ -851,3 +851,4 @@ src/ui/pause/menu_sequences/MenuSequence_GetSelectedMessage.c	MenuSequence_GetSe
 src/ui/pause/map/GameState_SetAreaFromScript.c	GameState_SetAreaFromScript	fudged	natural	1	-
 src/ui/pause/map/GameState_SetFloorFromScript.c	GameState_SetFloorFromScript	fudged	natural	1	-
 src/ui/pause/map/GameState_SetReturnAreaFromScript.c	GameState_SetReturnAreaFromScript	fudged	natural	1	-
+src/ui/pause/map/GameState_SetReturnFloorFromScript.c	GameState_SetReturnFloorFromScript	fudged	natural	1	-
