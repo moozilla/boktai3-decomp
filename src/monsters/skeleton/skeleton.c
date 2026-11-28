@@ -345,7 +345,7 @@ s32 Skeleton_Init(void *object)
         u8 *heap;
         actor->base.drawable = Heap_Alloc(sizeof(struct SceneActorAnimationTileDrawable));
         Memory_Clear(actor->base.drawable, sizeof(struct SceneActorAnimationTileDrawable));
-        heap = (actor->base.drawable);
+        heap = actor->base.drawable;
         MonsterInit_ClearPosition(&zero, &tmp);
         MonsterInit_InitializeWidget(heap, 0xCB05, 0xAE52, &tmp);
         actor->base.animationIndex = 0xFF;
