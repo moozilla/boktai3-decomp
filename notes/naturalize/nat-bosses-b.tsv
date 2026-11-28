@@ -635,3 +635,4 @@ src/bosses/vanargand/VanargandHead_CreateImpactSprite.c	VanargandHead_CreateImpa
 src/bosses/vanargand/VanargandParticle_OnDefaultUpdate.c	VanargandParticle_OnDefaultUpdate	natural	natural	0	
 src/bosses/vanargand/SpritePool_InitEntry.c	SpritePool_InitEntry	contrived	natural	1	
 src/bosses/vanargand/sub_081FEDE8.c	sub_081FEDE8	contrived	natural	1	
+src/bosses/vanargand/VanargandParticle_UpdateManager.c	VanargandParticle_UpdateManager	contrived	partial	1	second cursor pointer and sequence argument locals kept for allocation
