@@ -694,15 +694,12 @@ void Bat_UpdateDefeat(struct ChaseActor *actor, s32 frame)
         rangeB.z = 60;
         {
             union HitSparkTable source = {0};
-            const u16 *table;
-            u8 firstCount;
             source.encoded.offset = (u16)RANDOM_TABLE_ADDR;
             source.encoded.page = (u8)(RANDOM_TABLE_ADDR >> 16);
             source.encoded.region = (u8)(RANDOM_TABLE_ADDR >> 24);
-            table = ReadSparkTable(&source);
-            firstCount = SceneActorEffects_NextSparkCount(table);
-            SceneActorEffects_SpawnDefeatSparks(actor, (const struct ContactPosition *)&rangeB,
-                                                table, firstCount);
+            SceneActorEffects_SpawnDefeatSparks(
+                actor, (const struct ContactPosition *)&rangeB, ((source.table)),
+                (SceneActorEffects_NextSparkCount(((source.table)))));
         }
         category = actor->base.category;
         if (category == 4 || category == 1 || category == 5 || category == 7 || category == 6 ||
@@ -725,17 +722,15 @@ void Bat_UpdateDefeat(struct ChaseActor *actor, s32 frame)
     }
     {
         u16 *flags;
-        u16 masked;
-        u32 test = Bat_ReadDefeatMotionFlags(actor, 0x4000, &flags);
-        if (!test && (u32)(actor->base.category - 11) > 2)
+        if (!Bat_ReadDefeatMotionFlags(actor, 0x4000, &flags) &&
+            (u32)(actor->base.category - 11) > 2)
             Bestiary_UnlockEntry(
                 Bestiary_GetEntryForActor(actor->base.category, actor->base.paletteOffset));
         actor->base.attachmentTimer = 0;
         drawable->sprite.palette = 0x40;
         drawable->sprite.paletteVariant = 0x40;
         drawable->sprite.flags = (drawable->sprite.flags & ~2) | 1;
-        masked = SceneActorChase_FlagComponentBits((struct SceneActorChaseFlags16 *)flags, 0x4000);
-        if (!masked) {
+        if (!SceneActorChase_FlagComponentBits((struct SceneActorChaseFlags16 *)flags, 0x4000)) {
             SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
             SceneActorChase_SetState(actor, 1, 0, 2);
         }
