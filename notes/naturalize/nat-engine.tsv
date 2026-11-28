@@ -1201,3 +1201,4 @@ src/effects/screen/orbit_background/OrbitBackground_LoadResource.c	OrbitBackgrou
 src/effects/screen/orbit_background/OrbitBackground_Tick.c	OrbitBackground_Tick	contrived	minor	1	stays: projection helper borrowed from the Vanargand header (same math)
 src/effects/screen/orbit_background/OrbitBackground_UpdatePosition.c	OrbitBackground_UpdatePosition	contrived	minor	1	stays: unsigned reads of some coordinates, wrapped angle difference computed in two steps, final height variable
 src/effects/screen/orbit_background/OrbitBackground_Initialize.c	OrbitBackground_Initialize	minor	minor	1	stays: orbit scale helper borrowed from the Vanargand header
+src/effects/screen/presentation/Presentation_InitializeSprites.c	Presentation_InitializeSprites	contrived	natural	1	
