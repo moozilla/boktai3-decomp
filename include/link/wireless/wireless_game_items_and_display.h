@@ -103,13 +103,15 @@ void WirelessGame_RestartSession(void);
 void WirelessGame_BeginResults(void);
 u32 WirelessGame_GetSelectedEquipmentEffect(void);
 void WirelessGameItem_SetRandomArcVelocity(struct WirelessGameItem *item, int base, int mask);
-void WirelessGameItem_SetRandomNegativeArcVelocity(struct WirelessGameItem *item, int base, int mask);
-void WirelessGameItems_ApplyMotionWave(struct WirelessGamePosition *position, int angle, int radius);
+void WirelessGameItem_SetRandomNegativeArcVelocity(struct WirelessGameItem *item, int base,
+                                                   int mask);
+void WirelessGameItems_ApplyMotionWave(struct WirelessGamePosition *position, int angle,
+                                       int radius);
 void WirelessGameItems_UpdateHiddenItem(struct WirelessGameItems *p, struct WirelessGameItem *q);
 void WirelessGameItems_UpdateBlinkingItem(struct WirelessGameItems *p, struct WirelessGameItem *q,
                                           int index);
-void WirelessGameItems_UpdateItemMerge(struct WirelessGameItems *owner, struct WirelessGameItem *p,
-                                       int indexArg);
+void WirelessGameItems_UpdateItemMerge(struct WirelessGameItems *owner,
+                                       struct WirelessGameItem *item, int index);
 void WirelessGameItems_UpdateOutgoingItem(struct WirelessGameItems *owner,
                                           struct WirelessGameItem *p, int index);
 void WirelessGameItems_UpdateIncomingItem(struct WirelessGameItems *owner,

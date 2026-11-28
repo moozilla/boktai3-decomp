@@ -912,3 +912,4 @@ src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameItems_App
 src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameItems_UpdateHiddenItem	natural	natural	0	-
 src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameItems_UpdateSteadyItem	contrived	minor	8	ticks pointer for the decrement (store through a formed address); Item_Place: table address from shakeTicks>>8 and split x/y updates are register-allocation levers; loader keeps count/sprite/drawing locals (argument setup order)
 src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameItems_UpdateBlinkingItem	contrived	natural	1	-
+src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameItems_UpdateItemMerge	contrived	minor	25	sprite/drawing locals (dropping either reallocates); end pointer for y/z stores; never-true count<0 test keeps the label; value/empty/slot block: register allocation of the zeros
