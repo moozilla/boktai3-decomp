@@ -912,3 +912,4 @@ src/scene/terrain/path/path.c	Path_PickRandomPoint	contrived	minor	2	random samp
 src/scene/terrain/path/path.c	Path_SnapToNearestPoint	contrived	natural	3	-
 src/scene/terrain/path/path.c	Path_SnapToFarthestPoint	contrived	natural	3	-
 src/scene/terrain/path/path.c	Path_FindNearestDistantPoint	minor	minor	1	minimum copy of the argument and ContactPosition probe casts stay
+src/scene/terrain/path/path.c	Path_SnapToRandomFarPoint	contrived	minor	4	random sample block with a byte-offset table read stays
