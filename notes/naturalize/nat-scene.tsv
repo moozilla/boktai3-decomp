@@ -1015,3 +1015,4 @@ src/scene/actor/reaction/SceneActorTarget_ResolvePendingObject.c	SceneActorTarge
 src/scene/actor/registry/SceneActorRegistry_CountLivingByCategoryAndField.c	SceneActorRegistry_CountLivingByCategoryAndField	contrived	minor	4	second pass: some parked locals or pointer temps remain; each of those failed to match when inlined (agbcc load order)
 src/scene/actor/registry/SceneActorRegistry_UpdateActors.c	SceneActorRegistry_UpdateActors	contrived	minor	4	second pass: some parked locals or pointer temps remain; each of those failed to match when inlined (agbcc load order)
 src/scene/actor/registry/scene_actor_profiles.c	SceneActorProfiles_FindDefaultIndex	minor	natural	4	second pass: no parked literals or member pointer temps left
+src/scene/lifecycle/SceneLifecycle_UpdateTask.c	SceneLifecycle_UpdateTask	contrived	minor	4	second pass: some parked locals or pointer temps remain; each of those failed to match when inlined (agbcc load order)
