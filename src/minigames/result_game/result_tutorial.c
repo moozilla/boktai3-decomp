@@ -61,10 +61,7 @@ int ResultTutorial_ShowPrompt(struct ResultMenu *tutorial)
             tutorial->timer = 0;
         case 1:
             if (ResultTutorial_FadeIn(tutorial)) {
-                {
-                    struct AnimSprite *promptWidget = &tutorial->widgets[14];
-                    promptWidget->flags &= ~1;
-                }
+                AnimSprite_Show(&tutorial->widgets[14]);
                 return 1;
             }
             break;
