@@ -1070,7 +1070,6 @@ void Collider_SetCallback(void *, void *, void *);
 void ActorContact_InitializeBodyAndSecondary(struct ChaseActor *a)
 {
     struct ContactPackedVector bodySize, bodyOffset, secondarySize, secondaryOffset;
-    struct ContactCollider *collider;
     bodySize.x = 0x10;
     bodySize.y = 0x80;
     bodySize.z = 0x10;
@@ -1086,12 +1085,12 @@ void ActorContact_InitializeBodyAndSecondary(struct ChaseActor *a)
     secondaryOffset.z = 0;
     {
         u32 flags = 0x2003;
-        collider = &a->base.colliderB;
-        Collider_Init(collider, a->base.body.id, flags, 0, 0x10, &secondarySize, &secondaryOffset);
+        Collider_Init(&a->base.colliderB, a->base.body.id, flags, 0, 0x10, &secondarySize,
+                      &secondaryOffset);
     }
-    Collider_SetAttackProperties(collider, 0, 0, 0, 0, 0);
-    Collider_SetPosition(collider, &a->base.body.position, 0);
-    Collider_SetCallback(collider, Lun_HandlePlayerContact, a);
+    Collider_SetAttackProperties(&a->base.colliderB, 0, 0, 0, 0, 0);
+    Collider_SetPosition(&a->base.colliderB, &a->base.body.position, 0);
+    Collider_SetCallback(&a->base.colliderB, Lun_HandlePlayerContact, a);
 }
 
 extern const u32 gLunRouteProgressRates[8];
