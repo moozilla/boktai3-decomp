@@ -663,3 +663,4 @@ src/ui/modifier_menu/ModifierMenu_InitializePreview.c	ModifierMenu_InitializePre
 src/ui/modifier_menu/ModifierMenu_DrawStateContents.c	ModifierMenu_DrawStateContents	fudged	natural	1	
 src/ui/modifier_menu/ModifierMenu_HideDisplayObjects.c	ModifierMenu_HideDisplayObjects	fudged	natural	1	
 src/ui/modifier_menu/ModifierMenu_DestroyTask.c	ModifierMenu_DestroyTask	fudged	natural	1	
+src/ui/modifier_menu/ModifierMenu_ClearDisplay.c	ModifierMenu_ClearDisplay	fudged	natural	2	
