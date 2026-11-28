@@ -20,14 +20,12 @@ void SceneHud_ReturnToActionGrid(void *);
 void SceneHud_UpdateActionSelection(struct SceneHudState *p)
 {
     int result, index;
-    u8 *input;
     MenuDisplay_UpdateActionPrompt(p, 4);
-    input = p->actionInput;
-    result = SceneInput_NavigateGridKeys(input, 240);
+    result = SceneInput_NavigateGridKeys(p->actionInput, 240);
     if (result) {
         SceneHud_GetActionIconPosition(&p->categoryWidgets[5].position, p->actionCursor);
         SceneHud_ShowActionPreview(p);
-        Hud_SaveGridSelection(input);
+        Hud_SaveGridSelection(p->actionInput);
         MenuDisplay_UpdateActionPrompt(p, 4);
     } else if (gPadState[1] & 1) {
         index = Inventory_GetQuantityByStorage(p->actionCategory, p->actionSelection);
@@ -35,7 +33,7 @@ void SceneHud_UpdateActionSelection(struct SceneHudState *p)
             PauseMenu_AddSpriteFlags(p, 59, 1);
             PauseMenu_OpenPrompt(p->optionUpperEScript, 3, 1);
             PauseMenu_SetConfirmationIndicator(p, PauseMenu_CanUseSelectedItem(p));
-            MenuDisplay_SetPaletteOverrides(p, 0, 0, 1, result);
+            MenuDisplay_SetPaletteOverrides(p, 0, 0, 1, 0);
             PauseMenu_HidePromptIcons(p);
             Hud_SetInteractionCallback(p, PauseMenu_OnItemUseConfirmationUpdate, 1);
         } else

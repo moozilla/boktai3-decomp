@@ -953,3 +953,4 @@ src/ui/pause/display/SceneHud_InitializeActionInput.c	SceneHud_InitializeActionI
 src/ui/pause/display/SceneHud_LayoutActionGrid.c	SceneHud_LayoutActionGrid	contrived	minor	4	position built through blocks; the fourth action panel widget is addressed by offset
 src/ui/pause/display/SceneHud_FinishActionSlide.c	SceneHud_FinishActionSlide	contrived	minor	5	cursor address built through a long long offset for the slot swap call: a direct argument loads it differently
 src/ui/pause/display/SceneHud_ResolveActionConfirmation.c	SceneHud_ResolveActionConfirmation	minor	natural	2	
+src/ui/pause/display/SceneHud_UpdateActionSelection.c	SceneHud_UpdateActionSelection	minor	natural	2	
