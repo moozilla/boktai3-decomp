@@ -10,66 +10,64 @@ s32 Mod(s32, s32);
 void Sprite_LinkToList(void *, u32);
 u32 Anim_SetSequence(void *, void *, u32, u32, u32);
 
-s32 EnemyAttackParticle_Emit(struct EnemyParticleParams *params, struct ContactPosition *pos)
+static inline void ComputeVelocity(struct ContactPosition *velocity,
+                                   struct EnemyParticleParams *params)
+{
+    s32 angle = params->angle;
+    s32 speed = params->speed;
+
+    velocity->x = Math_ShiftTowardZero(speed * gUnk_086149C4[(angle + 0x40) & 0xff], 12);
+    velocity->y = 0;
+    velocity->z = Math_ShiftTowardZero(speed * gUnk_086149C4[angle & 0xff], 12);
+}
+
+s32 EnemyAttackParticle_Emit(struct EnemyParticleParams *params, struct ContactPosition *position)
 {
     struct EnemyParticlePool *pool = gEnemyParticlePool;
-    struct EnemyParticle *e;
+    struct EnemyParticle *particle;
     s32 slot;
-    void *ad;
-    struct ContactPosition *v;
-    s32 magnitude;
-    s32 angle;
+    struct ContactSwarmSprite *sprite;
+
     if (!pool) {
         EnemyAttackParticle_CreatePool();
         return -1;
     }
-    e = EnemyAttackParticle_FindFreeSlot(pool, &slot);
-    if (!e)
+    particle = EnemyAttackParticle_FindFreeSlot(pool, &slot);
+    if (!particle)
         return -1;
-    Memory_Copy(&e->params, params, sizeof(*params));
-    e->timer = 0;
-    v = &e->velocity;
-    angle = params->angle;
-    magnitude = params->speed;
-    {
-        s32 scaled = Math_ShiftTowardZero(magnitude * gUnk_086149C4[(angle + 0x40) & 0xff], 12);
-        v->x = scaled;
-    }
-    v->y = 0;
-    {
-        s32 scaled = Math_ShiftTowardZero(magnitude * gUnk_086149C4[angle & 0xff], 12);
-        v->z = scaled;
-    }
-    e->sprite.position = *pos;
-    ad = e->graphics;
-    AnimData_Load(ad, params->resource);
-    {
-        struct ContactSwarmSprite *s = &e->sprite;
-        s32 bank;
-        s->frame = params->frame;
-        bank = params->bank;
-        if (bank >= 0)
-            AnimData_SelectPaletteBank(ad, bank);
-    }
-    e->sprite.flags &= ~1;
-    e->sprite.flags |= params->spriteFlags;
-    Sprite_LinkToList(&e->sprite, 0);
-    if (e->params.script) {
-        e->scriptProc = ScriptProc_Start(0x922E, e->params.script);
-        if (e->params.mode == 0)
-            Anim_SetSequence(&e->animation, (void *)e->scriptProc, (u16)e->params.sequence, 0, 0);
-        else if (e->params.mode == 4) {
-            u32 dir = (((u16)e->params.angle + 0x60) >> 6) & 3;
-            Anim_SetSequence(&e->animation, (void *)e->scriptProc, (u16)e->params.sequence, dir, 0);
+    Memory_Copy(&particle->params, params, sizeof(*params));
+    particle->timer = 0;
+    ComputeVelocity(&particle->velocity, params);
+    particle->sprite.position = *position;
+    AnimData_Load(particle->graphics, params->resource);
+    sprite = &particle->sprite;
+    sprite->frame = params->frame;
+    if (params->bank >= 0)
+        AnimData_SelectPaletteBank(particle->graphics, params->bank);
+    particle->sprite.flags &= ~1;
+    particle->sprite.flags |= params->spriteFlags;
+    Sprite_LinkToList(&particle->sprite, 0);
+    if (particle->params.script) {
+        particle->scriptProc = ScriptProc_Start(0x922E, particle->params.script);
+        if (particle->params.mode == 0) {
+            Anim_SetSequence(&particle->animation, (void *)particle->scriptProc,
+                             (u16)particle->params.sequence, 0, 0);
+        } else if (particle->params.mode == 4) {
+            u32 direction = (((u16)particle->params.angle + 0x60) >> 6) & 3;
+
+            Anim_SetSequence(&particle->animation, (void *)particle->scriptProc,
+                             (u16)particle->params.sequence, direction, 0);
         } else {
-            u32 dir = (((u16)e->params.angle + 0x60) >> 6) & 3;
-            Anim_SetSequence(&e->animation, (void *)e->scriptProc, (u16)e->params.sequence, dir, 0);
+            u32 direction = (((u16)particle->params.angle + 0x60) >> 6) & 3;
+
+            Anim_SetSequence(&particle->animation, (void *)particle->scriptProc,
+                             (u16)particle->params.sequence, direction, 0);
         }
-        PlayerCue_StepSequence(&e->sprite, &e->animation);
+        PlayerCue_StepSequence(&particle->sprite, &particle->animation);
     }
-    e->params.groundHeight = e->sprite.position.y;
+    particle->params.groundHeight = particle->sprite.position.y;
     if (params->shadow)
-        e->sprite.flags |= 0x200;
+        particle->sprite.flags |= 0x200;
     pool->mask |= 1 << slot;
     return 0;
 }
