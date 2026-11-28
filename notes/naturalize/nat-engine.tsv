@@ -1040,3 +1040,4 @@ src/effects/scene/actor_effects/EffectGroup_Unlink.c	EffectGroup_Unlink	natural	
 src/effects/scene/actor_effects/EffectGroup_Spawn.c	EffectGroup_Spawn	minor	minor	1	stays: vector pointer aliases in the screen projection and the part pointer loop for flag 0x200 (indexed forms lose the strength reduction)
 src/effects/scene/actor_effects/SceneActorEffects_OnPrimarySequenceIdle.c	SceneActorEffects_OnPrimarySequenceIdle	natural	natural	0	
 src/effects/scene/actor_effects/SceneActorEffects_InitManager.c	SceneActorEffects_InitManager	contrived	natural	1	
+src/effects/scene/actor_effects/SceneActorEffects_UpdateManager.c	SceneActorEffects_UpdateManager	contrived	minor	1	stays: group callback and link read at raw offsets (no shared layout reaches them)
