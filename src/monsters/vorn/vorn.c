@@ -950,11 +950,9 @@ void Vorn_UpdateApproachRange(struct ChaseActor *actor)
                             &((struct ChaseTarget *)actor->base.tracking.target)->position))
             Callback_InvokeActor(actor, *(void **)(group + 0x224));
         else {
-            {
-                struct ChaseFlags40 *flags = (void *)&context->flags6D4;
-                s32 mask = ~0x40;
-                flags->bits &= mask;
-            }
+            struct ChaseFlags40 *flags = (void *)&context->flags6D4;
+            s32 mask = ~0x40;
+            flags->bits &= mask;
             Chase_SetBehavior(actor, 21);
         }
     }

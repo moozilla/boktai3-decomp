@@ -366,3 +366,4 @@ src/monsters/vorn/vorn.c	Vorn_UpdatePursuitDistance	TBD	TBD	4	TBD
 src/monsters/vorn/vorn.c	Vorn_UpdateKnockbackRecovery	TBD	TBD	4	TBD
 src/monsters/vorn/vorn.c	SceneActorReaction_ResumeOrRunScript	TBD	TBD	4	TBD
 src/monsters/vorn/vorn.c	Vorn_ResumeReactionRoute	TBD	TBD	4	TBD
+src/monsters/vorn/vorn.c	Vorn_UpdateApproachRange	TBD	TBD	4	TBD
