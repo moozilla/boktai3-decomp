@@ -2935,8 +2935,6 @@ void Nidhoggr_UpdateLeftwardRetreat(struct Nidhoggr *t)
     switch (t->state) {
         case 0: {
             s32 i;
-            u16 x;
-            struct SceneVec *base;
 
             t->active = 1;
             for (i = 0; i < 26; i++) {
@@ -2945,9 +2943,7 @@ void Nidhoggr_UpdateLeftwardRetreat(struct Nidhoggr *t)
                 Nidhoggr_SetPartExtraFlags(&t->partExtra[i], 1);
             }
 
-            x = t->pos.x - 0x800;
-            base = &t->basePos;
-            base->x = x;
+            t->basePos.x = t->pos.x - 0x800;
             t->basePos.y = t->pos.y;
             t->basePos.z = t->pos.z;
             Nidhoggr_InitRelativeMotion(t, t->basePos.x, t->basePos.z);
