@@ -914,3 +914,4 @@ src/ui/pause/display/SceneHud_ConfigureActionGrid.c	SceneHud_ConfigureActionGrid
 src/ui/pause/display/SceneHud_SetActionCursorPosition.c	SceneHud_SetActionCursorPosition	natural	natural	0	
 src/ui/pause/display/PauseMenu_RefreshFruitAndUnlockIcons.c	PauseMenu_RefreshFruitAndUnlockIcons	minor	minor	0	
 src/ui/pause/display/SceneHud_ShowSelectionDescription.c	SceneHud_ShowSelectionDescription	contrived	natural	1	
+src/ui/pause/display/GameState_ToggleUnlockEquipSlot.c	GameState_ToggleUnlockEquipSlot	contrived	natural	1	
