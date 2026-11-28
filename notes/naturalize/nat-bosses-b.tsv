@@ -621,3 +621,7 @@ src/bosses/vanargand/SpriteTrail_BeginImpact.c	SpriteTrail_BeginImpact	unchanged
 src/bosses/vanargand/SpriteTrail_CreateFixedEffect.c	SpriteTrail_CreateFixedEffect	unchanged	unchanged	25	single-pass saved-position loop and register locals stay: counted loops over the trail sprites come within 4 instructions (the gcse copy of the position address lands after the history pointer)
 src/bosses/vanargand/SpriteTrail_CreateMotionEffect.c	SpriteTrail_CreateMotionEffect	unchanged	unchanged	25	single-pass saved-position loop and register locals stay: counted loops over the trail sprites come within 4 instructions (the gcse copy of the position address lands after the history pointer)
 src/bosses/vanargand/VanargandHead_InitEffectPool.c	VanargandHead_InitEffectPool	contrived	natural	1	
+src/bosses/vanargand/VanargandHead_CreateEffectPool.c	VanargandHead_CreateEffectPool	natural	natural	0	
+src/bosses/vanargand/SpriteTrail_InitCollider.c	SpriteTrail_InitCollider	unchanged	unchanged	1	u32 mask = 5 stays: a literal argument is materialized at a different point
+src/bosses/vanargand/SpriteTrail_InitRenderCollider.c	SpriteTrail_InitRenderCollider	unchanged	unchanged	1	u32 mask = 5 stays: a literal argument is materialized at a different point
+src/bosses/vanargand/SpriteTrail_InitializeEntry.c	SpriteTrail_InitializeEntry	contrived	natural	1	
