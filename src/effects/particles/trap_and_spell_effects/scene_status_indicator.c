@@ -220,9 +220,9 @@ u32 BlinkingEffect_DestroyPool(struct SceneStatusIndicatorManager *manager)
 
 s32 BlinkingEffect_InitPool(struct SceneStatusIndicatorManager *manager)
 {
-    manager->resource = (void *)AnimData_FindEntry(0x1c1a);
+    manager->resource = AnimData_FindEntry(0x1C1A);
     manager->allocated = 0;
-    gSceneStatusIndicatorManager = manager;
+    gSceneStatusIndicatorManager = (u32)manager;
     return 0;
 }
 
