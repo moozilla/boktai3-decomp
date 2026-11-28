@@ -746,3 +746,4 @@ src/player/stats/sub_0815910C.c	sub_0815910C	contrived	minor	1	item bytes read b
 src/player/stats/Player_AddExperience.c	Player_AddExperience	contrived	minor	6	Both/Bonus flag helpers with parked mask locals; reward pointer and total block
 src/player/stats/Player_RefreshLifeState.c	Player_RefreshLifeState	contrived	natural	1	-
 src/player/stats/Player_ClearSlotTimer.c	Player_ClearSlotTimer	contrived	minor	2	*(counters + slot) spelling: plain indexing adds the member offset before the index
+src/player/stats/Player_IsInActionTwelveOrThirtyEight.c	Player_IsInActionTwelveOrThirtyEight	contrived	natural	1	-
