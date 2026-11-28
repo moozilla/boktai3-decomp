@@ -794,3 +794,4 @@ src/effects/projectiles/homing_projectile/HomingProjectile_SetSecondaryColliderP
 src/effects/projectiles/homing_projectile/HomingProjectile_BeginImpact.c	HomingProjectile_BeginImpact	contrived	contrived	8	pointer-based flip flags: direct array stores change the frame setup
 src/effects/projectiles/homing_projectile/HomingProjectile_ReleaseSlot.c	HomingProjectile_ReleaseSlot	contrived	minor	3	collider pointer local: the flag write goes through the collider address
 src/effects/projectiles/homing_projectile/HomingProjectile_InitializeSlot.c	HomingProjectile_InitializeSlot	contrived	natural	8	
+src/effects/projectiles/homing_projectile/HomingProjectile_CreateManager.c	HomingProjectile_CreateManager	minor	minor	2	falls off the end when allocation fails
