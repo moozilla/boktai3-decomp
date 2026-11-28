@@ -866,3 +866,6 @@ src/ui/pause/map/MapMenu_InitializePageBounds.c	MapMenu_InitializePageBounds	nat
 src/ui/pause/map/MapScreen_HideDirectionalIndicators.c	MapScreen_HideDirectionalIndicators	fudged	natural	1	-
 src/ui/pause/map/MapMenu_ClampScrollAndUpdateArrows.c	MapMenu_ClampScrollAndUpdateArrows	fudged	fudged	1	stand-in struct stays: typed indicator sprites form each flags address from the member offset instead of the flags word
 src/ui/pause/map/MapScreen_StepDirectionalIndicators.c	MapScreen_StepDirectionalIndicators	contrived	natural	1	-
+src/ui/pause/map/MapMenu_RefreshNavigationArrows.c	MapMenu_RefreshNavigationArrows	natural	natural	0	-
+src/ui/pause/map/MapScreen_ClearMapLayer.c	MapScreen_ClearMapLayer	natural	natural	0	-
+src/ui/pause/map/MapScreen_RefreshAreaDisplay.c	MapScreen_RefreshAreaDisplay	fudged	natural	1	-
