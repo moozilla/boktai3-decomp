@@ -1,11 +1,10 @@
 #include "global.h"
 #include "player/player.h"
 
-void Player_SetTransitionMode(s32 v)
+void Player_SetTransitionMode(s32 mode)
 {
-    u8 *g = (*(u8 **)gPlayers);
+    struct Player *p = gPlayers[0];
 
-    if (g != 0) {
-        g[0xAC9] = v;
-    }
+    if (p != 0)
+        p->actionVariant = mode;
 }
