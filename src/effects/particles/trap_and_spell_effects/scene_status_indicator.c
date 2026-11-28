@@ -420,19 +420,14 @@ s32 EffectPool_UpdateActive(struct BurstSparkPool *pool)
 
 u32 BurstSpark_DestroyPool(struct BurstSparkPool *pool)
 {
-    struct BurstSpark *entry = pool->entries;
-    u8 *allocated = &entry->allocated;
-    s32 i = 127;
-    u32 z;
-    do {
-        if (*allocated == 1 && entry->queued)
-            Sprite_Remove(entry);
-        entry++;
-        allocated += sizeof(*entry);
-    } while (--i >= 0);
-    z = 0;
-    gBurstSparkPool = z;
-    return z;
+    s32 i;
+
+    for (i = 0; i < 128; i++) {
+        if (pool->entries[i].allocated == 1 && pool->entries[i].queued)
+            Sprite_Remove(&pool->entries[i]);
+    }
+    gBurstSparkPool = NULL;
+    return 0;
 }
 
 s32 BurstSpark_InitPool(u8 *p)
