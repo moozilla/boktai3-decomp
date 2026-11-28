@@ -786,8 +786,7 @@ void SceneActorControl_SelectBehaviorByTargetAngle(struct ChaseActor *s)
         if (s->base.tracking.distance < s->base.tracking.range) {
             struct ContactPosition *difference = &delta;
             struct ContactPosition *from = &s->base.body.position;
-            struct ContactPosition *to = &s->base.tracking.target->position;
-            SceneActorTerrain_Subtract(difference, to, from);
+            SceneActorTerrain_Subtract(difference, &s->base.tracking.target->position, from);
             angle = RotationPhase_HeadingDistance(Math_Atan2(delta.x, difference->z),
                                                   s->base.body.direction);
             if (angle < s->base.tracking.heading) {

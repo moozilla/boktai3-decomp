@@ -858,3 +858,4 @@ src/monsters/sword/TargetMotion_AdvanceFollowSegment.c	TargetMotion_AdvanceFollo
 src/monsters/sword/Sword_InitializeFromScript.c	Sword_InitializeFromScript	minor	natural	6	-
 src/monsters/skeleton/skeleton_main.c	SceneActorReaction_ParseOptions	minor	minor	145	still present: gotos
 src/monsters/skeleton/skeleton_main.c	SceneActorScript_TriggerCallOnCount	minor	minor	50	still present: helpers or locals
+src/monsters/skeleton/skeleton_main.c	SceneActorControl_SelectBehaviorByTargetAngle	contrived	contrived	242	still present: pointer temporaries
