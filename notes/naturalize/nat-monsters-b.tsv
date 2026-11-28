@@ -370,3 +370,4 @@ src/monsters/vorn/vorn.c	Vorn_UpdateApproachRange	TBD	TBD	4	TBD
 src/monsters/vorn/vorn_main.c	Vorn_UpdateScriptedAction	TBD	TBD	4	TBD
 src/monsters/vorn/vorn_main.c	Vorn_UpdateAnimationRetries	TBD	TBD	4	TBD
 src/monsters/vorn/vorn_main.c	SceneActorControl_WaitForRouteResult	TBD	TBD	4	TBD
+src/monsters/vorn/vorn_main.c	SceneActorPhase_UpdateCooldown	TBD	TBD	4	TBD

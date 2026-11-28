@@ -529,11 +529,9 @@ void SceneActorPhase_UpdateCooldown(struct ChaseActor *p)
 {
     struct SceneActorAnimationLink *link = p->base.context;
     if (SceneActorControl_TakeFlag(&p->base.field2B1)) {
-        {
-            s32 mask = 0x100;
-            struct ChaseFlags40 *flags = (void *)&p->base.motionFlags;
-            flags->bits |= mask;
-        }
+        s32 mask = 0x100;
+        struct ChaseFlags40 *flags = (void *)&p->base.motionFlags;
+        flags->bits |= mask;
         Chase_SetCtl(p, SceneActor_UpdateTargetedAttack, 0x22);
         link->phaseDuration = 120;
         {
