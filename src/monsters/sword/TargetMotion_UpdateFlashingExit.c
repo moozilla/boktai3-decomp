@@ -12,7 +12,7 @@ void TargetMotion_UpdateFlashingExit(struct SwordComponent *component)
 {
     struct SwordTask *parent = component->parent;
     struct ContactPosition position, size;
-    if (SwordComponent_TakeEntry(component, 1)) {
+    if (SwordComponent_TakeEntry(component)) {
         component->attack.flags |= 4;
         component->body.flags |= 4;
         component->blinkElapsed = 0;

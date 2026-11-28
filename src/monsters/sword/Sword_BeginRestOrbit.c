@@ -13,7 +13,7 @@ void Ivy_BeginChildPulse(struct SwordComponent *);
 // confidence=low: positions components around their parent; the resting-state role is tentative.
 void Sword_BeginRestOrbit(struct SwordComponent *component)
 {
-    if (SwordComponent_TakeEntry(component, 1)) {
+    if (SwordComponent_TakeEntry(component)) {
         struct SwordTask *parent = component->parent;
         s32 choice;
 

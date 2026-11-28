@@ -2,7 +2,7 @@
 void Sword_BeginTargetOrbit(struct SwordComponent *);
 void Sword_UpdateThrustAttack(struct SwordComponent *component)
 {
-    if (SwordComponent_TakeEntry(component, 1))
+    if (SwordComponent_TakeEntry(component))
         component->thrustUpdate = Sword_BeginTargetOrbit;
     if (component->thrustUpdate)
         Callback_InvokeActor(component, component->thrustUpdate);

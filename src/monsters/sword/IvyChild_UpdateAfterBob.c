@@ -4,7 +4,7 @@ void Ivy_UpdateChildBobbing(struct SwordComponent *);
 void Ivy_BeginChildRandomDelay(struct SwordComponent *);
 void IvyChild_UpdateAfterBob(struct SwordComponent *component)
 {
-    if (SwordComponent_TakeEntry(component, 1))
+    if (SwordComponent_TakeEntry(component))
         component->bobUpdate = Ivy_BeginChildRandomDelay;
     Ivy_UpdateChildBobbing(component);
     if (component->bobUpdate)
