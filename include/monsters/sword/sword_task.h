@@ -38,7 +38,7 @@ struct SwordComponent {
     u16 field128;
     u8 field12A;
     u8 field12B;
-    u8 pad12C[2];
+    u8 blinkElapsed, blinkDuration;
     u8 entryReset;
     u8 pad12F[0x5];
     /* A flight segment runs from origin to destination; delta is their difference. */
