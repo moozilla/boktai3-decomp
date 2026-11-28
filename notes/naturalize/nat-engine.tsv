@@ -1195,3 +1195,4 @@ src/effects/screen/presentation/Presentation_Destroy.c	Presentation_Destroy	cont
 src/effects/screen/presentation/timed_presentation.c	TimedPresentation_Initialize	minor	natural	1	
 src/effects/screen/presentation/Presentation_UpdateLayerAnimations.c	Presentation_UpdateLayerAnimations	contrived	natural	1	
 src/effects/screen/presentation/Presentation_Update.c	Presentation_Update	minor	natural	1	
+src/effects/screen/orbit_background/OrbitBackground_IsEnabled.c	OrbitBackground_IsEnabled	contrived	natural	1	

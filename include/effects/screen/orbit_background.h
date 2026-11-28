@@ -34,4 +34,24 @@ void OrbitBackground_UpdatePosition(struct OrbitBackground *);
 s32 OrbitBackground_Tick(struct OrbitBackground *);
 void OrbitBackground_LoadResource(struct OrbitBackground *);
 s32 Div(s32, s32);
+
+static inline s32 LinkSession_Selected(void)
+{
+    if (!gLinkSession)
+        return -1;
+    return gLinkSession->selected;
+}
+static inline u8 LinkSession_SelectedStatus(void)
+{
+    s32 selected = LinkSession_Selected();
+    if (!gLinkSession || selected < 0)
+        return 0;
+    return gLinkSession->status[selected];
+}
+static inline bool32 OrbitBackground_IsSpecialMode(void)
+{
+    if (gPlayerActionPending == 1)
+        return TRUE;
+    return FALSE;
+}
 #endif
