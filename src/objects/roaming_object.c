@@ -295,12 +295,9 @@ void RoamingObjectB_ApplyImpulse(struct RoamingObject *owner)
 
 void RoamingObjectB_UpdateAnimation(struct RoamingObject *owner)
 {
-    s32 heading = (owner->body.direction + 32) & 255;
-    s32 sector = heading >> 6;
-    s32 angle = (sector + 1) & 3;
+    s32 angle = ((((owner->body.direction + 32) & 255) >> 6) + 1) & 3;
     s32 row;
     u32 mirror;
-    struct DisplaySequenceState *sequence;
     if (angle > 1) {
         row = 3 - angle;
         mirror = 1;
@@ -308,9 +305,8 @@ void RoamingObjectB_UpdateAnimation(struct RoamingObject *owner)
         row = angle;
         mirror = 0;
     }
-    sequence = &owner->sequence;
-    Anim_SetSequence(sequence, owner->sequenceResource, owner->animation, (u8)row, mirror);
-    RoamingObject_StepPlayback(owner, sequence);
+    Anim_SetSequence(&owner->sequence, owner->sequenceResource, owner->animation, (u8)row, mirror);
+    RoamingObject_StepPlayback(owner, &owner->sequence);
 }
 
 void RoamingObjectB_UpdateAnimation(struct RoamingObject *);

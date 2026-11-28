@@ -809,3 +809,11 @@ src/objects/roaming_object.c	RoamingObjectB_InitCollider	minor	natural	5	collide
 src/objects/roaming_object.c	RoamingObject_UpdateAnimation	minor	natural	2	-
 src/objects/roaming_object.c	RoamingObject_InitGraphics	minor	natural	2	-
 src/objects/roaming_object.c	RoamingObject_InitHomeBounds	minor	natural	1	-
+src/objects/roaming_object.c	RoamingObject_OnDamage	minor	minor	6	listener pointer: address computed before the or
+src/objects/roaming_object.c	RoamingObject_SetState	natural	natural	0	
+src/objects/roaming_object.c	RoamingObject_FlashPalette	natural	natural	0	
+src/objects/roaming_object.c	RoamingObject_Tick	natural	natural	0	
+src/objects/roaming_object.c	RoamingObject_Destroy	natural	natural	0	
+src/objects/roaming_object.c	RoamingObject_Initialize	natural	natural	0	
+src/objects/roaming_object.c	RoamingObject_Create	natural	natural	0	
+src/objects/roaming_object.c	RoamingObjectB_UpdateAnimation	minor	natural	2	-
