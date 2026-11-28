@@ -1,4 +1,5 @@
 #include "effects/palette/palette_effect.h"
+#include "lib/rfu/rfu_compat.h"
 
 static inline struct DisplayAnimationResource *
 AnimationPalette(struct DisplaySequenceSprite *animation)
@@ -11,7 +12,7 @@ struct PaletteEffect *PaletteEffect_Create(struct DisplaySequenceSprite *anim,
                                            s32 count, s32 start)
 {
     struct PaletteEffect *effect =
-        Task_Create(10, count * 32 + (u32) & ((struct PaletteEffect *)0)->buffer);
+        Task_Create(10, count * 32 + offsetof(struct PaletteEffect, buffer));
     if (!effect)
         return NULL;
     if (anim) {

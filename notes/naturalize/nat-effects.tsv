@@ -405,3 +405,4 @@ src/effects/palette/palette_fade.c	PaletteFade_SetScrollPosition	natural	natural
 src/effects/palette/palette_fade.c	PaletteFade_SetWaveParameter	minor	natural	1	
 src/effects/palette/palette_fade.c	PaletteFade_StartFromScript	contrived	contrived	0	left: read-red macro and offset arithmetic; plain rewrite stays 24 shape away after 90 variants
 src/effects/palette/palette_fade.c	PaletteFade_StartScrollFromScript	minor	natural	3	
+src/effects/palette/palette_effect.c	PaletteEffect_Create	contrived	minor	4	offsetof comes from lib/rfu/rfu_compat.h (the only project definition)
