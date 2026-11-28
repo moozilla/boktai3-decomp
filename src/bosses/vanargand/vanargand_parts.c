@@ -209,7 +209,6 @@ void SceneBurstActor_UpdateTimedBurst(void *unused, struct PairedSceneHalf *acto
 void Vanargand_UpdatePartRetreat(struct VanargandAttackPair *boss, struct PairedSceneHalf *p)
 {
     u8 *enter;
-    u32 state;
     struct ContactPosition delta;
     Vanargand_SetFlags(p, 0x20);
     if (p->entered) {
@@ -219,24 +218,14 @@ void Vanargand_UpdatePartRetreat(struct VanargandAttackPair *boss, struct Paired
         else
             Vanargand_RetreatVector(&delta, (s16)p->heading);
         MotionTrack_Initialize(&p->motion, &p->offset, &delta, 0, 4);
-        {
-            u32 zero = 0;
-            p->actionCounters[0] = zero;
-            p->actionCounters[1] = zero;
-            p->actionEntered = 1;
-        }
+        PairedSceneHalf_BeginActionPhase(p, 0);
     }
-    state = p->actionCounters[0];
-    switch (state) {
+    switch (p->actionCounters[0]) {
         case 0:
             Vanargand_SetFlags(p, 8);
             MotionTrack_Update(&p->motion);
-            {
-                u32 finished = p->motion.active == 2;
-                if (finished) {
-                    PairedSceneHalf_BeginActionPhase(p, 1);
-                }
-            }
+            if (Vanargand_MotionEnded(p))
+                PairedSceneHalf_BeginActionPhase(p, 1);
             break;
         case 1: {
             u8 *localEnter = &p->actionEntered;
