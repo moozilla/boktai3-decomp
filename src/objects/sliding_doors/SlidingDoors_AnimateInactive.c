@@ -1,7 +1,7 @@
 #include "objects/sliding_doors/scene_object_controller.h"
 void SlidingDoors_AnimateInactive(struct SceneObjSlot *s)
 {
-    if ((*(u32 *)&s->dir & 0xffff00) == 0x200)
+    if (s->pose == 2 && s->poseFrame == 0)
         Sound_PlaySongChecked(0xcf);
     if (++s->poseFrame > 7) {
         s->pose--;
