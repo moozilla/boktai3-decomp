@@ -260,9 +260,8 @@ static inline u8 *SceneEffect_GetRecoilTimer(struct SceneEffectActor *actor)
 
 void SceneEffect_UpdateRecoil(struct SceneEffectActor *actor)
 {
-    s32 state = actor->entered;
     u16 nextState;
-    switch (state) {
+    switch (actor->entered) {
         case 0:
             Anim_SetKeyframes(&actor->animation, actor->animationData, 4, 2, 0);
             actor->entered++;
@@ -327,54 +326,52 @@ void SceneEffect_UpdateRecoil(struct SceneEffectActor *actor)
         }
     }
 
-    {
-        switch (actor->animation.frame) {
-            case 5:
-            case 6: {
+    switch (actor->animation.frame) {
+        case 5:
+        case 6: {
+            struct ContactCollider *collider = &actor->collider;
+            u32 mask = 4;
+            collider->flags = ~mask & collider->flags;
+            if (actor->animation.flags & mask)
+                collider->offset = gUnk_0824F65C;
+            else
+                collider->offset = gUnk_0824F63C;
+            break;
+        }
+        case 7: {
+            if (actor->animation.flags & 4) {
                 struct ContactCollider *collider = &actor->collider;
-                u32 mask = 4;
-                collider->flags = ~mask & collider->flags;
-                if (actor->animation.flags & mask)
-                    collider->offset = gUnk_0824F65C;
-                else
-                    collider->offset = gUnk_0824F63C;
-                break;
-            }
-            case 7: {
-                if (actor->animation.flags & 4) {
-                    struct ContactCollider *collider = &actor->collider;
-                    collider->offset = gUnk_0824F664;
-                } else {
-                    struct ContactCollider *collider = &actor->collider;
-                    collider->offset = gUnk_0824F644;
-                }
-                break;
-            }
-            case 15: {
-                if (actor->animation.flags & 4) {
-                    struct ContactCollider *collider = &actor->collider;
-                    collider->offset = gUnk_0824F66C;
-                } else {
-                    struct ContactCollider *collider = &actor->collider;
-                    collider->offset = gUnk_0824F64C;
-                }
-                break;
-            }
-            case 16: {
-                if (actor->animation.flags & 4) {
-                    struct ContactCollider *collider = &actor->collider;
-                    collider->offset = gUnk_0824F674;
-                } else {
-                    struct ContactCollider *collider = &actor->collider;
-                    collider->offset = gUnk_0824F654;
-                }
-                break;
-            }
-            default: {
+                collider->offset = gUnk_0824F664;
+            } else {
                 struct ContactCollider *collider = &actor->collider;
-                collider->flags |= 4;
-                break;
+                collider->offset = gUnk_0824F644;
             }
+            break;
+        }
+        case 15: {
+            if (actor->animation.flags & 4) {
+                struct ContactCollider *collider = &actor->collider;
+                collider->offset = gUnk_0824F66C;
+            } else {
+                struct ContactCollider *collider = &actor->collider;
+                collider->offset = gUnk_0824F64C;
+            }
+            break;
+        }
+        case 16: {
+            if (actor->animation.flags & 4) {
+                struct ContactCollider *collider = &actor->collider;
+                collider->offset = gUnk_0824F674;
+            } else {
+                struct ContactCollider *collider = &actor->collider;
+                collider->offset = gUnk_0824F654;
+            }
+            break;
+        }
+        default: {
+            struct ContactCollider *collider = &actor->collider;
+            collider->flags |= 4;
+            break;
         }
     }
 }
