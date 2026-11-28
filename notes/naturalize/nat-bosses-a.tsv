@@ -383,3 +383,4 @@ src/bosses/hresvelgr/Hresvelgr_EmitImpactExplosions.c	Hresvelgr_EmitImpactExplos
 src/bosses/hresvelgr/Hresvelgr_RepelNearbyTetherActor.c	Hresvelgr_RepelNearbyTetherActor	minor	natural	1	
 src/bosses/hresvelgr/Hresvelgr_UpdateProjectileImpact.c	Hresvelgr_UpdateProjectileImpact	minor	natural	1	
 src/bosses/hresvelgr/Hresvelgr_UpdateFallingProjectile.c	Hresvelgr_UpdateFallingProjectile	contrived	natural	5	
+src/bosses/hresvelgr/Hresvelgr_UpdateProjectilePool.c	Hresvelgr_UpdateProjectilePool	minor	natural	2	
