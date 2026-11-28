@@ -178,18 +178,15 @@ s32 EffectPool_UpdateEntries(struct ParticleManager *pool)
 
 s32 ProjectileMote_DestroyManager(struct ParticleManager *manager)
 {
-    struct NativeParticle *particle = manager->entries;
-    s32 index = 0x1f;
-    do {
-        if (particle->control.active != 0)
+    s32 i;
+
+    for (i = 0; i < 32; i++) {
+        struct NativeParticle *particle = &manager->entries[i];
+
+        if (particle->control.active)
             Effect_Remove(&manager->sprites[particle->control.index]);
-        particle = particle + 1;
-        index--;
-    } while (index >= 0);
-    {
-        u32 z = 0;
-        gParticleManager = (void *)z;
     }
+    gParticleManager = NULL;
     return 0;
 }
 

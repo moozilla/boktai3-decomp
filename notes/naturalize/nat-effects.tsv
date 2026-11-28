@@ -590,3 +590,4 @@ src/effects/particles/projectile_motes.c	ProjectileMote_CreateBatch	minor	natura
 src/effects/particles/projectile_motes.c	ProjectileMote_CreateWithFlag	natural	natural	0	-
 src/effects/particles/projectile_motes.c	ProjectileMote_CreateWithoutFlag	natural	natural	0	-
 src/effects/particles/projectile_motes.c	EffectPool_UpdateEntries	contrived	natural	1	-
+src/effects/particles/projectile_motes.c	ProjectileMote_DestroyManager	contrived	natural	3	-
