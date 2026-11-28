@@ -121,12 +121,10 @@ static inline s32 NavMesh_NextNodeSlot(s32 *currentSlot, s32 slot)
 
 /* Returns 2 for the cached endpoints, 1 for a route, or 0 if no route exists. */
 
-u32 NavMesh_FindRoute(void *route, void *origin, void *destination)
+u32 NavMesh_FindRoute(struct NavMeshRoute *route, const struct ContactPosition *from,
+                      const struct ContactPosition *to)
 {
     s32 i;
-    struct NavMeshRoute *state = route;
-    const struct ContactPosition *from = origin;
-    const struct ContactPosition *to = destination;
     struct NavMeshResource *table;
     struct NavMeshGraph *mesh;
     struct NavMeshRegion *regions;
@@ -143,12 +141,12 @@ u32 NavMesh_FindRoute(void *route, void *origin, void *destination)
     s32 regionId;
     s32 j, k, t, u, v;
 
-    if (state->destination.x == to->x && state->destination.z == to->z &&
-        state->origin.x == from->x && state->origin.z == from->z)
+    if (route->destination.x == to->x && route->destination.z == to->z &&
+        route->origin.x == from->x && route->origin.z == from->z)
         return 2;
     table = gTerrainMap->navigation;
-    state->destination.x = to->x;
-    state->destination.z = to->z;
+    route->destination.x = to->x;
+    route->destination.z = to->z;
 
     meshId = 0xFF;
     regionId = 0xFF;
@@ -156,9 +154,7 @@ u32 NavMesh_FindRoute(void *route, void *origin, void *destination)
     regions = 0;
 
     for (i = 0; i < table->count; i++) {
-        u32 shift = i << 2;
-        u32 *offsets = table->offsets;
-        mesh = (void *)((u8 *)table + *(u32 *)((u32)offsets + shift));
+        mesh = GetMesh(table, i);
         regions = (void *)((u8 *)mesh + mesh->regionOffset);
         for (k = 0; k < mesh->count; k++) {
             if (NavMesh_IsPointInsideRegion(regions, to, k)) {
@@ -172,17 +168,17 @@ u32 NavMesh_FindRoute(void *route, void *origin, void *destination)
     }
 
     if (regionId == 0xFF) {
-        state->status = 0;
+        route->status = 0;
         return 0;
     }
-    if (state->mesh != meshId) {
-        state->status = 0;
+    if (route->mesh != meshId) {
+        route->status = 0;
         return 0;
     }
-    if (state->region == regionId) {
-        state->waypoint = state->destination = *to;
-        state->origin = *from;
-        state->status = 6;
+    if (route->region == regionId) {
+        route->waypoint = route->destination = *to;
+        route->origin = *from;
+        route->status = 6;
         return 1;
     }
     if (mesh == 0 || regions == 0)
@@ -207,13 +203,10 @@ u32 NavMesh_FindRoute(void *route, void *origin, void *destination)
         }
     }
 
-    {
-        u16 current;
-        for (t = 0; t < 6; t++)
-            originRegions[t] = 0xFF;
-        originRegion = &regions[current = state->region];
-        originRegions[0] = current;
-    }
+    for (t = 0; t < 6; t++)
+        originRegions[t] = 0xFF;
+    originRegion = &regions[route->region];
+    originRegions[0] = route->region;
     originCount = 1;
     for (i = 0; i <= 11 && originRegion->nodes[i] != 0xFF && originCount <= 5; i++) {
         struct NavMeshNode *node;
@@ -223,9 +216,9 @@ u32 NavMesh_FindRoute(void *route, void *origin, void *destination)
     for (i = 0; i < originCount; i++) {
         for (j = 0; j < destinationCount; j++) {
             if (originRegions[i] == destinationRegions[j]) {
-                state->waypoint = state->destination = *to;
-                state->origin = *from;
-                state->status = 6;
+                route->waypoint = route->destination = *to;
+                route->origin = *from;
+                route->status = 6;
                 return 1;
             }
         }
@@ -265,17 +258,17 @@ u32 NavMesh_FindRoute(void *route, void *origin, void *destination)
     }
 
     if (shortest <= 0xFFFE) {
-        state->targetNode = targetNode;
-        state->destination = *to;
-        state->origin = *from;
-        state->waypointNode = waypointNode;
-        state->waypoint.x = nodes[waypointNode].x;
-        state->waypoint.y = 0;
-        state->waypoint.z = nodes[waypointNode].z;
-        state->status = 3;
+        route->targetNode = targetNode;
+        route->destination = *to;
+        route->origin = *from;
+        route->waypointNode = waypointNode;
+        route->waypoint.x = nodes[waypointNode].x;
+        route->waypoint.y = 0;
+        route->waypoint.z = nodes[waypointNode].z;
+        route->status = 3;
         return 1;
     }
-    state->status = 0;
+    route->status = 0;
     return 0;
 }
 
