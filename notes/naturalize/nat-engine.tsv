@@ -1010,3 +1010,4 @@ src/effects/scene/scene_effect.c	ShadowActor_UpdateThreeStageAction	contrived	co
 src/effects/scene/scene_effect.c	SceneEffect_SetScreenEdgePosition	contrived	natural	1	
 src/effects/scene/scene_effect.c	SceneEffect_UpdateArrival	minor	natural	1	
 src/effects/scene/scene_effect.c	SceneEffect_UpdateRecoil	contrived	minor	1	stays: typed next-state and next-phase locals and the timer accessor (cross-jumped state change tails), flag mask local, per-arm collider pointer blocks
+src/effects/scene/scene_effect.c	SceneEffect_InitActor	contrived	minor	1	stays: collider pointer per case, facing locals, callback locals

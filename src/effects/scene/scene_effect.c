@@ -412,18 +412,14 @@ void Collider_SetAttackProperties(void *, u32, u32, u32, u32, u32);
 void SceneEffect_InitActor(struct SceneEffectActor *actor, s32 mode, s32 flip)
 {
     void *resource = ScriptProc_Start(0xCB05, 0x658);
-    u8 *animationData = actor->animationData;
-    u8 *animation;
     struct ContactCollider *specialCollider;
     struct ContactCollider *normalCollider;
-    u16 stateValue;
-    s16 state;
     void (*update)(void *);
     void (*destroy)(void *);
-    ResourceHeader_Relocate(animationData, resource);
-    animation = &actor->animation;
-    AnimSprite_InitLinked(animation, animationData, 0, 0, 2, 0, 0x3c, &gUnk_0824F6A0);
-    Anim_SetKeyframes(animation, animationData, 5, 1, 0);
+    ResourceHeader_Relocate(actor->animationData, resource);
+    AnimSprite_InitLinked(&actor->animation, actor->animationData, 0, 0, 2, 0, 0x3c,
+                          &gUnk_0824F6A0);
+    Anim_SetKeyframes(&actor->animation, actor->animationData, 5, 1, 0);
     if (flip)
         actor->animation.flags |= 4;
     else
@@ -432,34 +428,20 @@ void SceneEffect_InitActor(struct SceneEffectActor *actor, s32 mode, s32 flip)
     ScaledShadow_Disable(actor->shadow);
     switch (mode) {
         case 0:
-            actor->state = mode;
-            actor->entered = mode;
-            actor->phase = mode;
+            ChangeState(actor, mode);
             normalCollider = &actor->collider;
             Collider_Init(normalCollider, 0, 0x2105, 0, 0x10, &gUnk_0824F6A0, &gUnk_0824F6A0);
             Collider_SetAttackProperties(normalCollider, actor->owner->actorPower,
                                          actor->owner->actorElement, 0x10, mode, mode);
-            {
-                const struct ContactPosition *src = &gUnk_0824F6A8;
-                u32 hi = ((const u32 *)src)[1];
-                ((u32 *)&normalCollider->bounds)[0] = ((const u32 *)src)[0];
-                ((u32 *)&normalCollider->bounds)[1] = hi;
-            }
+            normalCollider->bounds = gUnk_0824F6A8;
             break;
         case 1:
-            state = 3;
-            stateValue = state;
-            actor->state = stateValue;
-            actor->entered = 0;
-            actor->phase = 0;
+            ChangeState(actor, 3);
             Collider_Init(&actor->collider, 0, 0x2105, 0, 0x10, &gUnk_0824F6A0, &gUnk_0824F6A0);
             break;
         case 2:
         case 3:
-            stateValue = 6;
-            actor->state = stateValue;
-            actor->entered = 0;
-            actor->phase = 0;
+            ChangeState(actor, 6);
             specialCollider = &actor->collider;
             Collider_Init(specialCollider, 0, 0x2105, 0, 0x10, &gUnk_0824F6A0, &gUnk_0824F6A0);
             Collider_SetAttackProperties(specialCollider, actor->owner->specialPower,
