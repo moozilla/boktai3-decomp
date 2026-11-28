@@ -51,16 +51,12 @@ s32 ProjectedDisplay_InitializeEntries(struct ProjectedDisplay *display)
     struct AnimSprite *entry = display->entries;
     s32 index = 0;
     struct AnimSpriteResource *resource = &display->resource;
-    do {
-        if (AnimSprite_InitLinked(entry, resource, 0, 16, 2, 0, 60, &display->screen) >= 0) {
-            Anim_SetKeyframes(entry, resource, gUnk_08605960[index].frame, 1, 4);
-            ProjectedDisplay_PositionEntry(display, index);
-            index++;
-            entry++;
-        } else {
+    for (; index < 5; index++, entry++) {
+        if (AnimSprite_InitLinked(entry, resource, 0, 16, 2, 0, 60, &display->screen) < 0)
             return -1;
-        }
-    } while (index <= 4);
+        Anim_SetKeyframes(entry, resource, gUnk_08605960[index].frame, 1, 4);
+        ProjectedDisplay_PositionEntry(display, index);
+    }
     return 0;
 }
 
