@@ -595,3 +595,4 @@ src/bosses/vanargand/VanargandHead_OnTargetContact.c	VanargandHead_OnTargetConta
 src/bosses/vanargand/sub_081F0678.c	sub_081F0678	natural	natural	0	
 src/bosses/vanargand/VanargandHead_InitContactCollider.c	VanargandHead_InitContactCollider	contrived	natural	2	
 src/bosses/vanargand/VanargandHead_RegisterRenderCallback.c	VanargandHead_RegisterRenderCallback	contrived	natural	1	
+src/bosses/vanargand/VanargandHead_DispatchPendingCommands.c	VanargandHead_DispatchPendingCommands	contrived	partial	5	the if/do-while around the receiver loop and the palette macro stay (a for loop reorders the loop test)
