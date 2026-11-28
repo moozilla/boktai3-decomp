@@ -604,3 +604,6 @@ src/bosses/vanargand/VanargandHead_UpdatePresentation.c	VanargandHead_UpdatePres
 src/bosses/vanargand/VanargandHead_Update.c	VanargandHead_Update	contrived	partial	5	second actor pointer, callback getter, player-flag inline, two-entry scroll buffer and local mask flag write stay
 src/bosses/vanargand/VanargandHead_OnDestroy.c	VanargandHead_OnDestroy	contrived	natural	1	
 src/bosses/vanargand/VanargandHead_InitFromScript.c	VanargandHead_InitFromScript	contrived	partial	20	constant locals, the response setter, mode pointers and the flags pointer derived from them stay: each removal changes register allocation
+src/bosses/vanargand/VanargandHead_Create.c	VanargandHead_Create	natural	natural	0	
+src/bosses/vanargand/VanargandHead_ReturnZero.c	VanargandHead_ReturnZero	natural	natural	0	
+src/bosses/vanargand/VanargandHead_SetTimerFromScript.c	VanargandHead_SetTimerFromScript	contrived	natural	1	
