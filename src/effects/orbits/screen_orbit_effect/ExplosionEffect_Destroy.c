@@ -1,9 +1,9 @@
 #include "global.h"
+#include "engine/engine.h"
+#include "effects/orbits/explosion_effect.h"
 
-void Sprite_Remove(u8 *);
-
-u32 ExplosionEffect_Destroy(u8 *p)
+u32 ExplosionEffect_Destroy(struct ExplosionEffect *effect)
 {
-    Sprite_Remove(p + 0x18);
+    Sprite_Remove(&effect->sprite);
     return 0;
 }
