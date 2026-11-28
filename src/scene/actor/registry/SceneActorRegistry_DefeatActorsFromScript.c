@@ -4,6 +4,8 @@
 #include "scene/actor/scene_actor_registry.h"
 #include "engine/runtime.h"
 #include "npc/manager/scene_actor_animation.h"
+#include "scene/actor/scene_actor_drawable_flags.h"
+#include "engine/word_flags.h"
 struct SceneActorRegistryManager *SceneActorRegistry_GetManager(void);
 void SceneActorControl_OnIdle(u8 *);
 void SceneActorTerrain_DisableCollision(struct ChaseActor *);
@@ -42,19 +44,7 @@ void SceneActorRegistry_DefeatActorsFromScript(void)
                     actor->base.body.position.x = zero;
                     actor->base.body.position.y = 30000;
                     actor->base.body.position.z = zero;
-                    {
-                        u32 mask = 1;
-                        if (!actor->base.drawableKind) {
-                            struct SceneActorRegistrySequenceDrawable *drawable =
-                                actor->base.drawable;
-                            drawable->flags |= mask;
-                        } else {
-                            struct AnimSprite *drawable =
-                                &((struct SceneActorAnimationTileDrawable *)actor->base.drawable)
-                                     ->tile;
-                            drawable->flags |= mask;
-                        }
-                    }
+                    ActorStatus_SetDrawableFlags(actor, 1);
 
                     {
                         u32 code = 16;
@@ -89,25 +79,9 @@ void SceneActorRegistry_DefeatActorsFromScript(void)
                     (!category || category == actor->base.category)) {
                     actor->base.health = zero;
                     actor->base.attachmentTimer = zero;
-                    {
-                        u32 mask = 0x1000;
-                        u32 value;
-                        value = *flags;
-                        value |= mask;
-                        *flags = value;
-                    }
-                    {
-                        u32 specialCopy = special;
-                        if (specialCopy) {
-                            u32 *field;
-                            u32 value;
-                            specialCopy = 0x400000;
-                            field = &actor->base.statusFlags;
-                            value = *field;
-                            value |= specialCopy;
-                            *field = value;
-                        }
-                    }
+                    WordFlags_Set(0x1000, flags);
+                    if (special)
+                        WordFlags_Set(0x400000, &actor->base.statusFlags);
                 }
             }
             node = node->next;
