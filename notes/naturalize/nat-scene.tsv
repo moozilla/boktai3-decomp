@@ -795,3 +795,4 @@ src/scene/collision/body/Terrain_LoadFromScript.c	Terrain_LoadFromScript	natural
 src/scene/collision/body/Terrain_SetRenderModeFromScript.c	Terrain_SetRenderModeFromScript	minor	natural	1	
 src/scene/collision/stimulus/SceneStimulus_TestSquareOverlap.c	SceneStimulus_TestSquareOverlap	minor	natural	1	
 src/scene/collision/stimulus/sub_0822B5FC.c	sub_0822B5FC	contrived	minor	2	goto success and failure exits keep the return block order
+src/scene/collision/stimulus/sub_0822B640.c	sub_0822B640	minor	natural	1	
