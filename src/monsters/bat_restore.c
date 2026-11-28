@@ -112,12 +112,10 @@ void Bat_ResumeSavedTarget(struct ChaseActor *actor, s32 frame)
         actor->base.restart = 0;
     }
     if (frame > 60) {
-        u16 blocked;
         if (!actor->base.restart)
             return;
         actor->base.stepDone = 1;
-        blocked = SceneActorChase_QueryMotionFlags(actor, 0x80);
-        if (blocked) {
+        if (SceneActorChase_QueryMotionFlags(actor, 0x80)) {
             void *target;
             SceneActor_SetPositionXZ(&actor->base.body,
                                      ((struct ChaseRouteProbe *)group->route)->destination.x,
