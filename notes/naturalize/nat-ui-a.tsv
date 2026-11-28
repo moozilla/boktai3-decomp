@@ -838,3 +838,6 @@ src/ui/pause/menu_sequences/Hud_GetGridSelection.c	Hud_GetGridSelection	fudged	n
 src/ui/pause/menu_sequences/SceneInput_ReadRepeatingDirections.c	SceneInput_ReadRepeatingDirections	natural	natural	0	-
 src/ui/pause/menu_sequences/Hud_MoveGridUp.c	Hud_MoveGridUp	fudged	natural	2	-
 src/ui/pause/menu_sequences/Hud_MoveGridDown.c	Hud_MoveGridDown	fudged	natural	2	-
+src/ui/pause/menu_sequences/Hud_MoveGridLeft.c	Hud_MoveGridLeft	natural	natural	0	-
+src/ui/pause/menu_sequences/Hud_MoveGridRight.c	Hud_MoveGridRight	natural	natural	0	-
+src/ui/pause/menu_sequences/SceneInput_NavigateGridKeys.c	SceneInput_NavigateGridKeys	minor	natural	1	-
