@@ -874,3 +874,4 @@ src/link/wireless/battle/ScenePool_SetLateralControlSchedule.c	ScenePool_SetLate
 src/link/wireless/battle/ScenePool_ScheduleSpeedControl.c	ScenePool_ScheduleSpeedControl	minor	minor	0	within-range helper kept (existing)
 src/link/wireless/battle/ScenePool_ApplyScheduledSpeedControl.c	ScenePool_ApplyScheduledSpeedControl	contrived	natural	1	-
 src/link/wireless/battle/ScenePool_UpdateLateralControlPulse.c	ScenePool_UpdateLateralControlPulse	contrived	natural	1	-
+src/link/wireless/battle/ScenePool_UpdateSpeedPulse.c	ScenePool_UpdateSpeedPulse	minor	minor	0	within-range helper and high local kept
