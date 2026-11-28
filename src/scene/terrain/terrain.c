@@ -98,16 +98,12 @@ void Terrain_SetGrid(void *v)
 void CellObject_Init(struct SurfaceTrack *obj, u16 *point)
 {
     u32 cell;
-    u8 *def;
+    struct TerrainCell *def;
     s32 x, z;
-    u8 lo;
-    u8 hi;
-    u16 value;
     struct EngineMap *map = gTerrainMap;
 
     if (map->cells) {
         u8 *cells = map->cells;
-        u32 off;
         x = (s16)point[0] >> 8;
         z = (s16)point[2] >> 8;
         if (x < 0 || z < 0 || x >= gTerrainWidth || z >= gTerrainHeight)
@@ -116,17 +112,13 @@ void CellObject_Init(struct SurfaceTrack *obj, u16 *point)
             cell = map->rows[z] + x;
         obj->cell = cell;
         obj->previousCell = cell;
-        off = obj->cell;
-        def = (u8 *)&((struct TerrainGrid *)cells)->cells[off];
-        lo = *def & 15;
-        obj->height = lo;
-        hi = *def >> 4;
-        obj->shape = hi;
-        value = ((struct TerrainCell *)def)->flags;
-        obj->flags = value;
-        obj->previousHeight = lo;
-        obj->previousShape = hi;
-        obj->previousFlags = value;
+        def = &((struct TerrainGrid *)cells)->cells[obj->cell];
+        obj->height = def->shapeAndHeight & 15;
+        obj->shape = def->shapeAndHeight >> 4;
+        obj->flags = def->flags;
+        obj->previousHeight = obj->height;
+        obj->previousShape = obj->shape;
+        obj->previousFlags = obj->flags;
     }
 }
 
