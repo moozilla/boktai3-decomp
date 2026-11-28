@@ -155,9 +155,7 @@ u32 NavMesh_FindRoute(void *route, void *origin, void *destination)
     regions = 0;
 
     for (i = 0; i < table->count; i++) {
-        u32 shift = i << 2;
-        u32 *offsets = table->offsets;
-        mesh = (void *)((u8 *)table + *(u32 *)((u32)offsets + shift));
+        mesh = GetMesh(table, i);
         regions = (void *)((u8 *)mesh + mesh->regionOffset);
         for (k = 0; k < mesh->count; k++) {
             if (NavMesh_IsPointInsideRegion(regions, to, k)) {
