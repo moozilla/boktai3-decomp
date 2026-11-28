@@ -210,3 +210,4 @@ src/monsters/screamer/Screamer_Create.c	Screamer_Create	natural	natural	0
 src/monsters/screamer/Screamer_InitFromScript.c	Screamer_InitFromScript	contrived	minor	20	animation resource temp and offset position pointer (direct forms allocate differently)
 src/monsters/statue/Statue_ReadScriptValueList.c	Statue_ReadScriptValueList	contrived	natural	1	
 src/monsters/statue/Statue_ApplyHitReaction.c	Statue_ApplyHitReaction	contrived	minor	2	spark loop frame struct and pointer temps: loop invariant allocation
+src/monsters/statue/Statue_InitCollider.c	Statue_InitCollider	contrived	natural	1	(u16) casts on s16 reaction flags passed as u32
