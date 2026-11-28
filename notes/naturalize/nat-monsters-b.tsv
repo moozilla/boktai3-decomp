@@ -855,3 +855,4 @@ src/monsters/sword/Sword_AccelerateReturnTurn.c	Sword_AccelerateReturnTurn	minor
 src/monsters/sword/Sword_UpdateHorizontalWaveReturn.c	Sword_UpdateHorizontalWaveReturn	minor	minor	1	shared action setter keeps its helper form: plain stores allocate differently
 src/monsters/sword/Sword_UpdateDepthWaveReturn.c	Sword_UpdateDepthWaveReturn	minor	minor	1	shared action setter keeps its helper form: plain stores allocate differently
 src/monsters/sword/TargetMotion_AdvanceFollowSegment.c	TargetMotion_AdvanceFollowSegment	minor	minor	1	shared action setter keeps its helper form: plain stores allocate differently
+src/monsters/sword/Sword_InitializeFromScript.c	Sword_InitializeFromScript	minor	natural	6	-
