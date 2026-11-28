@@ -691,3 +691,4 @@ src/player/movement/Player_UpdateCameraOffset.c	Player_UpdateCameraOffset	natura
 src/player/movement/Player_BeginDirectionalCameraOffset.c	Player_BeginDirectionalCameraOffset	minor	natural	1	-
 src/player/movement/Player_RestoreCameraFollow.c	Player_RestoreCameraFollow	contrived	natural	1	-
 src/player/movement/Player_IsActionAllowed.c	Player_IsActionAllowed	contrived	natural	4	-
+src/player/movement/Player_UpdateCameraInput.c	Player_UpdateCameraInput	minor	natural	1	-
