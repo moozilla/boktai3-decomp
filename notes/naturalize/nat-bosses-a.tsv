@@ -438,3 +438,5 @@ src/effects/weather/Weather_Create.c	Weather_Create	contrived	natural	1
 src/effects/weather/Weather_ConfigureCooldown.c	Weather_ConfigureCooldown	contrived	minor	1	random draw open coded as *(index + table); unused result kept
 src/effects/weather/Weather_Start.c	Weather_Start	contrived	minor	1	falls off the end of an int function, as the ROM does
 src/effects/weather/Weather_Stop.c	Weather_Stop	contrived	minor	1	falls off the end of an int function, as the ROM does
+src/effects/weather/Weather_GetType.c	Weather_GetType	natural	natural	0	
+src/effects/weather/Weather_GetTypeFromScript.c	Weather_GetTypeFromScript	natural	natural	0	
