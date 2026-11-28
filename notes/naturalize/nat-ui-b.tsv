@@ -810,3 +810,4 @@ src/ui/world_map.c	WorldMap_UpdateScriptDelay	natural	natural	0	-
 src/ui/world_map.c	WorldMap_OnUpdate	natural	natural	0	-
 src/ui/world_map.c	WorldMap_StartTimedEffectFromScript	natural	natural	0	-
 src/ui/world_map.c	WorldMap_Create	natural	natural	0	-
+src/scene/terrain/terrain_overlay.c	TerrainOverlay_Update	contrived	minor	16	SceneBody_TestFlags accessor, rowOffset and baseCell helpers and the slot pointer over the key list stay: the plain forms change load order and register allocation

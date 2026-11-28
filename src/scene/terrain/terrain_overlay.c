@@ -65,7 +65,7 @@ u32 TerrainOverlay_QueueRemoveActor(u32 *p)
     return TerrainOverlay_QueueCommand(1, *p);
 }
 
-u8 *TerrainModifiers_FindCellOverride(s32, s32);
+struct TerrainCellOverride *TerrainModifiers_FindCellOverride(s32, s32);
 
 s32 Sprite_LinkToList(struct DisplaySequenceSprite *, u32);
 
@@ -99,11 +99,8 @@ s32 TerrainOverlay_Update(struct TerrainOverlay *p)
     if (!p->initialized) {
         p->initialized = 1;
         for (i = 0; i < p->drawableCount; i++) {
-            struct DisplaySequenceSprite *base = p->drawables;
-            struct DisplaySequenceSprite *d =
-                (struct DisplaySequenceSprite *)(sizeof(*base) * i + (u32)base);
-            if (!d->unknown4[0])
-                Sprite_LinkToList(d, 0);
+            if (!p->drawables[i].unknown4[0])
+                Sprite_LinkToList(&p->drawables[i], 0);
         }
     }
     for (i = 0; (u32)i < p->count; i++) {
@@ -122,6 +119,7 @@ s32 TerrainOverlay_Update(struct TerrainOverlay *p)
     entry = p->entries;
     for (j = 0; j < p->actorCount; j++, entry++) {
         const struct SceneActorBody *actor = entry->actor;
+        const struct DisplaySequenceSprite *sprite;
         s32 quadrant, yFixed, y, x, z;
         if (!entry->used)
             continue;
@@ -136,11 +134,9 @@ s32 TerrainOverlay_Update(struct TerrainOverlay *p)
 #endif
         if (actor->keyframeDisplay && (actor->keyframeDisplay->flags & 1))
             continue;
-        {
-            const struct DisplaySequenceSprite *sprite = actor->sprite;
-            if (sprite && (sprite->flags & 1))
-                continue;
-        }
+        sprite = actor->sprite;
+        if (sprite && (sprite->flags & 1))
+            continue;
         if (SceneBody_TestFlags(actor, 1))
             continue;
         yFixed = actor->position.y & 0xFF00;
@@ -188,12 +184,12 @@ s32 TerrainOverlay_Update(struct TerrainOverlay *p)
         }
         for (i = 0; i < 3; i++) {
             struct TerrainCell *cell;
-            u8 *dynamic;
+            struct TerrainCellOverride *override;
             s32 index = rowOffset(zs[i]) + xs[i];
             indices[i] = index;
-            dynamic = TerrainModifiers_FindCellOverride(index, 1);
-            if (dynamic)
-                cell = &((struct TerrainCellOverride *)dynamic)->cell;
+            override = TerrainModifiers_FindCellOverride(index, 1);
+            if (override)
+                cell = &override->cell;
             else
                 cell = &((struct TerrainGrid *)gTerrainMap->cells)->cells[index];
             if (!cell || (cell->flags & 16)) {
