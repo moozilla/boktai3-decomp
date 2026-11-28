@@ -730,3 +730,4 @@ src/player/state/Player_TryStartStun.c	Player_TryStartStun	minor	natural	4	-
 src/player/state/sub_0815A104.c	sub_0815A104	minor	natural	1	-
 src/player/state/Player_StartForcedStun.c	Player_StartForcedStun	minor	natural	1	-
 src/player/state/Player_AdvanceTetherPhase.c	Player_AdvanceTetherPhase	minor	natural	1	-
+src/player/state/Player_SpawnMovementModifierEffects.c	Player_SpawnMovementModifierEffects	contrived	minor	7	table, cursor pointer and u16 index locals: they order the random table and cursor loads around one cursor store
