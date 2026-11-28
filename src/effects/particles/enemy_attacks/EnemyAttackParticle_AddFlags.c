@@ -1,5 +1,6 @@
-#include "global.h"
-void EnemyAttackParticle_AddFlags(u32 *p, u32 v)
+#include "effects/particles/enemy_particle.h"
+
+void EnemyAttackParticle_AddFlags(struct EnemyParticleParams *params, u32 flags)
 {
-    p[3] |= v;
+    params->flags |= flags;
 }
