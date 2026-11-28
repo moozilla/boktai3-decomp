@@ -558,3 +558,5 @@ src/objects/moving_platforms/MovingPlatform_UpdatePlayerFollowFlags.c	MovingPlat
 src/objects/moving_platforms/MovingPlatform_UpdateTetherFollowFlags.c	MovingPlatform_UpdateTetherFollowFlags	minor	natural	2	
 src/objects/moving_platforms/MovingPlatform_UpdatePlayerAttachment.c	MovingPlatform_UpdatePlayerAttachment	minor	minor	1	IN_BOUNDS macro for the repeated box test
 src/objects/moving_platforms/MovingPlatform_UpdateTetherAttachment.c	MovingPlatform_UpdateTetherAttachment	contrived	natural	1	
+src/objects/moving_platforms/MovingPlatform_ResolveAttachmentPosition.c	MovingPlatform_ResolveAttachmentPosition	natural	natural	0	
+src/objects/moving_platforms/MovingPlatform_UpdateFollowers.c	MovingPlatform_UpdateFollowers	contrived	natural	1	
