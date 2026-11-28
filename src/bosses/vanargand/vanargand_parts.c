@@ -1208,9 +1208,7 @@ void Vanargand_UpdatePartRadialTravel(struct VanargandAttackPair *boss, struct P
     }
     MotionTrack_Update(&p->motion);
     if (Vanargand_MotionEnded(p)) {
-        u8 *finished;
-        finished = &p->finished;
-        *finished = 1;
+        p->finished = 1;
     } else {
         Vanargand_SetFlags(p, 12);
     }
