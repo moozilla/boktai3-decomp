@@ -141,12 +141,12 @@ void PileDriver_AdvanceTetherAcquisition(struct PileDriver *panel)
     }
 }
 
-void PileDriver_WaitSettledSubjects(struct PileDriver *input)
+void PileDriver_WaitSettledSubjects(struct PileDriver *panel)
 {
-    if (PileDriver_AreSubjectsSettled(input) != 0) {
+    if (PileDriver_AreSubjectsSettled(panel) != 0) {
         PlayerCue_ReleaseControl(PILE_DRIVER_PLAYER);
-        PileDriver_SetEffectState(input, 3);
-        PileDriver_CallPendingScript(input, 0);
+        PileDriver_SetEffectState(panel, 3);
+        PileDriver_CallPendingScript(panel, 0);
     }
 }
 
