@@ -233,12 +233,9 @@ void ResourceRegistry_UnregisterResource(u32);
 u32 SceneArc_DestroyManager(struct SceneArcManager *manager)
 {
     struct SceneArcSlot *slot = manager->slots;
-    s32 index = 0;
-    do {
+    s32 index;
+    for (index = 0; index < 8; index++, slot++)
         SceneArc_DestroySlot(manager, slot, index);
-        index++;
-        slot++;
-    } while (index <= 7);
     ResourceRegistry_UnregisterResource(0xfe2c);
     return 0;
 }
