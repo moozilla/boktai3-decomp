@@ -574,3 +574,9 @@ src/scene/actor/route_sprite_actor/RouteSpritePool_Create.c	RouteSpritePool_Crea
 src/scene/actor/route_sprite_actor/RouteSpritePool_ResetSingleton.c	RouteSpritePool_ResetSingleton	natural	natural	0	-
 src/scene/actor/route_sprite_actor/RouteSpritePool_IsFull.c	RouteSpritePool_IsFull	natural	natural	0	-
 src/scene/actor/steering_actor/sub_0806CCC8.c	sub_0806CCC8	contrived	natural	5	-
+src/scene/actor/steering_actor/sub_0806C3A0.c	sub_0806C3A0	minor	minor	0	private truncate and add helpers stay; whole function otherwise reads plainly
+src/scene/actor/steering_actor/SceneSteeringActor_RequestDeparture.c	SceneSteeringActor_RequestDeparture	natural	natural	0	-
+src/scene/actor/steering_actor/SceneSteeringActor_InitializeCollider.c	SceneSteeringActor_InitializeCollider	natural	natural	0	-
+src/scene/actor/steering_actor/SceneSteeringActor_RefreshCollider.c	SceneSteeringActor_RefreshCollider	natural	natural	0	-
+src/scene/actor/steering_actor/SceneSteeringActor_Allocate.c	SceneSteeringActor_Allocate	natural	natural	0	-
+src/scene/actor/steering_actor/SceneSteeringActor_TurnTowardTarget.c	SceneSteeringActor_TurnTowardTarget	contrived	natural	1	-
