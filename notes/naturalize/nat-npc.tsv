@@ -906,3 +906,4 @@ src/ui/pause/display/scene_hud_animation.c	SceneHud_UpdateActionGridInput	contri
 src/ui/pause/display/scene_hud_animation.c	SceneHud_UpdateActionChoice	contrived	minor	4	block computing the prompt flag: a comparison argument compiles differently
 src/ui/pause/display/scene_hud_animation.c	SceneHud_LoadActionMotion	contrived	natural	2	
 src/ui/pause/display/scene_hud_animation.c	SceneHud_UpdateActionTransferSelection	contrived	minor	8	cursor value temp before the swap check; block computing the prompt flag
+src/ui/pause/display/PauseInventory_ReturnToEquipmentSelection.c	PauseInventory_ReturnToEquipmentSelection	contrived	minor	3	pointer local for the action animation flag store; block computing the prompt flag

@@ -1,4 +1,5 @@
 #include "global.h"
+#include "ui/pause/scene_hud_display.h"
 void PauseMenu_RefreshFruitAndUnlockIcons(u8 *);
 void Hud_RestoreSecondaryGridSelection(void *);
 void SceneHud_ConfigureActionGrid(void *, u32, u32);
@@ -15,22 +16,18 @@ void MenuDisplay_SetPaletteOverrides(u8 *, u32, u32, u32, u32);
 u32 InventoryPanel_UpdateSelectedUnlock(u8 *, u32, u32, u32, u32);
 void InventoryPanel_SetEntryRow(u8 *, u32, u32, u32, u32, u32);
 void SceneHud_RefreshEquippedActionIcons(u8 *);
-void PauseInventory_ReturnToEquipmentSelection(u8 *s)
+void PauseInventory_ReturnToEquipmentSelection(struct SceneHudState *s)
 {
-    u8 *p, *q;
     u32 result;
     PauseMenu_RefreshFruitAndUnlockIcons(s);
-    p = s + 0x4384;
-    Hud_RestoreSecondaryGridSelection(p);
-    SceneHud_ConfigureActionGrid(p, 0x61, 0);
+    Hud_RestoreSecondaryGridSelection(s->actionInput);
+    SceneHud_ConfigureActionGrid(s->actionInput, 0x61, 0);
     PauseMenu_ClearSpriteFlags(s, 4, 1);
     PauseMenu_AddSpriteFlags(s, 6, 1);
     PauseMenu_AddSpriteFlags(s, 5, 1);
-    q = s + 0x15C0;
-    p = s + 0x4387;
-    SceneHud_SetActionCursorPosition(q, *p);
+    SceneHud_SetActionCursorPosition(&s->categoryWidgets[4].position, s->actionCursor);
     {
-        u8 v = *p;
+        u8 v = s->actionCursor;
         u32 r = 1;
         if (v <= 7)
             r = 0;
@@ -41,11 +38,8 @@ void PauseInventory_ReturnToEquipmentSelection(u8 *s)
     PauseMenu_SetPromptIconPositions(s, 0, 0);
     Hud_SetInteractionCallback(s, SceneHud_UpdateSecondaryActionSelection, 0);
     {
-        struct Flags {
-            u32 pad[2], flags;
-        };
-        struct Flags *f = (struct Flags *)(s + 0x2A40);
-        f->flags |= 1;
+        struct SceneHudControlAnimation *animation = &s->actionAnimation;
+        animation->flags |= 1;
     }
     MessageWindow_Clear();
     ScrollingDialogue_RequestHide();
