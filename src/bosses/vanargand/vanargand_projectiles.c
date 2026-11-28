@@ -539,9 +539,8 @@ initialize_trail: {
     if (i <= 5)
         goto initialize_trail;
     {
-        void *animation = &projectile->graphics;
         s16 paletteType = projectile->type;
-        AnimData_SelectPaletteBank(animation, paletteType + 0x1db);
+        AnimData_SelectPaletteBank(&projectile->graphics, paletteType + 0x1db);
     }
     Collider_SetPosition(attack, pos, 0);
     Collider_SetPosition(body, pos, 0);
