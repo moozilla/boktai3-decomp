@@ -926,3 +926,4 @@ src/scene/terrain/path/path.c	Route_GetCurrentPointXZ	natural	natural	0	-
 src/scene/terrain/path/path.c	Route_GetCurrentPointFacing	natural	natural	0	-
 src/scene/terrain/path/path.c	SceneActorRoute_IsOutsidePointBounds	contrived	contrived	2	unchanged: coordinate word union and one-element array keep the stack layout
 src/scene/terrain/path/path.c	Path_SelectPoint	minor	minor	1	distance copy before squaring stays
+src/scene/terrain/nav_mesh.c	Nav_IsPositionInMesh	contrived	natural	12	

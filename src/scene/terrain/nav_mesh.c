@@ -2,6 +2,8 @@
 #include "engine/engine.h"
 #include "scene/terrain/nav_mesh.h"
 #include "engine/engine_globals.h"
+#include "scene/motion/scene_actor_terrain.h"
+#include "scene/terrain/terrain_sampling.h"
 #include "scene/terrain/nav_steering.h"
 
 void *ScriptProc_Start(u16, u16);
@@ -44,8 +46,6 @@ u16 PairTable_Lookup(u16 *table, u16 stride, s32 a, s32 b)
     return table[a * stride + b - ((a + 2) * (a + 1) >> 1)];
 }
 
-u8 *TerrainModifiers_FindCellOverride(s32, s32);
-
 static inline struct NavMeshGraph *GetMesh(struct NavMeshResource *res, u32 idx)
 {
     u32 byteOffset = idx << 2;
@@ -57,25 +57,9 @@ static inline struct NavMeshGraph *GetMesh(struct NavMeshResource *res, u32 idx)
 u32 Nav_IsPositionInMesh(struct NavMeshQuery *q, void *unused, struct ContactPosition *pos)
 {
     struct NavMeshResource *resource = gTerrainMap->navigation;
-    s32 x = (s16)pos->x >> 8;
-    s32 z = (s16)pos->z >> 8;
-    s32 cell;
-    u8 *props;
-    u32 flags;
+    u8 *props = SceneActorTerrain_GetCell(Terrain_GetCellIndex(pos));
+    u32 flags = ((struct TerrainCell *)props)->flags;
     s32 meshIndex;
-    if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
-        cell = 0;
-    else
-        cell = gTerrainMap->rows[z] + x;
-    props = TerrainModifiers_FindCellOverride(cell, 1);
-    if (props)
-        props += 4;
-    else {
-        struct EngineMap *map = gTerrainMap;
-        u32 offset = cell * 4 + 12;
-        props = map->cells + offset;
-    }
-    flags = *(u16 *)(props + 2);
     if (flags & 2)
         return 0;
     for (meshIndex = 0; meshIndex < resource->count; meshIndex++) {
