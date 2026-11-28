@@ -610,3 +610,6 @@ src/bosses/vanargand/VanargandHead_SetTimerFromScript.c	VanargandHead_SetTimerFr
 src/bosses/vanargand/Vector3_AddComponents.c	Vector3_AddComponents	contrived	natural	1	
 src/bosses/vanargand/Vector3_CopyComponents.c	Vector3_CopyComponents	natural	natural	0	
 src/bosses/vanargand/MotionEffectPool_FindFreeEntry.c	MotionEffectPool_FindFreeEntry	contrived	natural	1	
+src/bosses/vanargand/MotionEffectPool_OnRenderComplete.c	MotionEffectPool_OnRenderComplete	natural	natural	0	
+src/bosses/vanargand/VanargandHead_OnEffectMotionComplete.c	VanargandHead_OnEffectMotionComplete	unchanged	unchanged	5	u8 one stays: literal stores load the constant twice
+src/bosses/vanargand/SpriteGroup_RemoveSlot.c	SpriteGroup_RemoveSlot	contrived	partial	4	shared mask local stays so the constant loads before the flags
