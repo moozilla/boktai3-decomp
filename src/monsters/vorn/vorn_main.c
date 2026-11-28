@@ -2119,7 +2119,7 @@ void Vorn_UpdateRecoveryCooldown(struct ChaseActor *p)
 
 void Vorn_ResetRecoveryMode(u8 *p)
 {
-    p[0x6c0] = 0;
+    ((struct Vorn *)p)->foreignPosition = 0;
 }
 
 void SceneStimulus_AddTagged(s16 a, s16 b, s16 c, s16 d, u8 e, u16 f);
