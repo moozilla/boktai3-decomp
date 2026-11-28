@@ -2500,7 +2500,6 @@ void Nidhoggr_CreateUpperSweepBurst(void *);
 void Nidhoggr_UpdateSecondPartPhase(struct Nidhoggr *t)
 {
     s32 allDead, i;
-    s16 *hp;
     switch (t->state) {
         case 0:
             Nidhoggr_SetBackgroundMode(t, 0);
@@ -2569,9 +2568,8 @@ void Nidhoggr_UpdateSecondPartPhase(struct Nidhoggr *t)
     }
     t->timer2++;
     allDead = 1;
-    hp = t->hp;
-    for (i = 8; i >= 0; hp++, i--) {
-        if (*hp > 0)
+    for (i = 0; i < 9; i++) {
+        if (t->hp[i] > 0)
             allDead = 0;
     }
     if (allDead)
