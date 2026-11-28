@@ -310,13 +310,10 @@ void Palette_BlendVariants(struct PaletteController *p)
 
 void Palette_SetVariantsFromSource(struct PaletteController *p)
 {
-    u16 **q = p->colorSets[PALETTE_SET_SOURCE];
-    s32 i = 3;
-    do {
-        q[4 * PALETTE_SET_VARIANT] = *q; // copy source slot to the matching variant slot
-        q++;
-        i--;
-    } while (i >= 0);
+    s32 i;
+
+    for (i = 0; i < 4; i++)
+        p->colorSets[PALETTE_SET_VARIANT][i] = p->colorSets[PALETTE_SET_SOURCE][i];
 }
 
 void Palette_SetVariantsFromPalettes(struct PaletteController *p)
