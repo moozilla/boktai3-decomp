@@ -57,18 +57,12 @@ static inline s32 Scale12(s32 value)
 
 void RadialBurstEffect_StartBurst(struct RadialBurst *owner, struct RadialPosition *origin)
 {
-    s32 verticalVelocity = 0;
-    u16 initialTimer = 0;
     u32 angle = (u8)NextRandom();
-    struct RadialParticleState *state = &owner->particles[0].state;
-    struct RadialParticle *particle = owner->particles;
     s32 i;
 
     for (i = 0; i < 12; i++) {
-        s32 sineIndex;
-        s32 sineValue;
-        s32 zSpeed;
-        void *drawable = &owner->particles[i];
+        struct RadialParticle *particle = &owner->particles[i];
+        struct RadialParticleState *state = &particle->state;
         state->active = 1;
         {
             union {
@@ -76,17 +70,13 @@ void RadialBurstEffect_StartBurst(struct RadialBurst *owner, struct RadialPositi
                 const s16 *sine;
             } bank;
             s32 xSpeed;
-            s32 cosineIndex;
             s32 cosine;
             const s16 *sine;
-            u32 *seed;
             u16 index;
             const u16 *random;
             bank.random = (const u16 *)RANDOM_TABLE_ADDR;
             random = bank.random;
-            seed = &gRandomIndex;
-            index = *seed + 1;
-            index &= 1023;
+            index = (gRandomIndex + 1) & 1023;
             {
                 u32 jitterMask;
                 u16 raw;
@@ -96,7 +86,7 @@ void RadialBurstEffect_StartBurst(struct RadialBurst *owner, struct RadialPositi
                 raw = jitterMask;
                 state->angle = raw + angle - 9;
                 index = (index + 1) & 1023;
-                *seed = index;
+                gRandomIndex = index;
                 raw = random[index];
                 raw &= 15;
                 state->speed = raw + 25;
@@ -104,26 +94,20 @@ void RadialBurstEffect_StartBurst(struct RadialBurst *owner, struct RadialPositi
             xSpeed = state->speed;
             sine = gUnk_086149C4;
             bank.sine = sine;
-            cosineIndex = (state->angle + 64) & 255;
-            cosine = bank.sine[cosineIndex];
+            cosine = bank.sine[(state->angle + 64) & 255];
             state->vx = Scale12(xSpeed * cosine);
         }
-        state->vy = verticalVelocity;
-        zSpeed = state->speed;
-        sineIndex = state->angle;
-        sineValue = gUnk_086149C4[sineIndex];
-        state->vz = Scale12(zSpeed * sineValue);
+        state->vy = 0;
+        state->vz = Scale12(state->speed * gUnk_086149C4[state->angle]);
         state->update = RadialBurstEffect_UpdateParticle;
-        state->timer = initialTimer;
+        state->timer = 0;
         particle->flags &= ~1;
-        SpriteDrawable_SelectTileFrame(drawable, owner->graphics, state->tile);
+        SpriteDrawable_SelectTileFrame(particle, owner->graphics, state->tile);
         state->x = origin->x + state->vx;
         state->y = origin->y;
         state->z = origin->z + state->vz;
         particle->visible = 1;
         angle = (angle + 24) & 255;
-        state = (struct RadialParticleState *)((u8 *)state + sizeof(*particle));
-        particle++;
     }
     owner->active = 1;
 }
