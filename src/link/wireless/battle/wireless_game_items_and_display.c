@@ -631,21 +631,9 @@ void WirelessGameItems_UpdateScatteredItem(struct WirelessGameItems *owner,
         struct ContactPosition *start;
         struct ContactPosition *end;
         const u16 *entry;
-        int choice;
         s8 angle;
         p->entered = 0;
-        sprite->value = p->count;
-        p->sprite.flags &= ~1;
-        {
-            struct WirelessGameDrawing *d = drawing;
-            struct AnimSpriteResource *res = &owner->resource;
-            if (index > 7)
-                choice = (index & 3) + 4;
-            else
-                choice = index & 3;
-            Anim_LoadKeyframe(d, res, gUnk_0824DE7C[choice], 0);
-        }
-        p->drawing.flags &= ~1;
+        Item_LoadFrame(owner, p, index);
         start = &p->start;
         {
             const u16 *table = gUnk_0824DE8C;
@@ -684,11 +672,8 @@ void WirelessGameItems_UpdateScatteredItem(struct WirelessGameItems *owner,
         pos->z += drift->z;
     }
     *(struct WirelessGamePair *)&sprite->x = *(struct WirelessGamePair *)&drawing->position.words.x;
-    if (p->timer > 43) {
-        p->state = 0;
-        p->entered = 1;
-        p->timer = 0;
-    }
+    if (p->timer > 43)
+        WirelessGameItem_EnterState(p, WIRELESS_GAME_ITEM_HIDDEN);
     p->timer++;
 }
 
