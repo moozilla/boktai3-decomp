@@ -910,3 +910,7 @@ src/ui/pause/display/PauseInventory_ReturnToEquipmentSelection.c	PauseInventory_
 src/ui/pause/display/PauseInventory_EnterEquipmentSelection.c	PauseInventory_EnterEquipmentSelection	contrived	natural	2	
 src/ui/pause/display/PauseMenu_LayoutCategoryWidgets.c	PauseMenu_LayoutCategoryWidgets	minor	natural	3	
 src/ui/pause/display/SceneHud_RefreshEquippedActionIcons.c	SceneHud_RefreshEquippedActionIcons	minor	natural	1	
+src/ui/pause/display/SceneHud_ConfigureActionGrid.c	SceneHud_ConfigureActionGrid	minor	minor	0	
+src/ui/pause/display/SceneHud_SetActionCursorPosition.c	SceneHud_SetActionCursorPosition	natural	natural	0	
+src/ui/pause/display/PauseMenu_RefreshFruitAndUnlockIcons.c	PauseMenu_RefreshFruitAndUnlockIcons	minor	minor	0	
+src/ui/pause/display/SceneHud_ShowSelectionDescription.c	SceneHud_ShowSelectionDescription	contrived	natural	1	
