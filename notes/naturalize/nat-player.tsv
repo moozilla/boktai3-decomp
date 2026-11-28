@@ -831,3 +831,6 @@ src/link/wireless/exit.c	WirelessExit_Update	natural	natural	0	-
 src/link/wireless/exit.c	WirelessExit_OnDestroy	natural	natural	0	-
 src/link/wireless/exit.c	WirelessExit_Init	natural	natural	0	-
 src/link/wireless/exit.c	WirelessExit_Create	natural	natural	0	-
+src/link/wireless/battle/ScenePool_FindFreeActorSlot.c	ScenePool_FindFreeActorSlot	natural	natural	0	-
+src/link/wireless/battle/ScenePool_FindFreeActorSlot.c	ScenePool_UpdateActorDrawablePosition	natural	natural	0	-
+src/link/wireless/battle/ScenePool_InitActorAppearance.c	ScenePool_InitActorAppearance	contrived	natural	1	-

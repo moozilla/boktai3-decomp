@@ -73,7 +73,9 @@ struct ScenePoolActor {
     u8 unknown4d[3];
     u8 sourceIds[4];
     u8 modifierCount;
-    u8 unknown55[3];
+    u8 unknown55;
+    s8 unknown56;
+    u8 unknown57;
     u16 timerA, timerB;
     s32 currentAmount, amountLimit, halfAmount;
     u32 unknown68;
@@ -96,7 +98,10 @@ struct ScenePoolActor {
     u8 emissionProfile[0xc]; /* observed descriptor prefix; full extent is unknown */
     u8 unknown2c0[0x48];
     u16 unknown308;
-    u8 unknown30a[0x30];
+    u8 unknown30a[0x0e];
+    u8 unknown318[0x0c];
+    u8 unknown324;
+    u8 unknown325[0x15];
     u16 drainQuarter;
     s32 biasClampMode;
     u8 unknown340[0x1dc];
