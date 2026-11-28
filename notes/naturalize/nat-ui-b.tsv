@@ -845,3 +845,9 @@ src/scene/terrain/edge_marker/TerrainEdgeMarker_Add.c	TerrainEdgeMarker_Add	cont
 src/scene/terrain/edge_marker/TerrainEdgeMarker_AddRegionFromScript.c	TerrainEdgeMarker_AddRegionFromScript	contrived	natural	4	-
 src/scene/terrain/edge_marker/TerrainEdgeMarker_UpdateVisibility.c	TerrainEdgeMarker_UpdateVisibility	contrived	minor	5	stores the zero visible flag into blinkFrame in the else branch (a literal reorders the branches)
 src/scene/terrain/edge_marker/TerrainEdgeMarker_DestroyManager.c	TerrainEdgeMarker_DestroyManager	contrived	natural	1	-
+src/scene/terrain/edge_marker/TerrainEdgeMarker_SetModeFromScript.c	TerrainEdgeMarker_SetModeFromScript	natural	natural	0	-
+src/scene/terrain/edge_marker/TerrainEdgeMarker_AddFromScript.c	TerrainEdgeMarker_AddFromScript	natural	natural	0	-
+src/scene/terrain/edge_marker/TerrainEdgeMarker_FindTerrainDirection.c	TerrainEdgeMarker_FindTerrainDirection	minor	minor	6	IsOccupied helper, switch casts and the nested kind test stay: plain forms change the branch layout
+src/scene/terrain/edge_marker/TerrainEdgeMarker_InitManager.c	TerrainEdgeMarker_InitManager	natural	natural	0	-
+src/scene/terrain/edge_marker/TerrainEdgeMarker_CreateManager.c	TerrainEdgeMarker_CreateManager	natural	natural	0	-
+src/scene/terrain/grid/SceneGrid_TryRandomNearbyPosition.c	SceneGrid_TryRandomNearbyPosition	contrived	minor	2	random table pointer local and hand-advanced index stay (ParticleRandom_ReadSample differs)
