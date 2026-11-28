@@ -1704,9 +1704,9 @@ void Nidhoggr_StartSecondPartAction(struct Nidhoggr *p)
     Nidhoggr_SetPartExtraFlags(&p->partExtra[1], 1);
 }
 
-void Nidhoggr_ResetPart22Animation(u32 a)
+void Nidhoggr_ResetPart22Animation(struct Nidhoggr *p)
 {
-    Nidhoggr_ChangeCompletedPartState(a, 0x16, 0);
+    Nidhoggr_ChangeCompletedPartState(p, 0x16, 0);
 }
 
 void Nidhoggr_ResetPart23Animation(u32 a)
@@ -1859,13 +1859,13 @@ void Nidhoggr_UpdateDamageFlashAndPartAnimations(struct Nidhoggr *t)
     } else {
         switch (t->flags[3]) {
             case 0:
-                Nidhoggr_ResetPart22Animation((u32)t);
+                Nidhoggr_ResetPart22Animation(t);
                 break;
             case 1:
             case 2:
             case 3:
                 if (t->flags[5]) {
-                    Nidhoggr_ResetPart22Animation((u32)t);
+                    Nidhoggr_ResetPart22Animation(t);
                     t->flags[5]--;
                 } else {
                     Nidhoggr_SelectRandomPart22Animation(t);
@@ -1874,7 +1874,7 @@ void Nidhoggr_UpdateDamageFlashAndPartAnimations(struct Nidhoggr *t)
                 }
                 break;
             case 4:
-                Nidhoggr_ResetPart22Animation((u32)t);
+                Nidhoggr_ResetPart22Animation(t);
                 break;
         }
     }
