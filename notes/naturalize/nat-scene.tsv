@@ -516,3 +516,4 @@ src/scene/actor/registry/SceneActorRegistry_SetMovementMode.c	SceneActorRegistry
 src/scene/actor/registry/SceneActorRegistry_CountLiving.c	SceneActorRegistry_CountLiving	contrived	natural	11	-
 src/scene/actor/registry/SceneActorRegistry_CountLivingByCategory.c	SceneActorRegistry_CountLivingByCategory	contrived	natural	1	-
 src/scene/actor/registry/SceneActorRegistry_FindLiving.c	SceneActorRegistry_FindLiving	contrived	natural	1	-
+src/scene/actor/registry/SceneActorRegistry_CountLivingByCategoryAndField.c	SceneActorRegistry_CountLivingByCategoryAndField	contrived	contrived	7	offset arithmetic and mask local stay: plain field reads hoist the mask and reload the offset
