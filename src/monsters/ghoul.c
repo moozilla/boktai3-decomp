@@ -334,8 +334,7 @@ void SceneActorControl_RestartOrAdvance(struct ChaseActor *actor)
 {
     struct Ghoul *control = actor->base.context;
     if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
-        void *target = actor->base.onEntry;
-        SceneActorChase_SetControl(actor, target, 2);
+        SceneActorChase_SetControl(actor, actor->base.onEntry, 2);
     }
     if (!control->discCooldown) {
         if ((u8)Callback_InvokeActor(actor, actor->base.contactQuery.opaque)) {
