@@ -1,8 +1,7 @@
 #include "global.h"
 #include "scene/areas/area_effect_link.h"
-
 void sub_08109324(void)
 {
-    if (((u8 *)gLinkSession) != 0)
-        ((u8 *)gLinkSession)[0x25] = 1;
+    if (gLinkSession)
+        gLinkSession->unknown25[0] = 1;
 }

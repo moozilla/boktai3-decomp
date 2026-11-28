@@ -1,9 +1,8 @@
 #include "global.h"
-u32 WirelessController_ClearOperationEntryFlag(u8 *p)
+#include "link/wireless/wireless_controller.h"
+
+u32 WirelessController_ClearOperationEntryFlag(WirelessController *p)
 {
-    u32 v = (u32)p;
-    u8 *q = (u8 *)v + 0x32;
-    v = *q;
-    if (v)
-        *q = 0;
+    if (p->operationEntered)
+        p->operationEntered = 0;
 }

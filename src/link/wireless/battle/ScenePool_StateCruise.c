@@ -28,7 +28,6 @@ static inline s32 RandomByte(const u16 *table)
 s32 ScenePool_StateCruise(void *manager, struct ScenePoolActor *actor, struct ScenePoolEntry *entry)
 {
     u32 *history = entry->history;
-    s32 metric;
     if (entry->stateEntered) {
         entry->stateEntered = 0;
         history[0] = 0;
@@ -42,18 +41,16 @@ s32 ScenePool_StateCruise(void *manager, struct ScenePoolActor *actor, struct Sc
         }
     }
     if (Within(entry->direction, 0x28000)) {
-        metric = entry->direction;
-        if (metric > 0x1e000)
+        if (entry->direction > 0x1e000)
             actor->controlFlags |= 0x10;
-        else if (metric < -0x1e000)
+        else if (entry->direction < -0x1e000)
             actor->controlFlags |= 0x20;
         history[0]++;
         history[1]--;
     } else {
-        metric = entry->direction;
-        if (metric > 0x78000)
+        if (entry->direction > 0x78000)
             actor->controlFlags |= 0x300;
-        else if (metric < -0x14000)
+        else if (entry->direction < -0x14000)
             actor->controlFlags |= 0x20;
         else
             actor->controlFlags |= 0x110;

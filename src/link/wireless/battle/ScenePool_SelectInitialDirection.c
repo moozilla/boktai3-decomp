@@ -21,20 +21,14 @@ s32 ScenePool_SelectInitialDirection(void *owner, struct ScenePoolEntry *entry)
         entry->state = 1;
         entry->stateFrame = 0;
         entry->stateEntered = 1;
-        {
-            u32 *arg = history;
-            ClearHistory(0x100, arg);
-        }
+        ClearHistory(sizeof(entry->history), history);
     }
     } else {
     backward:
         entry->state = 2;
         entry->stateFrame = 0;
         entry->stateEntered = 1;
-        {
-            u32 *arg = history;
-            ClearHistory(0x100, arg);
-        }
+        ClearHistory(sizeof(entry->history), history);
     }
     return 1;
 wait:

@@ -1,12 +1,11 @@
 #include "global.h"
-u32 WirelessController_ConsumeAdvanceRequest(u8 *p)
+#include "link/wireless/wireless_controller.h"
+
+u32 WirelessController_ConsumeAdvanceRequest(WirelessController *p)
 {
-    u32 r;
-    if (p[0x1c] == 0) {
-        r = 0;
-    } else {
-        p[0x1c] = 0;
-        r = 1;
+    if (p->operationStage) {
+        p->operationStage = 0;
+        return TRUE;
     }
-    return r;
+    return FALSE;
 }

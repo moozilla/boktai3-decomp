@@ -1,14 +1,14 @@
 #include "global.h"
 s32 CoffinBike_GetHorizontalBounds(s32, u32 *, u32 *);
-void ScenePool_ReadActorBounds(s32 i, u32 *a, u32 *b, u32 *regions)
+void ScenePool_ReadActorBounds(s32 i, u32 *left, u32 *right, u32 *regions)
 {
-    if (CoffinBike_GetHorizontalBounds(i, a, b) < 0) {
-        *a = 0;
-        *b = 0;
+    if (CoffinBike_GetHorizontalBounds(i, left, right) < 0) {
+        *left = 0;
+        *right = 0;
         regions[0] = 0;
         regions[1] = 0;
     } else {
-        regions[0] = ((u8 *)a)[3];
-        regions[1] = ((u8 *)b)[3];
+        regions[0] = *left >> 24;
+        regions[1] = *right >> 24;
     }
 }

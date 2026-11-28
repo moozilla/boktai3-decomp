@@ -26,35 +26,20 @@ s32 ScenePool_StateLateralWeave(void *manager, struct ScenePoolActor *actor,
         switch (entry->kind) {
             case 0:
             case 1:
-                entry->state = 0;
-                entry->stateFrame = 0;
-                entry->stateEntered = 1;
-                Memory_Clear(entry->history, 0x100);
+                ScenePool_EnterStateAndClearHistory(entry, 0);
                 break;
             case 2:
                 if (entry->direction > 0) {
-                    entry->state = 1;
-                    entry->stateFrame = 0;
-                    entry->stateEntered = 1;
-                    Memory_Clear(entry->history, 0x100);
+                    ScenePool_EnterStateAndClearHistory(entry, 1);
                 } else {
-                    entry->state = 2;
-                    entry->stateFrame = 0;
-                    entry->stateEntered = 1;
-                    Memory_Clear(entry->history, 0x100);
+                    ScenePool_EnterStateAndClearHistory(entry, 2);
                 }
                 break;
             case 3:
                 if (entry->direction > 0) {
-                    entry->state = 1;
-                    entry->stateFrame = 0;
-                    entry->stateEntered = 1;
-                    Memory_Clear(entry->history, 0x100);
+                    ScenePool_EnterStateAndClearHistory(entry, 1);
                 } else {
-                    entry->state = 2;
-                    entry->stateFrame = 0;
-                    entry->stateEntered = 1;
-                    Memory_Clear(entry->history, 0x100);
+                    ScenePool_EnterStateAndClearHistory(entry, 2);
                 }
                 break;
         }

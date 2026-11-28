@@ -18,75 +18,35 @@ void WirelessPeerMenu_InitBackground(struct WirelessPeerMenu *menu, int layer)
 int WirelessPeerPanel_Init(struct WirelessPeerMenu *owner, struct WirelessPeerPanel *panel,
                            int kind)
 {
-    struct WirelessPeerPanel *panelState = panel;
-    int type = kind;
-    void *resource;
-    void *glyph;
-    const struct WirelessPeerStyle *style;
-    struct ContactSwarmSprite *sprite;
-    struct ContactSwarmSprite *initialSprite;
+    void *resource = ScriptProc_Start(0x922E, 0x4BBF);
+    u8 *graphics = panel->graphics;
+    const struct WirelessPeerStyle *table = gUnk_0824DE64;
+    const struct WirelessPeerStyle *style = &table[kind];
     struct DisplaySequenceState animation;
+    int i;
 
-    resource = ScriptProc_Start(0x922E, 0x4BBF);
-    glyph = panelState->graphics;
-    {
-        const struct WirelessPeerStyle *table = gUnk_0824DE64;
-        {
-            int index = type;
-            {
-                u32 offset = index << 1;
-                offset += type;
-                offset <<= 2;
-                style = (const struct WirelessPeerStyle *)(offset + (u32)table);
-            }
-        }
-    }
-    AnimData_Load(glyph, style->resource);
-    AnimData_SelectPaletteBank(glyph, style->paletteBank + 503);
-    initialSprite = &panelState->sprite;
-    Sprite_Init(initialSprite, glyph, style->priority | 48);
+    AnimData_Load(graphics, style->resource);
+    AnimData_SelectPaletteBank(graphics, style->paletteBank + 503);
+    Sprite_Init(&panel->sprite, graphics, style->priority | 48);
     Anim_RestartSequence(&animation, resource, style->animation, 0, 0);
-    sprite = initialSprite;
-    PlayerCue_StepSequenceEnded(sprite, &animation);
-    {
-        struct WirelessPeerPanel *write;
-        const struct WirelessPeerStyle *table;
-        int kind;
-        u32 offset;
-        const struct WirelessPeerStyle *entry;
-        write = panelState;
-        write->sprite.priority = 1;
-        table = gUnk_0824DE64;
-        kind = type;
-        offset = kind << 1;
-        offset += type;
-        offset <<= 2;
-        entry = (const struct WirelessPeerStyle *)(offset + (u32)table);
-        write->sprite.position.x = entry->x;
-        write->sprite.position.y = entry->y;
-    }
-    {
-        int i;
-        for (i = 0; i < 5; i++)
-            AnimSprite_InitLinked(&panelState->digits[i], &owner->digitResource, 0, 17, 1, 0, 60, NULL);
-    }
-    panelState->active = 0;
-    panelState->name[0] = 0;
-    panelState->confirmationName[0] = 0;
+    PlayerCue_StepSequenceEnded(&panel->sprite, &animation);
+    panel->sprite.priority = 1;
+    panel->sprite.position.x = gUnk_0824DE64[kind].x;
+    panel->sprite.position.y = gUnk_0824DE64[kind].y;
+    for (i = 0; i < 5; i++)
+        AnimSprite_InitLinked(&panel->digits[i], &owner->digitResource, 0, 17, 1, 0, 60, NULL);
+    panel->active = 0;
+    panel->name[0] = 0;
+    panel->confirmationName[0] = 0;
     return 0;
 }
 
 void WirelessPeerPanel_Destroy(void *owner, struct WirelessPeerPanel *panel)
 {
-    struct AnimSprite *drawing;
     int i;
     Sprite_Remove(&panel->sprite);
-    drawing = &panel->digits[0];
-    i = 4;
-    do {
-        Anim_Remove(drawing);
-        drawing++;
-    } while (--i >= 0);
+    for (i = 0; i < 5; i++)
+        Anim_Remove(&panel->digits[i]);
 }
 
 u32 WirelessPeerPanel_SetAvailable(void *owner, struct WirelessPeerPanel *panel)
@@ -99,38 +59,25 @@ u32 WirelessPeerPanel_SetUnavailable(void *owner, struct WirelessPeerPanel *pane
     panel->sprite.flags |= 1;
 }
 
-int WirelessPeerPanel_SetNameFromPacket(void *ownerArg, struct WirelessPeerPanel *panel,
-                                        int peerArg, int playerArg, const u8 *packetArg)
+int WirelessPeerPanel_SetNameFromPacket(void *ownerArg, struct WirelessPeerPanel *panel, int peer,
+                                        int player, const u8 *packet)
 {
     struct WirelessPeerMenu *owner = ownerArg;
-    struct WirelessPeerPanel *panelState = panel;
-    int peer = peerArg;
-    int player = playerArg;
-    const struct WirelessPeerRoster *roster = (const void *)packetArg;
-    void *name;
-    u8 *destination;
-
-    name = WirelessExchange_GetPeerEntry(peer);
-    panelState->flags = 0;
+    const struct WirelessPeerRoster *roster = (const void *)packet;
+    void *name = WirelessExchange_GetPeerEntry(peer);
+    panel->flags = 0;
     CpuFill32(0, owner->scratch, sizeof(u32));
     Memory_Copy(owner->scratch, roster->names[player], 16);
-    destination = panelState->name;
-    WirelessText_DecodeString(owner->scratch, destination, 8);
-    Memory_Copy(name, destination, 16);
-    {
-        int window = owner->windows[peer];
-        peer += 3;
-        TextWindow_Refresh(window, peer);
-    }
+    WirelessText_DecodeString(owner->scratch, panel->name, 8);
+    Memory_Copy(name, panel->name, 16);
+    TextWindow_Refresh(owner->windows[peer], peer + 3);
 }
 
 static inline void WirelessPeerPanel_FillName(struct WirelessPeerPanel *panel, u8 value)
 {
-    int i = sizeof(panel->name) - 1;
-    u8 *panelBytes = (u8 *)panel;
-    do {
-        panelBytes[offsetof(struct WirelessPeerPanel, name) + i] = value;
-    } while (--i >= 0);
+    int i;
+    for (i = 0; i < (int)sizeof(panel->name); i++)
+        panel->name[i] = value;
 }
 
 int WirelessPeerPanel_ClearName(struct WirelessPeerMenu *owner, struct WirelessPeerPanel *panel,
@@ -149,17 +96,12 @@ int WirelessPeerPanel_ClearName(struct WirelessPeerMenu *owner, struct WirelessP
 int WirelessPeerMenu_GetFirstConnectedPlayer(const u8 *handshake)
 {
     int slots = Wireless_GetConnectedSlotMask();
-    int i = 0;
-    int result;
-    do {
-        if ((slots >> i) & 1) {
-            result = i + 1;
-            goto done;
-        }
-    } while (++i <= 3);
-    result = 0;
-done:
-    return result;
+    int i;
+    for (i = 0; i < 4; i++) {
+        if ((slots >> i) & 1)
+            return i + 1;
+    }
+    return 0;
 }
 
 void WirelessPeerPanel_Update(struct WirelessPeerMenu *menu, struct WirelessPeerPanel *panel,
@@ -170,12 +112,10 @@ void WirelessPeerPanel_Update(struct WirelessPeerMenu *menu, struct WirelessPeer
     if (!index) {
         int value = Wireless_GetLocalSessionId();
         Anim_DrawDecimalDigits(panel->digits, &menu->digitResource, value, 5, 0, 24, 70, 8, 0);
-        goto available;
     }
-    if (Wireless_GetConnectedSlotMask()) {
-    available:
+    if (!index || Wireless_GetConnectedSlotMask())
         WirelessPeerPanel_SetAvailable(menu, panel);
-    } else
+    else
         WirelessPeerPanel_SetUnavailable(menu, panel);
     if (status) {
         peer = WirelessPeerMenu_GetFirstConnectedPlayer(status);
@@ -247,7 +187,7 @@ void WirelessPeerMenu_UpdateDismissibleNotice(struct WirelessPeerMenu *menu)
 }
 
 static inline struct AnimSprite *WirelessPeerPanel_GetDigit(struct WirelessPeerPanel *panel,
-                                                                  int index)
+                                                            int index)
 {
     u8 *row = (u8 *)panel + index * sizeof(panel->digits[0]);
     return (void *)(row + offsetof(struct WirelessPeerPanel, digits));
@@ -390,35 +330,32 @@ void WirelessPeerMenu_UpdateExit(struct WirelessPeerMenu *menu)
 
 void WirelessPeerMenu_UpdateConnectionState(struct WirelessPeerMenu *menu)
 {
-    s32 r = Wireless_GetOperation();
-    u32 v;
+    s32 operation = Wireless_GetOperation();
     if (menu->state != 7) {
-        if (r != menu->operation) {
-            switch (r) {
+        if (operation != menu->operation) {
+            switch (operation) {
                 case 27:
                     WirelessPeerMenu_SetState(menu, 1);
                     break;
                 case 7:
-                    v = 2;
-                    goto s1;
+                    WirelessPeerMenu_SetState(menu, 2);
+                    break;
                 case 9:
-                    v = 3;
-                    goto s1;
+                    WirelessPeerMenu_SetState(menu, 3);
+                    break;
                 case 11:
-                    v = 4;
-                    goto s1;
+                    WirelessPeerMenu_SetState(menu, 4);
+                    break;
                 case 28:
-                    v = 5;
-                    goto s1;
+                    WirelessPeerMenu_SetState(menu, 5);
+                    break;
                 case 29:
-                    v = 6;
-                s1:
-                    WirelessPeerMenu_SetState(menu, v);
+                    WirelessPeerMenu_SetState(menu, 6);
                     break;
                 default:
                     break;
             }
         }
-        menu->operation = r;
+        menu->operation = operation;
     }
 }

@@ -1,19 +1,20 @@
 #include "global.h"
-#include "engine/engine.h"
+#include "link/wireless/scene_pool.h"
 #include "engine/ram.h"
 
 s32 Mod(s32, s32);
 
-void ScenePool_SetLateralControlSchedule(u8 *p, s32 a, s32 lo, s32 hi)
+void ScenePool_SetLateralControlSchedule(struct ScenePoolEntry *entry, s32 setting, s32 low,
+                                         s32 high)
 {
-    s32 n;
-    s32 v;
-    *(s32 *)(p + 0x174) = a;
-    n = hi - lo;
-    v = lo;
-    if (n != 0) {
+    s32 range;
+    s32 delay;
+    entry->settingB = setting;
+    range = high - low;
+    delay = low;
+    if (range != 0) {
         gRandomIndex = (gRandomIndex + 1) & 0x3ff;
-        v += Mod(*(const u16 *)((gRandomIndex << 1) + (u32)gRandomTable), n);
+        delay += Mod(*(const u16 *)((gRandomIndex << 1) + (u32)gRandomTable), range);
     }
-    *(s32 *)(p + 0x178) = v;
+    entry->delayB = delay;
 }

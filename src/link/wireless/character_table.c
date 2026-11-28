@@ -13,24 +13,13 @@ u16 WirelessText_GetCharacterCode(u8 i)
 u8 WirelessText_FindCharacterIndex(u32 character)
 {
     u16 code = character;
-    u16 *base = WirelessText_GetCharacterTable();
-    u16 *table;
-    int i = 0;
-    int result;
-    table = base;
-    do {
-        if (*table == code) {
-            {
-                u32 narrowed = i << 24;
-                result = narrowed >> 24;
-            }
-            goto done;
-        }
-        table++;
-    } while (++i <= 255);
-    result = 0;
-done:
-    return result;
+    u16 *table = WirelessText_GetCharacterTable();
+    int i;
+    for (i = 0; i < 256; i++) {
+        if (table[i] == code)
+            return i;
+    }
+    return 0;
 }
 
 void WirelessText_DecodeString(const u8 *source, u8 *destination, int count)
@@ -52,35 +41,19 @@ void WirelessText_DecodeString(const u8 *source, u8 *destination, int count)
 
 void WirelessText_EncodeString(const u8 *source, u8 *destination, int count)
 {
-    const u8 **alias;
-    int i = 0;
-    while (i < count) {
-        u32 first = *source;
+    int i;
+    for (i = 0; i < count && *source; i++) {
         u32 code;
-        if (!first) {
-            break;
-        }
-        first <<= 24;
-        alias = &source;
-        if (((s32)first) >= 0) {
-            code = *(source++);
+        if ((s8)*source >= 0) {
+            code = *source++;
         } else {
-            {
-                int high;
-                code = source[0];
-                high = (*alias)[1] << 8;
-                code |= high;
-            }
+            code = source[0] | (source[1] << 8);
             source += 2;
         }
         destination[i] = WirelessText_FindCharacterIndex(code);
-        i++;
     }
-
-    while (i < count) {
+    while (i < count)
         destination[i++] = 0;
-    }
-
     destination[count] = 0;
 }
 
@@ -117,8 +90,7 @@ void WirelessText_InitCharacterTableFromScript(void)
         }
         entry = (u16 *)((progress.characterCount * sizeof(*table)) + (u32)table);
         do {
-            int sign = first << 24;
-            if (sign >= 0) {
+            if ((s8)first >= 0) {
                 *entry = *text;
                 text++;
             } else {

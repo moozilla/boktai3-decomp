@@ -1,36 +1,26 @@
-#include "global.h"
+#include "link/wireless/scene_pool.h"
 #include "engine/ram.h"
 
-u32 Script_GetKeywordValue(u32, u32);
-u8 *Heap_Alloc(u32);
-void Memory_Clear(u8 *, u32);
-void sub_0803CEE8(u8 *, u8 *);
-void HashTable_Init(u8 *, u32, void *);
-void ScenePool_GetRegistryBucketIndex();
+void sub_0803CEE8(struct ScenePoolManager *, struct ScenePoolActor *);
+u32 ScenePool_GetRegistryBucketIndex(struct HashTable *, u32);
 
-s32 ScenePool_InitializeManager(u8 *p)
+s32 ScenePool_InitializeManager(struct ScenePoolManager *manager)
 {
-    u32 n;
-    u8 *m;
-    u8 *e;
+    u32 capacity;
+    struct ScenePoolEntry *entries;
     s32 i;
-    gScenePool = (u32)p;
-    *(u32 *)(p + 0x2344) = Script_GetKeywordValue(0x61, 1);
-    *(u32 *)(p + 0x1c) = 0;
-    n = Script_GetKeywordValue(0x6d, 0x60);
-    *(u32 *)(p + 0x18) = n;
-    m = Heap_Alloc(n * 0x17c);
-    *(u8 **)(p + 0x20) = m;
-    if (m == 0)
+    gScenePool = (u32)manager;
+    manager->configuration = Script_GetKeywordValue('a', 1);
+    manager->activeCount = 0;
+    capacity = Script_GetKeywordValue('m', 0x60);
+    manager->capacity = capacity;
+    entries = Heap_Alloc(capacity * sizeof(struct ScenePoolEntry));
+    manager->entries = entries;
+    if (!entries)
         return -1;
-    Memory_Clear(m, *(u32 *)(p + 0x18) * 0x17c);
-    e = p + 0x44;
-    i = 3;
-    do {
-        sub_0803CEE8(p, e);
-        e += 0x8b0;
-        i--;
-    } while (i >= 0);
-    HashTable_Init(p + 0x2354, 0x10, ScenePool_GetRegistryBucketIndex);
+    Memory_Clear(entries, manager->capacity * sizeof(struct ScenePoolEntry));
+    for (i = 0; i < 4; i++)
+        sub_0803CEE8(manager, &manager->actors[i]);
+    HashTable_Init(&manager->registry, 16, ScenePool_GetRegistryBucketIndex);
     return 0;
 }

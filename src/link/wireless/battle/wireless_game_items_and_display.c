@@ -2,6 +2,7 @@
 #include "link/wireless/wireless_game_items_and_display.h"
 #include "engine/video/render.h"
 #include "effects/bat_flock.h"
+#include "effects/bursts/fragment_burst.h"
 
 void WirelessGame_AddItem(void *p, int index)
 {
@@ -9,10 +10,9 @@ void WirelessGame_AddItem(void *p, int index)
     if (q) {
         u8 *counts = q->local.counts;
         if (counts[index] <= 4) {
-            int total = 0, i = 0;
-            do {
+            int total = 0, i;
+            for (i = 0; i < 4; i++)
                 total += counts[i];
-            } while (++i <= 3);
             if (total <= 9) {
                 WirelessGameItems_QueueLocalItem(p, index, 1);
                 counts[index]++;
@@ -50,10 +50,9 @@ int WirelessGame_TryAddCyclingItem(void *owner)
     }
     counts = p->local.counts;
     if (counts[index] <= 4) {
-        int total = 0, i = 0;
-        do {
+        int total = 0, i;
+        for (i = 0; i < 4; i++)
             total += counts[i];
-        } while (++i <= 3);
         if (total <= 9) {
             WirelessGameItems_QueueLocalItem(owner, index, 1);
             counts[index]++;
@@ -82,14 +81,12 @@ void WirelessGame_NotifyOpponentDefeated(void)
 
 /* WirelessGame_ConsumePendingEvent: Returns and clears the pending event flag at offset 0x30 */
 
-
 u32 WirelessGame_ConsumePendingEvent(void)
 {
     struct WirelessGameExchange *p = WirelessExchange_Get();
-    u8 *flag;
-    if (p == NULL || *(flag = &p->pendingEvent) == 0)
+    if (p == NULL || !p->pendingEvent)
         return 0;
-    *flag = 0;
+    p->pendingEvent = 0;
     return 1;
 }
 
@@ -157,7 +154,6 @@ u32 WirelessGame_GetRoundCount(void)
 
 /* WirelessGame_SuppressPlayerReset: Sets global flag 0x1000 which suppresses a player reset call; interpretation tentative */
 
-
 void WirelessGame_SuppressPlayerReset(void)
 {
     gEngineFlags |= 0x1000;
@@ -166,19 +162,11 @@ void WirelessGame_SuppressPlayerReset(void)
 void WirelessGame_AddWeightedScore(int index, int amount)
 {
     struct WirelessGameExchange *p = WirelessExchange_Get();
-    if (p) {
-        int *total = &p->total;
-        int weight = p->weights[index];
-        {
-            int value = weight;
-            value *= amount;
-            *total += value;
-        }
-    }
+    if (p)
+        p->total += p->weights[index] * amount;
 }
 
 /* WirelessGame_IsRoundActive: Tests whether the controller is in gameplay state 7 */
-
 
 u32 WirelessGame_IsRoundActive(void)
 {
@@ -236,30 +224,21 @@ void WirelessGame_BeginResults(void)
 u32 WirelessGame_GetSelectedEquipmentEffect(void)
 {
     struct GameState *g = gGameState;
-    u32 r;
-    /* Add the selected offset before the table base: direct slots88 indexing
-     * changes agbcc address/register ordering. */
-    switch (
-        (s16)(*(u16 *)((u8 *)g + g->selected * 2 + (u32) & ((struct GameState *)0)->slots88) - 6)) {
-        case 0:
-            r = 1;
-            break;
-        case 1:
-            r = 4;
-            break;
-        case 2:
-            r = 6;
-            break;
-        case 3:
-        case 4:
-        case 5:
-            r = 3;
-            break;
+    /* Index plus base: slots88[selected] adds the two in the other order. */
+    switch (*(g->selected + g->slots88)) {
+        case 6:
+            return 1;
+        case 7:
+            return 4;
+        case 8:
+            return 6;
+        case 9:
+        case 10:
+        case 11:
+            return 3;
         default:
-            r = 0;
-            break;
+            return 0;
     }
-    return r;
 }
 
 void WirelessGameItem_SetRandomArcVelocity(struct WirelessGameItem *arg, int baseArg, int mask)
@@ -306,17 +285,14 @@ void WirelessGameItem_SetRandomNegativeArcVelocity(struct WirelessGameItem *p, i
     }
 }
 
-void WirelessGameItems_ApplyMotionWave(struct WirelessGamePosition *arg, int angleArg, int scale)
+void WirelessGameItems_ApplyMotionWave(struct WirelessGamePosition *p, int angle, int scale)
 {
-    struct WirelessGamePosition *p = arg;
     const s16 *table;
-    int angle = angleArg;
     int product;
     int delta;
     angle *= 4;
     table = gUnk_086149C4;
-    angle &= 255;
-    product = table[angle] * scale;
+    product = table[angle & 255] * scale;
     if (product >= 0)
         delta = product >> 12;
     else
@@ -386,7 +362,8 @@ static inline void Item_Place(struct WirelessGameItem *p, struct WirelessGameSpr
     *(struct WirelessGamePair *)&sprite->x = drawing->position.words;
 }
 
-void WirelessGameItems_UpdateSteadyItem(struct WirelessGameItems *owner, struct WirelessGameItem *p, int index)
+void WirelessGameItems_UpdateSteadyItem(struct WirelessGameItems *owner, struct WirelessGameItem *p,
+                                        int index)
 {
     if (p->entered) {
         p->entered = 0;
@@ -407,19 +384,14 @@ void WirelessGameItems_UpdateSteadyItem(struct WirelessGameItems *owner, struct 
             if (index > 7) {
                 int sum = owner->current[slot] + owner->pending[slot];
                 if (sum <= 0) {
-                    p->state = 2;
-                    p->entered = 1;
-                    p->timer = 0;
+                    WirelessGameItem_EnterState(p, WIRELESS_GAME_ITEM_BLINKING);
                 } else {
                     p->count = sum;
                 }
             } else {
-                p->state = 4;
-                p->entered = 1;
-                p->timer = 0;
+                WirelessGameItem_EnterState(p, WIRELESS_GAME_ITEM_OUTGOING);
             }
         }
-    load:
         Item_LoadFrame(owner, p, index);
     } else {
         p->sprite.flags |= 1;
@@ -434,18 +406,7 @@ void WirelessGameItems_UpdateBlinkingItem(struct WirelessGameItems *p, struct Wi
     if (q->entered)
         q->entered = 0;
     if (q->timer & 1) {
-        int choice;
-        void *draw;
-        q->sprite.value = q->count;
-        q->sprite.flags &= ~1;
-        draw = &q->drawing;
-        p = (void *)&p->resource;
-        if (index > 7)
-            choice = (index & 3) + 4;
-        else
-            choice = index & 3;
-        Anim_LoadKeyframe(draw, p, gUnk_0824DE7C[choice], 0);
-        q->drawing.flags &= ~1;
+        Item_LoadFrame(p, q, index);
     } else {
         q->sprite.flags |= 1;
         q->drawing.flags |= 1;
@@ -462,27 +423,14 @@ extern const u16 gUnk_0824DE7C[], gUnk_0824DE8C[];
 void Vec16_Lerp(void *, void *, void *, int, int);
 
 void WirelessGameItems_UpdateItemMerge(struct WirelessGameItems *owner, struct WirelessGameItem *p,
-                                       int indexArg)
+                                       int index)
 {
-    int index = indexArg;
     struct WirelessGameSprite *sprite = &p->sprite;
     struct WirelessGameDrawing *drawing = &p->drawing;
     if (p->entered) {
-        int choice;
         int y;
-        void *draw;
-        void *resource;
         p->entered = 0;
-        sprite->value = p->count;
-        sprite->flags &= ~1;
-        draw = drawing;
-        resource = &owner->resource;
-        if (index > 7)
-            choice = (index & 3) + 4;
-        else
-            choice = index & 3;
-        Anim_LoadKeyframe(draw, resource, gUnk_0824DE7C[choice], 0);
-        p->drawing.flags &= ~1;
+        Item_LoadFrame(owner, p, index);
         {
             struct ContactPosition *end = &p->end;
             y = 128;
@@ -495,15 +443,11 @@ void WirelessGameItems_UpdateItemMerge(struct WirelessGameItems *owner, struct W
         WirelessGameItem_SetRandomArcVelocity(p, 32, 15);
     }
     Vec16_Lerp(&drawing->position.words.x, &p->start, &p->end, p->timer, 5);
-    WirelessGameItems_ApplyMotionWave(&drawing->position.words.x, p->timer, p->arcVelocity);
-    *(struct WirelessGamePair *)&sprite->x = *(struct WirelessGamePair *)&drawing->position.words.x;
+    WirelessGameItems_ApplyMotionWave(&drawing->position.coords, p->timer, p->arcVelocity);
+    *(struct WirelessGamePair *)&sprite->x = drawing->position.words;
     if (p->timer > 31) {
-        /* Keep the byte-offset temporary for the original register lifetime. */
-        int offset = (index & ~4) * sizeof(struct WirelessGameItem) + (u32) &
-                     ((struct WirelessGameItems *)0)->items;
-        struct WirelessGameItem *target;
+        struct WirelessGameItem *target = &owner->items[index & ~4];
         int count;
-        target = (struct WirelessGameItem *)((u8 *)owner + offset);
         count = p->count;
         if (target->state == 1)
             count += target->count;
@@ -578,18 +522,7 @@ void WirelessGameItems_UpdateOutgoingItem(struct WirelessGameItems *owner,
         end->z = 0;
         WirelessGameItem_SetRandomNegativeArcVelocity(p, 32, 15);
     }
-    p->sprite.value = p->count;
-    p->sprite.flags &= ~1;
-    {
-        void *draw = &p->drawing;
-        void *resource = &owner->resource;
-        if (index > 7)
-            choice = (index & 3) + 4;
-        else
-            choice = index & 3;
-        Anim_LoadKeyframe(draw, resource, gUnk_0824DE7C[choice], 0);
-    }
-    p->drawing.flags &= ~1;
+    Item_LoadFrame(owner, p, index);
     {
         void *position = &drawing->position.words.x;
         Vec16_Lerp(position, &p->start, &p->end, p->timer, 5);
@@ -604,32 +537,14 @@ void WirelessGameItems_UpdateOutgoingItem(struct WirelessGameItems *owner,
 }
 
 void WirelessGameItems_UpdateIncomingItem(struct WirelessGameItems *owner,
-                                          struct WirelessGameItem *p, int indexArg)
+                                          struct WirelessGameItem *p, int index)
 {
-    int index = indexArg;
     struct WirelessGameSprite *sprite;
     struct WirelessGameDrawing *drawing = &p->drawing;
     sprite = &p->sprite;
     if (p->entered) {
-        int choice;
-        void *draw;
-        void *resource;
         p->entered = 0;
-        {
-            int value = p->count;
-            struct WirelessGameSprite *dest;
-            dest = sprite;
-            dest->value = value;
-        }
-        p->sprite.flags &= ~1;
-        draw = drawing;
-        resource = &owner->resource;
-        if (index > 7)
-            choice = (index & 3) + 4;
-        else
-            choice = index & 3;
-        Anim_LoadKeyframe(draw, resource, gUnk_0824DE7C[choice], 0);
-        p->drawing.flags &= ~1;
+        Item_LoadFrame(owner, p, index);
         {
             struct ContactPosition *start, *end;
             const u16 *entry;
@@ -655,14 +570,7 @@ void WirelessGameItems_UpdateIncomingItem(struct WirelessGameItems *owner,
     }
     Vec16_Lerp(&drawing->position.words.x, &p->start, &p->end, p->timer, 5);
     WirelessGameItems_ApplyMotionWave(&drawing->position.words.x, p->timer, p->arcVelocity);
-    {
-        u32 x = drawing->position.words.x;
-        u32 y = drawing->position.words.y;
-        struct WirelessGameSprite *dest;
-        dest = sprite;
-        dest->x = x;
-        dest->y = y;
-    }
+    *(struct WirelessGamePair *)&sprite->x = drawing->position.words;
     if (p->timer > 31) {
         int slot = index & 3;
         struct WirelessGameItem *target;
@@ -681,23 +589,18 @@ void WirelessGameItems_UpdateIncomingItem(struct WirelessGameItems *owner,
         target = &owner->items[index & ~4];
         first = owner->current[slot];
         second = owner->pending[slot];
+        WirelessGameItem_EnterState(target, WIRELESS_GAME_ITEM_STEADY);
         {
-            WirelessGameItem_EnterState(target, WIRELESS_GAME_ITEM_STEADY);
-            {
-                int value = first + second;
-                int clear;
-                if (value > 10)
-                    value = 10;
-                else if (value < 0)
-                    value = 0;
-                target->count = value;
-                target->pendingFlag = value < 0 ? -1 : 0;
-                target->shakeTicks = 8;
-                p->count = 0;
-                p->state = 0;
-                p->entered = 1;
-                p->timer = 0;
-            }
+            int value = first + second;
+            if (value > 10)
+                value = 10;
+            else if (value < 0)
+                value = 0;
+            target->count = value;
+            target->pendingFlag = value < 0 ? -1 : 0;
+            target->shakeTicks = 8;
+            p->count = 0;
+            WirelessGameItem_EnterState(p, WIRELESS_GAME_ITEM_HIDDEN);
         }
     }
     p->timer++;
@@ -720,7 +623,8 @@ static inline void WirelessGameItem_SetDrift(struct ContactPosition *drift, int 
     drift->z = 0;
 }
 
-void WirelessGameItems_UpdateScatteredItem(struct WirelessGameItems *owner, struct WirelessGameItem *p, int index)
+void WirelessGameItems_UpdateScatteredItem(struct WirelessGameItems *owner,
+                                           struct WirelessGameItem *p, int index)
 {
     struct WirelessGameDrawing *drawing = &p->drawing;
     struct WirelessGameSprite *sprite = &p->sprite;
@@ -728,21 +632,9 @@ void WirelessGameItems_UpdateScatteredItem(struct WirelessGameItems *owner, stru
         struct ContactPosition *start;
         struct ContactPosition *end;
         const u16 *entry;
-        int choice;
         s8 angle;
         p->entered = 0;
-        sprite->value = p->count;
-        p->sprite.flags &= ~1;
-        {
-            struct WirelessGameDrawing *d = drawing;
-            struct AnimSpriteResource *res = &owner->resource;
-            if (index > 7)
-                choice = (index & 3) + 4;
-            else
-                choice = index & 3;
-            Anim_LoadKeyframe(d, res, gUnk_0824DE7C[choice], 0);
-        }
-        p->drawing.flags &= ~1;
+        Item_LoadFrame(owner, p, index);
         start = &p->start;
         {
             const u16 *table = gUnk_0824DE8C;
@@ -781,11 +673,8 @@ void WirelessGameItems_UpdateScatteredItem(struct WirelessGameItems *owner, stru
         pos->z += drift->z;
     }
     *(struct WirelessGamePair *)&sprite->x = *(struct WirelessGamePair *)&drawing->position.words.x;
-    if (p->timer > 43) {
-        p->state = 0;
-        p->entered = 1;
-        p->timer = 0;
-    }
+    if (p->timer > 43)
+        WirelessGameItem_EnterState(p, WIRELESS_GAME_ITEM_HIDDEN);
     p->timer++;
 }
 
@@ -796,11 +685,8 @@ void WirelessGameItems_UpdateTemporaryItem(struct WirelessGameItems *p, struct W
         q->entered = 0;
         Item_LoadFrame(p, q, index);
     }
-    if (q->timer > 31) {
-        q->state = 0;
-        q->entered = 1;
-        q->timer = 0;
-    }
+    if (q->timer > 31)
+        WirelessGameItem_EnterState(q, WIRELESS_GAME_ITEM_HIDDEN);
     q->timer++;
 }
 
@@ -815,31 +701,26 @@ void WirelessGameItems_InitItem(struct WirelessGameItems *owner, struct Wireless
     int choice;
     struct WirelessGameSprite *sprite;
     if ((u32)index <= 3 || (u32)(index - 8) <= 3)
-        state = 1;
+        state = WIRELESS_GAME_ITEM_STEADY;
     else
-        state = 0;
+        state = WIRELESS_GAME_ITEM_HIDDEN;
     p->count = 0;
     p->pendingFlag = 0;
     sprite = &p->sprite;
     Sprite_Init(sprite, &owner->spriteResource, 0x10011);
-    {
-        u8 *visible;
-        sprite->value = 0;
-        visible = &p->sprite.visible;
-        *visible = 0;
-    }
+    sprite->value = 0;
+    p->sprite.visible = 0;
     if (index > 7)
         choice = (index & 3) + 4;
     else
         choice = index & 3;
     {
         int animation = gUnk_0824DE7C[choice];
-        AnimSprite_InitLinked(&p->drawing, &owner->resource, animation, 17, 0, 0, 60, gUnk_0824DE94);
+        AnimSprite_InitLinked(&p->drawing, &owner->resource, animation, 17, 0, 0, 60,
+                              gUnk_0824DE94);
     }
     p->drawing.changed = 1;
-    p->state = state;
-    p->entered = 1;
-    p->timer = 0;
+    WirelessGameItem_EnterState(p, state);
 }
 
 void WirelessGameItems_DestroyItem(struct WirelessGameItems *a, struct WirelessGameItem *p,
@@ -877,22 +758,17 @@ void WirelessGameItems_PublishPendingEffects(struct WirelessGameItems *p)
     }
 }
 
-extern void *gUnk_086057DC[];
+extern void (*gUnk_086057DC[])(struct WirelessGameItems *, struct WirelessGameItem *, int);
 
 int Wireless_GetStatus(void);
-
-void sub_08249244(void *, void *, int, void *);
 
 int WirelessGameItems_Update(struct WirelessGameItems *p)
 {
     if (!Wireless_GetStatus()) {
         struct WirelessGameItem *q = p->items;
-        int i = 0;
-        do {
-            sub_08249244(p, q, i, gUnk_086057DC[q->state]);
-            i++;
-            q++;
-        } while (i <= 15);
+        int i;
+        for (i = 0; i < 16; i++, q++)
+            gUnk_086057DC[q->state](p, q, i);
         WirelessGameItems_PublishPendingEffects(p);
     }
     return 0;
@@ -901,13 +777,11 @@ int WirelessGameItems_Update(struct WirelessGameItems *p)
 int WirelessGameItems_Destroy(struct WirelessGameItems *p)
 {
     struct WirelessGameItem *q = p->items;
-    int i = 0;
-    do {
+    int i;
+    for (i = 0; i < 16; i++, q++)
         WirelessGameItems_DestroyItem(p, q, i);
-        i++;
-        q++;
-    } while (i <= 15);
-    return (int)(gWirelessGameItems = 0);
+    gWirelessGameItems = 0;
+    return 0;
 }
 
 int WirelessGameItems_Init(struct WirelessGameItems *p)
@@ -924,12 +798,8 @@ int WirelessGameItems_Init(struct WirelessGameItems *p)
     if (!AnimData_Load(&p->spriteResource, 0x18a9))
         return -1;
     item = p->items;
-    i = 0;
-    do {
+    for (i = 0; i < 16; i++, item++)
         WirelessGameItems_InitItem(p, item, i);
-        i++;
-        item++;
-    } while (i <= 15);
     for (i = 0; i < (int)sizeof(p->current); i++) {
         p->current[i] = 0;
         p->pending[i] = 0;
@@ -942,12 +812,11 @@ void *WirelessGameItems_Create(int unused0, int unused1)
     void *p = Task_Create(11, 0xb5c);
     if (p) {
         Task_SetCallbacks(p, WirelessGameItems_Update, WirelessGameItems_Destroy);
-        if (WirelessGameItems_Init(p) >= 0)
-            goto ok;
-        Task_Kill(p);
-        return 0;
+        if (WirelessGameItems_Init(p) < 0) {
+            Task_Kill(p);
+            return 0;
+        }
     }
-ok:
     return p;
 }
 
@@ -1003,88 +872,51 @@ int WirelessGameItems_QueueLocalItem(struct ContactPosition *position, int index
             target->entered = 1;
             target->timer = zero;
         }
-        {
-            struct ContactPosition *start = &target->start;
-            int x = position->x;
-            int z = position->z;
-            int v = (x - z) * 3;
-            int y, height;
-            if (v >= 0)
-                v >>= 5;
-            else
-                v = -((-v) >> 5);
-            start->x = v;
-            v = (x + z) * 3;
-            if (v >= 0)
-                v >>= 5;
-            else
-                v = -((-v) >> 5);
-            y = v;
-            v = position->y * 3;
-            if (v >= 0)
-                v >>= 5;
-            else
-                v = -((-v) >> 5);
-            height = v;
-            start->y = y - height;
-            start->z = y + height;
-            start->x = start->x - (*(const struct ContactPosition *)gCameraOrigin).x + 120;
-            start->y = (y - height) - (*(const struct ContactPosition *)gCameraOrigin).y + 80;
-            start->z = (y + height) - (*(const struct ContactPosition *)gCameraOrigin).z;
-        }
+        FragmentBurst_ProjectToScreen(&target->start, position);
     }
     return 0;
 }
 
-int WirelessGameItems_QueueIncomingItem(int indexArg, int amountArg, int pendingArg)
+int WirelessGameItems_QueueIncomingItem(int index, int amount, int pendingFlag)
 {
-    int index = indexArg;
-    int amount = amountArg;
-    int pendingFlag = pendingArg;
     struct WirelessGameItems *owner = gWirelessGameItems;
     struct WirelessGameItem *target;
     if (!owner)
         return -1;
     if (amount <= 0)
         return 0;
-    {
-        target = &owner->items[index + 12];
-        if (target->count) {
-            struct WirelessGameItem *current = &owner->items[index + 8];
-            if (target->pendingFlag) {
-                int total = owner->pending[index];
-                total += target->count;
-                if (total > 255)
-                    total = 255;
-                owner->pending[index] = total;
-            } else {
-                int total = owner->current[index];
-                total += target->count;
-                if (total > 255)
-                    total = 255;
-                owner->current[index] = total;
-            }
-            {
-                int a;
-                int b;
-                a = owner->current[index];
-                b = owner->pending[index];
-                WirelessGameItem_EnterState(current, WIRELESS_GAME_ITEM_STEADY);
-                {
-                    int value = a + b;
-                    int clear;
-                    u8 *itemCount;
-                    if (value > 10)
-                        value = 10;
-                    /* What is left for the queued slot: nothing, as the sum is never negative. */
-                    clear = 0;
-                    if (value < 0)
-                        clear = value;
-                    current->count = value;
-                    current->pendingFlag = 0;
-                    target->count = clear;
-                }
-            }
+    target = &owner->items[index + 12];
+    if (target->count) {
+        struct WirelessGameItem *current = &owner->items[index + 8];
+        if (target->pendingFlag) {
+            int total = owner->pending[index];
+            total += target->count;
+            if (total > 255)
+                total = 255;
+            owner->pending[index] = total;
+        } else {
+            int total = owner->current[index];
+            total += target->count;
+            if (total > 255)
+                total = 255;
+            owner->current[index] = total;
+        }
+        {
+            int a = owner->current[index];
+            int b = owner->pending[index];
+            int value;
+            int clear;
+            WirelessGameItem_EnterState(current, WIRELESS_GAME_ITEM_STEADY);
+            value = a + b;
+            if (value > 10)
+                value = 10;
+            /* What is left for the queued slot: nothing, as the sum is never negative. */
+            clear = 0;
+            if (value < 0)
+                clear = value;
+            current->count = value;
+            current->pendingFlag = 0;
+            target->count = clear;
         }
     }
     {
@@ -1094,13 +926,10 @@ int WirelessGameItems_QueueIncomingItem(int indexArg, int amountArg, int pending
         else if (value < 0)
             value = 0;
         target->count = value;
-        value = pendingFlag;
-        target->pendingFlag = value;
-        target->state = 5;
-        target->entered = 1;
-        target->timer = 0;
-        return 0;
     }
+    target->pendingFlag = pendingFlag;
+    WirelessGameItem_EnterState(target, WIRELESS_GAME_ITEM_INCOMING);
+    return 0;
 }
 
 void WirelessGameItems_StartOutgoingItems(void)
@@ -1177,15 +1006,12 @@ void WirelessGameDisplay_UpdateAlternatingNotice(struct WirelessGameDisplay *p)
         Anim_LoadKeyframe(drawing, &p->resource, 25, 0);
         drawing->flags &= ~1;
     }
-    {
-        u32 phase = p->timer & 127;
-        if (phase == 63) {
-            drawing = p->drawings;
-            Anim_LoadKeyframe(drawing, &p->resource, 24, 0);
-        } else if (phase == 127) {
-            drawing = p->drawings;
-            Anim_LoadKeyframe(drawing, &p->resource, 25, 0);
-        }
+    if ((p->timer & 127) == 63) {
+        drawing = p->drawings;
+        Anim_LoadKeyframe(drawing, &p->resource, 24, 0);
+    } else if ((p->timer & 127) == 127) {
+        drawing = p->drawings;
+        Anim_LoadKeyframe(drawing, &p->resource, 25, 0);
     }
     if (p->finished) {
         p->finished = 0;
@@ -1307,31 +1133,23 @@ void WirelessGameDisplay_UpdateChimeAnimation(struct WirelessGameDisplay *p)
         p->timer++;
 }
 
-extern void *gUnk_086057FC[];
+extern void (*gUnk_086057FC[])(struct WirelessGameDisplay *);
 
 int WirelessGameDisplay_Update(struct WirelessGameDisplay *p)
 {
     if (!Wireless_GetStatus())
-        Callback_InvokeActor(p, gUnk_086057FC[p->state]);
+        gUnk_086057FC[p->state](p);
     return 0;
 }
 
 int WirelessGameDisplay_Destroy(struct WirelessGameDisplay *p)
 {
     struct WirelessGameDrawing *q = p->drawings;
-    int i = 3;
-    do {
+    int i;
+    for (i = 0; i < 4; i++, q++)
         Anim_Remove(q);
-        i--;
-        q++;
-    } while (i >= 0);
-    q = p->extra;
-    i = 1;
-    do {
+    for (i = 0, q = p->extra; i < 2; q++, i++)
         Anim_Remove(q);
-        q++;
-        i--;
-    } while (i >= 0);
     return 0;
 }
 
@@ -1364,7 +1182,8 @@ int WirelessGameDisplay_Init(struct WirelessGameDisplay *p)
         }
         position.y = 24;
         position.z = 0;
-        AnimSprite_InitLinked(&p->extra[i], &p->extraResource, animation, 0x10010, 0, 0, 60, &position);
+        AnimSprite_InitLinked(&p->extra[i], &p->extraResource, animation, 0x10010, 0, 0, 60,
+                              &position);
     }
     p->state = 0;
     p->entered = 1;

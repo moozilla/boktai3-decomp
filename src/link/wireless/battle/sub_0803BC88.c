@@ -12,16 +12,11 @@ void Character_SetLowResourceColorEffect(void *, void *);
 void ActorMarkerPool_ShowMarker(s32);
 void Actor_ClampMovementSpeed(void *);
 
-static inline s32 Scale(s32 n)
-{
-    return n >= 0 ? n >> 12 : -((-n) >> 12);
-}
-
-void sub_0803BC88(struct ScenePoolActor *a, struct ScenePoolEntry *e, u32 index)
+void sub_0803BC88(struct ScenePoolActor *actor, struct ScenePoolEntry *entry, u32 index)
 {
     s32 speed;
     s32 dx, dz;
-    struct ContactPosition pos;
+    struct ContactPosition position;
     u32 above, below;
     s32 lim;
     s32 mask;
@@ -35,100 +30,99 @@ void sub_0803BC88(struct ScenePoolActor *a, struct ScenePoolEntry *e, u32 index)
     s32 *vert;
     s32 *ox, *i1, *i2;
 
-    ScenePool_InitActorAppearance(a, e, e->duration, 100);
+    ScenePool_InitActorAppearance(actor, entry, entry->duration, 100);
     {
         s32 zero = 0;
-        u32 duration = e->duration;
-        a->timerA = zero;
-        a->timerB = zero;
-        a->currentAmount = duration;
+        u32 duration = entry->duration;
+        actor->timerA = zero;
+        actor->timerB = zero;
+        actor->currentAmount = duration;
     }
-    a->position = e->position;
-    speed = a->forwardSpeed + a->forwardBias;
+    actor->position = entry->position;
+    speed = actor->forwardSpeed + actor->forwardBias;
     if (speed > 0xF000)
         speed = 0xF000;
-    a->verticalSpeed += 0x200;
-    frames = a->motionLock;
-    vert = &a->verticalSpeed;
+    actor->verticalSpeed += 0x200;
+    frames = actor->motionLock;
+    vert = &actor->verticalSpeed;
     if (frames > 0) {
-        a->steering += a->impulse[0];
-        a->impulse[0] += Div(-a->impulse[0], a->motionLock);
-        a->impulse[1] += Div(-a->impulse[1], a->motionLock);
-        a->impulse[2] += Div(-a->impulse[2], a->motionLock);
-        a->motionLock--;
-        ox = &a->steering;
-        i1 = &a->impulse[1];
-        i2 = &a->impulse[2];
+        actor->steering += actor->impulse[0];
+        actor->impulse[0] += Div(-actor->impulse[0], actor->motionLock);
+        actor->impulse[1] += Div(-actor->impulse[1], actor->motionLock);
+        actor->impulse[2] += Div(-actor->impulse[2], actor->motionLock);
+        actor->motionLock--;
+        ox = &actor->steering;
+        i1 = &actor->impulse[1];
+        i2 = &actor->impulse[2];
     } else {
-        Memory_Clear(a->impulse, 0x10);
-        ox = &a->steering;
-        i1 = &a->impulse[1];
-        i2 = &a->impulse[2];
+        Memory_Clear(actor->impulse, 0x10);
+        ox = &actor->steering;
+        i1 = &actor->impulse[1];
+        i2 = &actor->impulse[2];
     }
-    Actor_ClampMovementSpeed(a);
-    a->motionX = *ox + speed - a->previousX;
-    a->motionY = *vert + *i1;
-    a->motionDisplacement = a->lateralSpeed + *i2;
-    dx = (*ox - a->previousX) >> 12;
-    dz = (a->position.z - a->previousZ) >> 12;
+    Actor_ClampMovementSpeed(actor);
+    actor->motionX = *ox + speed - actor->previousX;
+    actor->motionY = *vert + *i1;
+    actor->motionDisplacement = actor->lateralSpeed + *i2;
+    dx = (*ox - actor->previousX) >> 12;
+    dz = (actor->position.z - actor->previousZ) >> 12;
     lim = 0x3000;
-    pprevX = &a->previousX;
-    pprevZ = &a->previousZ;
+    pprevX = &actor->previousX;
+    pprevZ = &actor->previousZ;
     if (speed > lim)
         dx = 0x80;
     if (dx == 0 && dz == 0) {
-        a->heading = 0xFFFF;
-        ph = &a->heading;
+        actor->heading = 0xFFFF;
+        ph = &actor->heading;
     } else {
-        a->heading = (Math_Atan2(dx, dz) >> 5) << 5;
-        ph = &a->heading;
+        actor->heading = (Math_Atan2(dx, dz) >> 5) << 5;
+        ph = &actor->heading;
     }
     *pprevX = *ox;
-    *pprevZ = a->position.z;
-    Terrain_ResolveActorMotion(a);
-    above = (u32) ~(a->terrainHeightB >> 12) >> 31;
-    below = (u32) ~(a->restrictionMetric >> 12) >> 31;
-    if (a->unknown4 != a->kind && (a->unknown4 & 0x1000) && !(a->kind & 0xF000) && below <= 1 &&
-        above == 1) {
-        s32 v = ((a->forwardSpeed >> 10) + (a->forwardBias >> 8)) >> 1;
+    *pprevZ = actor->position.z;
+    Terrain_ResolveActorMotion(actor);
+    above = (u32) ~(actor->terrainHeightB >> 12) >> 31;
+    below = (u32) ~(actor->restrictionMetric >> 12) >> 31;
+    if (actor->unknown4 != actor->kind && (actor->unknown4 & 0x1000) && !(actor->kind & 0xF000) &&
+        below <= 1 && above == 1) {
+        s32 v = ((actor->forwardSpeed >> 10) + (actor->forwardBias >> 8)) >> 1;
         if (v < 4)
             v = 4;
         if (v > 0x12)
             v = 0x12;
         *vert -= v << 9;
-        a->movementFlags &= ~1;
+        actor->movementFlags &= ~1;
     }
-    {
-        Character_GetHeightAdjustedPosition(a, &pos);
-        SpatialIndex_SetPosition(&a->motionCollider, pos.x, pos.y, pos.z);
-        h = *ph;
-        heading = (s16)h;
-        motion = &a->motionCollider.flags;
-        if (heading < 0) {
-            SpatialIndex_SetPosition(&a->hitCollider, pos.x, pos.y, pos.z);
-            contact = &a->hitCollider;
-        } else {
-            struct SceneVec off;
-            SceneVec_SetPolarXZ(&off, (s16)*ph, 20);
-            SpatialIndex_SetPosition(&a->hitCollider, pos.x + off.x, pos.y, pos.z + off.z);
-            contact = &a->hitCollider;
-        }
+    Character_GetHeightAdjustedPosition(actor, &position);
+    SpatialIndex_SetPosition(&actor->motionCollider, position.x, position.y, position.z);
+    h = *ph;
+    heading = (s16)h;
+    motion = &actor->motionCollider.flags;
+    if (heading < 0) {
+        SpatialIndex_SetPosition(&actor->hitCollider, position.x, position.y, position.z);
+        contact = &actor->hitCollider;
+    } else {
+        struct SceneVec off;
+        SceneVec_SetPolarXZ(&off, (s16)*ph, 20);
+        SpatialIndex_SetPosition(&actor->hitCollider, position.x + off.x, position.y,
+                                 position.z + off.z);
+        contact = &actor->hitCollider;
     }
     mask = ~1;
     *motion &= mask;
-    Collider_SetContactParameter(contact, e->parameter);
-    ScenePool_ResetProximityContact(a);
-    if (e->kind == 3) {
-        a->proximityCollider.flags &= mask;
+    Collider_SetContactParameter(contact, entry->parameter);
+    ScenePool_ResetProximityContact(actor);
+    if (entry->kind == 3) {
+        actor->proximityCollider.flags &= mask;
     } else {
-        u32 *flags = &a->proximityCollider.flags;
+        u32 *flags = &actor->proximityCollider.flags;
         u32 bit = 1;
         *flags = bit | *flags;
     }
-    CharacterModel_ClearAnimationFlags(a->model, 1);
-    ScenePool_UpdateActorDrawablePosition(a);
-    CharacterPreview_InitializePalette(&a->unknown68, a->model, a->paletteState);
-    Character_SetLowResourceColorEffect(a->colorEffect, &a->bodyAnimation);
-    ActorMarkerPool_ShowMarker(a->marker);
-    a->entryIndex = index;
+    CharacterModel_ClearAnimationFlags(actor->model, 1);
+    ScenePool_UpdateActorDrawablePosition(actor);
+    CharacterPreview_InitializePalette(&actor->unknown68, actor->model, actor->paletteState);
+    Character_SetLowResourceColorEffect(actor->colorEffect, &actor->bodyAnimation);
+    ActorMarkerPool_ShowMarker(actor->marker);
+    actor->entryIndex = index;
 }

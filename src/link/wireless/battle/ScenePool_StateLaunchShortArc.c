@@ -16,9 +16,7 @@ s32 ScenePool_StateLaunchShortArc(void *manager, struct ScenePoolActor *actor,
     ScenePool_UpdateSpeedPulse(actor, entry, gUnk_086058A0);
     if (entry->stateFrame <= 19) {
         s32 lateral = entry->unknown5c;
-        s32 magnitude = lateral;
-        if (lateral < 0)
-            magnitude = -magnitude;
+        s32 magnitude = lateral < 0 ? -lateral : lateral;
         if (magnitude > 0xa000) {
             if (lateral > 0)
                 actor->controlFlags |= 0x80;
@@ -76,10 +74,7 @@ s32 ScenePool_StateLaunchShortArc(void *manager, struct ScenePoolActor *actor,
                 break;
             }
             case 1:
-                entry->state = 0;
-                entry->stateFrame = 0;
-                entry->stateEntered = 1;
-                Memory_Clear(entry->history, 0x100);
+                ScenePool_EnterStateAndClearHistory(entry, 0);
                 break;
             case 2:
                 if (random <= 63) {
@@ -99,16 +94,10 @@ s32 ScenePool_StateLaunchShortArc(void *manager, struct ScenePoolActor *actor,
                 break;
             case 3:
                 if (random <= 63) {
-                    entry->state = 2;
-                    entry->stateFrame = 0;
-                    entry->stateEntered = 1;
-                    Memory_Clear(entry->history, 0x100);
+                    ScenePool_EnterStateAndClearHistory(entry, 2);
                     break;
                 }
-                entry->state = 1;
-                entry->stateFrame = 0;
-                entry->stateEntered = 1;
-                Memory_Clear(entry->history, 0x100);
+                ScenePool_EnterStateAndClearHistory(entry, 1);
                 return 0;
             default:
                 return 0;
