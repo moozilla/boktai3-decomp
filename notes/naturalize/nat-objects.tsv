@@ -869,3 +869,4 @@ src/objects/ship_wheel.c	SceneMessageSprite_Destroy	natural	natural	0
 src/objects/sliding_doors/SlidingDoors_UpdatePoseA.c	SlidingDoors_UpdatePoseA	contrived	natural	1	-
 src/objects/sliding_doors/SlidingDoors_UpdatePoseB.c	SlidingDoors_UpdatePoseB	contrived	natural	1	-
 src/objects/sliding_doors/SlidingDoors_UpdatePoseC.c	SlidingDoors_UpdatePoseC	contrived	natural	1	-
+src/objects/sliding_doors/SlidingDoors_Lock.c	SlidingDoors_Lock	contrived	natural	1	-
