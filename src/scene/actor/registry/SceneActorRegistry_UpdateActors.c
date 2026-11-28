@@ -237,9 +237,8 @@ next:
                             ((struct SceneActorRegistryTileDrawable *)actor->base.drawable)
                                 ->palette = gPaletteBankData + (bank << 5);
                     } else {
-                        u32 tested, bit;
-                        bit = 0x200000;
-                        tested = SceneActorPlacement_ReadFlags32((void *)actor, bit);
+                        u32 tested;
+                        tested = SceneActorPlacement_ReadFlags32((void *)actor, 0x200000);
                         flagField = (void *)StateAddress(actor);
                         if (tested) {
                             u16 bank = actor->base.paletteBank;
@@ -249,7 +248,7 @@ next:
                         } else {
                             SceneActorPalette_BeginTransition(
                                 DefaultPalette(actor), actor->base.paletteBank, 0, category, 0);
-                            flagField->word |= bit;
+                            flagField->word |= 0x200000;
                         }
                     }
                 }
