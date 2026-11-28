@@ -91,20 +91,17 @@ u32 WirelessGame_ConsumePendingEvent(void)
     return 1;
 }
 
-static inline u8 GetPlayerHealth(struct WirelessGamePeerStats *q)
-{
-    return q->playerHealthPercent;
-}
-
 u32 WirelessGame_GetRemotePlayerHealthPercent(void)
 {
-    struct WirelessGameExchange *p = WirelessExchange_Get();
-    u32 r;
-    if (p)
-        r = GetPlayerHealth(&p->remote);
-    else
-        r = 0;
-    return r;
+    struct WirelessGameExchange *exchange = WirelessExchange_Get();
+    u32 percent;
+    if (exchange) {
+        struct WirelessGamePeerStats *remote = &exchange->remote;
+        percent = remote->playerHealthPercent;
+    } else {
+        percent = 0;
+    }
+    return percent;
 }
 
 static inline u8 GetOpponentHealth(struct WirelessGamePeerStats *q)

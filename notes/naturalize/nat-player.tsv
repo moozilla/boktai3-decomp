@@ -892,3 +892,5 @@ src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGame_TryAddCy
 src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGame_NotifyPlayerDefeated	natural	natural	0	-
 src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGame_NotifyOpponentDefeated	natural	natural	0	-
 src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGame_ConsumePendingEvent	contrived	natural	2	-
+src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGame_IsItemToggleEnabled	natural	natural	0	-
+src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGame_GetRemotePlayerHealthPercent	contrived	minor	10	remote pointer local: ROM forms &exchange->remote before the byte load; result variable: early returns differ
