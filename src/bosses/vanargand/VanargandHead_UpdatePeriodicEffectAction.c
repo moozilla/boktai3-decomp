@@ -40,36 +40,31 @@ void ActorEffect_SpawnOffsetEffect(struct DepartureActor *);
 // confidence=low: sequence-one action periodically spawns offset effects.
 void VanargandHead_UpdatePeriodicEffectAction(struct DepartureActor *arg, s32 ticks)
 {
-    struct DepartureActor *input = arg;
     s32 time = ticks;
-    struct DepartureActor *p = input;
+    struct DepartureActor *p = arg;
+    u32 random = RandomBits(0xFFFFFFFF);
+    s32 *destination = &arg->jitter;
+    *destination = random & 1;
     {
-        u32 random = RandomBits(0xFFFFFFFF);
-        s32 *destination = &input->jitter;
-        *destination = random & 1;
-    }
-    {
-        u8 *entry = &input->entered;
+        u8 *entry = &arg->entered;
         if (*entry) {
             struct DepartureDrawable *foreground;
             u32 zero = 0;
             *entry = zero;
-            foreground = &input->foreground;
+            foreground = &arg->foreground;
             W(0x298) = 0;
             W(0x290) = 0;
             foreground->sequenceId = 1;
-            {
-                struct DisplaySequenceState *state = &foreground->sequence;
-                Anim_SetSequence(state, PTR(0x390), 1, 0, 0);
-                PlayerCue_StepSequenceEndedWithFirstFlipMask(&foreground->sprite, state, 1);
-            }
+            Anim_SetSequence(&foreground->sequence, PTR(0x390), 1, 0, 0);
+            PlayerCue_StepSequenceEndedWithFirstFlipMask(&foreground->sprite, &foreground->sequence,
+                                                         1);
             W(0x598) = 0;
             W(0x398) = 0;
             W(0x2b8) = 4;
             W(0x2bc) = 120;
         }
     }
-    SceneMover_ApproachScreenX(input, 40);
+    SceneMover_ApproachScreenX(arg, 40);
     switch (W(0x398)) {
         case 0:
             if (time > 30) {
@@ -82,7 +77,7 @@ void VanargandHead_UpdatePeriodicEffectAction(struct DepartureActor *arg, s32 ti
                 }
             }
             W(0x290) = RandomBits(7);
-            Update(input, time);
+            Update(arg, time);
             if (W(0x300))
                 W(0x304) = 1;
             break;
@@ -93,9 +88,9 @@ void VanargandHead_UpdatePeriodicEffectAction(struct DepartureActor *arg, s32 ti
                 W(0x290) = RandomBits(7);
             else
                 W(0x290) = 0;
-            Update(input, time);
+            Update(arg, time);
             if (Mod(time, W(0x2bc)) == 0 && time <= W(0x2bc) * W(0x2b8) + 30) {
-                ActorEffect_SpawnOffsetEffect(input);
+                ActorEffect_SpawnOffsetEffect(arg);
                 W(0x598)++;
             }
             if (time >= W(0x2bc) * W(0x2b8) + 90) {
@@ -110,10 +105,10 @@ void VanargandHead_UpdatePeriodicEffectAction(struct DepartureActor *arg, s32 ti
             break;
         case 2:
             SetHeldFlag(&p->foreground.sequence.flags);
-            Update(input, time);
+            Update(arg, time);
             if (W(0x300)) {
                 p->foreground.sequence.flags &= ~4;
-                input->finished = 1;
+                arg->finished = 1;
             }
             break;
     }
