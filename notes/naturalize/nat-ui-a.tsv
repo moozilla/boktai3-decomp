@@ -750,3 +750,4 @@ src/ui/pause/menu/PlayerPanel_ClearNoticeTiles.c	PlayerPanel_ClearNoticeTiles	co
 src/ui/pause/menu/SelectionPanel_UpdateBlink.c	SelectionPanel_UpdateBlink	contrived	natural	1	unk42 is read through an s16 cast: game_state.h is shared
 src/ui/pause/menu/Hud_RefreshActivePanel.c	Hud_RefreshActivePanel	contrived	natural	1	
 src/ui/pause/menu/PauseMenu_RemoveHeaderAnimation.c	PauseMenu_RemoveHeaderAnimation	fudged	natural	1	
+src/ui/pause/menu/PauseMenu_RemoveEquipmentSlotAnimations.c	PauseMenu_RemoveEquipmentSlotAnimations	fudged	natural	1	

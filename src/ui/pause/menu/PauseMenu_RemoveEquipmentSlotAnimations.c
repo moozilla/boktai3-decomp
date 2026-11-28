@@ -1,12 +1,10 @@
 #include "global.h"
-void Anim_Remove(u8 *);
-void PauseMenu_RemoveEquipmentSlotAnimations(u8 *p)
+#include "engine/engine.h"
+#include "ui/pause/scene_hud_display.h"
+
+void PauseMenu_RemoveEquipmentSlotAnimations(struct SceneHudState *p)
 {
-    u8 *q = p + 0xB08;
-    s32 i = 2;
-    do {
-        Anim_Remove(q);
-        q += 0x60;
-        i--;
-    } while (i >= 0);
+    s32 i;
+    for (i = 0; i < 3; i++)
+        Anim_Remove(&p->countdownDigits[i]);
 }
