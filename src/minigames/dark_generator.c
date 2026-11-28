@@ -106,9 +106,7 @@ void DarkGenerator_ShowRewardBalanceDigits(struct ControlPanel *panel)
 {
     s32 value = gGameState->menuRewardBalance;
     s32 digits[4];
-    s32 *digit;
-    s32 remaining;
-    struct AnimSprite *animSprite;
+    s32 i;
 
     digits[0] = Div(value, 1000);
     value -= digits[0] * 1000;
@@ -118,14 +116,8 @@ void DarkGenerator_ShowRewardBalanceDigits(struct ControlPanel *panel)
     value -= digits[2] * 10;
     digits[3] = value;
 
-    digit = digits;
-    animSprite = panel->widgets + 1;
-    remaining = 3;
-    do {
-        Anim_LoadKeyframe(animSprite, &panel->resource, (u16)(*digit++ + 0x1E), 1);
-        animSprite++;
-        remaining--;
-    } while (remaining >= 0);
+    for (i = 0; i < 4; i++)
+        Anim_LoadKeyframe(&panel->widgets[i + 1], &panel->resource, (u16)(digits[i] + 0x1E), 1);
 }
 
 void DarkGenerator_ShowValueDisplay(struct ControlPanel *panel)
@@ -531,13 +523,14 @@ void DarkGenerator_InitializeValueWidgets(struct ControlPanel *panel)
     position.x = 144;
     position.y = 64;
     zero = position.z = 0;
-    AnimSprite_InitLinked(&panel->widgets[0], &panel->resource, 0x28, 0x30, 1, zero, 0x3C, &position);
+    AnimSprite_InitLinked(&panel->widgets[0], &panel->resource, 0x28, 0x30, 1, zero, 0x3C,
+                          &position);
     panel->widgets[0].paletteBank = 0x3AC;
     panel->widgets[0].palette = (u16 *)(gPaletteBankData + panel->widgets[0].paletteBank * 32);
     position.x += 8;
     for (i = 0; i < 4; i++) {
         AnimSprite_InitLinked(&panel->widgets[i + 1], &panel->resource, 0x1E, 0x30, 1, 0, 0x3C,
-                          &position);
+                              &position);
         panel->widgets[i + 1].paletteBank = 0x3AC;
         panel->widgets[i + 1].palette =
             (u16 *)(gPaletteBankData + panel->widgets[i + 1].paletteBank * 32);
