@@ -605,3 +605,4 @@ src/scene/areas/AreaEffect_SetBounds.c	AreaEffect_SetBounds	natural	natural	0	-
 src/scene/areas/AreaEffect_SetModeFromScript.c	AreaEffect_SetModeFromScript	minor	natural	1	-
 src/scene/areas/AreaEffect_InitializeEntry.c	AreaEffect_InitializeEntry	minor	minor	3	local sprite view and graphics pointer stay: the field access forms the address in a different order
 src/scene/areas/AreaEffect_AddRectangleFromScript.c	AreaEffect_AddRectangleFromScript	contrived	natural	2	-
+src/scene/areas/AreaEffect_ScaleGainAtPosition.c	AreaEffect_ScaleGainAtPosition	contrived	minor	10	success/failure gotos stay: structured forms place the return blocks differently
