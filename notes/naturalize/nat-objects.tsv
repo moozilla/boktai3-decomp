@@ -755,3 +755,4 @@ src/objects/pile_driver/PileDriverSubject_InitCollider.c	PileDriverSubject_InitC
 src/objects/pile_driver/PileDriverSubject_Create.c	PileDriverSubject_Create	natural	natural	0	
 src/objects/puzzle_blocks.c	PuzzleBlock_CanEnterNeighborCell	contrived	minor	6	reference pointer and goto success/fail returns: two return blocks
 src/objects/puzzle_blocks.c	PuzzleBlock_CheckNeighborHeight	contrived	minor	3	reference height pointer
+src/objects/puzzle_blocks.c	PuzzleBlock_IsObjectSurrounded	minor	natural	1	

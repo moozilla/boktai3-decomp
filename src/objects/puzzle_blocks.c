@@ -126,12 +126,11 @@ u8 PuzzleBlock_CheckNeighborHeight(struct SceneObject *object, s32 index, s32 di
 u8 PuzzleBlock_IsObjectSurrounded(struct SceneObject *object)
 {
     s32 c = 0;
-    s32 i = 0;
-    do {
+    s32 i;
+    for (i = 0; i < 4; i++) {
         if (PuzzleBlock_CanEnterNeighborCell(object, object->cellRef.index, i))
             c++;
-        i++;
-    } while (i <= 3);
+    }
     if (c > 2)
         return 1;
     return 0;
