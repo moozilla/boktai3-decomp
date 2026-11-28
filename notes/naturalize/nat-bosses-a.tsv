@@ -294,3 +294,4 @@ src/bosses/hresvelgr/Hresvelgr_UpdateAdjacentRecoilBurstPhase.c	Hresvelgr_Update
 src/bosses/hresvelgr/Hresvelgr_UpdateAdjacentBurstPhase.c	Hresvelgr_UpdateAdjacentBurstPhase	contrived	minor	12	local AddReactionVector inline stays: component-wise assignments change the stack addressing
 src/bosses/hresvelgr/Hresvelgr_UpdateRandomBurstPhase.c	Hresvelgr_UpdateRandomBurstPhase	contrived	minor	8	actor alias, side block and elapsed temporary stay: removing any changes register allocation
 src/bosses/hresvelgr/Hresvelgr_UpdateAdjacentRandomBurstPhase.c	Hresvelgr_UpdateAdjacentRandomBurstPhase	contrived	minor	11	actor alias, side block, elapsed and -128 step stay: constant folds change the multiply
+src/bosses/hresvelgr/Hresvelgr_UpdateRandomVolleyPhase.c	Hresvelgr_UpdateRandomVolleyPhase	minor	natural	3	
