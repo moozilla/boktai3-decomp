@@ -715,3 +715,6 @@ src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_UpdateDescriptio
 src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_GetSelection	natural	natural	0	
 src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_Close	natural	natural	0	
 src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_CommitSelection	contrived	natural	3	
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_RunSelectionScript	natural	natural	0	
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_RunCancelScript	natural	natural	0	
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_OnCloseRequested	minor	natural	1	

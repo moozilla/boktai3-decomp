@@ -400,12 +400,10 @@ void SelectionPanel_RunCancelScript(struct SelectionPanel *panel)
 
 void SelectionPanel_OnCloseRequested(struct SelectionPanel *panel)
 {
-    u8 *flag = &panel->entering;
-
-    if (*flag) {
+    if (panel->entering) {
         SelectionPanel_CommitSelection(panel);
         SelectionPanel_Close(panel);
-        *flag = 0;
+        panel->entering = 0;
     }
 }
 
