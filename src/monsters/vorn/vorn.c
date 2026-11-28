@@ -609,11 +609,10 @@ void Vorn_UpdatePursuitDistance(struct ChaseActor *actor)
             } else {
                 if (!actor->base.tracking.target)
                     return;
-                {
-                    struct ChaseTarget *target = (void *)actor->base.tracking.target;
-                    SceneActorTerrain_GetCenter(
-                        Chase_CellIndex(target->position.x >> 8, target->position.z >> 8), &center);
-                }
+                SceneActorTerrain_GetCenter(
+                    Chase_CellIndex(actor->base.tracking.target->position.x >> 8,
+                                    actor->base.tracking.target->position.z >> 8),
+                    &center);
                 if (!Chase_TryRoute(actor, *(void **)(group + 0x1FC), &actor->base.body.position,
                                     &center)) {
                     Callback_InvokeActor(actor, *(void **)(group + 0x224));
@@ -637,11 +636,10 @@ void Vorn_UpdatePursuitDistance(struct ChaseActor *actor)
             if (context->farTimer > 60) {
                 if (!actor->base.tracking.target)
                     return;
-                {
-                    struct ChaseTarget *target = (void *)actor->base.tracking.target;
-                    SceneActorTerrain_GetCenter(
-                        Chase_CellIndex(target->position.x >> 8, target->position.z >> 8), &center);
-                }
+                SceneActorTerrain_GetCenter(
+                    Chase_CellIndex(actor->base.tracking.target->position.x >> 8,
+                                    actor->base.tracking.target->position.z >> 8),
+                    &center);
                 if (!Chase_TryRoute(actor, *(void **)(group + 0x1FC), &actor->base.body.position,
                                     &center)) {
                     Callback_InvokeActor(actor, *(void **)(group + 0x224));
