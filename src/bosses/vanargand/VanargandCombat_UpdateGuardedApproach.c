@@ -9,9 +9,8 @@ struct SceneVec *Player_GetEffectivePosition(u32);
 void Sound_PlaySong(u32);
 static inline void SetAnimation(struct PairedSceneHalf *p, void *data, u32 id, u32 options)
 {
-    struct DisplaySequenceState *seq = &p->graphics.sequence;
-    Anim_SetSequence(seq, data, id, (u8)p->mode, options);
-    PlayerCue_StepSequence(&p->sprite, seq);
+    Anim_SetSequence(&p->graphics.sequence, data, id, (u8)p->mode, options);
+    PlayerCue_StepSequence(&p->sprite, &p->graphics.sequence);
 }
 static inline void SetVector(struct SceneVec *p, s32 x, s32 y, s32 z)
 {
