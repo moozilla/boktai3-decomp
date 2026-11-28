@@ -688,3 +688,4 @@ src/ui/widgets/input_grid/SceneInput_GetGridPosition.c	SceneInput_GetGridPositio
 src/ui/widgets/input_grid/SceneInput_InitMarkerPair.c	SceneInput_InitMarkerPair	minor	natural	1	
 src/ui/widgets/input_grid/SceneInput_DestroyMarkerPair.c	SceneInput_DestroyMarkerPair	contrived	natural	1	
 src/ui/widgets/input_grid/SceneInput_TickPairTransition.c	SceneInput_TickPairTransition	contrived	natural	2	
+src/ui/widgets/input_grid/SceneInput_GetGridSelection.c	SceneInput_GetGridSelection	minor	natural	1	
