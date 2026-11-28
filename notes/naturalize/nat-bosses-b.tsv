@@ -582,3 +582,4 @@ src/bosses/vanargand/VanargandHead_UpdateEndingTransition.c	VanargandHead_Update
 src/bosses/vanargand/VanargandHead_UpdateEndingScene.c	VanargandHead_UpdateEndingScene	contrived	partial	9	head actor viewed as its transition struct by cast; one foreground pointer local stays in the entry block
 src/bosses/vanargand/VanargandHead_UpdateMotionPhase.c	VanargandHead_UpdateMotionPhase	contrived	partial	1	second actor pointer keeps the two phase branches from cross-jumping
 src/bosses/vanargand/VanargandHead_DispatchPhaseCallback.c	VanargandHead_DispatchPhaseCallback	contrived	natural	2	
+src/bosses/vanargand/VanargandHead_DispatchPrimaryModeCallback.c	VanargandHead_DispatchPrimaryModeCallback	contrived	natural	2	
