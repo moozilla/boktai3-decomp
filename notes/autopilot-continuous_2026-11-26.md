@@ -14,6 +14,7 @@ position. The run used the source port and the worktree-local mGBA harness.
 | Permanent skeleton defeats recognized | 42 | 3073 | 176,907 | 3,631 |
 | Default continuous route | 50 | 3154 | 214,322 | 3,913 |
 | Live floor-trap routing | 51 | 3154 | 212,902 | 3,893 |
+| Count defeated, coffin escort | 57 | 3219 | 307,497 | 4,311 |
 
 The Bronze Armor reward in scene 2803 reused storage after `Armor_Destroy`
 unregistered the body. `TerrainOverlay_Update` still had that body in its
@@ -120,6 +121,8 @@ life earlier in that room. The run then carried the coffin through 3219, 3148,
 3141, 3124 and 3112 out to 6201. Story 58 still did not fire: 3124's CD22
 trap requires tether mode 6 on entry. The next check is whether the drag was
 attached at that door, or whether the door's proc 937 path ran instead.
-A blank-save `--until-story 57 --verify --coverage` run was still in flight.
+A blank-save `--scenes 400 --until-story 57 --verify --coverage` run reached
+story 57 in 3219 at frame 307,497 and matched the ROM, with 4,311 of 11,384
+functions executed.
 The previous one stopped at story 54 and matched the ROM with 4,158 of
 11,384 functions executed.
