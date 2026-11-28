@@ -10063,6 +10063,103 @@ src/ui/hud/display/Hud_BeginModeSixCue.c	Hud_BeginModeSixCue	minor	cast-noise	`s
 src/ui/hud/display/Hud_BeginSavedBlend.c	Hud_BeginSavedBlend	natural			c1ab6730755d	98f22bff27
 src/ui/hud/display/Hud_ClearTimer.c	Hud_ClearTimer	minor	cast-noise	`struct SceneHudState *hud = (struct SceneHudState *)gFieldHud;` casts the global to its struct type.	ae9a13cd2c97	98f22bff27
 src/ui/hud/display/Hud_CloseMessageFromScript.c	Hud_CloseMessageFromScript	minor	cast-noise	`((struct SceneHudState *)gFieldHud)->messageDisplayTimer = 0;` casts the global at the use site.	13989c298420	98f22bff27
+src/ui/hud/display/Hud_Create.c	Hud_Create	minor	flag-accessor	`static inline u8 testFlag(u32 mask, u32 *flags)` is used as `testFlag(0x80, &gGameState->flags868)` where `gGameState->flags868 & 0x80` would do.	7daab745d403	98f22bff27
+src/ui/hud/display/Hud_CreateAlternateLayout.c	Hud_CreateAlternateLayout	natural			bf524bd30dac	98f22bff27
+src/ui/hud/display/Hud_CreateEngineFlagVariant.c	Hud_CreateEngineFlagVariant	natural			1a4c9ff3ae6b	98f22bff27
+src/ui/hud/display/Hud_CreateStandardLayout.c	Hud_CreateStandardLayout	natural			554ec6c8cc47	98f22bff27
+src/ui/hud/display/Hud_Destroy.c	Hud_Destroy	natural			4938f8587414	98f22bff27
+src/ui/hud/display/Hud_GetManager.c	Hud_GetManager	natural			baa45d10e3d8	98f22bff27
+src/ui/hud/display/Hud_HideAuxiliaryElements.c	Hud_HideAuxiliaryElements	natural			d1b63cd4f742	98f22bff27
+src/ui/hud/display/Hud_InitAlternateLayout.c	Hud_InitAlternateLayout	minor	control-flow	`Hud_SetUpdateCallback(hud, FieldHud_RefreshModeEight);` is called twice with `InventoryPanel_InitCallbackGroups(hud)` between, and `gFieldHud = (u8 *)hud` is a cast store.	357b7c493dbc	98f22bff27
+src/ui/hud/display/Hud_LoadLayoutResources.c	Hud_LoadLayoutResources	minor	cast-noise,magic-numbers	`*(struct Header *)hud->widgetResource = *resource;` repeats nine times with casts and a raw `hud->widgetResource + 0x20` offset.	5f98cfacb9d1	98f22bff27
+src/ui/hud/display/Hud_ReadScriptQOption.c	Hud_ReadScriptQOption	natural			ddac1601559c	98f22bff27
+src/ui/hud/display/Hud_ReapplyCurrentMode.c	Hud_ReapplyCurrentMode	natural			74c5c3592263	98f22bff27
+src/ui/hud/display/Hud_RefreshEquipmentDisplay.c	Hud_RefreshEquipmentDisplay	minor	cast-noise	`((struct SceneHudState *)gFieldHud)->actionOwner` and five more repeated casts of gFieldHud instead of a typed local.	a7f31d2407f0	98f22bff27
+src/ui/hud/display/Hud_RefreshInventoryDisplay.c	Hud_RefreshInventoryDisplay	minor	cast-noise	`((struct SceneHudState *)gFieldHud)->actionOwner` and five more repeated casts of gFieldHud instead of a typed local.	dc28368ce6f4	98f22bff27
+src/ui/hud/display/Hud_RefreshPlayerBinding.c	Hud_RefreshPlayerBinding	natural			2a61152310be	98f22bff27
+src/ui/hud/display/Hud_RefreshSpriteFromScript.c	Hud_RefreshSpriteFromScript	natural			3d7875613245	98f22bff27
+src/ui/hud/display/Hud_RegisterTimer.c	Hud_RegisterTimer	natural			d5af05eef8e7	98f22bff27
+src/ui/hud/display/Hud_RemoveMenuGraphics.c	Hud_RemoveMenuGraphics	natural			86a74a295b24	98f22bff27
+src/ui/hud/display/Hud_ResetGlobals.c	Hud_ResetGlobals	natural			fa108410888c	98f22bff27
+src/ui/hud/display/Hud_RestoreMode.c	Hud_RestoreMode	natural			37f916fa3aa6	98f22bff27
+src/ui/hud/display/Hud_RestoreModeFromScript.c	Hud_RestoreModeFromScript	natural			6b6e331715e2	98f22bff27
+src/ui/hud/display/Hud_SaveMode.c	Hud_SaveMode	natural			75bd035fcd6a	98f22bff27
+src/ui/hud/display/Hud_SaveModeFromScript.c	Hud_SaveModeFromScript	natural			59d84a52be86	98f22bff27
+src/ui/hud/display/Hud_SetField13F1FromScript.c	Hud_SetField13F1FromScript	natural			f7585c5a0e0b	98f22bff27
+src/ui/hud/display/Hud_SetGaugeDisplayFlagFromScript.c	Hud_SetGaugeDisplayFlagFromScript	natural			2254fdc512d0	98f22bff27
+src/ui/hud/display/Hud_SetLayoutFromScript.c	Hud_SetLayoutFromScript	natural			baa8325e245b	98f22bff27
+src/ui/hud/display/Hud_SetMode.c	Hud_SetMode	minor	magic-numbers	`if ((u8)mode == 7) ... else if ((u8)mode == 8) ... else if ((u8)mode == 9)` uses bare mode numbers and `(u8)` casts, plus a `shown` flag local.	075d16e59a09	98f22bff27
+src/ui/hud/display/Hud_SetModeFromScript.c	Hud_SetModeFromScript	natural			b1033f8bde43	98f22bff27
+src/ui/hud/display/Hud_SetPanelIndexFromScript.c	Hud_SetPanelIndexFromScript	natural			10ba7e50ff57	98f22bff27
+src/ui/hud/display/Hud_SetValueSource.c	Hud_SetValueSource	natural			688824485c6a	98f22bff27
+src/ui/hud/display/Hud_ShowPanelFromScript.c	Hud_ShowPanelFromScript	minor	cast-noise	`Hud_DrawHealthLabel((s32)hud, 0, 1);` passes a pointer cast to s32.	2c2600cc2ceb	98f22bff27
+src/ui/hud/display/Hud_StartMessageDisplayTimer.c	Hud_StartMessageDisplayTimer	natural			2077189c2e00	98f22bff27
+src/ui/hud/display/Hud_UpdateCountdownDisplay.c	Hud_UpdateCountdownDisplay	natural			01e75851e878	98f22bff27
+src/ui/hud/display/Hud_UpdateWithCallback.c	Hud_UpdateWithCallback	natural			12fc4c47d1ab	98f22bff27
+src/ui/hud/display/SceneHud_CanOpenFromStart.c	SceneHud_CanOpenFromStart	natural			bd29d50c5f08	98f22bff27
+src/ui/hud/display/SceneHud_DestroyOwner.c	SceneHud_DestroyOwner	minor	flag-accessor	`OwnerWidgetsEnabled(0x80)` is a helper that only tests `gGameState->flags868 & mask`.	1bee2fb7bbc3	98f22bff27
+src/ui/hud/display/SceneHud_DrawSlotMarkers.c	SceneHud_DrawSlotMarkers	minor	control-flow	`u8 unavailable = gLinkSession->unavailable; kinds = ...; if (unavailable) kinds = 0;` is a roundabout null selection and kinds is then dereferenced unchecked.	34e1f94ea4d7	98f22bff27
+src/ui/hud/display/SceneHud_DrawSlotMeter.c	SceneHud_DrawSlotMeter	natural			38994fd6e10b	98f22bff27
+src/ui/hud/display/SceneHud_FadeOutPage.c	SceneHud_FadeOutPage	natural			29444ba67b5a	98f22bff27
+src/ui/hud/display/SceneHud_FinishPageExit.c	SceneHud_FinishPageExit	natural			2cd072a43d30	98f22bff27
+src/ui/hud/display/SceneHud_InitActionIcons.c	SceneHud_InitActionIcons	minor	naming	`#define SceneHud_SetWidgetPaletteBank PauseMenu_SetSpritePalette` renames a call by macro alias.	ab5bfc85fe7b	98f22bff27
+src/ui/hud/display/SceneHud_InitFromScript.c	SceneHud_InitFromScript	natural			0327f5e408cc	98f22bff27
+src/ui/hud/display/SceneHud_InitGameplayResources.c	SceneHud_InitGameplayResources	minor	cast-noise	`hud->panelResource = (u32)ScriptProc_Start(0xC091, 0xA597);` stores pointers as u32 and `*(struct AnimSpriteResource *)hud->motionResource = *resource;` casts.	818cdbd5a937	98f22bff27
+src/ui/hud/display/SceneHud_InitializeOwner.c	SceneHud_InitializeOwner	minor	decl-order	`{ u8 index = hud->actionOwnerIndex; player = gPlayers[index]; }` is a bare block that only orders a temporary.	e550030d3399	98f22bff27
+src/ui/hud/display/SceneHud_ReadPageVisibility.c	SceneHud_ReadPageVisibility	natural			b62fabdbfb3e	98f22bff27
+src/ui/hud/display/SceneHud_ReadScriptOptions.c	SceneHud_ReadScriptOptions	natural			5a87e06b0fa8	98f22bff27
+src/ui/hud/display/SceneHud_RefreshActionKeyframes.c	SceneHud_RefreshActionKeyframes	natural			3bc85ff9ab9b	98f22bff27
+src/ui/hud/display/SceneHud_RefreshControls.c	SceneHud_RefreshControls	minor	cast-noise	`((struct SceneHudState *)gFieldHud)` is cast about a dozen times in one function instead of using a typed local.	3c72430288f5	98f22bff27
+src/ui/hud/display/SceneHud_RefreshGameplayDisplay.c	SceneHud_RefreshGameplayDisplay	minor	control-flow	`if (hud->controlMode == 7) return; if (hud->controlMode > 2) return;` splits one condition into two (the first is subsumed).	785f12c2d086	98f22bff27
+src/ui/hud/display/SceneHud_SetTimedState.c	SceneHud_SetTimedState	natural			d28f98d9fc56	98f22bff27
+src/ui/hud/display/hud.c	Hud_ClearCounterTiles	natural			df7d5570b28c	98f22bff27
+src/ui/hud/display/hud.c	Hud_DrawActiveStatValue	natural			c73d0ec55b81	98f22bff27
+src/ui/hud/display/hud.c	Hud_DrawAlternateMeterLabel	natural			b33fd626d7e3	98f22bff27
+src/ui/hud/display/hud.c	Hud_DrawClockLabelA	natural			b79e6dd407f6	98f22bff27
+src/ui/hud/display/hud.c	Hud_DrawClockLabelB	natural			f454b4aec898	98f22bff27
+src/ui/hud/display/hud.c	Hud_DrawCounter50C	natural			02fc7393c644	98f22bff27
+src/ui/hud/display/hud.c	Hud_DrawCounter7B0	natural			171b0785aeed	98f22bff27
+src/ui/hud/display/hud.c	Hud_DrawDecimalDigits	natural			966df262db14	98f22bff27
+src/ui/hud/display/hud.c	Hud_DrawDefaultEnergyMeter	natural			f2d91981289a	98f22bff27
+src/ui/hud/display/hud.c	Hud_DrawDefaultHealthMeter	natural			a975fda7a761	98f22bff27
+src/ui/hud/display/hud.c	Hud_DrawDefaultResourceCounts	natural			7fd59a717bc6	98f22bff27
+src/ui/hud/display/hud.c	Hud_DrawEnergyLabel	natural			c5ca76b0c17e	98f22bff27
+src/ui/hud/display/hud.c	Hud_DrawEnergyMeter	contrived	parked-constant,odd-helper,flag-accessor	`HasEnergyTimerBonus(struct Player *const *field)` with locals `u32 *flags, mask; mask = 0x40;` and a twin helper, plus `blinkFlags = 0x60` parked in a local.	cfd17a73811e	98f22bff27
+src/ui/hud/display/hud.c	Hud_DrawHeaderCounter	natural			df3a651e9ac8	98f22bff27
+src/ui/hud/display/hud.c	Hud_DrawHealthLabel	natural			0ac242b89aa2	98f22bff27
+src/ui/hud/display/hud.c	Hud_DrawHealthMeter	natural			f8fab2aa3999	98f22bff27
+src/ui/hud/display/hud.c	Hud_DrawHealthMeterCells	natural			b5ff31969cd5	98f22bff27
+src/ui/hud/display/hud.c	Hud_DrawPlayerGauge	natural			783cf3895bd1	98f22bff27
+src/ui/hud/display/hud.c	Hud_DrawSelectedClock	minor	magic-numbers	`hud->mode == 1 || hud->mode == 2 || hud->mode == 5 || hud->mode == 3 || hud->mode == 4 || hud->mode == 6` is an unordered bare-number chain.	3d44bda446ac	98f22bff27
+src/ui/hud/display/hud.c	Hud_DrawSelectedCounter	minor	control-flow	`if (gGameState->unk7B0 > 9999) gGameState->unk7B0 = 9999;` is repeated in the branch and again inside Hud_DrawCounter7B0 (and the last branch clamps without drawing).	827486cd2882	98f22bff27
+src/ui/hud/display/hud.c	Hud_DrawStatusMetersAndCounts	natural			ed7ab490f2ca	98f22bff27
+src/ui/hud/display/hud.c	Hud_DrawStoredEnergyGauge	contrived	parked-constant,cast-noise	`s32 scale = 79;` parked before `Div((amount - 1) * scale, ...)`, `(&gBgPaletteBank13Color14)[-1]` pointer-offset palette access, an unused `int paletteChanged`, and a `state` temp.	d82793de5a0d	98f22bff27
+src/ui/hud/display/hud.c	Hud_DrawSunClockTimeA	natural			c5ef712261a0	98f22bff27
+src/ui/hud/display/hud.c	Hud_DrawSunClockTimeB	natural			fe06b22f9d17	98f22bff27
+src/ui/hud/display/hud.c	Hud_DrawTwoDigitCounter	natural			e440fe320f7a	98f22bff27
+src/ui/hud/display/hud.c	Hud_DrawWarningMeter	contrived	control-flow,flag-accessor	`goto blank;` jumps into the `blank:` label inside the else-branch of `if (blink)`, with `testFlag(0x80, &gGameState->flags868)` and `u32 bit = ...; blink = 1; if (bit) blink = 0;` temporaries.	ae02f2e155e4	98f22bff27
+src/ui/hud/display/hud.c	Hud_FillDigitCells	natural			111137cb3d7b	98f22bff27
+src/ui/hud/display/hud.c	Hud_FillTileRun	natural			b328b62e61d2	98f22bff27
+src/ui/hud/display/hud.c	Hud_PlayActionChangeCue	natural			6c4198ff7092	98f22bff27
+src/ui/hud/display/hud.c	Hud_UpdateCountdownDigits	contrived	flag-accessor,odd-helper	`SetDigitVisibility(hud, ~1, 0)` steps a `u32 *flags` by `sizeof(struct AnimSprite) / sizeof(*flags)` in do-while loops with the mask passed as an argument, and `TestFlags(4, &gUnk_02000560)` wraps a single `&`.	b1cd13e5a59c	98f22bff27
+src/ui/hud/display/hud.c	Hud_UpdateTimedStatusIcon	natural			37d7fbda3c17	98f22bff27
+src/ui/hud/display/hud.c	Hud_UpdateTransientStatGauge	contrived	parked-constant,cast-noise	`s32 draw = 0, full = 0, partial = 0, width = 0, foreground = 0, background = 0, tile = 0, n;` plus `s32 scale = 79;` / `scale = partial - 1` parked locals and `(&gBgPaletteBank13Color14)[-1]`.	1b01339db16a	98f22bff27
+src/ui/hud/display/hud_stat_display.c	Hud_DrawEnergyRatio	natural			542b61e1a0b0	98f22bff27
+src/ui/hud/display/hud_stat_display.c	Hud_DrawHealthRatio	natural			d791bc5b9753	98f22bff27
+src/ui/hud/display/hud_stat_display.c	Hud_DrawPlayerValue	minor	magic-numbers	`s32 maximum = Div(4000, 4);` computes a constant at runtime where a named maximum belongs.	89a7cd1426c8	98f22bff27
+src/ui/hud/display/hud_stat_display.c	Hud_DrawStatRatio	contrived	parked-constant	`s32 arraySize = 5; s32 first[arraySize]; s32 second[arraySize];` makes variable-length arrays out of a parked constant (harsher of minor/contrived).	3def48d5400e	98f22bff27
+src/ui/hud/display/hud_stat_display.c	Hud_GetMinimum	natural			a79a5fb1367f	98f22bff27
+src/ui/hud/display/hud_stat_display.c	Hud_GetStyleTileIndex	natural			fd145461f649	98f22bff27
+src/ui/hud/display/hud_stat_display.c	Hud_GetTilemapCell	natural			8e6e2a6b4e49	98f22bff27
+src/ui/hud/display/hud_stat_display.c	Hud_InitSelectionBounds	natural			21bb7b0b4a82	98f22bff27
+src/ui/hud/display/hud_stat_display.c	Hud_SetInteractionCallback	minor	cast-noise	`u32 callback` is stored through `(void *)callback` instead of a function pointer parameter.	e48485dc70e2	98f22bff27
+src/ui/hud/display/hud_stat_display.c	Hud_SetUpdateCallback	minor	cast-noise	`u32 callback` is cast back with `(void (*)(struct SceneHudState *))callback` instead of taking a function pointer.	7cc7bb734962	98f22bff27
+src/ui/hud/display/hud_stat_display.c	Hud_SetupBackgroundLayer	natural			e16a877ab62e	98f22bff27
+src/ui/hud/display/sub_08176F70.c	sub_08176F70	contrived	parked-constant,value-reuse,decl-order,cast-noise	`u32 initial = 0; u32 defaults = 0; ... initial = 1;` zeros parked in locals with a comment about the write ending a value's use, a nested block shadowing `w`, and `v.x = 0; v.y = 0;` restated before nearly every widget group.	f322aa7b337b	98f22bff27
+src/ui/hud/display/sub_08177D88.c	sub_08177D88	natural			0acd206a3ae9	98f22bff27
+src/ui/hud/display/sub_081782AC.c	sub_081782AC	natural			e606886aa258	98f22bff27
+src/ui/hud/display/sub_0817845C.c	sub_0817845C	natural			a7692ab575fb	98f22bff27
+src/ui/hud/display/sub_08178474.c	sub_08178474	natural			1c01cf8b7251	98f22bff27
 src/ui/hud/field_hud.c	Background_GetWrappedTileEntry	natural			32b521a55165	98f22bff27
 src/ui/hud/field_hud.c	FieldHud_InitializeGauge	minor	cast-noise	`(const u16 *)((u8 *)ScriptProc_Start(0x92B3, 0x6458) + 0x14)` raw offset cast into a palette pointer.	c62947f4991c	98f22bff27
 src/ui/hud/field_hud.c	FieldHud_InitializeNumber	minor	cast-noise	`CpuSet((u8 *)ScriptProc_Start(0x92B3, 0x6458) + 0x1B4, widgets->numberResource, 8);` uses a raw byte offset into a returned pointer.	7d5ecd3b1540	98f22bff27
@@ -10090,6 +10187,20 @@ src/ui/hud/hud_tilemaps.c	SceneHud_HideFourDigits	natural			22f94e7f9549	98f22bf
 src/ui/hud/hud_tilemaps.c	SceneHud_SetKeyframePaletteBank	natural			d741f942eb15	98f22bff27
 src/ui/hud/hud_tilemaps.c	SceneHud_ShowFourDigits	natural			25c05f55edb5	98f22bff27
 src/ui/hud/hud_tilemaps.c	SceneHud_UpdateFeaturePalettes	contrived	flag-accessor,odd-helper,control-flow,magic-numbers	`SceneInput_TestGridFlags(owner, 4)` / `(owner, 8)` / `(owner, 16)` use another object's flag helper three times with bare masks, in three copy-pasted if/else blocks with bare 0x374/0x373.	411c475e8980	98f22bff27
+src/ui/hud/level_advance/LevelAdvanceDisplay_CreateFromScript.c	LevelAdvanceDisplay_CreateFromScript	natural			597807e06211	98f22bff27
+src/ui/hud/level_advance/LevelAdvanceDisplay_DestroyManager.c	LevelAdvanceDisplay_DestroyManager	natural			6985814fab7e	98f22bff27
+src/ui/hud/level_advance/LevelAdvanceDisplay_GetThreshold.c	LevelAdvanceDisplay_GetThreshold	contrived	cast-noise,pointer-temp	`*(s32 *)((u8 *)thresholds + (level << 2)) * 10` is byte-offset arithmetic for what `thresholds[level] * 10` says.	cd69c0731fb0	98f22bff27
+src/ui/hud/level_advance/LevelAdvanceDisplay_InitFromScript.c	LevelAdvanceDisplay_InitFromScript	natural			ae89667e49ff	98f22bff27
+src/ui/hud/level_advance/LevelAdvanceDisplay_InitParticles.c	LevelAdvanceDisplay_InitParticles	natural			615e7790a9a4	98f22bff27
+src/ui/hud/level_advance/LevelAdvanceDisplay_InitSprite.c	LevelAdvanceDisplay_InitSprite	natural			8bb4df71242c	98f22bff27
+src/ui/hud/level_advance/LevelAdvanceDisplay_PollSecondaryEvent.c	LevelAdvanceDisplay_PollSecondaryEvent	natural			180dd61228e0	98f22bff27
+src/ui/hud/level_advance/LevelAdvanceDisplay_StartLevelAnimation.c	LevelAdvanceDisplay_StartLevelAnimation	natural			8829aefe1393	98f22bff27
+src/ui/hud/level_advance/LevelAdvanceDisplay_StartParticle.c	LevelAdvanceDisplay_StartParticle	contrived	parked-constant,pointer-temp,decl-order,cast-noise	`rangeMask = 127;` parked inside a bare block, `randomIndex = &gRandomIndex;` pointer temp, and `index = ((*(&index)) + 1) & 1023;`.	fb8a3f076912	98f22bff27
+src/ui/hud/level_advance/LevelAdvanceDisplay_StartSecondaryAnimation.c	LevelAdvanceDisplay_StartSecondaryAnimation	natural			d6acc83ec7f6	98f22bff27
+src/ui/hud/level_advance/LevelAdvanceDisplay_TryAdvanceLevel.c	LevelAdvanceDisplay_TryAdvanceLevel	contrived	pointer-temp	`levelOut = &progress->level; *levelOut = level + 1;` and `bonus = &LEVEL_ADVANCE_PROGRESS->levelBonus; *bonus += 2;` are pointer temps for single fields, with the struct re-fetched through the macro (harsher of minor/contrived).	c5e28e886cde	98f22bff27
+src/ui/hud/level_advance/LevelAdvanceDisplay_UpdateAnimation.c	LevelAdvanceDisplay_UpdateAnimation	contrived	decl-order,control-flow,cast-noise	`{ struct LevelAdvanceSprite *sprite = &manager->sprite; sprite->frame = 0; }` is a bare block, the Shake inline has three bare blocks with `(u16)manager->sprite.position.world.x - 15` temporaries, and the kind 1 and kind 2 branches duplicate each other.	f0cf093fea85	98f22bff27
+src/ui/hud/level_advance/LevelAdvanceDisplay_UpdateManager.c	LevelAdvanceDisplay_UpdateManager	minor	control-flow	`manager->kind == 0 && (kind = LevelAdvanceDisplay_PollSecondaryEvent(manager)) >= 0` assigns inside the condition with the local declared at block top.	04863d503f72	98f22bff27
+src/ui/hud/level_advance/LevelAdvanceDisplay_UpdateParticle.c	LevelAdvanceDisplay_UpdateParticle	natural			c78383a5708b	98f22bff27
 src/ui/hud/scene_indicator.c	SceneIndicator_CreateFromScript	contrived	control-flow,decl-order,cast-noise,magic-numbers	`case 2: p->frame = 4; break; case 6: p->frame = 4; ... case 0: case 4: case 10: case 14: default:` lists duplicate arms, with `position` assigned twice and `int row = gTerrainMap->rows[z]; row += x; p->value = row;` (harsher of minor/contrived).	d295b110f45f	98f22bff27
 src/ui/hud/scene_indicator.c	SceneIndicator_Destroy	natural			43ed6eca27ca	98f22bff27
 src/ui/hud/scene_indicator.c	SceneIndicator_Initialize	natural			508143c64885	98f22bff27
@@ -10108,6 +10219,72 @@ src/ui/hud/shake_icon_display.c	ShakeIconDisplay_Destroy	natural			6ca97862ca6b	
 src/ui/hud/shake_icon_display.c	ShakeIconDisplay_Initialize	natural			168cc61b4012	98f22bff27
 src/ui/hud/shake_icon_display.c	ShakeIconDisplay_Tick	natural			5a7607c561d9	98f22bff27
 src/ui/hud/shake_icon_display.c	ShakeIconDisplay_TickShake	natural			dbac45e66961	98f22bff27
+src/ui/hud/stage_icon/StageIconDisplay_CallCompletionScript.c	StageIconDisplay_CallCompletionScript	natural			9c267a7a2931	98f22bff27
+src/ui/hud/stage_icon/StageIconDisplay_Create.c	StageIconDisplay_Create	natural			41664889380a	98f22bff27
+src/ui/hud/stage_icon/StageIconDisplay_CreateFromScript.c	StageIconDisplay_CreateFromScript	natural			9ae3ce2ebe90	98f22bff27
+src/ui/hud/stage_icon/StageIconDisplay_Destroy.c	StageIconDisplay_Destroy	natural			8de6b9fbbd78	98f22bff27
+src/ui/hud/stage_icon/StageIconDisplay_InitAnimations.c	StageIconDisplay_InitAnimations	natural			a90d0205228d	98f22bff27
+src/ui/hud/stage_icon/StageIconDisplay_InitFromScript.c	StageIconDisplay_InitFromScript	natural			77c335c83b62	98f22bff27
+src/ui/hud/stage_icon/StageIconDisplay_Initialize.c	StageIconDisplay_Initialize	natural			374474a02439	98f22bff27
+src/ui/hud/stage_icon/StageIconDisplay_NotifyCompletion.c	StageIconDisplay_NotifyCompletion	natural			105f5850f0fd	98f22bff27
+src/ui/hud/stage_icon/StageIconDisplay_NotifyNative.c	StageIconDisplay_NotifyNative	natural			0b87ef85014f	98f22bff27
+src/ui/hud/stage_icon/StageIconDisplay_RequestKill.c	StageIconDisplay_RequestKill	natural			20f9c372fa9b	98f22bff27
+src/ui/hud/stage_icon/StageIconDisplay_SelectUpdate.c	StageIconDisplay_SelectUpdate	minor	control-flow	`else if (variant == 1) ...TickDelay; else ...TickReveal` duplicates the `variant == 0` branch's TickReveal.	be3e88f852cc	98f22bff27
+src/ui/hud/stage_icon/StageIconDisplay_SetUpdate.c	StageIconDisplay_SetUpdate	natural			55a760ab8fe8	98f22bff27
+src/ui/hud/stage_icon/StageIconDisplay_Tick.c	StageIconDisplay_Tick	natural			392ca9394aa6	98f22bff27
+src/ui/hud/stage_icon/StageIconDisplay_TickDelay.c	StageIconDisplay_TickDelay	natural			fc55bb4572be	98f22bff27
+src/ui/hud/stage_icon/StageIconDisplay_TickReveal.c	StageIconDisplay_TickReveal	contrived	control-flow,pointer-temp,decl-order	`do { if (!display->stateFrame) Sound_PlaySong(706); } while (0);`, `s32 *revealed = &display->revealedCount;` and `{ (*revealed + display->indicators)->flags &= ~1; }` in a bare block.	06adff8d5290	98f22bff27
+src/ui/hud/stage_icon/StageIconDisplay_TickShake.c	StageIconDisplay_TickShake	minor	decl-order	`{ u32 sample = gUnk_086141BC[gEffectRandomTableIndex]; display->icon.position.x = (sample & 3) - 2; }` uses bare blocks to scope a temporary, twice.	cc6df103cb0a	98f22bff27
+src/ui/modifier_menu/ModifierMenu_ClampSourceId.c	ModifierMenu_ClampSourceId	natural			f369d3dcdde4	98f22bff27
+src/ui/modifier_menu/ModifierMenu_ClearDisplay.c	ModifierMenu_ClearDisplay	natural			dbb087d33eb0	98f22bff27
+src/ui/modifier_menu/ModifierMenu_CreateTask.c	ModifierMenu_CreateTask	natural			d949f19d4e97	98f22bff27
+src/ui/modifier_menu/ModifierMenu_CreateTextWindows.c	ModifierMenu_CreateTextWindows	contrived	pointer-temp,control-flow	`window = &menu->mainWindow; *window = id = TextWindow_Create(1, 3, 10, 2);` goes through a pointer temp with chained assignment, and `for (i = 2, y = 5, window = menu->listWindows; i <= 7; y += 2, window++, i++)` carries three induction variables (harsher of minor/contrived).	e4dab957593b	98f22bff27
+src/ui/modifier_menu/ModifierMenu_DecodeItemCursor.c	ModifierMenu_DecodeItemCursor	natural			e689bfe838b7	98f22bff27
+src/ui/modifier_menu/ModifierMenu_DestroyDisplayObjects.c	ModifierMenu_DestroyDisplayObjects	natural			5ee8733207ef	98f22bff27
+src/ui/modifier_menu/ModifierMenu_DestroyTask.c	ModifierMenu_DestroyTask	natural			a938c7c0e6ce	98f22bff27
+src/ui/modifier_menu/ModifierMenu_DestroyTextWindows.c	ModifierMenu_DestroyTextWindows	minor	cast-noise	`(&menu->mainWindow)[i]` indexes past a single field as if it were an array.	701b0b192b3c	98f22bff27
+src/ui/modifier_menu/ModifierMenu_DrawAvailableLabels.c	ModifierMenu_DrawAvailableLabels	contrived	control-flow,pointer-temp,decl-order	`ModifierMenu_DrawLabelRows` is a do-while with `row = 2; ... u32 bit = row - 2; ... available & (1 << bit)` and `selectedSource = &sources[sourceIndex]` pointer temps instead of a plain for loop.	ed0b22b30db1	98f22bff27
+src/ui/modifier_menu/ModifierMenu_DrawOverview.c	ModifierMenu_DrawOverview	contrived	pointer-temp	`object = &menu->displays[8]; object->flags |= 1; object = &menu->displays[13]; object->flags &= ~1;` repeats a pointer temp for each single flag write.	e65553c14d62	98f22bff27
+src/ui/modifier_menu/ModifierMenu_DrawPendingChoice.c	ModifierMenu_DrawPendingChoice	minor	pointer-temp	`object = &menu->displays[5]; object->flags &= ~1; object = &menu->displays[6]; ...` reuses one pointer for single-field writes, and `current` aliases `&menu->current`.	5124c9659e61	98f22bff27
+src/ui/modifier_menu/ModifierMenu_DrawSelectedLabels.c	ModifierMenu_DrawSelectedLabels	contrived	control-flow	`for (id = 0; id < 1; id++) { s32 item = current->secondaryId; ...}` is a loop that runs exactly once.	24ea1a8fd475	98f22bff27
+src/ui/modifier_menu/ModifierMenu_DrawStateContents.c	ModifierMenu_DrawStateContents	natural			5e90bcafae11	98f22bff27
+src/ui/modifier_menu/ModifierMenu_GetHeaderFrame.c	ModifierMenu_GetHeaderFrame	natural			34de8f7f093d	98f22bff27
+src/ui/modifier_menu/ModifierMenu_HandleChangedInput.c	ModifierMenu_HandleChangedInput	natural			7adb86cb145d	98f22bff27
+src/ui/modifier_menu/ModifierMenu_HandleOverviewInput.c	ModifierMenu_HandleOverviewInput	contrived	parked-constant,flag-accessor,odd-helper	`ModifierMenu_ReadRepeatPair` copies `counterArg` to `counter`, parks `s32 period = 15;`, and `ModifierMenu_MarkDirty(menu, ~0x20)` wraps a single `|=`.	4bbe945fbe18	98f22bff27
+src/ui/modifier_menu/ModifierMenu_HandleSelectionInput.c	ModifierMenu_HandleSelectionInput	contrived	parked-constant,flag-accessor,odd-helper	`ModifierMenu_ReadRepeatPair` with `s32 period = 15;` and `ModifierMenu_MarkDirty(menu, 0x38)` wrap one operator, plus the `category >= gUnk_086058E8[...]` reset block written out three times.	7965ecc36d50	98f22bff27
+src/ui/modifier_menu/ModifierMenu_HideDisplayObjects.c	ModifierMenu_HideDisplayObjects	natural			1441b37fa6ef	98f22bff27
+src/ui/modifier_menu/ModifierMenu_IgnoreUpdate.c	ModifierMenu_IgnoreUpdate	natural			0354dbdc476b	98f22bff27
+src/ui/modifier_menu/ModifierMenu_InitHeaderBackdrop.c	ModifierMenu_InitHeaderBackdrop	natural			011d35a76a8a	98f22bff27
+src/ui/modifier_menu/ModifierMenu_InitSavedCursors.c	ModifierMenu_InitSavedCursors	natural			e22b8b2dd3d5	98f22bff27
+src/ui/modifier_menu/ModifierMenu_Initialize.c	ModifierMenu_Initialize	natural			28425d245d1b	98f22bff27
+src/ui/modifier_menu/ModifierMenu_InitializeGraphics.c	ModifierMenu_InitializeGraphics	minor	pointer-temp	`object = &menu->displays[6]; Anim_LoadKeyframe(object, ...); object->attribute1A = 1; object = &menu->displays[7];` reuses one pointer temp across many displays.	322e88df6a79	98f22bff27
+src/ui/modifier_menu/ModifierMenu_InitializePreview.c	ModifierMenu_InitializePreview	minor	odd-helper	`ModifierMenu_GetPreviewActorId(struct ModifierMenuActor *actor)` is called on `gLinkSession`, a helper whose parameter type belongs to another object.	db2d095118b5	98f22bff27
+src/ui/modifier_menu/ModifierMenu_LoadSavedSelection.c	ModifierMenu_LoadSavedSelection	minor	cast-noise	`((s16 *)gGameState->modifierIdsBytes)[i]` is cast three times to reinterpret a byte array as s16.	0efb2fa68da0	98f22bff27
+src/ui/modifier_menu/ModifierMenu_LoadTextSources.c	ModifierMenu_LoadTextSources	natural			2540bf93201d	98f22bff27
+src/ui/modifier_menu/ModifierMenu_PositionSelectionMarker.c	ModifierMenu_PositionSelectionMarker	natural			5a1c78289967	98f22bff27
+src/ui/modifier_menu/ModifierMenu_ReadTextSource.c	ModifierMenu_ReadTextSource	natural			01a6a698ec7c	98f22bff27
+src/ui/modifier_menu/ModifierMenu_RefreshPreviewModel.c	ModifierMenu_RefreshPreviewModel	minor	cast-noise	`SceneActorStyle_InitializeFromGameState(menu->previewResources + 0x48);` uses a raw byte offset while a `resources` local also exists.	ee1e170ce04a	98f22bff27
+src/ui/modifier_menu/ModifierMenu_RefreshTextLabels.c	ModifierMenu_RefreshTextLabels	natural			bb68f237ee25	98f22bff27
+src/ui/modifier_menu/ModifierMenu_ReleaseTextResources.c	ModifierMenu_ReleaseTextResources	natural			5af83c465f6b	98f22bff27
+src/ui/modifier_menu/ModifierMenu_StopListTextPlayback.c	ModifierMenu_StopListTextPlayback	natural			3e683ee1de94	98f22bff27
+src/ui/modifier_menu/ModifierMenu_UpdateCapacityFlash.c	ModifierMenu_UpdateCapacityFlash	natural			2a762b0e12b8	98f22bff27
+src/ui/modifier_menu/ModifierMenu_UpdateDescription.c	ModifierMenu_UpdateDescription	contrived	cast-noise,pointer-temp,control-flow	`source = (const u8 **)((u8 *)source + offset);` does byte-offset arithmetic where `menu->textSources[category + 7]` would do, and the mode 1 and 2 branches re-copy `column`/`row` from the cursor they already read as `category`/`item`.	1ad92df55f8f	98f22bff27
+src/ui/modifier_menu/ModifierMenu_UpdateHeaderObjects.c	ModifierMenu_UpdateHeaderObjects	contrived	pointer-temp	`object = &menu->displays[2]; ... object = &menu->displays[0]; object->flags |= 1; object = &menu->displays[1]; object->flags |= 1;` reuses a pointer temp for each single-field write in both cases.	cf2f6df236ca	98f22bff27
+src/ui/modifier_menu/ModifierMenu_UpdatePreviewAppearance.c	ModifierMenu_UpdatePreviewAppearance	natural			985dbfb6f938	98f22bff27
+src/ui/modifier_menu/ModifierMenu_UpdateTask.c	ModifierMenu_UpdateTask	minor	odd-helper,control-flow	`if (menu->dirtyFlags & 2) { ModifierMenu_ClearBackground(menu); if (menu->dirtyFlags & 2) ModifierMenu_DrawBackground(menu); }` repeats the same test, and `actorInactive()` takes a `ModifierMenuActor` from gLinkSession.	af26f68f63ad	98f22bff27
+src/ui/modifier_menu/ModifierMenu_ValidateSavedSelection.c	ModifierMenu_ValidateSavedSelection	contrived	cast-noise	`#define SAVED_GAME_STATE (*(struct GameState **)(u32) & gGameState)` is a cast-chain macro for gGameState, used alongside plain `gGameState` and `((s16 *)...modifierIdsBytes)[i]` casts.	d4314edf1946	98f22bff27
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_AddSelection	natural			cf756f329c7a	98f22bff27
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_ApplyAmount	natural			1f13167c4bc7	98f22bff27
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_ApplyKindSeven	minor	control-flow,magic-numbers	`c = Modifier_ApplyToStat(a, b, c, d, 7); if (c > 999) c = 999;` re-clamps a value Modifier_ApplyToStat already capped.	e996f0bc95f4	98f22bff27
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_ApplyKindSix	minor	control-flow,magic-numbers	`c = Modifier_ApplyToStat(a, b, c, d, 6); if (c > 999) c = 999;` re-clamps a value Modifier_ApplyToStat already capped.	4cc886384b3e	98f22bff27
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_ApplyKindZero	minor	control-flow,magic-numbers	`c = Modifier_ApplyToStat(a, b, c, d, 0); if (c > 999) c = 999;` re-clamps a value Modifier_ApplyToStat already capped.	84baf623dc1a	98f22bff27
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_ApplyPositiveKindThree	minor	control-flow,magic-numbers	`c = Modifier_ApplyToStat(a, b, c, d, 3); if (c > 999) c = 999;` re-clamps a value Modifier_ApplyToStat already capped.	158837ea8cbe	98f22bff27
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_ApplyToStat	contrived	decl-order,cast-noise	`struct { u8 unused[8]; struct ModifierRecord records[8]; } workspace;` is an unused-prefix frame struct with `records = workspace.records` only to shape the stack (harsher of minor/contrived).	90e18bae5448	98f22bff27
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_CollectSources	minor	cast-noise	`((s16 *)gGameState->modifierIdsBytes)[i]` is cast in two loops to reinterpret a byte array as s16.	3b5604ea214e	98f22bff27
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_EnumerateSelection	natural			cab11fcbd663	98f22bff27
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_ReadPackedValue	minor	parked-constant,control-flow	`u32 m = 0x3f;` is parked in a local and every case repeats `v = ...; r = (v >> sh) & m; break;`.	730e317ecdfb	98f22bff27
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_RemoveSelection	natural			48f6f9fdd9dd	98f22bff27
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_TestSelection	natural			cb494ae05024	98f22bff27
 src/ui/world_map.c	PositionMotion_InitTimedInterpolation	natural			1cfc29d134ca	98f22bff27
 src/ui/world_map.c	WorldMap_ApplyPalettePhase	minor	cast-noise,magic-numbers	`(u8 *)gBgPaletteBuffer + 0x40` casts and bare offsets like `base + 0xc0` and `0x04000018` appear in every case.	d6264395e8fc	98f22bff27
 src/ui/world_map.c	WorldMap_BeginFadeIn	natural			7be3f1450a53	98f22bff27
