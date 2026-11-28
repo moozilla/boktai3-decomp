@@ -1,19 +1,18 @@
 #include "engine/math/monster_particle_random.h"
 #include "objects/pile_driver/pile_driver_rig_setup.h"
 
-void PileDriver_InitRig(struct PileDriver *input)
+void PileDriver_InitRig(struct PileDriver *panel)
 {
-    struct PileDriver *panel = input;
     struct PileDriverRig *rig = &panel->rig;
     s32 rate;
+    const u16 *table;
     s32 power;
     rig->origin = panel->center;
     rig->origin.x -= 32;
     rig->origin.z -= 32;
     rig->position = rig->origin;
     rig->position.y += 128;
-    gRandomIndex = (gRandomIndex + 1) & 1023;
-    Mod(*(u16 *)(RANDOM_TABLE_ADDR + gRandomIndex * 2), 600);
+    Mod(ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR), 600);
     gRandomIndex = (gRandomIndex + 1) & 1023;
     PileDriverRig_InitSprites(rig);
     if (Script_SeekToKeyword('L'))
@@ -24,55 +23,17 @@ void PileDriver_InitRig(struct PileDriver *input)
     PileDriverRig_SetState(rig, 0);
     rig->angle = 160;
     rig->turnStep = 0;
-    {
-        const u16 *table;
-        u32 mask;
-        u32 *seed;
-        {
-            u32 first, second;
-            table = gRandomTable;
-            seed = &gRandomIndex;
-            first = *seed + 1;
-            mask = 1023;
-            first &= mask;
-            {
-                u32 sample;
-                PARTICLE_RANDOM_READ_SAMPLE(sample, table, first);
-                sample &= 15;
-                rate = sample + 8;
-            }
-            rig->turnRate = rate;
-            second = (first + 1) & mask;
-            *seed = second;
-            {
-                u32 sample = table[second];
-                sample &= 1;
-                if (sample)
-                    rig->turnRate = -rate;
-            }
-        }
-        {
-            u32 first = (*seed + 1) & mask;
-            u32 second, third;
-            {
-                u32 sample = table[first];
-                sample &= 63;
-                rig->turnDuration = sample + 192;
-            }
-            rig->motionFlag = 0;
-            rig->distance = 0;
-            second = (first + 1) & mask;
-            rig->speed = *(u8 *)&table[second] + 192;
-            third = (second + 1) & mask;
-            *seed = third;
-            {
-                u32 sample = table[third];
-                sample &= 63;
-                rig->verticalStep = sample + 64;
-            }
-        }
-    }
+    table = gRandomTable;
+    rate = (ParticleRandom_ReadDirectSample(table) & 15) + 8;
+    rig->turnRate = rate;
+    if (ParticleRandom_ReadDirectSample(table) & 1)
+        rig->turnRate = -rate;
+    rig->turnDuration = (ParticleRandom_ReadDirectSample(table) & 63) + 192;
+    rig->motionFlag = 0;
+    rig->distance = 0;
+    rig->speed = (u8)ParticleRandom_ReadDirectSample(table) + 192;
+    rig->verticalStep = (ParticleRandom_ReadSample(table) & 63) + 64;
     rig->selectionTimer = 600;
     PileDriverRig_InitPayloadVectors(rig);
-    rig->parent = input;
+    rig->parent = panel;
 }

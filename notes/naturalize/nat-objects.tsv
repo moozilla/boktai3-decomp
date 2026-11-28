@@ -681,3 +681,4 @@ src/objects/pile_driver/PileDriverRig_TickPrimarySprites.c	PileDriverRig_TickPri
 src/objects/pile_driver/PileDriver_TickRig.c	PileDriver_TickRig	minor	minor	6	collider flag mask locals: operand register order
 src/objects/pile_driver/PileDriverRig_RemoveSprites.c	PileDriverRig_RemoveSprites	contrived	natural	1	
 src/objects/pile_driver/PileDriverRig_InitPrimarySprites.c	PileDriverRig_InitPrimarySprites	contrived	minor	14	animated alias and graphics/table union: allocation order
+src/objects/pile_driver/PileDriver_InitRig.c	PileDriver_InitRig	contrived	natural	40	
