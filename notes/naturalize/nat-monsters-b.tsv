@@ -829,3 +829,4 @@ src/monsters/mummy/mummy_entry.c	Mummy_UpdateDelayedPursuit	TBD	TBD	10	TBD
 src/monsters/mummy/mummy_entry.c	Mummy_ResumeDelayedRoute	TBD	TBD	10	TBD
 src/monsters/dog.c	Dog_Arrive_BeginDelayedRouteRecovery	contrived	contrived	1	arrive helper keeps the shared fallback goto
 src/monsters/mummy/mummy_entry.c	Mummy_Arrive_pursuit	contrived	contrived	1	arrive helper keeps the shared fallback goto
+src/monsters/mummy/mummy_entry.c	Mummy_ArriveWithDirectFallback	contrived	contrived	1	arrive helper keeps the shared fallback goto
