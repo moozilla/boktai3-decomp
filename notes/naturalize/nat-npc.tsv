@@ -962,3 +962,4 @@ src/ui/pause/display/SceneHud_RefillActionStatB.c	SceneHud_RefillActionStatB	nat
 src/ui/pause/display/PauseMenu_BeginTypeFourteenItemUse.c	PauseMenu_BeginTypeFourteenItemUse	contrived	natural	2	
 src/ui/pause/display/PauseMenu_BeginTypeThirteenItemUse.c	PauseMenu_BeginTypeThirteenItemUse	contrived	natural	2	
 src/ui/pause/display/SceneHud_FinishStatBRefill.c	SceneHud_FinishStatBRefill	minor	natural	2	
+src/ui/pause/display/SceneHud_ShowActionResultText.c	SceneHud_ShowActionResultText	minor	natural	2	frame holds the incremented timer: testing the field twice reloads it
