@@ -473,3 +473,4 @@ src/link/session/LinkSession_UpdatePlayerValueAverage.c	LinkSession_UpdatePlayer
 src/link/session/LinkSession_HasParticipantCount.c	LinkSession_HasParticipantCount	contrived	natural	1	
 src/link/session/LinkSession_CheckSessionReady.c	LinkSession_CheckSessionReady	contrived	natural	3	
 src/link/session/ByteSequence_AdvanceEncodedValue.c	ByteSequence_AdvanceEncodedValue	contrived	natural	3	
+src/link/session/LinkSession_ReceiveSelectionByte.c	LinkSession_ReceiveSelectionByte	contrived	minor	11	mask local stays: shift and mask order
