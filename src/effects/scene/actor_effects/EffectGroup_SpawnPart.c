@@ -10,19 +10,15 @@ s32 EffectGroup_SpawnPart(struct EffectGroup *group, s32 count,
                           const struct ContactPosition *velocity,
                           const struct ContactPosition *spread, s32 lifetime, s32 lifetimeMask)
 {
-    struct EffectGroupEntry *entry;
     s32 spawned = 0;
-    s32 i = 0;
-    u32 state;
-    u32 zero = 0;
-    entry = group->entries;
-    for (; i <= 3; entry++, i++) {
-        state = entry->state;
-        if (state == 1) {
-            entry->flags |= state;
-            entry->state = zero;
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        struct EffectGroupEntry *entry = &group->entries[i];
+        if (entry->state == 1) {
+            entry->flags |= 1;
+            entry->state = 0;
             entry->fadeTimer = 10;
-            entry->frame = zero;
+            entry->frame = 0;
             spawned = 1;
             ImpactParticleGroup_SpawnBouncing(count, group->mode, position, velocity, spread,
                                               lifetime, lifetimeMask);
