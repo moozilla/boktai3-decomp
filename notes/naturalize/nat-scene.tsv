@@ -630,3 +630,4 @@ src/scene/areas/AreaEffect_KeepLinkVisibility.c	AreaEffect_KeepLinkVisibility	na
 src/scene/areas/AreaEffect_UpdateLinkVisibility.c	AreaEffect_UpdateLinkVisibility	minor	natural	1	
 src/scene/areas/AreaEffect_TickLink.c	AreaEffect_TickLink	contrived	natural	1	
 src/scene/areas/AreaEffect_DestroyLink.c	AreaEffect_DestroyLink	minor	natural	1	
+src/scene/areas/AreaEffect_InitializeLink.c	AreaEffect_InitializeLink	minor	natural	1	
