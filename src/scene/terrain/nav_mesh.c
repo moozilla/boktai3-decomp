@@ -303,50 +303,47 @@ u32 NavMesh_ConsumeProbeEvent(u16 *p)
     return 0;
 }
 
-void NavMesh_UpdateContainingRegion(void *resource, void *query, void *position)
+void NavMesh_UpdateContainingRegion(struct NavMeshResource *resource, struct NavMeshQuery *query,
+                                    struct ContactPosition *position)
 {
-    struct NavMeshResource *res = resource;
-    struct NavMeshQuery *q = query;
-    struct ContactPosition *pos = position;
-    struct NavMeshGraph *mesh = GetMesh(res, q->mesh);
+    struct NavMeshGraph *mesh = GetMesh(resource, query->mesh);
     struct NavMeshRegion *regions = (void *)((u8 *)mesh + mesh->regionOffset);
     struct NavMeshNode *links;
     struct NavMeshRegion *region;
     s32 i, j;
 
-    if (NavMesh_IsPointInsideRegion(regions, pos, q->region))
+    if (NavMesh_IsPointInsideRegion(regions, position, query->region))
         return;
     links = (void *)((u8 *)mesh + mesh->nodeOffset);
-    region = &regions[q->region];
+    region = &regions[query->region];
     for (i = 0; i < 12 && region->nodes[i] != 0xff; i++) {
         struct NavMeshNode *link;
         link = &links[region->nodes[i]];
         for (j = 0; j < 6; j++) {
-            u8 *base = link->regions;
-            u8 *k = base + j;
-            if (*k == 0xff)
+            if (link->regions[j] == 0xff)
                 j = 6;
-            else if (*k != q->region && NavMesh_IsPointInsideRegion(regions, pos, *k)) {
-                q->region = *k;
+            else if (link->regions[j] != query->region &&
+                     NavMesh_IsPointInsideRegion(regions, position, link->regions[j])) {
+                query->region = link->regions[j];
                 return;
             }
         }
     }
     for (i = 0; i < mesh->count; i++) {
-        if (i != q->region && NavMesh_IsPointInsideRegion(regions, pos, i)) {
-            q->region = i;
+        if (i != query->region && NavMesh_IsPointInsideRegion(regions, position, i)) {
+            query->region = i;
             return;
         }
     }
-    for (i = 0; i < res->count; i++) {
-        if (i == q->mesh)
+    for (i = 0; i < resource->count; i++) {
+        if (i == query->mesh)
             continue;
-        mesh = GetMesh(res, i);
+        mesh = GetMesh(resource, i);
         regions = (void *)((u8 *)mesh + mesh->regionOffset);
         for (j = 0; j < mesh->count; j++) {
-            if (NavMesh_IsPointInsideRegion(regions, pos, j)) {
-                q->mesh = i;
-                q->region = j;
+            if (NavMesh_IsPointInsideRegion(regions, position, j)) {
+                query->mesh = i;
+                query->region = j;
                 return;
             }
         }

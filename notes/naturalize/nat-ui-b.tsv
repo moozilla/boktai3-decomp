@@ -934,3 +934,4 @@ src/scene/terrain/nav_mesh.c	NavMesh_FindRoute	contrived	contrived	3	macro node/
 src/scene/terrain/nav_mesh.c	ProximityVolume_TranslateBounds	contrived	minor	1	no return value despite u32 (checked next)
 src/scene/terrain/nav_mesh.c	ProximityVolume_TranslateBounds	minor	natural	1	no return statement in a u32 function (return register unset in the ROM)
 src/scene/terrain/nav_mesh.c	NavMesh_StepTowardTarget	contrived	natural	1	
+src/scene/terrain/nav_mesh.c	NavMesh_UpdateContainingRegion	contrived	minor	10	loop ends by setting the index to its limit (break moves the block)
