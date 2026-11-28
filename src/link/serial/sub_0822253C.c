@@ -1,6 +1,7 @@
 #include "global.h"
+#include "gba/io_reg.h"
 
 void sub_0822253C(void)
 {
-    *(vu16 *)0x04000208 = 0;
+    REG_IME = 0;
 }

@@ -15,18 +15,15 @@ void SceneActorRegistry_UnlinkActor(struct ChaseActor *actor)
             }
             while (node->next) {
                 struct SceneActorRegistryNode *next = node->next;
-                if (next->actor != actor) {
-                    node = next;
-                    continue;
-                }
-                {
+                if (next->actor == actor) {
                     struct SceneActorRegistryNode *after = next->next;
                     Heap_Free(next);
                     node->next = after;
                     manager->cursor = after;
+                    manager->field32--;
+                    return;
                 }
-                manager->field32--;
-                return;
+                node = next;
             }
         }
     }

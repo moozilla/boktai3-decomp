@@ -3,8 +3,9 @@
 int SpritePool_Update(struct SpritePool *pool)
 {
     struct SpritePoolSlot *slot = pool->slots;
-    int index = 15;
-    do {
+    int index;
+
+    for (index = 0; index < 16; index++, slot++) {
         if (slot->active) {
             if (slot->callback) {
                 if (slot->callback(pool, slot)) {
@@ -19,22 +20,19 @@ int SpritePool_Update(struct SpritePool *pool)
                 slot->id = 0;
             }
         }
-        index--;
-        slot++;
-    } while (index >= 0);
+    }
     return 0;
 }
 
 u32 SpritePool_Destroy(struct SpritePool *pool)
 {
     struct SpritePoolSlot *slot = pool->slots;
-    s32 index = 0xf;
-    do {
+    s32 index;
+
+    for (index = 0; index < 16; index++, slot++) {
         if (slot->sprite.unknown4[0] != 0)
             Sprite_Remove(&slot->sprite);
-        index--;
-        slot++;
-    } while (index >= 0);
+    }
     gSpritePoolManager = 0;
     return 0;
 }
@@ -42,18 +40,14 @@ u32 SpritePool_Destroy(struct SpritePool *pool)
 s32 SpritePool_Initialize(struct SpritePool *pool)
 {
     struct SpritePoolSlot *slot;
-    struct TransientSpriteGraphics *graphics;
     s32 index;
+
     gSpritePoolManager = (u32)pool;
     slot = pool->slots;
-    index = 0xf;
-    do {
-        graphics = &slot->graphics;
-        AnimData_Load(graphics, 0xda6d);
-        Sprite_InitUnlinked(&slot->sprite, graphics, 0);
-        index--;
-        slot++;
-    } while (index >= 0);
+    for (index = 0; index < 16; index++, slot++) {
+        AnimData_Load(&slot->graphics, 0xda6d);
+        Sprite_InitUnlinked(&slot->sprite, &slot->graphics, 0);
+    }
     return 0;
 }
 
@@ -77,20 +71,13 @@ struct SpritePool *SpritePool_Create(void)
 struct SpritePoolSlot *SpritePool_FindFreeSlot(struct SpritePool *pool)
 {
     struct SpritePoolSlot *slot = pool->slots;
-    s32 index = 0;
-    struct SpritePoolSlot *result;
-    do {
-        if (slot->active != 0) {
-            index++;
-            slot++;
-            continue;
-        }
-        result = slot;
-        goto end;
-    } while (index <= 0xf);
-    result = 0;
-end:
-    return result;
+    s32 index;
+
+    for (index = 0; index < 16; index++, slot++) {
+        if (slot->active == 0)
+            return slot;
+    }
+    return 0;
 }
 
 struct SpritePoolSlot *SpritePool_Find(struct SpritePool *pool, u32 id)

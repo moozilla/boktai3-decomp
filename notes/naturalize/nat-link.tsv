@@ -1,0 +1,426 @@
+path	function	verdict_before	verdict_after	compiles	what_stays_and_why
+src/link/encoded_records/EncodedRecord_WriteBits.c	EncodedRecord_WriteBits	contrived	natural	4	
+src/link/encoded_records/EncodedRecord_ReadBits.c	EncodedRecord_ReadBits	contrived	natural	2	
+src/link/encoded_records/EncodedRecord_NextMaskWord.c	EncodedRecord_NextMaskWord	natural	natural	0	
+src/link/encoded_records/EncodedRecord_XorRange.c	EncodedRecord_XorRange	natural	natural	0	
+src/link/encoded_records/EncodedRecord_FormatRows.c	EncodedRecord_FormatRows	contrived	natural	2	
+src/link/encoded_records/EncodedRecord_EncodeFields.c	EncodedRecord_EncodeFields	contrived	natural	25	session view cast stays (gSessionState is a byte pointer)
+src/link/encoded_records/EncodedRecord_DecodeFields.c	EncodedRecord_DecodeFields	natural	natural	0	
+src/link/encoded_records/EncodedRecord_DecodeAlternateFields.c	EncodedRecord_DecodeAlternateFields	natural	natural	0	
+src/link/encoded_records/EncodedRecord_EncodeAlternateFields.c	EncodedRecord_EncodeAlternateFields	contrived	natural	1	session view cast stays (gSessionState is a byte pointer)
+src/link/handshake/LinkHandshake_ResetInstance.c	LinkHandshake_ResetInstance	natural	natural	0	
+src/link/handshake/SlotMonitor_CheckTimeout.c	SlotMonitor_CheckTimeout	minor	natural	2	
+src/link/handshake/LinkHandshake_AdvanceTimeout.c	LinkHandshake_AdvanceTimeout	contrived	natural	1	
+src/link/handshake/CallbackTask_Finish.c	CallbackTask_Finish	minor	natural	1	
+src/link/handshake/LinkHandshake_UpdateRestartState.c	LinkHandshake_UpdateRestartState	contrived	natural	1	
+src/link/handshake/SlotMonitor_PollResult.c	SlotMonitor_PollResult	contrived	natural	1	
+src/link/handshake/sub_08108C94.c	sub_08108C94	contrived	natural	3	restart block written in both error branches (cross-jumped)
+src/link/handshake/CallbackTask_Update.c	CallbackTask_Update	natural	natural	0	
+src/link/handshake/LinkHandshake_OnDestroy.c	LinkHandshake_OnDestroy	natural	natural	0	
+src/link/handshake/LinkConnection_SetRetryOptions.c	LinkConnection_SetRetryOptions	contrived	natural	1	
+src/link/handshake/SlotMonitor_Initialize.c	SlotMonitor_Initialize	minor	natural	1	
+src/link/handshake/sub_08108FB4.c	sub_08108FB4	natural	natural	0	
+src/link/handshake/LinkConnection_SetCallbacks.c	LinkConnection_SetCallbacks	contrived	natural	1	cast of the u32 gSlotMonitor global (shared ram.h)
+src/link/lobby/LinkLobbyPanel_LoadBackground.c	LinkLobbyPanel_LoadBackground	contrived	natural	2	
+src/link/lobby/TimerDisplay_DrawRecord.c	TimerDisplay_DrawRecord	contrived	natural	1	
+src/link/lobby/TimerDisplay_DrawRecord.c	RecordMenu_DrawRecords	contrived	minor	22	clamped scores stored through u16 lvalues: a field store lets the compiler keep the gGameState pointer, the ROM reloads it
+src/link/lobby/LinkLobbyPanel_DrawActorValues.c	LinkLobbyPanel_DrawActorValues	contrived	natural	2	
+src/link/lobby/LinkLobbyPanel_RefreshPlayerNames.c	LinkLobbyPanel_RefreshPlayerNames	contrived	natural	2	
+src/link/lobby/LinkLobbyPanel_CreateTextWindows.c	LinkLobbyPanel_CreateTextWindows	contrived	natural	1	
+src/link/lobby/LinkLobbyPanel_ClearTextWindows.c	LinkLobbyPanel_ClearTextWindows	contrived	natural	1	
+src/link/lobby/LinkLobbyPanel_InitGlyphFrames.c	LinkLobbyPanel_InitGlyphFrames	minor	natural	1	
+src/link/lobby/RecordMenu_InitializeSprites.c	RecordMenu_InitializeSprites	minor	natural	3	cursor sprite indexes i (== 8 after the loop) for its id and state
+src/link/lobby/RecordMenu_PositionSprites.c	RecordMenu_PositionSprites	minor	natural	1	
+src/link/lobby/RecordMenu_LoadPlayerSprites.c	RecordMenu_LoadPlayerSprites	contrived	natural	2	validSelection inline keeps its goto spelling (shared with record panel)
+src/link/lobby/LinkLobbyPanel_HideSprites.c	LinkLobbyPanel_HideSprites	contrived	natural	1	
+src/link/lobby/LinkLobbyPanel_RemoveSprites.c	LinkLobbyPanel_RemoveSprites	contrived	natural	1	
+src/link/lobby/sub_0810F254.c	sub_0810F254	natural	natural	0	
+src/link/lobby/sub_0810F254.c	sub_0810F264	natural	natural	0	
+src/link/lobby/sub_0810F254.c	sub_0810F268	contrived	natural	1	
+src/link/lobby/sub_0810F254.c	sub_0810F2B8	contrived	natural	1	
+src/link/lobby/SceneTask_UpdateTextDelay.c	SceneTask_UpdateTextDelay	contrived	natural	1	
+src/link/lobby/RecordMenu_UpdateSelection.c	RecordMenu_UpdateSelection	contrived	natural	2	
+src/link/lobby/RecordMenu_UpdateRecords.c	RecordMenu_UpdateRecords	contrived	natural	1	
+src/link/lobby/LinkLobbyPanel_OnTaskUpdate.c	LinkLobbyPanel_OnTaskUpdate	contrived	natural	2	
+src/link/lobby/LinkLobbyPanel_OnTaskDestroy.c	LinkLobbyPanel_OnTaskDestroy	contrived	natural	1	gActiveRecordMenu is a u32 in shared ram.h
+src/link/lobby/RecordMenu_Initialize.c	RecordMenu_Initialize	contrived	natural	3	gActiveRecordMenu is a u32 in shared ram.h
+src/link/lobby/LinkLobbyPanel_Create.c	LinkLobbyPanel_Create	natural	natural	0	
+src/link/lobby/LinkLobbyPanel_ResetInstance.c	LinkLobbyPanel_ResetInstance	natural	natural	0	
+src/link/lobby/LinkLobbyPanel_Close.c	LinkLobbyPanel_Close	natural	natural	0	
+src/link/menu/ScriptPanel_PollSelection.c	ScriptPanel_PollSelection	contrived	contrived	28	partial: pointer-copy local q, do/while init with |= 0xFFFF and pointer retry loop stay; each alone moves p between r4 and r5 (ROM keeps a second copy of p in r5 for the retry branch)
+src/link/menu/ScriptPanel_OpenTextWindow.c	ScriptPanel_OpenTextWindow	natural	natural	0	
+src/link/menu/ScriptPanel_ConfirmSelection.c	ScriptPanel_ConfirmSelection	minor	natural	1	two return 0 paths stay (single return branches differently)
+src/link/menu/ScriptPanel_WaitForSelectionData.c	ScriptPanel_WaitForSelectionData	minor	natural	1	
+src/link/menu/sub_0810A304.c	sub_0810A304	contrived	natural	1	
+src/link/menu/SessionMenu_WaitForSelection.c	SessionMenu_WaitForSelection	minor	natural	1	
+src/link/menu/LinkMenu_UpdateSelection.c	LinkMenu_UpdateSelection	contrived	natural	3	
+src/link/menu/LinkMenu_WaitSelectionMode.c	LinkMenu_WaitSelectionMode	contrived	minor	21	mode test takes &p so gcse PRE does not reuse the selection load; double return 0 needed for the shared SetState call
+src/link/menu/LinkMenu_ExchangeChoices.c	LinkMenu_ExchangeChoices	minor	natural	2	
+src/link/menu/SessionMenu_RunEventScript.c	SessionMenu_RunEventScript	minor	natural	1	
+src/link/menu/LinkMenu_ShowReadyMessage.c	LinkMenu_ShowReadyMessage	contrived	minor	1	shared mode test takes the mask (literal-param warning): a mask-free test does not keep 0x3c00 in a register across the loop; mode mask stays a local/local predicate (literal argument is a linter warning; plain compare hoists the other constant)
+src/link/menu/LinkMenu_ShowChoiceMessage.c	LinkMenu_ShowChoiceMessage	contrived	minor	3	shared mode test takes the mask (literal-param warning): a mask-free test does not keep 0x3c00 in a register across the loop; mode mask stays a local/local predicate (literal argument is a linter warning; plain compare hoists the other constant)
+src/link/menu/LinkMenu_ExchangePayload.c	LinkMenu_ExchangePayload	contrived	minor	1	shared mode test takes the mask; mode mask stays a local/local predicate (literal argument is a linter warning; plain compare hoists the other constant)
+src/link/menu/LinkMenu_WaitForReadyPeers.c	LinkMenu_WaitForReadyPeers	contrived	minor	40	countdown store through a pointer to a copy (gcse PRE order of the p+0x2d/0x70/0x64 addresses); u16 mode local (constant loaded before the zero); mode helper takes the mask (kept in a register across the loop)
+src/link/message_panel/LinkSession_GetSlotValues.c	LinkSession_GetSlotValues	minor	natural	1	
+src/link/message_panel/message_panel.c	MessagePanel_LoadBackground	natural	natural	0	
+src/link/message_panel/message_panel.c	MessagePanel_CreateTextWindow	natural	natural	0	
+src/link/message_panel/message_panel.c	MessagePanel_HideTextWindow	natural	natural	0	
+src/link/message_panel/message_panel.c	MessagePanel_RunExitScript	natural	natural	0	
+src/link/message_panel/message_panel.c	MessagePanel_ShowOutcome	natural	natural	0	
+src/link/message_panel/message_panel.c	MessagePanel_RunOutcomeScript	minor	minor	0	u32 cast of gGameState->unk820 (shared game state header)
+src/link/message_panel/message_panel.c	MessagePanel_GetErrorMessageIndex	natural	natural	0	
+src/link/message_panel/message_panel.c	MessagePanel_ShowNotice	natural	natural	0	
+src/link/message_panel/message_panel.c	MessagePanel_ShowFollowup	natural	natural	0	
+src/link/message_panel/message_panel.c	MessagePanel_SelectNextState	natural	natural	0	
+src/link/message_panel/message_panel.c	MessagePanel_WaitForDismiss	natural	natural	0	
+src/link/message_panel/message_panel.c	MessagePanel_WaitForInput	natural	natural	0	
+src/link/message_panel/message_panel.c	MessagePanel_OnExitState	natural	natural	0	
+src/link/message_panel/message_panel.c	MessagePanel_BeginDismiss	natural	natural	0	
+src/link/message_panel/message_panel.c	MessagePanel_DelayDismiss	natural	natural	0	
+src/link/message_panel/message_panel.c	MessagePanel_ResetDisplay	natural	natural	0	
+src/link/message_panel/message_panel.c	MessagePanel_Update	natural	natural	1	bool predicate for flags & 1 stays: plain test skips the materialized flag
+src/link/message_panel/message_panel.c	MessagePanel_OnDestroy	natural	natural	0	
+src/link/message_panel/message_panel.c	MessagePanel_InitFromScript	natural	natural	0	
+src/link/message_panel/message_panel.c	MessagePanel_CreateFromScript	natural	natural	0	
+src/link/message_panel/ClockPanel_CaptureSnapshot.c	ClockPanel_CaptureSnapshot	contrived	contrived	40	partial: pointer locals src/dest/values, bikeNameOffset, style computed by byte offset and the nested party value block stay; removing any one changes register allocation (snapshot r5 / style pointer r7)
+src/link/message_panel/ClockPanel_CaptureTime.c	ClockPanel_CaptureTime	contrived	minor	1	local views of the link session stay
+src/link/message_panel/LinkSession_InitSessionSettings.c	LinkSession_InitSessionSettings	contrived	minor	1	u8 write into the u16 exchangeValue field
+src/link/message_panel/LinkSession_ResetTransferCounters.c	LinkSession_ResetTransferCounters	minor	minor	0	local view of the session counters
+src/link/panel/SessionMenu_InvokeCallback.c	SessionMenu_InvokeCallback	contrived	contrived	6	helper reading the session through a pointer stays: without it both switch cases use one register
+src/link/panel/sub_0810BB4C.c	sub_0810BB4C	contrived	natural	8	
+src/link/panel/sub_0810BB4C.c	sub_0810BB90	contrived	natural	8	
+src/link/panel/LinkSelection_UpdateParticipantScores.c	LinkSelection_UpdateParticipantScores	contrived	minor	30	bonus built in two statements (one expression folds); local score views
+src/link/panel/sub_0810BD34.c	sub_0810BD34	minor	natural	3	
+src/link/panel/SlotState_ResetInactiveMode.c	SlotState_ResetInactiveMode	contrived	minor	3	one-element loop with an i == 0 test stays
+src/link/panel/LinkPanel_SetTimeFromScript.c	LinkPanel_SetTimeFromScript	minor	natural	1	slot 2 writes past recordTicks[2] in the session struct
+src/link/panel/SlotText_CopySelectedString.c	SlotText_CopySelectedString	natural	natural	5	
+src/link/panel/LinkPanel_GetValueFromScript.c	LinkPanel_GetValueFromScript	contrived	contrived	9	goto session-data getter stays: if/return forms branch differently
+src/link/panel/LinkPanelSlots_InitBackgroundResources.c	LinkPanelSlots_InitBackgroundResources	contrived	natural	1	
+src/link/panel/SlotMenu_CreateTextWindows.c	SlotMenu_CreateTextWindows	minor	natural	1	
+src/link/panel/sub_0810BF60.c	sub_0810BF60	contrived	natural	1	
+src/link/panel/SlotMenu_InitializeEntryValues.c	SlotMenu_InitializeEntryValues	minor	natural	1	
+src/link/panel/SceneMenu_InitializeDisplay.c	SceneMenu_InitializeDisplay	minor	natural	1	
+src/link/panel/sub_0810C0BC.c	sub_0810C0BC	minor	natural	1	
+src/link/panel/LinkPanelSlots_RemoveAnimations.c	LinkPanelSlots_RemoveAnimations	contrived	natural	1	
+src/link/panel/LinkPanel_SelectActiveAnimation.c	LinkPanel_SelectActiveAnimation	minor	natural	1	
+src/link/panel/LinkPanelSlots_ShowSlotReadyFrame.c	LinkPanelSlots_ShowSlotReadyFrame	minor	natural	1	
+src/link/panel/LinkPanelSlots_ShowSlotDefaultFrame.c	LinkPanelSlots_ShowSlotDefaultFrame	minor	natural	1	
+src/link/panel/LinkPanelSlots_HideAnimations.c	LinkPanelSlots_HideAnimations	natural	natural	0	
+src/link/panel/sub_0810C128.c	sub_0810C128	minor	natural	1	
+src/link/panel/link_panel.c	LinkPanel_UpdateAnimations	contrived	contrived	6	gotos stay: structured forms place the timer increment before the default-frame call or fail to share it
+src/link/panel/link_panel.c	LinkPanel_UpdateLastEntry	natural	natural	0	
+src/link/panel/link_panel.c	LinkPanel_InitMessageDisplay	natural	natural	0	
+src/link/panel/link_panel.c	LinkPanel_GetConnectionStatus	contrived	natural	3	
+src/link/panel/link_panel.c	LinkPanel_UpdateStatusMessage	minor	minor	0	(s8) casts of the u8 message field; repeated message blocks
+src/link/panel/link_panel.c	LinkPanel_Close	natural	natural	0	
+src/link/panel/link_panel.c	LinkPanel_RunCompletionScript	natural	natural	0	
+src/link/panel/link_panel.c	LinkPanel_UpdateExitTransition	natural	natural	0	
+src/link/panel/link_panel.c	LinkPanel_UpdateConnection	natural	natural	0	
+src/link/panel/link_panel.c	LinkPanel_Update	natural	natural	0	
+src/link/panel/link_panel.c	LinkPanel_Destroy	natural	natural	0	
+src/link/panel/link_panel.c	LinkPanel_InitFromScript	natural	natural	0	
+src/link/panel/link_panel.c	LinkPanel_Create	natural	natural	0	
+src/link/player/Player_UpdateActionFacingSide.c	Player_UpdateActionFacingSide	natural	natural	0	
+src/link/player/Player_SetAnimationIndex.c	Player_SetAnimationIndex	contrived	natural	6	
+src/link/player/LinkPlayer_SetScaledDirectionalVelocity.c	LinkPlayer_SetScaledDirectionalVelocity	minor	natural	1	
+src/link/player/Player_SetTetherMode.c	Player_SetTetherMode	natural	natural	0	
+src/link/player/Player_ResetActionState.c	Player_ResetActionState	minor	minor	1	Player_AddStatusFlags accessor stays: the plain |= differs
+src/link/player/Player_SetSecondaryActionFlags.c	Player_SetSecondaryActionFlags	minor	natural	1	
+src/link/player/Player_GetSecondaryActionFlags.c	Player_GetSecondaryActionFlags	minor	natural	1	
+src/link/player/Player_PlayLocalSong.c	Player_PlayLocalSong	contrived	natural	1	
+src/link/player/Player_StopLocalSong.c	Player_StopLocalSong	contrived	natural	1	
+src/link/player/Player_StopLocalActionSounds.c	Player_StopLocalActionSounds	minor	natural	1	
+src/link/player/ContactCollider_GetImpactDirection.c	ContactCollider_GetImpactDirection	minor	natural	9	early returns keep their own ImpactDirection call
+src/link/player/Player_ApplyLinkedContactResponse.c	Player_ApplyLinkedContactResponse	contrived	minor	5	flagBits accessor stays for the status flag test
+src/link/player/PlayerLink_IsActionModeAllowed.c	PlayerLink_IsActionModeAllowed	natural	natural	0	
+src/link/player/SpriteEffect_UpdateBriefAnimation.c	SpriteEffect_UpdateBriefAnimation	natural	natural	0	
+src/link/player/SpriteEffect_StartBriefAnimation.c	SpriteEffect_StartBriefAnimation	natural	natural	0	
+src/link/player/Player_InitPrimaryAuraEffect.c	Player_InitPrimaryAuraEffect	minor	minor	0	local effect views of the player
+src/link/player/Player_UpdateOrbitingAuraEffect.c	Player_UpdateOrbitingAuraEffect	minor	minor	0	local effect views of the player
+src/link/player/Player_InitOrbitingAuraEffect.c	Player_InitOrbitingAuraEffect	minor	minor	0	local effect views of the player
+src/link/player/Player_DestroySixParticleEffects.c	Player_DestroySixParticleEffects	minor	natural	5	
+src/link/player/Player_InitSixParticleEffects.c	Player_InitSixParticleEffects	minor	minor	0	local particle views
+src/link/player/Player_DestroyConvergingParticles.c	Player_DestroyConvergingParticles	contrived	natural	1	
+src/link/player/Player_InitConvergingParticles.c	Player_InitConvergingParticles	contrived	natural	2	
+src/link/player/Player_UpdateConvergingParticles.c	Player_UpdateConvergingParticles	minor	natural	1	draw alias stays: the ROM keeps both registers
+src/link/player/Player_EmitConvergingParticle.c	Player_EmitConvergingParticle	minor	minor	1	draw alias and u16 radius sample stay
+src/link/player/sub_082392E8.c	sub_082392E8	contrived	minor	40	do/while(0) around the radius draw and draw alias stay: without the loop the random table and cursor swap reload registers
+src/link/player/ActorEffect_SelectModeFlag.c	ActorEffect_SelectModeFlag	minor	minor	9	mask local in the feature flag helper stays: the ROM loads the mask before gGameState
+src/link/player/LinkPlayer_LoadAnimationParameters.c	LinkPlayer_LoadAnimationParameters	contrived	natural	8	
+src/link/player/PaletteFade_ApplySelectiveBrightness.c	PaletteFade_ApplySelectiveBrightness	contrived	contrived	400	brightening loops keep the s16 casts, mask local and brightness pointer: every plain RGB555 channel helper tried changes register allocation
+src/link/player/sub_08239A20.c	sub_08239A20	contrived	natural	30	
+src/link/player/LinkPlayer_InitAnimationSlots.c	LinkPlayer_InitAnimationSlots	minor	natural	1	
+src/link/player/LinkPlayer_InitAnimationState.c	LinkPlayer_InitAnimationState	contrived	natural	1	
+src/link/player/sub_08239D38.c	sub_08239D38	contrived	natural	3	
+src/link/player/LinkPlayer_GetElapsedActionTicks.c	LinkPlayer_GetElapsedActionTicks	contrived	natural	1	
+src/link/player/LinkPlayer_FlushPendingEffects.c	LinkPlayer_FlushPendingEffects	minor	natural	7	
+src/link/player/sub_08239EB4.c	sub_08239EB4	contrived	natural	9	
+src/link/player/LinkPlayer_AdvanceActionTick.c	LinkPlayer_AdvanceActionTick	contrived	natural	1	
+src/link/player/sub_08239F74.c	sub_08239F74	contrived	natural	3	
+src/link/player/ActorEffect_SelectFlashingValue.c	ActorEffect_SelectFlashingValue	contrived	contrived	66	goto out of a do/while(0) stays: every structured form swaps the registers holding the actor and the value
+src/link/player/sub_0823A2E4.c	sub_0823A2E4	contrived	minor	3	callback is read through its address: a direct field read loads it before the first argument
+src/link/player/sub_0823A060.c	sub_0823A060	contrived	minor	40	status flag accessor stays: a plain |= differs by two instructions
+src/link/player/LinkPlayer_RemoveAuxiliaryResources.c	LinkPlayer_RemoveAuxiliaryResources	contrived	natural	1	
+src/link/player/LinkPlayer_InitializeActor.c	LinkPlayer_InitializeActor	minor	minor	2	effect position is copied through a ContactPosition cast
+src/link/player/LinkPlayer_BlendPalette.c	LinkPlayer_BlendPalette	contrived	contrived	9	hoisted palette and brightness pointers stay: indexed loops compile very differently
+src/link/player/sub_0823A518.c	sub_0823A518	contrived	natural	1	
+src/link/player/ActorEffect_TestStatusFlags.c	ActorEffect_TestStatusFlags	contrived	minor	14	mask local stays: the ROM loads the first mask before the flags
+src/link/player/sub_0823A53C.c	sub_0823A53C	natural	natural	0	
+src/link/player/Player_NotifyFirstSelectedSlot.c	Player_NotifyFirstSelectedSlot	natural	natural	0	
+src/link/player/sub_0823A5EC.c	sub_0823A5EC	contrived	minor	6	flag set and clear accessors stay: plain operators differ
+src/link/player/sub_0823A830.c	sub_0823A830	contrived	natural	1	field names come from the local player layout
+src/link/player/LinkPlayer_GetSelectedAbilityCost.c	LinkPlayer_GetSelectedAbilityCost	contrived	natural	2	
+src/link/player/LinkPlayer_HasAbilityEnergy.c	LinkPlayer_HasAbilityEnergy	contrived	natural	1	
+src/link/player/Player_ConsumeActionResource.c	Player_ConsumeActionResource	minor	natural	1	
+src/link/player/sub_0823ABA8.c	sub_0823ABA8	contrived	natural	2	
+src/link/player/LinkPlayer_HasSlotValueAtLeast.c	LinkPlayer_HasSlotValueAtLeast	contrived	natural	1	
+src/link/player/LinkPlayer_GetSessionPlayerData.c	LinkPlayer_GetSessionPlayerData	contrived	minor	2	per-slot data starts inside the exchange buffer fields, so a byte offset stays
+src/link/player/Player_GetActionIndex.c	Player_GetActionIndex	contrived	natural	2	
+src/link/player/LinkPlayer_InitAbilityState.c	LinkPlayer_InitAbilityState	contrived	minor	6	ability view overlays a signed id on the player fields
+src/link/player/LinkPlayer_ReadSlotFromScript.c	LinkPlayer_ReadSlotFromScript	contrived	natural	1	
+src/link/player/Player_InitializeActionState.c	Player_InitializeActionState	minor	natural	1	
+src/link/player/LinkPlayer_GetInitialActionCount.c	LinkPlayer_GetInitialActionCount	natural	natural	0	
+src/link/player/LinkPlayer_GetAbilityCostById.c	LinkPlayer_GetAbilityCostById	natural	natural	0	
+src/link/player/LinkPlayer_IsAbilityIdValid.c	LinkPlayer_IsAbilityIdValid	minor	minor	2	predicate helper stays: a plain return differs
+src/link/player/Player_GetTetherMode.c	Player_GetTetherMode	minor	minor	1	redundant returns and signed pointer cast stay: plain struct reads differ
+src/link/player/LinkPlayer_LoadBaseStats.c	LinkPlayer_LoadBaseStats	contrived	natural	1	
+src/link/player/LinkPlayer_InitHealth.c	LinkPlayer_InitHealth	minor	natural	1	
+src/link/player/LinkPlayer_InitEnergy.c	LinkPlayer_InitEnergy	minor	natural	1	
+src/link/player/Player_InitializeInputHistory.c	Player_InitializeInputHistory	minor	natural	2	
+src/link/player/LinkPlayer_InitOptionalPlayerState.c	LinkPlayer_InitOptionalPlayerState	natural	natural	0	
+src/link/player/sub_0823ADB4.c	sub_0823ADB4	contrived	minor	4	two game state clears keep unsigned views so the global pointer is reloaded
+src/link/player/keyframe_actor.c	KeyframeActor_InitKeyframeDisplay	contrived	natural	4	
+src/link/player/keyframe_actor.c	KeyframeActor_InitAuxiliarySprite	contrived	minor	33	zero local and data, sprite and sequence pointers stay: register allocation
+src/link/player/keyframe_actor.c	KeyframeActor_InitBodyFromScript	contrived	natural	22	
+src/link/player/Player_InitConfiguredAction.c	Player_InitConfiguredAction	contrived	minor	1	second config entry is reached by byte offset
+src/link/player/Player_InitBodyCollider.c	Player_InitBodyCollider	contrived	natural	1	
+src/link/player/Player_SpawnActionSpark.c	Player_SpawnActionSpark	contrived	natural	1	
+src/link/player/ActorMotion_ApplyHeadingDrift.c	ActorMotion_ApplyHeadingDrift	contrived	minor	100	packed one-byte facing view and mask local stay: a plain store differs by one instruction
+src/link/player/Player_ClearMovementLock.c	Player_ClearMovementLock	contrived	natural	1	
+src/link/player/LinkPlayer_ClampCameraOffsets.c	LinkPlayer_ClampCameraOffsets	natural	natural	0	
+src/link/player/Player_InitFacingDriftOffset.c	Player_InitFacingDriftOffset	natural	natural	0	
+src/link/player/Player_InitOptionalComponents.c	Player_InitOptionalComponents	natural	natural	0	
+src/link/player/Player_SmoothCameraAnchor.c	Player_SmoothCameraAnchor	contrived	minor	24	the y axis keeps a split sum: a single expression folds the 150 bias early
+src/link/player/Player_CanUseAction.c	Player_CanUseAction	contrived	natural	10	
+src/link/player/sub_0823B728.c	sub_0823B728	contrived	natural	1	
+src/link/player/LinkPlayer_ClampToRecoveryTerrainCell.c	LinkPlayer_ClampToRecoveryTerrainCell	minor	natural	1	
+src/link/player/LinkPlayer_BeginTerrainRecovery.c	LinkPlayer_BeginTerrainRecovery	contrived	contrived	3	mask local sequence stays: a single expression changes register allocation
+src/link/player/Player_IsFlaggedWithoutGlobalModifiers.c	Player_IsFlaggedWithoutGlobalModifiers	natural	natural	0	
+src/link/player/Player_IsFlaggedWithGlobalModifier10.c	Player_IsFlaggedWithGlobalModifier10	natural	natural	0	
+src/link/player/sub_0823B8C4.c	sub_0823B8C4	natural	natural	0	
+src/link/player/Player_IsFlaggedWithGlobalModifier08.c	Player_IsFlaggedWithGlobalModifier08	natural	natural	0	
+src/link/player/Player_IsTerrainStepBlocked.c	Player_IsTerrainStepBlocked	contrived	natural	8	
+src/link/player/Actor_ProbeDiagonalTurnDir.c	Actor_ProbeDiagonalTurnDir	minor	natural	2	
+src/link/player/Player_UpdateModifier08Drift.c	Player_UpdateModifier08Drift	contrived	minor	4	table pointer reused for the Z result stays: a direct store changes register allocation; drift bytes are the unnamed player bytes at 0x48D
+src/link/player/LinkPlayer_ResetToIdleState.c	LinkPlayer_ResetToIdleState	contrived	natural	2	
+src/link/player/Player_AccumulateActionCharge.c	Player_AccumulateActionCharge	natural	natural	0	
+src/link/player/Player_EmitPositionEffect.c	Player_EmitPositionEffect	natural	natural	0	
+src/link/player/Player_EnterIdleAnimation.c	Player_EnterIdleAnimation	contrived	natural	1	
+src/link/player/Player_ComputeLinkedActionDelay.c	Player_ComputeLinkedActionDelay	contrived	minor	2	fixed delay flag helper keeps a goto: structured forms differ
+src/link/player/Player_GetLinkedSmoothedDirection.c	Player_GetLinkedSmoothedDirection	contrived	natural	2	
+src/link/player/Player_RestoreLinkedActionState.c	Player_RestoreLinkedActionState	natural	natural	0	
+src/link/player/Player_SelectHistoryDirectionB.c	Player_SelectHistoryDirectionB	natural	natural	0	
+src/link/player/Player_GetMovementAnimationRate.c	Player_GetMovementAnimationRate	natural	natural	0	
+src/link/player/Player_PlayActionCueSound.c	Player_PlayActionCueSound	natural	natural	0	
+src/link/player/Player_UpdateTerrainSidestep.c	Player_UpdateTerrainSidestep	contrived	minor	20	SetFlags mask param keeps mask loaded before flags (plain |= differs; shared accessor adds literal-param warnings); separate flags local; frame/delta locals for load order; cellProps cast for cell flags
+src/link/player/Player_IsFlaggedBelowResourceLimit.c	Player_IsFlaggedBelowResourceLimit	minor	natural	6	
+src/link/player/Player_IsUnflaggedBelowResourceLimit.c	Player_IsUnflaggedBelowResourceLimit	minor	natural	5	
+src/link/player/Player_UpdateFacingFromInputHistory.c	Player_UpdateFacingFromInputHistory	minor	natural	1	
+src/link/player/Player_UpdateChargeAction.c	Player_UpdateChargeAction	minor	natural	3	
+src/link/player/Player_UpdateConvergingChargeAction.c	Player_UpdateConvergingChargeAction	minor	natural	3	
+src/link/player/Player_SaveActionIndex.c	Player_SaveActionIndex	natural	natural	0	
+src/link/player/sub_0823D750.c	sub_0823D750	contrived	natural	25	unnamed statModifierContext halfword read through unknownCE
+src/link/player/Player_GetConfiguredActionPower.c	Player_GetConfiguredActionPower	natural	natural	0	
+src/link/player/Player_CollectCallbackFlags.c	Player_CollectCallbackFlags	contrived	contrived	14	(*(&i))++ stays: loop.c otherwise reverses the counter or drops the pointer giv
+src/link/player/Player_ApplyContactCosts.c	Player_ApplyContactCosts	minor	natural	2	
+src/link/player/Player_StartContactAttack.c	Player_StartContactAttack	natural	natural	0	
+src/link/player/Player_EmitSweepSpark.c	Player_EmitSweepSpark	minor	natural	10	random table read as *(gRandomTable + index): the indexed form loads the table address first
+src/link/player/Player_UpdateSweepAction.c	Player_UpdateSweepAction	contrived	minor	5	left-side angle keeps a heading pointer local: single expression reorders the loads
+src/link/player/Player_UpdateThrowAction.c	Player_UpdateThrowAction	minor	natural	1	
+src/link/player/SceneVec_OffsetPolar.c	SceneVec_OffsetPolar	minor	natural	1	
+src/link/player/Player_GetTerrainHeightAtPosition.c	Player_GetTerrainHeightAtPosition	minor	natural	2	
+src/link/player/Terrain_ClassifyOffsetHeight.c	Terrain_ClassifyOffsetHeight	minor	natural	1	
+src/link/player/sub_0823C6BC.c	sub_0823C6BC	contrived	natural	4	
+src/link/player/sub_0823C760.c	sub_0823C760	contrived	natural	1	dash speed/duration bytes still unnamed (unk4EF)
+src/link/player/Player_IsWithinSidestepCellMargin.c	Player_IsWithinSidestepCellMargin	minor	minor	8	mask-first &= keeps the and tied to the constant register
+src/link/player/sub_0823D750.c	sub_0823D750	natural	natural	1	follow-up: names powerBonus in the stat modifier context
+src/link/player/Player_BeginSlashAction.c	Player_BeginSlashAction	contrived	natural	2	
+src/link/player/Player_EmitRandomSpark.c	Player_EmitRandomSpark	minor	natural	4	
+src/link/player/Player_UpdateSpinAction.c	Player_UpdateSpinAction	contrived	natural	2	
+src/link/player/Player_UpdateSlashAction.c	Player_UpdateSlashAction	contrived	minor	2	speed local for the animation rate stays: literals change allocation
+src/link/player/sub_0823E704.c	sub_0823E704	natural	natural	0	
+src/link/player/Player_EmitScatterEffect.c	Player_EmitScatterEffect	minor	natural	3	
+src/link/player/Player_UpdateThrowArc.c	Player_UpdateThrowArc	minor	natural	5	attack collider position set through p-> chain, not the context pointer
+src/link/player/Player_UpdateTetherThrow.c	Player_UpdateTetherThrow	contrived	natural	1	
+src/link/player/sub_0823EDDC.c	sub_0823EDDC	natural	natural	0	
+src/link/player/sub_0823EE80.c	sub_0823EE80	contrived	natural	34	collider calls spelled through p->statModifierContext: via the context pointer gcse copies the sine table base
+src/link/player/Player_UpdateTetherRecall.c	Player_UpdateTetherRecall	contrived	natural	1	
+src/link/player/Player_UpdateChargedTetherStrike.c	Player_UpdateChargedTetherStrike	contrived	natural	2	
+src/link/player/Player_UpdateChargedDashAttack.c	Player_UpdateChargedDashAttack	contrived	natural	25	
+src/link/player/Player_UpdateChargedSpinAttack.c	Player_UpdateChargedSpinAttack	contrived	natural	4	
+src/link/player/Player_RunConfiguredActionHandler.c	Player_RunConfiguredActionHandler	contrived	natural	1	
+src/link/player/Player_UpdateSolarBombCharge.c	Player_UpdateSolarBombCharge	minor	natural	3	
+src/link/player/Player_UpdateLinkedScreenTransition.c	Player_UpdateLinkedScreenTransition	contrived	natural	2	
+src/link/player/Player_UpdateTetherRecoil.c	Player_UpdateTetherRecoil	minor	minor	3	magnitude pointer passed to the reverse-motion helper stays: reading the field changes load order
+src/link/player/Player_UpdateKnockback.c	Player_UpdateKnockback	minor	natural	3	
+src/link/player/Player_UpdateRecoil.c	Player_UpdateRecoil	contrived	natural	4	cellProps cast for terrain flags
+src/link/player/Player_UpdateFlinch.c	Player_UpdateFlinch	contrived	natural	2	cellProps cast for terrain flags
+src/link/player/Player_UpdateDefeatSequence.c	Player_UpdateDefeatSequence	contrived	natural	3	
+src/link/player/Player_UpdateStumble.c	Player_UpdateStumble	minor	natural	2	
+src/link/player/Player_UpdateChargeSpin.c	Player_UpdateChargeSpin	contrived	minor	2	secondary sprite viewed through its draw-flags field
+src/link/player/Player_RestartAnimation.c	Player_RestartAnimation	contrived	minor	1	secondary sprite viewed through its draw-flags field
+src/link/player/Player_GetAdjustedMovementInterval.c	Player_GetAdjustedMovementInterval	minor	natural	1	
+src/link/player/Player_BeginWalk.c	Player_BeginWalk	contrived	minor	1	secondary sprite viewed through its draw-flags field
+src/link/player/PlayerCue_UpdateOffsetBurst.c	PlayerCue_UpdateOffsetBurst	contrived	minor	2	secondary sprite viewed through its draw-flags field
+src/link/player/PlayerCue_UpdateFacingPose.c	PlayerCue_UpdateFacingPose	contrived	minor	7	direction and heading pointer temps: plain stores reorder the address computation
+src/link/player/PlayerCue_UpdatePoseRecovery.c	PlayerCue_UpdatePoseRecovery	contrived	minor	4	secondary sprite viewed through its draw-flags field
+src/link/player/PlayerCue_UpdateTerrainSlide.c	PlayerCue_UpdateTerrainSlide	contrived	minor	4	secondary sprite viewed through its draw-flags field
+src/link/player/PlayerCue_UpdateSpiralPose.c	PlayerCue_UpdateSpiralPose	contrived	minor	2	secondary sprite viewed through its draw-flags field
+src/link/player/sub_082420D4.c	sub_082420D4	minor	natural	2	separate turned local for the saved-option offset
+src/link/player/Player_TryStepForward.c	Player_TryStepForward	contrived	natural	2	
+src/link/player/Player_SelectInputMode.c	Player_SelectInputMode	contrived	minor	15	goto zero stays: separate mode=0/break arms keep their own tails
+src/link/player/sub_082424D0.c	sub_082424D0	natural	natural	0	
+src/link/player/LinkPlayer_SetFacingActionOrigin.c	LinkPlayer_SetFacingActionOrigin	natural	natural	0	
+src/link/player/Player_UpdateLinkKind.c	Player_UpdateLinkKind	contrived	minor	9	special local for contactSpecial; cellProps cast for terrain flags
+src/link/player/Player_UpdateHalfChargeLinkKind.c	Player_UpdateHalfChargeLinkKind	contrived	minor	7	special local for contactSpecial; ledge counter still unnamed (unk4A6)
+src/link/player/sub_08242D30.c	sub_08242D30	minor	natural	1	
+src/link/player/Player_UpdateActionPhase.c	Player_UpdateActionPhase	contrived	natural	1	Charge getter as in the link-kind updates
+src/link/player/Player_FindMaskedSlot.c	Player_FindMaskedSlot	natural	natural	0	
+src/link/player/sub_08242FAC.c	sub_08242FAC	contrived	natural	2	
+src/link/player/sub_08243020.c	sub_08243020	contrived	natural	2	
+src/link/player/Player_SynchronizeColliderState.c	Player_SynchronizeColliderState	natural	natural	0	
+src/link/player/Player_ApplyContact.c	Player_ApplyContact	minor	natural	3	count local keeps the response test; goto done stays
+src/link/player/Player_ApplyGatedContact.c	Player_ApplyGatedContact	natural	natural	0	
+src/link/player/Player_ApplyTerrainDamage.c	Player_ApplyTerrainDamage	contrived	minor	6	goto one shares the return; cellProps cast for terrain flags
+src/link/player/Player_TickDamageBlink.c	Player_TickDamageBlink	contrived	contrived	8	unchanged: the q = p copy decides which register holds the timer
+src/link/player/Script_GetOptionalIValue.c	Script_GetOptionalIValue	natural	natural	0	
+src/link/player/sub_08243704.c	sub_08243704	natural	natural	0	
+src/link/player/sub_0824372C.c	sub_0824372C	contrived	natural	4	slot local keeps the reread after the store
+src/link/player/Player_SetTimedEffect.c	Player_SetTimedEffect	contrived	natural	1	
+src/link/player/Player_InitActionCallback.c	Player_InitActionCallback	contrived	natural	1	visualState is a u32 field so the sprite pointer is cast
+src/link/player/Player_UpdateLinkCore.c	Player_UpdateLinkCore	minor	natural	1	
+src/link/player/Player_OnDestroy.c	Player_OnDestroy	contrived	natural	1	
+src/link/player/Player_OnCreate.c	Player_OnCreate	natural	natural	0	
+src/link/player/sub_08243B0C.c	sub_08243B0C	natural	natural	0	
+src/link/records/LinkPanelSlots_ResetInstance.c	LinkPanelSlots_ResetInstance	natural	natural	0	
+src/link/records/LinkPanelSlots_Close.c	LinkPanelSlots_Close	natural	natural	0	
+src/link/records/link_record_panel.c	LinkRecordPanel_LoadBackground	natural	natural	0	
+src/link/records/link_record_panel.c	LinkRecordPanel_DrawTime	minor	natural	1	
+src/link/records/link_record_panel.c	LinkRecordPanel_DrawPeerTimes	natural	natural	0	
+src/link/records/link_record_panel.c	LinkRecordPanel_CreateTextWindows	natural	natural	0	
+src/link/records/link_record_panel.c	LinkRecordPanel_StartDescriptions	contrived	natural	2	
+src/link/records/link_record_panel.c	LinkRecordPanel_ClearTextWindows	natural	natural	0	
+src/link/records/link_record_panel.c	LinkRecordPanel_InitializeEntryValues	natural	natural	0	
+src/link/records/link_record_panel.c	LinkRecordPanel_InitializeWidgets	natural	natural	0	
+src/link/records/link_record_panel.c	LinkRecordPanel_PositionWidgets	natural	natural	0	
+src/link/records/link_record_panel.c	LinkRecordPanel_InitializePreviews	minor	minor	3	validSelection goto inline stays (shared with record menus)
+src/link/records/link_record_panel.c	LinkRecordPanel_HideDisplay	natural	natural	0	
+src/link/records/link_record_panel.c	LinkRecordPanel_RemoveWidgets	minor	natural	1	
+src/link/records/link_record_panel.c	LinkRecordPanel_UpdateDelay	contrived	natural	5	
+src/link/records/link_record_panel.c	LinkRecordPanel_ShowDialogue	natural	natural	0	
+src/link/records/link_record_panel.c	LinkRecordPanel_OnIdle	natural	natural	0	
+src/link/records/link_record_panel.c	LinkRecordPanel_RunExitScript	natural	natural	0	
+src/link/records/link_record_panel.c	LinkRecordPanel_RunCompletionScript	natural	natural	0	
+src/link/records/link_record_panel.c	LinkRecordPanel_UpdateExit	natural	natural	0	
+src/link/records/link_record_panel.c	LinkRecordPanel_InitializeFromScript	minor	minor	6	SetUpdate and clamp inlines stay: plain stores reorder the constants
+src/link/records/link_record_panel.c	LinkRecordPanel_Update	natural	natural	0	
+src/link/records/link_record_panel.c	LinkRecordPanel_Destroy	natural	natural	0	
+src/link/records/link_record_panel.c	LinkRecordPanel_Create	natural	natural	0	
+src/link/records/Registry30AC_ResetInstance.c	Registry30AC_ResetInstance	natural	natural	0	old_agbcc marker preexisting
+src/link/records/sub_0810D554.c	sub_0810D554	natural	natural	0	
+src/link/records/RecordPanel_LoadBackground.c	RecordPanel_LoadBackground	contrived	natural	2	
+src/link/records/Bg_GetWrappedTilemapEntry.c	Bg_GetWrappedTilemapEntry	contrived	minor	7	map pointer advanced in two steps: a single expression adds the offset before loading the map
+src/link/records/RecordPanel_SetSelectedDisplayResource.c	RecordPanel_SetSelectedDisplayResource	contrived	natural	2	
+src/link/records/RecordPanel_DrawTime.c	RecordPanel_DrawTime	contrived	minor	23	value local holds the pause mask and then the saturated time: register assignment
+src/link/records/PanelText_DrawDecimal.c	PanelText_DrawDecimal	contrived	contrived	13	do-while(0) round the remainder stays: it decides whether value or the cell pointer gets r5
+src/link/records/RecordPanel_RefreshEntryLabels.c	RecordPanel_RefreshEntryLabels	minor	natural	2	
+src/link/records/RecordPanel_ShowName.c	RecordPanel_ShowName	contrived	natural	1	
+src/link/records/sub_0810D760.c	sub_0810D760	contrived	contrived	10	q = p copy stays: Refresh reads windows through the second pointer (separate induction register)
+src/link/score_panel/LinkScorePanel_LoadBackground.c	LinkScorePanel_LoadBackground	contrived	natural	1	
+src/link/score_panel/LinkScorePanel_CreateTextWindows.c	LinkScorePanel_CreateTextWindows	contrived	natural	1	names SaveMenu.nameWindow at 0x1004
+src/link/score_panel/LinkScorePanel_RefreshPlayerName.c	LinkScorePanel_RefreshPlayerName	contrived	minor	3	validSelection goto inline stays
+src/link/score_panel/sub_0810FA0C.c	sub_0810FA0C	contrived	minor	1	pointer spans nameWindow and windows[7]
+src/link/score_panel/LinkScorePanel_InitGlyphFrames.c	LinkScorePanel_InitGlyphFrames	contrived	minor	1	loop writes glyphs[1..18], one past the array into cachedGlyphs[0] (game behavior)
+src/link/score_panel/RecordList_InitializeSprites.c	RecordList_InitializeSprites	minor	natural	1	save menu fields and a for loop; one unit with RecordList_InitializeSprites and sub_0810FADC
+src/link/score_panel/LinkMenu_LoadSelectionSprite.c	LinkMenu_LoadSelectionSprite	contrived	minor	1	validSelection goto inline stays
+src/link/score_panel/LinkScorePanel_HideSprites.c	LinkScorePanel_HideSprites	contrived	natural	1	
+src/link/score_panel/LinkScorePanel_RemoveSprites.c	LinkScorePanel_RemoveSprites	contrived	natural	1	
+src/link/score_panel/LinkScorePanel_SetNumber.c	LinkScorePanel_SetNumber	minor	natural	3	local prototype keeps AnimSprite_SelectGlyph taking u16
+src/link/score_panel/LinkMenu_DrawRandomizedFourDigitNumber.c	LinkMenu_DrawRandomizedFourDigitNumber	minor	minor	1	random draw blocks stay
+src/link/score_panel/LinkScorePanel_UpdateRollingNumber.c	LinkScorePanel_UpdateRollingNumber	minor	natural	2	
+src/link/score_panel/LinkScorePanel_UpdateNumberReveal.c	LinkScorePanel_UpdateNumberReveal	contrived	natural	2	
+src/link/score_panel/LinkScorePanel_UpdateDisplayedScore.c	LinkScorePanel_UpdateDisplayedScore	contrived	contrived	10	gotos stay: structured forms move the unavailable block
+src/link/score_panel/sub_08110128.c	sub_08110128	natural	natural	0	
+src/link/score_panel/sub_08110164.c	sub_08110164	contrived	natural	3	
+src/link/score_panel/LinkScorePanel_OnWaitSessionReady.c	LinkScorePanel_OnWaitSessionReady	contrived	minor	5	SetUpdate inline copied from save_menu.c; state -1 local as in the session state getter
+src/link/score_panel/sub_0810FDDC.c	sub_0810FDDC	contrived	contrived	4	dead row++ stays: keeps the hundreds slot register separate
+src/link/score_panel/RecordList_InitializeSprites.c	sub_0810FADC	contrived	natural	1	save menu fields and a for loop; one unit with RecordList_InitializeSprites and sub_0810FADC
+src/link/selection/LinkSelection_WaitForEmptySlots.c	LinkSelection_WaitForEmptySlots	minor	minor	6	sessionData pointer taken first stays
+src/link/selection/SceneSelection_WaitForSlotTransition.c	SceneSelection_WaitForSlotTransition	contrived	minor	7	mask local and guarded do-while stay: a for loop reorders the mask load
+src/link/selection/LinkSession_OnStageIconComplete.c	LinkSession_OnStageIconComplete	natural	natural	0	
+src/link/selection/SessionMenu_CreateStageIconDisplay.c	SessionMenu_CreateStageIconDisplay	contrived	natural	1	
+src/link/selection/LinkSelection_RecordSlotState.c	LinkSelection_RecordSlotState	natural	natural	0	
+src/link/selection/LinkSelection_AdvanceBitExchange.c	LinkSelection_AdvanceBitExchange	minor	natural	1	
+src/link/selection/LinkSelection_ExchangeParticipantInput.c	LinkSelection_ExchangeParticipantInput	contrived	minor	4	ExchangeCounters view of sessionData stays: it keeps the base register
+src/link/selection/LinkSelection_WaitForInputCompletion.c	LinkSelection_WaitForInputCompletion	contrived	minor	11	ExchangeCounters view stays
+src/link/selection/LinkSelection_WaitForReadyParticipants.c	LinkSelection_WaitForReadyParticipants	contrived	contrived	3	session copy and counter pointer stay; falls off the end with the validity result
+src/link/selection/LinkSelection_WaitForParticipantChoices.c	LinkSelection_WaitForParticipantChoices	contrived	natural	7	
+src/link/selection/SceneMenu_BeginTimedMessage.c	SceneMenu_BeginTimedMessage	contrived	natural	1	
+src/link/selection/SceneMenu_UpdateRecords.c	SceneMenu_UpdateRecords	contrived	minor	8	falls off the end
+src/link/selection/SessionMenu_ShowTimedMessage.c	SessionMenu_ShowTimedMessage	minor	natural	1	falls off the end
+src/link/selection/SceneMenu_WaitForAcknowledgements.c	SceneMenu_WaitForAcknowledgements	contrived	natural	2	falls off the end
+src/link/selection/LinkSession_WaitForReadyFlag.c	LinkSession_WaitForReadyFlag	minor	natural	1	falls off the end
+src/link/selection/SceneMenu_WaitForConfirmation.c	SceneMenu_WaitForConfirmation	contrived	natural	2	falls off the end
+src/link/selection/SceneMenu_WaitForAcknowledgements.c	SceneMenu_WaitForAcknowledgements	minor	minor	3	mask local and guarded do-while stay (a literal mask would add a warning)
+src/link/serial/HashTable_Init.c	HashTable_Init	contrived	natural	1	
+src/link/serial/HashTable_Destroy.c	HashTable_Destroy	minor	natural	1	
+src/link/serial/HashNode_Init.c	HashNode_Init	minor	natural	1	
+src/link/serial/HashTable_InsertNode.c	HashTable_InsertNode	contrived	natural	1	
+src/link/serial/HashTable_RemoveKey.c	HashTable_RemoveKey	contrived	minor	3	HashNode_HasKey inline stays (moved to the header)
+src/link/serial/HashTable_FindNode.c	HashTable_FindNode	contrived	minor	3	uses the shared HashNode_HasKey test
+src/link/serial/sub_08222504.c	sub_08222504	minor	natural	1	
+src/link/serial/sub_0822253C.c	sub_0822253C	minor	natural	1	
+src/link/serial/sub_08222548.c	sub_08222548	minor	natural	1	
+src/link/serial/Serial_EnableTimer3Polling.c	Serial_EnableTimer3Polling	contrived	natural	1	
+src/link/serial/Serial_DisableTimer3Polling.c	Serial_DisableTimer3Polling	contrived	natural	1	
+src/link/serial/sub_082225FC.c	sub_082225FC	contrived	natural	1	
+src/link/serial/Serial_EnableReceiveInterrupt.c	Serial_EnableReceiveInterrupt	contrived	natural	1	
+src/link/serial/Serial_DisableReceiveInterrupt.c	Serial_DisableReceiveInterrupt	contrived	natural	1	
+src/link/serial/sub_082227D8.c	sub_082227D8	contrived	natural	1	
+src/link/serial/Serial_ResetMultiplayer.c	Serial_ResetMultiplayer	contrived	natural	1	
+src/link/serial/Serial_ProbeConnection.c	Serial_ProbeConnection	minor	natural	1	send register pointer stays
+src/link/serial/Serial_InitMultiplayer.c	Serial_InitMultiplayer	contrived	natural	1	
+src/link/serial/Serial_RunIdleHook.c	Serial_RunIdleHook	natural	natural	0	
+src/link/serial/sub_08222A04.c	sub_08222A04	natural	natural	0	
+src/link/serial/sub_08222AA4.c	sub_08222AA4	natural	natural	0	
+src/link/serial/sub_08222AC4.c	sub_08222AC4	natural	natural	0	
+src/link/serial/sub_08222B64.c	sub_08222B64	natural	natural	0	
+src/link/serial/sub_08222BE4.c	sub_08222BE4	natural	natural	0	
+src/link/serial/sub_08222BF8.c	sub_08222BF8	natural	natural	0	
+src/link/serial/sub_08222C24.c	sub_08222C24	natural	natural	0	
+src/link/serial/sub_08222C44.c	sub_08222C44	natural	natural	0	
+src/link/serial/sub_08222C64.c	sub_08222C64	natural	natural	0	
+src/link/serial/sub_08222C70.c	sub_08222C70	natural	natural	0	
+src/link/serial/Serial_GetRole.c	Serial_GetRole	contrived	natural	1	
+src/link/serial/Serial_DisableGlobalInterrupts.c	Serial_DisableGlobalInterrupts	minor	natural	1	
+src/link/serial/Serial_EnableGlobalInterrupts.c	Serial_EnableGlobalInterrupts	minor	natural	1	
+src/link/serial/Serial_StartTransfer.c	Serial_StartTransfer	minor	natural	1	
+src/link/serial/Serial_EnableInterrupt.c	Serial_EnableInterrupt	contrived	natural	1	
+src/link/serial/Serial_ResetTransferHardware.c	Serial_ResetTransferHardware	contrived	natural	1	
+src/link/serial/sub_08223044.c	sub_08223044	contrived	natural	1	
+src/link/serial/Serial_ReinitializeMultiplayerLines.c	Serial_ReinitializeMultiplayerLines	contrived	natural	1	
+src/link/serial/Serial_CheckMultiplayerReady.c	Serial_CheckMultiplayerReady	minor	natural	1	
+src/link/serial/sub_08223180.c	sub_08223180	natural	natural	0	
+src/link/serial/Serial_DetectRoleAndEnableInterrupt.c	Serial_DetectRoleAndEnableInterrupt	contrived	natural	1	
+src/link/serial/Serial_StopCommunication.c	Serial_StopCommunication	contrived	minor	1	both branches reset the hardware as in the original
+src/link/serial/SerialLink_InitMultiplayer.c	SerialLink_InitMultiplayer	natural	natural	0	
+src/link/serial/SerialLink_ResetMultiplayer.c	SerialLink_ResetMultiplayer	natural	natural	0	
+src/link/serial/SerialLink_StartTransferIfIdle.c	SerialLink_StartTransferIfIdle	contrived	minor	1	
+src/link/serial/Serial_ReceivePacket.c	Serial_ReceivePacket	contrived	contrived	3	pointer-plus-offset reads stay: array indexing reorders the address
+src/link/serial/SerialLink_QueueSendWord.c	SerialLink_QueueSendWord	contrived	natural	1	
+src/link/serial/Serial_ReadLatestPacket.c	Serial_ReadLatestPacket	contrived	contrived	3	pointer-plus-offset reads stay: array indexing reorders the address
+src/link/serial/Orbit_OffsetFromAngle.c	Orbit_OffsetFromAngle	contrived	natural	1	
+src/link/serial/sub_082222BC.c	sub_082222BC	contrived	natural	3	
+src/link/serial/PolarInterpolation_SetCurrentFromPoint.c	PolarInterpolation_SetCurrentFromPoint	contrived	natural	1	
+src/link/serial/Interp_Step.c	Interp_Step	contrived	natural	7	
+src/link/serial/Serial_ServiceInterrupt.c	Serial_ServiceInterrupt	contrived	contrived	4	SERIAL_QUEUE_TAIL do-while macro and one-element savedDepth array stay: both decide register allocation

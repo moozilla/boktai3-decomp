@@ -1,10 +1,10 @@
 #include "global.h"
 
-void Anim_LoadKeyframe(u8 *, u8 *, u32, u32);
+#include "scene/actor/modifier_list.h"
 
-void ModifierMenu_InitHeaderBackdrop(u8 *p)
+void ModifierMenu_InitHeaderBackdrop(struct ModifierMenu *menu)
 {
-    u8 *q = p + 0x2fc;
-    Anim_LoadKeyframe(q, p + 0x15c, 1, 0);
-    *(u32 *)(q + 8) &= ~1;
+    struct ModifierDisplayObject *object = &menu->displays[4];
+    Anim_LoadKeyframe(object, &menu->graphicsB, 1, 0);
+    object->flags &= ~1;
 }

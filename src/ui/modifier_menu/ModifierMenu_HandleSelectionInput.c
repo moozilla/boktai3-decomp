@@ -73,7 +73,7 @@ void ModifierMenu_HandleSelectionInput(struct ModifierMenu *menuArg)
         ModifierMenu_MarkDirty(menu, 0x38);
     }
     if (gPadState[1] & 2) {
-        menu->savedChoices[menu->mode] = menu->choice.word;
+        menu->savedChoices[menu->mode].word = menu->choice.word;
         if (menu->changed != 0) {
             menu->state = 2;
             menu->stateFrame = 0;

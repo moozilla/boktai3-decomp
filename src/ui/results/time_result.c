@@ -1,4 +1,6 @@
 #include "ui/results/challenge_result.h"
+#include "gba/io_reg.h"
+#include "engine/math/monster_particle_random.h"
 
 void TimeResult_SetState(struct ChallengeTimeResult *result,
                          void (*v)(struct ChallengeTimeResult *))
@@ -7,8 +9,7 @@ void TimeResult_SetState(struct ChallengeTimeResult *result,
     result->timer = 0;
 }
 
-void TimeResult_LoadDigit(struct AnimSprite *digit, struct AnimSpriteResource *graphics,
-                          u32 value)
+void TimeResult_LoadDigit(struct AnimSprite *digit, struct AnimSpriteResource *graphics, u32 value)
 {
     if (value <= 9)
         Anim_LoadKeyframe(digit, graphics, (u16)value, 0);
@@ -38,16 +39,16 @@ void TimeResult_BeginDigitReveal(struct ChallengeTimeResult *result)
 
 s32 TimeResult_HandleInput(struct ChallengeTimeResult *result)
 {
-    u16 *k = gPadState;
-    if (k[0] & 0x20)
-        (result->horizontalOffset)--;
-    else if (k[0] & 0x10)
-        (result->horizontalOffset)++;
-    if (k[0] & 0x40)
-        (result->verticalOffset)--;
-    else if (k[0] & 0x80)
-        (result->verticalOffset)++;
-    if (k[1] & 1)
+    u16 *keys = gPadState;
+    if (keys[0] & 0x20)
+        result->horizontalOffset--;
+    else if (keys[0] & 0x10)
+        result->horizontalOffset++;
+    if (keys[0] & 0x40)
+        result->verticalOffset--;
+    else if (keys[0] & 0x80)
+        result->verticalOffset++;
+    if (keys[1] & 1)
         TimeResult_BeginFadeOut(result);
 }
 
@@ -64,26 +65,20 @@ void TimeResult_UpdateResultHold(struct ChallengeTimeResult *result)
 
 void TimeResult_UpdateDigitReveal(struct ChallengeTimeResult *result)
 {
-    s32 *counter = &result->timer;
-    if (++*counter > 0x3c || (gPadState[1] & 1) != 0) {
+    if (++result->timer > 0x3c || (gPadState[1] & 1) != 0) {
         Sound_PlaySong(0x167);
         TimeResult_SetElapsedDigits(result);
         TimeResult_SetState(result, TimeResult_UpdateResultHold);
     } else {
-        struct AnimSpriteResource *resource = &result->digitGraphics;
+        struct AnimSpriteResource *graphics = &result->digitGraphics;
         const u16 *table = gRandomTable;
         struct AnimSprite *digit = result->digits;
         s32 i;
         for (i = 0; i < 6; i++) {
-            s32 r;
-            gRandomIndex = (gRandomIndex + 1) & 0x3FF;
-            do {
-                r = table[gRandomIndex];
-            } while (0);
-            TimeResult_LoadDigit(digit, resource, sub_08249350(r >> 4, 10));
+            s32 value = ParticleRandom_ReadSample(table);
+            TimeResult_LoadDigit(digit, graphics, sub_08249350(value >> 4, 10));
             digit++;
         }
-
         if (result->timer & 1) {
             Sound_PlaySong(0x273);
         }
@@ -135,58 +130,48 @@ void TimeResult_Update(struct ChallengeTimeResult *result)
 void TimeResult_Destroy(struct ChallengeTimeResult *result)
 {
     s32 i;
-    struct AnimSprite *e = result->digits;
-    for (i = 5; i >= 0; i--) {
-        Anim_Remove(e);
-        e++;
-    }
+    for (i = 0; i < 6; i++)
+        Anim_Remove(&result->digits[i]);
     Anim_Remove(&result->category);
     Anim_Remove(&result->label);
 }
 
 void TimeResult_InitializeBackground(struct ChallengeTimeResult *result)
 {
-    u32 layers[1];
-    void *script;
     u16 *control = &gDispCntShadow;
     u32 mask = 0xfffff0ff;
     u32 flags;
+    void *script;
+    u32 layers;
     mask &= *control;
     flags = mask | 0x400;
     *control = flags;
     script = ScriptProc_Start(0xc091, 0x3536);
     result->backgroundResource = script;
-    layers[0] = 12;
-    Bg_SetupLayers(1, 0, script, 0, 0, 1, layers);
+    layers = 12;
+    Bg_SetupLayers(1, 0, script, 0, 0, 1, &layers);
 }
 
 void TimeResult_LoadPalette(struct ChallengeTimeResult *result)
 {
     struct TimeResultPalette *resource = ScriptProc_Start(0x92B3, 0x204);
-    u16 **destination = &result->paletteSource;
-    u16 *colors = resource->colors;
-    *destination = colors;
-    CpuSet(colors, gBgPaletteBuffer, 0x04000028);
+    result->paletteSource = resource->colors;
+    CpuSet(result->paletteSource, gBgPaletteBuffer, 0x04000028);
 }
-
-union DigitLayoutSource {
-    s32 hours;
-    u16 *firstY;
-};
 
 void TimeResult_SetElapsedDigits(struct ChallengeTimeResult *result)
 {
-    u16 positions[12];
-    union DigitLayoutSource source;
+    u16 positions[6][2];
+    s32 hours;
     s32 minutes;
     s32 seconds;
     s32 i;
 
     memcpy(positions, gUnk_0824FA00, sizeof(positions));
-    source.hours = Div(result->elapsedFrames, 216000);
-    minutes = Div(result->elapsedFrames, 3600) - source.hours * 60;
-    seconds = Div(result->elapsedFrames, 60) - source.hours * 3600 - minutes * 60;
-    if (source.hours > 99) {
+    hours = Div(result->elapsedFrames, 216000);
+    minutes = Div(result->elapsedFrames, 3600) - hours * 60;
+    seconds = Div(result->elapsedFrames, 60) - hours * 3600 - minutes * 60;
+    if (hours > 99) {
         TimeResult_LoadDigit(&result->digits[5], &result->digitGraphics, 9);
         TimeResult_LoadDigit(&result->digits[4], &result->digitGraphics, 9);
         TimeResult_LoadDigit(&result->digits[3], &result->digitGraphics, 5);
@@ -194,9 +179,9 @@ void TimeResult_SetElapsedDigits(struct ChallengeTimeResult *result)
         TimeResult_LoadDigit(&result->digits[0], &result->digitGraphics, 5);
         TimeResult_LoadDigit(&result->digits[2], &result->digitGraphics, 9);
     } else {
-        TimeResult_LoadDigit(&result->digits[4], &result->digitGraphics, Mod(source.hours, 10));
-        source.hours = Div(source.hours, 10);
-        TimeResult_LoadDigit(&result->digits[5], &result->digitGraphics, source.hours);
+        TimeResult_LoadDigit(&result->digits[4], &result->digitGraphics, Mod(hours, 10));
+        hours = Div(hours, 10);
+        TimeResult_LoadDigit(&result->digits[5], &result->digitGraphics, hours);
         TimeResult_LoadDigit(&result->digits[2], &result->digitGraphics, Mod(minutes, 10));
         minutes = Div(minutes, 10);
         TimeResult_LoadDigit(&result->digits[3], &result->digitGraphics, minutes);
@@ -204,27 +189,9 @@ void TimeResult_SetElapsedDigits(struct ChallengeTimeResult *result)
         seconds = Div(seconds, 10);
         TimeResult_LoadDigit(&result->digits[1], &result->digitGraphics, seconds);
     }
-    {
-        u16 *sourceY;
-        s16 *destinationX;
-        u16 *sourceX;
-        u8 *widgetOffset;
-        u16 *firstY;
-
-        firstY = &positions[1];
-        source.firstY = firstY;
-        sourceY = source.firstY;
-        destinationX = &result->digits[0].position.x;
-        sourceX = firstY - 1;
-        widgetOffset = (u8 *)result;
-        for (i = 0; i < 6; i++) {
-            *destinationX = *sourceX + 0x90;
-            ((struct ChallengeTimeResult *)widgetOffset)->digits[0].position.y = 0x38 + *sourceY;
-            sourceY += 2;
-            destinationX += sizeof(struct AnimSprite) / sizeof(*destinationX);
-            sourceX += 2;
-            widgetOffset += sizeof(struct AnimSprite);
-        }
+    for (i = 0; i < 6; i++) {
+        result->digits[i].position.x = positions[i][0] + 0x90;
+        result->digits[i].position.y = positions[i][1] + 0x38;
     }
 }
 

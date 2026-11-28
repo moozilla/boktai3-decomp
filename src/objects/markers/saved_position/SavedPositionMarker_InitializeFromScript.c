@@ -1,6 +1,5 @@
 #include "objects/markers/saved_position_marker.h"
-#include "scene/terrain/terrain_collision.h"
-u8 *TerrainModifiers_FindCellOverride(s32, s32);
+#include "scene/motion/scene_actor_terrain.h"
 s32 SavedPositionMarker_InitializeFromScript(struct SavedPositionMarker *marker, u32 unused1,
                                              u32 unused2)
 {
@@ -14,47 +13,18 @@ s32 SavedPositionMarker_InitializeFromScript(struct SavedPositionMarker *marker,
     struct ContactSwarmGraphics *graphics;
     struct ContactPosition *position;
     s32 i;
-    u16 *argument;
-    {
-        u32 variant = Script_SeekToKeyword('t');
-        if (variant)
-            variant = Script_GetValue();
-        marker->variant = variant;
-    }
+
+    if (Script_SeekToKeyword('t'))
+        marker->variant = Script_GetValue();
+    else
+        marker->variant = 0;
     if (Script_SeekToKeyword('p')) {
-        u32 cell;
-        u32 height, surface;
-        struct TerrainCell *properties;
-        struct TerrainCellOverride *override;
-        s32 x, z;
         marker->position.x = Script_GetValue();
         marker->position.y = Script_GetValue();
         marker->position.z = Script_GetValue();
         position = &marker->position;
-        x = position->x >> 8;
-        z = position->z >> 8;
-        if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
-            cell = 0;
-        else {
-            u32 row = gTerrainMap->rows[z];
-            cell = row + x;
-        }
-        override = (struct TerrainCellOverride *)TerrainModifiers_FindCellOverride(cell, 1);
-        if (override)
-            properties = &override->cell;
-        else
-            properties = &((struct TerrainGrid *)gTerrainMap->cells)->cells[cell];
-        surface = properties->shapeAndHeight >> 4;
-        height = (properties->shapeAndHeight & 15) << 8;
-        switch (surface) {
-            case 1:
-                height -= (u8)position->z;
-                break;
-            case 2:
-                height -= (u8)position->x;
-                break;
-        }
-        marker->position.y = height;
+        marker->position.y =
+            SceneActorTerrain_GetHeight(SceneActorTerrain_GetCellIndex(position), position);
     } else {
         marker->position.x = 0;
         marker->position.y = 0;
@@ -73,11 +43,8 @@ s32 SavedPositionMarker_InitializeFromScript(struct SavedPositionMarker *marker,
         secondary = &marker->secondary.sprite;
         secondaryPriority = &marker->secondary.sprite.priority;
         secondaryPosition = &marker->secondary.sprite.position;
-        argument = marker->scriptArgs;
-        i = 1;
-        do {
-            *argument++ = Script_GetValue();
-        } while (--i >= 0);
+        for (i = 0; i < 2; i++)
+            marker->scriptArgs[i] = Script_GetValue();
     } else {
         paletteBase = &marker->paletteBase;
         graphics = &marker->primary.graphics;
@@ -87,14 +54,8 @@ s32 SavedPositionMarker_InitializeFromScript(struct SavedPositionMarker *marker,
         secondary = &marker->secondary.sprite;
         secondaryPriority = &marker->secondary.sprite.priority;
         secondaryPosition = &marker->secondary.sprite.position;
-        {
-            u16 *boundary = marker->scriptArgs;
-            u32 zero = 0;
-            u16 *clear = boundary + 1;
-            do {
-                *clear-- = zero;
-            } while ((s32)clear >= (s32)boundary);
-        }
+        for (i = 0; i < 2; i++)
+            marker->scriptArgs[i] = 0;
     }
     if (marker->variant == 0) {
         u32 tile = 0x166;

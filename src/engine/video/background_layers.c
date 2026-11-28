@@ -12,7 +12,7 @@ void Memory_Clear(u32, u32);
 
 void Bg_ClearAllTilemaps(void)
 {
-    Memory_Clear(0x02037000, 0x2000);
+    Memory_Clear((u32)gBgMapWorkBuffer, 0x2000);
 }
 
 void Text_ClearGlyphCache(void);
@@ -76,7 +76,6 @@ void Bg_ClearTilemap(u32);
 
 void Bg_ResetDisplay(void)
 {
-    u32 zero;
     s32 i;
     gDispCntShadow = 0;
     Bg_ClearTilemap(0);
@@ -90,49 +89,32 @@ void Bg_ResetDisplay(void)
     REG_BLDCNT = 0;
     REG_BLDALPHA = 0;
     REG_BLDY = 0;
-    i = 0;
-    zero = 0;
-    for (; i <= 3; i++) {
-        struct VideoDmaRegisters *dma = (struct VideoDmaRegisters *)0x040000d4;
-        gBgTileUploadSrc[i] = zero;
-        gBgTileUploadParamA[i] = zero;
-        gBgTileUploadParamB[i] = zero;
-        dma->source = (u32)gUnk_086140CC;
-        dma->destination = 0x06000000 + i * 0x4000;
-        dma->control = 0x84000008;
-        dma->control;
+    for (i = 0; i < 4; i++) {
+        gBgTileUploadSrc[i] = 0;
+        gBgTileUploadParamA[i] = 0;
+        gBgTileUploadParamB[i] = 0;
+        DmaCopy32(3, gUnk_086140CC, BG_CHAR_ADDR(i), 32);
     }
 }
 
 void Bg_UpdateScrollShadow(void)
 {
-    u16 *dst = gBgScrollShadow;
-    struct BackgroundLayer *src = gBgRecords;
-    dst[0] = ((u16)src[0].x) & 0xff;
-    dst[1] = 0xff & ((u16)src[0].y);
-    dst[2] = 0xff & ((u16)src[1].x);
-    dst[3] = 0xff & ((u16)src[1].y);
+    gBgScrollShadow[0] = gBgRecords[0].x & 0xff;
+    gBgScrollShadow[1] = gBgRecords[0].y & 0xff;
+    gBgScrollShadow[2] = gBgRecords[1].x & 0xff;
+    gBgScrollShadow[3] = gBgRecords[1].y & 0xff;
     if (!gBgAffineMode) {
-        dst[4] = 0xff & ((u16)src[2].x);
-        dst[5] = 0xff & ((u16)src[2].y);
-        {
-            u16 *scroll = (u16 *)&src[3].x;
-            dst[6] = 0xff & (u16)*scroll;
-        }
-        {
-            u16 *scroll = (u16 *)&src[3].y;
-            dst[7] = 0xff & (u16)*scroll;
-        }
+        gBgScrollShadow[4] = gBgRecords[2].x & 0xff;
+        gBgScrollShadow[5] = gBgRecords[2].y & 0xff;
+        gBgScrollShadow[6] = gBgRecords[3].x & 0xff;
+        gBgScrollShadow[7] = gBgRecords[3].y & 0xff;
     } else {
-        u16 *a = gBgAffineMatrixBuffer, *b = gBgAffineMatrix;
-        u32 *c;
-        a[0] = b[0];
-        a[1] = b[1];
-        a[2] = b[2];
-        a[3] = b[3];
-        c = gBgAffineRefBuffer;
-        c[0] = gBgAffineRefX;
-        c[1] = gBgAffineRefY;
+        gBgAffineMatrixBuffer[0] = gBgAffineMatrix[0];
+        gBgAffineMatrixBuffer[1] = gBgAffineMatrix[1];
+        gBgAffineMatrixBuffer[2] = gBgAffineMatrix[2];
+        gBgAffineMatrixBuffer[3] = gBgAffineMatrix[3];
+        gBgAffineRefBuffer[0] = gBgAffineRefX;
+        gBgAffineRefBuffer[1] = gBgAffineRefY;
     }
 }
 
@@ -140,27 +122,18 @@ u8 *Video_GetBackgroundMap(u32);
 
 void BgGfx_LoadTiles(u8 *source, u8 *destination, u32 bytes);
 
-#define CopyMap(layer, dest)                                                                       \
-    {                                                                                              \
-        struct VideoDmaRegisters *d = (struct VideoDmaRegisters *)0x040000D4;                      \
-        d->source = (u32)Video_GetBackgroundMap(layer);                                            \
-        d->destination = (dest);                                                                   \
-        d->control = 0x84000200;                                                                   \
-        d->control;                                                                                \
-    }
-
 void Bg_UploadMapsAndTiles(void)
 {
     s32 i;
 
     if (gDispCntShadow & 0x100)
-        CopyMap(0, 0x0600F800);
+        DmaCopy32(3, Video_GetBackgroundMap(0), 0x0600F800, 0x800);
     if (gDispCntShadow & 0x200)
-        CopyMap(1, 0x0600F000);
+        DmaCopy32(3, Video_GetBackgroundMap(1), 0x0600F000, 0x800);
     if (gDispCntShadow & 0x400)
-        CopyMap(2, 0x0600E800);
+        DmaCopy32(3, Video_GetBackgroundMap(2), 0x0600E800, 0x800);
     if (gDispCntShadow & 0x800)
-        CopyMap(3, 0x0600E000);
+        DmaCopy32(3, Video_GetBackgroundMap(3), 0x0600E000, 0x800);
     for (i = 0; i <= 3; i++) {
         if (gBgTileUploadSrc[i]) {
             BgGfx_LoadTiles(gBgTileUploadSrc[i], (u8 *)0x06000000 + gBgTileUploadParamB[i],
@@ -231,19 +204,13 @@ extern s16 gUnk_03004BE8;
 
 extern const s16 gUnk_086149C4[];
 
-s32 __divsi3(s32, s32);
-
 /* The 8.8 reciprocal is narrowed before multiplication by the wave sample. */
 
 static inline s16 FixedDivide(s32 numerator, s16 scale)
 {
-    union {
-        s32 dividend;
-        s32 reciprocal;
-    } value;
-    value.dividend = numerator << 8;
-    value.reciprocal = __divsi3(value.dividend, scale);
-    return value.reciprocal;
+    s32 value = numerator << 8;
+    value /= scale;
+    return value;
 }
 
 /* Division by 256 rounds negative products toward zero. */
@@ -309,11 +276,8 @@ s32 Bg_CopyTiles(struct BgTileResource *res, u32 id, u8 *dst, s32 start, u32 cou
     off = 0;
     p = (u16 *)(ent->offset + hdr.tileIndices);
     p += start;
-    for (i = 0; i < count; i++) {
+    for (i = 0; i < count; p++, off += 0x20, i++)
         CpuSet((u8 *)hdr.tiles + (*p << 5), dst + off, 0x04000008);
-        p++;
-        off += 0x20;
-    }
     return 0;
 }
 
@@ -336,18 +300,10 @@ s32 Bg_UploadTileEntries(s32 layer, struct BgTileResource *res, s32 count, u16 *
     for (i = 0; i < count; i++) {
         ent = BgGfx_FindEntryById(&hdr, ids[i]);
         p = (u16 *)(ent->offset + hdr.tileIndices);
-        for (j = 0; j < ent->count; j++) {
-            u32 s = hdr.tiles + (*p << 5);
-            u32 t = dst + 0x06000000;
-            {
-                struct VideoDmaRegisters *d = (struct VideoDmaRegisters *)0x040000D4;
-                d->source = s;
-                d->destination = t;
-                d->control = 0x84000008;
-                d->control;
-            }
-            p++;
-            dst += 0x20;
+        for (j = 0; j < ent->count; p++, dst += 0x20, j++) {
+            u32 src = hdr.tiles + (*p << 5);
+            u32 vram = dst + 0x06000000;
+            DmaCopy32(3, src, vram, 32);
         }
     }
     return 0;
@@ -362,7 +318,6 @@ void Bg_SetTilemapEntry(u32 n, s32 x, s32 y, u32 a, u32 b, u32 c)
 void Bg_CopyTilemapRectangle(s32 layer, s32 x, s32 y, s32 w, s32 h, s32 *src, s32 palette,
                              s32 priority)
 {
-    //BODY
     struct BackgroundLayer *l = &gBgRecords[layer];
     s32 stride;
     u16 *map;
@@ -382,12 +337,11 @@ void Bg_CopyTilemapRectangle(s32 layer, s32 x, s32 y, s32 w, s32 h, s32 *src, s3
 void Bg_FillTilemapRectangle(s32 layer, s32 x, s32 y, s32 w, s32 h, s32 tile, s32 palette,
                              s32 priority)
 {
-    //BODY
     struct BackgroundLayer *l = &gBgRecords[layer];
     u16 *map = l->map;
     s32 stride = l->width * 2;
     s32 xEnd = x + w;
-    s32 yEnd = h + y;
+    s32 yEnd = y + h;
     s32 x0 = x;
     for (; y < yEnd; y++) {
         for (x = x0; x < xEnd; x++) {
@@ -516,6 +470,8 @@ void Bg_SetupLayers(s32 mode, u16 resourceId, struct BgMapResource *res, u16 x, 
     struct BgMapEntry entry;
     s32 n, i;
     s32 offset;
+    u16 width, height;
+    s16 originX, originY;
     hdr = *res;
     hdr.maps += (u32)res;
     hdr.tiles += (u32)res;
@@ -525,59 +481,68 @@ void Bg_SetupLayers(s32 mode, u16 resourceId, struct BgMapResource *res, u16 x, 
             bgs[0] = 0;
             n = 1;
             offset = 0x8000;
-            Bg_EnableDisplay(0x100);
+            Bg_EnableDisplay(DISPCNT_BG0_ON);
             Bg_SetCharacterBase(0, 2);
             break;
         case 1:
-            Bg_SetCharacterBase(bgs[0] = 2, 0);
+            bgs[0] = 2;
+            Bg_SetCharacterBase(2, 0);
             if (count == 2) {
-                Bg_EnableDisplay(0x800);
-                Bg_SetCharacterBase(bgs[1] = 3, 0);
+                Bg_EnableDisplay(DISPCNT_BG3_ON);
+                bgs[1] = 3;
+                Bg_SetCharacterBase(3, 0);
                 n = 2;
             } else
                 n = 1;
             offset = hdr.tileCount << 5;
-            Bg_EnableDisplay(0x400);
+            Bg_EnableDisplay(DISPCNT_BG2_ON);
             break;
         case 2:
-            Bg_SetCharacterBase(bgs[0] = 3, 0);
+            bgs[0] = 3;
+            Bg_SetCharacterBase(3, 0);
             n = 1;
             offset = hdr.tileCount << 5;
-            Bg_EnableDisplay(0x800);
+            Bg_EnableDisplay(DISPCNT_BG3_ON);
             break;
         case 3:
-            Bg_SetCharacterBase(bgs[0] = 1, 0);
+            bgs[0] = 1;
+            Bg_SetCharacterBase(1, 0);
             n = 1;
             offset = hdr.tileCount << 5;
-            Bg_EnableDisplay(0x200);
+            Bg_EnableDisplay(DISPCNT_BG1_ON);
             break;
         case 4:
-            Bg_SetCharacterBase(bgs[0] = 1, 0);
+            bgs[0] = 1;
+            Bg_SetCharacterBase(1, 0);
             if (count == 2) {
-                Bg_EnableDisplay(0x800);
-                Bg_SetCharacterBase(bgs[1] = 3, 0);
+                Bg_EnableDisplay(DISPCNT_BG3_ON);
+                bgs[1] = 3;
+                Bg_SetCharacterBase(3, 0);
                 n = 2;
             } else
                 n = 1;
             offset = hdr.tileCount << 5;
-            Bg_EnableDisplay(0x200);
+            Bg_EnableDisplay(DISPCNT_BG1_ON);
             break;
         case 5:
-            Bg_SetCharacterBase(bgs[0] = 2, 0);
+            bgs[0] = 2;
+            Bg_SetCharacterBase(2, 0);
             if (count == 2) {
-                Bg_EnableDisplay(0x200);
-                Bg_SetCharacterBase(bgs[1] = 1, 0);
+                Bg_EnableDisplay(DISPCNT_BG1_ON);
+                bgs[1] = 1;
+                Bg_SetCharacterBase(1, 0);
                 n = 2;
             } else
                 n = 1;
             offset = hdr.tileCount << 5;
-            Bg_EnableDisplay(0x400);
+            Bg_EnableDisplay(DISPCNT_BG2_ON);
             break;
         case 6:
-            Bg_SetCharacterBase(bgs[0] = 1, 2);
+            bgs[0] = 1;
+            Bg_SetCharacterBase(1, 2);
             n = 1;
             offset = 0x8000;
-            Bg_EnableDisplay(0x200);
+            Bg_EnableDisplay(DISPCNT_BG1_ON);
             break;
         case 7:
             n = 3;
@@ -587,15 +552,14 @@ void Bg_SetupLayers(s32 mode, u16 resourceId, struct BgMapResource *res, u16 x, 
             Bg_SetCharacterBase(2, 0);
             Bg_SetCharacterBase(3, 0);
             Bg_SetCharacterBase(1, 0);
-            {
-                Bg_EnableDisplay(0x200);
-                Bg_EnableDisplay(0x400);
-                Bg_EnableDisplay(0x800);
-            }
+            Bg_EnableDisplay(DISPCNT_BG1_ON);
+            Bg_EnableDisplay(DISPCNT_BG2_ON);
+            Bg_EnableDisplay(DISPCNT_BG3_ON);
             offset = hdr.tileCount << 5;
             break;
         default:
-            Bg_SetCharacterBase(bgs[0] = 2, 0);
+            bgs[0] = 2;
+            Bg_SetCharacterBase(2, 0);
             n = 0;
             offset = 0;
             break;
@@ -619,20 +583,16 @@ void Bg_SetupLayers(s32 mode, u16 resourceId, struct BgMapResource *res, u16 x, 
         layer->y = 0;
         layer->scaleX = 0x1000;
         layer->scaleY = 0x1000;
-        {
-            s16 lx = (s16)x >> 4, ly = (s16)y >> 4;
-            layer->originX = lx;
-            layer->originY = ly;
-        }
+        originX = (s16)x >> 4;
+        originY = (s16)y >> 4;
+        layer->originX = originX;
+        layer->originY = originY;
         layer->extraData = (u16 *)hdr.extra;
         layer->mapData = (u16 *)entry.data;
-        {
-            u16 w, h;
-            layer->width = w = entry.width;
-            layer->height = h = entry.height;
-            layer->halfWidth = w;
-            layer->halfHeight = h;
-        }
+        layer->width = width = entry.width;
+        layer->height = height = entry.height;
+        layer->halfWidth = width;
+        layer->halfHeight = height;
         layer->map = Video_GetBackgroundMap(bg);
     }
 }
@@ -652,6 +612,7 @@ void Bg_SetLayerMap(s32 bg, struct BgMapResource *res, s32 index)
     struct BgMapResource hdr;
     struct BgMapEntry entry;
     struct BackgroundLayer *layer;
+    u16 width, height;
     if (bg == 0)
         Text_ClearGlyphCache();
     hdr = *res;
@@ -664,11 +625,8 @@ void Bg_SetLayerMap(s32 bg, struct BgMapResource *res, s32 index)
     layer->scaleX = 0x1000;
     layer->scaleY = 0x1000;
     layer->mapData = (u16 *)entry.data;
-    {
-        u16 w, h;
-        layer->width = w = entry.width;
-        layer->height = h = entry.height;
-        layer->halfWidth = w;
-        layer->halfHeight = h;
-    }
+    layer->width = width = entry.width;
+    layer->height = height = entry.height;
+    layer->halfWidth = width;
+    layer->halfHeight = height;
 }

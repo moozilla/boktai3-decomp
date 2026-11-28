@@ -72,53 +72,40 @@ void Hud_SetConfigThirdValueBounds(struct SceneHudState *menu)
 
 void MenuSelection_RefreshOptionText(struct SceneHudState *menu)
 {
-    u8 *row = &menu->settingsRow;
-    if (*row == 0) {
-        s32 *id = &menu->settingsWindows[0][1];
-        TextWindow_SetScript(*id, menu->optionUpperEScript);
-        TextWindow_Refresh(*id, menu->savedSettings[0] + 28);
+    if (menu->settingsRow == 0) {
+        TextWindow_SetScript(menu->settingsWindows[0][1], menu->optionUpperEScript);
+        TextWindow_Refresh(menu->settingsWindows[0][1], menu->savedSettings[0] + 28);
         Hud_SetConfigFirstValueBounds(menu);
-        TextWindow_StartPlayback(*id);
+        TextWindow_StartPlayback(menu->settingsWindows[0][1]);
     }
-    if (*row == 1) {
-        s32 *id = &menu->settingsWindows[1][1];
-        TextWindow_SetScript(*id, menu->optionUpperEScript);
-        TextWindow_Refresh(*id, menu->savedSettings[1] + 31);
+    if (menu->settingsRow == 1) {
+        TextWindow_SetScript(menu->settingsWindows[1][1], menu->optionUpperEScript);
+        TextWindow_Refresh(menu->settingsWindows[1][1], menu->savedSettings[1] + 31);
         Hud_SetConfigSecondValueBounds(menu);
-        TextWindow_StartPlayback(*id);
+        TextWindow_StartPlayback(menu->settingsWindows[1][1]);
     }
-    if (*row == 2) {
-        s32 *id = &menu->settingsWindows[2][1];
-        TextWindow_SetScript(*id, menu->optionUpperEScript);
-        TextWindow_Refresh(*id, 35 - menu->savedSettings[2]);
+    if (menu->settingsRow == 2) {
+        TextWindow_SetScript(menu->settingsWindows[2][1], menu->optionUpperEScript);
+        TextWindow_Refresh(menu->settingsWindows[2][1], 35 - menu->savedSettings[2]);
         Hud_SetConfigThirdValueBounds(menu);
-        TextWindow_StartPlayback(*id);
+        TextWindow_StartPlayback(menu->settingsWindows[2][1]);
     }
 }
 
 void MenuSelection_RefreshAllOptionText(struct SceneHudState *menu)
 {
-    {
-        s32 *id = &menu->settingsWindows[0][1];
-        TextWindow_SetScript(*id, menu->optionUpperEScript);
-        TextWindow_Refresh(*id, menu->savedSettings[0] + 28);
-        Hud_SetConfigFirstValueBounds(menu);
-        TextWindow_StartPlayback(*id);
-    }
-    {
-        s32 *id = &menu->settingsWindows[1][1];
-        TextWindow_SetScript(*id, menu->optionUpperEScript);
-        TextWindow_Refresh(*id, menu->savedSettings[1] + 31);
-        Hud_SetConfigSecondValueBounds(menu);
-        TextWindow_StartPlayback(*id);
-    }
-    {
-        s32 *id = &menu->settingsWindows[2][1];
-        TextWindow_SetScript(*id, menu->optionUpperEScript);
-        TextWindow_Refresh(*id, 35 - menu->savedSettings[2]);
-        Hud_SetConfigThirdValueBounds(menu);
-        TextWindow_StartPlayback(*id);
-    }
+    TextWindow_SetScript(menu->settingsWindows[0][1], menu->optionUpperEScript);
+    TextWindow_Refresh(menu->settingsWindows[0][1], menu->savedSettings[0] + 28);
+    Hud_SetConfigFirstValueBounds(menu);
+    TextWindow_StartPlayback(menu->settingsWindows[0][1]);
+    TextWindow_SetScript(menu->settingsWindows[1][1], menu->optionUpperEScript);
+    TextWindow_Refresh(menu->settingsWindows[1][1], menu->savedSettings[1] + 31);
+    Hud_SetConfigSecondValueBounds(menu);
+    TextWindow_StartPlayback(menu->settingsWindows[1][1]);
+    TextWindow_SetScript(menu->settingsWindows[2][1], menu->optionUpperEScript);
+    TextWindow_Refresh(menu->settingsWindows[2][1], 35 - menu->savedSettings[2]);
+    Hud_SetConfigThirdValueBounds(menu);
+    TextWindow_StartPlayback(menu->settingsWindows[2][1]);
 }
 
 s32 MenuSelection_ProcessOptionInput(struct SceneHudState *menu)
@@ -250,10 +237,6 @@ void PauseMenu_InitConfigChoice(struct SceneHudState *menu)
 
 void Hud_InitConfigMenu(struct SceneHudState *menu)
 {
-    s32 *firstLabel;
-    s32 *secondLabel;
-    s32 *thirdLabel;
-    u32 first;
     PauseMenu_CloseTextWindows(menu);
     MessageWindow_Clear();
     ScrollingDialogue_ClearScript();
@@ -265,22 +248,18 @@ void Hud_InitConfigMenu(struct SceneHudState *menu)
     PauseMenu_HideAllSprites(menu);
     PauseMenu_LoadSpriteKeyframe(menu, 0, 0x58);
     PauseMenu_InitConfigChoice(menu);
-    firstLabel = &menu->settingsWindows[0][0];
-    TextWindow_SetScript(*firstLabel, menu->optionUpperEScript);
-    TextWindow_Refresh(*firstLabel, 0x19);
-    first = *firstLabel;
-    TextWindow_SetBounds(first, 2, 3, 10, 2);
-    TextWindow_StartPlayback(*firstLabel);
-    secondLabel = &menu->settingsWindows[1][0];
-    TextWindow_SetScript(*secondLabel, menu->optionUpperEScript);
-    TextWindow_Refresh(*secondLabel, 0x1A);
-    TextWindow_SetBounds(*secondLabel, 2, 5, 0x15, 2);
-    TextWindow_StartPlayback(*secondLabel);
-    thirdLabel = &menu->settingsWindows[2][0];
-    TextWindow_SetScript(*thirdLabel, menu->optionUpperEScript);
-    TextWindow_Refresh(*thirdLabel, 0x1B);
-    TextWindow_SetBounds(*thirdLabel, 2, 7, 11, 2);
-    TextWindow_StartPlayback(*thirdLabel);
+    TextWindow_SetScript(menu->settingsWindows[0][0], menu->optionUpperEScript);
+    TextWindow_Refresh(menu->settingsWindows[0][0], 0x19);
+    TextWindow_SetBounds(menu->settingsWindows[0][0], 2, 3, 10, 2);
+    TextWindow_StartPlayback(menu->settingsWindows[0][0]);
+    TextWindow_SetScript(menu->settingsWindows[1][0], menu->optionUpperEScript);
+    TextWindow_Refresh(menu->settingsWindows[1][0], 0x1A);
+    TextWindow_SetBounds(menu->settingsWindows[1][0], 2, 5, 0x15, 2);
+    TextWindow_StartPlayback(menu->settingsWindows[1][0]);
+    TextWindow_SetScript(menu->settingsWindows[2][0], menu->optionUpperEScript);
+    TextWindow_Refresh(menu->settingsWindows[2][0], 0x1B);
+    TextWindow_SetBounds(menu->settingsWindows[2][0], 2, 7, 11, 2);
+    TextWindow_StartPlayback(menu->settingsWindows[2][0]);
     MenuSelection_RefreshAllOptionText(menu);
     MessageWindow_SetMessageTable(menu->optionUpperEScript);
     MessageWindow_SetPalette(0xEFDA);
@@ -292,7 +271,6 @@ void Hud_InitConfigMenu(struct SceneHudState *menu)
 
 void PauseMenu_BeginSleepPrompt(struct SceneHudState *menu)
 {
-    s32 *window;
     if (gPadState[1] & 1) {
         Sound_PlaySong(0xDD);
         PauseMenu_SetConfirmationIndicator(menu, 0);
@@ -300,11 +278,10 @@ void PauseMenu_BeginSleepPrompt(struct SceneHudState *menu)
         PauseMenu_HidePromptIcons(menu);
         Hud_SetInteractionCallback(menu, SelectionPanel_ProcessChoice, 1);
         MenuDisplay_SetPaletteOverrides(menu, 0, 0, 1, 0);
-        window = &menu->timedMessageWindow;
-        TextWindow_SetBounds(*window, 4, 6, 0x16, 6);
-        TextWindow_SetScript(*window, menu->optionUpperEScript);
-        TextWindow_Refresh(*window, 0x10);
-        TextWindow_StartPlayback(*window);
+        TextWindow_SetBounds(menu->timedMessageWindow, 4, 6, 0x16, 6);
+        TextWindow_SetScript(menu->timedMessageWindow, menu->optionUpperEScript);
+        TextWindow_Refresh(menu->timedMessageWindow, 0x10);
+        TextWindow_StartPlayback(menu->timedMessageWindow);
     }
 }
 

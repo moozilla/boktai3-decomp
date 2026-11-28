@@ -1,10 +1,4 @@
 #include "scene/actor/scene_actor_behavior.h"
-static inline s32 Magnitude(s32 value)
-{
-    if (value < 0)
-        value = -value;
-    return value;
-}
 static inline s32 ScaleProduct(s32 product)
 {
     if (product >= 0)
@@ -35,8 +29,8 @@ u8 SceneActorBehavior_AccelerateTowardDescriptor(struct RoomActor *actor,
     if (actor->motionFlags & mask) {
         if (!(descriptor->flags & 1) && dx * dx + dz * dz <= 0x4000)
             return 1;
-    } else if ((u32)Magnitude(descriptor->position.x - actorX) <= rangeX &&
-               (u32)Magnitude(descriptor->position.z - actorZ) <= rangeZ)
+    } else if ((u32)abs(descriptor->position.x - actorX) <= rangeX &&
+               (u32)abs(descriptor->position.z - actorZ) <= rangeZ)
         return 1;
     if (dx || dz) {
         actor->body.direction = Math_Atan2(dx, dz);
@@ -45,14 +39,14 @@ u8 SceneActorBehavior_AccelerateTowardDescriptor(struct RoomActor *actor,
         {
             s16 *field = &actor->body.motion.x;
             s32 old = *field;
-            if (Magnitude(x) > 10)
+            if (abs(x) > 10)
                 old += x;
             *field = old;
         }
         {
             s16 *field = &actor->body.motion.z;
             s32 old = *field;
-            if (Magnitude(z) > 10)
+            if (abs(z) > 10)
                 old += z;
             *field = old;
         }

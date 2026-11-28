@@ -72,7 +72,6 @@ void Serial_ServiceInterrupt(void)
                 gSerialActiveSendWord = 0x4000;
             } else {
                 if (gSerialQueuedPacketCount) {
-                    u16(*serialValue)[4] = gSerialPacketQueue;
                     CopyQueued(receive);
                     nextRead = gSerialPacketReadIndex;
                     nextRead++;

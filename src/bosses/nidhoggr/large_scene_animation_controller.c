@@ -6,74 +6,59 @@
 #include "engine/ram.h"
 #include "engine/engine_pause.h"
 
-void SceneAnimation_UpdateSlotAnimation10(struct Nidhoggr *p, s32 i)
+void SceneAnimation_UpdateSlotAnimation10(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    s = t + i;
-    if (*s == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0xa, 1, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = 1;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0xa, 1, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 1;
     }
-    Anim_Step(&p->rows[i], &p->animHdr);
+    Anim_Step(&boss->rows[i], &boss->animHdr);
 }
 
-void SceneAnimation_UpdateSlotAnimation11(struct Nidhoggr *p, s32 i)
+void SceneAnimation_UpdateSlotAnimation11(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    s = t + i;
-    if (*s == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0xb, 1, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = 1;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0xb, 1, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 1;
     }
-    Anim_Step(&p->rows[i], &p->animHdr);
+    Anim_Step(&boss->rows[i], &boss->animHdr);
 }
 
-void SceneAnimation_UpdateSlotAnimation0(struct Nidhoggr *p, s32 i)
+void SceneAnimation_UpdateSlotAnimation0(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    s = t + i;
-    if (*s == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0, 1, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = 1;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0, 1, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 1;
     }
-    Anim_Step(&p->rows[i], &p->animHdr);
+    Anim_Step(&boss->rows[i], &boss->animHdr);
 }
 
-void SceneAnimation_UpdateSlotAnimation2(struct Nidhoggr *p, s32 i)
+void SceneAnimation_UpdateSlotAnimation2(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    s = t + i;
-    if (*s == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 2, 1, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = 1;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 2, 1, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 1;
     }
-    Anim_Step(&p->rows[i], &p->animHdr);
+    Anim_Step(&boss->rows[i], &boss->animHdr);
 }
 
-void SceneAnimation_UpdateSlotAnimation1(struct Nidhoggr *p, s32 i)
+void SceneAnimation_UpdateSlotAnimation1(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    s = t + i;
-    if (*s == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 1, 1, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = 1;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 1, 1, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 1;
     }
-    Anim_Step(&p->rows[i], &p->animHdr);
+    Anim_Step(&boss->rows[i], &boss->animHdr);
 }
 
 void SceneAnimation_UpdateSlotAnimation3(struct Nidhoggr *p, s32 i)
@@ -104,41 +89,31 @@ void SceneAnimation_UpdateSlotAnimation12(struct Nidhoggr *p, s32 i)
     }
 }
 
-void SceneAnimation_UpdateSlotAnimation13(struct Nidhoggr *p, s32 i)
+void SceneAnimation_UpdateSlotAnimation13(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    u8 z;
-    s = t + i;
-    z = *s;
-    if (z == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0xd, 2, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = z;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0xd, 2, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 0;
     }
-    if (Anim_Step(&p->rows[i], &p->animHdr) != 0) {
-        *s = 0xff;
-        p->rowDoneFlag[i] = 1;
+    if (Anim_Step(&boss->rows[i], &boss->animHdr) != 0) {
+        boss->rowInitFlag[i] = 0xff;
+        boss->rowDoneFlag[i] = 1;
     }
 }
 
-void SceneAnimation_UpdateSlotAnimation14(struct Nidhoggr *p, s32 i)
+void SceneAnimation_UpdateSlotAnimation14(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    u8 z;
-    s = t + i;
-    z = *s;
-    if (z == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0xe, 2, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = z;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0xe, 2, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 0;
     }
-    if (Anim_Step(&p->rows[i], &p->animHdr) != 0) {
-        *s = 0xff;
-        p->rowDoneFlag[i] = 1;
+    if (Anim_Step(&boss->rows[i], &boss->animHdr) != 0) {
+        boss->rowInitFlag[i] = 0xff;
+        boss->rowDoneFlag[i] = 1;
     }
 }
 

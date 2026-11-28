@@ -21,13 +21,13 @@ void MessageQueue_InitBuffers(void)
 
 void MessageQueue_SwapBuffers(void)
 {
-    struct MessageQueueBuffer *b = MessageQueue_GetBuffers();
+    struct MessageQueueBuffer *buffers = MessageQueue_GetBuffers();
     if (gEnginePauseFlags == 0) {
-        struct MessageQueueBuffer *e;
+        struct MessageQueueBuffer *buffer;
         gMessageQueueBufferIndex ^= 1;
-        e = (struct MessageQueueBuffer *)((u8 *)b + gMessageQueueBufferIndex * sizeof(*b));
-        e->count = 0;
-        e->used = 0;
+        buffer = &buffers[gMessageQueueBufferIndex];
+        buffer->count = 0;
+        buffer->used = 0;
     }
 }
 
@@ -61,26 +61,26 @@ s32 MessageQueue_GetMessagesById(u32 id, struct QueueMessage **out)
 {
     struct MessageQueueBuffer *buffer = MessageQueue_GetBuffers() + (1 - gMessageQueueBufferIndex);
     struct QueueMessage *p = buffer->entries;
-    s32 i = 0;
-    s32 count, limit;
-    while (limit = buffer->count, i < limit) {
+    s32 i;
+
+    for (i = 0; i < buffer->count; i++, p++) {
         if (p->id == id) {
+            s32 count;
+
             *out = p;
             p++;
             i++;
             count = 1;
-            if (i < limit && p->id == id) {
-                limit = buffer->count;
+            /* Messages with one id are adjacent. */
+            if (i < buffer->count && p->id == id) {
                 do {
                     i++;
                     count++;
                     p++;
-                } while (i < limit && p->id == id);
+                } while (i < buffer->count && p->id == id);
             }
             return count;
         }
-        i++;
-        p++;
     }
     return 0;
 }

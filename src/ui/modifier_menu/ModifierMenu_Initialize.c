@@ -17,7 +17,7 @@ void ModifierMenu_InitSavedCursors(struct ModifierMenu *);
 s32 ModifierMenu_Initialize(struct ModifierMenu *menu)
 {
     u32 flags;
-    menu->unknown116 = 0;
+    menu->textReleased = 0;
     ModifierMenu_ValidateSavedSelection(menu);
     ModifierMenu_LoadSavedSelection(menu);
     flags = Engine_PauseBits(0x800);

@@ -7,7 +7,6 @@
 s32 Armor_TryStartAction(void *, s32);
 s32 DirectionalActor_TryBeginState(void *, s32);
 
-
 void Armor_QueueFallingParts(void *);
 
 void Armor_UpdateAction10Sequence(struct ArmorActionController *p)
@@ -69,36 +68,29 @@ struct ArmorTarget {
 
 s32 Math_Atan2(s32, s32);
 
-
 void Armor_UpdateRandomFlankAction42(struct ArmorActor *p)
 {
-    u8 *q = &p->phase;
-    u8 r;
-    switch (*q) {
+    switch (p->phase) {
         case 0: {
             struct ArmorTarget *g = gGameState;
             s32 a = Math_Atan2(g->x - p->x, g->y - p->y);
             u32 random;
             gRandomIndex = (gRandomIndex + 1) & 0x3ff;
             random = *(const u16 *)((gRandomIndex * 2) + (u32)gRandomTable);
-            random &= 0x10;
-            if (random)
+            if (random & 0x10)
                 a += 0x40;
             else
                 a -= 0x40;
             a += 0x10;
             a &= 0xe0;
             p->direction = a;
-            if (DirectionalActor_TryBeginState(p, 0x2a)) {
+            if (DirectionalActor_TryBeginState(p, 0x2a))
                 p->phase = 1;
-            }
             break;
         }
         case 1:
-            r = p->actionStatus;
-            if (r == 0xff) {
-                *q = r;
-            }
+            if (p->actionStatus == 0xff)
+                p->phase = 0xff;
             break;
     }
 }
@@ -109,38 +101,29 @@ u32 ActorController_StartAlternateTurn(struct ArmorActor *, u32);
 
 void Armor_UpdateFacingActionSequence(struct ArmorActor *p)
 {
-    u8 *q = &p->phase;
-    u8 r;
-    switch (*q) {
+    switch (p->phase) {
         case 0: {
             struct ArmorTarget *g = gGameState;
             s32 a = Math_Atan2(g->x - p->x, g->y - p->y);
             a = (a + 0x20) & 0xc0;
             if (p->facing != a) {
-                if (ActorController_StartAlternateTurn(p, a)) {
-                    r = 1;
-                    goto st;
-                }
+                if (ActorController_StartAlternateTurn(p, a))
+                    p->phase = 1;
                 break;
             }
-            *q = 1;
+            p->phase = 1;
         }
         case 1:
             if (DirectionalActor_TryBeginState(p, 0x19))
                 p->phase = 2;
             break;
         case 2:
-            if (p->timer > 9 && DirectionalActor_TryBeginState(p, 0x2b)) {
-                r = 3;
-                goto st;
-            }
+            if (p->timer > 9 && DirectionalActor_TryBeginState(p, 0x2b))
+                p->phase = 3;
             break;
         case 3:
-            r = p->actionStatus;
-            if (r == 0xff) {
-            st:
-                *q = r;
-            }
+            if (p->actionStatus == 0xff)
+                p->phase = 0xff;
             break;
     }
 }
@@ -249,12 +232,10 @@ loop:
     }
 }
 
-
 void Armor_UpdatePlayerAlignmentAction25(u8 *p)
 {
     Armor_UpdateAxisChase(p, 0);
 }
-
 
 void Armor_UpdatePlayerAlignmentAction45(s32 a)
 {
@@ -270,7 +251,6 @@ struct Armor {
     u8 unknownB3F;
     u8 actionState;
 };
-
 
 void Armor_StartSlowWhiteFade(struct Armor *);
 
@@ -346,7 +326,6 @@ struct S {
 
 void ActorController_StartTurn(struct S *, s32);
 
-
 void Armor_UpdateTurnTriggerCompletion(struct S *p)
 {
     switch (p->b3d) {
@@ -377,17 +356,15 @@ struct DirectionalActor {
     u8 pendingVisibility, delay;
 };
 
-
 void DirectionalActor_UpdateVisibilityDelay(struct DirectionalActor *p)
 {
-    s32 mode = p->pendingVisibility;
-    switch (mode) {
+    switch (p->pendingVisibility) {
         case 0:
         case 1:
             if (p->delay) {
                 p->delay--;
             } else {
-                if (mode != 0)
+                if (p->pendingVisibility != 0)
                     ((struct DirectionalActorDisplay *)((u8 *)p + 0xB4))->flags |= 1;
                 else
                     ((struct DirectionalActorDisplay *)((u8 *)p + 0xB4))->flags &= ~1;
@@ -398,7 +375,6 @@ void DirectionalActor_UpdateVisibilityDelay(struct DirectionalActor *p)
             break;
     }
 }
-
 
 void Armor_StartAction47(s32 a)
 {
@@ -421,13 +397,10 @@ void Armor_UpdateAction48Completion(struct ArmorActionController *p)
 
 extern const u32 gUnk_0824F014[];
 
-
 void Armor_DispatchBehaviorUpdate(struct S *p)
 {
-    const u32 *t = gUnk_0824F014;
-    u8 *q = &p->b3c;
-    Callback_InvokeActor(p, t[*q]);
-    switch (*q) {
+    Callback_InvokeActor(p, gUnk_0824F014[p->b3c]);
+    switch (p->b3c) {
         case 0x20:
         case 0x1b:
         case 0x1c:

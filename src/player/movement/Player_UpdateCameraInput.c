@@ -1,4 +1,3 @@
-#define Player_EndCameraOffset Player_RestoreCameraFollow
 #include "global.h"
 #include "player/player.h"
 s32 Player_IsActionAllowed(struct Player *, s32);

@@ -1,164 +1,136 @@
 #include "ui/status_screen/status_screen.h"
 #include "engine/video/render.h"
+#include "gba/io_reg.h"
 
 u16 *StatusScreen_GetTilePtr(u32 bg, u32 x, s32 y)
 {
-    struct BackgroundLayer *t = &gBgRecords[bg];
-    u16 *p = t->map;
-    p = p + x;
-    return p + (t->width << 1) * y;
+    struct BackgroundLayer *layer = &gBgRecords[bg];
+    u16 *map = layer->map;
+    return map + x + (layer->width << 1) * y;
 }
 
 void NumericDisplay_DrawPair(void *unused, int left, int right)
 {
     int digits[2];
-    s16 *dst;
+    u16 *dst;
     int row, col;
-    int *values;
     digits[0] = left > 9;
     digits[1] = left - digits[0] * 10;
-    STATUS_SCREEN_BEGIN_DIGIT_GRID(dst, row, values, digits, 6, 11);
-    for (; row < 2; row++) {
-        int shift = row << 4;
-        int *digit = values;
-        s16 *out = dst;
+    dst = StatusScreen_GetTilePtr(0, 6, 11);
+    for (row = 0; row < 2; row++) {
         for (col = 0; col < 2; col++) {
-            int tile = *digit++ + 32;
-            *out++ = shift + tile | -12288;
+            u16 *out = &dst[col];
+            int tile = digits[col] + 32;
+            *out = ((row << 4) + tile) | 0xD000;
         }
         dst += gBgRecords[0].width * 2;
     }
 
     digits[0] = Div(right, 10);
     digits[1] = right - digits[0] * 10;
-    dst = (s16 *)StatusScreen_GetTilePtr(0, 10, 11);
-    row = 0;
-    values = digits;
-    for (; row < 2;) {
-        int next = row + 1;
-        row <<= 4;
-        {
-            int *digit = values;
-            s16 *out = dst;
-            for (col = 0; col < 2; col++) {
-                int tile = *digit++ + 32;
-                *out++ = row + tile | -12288;
-            }
-            dst += gBgRecords[0].width * 2;
+    dst = StatusScreen_GetTilePtr(0, 10, 11);
+    for (row = 0; row < 2; row++) {
+        for (col = 0; col < 2; col++) {
+            u16 *out = &dst[col];
+            int tile = digits[col] + 32;
+            *out = ((row << 4) + tile) | 0xD000;
         }
-        row = next;
+        dst += gBgRecords[0].width * 2;
     }
 }
 
 void NumericDisplay_DrawStatusValues(struct StatusScreen *unused)
 {
     int digits[2];
-    s16 *dst;
+    u16 *dst;
     int row, col;
-    int *values;
-    int left = SunClock_GetBaseHour(), right = SunClock_GetBaseMinute();
-    digits[0] = Div(left, 10);
-    digits[1] = left - digits[0] * 10;
-    STATUS_SCREEN_BEGIN_DIGIT_GRID(dst, row, values, digits, 16, 11);
-    for (; row < 2; row++) {
-        int shift = row << 4;
-        int *digit = values;
-        s16 *out = dst;
+    int hour = SunClock_GetBaseHour(), minute = SunClock_GetBaseMinute();
+    digits[0] = Div(hour, 10);
+    digits[1] = hour - digits[0] * 10;
+    dst = StatusScreen_GetTilePtr(0, 16, 11);
+    for (row = 0; row < 2; row++) {
         for (col = 0; col < 2; col++) {
-            int tile = *digit++ + 32;
-            *out++ = shift + tile | -12288;
+            u16 *out = &dst[col];
+            int tile = digits[col] + 32;
+            *out = ((row << 4) + tile) | 0xD000;
         }
         dst += gBgRecords[0].width * 2;
     }
 
-    digits[0] = Div(right, 10);
-    digits[1] = right - digits[0] * 10;
-    dst = (s16 *)StatusScreen_GetTilePtr(0, 20, 11);
-    row = 0;
-    values = digits;
-    for (; row < 2;) {
-        int next = row + 1;
-        row <<= 4;
-        {
-            int *digit = values;
-            s16 *out = dst;
-            for (col = 0; col < 2; col++) {
-                int tile = *digit++ + 32;
-                *out++ = row + tile | -12288;
-            }
-            dst += gBgRecords[0].width * 2;
+    digits[0] = Div(minute, 10);
+    digits[1] = minute - digits[0] * 10;
+    dst = StatusScreen_GetTilePtr(0, 20, 11);
+    for (row = 0; row < 2; row++) {
+        for (col = 0; col < 2; col++) {
+            u16 *out = &dst[col];
+            int tile = digits[col] + 32;
+            *out = ((row << 4) + tile) | 0xD000;
         }
-        row = next;
+        dst += gBgRecords[0].width * 2;
     }
 }
 
 void StatusScreen_DrawClock(struct StatusScreen *unused)
 {
     int digits[2];
-    s16 *dst;
-    int row, col, n, base;
+    u16 *dst;
+    int row, col, width, base;
     u32 hours, minutes;
-    struct StatusGameState *c = &gSunClock;
-    if (!c)
+    struct StatusGameState *clock = &gSunClock;
+    if (!clock)
         return;
-    if (c->mode == 0 || c->mode == 4 || c->mode == 5) {
-        dst = (s16 *)StatusScreen_GetTilePtr(0, 4, 15);
-        hours = c->altCounters[0];
-        minutes = c->altCounters[1];
+    if (clock->mode == 0 || clock->mode == 4 || clock->mode == 5) {
+        dst = StatusScreen_GetTilePtr(0, 4, 15);
+        hours = clock->altCounters[0];
+        minutes = clock->altCounters[1];
     } else {
-        dst = (s16 *)StatusScreen_GetTilePtr(0, 4, 15);
-        hours = c->counters[0];
-        minutes = c->counters[1];
+        dst = StatusScreen_GetTilePtr(0, 4, 15);
+        hours = clock->counters[0];
+        minutes = clock->counters[1];
     }
     for (row = 0; row < 2; row++) {
-        int shift = row << 4;
         base = 0x6a;
         for (col = 0; col < 4; col++)
-            dst[col] = (shift + base + col) | -12288;
+            dst[col] = ((row << 4) + base + col) | 0xD000;
         dst += gBgRecords[0].width * 2;
     }
 
-    dst = (s16 *)StatusScreen_GetTilePtr(0, 8, 15);
-    if (c->mode == 0 || c->mode == 4 || c->mode == 5) {
-        n = 2;
+    dst = StatusScreen_GetTilePtr(0, 8, 15);
+    if (clock->mode == 0 || clock->mode == 4 || clock->mode == 5) {
+        width = 2;
         base = 0x6e;
     } else {
-        n = 2;
+        width = 2;
         base = 0x4e;
     }
     for (row = 0; row < 2; row++) {
-        int shift = row << 4;
-        for (col = 0; col < n; col++)
-            dst[col] = (shift + base + col) | -12288;
+        for (col = 0; col < width; col++)
+            dst[col] = ((row << 4) + base + col) | 0xD000;
         dst += gBgRecords[0].width * 2;
     }
 
     digits[0] = Div(hours, 10);
     digits[1] = hours - digits[0] * 10;
-    dst = (s16 *)StatusScreen_GetTilePtr(0, 16, 15);
-    row = 0;
-    for (; row < 2; row++) {
+    dst = StatusScreen_GetTilePtr(0, 16, 15);
+    for (row = 0; row < 2; row++) {
         for (col = 0; col < 2; col++) {
-            s16 *out = dst + col;
+            u16 *out = &dst[col];
             int tile = digits[col] + 0x60;
-            *out = (row << 4) + tile | -12288;
+            *out = ((row << 4) + tile) | 0xD000;
         }
         dst += gBgRecords[0].width * 2;
     }
 
     digits[0] = Div(minutes, 10);
     digits[1] = minutes - digits[0] * 10;
-    dst = (s16 *)StatusScreen_GetTilePtr(0, 22, 15);
-    row = 0;
-    for (; row < 2;) {
-        int next = row + 1;
+    dst = StatusScreen_GetTilePtr(0, 22, 15);
+    for (row = 0; row < 2; row++) {
         for (col = 0; col < 2; col++) {
-            s16 *out = dst + col;
+            u16 *out = &dst[col];
             int tile = digits[col] + 0x60;
-            *out = (row << 4) + tile | -12288;
+            *out = ((row << 4) + tile) | 0xD000;
         }
         dst += gBgRecords[0].width * 2;
-        row = next;
     }
 }
 
@@ -179,7 +151,7 @@ void StatusScreen_RefreshDirtyDisplays(struct StatusScreen *s)
 
 int StatusScreen_CheckConfirm(struct StatusScreen *p)
 {
-    if ((gPadState[1] & 8) || (gPadState[1] & 1)) {
+    if ((gPadState[1] & START_BUTTON) || (gPadState[1] & A_BUTTON)) {
         ScreenTransition_SendCommand(3, 4, 4, 4, 4, 65535, 0);
         StatusScreen_SetState(p, StatusScreen_FadeAndExit);
         return 1;
@@ -208,12 +180,7 @@ void StatusScreen_Close(struct StatusScreen *p)
             *flags = mask;
         }
     }
-    {
-        u32 flags = p->dirty;
-        u32 result = 4;
-        result |= flags;
-        result &= 0xFFFC;
-        p->dirty = result;
-    }
+    p->dirty |= 4;
+    p->dirty &= ~3;
     p->timer++;
 }
