@@ -1,8 +1,6 @@
-// COMPILER: old_agbcc
-#include "global.h"
-/* ProjectileConfig_EnableOption58: Sets the optional halfword at offset 0x58 to one; its specific effect remains tentative */
+#include "effects/projectiles/projectile_pool.h"
 
-void ProjectileConfig_EnableOption58(u8 *p)
+void ProjectileConfig_EnableOption58(struct ProjectileConfig *config)
 {
-    *(u16 *)(p + 0x58) = 1;
+    config->persist = 1;
 }
