@@ -1,7 +1,8 @@
-#include "global.h"
+#include "bosses/vanargand/sprite_particles.h"
 
-void VanargandParticle_SetAnimationTrack(u8 *p, u32 a, u16 b)
+void VanargandParticle_SetAnimationTrack(struct VanargandParticleParams *params, u32 script,
+                                         u16 sequence)
 {
-    *(u32 *)(p + 0x2C) = a;
-    *(u16 *)(p + 0x30) = b;
+    params->script = script;
+    params->sequence = sequence;
 }
