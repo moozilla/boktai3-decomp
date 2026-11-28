@@ -1164,3 +1164,4 @@ src/effects/screen/background_flash/BackgroundFlash_TakeEntryFlag.c	BackgroundFl
 src/effects/screen/background_flash/BackgroundFlash_EmitEffect.c	BackgroundFlash_EmitEffect	minor	natural	1	
 src/effects/screen/background_flash/BackgroundFlash_UpdateAppearing.c	BackgroundFlash_UpdateAppearing	contrived	minor	1	stays: visible mask local and the flags copy reused for each clear
 src/effects/screen/background_flash/BackgroundFlash_UpdateScrolling.c	BackgroundFlash_UpdateScrolling	contrived	natural	1	
+src/effects/screen/background_flash/BackgroundFlash_Initialize.c	BackgroundFlash_Initialize	minor	minor	1	stays: table-reading sample helper (RANDOM_NEXT differs), offset variable passed by address
