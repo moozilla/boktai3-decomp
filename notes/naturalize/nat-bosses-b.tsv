@@ -557,3 +557,5 @@ src/bosses/vanargand/VanargandHead_UpdateCoordinateAdvance.c	VanargandHead_Updat
 src/bosses/vanargand/SceneMover_InterpolateScreenX.c	SceneMover_InterpolateScreenX	contrived	partial	4	second actor pointer stays for the final duration compare; targetMode doubles as a signed duration here
 src/bosses/vanargand/sub_081EEEC0.c	sub_081EEEC0	natural	natural	0	
 src/bosses/vanargand/VanargandHead_UpdatePaletteDispersal.c	VanargandHead_UpdatePaletteDispersal	contrived	partial	4	left/right palette pointer locals stay (arguments load in another order); input/actor copies stay
+src/bosses/vanargand/VanargandHead_UpdateShakingDeparture.c	VanargandHead_UpdateShakingDeparture	unchanged	unchanged	4	the table address split into two stack halves stays: plain, struct and by-address forms keep the pointer in a register
+src/bosses/vanargand/sub_081EF12C.c	sub_081EF12C	contrived	natural	1	
