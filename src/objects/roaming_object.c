@@ -1,5 +1,7 @@
 #include "objects/roaming_object.h"
 #include "objects/roaming_object_playback.h"
+#include "engine/math/monster_particle_random.h"
+#include "scene/motion/scene_actor_terrain.h"
 #include "bosses/vanargand/vanargand_projectiles.h"
 
 extern const struct RoamingStateTable gUnk_0824DF8C;
@@ -40,7 +42,6 @@ s32 RoamingObject_OnDamage(struct SceneActorBody *source, u32 event, s32 amount)
 
 void RoamingObject_SteerWander(struct RoamingObject *owner)
 {
-    u32 index_2;
     if (owner->body.direction != owner->targetAngle) {
         if ((((owner->targetAngle - owner->body.direction) + 256) & 255) <= 127) {
             owner->body.direction += 4;
@@ -49,22 +50,8 @@ void RoamingObject_SteerWander(struct RoamingObject *owner)
         }
     }
     if (owner->turnTimer == 0) {
-        const u16 *table = gRandomTable;
-        u32 *counter = &gRandomIndex;
-        u32 index;
-        u16 sample;
-        index = *counter + 1;
-        index &= 1023;
-        sample = table[index];
-        sample &= 3;
-        sample <<= 6;
-        owner->targetAngle = sample;
-        index_2 = (index + 1) & 1023;
-        *counter = index_2;
-        sample = table[index_2];
-        sample &= 63;
-        sample += 120;
-        owner->turnTimer = sample;
+        owner->targetAngle = (ParticleRandom_ReadDirectSample(gRandomTable) & 3) << 6;
+        owner->turnTimer = (ParticleRandom_ReadDirectSample(gRandomTable) & 63) + 120;
     } else {
         owner->turnTimer--;
     }
