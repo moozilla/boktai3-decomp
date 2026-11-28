@@ -539,3 +539,14 @@ src/scene/actor/registry/SceneActorRegistry_ResetRoute.c	SceneActorRegistry_Rese
 src/scene/actor/registry/SceneActorRegistry_ResetRouteAndColliders.c	SceneActorRegistry_ResetRouteAndColliders	contrived	contrived	7	inline-plus-wrapper, parked masks, palette pointers and priority local stay: removing them changes registers (shape-2 diff without the wrapper)
 src/scene/actor/registry/SceneActorRegistry_RestoreActorDefaults.c	SceneActorRegistry_RestoreActorDefaults	contrived	contrived	9	flag pointer, response index and 2 locals, null-object predicate stay: literal or plain forms load in a different order
 src/scene/actor/registry/SceneActorRegistry_CreateManager.c	SceneActorRegistry_CreateManager	minor	minor	4	truncated copies stay: casting at the call or u16 parameters differ
+src/scene/actor/registry/SceneActorRegistry_DestroyActors.c	SceneActorRegistry_DestroyActors	minor	minor	0	context/destroy locals stay: reading the callback at the call differs by one instruction
+src/scene/actor/registry/SceneActorRegistry_AdvanceInactiveActors.c	SceneActorRegistry_AdvanceInactiveActors	minor	minor	0	parked 1 mask and pause predicate stay: literal test is not hoisted
+src/scene/actor/registry/SceneActorRegistry_TickManager.c	SceneActorRegistry_TickManager	minor	minor	0	parked manager mask stays: plain &= loads the field first
+src/scene/actor/registry/SceneActorRegistry_UpdateBackgroundFlag.c	SceneActorRegistry_UpdateBackgroundFlag	minor	minor	0	mask and pointer locals stay: plain |= loads the field first
+src/scene/actor/registry/SceneActorRegistry_DestroyManager.c	SceneActorRegistry_DestroyManager	natural	natural	0	-
+src/scene/actor/registry/SceneActorRegistry_InitializeManager.c	SceneActorRegistry_InitializeManager	natural	natural	0	-
+src/scene/actor/registry/SceneActorRegistry_ResetManager.c	SceneActorRegistry_ResetManager	natural	natural	0	-
+src/scene/actor/registry/scene_actor_terrain_reactions.c	SceneActorRegistry_ApplyTerrainReactions	minor	minor	0	repeated advance-and-continue stays: a for loop shares the advance block
+src/scene/actor/registry/scene_actor_terrain_reactions.c	SceneActorRegistry_GetManager	natural	natural	0	-
+src/scene/actor/registry/scene_actor_terrain_reactions.c	SceneActorScript_DispatchKindPayload	natural	natural	0	-
+src/scene/actor/registry/scene_actor_profiles.c	SceneActorProfiles_GetEntryAddress	contrived	natural	1	-
