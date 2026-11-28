@@ -828,3 +828,4 @@ src/minigames/dark_generator.c	DarkGenerator_InitializeValueWidgets	minor	minor	
 src/minigames/dark_generator.c	DarkGenerator_InitializeFromScript	contrived	natural	11	
 src/minigames/dark_generator.c	DarkGenerator_UpdateInteraction	contrived	natural	11	
 src/ui/pause/play_stats.c	PlayStats_UpdateResults	contrived	minor	18	bit local in PlayStats_Enter, game pointer, mapId local and keyframe loop cursors: each plain form moves load or constant order
+src/ui/pause/play_stats.c	PlayStats_RemoveAnimations	contrived	natural	1	

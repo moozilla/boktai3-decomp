@@ -48,11 +48,8 @@ void PlayStats_SetState(struct PlayStatsScreen *screen, u32 screenId)
 void PlayStats_RemoveAnimations(struct PlayStatsScreen *screen)
 {
     s32 i;
-    struct AnimSprite *animation = screen->entries;
-    for (i = 7; i >= 0; i--) {
-        Anim_Remove(animation);
-        animation++;
-    }
+    for (i = 0; i < 8; i++)
+        Anim_Remove(&screen->entries[i]);
     Anim_Remove(&screen->entries[8]);
     Anim_Remove(&screen->entries[9]);
 }
