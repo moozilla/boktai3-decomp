@@ -618,11 +618,9 @@ void Palette_SetBrightnessFromScript(void)
                 goto fadeOut;
             goto waiting;
         }
-    complete:
         if (callback) {
             Script_Call(callback, 0);
         }
-
         return;
     fadeOut:
         t->mode = 3;
