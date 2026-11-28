@@ -1120,3 +1120,4 @@ src/effects/screen/scanline_presentation.c	ScanlinePresentation_UpdateFadeIn	nat
 src/effects/screen/scanline_presentation.c	ScanlinePresentation_UpdateFadeOut	natural	natural	0	
 src/effects/screen/scanline_presentation.c	ScanlinePresentation_UpdateNoise	minor	minor	1	stays: amplitude pointer reloaded inside the loop
 src/effects/screen/scanline_presentation.c	ScanlinePresentation_Destroy	minor	natural	1	
+src/effects/screen/scanline_presentation.c	sub_0800DC90	contrived	minor	1	stays: tilemap and layer flag byte stores, mode and digitsB pointers, handle reuse

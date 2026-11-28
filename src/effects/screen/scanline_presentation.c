@@ -171,11 +171,9 @@ s32 sub_0800DC90(struct ScanlinePresentation *p)
 {
     struct WidgetAttr attr;
     s32 digits[2];
-    s32 message, shown, number, *d;
-    struct ScanlineLayer *layer;
+    s32 message, shown, number;
     s32 i;
     u32 handle;
-    s32 x;
     void *res;
     s16 *mode;
     s8 *pb;
@@ -208,13 +206,12 @@ s32 sub_0800DC90(struct ScanlinePresentation *p)
     if (handle)
         handle = Script_GetTextSourcePc();
     p->handle = handle;
-    x = Script_SeekToKeyword(0x79);
-    if (x) {
+    if (Script_SeekToKeyword(0x79)) {
         p->start = Script_GetValue();
         p->end = Script_GetValue();
     } else {
-        p->start = x;
-        p->end = x;
+        p->start = 0;
+        p->end = 0;
     }
     res = ScriptProc_Start(0xCB05, 0xE89F);
     if (res == 0)
@@ -244,17 +241,14 @@ s32 sub_0800DC90(struct ScanlinePresentation *p)
         digits[1] = 12;
     }
     mode = &p->mode;
-    d = digits;
-    layer = &p->layers[4];
     for (i = 0; i < 2; i++) {
-        AnimSprite_InitLinked(layer, &p->header, (u16)*d, 0x871, 0, 0, 0x3C, &attr);
+        AnimSprite_InitLinked(&p->layers[4 + i], &p->header, (u16)digits[i], 0x871, 0, 0, 0x3C,
+                              &attr);
         if (p->digitsA >= 0) {
             s32 off = i * 0x60;
             u32 *f = &p->layers[4].flags;
             *(u32 *)((u8 *)f + off) &= ~1;
         }
-        d++;
-        layer++;
     }
     pb = &p->digitsB;
     v = *pb < 0 ? 0 : *pb;
