@@ -83,16 +83,10 @@ static inline void SelectionPanel_RefreshBackgroundOnEntry(struct SelectionPanel
 
 void SelectionPanel_ClearTextWindows(struct SelectionPanel *panel)
 {
-    u32 *q;
     s32 i;
     TextWindow_Clear(panel->windows[0]);
-    i = 0;
-    q = &panel->windows[1];
-    do {
-        s32 n = i + 1;
-        TextWindow_Clear(*q++);
-        i = n;
-    } while (i <= 5);
+    for (i = 0; i < 6; i++)
+        TextWindow_Clear(panel->windows[i + 1]);
 }
 
 void SelectionPanel_InitEntryIds(struct SelectionPanel *panel)
@@ -123,8 +117,8 @@ void SelectionPanel_InitializeWidgets(struct SelectionPanel *panel)
     panel->widgetScript = t;
     ResourceHeader_Relocate(&panel->widgetResource, t);
     for (i = 0; i <= 6; i++) {
-        AnimSprite_InitLinked(&panel->widgets[i], &panel->widgetResource, panel->entryIds[i], 0x10, 1,
-                          0, 0, 0);
+        AnimSprite_InitLinked(&panel->widgets[i], &panel->widgetResource, panel->entryIds[i], 0x10,
+                              1, 0, 0, 0);
         panel->cachedIds[i] = 0xFFFF;
     }
     panel->widgets[3].paletteBank = 0xA008;
@@ -134,8 +128,8 @@ void SelectionPanel_InitializeWidgets(struct SelectionPanel *panel)
     panel->auxiliaryScript = t;
     ResourceHeader_Relocate(&panel->auxiliaryResource, t);
     for (i = 7; i <= 9; i++) {
-        AnimSprite_InitLinked(&panel->widgets[i], &panel->auxiliaryResource, panel->entryIds[i], 0x10,
-                          1, 0, 0, 0);
+        AnimSprite_InitLinked(&panel->widgets[i], &panel->auxiliaryResource, panel->entryIds[i],
+                              0x10, 1, 0, 0, 0);
         panel->cachedIds[i] = 0xFFFF;
         {
 

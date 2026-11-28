@@ -703,3 +703,4 @@ src/ui/widgets/input_grid/SceneInput_PositionCursor.c	SceneInput_PositionCursor	
 src/ui/widgets/input_grid/SceneInput_SaveSelection.c	SceneInput_SaveSelection	natural	natural	0	
 src/ui/widgets/input_grid/SceneInput_RestoreSelection.c	SceneInput_RestoreSelection	natural	natural	0	
 src/ui/widgets/input_grid/SceneInput_InitGrid.c	SceneInput_InitGrid	natural	natural	0	
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_ClearTextWindows	contrived	natural	2	
