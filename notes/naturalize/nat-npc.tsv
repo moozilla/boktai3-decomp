@@ -824,3 +824,5 @@ src/minigames/dark_generator.c	DarkGenerator_InitializeMultiplierIcons	contrived
 src/minigames/dark_generator.c	DarkGenerator_AccumulateInput	contrived	minor	5	assignment inside the condition: a separate statement reloads the field
 src/minigames/dark_generator.c	DarkGenerator_InitializeSegments	contrived	natural	14	
 src/minigames/dark_generator.c	DarkGenerator_InitializeMultiplierIcons	minor	natural	1	
+src/minigames/dark_generator.c	DarkGenerator_InitializeValueWidgets	minor	minor	3	zero local kept for the first widget argument: a literal zero is materialized later
+src/minigames/dark_generator.c	DarkGenerator_InitializeFromScript	contrived	natural	11	

@@ -567,35 +567,21 @@ void DarkGenerator_InitializeSegments(struct ControlPanel *panel)
 
 s32 DarkGenerator_InitializeFromScript(struct ControlPanel *panel)
 {
-    void *anim;
-    struct ContactSwarmSprite *sprite;
-    void *middleGraphics;
-    struct ContactSwarmSprite *middleSprite;
-    void *lastGraphics;
-    struct ContactSwarmSprite *lastSprite;
-    s32 zero;
-    s32 value = Script_SeekToKeyword('p');
-    if (value)
+    if (Script_SeekToKeyword('p'))
         panel->start = Script_GetValue();
     else
-        panel->start = value;
-    {
-        anim = panel->display[0].graphics;
-        AnimData_Load(anim, 0xC046);
-        sprite = &panel->display[0].sprite;
-        Sprite_Init(sprite, anim, 0);
-        sprite->frame = 0;
-        panel->display[0].sprite.position.x = 0x380;
-        panel->display[0].sprite.position.y = 0;
-        panel->display[0].sprite.position.z = 0x52C;
-        middleGraphics = panel->display[1].graphics;
-        AnimData_Load(middleGraphics, 0xC046);
-        middleSprite = &panel->display[1].sprite;
-        Sprite_Init(middleSprite, middleGraphics, 0);
-        middleSprite->frame = 0;
-        panel->display[1].sprite.position = panel->display[0].sprite.position;
-        panel->display[1].sprite.position.z += 0x300;
-    }
+        panel->start = 0;
+    AnimData_Load(panel->display[0].graphics, 0xC046);
+    Sprite_Init(&panel->display[0].sprite, panel->display[0].graphics, 0);
+    DarkGenerator_SetSegmentFrame(&panel->display[0].sprite, 0);
+    panel->display[0].sprite.position.x = 0x380;
+    panel->display[0].sprite.position.y = 0;
+    panel->display[0].sprite.position.z = 0x52C;
+    AnimData_Load(panel->display[1].graphics, 0xC046);
+    Sprite_Init(&panel->display[1].sprite, panel->display[1].graphics, 0);
+    DarkGenerator_SetSegmentFrame(&panel->display[1].sprite, 0);
+    panel->display[1].sprite.position = panel->display[0].sprite.position;
+    panel->display[1].sprite.position.z += 0x300;
     if (Script_SeekToKeyword('N')) {
         switch (Script_GetValue()) {
             case 4:
@@ -611,11 +597,9 @@ s32 DarkGenerator_InitializeFromScript(struct ControlPanel *panel)
         }
     } else
         panel->display[1].phaseStep = 2;
-    lastGraphics = panel->thirdGraphics;
-    AnimData_Load(lastGraphics, 0xC046);
-    lastSprite = &panel->thirdSprite;
-    Sprite_Init(lastSprite, lastGraphics, 0);
-    lastSprite->frame = 0;
+    AnimData_Load(panel->thirdGraphics, 0xC046);
+    Sprite_Init(&panel->thirdSprite, panel->thirdGraphics, 0);
+    DarkGenerator_SetSegmentFrame(&panel->thirdSprite, 0);
     panel->thirdSprite.position = panel->display[0].sprite.position;
     panel->thirdSprite.position.z += -0x300;
     DarkGenerator_InitializeValueWidgets(panel);
@@ -637,17 +621,12 @@ s32 DarkGenerator_InitializeFromScript(struct ControlPanel *panel)
         panel->thresholds[1] = 300;
         panel->thresholds[2] = 600;
     }
-    value = Script_SeekToKeyword('b');
-    if (value)
+    if (Script_SeekToKeyword('b'))
         panel->multiplierScript = Script_GetValue();
     else
-        panel->multiplierScript = value;
-    {
-        u16 *flag = &panel->multiplier;
-        zero = 0;
-        *flag = 1;
-    }
-    panel->sustainedInput = zero;
+        panel->multiplierScript = 0;
+    panel->multiplier = 1;
+    panel->sustainedInput = 0;
     if (Script_SeekToKeyword('e'))
         panel->endScript = Script_GetValue();
     if (Script_SeekToKeyword('a')) {
@@ -655,14 +634,11 @@ s32 DarkGenerator_InitializeFromScript(struct ControlPanel *panel)
         panel->totalLimit = Script_GetValue();
         panel->limitScript = Script_GetValue();
     }
-    {
-        u32 *counter = &panel->ticks;
-        *counter = zero;
-        panel->total = zero;
-        Sound_PlaySong(0x23E);
-        panel->selection = zero;
-        *counter = zero;
-    }
+    panel->ticks = 0;
+    panel->total = 0;
+    Sound_PlaySong(0x23E);
+    panel->selection = 0;
+    panel->ticks = 0;
     gSegmentDisplay = (u32)panel;
     return 0;
 }
