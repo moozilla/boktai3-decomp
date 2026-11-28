@@ -158,14 +158,12 @@ void CutsceneSparkle_OnUpdateHook(void *unused)
 {
 }
 
-void CutsceneSparkle_UpdateEmitting(struct SparkleEmitter *p)
+void CutsceneSparkle_UpdateEmitting(struct SparkleEmitter *emitter)
 {
-    u32 *c = (u32 *)&p->timer;
-    if ((*c & 1) == 0) {
-        CutsceneSparkle_EmitParticle(p);
-    }
-    CutsceneSparkle_UpdateParticles(p);
-    *c = *c + 1;
+    if (!(emitter->timer & 1))
+        CutsceneSparkle_EmitParticle(emitter);
+    CutsceneSparkle_UpdateParticles(emitter);
+    emitter->timer++;
 }
 
 void CutsceneSparkle_UpdateDraining(struct SparkleEmitter *p)
@@ -183,7 +181,7 @@ static inline u8 Entry_MessageCount(struct SceneEventReceiver *entry)
 }
 
 static inline void CutsceneSparkle_SetUpdate(struct SparkleEmitter *p,
-                                            void (*update)(struct SparkleEmitter *))
+                                             void (*update)(struct SparkleEmitter *))
 {
     p->update = update;
 }
@@ -272,7 +270,8 @@ void CutsceneSparkle_OnTaskDestroy(void *arg)
 
 void SceneMessages_RegisterReceiver(void *, void *, u32);
 
-static inline void CutsceneSparkle_Start(struct SparkleEmitter *p, s32 speed, s32 angle, u32 palette)
+static inline void CutsceneSparkle_Start(struct SparkleEmitter *p, s32 speed, s32 angle,
+                                         u32 palette)
 {
     p->speed = speed;
     p->angle = angle;

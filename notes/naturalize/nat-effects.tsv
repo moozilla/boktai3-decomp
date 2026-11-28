@@ -459,3 +459,4 @@ src/effects/palette/palette_controller.c	Palette_GetTransitionLevel	natural	natu
 src/effects/palette/palette_controller.c	Palette_SetBrightnessFromScript	contrived	minor	140	complete/fadeOut/waiting labels (jump2 cross-jump order puts the mode write after the callback call); flags |= 16 repeated as in the ROM
 src/effects/palette/palette_controller.c	Palette_ReplaceResourceFromScript	minor	natural	1	
 src/effects/palette/palette_controller.c	Palette_StartSlideFromScript	minor	natural	1	
+src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_UpdateEmitting	contrived	natural	1	
