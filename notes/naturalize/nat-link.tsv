@@ -570,3 +570,4 @@ src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameItems_Ini
 src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameItems_Update	contrived	natural	5	walking item pointer beside the index
 src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameItems_Destroy	contrived	natural	3	walking item pointer beside the index
 src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameItems_Init	minor	natural	2	walking item pointer set before the loop
+src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameItems_Create	contrived	natural	1	
