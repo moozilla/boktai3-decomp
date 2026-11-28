@@ -337,3 +337,8 @@ src/bosses/hresvelgr/Hresvelgr_FindInactiveShot.c	Hresvelgr_FindInactiveShot	con
 src/bosses/hresvelgr/Hresvelgr_Destroy.c	Hresvelgr_Destroy	contrived	natural	1	
 src/bosses/hresvelgr/Hresvelgr_SetLinkedActor.c	Hresvelgr_SetLinkedActor	contrived	natural	1	
 src/bosses/hresvelgr/EffectVariant_SetProperties.c	EffectVariant_SetProperties	minor	natural	2	
+src/bosses/hresvelgr/Hresvelgr_Create.c	Hresvelgr_Create	natural	natural	0	
+src/bosses/hresvelgr/Hresvelgr_ReleaseShot.c	Hresvelgr_ReleaseShot	natural	natural	0	
+src/bosses/hresvelgr/Hresvelgr_TickShot.c	Hresvelgr_TickShot	natural	natural	0	
+src/bosses/hresvelgr/Hresvelgr_GetAnimationIdentifier.c	Hresvelgr_GetAnimationIdentifier	minor	minor	0	magic offset into the singleton stays: gHresvelgr is declared as a byte pointer elsewhere
+src/bosses/hresvelgr/Hresvelgr_InitializeShots.c	Hresvelgr_InitializeShots	contrived	minor	12	local position setter inline stays
