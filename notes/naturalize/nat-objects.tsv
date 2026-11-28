@@ -723,3 +723,4 @@ src/objects/pile_driver/control_and_lifecycle.c	PileDriver_UpdateApproachSprite	
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_BeginArrivalRamp	minor	natural	2	
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_SetTransitionGate	minor	natural	2	
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_ClearTransitionGate	minor	natural	2	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_DispatchCommands	contrived	minor	4	loop guard if/do and globals pointer: bank reload order

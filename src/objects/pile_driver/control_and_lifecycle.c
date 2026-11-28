@@ -739,10 +739,9 @@ void PileDriver_ClearTransitionGate(void)
         gPileDriver->gateC12 = 0;
 }
 
-void PileDriver_DispatchCommands(struct PileDriver *owner)
+void PileDriver_DispatchCommands(struct PileDriver *panel)
 {
-    struct PileDriver *panel = (void *)owner;
-    struct PileDriverReceiver *receiver = &((struct PileDriver *)owner)->receiver;
+    struct PileDriverReceiver *receiver = &panel->receiver;
     s32 i = 0;
     if (i < receiver->count[gSceneEventDispatchState->bank]) {
         do {
@@ -755,7 +754,7 @@ void PileDriver_DispatchCommands(struct PileDriver *owner)
                     Trigger_ConsumePending(receiver, 1);
                     break;
                 case 1:
-                    PileDriver_SetState((void *)panel, PileDriver_BeginForwardSequence);
+                    PileDriver_SetState(panel, PileDriver_BeginForwardSequence);
                     Trigger_ConsumePending(receiver, 1);
                     break;
             }
