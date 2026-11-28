@@ -830,3 +830,4 @@ src/monsters/mummy/mummy_entry.c	Mummy_Arrive_pursuit	contrived	contrived	1	arri
 src/monsters/mummy/mummy_entry.c	Mummy_ArriveWithDirectFallback	contrived	contrived	1	arrive helper keeps the shared fallback goto
 src/monsters/mummy/mummy_entry.c	Mummy_Arrive_path	contrived	contrived	1	arrive helper keeps the shared fallback goto
 src/monsters/sword/Sword_UpdateWaveAttack.c	Sword_UpdateWaveAttack	minor	minor	1	entry helper takes a mask and keeps a remainder local: the mask loads before the field address
+src/monsters/sword/Sword_UpdateThrustAttack.c	Sword_UpdateThrustAttack	minor	minor	1	entry helper takes a mask and keeps a remainder local: the mask loads before the field address
