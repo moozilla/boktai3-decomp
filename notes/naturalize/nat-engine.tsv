@@ -1083,3 +1083,4 @@ src/effects/scene/repeated_effect/RepeatedEffect_HandleContact.c	RepeatedEffect_
 src/effects/scene/repeated_effect/RepeatedEffect_TickEntry.c	RepeatedEffect_TickEntry	minor	natural	1	
 src/effects/scene/repeated_effect/RepeatedEffect_InitCollider.c	RepeatedEffect_InitCollider	contrived	minor	1	stays: byte pointer to the collider for the calls
 src/effects/scene/repeated_effect/RepeatedEffect_InitSprite.c	RepeatedEffect_InitSprite	minor	natural	1	
+src/effects/scene/repeated_effect/RepeatedEffect_TickNeutral.c	RepeatedEffect_TickNeutral	minor	natural	1	
