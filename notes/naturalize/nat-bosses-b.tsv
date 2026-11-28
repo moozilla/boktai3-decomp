@@ -417,3 +417,4 @@ src/bosses/vanargand/Vanargand_InitBackgroundAttachment.c	Vanargand_InitBackgrou
 src/bosses/vanargand/Vanargand_InitSpriteGroup.c	Vanargand_InitSpriteGroup	unchanged	unchanged	6	zero/position locals and pointer walk needed
 src/bosses/vanargand/SceneBackdrop_Initialize.c	SceneBackdrop_Initialize	contrived	natural	2	
 src/bosses/vanargand/Vanargand_InitAnimatedAttachment.c	Vanargand_InitAnimatedAttachment	contrived	partial	6	width/height constant locals kept (store order)
+src/bosses/vanargand/Vanargand_Init.c	Vanargand_Init	contrived	partial	25	uses the shared boss struct and reaction helpers; kept: palette selection struct, callback locals, explicit __divsi3, parallel target/destination array walk, self alias
