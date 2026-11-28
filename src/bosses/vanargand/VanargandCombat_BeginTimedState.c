@@ -1,25 +1,21 @@
-#include "bosses/vanargand/paired_scene_actor.h"
 #include "global.h"
+#include "bosses/vanargand/paired_scene_actor.h"
 
-struct ActorStatusOwner {
-    u8 pad[0x50];
-    struct PairedSceneHalf *status;
-};
 static inline u32 masked(u32 *p, u32 mask)
 {
     return *p & mask;
 }
-s32 VanargandCombat_BeginTimedState(struct ActorStatusOwner *owner, s32 cancel, s32 duration)
+s32 VanargandCombat_BeginTimedState(struct ContactCollider *collider, s32 cancel, s32 duration)
 {
-    struct PairedSceneHalf *status = owner->status;
+    struct PairedSceneHalf *status = collider->owner;
     if (cancel == 0) {
         if (status->mode == 0)
             duration = status->health;
         else
-            duration -= *(u16 *)status->unknown18A;
+            duration -= status->unknown18A;
         if (duration > 0) {
             u32 mask = 0x100;
-            if (!masked(&status->actionFlags, mask)) {
+            if (!(status->actionFlags & mask)) {
                 status->state = 0x15;
                 status->finished = 0;
             }
