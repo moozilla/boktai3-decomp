@@ -1,55 +1,38 @@
 #include "global.h"
+#include "objects/sun_orb/sun_orb_effect.h"
 
-struct OrbitEffectPosition {
-    s16 x, y, z;
-};
-struct OrbitEffectSteering {
-    u8 unknown0[6];
-    s8 direction;
-    u8 unknown7;
-    struct OrbitEffectPosition *target;
-    u8 turnSpeed;
-};
-struct OrbitEffect {
-    u8 unknown0[0x14];
-    struct OrbitEffectSteering steering;
-    u8 unknown21[0x50 - 0x24];
-    struct OrbitEffectPosition position;
-    u8 unknown56[0x8c - 0x58];
-    u32 flags;
-};
 s32 Math_Atan2(s32, s32);
-void OrbitEffect_AdjustHeading(struct OrbitEffect *p)
+
+/* Turns the orb's heading toward its target, or a quarter turn past it once close. */
+void OrbitEffect_AdjustHeading(struct OrbitEffect *effect)
 {
-    struct OrbitEffectSteering *params = &p->steering;
-    if (params->target) {
-        struct OrbitEffectPosition *pos = &p->position;
-        u32 byte = (u8)Math_Atan2(params->target->x - pos->x, params->target->z - pos->z);
-        u32 desired = byte;
-        s32 x = p->steering.target->x - pos->x;
-        s32 z = p->steering.target->z - pos->z;
-        if (x * x + z * z <= 0x3ffff) {
-            s32 heading = (s8)byte;
-            heading += 0x40;
-            params->direction = heading;
+    struct OrbitEffectParams *params = &effect->params;
+
+    if (params->targetSource) {
+        struct OrbitEffectPosition *position = &effect->sprite.position;
+        s8 desired = Math_Atan2(params->targetSource->x - position->x,
+                                params->targetSource->z - position->z);
+        s32 x = effect->params.targetSource->x - position->x;
+        s32 z = effect->params.targetSource->z - position->z;
+
+        if (x * x + z * z <= 0x3FFFF) {
+            params->angle = desired + 64;
         } else {
-            s32 current = (u8)params->direction;
-            s8 signedHeading = (s8)desired;
-            s32 delta;
-            s32 limit;
-            delta = (s8)(signedHeading - current);
-            limit = params->turnSpeed;
-            if (delta > limit) {
-                u32 nd = current + limit;
-                params->direction = nd;
-            } else if (delta < limit) {
-                params->direction = current - limit;
-            } else
-                params->direction = desired;
+            u8 current = params->angle;
+            s32 heading = desired;
+            s8 delta = heading - current;
+
+            if (delta > params->unk_0C)
+                params->angle = current + params->unk_0C;
+            else if (delta < params->unk_0C)
+                params->angle = current - params->unk_0C;
+            else
+                params->angle = desired;
         }
     }
     {
         u32 flag = 1;
-        p->flags |= flag;
+
+        effect->flags |= flag;
     }
 }
