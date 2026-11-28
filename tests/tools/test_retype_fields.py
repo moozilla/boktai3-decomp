@@ -58,6 +58,7 @@ class Steps(unittest.TestCase):
         self.assertIn(("types", [], {"SceneActorAnimationView": "RoomActor"}), steps)
 
     def test_type_rename(self):
+        os.makedirs(os.path.join(ROOT, "build"), exist_ok=True)  # absent in a fresh CI checkout
         d = tempfile.mkdtemp(dir=os.path.join(ROOT, "build"))
         try:
             path = os.path.join(d, "t.c")
