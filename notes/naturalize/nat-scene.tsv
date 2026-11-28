@@ -908,3 +908,4 @@ src/scene/terrain/nav_mesh.c	NavMesh_IsPointInsideRegion	minor	natural	1
 src/scene/terrain/nav_mesh.c	PairTable_Lookup	natural	natural	0	
 src/scene/terrain/nav_mesh.c	Nav_IsPositionInMesh	contrived	minor	3	GetMesh byte offset helper stays: plain indexing differs here
 src/scene/terrain/nav_mesh.c	NavMesh_FindRoute	contrived	minor	10	link gathering macros and the next slot helper stay: a plain increment differs
+src/scene/terrain/nav_mesh.c	Terrain_ApplyBlocked	contrived	natural	2	

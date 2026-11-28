@@ -272,31 +272,15 @@ u32 NavMesh_FindRoute(struct NavMeshRoute *route, const struct ContactPosition *
     return 0;
 }
 
-int Terrain_ApplyBlocked(struct NavMeshRoute *route, void *origin, struct ContactPosition *pos)
+int Terrain_ApplyBlocked(struct NavMeshRoute *route, void *origin, struct ContactPosition *position)
 {
-    s32 x = (s16)pos->x >> 8;
-    s32 z = (s16)pos->z >> 8;
-    s32 cell;
-    u8 *props;
-    u32 flags;
-    if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
-        cell = 0;
-    else
-        cell = gTerrainMap->rows[z] + x;
-    props = TerrainModifiers_FindCellOverride(cell, 1);
-    if (props)
-        props += 4;
-    else {
-        struct EngineMap *map = gTerrainMap;
-        u32 offset = cell * 4 + 12;
-        props = map->cells + offset;
-    }
-    flags = *(u16 *)(props + 2);
+    struct TerrainCell *cell = (struct TerrainCell *)cellProps(Terrain_GetCellIndex(position));
+    u32 flags = cell->flags;
     if (flags & 2) {
         route->status = 0;
         return 0;
     }
-    return NavMesh_FindRoute(route, origin, pos);
+    return NavMesh_FindRoute(route, origin, position);
 }
 
 /* NavMesh_ClearProbeFlags: Clears the navigation probe's flag word */
