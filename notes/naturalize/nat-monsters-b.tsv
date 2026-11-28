@@ -297,3 +297,4 @@ src/monsters/skeleton/skeleton_main.c	SceneActorReaction_UpdateGate	contrived	co
 src/monsters/skeleton/skeleton_main.c	Skeleton_RestorePursuitRoute	contrived	contrived	27	remaining flag/pointer locals and mask constants stay: stripping them changes agbcc load order
 src/monsters/skeleton/skeleton_main.c	SceneActorReaction_SetProfileEntries	minor	minor	9	remaining flag/pointer locals and mask constants stay: stripping them changes agbcc load order
 src/monsters/skeleton/skeleton_main.c	SceneActorTarget_ResolvePendingObjectSkeleton	contrived	contrived	60	remaining flag/pointer locals and mask constants stay: stripping them changes agbcc load order
+src/monsters/skeleton/skeleton_main.c	Skeleton_SelectRandomBehavior	minor	natural	4	-
