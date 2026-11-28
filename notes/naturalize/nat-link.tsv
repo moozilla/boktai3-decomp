@@ -631,3 +631,4 @@ src/link/wireless/battle/ScenePool_UpdateLateralControlPulse.c	ScenePool_UpdateL
 src/link/wireless/battle/ScenePool_UpdateSpeedPulse.c	ScenePool_UpdateSpeedPulse	minor	minor	0	range predicate inline, flag local reused as the zero pulse and written-out random read
 src/link/wireless/battle/ScenePool_SpawnEntriesNearPlayers.c	ScenePool_SpawnEntriesNearPlayers	contrived	minor	10	region and bucket-count pointers fix the load order
 src/link/wireless/battle/ScenePool_StateCruise.c	ScenePool_StateCruise	contrived	contrived	4	reused history pointer for the random table, mask pointer block and local range and random helpers
+src/link/wireless/battle/ScenePool_StateTrackAdaptive.c	ScenePool_StateTrackAdaptive	contrived	minor	32	lateral magnitude copies and written-out random read
