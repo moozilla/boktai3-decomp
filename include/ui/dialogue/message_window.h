@@ -61,7 +61,7 @@ struct MessageWindow {
 
 void *Script_GetTextSourcePc(void);
 u32 TextState_SetString(void *, u32, u32);
-void TextState_SetNumber(void *, int, int);
+u32 TextState_SetNumber(void *, int, int);
 int TextState_StepPlayback(void *);
 void TextState_ClearSelectedChoices(void *);
 void TextState_RunSelectedProcedures(void *);
@@ -108,5 +108,10 @@ void MessageWindow_UpdateIdle(void);
 void MessageWindow_UpdateImmediatePlayback(struct MessageWindow *window);
 s32 MessageWindow_Update(struct MessageWindow *window);
 int MessageWindow_OnDestroy(struct MessageWindow *window);
+
+static inline void MessageWindow_SetPlayback(struct MessageWindow *window, void *callback)
+{
+    window->callback = callback;
+}
 
 #endif

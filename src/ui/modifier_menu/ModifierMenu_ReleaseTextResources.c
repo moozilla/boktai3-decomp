@@ -1,14 +1,13 @@
-#include "global.h"
+#include "scene/actor/modifier_list.h"
 
 void ScrollingDialogue_HideImmediately(void);
-void ModifierMenu_DestroyTextWindows(u8 *);
+void ModifierMenu_DestroyTextWindows(struct ModifierMenu *);
 
-void ModifierMenu_ReleaseTextResources(u8 *p)
+void ModifierMenu_ReleaseTextResources(struct ModifierMenu *menu)
 {
-    u8 *f = p + 0x116;
-    if (*f == 0) {
+    if (!menu->textReleased) {
         ScrollingDialogue_HideImmediately();
-        ModifierMenu_DestroyTextWindows(p);
-        *f = 1;
+        ModifierMenu_DestroyTextWindows(menu);
+        menu->textReleased = 1;
     }
 }

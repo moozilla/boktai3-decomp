@@ -3,27 +3,19 @@
 #include "ui/widgets/scene_input.h"
 #include "script/script_utility.h"
 
-static inline u32 selectionScript(struct ChoiceMenu *p)
-{
-    return p->script;
-}
-
 void ChoiceMenu_DispatchSelection(struct ChoiceMenu *p, s32 selection)
 {
     s32 values[5];
     struct ScriptUtilityArguments args;
     if (p->useScript) {
         s32 i;
-        u32 script;
         values[0] = selection;
-        i = 0;
-        for (; i < 4; i++)
+        for (i = 0; i < 4; i++)
             values[i + 1] = p->arguments[i];
         args.count = 5;
         args.values = values;
-        script = selectionScript(p);
-        if (script)
-            Script_Call(script, &args);
+        if (p->script)
+            Script_Call(p->script, &args);
     } else
         Callback_InvokeActor(selection, p->callback);
 }
@@ -55,20 +47,20 @@ void ChoiceMenu_Select(struct ChoiceMenu *p, s32 selection)
     p->selected = selection;
 }
 
-s32 ChoiceMenu_FindSelectableRow(struct ChoiceMenu *p, s32 a, s32 d)
+s32 ChoiceMenu_FindSelectableRow(struct ChoiceMenu *p, s32 start, s32 direction)
 {
-    s32 x = a;
+    s32 row = start;
     s32 i;
     for (i = 0; i < p->rows; i++) {
-        x += d;
-        if (x > p->rows)
-            x = p->rows;
-        else if (x < 0)
-            x = 0;
-        if (p->rowCount[x] != 0)
-            return x;
+        row += direction;
+        if (row > p->rows)
+            row = p->rows;
+        else if (row < 0)
+            row = 0;
+        if (p->rowCount[row] != 0)
+            return row;
     }
-    return a;
+    return start;
 }
 
 void MessageWindow_Clear(void);
@@ -289,17 +281,13 @@ void ChoiceMenu_LayoutText(struct ChoiceMenu *p, void *window)
 {
     u8 *text = Text_LookupString(Script_ParseStringRef(window) + p->stringBase);
     s32 i;
-    u8 *rowStart, *rowEnd;
     p->count = 0;
     p->width = 0;
-    i = 0;
-    do {
+    for (i = 0; i < 8; i++) {
         p->rowStart[i] = 0;
         p->rowEnd[i] = 0;
         p->rowCount[i] = 0;
-        rowStart = p->rowStart;
-        rowEnd = p->rowEnd;
-    } while (++i < 8);
+    }
     p->rows = 0;
     for (;;) {
         if ((s8)*text < 0)
@@ -317,10 +305,10 @@ void ChoiceMenu_LayoutText(struct ChoiceMenu *p, void *window)
             p->textX = 0;
             p->width = 0;
             if (p->rows < p->maxRows) {
-                rowEnd[p->rows] = p->count ? p->count - 1 : 0;
+                p->rowEnd[p->rows] = p->count ? p->count - 1 : 0;
                 p->rows++;
                 if (p->rows < p->maxRows)
-                    rowStart[p->rows] = p->count;
+                    p->rowStart[p->rows] = p->count;
             }
             text++;
         } else {
@@ -350,7 +338,7 @@ void ChoiceMenu_LayoutText(struct ChoiceMenu *p, void *window)
         text += 2;
     }
     if (p->rows < p->maxRows)
-        rowEnd[p->rows] = p->count ? p->count - 1 : 0;
+        p->rowEnd[p->rows] = p->count ? p->count - 1 : 0;
 }
 
 s32 MessageWindow_GetSoundMode(void);
@@ -360,7 +348,6 @@ s32 ChoiceMenu_Initialize(struct ChoiceMenu *p, void *window, s32 stringBase, s3
     struct AnimSpriteResource *resource;
     struct SceneInputPackedPosition position;
     s32 initial;
-    u16 *palette;
     gChoiceMenu = p;
     resource = ScriptProc_Start(0xCB05, 0x530D);
     if (!resource)
@@ -393,10 +380,9 @@ s32 ChoiceMenu_Initialize(struct ChoiceMenu *p, void *window, s32 stringBase, s3
     position.z = 0;
     AnimSprite_InitLinked(&p->leftCursor, &p->resource, 73, 17, 0, 0, 60, &position);
     AnimSprite_InitLinked(&p->rightCursor, &p->resource, 74, 17, 0, 0, 60, &position);
-    palette = p->palette;
-    Memory_Copy(palette, p->leftCursor.palette, 32);
-    p->leftCursor.palette = palette;
-    p->rightCursor.palette = palette;
+    Memory_Copy(p->palette, p->leftCursor.palette, 32);
+    p->leftCursor.palette = p->palette;
+    p->rightCursor.palette = p->palette;
     if (p->window) {
         ChoiceMenu_LayoutText(p, p->window);
         ChoiceMenu_Select(p, p->selected);
@@ -436,7 +422,6 @@ struct ChoiceMenu *ChoiceMenu_CreateFromScript(void)
     s32 stringBase, script;
     struct ChoiceMenu *p;
     s32 i;
-    s32 *base;
     if (gChoiceMenu)
         return 0;
     if (Script_SeekToKeyword('r'))
@@ -467,16 +452,13 @@ struct ChoiceMenu *ChoiceMenu_CreateFromScript(void)
         options[6] = 3;
     }
     if (Script_SeekToKeyword('A')) {
-        s32 argument;
-        base = arguments;
-        for (argument = 0; argument < 4; argument++) {
+        for (i = 0; i < 4; i++) {
             if (Script_GetPc())
-                base[argument] = Script_GetValue();
+                arguments[i] = Script_GetValue();
             else
-                base[argument] = 0;
+                arguments[i] = 0;
         }
     } else {
-        base = arguments;
         for (i = 0; i < 4; i++)
             arguments[i] = 0;
     }
@@ -486,7 +468,7 @@ struct ChoiceMenu *ChoiceMenu_CreateFromScript(void)
         p->useScript = 1;
         p->script = script;
         for (i = 0; i < 4; i++)
-            p->arguments[i] = base[i];
+            p->arguments[i] = arguments[i];
         if (ChoiceMenu_Initialize(p, window, stringBase, options) < 0) {
             Task_Kill(p);
             return 0;
@@ -498,10 +480,10 @@ struct ChoiceMenu *ChoiceMenu_CreateFromScript(void)
 void ChoiceMenu_ReloadFromScript(void)
 {
     struct ChoiceMenu *p = gChoiceMenu;
-    if (p != 0 && Script_SeekToKeyword(0x72)) {
+    if (p != 0 && Script_SeekToKeyword('r')) {
         p->window = Script_GetTextSourcePc();
-        p->stringBase = Script_GetKeywordValue(0x69, 0);
-        if (Script_SeekToKeyword(0x77))
+        p->stringBase = Script_GetKeywordValue('i', 0);
+        if (Script_SeekToKeyword('w'))
             p->selected = Script_GetValue();
         if (p->window != 0) {
             ChoiceMenu_LayoutText(p, p->window);

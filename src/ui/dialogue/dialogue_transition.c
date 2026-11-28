@@ -18,14 +18,11 @@ void DialogueTransition_SetState(struct DialogueTransition *transition, u8 v)
 
 u8 DialogueTransition_ConsumeStateEntry(struct DialogueTransition *transition)
 {
-    u32 r;
-    if (transition->entered == 0) {
-        r = 0;
-    } else {
+    if (transition->entered) {
         transition->entered = 0;
-        r = 1;
+        return 1;
     }
-    return r;
+    return 0;
 }
 
 void DialogueTransition_UpdateFadeIn(struct DialogueTransition *transition)
@@ -39,8 +36,7 @@ void DialogueTransition_UpdateFadeIn(struct DialogueTransition *transition)
         gBgFadeLevel = 64;
         DialogueTransition_SetState(transition, 1);
     } else {
-        int result = Div(transition->ticks << 6, transition->fadeIn[transition->index]);
-        gBgFadeLevel = result;
+        gBgFadeLevel = Div(transition->ticks << 6, transition->fadeIn[transition->index]);
     }
 }
 
@@ -77,8 +73,7 @@ void DialogueTransition_UpdateSkipFadeOut(struct DialogueTransition *transition)
     DialogueTransition_ConsumeStateEntry(transition);
     if (transition->skipProcedure) {
         if (transition->ticks > 15) {
-            u32 *brightness = &gBgFadeLevel;
-            *brightness = 0;
+            gBgFadeLevel = 0;
             Script_Call(transition->skipProcedure, 0);
             transition->skipProcedure = 0;
             Task_Kill(transition);
@@ -138,10 +133,7 @@ int DialogueTransition_LoadFromScript(struct DialogueTransition *transition)
             }
         }
     }
-    {
-        int procedure = Script_GetKeywordValue('e', 0);
-        transition->completionProcedure = procedure;
-    }
+    transition->completionProcedure = Script_GetKeywordValue('e', 0);
     transition->skipProcedure = Script_GetKeywordValue('c', 0);
     MessageWindow_SetMessageTable(transition->script);
     MessageWindow_SetDisplayMode(1);
