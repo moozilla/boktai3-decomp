@@ -170,39 +170,45 @@ static inline u8 CutsceneSparkle_QuantizeDirection(s16 direction)
     return (u32)phase << 5;
 }
 
+static inline void CutsceneSparkle_Start(struct SparkleEmitter *p, s32 speed, s32 angle,
+                                         u32 palette)
+{
+    p->speed = speed;
+    p->angle = angle;
+    p->palette = palette;
+    if (palette <= 14)
+        AnimData_SelectPaletteBank(p->animation, palette + 0x255);
+    Sound_PlaySong(0x83);
+    CutsceneSparkle_SetUpdate(p, CutsceneSparkle_UpdateEmitting);
+    CutsceneSparkle_SetTimer(p, 0);
+}
+
 // confidence=low: handles the emitter's cutscene messages: 0xC starts emitting with a speed,
 
 // direction and palette from the message, 0xD drains it.
 
-void CutsceneSparkle_ProcessMessages(struct SparkleEmitter *p)
+void CutsceneSparkle_ProcessMessages(struct SparkleEmitter *emitter)
 {
-    struct SceneEventReceiver *entry = &p->receiver;
+    struct SceneEventReceiver *receiver = &emitter->receiver;
     s32 i;
-    for (i = 0; i < Entry_MessageCount(entry); i++) {
-        struct SparkleEmitterCommand *m = Entry_GetMessage(entry, i);
-        SceneMessages_SetPendingTrigger(entry, (struct SceneEventCommand *)m);
-        switch (m->command.kind) {
+    for (i = 0; i < Entry_MessageCount(receiver); i++) {
+        struct SparkleEmitterCommand *message = Entry_GetMessage(receiver, i);
+        SceneMessages_SetPendingTrigger(receiver, (struct SceneEventCommand *)message);
+        switch (message->command.kind) {
             case 12: {
-                s32 speed = m->command.value;
-                s16 direction = CutsceneSparkle_QuantizeDirection(m->command.parameterA);
-                u32 palette = m->palette;
-                p->speed = speed;
-                p->angle = direction;
-                p->palette = palette;
-                if (palette <= 14)
-                    AnimData_SelectPaletteBank(p->animation, palette + 0x255);
-                Sound_PlaySong(0x83);
-                CutsceneSparkle_SetUpdate(p, CutsceneSparkle_UpdateEmitting);
-                CutsceneSparkle_SetTimer(p, 0);
-                Trigger_ConsumePending(entry, 1);
+                s32 speed = message->command.value;
+                s32 direction = CutsceneSparkle_QuantizeDirection(message->command.parameterA);
+                u32 palette = message->palette;
+                CutsceneSparkle_Start(emitter, speed, direction, palette);
+                Trigger_ConsumePending(receiver, 1);
                 break;
             }
 
             case 13:
                 Sound_PauseChannel12(8);
-                CutsceneSparkle_SetUpdate(p, CutsceneSparkle_UpdateDraining);
-                p->timer = 0;
-                Trigger_ConsumePending(entry, 1);
+                CutsceneSparkle_SetUpdate(emitter, CutsceneSparkle_UpdateDraining);
+                emitter->timer = 0;
+                Trigger_ConsumePending(receiver, 1);
                 break;
         }
     }
@@ -231,19 +237,6 @@ void CutsceneSparkle_OnTaskDestroy(void *task)
 }
 
 void SceneMessages_RegisterReceiver(void *, void *, u32);
-
-static inline void CutsceneSparkle_Start(struct SparkleEmitter *p, s32 speed, s32 angle,
-                                         u32 palette)
-{
-    p->speed = speed;
-    p->angle = angle;
-    p->palette = palette;
-    if (palette <= 14)
-        AnimData_SelectPaletteBank(p->animation, palette + 0x255);
-    Sound_PlaySong(0x83);
-    CutsceneSparkle_SetUpdate(p, CutsceneSparkle_UpdateEmitting);
-    CutsceneSparkle_SetTimer(p, 0);
-}
 
 s32 CutsceneSparkle_Initialize(struct SparkleEmitter *emitter, void *script)
 {

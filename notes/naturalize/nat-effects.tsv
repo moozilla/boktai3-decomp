@@ -471,3 +471,4 @@ src/effects/particles/cutscene_sparkles.c	ParticlePool_FindFreeEntry	contrived	m
 src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_StopEmitting	minor	natural	3	
 src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_Initialize	contrived	minor	40	flags local and pointer step at the loop end: the ROM stores the flags twice from one register
 src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_EmitParticle	contrived	minor	70	base local so the emitter angle is read before the jitter shift
+src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_ProcessMessages	minor	natural	24	
