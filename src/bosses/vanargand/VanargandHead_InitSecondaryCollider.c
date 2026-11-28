@@ -1,33 +1,21 @@
 #include "scene/collision/packed_contact_vector.h"
-#define ActorCollider_Initialize SpatialIndex_InitEntry
-#define ActorCollider_Activate   SpatialIndex_InsertEntry
 #include "global.h"
-struct VanargandHeadActorView {
-    u8 pad0[0xb3];
-    u8 mode;
-    u8 padb4[0xc8];
-    u32 secondaryColliderFlags;
-    u8 pad180[0xe0];
-    struct PackedContactVector position;
-    s32 x;
-    u8 pad26c[0x358];
-    s16 parameter5c4, parameter5c6;
-};
-void ScreenPhase_DampenMotion(void);
+#include "bosses/vanargand/scene_departure_display.h"
+void ScreenPhase_DampenMotion(struct DepartureActor *);
 void SpatialIndex_InitEntry(void *, struct PackedContactVector *, struct PackedContactVector *,
                             struct PackedContactVector *, s32, s32, s32, s32, s32, void (*)(void),
                             void *);
 void SpatialIndex_InsertEntry(void *);
-void VanargandHead_InitSecondaryCollider(struct VanargandHeadActorView *actor)
+void VanargandHead_InitSecondaryCollider(struct DepartureActor *actor)
 {
-    void *collider = &actor->secondaryColliderFlags;
+    void *collider = &actor->primaryFlags;
     struct PackedContactVector position, size, offset;
-    if (actor->mode != 2) {
-        position.x = actor->x >> 12;
-        position.y = actor->x >> 12;
-        position.z = actor->x >> 12;
+    if (actor->motionMode != 2) {
+        position.x = actor->position.x >> 12;
+        position.y = actor->position.x >> 12;
+        position.z = actor->position.x >> 12;
     } else {
-        position = actor->position;
+        position = *(struct PackedContactVector *)&actor->initialPosition;
     }
     size.x = 80;
     size.y = 120;
@@ -35,7 +23,7 @@ void VanargandHead_InitSecondaryCollider(struct VanargandHeadActorView *actor)
     offset.x = -100;
     offset.y = 60;
     offset.z = 0;
-    SpatialIndex_InitEntry(collider, &position, &size, &offset, 20, 5, 1, actor->parameter5c4,
-                           actor->parameter5c6, ScreenPhase_DampenMotion, actor);
+    SpatialIndex_InitEntry(collider, &position, &size, &offset, 20, 5, 1, actor->parameterA,
+                           actor->parameterB, (void (*)(void))ScreenPhase_DampenMotion, actor);
     SpatialIndex_InsertEntry(collider);
 }

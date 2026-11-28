@@ -588,3 +588,4 @@ src/bosses/vanargand/VanargandHead_DispatchUpdateCallback.c	VanargandHead_Dispat
 src/bosses/vanargand/ScreenPhase_DampenMotion.c	ScreenPhase_DampenMotion	contrived	natural	1	
 src/bosses/vanargand/ActorReaction_MarkSequenceHit.c	ActorReaction_MarkSequenceHit	contrived	natural	1	
 src/bosses/vanargand/VanargandHead_InitCollider.c	VanargandHead_InitCollider	contrived	natural	1	
+src/bosses/vanargand/VanargandHead_InitSecondaryCollider.c	VanargandHead_InitSecondaryCollider	contrived	natural	1	
