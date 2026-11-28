@@ -1003,8 +1003,7 @@ void Vanargand_UpdatePartSidestep(struct VanargandAttackPair *bossArg, struct Pa
         p->actionEntered = 1;
     }
     {
-        u32 state = p->actionCounters[0];
-        switch (state) {
+        switch (p->actionCounters[0]) {
             case 0: {
                 struct ContactPosition target;
                 u32 entering = p->actionEntered;
