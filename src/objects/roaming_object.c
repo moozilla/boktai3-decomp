@@ -354,13 +354,10 @@ void RoamingObjectB_InitHomeBounds(struct RoamingObject *owner)
 
 void RoamingObjectB_InitGraphics(struct RoamingObject *owner)
 {
-    struct SceneAnimation *graphics = &owner->graphics;
-    struct ContactSwarmSprite *sprite;
-    AnimData_Load(graphics, 0x9247);
-    sprite = &owner->sprite;
-    Sprite_Init(sprite, graphics, 0);
-    SceneBody_SetSprite(&owner->body, sprite);
-    AnimData_SelectPaletteBank(graphics, 0x193);
+    AnimData_Load(&owner->graphics, 0x9247);
+    Sprite_Init(&owner->sprite, &owner->graphics, 0);
+    SceneBody_SetSprite(&owner->body, &owner->sprite);
+    AnimData_SelectPaletteBank(&owner->graphics, 0x193);
     owner->sprite.position = owner->body.position;
     owner->sequenceResource = ScriptProc_Start(0x922E, 0x1DF8);
     owner->animation = 7;

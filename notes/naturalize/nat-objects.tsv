@@ -817,3 +817,4 @@ src/objects/roaming_object.c	RoamingObject_Destroy	natural	natural	0
 src/objects/roaming_object.c	RoamingObject_Initialize	natural	natural	0	
 src/objects/roaming_object.c	RoamingObject_Create	natural	natural	0	
 src/objects/roaming_object.c	RoamingObjectB_UpdateAnimation	minor	natural	2	-
+src/objects/roaming_object.c	RoamingObjectB_InitGraphics	minor	natural	2	-
