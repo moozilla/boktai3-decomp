@@ -484,19 +484,14 @@ void Bee_StartMoveToBody(struct ChaseActor *actor, u16 *args)
     struct ContactPosition offset;
     u32 angle;
 
-    u16 parameter;
     if (SceneActor_ActionsBlocked(actor))
         return;
     if (!Bee_AnchorActorFlags(actor, 0x4000, 0x2D4))
         return;
     body = actor->base.context;
-    {
-        u16 value = args[1];
-        body->bodyId = value;
-    }
+    body->bodyId = args[1];
     body->anchor = (void *)SceneBody_GetById(body->bodyId);
-    parameter = args[2];
-    body->polarSpeed = parameter;
+    body->polarSpeed = args[2];
     body->index = 0;
     Chase_Delta(&work.delta, &actor->base.body.position, &body->anchor->position);
     actor->base.tracking.heading = Bee_GetBearing(&work.delta);
