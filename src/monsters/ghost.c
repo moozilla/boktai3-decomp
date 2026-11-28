@@ -266,13 +266,12 @@ void Ghost_UpdateEnergyDrainAnimation(struct RoomActor *actor)
 void Ghost_UpdateDirectionalPose(struct RoomActor *actor)
 {
     struct SceneActorProfileEntry *entry;
-    u32 variant, flags, selection;
+    u32 variant, flags;
     if (actor->field2B2)
         actor->field2B2 = 0;
     entry = (void *)SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
     Ghost_GetDirectionalFrame(actor->body.direction, &variant, &flags);
-    selection = entry->value;
-    Ghost_SelectDirectionalAnimation(actor, selection, variant, flags);
+    Ghost_SelectDirectionalAnimation(actor, entry->value, variant, flags);
 }
 
 void Ghost_UpdateDirectionalPoseB(struct RoomActor *actor)
