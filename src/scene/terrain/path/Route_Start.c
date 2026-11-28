@@ -1,14 +1,11 @@
 #include "engine/engine.h"
 #include "scene/motion/scene_actor_route.h"
-
-struct RouteBank {
-    u16 count, reserved;
-    struct SceneActorRouteDefinition definitions[1];
-};
+#include "scene/terrain/path.h"
+#include "objects/warp_circle/engine_map.h"
 
 u32 Route_Start(struct SceneActorRouteCursor *state, u32 route, u32 mode, u32 point)
 {
-    struct RouteBank *bank = (void *)gTerrainMap->routes;
+    struct PathResource *resource = gTerrainMap->routes;
     struct SceneActorRouteDefinition *definition;
     union {
         struct SceneActorRouteDefinition *definition;
@@ -16,9 +13,9 @@ u32 Route_Start(struct SceneActorRouteCursor *state, u32 route, u32 mode, u32 po
         struct SceneActorRoutePoint *points;
     } record;
 
-    if (route >= bank->count)
+    if (route >= resource->count)
         return 0;
-    record.definition = &bank->definitions[route];
+    record.definition = &resource->definitions[route];
     definition = record.definition;
     if (!definition->pointCount)
         return 0;
@@ -26,7 +23,7 @@ u32 Route_Start(struct SceneActorRouteCursor *state, u32 route, u32 mode, u32 po
     if (point >= record.pointCount)
         point = 0;
 
-    record.points = (void *)((u8 *)bank + definition->pointOffset);
+    record.points = (void *)((u8 *)resource + definition->pointOffset);
     state->unknown0[0] = route;
     state->unknown0[1] = mode;
     state->pointIndex = point;

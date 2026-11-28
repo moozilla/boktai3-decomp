@@ -6,26 +6,26 @@ void *Script_GetPc(void);
 s32 Script_GetValue(void);
 u32 sub_0821E2F8(void)
 {
-    s32 n = gTerrainMap->trapCount;
+    s32 count = gTerrainMap->trapCount;
     Script_SeekToKeyword('n');
     while (Script_GetPc()) {
-        struct TerrainTrap *src = gTerrainMap->traps;
+        struct TerrainTrap *trap = gTerrainMap->traps;
         s32 kept;
         s32 id;
         s32 i;
-        void **tsrc;
-        tsrc = gTerrainMap->trapTops;
+        void **top;
+        top = gTerrainMap->trapTops;
         kept = 0;
         id = Script_GetValue();
-        for (i = 0; i < n; i++, src++, tsrc++) {
-            if (id != src->id) {
-                gTerrainMap->traps[kept] = *src;
-                gTerrainMap->trapTops[kept] = *tsrc;
+        for (i = 0; i < count; i++, trap++, top++) {
+            if (id != trap->id) {
+                gTerrainMap->traps[kept] = *trap;
+                gTerrainMap->trapTops[kept] = *top;
                 kept++;
             }
         }
-        n = kept;
+        count = kept;
     }
-    gTerrainMap->trapCount = n;
+    gTerrainMap->trapCount = count;
     return 0;
 }

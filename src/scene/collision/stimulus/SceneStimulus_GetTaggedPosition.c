@@ -1,19 +1,17 @@
 #include "global.h"
 #include "scene/collision/scene_stimulus.h"
+#include "scene/collision/contact_position.h"
+#include "global.h"
+#include "scene/collision/scene_stimulus.h"
 /* The word return contains a zero-extended 16-bit table tag. */
-u32 SceneStimulus_GetTaggedPosition(u16 *o, u32 inputIndex)
+u32 SceneStimulus_GetTaggedPosition(struct ContactPosition *position, u32 inputIndex)
 {
-    u8 i = inputIndex;
-    u8 *e = (u8 *)gSceneStimulusState;
-    u8 *q;
-    u16 a, z;
-    if (e == 0)
+    s8 index = inputIndex;
+    struct SceneStimulusState *state = gSceneStimulusState;
+    if (state == NULL)
         return 0;
-    q = e + ((s32)((u32)i << 24) >> 20);
-    a = *(u16 *)(q + 0x18);
-    z = 0;
-    o[0] = a;
-    o[1] = z;
-    o[2] = *(u16 *)(q + 0x1c);
-    return *(u16 *)(q + 0x26);
+    position->x = state->stimuli[index].x;
+    position->y = 0;
+    position->z = state->stimuli[index].z;
+    return state->stimuli[index].tag;
 }

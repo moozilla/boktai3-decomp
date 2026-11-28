@@ -1,20 +1,16 @@
 #include "global.h"
+#include "scene/areas/area_effect.h"
+#include "system/game_state/game_state.h"
+void AreaEffect_KeepLinkVisibility(struct AreaEffectManager *);
+void AreaEffect_UpdateLinkVisibility(struct AreaEffectManager *);
+void AreaEffect_UpdateLinkPlayerResources(struct AreaEffectManager *);
 
-struct G {
-    u8 filler[0x868];
-    u32 f;
-};
-extern struct G *gGameState;
-void AreaEffect_KeepLinkVisibility(void *);
-void AreaEffect_UpdateLinkVisibility(void *);
-void AreaEffect_UpdateLinkPlayerResources(void *);
-
-s32 AreaEffect_TickLink(void *p)
+s32 AreaEffect_TickLink(struct AreaEffectManager *manager)
 {
-    if (gGameState->f & 2)
-        AreaEffect_KeepLinkVisibility(p);
+    if (gGameState->flags868 & 2)
+        AreaEffect_KeepLinkVisibility(manager);
     else
-        AreaEffect_UpdateLinkVisibility(p);
-    AreaEffect_UpdateLinkPlayerResources(p);
+        AreaEffect_UpdateLinkVisibility(manager);
+    AreaEffect_UpdateLinkPlayerResources(manager);
     return 0;
 }

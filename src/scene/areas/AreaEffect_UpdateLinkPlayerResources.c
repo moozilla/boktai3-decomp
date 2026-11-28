@@ -7,10 +7,10 @@ static inline u32 AreaEffect_GetPlayerMode(struct Player *player)
     u32 mode;
     if (flags & mask)
         mode = 2;
-    else {
-        u32 negative = 0 - (flags & 16);
-        mode = negative >> 31;
-    }
+    else if (flags & 16)
+        mode = 1;
+    else
+        mode = 0;
     return mode;
 }
 static inline u16 AreaEffect_GetLinkValue(s32 selected)

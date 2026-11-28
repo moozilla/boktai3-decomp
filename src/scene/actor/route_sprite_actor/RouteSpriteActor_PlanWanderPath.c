@@ -13,7 +13,8 @@ s32 Mod(s32, s32);
 s32 Div(s32, s32);
 u8 *Path_GetPointData(u8 *);
 
-static inline struct ContactPosition *PrepareSourceDelta(struct Player **source, struct ContactPosition *out,
+static inline struct ContactPosition *PrepareSourceDelta(struct Player **source,
+                                                         struct ContactPosition *out,
                                                          struct RouteSpriteActor *actor)
 {
     struct Player *origin = *source;
@@ -71,11 +72,9 @@ void RouteSpriteActor_PlanWanderPath(struct RouteSpriteActor *actor)
     }
     route->index = index;
     route->ended = 0;
-    {
-        const struct RouteSpriteRoutePoint *points =
-            (const void *)Path_GetPointData((u8 *)route->resource);
-        route->current = &points[route->index];
-    }
+    route->current =
+        (const struct RouteSpriteRoutePoint *)Path_GetPointData((u8 *)route->resource) +
+        route->index;
 
     target = PrepareSourceDelta(gPlayers, &delta, actor);
 
@@ -85,8 +84,8 @@ void RouteSpriteActor_PlanWanderPath(struct RouteSpriteActor *actor)
     angle = ParticleRandom_ReadSample(table) & 255;
     radius = ParticleRandom_ReadSample(table) & 255;
     Vanargand_MakeRadialVector(&polar, angle, radius - 0x80);
-    actor->elevatedPosition.x = actor->elevatedPosition.x + polar.x;
-    actor->elevatedPosition.z = actor->elevatedPosition.z + polar.z;
+    actor->elevatedPosition.x += polar.x;
+    actor->elevatedPosition.z += polar.z;
 
     start = actor->sprite.position;
     start.y = 0;
@@ -97,11 +96,8 @@ void RouteSpriteActor_PlanWanderPath(struct RouteSpriteActor *actor)
     tz = actor->target.z << 7;
 
     for (k = 0; k < 12; k++) {
-        s32 next = k + 1;
-        struct ContactPosition *wp = (struct ContactPosition *)((u32)actor + k * 8);
-        wp = (struct ContactPosition *)((u8 *)wp + (u32) &
-                                        ((struct RouteSpriteActor *)0)->waypoints);
-        f0806D438_Curve(wp, &start, &actor->elevatedPosition, tx, tz, step * next);
+        f0806D438_Curve(&actor->waypoints[k], &start, &actor->elevatedPosition, tx, tz,
+                        step * (k + 1));
     }
 
     actor->endpoint = actor->elevatedPosition;

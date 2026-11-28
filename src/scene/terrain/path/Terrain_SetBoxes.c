@@ -1,12 +1,9 @@
-#include "global.h"
 #include "engine/runtime.h"
+#include "scene/terrain/path.h"
+#include "objects/warp_circle/engine_map.h"
 #include "engine/engine_globals.h"
-struct A {
-    u8 p[0xc];
-    void *fc;
-};
-void Terrain_SetBoxes(void *v)
+void Terrain_SetBoxes(void *boxes)
 {
-    ((struct A *)gTerrainMap)->fc = v;
+    gTerrainMap->boxes = boxes;
     gTrapDispatchStarted = 0;
 }

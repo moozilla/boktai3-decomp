@@ -7,6 +7,17 @@ struct PathResource {
     u16 count, unknown2;
     struct SceneActorRouteDefinition definitions[1];
 };
+/* Named boxes of the current map (doors, camera areas). */
+struct TerrainBox {
+    s16 minX, minZ, maxX, maxZ;
+    u8 minY, maxY;
+    u16 id;
+};
+struct TerrainBoxList {
+    u8 count, unknown1[3];
+    struct TerrainBox boxes[1];
+};
+struct TerrainBox *Terrain_FindBoxesById(u16 id, u16 *count);
 struct SceneActorRouteDefinition *Path_GetDefinition(u32 id);
 struct SceneActorRoutePoint *Path_GetPointData(struct SceneActorRouteDefinition *definition);
 void Path_GetPointPosition(struct Pos16 *out, struct SceneActorRoutePoint *points, u32 index);

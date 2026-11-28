@@ -1,3 +1,4 @@
+#include "scene/motion/scene_actor_terrain_reaction.h"
 #include "scene/actor/scene_actor_registry.h"
 struct SceneActorRegistryManager *SceneActorRegistry_GetManager(void);
 void SceneActorControl_OnIdle(u8 *);
@@ -37,36 +38,17 @@ void SceneActorRegistry_ResetEligibleCategoryState(void)
     if (actor) {
         u32 excluded = 0x20000;
         u32 reject = 0xa007;
-        const void *callback = (const void *)SceneActorControl_OnIdle;
-        u32 substate = 16;
+
         do {
             u16 *flags;
-            {
-                u32 unavailable = IsUnavailable(actor, &flags, excluded);
-                if (!unavailable) {
-                    u32 category = actor->base.category;
-                    if (category == 4 || category == 1 || category == 3) {
-                        u32 selected = *flags & reject;
-                        if (!selected) {
-                            actor->base.field2B2 = 1;
-                            actor->base.stepDone = selected;
-                            actor->base.controlKind = substate;
-                            actor->base.target = callback;
-                            actor->base.field2C8 = selected;
-                            {
-                                u32 *flags = &actor->base.pendingControlFlags;
-                                u32 mask = ~1;
-                                u32 value = *flags;
-                                value &= mask;
-                                *flags = value;
-                            }
-                            actor->base.pendingControl = selected;
-                            actor->base.state2A8 = 0;
-                            actor->base.phase2A9 = 1;
-                            actor->base.behavior2AA = 0;
-                            actor->base.counter2AC = selected;
-                            actor->base.field2B1 = 1;
-                        }
+            if (!IsUnavailable(actor, &flags, excluded)) {
+                u32 category = actor->base.category;
+                if (category == MONSTER_CATEGORY_GHOUL || category == MONSTER_CATEGORY_MUMMY ||
+                    category == MONSTER_CATEGORY_GOLEM) {
+                    if (!(*flags & reject)) {
+                        SceneActorTerrain_InstallControl(actor, (void *)SceneActorControl_OnIdle,
+                                                         16);
+                        SceneActorTerrain_EnterState(actor, 0, 1, 0);
                     }
                 }
             }

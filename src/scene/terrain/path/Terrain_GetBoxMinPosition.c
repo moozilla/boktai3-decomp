@@ -1,23 +1,14 @@
-#include "global.h"
-struct E {
-    u16 f0;
-    u16 f2;
-    u8 p[4];
-    u8 f8;
-};
-struct O {
-    u16 a;
-    u16 b;
-    u16 c;
-};
-struct E *Terrain_FindBoxesById(u16, u16 *);
-void Terrain_GetBoxMinPosition(u16 id, struct O *o)
+#include "engine/runtime.h"
+#include "scene/terrain/path.h"
+#include "objects/warp_circle/engine_map.h"
+#include "engine/engine_globals.h"
+void Terrain_GetBoxMinPosition(u16 id, struct Pos16 *out)
 {
-    u16 n;
-    struct E *e = Terrain_FindBoxesById(id, &n);
-    if (e) {
-        o->a = e->f0;
-        o->b = e->f8 << 4;
-        o->c = e->f2;
+    u16 count;
+    struct TerrainBox *box = Terrain_FindBoxesById(id, &count);
+    if (box) {
+        out->x = box->minX;
+        out->y = box->minY << 4;
+        out->z = box->minZ;
     }
 }

@@ -1,26 +1,16 @@
-#include "global.h"
-struct Rect {
-    s16 x0, z0, x1, z1;
-    u8 y0, y1;
-    u16 id;
-};
-struct Ref {
-    u8 bytes[4];
-    u16 first, index;
-};
-u8 *Script_GetPc(void);
-u32 Script_GetValue(void);
-struct Rect *Terrain_FindBoxesById(u16, u16 *);
-void Script_ReadReference(struct Ref *);
-void Script_WriteReferenceValue(struct Ref *, s32, s32);
-s32 Terrain_IsPositionInBox(u16 id, s16 *p)
+#include "engine/runtime.h"
+#include "scene/terrain/path.h"
+#include "objects/warp_circle/engine_map.h"
+#include "engine/engine_globals.h"
+s32 Terrain_IsPositionInBox(u16 id, struct ContactPosition *position)
 {
     u16 count, i;
-    struct Rect *r = Terrain_FindBoxesById(id, &count);
-    if (!r)
+    struct TerrainBox *box = Terrain_FindBoxesById(id, &count);
+    if (!box)
         return 0;
-    for (i = 0; i < count; r++, i++) {
-        if (p[0] >= r->x0 && p[0] < r->x1 && p[2] >= r->z0 && p[2] < r->z1)
+    for (i = 0; i < count; box++, i++) {
+        if (position->x >= box->minX && position->x < box->maxX && position->z >= box->minZ &&
+            position->z < box->maxZ)
             return 1;
     }
     return 0;

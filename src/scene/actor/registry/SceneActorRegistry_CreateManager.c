@@ -5,8 +5,8 @@ struct SceneActorRegistryManager *SceneActorRegistry_CreateManager(u32 resourceI
     struct SceneActorRegistryManager *manager;
     if (gSceneActorRegistryManager)
         return gSceneActorRegistryManager;
+    manager = Task_Create(8, sizeof(*manager));
     {
-        manager = Task_Create(8, sizeof(*manager));
         if (manager) {
             Task_SetCallbacks(manager, (void (*)(void *))SceneActorRegistry_TickManager,
                               (void (*)(void *))SceneActorRegistry_DestroyManager);

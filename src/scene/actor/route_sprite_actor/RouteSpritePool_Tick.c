@@ -16,16 +16,11 @@ static inline u32 Locked(void)
 s32 RouteSpritePool_Tick(struct RouteSpritePool *pool)
 {
     struct RouteSpriteActor *start = pool->slots;
-    if (pool->occupiedMask) {
-        if (!Engine_PauseBits(0x400)) {
-            if (!Locked()) {
-                s32 i = 0;
-                RouteSpriteStateCallback *table = gUnk_08605BB0;
-                for (; i < 4; i++) {
-                    if (Occupied(&pool->occupiedMask, i))
-                        table[start[i].state](pool, &start[i]);
-                }
-            }
+    if (pool->occupiedMask && !Engine_PauseBits(0x400) && !Locked()) {
+        s32 i;
+        for (i = 0; i < 4; i++) {
+            if (Occupied(&pool->occupiedMask, i))
+                gUnk_08605BB0[start[i].state](pool, &start[i]);
         }
     }
     return 0;

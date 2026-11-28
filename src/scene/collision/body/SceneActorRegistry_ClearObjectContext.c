@@ -1,6 +1,8 @@
 #include "global.h"
+#include "scene/actor/scene_actor_components.h"
+#include "scene/collision/scene_body_registry.h"
 
 void SceneActorRegistry_ClearObjectContext(void)
 {
-    *(u32 *)0x030025F8 = 0;
+    gSceneBodyRegistry = NULL;
 }
