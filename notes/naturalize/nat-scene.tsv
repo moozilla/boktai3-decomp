@@ -626,3 +626,5 @@ src/scene/areas/AreaEffect_ScaleLinkResourceGain.c	AreaEffect_ScaleLinkResourceG
 src/scene/areas/AreaEffect_ScaleLinkGainAtPosition.c	AreaEffect_ScaleLinkGainAtPosition	contrived	minor	5	goto success and failure exits keep the return block order
 src/scene/areas/AreaEffect_IsLinkPlayerCovered.c	AreaEffect_IsLinkPlayerCovered	contrived	minor	5	goto success and failure exits keep the return block order
 src/scene/areas/AreaEffect_UpdateLinkPlayerResources.c	AreaEffect_UpdateLinkPlayerResources	minor	minor	1	parked mask and mode and link value helpers stay
+src/scene/areas/AreaEffect_KeepLinkVisibility.c	AreaEffect_KeepLinkVisibility	natural	natural	0	
+src/scene/areas/AreaEffect_UpdateLinkVisibility.c	AreaEffect_UpdateLinkVisibility	minor	natural	1	
