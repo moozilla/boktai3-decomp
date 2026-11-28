@@ -1,6 +1,7 @@
 #include "global.h"
 #include "effects/particles/scene_particle_burst_api.h"
 #include "objects/scene_object.h"
+#include "scene/motion/scene_actor_terrain.h"
 #include "engine/ram.h"
 #include "engine/math/monster_particle_random.h"
 #include "script/script_call_arguments_layout.h"
@@ -48,27 +49,22 @@ u8 PuzzleBlock_CanEnterNeighborCell(struct SceneObject *object, s32 index, s32 d
     u8 *reference = &object->cellRef.cell.height;
     s32 delta = 0, neighbor;
     struct SceneCell *cell;
-    u8 *dynamic;
     switch (direction) {
         case 0:
-            delta = -((s16 *)gTerrainMap->cells)[2];
+            delta = -SceneActorTerrain_Width();
             break;
         case 1:
             delta = 1;
             break;
         case 2:
-            delta = ((s16 *)gTerrainMap->cells)[2];
+            delta = SceneActorTerrain_Width();
             break;
         case 3:
             delta = -1;
             break;
     }
     neighbor = index + delta;
-    dynamic = TerrainModifiers_FindCellOverride(neighbor, 1);
-    if (dynamic)
-        cell = (struct SceneCell *)(dynamic + 4);
-    else
-        cell = (struct SceneCell *)(gTerrainMap->cells + 12 + neighbor * 4);
+    cell = (struct SceneCell *)SceneActorTerrain_GetCell(neighbor);
     if (cell) {
         if (!(cell->height >> 4)) {
             if ((u32)(cell->height & 15) < (u32)(*reference & 15))
@@ -227,7 +223,7 @@ void PuzzleBlock_PlayPushSound(s32 type)
 void ImpactBurst_EmitBurst(struct SceneVec *, s32, s32, s32, s32, s32, s32, s32);
 
 void PuzzleBlock_ApplyTerrainInteraction(struct SceneCollider *contact, void *unused,
-                                   struct SceneObject *object)
+                                         struct SceneObject *object)
 {
     s32 applied;
     struct SceneObject *actor;
@@ -905,7 +901,8 @@ void PuzzleBlock_UpdateObjectStep(struct SceneObject *p)
         if (p->type == 1) {
             if (p->kind == 2) {
                 {
-                    register void (*callback)(struct SceneObject *) = PuzzleBlock_UpdateFallingObject;
+                    register void (*callback)(struct SceneObject *) =
+                        PuzzleBlock_UpdateFallingObject;
                     p->update = callback;
                 }
                 p->timer = 0;
@@ -931,7 +928,8 @@ void PuzzleBlock_UpdateObjectStep(struct SceneObject *p)
         } else {
             if (p->kind == 2) {
                 {
-                    register void (*callback)(struct SceneObject *) = PuzzleBlock_UpdateFallingObject;
+                    register void (*callback)(struct SceneObject *) =
+                        PuzzleBlock_UpdateFallingObject;
                     p->update = callback;
                 }
                 p->timer = 0;
@@ -1000,7 +998,6 @@ void PuzzleBlock_UpdateFallingObject(struct SceneObject *p)
         p->kind = 0;
     }
 }
-
 
 s32 Mod(s32, s32);
 
@@ -1283,8 +1280,8 @@ static inline void setStepFlags(struct SceneCollider *c)
 }
 
 s32 PuzzleBlock_CreateObject(u32 id, s32 type, u32 flags, struct SceneVec *position,
-                              u32 animationResource, s32 drawMode, s32 health, s32 basePalette,
-                              s32 animation, u32 script)
+                             u32 animationResource, s32 drawMode, s32 health, s32 basePalette,
+                             s32 animation, u32 script)
 {
     struct SceneExtent size, offset;
     struct SceneObjectManager *manager = gSceneObjectManager;
@@ -1470,7 +1467,7 @@ s32 PuzzleBlock_CreateFromScript(void)
     animation = 0x192;
     script = Script_GetKeywordValue('b', 0);
     PuzzleBlock_CreateObject(id, type, flags, (struct SceneVec *)&position, resource, drawMode,
-                              health, initial, animation, script);
+                             health, initial, animation, script);
     return 0;
 }
 
