@@ -743,3 +743,9 @@ src/minigames/result_game/result_tutorial.c	ResultTutorial_Initialize	natural	na
 src/script/script_utility.c	ScriptUtility_ClearControlFlag	contrived	natural	2	
 src/minigames/coffin_bike/actor_recoil.c	CoffinBike_ReceiveBodyContact	contrived	minor	6	bool-returning damage helpers kept: they force the materialized compare and the cached flag address
 src/minigames/coffin_bike/actor_recoil.c	CoffinBike_ApplyDirectionalImpulse	contrived	minor	9	Recoil_IsIgnored and CoffinBike_SetPolarVelocity inlines kept; callback cast at registration
+src/minigames/coffin_bike/actor_recoil.c	ScenePool_CanAcceptControl	minor	minor	6	single-use flag test inlines kept: plain && swaps the ands operand registers
+src/minigames/coffin_bike/actor_recoil.c	CoffinBike_ReturnZero	natural	natural	0	
+src/minigames/coffin_bike/actor_recoil.c	CoffinBike_InitCollisionVolumes	natural	natural	0	
+src/minigames/coffin_bike/actor_recoil.c	CoffinBike_UpdateMotion	natural	natural	0	
+src/minigames/coffin_bike/MotionActor_UpdateMovementAudio.c	MotionActor_UpdateMovementAudio	natural	natural	0	
+src/minigames/coffin_bike/MotionActor_ParsePosition.c	MotionActor_ParsePosition	contrived	minor	6	zero local kept: the ROM materializes the cleared motion.x before loading the position
