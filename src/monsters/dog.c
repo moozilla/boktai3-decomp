@@ -1045,7 +1045,6 @@ void SceneActorAnimation_SpawnTrailAtPosition(void *position, u32 palette)
     u32 mask, sampleOrigin;
     s32 heading;
     s32 speed, vertical;
-    struct ContactPackedVector *result;
 
     /* The recovered bank origin cancels when converting a sample address to its table offset. */
     randomOrigin = (u32)&gHeapHead + RESOURCE_REGISTRY_ENTRIES_ADDR;
@@ -1071,12 +1070,11 @@ void SceneActorAnimation_SpawnTrailAtPosition(void *position, u32 palette)
     vertical = ParticleRandom_ReadRelativeSample(sampleOrigin, (const u16 *)RANDOM_TABLE_ADDR);
     vertical &= 63;
     vertical -= 48;
-    result = &velocity;
-    result->y = vertical;
+    velocity.y = vertical;
     if (palette == 3)
-        DebrisMote_CreateWithOptions(position, result, 60, 3, 3);
+        DebrisMote_CreateWithOptions(position, &velocity, 60, 3, 3);
     else
-        DebrisMote_CreateWithOptions(position, result, 60, 4, 3);
+        DebrisMote_CreateWithOptions(position, &velocity, 60, 4, 3);
 }
 
 void Dog_OnSensorContact(struct ContactCollider *unused, struct ContactCollider *other,
