@@ -651,3 +651,4 @@ src/link/wireless/connection/WirelessController_RestoreLocalInput.c	WirelessCont
 src/link/wireless/connection/WirelessController_PollInputExchange.c	WirelessController_PollInputExchange	contrived	minor	10	input and key pointer locals keep the base registers
 src/link/wireless/connection/WirelessController_ConsumePeerRefreshRequest.c	WirelessController_ConsumePeerRefreshRequest	contrived	natural	2	
 src/link/wireless/connection/WirelessController_ConsumeAdvanceRequest.c	WirelessController_ConsumeAdvanceRequest	contrived	natural	2	
+src/link/wireless/connection/WirelessController_RebuildAvailablePeerList.c	WirelessController_RebuildAvailablePeerList	contrived	natural	8	empty row loops hold DEBUG_PRINT
