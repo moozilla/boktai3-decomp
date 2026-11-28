@@ -498,18 +498,16 @@ void WorldMap_StartTimedEffectFromScript(void)
 void WorldMap_SetVisibleFromScript(void)
 {
     struct WorldMapMenu *menu = (void *)gSelectionPanel;
-    struct MenuCursor **child;
     if (!menu)
         return;
-    child = &menu->selectionCursor;
-    if (!*child)
+    if (!menu->selectionCursor)
         return;
     if (Script_GetKeywordValue('v', 0)) {
         menu->inputDisabled = 0;
-        MenuCursor_EnableInput(*child);
+        MenuCursor_EnableInput(menu->selectionCursor);
     } else {
         menu->inputDisabled = 1;
-        MenuCursor_Hide(*child);
+        MenuCursor_Hide(menu->selectionCursor);
     }
 }
 
