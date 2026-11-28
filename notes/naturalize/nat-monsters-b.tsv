@@ -217,3 +217,6 @@ src/monsters/statue/Statue_UpdateDeath.c	Statue_UpdateDeath	minor	minor	12	raise
 src/monsters/statue/sub_08203CA0.c	sub_08203CA0	contrived	natural	2	
 src/monsters/statue/sub_08203D18.c	sub_08203D18	contrived	natural	1	
 src/monsters/statue/Statue_InitializeFromScript.c	Statue_InitializeFromScript	contrived	minor	10	(s8) cast in heading fold; Pos16 cast for the shared cell lookup
+src/monsters/statue/Statue_Create.c	Statue_Create	natural	natural	0	
+src/monsters/statue/Statue_Destroy.c	Statue_Destroy	minor	minor	0	raw +0x24: s32 tail return needs Sprite_Remove declared s32
+src/monsters/statue/Statue_UpdateDamageState.c	Statue_UpdateDamageState	contrived	minor	14	raised pointer block for the effect position; Flags_MaskedWord pause test
