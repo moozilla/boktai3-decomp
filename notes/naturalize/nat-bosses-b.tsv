@@ -441,3 +441,4 @@ src/bosses/vanargand/VanargandCombat_Deactivate.c	VanargandCombat_Deactivate	unc
 src/bosses/vanargand/Vanargand_OnPartIdle.c	Vanargand_OnPartIdle	natural	natural	0	
 src/bosses/vanargand/PairedSceneActor_InitializeHalf.c	PairedSceneActor_InitializeHalf	contrived	natural	18	
 src/bosses/vanargand/PairedSceneActor_UpdateHalfPresentation.c	PairedSceneActor_UpdateHalfPresentation	contrived	partial	25	flag helpers (setFlags/testFlagsP) with a cached flags pointer, mask locals, position/jitter pointer blocks and setReady stay: each plain form changes register allocation
+src/bosses/vanargand/PairedSceneActor_SetResetValues.c	PairedSceneActor_SetResetValues	contrived	natural	1	
