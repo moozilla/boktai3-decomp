@@ -802,3 +802,8 @@ src/scene/collision/stimulus/sub_0822B760.c	sub_0822B760	natural	natural	0
 src/scene/collision/stimulus/SceneStimulus_AddUntagged.c	SceneStimulus_AddUntagged	natural	natural	0	
 src/scene/collision/stimulus/SceneStimulus_AddTagged.c	SceneStimulus_AddTagged	natural	natural	0	
 src/scene/collision/stimulus/sub_0822B7E4.c	sub_0822B7E4	contrived	minor	2	goto success and failure exits keep the return block order
+src/scene/collision/stimulus/SceneStimulus_FindOverlap.c	SceneStimulus_FindOverlap	natural	natural	0	
+src/scene/collision/stimulus/SceneStimulus_FindOverlapFromIndex.c	SceneStimulus_FindOverlapFromIndex	natural	natural	0	
+src/scene/collision/stimulus/SceneStimulus_UpdateTask.c	SceneStimulus_UpdateTask	natural	natural	0	
+src/scene/collision/stimulus/SceneStimulus_DestroyTask.c	SceneStimulus_DestroyTask	natural	natural	0	
+src/scene/collision/stimulus/SceneStimulus_InitFromScript.c	SceneStimulus_InitFromScript	contrived	natural	1	

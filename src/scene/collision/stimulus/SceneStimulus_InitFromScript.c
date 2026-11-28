@@ -4,14 +4,14 @@ u32 Script_SeekToKeyword(u32);
 u32 Script_GetValue(void);
 u32 Script_GetPc(void);
 void sub_0822B640(void);
-u32 SceneStimulus_InitFromScript(u8 *p)
+u32 SceneStimulus_InitFromScript(struct SceneStimulusState *state)
 {
-    if (Script_SeekToKeyword(0x61)) {
-        u32 *q = (u32 *)(p + 0x98);
+    if (Script_SeekToKeyword('a')) {
+        s32 *id = state->ids;
         while (Script_GetPc())
-            *q++ = Script_GetValue();
+            *id++ = Script_GetValue();
     }
     sub_0822B640();
-    gSceneStimulusState = (struct SceneStimulusState *)p;
+    gSceneStimulusState = state;
     return 1;
 }
