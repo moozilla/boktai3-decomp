@@ -956,3 +956,7 @@ src/ui/pause/display/SceneHud_ResolveActionConfirmation.c	SceneHud_ResolveAction
 src/ui/pause/display/SceneHud_UpdateActionSelection.c	SceneHud_UpdateActionSelection	minor	natural	2	
 src/ui/pause/display/SceneHud_UpdateActionSwap.c	SceneHud_UpdateActionSwap	contrived	minor	6	
 src/ui/pause/display/SceneHud_UpdateActionSwap.c	SceneHud_UpdateActionSwap	minor	natural	3	
+src/ui/pause/display/MotionSequence_AdvanceAfterDelay.c	MotionSequence_AdvanceAfterDelay	natural	natural	0	
+src/ui/pause/display/SceneMenuPanel_AdvanceAfterMotion.c	SceneMenuPanel_AdvanceAfterMotion	natural	natural	0	
+src/ui/pause/display/SceneHud_RefillActionStatB.c	SceneHud_RefillActionStatB	natural	natural	0	
+src/ui/pause/display/PauseMenu_BeginTypeFourteenItemUse.c	PauseMenu_BeginTypeFourteenItemUse	contrived	natural	2	
