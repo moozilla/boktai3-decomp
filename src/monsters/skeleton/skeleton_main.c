@@ -272,8 +272,7 @@ static inline void Show(struct ChaseActor *actor)
 void Skeleton_UpdateVisibilityFlicker(struct ChaseActor *actor)
 {
     struct Skeleton *state;
-    u32 unavailable = SceneActor_ActionsBlocked(actor);
-    if (unavailable)
+    if (SceneActor_ActionsBlocked(actor))
         return;
     {
         u32 mask;
@@ -287,11 +286,7 @@ void Skeleton_UpdateVisibilityFlicker(struct ChaseActor *actor)
     {
         u32 counter;
         u32 value;
-        {
-            u16 *field;
-            field = &state->visibilityFrame;
-            counter = (u32)*field << 16;
-        }
+        counter = (u32)state->visibilityFrame << 16;
         value = counter >> 16;
         if (value <= 19) {
             if ((u8)(counter >> 18) & 1)
@@ -305,12 +300,10 @@ void Skeleton_UpdateVisibilityFlicker(struct ChaseActor *actor)
                 Hide(actor);
         } else {
             u32 mask = 0x4000;
-            u32 *inputFlags;
             u32 *flags;
             u32 active;
-            inputFlags = &state->actionFlags;
-            active = *inputFlags & mask;
-            flags = inputFlags;
+            active = state->actionFlags & mask;
+            flags = &state->actionFlags;
             active = SceneActorControl_TestFlags(active, ~0);
             if (active) {
                 ActorStatus_ClearDrawableFlags(actor, 1);
@@ -329,10 +322,7 @@ void Skeleton_UpdateVisibilityFlicker(struct ChaseActor *actor)
             }
         }
     }
-    {
-        u16 *counter = &state->visibilityFrame;
-        (*counter)++;
-    }
+    state->visibilityFrame++;
 }
 
 void Skeleton_UpdateHopToOpenCell(struct ChaseActor *actor);
