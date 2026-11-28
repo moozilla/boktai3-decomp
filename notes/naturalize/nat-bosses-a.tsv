@@ -309,3 +309,4 @@ src/bosses/hresvelgr/Hresvelgr_PlaySideTargetSequence.c	Hresvelgr_PlaySideTarget
 src/bosses/hresvelgr/Hresvelgr_PlayDescent.c	Hresvelgr_PlayDescent	minor	minor	1	void * parameter with actor alias stays: typed parameter changes allocation
 src/bosses/hresvelgr/OffsetActor_PlayBoundarySequence.c	OffsetActor_PlayBoundarySequence	minor	minor	1	u8 boolean inline stays: plain condition compiles without the materialized flag
 src/bosses/hresvelgr/OffsetActor_PlayTargetSequence.c	OffsetActor_PlayTargetSequence	minor	minor	3	object alias and SetTarget inline stay: removing either changes allocation or store order
+src/bosses/hresvelgr/Hresvelgr_PlayTargetedTravel.c	Hresvelgr_PlayTargetedTravel	minor	natural	1	
