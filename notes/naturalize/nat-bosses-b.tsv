@@ -607,3 +607,4 @@ src/bosses/vanargand/VanargandHead_InitFromScript.c	VanargandHead_InitFromScript
 src/bosses/vanargand/VanargandHead_Create.c	VanargandHead_Create	natural	natural	0	
 src/bosses/vanargand/VanargandHead_ReturnZero.c	VanargandHead_ReturnZero	natural	natural	0	
 src/bosses/vanargand/VanargandHead_SetTimerFromScript.c	VanargandHead_SetTimerFromScript	contrived	natural	1	
+src/bosses/vanargand/Vector3_AddComponents.c	Vector3_AddComponents	contrived	natural	1	
