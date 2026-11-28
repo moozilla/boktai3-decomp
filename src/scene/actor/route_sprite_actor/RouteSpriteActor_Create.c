@@ -6,13 +6,8 @@ void RouteSpriteActor_Create(struct ContactPosition *anchor, void *unused, s32 i
                              s32 cycles, s32 amount, u32 kind, u32 parameter, u32 option,
                              u32 variant, u32 script, void *context, s32 route)
 {
-    struct ContactPosition *savedAnchor = anchor;
-    s32 savedTimer = initialTimer;
-    s32 savedCycles = cycles;
     struct RouteSpritePool *pool;
     struct RouteSpriteActor *actor;
-    u32 zero;
-    u32 one;
     struct ContactSwarmGraphics *graphics;
     pool = gRouteSpritePool;
     if (!pool) {
@@ -23,41 +18,32 @@ void RouteSpriteActor_Create(struct ContactPosition *anchor, void *unused, s32 i
     actor = RouteSpritePool_TryAllocateSlot(pool);
     if (!actor)
         return;
-    {
-        u8 *state = &actor->state;
-        zero = 0;
-        one = 1;
-        *state = one;
-        actor->flags150 = zero;
-        actor->frames = zero;
-        actor->cyclesRemaining = savedCycles;
-        actor->variant = variant;
-        actor->amount = amount;
-        actor->kind = kind;
-        actor->parameter = parameter;
-        actor->option = option;
-        actor->initialTimer = savedTimer;
-        actor->entered = one;
-        actor->script = script;
-        actor->context = context;
-    }
+    actor->state = 1;
+    actor->flags150 = 0;
+    actor->frames = 0;
+    actor->cyclesRemaining = cycles;
+    actor->variant = variant;
+    actor->amount = amount;
+    actor->kind = kind;
+    actor->parameter = parameter;
+    actor->option = option;
+    actor->initialTimer = initialTimer;
+    actor->entered = 1;
+    actor->script = script;
+    actor->context = context;
     Route_Start(&actor->route, route, 0, 0);
-    {
-        s32 shadowResult;
-        shadowResult = ScaledShadow_Initialize(actor->shadow, &actor->sprite.position, 64, 16, 96,
-                                               100, 0xE00, one, 5, one, zero);
-        actor->shadowAbsent = shadowResult;
-    }
-    actor->elevatedPosition = *savedAnchor;
+    actor->shadowAbsent = ScaledShadow_Initialize(actor->shadow, &actor->sprite.position, 64, 16,
+                                                  96, 100, 0xE00, 1, 5, 1, 0);
+    actor->elevatedPosition = *anchor;
     actor->elevatedPosition.y += 0x2C8;
     graphics = &actor->graphics;
     if (AnimData_Load(graphics, 0xD45E)) {
         Sprite_Init(&actor->sprite, graphics, 0);
-        actor->sprite.flags |= one;
-        Anim_SetSequence(&actor->sequence, pool->sequenceResource, 0x17, 0, zero);
+        actor->sprite.flags |= 1;
+        Anim_SetSequence(&actor->sequence, pool->sequenceResource, 0x17, 0, 0);
         AnimData_SelectPaletteBank((void *)((struct DisplaySequenceSprite *)actor)->resource,
                                    0x140);
-        actor->sprite.position = *savedAnchor;
-        actor->sprite.priority = one;
+        actor->sprite.position = *anchor;
+        actor->sprite.priority = 1;
     }
 }

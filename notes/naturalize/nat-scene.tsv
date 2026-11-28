@@ -565,3 +565,4 @@ src/scene/actor/route_sprite_actor/RouteSpriteActor_TickPausing.c	RouteSpriteAct
 src/scene/actor/route_sprite_actor/RouteSpriteActor_TickEmitting.c	RouteSpriteActor_TickEmitting	contrived	minor	7	sprite/sequence pointers and jitter helper stay: direct forms change registers and truncation
 src/scene/actor/route_sprite_actor/RouteSpritePool_AllocateSlot.c	RouteSpritePool_AllocateSlot	natural	natural	0	-
 src/scene/actor/route_sprite_actor/RouteSpritePool_TryAllocateSlot.c	RouteSpritePool_TryAllocateSlot	minor	natural	1	-
+src/scene/actor/route_sprite_actor/RouteSpriteActor_Create.c	RouteSpriteActor_Create	contrived	natural	2	-
