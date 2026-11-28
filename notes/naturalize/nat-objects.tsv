@@ -729,3 +729,10 @@ src/objects/pile_driver/control_and_lifecycle.c	PileDriver_TickLifecycle	minor	n
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_DestroyLifecycle	minor	natural	1	
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_InitializeLifecycle	minor	minor	4	player and mode temporaries: store address order
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_Create	minor	natural	1	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_UnregisterReceiver	natural	natural	0	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_RegisterReceiver	natural	natural	0	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_ClearGlobal	natural	natural	0	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_IsPresent	natural	natural	0	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_SelectMode	natural	natural	0	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_SubmitPlayerMidpoint	natural	natural	0	
+src/objects/pile_driver/PileDriverSubject_SetState.c	PileDriverSubject_SetState	minor	natural	1	
