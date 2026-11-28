@@ -1045,3 +1045,14 @@ src/effects/scene/actor_effects/SceneActorEffects_DestroyGroup.c	SceneActorEffec
 src/effects/scene/actor_effects/sub_08231EF8.c	sub_08231EF8	contrived	minor	1	stays: u16 view of the screen point, coordinate pointer, table and point locals
 src/effects/scene/actor_effects/sub_08231FDC.c	sub_08231FDC	contrived	minor	1	stays: u16 view of the screen point, coordinate pointer, table and point locals
 src/effects/scene/actor_effects/sub_082320C0.c	sub_082320C0	contrived	minor	1	stays: u16 view of the screen point, coordinate pointer, table and point locals
+src/effects/scene/actor_effects/EffectPart_UpdateAnimation.c	EffectPart_UpdateAnimation	natural	natural	0	
+src/effects/scene/actor_effects/EffectPart_UpdateAnimation2.c	EffectPart_UpdateAnimation2	natural	natural	0	
+src/effects/scene/actor_effects/EffectPart_UpdateBlink.c	EffectPart_UpdateBlink	natural	natural	0	
+src/effects/scene/actor_effects/EffectPart_UpdateBlink2.c	EffectPart_UpdateBlink2	natural	natural	0	
+src/effects/scene/actor_effects/EffectPart_UpdateFinish.c	EffectPart_UpdateFinish	natural	natural	0	
+src/effects/scene/actor_effects/SceneActorEffects_CreateManager.c	SceneActorEffects_CreateManager	natural	natural	0	
+src/effects/scene/actor_effects/SceneActorEffects_DestroyManager.c	SceneActorEffects_DestroyManager	natural	natural	0	
+src/effects/scene/actor_effects/SceneActorEffects_OnSecondarySequenceIdle.c	SceneActorEffects_OnSecondarySequenceIdle	natural	natural	0	
+src/effects/scene/actor_effects/SceneActorEffects_OnTertiarySequenceIdle.c	SceneActorEffects_OnTertiarySequenceIdle	natural	natural	0	
+src/effects/scene/actor_effects/sub_08232264.c	sub_08232264	natural	natural	0	
+src/effects/scene/actor_effects/EffectPart_UpdateLoopAnimation.c	EffectPart_UpdateLoopAnimation	minor	natural	1	
