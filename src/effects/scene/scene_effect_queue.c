@@ -245,34 +245,14 @@ s32 SceneEffectQueue_QueueTypeZeroEffect(void)
 s32 SceneEffectQueue_QueueTypeOneEffect(void)
 {
     union SceneActorRegistryPackedPosition position;
-    struct SceneEffectQueue *queue;
-    s32 next, side;
-    u32 one;
+    s32 side;
     if (!gSceneEffectQueue || (gEnginePauseFlags & 7))
-        goto fail;
-    position.packed.x = (u16)gGameState->positionX;
-    position.packed.y = (u16)gGameState->positionY;
-    position.packed.z = (u16)gGameState->positionZ;
+        return 0;
+    position.packed.x = gGameState->positionX;
+    position.packed.y = gGameState->positionY;
+    position.packed.z = gGameState->positionZ;
     SET_PROJECTED_EFFECT_SIDE(&position.position, side);
-    queue = (struct SceneEffectQueue *)gSceneEffectQueue;
-    one = 1;
-    next = queue->writeIndex;
-    next++;
-    if (next > 1)
-        next -= 2;
-    if (next != queue->readIndex)
-        goto write;
-fail:
-    return 0;
-write: {
-    struct SceneEffectQueue *base = queue;
-    struct SceneEffectQueue **owner = &base;
-    (*owner)->requests[queue->writeIndex].type = one;
-    (*owner)->requests[queue->writeIndex].side = side;
-    (*owner)->requests[queue->writeIndex].remaining = one;
-    queue->writeIndex = next;
-    return 1;
-}
+    return QueueRequest((struct SceneEffectQueue *)gSceneEffectQueue, 1, side, 1);
 }
 
 s32 SceneEffectQueue_QueueTypeTwoEffect(void)
