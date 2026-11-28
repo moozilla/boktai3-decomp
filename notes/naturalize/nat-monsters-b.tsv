@@ -668,3 +668,4 @@ src/monsters/ghost.c	Ghost_OnActorUpdate	minor	minor	0	struct pointer casts
 src/monsters/ghost.c	Ghost_Create	natural	natural	0	-
 src/monsters/dog.c	Dog_UpdateCollisionBounds	TBD	TBD	10	TBD
 src/monsters/dog.c	SceneActorControl_CallContextScript	TBD	TBD	10	TBD
+src/monsters/ghoul.c	Ghoul_UpdateDisplacementRecovery	TBD	TBD	10	TBD
