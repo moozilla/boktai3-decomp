@@ -280,9 +280,7 @@ s32 Path_SnapToFarthestPoint(struct Pos16 *out, struct Pos16 *ref, u32 pathId, s
     s32 best = -1;
     struct SceneActorRouteDefinition *def = Path_GetDefinition(pathId);
     s32 i;
-    struct {
-        struct SceneActorRoutePoint *data;
-    } L;
+    struct SceneActorRoutePoint *data;
     struct Pos16 pos;
     if (!def || !def->pointCount) {
         out->x = 0;
@@ -290,18 +288,18 @@ s32 Path_SnapToFarthestPoint(struct Pos16 *out, struct Pos16 *ref, u32 pathId, s
         out->z = 0;
         return best;
     }
-    L.data = Path_GetPointData(def);
-    if (!L.data) {
-        out->x = *(u16 *)&L.data;
-        out->y = *(u16 *)&L.data;
-        out->z = *(u16 *)&L.data;
+    data = Path_GetPointData(def);
+    if (!data) {
+        out->x = 0;
+        out->y = 0;
+        out->z = 0;
         return best;
     }
     maxDist = 0;
     for (i = 0; i < def->pointCount; i++) {
         s32 dx, dz;
         u32 d;
-        Path_GetPointPosition(&pos, L.data, i);
+        Path_GetPointPosition(&pos, data, i);
         dx = (s16)ref->x - (s16)pos.x;
         dz = (s16)ref->z - (s16)pos.z;
         d = dx * dx + dz * dz;
