@@ -74,11 +74,12 @@ struct MapMenuMarker {
 struct SceneHudState {
     struct Task task;
     u32 panelResource; /* 0x18: passed to panel initialization */
-    u8 unknown1C[8];
+    u32 resource1C;
+    u8 unknown20[4];
     void *accountLayerMap; /* 0x24: selection/detail background map */
     u32 largePanelResource; /* 0x28: background used in HUD mode eight */
     u32 panelConfig;        /* 0x2C: passed to panel initialization */
-    u8 unknown30[8];
+    u32 config30, config34;
     u32 largePanelConfig; /* 0x38 */
     const void *actionTextScript;        /* 0x3C */
     const u8 *timedMessageScript;        /* 0x40 */

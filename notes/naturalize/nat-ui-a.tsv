@@ -755,3 +755,4 @@ src/ui/pause/menu/Hud_InitializePanelTransition.c	Hud_InitializePanelTransition	
 src/ui/pause/menu/Hud_InitializeThreeIcons.c	Hud_InitializeThreeIcons	contrived	natural	1	
 src/ui/pause/menu/PauseMenu_UpdateSelectedEquipmentIcons.c	PauseMenu_UpdateSelectedEquipmentIcons	fudged	partial	26	icon pointer is still (s8 *)p + selection * 4 + 0xC79: primaryOptions indexing adds the member base before the offset; show/hide helpers keep the sprite pointer formed before the flags offset
 src/ui/pause/menu/Hud_UpdateEquipmentPrompt.c	Hud_UpdateEquipmentPrompt	fudged	partial	45	velocity pointer, zero and effect id locals stay: without them the vector is built in registers and constants load in a different order
+src/ui/pause/menu/sub_08167FC0.c	sub_08167FC0	contrived	natural	2	
