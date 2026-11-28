@@ -598,3 +598,4 @@ src/scene/actor/steering_actor/SceneSteeringActor_ResetPool.c	SceneSteeringActor
 src/scene/actor/steering_actor/SceneSteeringActor_FinishSettledAll.c	SceneSteeringActor_FinishSettledAll	natural	natural	0	-
 src/scene/areas/AreaEffect_ResetSingleton.c	AreaEffect_ResetSingleton	natural	natural	0	-
 src/scene/areas/AreaEffect_IsPositionCovered.c	AreaEffect_IsPositionCovered	contrived	minor	8	goto to the early return stays: structured loops place the return block elsewhere
+src/scene/areas/AreaEffect_HasEnabledTerrainValue.c	AreaEffect_HasEnabledTerrainValue	contrived	minor	3	goto to the early return stays: structured loops place the return block elsewhere
