@@ -534,3 +534,4 @@ src/effects/particles/impact_bursts/ImpactBurstManager_Initialize.c	ImpactBurstM
 src/effects/particles/impact_bursts/ImpactBurstManager_Update.c	ImpactBurstManager_Update	contrived	minor	30	second pointer for the active test (induction variable order); timer++ in both arms (jump2 tail merge)
 src/effects/particles/impact_bursts/ImpactBurstManager_Create.c	ImpactBurstManager_Create	minor	natural	2	-
 src/effects/particles/impact_bursts/AnimatedParticle_PriorityFromFlags.c	AnimatedParticle_PriorityFromFlags	minor	minor	20	result local set before the range test
+src/effects/particles/impact_bursts/ImpactBurst_Create.c	ImpactBurst_Create	minor	minor	1	repeated casts of the void* manager global (declared in ram.h)

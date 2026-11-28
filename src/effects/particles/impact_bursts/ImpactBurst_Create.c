@@ -18,108 +18,109 @@ static inline int scale12(int a, int b)
         return x >> 12;
     return -((-x) >> 12);
 }
-int ImpactBurst_Create(int count, struct ContactPosition *pos,
-                             struct AnimatedParticleConfig *c)
+int ImpactBurst_Create(int count, struct ContactPosition *position,
+                       struct AnimatedParticleConfig *config)
 {
     int i, emitted;
     if (!gAnimatedParticleManager && !ImpactBurstManager_Create(0, 0))
         return -1;
     emitted = 0;
-    i = 0;
-    for (; i <= 31; i++) {
-        struct AnimatedParticle *p =
+    for (i = 0; i < 32; i++) {
+        struct AnimatedParticle *particle =
             &((struct AnimatedParticleManager *)gAnimatedParticleManager)->pieces[i];
-        struct DisplaySequenceSprite *o = &p->sprite;
-        if (!p->active) {
+        struct DisplaySequenceSprite *sprite = &particle->sprite;
+        if (!particle->active) {
             int pitch, yaw;
-            p->active = 1;
-            p->type = c->type;
-            p->timer = 0;
-            if (!c->verticalRange)
-                p->verticalScale = c->vertical;
+            particle->active = 1;
+            particle->type = config->type;
+            particle->timer = 0;
+            if (!config->verticalRange)
+                particle->verticalScale = config->vertical;
             else
-                p->verticalScale = c->vertical + Mod(ParticleRandom_ReadDirectSample(gRandomTable),
-                                                     c->verticalRange);
-            if (!c->horizontalRange)
-                p->horizontalScale = c->horizontal;
+                particle->verticalScale =
+                    config->vertical +
+                    Mod(ParticleRandom_ReadDirectSample(gRandomTable), config->verticalRange);
+            if (!config->horizontalRange)
+                particle->horizontalScale = config->horizontal;
             else
-                p->horizontalScale =
-                    c->horizontal +
-                    Mod(ParticleRandom_ReadDirectSample(gRandomTable), c->horizontalRange);
-            if (!c->pitchRange)
-                pitch = c->pitch;
+                particle->horizontalScale =
+                    config->horizontal +
+                    Mod(ParticleRandom_ReadDirectSample(gRandomTable), config->horizontalRange);
+            if (!config->pitchRange)
+                pitch = config->pitch;
             else
-                pitch =
-                    c->pitch + Mod(ParticleRandom_ReadDirectSample(gRandomTable), c->pitchRange);
-            if (!c->yawRange)
-                yaw = c->yaw;
+                pitch = config->pitch +
+                        Mod(ParticleRandom_ReadDirectSample(gRandomTable), config->pitchRange);
+            if (!config->yawRange)
+                yaw = config->yaw;
             else
-                yaw = c->yaw + Mod(ParticleRandom_ReadDirectSample(gRandomTable), c->yawRange);
-            if (!c->verticalStartRange)
-                p->verticalStart = c->verticalStart;
+                yaw = config->yaw +
+                      Mod(ParticleRandom_ReadDirectSample(gRandomTable), config->yawRange);
+            if (!config->verticalStartRange)
+                particle->verticalStart = config->verticalStart;
             else
-                p->verticalStart =
-                    c->verticalStart +
-                    Mod(ParticleRandom_ReadDirectSample(gRandomTable), c->verticalStartRange);
-            if (!c->horizontalStartRange)
-                p->horizontalStart = c->horizontalStart;
+                particle->verticalStart =
+                    config->verticalStart +
+                    Mod(ParticleRandom_ReadDirectSample(gRandomTable), config->verticalStartRange);
+            if (!config->horizontalStartRange)
+                particle->horizontalStart = config->horizontalStart;
             else
-                p->horizontalStart =
-                    c->horizontalStart +
-                    Mod(ParticleRandom_ReadDirectSample(gRandomTable), c->horizontalStartRange);
-            if (c->flags & 1)
-                o->flags |= 512;
+                particle->horizontalStart =
+                    config->horizontalStart + Mod(ParticleRandom_ReadDirectSample(gRandomTable),
+                                                  config->horizontalStartRange);
+            if (config->flags & 1)
+                sprite->flags |= 512;
             else {
-                o->flags &= ~512;
-                o->flags &= ~1024;
+                sprite->flags &= ~512;
+                sprite->flags &= ~1024;
             }
-            if (c->flags & 2)
-                o->flags |= 16;
+            if (config->flags & 2)
+                sprite->flags |= 16;
             else
-                o->flags &= ~16;
-            p->direction.x = gUnk_086149C4[(yaw + 64) & 255];
-            p->direction.y = gUnk_086149C4[pitch & 255];
-            p->direction.z = gUnk_086149C4[yaw & 255];
-            p->velocity.x = scale12(p->direction.x, p->horizontalScale);
-            p->velocity.y = scale12(p->direction.y, p->verticalScale);
-            p->velocity.z = scale12(p->direction.z, p->horizontalScale);
-            if (p->type == 5) {
-                AnimData_Load(&p->resource, 0x61f9);
-                AnimData_SelectPaletteBank(&p->resource, 0x29f);
-                IndicatorSprite_SetFrame(&p->sprite, 32);
+                sprite->flags &= ~16;
+            particle->direction.x = gUnk_086149C4[(yaw + 64) & 255];
+            particle->direction.y = gUnk_086149C4[pitch & 255];
+            particle->direction.z = gUnk_086149C4[yaw & 255];
+            particle->velocity.x = scale12(particle->direction.x, particle->horizontalScale);
+            particle->velocity.y = scale12(particle->direction.y, particle->verticalScale);
+            particle->velocity.z = scale12(particle->direction.z, particle->horizontalScale);
+            if (particle->type == 5) {
+                AnimData_Load(&particle->resource, 0x61f9);
+                AnimData_SelectPaletteBank(&particle->resource, 0x29f);
+                IndicatorSprite_SetFrame(&particle->sprite, 32);
                 Anim_SetSequence(
-                    &p->anim,
+                    &particle->anim,
                     ((struct AnimatedParticleManager *)gAnimatedParticleManager)->resources[1], 6,
                     0, 0);
-            } else if (p->type == 6) {
-                AnimData_Load(&p->resource, 0x61f9);
-                AnimData_SelectPaletteBank(&p->resource, 0x2a7);
-                IndicatorSprite_SetFrame(&p->sprite, 32);
+            } else if (particle->type == 6) {
+                AnimData_Load(&particle->resource, 0x61f9);
+                AnimData_SelectPaletteBank(&particle->resource, 0x2a7);
+                IndicatorSprite_SetFrame(&particle->sprite, 32);
                 Anim_SetSequence(
-                    &p->anim,
+                    &particle->anim,
                     ((struct AnimatedParticleManager *)gAnimatedParticleManager)->resources[1], 6,
                     0, 0);
-            } else if (p->type == 7) {
-                AnimData_Load(&p->resource, 0x61f9);
-                AnimData_SelectPaletteBank(&p->resource, 0x2a6);
-                IndicatorSprite_SetFrame(&p->sprite, 45);
+            } else if (particle->type == 7) {
+                AnimData_Load(&particle->resource, 0x61f9);
+                AnimData_SelectPaletteBank(&particle->resource, 0x2a6);
+                IndicatorSprite_SetFrame(&particle->sprite, 45);
                 Anim_SetSequence(
-                    &p->anim,
+                    &particle->anim,
                     ((struct AnimatedParticleManager *)gAnimatedParticleManager)->resources[1], 8,
                     0, 0);
             } else {
-                AnimData_Load(&p->resource, 0x4384);
-                AnimData_SelectPaletteBank(&p->resource, p->type + 182);
+                AnimData_Load(&particle->resource, 0x4384);
+                AnimData_SelectPaletteBank(&particle->resource, particle->type + 182);
                 Anim_SetSequence(
-                    &p->anim,
+                    &particle->anim,
                     ((struct AnimatedParticleManager *)gAnimatedParticleManager)->resources[0], 0,
                     0, 0);
             }
-            DisplaySequence_StepSprite(o, &p->anim);
-            o->position = *pos;
-            o->priority = AnimatedParticle_PriorityFromFlags(c->flags);
-            Anim_SetDurationScale(&p->anim, c->speed);
-            Sprite_LinkToList(o, 0);
+            DisplaySequence_StepSprite(sprite, &particle->anim);
+            sprite->position = *position;
+            sprite->priority = AnimatedParticle_PriorityFromFlags(config->flags);
+            Anim_SetDurationScale(&particle->anim, config->speed);
+            Sprite_LinkToList(sprite, 0);
             if (emitted++ >= count)
                 return 0;
         }
