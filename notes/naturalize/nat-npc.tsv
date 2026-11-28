@@ -740,3 +740,4 @@ src/minigames/result_game/result_tutorial.c	ResultTutorial_AnimateLevel	natural	
 src/minigames/result_game/result_tutorial.c	ResultTutorial_UpdateSequence	natural	natural	0	
 src/minigames/result_game/result_tutorial.c	ResultTutorial_Finish	natural	natural	0	
 src/minigames/result_game/result_tutorial.c	ResultTutorial_Initialize	natural	natural	0	
+src/script/script_utility.c	ScriptUtility_ClearControlFlag	contrived	natural	2	

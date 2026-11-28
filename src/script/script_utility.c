@@ -1,3 +1,4 @@
+#include "engine/engine_pause_flags.h"
 #include "script/script_utility.h"
 #include "script/script_virtual_machine.h"
 #include "link/wireless/random.h"
@@ -86,7 +87,7 @@ void ScriptUtility_SetControlFlag(s32 stopSong)
     gEngineFlags |= 0x200;
     if (stopSong && !(gEnginePauseFlags & 8)) {
         Sound_SuspendPlayer30Song();
-        gEnginePauseFlags |= 8;
+        Engine_SetPauseFlags(8);
     }
 }
 
@@ -107,10 +108,7 @@ void ScriptUtility_ClearControlFlag(void)
     gEngineFlags &= ~0x200;
     if (gEnginePauseFlags & 8) {
         Sound_RestartPlayer30Song();
-        {
-            u32 mask = ~8;
-            gEnginePauseFlags &= mask;
-        }
+        Engine_ClearPauseFlags(8);
     }
 }
 
