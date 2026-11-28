@@ -852,16 +852,14 @@ void SceneActorReaction_UpdateGate(struct ChaseActor *p)
 {
     struct Skeleton *context = p->base.context;
     u32 v;
-    u16 *f;
     if (SceneActorChase_TrackingFlags(&p->base.tracking, 8)) {
         Or16(&p->group.common.gate.flags, 4);
         v = 0x80;
-        f = &p->base.motionFlags;
-        v |= *f;
-        *f = v;
+        v |= p->base.motionFlags;
+        p->base.motionFlags = v;
         p->group.common.gate.counter = p->group.common.gate.duration;
-        if (SceneActorTurn_Flags(f, 0x100) || !SceneActorReaction_IsRangeReady(p) ||
-            context->collisionDelay) {
+        if (SceneActorTurn_Flags(&p->base.motionFlags, 0x100) ||
+            !SceneActorReaction_IsRangeReady(p) || context->collisionDelay) {
             if (!ContextBlocked(context))
                 Skeleton_SelectDistanceReaction(p);
         } else {
