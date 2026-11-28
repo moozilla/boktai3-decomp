@@ -37,14 +37,13 @@ void TwinSpriteEffect_EmitTrail(struct PursuingActor *p)
 
 void TimedEffect_UpdateVisibility(struct PursuingActor *effect)
 {
-    s32 i = 0;
-    do {
+    s32 i;
+    for (i = 0; i < 2; i++) {
         if (effect->trail[i].lifetime) {
             if (--effect->trail[i].lifetime == 0)
                 effect->trail[i].sprite.flags = (effect->trail[i].sprite.flags | 1) & ~2;
         }
-        i++;
-    } while (i <= 1);
+    }
 }
 
 void SwooshProjectile_RemoveTrailSprites(struct PursuingActor *actor)
