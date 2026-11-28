@@ -515,25 +515,21 @@ void Mimic_InitProfile(struct ChaseActor *actor)
 
 void Mimic_ResetExpiredTarget(struct ChaseActor *actor)
 {
-    u16 *flags;
-    u16 *timer;
     u32 activeMask = 0x80;
-    flags = &actor->base.motionFlags;
-    if (!(activeMask & *flags))
+    if (!(activeMask & actor->base.motionFlags))
         return;
-    timer = &actor->group.common.gate.counter;
-    if (!*timer && !(*flags & 0x38)) {
+    if (!actor->group.common.gate.counter && !(actor->base.motionFlags & 0x38)) {
         struct SceneActorChaseTracking *motion;
         struct SceneActorRegistryControl *control;
         motion = &actor->base.tracking;
         motion->target = NULL;
         actor->base.field2C2 = 0x40;
         actor->group.common.gate.flags = 0;
-        *timer = 0;
+        actor->group.common.gate.counter = 0;
         {
             u32 mask = ~0x380;
-            mask &= *flags;
-            *flags = mask;
+            mask &= actor->base.motionFlags;
+            actor->base.motionFlags = mask;
         }
         {
             s32 mask = ~0x18;
@@ -545,8 +541,8 @@ void Mimic_ResetExpiredTarget(struct ChaseActor *actor)
             SceneActorChase_ClearWordFlags(&actor->base.statusFlags, ROOM_ACTOR_STATUS_INTERACTING);
             {
                 u32 mask = ~0x200;
-                mask &= *flags;
-                *flags = mask;
+                mask &= actor->base.motionFlags;
+                actor->base.motionFlags = mask;
             }
             control->mode = 0;
             control->counter = 0;
@@ -554,8 +550,8 @@ void Mimic_ResetExpiredTarget(struct ChaseActor *actor)
         }
         {
             u32 mask = ~0x400;
-            mask &= *flags;
-            *flags = mask;
+            mask &= actor->base.motionFlags;
+            actor->base.motionFlags = mask;
         }
         actor->group.turn.turnsRemaining = 0xFF;
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
