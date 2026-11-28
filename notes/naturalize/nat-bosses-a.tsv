@@ -342,3 +342,4 @@ src/bosses/hresvelgr/Hresvelgr_ReleaseShot.c	Hresvelgr_ReleaseShot	natural	natur
 src/bosses/hresvelgr/Hresvelgr_TickShot.c	Hresvelgr_TickShot	natural	natural	0	
 src/bosses/hresvelgr/Hresvelgr_GetAnimationIdentifier.c	Hresvelgr_GetAnimationIdentifier	minor	minor	0	magic offset into the singleton stays: gHresvelgr is declared as a byte pointer elsewhere
 src/bosses/hresvelgr/Hresvelgr_InitializeShots.c	Hresvelgr_InitializeShots	contrived	minor	12	local position setter inline stays
+src/bosses/hresvelgr/DirectionBurst_EmitConfigured.c	DirectionBurst_EmitConfigured	contrived	natural	10	

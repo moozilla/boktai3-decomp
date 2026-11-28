@@ -10,8 +10,7 @@ struct ShotE {
     u8 f4[0x1c - 4];
     struct XZ pos;
     u8 f24[0x80 - 0x24];
-    s16 v[3];
-    u8 f86[2];
+    struct ContactPosition velocity;
     u8 flag88;
     u8 angle;
     u16 param;
@@ -36,28 +35,9 @@ void DirectionBurst_EmitConfigured(const struct XZ *origin, u32 angle, u32 speed
         e->speed = speed;
         if (a4 <= 0)
             a7 = 0;
-        {
-            s16 *v = e->v;
-            s32 sp = e->speed;
-            {
-                s32 t0;
-                t0 = VanargandProjectile_Scale(gUnk_086149C4[(angle + 0x40) & 0xff] * sp);
-                {
-                    s32 z = 0;
-                    v[0] = t0;
-                    v[1] = z;
-                }
-            }
-            {
-                s32 t2;
-                s32 z1;
-                t2 = VanargandProjectile_Scale(gUnk_086149C4[angle & 0xff] * sp);
-                z1 = 0;
-                v[2] = t2;
-                e->flag88 = a7;
-                e->f8e = z1;
-            }
-        }
+        MakeOffset(&e->velocity, angle, e->speed);
+        e->flag88 = a7;
+        e->f8e = 0;
         EffectVariant_SetProperties(e, angle);
         e->angle = angle;
         e->param = param;
