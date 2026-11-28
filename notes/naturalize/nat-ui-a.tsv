@@ -835,3 +835,5 @@ src/ui/pause/menu_sequences/MenuSequence_CallCompletionScript.c	MenuSequence_Cal
 src/ui/pause/menu_sequences/Hud_UpdateSecondPostScriptWait.c	Hud_UpdateSecondPostScriptWait	fudged	natural	2	-
 src/ui/pause/menu_sequences/Hud_BeginRetryPanel.c	Hud_BeginRetryPanel	contrived	natural	6	-
 src/ui/pause/menu_sequences/Hud_GetGridSelection.c	Hud_GetGridSelection	fudged	natural	1	-
+src/ui/pause/menu_sequences/SceneInput_ReadRepeatingDirections.c	SceneInput_ReadRepeatingDirections	natural	natural	0	-
+src/ui/pause/menu_sequences/Hud_MoveGridUp.c	Hud_MoveGridUp	fudged	natural	2	-
