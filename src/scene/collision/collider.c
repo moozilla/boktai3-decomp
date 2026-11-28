@@ -664,18 +664,18 @@ s32 PositionQueue_FlushPending(struct ContactColliderManager *q)
 {
     if (q->pendingCount) {
         if (gEnginePauseFlags) {
-            u32 *pending;
+            struct ContactCollider *pending;
             q->pendingCount = 0;
             pending = q->pending;
-            *pending = 0;
+            pending->next = NULL;
             q->pendingTail = pending;
         } else {
-            u32 *pending;
+            struct ContactCollider *pending;
             if (q->sourceCount)
                 Collision_ProcessPairs(q->pending, q->source);
             q->pendingCount = 0;
             pending = q->pending;
-            *pending = 0;
+            pending->next = NULL;
             q->pendingTail = pending;
         }
     }
