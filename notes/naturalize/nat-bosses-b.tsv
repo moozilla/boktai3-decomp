@@ -411,3 +411,4 @@ src/bosses/vanargand/Vanargand_UpdatePresentation.c	Vanargand_UpdatePresentation
 src/bosses/vanargand/Vanargand_CycleDebugAnimation.c	Vanargand_CycleDebugAnimation	natural	natural	0	
 src/bosses/vanargand/Vanargand_DestroyAnimatedPart.c	Vanargand_DestroyAnimatedPart	contrived	natural	1	
 src/bosses/vanargand/Vanargand_DestroyPartSprites.c	Vanargand_DestroyPartSprites	contrived	natural	1	
+src/bosses/vanargand/SceneComposite_Destroy.c	SceneComposite_Destroy	contrived	natural	1	
