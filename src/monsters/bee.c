@@ -1073,10 +1073,7 @@ void Bee_ApproachSavedPlayerPosition(struct ChaseActor *actor)
         SceneActorChase_SetControl(actor, Bee_UpdateRecoveryAnimation, 0x26);
         body->curveSubject.position =
             ((struct SceneActorChasePlayer *)gPlayers[0])->target.position;
-        {
-            u32 value = body->behaviorDelay;
-            body->behaviorCooldown = value;
-        }
+        body->behaviorCooldown = body->behaviorDelay;
         SceneActorReaction_EnableMotionFlags(0x100, &actor->base.motionFlags);
         Sound_PlaySong(0x3C8);
     }
