@@ -550,3 +550,8 @@ src/scene/actor/registry/scene_actor_terrain_reactions.c	SceneActorRegistry_Appl
 src/scene/actor/registry/scene_actor_terrain_reactions.c	SceneActorRegistry_GetManager	natural	natural	0	-
 src/scene/actor/registry/scene_actor_terrain_reactions.c	SceneActorScript_DispatchKindPayload	natural	natural	0	-
 src/scene/actor/registry/scene_actor_profiles.c	SceneActorProfiles_GetEntryAddress	contrived	natural	1	-
+src/scene/actor/registry/scene_actor_profiles.c	SceneActorProfiles_FreeAll	natural	natural	0	-
+src/scene/actor/registry/scene_actor_profiles.c	SceneActorProfiles_FindDefaultIndex	minor	minor	0	do-while with a copied head stays: a for loop moves the null return
+src/scene/actor/registry/scene_actor_profiles.c	SceneActorProfiles_Find	minor	minor	0	guarded do-while stays: a for loop differs by three instructions
+src/scene/actor/registry/scene_actor_profiles.c	SceneActorProfiles_Add	natural	natural	0	-
+src/scene/actor/registry/scene_actor_profiles.c	SceneActorProfiles_FindOrAdd	natural	natural	0	-
