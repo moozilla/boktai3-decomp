@@ -241,17 +241,13 @@ u32 ParticleEffectPool_Update(struct SceneParticlePool *pool)
 
 u32 ParticleEffectPool_DestroyTask(struct SceneParticlePool *pool)
 {
-    s32 i = 0;
-    u32 *occupied = &pool->occupied;
-    struct SceneParticle *particle = pool->particles;
-    for (; i < 26; particle++, i++) {
-        if (SceneParticlePool_IsOccupied(occupied, i))
-            Effect_Remove(particle);
+    s32 i;
+
+    for (i = 0; i < 26; i++) {
+        if (SceneParticlePool_IsOccupied(&pool->occupied, i))
+            Effect_Remove(&pool->particles[i]);
     }
-    {
-        u32 z = 0;
-        gSceneParticlePool = z;
-    }
+    gSceneParticlePool = NULL;
     return 0;
 }
 

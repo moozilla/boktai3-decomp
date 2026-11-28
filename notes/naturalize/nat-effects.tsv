@@ -572,3 +572,9 @@ src/effects/particles/linear_motes.c	ScriptedColliderPool_RunIdleHook	natural	na
 src/effects/particles/linear_motes.c	SceneMovingParticle_AllocateEntry	natural	natural	0	-
 src/effects/particles/linear_motes.c	LinearMote_UpdateAlternatingFrame	natural	natural	0	-
 src/effects/particles/linear_motes.c	LinearMote_UpdateMotion	minor	natural	1	-
+src/effects/particles/linear_motes.c	LinearMote_Remove	minor	minor	0	scoped pool and index locals: load order before the mask
+src/effects/particles/linear_motes.c	LinearMote_CreateDefaultMode	natural	natural	0	-
+src/effects/particles/linear_motes.c	LinearMote_CreateWithMode	natural	natural	0	-
+src/effects/particles/linear_motes.c	LinearMote_Create	natural	natural	0	-
+src/effects/particles/linear_motes.c	ParticleEffectPool_Update	contrived	contrived	0	state cursor, start and callback table locals: induction variable and hoist order; each fails when removed
+src/effects/particles/linear_motes.c	ParticleEffectPool_DestroyTask	contrived	natural	1	-
