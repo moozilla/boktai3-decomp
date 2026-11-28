@@ -129,15 +129,15 @@ s32 MenuCursor_ProcessInput(struct MenuCursor *cursor)
 
 void MenuCursor_TickShake(struct MenuCursor *cursor)
 {
-    s16 *position = &cursor->sprite.position.x;
+    struct ContactPosition *position = &cursor->sprite.position;
     s32 value = gUnk_086149C4[((cursor->timer << 7) + 0x40) & 0xFF] * 4;
     s32 offset;
     if (value >= 0)
         offset = value >> 13;
     else
         offset = -((-value) >> 13);
-    position[0] = cursor->position.x + offset;
-    position[1] = cursor->position.y;
+    position->x = cursor->position.x + offset;
+    position->y = cursor->position.y;
     if (++cursor->timer > 2)
         MenuCursor_SetUpdate(cursor, MenuCursor_UpdateInput);
 }
