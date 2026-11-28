@@ -1,10 +1,10 @@
 #include "global.h"
-void Character_GetHeightAdjustedPosition(void *, s16 *);
-void SpatialIndex_SetPosition(void *, int, int, int);
-void ScenePool_UpdateProximityCollider(u8 *p)
+#include "link/wireless/scene_pool.h"
+#include "scene/collision/spatial_index.h"
+void Character_GetHeightAdjustedPosition(void *, struct ContactPosition *);
+void ScenePool_UpdateProximityCollider(struct ScenePoolActor *actor)
 {
-    s16 vector[3];
-    s16 *q = vector;
-    Character_GetHeightAdjustedPosition(p, vector);
-    SpatialIndex_SetPosition(p + 0x860, vector[0], q[1], q[2]);
+    struct ContactPosition pos;
+    Character_GetHeightAdjustedPosition(actor, &pos);
+    SpatialIndex_SetPosition(&actor->proximityCollider, pos.x, pos.y, pos.z);
 }
