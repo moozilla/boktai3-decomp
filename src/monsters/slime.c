@@ -1557,16 +1557,13 @@ s32 SceneActorMotion_RefreshGroundHeight(struct Slime *slime)
     struct SceneActorMotionView *actor = (void *)slime;
 
     if ((s32)slime->base.groundHeight - slime->previousGround > 0x1FF) {
-        s32 cell = SceneActorTerrain_GetCellIndex(&slime->base.body.position);
-        if (TerrainModifiers_FindCellOverride(cell, 1)) {
+        if (TerrainModifiers_FindCellOverride(
+                (SceneActorTerrain_GetCellIndex(&slime->base.body.position)), 1)) {
             SceneActorMotion_ArmPrimaryCollider(actor);
             actor->groundHeight = slime->previousGround;
         }
     }
-    {
-        u16 value = actor->groundHeight;
-        slime->previousGround = value;
-    }
+    slime->previousGround = actor->groundHeight;
     return 1;
 }
 
