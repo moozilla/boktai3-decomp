@@ -792,3 +792,4 @@ src/minigames/coffin_bike/CoffinBike_UpdateRestingMotion.c	CoffinBike_UpdateRest
 src/minigames/coffin_bike/CoffinBike_DispatchCommands.c	CoffinBike_DispatchCommands	contrived	contrived	7	guarded do/while, flag test and command reader inlines, field pointer blocks: each removal breaks the match
 src/minigames/coffin_bike/CoffinBike_InitFromScript.c	CoffinBike_InitFromScript	contrived	contrived	9	state-change inlines with a parked zero, motion pointer temps and sign locals
 src/minigames/dark_generator.c	DarkGenerator_ShowRewardBalanceDigits	contrived	natural	1	
+src/minigames/dark_generator.c	DarkGenerator_TickMultiplierTimer	contrived	natural	1	

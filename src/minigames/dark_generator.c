@@ -188,35 +188,30 @@ void DarkGenerator_ApplyMultiplierMode(struct ControlPanel *panel)
 
 void DarkGenerator_TickMultiplierTimer(struct ControlPanel *panel)
 {
-    u16 *a374 = &panel->multiplierTimer;
-    u32 copy = *a374;
-    s32 countdown = copy;
     s32 i;
 
-    if (*a374 == 0)
+    if (panel->multiplierTimer == 0)
         return;
 
     if (panel->multiplier == 1) {
-        s32 newVal = countdown - 1;
-        *a374 = newVal;
-        if ((s16)newVal == 0) {
-            for (i = 0; i <= 5; i++)
+        if (--panel->multiplierTimer == 0) {
+            for (i = 0; i < 6; i++)
                 panel->markers[i].flags |= 1;
         } else {
-            for (i = 0; i <= 5; i++)
+            for (i = 0; i < 6; i++)
                 panel->markers[i].position.y += 2;
         }
         return;
     }
 
-    if (*a374 > 3) {
-        for (i = 0; i <= 5; i++)
+    if (panel->multiplierTimer > 3) {
+        for (i = 0; i < 6; i++)
             panel->markers[i].position.y -= 2;
     } else {
-        for (i = 0; i <= 5; i++)
+        for (i = 0; i < 6; i++)
             panel->markers[i].position.y += 2;
     }
-    panel->multiplierTimer -= 1;
+    panel->multiplierTimer--;
 }
 
 void DarkGenerator_HideMultiplierSprites(struct ControlPanel *panel)
