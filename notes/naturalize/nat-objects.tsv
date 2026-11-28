@@ -915,3 +915,4 @@ src/objects/solar_bomb/sub_08233CAC.c	sub_08233CAC	contrived	minor	12	position p
 src/objects/solar_bomb/MovingEffect_AdvanceLifetime.c	MovingEffect_AdvanceLifetime	contrived	natural	1	-
 src/objects/solar_bomb/SolarBomb_OnTaskUpdate.c	SolarBomb_OnTaskUpdate	contrived	natural	2	-
 src/objects/solar_bomb/SolarBomb_OnTaskDestroy.c	SolarBomb_OnTaskDestroy	contrived	natural	1	-
+src/objects/solar_bomb/SolarBomb_InitSprite.c	SolarBomb_InitSprite	contrived	natural	5	graphics and sprite pointer locals
