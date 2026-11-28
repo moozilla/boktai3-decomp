@@ -615,3 +615,4 @@ src/scene/areas/AreaEffect_UpdateResourceFromPlayerFlags.c	AreaEffect_UpdateReso
 src/scene/areas/AreaEffect_ShowEnabledSprites.c	AreaEffect_ShowEnabledSprites	minor	minor	0	parked mask: a plain test loads the flags before the constant
 src/scene/areas/AreaEffect_HideSprites.c	AreaEffect_HideSprites	minor	minor	3	plain mask test loads the flags before the constant
 src/scene/areas/AreaEffect_UpdateGraphicsId.c	AreaEffect_UpdateGraphicsId	contrived	natural	1	
+src/scene/areas/AreaEffect_UpdateActionParticles.c	AreaEffect_UpdateActionParticles	contrived	minor	8	parked mask: a plain test loads the flags before the constant; active flag stays
