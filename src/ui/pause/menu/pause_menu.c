@@ -324,11 +324,9 @@ void PauseMenu_HidePromptIcons(struct SceneHudState *hud)
 void PauseMenu_CloseTextWindows(struct SceneHudState *hud)
 {
     s32 *window = &hud->primaryTextWindow;
-    s32 i = 7;
-    do {
+    s32 i;
+    for (i = 0; i < 8; i++)
         TextWindow_Clear(*window++);
-        i--;
-    } while (i >= 0);
 }
 
 void PauseMenu_ShowPromptSprite(struct SceneHudState *hud, s16 x, s16 y)
