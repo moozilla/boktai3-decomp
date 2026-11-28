@@ -179,15 +179,13 @@ void ActorBehavior_TickParticipantProgress(struct ChaseActor *a)
 {
     struct Lun *s = a->base.context;
     s32 delta;
-    u8 *elapsed;
     if (SceneActorReaction_TakePrepared(a)) {
         s->participantStart = gPlayers[0]->facingChangeEffects;
         s->participantProgress = 0;
     }
     SceneActorAnimation_SelectProfileEntry(&a->base, 14);
     if (Mod(a->base.frameCounter, s->parameter3D8) == 0) {
-        u16 *mode = &a->base.paletteOffset;
-        u32 value = *mode;
+        u32 value = a->base.paletteOffset;
         if (!value) {
             u32 first = a->base.attacks.first[0];
             u32 second = a->base.attacks.second[0];
@@ -196,11 +194,10 @@ void ActorBehavior_TickParticipantProgress(struct ChaseActor *a)
         } else {
             {
                 u32 increment = a->base.attacks.first[0];
-                u16 *counter = &s->participantProgress;
-                *counter = *counter + increment;
+                s->participantProgress = s->participantProgress + increment;
             }
             if (s->participantProgress > 100) {
-                if (*mode == 1)
+                if (a->base.paletteOffset == 1)
                     Player_QueueStatusEffect((*(u8 **)gPlayers), 1);
                 else
                     Player_QueueStatusEffect((*(u8 **)gPlayers), 2);
@@ -210,22 +207,19 @@ void ActorBehavior_TickParticipantProgress(struct ChaseActor *a)
     }
     {
         s32 start = s->participantStart;
-        s32 now = gPlayers[0]->facingChangeEffects;
-        if (now < start) {
+        if (gPlayers[0]->facingChangeEffects < start) {
             s32 wrapped = WrapCounter(start);
-            delta = now - wrapped;
+            delta = gPlayers[0]->facingChangeEffects - wrapped;
         } else
-            delta = now - start;
+            delta = gPlayers[0]->facingChangeEffects - start;
     }
-    elapsed = &s->participantElapsed;
-    if (*elapsed != delta) {
-        if (Mod(*elapsed, 4) == 0) {
+    if (s->participantElapsed != delta) {
+        if (Mod(s->participantElapsed, 4) == 0) {
             u32 mask = 0x20;
-            u16 *flags = &a->base.reactionFlags;
-            mask |= *flags;
-            *flags = mask;
+            mask |= a->base.reactionFlags;
+            a->base.reactionFlags = mask;
         }
-        *elapsed = delta;
+        s->participantElapsed = delta;
     }
     if (s->participantElapsed > s->parameter3D9)
         a->base.stepDone = 1;
@@ -687,7 +681,8 @@ void Centipede_UpdateSegmentPositions(void *, s32, s32);
 
 void Centipede_UpdateOscillation(void *, s32, s32);
 
-static inline u8 Approach(struct ChaseActor *actor, const struct SceneActorMotionSubject *saved, s32 speed)
+static inline u8 Approach(struct ChaseActor *actor, const struct SceneActorMotionSubject *saved,
+                          s32 speed)
 {
     struct SceneActorBody *body = &actor->base.body;
     s16 dx = saved->position.x - body->position.x;
@@ -696,7 +691,8 @@ static inline u8 Approach(struct ChaseActor *actor, const struct SceneActorMotio
         return 1;
     if (dx || dz) {
         body->direction = Math_Atan2(dx, dz);
-        body->motion.x += Math_ShiftTowardZero(gUnk_086149C4[(body->direction + 64) & 255] * speed, 12);
+        body->motion.x +=
+            Math_ShiftTowardZero(gUnk_086149C4[(body->direction + 64) & 255] * speed, 12);
         body->motion.z += Math_ShiftTowardZero(gUnk_086149C4[body->direction] * speed, 12);
     }
     return 0;
@@ -1018,11 +1014,9 @@ void Lun_UpdateHoverHeight(struct ChaseActor *actor)
         actor->base.heightOffset += Math_ShiftTowardZero(gUnk_086149C4[state->hoverPhase], 9);
         if (state->hoverPhase <= 0x3f)
             state->hoverPhase++;
-        actor->base.body.position.y =
-            actor->base.groundHeight + actor->base.heightOffset;
+        actor->base.body.position.y = actor->base.groundHeight + actor->base.heightOffset;
     }
-    delta =
-        actor->base.groundHeight + cap - actor->base.body.position.y;
+    delta = actor->base.groundHeight + cap - actor->base.body.position.y;
     magnitude = delta >= 0 ? delta : -delta;
     if (magnitude > 0x10) {
         if (delta < 0)
@@ -1062,8 +1056,8 @@ void Lun_SelectRandomRouteEntry(struct SceneActorRouteCursor *p)
         n = Mod(n + 1, p->definition->pointCount);
     q->pointIndex = n;
     q->unknown3 = 0;
-    q->point = (void *)(Path_GetPointData((void *)q->definition) +
-                       q->pointIndex * sizeof(*q->point));
+    q->point =
+        (void *)(Path_GetPointData((void *)q->definition) + q->pointIndex * sizeof(*q->point));
 }
 
 void Lun_OnBodyContact(void *, void *, void *);
