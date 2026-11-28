@@ -1133,3 +1133,30 @@ src/effects/screen/blend_transition.c	BlendTransition_Destroy	natural	natural	0
 src/effects/screen/blend_transition.c	BlendTransition_Create	natural	natural	0	
 src/effects/screen/blend_transition.c	CircleWindow_InitManager	natural	natural	0	
 src/effects/screen/scene_presentation_commands.c	SceneCommands_Fade	minor	minor	1	stays: mode preset with an enabled local (the conditional expression differs)
+src/effects/screen/scene_presentation_commands.c	SceneCommands_ClearEffect	natural	natural	0	
+src/effects/screen/scene_presentation_commands.c	SceneCommands_CreateEffect	natural	natural	0	
+src/effects/screen/scene_presentation_commands.c	SceneCommands_CreateOrbitingParticles	natural	natural	0	
+src/effects/screen/scene_presentation_commands.c	SceneCommands_SetShake	natural	natural	0	
+src/effects/screen/scene_presentation_commands.c	SceneCommands_StopShake	natural	natural	0	
+src/effects/screen/scene_presentation_commands.c	SceneCommands_ConfigureBlendWindow	natural	natural	0	
+src/effects/screen/scene_presentation_commands.c	SceneCommands_TaskUpdate	natural	natural	0	
+src/effects/screen/scene_presentation_commands.c	SceneCommands_TaskDestroy	natural	natural	0	
+src/effects/screen/scene_presentation_commands.c	SceneCommands_TaskInit	natural	natural	0	
+src/effects/screen/scene_presentation_commands.c	SceneCommands_StartTask	natural	natural	0	
+src/effects/screen/scene_presentation_commands.c	SceneCommands_FadePalette	minor	minor	3	stays: mode preset with an enabled local, mask preset
+src/effects/screen/scene_presentation_commands.c	SceneCommands_BlendPalette	minor	minor	3	stays: mode preset with an enabled local, mask preset
+src/effects/screen/scene_presentation_commands.c	SceneCommands_Dispatch	minor	minor	1	stays: guarded do-while over the pending messages (for loop reloads differently)
+src/effects/screen/magic_cannon_departure.c	SceneTransition_BeginOffsetMove	contrived	contrived	1	stays: stack vectors written through a pointer with parked constants (plain member stores differ; a shared vector setter would be a new helper)
+src/effects/screen/magic_cannon_departure.c	SceneTransition_BeginVectorTween	contrived	contrived	1	stays: stack vectors written through a pointer with parked constants (plain member stores differ; a shared vector setter would be a new helper)
+src/effects/screen/magic_cannon_departure.c	SceneTransition_BeginFirstScroll	contrived	contrived	1	stays: stack vectors written through a pointer with parked constants (plain member stores differ; a shared vector setter would be a new helper)
+src/effects/screen/magic_cannon_departure.c	SceneTransition_SpawnParticleBurst	contrived	contrived	1	stays: open-coded random cursor with table and seed locals (RANDOM_NEXT differs)
+src/effects/screen/magic_cannon_departure.c	SceneTransition_SpawnFlyingParticle	contrived	contrived	1	stays: open-coded random cursor with table and seed locals (RANDOM_NEXT differs)
+src/effects/screen/magic_cannon_departure.c	SceneTransition_UpdateShakingBackground	contrived	contrived	1	stays: open-coded random cursor (RANDOM_NEXT differs)
+src/effects/screen/magic_cannon_departure.c	MagicCannonDeparture_StartFadeIn	contrived	contrived	1	stays: scroll stored through a pointer with parked constants
+src/effects/screen/magic_cannon_departure.c	MagicCannonDeparture_UpdateSecondScrollTransition	minor	minor	1	stays: finished flag variable before the test
+src/effects/screen/magic_cannon_departure.c	MagicCannonDeparture_UpdateFirstScrollTransition	minor	minor	1	stays: finished flag variable before the test
+src/effects/screen/magic_cannon_departure.c	MagicCannonDeparture_UpdateBackgroundScroll	natural	natural	0	
+src/effects/screen/magic_cannon_departure.c	MagicCannonDeparture_StartSoundPhase	natural	natural	0	
+src/effects/screen/magic_cannon_departure.c	MagicCannonDeparture_StartFadeOut	natural	natural	0	
+src/effects/screen/magic_cannon_departure.c	MagicCannonDeparture_UpdateDisplayHold	natural	natural	0	
+src/effects/screen/magic_cannon_departure.c	MagicCannonDeparture_UpdateFadeOut	natural	natural	0	
