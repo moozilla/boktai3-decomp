@@ -7505,3 +7505,83 @@ src/player/control/Player_UpdateLinkModeMovement.c	Player_UpdateLinkModeMovement
 src/player/control/SceneActorControl_OnJitterPosition.c	SceneActorControl_OnJitterPosition	natural			5a5d426481a2	98f22bff27
 src/player/control/sub_08156C8C.c	sub_08156C8C	natural	naming		ab4d933666b0	98f22bff27
 src/player/control/sub_08158E68.c	sub_08158E68	minor	cast-noise,naming	`u8 *source = player->followTarget; return *(u16 *)(source + 6);` raw offset through a byte pointer, and placeholder name.	6d192ac4e64a	98f22bff27
+src/player/core/PlayerContact_ApplyResponse.c	PlayerContact_ApplyResponse	contrived	odd-helper,union-or-alias,control-flow,flag-accessor,magic-numbers	Uses a bitfield `union ResponsePosition`, `playerFlag(p, 0x40000000)` and `specialState(p, 6)` helpers, an unused `resetDuration` cap, and `goto done`.	483f9a855106	98f22bff27
+src/player/core/PlayerContact_ApplyStatReward.c	PlayerContact_ApplyStatReward	contrived	flag-accessor,magic-numbers	Several flag accessors (`ContactCollider_TestFlags(a, 0x200)`, `ContactCollider_TestFlags(a, 0x400)`, `Player_ReadStatusBits(&p->statBonusFlags, 0x4000000)`) plus a `p &&` check after p was dereferenced; harsher verdict chosen.	928004617955	98f22bff27
+src/player/core/PlayerContact_ApplySyntheticContact.c	PlayerContact_ApplySyntheticContact	minor	pointer-temp,value-reuse	`target = &p->collider;` held in a `void *` local and `timer = p->positionResetValue;` copied to a local used once.	8d8ef4b5d592	98f22bff27
+src/player/core/PlayerContact_ApplyTerrainDamage.c	PlayerContact_ApplyTerrainDamage	contrived	cast-noise,odd-helper,magic-numbers	`playerFlag(p, 0x448, 2)` reads a raw offset through `(u32 *)((u8 *)p + offset)`, `p && specialState(p)` and `*(u32 *)properties >> 16 & 0x40`.	705decb2d1ab	98f22bff27
+src/player/core/PlayerContact_ComputeCost.c	PlayerContact_ComputeCost	minor	control-flow,flag-accessor,magic-numbers	Six copy-pasted switch cases `target->cost = damage + (5 - player->cueDefenses[N]) * ...` and duplicated tail in both branches.	eb4786164743	98f22bff27
+src/player/core/PlayerContact_UpdateThresholdEvent.c	PlayerContact_UpdateThresholdEvent	minor	cast-noise	`nextRandom` reads the table through `*(const u16 *)(offset + RANDOM_TABLE_ADDR)` raw address arithmetic.	19518f8e3a2c	98f22bff27
+src/player/core/Player_ApplyLatchedActionMode.c	Player_ApplyLatchedActionMode	minor	cast-noise,magic-numbers	`Player_IsEnchantmentAvailable(p, *(s8 *)&p->thresholdMode)` casts a field address, and the `mode == 0` check is ordered last.	8c0dd2a010b9	98f22bff27
+src/player/core/Player_Create.c	Player_Create	natural			7377a95efe44	98f22bff27
+src/player/core/Player_Destroy.c	Player_Destroy	natural			2f4a52562629	98f22bff27
+src/player/core/Player_EnterKindFour.c	Player_EnterKindFour	natural			a0da4bc6d84c	98f22bff27
+src/player/core/Player_GetBasePosition.c	Player_GetBasePosition	natural			6fe1308c00e6	98f22bff27
+src/player/core/Player_GetEffectivePosition.c	Player_GetEffectivePosition	minor	cast-noise	`return (struct SceneVec *)&p->secondaryAnimation.position;` casts to reach the vector.	152a8c3638d6	98f22bff27
+src/player/core/Player_InitActionMode.c	Player_InitActionMode	minor	control-flow	Second loop variable `s32 j` with a duplicated loop in the else branch instead of reusing `i`.	63313c039a1c	98f22bff27
+src/player/core/Player_InitBodyFromScript.c	Player_InitBodyFromScript	contrived	cast-noise,pointer-temp,union-or-alias	`point = (u16 *)&position;`, `((u16 *)&position)[1] = height;`, `*(u32 *)&p->positionalEffectGroup` and `body = initialBody;` duplicate pointer.	7597136ffa97	98f22bff27
+src/player/core/Player_InitializeFromScript.c	Player_InitializeFromScript	minor	cast-noise,pointer-temp	`sprite = (struct ContactSwarmSprite *)p->auxiliarySprite;` and `data`/`state` locals used only to pass along.	82a3dc0eadfa	98f22bff27
+src/player/core/Player_IsNormalActionAllowed.c	Player_IsNormalActionAllowed	natural	magic-numbers		b93f2908a724	98f22bff27
+src/player/core/Player_IsStatusBit13ActionActive.c	Player_IsStatusBit13ActionActive	natural	magic-numbers		78580e75c478	98f22bff27
+src/player/core/Player_IsStatusBit3ActionActive.c	Player_IsStatusBit3ActionActive	natural	magic-numbers		6d9a90b11e2e	98f22bff27
+src/player/core/Player_IsStatusBit4ActionActive.c	Player_IsStatusBit4ActionActive	natural	magic-numbers		116e3ce2fa0a	98f22bff27
+src/player/core/Player_RecordInputTicks.c	Player_RecordInputTicks	minor	naming	Indexes `counters640` with the oddly named `p->statModifierContext.statBOverrideEnabled` twice.	6d4f84fb3b24	98f22bff27
+src/player/core/Player_RefreshActionEquipment.c	Player_RefreshActionEquipment	contrived	cast-noise	`&((struct GameState *)((s16)gGameState->unk50 * 2 + (u32)gGameState))->inventory[0]` is pointer-arithmetic cast noise, duplicated in both branches.	d1b560f3a648	98f22bff27
+src/player/core/Player_SaveStateSnapshot.c	Player_SaveStateSnapshot	contrived	cast-noise,magic-numbers	`*(u16 *)(gGameState + 0x30) = p->position.x;` writes game state through raw byte offsets with a redeclared `u8 *gGameState`.	2d4cd0a2c3c1	98f22bff27
+src/player/core/Player_Update.c	Player_Update	minor	decl-order	A bare block `{ s32 value = p->positionResetValue; if (value > 0) ... }` and void* prototypes.	a8a77bb107cd	98f22bff27
+src/player/core/Player_UpdateResetBlink.c	Player_UpdateResetBlink	minor	pointer-temp	`q = p;` alias used only for the later `Player_AddControlFlags(q, 5)` and `q->positionResetValue`.	4fb2401971de	98f22bff27
+src/player/core/player_core.c	ActorDirection_ComputeRelativeCardinal	minor	control-flow	`return ImpactDirection(angle)` repeated in three places with a trailing duplicate after else branches.	4d488d3860fe	98f22bff27
+src/player/core/player_core.c	ActorFlags_SelectResponse	minor	control-flow	Four consecutive `else if (flags & ...) response = 10;` branches with identical bodies.	331fde743357	98f22bff27
+src/player/core/player_core.c	ActorResponse_Apply	contrived	odd-helper,flag-accessor,control-flow	Checks `Player_ReadStatusBits(&actor->actionFlags, 0x1000)` then again via `ResponseActor_GetHalfFlag(actor)` with redundant null checks.	d7a9ae611c9f	98f22bff27
+src/player/core/player_core.c	ActorSequence_Begin	natural			e2ad3ac92116	98f22bff27
+src/player/core/player_core.c	DirectionalEffect_GetAnimationParams	minor	control-flow	Switch cases `case 1: *variant = 1;` and `default: *variant = 1;` duplicated and `mode - 3 <= 1`.	1aaae2f55793	98f22bff27
+src/player/core/player_core.c	HiddenEffect_StartAtPosition	natural			9634525a2acb	98f22bff27
+src/player/core/player_core.c	PlayerAnimation_SelectSecondaryKeyframes	natural			6af668b0cbe6	98f22bff27
+src/player/core/player_core.c	Player_AddControlFlags	natural			e3d3f0adbccb	98f22bff27
+src/player/core/player_core.c	Player_AddEventFlags	natural			da5a0034b0e0	98f22bff27
+src/player/core/player_core.c	Player_ApplyContactResponse	minor	flag-accessor,control-flow	`flagBits(&source->reactionFlags, 0x40000)` helper and dead store `target->responseParameter = 0;` immediately overwritten.	3543febb3aaa	98f22bff27
+src/player/core/player_core.c	Player_CallCompletionScript	natural			d852675dd1b7	98f22bff27
+src/player/core/player_core.c	Player_CallEventScript	contrived	parked-constant,cast-noise	`countMask = 0xFFFF0000; call.arguments.header = (call.arguments.header & countMask) | 1;` and `arguments->values = &call;` shape the packing.	3e08f1aa00c6	98f22bff27
+src/player/core/player_core.c	Player_ClampStatsAndSyncStatus	natural			f2840250b26d	98f22bff27
+src/player/core/player_core.c	Player_ConsumeStateEntry	natural			81e43b2d5a7f	98f22bff27
+src/player/core/player_core.c	Player_GetControlFlags	natural			1b4a8d07ea3b	98f22bff27
+src/player/core/player_core.c	Player_GetEventFlags	natural			d5bd151a17fe	98f22bff27
+src/player/core/player_core.c	Player_GetMaxEnergy	minor	cast-noise	`(struct EquipmentFlagState *)player->actionFlagState` cast to read `equipment->bonus[1]`.	ee69ea94db3c	98f22bff27
+src/player/core/player_core.c	Player_GetMaxLife	minor	cast-noise	`struct EquipmentFlagState *equipment = (struct EquipmentFlagState *)player->actionFlagState;` casts to reach a bonus field.	2979c7ced665	98f22bff27
+src/player/core/player_core.c	Player_GetSelectedSlotActionScale	natural			177141814109	98f22bff27
+src/player/core/player_core.c	Player_InitDirectionalEffectPair	minor	control-flow	`for (i = 1; i >= 0; sprite++, i--)` counts down for a two-element array.	454e2c839d7e	98f22bff27
+src/player/core/player_core.c	Player_InitOrbitingEffect	natural			bc7d27452f65	98f22bff27
+src/player/core/player_core.c	Player_InitTimedEffect	natural			69a9acb8ba48	98f22bff27
+src/player/core/player_core.c	Player_InitVitalsAndCollisionFromScript	natural			839a61c1866d	98f22bff27
+src/player/core/player_core.c	Player_InitializeStatsFromScript	natural			b3db692ccfea	98f22bff27
+src/player/core/player_core.c	Player_IsActionBlocked	minor	control-flow	`(phase = SunClock_GetPhase(), phase == 4 || phase == 5 || phase == 0)` comma-assignment inside the condition.	319829201ff3	98f22bff27
+src/player/core/player_core.c	Player_OnOrbitingEffectIdle	natural			a7c3a87a2439	98f22bff27
+src/player/core/player_core.c	Player_RecalculateDerivedStats	contrived	pointer-temp,cast-noise	`statCursor = (void *)((const u8 *)statCursor + sizeof(statCursor->statBonuses[0]));` with a parallel `dest++` cursor instead of indexing.	c31d50f7b471	98f22bff27
+src/player/core/player_core.c	Player_RefreshBodyCollision	contrived	value-reuse,control-flow	`defense = PLAYER_BODY_DEFENSE;` assigned identically in all three branches, `level` computed and unused, and `if (defense > 99)` dead.	4bc703b2a87f	98f22bff27
+src/player/core/player_core.c	Player_RefreshStatsAndVitals	natural			405dd84c59ba	98f22bff27
+src/player/core/player_core.c	Player_RefreshVitalsAndCollision	natural			b568fa25fbb1	98f22bff27
+src/player/core/player_core.c	Player_ResetStatus	minor	flag-accessor,magic-numbers	`Player_SetStatusBits(&player->statusFlags, 0x10)` and `player && Player_ReadStatusBits(&player->statBonusFlags, 0x2000)` use accessors with a redundant null check.	35b9656a21fb	98f22bff27
+src/player/core/player_core.c	Player_RunPendingCallback	natural			b2b87eab5e7d	98f22bff27
+src/player/core/player_core.c	Player_SetActionPhase	natural			02889291ab54	98f22bff27
+src/player/core/player_core.c	Player_SetAnimation	natural			afd8d65318a4	98f22bff27
+src/player/core/player_core.c	Player_SetDirectionalEffectFrame	natural			5c8af8c848db	98f22bff27
+src/player/core/player_core.c	Player_SetDirectionalVelocity	natural			12b4d32e4be5	98f22bff27
+src/player/core/player_core.c	Player_SetPendingCallback	natural			7c57f751cb42	98f22bff27
+src/player/core/player_core.c	Player_StopActionSounds	natural			a8c192352545	98f22bff27
+src/player/core/player_core.c	Player_UpdateDirectionalEffectPair	minor	magic-numbers,cast-noise	Four near-identical cases with `(s16)gGameState->values08[4]` repeated and `SetEffectOffset` helper writing to locals.	d0b04aed20bb	98f22bff27
+src/player/core/player_core.c	Player_UpdateFacingSide	natural			c20290e5e2be	98f22bff27
+src/player/core/player_core.c	Player_UpdateOrbitingEffect	minor	cast-noise,union-or-alias	`*(u16 *)&player->position.y` and `sprite.position.unsignedCoordinates.y` use a second view for width.	406cbf5410fb	98f22bff27
+src/player/core/player_core.c	Player_UpdateTimedEffect	natural			f2a09901ac4e	98f22bff27
+src/player/core/player_core.c	SceneActor_SpawnModeParticles	natural			0ccc11f5d630	98f22bff27
+src/player/core/player_core.c	ScreenMote_ResetManager	natural			6c8a42c03181	98f22bff27
+src/player/core/sub_0813FE30.c	sub_0813FE30	minor	control-flow,naming	`(&p->animation)->flags |= 4;` pointless address-of and duplicated heading/side branches.	ece5e4be8f25	98f22bff27
+src/player/core/sub_08140244.c	sub_08140244	natural			bd4ec779c700	98f22bff27
+src/player/core/sub_08140250.c	sub_08140250	minor	control-flow	`case 0: case 2:` and `default:` have identical bodies in the switch on `p->actionMode`.	1e1695037db7	98f22bff27
+src/player/core/sub_0815F588.c	sub_0815F588	natural			1498211f52f6	98f22bff27
+src/player/core/sub_0815F5A0.c	sub_0815F5A0	natural			3882e58810eb	98f22bff27
+src/player/cutscene/ScriptActor_ResetCountersFromScript.c	ScriptActor_ResetCountersFromScript	natural			4a2bad334c1b	98f22bff27
+src/player/cutscene/player_cue_actions.c	PlayerCue_AcknowledgePendingTrigger	natural			8564a6126cd7	98f22bff27
+src/player/cutscene/player_cue_actions.c	PlayerCue_BeginAcknowledgement	natural			ee0076126b10	98f22bff27
+src/player/cutscene/player_cue_actions.c	PlayerCue_CompleteAction	natural			6fc5620f343e	98f22bff27
+src/player/cutscene/player_cue_actions.c	PlayerCue_EnterStandUpdate	natural			7c871bcb34e7	98f22bff27
+src/player/cutscene/player_cue_actions.c	ScriptActor_CallCompletionScript	minor	pointer-temp	`u32 *slot = &player->cueParameter; u32 script = *slot;` pointer local to a single field.	2a22e172e41e	98f22bff27
+src/player/cutscene/player_cue_actions.c	ScriptActor_EnableCompletionScript	natural			9c27c6c8cfb9	98f22bff27
