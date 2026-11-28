@@ -1,4 +1,5 @@
 #include "global.h"
+#include "ui/pause/scene_hud_display.h"
 void SceneHud_RefreshEquipmentIcons(void *, int);
 void sub_081740CC(void);
 void Hud_SetInteractionCallback(void *, void (*)(void), int);
@@ -8,7 +9,7 @@ void PauseMenu_ResetItemCursor(void *);
 void Inventory_InitializeSelectionGrid(void *, int, int);
 void MenuDisplay_UpdateActionPrompt(void *, int);
 void SceneHud_ShowEquipmentDetails(void *);
-void PauseInventory_BeginItemDiscardSelection(u8 *p, int flag)
+void PauseInventory_BeginItemDiscardSelection(struct SceneHudState *p, int flag)
 {
     SceneHud_RefreshEquipmentIcons(p, 1);
     Hud_SetInteractionCallback(p, sub_081740CC, 1);
@@ -16,7 +17,7 @@ void PauseInventory_BeginItemDiscardSelection(u8 *p, int flag)
     PauseMenu_ClearSpriteFlags(p, 5, 1);
     if (flag)
         PauseMenu_ResetItemCursor(p);
-    Inventory_InitializeSelectionGrid(p + 0x4384, 1, 0);
+    Inventory_InitializeSelectionGrid(p->actionInput, 1, 0);
     MenuDisplay_UpdateActionPrompt(p, 2);
     SceneHud_ShowEquipmentDetails(p);
 }
