@@ -168,65 +168,35 @@ s32 PauseMenu_TickPaletteBlend(struct SceneHudState *hud)
 {
     u16 *fromPalette;
     u16 *toPalette;
-    s32 colorIndex;
-    s32 remainingFrames;
-    u8 *framep;
-    u8 *durp;
+    s32 i;
+    s32 remaining;
     u32 channelMask = 31;
     if (!hud->blendActive)
         return 1;
-    fromPalette = (u16 *)(((u8 *)gPaletteBankData) + (hud->blendSourceBank << 5));
-    toPalette = (u16 *)(((u8 *)gPaletteBankData) + (hud->blendTargetBank << 5));
-    framep = &hud->blendFrame;
-    ++*framep;
-    durp = &hud->blendDuration;
-    if (*framep >= *durp) {
-        u16 *dst = hud->blendedPalette;
-        colorIndex = 15;
-        do {
-            *dst = *toPalette;
-            toPalette++;
-            dst++;
-            colorIndex--;
-        } while (colorIndex >= 0);
+    fromPalette = (u16 *)((u8 *)gPaletteBankData + (hud->blendSourceBank << 5));
+    toPalette = (u16 *)((u8 *)gPaletteBankData + (hud->blendTargetBank << 5));
+    if (++hud->blendFrame >= hud->blendDuration) {
+        u16 *destination = hud->blendedPalette;
+        for (i = 0; i < 16; i++)
+            *destination++ = *toPalette++;
         hud->blendActive = 0;
         return 1;
     }
-    remainingFrames = (*durp) - (*framep);
-    {
-        for (colorIndex = 0; colorIndex <= 15; colorIndex++) {
-            u8 *framep = &hud->blendFrame;
-            u8 *durp = &hud->blendDuration;
-            {
-                if (colorIndex != 5 && colorIndex != 13) {
-                    u32 fromColor = *fromPalette;
-                    u32 fromRed;
-                    u32 fromGreen;
-                    u32 fromBlue;
-                    u32 toColor;
-                    u32 toRed;
-                    u32 toGreen;
-                    u32 toBlue;
-                    s32 red;
-                    s32 green;
-                    s32 blue;
-                    fromRed = channelMask;
-                    fromRed &= fromColor;
-                    fromGreen = (fromColor << 16) >> 21;
-                    fromGreen &= channelMask;
-                    fromBlue = ((fromColor << 16) >> 26) & channelMask;
-                    toColor = *toPalette;
-                    toRed = toColor & 31;
-                    toGreen = ((toColor << 16) >> 21) & channelMask;
-                    toBlue = ((toColor << 16) >> 26) & channelMask;
-                    red = Div((fromRed * remainingFrames) + (toRed * (*framep)), *durp);
-                    green = Div((fromGreen * remainingFrames) + (toGreen * (*framep)), *durp);
-                    blue = Div((fromBlue * remainingFrames) + (toBlue * (*framep)), *durp);
-                    hud->blendedPalette[colorIndex] = ((blue << 10) | (green << 5)) | red;
-                }
-            }
-            fromPalette++;
-            toPalette++;
+    remaining = hud->blendDuration - hud->blendFrame;
+    for (i = 0; i < 16; fromPalette++, toPalette++, i++) {
+        if (i != 5 && i != 13) {
+            u16 from = *fromPalette;
+            u32 fromRed = channelMask & from;
+            u32 fromGreen = ((u32)(from << 16) >> 21) & 31;
+            u32 fromBlue = ((u32)(from << 16) >> 26) & 31;
+            u16 to = *toPalette;
+            u32 toRed = channelMask & to;
+            u32 toGreen = ((u32)(to << 16) >> 21) & 31;
+            u32 toBlue = ((u32)(to << 16) >> 26) & 31;
+            s32 red = Div(fromRed * remaining + toRed * hud->blendFrame, hud->blendDuration);
+            s32 green = Div(fromGreen * remaining + toGreen * hud->blendFrame, hud->blendDuration);
+            s32 blue = Div(fromBlue * remaining + toBlue * hud->blendFrame, hud->blendDuration);
+            hud->blendedPalette[i] = (blue << 10) | (green << 5) | red;
         }
     }
     return 0;

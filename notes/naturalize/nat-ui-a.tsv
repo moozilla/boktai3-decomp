@@ -702,3 +702,4 @@ src/ui/pause/menu/pause_menu.c	PauseMenu_SetSpritePalette	natural	natural	0
 src/ui/pause/menu/pause_menu.c	PauseMenu_SmoothPoint	fudged	fudged	3	divisor assigned inside the first argument list: operand load order
 src/ui/pause/menu/pause_menu.c	PauseMenu_GetPlayerStatusValue	fudged	natural	3	
 src/ui/pause/menu/pause_menu.c	PauseMenu_StartPaletteTransition	fudged	natural	2	
+src/ui/pause/menu/pause_menu.c	PauseMenu_TickPaletteBlend	fudged	partial	48	channel mask local for the red extractions; ((u32)(c << 16) >> 21) shift pair for green and blue; destination pointer in the final copy
