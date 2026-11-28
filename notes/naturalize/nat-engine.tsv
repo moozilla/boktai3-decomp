@@ -1056,3 +1056,4 @@ src/effects/scene/actor_effects/SceneActorEffects_OnSecondarySequenceIdle.c	Scen
 src/effects/scene/actor_effects/SceneActorEffects_OnTertiarySequenceIdle.c	SceneActorEffects_OnTertiarySequenceIdle	natural	natural	0	
 src/effects/scene/actor_effects/sub_08232264.c	sub_08232264	natural	natural	0	
 src/effects/scene/actor_effects/EffectPart_UpdateLoopAnimation.c	EffectPart_UpdateLoopAnimation	minor	natural	1	
+src/effects/scene/collider_effect/SceneColliderEffect_UpdateCollider.c	SceneColliderEffect_UpdateCollider	contrived	natural	1	
