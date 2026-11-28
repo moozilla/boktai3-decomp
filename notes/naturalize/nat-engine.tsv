@@ -1074,3 +1074,4 @@ src/effects/scene/collider_effect/ActionGroup_RunSelectedCallbacks.c	ActionGroup
 src/effects/scene/repeated_effect/RepeatedEffect_TickLowerState.c	RepeatedEffect_TickLowerState	minor	natural	1	
 src/effects/scene/repeated_effect/RepeatedEffect_TickLowerTransition.c	RepeatedEffect_TickLowerTransition	minor	natural	1	
 src/effects/scene/repeated_effect/RepeatedEffect_TickLowerRecovery.c	RepeatedEffect_TickLowerRecovery	minor	natural	1	
+src/effects/scene/repeated_effect/RepeatedEffect_TickUpperRecovery.c	RepeatedEffect_TickUpperRecovery	minor	natural	1	
