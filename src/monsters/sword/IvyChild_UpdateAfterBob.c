@@ -19,15 +19,11 @@ static inline u8 Take(struct SwordComponent *s)
     return 0;
 }
 void Ivy_BeginChildRandomDelay(struct SwordComponent *);
-void IvyChild_UpdateAfterBob(struct SwordComponent *s)
+void IvyChild_UpdateAfterBob(struct SwordComponent *component)
 {
-    if (Take(s)) {
-        s->bobUpdate = Ivy_BeginChildRandomDelay;
-    }
-    Ivy_UpdateChildBobbing(s);
-    {
-        void (*fn)(struct SwordComponent *) = s->bobUpdate;
-        if (fn)
-            Callback_InvokeActor(s, fn);
-    }
+    if (Take(component))
+        component->bobUpdate = Ivy_BeginChildRandomDelay;
+    Ivy_UpdateChildBobbing(component);
+    if (component->bobUpdate)
+        Callback_InvokeActor(component, component->bobUpdate);
 }

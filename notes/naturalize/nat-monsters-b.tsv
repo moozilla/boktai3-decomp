@@ -242,3 +242,4 @@ src/monsters/sword/Sword_UpdateDepthWaveFlight.c	Sword_UpdateDepthWaveFlight	con
 src/monsters/sword/Sword_UpdateHorizontalWaveFlight.c	Sword_UpdateHorizontalWaveFlight	contrived	minor	1	byte read of the timer for the sine index
 src/monsters/sword/Sword_UpdateLungeSpinup.c	Sword_UpdateLungeSpinup	contrived	natural	2	
 src/monsters/sword/Sword_DecelerateReturn.c	Sword_DecelerateReturn	contrived	natural	1	
+src/monsters/sword/IvyChild_UpdateAfterBob.c	IvyChild_UpdateAfterBob	contrived	minor	2	Take helper: parked mask test-and-clear
