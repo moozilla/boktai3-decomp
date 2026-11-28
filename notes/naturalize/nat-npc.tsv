@@ -758,3 +758,4 @@ src/minigames/coffin_bike/CoffinBike_GetHorizontalBounds.c	CoffinBike_GetHorizon
 src/minigames/coffin_bike/Terrain_GetCellClearance.c	Terrain_GetCellClearance	contrived	natural	22	
 src/minigames/coffin_bike/Terrain_GetCellHighByte.c	Terrain_GetCellHighByte	contrived	natural	1	
 src/minigames/coffin_bike/sub_0811ACCC.c	sub_0811ACCC	contrived	natural	1	
+src/minigames/coffin_bike/sub_0811ACCC.c	sub_0811AD2C	contrived	natural	1	
