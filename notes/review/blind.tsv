@@ -1,0 +1,176 @@
+path	function	verdict	tags	evidence	hash	commit
+src/bosses/count/ContactActorPool_Create.c	ContactActorPool_Create	natural			19090552645d	84de5e7e15
+src/bosses/count/ContactActorPool_Destroy.c	ContactActorPool_Destroy	natural			774724aebddc	84de5e7e15
+src/bosses/count/ContactActorPool_Initialize.c	ContactActorPool_Initialize	contrived	union-or-alias,cast-noise,decl-order	A union `cursor` of slot and pool pointers is used to write pool fields and then advance with `(void *)((u8 *)cursor.slot + sizeof(*cursor.slot))`, plus a bare block for `first`/`second`.	b9b1b7873685	84de5e7e15
+src/bosses/count/ContactActorPool_RequestClear.c	ContactActorPool_RequestClear	natural			ad0368c161bb	84de5e7e15
+src/bosses/count/ContactActorPool_Start.c	ContactActorPool_Start	contrived	union-or-alias,odd-helper,pointer-temp	`union ContactRandomSource` is filled via `source.halves[0] = (u16)RANDOM_TABLE_ADDR` and read through `BeginRandomSamples(&table, &source)`, with `actorPosition`/`health` pointer temps.	9d1b9627e850	84de5e7e15
+src/bosses/count/ContactActorPool_Update.c	ContactActorPool_Update	natural	magic-numbers		601b21f3de67	84de5e7e15
+src/bosses/count/ContactActor_UpdateAwaitHide.c	ContactActor_UpdateAwaitHide	minor	flag-accessor	`ContactCollider_SetFlags(&slot->healthCollider, 4)` is a flag accessor where `|= 4` would be written.	b9b3c6d3b726	84de5e7e15
+src/bosses/count/ContactActor_UpdateBurst.c	ContactActor_UpdateBurst	contrived	pointer-temp,flag-accessor,decl-order	`struct ContactPosition *write = &delta;` and `const struct ContactPosition *read = &delta;` in bare blocks, plus `ContactCollider_ClearFlags(&slot->healthCollider, 4)`.	4489137b9423	84de5e7e15
+src/bosses/count/ContactActor_UpdateInactive.c	ContactActor_UpdateInactive	minor	flag-accessor	`ContactCollider_SetFlags(&slot->healthCollider, 4)` is a flag accessor.	3507ebf21877	84de5e7e15
+src/bosses/count/ContactActor_UpdateRandomWalk.c	ContactActor_UpdateRandomWalk	contrived	pointer-temp,flag-accessor,decl-order	`struct ContactPosition *write = &delta;` and `read = &delta` pointer temps in bare blocks plus `ContactCollider_ClearFlags(..., 4)`.	9095a5576f57	84de5e7e15
+src/bosses/count/ContactActor_UpdateReaction.c	ContactActor_UpdateReaction	contrived	parked-constant,pointer-temp,cast-noise,flag-accessor	`s32 k2 = 0x2D3;` parked constant, `rawSpeed` then `speed = rawSpeed * 2`, `write = &delta`, and a cast `(struct ContactSwarmGraphics *)slot->graphics`.	de2b07c1f951	84de5e7e15
+src/bosses/count/ContactActor_UpdateRetreat.c	ContactActor_UpdateRetreat	contrived	union-or-alias,control-flow,cast-noise,decl-order	`do { random.mask = 255; } while (0);` with a `union { u32 mask; u32 *cursor; } random` reused as both mask and pointer, and `PARTICLE_RANDOM_CAPTURE_ORIGIN(origin)` OR-ed into `write->x`.	aa34ad96c210	84de5e7e15
+src/bosses/count/ContactActor_UpdateRoaming.c	ContactActor_UpdateRoaming	minor	flag-accessor,odd-helper,magic-numbers	Mixes local `nextRandom()` with `SceneActorEffects_NextSample(gRandomTable)` and `ParticleRandom_ReadSample`, and uses `ContactCollider_ClearFlags(&slot->healthCollider, 4)`.	a3f763036a8f	84de5e7e15
+src/bosses/count/ContactActor_UpdateTracking.c	ContactActor_UpdateTracking	minor	pointer-temp,flag-accessor,magic-numbers	`target`/`position` pointers are declared twice in separate blocks and `ContactCollider_ClearFlags(..., 4)` is a flag accessor.	c04dfafc0e75	84de5e7e15
+src/bosses/count/CountBats_ApplyHealthContact.c	CountBats_ApplyHealthContact	contrived	parked-constant	`u32 mask = 0x100;` and `u32 state = 4;` in a bare block are locals that only hold literals.	42d2119abfba	84de5e7e15
+src/bosses/count/CountBats_Create.c	CountBats_Create	natural			c811874f4b82	84de5e7e15
+src/bosses/count/CountBats_Destroy.c	CountBats_Destroy	natural			5803d93d19f4	84de5e7e15
+src/bosses/count/CountBats_DestroySlot.c	CountBats_DestroySlot	natural			0ea44fb8d040	84de5e7e15
+src/bosses/count/CountBats_HideSlot.c	CountBats_HideSlot	minor	flag-accessor	`ContactCollider_SetFlags(&slot->display.healthCollider, 4)` is a flag accessor, and the u32 function falls off the end without returning.	0c2ef82a5fd2	84de5e7e15
+src/bosses/count/CountBats_IgnoreResourceContact.c	CountBats_IgnoreResourceContact	natural			15b0d0d76b93	84de5e7e15
+src/bosses/count/CountBats_Initialize.c	CountBats_Initialize	natural			499856470736	84de5e7e15
+src/bosses/count/CountBats_InitializeSlot.c	CountBats_InitializeSlot	minor	odd-helper	`selectSwarmSlotPalette(graphics)` wraps a single `AnimData_SelectPaletteBank(graphics, 0x2D3)` call.	80c83be277ad	84de5e7e15
+src/bosses/count/CountBats_SetDirectionalSequence.c	CountBats_SetDirectionalSequence	contrived	pointer-temp,control-flow,decl-order	`u8 *first = &flip[0]; u8 *second = &flip[1]; u8 *saved; saved = second;` and `check = (u8)(direction - 1)` exist only to shape the compare and the call.	5565f0a400d4	84de5e7e15
+src/bosses/count/CountBats_SpawnCharge.c	CountBats_SpawnCharge	natural	magic-numbers		e4c486eebc10	84de5e7e15
+src/bosses/count/CountBats_SpawnPairedAdvance.c	CountBats_SpawnPairedAdvance	contrived	pointer-temp,value-reuse,decl-order,cast-noise	`table = headings;` reuses a `const void *table` for the random table and then the headings array, with `u32 zero = 0; pool->fadeReverse = zero;` and `collider = resource` alias.	c5c91d0a09ab	84de5e7e15
+src/bosses/count/CountBats_SpawnPairedAdvanceCount.c	CountBats_SpawnPairedAdvanceCount	contrived	pointer-temp,value-reuse,decl-order,cast-noise	`table = headings;` reuses a `const void *table` for the random table and then the headings array, with `u32 zero = 0;` and `collider = resource` alias.	ef52e9932a26	84de5e7e15
+src/bosses/count/CountBats_Update.c	CountBats_Update	minor	value-reuse,cast-noise	`u32 zero = 0;` is stored to three fields and `(u8)pool->fadeLevel - 1` / `(s8)value <= 0` casts are used on the fade level.	c39a6d49655a	84de5e7e15
+src/bosses/count/CountBats_UpdateAdvance.c	CountBats_UpdateAdvance	minor	pointer-temp,flag-accessor	`struct ContactPosition *velocity`/`position` pointer temps in bare blocks and `ContactCollider_SetFlags(..., 4)`.	e34e38541e5e	84de5e7e15
+src/bosses/count/CountBats_UpdateCharge.c	CountBats_UpdateCharge	contrived	parked-constant,pointer-temp,flag-accessor	`s32 k2 = 255;` is used as the mask in `(direction + 64) & k2`, with `position = &sprite->position` and `count = resource->unknown3C` temps.	4116117d9ea0	84de5e7e15
+src/bosses/count/CountBats_UpdateIdle.c	CountBats_UpdateIdle	natural			57af2c46f359	84de5e7e15
+src/bosses/count/CountBats_UpdateReaction.c	CountBats_UpdateReaction	contrived	pointer-temp,decl-order,flag-accessor	`read = velocity;` alias, `rawSpeed` then `speed = rawSpeed * 2`, and `sprite->position.x += slot->velocity.x; position->y += read->y;` mixing three views of one object.	b5895b8d19d4	84de5e7e15
+src/bosses/count/CountBats_UpdateTracking.c	CountBats_UpdateTracking	contrived	control-flow,pointer-temp,cast-noise,decl-order	Both branches of `if (phase == index)` duplicate `Collider_SetPosition(...); frame = slot->stateFrame;`, with `index &= 15` and `*(u16 *)(RANDOM_TABLE_ADDR + (gRandomIndex << 1))`.	d7f1b5155f89	84de5e7e15
+src/bosses/count/Count_ApplyPendingDamage.c	Count_ApplyPendingDamage	contrived	pointer-temp,decl-order,cast-noise,odd-helper	`static inline s16 Count_GetHealthFloor(void) { return 0; }` and nested blocks with `damagePtr`, `specialPtr`, `h`, `hp` pointer temps.	40c3a5a311a6	84de5e7e15
+src/bosses/count/Count_Create.c	Count_Create	natural			f4fb6ed91bad	84de5e7e15
+src/bosses/count/Count_DecrementBarrierCount.c	Count_DecrementBarrierCount	natural			0c5d4ba763e6	84de5e7e15
+src/bosses/count/Count_Destroy.c	Count_Destroy	natural			4fbf3c24f556	84de5e7e15
+src/bosses/count/Count_GetBarrierCount.c	Count_GetBarrierCount	natural			c21b77d5d615	84de5e7e15
+src/bosses/count/Count_Init.c	Count_Init	natural			3db69acdfe78	84de5e7e15
+src/bosses/count/Count_QueueDefaultCommand.c	Count_QueueDefaultCommand	natural			d6e2d280ee9f	84de5e7e15
+src/bosses/count/Count_TriggerBackgroundFlash.c	Count_TriggerBackgroundFlash	natural			82cefe7e6288	84de5e7e15
+src/bosses/count/Count_TryQueueCommand.c	Count_TryQueueCommand	natural			1498ede519cd	84de5e7e15
+src/bosses/count/Count_UpdateFrame.c	Count_UpdateFrame	minor	cast-noise,pointer-temp	`actor` and `owner` are two casts of the same `p` and `base = &owner->body` is re-derived inside the loop.	bfbd36096398	84de5e7e15
+src/bosses/count/Count_UpdatePresentation.c	Count_UpdatePresentation	contrived	pointer-temp,cast-noise,value-reuse,decl-order	`u8 *amountByte = (u8 *)&p->blend; ... (s8)*amountByte` with `int zero = 0;` stored as `*amountByte = zero`, and `base`/`p` as two aliases of `arg0`.	2530d0155714	84de5e7e15
+src/bosses/count/Count_UpdateSwayReaction.c	Count_UpdateSwayReaction	contrived	pointer-temp,value-reuse,parked-constant	`u32 one = 1; u32 zero; ... *state = one; base->callbackFrame = zero;` with `minimum`/`maximum` pointers and a `callback` local.	423f4c2499f8	84de5e7e15
+src/bosses/count/SceneActorAnimation_ResetActionState.c	SceneActorAnimation_ResetActionState	natural	magic-numbers		1eae21976906	84de5e7e15
+src/bosses/count/SceneActorAnimation_TransitionVariant.c	SceneActorAnimation_TransitionVariant	minor	odd-helper,control-flow,magic-numbers	`SceneActorGraphics_SelectSequence(flags, 45, 7)` helper and a duplicated StartDirectionalAnimation call in both branches of the variant test.	6b980534cfca	84de5e7e15
+src/bosses/count/SceneActorAnimation_UpdateChargeApproach.c	SceneActorAnimation_UpdateChargeApproach	minor	control-flow,magic-numbers	The `sequence = 0 / 38` selection is duplicated verbatim in the if and else of `p->actionChanged`.	03934145b7b3	84de5e7e15
+src/bosses/count/SceneActorAnimation_UpdateChargeShotRelease.c	SceneActorAnimation_UpdateChargeShotRelease	natural	magic-numbers		1213743f84a6	84de5e7e15
+src/bosses/count/SceneActorAnimation_UpdateChargeSlide.c	SceneActorAnimation_UpdateChargeSlide	natural	magic-numbers		59c95f0b2d31	84de5e7e15
+src/bosses/count/SceneActorAnimation_UpdateFlashAlternating.c	SceneActorAnimation_UpdateFlashAlternating	natural	magic-numbers		2676f234ad09	84de5e7e15
+src/bosses/count/SceneActorAnimation_UpdateFlashAlternatingRepeat.c	SceneActorAnimation_UpdateFlashAlternatingRepeat	minor	value-reuse	`u8 cleared; cleared = p->actionChanged;` is later stored to `flashPhase` instead of the constant 0.	a35846b4be20	84de5e7e15
+src/bosses/count/SceneActorAnimation_UpdateFlashPulse.c	SceneActorAnimation_UpdateFlashPulse	natural	magic-numbers		4bab71263900	84de5e7e15
+src/bosses/count/SceneActorAnimation_UpdateFlashWindup.c	SceneActorAnimation_UpdateFlashWindup	natural	magic-numbers		ac06c4233014	84de5e7e15
+src/bosses/count/SceneActorAnimation_UpdateHomingLunge.c	SceneActorAnimation_UpdateHomingLunge	natural	magic-numbers		ab294ea990b3	84de5e7e15
+src/bosses/count/SceneActorAnimation_UpdateImpactFinish.c	SceneActorAnimation_UpdateImpactFinish	natural	magic-numbers		50237320e90a	84de5e7e15
+src/bosses/count/SceneActorAnimation_UpdateImpactHazard.c	SceneActorAnimation_UpdateImpactHazard	minor	cast-noise,pointer-temp	Re-casts `((struct SceneGraphicsActor *)p)->playerPositions[0]` although `actor` exists, and uses `delta = &d` then `Impact_AddPosition(&d, &d, &target)`.	0f2b630bd3a2	84de5e7e15
+src/bosses/count/SceneActorAnimation_UpdateImpactRelease.c	SceneActorAnimation_UpdateImpactRelease	natural	magic-numbers		47c77cb2106e	84de5e7e15
+src/bosses/count/SceneActorAnimation_UpdateLungeAttack.c	SceneActorAnimation_UpdateLungeAttack	minor	control-flow,pointer-temp	The sequence selection is duplicated in both branches of `p->actionChanged`, and `struct ContactPosition *position = &p->target;` is used for one field.	9842a8ac43a2	84de5e7e15
+src/bosses/count/SceneActorAnimation_UpdatePlayerGrab.c	SceneActorAnimation_UpdatePlayerGrab	contrived	cast-noise,pointer-temp,value-reuse,decl-order,odd-helper	`actor->graphics.grabFacingChanges = reset;` stores a known zero, `list`/`offset = slot * 4` pointer arithmetic, `((struct SceneGraphicsActor *)p)->players[...]` re-casts, and `u32 angle = 0;` parked locals.	c1c66e9517a5	84de5e7e15
+src/bosses/count/SceneActorAnimation_UpdateRecoilSlide.c	SceneActorAnimation_UpdateRecoilSlide	natural	magic-numbers		cdf1b90afe96	84de5e7e15
+src/bosses/count/SceneActorAnimation_UpdateSwingHeavy.c	SceneActorAnimation_UpdateSwingHeavy	natural	magic-numbers		d827363c9a51	84de5e7e15
+src/bosses/count/SceneActorAnimation_UpdateSwingLight.c	SceneActorAnimation_UpdateSwingLight	natural	magic-numbers		4dff434b3570	84de5e7e15
+src/bosses/count/SceneActors_RunUnpausedState.c	SceneActors_RunUnpausedState	natural			1b75aa190d1b	84de5e7e15
+src/bosses/count/SceneActors_SpawnDestructionParticles.c	SceneActors_SpawnDestructionParticles	natural	magic-numbers		556795a85a9a	84de5e7e15
+src/bosses/count/SceneActors_TryApplyRequestedState.c	SceneActors_TryApplyRequestedState	natural			04078cdb2f84	84de5e7e15
+src/bosses/count/SceneActors_UpdateAnchoredReaction.c	SceneActors_UpdateAnchoredReaction	minor	cast-noise	`p->targetPosition = *(struct StateActorPos *)&body->position;` casts between two position types.	042ff77be380	84de5e7e15
+src/bosses/count/SceneActors_UpdateBlinkReaction.c	SceneActors_UpdateBlinkReaction	minor	control-flow,cast-noise	`if (Sprite_BlinkUntilExpired(...)) SetFlags(p, 16); else if (done) SetFlags(p, 16);` has duplicated bodies, plus the `(struct StateActorPos *)` cast.	4a4750c32d2f	84de5e7e15
+src/bosses/count/SceneActors_UpdateContractingShake.c	SceneActors_UpdateContractingShake	minor	cast-noise	`*(struct StateActorPos *)&body->position = p->targetPosition;` casts a position to another struct type.	b1fceff8ed23	84de5e7e15
+src/bosses/count/SceneActors_UpdateDirectionalTurn.c	SceneActors_UpdateDirectionalTurn	contrived	parked-constant,decl-order,control-flow	"`setFacing` uses `u32 value = 3; value &= shifted;` in bare blocks with a comment admitting it is ""as this handler compiled it"", and the sequence selection is duplicated in both branches."	208aba771cfb	84de5e7e15
+src/bosses/count/SceneActors_UpdateEightDirectionTurn.c	SceneActors_UpdateEightDirectionTurn	contrived	parked-constant,decl-order,control-flow	"`setFacing` uses `u32 value = 7; value &= shifted;` in bare blocks with a comment admitting it is ""as this handler compiled it"", and the sequence selection is duplicated in both branches."	9ef811c932cd	84de5e7e15
+src/bosses/count/SceneActors_UpdateExpandingShake.c	SceneActors_UpdateExpandingShake	contrived	decl-order,pointer-temp,cast-noise	Bare block with temporaries `int direction = time & 3; struct ContactPosition *velocity = &body->motion;` and the cast `*(struct StateActorPos *)&body->position = p->targetPosition;`.	3b2df4702245	84de5e7e15
+src/bosses/count/SceneActors_UpdateHazardAttack.c	SceneActors_UpdateHazardAttack	natural			83f19164ce6c	84de5e7e15
+src/bosses/count/SceneActors_UpdateKnockbackReaction.c	SceneActors_UpdateKnockbackReaction	natural			023036dad8e2	84de5e7e15
+src/bosses/count/SceneActors_UpdateReleasePose.c	SceneActors_UpdateReleasePose	natural			8438ba8d2c29	84de5e7e15
+src/bosses/count/SceneActors_UpdateRestPose.c	SceneActors_UpdateRestPose	natural			389d89eb5c91	84de5e7e15
+src/bosses/count/SceneActors_UpdateRouteProjectileAttack.c	SceneActors_UpdateRouteProjectileAttack	minor	cast-noise	`add(&spawn, (struct ContactPosition *)&p->target)` and `((struct SceneGraphicsActor *)p)->playerPositions[0]` re-cast p although actor exists.	ed68bc972a14	84de5e7e15
+src/bosses/count/SceneActors_UpdateShrinkingReaction.c	SceneActors_UpdateShrinkingReaction	natural			5b09ffe8cec8	84de5e7e15
+src/bosses/count/SceneActors_UpdateSpecialPose.c	SceneActors_UpdateSpecialPose	natural			12df33ab5bd8	84de5e7e15
+src/bosses/count/SceneActors_UpdateStationaryReaction.c	SceneActors_UpdateStationaryReaction	natural			be0c011cdcfc	84de5e7e15
+src/bosses/count/SceneActors_UpdateSwarmAttack.c	SceneActors_UpdateSwarmAttack	minor	cast-noise	`((u16 *)RANDOM_TABLE_ADDR)[gRandomIndex]` raw address cast inline.	ca426e12609c	84de5e7e15
+src/bosses/count/SceneActors_UpdateTravelProjectileAttack.c	SceneActors_UpdateTravelProjectileAttack	minor	cast-noise	`add(&spawn, (struct ContactPosition *)&p->target)` plus re-cast `((struct SceneGraphicsActor *)p)->playerPositions[0]`.	0178f357a74e	84de5e7e15
+src/bosses/count/SceneActors_UpdateUnmirroredReaction.c	SceneActors_UpdateUnmirroredReaction	natural			8a88f72d89ef	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorAnimation_UpdateDirectionalCallback	minor	control-flow,flag-accessor	Identical `sequence = (... & 1) ? 5 : 43;` duplicated in both branches and `SceneActorState_SetFlags(p, 0x40)` mask accessor.	574541d1958c	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorAnimation_UpdateEightDirectionCallback	minor	control-flow,flag-accessor	Duplicated `if (animationFlags & 1) sequence = 0; else sequence = 38;` in both branches and `SceneActorState_SetFlags(p, 0x40)`.	b5b7ab088e6e	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorGraphics_GetDefaultResourceId	contrived	cast-noise	`return (u8 *)0x00000335;` returns a resource id disguised as a pointer.	7d986452f19d	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorGraphics_GetEffectState	natural			e3722b8068ad	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorGraphics_GetResourceId	contrived	control-flow	`switch (p->locked) { case 0: return 0x335; case 1: return 0x335; default: return 0x335; }` identical branches.	41acaa24d503	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorGraphics_InitBodyNoOp	natural			43533ca816a1	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorGraphics_InitializeBody	natural			7ff5aa00555d	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorGraphics_InitializeOverlay	natural			9cc068a494e0	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorGraphics_OnDamageContact	contrived	flag-accessor,pointer-temp,magic-numbers	Two aliases `actor` and `victim` of `owner`, `flags = source->statRewardFlags; victim->hitStatRewardFlags = flags;` temps, and `ContactCollider_TestFlags(source, 0x100)` accessors.	b8cb2b3342c9	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorGraphics_OscillateScale	natural			116f36e2eba5	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorGraphics_SelectResource	minor		Calls `SceneActorGraphics_GetResourceId` twice instead of using one local.	215016a71062	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorGraphics_UpdateVariant	minor	flag-accessor	`SceneActorState_TestFlags(p, 0x40000)` accessor and `switch (variantToggle)` with two cases after an if/else assignment.	fd98df23db0e	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_Acknowledge	natural			b924840b01c1	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_AdvanceToState01	natural			75c2e9a582b3	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_AdvanceToState02	natural			2a705ddff1d0	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_AdvanceToState06	natural			623b1c69c116	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_AdvanceToState1A	natural			15c7cac6ff07	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_AdvanceToState1B	natural			d101bc5bdff9	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_AdvanceToState1C	natural			650d5394f126	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_AdvanceToState1E	natural			570cd2a08546	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_AdvanceToState20	natural			392e059595ec	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_AdvanceToState21	natural			d105e6ca82a6	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_AdvanceToState23	natural			3af13196d496	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_AdvanceToState24	natural			2e2545898f42	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_DispatchPhaseHandler	natural			0c849b7dbaeb	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_DispatchPrimaryAction	natural			7acf16b88852	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_DispatchSecondaryAction	natural			7469a9d85cdd	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_EnterPhase6AndResetAnimation	natural			b98c268210ff	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_Hold	natural			bf6f68959d62	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_HoldAnimation15	natural			584b9de8fad4	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_PlayAnimation10ThenRecover	natural			6e4df91645f2	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_PlayAnimation11ThenRecover	natural			54a45a3bdce6	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_PlayAnimation14ThenAdvance	natural			10249c6c8f4f	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_PlayAnimation15AndConsumeTrigger	natural			0d936287bb39	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_PlayAnimation17AndConsumeTrigger	natural			668bb05a3b1c	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_PlayAnimation19AndConsumeTrigger	natural			58cf502be001	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_PlayAnimation31AndConsumeTrigger	natural			f9b63d9e398f	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_PlayAnimation37ThenResume	natural			689ffc2ddbf3	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_PlayAnimation39AndConsumeTrigger	natural			832c06ac0999	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_PlayAnimation5ThenAdvance	natural			afa29dc91634	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_PlayAnimation7ThenRecover	natural			6f5e78b9b6b6	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_PlayAnimation8ThenRecover	natural			0321e4339d10	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_PlayVariantAnimation12ThenRecover	minor	cast-noise	Re-casts `((struct StateActor *)actor)->actionState` and `(struct StateActor *)actor` although `p` already holds that pointer.	a5046a0f791b	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_PlayVariantAnimation13ThenRecover	minor	cast-noise	Re-casts `((struct StateActor *)actor)->actionState` instead of using `p->actionState`.	28f482102b6f	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_Resume	natural			0f9bf2758c4a	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_ResumeAfterAction	natural			25d560c61631	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_SelectReactionPhase	minor	odd-helper,control-flow	`SceneActorState_GetHealthRatio` trivial wrapper and both branches of case 4 `return` redundantly.	05fd0c2657f7	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_SetValueClampedWhenActive	natural			22659d82dda7	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_SetValueClampedWhenInactive	natural			f1fd691ba33c	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_SnapReactionPosition	minor	control-flow	Cases 3, 4, 5 and cases 1, 6 repeat identical bodies instead of falling through.	730e40df0a6f	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_StartContactPool	contrived	pointer-temp,decl-order	`struct ContactPosition *center = &pos; ... spread = &pos2; pos2 = pos;` pointer locals and a `health` temp exist only to steer evaluation; chose harsher.	6851151457c6	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_StepTableByKind	natural			03d860f43e34	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_StepTableByte	natural			5cd291e487de	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_TryStartDeathOrFlaggedAction	natural			8ab236b4feb9	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_UpdateAction20Recovery	minor	cast-noise	`((struct StateActor *)actor)->actionState == 3` re-cast though `p` is available.	f54b490b4387	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_UpdateAction21Recovery	minor	cast-noise	`((struct StateActor *)actor)->actionState == 3` re-cast though `p` is available.	7a3db94770ca	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_UpdateAction22	natural			84d56f9c1231	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_UpdateActionController	minor	cast-noise	`((u8 *)p)[0xa1] = 0;` raw offset write instead of a typed field.	85d7afdd3584	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_UpdateActiveActions	natural			64ab64df64bd	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_UpdateLongRecovery	natural			4f26758eb4fc	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_UpdatePassiveAction	natural			a78bc00635fb	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_UpdatePassiveActions	natural			8d847fe37268	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_UpdateSecondaryActions	natural			ae0becd33bbc	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_UpdateShortRecovery	natural			488f035f7a8e	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_UpdateVariantActionPlayback	minor	cast-noise	`SceneActorState_SelectReactionPhase((u8 *)actor)` and `((struct StateActor *)actor)->actionState` re-cast despite local p.	4cb5e7151e38	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_UpdateVariantRecovery	minor	cast-noise,magic-numbers	`((struct StateActor *)actor)->actionState == 3` re-cast beside `p->actionState == 17`, with bare state numbers.	dd5f93413e92	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_WaitForDelayedAction	natural			db9b5078b584	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_WaitForFlagRelease	minor	flag-accessor	`SceneActorState_TestFlags(p, 1)` is a mask-taking accessor where `p->flags & 1` would be written.	62782d09eef3	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActors_AddHealthCost	natural			3b8b63c095f1	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActors_AddResourceCost	natural			3965fd39181f	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActors_DispatchCommands	contrived	control-flow,cast-noise	`i = 0; if (i < receiver->count[...]) do { ... } while (i < ...)` and case 15 duplicates `SceneActorGraphics_GetResourceId` calls.	c58a9fb6d254	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActors_RequestContactPoolClear	natural			7712789bf0c8	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActors_SpawnAmbientParticlePair	contrived	value-reuse,parked-constant	`table = (u32)gRandomTable; ... table = 3; SparkParticle_Spawn(&animation->position, table, ...)` reuses table as the constant 3.	1d5b0d4e6b37	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActors_StartDisappearEffect	natural			22b88dc8efbf	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActors_StopBackgroundFlash	natural			56014c351542	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	sub_08022624	contrived	odd-helper,control-flow	`SceneGraphicsActor_GetPlayerPosition(actor, i, &pos)` out-parameter helper whose result is ignored, and `if (...) inside = 1; else inside = 0; if (inside)`.	70a2234ff94f	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	sub_08022694	contrived	value-reuse,cast-noise	`table = NULL; SceneParticle_CreateParticles(&body->position, &offset, table, table, 1, 1);` reuses table as null args.	2b58d7460605	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	sub_08022790	contrived	pointer-temp,value-reuse	`struct ContactPosition *at = &pos;` alias mixed with `pos.x -= 0x80` and `at->z -= 0x80`.	6dcc7441f562	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	sub_08022878	contrived	value-reuse,decl-order,odd-helper	`void *data` holds gRandomTable then is reassigned `data = &pos;`, with BurstRandom helper calls ordering evaluation.	16cc13c27908	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	sub_08022B18	minor	cast-noise	Repeated `((struct SceneGraphicsActor *)p)->` casts although `actor` is declared.	76609323c012	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	sub_08023FE8	contrived	odd-helper,cast-noise	`ProbeAdd(&min, &off)` after setting only min.x/min.z, with Probe* helpers for projection, cell lookup and height range wrapping simple arithmetic.	f01ad8d38764	84de5e7e15
+src/bosses/count/actor_graphics_and_basic_states.c	sub_080243CC	minor	control-flow	Empty-bodied `if (StateActor_ConsumeActionEntry(p)) { DEBUG_PRINT(); }` plus a cast of p to actor to reach one field.	62b59d653df1	84de5e7e15
+src/bosses/count/contact_actor_display.c	ContactActorPool_HideSlots	natural			f17875ee8783	84de5e7e15
+src/bosses/count/contact_actor_display.c	ContactActor_ApplyHealthContact	contrived	parked-constant,value-reuse,decl-order	`directionMask = 0x100;`, `mode = 0` reused as `owner->targetIndex = mode` and `mode = 1` inside a call argument, plus bare blocks `{ u32 state = 5; ... }`.	b8a5f8cbf2cb	84de5e7e15
+src/bosses/count/contact_actor_display.c	ContactActor_ApplyResourceContact	natural			e5c3696ceae4	84de5e7e15
+src/bosses/count/contact_actor_display.c	ContactActor_DestroySlot	natural			a4aff93b04ef	84de5e7e15
+src/bosses/count/contact_actor_display.c	ContactActor_HideSlot	minor	pointer-temp	`collider = &slot->healthCollider; collider->flags |= 4;` pointer local for a single field.	eff44ac337c3	84de5e7e15
+src/bosses/count/contact_actor_display.c	ContactActor_InitializeSlot	contrived	odd-helper,decl-order	`u16 initialFrame[] = {0}; slot->stateFrame = initialFrame[0];` and trivial wrappers `SlotSpritePosition`/`SelectSlotPalette`; also falls off the end with no return.	4368e8078b61	84de5e7e15
+src/bosses/count/contact_actor_display.c	ContactActor_SetDirectionalSequence	contrived	pointer-temp,control-flow	`u8 *first = &flip[0]; u8 *second = &flip[1]; saved = second; check = (u8)(direction - 1);` pointer aliases of an array and split if/else for booleans.	08dbe8cf5e11	84de5e7e15
+src/bosses/count/contact_actor_display.c	ContactActor_UpdateAdvance	contrived	pointer-temp,decl-order	`write = &delta; ... const struct ContactPosition *read = &delta; position->x += read->x;` pointer temps and bare blocks for a plain vector add.	5e01d62cf886	84de5e7e15
+src/bosses/count/contact_actor_display.c	ContactActor_UpdateDisplay	natural			4757b41d8fc6	84de5e7e15
+src/bosses/count/sub_08027214.c	sub_08027214	contrived	parked-constant,value-reuse,odd-helper,cast-noise,decl-order	`u32 mask = 3; mask &= direction;`, `state.value = 7` reused as a mask, `u32 mode = 2; u32 step = 1;` parked constants, `Death_SetState((struct DeathState *)&base->reactionPhase, state)` and `pos = (u8 *)&base->target` with raw `*(s16 *)(pos + 4)`.	e84b363f8aa3	84de5e7e15
+src/bosses/count/sub_08028F78.c	sub_08028F78	contrived	parked-constant,pointer-temp,cast-noise,control-flow,odd-helper,decl-order	`do { ... } while (i)` with `u8 *count = &base->targetCount`, `u8 initialDamageFlag` juggling with `CountInit_ForcedDamageFlag`, `u32 *flags = &s->damageFlags; *flags = ... ? (4 | v) : v`, `off = 0x66A0; i = 15;` palette loop, and `(void *)` casts on callbacks.	f7fd15a33908	84de5e7e15
