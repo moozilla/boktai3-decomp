@@ -168,16 +168,8 @@ void Camera_RequestShake(u32);
 
 void StagedEffect_BlendAndShake(struct StagedEffect *effect)
 {
-    u16 *random = (u16 *)RANDOM_TABLE_ADDR;
-    u32 *indexCursor;
-    u32 index = (gRandomIndex + 1) & 0x3FF;
-    u16 sample = random[index];
-    effect->shakeX = StagedEffect_ShakeOffset(sample);
-    index = (index + 1) & 0x3FF;
-    gRandomIndex = index;
-    indexCursor = &index;
-    sample = random[*indexCursor];
-    effect->shakeZ = StagedEffect_ShakeOffset(sample);
+    effect->shakeX = StagedEffect_ShakeOffset(ParticleRandom_ReadDirectSample(gRandomTable));
+    effect->shakeZ = StagedEffect_ShakeOffset(ParticleRandom_ReadDirectSample(gRandomTable));
     {
         u32 frame = effect->frame;
         if (frame <= 3) {
