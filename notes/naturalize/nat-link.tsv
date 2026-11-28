@@ -373,3 +373,4 @@ src/link/selection/SceneMenu_WaitForAcknowledgements.c	SceneMenu_WaitForAcknowle
 src/link/selection/LinkSession_WaitForReadyFlag.c	LinkSession_WaitForReadyFlag	minor	natural	1	falls off the end
 src/link/selection/SceneMenu_WaitForConfirmation.c	SceneMenu_WaitForConfirmation	contrived	natural	2	falls off the end
 src/link/selection/SceneMenu_WaitForAcknowledgements.c	SceneMenu_WaitForAcknowledgements	minor	minor	3	mask local and guarded do-while stay (a literal mask would add a warning)
+src/link/serial/HashTable_Init.c	HashTable_Init	contrived	natural	1	
