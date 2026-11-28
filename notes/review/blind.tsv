@@ -3650,3 +3650,146 @@ src/link/serial/sub_08222C64.c	sub_08222C64	natural			fb22e194e34d	98f22bff27
 src/link/serial/sub_08222C70.c	sub_08222C70	natural			d96bdb9e4e77	98f22bff27
 src/link/serial/sub_08223044.c	sub_08223044	natural			5544eafdadbb	98f22bff27
 src/link/serial/sub_08223180.c	sub_08223180	contrived	value-reuse,control-flow	Eight unrolled `gSerialReceivePackets[n] = -1;` and `gSerialLatestPackets[n] = -1;` stores (with `65535` for element 0) and `gSerialPacketQueue[i][j] |= -1;` where a loop or assignment would be written.	730e62b309c7	98f22bff27
+src/link/session/ByteSequence_AdvanceEncodedValue.c	ByteSequence_AdvanceEncodedValue	minor	decl-order,magic-numbers	A bare block holds `u32 value = ...; value |= 0x800; session->requestedMode = value;` where one expression would do.	17a2ddc36de4	98f22bff27
+src/link/session/LinkSession_BeginShutdown.c	LinkSession_BeginShutdown	natural			276610b0127a	98f22bff27
+src/link/session/LinkSession_CallPositionScript.c	LinkSession_CallPositionScript	minor	pointer-temp	The inline helper does `flag = &p->unavailable; if (*flag)` through a pointer temp instead of reading the field directly.	0633b78f2326	98f22bff27
+src/link/session/LinkSession_CheckSessionReady.c	LinkSession_CheckSessionReady	natural			9d0c943db9a2	98f22bff27
+src/link/session/LinkSession_ClearFirstPlayerKind.c	LinkSession_ClearFirstPlayerKind	natural			3567d7bbe445	98f22bff27
+src/link/session/LinkSession_ClearParticipantCounters.c	LinkSession_ClearParticipantCounters	natural			3dd21e51bf58	98f22bff27
+src/link/session/LinkSession_ConsumeStateEntry.c	LinkSession_ConsumeStateEntry	natural			51833925b232	98f22bff27
+src/link/session/LinkSession_CountPlayerKind.c	LinkSession_CountPlayerKind	natural			50f16a3bf073	98f22bff27
+src/link/session/LinkSession_Create.c	LinkSession_Create	contrived	decl-order,union-or-alias,control-flow,cast-noise	It allocates in a bare block `{ void *t = Heap_Alloc(0x268); ... m = t; }`, writes words through `((struct Bits16 *)entry)->v = 0xFFFF`, and jumps with `goto fail` into a label inside an if body.	3309249119de	98f22bff27
+src/link/session/LinkSession_EnterCompletedState.c	LinkSession_EnterCompletedState	natural			a2ac917c6db1	98f22bff27
+src/link/session/LinkSession_GetSessionState.c	LinkSession_GetSessionState	natural			619c0100dc65	98f22bff27
+src/link/session/LinkSession_HasParticipantCount.c	LinkSession_HasParticipantCount	minor	odd-helper	The helper `LinkSession_GetWord` tests `player < 0` although the loop only passes 0..3, so it is a pointless wrapper.	193736dc7698	98f22bff27
+src/link/session/LinkSession_IncrementAlternateCounter.c	LinkSession_IncrementAlternateCounter	natural			bfd46e6fc86c	98f22bff27
+src/link/session/LinkSession_IncrementCounter.c	LinkSession_IncrementCounter	natural			d7cd541077ba	98f22bff27
+src/link/session/LinkSession_InitParticipantOrder.c	LinkSession_InitParticipantOrder	natural			7f51a634d9aa	98f22bff27
+src/link/session/LinkSession_NotifyMenuClosed.c	LinkSession_NotifyMenuClosed	natural			3298655a68a8	98f22bff27
+src/link/session/LinkSession_ReceiveSelectionByte.c	LinkSession_ReceiveSelectionByte	minor	parked-constant,odd-helper	It parks `u32 mask = 3;` and splits `u32 sequence = word & 0x300; ... sequence >>= 8;` plus a dead-check `GetWord` helper (harsher of natural/minor).	3c50abfefe8b	98f22bff27
+src/link/session/LinkSession_RequestHandshakeContinue.c	LinkSession_RequestHandshakeContinue	natural			34a269dfb6e8	98f22bff27
+src/link/session/LinkSession_RequestHandshakeFinish.c	LinkSession_RequestHandshakeFinish	natural			1e94afe80cec	98f22bff27
+src/link/session/LinkSession_RequestHandshakeStart.c	LinkSession_RequestHandshakeStart	natural			f6b5a1326e85	98f22bff27
+src/link/session/LinkSession_RunSession.c	LinkSession_RunSession	contrived	decl-order,control-flow	It aliases `struct AreaEffectLinkState *q = p;` and then uses p and q interchangeably, with duplicated `st` blocks and `Callback_InvokeActor(p, q->stateCallback)`.	3cfca0049903	98f22bff27
+src/link/session/LinkSession_SetCancelRequest.c	LinkSession_SetCancelRequest	natural			4b70c79f3ed4	98f22bff27
+src/link/session/LinkSession_SetMenuRequest.c	LinkSession_SetMenuRequest	natural			33a42ec3b817	98f22bff27
+src/link/session/LinkSession_SetSelectionResponse.c	LinkSession_SetSelectionResponse	minor	odd-helper	It reads `if (!LinkSession_IsIdle(p))` through a one-use inline that returns TRUE/FALSE for `unknown1C == 0`.	0177ba3eb784	98f22bff27
+src/link/session/LinkSession_SetState.c	LinkSession_SetState	natural			b359c8c3b57b	98f22bff27
+src/link/session/LinkSession_ToggleConnectionRole.c	LinkSession_ToggleConnectionRole	natural			394966d140a0	98f22bff27
+src/link/session/LinkSession_UpdateParticipantScores.c	LinkSession_UpdateParticipantScores	minor	magic-numbers,pointer-temp	It clears with `session->points[i] |= 0xFFFFu;` instead of assigning -1, and keeps `results` as a pointer temp.	44f5bef9f0d5	98f22bff27
+src/link/session/LinkSession_UpdateParticipantScores.c	LinkSession_UpdateRankingAwards	contrived	control-flow,decl-order	It writes `i = i + index - index;` inside the inner loop purely to steer the compiler, and uses a bare block for `s32 k`.	b03f92ea2192	98f22bff27
+src/link/session/LinkSession_UpdatePlayerValueAverage.c	LinkSession_UpdatePlayerValueAverage	minor	decl-order	It does `value += session->playerValueSum; session->playerValueSum = value;` and wraps `index` in a bare block inside GetSelection.	25b226fb3f55	98f22bff27
+src/link/session/LinkSession_WaitForCompletionFlag.c	LinkSession_WaitForCompletionFlag	natural			7139f0145406	98f22bff27
+src/link/session/PlayerSlotDisplay_Initialize.c	PlayerSlotDisplay_Initialize	natural			30e937c7e02b	98f22bff27
+src/link/session/PositionEffectDisplay_Create.c	PositionEffectDisplay_Create	natural			0ee24ac54ebc	98f22bff27
+src/link/session/PositionEffectDisplay_Destroy.c	PositionEffectDisplay_Destroy	natural			9cb23e52056c	98f22bff27
+src/link/session/PositionEffectDisplay_UpdateSources.c	PositionEffectDisplay_UpdateSources	minor	cast-noise,pointer-temp	It passes `(void *)&m->slots[i].sprite` with a cast and uses `struct ContactPosition *position = &m->slots[i].sprite.position;` as a one-use temp.	dc1c03c21853	98f22bff27
+src/link/session/SceneActorScript_OnCommand.c	SceneActorScript_OnCommand	natural			f46d47c3b631	98f22bff27
+src/link/session/SceneActorScript_ReturnCommandArgument.c	SceneActorScript_ReturnCommandArgument	natural			392e83c19c25	98f22bff27
+src/link/session/SceneActorTarget_ApproachNearestStimulus.c	SceneActorTarget_ApproachNearestStimulus	contrived	parked-constant,control-flow,decl-order,cast-noise	It parks `u32 mask = 0x80;`, `u32 mask = 0x10;`, `u32 mask = 0x1000000;` in bare blocks, uses `goto slopeZ` in CellHeight, and reassigns `i = next;` inside the for.	bfc11fab0b4c	98f22bff27
+src/link/session/SceneActorTarget_CanReplaceByDistance.c	SceneActorTarget_CanReplaceByDistance	minor	cast-noise	It reads `((struct SceneActorTargetIdentityView *)&actor->group)->identity` through a second struct view.	820c84693565	98f22bff27
+src/link/session/SceneActorTarget_FindNearestEligiblePlayer.c	SceneActorTarget_FindNearestEligiblePlayer	minor	odd-helper,cast-noise	It uses `Test(*(u16 *)(data + 2), 0x43)` with a one-operator helper and raw offset, plus `(void *)&gPlayers[i]->position` casts.	5b96e2094b0b	98f22bff27
+src/link/session/SceneActorTarget_TrySelectNearestParticipant.c	SceneActorTarget_TrySelectNearestParticipant	minor	cast-noise	It writes `actor->base.tracking.target = (void *)&gPlayers[player]->positionalEffectGroup;` with a cast and a separate `found` local set in both branches.	7f8eb49dbb67	98f22bff27
+src/link/session/ScriptNotifier_CallWithValue.c	ScriptNotifier_CallWithValue	natural			ffc3a04d574c	98f22bff27
+src/link/session/SelectionSlots_ClearValue.c	SelectionSlots_ClearValue	minor	magic-numbers,value-reuse	It assigns `data->playerKinds[i] = (u8)data->playerKinds[i] | 0xFF;` instead of storing 0xFF.	4c757a7f49fb	98f22bff27
+src/link/session/SessionMenu_Destroy.c	SessionMenu_Destroy	natural			c72465da62b3	98f22bff27
+src/link/session/SpriteSlots_AttachSource.c	SpriteSlots_AttachSource	minor	decl-order	It keeps two locals `initial` and `display` assigned in both branches (`display = initial;`) where one would do.	443c90673880	98f22bff27
+src/link/session/sub_081090E0.c	sub_081090E0	natural			3fa0b552b22c	98f22bff27
+src/link/session/sub_08109184.c	sub_08109184	natural			4acf1b642d03	98f22bff27
+src/link/session/sub_081091AC.c	sub_081091AC	natural			efea60bcfdcb	98f22bff27
+src/link/session/sub_08109264.c	sub_08109264	minor	union-or-alias,naming	It builds the position in a bitfield `struct StackPoint { u32 x : 16, y : 16, ... }` and passes `&pos` as an unused void * to both clear functions.	7c77336410b9	98f22bff27
+src/link/session/sub_08109324.c	sub_08109324	natural			5605f85b769f	98f22bff27
+src/link/session/sub_081093DC.c	sub_081093DC	natural			54b75fd0e61b	98f22bff27
+src/link/session/sub_08136F48.c	sub_08136F48	natural			56af6aaa98c8	98f22bff27
+src/link/session/sub_08136F58.c	sub_08136F58	contrived	control-flow,parked-constant,cast-noise,decl-order	It writes `do { bit = 0x200; } while (0);` to steer allocation, parks `u16 k1 = 0x200;` and `u32 mask = 0x200000;`, and reaches the destination via `GROUP_FIELD(group, blocked, void *)` with a raw offset.	0e611befddf8	98f22bff27
+src/link/session/sub_08137180.c	sub_08137180	natural			7dc5a6a7caf5	98f22bff27
+src/link/session/sub_08137240.c	sub_08137240	natural			502786eeb1e4	98f22bff27
+src/link/session/sub_0813727C.c	sub_0813727C	contrived	parked-constant,cast-noise,decl-order,control-flow,odd-helper	It parks `u32 busy = 0xA027;`, writes `((struct FlagHalfword *)flagsp)->bits = bits;`, uses `ActorFlag(actor, 0x40, 0x2D4)` selecting a field by offset, and has `goto` in CellHeight.	33eed9f8982c	98f22bff27
+src/link/session/sub_081376B4.c	sub_081376B4	minor	cast-noise	It casts `(const struct SceneActorPositionSource *)&actor->base.body` and `(struct ContactPosition *)position` for the call.	cb76219db644	98f22bff27
+src/link/session/sub_08137ADC.c	sub_08137ADC	natural			548d94e2a54b	98f22bff27
+src/link/session/sub_08137AFC.c	sub_08137AFC	minor	decl-order,pointer-temp	It copies the file's nearest-player search into an inline and wraps `struct Player **slots = gPlayers; MoveTo(actor, group, &slots[best]);` in a bare block.	86c8e2fcc577	98f22bff27
+src/link/session/sub_08137E28.c	sub_08137E28	contrived	cast-noise,union-or-alias,control-flow	It reaches fields with `(*(u16 **)(route + 8))[0]`, casts `(struct RouteCursor *)&group->homeRoute` and `*((u32 *)entry)`, and keeps a `found` flag beside `selected`.	7146a8283a15	98f22bff27
+src/link/session/sub_08138630.c	sub_08138630	natural			8f277fc26337	98f22bff27
+src/link/session/sub_08138664.c	sub_08138664	minor	naming,magic-numbers	It uses placeholder structs `struct Q` and `struct S` with fields `x8c`, `x94`, `x30` and the literal `0x3ff`.	0f874cc52715	98f22bff27
+src/link/session/sub_08138724.c	sub_08138724	natural			5f978cc2bf4c	98f22bff27
+src/link/session/sub_08138750.c	sub_08138750	natural			8a50d55deb51	98f22bff27
+src/link/wireless/battle/ScenePool_ApplyMotionControls.c	ScenePool_ApplyMotionControls	contrived	cast-noise,pointer-temp,control-flow,magic-numbers	`struct ScenePoolActor *owner = actor; ApplyMotionControls(entry, owner);` wraps a static inline, and `blocked = (u32)(-value | value) >> 31;` is a bit trick for `value != 0`.	b9741c246ae8	98f22bff27
+src/link/wireless/battle/ScenePool_ApplyScheduledSpeedControl.c	ScenePool_ApplyScheduledSpeedControl	natural	magic-numbers		1aa861a4a179	98f22bff27
+src/link/wireless/battle/ScenePool_CreateEntryFromScript.c	ScenePool_CreateEntryFromScript	natural			a8be73a4642c	98f22bff27
+src/link/wireless/battle/ScenePool_CreateManager.c	ScenePool_CreateManager	natural			1d538279ac9f	98f22bff27
+src/link/wireless/battle/ScenePool_DestroyActorSlot.c	ScenePool_DestroyActorSlot	natural			1085d0156278	98f22bff27
+src/link/wireless/battle/ScenePool_DestroyManager.c	ScenePool_DestroyManager	natural			dec7ac890197	98f22bff27
+src/link/wireless/battle/ScenePool_FindFreeActorSlot.c	ScenePool_FindFreeActorSlot	natural			694c71c48e4d	98f22bff27
+src/link/wireless/battle/ScenePool_FindFreeActorSlot.c	ScenePool_ResetProximityContact	minor	pointer-temp	`struct SpatialEntry *collider = &p->proximityCollider; collider->hit = 0; collider->kind = 0;` uses a pointer local for two stores.	0f0cfca76f44	98f22bff27
+src/link/wireless/battle/ScenePool_FindFreeActorSlot.c	ScenePool_UpdateActorDrawablePosition	natural			c459b3adddb0	98f22bff27
+src/link/wireless/battle/ScenePool_FindFreeEntry.c	ScenePool_FindFreeEntry	natural			2f3b6f72c77d	98f22bff27
+src/link/wireless/battle/ScenePool_InitActorAppearance.c	ScenePool_InitActorAppearance	natural			fcd844d76f05	98f22bff27
+src/link/wireless/battle/ScenePool_InitActorBounds.c	ScenePool_InitActorBounds	contrived	control-flow,cast-noise,value-reuse	`if (!item->mode) { okay = 1; z = 1024; x = z; } else { okay = 1; z = 1024; x = z; }` duplicates arms, uses padded `u8 pad[0x9c]` structs and `x = z`.	9cfd4977c51c	98f22bff27
+src/link/wireless/battle/ScenePool_InitializeManager.c	ScenePool_InitializeManager	natural			7feb217d2ee3	98f22bff27
+src/link/wireless/battle/ScenePool_IsEntryInSpawnBand.c	ScenePool_IsEntryInSpawnBand	natural			66e2cfb550b5	98f22bff27
+src/link/wireless/battle/ScenePool_IsEntryOutsidePlayerBounds.c	ScenePool_IsEntryOutsidePlayerBounds	minor	parked-constant	`u32 bit = 1;` is a local that only holds a literal, used in `bit & entry->boundsFlags` and `bit << i`.	85effe56e76a	98f22bff27
+src/link/wireless/battle/ScenePool_IsNearPrimaryPlayer.c	ScenePool_IsNearPrimaryPlayer	natural			e55135b2b6ec	98f22bff27
+src/link/wireless/battle/ScenePool_OnProximityContact.c	ScenePool_OnProximityContact	contrived	cast-noise	`struct S { u8 f[0x5f4]; struct G *g; }` and `struct G { u8 f[0x86c]; u16 a; }` are padded stand-in structs for a raw-offset copy `p->g->a = q->a`.	2f1908546676	98f22bff27
+src/link/wireless/battle/ScenePool_ParseEntryParameters.c	ScenePool_ParseEntryParameters	minor	pointer-temp,decl-order	A bare block `{ struct ScenePoolVec32 *dst = &entry->position; dst->x = position.x << 12; ... }` uses a pointer temp for three stores.	b1a1cc9d2112	98f22bff27
+src/link/wireless/battle/ScenePool_ReadActorBounds.c	ScenePool_ReadActorBounds	natural			db2d7df9f0bd	98f22bff27
+src/link/wireless/battle/ScenePool_RegisterEntry.c	ScenePool_RegisterEntry	natural			e3807b0d0961	98f22bff27
+src/link/wireless/battle/ScenePool_ReleaseActorSlot.c	ScenePool_ReleaseActorSlot	natural			fbc76ff02e3e	98f22bff27
+src/link/wireless/battle/ScenePool_ResumeAfterIdle.c	ScenePool_ResumeAfterIdle	natural			ee73f90de4b1	98f22bff27
+src/link/wireless/battle/ScenePool_ScheduleSpeedControl.c	ScenePool_ScheduleSpeedControl	minor	odd-helper,magic-numbers	`static inline s32 Within(...)` with `{ s32 inside = 1; if (value < -limit) inside = 0; return inside; }` is an oddly shaped helper, plus bare thresholds like 0x1e000.	d2ea73f1ce53	98f22bff27
+src/link/wireless/battle/ScenePool_SelectDirectionOrRepeat.c	ScenePool_SelectDirectionOrRepeat	natural			0bb433523187	98f22bff27
+src/link/wireless/battle/ScenePool_SelectInitialDirection.c	ScenePool_SelectInitialDirection	natural			1832163677a2	98f22bff27
+src/link/wireless/battle/ScenePool_SelectRepeatOrExit.c	ScenePool_SelectRepeatOrExit	natural			dbc87fc61b4f	98f22bff27
+src/link/wireless/battle/ScenePool_SelectRepeatedDirection.c	ScenePool_SelectRepeatedDirection	natural			8a782dcbb761	98f22bff27
+src/link/wireless/battle/ScenePool_SelectStateAtPositionLimit.c	ScenePool_SelectStateAtPositionLimit	natural			5c316f97883c	98f22bff27
+src/link/wireless/battle/ScenePool_SetLateralControlSchedule.c	ScenePool_SetLateralControlSchedule	natural			0ac633583b5f	98f22bff27
+src/link/wireless/battle/ScenePool_SetSpeedControlSchedule.c	ScenePool_SetSpeedControlSchedule	natural			06a7d6e309be	98f22bff27
+src/link/wireless/battle/ScenePool_SpawnEntriesNearPlayers.c	ScenePool_SpawnEntriesNearPlayers	contrived	pointer-temp,control-flow	`u32 *region = &regions[k]; u32 *bucketCount = &m->registry.bucketCount; u32 *seen = m->seenIds;` are pointer temps for single fields, with `idx2` re-reading `e->index`.	42232c300833	98f22bff27
+src/link/wireless/character_table.c	WirelessText_DecodeString	natural			c22e675d23b2	98f22bff27
+src/link/wireless/character_table.c	WirelessText_EncodeString	natural			43569dfdb414	98f22bff27
+src/link/wireless/character_table.c	WirelessText_FindCharacterIndex	natural			d4eca059c4d8	98f22bff27
+src/link/wireless/character_table.c	WirelessText_GetCharacterCode	natural			44579479b210	98f22bff27
+src/link/wireless/character_table.c	WirelessText_GetCharacterTable	natural			76a5020bbc88	98f22bff27
+src/link/wireless/character_table.c	WirelessText_InitCharacterTableFromScript	minor	control-flow	`if (Script_SeekToKeyword('s')) { script = Script_GetPc(); } else { script = 0; } if (!script) return;` assigns in both branches then retests (harsher of natural/minor).	2bd10ce8232a	98f22bff27
+src/link/wireless/exit.c	WirelessExit_Create	natural			19b602789855	98f22bff27
+src/link/wireless/exit.c	WirelessExit_Init	natural			abfb585c1ad0	98f22bff27
+src/link/wireless/exit.c	WirelessExit_OnDestroy	natural			39cfd38fda85	98f22bff27
+src/link/wireless/exit.c	WirelessExit_Update	minor	decl-order,magic-numbers	A bare block `{ void *q = WirelessExchange_Get(); if (q) Task_Kill(q); }` sits inside case 0 with bare state numbers.	a11464f96c59	98f22bff27
+src/link/wireless/link_indicator.c	WirelessLinkIndicator_Create	natural			b9fc0f7db842	98f22bff27
+src/link/wireless/link_indicator.c	WirelessLinkIndicator_Destroy	natural			c09b8c179b26	98f22bff27
+src/link/wireless/link_indicator.c	WirelessLinkIndicator_Get	natural			ede566f03798	98f22bff27
+src/link/wireless/link_indicator.c	WirelessLinkIndicator_Initialize	natural			f27566290680	98f22bff27
+src/link/wireless/link_indicator.c	WirelessLinkIndicator_SelectStrengthFrame	minor	magic-numbers	Bare thresholds `strength > 228`, `phase <= 7` and frame numbers 33..37 repeat `s32 phase = indicator->animationTick & 31;` in every branch.	2c90d5e0fee5	98f22bff27
+src/link/wireless/link_indicator.c	WirelessLinkIndicator_SetPosition	minor	pointer-temp	`struct ProjectedDisplayEntry *animation = &indicator->animation;` is a pointer local used for two field stores.	79ac822890af	98f22bff27
+src/link/wireless/link_indicator.c	WirelessLinkIndicator_Update	natural			e739212070c5	98f22bff27
+src/link/wireless/link_indicator.c	WirelessLinkIndicator_UpdateChildStatus	natural			131abd453b29	98f22bff27
+src/link/wireless/link_indicator.c	WirelessLinkIndicator_UpdateLinkStatus	minor	control-flow	`strength = gRfuLinkStatus->strength[slot]` and `!gRfuLinkStatus->connSlotFlag` re-read the global although local `status` holds it, plus the split `SelectStrengthFrame(indicator, 0)` / `(indicator, strength)` branches.	7c9cb4264bc5	98f22bff27
+src/link/wireless/peer_panel.c	WirelessPeerMenu_GetFirstConnectedPlayer	natural			a20ec0e4574a	98f22bff27
+src/link/wireless/peer_panel.c	WirelessPeerMenu_InitBackground	minor	decl-order	A bare block `{ struct PaletteResource *palette = ScriptProc_Start(0x92B3, 0x26BB); CpuSet(...); }` wraps one use.	eab1459abcc1	98f22bff27
+src/link/wireless/peer_panel.c	WirelessPeerMenu_UpdateCancelInput	natural			4361160f269d	98f22bff27
+src/link/wireless/peer_panel.c	WirelessPeerMenu_UpdateConnectionState	natural			5961dd9e9118	98f22bff27
+src/link/wireless/peer_panel.c	WirelessPeerMenu_UpdateDismissibleNotice	natural			1a769ca2ac92	98f22bff27
+src/link/wireless/peer_panel.c	WirelessPeerMenu_UpdateExit	natural			3c06216d226b	98f22bff27
+src/link/wireless/peer_panel.c	WirelessPeerMenu_UpdatePeerConfirmation	contrived	pointer-temp,decl-order,control-flow	`bit = gRfuLinkStatus->connSlotFlag; bit &= 1;` with early `name`/`digits` pointer locals and `remote = &menu->panels[1];` assigned twice, then `(remote->digits + i)->flags &= ~1`.	f1d25a61ee6f	98f22bff27
+src/link/wireless/peer_panel.c	WirelessPeerMenu_UpdatePeerUnavailable	minor	pointer-temp	`remote = &menu->panels[1];` then `(remote->digits + i)->flags |= 1;` uses a pointer local and pointer arithmetic instead of `digits[i]`.	fd01f3caa515	98f22bff27
+src/link/wireless/peer_panel.c	WirelessPeerMenu_UpdateStatusElevenNotice	minor	naming	"Named for the mechanism (""StatusEleven"") and uses `menu->timer += 1` with `0x192`."	fe6ebb8df2f8	98f22bff27
+src/link/wireless/peer_panel.c	WirelessPeerMenu_UpdateStatusNotice	natural			4f4d5d3379da	98f22bff27
+src/link/wireless/peer_panel.c	WirelessPeerMenu_UpdateStatusTwentyEightNotice	minor	naming	"Named for the mechanism (""StatusTwentyEight"") with bare `TextWindow_Refresh(menu->windows[2], 1)`."	de5250210922	98f22bff27
+src/link/wireless/peer_panel.c	WirelessPeerPanel_ClearName	natural			336fb9722647	98f22bff27
+src/link/wireless/peer_panel.c	WirelessPeerPanel_Destroy	natural			67c2300b7977	98f22bff27
+src/link/wireless/peer_panel.c	WirelessPeerPanel_Init	minor	magic-numbers	`gUnk_0824DE64[kind].paletteBank + 503` and `priority | 48` use bare constants and the table is indexed repeatedly.	c058ec2ecfb1	98f22bff27
+src/link/wireless/peer_panel.c	WirelessPeerPanel_SetAvailable	natural			828c077a476e	98f22bff27
+src/link/wireless/peer_panel.c	WirelessPeerPanel_SetNameFromPacket	natural			528ab2f70079	98f22bff27
+src/link/wireless/peer_panel.c	WirelessPeerPanel_SetUnavailable	natural			92f04b68b6b9	98f22bff27
+src/link/wireless/peer_panel.c	WirelessPeerPanel_Update	natural			de6c9470e7e7	98f22bff27
+src/link/wireless/status_menu.c	WirelessStatusMenu_Create	natural			d003f92ad62d	98f22bff27
+src/link/wireless/status_menu.c	WirelessStatusMenu_Destroy	natural			556620b503cc	98f22bff27
+src/link/wireless/status_menu.c	WirelessStatusMenu_Get	natural			3bedf06d54c6	98f22bff27
+src/link/wireless/status_menu.c	WirelessStatusMenu_InitDisplay	contrived	parked-constant,decl-order,pointer-temp	`{ u16 *shadow = &gDispCntShadow; u32 mask; mask = ~0x600; mask &= *shadow; *shadow = mask; }` is a bare block with a split mask local instead of `gDispCntShadow &= ~0x600;`.	9acef5b856e1	98f22bff27
+src/link/wireless/status_menu.c	WirelessStatusMenu_InitFromScript	natural			093f1529b0e6	98f22bff27
+src/link/wireless/status_menu.c	WirelessStatusMenu_LoadPrimaryBackground	natural			c5d9271366aa	98f22bff27
+src/link/wireless/status_menu.c	WirelessStatusMenu_LoadStatusBackground	minor	decl-order	A bare block `{ struct PaletteResource *palette = ScriptProc_Start(0x92B3, 0x26BB); ... }` wraps one use.	0705307a1738	98f22bff27
+src/link/wireless/status_menu.c	WirelessStatusMenu_Update	minor	naming	"`int previous = menu->state; if (!previous)` names a plain state read ""previous""."	c30db3893cd7	98f22bff27
+src/link/wireless/status_menu.c	WirelessStatusMenu_UpdateDisconnectState	natural			f2e173ec66eb	98f22bff27
+src/link/wireless/status_menu.c	WirelessStatusMenu_UpdateDismissibleMessageState	natural			bfae4b375292	98f22bff27
+src/link/wireless/status_menu.c	WirelessStatusMenu_UpdateExitState	natural			0d9a47427349	98f22bff27
+src/link/wireless/status_menu.c	WirelessStatusMenu_UpdateIdleState	natural			de2c321ff9fe	98f22bff27
