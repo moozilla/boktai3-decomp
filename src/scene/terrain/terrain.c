@@ -485,36 +485,36 @@ u32 Terrain_AdjustBlockedMovement(struct SurfaceTrack *track, struct ContactPosi
     return 1;
 }
 
-void Terrain_SampleSurface(struct SurfaceTrack *t, struct Pos16 *out, struct Pos16 *in)
+void Terrain_SampleSurface(struct SurfaceTrack *track, struct Pos16 *out, struct Pos16 *in)
 {
     if (gTerrainMap->cells) {
         u32 cell = (u16)cellIndexAt(in);
         u8 *props = cellProps(cell);
-        if (t->cell != cell) {
-            t->previousCell = t->cell;
-            t->previousShape = t->shape;
-            t->previousHeight = t->height;
-            t->previousFlags = t->flags;
-            t->cell = cell;
-            t->shape = props[0] >> 4;
-            t->height = props[0] & 0xf;
-            t->flags = ((struct TerrainCell *)props)->flags;
+        if (track->cell != cell) {
+            track->previousCell = track->cell;
+            track->previousShape = track->shape;
+            track->previousHeight = track->height;
+            track->previousFlags = track->flags;
+            track->cell = cell;
+            track->shape = props[0] >> 4;
+            track->height = props[0] & 0xf;
+            track->flags = ((struct TerrainCell *)props)->flags;
         }
-        *(struct Pos16 *)out = *in;
+        *out = *in;
         {
-            u32 c2 = cellIndexAt(in);
-            u8 *p2 = cellProps(c2);
-            u32 type = *p2 >> 4;
-            u32 h = (*p2 & 0xf) << 8;
+            u32 sampleCell = cellIndexAt(in);
+            u8 *sample = cellProps(sampleCell);
+            u32 type = *sample >> 4;
+            u32 height = (*sample & 0xf) << 8;
             switch (type) {
                 case 1:
-                    h -= (u8)in->z;
+                    height -= (u8)in->z;
                     break;
                 case 2:
-                    h -= (u8)in->x;
+                    height -= (u8)in->x;
                     break;
             }
-            out->y = h;
+            out->y = height;
         }
     }
 }
