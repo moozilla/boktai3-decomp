@@ -599,3 +599,4 @@ src/bosses/vanargand/VanargandHead_DispatchPendingCommands.c	VanargandHead_Dispa
 src/bosses/vanargand/VanargandHead_InitBackgroundAndMotion.c	VanargandHead_InitBackgroundAndMotion	contrived	partial	15	fill/value scratch struct, screen pointer and control local stay: the fill word must be stored after the destination address is formed
 src/bosses/vanargand/VanargandHead_RemoveSprites.c	VanargandHead_RemoveSprites	contrived	natural	1	
 src/bosses/vanargand/VanargandHead_ResetDisplayState.c	VanargandHead_ResetDisplayState	contrived	natural	1	
+src/bosses/vanargand/VanargandHead_InitDisplaySprites.c	VanargandHead_InitDisplaySprites	contrived	partial	14	accent block with its own sequence pointer and the playback inline stay
