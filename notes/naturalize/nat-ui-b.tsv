@@ -914,3 +914,15 @@ src/scene/terrain/path/path.c	Path_SnapToFarthestPoint	contrived	natural	3	-
 src/scene/terrain/path/path.c	Path_FindNearestDistantPoint	minor	minor	1	minimum copy of the argument and ContactPosition probe casts stay
 src/scene/terrain/path/path.c	Path_SnapToRandomFarPoint	contrived	minor	4	random sample block with a byte-offset table read stays
 src/scene/terrain/path/path.c	Path_SnapToRandomPointInBox	contrived	contrived	4	random table read through its numeric address (see source comment) and PosInBox casts stay
+src/scene/terrain/path/path.c	Route_GetNextPoint	natural	natural	1	-
+src/scene/terrain/path/path.c	Route_GetMovementTowardCurrentPoint	minor	minor	1	packed probe copy of the point stays: reading the point directly changes the load widths
+src/scene/terrain/path/path.c	Path_GetDefinition	natural	natural	0	-
+src/scene/terrain/path/path.c	Path_GetPointData	natural	natural	0	-
+src/scene/terrain/path/path.c	Path_GetPointPosition	natural	natural	0	-
+src/scene/terrain/path/path.c	Path_GetPointFacing	natural	natural	0	-
+src/scene/terrain/path/path.c	Path_GetPointHeightOffset	natural	natural	0	-
+src/scene/terrain/path/path.c	Path_GetPointActionKind	natural	natural	0	-
+src/scene/terrain/path/path.c	Route_GetCurrentPointXZ	natural	natural	0	-
+src/scene/terrain/path/path.c	Route_GetCurrentPointFacing	natural	natural	0	-
+src/scene/terrain/path/path.c	SceneActorRoute_IsOutsidePointBounds	contrived	contrived	2	unchanged: coordinate word union and one-element array keep the stack layout
+src/scene/terrain/path/path.c	Path_SelectPoint	minor	minor	1	distance copy before squaring stays
