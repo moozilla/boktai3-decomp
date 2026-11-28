@@ -330,35 +330,32 @@ void WirelessPeerMenu_UpdateExit(struct WirelessPeerMenu *menu)
 
 void WirelessPeerMenu_UpdateConnectionState(struct WirelessPeerMenu *menu)
 {
-    s32 r = Wireless_GetOperation();
-    u32 v;
+    s32 operation = Wireless_GetOperation();
     if (menu->state != 7) {
-        if (r != menu->operation) {
-            switch (r) {
+        if (operation != menu->operation) {
+            switch (operation) {
                 case 27:
                     WirelessPeerMenu_SetState(menu, 1);
                     break;
                 case 7:
-                    v = 2;
-                    goto s1;
+                    WirelessPeerMenu_SetState(menu, 2);
+                    break;
                 case 9:
-                    v = 3;
-                    goto s1;
+                    WirelessPeerMenu_SetState(menu, 3);
+                    break;
                 case 11:
-                    v = 4;
-                    goto s1;
+                    WirelessPeerMenu_SetState(menu, 4);
+                    break;
                 case 28:
-                    v = 5;
-                    goto s1;
+                    WirelessPeerMenu_SetState(menu, 5);
+                    break;
                 case 29:
-                    v = 6;
-                s1:
-                    WirelessPeerMenu_SetState(menu, v);
+                    WirelessPeerMenu_SetState(menu, 6);
                     break;
                 default:
                     break;
             }
         }
-        menu->operation = r;
+        menu->operation = operation;
     }
 }

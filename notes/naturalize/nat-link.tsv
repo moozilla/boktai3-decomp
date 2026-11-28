@@ -515,3 +515,12 @@ src/link/wireless/peer_panel.c	WirelessPeerPanel_SetNameFromPacket	contrived	nat
 src/link/wireless/peer_panel.c	WirelessPeerPanel_ClearName	contrived	natural	3	
 src/link/wireless/peer_panel.c	WirelessPeerMenu_GetFirstConnectedPlayer	contrived	natural	1	
 src/link/wireless/peer_panel.c	WirelessPeerPanel_Update	contrived	natural	1	
+src/link/wireless/peer_panel.c	WirelessPeerMenu_UpdateCancelInput	minor	minor	0	one path stores the busy local as the zero timer
+src/link/wireless/peer_panel.c	WirelessPeerMenu_UpdateDismissibleNotice	minor	minor	0	one path stores the busy local as the zero timer
+src/link/wireless/peer_panel.c	WirelessPeerMenu_UpdatePeerConfirmation	contrived	contrived	8	alias/bit copies, guarded do loop through a links pointer and digit accessor stay: loop and allocation shape
+src/link/wireless/peer_panel.c	WirelessPeerMenu_UpdateStatusNotice	natural	natural	0	
+src/link/wireless/peer_panel.c	WirelessPeerMenu_UpdatePeerUnavailable	minor	minor	0	digit accessor
+src/link/wireless/peer_panel.c	WirelessPeerMenu_UpdateStatusElevenNotice	natural	natural	0	
+src/link/wireless/peer_panel.c	WirelessPeerMenu_UpdateStatusTwentyEightNotice	natural	natural	0	
+src/link/wireless/peer_panel.c	WirelessPeerMenu_UpdateExit	natural	natural	0	
+src/link/wireless/peer_panel.c	WirelessPeerMenu_UpdateConnectionState	contrived	natural	1	
