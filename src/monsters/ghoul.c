@@ -127,8 +127,8 @@ void Ghoul_UpdateDiscThrow(struct ChaseActor *actor)
     if (SceneActorControl_TakeFlag(&actor->base.field2B2))
         SceneActorAnimation_SelectDirectionalEntry((void *)actor, 5);
     if (sequence->index == 5 && sequence->elapsed == 0) {
-        s32 direction = (((actor->base.body.direction + 32) & 255) >> 6) << 6;
-        s32 delta = actor->base.body.direction - direction;
+        s32 delta =
+            actor->base.body.direction - ((((actor->base.body.direction + 32) & 255) >> 6) << 6);
         struct ContactPosition origin;
         if (delta > 128)
             delta -= 256;
@@ -137,32 +137,29 @@ void Ghoul_UpdateDiscThrow(struct ChaseActor *actor)
         if (Ghoul_Abs(delta) < 32) {
             context->discTargets[1] = actor->base.tracking.target->position;
         } else {
-            s32 cell = Ghoul_ForwardCell(actor, 1);
-            SceneActorTerrain_GetCenter(cell, &context->discTargets[1]);
+            SceneActorTerrain_GetCenter((Ghoul_ForwardCell(actor, 1)), &context->discTargets[1]);
+            switch (delta = Ghoul_QuarterDirection(actor->base.body.direction + 32) & 3) {
+                case 0:
+                    context->discTargets[1].x += 127;
+                    context->discTargets[1].z = actor->base.body.position.z;
+                    break;
+                case 1:
+                    context->discTargets[1].x = actor->base.body.position.x;
+                    context->discTargets[1].z += 127;
+                    break;
+                case 2:
+                    context->discTargets[1].x -= 127;
+                    context->discTargets[1].z = actor->base.body.position.z;
+                    break;
+                case 3:
+                    context->discTargets[1].x = actor->base.body.position.x;
+                    context->discTargets[1].z -= 127;
+                    break;
+            }
             {
-                switch (delta = Ghoul_QuarterDirection(actor->base.body.direction + 32) & 3) {
-                    case 0:
-                        context->discTargets[1].x += 127;
-                        context->discTargets[1].z = actor->base.body.position.z;
-                        break;
-                    case 1:
-                        context->discTargets[1].x = actor->base.body.position.x;
-                        context->discTargets[1].z += 127;
-                        break;
-                    case 2:
-                        context->discTargets[1].x -= 127;
-                        context->discTargets[1].z = actor->base.body.position.z;
-                        break;
-                    case 3:
-                        context->discTargets[1].x = actor->base.body.position.x;
-                        context->discTargets[1].z -= 127;
-                        break;
-                }
-                {
-                    struct ContactPosition *position = &context->discTargets[1];
-                    context->discTargets[1].y =
-                        SceneActorChase_HeightAt(MonsterInit_CellIndex(position), position);
-                }
+                struct ContactPosition *position = &context->discTargets[1];
+                context->discTargets[1].y =
+                    SceneActorChase_HeightAt(MonsterInit_CellIndex(position), position);
             }
         }
         origin = actor->base.body.position;
