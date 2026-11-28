@@ -198,22 +198,17 @@ void SceneAnimation_UpdateSlotAnimation20(struct Nidhoggr *boss, s32 i)
     }
 }
 
-void SceneAnimation_UpdateSlotAnimation21(struct Nidhoggr *p, s32 i)
+void SceneAnimation_UpdateSlotAnimation21(struct Nidhoggr *boss, s32 i)
 {
-    u8 *s;
-    u8 *t = p->rowInitFlag;
-    u8 z;
-    s = t + i;
-    z = *s;
-    if (z == 0) {
-        p->rows[i].flags &= ~1;
-        Anim_SetKeyframes(&p->rows[i], &p->animHdr, 0x15, 2, 4);
-        (*s)++;
-        p->rowDoneFlag[i] = z;
+    if (boss->rowInitFlag[i] == 0) {
+        boss->rows[i].flags &= ~1;
+        Anim_SetKeyframes(&boss->rows[i], &boss->animHdr, 0x15, 2, 4);
+        boss->rowInitFlag[i]++;
+        boss->rowDoneFlag[i] = 0;
     }
-    if (Anim_Step(&p->rows[i], &p->animHdr) != 0) {
-        *s = 0xff;
-        p->rowDoneFlag[i] = 1;
+    if (Anim_Step(&boss->rows[i], &boss->animHdr) != 0) {
+        boss->rowInitFlag[i] = 0xff;
+        boss->rowDoneFlag[i] = 1;
     }
 }
 
