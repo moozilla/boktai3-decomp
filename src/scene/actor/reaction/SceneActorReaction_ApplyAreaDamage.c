@@ -36,10 +36,6 @@ static inline u32 GetReactionFlags(u32 **out, struct ChaseActor *actor, u32 mask
     *out = p;
     return result;
 }
-static inline struct ContactCollider *GetDamageCollider(struct ChaseActor *actor)
-{
-    return &actor->base.colliderA;
-}
 // Area-effect damage with a random knockback heading.
 u8 SceneActorReaction_ApplyAreaDamage(struct ChaseActor *actor)
 {
@@ -57,7 +53,7 @@ u8 SceneActorReaction_ApplyAreaDamage(struct ChaseActor *actor)
     if ((SceneActorChase_StatusFlags(actor, 8) || (actor->base.enabled != 1)) ||
         GetReactionFlags(&flags2CC, actor, 2))
         goto fail;
-    collider = GetDamageCollider(actor);
+    collider = &actor->base.colliderA;
     {
         u32 value = actor->base.colliderA.responseValue;
         displayCollider = collider;
