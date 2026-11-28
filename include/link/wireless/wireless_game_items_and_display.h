@@ -108,16 +108,16 @@ void WirelessGameItem_SetRandomNegativeArcVelocity(struct WirelessGameItem *item
 void WirelessGameItems_ApplyMotionWave(struct WirelessGamePosition *position, int angle,
                                        int radius);
 void WirelessGameItems_UpdateHiddenItem(struct WirelessGameItems *p, struct WirelessGameItem *q);
-void WirelessGameItems_UpdateBlinkingItem(struct WirelessGameItems *p, struct WirelessGameItem *q,
-                                          int index);
+void WirelessGameItems_UpdateBlinkingItem(struct WirelessGameItems *owner,
+                                          struct WirelessGameItem *item, int index);
 void WirelessGameItems_UpdateItemMerge(struct WirelessGameItems *owner,
                                        struct WirelessGameItem *item, int index);
 void WirelessGameItems_UpdateOutgoingItem(struct WirelessGameItems *owner,
                                           struct WirelessGameItem *p, int index);
 void WirelessGameItems_UpdateIncomingItem(struct WirelessGameItems *owner,
                                           struct WirelessGameItem *item, int index);
-void WirelessGameItems_UpdateTemporaryItem(struct WirelessGameItems *p, struct WirelessGameItem *q,
-                                           int index);
+void WirelessGameItems_UpdateTemporaryItem(struct WirelessGameItems *owner,
+                                           struct WirelessGameItem *item, int index);
 void WirelessGameItems_InitItem(struct WirelessGameItems *owner, struct WirelessGameItem *p,
                                 int index);
 void WirelessGameItems_DestroyItem(struct WirelessGameItems *a, struct WirelessGameItem *p,
