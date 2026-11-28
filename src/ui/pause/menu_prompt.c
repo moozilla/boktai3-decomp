@@ -161,12 +161,11 @@ void MenuPrompt_WaitForChildPhase(struct SceneHudState *p)
     }
 }
 
-void Hud_UpdateFirstPostScriptWait(u8 *s)
+void Hud_UpdateFirstPostScriptWait(struct SceneHudState *p)
 {
-    Anim_Step(s + 0x3BE0, s + 0xC4);
-    (*(u16 *)(s + 0xA4C))++;
-    if (*(u16 *)(s + 0xA4C) > 0x95)
-        Hud_SetUpdateCallback(s, SceneHud_FadeOutPage);
+    Anim_Step(&p->accountAnimation, &p->accountResource);
+    if (++p->pageFadeTimer > 149)
+        Hud_SetUpdateCallback(p, SceneHud_FadeOutPage);
 }
 
 void MenuPrompt_PulseDisplay(struct SceneHudState *p)

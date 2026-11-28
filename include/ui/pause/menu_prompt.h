@@ -11,7 +11,7 @@ void MenuPrompt_UpdateDetail(struct SceneHudState *hud);
 void MenuPrompt_FinishDelayedChoice(struct SceneHudState *hud);
 void MenuPrompt_UpdatePageExit(struct SceneHudState *hud);
 void MenuPrompt_WaitForChildPhase(struct SceneHudState *hud);
-void Hud_UpdateFirstPostScriptWait(u8 *hud);
+void Hud_UpdateFirstPostScriptWait(struct SceneHudState *hud);
 void MenuPrompt_PulseDisplay(struct SceneHudState *hud);
 s32 Hud_GetScaledRetryCount(void);
 void MenuPrompt_ResumeChild(struct SceneHudState *hud);

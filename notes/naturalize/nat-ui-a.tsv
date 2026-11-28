@@ -815,3 +815,5 @@ src/ui/pause/menu_prompt.c	MenuPrompt_FadeChoice	natural	natural	0	-
 src/ui/pause/menu_prompt.c	MenuPrompt_UpdateDetail	minor	minor	9	balance pointer block: direct menuRewardBalance += reloads the game state pointer differently
 src/ui/pause/menu_prompt.c	MenuPrompt_FinishDelayedChoice	natural	natural	0	-
 src/ui/pause/menu_prompt.c	MenuPrompt_UpdatePageExit	contrived	natural	1	-
+src/ui/pause/menu_prompt.c	MenuPrompt_WaitForChildPhase	natural	natural	0	-
+src/ui/pause/menu_prompt.c	Hud_UpdateFirstPostScriptWait	fudged	natural	2	-
