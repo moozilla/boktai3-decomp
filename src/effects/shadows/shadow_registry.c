@@ -125,18 +125,15 @@ s32 ShadowRegistry_Create(s32 id, s32 mode, struct SceneVec *position)
 s32 ShadowRegistry_CreateFromScript(void)
 {
     struct ShadowScriptPosition position;
-    s32 result;
     s32 id = Script_GetKeywordValue('n', 0);
     s32 mode = Script_GetKeywordValue('m', 1);
-    if (!Script_SeekToKeyword('p')) {
-        result = -1;
-    } else {
+    if (Script_SeekToKeyword('p')) {
         position.x = Script_GetValue();
         position.y = Script_GetValue();
         position.z = Script_GetValue();
-        result = ShadowRegistry_Create(id, mode, (void *)&position);
+        return ShadowRegistry_Create(id, mode, (void *)&position);
     }
-    return result;
+    return -1;
 }
 
 s32 ShadowRegistry_Remove(s32 id)

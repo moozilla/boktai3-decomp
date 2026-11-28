@@ -1254,3 +1254,4 @@ src/effects/shadows/scaled_shadow.c	ScaledShadow_InitializeDefault	natural	natur
 src/effects/shadows/shadow_registry.c	ShadowRegistry_LinkEntry	minor	natural	1	
 src/effects/shadows/shadow_registry.c	ShadowRegistry_OnDestroy	minor	natural	1	
 src/effects/shadows/shadow_registry.c	ShadowRegistry_Create	minor	minor	1	stays: pointer local for the entry position
+src/effects/shadows/shadow_registry.c	ShadowRegistry_CreateFromScript	minor	natural	1	
