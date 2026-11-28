@@ -494,3 +494,4 @@ src/scene/actor/reaction/SceneActorReaction_ResolvePlacementDamage.c	SceneActorR
 src/scene/actor/reaction/SceneActorReaction_UpdateTimedBurst.c	SceneActorReaction_UpdateTimedBurst	contrived	contrived	0	flag helpers, accessor calls and mask blocks stay; every plain operator form changes load order or registers
 src/scene/actor/registry/SceneActorRegistry_SendBroadcast.c	SceneActorRegistry_SendBroadcast	contrived	natural	6	-
 src/scene/actor/registry/SceneActorRegistry_SendToCategory.c	SceneActorRegistry_SendToCategory	contrived	natural	6	-
+src/scene/actor/registry/SceneActorRegistry_SendToCategoryPaletteOffset.c	SceneActorRegistry_SendToCategoryPaletteOffset	contrived	minor	6	continue-with-advance-for-offset-mismatch
