@@ -136,12 +136,7 @@ u8 *TerrainModifiers_FindCellOverride(s32, s32);
 void RoamingObject_InitializePosition(struct RoamingObject *owner)
 {
     struct ContactPackedVector position;
-    u16 *point;
-    s32 x, z;
-    u32 cell;
-    struct ShadowTerrainCell *definition;
-    u32 type;
-    s32 height;
+    struct ContactPosition *at;
     if (Script_SeekToKeyword(0x70)) {
         position.x = Script_GetValue();
         position.y = Script_GetValue();
@@ -151,31 +146,8 @@ void RoamingObject_InitializePosition(struct RoamingObject *owner)
         position.y = 0;
         position.z = 0;
     }
-    point = (u16 *)&position;
-    x = (s16)point[0] >> 8;
-    z = (s16)point[2] >> 8;
-    if (x < 0 || z < 0 || x >= gTerrainWidth || z >= gTerrainHeight)
-        cell = 0;
-    else
-        cell = gTerrainMap->rows[z] + x;
-    definition = (void *)TerrainModifiers_FindCellOverride(cell, 1);
-    if (definition)
-        definition = &((struct ShadowTerrainOverride *)definition)->cell;
-    else {
-        struct EngineMap *map = gTerrainMap;
-        definition = &((struct ShadowTerrainGrid *)map->cells)->cells[cell];
-    }
-    type = definition->height >> 4;
-    height = (definition->height & 15) << 8;
-    switch (type) {
-        case 1:
-            height -= (u8)point[2];
-            break;
-        case 2:
-            height -= (u8)point[0];
-            break;
-    }
-    ((u16 *)&position)[1] = height;
+    at = (struct ContactPosition *)&position;
+    position.y = SceneActorTerrain_GetHeight(SceneActorTerrain_GetCellIndex(at), at);
     SceneBody_Init(&owner->body, owner->id, &position, 0, 7, owner);
 }
 
