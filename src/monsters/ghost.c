@@ -1204,8 +1204,7 @@ void SceneActor_EndLinkedReaction(struct ChaseActor *actor)
     {
         u32 mask = 0x80;
         if (SceneActorChase_Test(state->flags, mask)) {
-            u8 *count = &gPlayers[0]->movementSpeedReduction;
-            *count -= 3;
+            gPlayers[0]->movementSpeedReduction -= 3;
             {
                 u32 *flags = &state->flags;
                 u32 mask = ~0x80;
