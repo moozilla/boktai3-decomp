@@ -421,17 +421,15 @@ void Slime_ConvergeReactionMotion(struct ChaseActor *actor)
     MonsterInit_SetStatusFlags(actor, 0x10000);
     {
         s32 current = actor->base.reactionStart.x;
-        s16 *field = &actor->base.reactionEnd.x;
-        s32 difference = current - *field;
+        s32 difference = current - actor->base.reactionEnd.x;
         actorFlags = t;
-        priorX = field;
+        priorX = &actor->base.reactionEnd.x;
         x = SceneActorDisplacement_Quarter(difference);
     }
     {
         s32 current = actor->base.reactionStart.z;
-        s16 *field = &actor->base.reactionEnd.z;
-        s32 difference = current - *field;
-        priorZ = field;
+        s32 difference = current - actor->base.reactionEnd.z;
+        priorZ = &actor->base.reactionEnd.z;
         z = SceneActorDisplacement_Quarter(difference);
     }
     x = Slime_ClampMotion(x);
