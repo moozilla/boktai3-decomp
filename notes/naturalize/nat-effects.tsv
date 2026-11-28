@@ -655,3 +655,4 @@ src/effects/particles/spread_shot.c	SpreadShot_EnsurePool	natural	natural	0	-
 src/effects/particles/spread_shot.c	SpreadShot_ResetPool	natural	natural	0	-
 src/effects/particles/tether_rings/TetherRing_TickParticle.c	TetherRing_TickParticle	contrived	natural	4	-
 src/effects/particles/tether_rings/TetherRing_TickActive.c	TetherRing_TickActive	minor	natural	2	-
+src/effects/particles/tether_rings/TetherRing_TickRise.c	TetherRing_TickRise	contrived	natural	28	-
