@@ -5,9 +5,9 @@
 #include "engine/ram.h"
 #include "engine/engine_pause.h"
 
-static inline u8 SceneEffectSchedule_TestOccupied(u32 mask, s32 bit, s32 index)
+static inline u8 Occupied(u32 *mask, s32 index)
 {
-    if (mask & (bit << index))
+    if (*mask & (1 << index))
         return TRUE;
     return FALSE;
 }
@@ -15,30 +15,14 @@ static inline u8 SceneEffectSchedule_TestOccupied(u32 mask, s32 bit, s32 index)
 struct SceneEffectScheduleEntry *SceneEffectSchedule_FindById(u32 id)
 {
     struct SceneEffectSchedule *manager = gSceneEffectSchedule;
-    s32 index;
-    u32 mask;
-    struct SceneEffectSchedule *cursor;
+    s32 i;
     if (!manager)
         return 0;
-    index = 0;
-    mask = manager->occupiedMask;
-    cursor = manager;
-    for (; index < 12; index++) {
-        if (SceneEffectSchedule_TestOccupied(mask, 1, index)) {
-            u32 offset = index * sizeof(manager->entries[0]);
-            if (cursor->entries[0].id == id)
-                return (void *)((u8 *)manager + (offset + sizeof(manager->task)));
-        }
-        cursor = (void *)((u8 *)cursor + sizeof(manager->entries[0]));
+    for (i = 0; i < 12; i++) {
+        if (Occupied(&manager->occupiedMask, i) && manager->entries[i].id == id)
+            return &manager->entries[i];
     }
     return 0;
-}
-
-static inline u8 Occupied(u32 *mask, s32 index)
-{
-    if (*mask & (1 << index))
-        return TRUE;
-    return FALSE;
 }
 
 struct SceneEffectScheduleEntry *SceneEffectSchedule_Allocate(struct SceneEffectSchedule *manager)

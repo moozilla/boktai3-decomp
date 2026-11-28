@@ -966,3 +966,4 @@ src/effects/scene/ground_effect.c	GroundEffect_UpdateManager	natural	natural	0
 src/effects/scene/ground_effect.c	GroundEffect_DestroyManager	natural	natural	0	
 src/effects/scene/ground_effect.c	GroundEffect_InitializeManager	natural	natural	0	
 src/effects/scene/ground_effect.c	GroundEffect_Link	minor	natural	1	
+src/effects/scene/scene_effect_schedule.c	SceneEffectSchedule_FindById	contrived	natural	1	
