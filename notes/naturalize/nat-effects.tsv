@@ -658,3 +658,4 @@ src/effects/particles/tether_rings/TetherRing_TickActive.c	TetherRing_TickActive
 src/effects/particles/tether_rings/TetherRing_TickRise.c	TetherRing_TickRise	contrived	natural	28	-
 src/effects/particles/tether_rings/TetherRing_TickGrow.c	TetherRing_TickGrow	natural	natural	0	-
 src/effects/particles/tether_rings/TetherRing_Tick.c	TetherRing_Tick	minor	natural	1	-
+src/effects/particles/tether_rings/TetherRing_Destroy.c	TetherRing_Destroy	minor	natural	1	-
