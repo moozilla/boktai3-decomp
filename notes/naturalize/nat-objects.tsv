@@ -920,3 +920,4 @@ src/objects/solar_bomb/sub_08234138.c	sub_08234138	contrived	minor	20	random tab
 src/objects/solar_bomb/SolarBomb_Init.c	SolarBomb_Init	contrived	natural	1	mismatched s32 mode declaration lives in the creator
 src/objects/solar_bomb/SolarBomb_Create.c	SolarBomb_Create	minor	natural	4	creator declares Init with an s32 mode
 src/objects/solar_roots/SolarRoot_ResetEntryCooldown.c	SolarRoot_ResetEntryCooldown	contrived	natural	1	-
+src/objects/solar_roots/SolarRoot_FindNearestEntryDistance.c	SolarRoot_FindNearestEntryDistance	minor	natural	3	-
