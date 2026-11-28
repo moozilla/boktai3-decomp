@@ -448,3 +448,4 @@ src/effects/palette/palette_controller.c	Palette_ApplyFrame	natural	natural	0
 src/effects/palette/palette_controller.c	Palette_Update	minor	minor	0	non-void task callbacks without a return value: a void return type changes the epilogue register
 src/effects/palette/palette_controller.c	Palette_Destroy	minor	minor	0	non-void task callbacks without a return value: a void return type changes the epilogue register
 src/effects/palette/palette_controller.c	Palette_ReplaceResource	minor	natural	4	u16 copy of the resource id (truncating cast placement)
+src/effects/palette/palette_controller.c	Palette_GetBrightness	minor	minor	5	result local with both branches: an early return changes the branch layout

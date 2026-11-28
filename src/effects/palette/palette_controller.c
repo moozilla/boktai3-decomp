@@ -653,13 +653,15 @@ u32 Palette_GetTransitionLevel(void)
 
 u32 Palette_GetBrightness(void)
 {
-    struct PaletteController *q = gPaletteController;
-    u32 r;
-    if (q) {
-        struct PaletteTransition *t = &q->transition;
-        r = t->brightness;
+    struct PaletteController *p = gPaletteController;
+    u32 brightness;
+
+    if (p) {
+        struct PaletteTransition *t = &p->transition;
+
+        brightness = t->brightness;
     } else {
-        r = 0;
+        brightness = 0;
     }
-    return r;
+    return brightness;
 }
