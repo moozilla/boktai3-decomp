@@ -1094,3 +1094,4 @@ src/effects/scene/repeated_effect/RepeatedEffect_InitManager.c	RepeatedEffect_In
 src/effects/scene/repeated_effect/RepeatedEffect_CreateManager.c	RepeatedEffect_CreateManager	natural	natural	0	
 src/effects/scene/repeated_effect/RepeatedEffect_AddFromScript.c	RepeatedEffect_AddFromScript	natural	natural	0	
 src/effects/scene/repeated_effect/RepeatedEffect_GetStateFromScript.c	RepeatedEffect_GetStateFromScript	contrived	contrived	3	stays: goto search with parallel byte pointers (indexed loop forms keep a different register set)
+src/effects/screen/background_controller.c	Background_Initialize	minor	minor	1	stays: offset locals and mode flag helper

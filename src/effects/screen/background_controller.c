@@ -258,9 +258,7 @@ s32 Background_Initialize(struct Background *p, u16 id, struct BackgroundConfig 
         Bg_SetPriority(p->layer, c->mode);
     } else {
         void *map = Video_GetBackgroundMap(p->layer);
-        u32 layerId = p->layer;
-        u32 drawMode = mode;
-        Bg_SetupLayer(layerId, drawMode, resource, 0, (short)offsetX, offsetY, c->mode, map);
+        Bg_SetupLayer(p->layer, mode, resource, 0, (short)offsetX, offsetY, c->mode, map);
     }
     if (p->limitX && p->limitY) {
         layer->halfWidth = p->limitX / 2;
