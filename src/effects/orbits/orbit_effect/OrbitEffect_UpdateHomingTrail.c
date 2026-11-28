@@ -27,7 +27,7 @@ void OrbitEffect_UpdateHomingTrail(struct OrbitTrailSprite *trail, void *resourc
             struct OrbitEffectPosition velocity;
             s8 heading = Math_Atan2(trail->target->x - trail->position.x,
                                     trail->target->z - trail->position.z);
-            s8 delta = (s8)heading - trail->angle;
+            s8 delta = heading - trail->angle;
 
             if (delta > 20)
                 trail->angle += 20;
