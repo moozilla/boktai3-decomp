@@ -1341,13 +1341,8 @@ void Vanargand_UpdatePartRevealFade(struct VanargandAttackPair *boss, struct Pai
             void *resource = boss->effectResource;
             Anim_SetSequence(&p->graphics.sequence, resource, 9, (u8)p->mode, 0);
         }
-        PlayerCue_StepSequence((struct ContactSwarmSprite *)p, &p->graphics.sequence);
-        {
-            u32 zero = 0;
-            p->actionCounters[0] = zero;
-            p->actionCounters[1] = zero;
-        }
-        p->actionEntered = 1;
+        PlayerCue_StepSequence(&p->sprite, &p->graphics.sequence);
+        PairedSceneHalf_BeginActionPhase(p, 0);
     }
     switch (p->actionCounters[0]) {
         case 0:
