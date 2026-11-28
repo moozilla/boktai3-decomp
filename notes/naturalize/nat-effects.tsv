@@ -625,3 +625,12 @@ src/effects/particles/spark_explosions/SparkExplosion_StateIdle.c	SparkExplosion
 src/effects/particles/spark_explosions/SparkExplosion_StateIdle.c	SparkExplosion_TickActive	natural	natural	0	-
 src/effects/particles/spark_explosions/SparkExplosion_ReleaseSlot.c	SparkExplosion_ReleaseSlot	natural	natural	0	-
 src/effects/particles/spark_explosions/SparkExplosion_AllocateSlot.c	SparkExplosion_AllocateSlot	contrived	minor	3	u8 occupancy predicate stops jump threading
+src/effects/particles/spark_explosions/SparkExplosion_Create.c	SparkExplosion_Create	natural	natural	0	-
+src/effects/particles/spark_explosions/SparkExplosion_Create.c	SparkExplosion_CreateFromScript	natural	natural	0	-
+src/effects/particles/spark_explosions/SparkExplosion_UpdatePool.c	SparkExplosion_UpdatePool	minor	minor	0	u8 occupancy predicate stops jump threading
+src/effects/particles/spark_explosions/SparkExplosion_DestroyPool.c	SparkExplosion_DestroyPool	natural	natural	0	-
+src/effects/particles/spark_explosions/SparkExplosion_DestroyPool.c	SparkExplosion_ResetPool	natural	natural	0	-
+src/effects/particles/spark_explosions/SparkExplosion_DestroyPool.c	SparkExplosion_InitPool	natural	natural	0	-
+src/effects/particles/spark_explosions/SparkExplosion_DestroyPool.c	SparkExplosion_CreatePool	natural	natural	0	-
+src/effects/particles/spark_explosions/SparkExplosion_DestroyPool.c	SparkExplosion_ClearPool	natural	natural	0	-
+src/effects/particles/spark_particles/SparkParticle_UpdatePool.c	SparkParticle_UpdatePool	contrived	minor	6	hand-expanded sequence step: no existing helper writes a tile and returns the ended flag
