@@ -529,7 +529,6 @@ void DarkGenerator_InitializeValueWidgets(struct ControlPanel *panel)
 void DarkGenerator_InitializeMultiplierIcons(struct ControlPanel *panel)
 {
     struct SceneInputPackedPosition dimensions;
-    struct ContactSwarmSprite *slot;
     int i;
 
     dimensions.x = 0x84;
@@ -538,18 +537,15 @@ void DarkGenerator_InitializeMultiplierIcons(struct ControlPanel *panel)
 
     AnimData_Load(&panel->markerGraphics, 0xA8E7);
 
-    i = 0;
-    slot = panel->markers;
-    for (; i <= 5; i++) {
-        Sprite_Init(slot, &panel->markerGraphics, 0x11);
+    for (i = 0; i < 6; i++) {
+        Sprite_Init(&panel->markers[i], &panel->markerGraphics, 0x11);
         if (i <= 1)
-            slot->frame = i + 3;
+            panel->markers[i].frame = i + 3;
         else
-            slot->frame = i + 5;
-        *(struct SceneInputPackedPosition *)&slot->position = dimensions;
-        slot->priority = 1;
+            panel->markers[i].frame = i + 5;
+        *(struct SceneInputPackedPosition *)&panel->markers[i].position = dimensions;
+        panel->markers[i].priority = 1;
         dimensions.x += 8;
-        slot++;
     }
 }
 
