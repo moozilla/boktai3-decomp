@@ -600,3 +600,4 @@ src/scene/areas/AreaEffect_ResetSingleton.c	AreaEffect_ResetSingleton	natural	na
 src/scene/areas/AreaEffect_IsPositionCovered.c	AreaEffect_IsPositionCovered	contrived	minor	8	goto to the early return stays: structured loops place the return block elsewhere
 src/scene/areas/AreaEffect_HasEnabledTerrainValue.c	AreaEffect_HasEnabledTerrainValue	contrived	minor	3	goto to the early return stays: structured loops place the return block elsewhere
 src/scene/areas/AreaEffect_ScaleResourceGain.c	AreaEffect_ScaleResourceGain	minor	natural	1	-
+src/scene/areas/AreaEffect_FindContainingEntry.c	AreaEffect_FindContainingEntry	contrived	minor	8	goto to the early return stays: structured loops place the return block elsewhere
