@@ -1299,11 +1299,9 @@ void Octopus_InitProfileId(struct ChaseActor *actor)
 
 void Octopus_UpdateCaptureMotion(struct ChaseActor *actor)
 {
-    {
-        struct Octopus *context = actor->base.context;
-        context->captureFlags = 0;
-        context->targetMissFrames = 0;
-    }
+    struct Octopus *context = actor->base.context;
+    context->captureFlags = 0;
+    context->targetMissFrames = 0;
     actor->base.body.position.x += 0x20;
     actor->base.body.position.z += 0x20;
     if (!actor->base.drawableKind)
