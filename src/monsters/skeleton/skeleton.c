@@ -165,10 +165,8 @@ void Skeleton_UpdateEntryPhase(struct Skeleton *actor)
 
 void Skeleton_UpdateEntryRecoveryPhase(struct Skeleton *actor)
 {
-    if (SceneActorControl_TakeFlag(&actor->chase.base.field2B1)) {
-        void *control = actor->chase.base.onEntry;
-        SceneActorChase_SetControl(actor, control, 2);
-    }
+    if (SceneActorControl_TakeFlag(&actor->chase.base.field2B1))
+        SceneActorChase_SetControl(actor, actor->chase.base.onEntry, 2);
     if (SceneActorReaction_IsRangeReady(&actor->chase)) {
         if ((u8)Callback_InvokeActor(actor, actor->chase.base.contactQuery.opaque))
             return;
@@ -176,16 +174,14 @@ void Skeleton_UpdateEntryRecoveryPhase(struct Skeleton *actor)
             return;
     }
     if (actor->chase.base.stepDone) {
-        {
-            u32 state = 3;
-            u32 phase = 1;
-            actor->chase.base.state2A8 = state;
-            actor->chase.base.phase2A9 = phase;
-            actor->chase.base.behavior2AA = 0;
-            actor->chase.base.counter2AC = 0;
-            actor->chase.base.field2B1 = 1;
-        }
-        SceneActorChase_SetControl(actor, (void *)SceneActorApproach_UpdateRange, 60);
+        u32 state = 3;
+        u32 phase = 1;
+        actor->chase.base.state2A8 = state;
+        actor->chase.base.phase2A9 = phase;
+        actor->chase.base.behavior2AA = 0;
+        actor->chase.base.counter2AC = 0;
+        actor->chase.base.field2B1 = 1;
+        SceneActorChase_SetControl(actor, SceneActorApproach_UpdateRange, 60);
     } else
         ++actor->chase.base.counter2AC;
 }

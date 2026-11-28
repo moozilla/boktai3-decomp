@@ -276,3 +276,4 @@ src/monsters/skeleton/skeleton_rise.c	Skeleton_UpdateDelayedArrival	contrived	co
 src/monsters/skeleton/skeleton_rise.c	Skeleton_SetAttackControlTable	contrived	natural	3	-
 src/monsters/skeleton/skeleton.c	Skeleton_UpdateProbeApproach	contrived	contrived	5	flag-pointer blocks stay: agbcc loads the bit before the flags address only through the locals
 src/monsters/skeleton/skeleton.c	Skeleton_UpdateEntryPhase	minor	natural	1	-
+src/monsters/skeleton/skeleton.c	Skeleton_UpdateEntryRecoveryPhase	contrived	minor	6	state/phase locals stay: shared constant registers across the stores
