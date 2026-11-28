@@ -780,3 +780,4 @@ src/ui/pause/menu/SceneHud_RefreshSecondaryOptions.c	SceneHud_RefreshSecondaryOp
 src/ui/pause/menu/SelectionPanel_RefreshSecondaryEntries.c	SelectionPanel_RefreshSecondaryEntries	contrived	natural	1	
 src/ui/pause/menu/PauseMenu_UpdateEquipmentSelection.c	PauseMenu_UpdateEquipmentSelection	fudged	fudged	0	inactive-predicate helpers with gotos and two pointer locals for the selection outputs: left from the earlier pass
 src/ui/pause/menu/SceneHud_ApplySecondarySelection.c	SceneHud_ApplySecondarySelection	fudged	minor	9	selected action id stored through an s16 view of unk50: plain member store forms the destination address after the load
+src/ui/pause/menu/SceneHud_UpdateTertiaryWidgets.c	SceneHud_UpdateTertiaryWidgets	contrived	natural	1	-
