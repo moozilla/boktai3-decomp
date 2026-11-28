@@ -142,26 +142,14 @@ void SceneFade_BeginSoundFade(struct SceneFade *fade)
 
 void SceneFade_BeginTargetMove(struct SceneFade *fade)
 {
-    s16 a[3];
-    u16 b[3];
-    s16 *q = a;
-    s32 x = 0x500, y = 0x200, z = 0x868;
-    s32 zero = 0;
-    a[0] = x;
-    q[1] = y;
-    q[2] = z;
-    SceneTarget_BeginMove(fade->target, (struct ContactPosition *)&fade->from, a, 0x30, 0x20,
-                          fade->firstDuration, 0x40);
-    {
-        u16 *r = b;
-        s32 x = 0x768, y = 0x276;
-        r[0] = x;
-        r[1] = y;
-        r[2] = z;
-    }
-    Camera_SetOffset(0xb4, b);
+    struct SceneFadePosition to, offset;
+    SetVec(&to, 0x500, 0x200, 0x868);
+    SceneTarget_BeginMove(fade->target, (struct ContactPosition *)&fade->from,
+                          (struct ContactPosition *)&to, 0x30, 0x20, fade->firstDuration, 0x40);
+    SetVec(&offset, 0x768, 0x276, 0x868);
+    Camera_SetOffset(0xb4, &offset);
     fade->update = MoveSequence_UpdateFirstMovement;
-    fade->timer = zero;
+    fade->timer = 0;
 }
 
 void SceneTransition_StartChildTransition(struct SceneFade *fade)
