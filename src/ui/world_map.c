@@ -265,20 +265,17 @@ void WorldMap_InitializeAnimations(struct WorldMapMenu *menu)
     if (resource) {
         struct AnimSprite *anim;
         void *palette;
-        s32 count;
-        u32 zero;
+        s32 i;
         menu->resource = *resource;
         ResourceHeader_Relocate(&menu->resource, resource);
         anim = menu->animations;
         palette = gPaletteBankData + 0x63c0;
-        zero = 0;
-        count = 12;
-        do {
-            AnimSprite_InitLinked(anim, &menu->resource, 0, 0x10, 2, zero, 0x3c, (void *)zero);
+        for (i = 0; i < 13; i++) {
+            AnimSprite_InitLinked(anim, &menu->resource, 0, 0x10, 2, 0, 0x3c, 0);
             anim->palette = palette;
             anim->attribute1A = 3;
             anim++;
-        } while (--count >= 0);
+        }
         Anim_LoadKeyframe(&menu->animations[10], &menu->resource, 12, 0);
         menu->animations[10].attribute1A = 1;
         Anim_LoadKeyframe(&menu->animations[9], &menu->resource, 30, 0);
