@@ -901,3 +901,4 @@ src/effects/projectiles/projectile_pool/ProjectileConfig_SetCollisionOffset.c	Pr
 src/effects/projectiles/projectile_pool/ProjectileConfig_SetAppearance.c	ProjectileConfig_SetAppearance	contrived	natural	1	
 src/effects/projectiles/projectile_pool/ProjectileConfig_SetVerticalMotion.c	ProjectileConfig_SetVerticalMotion	contrived	natural	1	
 src/effects/projectiles/projectile_pool/ProjectileConfig_SetAnimation.c	ProjectileConfig_SetAnimation	contrived	natural	1	
+src/effects/projectiles/projectile_pool/ProjectileConfig_SetUpdateCallback.c	ProjectileConfig_SetUpdateCallback	minor	natural	1	
