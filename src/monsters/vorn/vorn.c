@@ -875,11 +875,10 @@ void SceneActorReaction_ResumeOrRunScript(struct ChaseActor *actor)
 
 void Vorn_ResumeReactionRoute(struct ChaseActor *actor)
 {
-    struct SceneActorChaseGroup *group = SceneActorChase_GroupOf(actor);
+    struct SceneActorChaseGroup *group = &actor->group;
     struct SceneActorAnimationLink *context = actor->base.context;
     u32 *status;
     struct SceneActorChaseFlags16 *motion;
-    u16 *contextFlags;
     if (SceneActorReaction_TakePrepared(actor)) {
         actor->base.body.direction = (((actor->base.body.direction + 128) & 255) >> 6) << 6;
         SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
@@ -897,8 +896,7 @@ void Vorn_ResumeReactionRoute(struct ChaseActor *actor)
     motion = (struct SceneActorChaseFlags16 *)&actor->base.motionFlags;
     SceneActorChase_ClearFlagComponent(motion, 0x38);
     Vorn_StartRoute(actor, group);
-    contextFlags = &context->flags;
-    Vorn_ClearContextFlags(contextFlags, 10);
+    Vorn_ClearContextFlags(&context->flags, 10);
     if (Vorn_HasActiveResponse(context)) {
         Vorn_SetTrackingFlags(&actor->base.tracking, 8);
         SceneActorChase_SetActorFlags(actor, 0x80);
@@ -906,7 +904,7 @@ void Vorn_ResumeReactionRoute(struct ChaseActor *actor)
         Vorn_BeginResponsePursuit(actor, 1, gUnk_0824E20C, 0x39F);
     } else if (!SceneActor_DispatchContextAction(context, 1)) {
         struct SceneActorRegistryControl *control;
-        Vorn_ClearContextFlags(contextFlags, 0x1E);
+        Vorn_ClearContextFlags(&context->flags, 0x1E);
         actor->base.field2C2 = 64;
         actor->group.common.gate.flags = 0;
         actor->group.common.gate.counter = 0;
