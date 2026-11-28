@@ -99,7 +99,7 @@ s32 SceneGroundEffect_IsBelowGround(struct ScenePoolSlot *effect, s32 offsetY)
 }
 
 void ProjectileEffect_SetState(struct ScenePoolSlot *slot,
-                           void (*callback)(struct ScenePoolSlot *, u32))
+                               void (*callback)(struct ScenePoolSlot *, u32))
 {
     slot->callback = callback;
     slot->key.entered = 1;
@@ -109,18 +109,12 @@ void Sprite_Remove(void *);
 
 void ProjectileEffect_DestroyEntry(struct ScenePoolSlot *effect)
 {
-    u8 *entered = &effect->key.entered;
-    if (*entered != 0) {
-        u8 *state;
-        u32 zero;
+    if (effect->key.entered) {
         Sprite_Remove(&effect->sprite);
-        state = &effect->key.active;
-        zero = 0;
-        *state = zero;
-        state = &effect->state;
-        *state = zero;
-        effect->callback = (void *)zero;
-        *entered = zero;
+        effect->key.active = 0;
+        effect->state = 0;
+        effect->callback = 0;
+        effect->key.entered = 0;
     }
 }
 
@@ -161,7 +155,8 @@ static inline s32 ProjectileEffect_ScaleFixed(s32 x)
     return x >= 0 ? x >> 12 : -((-x) >> 12);
 }
 
-static inline void ProjectileEffect_GetDirection(struct NativeEffectPacked *out, u8 angle, s32 speed)
+static inline void ProjectileEffect_GetDirection(struct NativeEffectPacked *out, u8 angle,
+                                                 s32 speed)
 {
     out->x = ProjectileEffect_ScaleFixed(gUnk_086149C4[(angle + 64) & 255] * speed);
     out->y = 0;
@@ -169,7 +164,7 @@ static inline void ProjectileEffect_GetDirection(struct NativeEffectPacked *out,
 }
 
 static inline void ProjectileEffect_Project(struct NativeEffectPacked *out,
-                                        struct NativeEffectVector *pos, s32 h)
+                                            struct NativeEffectVector *pos, s32 h)
 {
     out->x = (pos->x >> 12) - gSceneCamera->x;
     out->y = ((s32)(pos->z + (pos->y + h)) >> 12) + 0x60;
@@ -194,11 +189,11 @@ void ProjectileEffect_UpdateLinearFlight(struct ScenePoolSlot *effect)
     Collider_SetFixedPositionWithYOffset(&effect->collider, &effect->position, effect->height);
     SpatialIndex_InsertEntry(&effect->collider);
     if ((u8)SceneGroundEffect_IsBelowGround(effect, 8)) {
-        ProjectileEffect_SetState(effect,
-                              (void (*)(struct ScenePoolSlot *, u32))ProjectileEffect_DestroyEntry);
+        ProjectileEffect_SetState(
+            effect, (void (*)(struct ScenePoolSlot *, u32))ProjectileEffect_DestroyEntry);
     } else if (!--effect->lifetime) {
-        ProjectileEffect_SetState(effect,
-                              (void (*)(struct ScenePoolSlot *, u32))ProjectileEffect_DestroyEntry);
+        ProjectileEffect_SetState(
+            effect, (void (*)(struct ScenePoolSlot *, u32))ProjectileEffect_DestroyEntry);
     }
 }
 
@@ -260,11 +255,11 @@ void ProjectileEffect_UpdateAcceleratingTrail(struct ScenePoolSlot *effect)
     }
     effect->timer++;
     if ((u8)SceneGroundEffect_IsBelowGround(effect, 0)) {
-        ProjectileEffect_SetState(effect,
-                              (void (*)(struct ScenePoolSlot *, u32))SpriteEffect_RemoveWithBurst);
+        ProjectileEffect_SetState(
+            effect, (void (*)(struct ScenePoolSlot *, u32))SpriteEffect_RemoveWithBurst);
     } else if (!(--effect->lifetime)) {
-        ProjectileEffect_SetState(effect,
-                              (void (*)(struct ScenePoolSlot *, u32))SpriteEffect_RemoveWithBurst);
+        ProjectileEffect_SetState(
+            effect, (void (*)(struct ScenePoolSlot *, u32))SpriteEffect_RemoveWithBurst);
     }
 }
 
@@ -315,16 +310,16 @@ void ProjectileEffect_UpdateRotatingFlight(struct ScenePoolSlot *effect)
     }
     SpatialIndex_InsertEntry(&effect->collider);
     if ((u8)SceneGroundEffect_IsBelowGround(effect, 8)) {
-        ProjectileEffect_SetState(effect,
-                              (void (*)(struct ScenePoolSlot *, u32))ProjectileEffect_DestroyEntry);
+        ProjectileEffect_SetState(
+            effect, (void (*)(struct ScenePoolSlot *, u32))ProjectileEffect_DestroyEntry);
     } else if (!--effect->lifetime) {
-        ProjectileEffect_SetState(effect,
-                              (void (*)(struct ScenePoolSlot *, u32))ProjectileEffect_DestroyEntry);
+        ProjectileEffect_SetState(
+            effect, (void (*)(struct ScenePoolSlot *, u32))ProjectileEffect_DestroyEntry);
     }
 }
 
 static inline void ProjectileEffect_GetWideDirection(struct NativeEffectPacked *out, u16 angle,
-                                                 s32 speed)
+                                                     s32 speed)
 {
     s16 a = angle;
     out->x = ProjectileEffect_ScaleFixed(gUnk_086149C4[(a + 64) & 255] * speed);
@@ -385,11 +380,11 @@ void ProjectileEffect_UpdateTurningTrail(struct ScenePoolSlot *effect)
     Collider_SetFixedPositionWithYOffset(&effect->collider, &effect->position, effect->height);
     SpatialIndex_InsertEntry(&effect->collider);
     if ((u8)SceneGroundEffect_IsBelowGround(effect, 0)) {
-        ProjectileEffect_SetState(effect,
-                              (void (*)(struct ScenePoolSlot *, u32))SpriteEffect_RemoveWithBurst);
+        ProjectileEffect_SetState(
+            effect, (void (*)(struct ScenePoolSlot *, u32))SpriteEffect_RemoveWithBurst);
     } else if (!--effect->lifetime) {
-        ProjectileEffect_SetState(effect,
-                              (void (*)(struct ScenePoolSlot *, u32))SpriteEffect_RemoveWithBurst);
+        ProjectileEffect_SetState(
+            effect, (void (*)(struct ScenePoolSlot *, u32))SpriteEffect_RemoveWithBurst);
     }
 }
 
@@ -494,12 +489,14 @@ s32 EffectPool_CheckCapacity(struct SceneCallbackPool *pool, s32 group, s32 requ
 
 void ProjectileEffect_OnColliderExpire(struct ScenePoolSlot *p)
 {
-    ProjectileEffect_SetState(p, (void (*)(struct ScenePoolSlot *, u32))ProjectileEffect_DestroyEntry);
+    ProjectileEffect_SetState(p,
+                              (void (*)(struct ScenePoolSlot *, u32))ProjectileEffect_DestroyEntry);
 }
 
 void ProjectileEffect_OnColliderImpact(struct ScenePoolSlot *p)
 {
-    ProjectileEffect_SetState(p, (void (*)(struct ScenePoolSlot *, u32))SpriteEffect_RemoveWithBurst);
+    ProjectileEffect_SetState(p,
+                              (void (*)(struct ScenePoolSlot *, u32))SpriteEffect_RemoveWithBurst);
 }
 
 /* Threshold profiles use this callback to continue after contact. */
@@ -523,7 +520,7 @@ void SpatialIndex_InitEntry(void *, void *, struct Z *, struct Z *, u32, u32, u3
                             u32);
 
 void ProjectileEffect_InitDefaultCollider(struct ScenePoolSlot *effect, void (*callback)(void),
-                                      u32 damage)
+                                          u32 damage)
 {
     u32 position[2];
     struct Z bounds, offset;
@@ -538,7 +535,7 @@ void ProjectileEffect_InitDefaultCollider(struct ScenePoolSlot *effect, void (*c
 }
 
 void ProjectileEffect_InitColliderWithDepth(struct ScenePoolSlot *effect, void (*callback)(void),
-                                        u32 damage, u32 depth)
+                                            u32 damage, u32 depth)
 {
     u32 position[2];
     struct Z bounds, offset;
@@ -623,7 +620,8 @@ void EffectActor_BeginHorizontalMotion(struct ScenePoolSlot *actor,
 {
     actor->velocity.x += 0x2000;
     actor->speed = actor->velocity.x;
-    ProjectileEffect_InitColliderWithDepth(actor, ProjectileEffect_OnColliderImpact, config->damage, 10);
+    ProjectileEffect_InitColliderWithDepth(actor, ProjectileEffect_OnColliderImpact, config->damage,
+                                           10);
     ProjectileEffect_SetState(
         actor, (void (*)(struct ScenePoolSlot *, u32))ProjectileEffect_UpdateAcceleratingTrail);
     if (reverse) {
@@ -690,9 +688,9 @@ static inline s32 ProjectileEffect_ThresholdDamage(struct NativeEffectProfile *p
 /* Select a sprite and motion state from the emission profile. */
 
 s32 ProjectileEffect_CreateFromProfile(struct NativeEffectVector *position, s32 height,
-                                   struct NativeEffectVector *velocity,
-                                   struct NativeEffectProfile *profile, s32 group, s32 reverse,
-                                   s32 required, s32 allowGroups)
+                                       struct NativeEffectVector *velocity,
+                                       struct NativeEffectProfile *profile, s32 group, s32 reverse,
+                                       s32 required, s32 allowGroups)
 {
     struct SceneCallbackPool *pool;
     s32 damage;
@@ -745,8 +743,8 @@ s32 ProjectileEffect_CreateFromProfile(struct NativeEffectVector *position, s32 
                     pool->slots[i].position.x += 0x4000;
                     pool->slots[i].velocity.x += 0x4000;
                     pool->slots[i].speed = pool->slots[i].velocity.x >> 12;
-                    ProjectileEffect_InitDefaultCollider(&pool->slots[i], ProjectileEffect_OnColliderExpire,
-                                                     profile->damage);
+                    ProjectileEffect_InitDefaultCollider(
+                        &pool->slots[i], ProjectileEffect_OnColliderExpire, profile->damage);
                     ProjectileEffect_SetState(
                         &pool->slots[i],
                         (void (*)(struct ScenePoolSlot *, u32))ProjectileEffect_UpdateLinearFlight);
@@ -759,12 +757,12 @@ s32 ProjectileEffect_CreateFromProfile(struct NativeEffectVector *position, s32 
                     pool->slots[i].speed = pool->slots[i].velocity.x >> 12;
                     if (profile->threshold > 60) {
                         damage = ProjectileEffect_ThresholdDamage(profile);
-                        ProjectileEffect_InitDefaultCollider(&pool->slots[i],
-                                                         ProjectileEffect_OnColliderIgnore, damage);
+                        ProjectileEffect_InitDefaultCollider(
+                            &pool->slots[i], ProjectileEffect_OnColliderIgnore, damage);
                     } else {
                         damage = ProjectileEffect_ThresholdDamage(profile);
-                        ProjectileEffect_InitDefaultCollider(&pool->slots[i],
-                                                         ProjectileEffect_OnColliderExpire, damage);
+                        ProjectileEffect_InitDefaultCollider(
+                            &pool->slots[i], ProjectileEffect_OnColliderExpire, damage);
                     }
                     ProjectileEffect_SetState(
                         &pool->slots[i],
@@ -776,11 +774,11 @@ s32 ProjectileEffect_CreateFromProfile(struct NativeEffectVector *position, s32 
                     pool->slots[i].position.x += 0x4000;
                     pool->slots[i].velocity.x += 0x800;
                     pool->slots[i].speed = pool->slots[i].velocity.x;
-                    ProjectileEffect_InitDefaultCollider(&pool->slots[i], ProjectileEffect_OnColliderExpire,
-                                                     profile->damage);
-                    ProjectileEffect_SetState(
-                        &pool->slots[i],
-                        (void (*)(struct ScenePoolSlot *, u32))ProjectileEffect_UpdateRotatingFlight);
+                    ProjectileEffect_InitDefaultCollider(
+                        &pool->slots[i], ProjectileEffect_OnColliderExpire, profile->damage);
+                    ProjectileEffect_SetState(&pool->slots[i],
+                                              (void (*)(struct ScenePoolSlot *,
+                                                        u32))ProjectileEffect_UpdateRotatingFlight);
                     Sound_PlaySong(0xcd);
                     break;
 
