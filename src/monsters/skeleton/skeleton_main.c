@@ -2717,7 +2717,7 @@ void Skeleton_UpdateDownedState(struct ChaseActor *actor, s32 frame)
         u32 test;
         u16 *flags;
         u32 value;
-        SceneActorAnimation_SelectDirectionalEntry((u8 *)actor, 8);
+        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 8);
         test = 2;
         flags = &actor->base.motionFlags;
         value = *flags;
@@ -2729,7 +2729,7 @@ void Skeleton_UpdateDownedState(struct ChaseActor *actor, s32 frame)
         }
     }
     if (Mod(frame, 60) == 0)
-        SceneActorAttachment_ReplaceResponseSlot((u8 *)actor, 2, 0, actor->base.category);
+        SceneActorAttachment_ReplaceResponseSlot(actor, 2, 0, actor->base.category);
     if ((s16)group->field5C6 <= 0) {
         mask = 0x1000;
         if ((actor->base.statusFlags & mask) == 0)
