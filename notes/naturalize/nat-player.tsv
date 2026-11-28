@@ -700,3 +700,6 @@ src/player/movement/Player_SelectHistoryDirection.c	Player_SelectHistoryDirectio
 src/player/movement/Player_BeginVariantAction.c	Player_BeginVariantAction	natural	natural	0	-
 src/player/movement/Player_GetMovementSpeed.c	Player_GetMovementSpeed	contrived	minor	6	HasFastMovement keeps its goto and u8 result: double test after the inline
 src/player/movement/Player_GetSmoothedDirection.c	Player_GetSmoothedDirection	contrived	natural	12	-
+src/player/movement/Player_GetMovementRateScale.c	Player_GetMovementRateScale	natural	natural	0	-
+src/player/movement/Player_EmitMovementEffects.c	Player_EmitMovementEffects	contrived	contrived	2	PlayerRef flag wrapper and IsMode u16/u8 helper: mask is loaded before the flag word, double mode test
+src/player/movement/Player_UpdateMovement.c	Player_UpdateMovement	minor	minor	2	HasFlag0-2 and IsModeFive helpers: a shared mask parameter loads the mask late
