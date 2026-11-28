@@ -627,3 +627,4 @@ src/link/wireless/battle/ScenePool_SetSpeedControlSchedule.c	ScenePool_SetSpeedC
 src/link/wireless/battle/ScenePool_SetLateralControlSchedule.c	ScenePool_SetLateralControlSchedule	contrived	minor	2	random index advance and halfword read written out
 src/link/wireless/battle/ScenePool_ScheduleSpeedControl.c	ScenePool_ScheduleSpeedControl	minor	minor	0	range predicate inline and written-out random read
 src/link/wireless/battle/ScenePool_ApplyScheduledSpeedControl.c	ScenePool_ApplyScheduledSpeedControl	minor	natural	1	
+src/link/wireless/battle/ScenePool_UpdateLateralControlPulse.c	ScenePool_UpdateLateralControlPulse	contrived	natural	2	
