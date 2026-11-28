@@ -455,12 +455,11 @@ void Octopus_UpdateHold(struct ChaseActor *actor, s32 frame)
     if (SceneActorReaction_TakePrepared(actor)) {
         context->startTick = (*(u8 **)gPlayers)[0x4F4];
         {
-            u16 *destination = &actor->base.colliderA.flags;
-            u32 flags = *destination;
+            u32 flags = actor->base.colliderA.flags;
             u32 mask = 4;
             mask |= flags;
             mask &= 0xFFF7;
-            *destination = mask;
+            actor->base.colliderA.flags = mask;
         }
         {
             u32 mask = 0x800;
@@ -483,10 +482,8 @@ void Octopus_UpdateHold(struct ChaseActor *actor, s32 frame)
     position.y = actor->base.body.position.y + gUnk_086062B0[flip][index].y;
     position.z = actor->base.body.position.z + gUnk_086062B0[flip][index].z;
     if (target->mode == 4) {
-        struct ChaseActor *victim;
         ((struct OctopusDrawable *)actor->base.drawable)->mode = 2;
-        victim = target->owner;
-        SceneActorReaction_ApplyHitResponse(victim, 0, &position, 0, flip, 0);
+        SceneActorReaction_ApplyHitResponse(target->owner, 0, &position, 0, flip, 0);
         goto animate;
     }
     if (target->mode > 3)
