@@ -1,4 +1,5 @@
 #include "effects/screen/magic_cannon_departure.h"
+#include "engine/math/monster_particle_random.h"
 #include "objects/coffin/tether_presentation.h"
 #include "effects/screen/background_controller.h"
 
@@ -29,24 +30,13 @@ void SceneTransition_SpawnParticleBurst(s32 x, s32 y, s32 flags)
 {
     struct ContactPosition position, velocity;
     s32 i;
+    struct ContactPosition *pos;
+    const u16 *table;
     for (i = 0; i < 16; i++) {
-        const u16 *table;
-        u32 *seed;
-        u16 index;
         s32 angle, random;
-        struct ContactPosition *pos;
         table = gRandomTable;
-        seed = &gRandomIndex;
-        index = *seed + 1;
-        index &= 0x3FF;
-        angle = table[index];
-        angle >>= 4;
-        angle &= 0xF;
-        index = (index + 1) & 0x3FF;
-        *seed = index;
-        random = table[index];
-        random >>= 4;
-        random &= 7;
+        angle = ((s32)ParticleRandom_ReadDirectSample(table) >> 4) & 0xF;
+        random = ((s32)ParticleRandom_ReadDirectSample(table) >> 4) & 7;
         SpriteEffect_SetPolarVelocity(&velocity, angle + 0x18, random + (1 << (i >> 2)) + 1);
         pos = &position;
         pos->x = x;

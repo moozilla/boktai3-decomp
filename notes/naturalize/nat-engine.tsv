@@ -1287,3 +1287,4 @@ src/effects/sprites/projected_display.c	ProjectedDisplay_InitializeEntries	minor
 src/effects/sprites/staged_effect.c	StagedEffect_ShakeAndReveal	contrived	natural	1	
 src/effects/sprites/staged_effect.c	StagedEffect_BlendAndShake	contrived	natural	1	
 src/effects/sprites/staged_effect.c	StagedEffect_PlayShakeSequence	contrived	natural	1	
+src/effects/screen/magic_cannon_departure.c	SceneTransition_SpawnParticleBurst	contrived	minor	1	stays: position stored through a pointer; table pointer reloaded at the loop end
