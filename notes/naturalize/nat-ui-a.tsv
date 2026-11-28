@@ -722,3 +722,7 @@ src/ui/pause/menu/pause_menu.c	PauseMenu_LoadIndexedIconKeyframe	natural	natural
 src/ui/pause/menu_display.c	MenuDisplay_SetPaletteOverrides	natural	natural	0	
 src/ui/pause/menu_display.c	MenuDisplay_UpdateHighlightPalette	natural	natural	0	
 src/ui/pause/menu_display.c	MenuDisplay_LoadAdjustedDigits	minor	natural	2	
+src/ui/pause/menu_display.c	MenuDisplay_DrawStatComparison	fudged	fudged	25	row pointer cast and mask-pointer Show helper: the ROM computes the row base once and keeps the mask register
+src/ui/pause/menu_display.c	MenuDisplay_FindEntryIndex	natural	natural	0	
+src/ui/pause/menu_display.c	MenuDisplay_InterpolateActivePairPositions	natural	natural	0	
+src/ui/pause/menu_display.c	MenuDisplay_BeginActionTransfer	minor	natural	1	

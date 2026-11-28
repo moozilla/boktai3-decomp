@@ -198,13 +198,13 @@ void MenuDisplay_BeginActionTransfer(struct MenuDisplay *hud, s32 mode)
     } else if (mode == 1) {
         if ((hud->activePairIndices[0] =
                  MenuDisplay_FindEntryIndex(hud, hud->hud.actionSelection - 8, 1)) >= 0) {
-            hud->hud.categoryWidgets[hud->activePairIndices[0] + 0x26].flags |= mode;
+            hud->hud.categoryWidgets[hud->activePairIndices[0] + 0x26].flags |= 1;
             SceneHud_SetActionCursorPosition(&hud->hud.transferWidgets[0].position,
                                              hud->hud.actionSelection);
         }
         if ((hud->activePairIndices[1] =
                  MenuDisplay_FindEntryIndex(hud, hud->hud.actionCursor - 8, 1)) >= 0) {
-            hud->hud.categoryWidgets[hud->activePairIndices[1] + 0x26].flags |= mode;
+            hud->hud.categoryWidgets[hud->activePairIndices[1] + 0x26].flags |= 1;
             SceneHud_SetActionCursorPosition(&hud->hud.transferWidgets[1].position,
                                              hud->hud.actionCursor);
         }
