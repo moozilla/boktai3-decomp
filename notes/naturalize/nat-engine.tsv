@@ -912,3 +912,4 @@ src/effects/projectiles/projectile_pool/ProjectilePool_Destroy.c	ProjectilePool_
 src/effects/projectiles/projectile_pool/ProjectilePool_Init.c	ProjectilePool_Init	minor	natural	1	
 src/effects/projectiles/projectile_pool/ProjectileConfig_Init.c	ProjectileConfig_Init	minor	natural	1	
 src/effects/projectiles/projectile_pool/ProjectilePool_Create.c	ProjectilePool_Create	minor	natural	1	
+src/effects/projectiles/projectile_pool/Projectile_SpawnFromConfig.c	Projectile_SpawnFromConfig	contrived	minor	10	drawable block, variant locals, sequence sprite cast
