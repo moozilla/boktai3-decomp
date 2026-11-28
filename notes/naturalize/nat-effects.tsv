@@ -409,3 +409,4 @@ src/effects/palette/palette_effect.c	PaletteEffect_Create	contrived	minor	4	offs
 src/effects/palette/palette_effect.c	PaletteEffect_ApplyBufferedPalette	natural	natural	0	
 src/effects/palette/palette_effect.c	PaletteEffect_Destroy	natural	natural	0	
 src/effects/palette/palette_effect.c	PaletteEffect_UpdateSharedOverride	minor	minor	7	resource pointer read before the clear value; colors local so the address is built before the second resource load
+src/effects/palette/palette_effect.c	PaletteEffect_StartAnimationOverride	minor	minor	8	index and colors locals: both constants are materialized before the resource load

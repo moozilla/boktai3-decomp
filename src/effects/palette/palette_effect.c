@@ -112,10 +112,11 @@ void PaletteEffect_StartAnimationOverride(struct DisplaySequenceSprite *anim, u3
     if (task) {
         Task_SetCallbacks(task, PaletteEffect_UpdateSharedOverride, PaletteEffect_Destroy);
         {
-            u16 id = 0x192;
-            u8 *tiles = gPaletteBankData + 0x3240;
-            AnimationPalette(anim)->paletteIndex = id;
-            AnimationPalette(anim)->paletteData = tiles;
+            u16 index = 0x192;
+            u8 *colors = gPaletteBankData + 0x3240;
+
+            AnimationPalette(anim)->paletteIndex = index;
+            AnimationPalette(anim)->paletteData = colors;
         }
     }
 }
