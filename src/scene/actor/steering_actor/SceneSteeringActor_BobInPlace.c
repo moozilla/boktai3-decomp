@@ -23,7 +23,7 @@ void SceneSteeringActor_BobInPlace(struct SceneSteeringActorPool *unused,
         struct ContactPosition *position;
         velocity->x = 0;
         p->velocity.z = 0;
-        p->velocity.y = Truncate(gUnk_086149C4[*(u8 *)&p->stateFrame] * 4);
+        p->velocity.y = Truncate(gUnk_086149C4[(u8)p->stateFrame] * 4);
         position = &p->position;
         p->position.x += velocity->x;
         position->y += velocity->y;

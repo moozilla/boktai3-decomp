@@ -580,3 +580,9 @@ src/scene/actor/steering_actor/SceneSteeringActor_InitializeCollider.c	SceneStee
 src/scene/actor/steering_actor/SceneSteeringActor_RefreshCollider.c	SceneSteeringActor_RefreshCollider	natural	natural	0	-
 src/scene/actor/steering_actor/SceneSteeringActor_Allocate.c	SceneSteeringActor_Allocate	natural	natural	0	-
 src/scene/actor/steering_actor/SceneSteeringActor_TurnTowardTarget.c	SceneSteeringActor_TurnTowardTarget	contrived	natural	1	-
+src/scene/actor/steering_actor/SceneSteeringActor_EmitRandomParticle.c	SceneSteeringActor_EmitRandomParticle	contrived	contrived	0	shared random and radial-vector helpers do not reproduce the dead sample-origin constant and byte load (2 tries)
+src/scene/actor/steering_actor/SceneSteeringActor_NoOp.c	SceneSteeringActor_NoOp	natural	natural	0	-
+src/scene/actor/steering_actor/SceneSteeringActor_Appear.c	SceneSteeringActor_Appear	natural	natural	0	-
+src/scene/actor/steering_actor/SceneSteeringActor_AppearIdle.c	SceneSteeringActor_AppearIdle	natural	natural	0	-
+src/scene/actor/steering_actor/SceneSteeringActor_DestroySlot.c	SceneSteeringActor_DestroySlot	natural	natural	0	-
+src/scene/actor/steering_actor/SceneSteeringActor_BobInPlace.c	SceneSteeringActor_BobInPlace	minor	minor	4	velocity and position pointer block stays: field accesses change registers
