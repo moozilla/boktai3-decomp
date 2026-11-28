@@ -639,3 +639,10 @@ src/link/wireless/battle/ScenePool_StateLaunchArc.c	ScenePool_StateLaunchArc	con
 src/link/wireless/battle/ScenePool_StateLaunchShortArc.c	ScenePool_StateLaunchShortArc	contrived	contrived	8	case 0 pointer block and case 2 shared clear tail keep register and zero reuse
 src/link/wireless/battle/ScenePool_StateEmitBursts.c	ScenePool_StateEmitBursts	contrived	contrived	5	kind address pointer, goto into the steering block, case 0 pointer block and case 2 shared clear tail
 src/link/wireless/battle/ScenePool_StateBrakeThenAccelerate.c	ScenePool_StateBrakeThenAccelerate	contrived	natural	2	
+src/link/wireless/battle/ScenePool_StateBrake.c	ScenePool_StateBrake	natural	natural	0	
+src/link/wireless/battle/ScenePool_StatePlayRemovalEffects.c	ScenePool_StatePlayRemovalEffects	natural	natural	0	
+src/link/wireless/battle/ScenePool_StateDepartForward.c	ScenePool_StateDepartForward	contrived	contrived	8	split mask and zero locals fix the flag-clear instruction order
+src/link/wireless/connection/WirelessController_GetInstance.c	WirelessController_GetInstance	natural	natural	0	
+src/link/wireless/connection/WirelessController_IsCreated.c	WirelessController_IsCreated	natural	natural	0	
+src/link/wireless/connection/WirelessController_ResetSession.c	WirelessController_ResetSession	natural	natural	0	
+src/link/wireless/connection/WirelessController_ResetPeerExchange.c	WirelessController_ResetPeerExchange	contrived	natural	1	
