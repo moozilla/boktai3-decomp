@@ -35,16 +35,14 @@ s32 SceneProjectile_UpdatePulse(struct SceneProjectile *projectile)
     if (Mod(projectile->age, 2) == 0)
         Projectile_AdjustHeading(projectile);
     if (projectile->age == 1) {
-        s32 v = projectile->params.turnSpeed >> 2;
-        projectile->params.turnSpeed = v;
-        if (v <= 0)
+        projectile->params.turnSpeed >>= 2;
+        if (projectile->params.turnSpeed <= 0)
             projectile->params.turnSpeed = 1;
     } else if (projectile->age == 30) {
         projectile->params.turnSpeed <<= 2;
     } else if (projectile->age == 90 || projectile->age == 120) {
-        s32 v = projectile->params.turnSpeed >> 1;
-        projectile->params.turnSpeed = v;
-        if (v <= 0)
+        projectile->params.turnSpeed >>= 1;
+        if (projectile->params.turnSpeed <= 0)
             projectile->params.turnSpeed = 1;
     }
     if (projectile->age < 120) {
