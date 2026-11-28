@@ -574,3 +574,4 @@ src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameItems_Cre
 src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameItems_DestroyItem	natural	natural	0	
 src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameItems_PublishPendingEffects	natural	natural	0	
 src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameItems_QueueLocalItem	contrived	minor	14	first clamp keeps the clear value and count pointer; second keeps the timer zero and count pointer (store order of the shared zeros)
+src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameItems_QueueIncomingItem	contrived	minor	10	clear value keeps the zero for the queued slot; narrowed amount block copies the argument before the clamp
