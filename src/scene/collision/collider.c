@@ -487,36 +487,19 @@ u32 Collider_TestSegmentBounds(const struct ContactPosition *start,
     return 0;
 }
 
-struct HitPoint {
-    s32 a, b;
-};
-
-struct BoundsCollider {
-    u8 pad0[6];
-    u16 flags;
-    u8 pad8[0xC];
-    s16 offset[4];
-    s16 ext[3];
-    s16 pad;
-    s16 pos[3];
-    u8 pad2A[2];
-    struct HitPoint hit;
-    u8 pad34[0x54 - 0x34];
-};
-
-static inline s32 Box_OverlapsAxis(struct BoundsCollider *a, struct BoundsCollider *b, s32 i)
+static inline s32 Box_OverlapsAxis(struct ContactCollider *a, struct ContactCollider *b, s32 i)
 {
-    s32 x = a->ext[i];
-    s32 y = b->ext[i];
+    s32 x = (&a->bounds.x)[i];
+    s32 y = (&b->bounds.x)[i];
     s16 e = x + y;
     s32 hit = 0;
-    s32 pa = a->pos[i];
-    if (pa - e <= b->pos[i] && b->pos[i] - e <= pa)
+    s32 pa = (&a->x)[i];
+    if (pa - e <= (&b->x)[i] && (&b->x)[i] - e <= pa)
         hit = 1;
     return hit;
 }
 
-static inline s32 Collider_BoxesOverlap(struct BoundsCollider *a, struct BoundsCollider *b)
+static inline s32 Collider_BoxesOverlap(struct ContactCollider *a, struct ContactCollider *b)
 {
     s32 result = 0;
     if (Box_OverlapsAxis(a, b, 0) && Box_OverlapsAxis(a, b, 1) && Box_OverlapsAxis(a, b, 2))
@@ -525,32 +508,31 @@ static inline s32 Collider_BoxesOverlap(struct BoundsCollider *a, struct BoundsC
 }
 
 // Replace the segment candidate with its enclosing box for the broad-phase test.
-
-static inline void BuildSegmentBounds(struct BoundsCollider **candidate,
-                                      struct BoundsCollider *storage)
+static inline void BuildSegmentBounds(struct ContactCollider **candidate,
+                                      struct ContactCollider *storage)
 {
-    struct BoundsCollider *segment = *candidate;
+    struct ContactCollider *segment = *candidate;
 
-    Collider_BuildSegmentBounds(segment->pos, segment->offset, storage);
+    Collider_BuildSegmentBounds((struct ContactPosition *)&segment->x, &segment->offset, storage);
     *candidate = storage;
 }
 
-u32 Collider_TestSegmentCollision(struct BoundsCollider *a, struct BoundsCollider *b)
+u32 Collider_TestSegmentCollision(struct ContactCollider *a, struct ContactCollider *b)
 {
-    struct BoundsCollider box;
-    struct HitPoint hit;
-    struct BoundsCollider *bounds = a;
+    struct ContactCollider box;
+    struct ContactPosition hit;
+    struct ContactCollider *bounds = a;
 
     BuildSegmentBounds(&bounds, &box);
     if (!Collider_BoxesOverlap(bounds, b) ||
-        !Collider_TestSegmentBounds(a->pos, a->offset, b, &hit))
+        !Collider_TestSegmentBounds((struct ContactPosition *)&a->x, &a->offset, b, &hit))
         return 0;
 
     if (!(b->flags & 2)) {
-        b->hit = hit;
-        a->hit = hit;
+        b->hitPoint = hit;
+        a->hitPoint = hit;
     } else {
-        b->hit = hit;
+        b->hitPoint = hit;
     }
     return 1;
 }

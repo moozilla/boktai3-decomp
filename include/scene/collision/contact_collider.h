@@ -12,7 +12,8 @@ struct ContactCollider {
     struct ContactPosition position;
     struct ContactPosition offset, bounds;
     s16 x, y, z;
-    u8 unknown2A[0xA];
+    u8 unknown2A[2];
+    struct ContactPosition hitPoint; /* 0x2C: where a segment collider met a box */
     u32 statRewardFlags; /* 0x34: selects player hundredths gain on contact (tentative) */
     u32 reactionFlags;
     u16 unknown3C, cost;   /* 0x3C: base power, 0x3E: calculated damage */
