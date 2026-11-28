@@ -804,3 +804,4 @@ src/effects/projectiles/homing_projectile/HomingProjectile_UpdateManager.c	Homin
 src/effects/projectiles/homing_projectile/HomingProjectile_Spawn.c	HomingProjectile_Spawn	contrived	contrived	4	collider walk with a parked mask and pointer-based flip flags: plain member accesses change register allocation
 src/effects/projectiles/projectile/SpriteGroup_InitFourSprites.c	SpriteGroup_InitFourSprites	contrived	natural	1	
 src/effects/projectiles/projectile/ProjectileTask_SetTrailSpriteResources.c	ProjectileTask_SetTrailSpriteResources	contrived	natural	1	
+src/effects/projectiles/projectile/ProjectileTask_UpdateTrailSprites.c	ProjectileTask_UpdateTrailSprites	contrived	natural	8	
