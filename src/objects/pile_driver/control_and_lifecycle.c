@@ -574,7 +574,7 @@ void PileDriver_InitResourceConfiguration(struct PileDriver *parent)
         parent->resourceId = Script_GetValue();
     else
         parent->resourceId = 10;
-    PileDriver_InitScheduledAction((void *)parent);
+    PileDriver_InitScheduledAction(parent);
 }
 
 s32 PileDriver_AreSubjectsIdle(struct PileDriver *input)
