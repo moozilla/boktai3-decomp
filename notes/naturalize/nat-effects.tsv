@@ -296,3 +296,4 @@ src/effects/orbits/converging_effects.c	ConvergingEffects_InitSprites	natural	na
 src/effects/orbits/orbit_effect/OrbitEffect_SpawnInwardParticle.c	OrbitEffect_SpawnInwardParticle	contrived	natural	34	spark pointer local; local Polar helper
 src/effects/orbits/orbit_effect/OrbitEffect_AdjustHeading.c	OrbitEffect_AdjustHeading	contrived	minor	1750	heading copy before the delta; flag mask local (movs before the address)
 src/effects/orbits/orbit_effect/OrbitEffect_FireProjectileOnContact.c	OrbitEffect_FireProjectileOnContact	contrived	minor	30	source and position pointer locals (address taken after the call)
+src/effects/orbits/orbit_effect/OrbitEffect_UpdateContraction.c	OrbitEffect_UpdateContraction	contrived	natural	6	
