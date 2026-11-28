@@ -335,3 +335,4 @@ src/effects/orbits/screen_orbit_effect/TransientSpritePool_FindFreeSlot.c	Transi
 src/effects/orbits/screen_orbit_effect/TransientSprite_Spawn.c	TransientSprite_Spawn	minor	minor	8	sprite and graphics pointer locals
 src/effects/orbits/screen_orbit_effect/ExplosionEffect_Update.c	ExplosionEffect_Update	contrived	natural	1	
 src/effects/orbits/screen_orbit_effect/ExplosionEffect_Destroy.c	ExplosionEffect_Destroy	minor	natural	1	
+src/effects/orbits/screen_orbit_effect/ExplosionEffect_InitSprite.c	ExplosionEffect_InitSprite	contrived	natural	1	
