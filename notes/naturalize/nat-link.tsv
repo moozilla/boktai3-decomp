@@ -475,3 +475,12 @@ src/link/session/LinkSession_CheckSessionReady.c	LinkSession_CheckSessionReady	c
 src/link/session/ByteSequence_AdvanceEncodedValue.c	ByteSequence_AdvanceEncodedValue	contrived	natural	3	
 src/link/session/LinkSession_ReceiveSelectionByte.c	LinkSession_ReceiveSelectionByte	contrived	minor	11	mask local stays: shift and mask order
 src/link/session/LinkSession_InitParticipantOrder.c	LinkSession_InitParticipantOrder	contrived	natural	3	
+src/link/session/LinkSession_UpdateParticipantScores.c	LinkSession_UpdateParticipantScores	minor	minor	0	local result views and or-with-all-ones clear
+src/link/session/LinkSession_UpdateParticipantScores.c	LinkSession_UpdateRankingAwards	contrived	contrived	1	no-op rewrite of i stays: without it gcse hoists i + 1 (documented in source)
+src/link/session/sub_08138630.c	sub_08138630	minor	minor	0	local slot views
+src/link/session/sub_08138664.c	sub_08138664	minor	minor	0	local session views
+src/link/session/ScriptNotifier_CallWithValue.c	ScriptNotifier_CallWithValue	natural	natural	0	
+src/link/session/sub_08138724.c	sub_08138724	natural	natural	0	
+src/link/session/sub_08138750.c	sub_08138750	minor	minor	0	local view struct
+src/link/session/PositionEffectDisplay_UpdateSources.c	PositionEffectDisplay_UpdateSources	minor	minor	0	position pointer and sprite cast
+src/link/session/PositionEffectDisplay_Destroy.c	PositionEffectDisplay_Destroy	contrived	natural	1	
