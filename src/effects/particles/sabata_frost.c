@@ -129,7 +129,7 @@ s32 SabataFrost_Initialize(struct SabataFrost *emitter)
 {
     void *graphics = &emitter->graphics;
     void *spriteGraphics;
-    struct FrostParticle *slot;
+    struct FrostParticle *particle;
     u16 *lifetime;
     struct SabataFrostStatus *state;
     void (**update)(struct SabataFrost *);
@@ -137,6 +137,7 @@ s32 SabataFrost_Initialize(struct SabataFrost *emitter)
     u32 zero;
     u32 one;
     s32 i;
+
     AnimData_Load(graphics, 0x4384);
     AnimData_SelectPaletteBank(graphics, 0xB6);
     emitter->resource = ScriptProc_Start(0x922E, 0xF62B);
@@ -149,27 +150,24 @@ s32 SabataFrost_Initialize(struct SabataFrost *emitter)
     age = &state->age;
     one = 1;
     lifetime = &emitter->particles[0].lifetime;
-    slot = emitter->particles;
+    particle = emitter->particles;
     do {
-        u32 flags;
-        Sprite_Init(slot, spriteGraphics, 0);
-        flags = slot->sprite.flags | one;
-        slot->sprite.flags = flags;
+        Sprite_Init(particle, spriteGraphics, 0);
+        particle->sprite.flags |= one;
         if (i & one)
-            flags |= 0x200;
+            particle->sprite.flags |= 0x200;
         else
-            flags |= 0x400;
-        slot->sprite.flags = flags;
+            particle->sprite.flags |= 0x400;
         zero = 0;
         *lifetime = zero;
-        slot->sprite.priority = one;
-        lifetime = (u16 *)((u32)lifetime + sizeof(*slot));
-        slot++;
+        particle->sprite.priority = one;
+        lifetime += sizeof(*particle) / sizeof(*lifetime);
+        particle++;
         i++;
     } while (i <= 11);
     *update = zero;
     *age = zero;
-    return zero;
+    return 0;
 }
 
 struct SabataFrost *SabataFrost_CreateTask(void)
