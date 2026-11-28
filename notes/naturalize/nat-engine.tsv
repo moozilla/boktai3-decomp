@@ -1044,3 +1044,4 @@ src/effects/scene/actor_effects/SceneActorEffects_UpdateManager.c	SceneActorEffe
 src/effects/scene/actor_effects/SceneActorEffects_DestroyGroup.c	SceneActorEffects_DestroyGroup	contrived	natural	1	
 src/effects/scene/actor_effects/sub_08231EF8.c	sub_08231EF8	contrived	minor	1	stays: u16 view of the screen point, coordinate pointer, table and point locals
 src/effects/scene/actor_effects/sub_08231FDC.c	sub_08231FDC	contrived	minor	1	stays: u16 view of the screen point, coordinate pointer, table and point locals
+src/effects/scene/actor_effects/sub_082320C0.c	sub_082320C0	contrived	minor	1	stays: u16 view of the screen point, coordinate pointer, table and point locals
