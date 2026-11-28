@@ -62,9 +62,8 @@ void Vorn_UpdateScriptedAction(struct ChaseActor *actor)
         *h = flag;
         {
             u32 flag = 0x80;
-            u16 *flags = &actor->base.motionFlags;
-            flag |= *flags;
-            *flags = flag;
+            flag |= actor->base.motionFlags;
+            actor->base.motionFlags = flag;
         }
         actor->group.common.gate.counter = actor->group.common.gate.duration;
         Vorn_SelectRecoveryAction(actor, gUnk_0824E218, 0x27);
@@ -200,9 +199,7 @@ void Vorn_UpdateDescriptorPursuit(struct ChaseActor *a)
             }
             {
                 u32 m = 2;
-                u16 *flags;
-                flags = &context->flags6D4;
-                *flags = (*(&m)) | (*flags);
+                context->flags6D4 = (*(&m)) | context->flags6D4;
             }
             return;
         }
@@ -259,7 +256,6 @@ void Vorn_RestoreRouteMovement(struct ChaseActor *a)
 {
     struct Vorn *context = a->base.context;
     struct SceneActorChaseGroup *group = &context->chase.group;
-    u32 *action;
     if (Chase_TakeArrived(a)) {
         DEBUG_PRINT();
     }
@@ -274,8 +270,7 @@ void Vorn_RestoreRouteMovement(struct ChaseActor *a)
         SceneActorMovement_ResolveRoutePosition(a);
         control = &group->common.control;
         actionMask = 0x200000;
-        action = &a->base.behaviorFlags;
-        if (Chase_Bits32(action, actionMask)) {
+        if (Chase_Bits32(&a->base.behaviorFlags, actionMask)) {
             s32 mask;
             u32 *state = &a->base.statusFlags;
             mask = ~0x1000000;
@@ -291,7 +286,7 @@ void Vorn_RestoreRouteMovement(struct ChaseActor *a)
         }
         {
             s32 mask = ~0x90;
-            *action = mask & *action;
+            a->base.behaviorFlags = mask & a->base.behaviorFlags;
         }
         a->base.field2C2 = 64;
         Memory_Clear(group->destination, 8);
@@ -360,8 +355,7 @@ void SceneActorControl_WaitForRouteResult(struct ChaseActor *actor)
 {
     u8 busy;
     if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
-        void *control = actor->base.onEntry;
-        Chase_SetCtl(actor, control, 2);
+        Chase_SetCtl(actor, actor->base.onEntry, 2);
     }
     busy = Callback_InvokeActor(actor, actor->base.contactQuery.opaque);
     if (!busy) {
@@ -388,9 +382,8 @@ void Vorn_UpdateProbeApproach(struct ChaseActor *actor)
         Chase_SetCtl(actor, SceneActorPhase_SelectLinkedAnimation, 0x27);
         {
             u32 bit = 0x20;
-            u16 *flags = &control->flags6D4;
-            bit |= *flags;
-            *flags = bit;
+            bit |= control->flags6D4;
+            control->flags6D4 = bit;
         }
     }
     if (SceneActor_IsFacingNearbyTarget(actor)) {
@@ -900,12 +893,9 @@ void SceneActor_SelectDistantRoutePoint(struct Vorn *p, struct ContactPosition *
     route.ended = 0;
     route.current = (struct RouteSpriteRoutePoint *)Path_GetPointData(route.resource);
     route.current += route.index;
-    {
-        struct ContactPosition *dest = out;
-        dest->x = route.current->x;
-        dest->y = actor->groundHeight;
-        dest->z = route.current->z;
-    }
+    out->x = route.current->x;
+    out->y = actor->groundHeight;
+    out->z = route.current->z;
 }
 
 static inline s32 Height(struct ContactPosition *p)
@@ -1242,10 +1232,9 @@ void Vorn_BeginTargetPursuit(struct Vorn *actor)
     Chase_SetCtl(&actor->chase, SceneActorReaction_RestoreAfterDelay, 14);
     {
         u32 mask = 16;
-        u32 *p = &actor->chase.base.behaviorFlags;
-        u32 value = *p;
+        u32 value = actor->chase.base.behaviorFlags;
         value |= mask;
-        *p = value;
+        actor->chase.base.behaviorFlags = value;
     }
     actor->chase.base.field2C2 = 32;
     SceneActorDelay_Prepare((void *)&group->saved, actor->chase.base.onAlternateEntry, 7, 60);
@@ -1434,16 +1423,14 @@ void Vorn_SelectRouteAwayFromTarget(struct ChaseActor *actor)
     struct SceneActorChaseGroup *group = &actor->group;
     struct SceneActorRouteCursor *route = (void *)&actor->group.homeRoute;
     u8 selected = 0;
-    struct SceneActorChaseTarget *t;
     struct ContactPosition dir;
     struct ContactPosition delta;
     u8 angle;
     struct SceneActorRoutePoint *entry;
     s32 i;
     u8 found;
-    t = actor->base.tracking.target;
-    angle = Math_Atan2(t->position.x - actor->base.body.position.x,
-                       t->position.z - actor->base.body.position.z);
+    angle = Math_Atan2(actor->base.tracking.target->position.x - actor->base.body.position.x,
+                       actor->base.tracking.target->position.z - actor->base.body.position.z);
     dir.x = (gUnk_086149C4[(angle + 64) & 255] * 10) >> 12;
     dir.z = (gUnk_086149C4[angle] * 10) >> 12;
     entry = (void *)Path_GetPointData((void *)route->definition);
@@ -1595,9 +1582,8 @@ u8 Vorn_BeginPursuitRoute(struct Vorn *actor, u32 reset)
     MonsterInit_SetMotionControl(&actor->chase, Vorn_UpdatePursuitDistance, 37);
     {
         u16 bit = 4;
-        u16 *field = &actor->chase.group.common.gate.flags;
-        bit |= *field;
-        *field = bit;
+        bit |= actor->chase.group.common.gate.flags;
+        actor->chase.group.common.gate.flags = bit;
     }
     SetFlags(0x80, &actor->chase.base.motionFlags);
     actor->chase.group.common.gate.counter = actor->chase.group.common.gate.duration;
@@ -1875,10 +1861,9 @@ u32 Vorn_SelectRetreatRoute(struct ChaseActor *actor, u32 reset)
     }
     {
         u32 bit = 4;
-        u32 *field = &actor->base.statusFlags;
-        u32 value = *field;
+        u32 value = actor->base.statusFlags;
         value |= bit;
-        *field = value;
+        actor->base.statusFlags = value;
     }
     return 1;
 }
@@ -2268,10 +2253,9 @@ void Vorn_ResumeRouteAfterReaction(void *object)
         return;
     {
         u32 mask = 4;
-        u32 *field = &actor->chase.base.statusFlags;
-        u32 value = *field;
+        u32 value = actor->chase.base.statusFlags;
         value |= mask;
-        *field = value;
+        actor->chase.base.statusFlags = value;
     }
     body = actor->chase.base.context;
     gateCounter = group->common.gate.counter;
@@ -2528,8 +2512,7 @@ u32 Vorn_UpdateActionTimers(struct Vorn *vorn)
         case 41:
         case 42: {
             u32 m = 4;
-            u32 *x = &actor->base.statusFlags;
-            *x = *x | m;
+            actor->base.statusFlags = actor->base.statusFlags | m;
         } break;
     }
     if (vorn->field69E)

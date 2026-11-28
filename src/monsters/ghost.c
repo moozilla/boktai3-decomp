@@ -226,17 +226,15 @@ void Ghost_UpdateEnergyDrainAnimation(struct RoomActor *actor)
     struct Ghost *body = actor->context;
     struct SceneActorProfileEntry *entry =
         (void *)SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
-    u32 variant, flags, selection;
+    u32 variant, flags;
     s32 delta;
-    u8 *elapsed;
     if (SceneActorControl_TakeFlag(&actor->field2B2)) {
         body->drainStart = gPlayers[0]->facingChangeEffects;
         body->drainCounter = 0;
         ((struct ChaseActor *)actor)->base.field2C2 = 16;
     }
     Ghost_GetDirectionalFrame(actor->body.direction, &variant, &flags);
-    selection = entry->value;
-    Ghost_SelectDirectionalAnimation(actor, selection, variant, flags);
+    Ghost_SelectDirectionalAnimation(actor, entry->value, variant, flags);
     if (((struct ChaseActor *)actor)->base.paletteOffset == 0) {
         if (Mod(((struct ChaseActor *)actor)->base.frameCounter, body->drainInterval) == 0)
             Player_SubtractEnergy(((u8 **)gPlayers)[0],
@@ -255,11 +253,10 @@ void Ghost_UpdateEnergyDrainAnimation(struct RoomActor *actor)
         } else
             delta = now - start;
     }
-    elapsed = &body->drainElapsed;
-    if (*elapsed != delta) {
-        if (Mod(*elapsed, 4) == 0)
+    if (body->drainElapsed != delta) {
+        if (Mod(body->drainElapsed, 4) == 0)
             SceneActorChase_SetReactionFlags(actor, 32);
-        *elapsed = delta;
+        body->drainElapsed = delta;
     }
     if (body->drainElapsed > body->drainDuration)
         actor->stepDone = 1;
@@ -268,26 +265,24 @@ void Ghost_UpdateEnergyDrainAnimation(struct RoomActor *actor)
 void Ghost_UpdateDirectionalPose(struct RoomActor *actor)
 {
     struct SceneActorProfileEntry *entry;
-    u32 variant, flags, selection;
+    u32 variant, flags;
     if (actor->field2B2)
         actor->field2B2 = 0;
     entry = (void *)SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
     Ghost_GetDirectionalFrame(actor->body.direction, &variant, &flags);
-    selection = entry->value;
-    Ghost_SelectDirectionalAnimation(actor, selection, variant, flags);
+    Ghost_SelectDirectionalAnimation(actor, entry->value, variant, flags);
 }
 
 void Ghost_UpdateDirectionalPoseB(struct RoomActor *actor)
 {
     struct SceneActorProfileEntry *entry;
-    u32 variant, flags, selection;
+    u32 variant, flags;
     if (SceneActorControl_TakeFlag(&actor->field2B2))
         ((struct ChaseActor *)actor)->base.field2C2 = 0x40;
     SceneActorAnimation_SelectDirectionalEntry(actor, 1);
     Ghost_GetDirectionalFrame(actor->body.direction, &variant, &flags);
     entry = (void *)SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
-    selection = entry->value;
-    Ghost_SelectDirectionalAnimation(actor, selection, variant, flags);
+    Ghost_SelectDirectionalAnimation(actor, entry->value, variant, flags);
 }
 
 // fix.py best version (reprinted C)
@@ -302,10 +297,9 @@ void Ghost_TurnTowardHeading(struct ChaseActor *actor)
     struct ActorAnim *sequence;
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
         s32 current = ((((s32)actor->base.body.direction) + 0x70) >> 5) & 7;
-        u8 desired = actor->base.nextDirection;
-        s32 target = ((((s32)desired) + 0x70) >> 5) & 7;
+        s32 target = ((((s32)actor->base.nextDirection) + 0x70) >> 5) & 7;
         if (current == target) {
-            actor->base.body.direction = desired;
+            actor->base.body.direction = actor->base.nextDirection;
             SceneActorChase_SetControl(actor, actor->base.onStanding, 0);
             actor->base.stepDone = 1;
             return;
@@ -327,9 +321,8 @@ void Ghost_TurnTowardHeading(struct ChaseActor *actor)
             actor->base.field2C2 = 64;
             scale = &actor->base.field2C2;
         } else {
-            u16 *p = &actor->base.field2C2;
-            u16 value = *p;
-            scale = p;
+            u16 value = actor->base.field2C2;
+            scale = &actor->base.field2C2;
             if (!value)
                 *scale = 64;
         }
@@ -362,13 +355,12 @@ void Ghost_TurnTowardHeading(struct ChaseActor *actor)
 void Ghost_UpdateWaitingAnimation(struct RoomActor *actor, s32 frame)
 {
     struct SceneActorProfileEntry *entry;
-    u32 variant, flags, selection;
+    u32 variant, flags;
     if (actor->field2B2)
         actor->field2B2 = 0;
     Ghost_GetDirectionalFrame(actor->body.direction, &variant, &flags);
     entry = (void *)SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 11);
-    selection = entry->value;
-    Ghost_SelectDirectionalAnimation(actor, selection, variant, flags);
+    Ghost_SelectDirectionalAnimation(actor, entry->value, variant, flags);
     if (frame <= 29)
         SceneActorChase_SetReactionFlags(actor, 32);
     if (frame > 59)
@@ -1061,14 +1053,13 @@ void SceneActor_EasePlayerHeight(struct ChaseActor *actor)
 void Ghost_UpdateCurveSway(struct ChaseActor *actor)
 {
     struct Ghost *context = actor->base.context;
-    s16 *amplitude = &context->curve;
-    s32 value = *amplitude;
+    s32 value = context->curve;
     if (value > 0x140) {
         context->curveDirection = 0xff;
-        *amplitude = 0x140;
+        context->curve = 0x140;
     } else if (value < -0x140) {
         context->curveDirection = 1;
-        *amplitude = -0x140;
+        context->curve = -0x140;
     }
     *(u16 *)&context->curve += context->curveDirection * 12;
 }
@@ -1189,8 +1180,7 @@ void SceneActor_EndLinkedReaction(struct ChaseActor *actor)
     {
         u32 mask = 0x80;
         if (SceneActorChase_Test(state->flags, mask)) {
-            u8 *count = &gPlayers[0]->movementSpeedReduction;
-            *count -= 3;
+            gPlayers[0]->movementSpeedReduction -= 3;
             {
                 u32 *flags = &state->flags;
                 u32 mask = ~0x80;
@@ -1719,8 +1709,7 @@ void Ghost_EndPlayerSlowdown(struct ChaseActor *actor)
 {
 
     if (Ghost_TestFlags(actor->base.context, 0x80)) {
-        u8 *p = &gPlayers[0]->movementSpeedReduction;
-        *p = *p - 3;
+        gPlayers[0]->movementSpeedReduction = gPlayers[0]->movementSpeedReduction - 3;
         {
             u32 *f = &((struct Ghost *)actor->base.context)->flags;
             u32 m = ~0x80;

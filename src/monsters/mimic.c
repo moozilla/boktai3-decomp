@@ -50,7 +50,8 @@ static inline void Mimic_SaveRouteControl(struct ChaseActor *actor, struct Mimic
     u8 outside = SceneActorAttachment_TestPositionWindow((void *)actor, &context->origin, 32, 32);
     if (!outside) {
         SceneActorChase_AndWordFlags(flags, ~0xc0);
-        SaveControl((struct SceneActorDelayedResponse *)&group->saved, actor->base.onAlternateEntry, 2);
+        SaveControl((struct SceneActorDelayedResponse *)&group->saved, actor->base.onAlternateEntry,
+                    2);
     } else {
         SceneActorChase_AndWordFlags(flags, ~0xC0);
         SaveControl((struct SceneActorDelayedResponse *)&group->saved, actor->base.onStanding, 0);
@@ -70,11 +71,7 @@ void Mimic_UpdateHitRecovery(struct ChaseActor *actor)
         u16 *flags;
         motion = &actor->base.tracking;
         motion->target = NULL;
-        {
-            u16 *h;
-            h = &actor->base.field2C2;
-            *h = 0x40;
-        }
+        actor->base.field2C2 = 0x40;
         actor->group.common.gate.flags = 0;
         {
             u16 *h;
@@ -113,8 +110,7 @@ void Mimic_UpdateHitRecovery(struct ChaseActor *actor)
     }
     if ((s32)actor->base.counter2AC > 30) {
         struct SceneActorChaseGroup *group = &actor->group;
-        u32 *cc = &actor->base.behaviorFlags;
-        SceneActorChase_AndWordFlags(cc, ~0x100);
+        SceneActorChase_AndWordFlags(&actor->base.behaviorFlags, ~0x100);
         {
             struct Mimic *current = actor->base.context;
             u16 mask = 1;
@@ -127,10 +123,9 @@ void Mimic_UpdateHitRecovery(struct ChaseActor *actor)
         {
             void *route = actor->group.route;
             struct ContactPosition *position = &actor->base.body.position;
-            struct ContactPosition *target = &context->origin;
-            s32 result = Nav_IsPositionInMesh(route, position, target);
-            u32 *savedFlags = cc;
-            if (Mimic_FinishRoute(actor, result, route, position, target))
+            s32 result = Nav_IsPositionInMesh(route, position, &context->origin);
+            u32 *savedFlags = &actor->base.behaviorFlags;
+            if (Mimic_FinishRoute(actor, result, route, position, &context->origin))
                 Mimic_SaveRouteControl(actor, context, group, savedFlags);
         }
     } else {
@@ -263,11 +258,8 @@ void SceneActor_LeapTowardTarget(struct ChaseActor *actor)
         }
         {
             s32 angle = Math_Atan2(delta.x, delta.z);
-            u8 *heading = &actor->base.body.direction;
-            *heading = angle;
-            {
-                Polar(&actor->base.secondaryMotion, *heading, speed);
-            }
+            actor->base.body.direction = angle;
+            Polar(&actor->base.secondaryMotion, actor->base.body.direction, speed);
         }
         actor->base.secondaryMotion.y = 24;
         SceneActorAnimation_SelectEntryFlags(
@@ -442,13 +434,12 @@ void Mimic_ConvergeAndTurn(struct ChaseActor *actor)
     *px += x;
     *pz += z;
     if (AtRest(x, z) && actor->base.restart) {
-        u16 *motion = &actor->base.motionFlags;
         u16 *flags;
         u32 hit;
         struct SceneActorChaseTracking *tracking;
-        SceneActorChase_ClearBits(motion, 0x20);
+        SceneActorChase_ClearBits(&actor->base.motionFlags, 0x20);
         hit = gEngineFlags & 0x4800;
-        flags = motion;
+        flags = &actor->base.motionFlags;
         if (SceneActorChase_Test(hit, hit)) {
             if (!SceneActorTarget_TrySelectNearestParticipant(actor)) {
                 SceneActor_ResetCollisionReaction(actor);
@@ -524,25 +515,21 @@ void Mimic_InitProfile(struct ChaseActor *actor)
 
 void Mimic_ResetExpiredTarget(struct ChaseActor *actor)
 {
-    u16 *flags;
-    u16 *timer;
     u32 activeMask = 0x80;
-    flags = &actor->base.motionFlags;
-    if (!(activeMask & *flags))
+    if (!(activeMask & actor->base.motionFlags))
         return;
-    timer = &actor->group.common.gate.counter;
-    if (!*timer && !(*flags & 0x38)) {
+    if (!actor->group.common.gate.counter && !(actor->base.motionFlags & 0x38)) {
         struct SceneActorChaseTracking *motion;
         struct SceneActorRegistryControl *control;
         motion = &actor->base.tracking;
         motion->target = NULL;
         actor->base.field2C2 = 0x40;
         actor->group.common.gate.flags = 0;
-        *timer = 0;
+        actor->group.common.gate.counter = 0;
         {
             u32 mask = ~0x380;
-            mask &= *flags;
-            *flags = mask;
+            mask &= actor->base.motionFlags;
+            actor->base.motionFlags = mask;
         }
         {
             s32 mask = ~0x18;
@@ -554,8 +541,8 @@ void Mimic_ResetExpiredTarget(struct ChaseActor *actor)
             SceneActorChase_ClearWordFlags(&actor->base.statusFlags, ROOM_ACTOR_STATUS_INTERACTING);
             {
                 u32 mask = ~0x200;
-                mask &= *flags;
-                *flags = mask;
+                mask &= actor->base.motionFlags;
+                actor->base.motionFlags = mask;
             }
             control->mode = 0;
             control->counter = 0;
@@ -563,8 +550,8 @@ void Mimic_ResetExpiredTarget(struct ChaseActor *actor)
         }
         {
             u32 mask = ~0x400;
-            mask &= *flags;
-            *flags = mask;
+            mask &= actor->base.motionFlags;
+            actor->base.motionFlags = mask;
         }
         actor->group.turn.turnsRemaining = 0xFF;
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
@@ -687,7 +674,6 @@ u8 Mimic_TryPursuitRoute(struct ChaseActor *actor)
 void Mimic_BeginTargetResponse(struct ChaseActor *actor)
 {
     u16 *h;
-    u16 value;
     s32 off;
     s32 mask;
     u16 *p;
@@ -702,12 +688,10 @@ void Mimic_BeginTargetResponse(struct ChaseActor *actor)
     }
     {
         u32 flag = 0x80;
-        u16 *flags = &actor->base.motionFlags;
-        flag |= *flags;
-        *flags = flag;
+        flag |= actor->base.motionFlags;
+        actor->base.motionFlags = flag;
     }
-    value = actor->group.common.gate.duration;
-    actor->group.common.gate.counter = value;
+    actor->group.common.gate.counter = actor->group.common.gate.duration;
     p = &((struct Mimic *)actor->base.context)->reactionFlags;
     mask = -2;
     mask &= *p;

@@ -928,9 +928,8 @@ zero:
     return 0;
 yes: {
     u32 mask = 0x80;
-    u16 *flags = &actor->base.reactionFlags;
-    mask |= *flags;
-    *flags = mask;
+    mask |= actor->base.reactionFlags;
+    actor->base.reactionFlags = mask;
 }
     p = &actor->base.tracking;
     {

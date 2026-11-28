@@ -121,8 +121,7 @@ void Bat_ResumeSavedTarget(struct ChaseActor *actor, s32 frame)
                                      ((struct ChaseRouteProbe *)group->route)->destination.x,
                                      ((struct ChaseRouteProbe *)group->route)->destination.z);
             SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
-            target = group->common.gate.control;
-            SceneActorChase_SetControl(actor, target, 0x1A);
+            SceneActorChase_SetControl(actor, group->common.gate.control, 0x1A);
             SceneActorChase_SetState(actor, 0, 0, 12);
             SceneActorChase_SetFlagComponent(
                 (struct SceneActorChaseFlags16 *)&group->common.gate.flags, 4);
@@ -141,9 +140,7 @@ void Bat_ResumeSavedTarget(struct ChaseActor *actor, s32 frame)
         struct DisplaySequenceState *anim =
             &((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sequence;
         if (anim->index == 2) {
-            u16 f = anim->elapsed;
-            u8 loop = anim->duration;
-            if (f == (loop != 0) && loop != 1)
+            if (anim->elapsed == (anim->duration != 0) && anim->duration != 1)
                 anim->elapsed = 0;
         }
     }

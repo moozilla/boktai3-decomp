@@ -262,7 +262,7 @@ void Bee_UpdateMovementStop(struct ChaseActor *actor)
         SceneActorAnimation_SelectDirectionalEntry((void *)actor, 3);
         {
             u32 mask = ~0x100;
-            *flags = mask & *flags;
+            actor->base.motionFlags = mask & actor->base.motionFlags;
         }
     }
     MonsterInit_SetStatusFlags(actor, 0x100000);
@@ -841,9 +841,8 @@ zero:
     return 0;
 one: {
     u32 mask = 0x80;
-    u16 *flags = &actor->base.reactionFlags;
-    mask |= *flags;
-    *flags = mask;
+    mask |= actor->base.reactionFlags;
+    actor->base.reactionFlags = mask;
 }
     {
         u32 mask = 0x10;
@@ -881,10 +880,9 @@ u32 Bee_GetMovementVariant(struct ChaseActor *actor)
 
 void Bee_TickActionCooldown(struct Bee *context)
 {
-    u8 *q = &context->actionCooldown;
-    u8 v = *q;
+    u8 v = context->actionCooldown;
     if (v != 0)
-        *q = v - 1;
+        context->actionCooldown = v - 1;
 }
 
 u32 Bee_UpdateGroundHeight(struct ChaseActor *actor)
@@ -1496,13 +1494,12 @@ s32 Bee_Init(void *object)
             s32 groundHeight =
                 MonsterInit_TerrainHeight(actor->base.terrainCell, &bee->initialPosition);
             s32 offset;
-            u16 *ground = &actor->base.groundHeight;
-            *ground = groundHeight;
+            actor->base.groundHeight = groundHeight;
             offset = (u16)actor->base.body.position.y - groundHeight;
             actor->base.heightOffset = offset;
             bee->initialHeight = offset;
-            actor->base.body.position.y = *ground;
-            bee->previousGround = *ground;
+            actor->base.body.position.y = actor->base.groundHeight;
+            bee->previousGround = actor->base.groundHeight;
         }
     }
     bee->anchor = 0;

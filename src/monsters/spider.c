@@ -387,13 +387,11 @@ void Spider_UpdateContactWindup(struct ChaseActor *a, s32 n)
         c->windupTarget = a->base.tracking.target;
     }
     if (anim->index == 3 && anim->elapsed == 0) {
-        void *v;
         Sound_PlaySong(0x114);
-        v = c->windupTarget;
-        if (v)
-            SceneColliderEffect_SpawnAimedSprite(transform, v, a->base.attacks.first[1],
-                                                 a->base.attacks.second[1],
-                                                 a->base.attacks.parameter[1]);
+        if (c->windupTarget)
+            SceneColliderEffect_SpawnAimedSprite(
+                transform, c->windupTarget, a->base.attacks.first[1], a->base.attacks.second[1],
+                a->base.attacks.parameter[1]);
     }
     if (a->base.restart && n > 60) {
         {
@@ -734,8 +732,7 @@ void Spider_UpdateProbeNavigation(struct ChaseActor *actor)
         Spider_UpdateWanderGoal(actor);
     probe = NavMesh_ConsumeProbeEvent(group->route);
     if (!probe) {
-        void *descriptor = group->route;
-        if (SceneActorBehavior_AccelerateTowardDescriptor(actor, descriptor, 32, 32, speed)) {
+        if (SceneActorBehavior_AccelerateTowardDescriptor(actor, group->route, 32, 32, speed)) {
             Chase_SetBehavior(actor, 5);
             {
                 u32 mask = ~0x4000;
@@ -1053,8 +1050,7 @@ s32 SceneActor_IsWithinTetherRange(struct ChaseActor *actor, s32 xRange, s32 zRa
         struct ContactPosition *pos = &actor->base.body.position;
         {
             s16 value = target->x - pos->x;
-            s16 *q = delta;
-            *q = value;
+            *delta = value;
         }
         p[1] = target->y - pos->y;
         p[2] = target->z - pos->z;
@@ -1213,9 +1209,8 @@ void SceneActorPlacement_UpdateMovementSlowdown(struct ChaseActor *a)
             }
             a->base.field2C2 = Div(64, 5);
         } else if (SceneActorChase_TestField(flags, 8)) {
-            u16 *p = flags;
             u32 m = ~8;
-            *p &= m;
+            *flags &= m;
             a->base.field2C2 = 64;
         }
     }
@@ -1289,12 +1284,9 @@ void Spider_UpdateWanderGoal(struct ChaseActor *input)
             else
                 input->base.field2C2 = 64;
             {
-                struct ContactPosition *to;
-                void *mesh = group->route;
-                struct ContactPosition *from = &body->position;
                 s16 moved;
-                to = &input->base.reactionStart;
-                moved = Chase_TryRoute(input, mesh, from, to);
+                moved = Chase_TryRoute(input, group->route, &body->position,
+                                       &input->base.reactionStart);
                 if (!moved) {
                     SceneActorMovement_ResolveRoutePosition(input);
                     ctx->wanderTimer = moved;
@@ -1302,8 +1294,7 @@ void Spider_UpdateWanderGoal(struct ChaseActor *input)
             }
             if (Test(ctx, 8 | (((u16)mask >> 16) | ((u16)(u32)indexAddress >> 16)))) {
                 u32 value = 60;
-                s16 *timer = &ctx->wanderTimer;
-                *timer = value;
+                ctx->wanderTimer = value;
             } else
                 ctx->wanderTimer = 120;
         }
@@ -1351,10 +1342,9 @@ u8 SceneActorPlacement_BeginContactRoute(struct ChaseActor *p)
         OrFlags((u16 *)&group->gate.flags, 4);
         {
             u32 mask = 128;
-            u16 *flags = &p->base.motionFlags;
-            u32 value = *flags;
+            u32 value = p->base.motionFlags;
             mask |= value;
-            *flags = mask;
+            p->base.motionFlags = mask;
         }
         group->gate.counter = group->gate.duration;
         result = 1;
@@ -1429,7 +1419,6 @@ u8 SceneActorPlacement_SelectPlayerApproach(struct ChaseActor *a)
     u8 *c = (void *)SceneActorControl_GetState(a);
     struct ContactPosition delta;
     u8 *player;
-    u8 *candidate;
     s32 height;
     s32 angle;
     u32 distance;
@@ -1440,10 +1429,9 @@ u8 SceneActorPlacement_SelectPlayerApproach(struct ChaseActor *a)
             return 0;
     } else if (SceneActorPlacement_BeginContactRoute(a))
         return 1;
-    candidate = gPlayers[0];
-    if (!candidate)
+    if (!gPlayers[0])
         return 0;
-    player = candidate;
+    player = gPlayers[0];
     Chase_Delta(&delta, &a->base.body.position, &((struct SpiderApproachPlayer *)player)->position);
     height = delta.y;
     if (height < 0)
@@ -1567,7 +1555,6 @@ void Spider_SelectRouteEntryAwayFromTarget(struct ChaseActor *actor)
     u8 *group = (u8 *)(&actor->group.common);
     struct RouteCursor *route = (struct RouteCursor *)(group + 0x74);
     u8 selected = 0;
-    struct SceneActorChaseTarget *t;
     struct ContactPosition dir;
     struct ContactPosition delta;
     u8 angle;
@@ -1575,9 +1562,8 @@ void Spider_SelectRouteEntryAwayFromTarget(struct ChaseActor *actor)
     s32 i;
     u8 found;
 
-    t = actor->base.tracking.target;
-    angle = Math_Atan2(t->position.x - actor->base.body.position.x,
-                       t->position.z - actor->base.body.position.z);
+    angle = Math_Atan2(actor->base.tracking.target->position.x - actor->base.body.position.x,
+                       actor->base.tracking.target->position.z - actor->base.body.position.z);
     dir.x = (gUnk_086149C4[(angle + 64) & 255] * 10) >> 12;
     dir.z = (gUnk_086149C4[angle] * 10) >> 12;
     entry = (u16 *)Path_GetPointData(route->data);
@@ -1641,9 +1627,8 @@ s32 SceneActorPlacement_BeginDefaultResponse(struct ChaseActor *p)
         Sound_PlaySong(0x112);
     if (p->base.hitReactionFlags & 0x40000) {
         u32 mask = 32;
-        u16 *flags = &p->base.motionFlags;
-        mask |= *flags;
-        *flags = mask;
+        mask |= p->base.motionFlags;
+        p->base.motionFlags = mask;
     }
     Chase_SetCtl(p, p->base.onReaction, 18);
     Chase_SetState(p, 3, 0, 0);

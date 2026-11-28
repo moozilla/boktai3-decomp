@@ -199,9 +199,8 @@ void Ghoul_UpdateScriptedAction(struct ChaseActor *obj)
         }
         {
             u32 flag = 0x80;
-            u16 *flags = &obj->base.motionFlags;
-            flag |= *flags;
-            *flags = flag;
+            flag |= obj->base.motionFlags;
+            obj->base.motionFlags = flag;
         }
         obj->group.common.gate.counter = obj->group.common.gate.duration;
     }
@@ -209,9 +208,8 @@ void Ghoul_UpdateScriptedAction(struct ChaseActor *obj)
         Ghoul_EnterIdleControl(obj);
         {
             u32 flag = 4;
-            u16 *flags = &control->discFlags;
-            flag |= *flags;
-            *flags = flag;
+            flag |= control->discFlags;
+            control->discFlags = flag;
         }
     } else {
         ++obj->base.counter2AC;
@@ -331,8 +329,7 @@ void SceneActorControl_RestartOrAdvance(struct ChaseActor *actor)
 {
     struct Ghoul *control = actor->base.context;
     if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
-        void *target = actor->base.onEntry;
-        SceneActorChase_SetControl(actor, target, 2);
+        SceneActorChase_SetControl(actor, actor->base.onEntry, 2);
     }
     if (!control->discCooldown) {
         if ((u8)Callback_InvokeActor(actor, actor->base.contactQuery.opaque)) {
@@ -354,8 +351,7 @@ void Ghoul_WaitForRouteResult(struct ChaseActor *actor)
 {
     u8 busy;
     if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
-        void *control = actor->base.onEntry;
-        SceneActorChase_SetControl(actor, control, 2);
+        SceneActorChase_SetControl(actor, actor->base.onEntry, 2);
     }
     busy = Callback_InvokeActor(actor, actor->base.contactQuery.opaque);
     if (!busy) {
@@ -428,16 +424,20 @@ void Ghoul_EnterIdleControl(struct ChaseActor *actor)
 
 void Ghoul_RefreshMotionRoute(struct ChaseActor *actor)
 {
-    if (SceneActorChase_TrackingFlags(&actor->base.tracking, 8)) {
-        u16 *flags = &actor->group.common.gate.flags;
-        u32 mask = 4;
-        mask |= *flags;
-        *flags = mask;
+    u32 active = SceneActorChase_TrackingFlags(&actor->base.tracking, 8);
+    if (active) {
+        {
+            u16 *flags = &actor->group.common.gate.flags;
+            u32 mask = 4;
+            u32 value = *flags;
+            mask |= value;
+            *flags = mask;
+        }
         {
             u32 mask = 128;
-            u16 *flags = &actor->base.motionFlags;
-            mask |= *flags;
-            *flags = mask;
+            u32 value = actor->base.motionFlags;
+            mask |= value;
+            actor->base.motionFlags = mask;
         }
         actor->group.common.gate.counter = actor->group.common.gate.duration;
         if (SceneActorTurn_Flags(&actor->base.motionFlags, 0x100))
@@ -503,10 +503,9 @@ void Ghoul_ResumeContactRoute(struct ChaseActor *actor)
         Ghoul_PrepareReturnAction((void *)&group->saved, 30, group->common.gate.control, 12);
         SceneActorChase_GroupSetFlags(group, 4);
         if (SceneActorChase_QueryMotionFlags(actor, 0x80)) {
-            u16 *timer = &group->common.gate.counter;
-            *timer += 300;
-            if (*timer > group->common.gate.duration)
-                *timer = group->common.gate.duration;
+            group->common.gate.counter += 300;
+            if (group->common.gate.counter > group->common.gate.duration)
+                group->common.gate.counter = group->common.gate.duration;
         }
     } else {
         SceneActorChase_SetActorFlags(actor, 16);
@@ -743,8 +742,8 @@ void Ghoul_SelectRetreatRoutePoint(struct ChaseActor *actor)
         cursor = (u8 *)&group->homeRoute;
     }
     Ghoul_SnapToRoutePoint(group->destination, (void *)cursor);
-    mesh = group->route;
-    if (!SceneActorChase_TryRoute(actor, mesh, &actor->base.body.position, group->destination)) {
+    if (!SceneActorChase_TryRoute(actor, group->route, &actor->base.body.position,
+                                  group->destination)) {
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0);
         SceneActorChase_SetState(actor, 3, 0, 0);
     } else {

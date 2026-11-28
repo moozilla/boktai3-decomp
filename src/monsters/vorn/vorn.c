@@ -875,19 +875,17 @@ void Vorn_ResumeReactionRoute(struct ChaseActor *actor)
 {
     struct SceneActorChaseGroup *group = &actor->group;
     struct SceneActorAnimationLink *context = actor->base.context;
-    u32 *status;
     struct SceneActorChaseFlags16 *motion;
     if (SceneActorReaction_TakePrepared(actor)) {
         actor->base.body.direction = (((actor->base.body.direction + 128) & 255) >> 6) << 6;
         SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
     }
-    status = &actor->base.statusFlags;
     {
-        u32 value = *status;
+        u32 value = actor->base.statusFlags;
         if (!(value & 16))
             return;
         value &= ~4;
-        *status = value;
+        actor->base.statusFlags = value;
     }
     Vorn_SendMessage(actor);
     SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
@@ -910,7 +908,7 @@ void Vorn_ResumeReactionRoute(struct ChaseActor *actor)
         Vorn_ClearTrackingFlags(&actor->base.tracking, 0x18);
         control = &actor->group.common.control;
         if (SceneActorTurn_ActorFlags(actor, 0x200000)) {
-            SceneActorChase_ClearWordFlags(status, 0x1000000);
+            SceneActorChase_ClearWordFlags(&actor->base.statusFlags, 0x1000000);
             SceneActorChase_ClearFlagComponent(motion, 0x200);
             control->mode = 0;
             control->counter = 0;
@@ -1051,9 +1049,8 @@ s32 Vorn_TryRestorePatrolRoute(struct ChaseActor *actor)
     actor->group.common.gate.counter = 0;
     Chase_ClearBits(&actor->base.motionFlags, 0x380);
     {
-        struct SceneActorReactionMotion *m = savedMotion;
         s32 mask = ~0x18;
-        m->flags &= mask;
+        savedMotion->flags &= mask;
     }
     {
         struct SceneActorRegistryControl *control = &actor->group.common.control;

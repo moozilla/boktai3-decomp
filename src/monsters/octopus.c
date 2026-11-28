@@ -52,9 +52,7 @@ void SceneActorAnimation_SelectDirectionalFlags(struct RoomActor *, s32);
 void Octopus_UpdateActiveCollider(struct ChaseActor *actor)
 {
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
-        u16 *q;
-        q = &actor->base.colliderA.flags;
-        *q = (*q & 0xFFFB) | 8;
+        actor->base.colliderA.flags = (actor->base.colliderA.flags & 0xFFFB) | 8;
         HalfwordFlags_Clear(&actor->base.placementFlags, 0x800);
     }
     SceneActorAnimation_SelectDirectionalFlags(actor, 0xE);
@@ -152,12 +150,11 @@ void Ivy_ApplyHeldTargetDamage(struct ChaseActor *actor, s32 frame)
 void SceneActor_EndReactionAnimation(struct ChaseActor *actor)
 {
     if (SceneActorReaction_TakePrepared(actor)) {
-        u16 *destination = &actor->base.colliderA.flags;
-        u32 flags = *destination;
+        u32 flags = actor->base.colliderA.flags;
         u32 mask = 4;
         mask |= flags;
         mask &= 0xFFF7;
-        *destination = mask;
+        actor->base.colliderA.flags = mask;
         {
             u32 mask = 0x800;
             mask |= actor->base.placementFlags;
@@ -458,12 +455,11 @@ void Octopus_UpdateHold(struct ChaseActor *actor, s32 frame)
     if (SceneActorReaction_TakePrepared(actor)) {
         context->startTick = (*(u8 **)gPlayers)[0x4F4];
         {
-            u16 *destination = &actor->base.colliderA.flags;
-            u32 flags = *destination;
+            u32 flags = actor->base.colliderA.flags;
             u32 mask = 4;
             mask |= flags;
             mask &= 0xFFF7;
-            *destination = mask;
+            actor->base.colliderA.flags = mask;
         }
         {
             u32 mask = 0x800;
@@ -559,12 +555,11 @@ void Octopus_ThrowCapturedTarget(struct ChaseActor *actor)
     if (SceneActorReaction_TakePrepared(actor)) {
         SceneActorAnimation_SelectDirectionalFlags((void *)actor, 0x13);
         {
-            u16 *d = &actor->base.colliderA.flags;
-            u32 flags = *d;
+            u32 flags = actor->base.colliderA.flags;
             u32 mask = 4;
             mask |= flags;
             mask &= 0xFFF7;
-            *d = mask;
+            actor->base.colliderA.flags = mask;
         }
         {
             u32 bit = 0x800;
@@ -795,12 +790,11 @@ void Octopus_UpdateStagger(struct ChaseActor *actor, s32 frame)
         SceneActorAnimation_SelectDirectionalFlags((void *)actor, 3);
         actor->base.restart = 0;
         {
-            u16 *d = &actor->base.colliderA.flags;
-            u32 flags = *d;
+            u32 flags = actor->base.colliderA.flags;
             u32 mask = 4;
             mask |= flags;
             mask &= 0xFFF7;
-            *d = mask;
+            actor->base.colliderA.flags = mask;
         }
         {
             u32 bit = 0x800;
@@ -1255,9 +1249,7 @@ void Octopus_UpdateStagger(struct ChaseActor *, s32);
 
 s32 Octopus_PlayReactionAndBeginTransition(struct ChaseActor *actor)
 {
-    u16 *flags;
     u16 suppressed;
-    u32 offset;
     u32 value;
     s32 result;
     if (actor->base.reactionSoundVariant == 0)
@@ -1266,9 +1258,7 @@ s32 Octopus_PlayReactionAndBeginTransition(struct ChaseActor *actor)
         Sound_PlaySong(0x13E);
     {
         u32 mask = 0x100;
-        offset = 0x2D4;
-        flags = &actor->base.motionFlags;
-        value = *flags;
+        value = actor->base.motionFlags;
         suppressed = mask & value;
     }
     if (!suppressed) {
@@ -1278,7 +1268,7 @@ s32 Octopus_PlayReactionAndBeginTransition(struct ChaseActor *actor)
     } else {
         u32 mask = ~0x20;
         mask &= value;
-        *flags = mask;
+        actor->base.motionFlags = mask;
         result = 0;
     }
     return result;
@@ -1488,20 +1478,19 @@ struct SceneActorBody *SceneActorReaction_FindAdjacentTarget(struct ChaseActor *
         return 0;
     cell = CellIndex(&target->position);
     if (mode == 1) {
-        u32 here = actor->base.terrainCell;
-        if (here + 1 == cell) {
+        if (actor->base.terrainCell + 1 == cell) {
             actor->base.body.direction = 0;
             return Keep(actor, target);
         }
-        if (here - 1 == cell) {
+        if (actor->base.terrainCell - 1 == cell) {
             actor->base.body.direction = 0x80;
             return Keep(actor, target);
         }
-        if (here + MAP_WIDTH == cell) {
+        if (actor->base.terrainCell + MAP_WIDTH == cell) {
             actor->base.body.direction = 0x40;
             return Keep(actor, target);
         }
-        if (here - MAP_WIDTH == cell) {
+        if (actor->base.terrainCell - MAP_WIDTH == cell) {
             actor->base.body.direction = 0xC0;
             return Keep(actor, target);
         }
