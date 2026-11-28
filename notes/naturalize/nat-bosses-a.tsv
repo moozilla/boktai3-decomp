@@ -423,3 +423,4 @@ src/effects/weather/Weather_EnterPhase.c	Weather_EnterPhase	natural	natural	0
 src/effects/weather/Weather_GetStormVolume.c	Weather_GetStormVolume	contrived	natural	1	
 src/effects/weather/Weather_UpdateTilemapScroll.c	Weather_UpdateTilemapScroll	minor	natural	1	
 src/effects/weather/Weather_ClearEffects.c	Weather_ClearEffects	contrived	natural	2	
+src/effects/weather/WeatherParticles_Update.c	WeatherParticles_Update	contrived	minor	9	position read written *(endpoint + positions): positions[endpoint] swaps the operands of the address add
