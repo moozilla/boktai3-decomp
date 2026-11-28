@@ -931,3 +931,7 @@ src/scene/terrain/edge_marker/TerrainEdgeMarker_CreateManager.c	TerrainEdgeMarke
 src/scene/terrain/grid/sub_0806EB70.c	sub_0806EB70	contrived	minor	4	shared result gotos stay: structured returns lose the cross jump
 src/scene/terrain/grid/SceneGrid_TryRandomNearbyPosition.c	SceneGrid_TryRandomNearbyPosition	contrived	natural	1	
 src/scene/terrain/grid/SceneGrid_ComputeCellDelta.c	SceneGrid_ComputeCellDelta	contrived	natural	2	
+src/scene/terrain/grid/SceneGrid_ResolveEndpoint.c	SceneGrid_ResolveEndpoint	natural	natural	0	
+src/scene/terrain/grid/SceneGrid_ScanRows.c	SceneGrid_ScanRows	minor	minor	0	noCell goto and row temporaries stay: direct returns and arithmetic reorder the blocks
+src/scene/terrain/grid/SceneGrid_ScanColumns.c	SceneGrid_ScanColumns	contrived	contrived	0	column step helpers and row temporaries stay: the plain arithmetic folds differently
+src/scene/terrain/grid/SceneGrid_ScanTerrainDirection.c	SceneGrid_ScanTerrainDirection	minor	minor	0	stop flag helper stays: the plain test differs
