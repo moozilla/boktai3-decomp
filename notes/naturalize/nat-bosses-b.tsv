@@ -533,3 +533,4 @@ src/bosses/vanargand/VanargandHead_UpdatePastEdgeDeparture.c	VanargandHead_Updat
 src/bosses/vanargand/VanargandHead_UpdatePastEdgeDeparture.c	sub_081EE12C	natural	natural	0	
 src/bosses/vanargand/VanargandHead_UpdateUnusedState.c	VanargandHead_UpdateUnusedState	natural	natural	0	
 src/bosses/vanargand/VanargandHead_UpdateLeftDeparture.c	VanargandHead_UpdateLeftDeparture	contrived	natural	1	
+src/bosses/vanargand/VanargandHead_UpdatePlayerFollowingDisplay.c	VanargandHead_UpdatePlayerFollowingDisplay	contrived	partial	3	projection pointer locals and a scoped y stay for the address order; input and actor are the two copies the ROM keeps
