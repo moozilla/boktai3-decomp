@@ -66,10 +66,7 @@ void Crow_OnBodyContact(struct SceneActorBehaviorContactView *source,
     index = (gRandomIndex + 1) & 1023;
     gRandomIndex = index;
     index *= 2;
-    {
-        const u16 *table = (const u16 *)0x0203B400;
-        sample = *(u16 *)(index + (u32)table);
-    }
+    sample = *(u16 *)(index + (u32)((const u16 *)0x0203B400));
     power = destination->power - (sample & 15);
     power = power < 20 ? 20 : power;
     destination->power = power;
@@ -636,7 +633,7 @@ void Crow_ApproachPlayer(struct ChaseActor *actor)
         }
         pp = &gPlayers;
         Chase_Delta(&delta, &actor->base.body.position,
-                               &((struct SceneActorChasePlayer *)*pp)->target.position);
+                    &((struct SceneActorChasePlayer *)*pp)->target.position);
         if (Crow_HeadingMagnitude(Crow_NormalizeHeading(Math_Atan2(delta.x, delta.z) -
                                                         actor->base.body.direction)) > 0x40) {
             SceneActorTerrain_EnterState(actor, 0, 0, 1);
@@ -783,8 +780,8 @@ adjust: {
 void SceneActorCollision_InitBody(u8 *, struct ContactPackedVector *, struct ContactPackedVector *,
                                   void (*)(void), u8 *);
 
-void SceneActorCollision_InitAttack(u8 *, struct ContactPackedVector *, struct ContactPackedVector *,
-                                    void (*)(void), u32, u8 *);
+void SceneActorCollision_InitAttack(u8 *, struct ContactPackedVector *,
+                                    struct ContactPackedVector *, void (*)(void), u32, u8 *);
 
 void Crow_InitColliders(u8 *p)
 {
@@ -1225,7 +1222,8 @@ static inline u8 Crow_ApproachSavedPosition(struct ChaseActor *actor,
         motion->direction = Math_Atan2(dx, dz);
         *(u16 *)&motion->motion.x +=
             Math_ShiftTowardZero(gUnk_086149C4[(motion->direction + 64) & 255] * speed, 12);
-        *(u16 *)&motion->motion.z += Math_ShiftTowardZero(gUnk_086149C4[motion->direction] * speed, 12);
+        *(u16 *)&motion->motion.z +=
+            Math_ShiftTowardZero(gUnk_086149C4[motion->direction] * speed, 12);
     }
     return 0;
 }
