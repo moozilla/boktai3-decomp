@@ -2992,16 +2992,15 @@ void SceneActorReaction_ReturnToRouteEntry(struct ChaseActor *actor, s32 frame)
         u32 *flags;
         if (!SceneActorContact_MotionFlags(actor, 128)) {
             u32 mask = 0x2000;
-            u32 *address = &context->actionFlags;
-            u32 value = *address & mask;
-            flags = address;
+            u32 value = context->actionFlags & mask;
+            flags = &context->actionFlags;
             if (!IsActive(value))
                 goto twelve;
         }
-        SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
+        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
         goto checked;
     twelve:
-        SceneActorAnimation_SelectDirectionalEntry((void *)actor, 12);
+        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 12);
         {
             u32 mask = 0x2000;
             *flags |= mask;
@@ -3017,7 +3016,7 @@ void SceneActorReaction_ReturnToRouteEntry(struct ChaseActor *actor, s32 frame)
             SceneActor_SetPositionXZ(&actor->base.body.id,
                                      ((struct ChaseRouteProbe *)group->route)->destination.x,
                                      ((struct ChaseRouteProbe *)group->route)->destination.z);
-            SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
+            SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
             target = group->common.gate.control;
             SceneActorChase_SetControl(actor, target, 26);
             Skeleton_ReturnToBehavior(actor, 12);
@@ -3032,7 +3031,7 @@ void SceneActorReaction_ReturnToRouteEntry(struct ChaseActor *actor, s32 frame)
             SceneActor_SetPositionXZ(&actor->base.body.id,
                                      ((struct ChaseRouteProbe *)group->route)->destination.x,
                                      ((struct ChaseRouteProbe *)group->route)->destination.z);
-            SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
+            SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
             target = actor->base.onAlternateEntry;
             SceneActorChase_SetControl(actor, target, 1);
             Skeleton_ReturnToBehavior(actor, 7);
