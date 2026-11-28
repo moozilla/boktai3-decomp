@@ -258,11 +258,8 @@ void SceneActor_LeapTowardTarget(struct ChaseActor *actor)
         }
         {
             s32 angle = Math_Atan2(delta.x, delta.z);
-            u8 *heading = &actor->base.body.direction;
-            *heading = angle;
-            {
-                Polar(&actor->base.secondaryMotion, *heading, speed);
-            }
+            actor->base.body.direction = angle;
+            Polar(&actor->base.secondaryMotion, actor->base.body.direction, speed);
         }
         actor->base.secondaryMotion.y = 24;
         SceneActorAnimation_SelectEntryFlags(
