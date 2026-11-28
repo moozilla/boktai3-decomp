@@ -821,3 +821,4 @@ src/minigames/dark_generator.c	DarkGenerator_OnTaskUpdate	natural	natural	0
 src/minigames/dark_generator.c	DarkGenerator_Destroy	natural	natural	0	
 src/minigames/dark_generator.c	DarkGenerator_CreateFromScript	natural	natural	0	
 src/minigames/dark_generator.c	DarkGenerator_InitializeMultiplierIcons	contrived	natural	1	
+src/minigames/dark_generator.c	DarkGenerator_AccumulateInput	contrived	minor	5	assignment inside the condition: a separate statement reloads the field

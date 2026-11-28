@@ -333,18 +333,14 @@ s32 DarkGenerator_AccumulateInput(struct ControlPanel *panel)
         panel->multiplier = multiplier;
         DarkGenerator_ApplyMultiplierMode(panel);
     }
-    {
-        u32 sum;
-        step *= panel->multiplier;
-        sum = panel->accumulator = step + panel->accumulator;
-        if ((u16)sum >= panel->duration) {
-            s32 n = 0;
-            while (panel->accumulator >= panel->duration) {
-                n++;
-                panel->accumulator -= panel->duration;
-            }
-            return n;
+    step *= panel->multiplier;
+    if ((panel->accumulator = step + panel->accumulator) >= panel->duration) {
+        s32 n = 0;
+        while (panel->accumulator >= panel->duration) {
+            n++;
+            panel->accumulator -= panel->duration;
         }
+        return n;
     }
     return 0;
 }
