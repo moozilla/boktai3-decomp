@@ -620,3 +620,5 @@ src/scene/areas/AreaEffect_TestParticleMode.c	AreaEffect_TestParticleMode	minor	
 src/scene/areas/AreaEffect_Tick.c	AreaEffect_Tick	minor	minor	5	pending flag stays: a direct comparison materializes zero before the load
 src/scene/areas/AreaEffect_Destroy.c	AreaEffect_Destroy	minor	natural	1	
 src/scene/areas/AreaEffect_GetInitialParticleMode.c	AreaEffect_GetInitialParticleMode	minor	natural	2	
+src/scene/areas/AreaEffect_Create.c	AreaEffect_Create	natural	natural	0	
+src/scene/areas/AreaEffect_Initialize.c	AreaEffect_Initialize	minor	natural	1	
