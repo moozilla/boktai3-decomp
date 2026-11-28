@@ -1223,8 +1223,7 @@ void SceneActorReaction_SetProfileEntries(struct ChaseActor *actor)
         actor->base.profileId, actor->base.profileMode, 0);
     u32 mask = 0x280;
     u16 flags = actor->base.motionFlags;
-    u32 special = mask & flags;
-    if (special) {
+    if (mask & flags) {
         switch (category) {
             case MONSTER_CATEGORY_SKELETON:
                 SetEntry_SetProfileEntries(0x63, entry);
