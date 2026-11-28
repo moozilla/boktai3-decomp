@@ -3254,13 +3254,13 @@ void SceneActorApproach_UpdateRange(struct ChaseActor *actor)
     struct Skeleton *context = actor->base.context;
     struct SceneActorChaseGroup *group = &actor->group;
     if (SceneActorReaction_TakePrepared(actor))
-        SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
+        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
     else if (actor->base.tracking.distance > context->farDistance ||
              actor->base.tracking.distance < context->nearDistance) {
         SceneActorChase_AndWordFlags(&context->actionFlags, ~0x100);
         Skeleton_SelectDistanceReaction(actor);
     } else if (SceneActorReaction_IsRangeReady(actor)) {
-        SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
+        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
         if (!TryMove(actor, group))
             Callback_InvokeActor(actor, group->fallback);
         else {
