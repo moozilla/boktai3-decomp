@@ -573,3 +573,4 @@ src/bosses/vanargand/VanargandHead_UpdateSecondaryDestroyTransition.c	VanargandH
 src/bosses/vanargand/VanargandHead_EnterHorizontalTweenState.c	VanargandHead_EnterHorizontalTweenState	contrived	natural	4	head actor viewed as its transition struct by cast, as the ending scene already does
 src/bosses/vanargand/VanargandHead_BeginFinalTransition.c	VanargandHead_BeginFinalTransition	contrived	natural	4	head actor viewed as its transition struct by cast, as the ending scene already does
 src/bosses/vanargand/VanargandHead_BeginOffscreenSelection.c	VanargandHead_BeginOffscreenSelection	contrived	natural	4	head actor viewed as its transition struct by cast, as the ending scene already does
+src/bosses/vanargand/ScreenPhase_BeginSelection.c	ScreenPhase_BeginSelection	contrived	natural	4	head actor viewed as its transition struct by cast, as the ending scene already does
