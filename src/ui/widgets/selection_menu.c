@@ -321,9 +321,8 @@ void SelectionMenu_PositionInventoryMarkers(struct SelectionMenu *p)
     int i, index;
     for (i = 0; i < 8; i++) {
         struct AnimSprite *g = &p->markers[i];
-        /* Byte-index the owner first to preserve the original address-add order. */
         if (i <= 7)
-            index = ((struct GameState *)((u8 *)gGameState + i * 2))->inventory[0];
+            index = *(i + gGameState->inventory);
         else
             index = -1;
         if (index >= 0) {

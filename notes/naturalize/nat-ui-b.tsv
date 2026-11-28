@@ -641,3 +641,9 @@ src/ui/widgets/selection_menu.c	Presentation_UpdateItemGraphic	minor	natural	3
 src/ui/widgets/selection_menu.c	SelectionMenu_CallConfirmScript	natural	natural	0	
 src/ui/widgets/selection_menu.c	SelectionMenu_PlaySelectionSound	natural	natural	0	
 src/ui/widgets/selection_menu.c	SelectionMenu_ConfigureLayers	minor	natural	2	
+src/ui/widgets/selection_menu.c	SelectionMenu_HandleHorizontalInput	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_InitCursors	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_InitMarkers	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_InitHighlight	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_PositionCursors	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_PositionInventoryMarkers	contrived	minor	2	index-first sum into inventory: inventory[i] swaps the operands of the address add
