@@ -1080,3 +1080,4 @@ src/effects/scene/repeated_effect/RepeatedEffect_InitState.c	RepeatedEffect_Init
 src/effects/scene/repeated_effect/RepeatedEffect_DestroyManager.c	RepeatedEffect_DestroyManager	contrived	natural	1	
 src/effects/scene/repeated_effect/RepeatedEffect_RequestNearby.c	RepeatedEffect_RequestNearby	contrived	contrived	1	stays: gotos and parallel field pointers over the entries (the indexed search keeps no pointer walk), count limit local
 src/effects/scene/repeated_effect/RepeatedEffect_HandleContact.c	RepeatedEffect_HandleContact	contrived	minor	1	stays: saved alias of the effect for the last branch
+src/effects/scene/repeated_effect/RepeatedEffect_TickEntry.c	RepeatedEffect_TickEntry	minor	natural	1	
