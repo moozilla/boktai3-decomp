@@ -239,3 +239,4 @@ src/monsters/sword/Sword_InitWaveAttack.c	Sword_InitWaveAttack	contrived	natural
 src/monsters/sword/Sword_SetTrajectoryFromCurrentPosition.c	Sword_SetTrajectoryFromCurrentPosition	contrived	natural	1	
 src/monsters/sword/Sword_UpdateThrustDelay.c	Sword_UpdateThrustDelay	contrived	natural	1	
 src/monsters/sword/Sword_UpdateDepthWaveFlight.c	Sword_UpdateDepthWaveFlight	contrived	minor	1	byte read of the timer for the sine index
+src/monsters/sword/Sword_UpdateHorizontalWaveFlight.c	Sword_UpdateHorizontalWaveFlight	contrived	minor	1	byte read of the timer for the sine index
