@@ -62,5 +62,6 @@ void SlidingDoors_Unlock(struct SceneObjPool *, u16);
 int SlidingDoors_HasPrimaryId(struct SceneObjPool *, u16);
 int SlidingDoors_HasSecondaryId(struct SceneObjPool *, u16);
 void SlidingDoors_AddPrimaryId(struct SceneObjPool *, struct SceneObjSlot *);
+int SlidingDoors_CheckActorCompatibility(struct SceneObjPool *, struct SceneObjSlot *);
 
 #endif

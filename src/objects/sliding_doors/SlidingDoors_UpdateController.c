@@ -9,7 +9,6 @@ void SlidingDoors_BeginDeactivation(struct SceneObjPool *, u16);
 void SlidingDoors_SetActive(struct SceneObjPool *, u16);
 void SlidingDoors_SetInactive(struct SceneObjPool *, u16);
 u32 TetherActor_CopyPosition(void *);
-int SlidingDoors_CheckActorCompatibility(u8 *, u8 *);
 
 struct Obj1FScriptArgs {
     u16 kind, unknown2;
@@ -139,8 +138,7 @@ s32 SlidingDoors_UpdateController(struct SceneObjPool *self)
                 if (delta.x * delta.x + delta.z * delta.z <= 0x12CC7 &&
                     Obj1F_Abs(delta.y) <= 0xFE && !SlidingDoors_HasPrimaryId(self, o->id)) {
                     if (!o->autoActivate) {
-                        if ((gPadState[1] & 1) &&
-                            !SlidingDoors_CheckActorCompatibility((u8 *)self, (u8 *)o) &&
+                        if ((gPadState[1] & 1) && !SlidingDoors_CheckActorCompatibility(self, o) &&
                             o->interactionScript) {
                             args.kind = 4;
                             args.data = (u8 *)&o->args;
@@ -290,8 +288,7 @@ s32 SlidingDoors_UpdateController(struct SceneObjPool *self)
                 if (delta.x * delta.x + delta.z * delta.z <= 0x12CC7 &&
                     Obj1F_Abs(delta.y) <= 0xFE && !SlidingDoors_HasPrimaryId(self, o->id)) {
                     if (!o->autoActivate) {
-                        if ((gPadState[1] & 1) &&
-                            !SlidingDoors_CheckActorCompatibility((u8 *)self, (u8 *)o) &&
+                        if ((gPadState[1] & 1) && !SlidingDoors_CheckActorCompatibility(self, o) &&
                             o->interactionScript) {
                             args.kind = 4;
                             args.data = (u8 *)&o->args;
