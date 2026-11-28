@@ -594,3 +594,4 @@ src/link/wireless/battle/ScenePool_InitActorAppearance.c	ScenePool_InitActorAppe
 src/link/wireless/battle/ScenePool_ReleaseActorSlot.c	ScenePool_ReleaseActorSlot	natural	natural	0	
 src/link/wireless/battle/ScenePool_UpdateProximityCooldown.c	ScenePool_UpdateProximityCooldown	natural	natural	0	
 src/link/wireless/battle/ScenePool_UpdateProximityCollider.c	ScenePool_UpdateProximityCollider	contrived	natural	1	
+src/link/wireless/battle/ScenePool_IsNearPrimaryPlayer.c	ScenePool_IsNearPrimaryPlayer	minor	natural	1	
