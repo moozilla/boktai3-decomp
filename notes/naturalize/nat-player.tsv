@@ -705,3 +705,5 @@ src/player/movement/Player_EmitMovementEffects.c	Player_EmitMovementEffects	cont
 src/player/movement/Player_UpdateMovement.c	Player_UpdateMovement	minor	minor	2	HasFlag0-2 and IsModeFive helpers: a shared mask parameter loads the mask late
 src/player/movement/Player_UpdateResourceDash.c	Player_UpdateResourceDash	contrived	minor	1	HasDashFlag flag accessor
 src/player/movement/Player_IsWithinCoordinateBand.c	Player_IsWithinCoordinateBand	minor	minor	1	low local set to 0xFF before the and (README fact 33)
+src/player/pile_trap/PileTrap_DecrementDuration.c	PileTrap_DecrementDuration	natural	natural	0	-
+src/player/pile_trap/PileTrap_Update.c	PileTrap_Update	contrived	minor	9	placed branch keeps a 0x14C offset local: the ROM holds that constant in a register for the later reset
