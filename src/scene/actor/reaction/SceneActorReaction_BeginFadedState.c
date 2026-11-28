@@ -1,5 +1,10 @@
 #include "scene/motion/scene_actor_terrain_reaction.h"
 #include "scene/actor/scene_actor_reaction.h"
+#include "scene/motion/scene_actor_chase.h"
+#include "scene/actor/scene_actor_drawable_flags.h"
+#include "npc/manager/scene_actor_animation.h"
+#include "engine/word_flags.h"
+
 void SceneActorReaction_BeginFadedState(struct ChaseActor *actor)
 {
     u32 state;
@@ -20,30 +25,16 @@ void SceneActorReaction_BeginFadedState(struct ChaseActor *actor)
         }
         {
             struct ContactCollider *collider = &actor->base.colliderA;
-            collider->flags = 4 | collider->flags;
-            actor->base.colliderA.responseValue = 0;
+            collider->flags |= 4;
+            collider->responseValue = 0;
         }
-        if (actor->base.drawableKind == 0) {
-            u32 *sequence = actor->base.drawable;
-            u32 mask = ~1;
-            *sequence &= mask;
-        } else {
-            u8 *tile = (u8 *)actor->base.drawable + 0x20;
-            u32 mask = ~1;
-            *(u32 *)(tile + 8) &= mask;
-        }
-        {
-            u32 zero;
-            u8 *first;
-            state = 3;
-            first = &actor->base.state2A8;
-            zero = 0;
-            *first = state;
-            actor->base.phase2A9 = zero;
-            actor->base.behavior2AA = zero;
-            actor->base.counter2AC = zero;
-            actor->base.field2B1 = 1;
-        }
+        ActorStatus_ClearDrawableFlags(actor, 1);
+        state = 3;
+        actor->base.state2A8 = state;
+        actor->base.phase2A9 = 0;
+        actor->base.behavior2AA = 0;
+        actor->base.counter2AC = 0;
+        actor->base.field2B1 = 1;
         actor->base.attachmentTimer = 0;
         if (actor->base.drawableKind == 0)
             ((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sprite.priority =
@@ -51,12 +42,7 @@ void SceneActorReaction_BeginFadedState(struct ChaseActor *actor)
         else
             ((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile.attribute1A =
                 state;
-        {
-            u32 mask = 0x80000;
-            u32 *field;
-            field = &actor->base.statusFlags;
-            *field |= mask;
-        }
+        WordFlags_Set(0x80000, &actor->base.statusFlags);
         ActorShadow_Disable(actor->base.shadow);
     }
 }
