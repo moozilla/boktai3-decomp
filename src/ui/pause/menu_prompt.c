@@ -254,9 +254,6 @@ void MenuSequence_UpdateRamp64(void);
 
 void MenuPrompt_BeginAccountMenu(struct SceneHudState *p)
 {
-    u32 zero;
-    s16 *coord;
-    struct AnimSprite *anim;
     MessageWindow_Clear();
     ScrollingDialogue_ClearScript();
     ScrollingDialogue_RequestHide();
@@ -266,21 +263,15 @@ void MenuPrompt_BeginAccountMenu(struct SceneHudState *p)
     Hud_SetupBackgroundLayer(p, p->panelResource, 0, 2, p->panelConfig);
     PauseMenu_HideAllSprites(p);
     p->accountAnimation.flags &= ~1;
-    coord = &p->accountAnimation.position.x;
-    zero = 0;
-    {
-        u32 v = 0xFFE4;
-        *coord = v;
-    }
+    p->accountAnimation.position.x = -28;
     p->accountAnimation.position.y = 32;
-    Anim_SetKeyframes(&p->accountAnimation, &p->accountResource, 7, 2, zero);
+    Anim_SetKeyframes(&p->accountAnimation, &p->accountResource, 7, 2, 0);
     p->accountChoices[0].flags &= ~1;
     if (p->actionOwner->actionMode != 6)
         p->accountChoices[1].flags &= ~1;
     p->accountCursor.flags &= ~1;
-    anim = &p->accountCursor;
-    Anim_LoadKeyframe(anim, &p->accountResource, 0x1D, 1);
-    Anim_SetKeyframes(anim, &p->accountResource, 10, 1, zero);
+    Anim_LoadKeyframe(&p->accountCursor, &p->accountResource, 0x1D, 1);
+    Anim_SetKeyframes(&p->accountCursor, &p->accountResource, 10, 1, 0);
     MenuPrompt_UpdateSelectionSprites(p);
     MessageWindow_ShowMessage(7);
     Hud_SetUpdateCallback(p, MenuSequence_UpdateRamp64);
