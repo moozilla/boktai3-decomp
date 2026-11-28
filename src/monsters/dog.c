@@ -95,12 +95,10 @@ static inline void SetFlags(struct ChaseActor *p, u32 mask)
 void Dog_UpdateTargetGate(struct ChaseActor *p)
 {
     struct Dog *context = p->base.context;
-    u8 active;
     u32 v;
     u16 *f;
     context->actionTimer = context->actionDelay;
-    active = SceneActorChase_TrackingFlags(&p->base.tracking, 8);
-    if (active) {
+    if (SceneActorChase_TrackingFlags(&p->base.tracking, 8)) {
         SceneActorChase_GroupSetFlags(&p->group, 4);
         v = 0x80;
         f = &p->base.motionFlags;
