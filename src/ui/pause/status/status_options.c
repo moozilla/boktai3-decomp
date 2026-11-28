@@ -55,11 +55,6 @@ void Hud_DrawCounter50C(u32, u32);
 void Presentation_SetAmountGlyphRows(void *);
 void GameState_BackupRegionRange(void *, u32);
 
-static inline void StatusOptions_QueueDescription(struct SceneHudState *state, u32 message)
-{
-    state->allocationDescription = message;
-}
-
 void StatusOptions_SetDescription(struct SceneHudState *s, s32 selection)
 {
     if (selection < 0) {
@@ -92,114 +87,78 @@ void InventoryGrid_UpdateModifierPreview(struct SceneHudState *p)
 
 void Presentation_UpdateAllocationSelection(struct SceneHudState *menu)
 {
-    s32 inputState;
-    s32 statIndex;
-    s16 *adjustments;
+    s32 allocated;
+    s32 i;
     u32 key;
+
     menu->comparisonModifier = 0;
-    inputState = 0;
-    adjustments = menu->comparisonOffsets;
-    for (statIndex = 2; statIndex >= 0; statIndex--) {
-        if (*adjustments > 0) {
-            inputState = 1;
-            menu->comparisonModifier = inputState;
+    allocated = 0;
+    for (i = 0; i < 3; i++) {
+        if (menu->comparisonOffsets[i] > 0) {
+            allocated = 1;
+            menu->comparisonModifier = 1;
         }
-        adjustments++;
     }
-    if (!inputState && (gPadState[0] & 4)) {
-        u8 *modifier = &menu->comparisonModifier;
-        inputState = 1;
-        *modifier = inputState;
+    if (!allocated && (gPadState[0] & 4)) {
+        menu->comparisonModifier = 1;
         Hud_DrawHealthRatio(menu, 1, 7, 8);
         Hud_DrawEnergyRatio(menu, 1, 7, 10);
-        menu->comparisonIndicators[0].flags |= inputState;
-        menu->comparisonIndicators[1].flags |= inputState;
-        menu->categoryWidgets[5].flags |= inputState;
-        menu->motionWidgets[0].flags |= inputState;
+        menu->comparisonIndicators[0].flags |= 1;
+        menu->comparisonIndicators[1].flags |= 1;
+        menu->categoryWidgets[5].flags |= 1;
+        menu->motionWidgets[0].flags |= 1;
         PauseMenu_HidePromptIcons(menu);
-        goto refreshPreview;
-    }
-    key = PauseMenu_ReadDirectionRepeat(menu);
-    if (key & 0x40) {
-        if (!menu->rowIndex) {
-            menu->rowIndex = 2;
-        } else {
-            menu->rowIndex--;
-        }
-        Presentation_UpdateListCursor(menu);
-        Sound_PlaySong(0xdc);
-        StatusOptions_QueueDescription(menu, menu->rowIndex + 20);
-    } else if (key & 0x80) {
-        if (menu->rowIndex > 1) {
-            menu->rowIndex = 0;
-        } else {
-            menu->rowIndex++;
-        }
-        Presentation_UpdateListCursor(menu);
-        Sound_PlaySong(0xdc);
-        StatusOptions_QueueDescription(menu, menu->rowIndex + 20);
-    } else if (key & 0x20) {
-        u32 offset = menu->rowIndex << 1;
-        u8 *base;
-        s16 *adjustment;
-        base = (u8 *)menu->comparisonOffsets;
-        adjustment = (s16 *)(base + offset);
-        if (*adjustment > 0) {
-            (*adjustment)--;
-            (menu->entryCount)++;
-            goto allocationChanged;
-        }
     } else {
-        inputState = 0x10;
-        inputState &= key;
-        if (inputState) {
-            u16 *remaining = &menu->entryCount;
-            s32 index;
-            s32 stat;
-            s16 *adjustment;
-            struct Player *player;
-            if (!(*remaining)) {
-                goto refreshDisplay;
-            }
-            player = menu->actionOwner;
-            index = menu->rowIndex;
-            {
-                u32 offset = index << 1;
-                u8 *base;
-                u8 *stats = (u8 *)player->derivedStats;
-                stat = *(u16 *)(stats + offset);
-                base = (u8 *)menu->comparisonOffsets;
-                adjustment = (s16 *)(base + offset);
-            }
-            if ((stat + (*adjustment)) > 99) {
-                goto refreshDisplay;
-            }
-            if ((menu->comparisonValues[index] + (*adjustment)) > 99) {
-                goto refreshDisplay;
-            }
-            (*adjustment)++;
-            (*remaining)--;
-        allocationChanged:
-            Presentation_DrawEntryCount(menu);
-            InventoryGrid_LayoutStatMarkers(menu);
-            Sound_PlaySong(0x19a);
-        } else {
-            if ((gPadState[1] & 1) && menu->comparisonModifier) {
-                Sound_PlaySong(0xdd);
-                menu->allocationDescription = 24;
-                PauseMenu_SetConfirmationIndicator(menu, 0);
-                MenuDisplay_SetPaletteOverrides(menu, 0, 0, 1, inputState);
-                Hud_SetInteractionCallback(menu, MenuSelection_ProcessConfirmation, 1);
-            } else if (gPadState[1] & 2) {
-                Sound_PlaySong(0xde);
-                Presentation_InitListValues(menu);
+        key = PauseMenu_ReadDirectionRepeat(menu);
+        if (key & 0x40) {
+            if (!menu->rowIndex)
+                menu->rowIndex = 2;
+            else
+                menu->rowIndex--;
+            Presentation_UpdateListCursor(menu);
+            Sound_PlaySong(0xdc);
+            menu->allocationDescription = menu->rowIndex + 20;
+        } else if (key & 0x80) {
+            if (menu->rowIndex > 1)
+                menu->rowIndex = 0;
+            else
+                menu->rowIndex++;
+            Presentation_UpdateListCursor(menu);
+            Sound_PlaySong(0xdc);
+            menu->allocationDescription = menu->rowIndex + 20;
+        } else if (key & 0x20) {
+            if (menu->comparisonOffsets[menu->rowIndex] > 0) {
+                menu->comparisonOffsets[menu->rowIndex]--;
+                menu->entryCount++;
                 Presentation_DrawEntryCount(menu);
                 InventoryGrid_LayoutStatMarkers(menu);
+                Sound_PlaySong(0x19a);
             }
+        } else if (key & 0x10) {
+            if (menu->entryCount != 0 &&
+                menu->actionOwner->derivedStats[menu->rowIndex] +
+                        menu->comparisonOffsets[menu->rowIndex] <=
+                    99 &&
+                menu->comparisonValues[menu->rowIndex] + menu->comparisonOffsets[menu->rowIndex] <=
+                    99) {
+                menu->comparisonOffsets[menu->rowIndex]++;
+                menu->entryCount--;
+                Presentation_DrawEntryCount(menu);
+                InventoryGrid_LayoutStatMarkers(menu);
+                Sound_PlaySong(0x19a);
+            }
+        } else if ((gPadState[1] & 1) && menu->comparisonModifier) {
+            Sound_PlaySong(0xdd);
+            menu->allocationDescription = 24;
+            PauseMenu_SetConfirmationIndicator(menu, 0);
+            MenuDisplay_SetPaletteOverrides(menu, 0, 0, 1, 0);
+            Hud_SetInteractionCallback(menu, MenuSelection_ProcessConfirmation, 1);
+        } else if (gPadState[1] & 2) {
+            Sound_PlaySong(0xde);
+            Presentation_InitListValues(menu);
+            Presentation_DrawEntryCount(menu);
+            InventoryGrid_LayoutStatMarkers(menu);
         }
-    }
-    do {
-    refreshDisplay:
         menu->comparisonIndicators[0].flags &= ~1;
         if (menu->comparisonModifier) {
             AnimSprite_Show(&menu->comparisonIndicators[1]);
@@ -215,13 +174,12 @@ void Presentation_UpdateAllocationSelection(struct SceneHudState *menu)
         }
         menu->categoryWidgets[5].flags &= ~1;
         Anim_Step(&menu->categoryWidgets[5], menu->widgetResource);
-    refreshPreview:
-        InventoryGrid_UpdateStatPreview(menu);
-        if (menu->allocationDescription >= 0) {
-            StatusOptions_SetDescription(menu, menu->allocationDescription);
-            menu->allocationDescription = 255;
-        }
-    } while (0);
+    }
+    InventoryGrid_UpdateStatPreview(menu);
+    if (menu->allocationDescription >= 0) {
+        StatusOptions_SetDescription(menu, menu->allocationDescription);
+        menu->allocationDescription = 255;
+    }
 }
 
 void MenuSelection_ProcessConfirmation(struct SceneHudState *s)
