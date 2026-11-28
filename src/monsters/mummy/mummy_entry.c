@@ -1998,16 +1998,13 @@ static inline u8 Mummy_Arrive_path(void *obj, struct SceneActorChaseTracking *tr
     SceneActorTerrain_RequestRetreatRoute(obj);
     actor->base.field2C2 = 0x20;
     return 0;
-reroute: {
+reroute:
     SceneActorChase_CellCenter(cell, &target);
     if (SceneActorChase_TryRoute(obj, group->route, &actor->base.body.position, &target))
-        goto success;
-}
+        return 1;
     callback = &group->fallback;
     Callback_InvokeActor(actor, *callback);
     return 0;
-success:
-    return 1;
 }
 
 static inline struct SceneActorChaseTarget **
