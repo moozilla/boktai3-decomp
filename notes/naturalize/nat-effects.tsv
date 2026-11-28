@@ -669,3 +669,4 @@ src/effects/particles/trap_and_spell_effects/ScriptedParticle_AllocateSlot.c	Scr
 src/effects/particles/trap_and_spell_effects/ScriptedParticle_ReleaseSlot.c	ScriptedParticle_ReleaseSlot	contrived	natural	4	-
 src/effects/particles/trap_and_spell_effects/ScriptedParticle_UpdatePool.c	ScriptedParticle_UpdatePool	contrived	natural	4	-
 src/effects/particles/trap_and_spell_effects/ScriptedParticle_DestroyPool.c	ScriptedParticle_DestroyPool	contrived	natural	4	-
+src/effects/particles/trap_and_spell_effects/ScriptedParticle_InitPool.c	ScriptedParticle_InitPool	contrived	natural	4	-
