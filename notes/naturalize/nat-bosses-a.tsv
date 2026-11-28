@@ -279,3 +279,4 @@ src/bosses/hresvelgr/Hresvelgr_UpdateTriggerBehavior.c	Hresvelgr_UpdateTriggerBe
 src/bosses/hresvelgr/Hresvelgr_UpdateActiveMode.c	Hresvelgr_UpdateActiveMode	minor	natural	1	
 src/bosses/hresvelgr/Hresvelgr_UpdateSecondaryMode.c	Hresvelgr_UpdateSecondaryMode	minor	natural	1	
 src/bosses/hresvelgr/Hresvelgr_UpdateTriggerMode.c	Hresvelgr_UpdateTriggerMode	minor	natural	1	
+src/bosses/hresvelgr/Hresvelgr_UpdateBehaviorMode.c	Hresvelgr_UpdateBehaviorMode	minor	natural	1	
