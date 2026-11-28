@@ -464,3 +464,34 @@ src/bosses/vanargand/PairedSceneActor_GetActiveMask.c	PairedSceneActor_GetActive
 src/bosses/vanargand/ScenePair_CountPositiveCounters.c	ScenePair_CountPositiveCounters	natural	natural	0	
 src/bosses/vanargand/VanargandEffect_Initialize.c	VanargandEffect_Initialize	contrived	partial	30	goto into a shared InitializeParameters tail and the origin pointer block stay: removing them changes size or allocation
 src/bosses/vanargand/VanargandEffect_UpdateLifetime.c	VanargandEffect_UpdateLifetime	contrived	natural	1	
+src/bosses/vanargand/VanargandEffect_Destroy.c	VanargandEffect_Destroy	natural	natural	0	
+src/bosses/vanargand/VanargandEffect_Create.c	VanargandEffect_Create	natural	natural	0	
+src/bosses/vanargand/VanargandEffect_Update.c	VanargandEffect_Update	natural	natural	0	
+src/bosses/vanargand/ActorEffect_UpdateFadeFrame.c	ActorEffect_UpdateFadeFrame	natural	natural	0	
+src/bosses/vanargand/vanargand_projectiles.c	VanargandProjectile_OnContact	contrived	unchanged	1	`one` local reused for the stored state values stays
+src/bosses/vanargand/vanargand_projectiles.c	VanargandProjectile_IgnoreContact	natural	natural	0	
+src/bosses/vanargand/vanargand_projectiles.c	VanargandProjectile_Initialize	natural	natural	0	
+src/bosses/vanargand/vanargand_projectiles.c	VanargandProjectile_Release	natural	natural	0	
+src/bosses/vanargand/vanargand_projectiles.c	VanargandProjectile_UpdatePositionTrail	natural	natural	0	
+src/bosses/vanargand/vanargand_projectiles.c	VanargandProjectile_UpdateRadialTrail	contrived	natural	9	
+src/bosses/vanargand/vanargand_projectiles.c	VanargandProjectile_TurnTowardTarget	natural	natural	0	
+src/bosses/vanargand/vanargand_projectiles.c	VanargandProjectile_UpdateHomingFlight	contrived	partial	12	mask block, delta write/read pointers stay: plain forms change allocation
+src/bosses/vanargand/vanargand_projectiles.c	VanargandProjectile_UpdateApproachLaunch	contrived	partial	14	collider pointer increment ((*(&cc))), delta pointers stay: plain forms change allocation
+src/bosses/vanargand/vanargand_projectiles.c	VanargandProjectile_UpdateRadialExpiry	contrived	partial	9	halfword table-source union and collider block stay
+src/bosses/vanargand/vanargand_projectiles.c	VanargandProjectile_UpdateExpiry	natural	natural	0	
+src/bosses/vanargand/vanargand_projectiles.c	VanargandProjectilePool_Update	natural	natural	0	
+src/bosses/vanargand/vanargand_projectiles.c	VanargandProjectilePool_Destroy	natural	natural	0	
+src/bosses/vanargand/vanargand_projectiles.c	VanargandProjectilePool_Init	natural	natural	0	
+src/bosses/vanargand/vanargand_projectiles.c	VanargandProjectilePool_Create	natural	natural	0	
+src/bosses/vanargand/vanargand_projectiles.c	VanargandProjectile_Create	contrived	partial	12	goto sprite loop and attack/body/pos locals stay
+src/bosses/vanargand/vanargand_projectiles.c	VanargandProjectile_CreateWithSource	contrived	partial	10	goto sprite loop and address-arithmetic history store stay
+src/bosses/vanargand/vanargand_projectiles.c	PooledController_ActivateIdleSlots	natural	natural	0	
+src/bosses/vanargand/vanargand_projectiles.c	VanargandAfterimagePool_ActivateSlot	natural	natural	0	
+src/bosses/vanargand/vanargand_projectiles.c	VanargandAfterimagePool_InitializeSlot	natural	natural	0	
+src/bosses/vanargand/vanargand_projectiles.c	VanargandAfterimagePool_ReleaseSlot	natural	natural	0	
+src/bosses/vanargand/vanargand_projectiles.c	VanargandAfterimagePool_UpdateSlot	natural	natural	0	
+src/bosses/vanargand/vanargand_projectiles.c	VanargandAfterimagePool_Update	natural	natural	0	
+src/bosses/vanargand/vanargand_projectiles.c	VanargandAfterimagePool_Destroy	contrived	natural	1	
+src/bosses/vanargand/vanargand_projectiles.c	VanargandAfterimagePool_Init	contrived	natural	1	
+src/bosses/vanargand/vanargand_projectiles.c	VanargandAfterimagePool_Create	natural	natural	0	
+src/bosses/vanargand/vanargand_projectiles.c	VanargandAfterimagePool_Spawn	natural	natural	0	
