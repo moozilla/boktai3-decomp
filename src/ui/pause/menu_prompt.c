@@ -83,18 +83,17 @@ void MenuPrompt_UpdateDetail(struct SceneHudState *p)
         if (p->valueRate == 0)
             Sound_PlaySong(0xDE);
         else {
-            s32 *total;
-            s32 value;
+            s32 total;
+
             p->actionOwner->currentStatB += p->valueRate;
             {
                 s32 *balance = &gGameState->menuRewardBalance;
                 *balance += p->valueRate * p->selectedQuantity;
             }
-            total = &gGameState->unk51C;
-            value = *total + p->valueRate * p->selectedQuantity;
-            if (value < 0)
-                value = 0x7FFFFFFF;
-            *total = value;
+            total = gGameState->unk51C + p->valueRate * p->selectedQuantity;
+            if (total < 0)
+                total = 0x7FFFFFFF;
+            gGameState->unk51C = total;
             Sound_PlaySong(0xDD);
         }
         StatusPanel_BeginAnimatedTransition(p);
