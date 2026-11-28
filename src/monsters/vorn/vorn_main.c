@@ -2519,7 +2519,6 @@ void Vorn_UpdateRecoveryCooldown(struct ChaseActor *p);
 u32 Vorn_UpdateActionTimers(struct Vorn *vorn)
 {
     struct ChaseActor *actor = &vorn->chase;
-    u16 *r;
     Vorn_UpdateRecoveryCooldown(actor);
     switch (actor->base.controlKind) {
         case 12:
@@ -2534,15 +2533,12 @@ u32 Vorn_UpdateActionTimers(struct Vorn *vorn)
             *x = *x | m;
         } break;
     }
-    r = &vorn->field69E;
-    if (*r != 0)
-        *r = *r - 1;
-    r = &vorn->pursuitCooldown;
-    if (*r != 0)
-        *r = *r - 1;
-    r = &vorn->field6D0;
-    if (*r != 0)
-        *r = *r - 1;
+    if (vorn->field69E)
+        vorn->field69E--;
+    if (vorn->pursuitCooldown)
+        vorn->pursuitCooldown--;
+    if (vorn->field6D0)
+        vorn->field6D0--;
     return 1;
 }
 

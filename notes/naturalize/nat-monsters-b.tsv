@@ -383,3 +383,4 @@ src/monsters/vorn/vorn_main.c	Vorn_RestoreControlAfterItemLaunch	TBD	TBD	4	TBD
 src/monsters/vorn/vorn.c	SceneActorReaction_ResumeSavedTarget	TBD	TBD	8	TBD
 src/monsters/vorn/vorn.c	Vorn_UpdateApproachRange	TBD	TBD	8	TBD
 src/monsters/vorn/vorn_main.c	Vorn_UpdateRecoveryCooldown	TBD	TBD	8	TBD
+src/monsters/vorn/vorn_main.c	Vorn_UpdateActionTimers	TBD	TBD	8	TBD
