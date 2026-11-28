@@ -768,3 +768,5 @@ src/player/stats/PlayerAction_RefreshModifiers.c	PlayerAction_RefreshModifiers	m
 src/player/stats/Player_RestoreLifeWithModifier.c	Player_RestoreLifeWithModifier	contrived	natural	1	-
 src/player/stats/Player_RestoreEnergyWithModifier.c	Player_RestoreEnergyWithModifier	contrived	natural	1	-
 src/player/stats/Player_ConsumeEnergyWithModifier.c	Player_ConsumeEnergyWithModifier	contrived	natural	1	-
+src/player/stats/PlayerStats_AddHundredths.c	PlayerStats_AddHundredths	contrived	contrived	2	HasFlag with offset-computed pointer and late mask copy: plain member access loads in another order
+src/player/stats/sub_08159814.c	sub_08159814	contrived	natural	1	-

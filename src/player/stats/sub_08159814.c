@@ -1,15 +1,12 @@
 #include "global.h"
+#include "player/player.h"
 
-void sub_08159814(u8 *player, s32 amount)
+void sub_08159814(struct Player *p, s32 amount)
 {
-    if (*(s32 *)(player + 0x1c) == 1) {
-        u32 flag = player[0x418];
-        if (flag == 0) {
-            u16 *p = (u16 *)(player + 0x42c);
-            if (*p <= amount)
-                *p = flag;
-            else
-                *p -= amount;
-        }
+    if (p->kind == 1 && p->actionMode == 0) {
+        if (p->statHundredths <= amount)
+            p->statHundredths = 0;
+        else
+            p->statHundredths -= amount;
     }
 }
