@@ -604,3 +604,5 @@ src/link/wireless/battle/ScenePool_UpdateOccupiedActorSlots.c	ScenePool_GetRegis
 src/link/wireless/battle/ScenePool_ParseEntryParameters.c	ScenePool_ParseEntryParameters	contrived	minor	5	position output pointer keeps its base in a register
 src/link/wireless/battle/WirelessObj_ApplyKnockback.c	WirelessObj_ApplyKnockback	contrived	minor	20	isKind and isBusy predicates, flag constant local, actor parameter copy and the t local stay (flag and allocation order)
 src/link/wireless/battle/sub_0803CB40.c	sub_0803CB40	contrived	minor	4	assignment chains and the actor parameter copy keep sums in registers
+src/link/wireless/battle/ScenePool_OnProximityContact.c	ScenePool_OnProximityContact	minor	minor	0	linked participant offset 0x86c has no matching member in the shared participant type
+src/link/wireless/battle/WirelessObj_InitCollisionVolumes.c	WirelessObj_InitCollisionVolumes	minor	natural	2	
