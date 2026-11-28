@@ -385,3 +385,4 @@ src/bosses/hresvelgr/Hresvelgr_UpdateProjectileImpact.c	Hresvelgr_UpdateProjecti
 src/bosses/hresvelgr/Hresvelgr_UpdateFallingProjectile.c	Hresvelgr_UpdateFallingProjectile	contrived	natural	5	
 src/bosses/hresvelgr/Hresvelgr_UpdateProjectilePool.c	Hresvelgr_UpdateProjectilePool	minor	natural	2	
 src/bosses/hresvelgr/Hresvelgr_DestroyProjectilePool.c	Hresvelgr_DestroyProjectilePool	minor	natural	2	
+src/bosses/hresvelgr/Hresvelgr_InitializeProjectilePool.c	Hresvelgr_InitializeProjectilePool	minor	natural	2	
