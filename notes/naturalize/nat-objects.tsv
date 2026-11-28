@@ -806,3 +806,4 @@ src/objects/roaming_object.c	RoamingObjectB_SteerWander	contrived	minor	3	direct
 src/objects/roaming_object.c	RoamingObjectB_ApplyImpulse	contrived	minor	12	listener pointer and mask local: compiler loads the constant before the memory word
 src/objects/roaming_object.c	RoamingObjectB_InitializePosition	contrived	natural	8	position pointer local
 src/objects/roaming_object.c	RoamingObjectB_InitCollider	minor	natural	5	collider pointer local
+src/objects/roaming_object.c	RoamingObject_UpdateAnimation	minor	natural	2	-
