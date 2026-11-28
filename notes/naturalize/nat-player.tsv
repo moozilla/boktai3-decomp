@@ -804,3 +804,4 @@ src/link/wireless/peer_panel.c	WirelessPeerPanel_SetAvailable	natural	natural	0	
 src/link/wireless/peer_panel.c	WirelessPeerPanel_SetUnavailable	natural	natural	0	-
 src/link/wireless/peer_panel.c	WirelessPeerPanel_SetNameFromPacket	contrived	natural	2	cast: roster view of the handshake packet
 src/link/wireless/peer_panel.c	WirelessPeerPanel_ClearName	contrived	natural	4	-
+src/link/wireless/peer_panel.c	WirelessPeerMenu_GetFirstConnectedPlayer	contrived	natural	1	-
