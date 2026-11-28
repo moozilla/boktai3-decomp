@@ -742,3 +742,4 @@ src/minigames/coffin_bike/actor_recoil.c	CoffinBike_InitCollisionVolumes	natural
 src/minigames/coffin_bike/actor_recoil.c	CoffinBike_UpdateMotion	natural	natural	0	
 src/minigames/coffin_bike/MotionActor_UpdateMovementAudio.c	MotionActor_UpdateMovementAudio	natural	natural	0	
 src/minigames/coffin_bike/MotionActor_ParsePosition.c	MotionActor_ParsePosition	contrived	minor	6	zero local kept: the ROM materializes the cleared motion.x before loading the position
+src/minigames/coffin_bike/Player_GetHorizontalVelocity.c	Player_GetHorizontalVelocity	minor	natural	1	
