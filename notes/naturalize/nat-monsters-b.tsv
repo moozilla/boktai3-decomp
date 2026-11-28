@@ -703,3 +703,4 @@ src/monsters/ghoul_states.c	Ghoul_UpdateAimedDiscThrow	TBD	TBD	10	TBD
 src/monsters/ghoul_states.c	Ghoul_UpdateStandingState	TBD	TBD	10	TBD
 src/monsters/ghoul_states.c	Ghoul_TurnTowardRoute	TBD	TBD	10	TBD
 src/monsters/ghoul_states.c	Ghoul_UpdateDyingState	TBD	TBD	10	TBD
+src/monsters/bat_restore.c	Bat_UpdateLandingRecovery	contrived	contrived	6	arrive helper keeps the shared fallback goto
