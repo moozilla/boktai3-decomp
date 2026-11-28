@@ -3,5 +3,5 @@
 void LinkSession_NotifyMenuClosed(void)
 {
     if (gLinkSession)
-        gLinkSession->menuClosed = 1;
+        gLinkSession->finished = 1;
 }
