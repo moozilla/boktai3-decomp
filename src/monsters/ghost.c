@@ -277,14 +277,13 @@ void Ghost_UpdateDirectionalPose(struct RoomActor *actor)
 void Ghost_UpdateDirectionalPoseB(struct RoomActor *actor)
 {
     struct SceneActorProfileEntry *entry;
-    u32 variant, flags, selection;
+    u32 variant, flags;
     if (SceneActorControl_TakeFlag(&actor->field2B2))
         ((struct ChaseActor *)actor)->base.field2C2 = 0x40;
     SceneActorAnimation_SelectDirectionalEntry(actor, 1);
     Ghost_GetDirectionalFrame(actor->body.direction, &variant, &flags);
     entry = (void *)SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
-    selection = entry->value;
-    Ghost_SelectDirectionalAnimation(actor, selection, variant, flags);
+    Ghost_SelectDirectionalAnimation(actor, entry->value, variant, flags);
 }
 
 // fix.py best version (reprinted C)
