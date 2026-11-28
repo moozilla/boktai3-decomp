@@ -5,6 +5,7 @@
 #include "player/player.h"
 #include "scene/collision/contact_actor.h"
 #include "engine/engine_pause.h"
+#include "player/player_slot_status.h"
 #include "scene/collision/contact_position.h"
 
 u8 SpriteEffectSet_UpdateAnimState(struct SceneScheduledEffect *);
@@ -64,23 +65,11 @@ extern void *gUnk_08610704[];
 
 s32 Callback_InvokeActor(void *, void *);
 
-static inline u32 Paused(void)
-{
-    u32 mask = 0x400;
-    return (gEngineFlags | gScenePauseFlags) & mask;
-}
-
-static inline u32 Locked(void)
-{
-    u32 mask = 4;
-    return gPlayerSlotStatus[0] & mask;
-}
-
 s32 StateSpritePool_Tick(struct SceneScheduledEffectPool *pool)
 {
     struct SceneScheduledEffect *slots = pool->slots;
     s32 i;
-    if (pool->occupied && !Paused() && !Locked()) {
+    if (pool->occupied && !Engine_PauseBits(0x400) && !PlayerSlot_ReadStatus(0, 4)) {
         for (i = 0; i < 4; i++) {
             struct SceneScheduledEffect *slot = &slots[i];
             if (Occupied(&pool->occupied, i))

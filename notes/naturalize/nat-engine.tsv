@@ -980,3 +980,4 @@ src/effects/scene/scene_effect_schedule.c	SceneEffectSchedule_Create	natural	nat
 src/effects/scene/scene_effect_schedule.c	SceneEffectSchedule_Reset	natural	natural	0	
 src/effects/scene/scene_scheduled_effect.c	AnimatedBodyPool_Destroy	contrived	natural	1	
 src/effects/scene/scene_scheduled_effect.c	StateSpritePool_Tick	contrived	natural	1	
+src/effects/scene/scene_scheduled_effect.c	StateSpritePool_Tick	natural	natural	1	
