@@ -760,3 +760,4 @@ src/minigames/coffin_bike/Terrain_GetCellHighByte.c	Terrain_GetCellHighByte	cont
 src/minigames/coffin_bike/sub_0811ACCC.c	sub_0811ACCC	contrived	natural	1	
 src/minigames/coffin_bike/sub_0811ACCC.c	sub_0811AD2C	contrived	natural	1	
 src/minigames/coffin_bike/sub_0811ABD8.c	sub_0811ABD8	contrived	natural	1	
+src/minigames/coffin_bike/Terrain_GetHeightAtPosition.c	Terrain_GetHeightAtPosition	contrived	natural	1	
