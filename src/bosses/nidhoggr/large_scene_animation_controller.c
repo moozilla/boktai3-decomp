@@ -1972,19 +1972,16 @@ void Nidhoggr_UpdateAnchoredSway(struct Nidhoggr *t, s32 cx, s32 cz)
 
 void Nidhoggr_UpdateHorizontalSway(struct Nidhoggr *p)
 {
-    s32 *a = &p->swayX;
-    s32 *b = &p->swayXVelocity;
-    s32 v = *a + *b;
-    *a = v;
-    if (*b < 0) {
-        if (v < -0x1000) {
-            *a = -0x1000;
-            *b = 0x88;
+    p->swayX += p->swayXVelocity;
+    if (p->swayXVelocity < 0) {
+        if (p->swayX < -0x1000) {
+            p->swayX = -0x1000;
+            p->swayXVelocity = 0x88;
         }
     } else {
-        if (v > 0x1000) {
-            *a = 0x1000;
-            *b = -0x88;
+        if (p->swayX > 0x1000) {
+            p->swayX = 0x1000;
+            p->swayXVelocity = -0x88;
         }
     }
 }
