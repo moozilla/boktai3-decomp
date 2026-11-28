@@ -1,5 +1,3 @@
-#define Interrupts_DisableMaster Serial_DisableGlobalInterrupts
-#define Interrupts_EnableMaster  Serial_EnableGlobalInterrupts
 #include "global.h"
 #include "engine/ram.h"
 void Serial_DisableGlobalInterrupts(void);

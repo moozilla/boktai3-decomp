@@ -1,40 +1,27 @@
 #include "global.h"
 #include "link/selection/link_selection_mode.h"
-#define SceneMenu_SetState LinkSession_SetState
-struct SceneMenu {
-    u8 pad0[0x1A];
-    u16 count;
-    u8 pad1C[0xB];
-    u8 timer;
-    u8 pad28;
-    u8 active;
-    u8 pad2A[0x14];
-    u16 flags;
-    u16 *input;
-    u8 pad44[0x80];
-    u32 script;
-};
-u8 LinkSession_ConsumeStateEntry(struct SceneMenu *);
-s32 LinkSession_CheckSessionReady(struct SceneMenu *);
-void LinkSession_BeginShutdown(struct SceneMenu *, void (*)(void));
-void LinkSession_SetState(struct SceneMenu *, u32, void (*)(void));
+#include "scene/areas/area_effect_link.h"
+u8 LinkSession_ConsumeStateEntry(struct AreaEffectLinkState *);
+s32 LinkSession_CheckSessionReady(struct AreaEffectLinkState *);
+void LinkSession_BeginShutdown(struct AreaEffectLinkState *, void (*)(void));
+void LinkSession_SetState(struct AreaEffectLinkState *, u32, void (*)(void));
 void ScriptPanel_OpenTextWindow(void);
 void LinkSession_WaitForReadyFlag(void);
 void Script_Call(u32, void *);
-static inline u16 ReadInput(struct SceneMenu *p, s32 i)
+static inline u16 ReadInput(struct AreaEffectLinkState *p, s32 i)
 {
     if (i < 0)
         return 0xFFFF;
-    return p->input[i];
+    return p->selection[i];
 }
-s32 SceneMenu_WaitForAcknowledgements(struct SceneMenu *p)
+s32 SceneMenu_WaitForAcknowledgements(struct AreaEffectLinkState *p)
 {
     s32 completed, i, count;
     u32 mask;
     if (LinkSession_ConsumeStateEntry(p)) {
-        if (p->script)
-            Script_Call(p->script, 0);
-        p->timer = 0;
+        if (p->acknowledgeScript)
+            Script_Call(p->acknowledgeScript, 0);
+        p->acknowledgeFrames = 0;
     }
     if (LinkSession_CheckSessionReady(p) < 0) {
         LinkSession_BeginShutdown(p, ScriptPanel_OpenTextWindow);
@@ -42,7 +29,7 @@ s32 SceneMenu_WaitForAcknowledgements(struct SceneMenu *p)
     }
     completed = 0;
     i = 0;
-    count = p->count;
+    count = p->participantCount;
     if (completed < count) {
         mask = 0x3C00;
         do {
@@ -54,10 +41,10 @@ s32 SceneMenu_WaitForAcknowledgements(struct SceneMenu *p)
     }
     if (completed == count)
         LinkSession_SetState(p, 0x19, LinkSession_WaitForReadyFlag);
-    if (p->active) {
-        if (p->timer > 59)
-            p->flags = 0x1001;
+    if (p->acknowledgeActive) {
+        if (p->acknowledgeFrames > 59)
+            p->requestedMode = 0x1001;
         else
-            p->timer++;
+            p->acknowledgeFrames++;
     }
 }

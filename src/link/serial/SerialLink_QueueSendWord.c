@@ -1,4 +1,6 @@
 #include "global.h"
+#include "engine/ram.h"
+#include "link/serial/serial.h"
 
 void Serial_DisableGlobalInterrupts(void);
 void Serial_EnableGlobalInterrupts(void);
@@ -7,8 +9,8 @@ s32 SerialLink_QueueSendWord(u16 v)
 {
     s32 r;
     Serial_DisableGlobalInterrupts();
-    if (*(u16 *)0x03001728 & 0x4000) {
-        *(u16 *)0x03001728 = v;
+    if (gSerialQueuedSendWord & 0x4000) {
+        gSerialQueuedSendWord = v;
         r = 0;
     } else {
         r = -4;
