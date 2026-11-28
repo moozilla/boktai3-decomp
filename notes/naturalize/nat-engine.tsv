@@ -1189,3 +1189,5 @@ src/effects/screen/magic_cannon_departure.c	SceneTransition_StartSunScript	natur
 src/effects/screen/magic_cannon_departure.c	MagicCannonDeparture_Create	natural	natural	0	
 src/effects/screen/circle_window/CircleWindow_GenerateScanlines.c	CircleWindow_GenerateScanlines	contrived	contrived	1	stays: dead comparison writing i (needed for the subtract the ROM keeps)
 src/effects/screen/magic_cannon_departure.c	SceneTransition_LoadBackground	contrived	contrived	1	stays: display control update through a pointer with parked mask and enable value
+src/effects/screen/magic_cannon_departure.c	SceneTransition_Initialize	minor	minor	2	stays: keyword result reused as the zero script, bare block around the motion reset
+src/effects/screen/circle_window/CircleWindow_Initialize.c	CircleWindow_Initialize	contrived	natural	8	
