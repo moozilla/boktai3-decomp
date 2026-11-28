@@ -1,4 +1,5 @@
 #include "global.h"
+#include "ui/pause/scene_hud_display.h"
 void PauseInventory_RefreshConsumableIcons(void *);
 void Hud_RestoreSecondaryGridSelection(void *);
 void SceneInput_BuildActionGrid(void *, int);
@@ -15,13 +16,11 @@ void MessageWindow_Clear(void);
 void MenuDisplay_SetPaletteOverrides(void *, int, int, int, int);
 void sub_08170F54(void *);
 void MenuDisplay_UpdateActionPrompt(void *, int);
-void PauseInventory_ReturnToConsumableActions(u8 *p)
+void PauseInventory_ReturnToConsumableActions(struct SceneHudState *p)
 {
-    u8 *q;
     PauseInventory_RefreshConsumableIcons(p);
-    q = p + 0x4384;
-    Hud_RestoreSecondaryGridSelection(q);
-    SceneInput_BuildActionGrid(q, 0xe1);
+    Hud_RestoreSecondaryGridSelection(p->actionInput);
+    SceneInput_BuildActionGrid(p->actionInput, 0xe1);
     PauseMenu_ClearSpriteFlags(p, 4, 1);
     PauseMenu_AddSpriteFlags(p, 6, 1);
     PauseMenu_AddSpriteFlags(p, 5, 1);
