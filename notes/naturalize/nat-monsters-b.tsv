@@ -508,3 +508,4 @@ src/monsters/vorn/Centipede_SetSegmentPosition.c	Centipede_SetSegmentPosition	na
 src/monsters/ghost.c	Ghost_RecoilTowardEndpoint	TBD	TBD	10	TBD
 src/monsters/ghost.c	Ghost_RequestVisibility	TBD	TBD	10	TBD
 src/monsters/ghost.c	SceneActor_EasePlayerHeight	TBD	TBD	10	TBD
+src/monsters/ghost.c	SceneActor_InitLinkedReactionColliders	TBD	TBD	10	TBD
