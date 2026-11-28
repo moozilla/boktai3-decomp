@@ -2,6 +2,8 @@
 #include "scene/collision/scene_actor_contact_list.h"
 #include "scene/motion/scene_actor_position_search.h"
 #include "scene/collision/scene_actor_stimulus.h"
+#include "engine/word_flags.h"
+#include "scene/actor/scene_actor_reaction.h"
 
 s8 SceneStimulus_FindOverlap(u32, u32, u32, u8, u16);
 void SceneActorAttachment_ReplaceResponseSlot(void *, u32, u32, u32);
@@ -14,9 +16,7 @@ u32 SceneActorTarget_TryStimulusRoute(void *object)
 {
     struct ChaseActor *actor = object;
     struct SceneActorChaseGroup *group = &actor->group;
-    struct SceneActorRegistryControl *control;
     u16 *timer;
-    struct ContactPosition *destination;
     u16 *motionFlags;
     u8 tag;
     u32 started;
@@ -34,12 +34,7 @@ u32 SceneActorTarget_TryStimulusRoute(void *object)
         goto failed;
     timer = &group->common.control.timer;
     if (!*timer) {
-        control = &group->common.control;
-        SceneActorChase_AndWordFlags(&actor->base.behaviorFlags, ~0x141C0);
-        control->counter = 0;
-        control->field14 = 0;
-        /* The control record is reset before the overlap timer is armed. */
-        control->timer = 0;
+        SceneActorReaction_ResetRouteControl(actor, &group->common.control);
         *timer = 180;
         SceneActorAttachment_ReplaceResponseSlot(object, 0, 1, actor->base.category);
         SceneActorChase_SetControl(actor, group->common.field43C, 9);
@@ -62,9 +57,7 @@ u32 SceneActorTarget_TryStimulusRoute(void *object)
         if (*motionFlags & mask)
             SceneActorStimulus_ExtendGate(object);
     }
-    destination = group->destination;
-    SceneActorChase_SnapToRoute(destination, &group->homeRoute);
-    /* Fetch the active destination again after reading the terrain. */
+    SceneActorChase_SnapToRoute(group->destination, &group->homeRoute);
     group->destination->y = actor->base.body.position.y;
     group->destination->pad = 0;
 
@@ -73,19 +66,10 @@ u32 SceneActorTarget_TryStimulusRoute(void *object)
         Callback_InvokeActor(actor, group->fallback);
         return 1;
     }
-    {
-        u32 mask = 0x10;
-        actor->base.behaviorFlags |= mask;
-    }
-    {
-        u32 mask = 0x200;
-        SceneActorChase_OrHalfFlags(&actor->base.motionFlags, mask);
-    }
+    WordFlags_Set(0x10, &actor->base.behaviorFlags);
+    HalfwordFlags_Set(0x200, &actor->base.motionFlags);
     actor->base.field2C2 = 0x20;
-    {
-        u32 mask = ROOM_ACTOR_STATUS_INTERACTING;
-        actor->base.statusFlags |= mask;
-    }
+    WordFlags_Set(ROOM_ACTOR_STATUS_INTERACTING, &actor->base.statusFlags);
     SceneActorAttachment_RetargetNearestPlayer(object, &group->common.control.targetPosition);
     if (started)
         return 1;
