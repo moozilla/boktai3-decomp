@@ -6,15 +6,13 @@
 // starts at the burst's position, offset by -127 to +128 on each axis.
 void ChargedBurst_EmitSpark(struct ChargedBurst *burst)
 {
-    u8 *delayAddress = &burst->sparkDelay;
-    u32 delay = *delayAddress + 1;
+    u32 delay = burst->sparkDelay + 1;
     u32 byteMask;
-    *delayAddress = delay;
+    burst->sparkDelay = delay;
     byteMask = 255;
     if ((u8)(delay & byteMask) > 1) {
         const u16 *table;
         union ParticleRandomTableSource source;
-        u32 *seed;
         u16 index;
         u32 mask;
 
@@ -23,8 +21,7 @@ void ChargedBurst_EmitSpark(struct ChargedBurst *burst)
         source.halves[0] = (u16)RANDOM_TABLE_ADDR;
         source.halves[1] = RANDOM_TABLE_ADDR >> 16;
         table = ParticleRandom_GetTable(&source);
-        seed = &gRandomIndex;
-        index = *seed + 1;
+        index = gRandomIndex + 1;
         mask = 1023;
         index &= mask;
         {
@@ -41,7 +38,7 @@ void ChargedBurst_EmitSpark(struct ChargedBurst *burst)
             burst->sparks[burst->nextSpark].sprite.position.y = coordinate + (u8)*sample;
         }
         index = (index + 1) & mask;
-        *seed = index;
+        gRandomIndex = index;
         {
             const u16 *sample = ParticleRandom_SampleAddress(table, index);
             u32 coordinate = (u16)burst->sparks[burst->nextSpark].sprite.position.z;
@@ -56,6 +53,6 @@ void ChargedBurst_EmitSpark(struct ChargedBurst *burst)
             if ((next & byteMask) > 7)
                 burst->nextSpark = 0;
         }
-        *delayAddress = 0;
+        burst->sparkDelay = 0;
     }
 }
