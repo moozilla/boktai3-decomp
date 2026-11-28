@@ -1,14 +1,12 @@
 #include "global.h"
+#include "player/player.h"
 
-void Player_SubtractResistance(u8 *p, s32 i, s32 d)
+void Player_SubtractResistance(struct Player *p, s32 i, s32 d)
 {
     if (p != 0) {
-        u8 *e;
-        p += 0x450;
-        e = p + i;
-        if (*e <= d)
-            *e = 0;
+        if (p->cueDefenses[i] <= d)
+            p->cueDefenses[i] = 0;
         else
-            *e -= d;
+            p->cueDefenses[i] -= d;
     }
 }
