@@ -20,8 +20,7 @@ s32 SceneActorTerrain_GetNeighborCell(struct SceneActorTerrainView *actor, s32 d
             nextCell = actor->terrainCell - 1;
             break;
         case 3: {
-            u16 *current = &actor->terrainCell;
-            u32 cellValue = *current;
+            u32 cellValue = actor->terrainCell;
             nextCell = cellValue - SceneActorTerrain_Width();
             break;
         }
