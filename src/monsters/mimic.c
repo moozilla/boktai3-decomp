@@ -808,13 +808,11 @@ void SceneActor_PrepareStationaryReaction(struct ChaseActor *actor)
 {
     struct SceneActorReactionMotion *motion;
     s32 offset;
-    u8 started;
     if (SceneActorChase_QueryMotionFlags(actor, 0x80)) {
         actor->group.common.gate.counter = actor->group.common.gate.duration;
         return;
     }
-    started = reactionStarted(actor, &motion);
-    if (started)
+    if (reactionStarted(actor, &motion))
         return;
     if (motionSquared(&actor->base.secondaryMotion) ||
         (offset = *(s16 *)&actor->base.heightOffset)) {
