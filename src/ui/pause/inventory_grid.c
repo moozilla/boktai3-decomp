@@ -64,27 +64,16 @@ void PauseMenu_BeginSpriteMotion(void *, u32, s32, u32, void *, void *, u32, u32
 void InventoryGrid_BeginIconTransfer(struct SceneHudState *s)
 {
     struct ContactPosition from, to;
-    u8 *kind;
-    u32 index;
-    u32 later;
-    u32 *flags;
-    s32 result;
-    kind = &s->actionSelection;
-    index = *kind + 10;
-    {
-        u32 off = index * sizeof(struct AnimSprite);
-        u8 *base = (u8 *)&s->categoryWidgets[0].flags;
-        flags = (u32 *)(base + off);
-    }
-    *flags |= 1;
+    s32 frame;
+    s->categoryWidgets[s->actionSelection + 10].flags |= 1;
     SceneHud_GetActionIconPosition(&from, s->actionCursor);
     to.x = 16;
     to.y = 48;
     to.z = 0;
-    result = Selection_GetDisplayFrame(Inventory_GetQuantityByStorage(s->actionCategory, *kind));
-    later = *kind + 10;
-    PauseMenu_BeginSpriteMotion(s, 0, result, s->categoryWidgets[later].paletteBank, &from, &to, 24,
-                                16);
+    frame = Selection_GetDisplayFrame(
+        Inventory_GetQuantityByStorage(s->actionCategory, s->actionSelection));
+    PauseMenu_BeginSpriteMotion(
+        s, 0, frame, s->categoryWidgets[s->actionSelection + 10].paletteBank, &from, &to, 24, 16);
     Sound_PlaySong(0x38A);
     Hud_SetInteractionCallback(s, InventoryGrid_BeginNumberPhaseAlternate, 1);
 }

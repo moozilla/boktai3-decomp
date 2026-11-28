@@ -984,3 +984,4 @@ src/ui/pause/menu_transition/MenuTransition_UpdateTimedMessage.c	MenuTransition_
 src/ui/pause/menu_transition/PauseMenu_OnItemUseDelayUpdate.c	PauseMenu_OnItemUseDelayUpdate	minor	natural	1	
 src/ui/pause/menu_transition/MenuTransition_BeginSelectedWidget.c	MenuTransition_BeginSelectedWidget	contrived	natural	1	
 src/ui/pause/inventory_grid.c	InventoryGrid_FinishNumberPhase	minor	natural	1	
+src/ui/pause/inventory_grid.c	InventoryGrid_BeginIconTransfer	contrived	natural	1	
