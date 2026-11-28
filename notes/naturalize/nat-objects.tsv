@@ -880,3 +880,4 @@ src/objects/sliding_doors/SlidingDoors_ScriptDeactivate.c	SlidingDoors_ScriptDea
 src/objects/sliding_doors/SlidingDoors_ScriptReadPosition.c	SlidingDoors_ScriptReadPosition	contrived	natural	5	-
 src/objects/sliding_doors/SlidingDoors_HasTypeTwoResource.c	SlidingDoors_HasTypeTwoResource	contrived	natural	4	-
 src/objects/sliding_doors/SlidingDoors_InitPlacement.c	SlidingDoors_InitPlacement	contrived	natural	20	sprite pointer local; flags set with two ors as in the ROM
+src/objects/sliding_doors/SlidingDoors_InitSlotPlacement.c	SlidingDoors_InitSlotPlacement	contrived	minor	20	sprite pointer local; shared palette bank goto
