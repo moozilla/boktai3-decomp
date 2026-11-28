@@ -1419,7 +1419,6 @@ u8 SceneActorPlacement_SelectPlayerApproach(struct ChaseActor *a)
     u8 *c = (void *)SceneActorControl_GetState(a);
     struct ContactPosition delta;
     u8 *player;
-    u8 *candidate;
     s32 height;
     s32 angle;
     u32 distance;
@@ -1430,10 +1429,9 @@ u8 SceneActorPlacement_SelectPlayerApproach(struct ChaseActor *a)
             return 0;
     } else if (SceneActorPlacement_BeginContactRoute(a))
         return 1;
-    candidate = gPlayers[0];
-    if (!candidate)
+    if (!gPlayers[0])
         return 0;
-    player = candidate;
+    player = gPlayers[0];
     Chase_Delta(&delta, &a->base.body.position, &((struct SpiderApproachPlayer *)player)->position);
     height = delta.y;
     if (height < 0)
