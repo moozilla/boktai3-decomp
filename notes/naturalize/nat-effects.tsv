@@ -640,3 +640,8 @@ src/effects/particles/spark_particles/SparkParticle_DestroyPool.c	SparkParticle_
 src/effects/particles/spark_particles/SparkParticle_DestroyPool.c	SparkParticle_CreatePool	natural	natural	0	-
 src/effects/particles/spark_particles/SparkParticle_DestroyPool.c	SparkParticle_ClearPool	natural	natural	0	-
 src/effects/particles/spark_particles/SparkParticle_Spawn.c	SparkParticle_Spawn	contrived	contrived	40	reused count argument and setup union, parallel cursors, parameter alias in SetVelocity: every removal changes allocation
+src/effects/particles/spread_shot.c	SpreadShot_ResolveTerrain	minor	minor	0	documented fragile terrain probe (notes/cloud-08122DF4.md): GCSE table size and pseudo numbers order spill slots
+src/effects/particles/spread_shot.c	SpreadShot_NoopCollisionHook	natural	natural	0	-
+src/effects/particles/spread_shot.c	SpriteNotice_CreateBetweenPositions	minor	minor	0	delta pointer alias and goto fail: both required by allocation
+src/effects/particles/spread_shot.c	SpreadShot_NoopTrailHook	natural	natural	0	-
+src/effects/particles/spread_shot.c	SpreadShot_Step	contrived	minor	4	cell and velocity pointer locals; inlined cell height helper per file comment
