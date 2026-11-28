@@ -747,3 +747,4 @@ src/ui/pause/inventory_panel.c	InventoryPanel_InitCallbackGroups	natural	natural
 src/ui/pause/inventory_panel.c	InventoryPanel_StartCallbackBurst	natural	natural	2	second pass on the same function
 src/ui/pause/menu/PauseMenu_InitHeaderTilemap.c	PauseMenu_InitHeaderTilemap	contrived	natural	1	
 src/ui/pause/menu/PlayerPanel_ClearNoticeTiles.c	PlayerPanel_ClearNoticeTiles	contrived	natural	1	
+src/ui/pause/menu/SelectionPanel_UpdateBlink.c	SelectionPanel_UpdateBlink	contrived	natural	1	unk42 is read through an s16 cast: game_state.h is shared
