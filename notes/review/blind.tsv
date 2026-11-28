@@ -10273,18 +10273,130 @@ src/ui/modifier_menu/ModifierMenu_UpdateHeaderObjects.c	ModifierMenu_UpdateHeade
 src/ui/modifier_menu/ModifierMenu_UpdatePreviewAppearance.c	ModifierMenu_UpdatePreviewAppearance	natural			985dbfb6f938	98f22bff27
 src/ui/modifier_menu/ModifierMenu_UpdateTask.c	ModifierMenu_UpdateTask	minor	odd-helper,control-flow	`if (menu->dirtyFlags & 2) { ModifierMenu_ClearBackground(menu); if (menu->dirtyFlags & 2) ModifierMenu_DrawBackground(menu); }` repeats the same test, and `actorInactive()` takes a `ModifierMenuActor` from gLinkSession.	af26f68f63ad	98f22bff27
 src/ui/modifier_menu/ModifierMenu_ValidateSavedSelection.c	ModifierMenu_ValidateSavedSelection	contrived	cast-noise	`#define SAVED_GAME_STATE (*(struct GameState **)(u32) & gGameState)` is a cast-chain macro for gGameState, used alongside plain `gGameState` and `((s16 *)...modifierIdsBytes)[i]` casts.	d4314edf1946	98f22bff27
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	ModifierMenu_ApplyPendingSource	natural			d39478430cb5	98f22bff27
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	ModifierMenu_BeginClose	natural			294f4385b91f	98f22bff27
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	ModifierMenu_ClearBackground	natural			56a5ff8859ec	98f22bff27
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	ModifierMenu_CloseScript	natural			ef2f3ead900d	98f22bff27
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	ModifierMenu_CommitFirstSource	natural			733ec5adbb58	98f22bff27
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	ModifierMenu_CommitFourthSource	natural			779944e6e126	98f22bff27
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	ModifierMenu_CommitSecondSource	natural			b95176792420	98f22bff27
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	ModifierMenu_CommitSecondarySource	natural			1123f6868b49	98f22bff27
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	ModifierMenu_CommitSelection	minor	control-flow	Declared `s32` but ends with `/* No return statement; the caller ignores the result. */`, falling off the end.	9a8c60635562	98f22bff27
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	ModifierMenu_CommitThirdSource	natural			9757a74524e7	98f22bff27
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	ModifierMenu_DrawBackground	minor	control-flow	Switch with `case 0: visible = 0; break; ... default: visible = 0; break;` repeating the same assignment across three arms.	bc46b9e2f228	98f22bff27
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	ModifierMenu_DrawCapacity	natural			9c4500a4f230	98f22bff27
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	ModifierMenu_DrawFirstSourceStats	natural	magic-numbers		0b5c7f3faf0a	98f22bff27
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	ModifierMenu_DrawFourthSourceStats	natural	magic-numbers		beb07e05223d	98f22bff27
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	ModifierMenu_DrawSecondSourceStats	minor	control-flow,magic-numbers	The `menu->mode == 0` and `menu->mode == 1` branches draw identical comparisons (`ModifierMenu_DrawStatComparison(first, nextFirst, 8, 13, 2)` ...) differing only in the condition passed to StateFlags_GetCategoryBit; chose minor over natural.	683687b12bab	98f22bff27
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	ModifierMenu_DrawStatComparison	minor	control-flow	Identical `if (kind == 9) {...} else if (kind == 10) {...}` branches with the same body, and a case list `case 0: case 2: ... case 9: default:` enumerating every other kind.	19b0dd30aee9	98f22bff27
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	ModifierMenu_DrawThirdSourceStats	natural			ced4271461da	98f22bff27
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	ModifierMenu_DrawUnavailableStat	natural			a0a3564d7b40	98f22bff27
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	ModifierMenu_LoadBackground	natural			fbcfed57e638	98f22bff27
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	ModifierMenu_ReconcileSelection	minor	cast-noise	Repeated `((s16 *)gGameState->modifierIdsBytes)[index] = -1` casts a byte field to s16 each time.	3d9beaf0965c	98f22bff27
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	ModifierMenu_ResetBackground	natural			5284ad8a4622	98f22bff27
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	ModifierMenu_SelectPendingSource	natural			a680c79a9020	98f22bff27
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	ModifierMenu_StartBackgroundScript	natural			61bceb4bee89	98f22bff27
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	ModifierMenu_ToggleSelection	natural			cea79adcf6a0	98f22bff27
 src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_AddSelection	natural			cf756f329c7a	98f22bff27
 src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_ApplyAmount	natural			1f13167c4bc7	98f22bff27
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_ApplyKindEight	minor	naming,magic-numbers	One-line wrapper per kind with a literal: `Modifier_ApplyToStat(a, b, c, d, 8)` followed by a redundant `if (c > 999) c = 999;` already done inside.	3ca5817e9e6c	98f22bff27
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_ApplyKindNine	minor	naming,magic-numbers	Same per-kind wrapper: `Modifier_ApplyToStat(a, b, c, d, 9)` plus a redundant clamp.	6d71622e7920	98f22bff27
 src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_ApplyKindSeven	minor	control-flow,magic-numbers	`c = Modifier_ApplyToStat(a, b, c, d, 7); if (c > 999) c = 999;` re-clamps a value Modifier_ApplyToStat already capped.	e996f0bc95f4	98f22bff27
 src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_ApplyKindSix	minor	control-flow,magic-numbers	`c = Modifier_ApplyToStat(a, b, c, d, 6); if (c > 999) c = 999;` re-clamps a value Modifier_ApplyToStat already capped.	4cc886384b3e	98f22bff27
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_ApplyKindTen	minor	naming,magic-numbers	Same per-kind wrapper: `Modifier_ApplyToStat(a, b, c, d, 10)` plus a redundant clamp.	cc6ed79624b8	98f22bff27
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_ApplyKindTwelve	minor	naming,magic-numbers	Same per-kind wrapper: `Modifier_ApplyToStat(a, b, c, d, 12)` plus a redundant clamp.	39f6c45baf0b	98f22bff27
 src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_ApplyKindZero	minor	control-flow,magic-numbers	`c = Modifier_ApplyToStat(a, b, c, d, 0); if (c > 999) c = 999;` re-clamps a value Modifier_ApplyToStat already capped.	84baf623dc1a	98f22bff27
 src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_ApplyPositiveKindThree	minor	control-flow,magic-numbers	`c = Modifier_ApplyToStat(a, b, c, d, 3); if (c > 999) c = 999;` re-clamps a value Modifier_ApplyToStat already capped.	158837ea8cbe	98f22bff27
 src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_ApplyToStat	contrived	decl-order,cast-noise	`struct { u8 unused[8]; struct ModifierRecord records[8]; } workspace;` is an unused-prefix frame struct with `records = workspace.records` only to shape the stack (harsher of minor/contrived).	90e18bae5448	98f22bff27
 src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_CollectSources	minor	cast-noise	`((s16 *)gGameState->modifierIdsBytes)[i]` is cast in two loops to reinterpret a byte array as s16.	3b5604ea214e	98f22bff27
 src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_EnumerateSelection	natural			cab11fcbd663	98f22bff27
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_LoadFirstSource	natural			f41da79713b0	98f22bff27
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_LoadFourthSource	natural			028b8f27f650	98f22bff27
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_LoadSecondSource	minor	naming	Takes an unused second parameter `const struct ModifierSelection *current` that the body never reads.	7aba2fda29c1	98f22bff27
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_LoadThirdSource	natural			8c23751c5b33	98f22bff27
 src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_ReadPackedValue	minor	parked-constant,control-flow	`u32 m = 0x3f;` is parked in a local and every case repeats `v = ...; r = (v >> sh) & m; break;`.	730e317ecdfb	98f22bff27
 src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_RemoveSelection	natural			48f6f9fdd9dd	98f22bff27
 src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_TestSelection	natural			cb494ae05024	98f22bff27
+src/ui/pause/inventory_grid.c	InventoryGrid_BeginIconTransfer	natural			89f02e70abc6	98f22bff27
+src/ui/pause/inventory_grid.c	InventoryGrid_BeginNumberPhase	natural			f98aa922a4f3	98f22bff27
+src/ui/pause/inventory_grid.c	InventoryGrid_BeginNumberPhaseAlternate	natural			dbde330761f1	98f22bff27
+src/ui/pause/inventory_grid.c	InventoryGrid_FinishNumberPhase	natural			31f605c47ec7	98f22bff27
+src/ui/pause/inventory_grid.c	InventoryGrid_ShowNumber	minor	pointer-temp	Walks `number = digits, digit = s->numberDigits` as parallel pointers yet also indexes `&s->numberDigits[i]` in the same loop.	682eeddf39cd	98f22bff27
+src/ui/pause/inventory_grid.c	InventoryGrid_UpdateNumberPhase	natural			05992c281b31	98f22bff27
+src/ui/pause/inventory_panel.c	InventoryPanel_CreateEntry	minor	cast-noise	`*(gGameState->inventory + index)` and `*(void **)gPlayers` are cast and pointer-arithmetic spellings of plain indexing.	7b5698de1408	98f22bff27
+src/ui/pause/inventory_panel.c	InventoryPanel_DrawStatComparison	contrived	control-flow	The `if (active)` and `else if (selected)` arms are byte-for-byte duplicates, including the two identical item/kind if-else arms `item = *(gGameState->inventory + ...)`.	a39c76556234	98f22bff27
+src/ui/pause/inventory_panel.c	InventoryPanel_InitCallbackGroups	natural			f432fadd4dbc	98f22bff27
+src/ui/pause/inventory_panel.c	InventoryPanel_SetEntryRow	natural			02e848804af8	98f22bff27
+src/ui/pause/inventory_panel.c	InventoryPanel_ShowStatusIcons	contrived	cast-noise,odd-helper	PlaceStatusIcon does `*(u32 *)Offset((u32)&p->categoryWidgets[0].flags, off) &= ~1` with a pass-through `Offset` helper instead of indexing the widget array.	97afc8584fa7	98f22bff27
+src/ui/pause/inventory_panel.c	InventoryPanel_StartCallbackBurst	natural	magic-numbers		38ba0e4c60d8	98f22bff27
+src/ui/pause/inventory_panel.c	InventoryPanel_UpdateCallbackGroups	natural			907a61e4bdbb	98f22bff27
+src/ui/pause/inventory_panel.c	InventoryPanel_UpdateSelectedEquipment	minor	cast-noise	Returns a count through a `void *value` out-param read as `(s32)value`, and hides cells with `Hud_FillDigitCells` in one branch but `HideSelected` in another.	38a37095b98f	98f22bff27
+src/ui/pause/inventory_panel.c	InventoryPanel_UpdateSelectedUnlock	minor	value-reuse,cast-noise	Passes the known-zero `query` as the frame base in `InventoryPanel_SetEntryRow(p, x, y, (s32)value, query, 0x47)` and casts a pointer out-param to `(s32)value`.	f0a89ae0b674	98f22bff27
+src/ui/pause/inventory_panel.c	MenuParticle_UpdateMotion	natural			6d11c5ae22eb	98f22bff27
+src/ui/pause/inventory_panel.c	PlayerPanel_RemoveEffects	natural			502029fd0d98	98f22bff27
+src/ui/pause/menu_display.c	MenuDisplay_BeginActionTransfer	minor	control-flow,magic-numbers	Four near-identical mode branches each repeating the index/flag/position triple for `activePairIndices[0]` and `[1]`.	7a657c4c055c	98f22bff27
+src/ui/pause/menu_display.c	MenuDisplay_CanSwapCategoryEntries	natural			c451c199afeb	98f22bff27
+src/ui/pause/menu_display.c	MenuDisplay_CountAvailableEntries	natural			8d03a722428d	98f22bff27
+src/ui/pause/menu_display.c	MenuDisplay_DrawStatComparison	contrived	cast-noise,odd-helper,decl-order	Shows widgets through `(struct MenuDisplay *)(i * 3 * sizeof(struct AnimSprite) + (u32)hud)` and a `Show(..., &showMask)` helper writing `*mask = ~1`, instead of indexing `motionWidgets`.	6386d86f27af	98f22bff27
+src/ui/pause/menu_display.c	MenuDisplay_FindEntryIndex	natural			0546dd572fc9	98f22bff27
+src/ui/pause/menu_display.c	MenuDisplay_GetCategoryEntryValue	natural			e2dbf8b65919	98f22bff27
+src/ui/pause/menu_display.c	MenuDisplay_InterpolateActivePairPositions	natural			66aa16281b79	98f22bff27
+src/ui/pause/menu_display.c	MenuDisplay_IsCategoryEntryEmpty	contrived	cast-noise	`((struct GameState *)(entry * sizeof(s16) + (u32)gGameState))->unk828[0]` fakes a GameState at an offset address instead of indexing a table.	82043c7b28be	98f22bff27
+src/ui/pause/menu_display.c	MenuDisplay_LoadAdjustedDigits	natural			738e1f423f68	98f22bff27
+src/ui/pause/menu_display.c	MenuDisplay_LoadDecimalDigits	natural			71df3c32dbfb	98f22bff27
+src/ui/pause/menu_display.c	MenuDisplay_SetPaletteOverrides	natural	magic-numbers		e69a5a30f813	98f22bff27
+src/ui/pause/menu_display.c	MenuDisplay_SnapshotValues	natural			99050ffc441a	98f22bff27
+src/ui/pause/menu_display.c	MenuDisplay_UpdateActionPrompt	contrived	cast-noise	Every call is `((MenuPromptIconSetter)PauseMenu_SetPairedIcons)(menu, 1, 6)` casting a void function to an s32-returning pointer type to forward a result.	59fcceacc403	98f22bff27
+src/ui/pause/menu_display.c	MenuDisplay_UpdateHighlightPalette	natural			82c41f29e208	98f22bff27
+src/ui/pause/menu_prompt.c	Hud_GetScaledRetryCount	natural			ee67786514d0	98f22bff27
+src/ui/pause/menu_prompt.c	Hud_InitRetryPanel	natural			4a17608e60ac	98f22bff27
+src/ui/pause/menu_prompt.c	Hud_UpdateFirstPostScriptWait	natural			9ebbd234fd5b	98f22bff27
+src/ui/pause/menu_prompt.c	MenuPrompt_BeginAccountMenu	natural			84f1e6d86de9	98f22bff27
+src/ui/pause/menu_prompt.c	MenuPrompt_BeginPulseDisplay	natural			ea302de34cae	98f22bff27
+src/ui/pause/menu_prompt.c	MenuPrompt_FadeChoice	natural			bfbaa04aafaf	98f22bff27
+src/ui/pause/menu_prompt.c	MenuPrompt_FinishDelayedChoice	natural			88b73daf8a31	98f22bff27
+src/ui/pause/menu_prompt.c	MenuPrompt_PulseDisplay	natural			412da77b6fe3	98f22bff27
+src/ui/pause/menu_prompt.c	MenuPrompt_RampDisplay	natural			13fb1eed4d10	98f22bff27
+src/ui/pause/menu_prompt.c	MenuPrompt_ResumeChild	natural			2398a7bd361d	98f22bff27
+src/ui/pause/menu_prompt.c	MenuPrompt_UpdateChoice	natural			2174c069c29c	98f22bff27
+src/ui/pause/menu_prompt.c	MenuPrompt_UpdateDetail	minor	pointer-temp,decl-order	Bare block `{ s32 *balance = &gGameState->menuRewardBalance; *balance += ...; }` for a single field.	2e8a5e3c3585	98f22bff27
+src/ui/pause/menu_prompt.c	MenuPrompt_UpdatePageExit	natural			3994b9131518	98f22bff27
+src/ui/pause/menu_prompt.c	MenuPrompt_UpdateSelectionSprites	natural			e32fe5a13498	98f22bff27
+src/ui/pause/menu_prompt.c	MenuPrompt_WaitForChildPhase	natural			a6eb04781ac6	98f22bff27
+src/ui/pause/play_stats.c	PlayStats_Create	natural			fc91b9389368	98f22bff27
+src/ui/pause/play_stats.c	PlayStats_DrawLabels	natural			e284323f0247	98f22bff27
+src/ui/pause/play_stats.c	PlayStats_HideEntryAnimations	natural			462c9b79ae0b	98f22bff27
+src/ui/pause/play_stats.c	PlayStats_Initialize	natural			3d41fce0224c	98f22bff27
+src/ui/pause/play_stats.c	PlayStats_InitializeWidgets	natural			fb226be6ee92	98f22bff27
+src/ui/pause/play_stats.c	PlayStats_LoadBackground	natural			4582f3b68b81	98f22bff27
+src/ui/pause/play_stats.c	PlayStats_LoadPalette	natural			4d7436e3ee15	98f22bff27
+src/ui/pause/play_stats.c	PlayStats_LoadResources	natural			a62e1ced1449	98f22bff27
+src/ui/pause/play_stats.c	PlayStats_OnTaskDestroy	natural			fef033354925	98f22bff27
+src/ui/pause/play_stats.c	PlayStats_RemoveAnimations	natural			9d75acdbc6e7	98f22bff27
+src/ui/pause/play_stats.c	PlayStats_SetState	contrived	parked-constant,decl-order	Bare block `{ u32 mask = 1; flags = screen->flags; flags |= mask; }` followed by `screen->flags = flags | 2` splits one flag update across a parked constant.	9c383b06d73a	98f22bff27
+src/ui/pause/play_stats.c	PlayStats_Update	natural			581a6789cf6f	98f22bff27
+src/ui/pause/play_stats.c	PlayStats_UpdateResults	contrived	parked-constant,pointer-temp,decl-order,flag-accessor	Uses `PlayStats_TakeFlag(task, 2)` and `PlayStats_Enter` (with `{ u32 bit = 2; ... }`), a `{ u32 mapId = 11; ... }` block, and `u32 *cursor = &gRandomIndex` with `struct GameState **game = &gGameState` pointer temps.	9496a781a101	98f22bff27
+src/ui/pause/play_stats.c	SceneActorManager_Exists	natural			a349413fe289	98f22bff27
+src/ui/pause/presentation.c	InventoryGrid_GetSlotPosition	natural			e3887daad457	98f22bff27
+src/ui/pause/presentation.c	InventoryGrid_LayoutStatMarkers	minor	cast-noise,magic-numbers	Mixes `(p->categoryWidgets + i)[85].flags` with `p->categoryWidgets[i + 85].position`, a spelling of the same element two ways.	60fe3c722d55	98f22bff27
+src/ui/pause/presentation.c	InventoryGrid_UpdateStatPreview	natural			96e5c00ff985	98f22bff27
+src/ui/pause/presentation.c	Presentation_ApplyGraphicData	natural			8ccc13756813	98f22bff27
+src/ui/pause/presentation.c	Presentation_ApplyGraphicSettings	minor	control-flow	Counter set by hand as `i = 0; ... i++; ... i++;` between unrolled SetStringArgument calls rather than a loop or constants.	c76a2610185b	98f22bff27
+src/ui/pause/presentation.c	Presentation_ApplyIndexedGraphicData	natural			95730a32b291	98f22bff27
+src/ui/pause/presentation.c	Presentation_ApplyPackedGraphicData	natural			8302083e11be	98f22bff27
+src/ui/pause/presentation.c	Presentation_CommitListValues	minor	cast-noise	`*(u16 *)gGameState->unk42 = panel->entryCount` and `*(gGameState->baseStats + i)` use casts and pointer arithmetic for plain field access.	5826248c4e20	98f22bff27
+src/ui/pause/presentation.c	Presentation_DrawEntryCount	natural			891e1236073a	98f22bff27
+src/ui/pause/presentation.c	Presentation_InitListValues	minor	cast-noise	Reads and writes `*(s16 *)gGameState->unk42` and `*(u16 *)gGameState->unk42` with differing signed/unsigned casts.	f1bc00eeb8bb	98f22bff27
+src/ui/pause/presentation.c	Presentation_SelectGraphicResource	natural			0bfe02cb316f	98f22bff27
+src/ui/pause/presentation.c	Presentation_SetAmountGlyphRows	natural	magic-numbers		21538bcac7b3	98f22bff27
+src/ui/pause/presentation.c	Presentation_UpdateListCursor	natural			dce6762e1cd1	98f22bff27
+src/ui/pause/presentation.c	SceneHud_ConfigureEquipmentTransfer	natural			3fc550c58aef	98f22bff27
+src/ui/pause/presentation.c	SceneHud_GetEquipmentActionFlags	contrived	cast-noise,pointer-temp,control-flow	Rebuilds the table row with `((const struct PresentationEquipmentDefinition *)((const u8 *)initialTable + initialOffset))->group` and duplicates `table`/`offset`/`state` locals in both branches.	363c2a863dee	98f22bff27
+src/ui/pause/presentation.c	SceneHud_RefreshEquipmentAvailability	minor	control-flow	Calls `PauseMenu_SetSpritePalette(..., 0x373)` unconditionally and again in the `if (level >= requiredLevel)` branch.	73b30346588b	98f22bff27
+src/ui/pause/presentation.c	SceneHud_RefreshEquipmentPreview	contrived	control-flow	Jumps with `if (equipment->kind != 255) goto show;` and a `show:` label after an early `return` instead of a plain if/else.	e456a407bd7d	98f22bff27
+src/ui/pause/presentation.c	SceneHud_RefreshEquipmentValues	contrived	cast-noise,pointer-temp,value-reuse,control-flow	Writes position via `((struct AnimSprite *)((u8 *)display - (u32) & ((struct AnimSprite *)0)->flags))->position`, runs a parallel `display` pointer, sets `changed = 0; difference = 0;`, and has a discarded `Hud_GetTilemapCell(0, 11, 6)`.	a4c08c9447be	98f22bff27
+src/ui/pause/presentation.c	TextLabel_DisplaySuffix	natural			630faeeed81a	98f22bff27
+src/ui/pause/presentation.c	TextLabel_FormatSuffix	natural			6d5979efca3c	98f22bff27
 src/ui/world_map.c	PositionMotion_InitTimedInterpolation	natural			1cfc29d134ca	98f22bff27
 src/ui/world_map.c	WorldMap_ApplyPalettePhase	minor	cast-noise,magic-numbers	`(u8 *)gBgPaletteBuffer + 0x40` casts and bare offsets like `base + 0xc0` and `0x04000018` appear in every case.	d6264395e8fc	98f22bff27
 src/ui/world_map.c	WorldMap_BeginFadeIn	natural			7be3f1450a53	98f22bff27
