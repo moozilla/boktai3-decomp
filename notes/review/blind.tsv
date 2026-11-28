@@ -9654,6 +9654,147 @@ src/ui/books/collection/collection.c	Collection_UpdateEntryVisibility	natural			
 src/ui/books/collection/collection.c	Collection_UpdateHighlightPulse	natural			224117711cec	98f22bff27
 src/ui/books/collection/collection.c	Collection_UpdatePageIndicator	natural			df39a1bfdd89	98f22bff27
 src/ui/books/collection/collection.c	Collection_UpdateSelectedEntryText	minor	control-flow	Both branches repeat the same five-call sequence differing only in script and index.	9927ce8c4d31	98f22bff27
+src/ui/books/forging_book/CollectionBook_CountCollectedEntries.c	CollectionBook_CountCollectedEntries	natural			32d9525a9df9	98f22bff27
+src/ui/books/forging_book/CollectionBook_GetPageEntryCount.c	CollectionBook_GetPageEntryCount	natural			99449a126797	98f22bff27
+src/ui/books/forging_book/CollectionBook_IsComplete.c	CollectionBook_IsComplete	natural			ec2ad9700af7	98f22bff27
+src/ui/books/forging_book/CollectionBook_IsEntryCollected.c	CollectionBook_IsEntryCollected	natural			92dee8a2261c	98f22bff27
+src/ui/books/forging_book/CollectionBook_IsEntryCollectedFromScript.c	CollectionBook_IsEntryCollectedFromScript	natural			9981c388d48c	98f22bff27
+src/ui/books/forging_book/CollectionBook_RefreshCollectedEntryVisibility.c	CollectionBook_RefreshCollectedEntryVisibility	contrived	control-flow	Loop `for (i = book->page * 10; i < book->page * 10 + 10; i++)` also carries a pointless `if (i > 8) break;` and indexes entries[i] by the page-offset index (harsher of minor/contrived).	684deaf214c1	98f22bff27
+src/ui/books/forging_book/CollectionBook_RefreshCompletionDigits.c	CollectionBook_RefreshCompletionDigits	minor	parked-constant	The total is computed at runtime as `Div(10, 10)` and `Mod(10, 10)` instead of constants.	f11c94adb4ab	98f22bff27
+src/ui/books/forging_book/CollectionBook_RefreshPageHeading.c	CollectionBook_RefreshPageHeading	natural	magic-numbers		5dcedcdadfcf	98f22bff27
+src/ui/books/forging_book/CollectionBook_SetEntryCollected.c	CollectionBook_SetEntryCollected	natural			7c3b4a5e102a	98f22bff27
+src/ui/books/forging_book/CollectionBook_SetEntryCollectedFromScript.c	CollectionBook_SetEntryCollectedFromScript	natural			56bc7baabd09	98f22bff27
+src/ui/books/forging_book/CollectionBook_UpdateMenu.c	CollectionBook_UpdateMenu	contrived	parked-constant,control-flow	`u32 pageChanged = 0;` is never assigned yet drives `if (pageChanged) ForgingBook_RefreshPage(book);`, and `values[2]`/`struct ScriptArg arg` are built on the stack for a one-value call.	ba5c02d2b2b7	98f22bff27
+src/ui/books/forging_book/CollectionBook_UpdateSelectionCursor.c	CollectionBook_UpdateSelectionCursor	natural			dcf744c05d25	98f22bff27
+src/ui/books/forging_book/CollectionBook_UpdateTrackedEntryMarker.c	CollectionBook_UpdateTrackedEntryMarker	natural			e99ee90162e5	98f22bff27
+src/ui/books/forging_book/ForgingBook_CountDiscoveredCategoryEntries.c	ForgingBook_CountDiscoveredCategoryEntries	natural			47b746d67727	98f22bff27
+src/ui/books/forging_book/ForgingBook_Create.c	ForgingBook_Create	natural			81e892c8ff05	98f22bff27
+src/ui/books/forging_book/ForgingBook_CreateFromScript.c	ForgingBook_CreateFromScript	natural			648635616077	98f22bff27
+src/ui/books/forging_book/ForgingBook_FinalizeState.c	ForgingBook_FinalizeState	natural			35aa69b21748	98f22bff27
+src/ui/books/forging_book/ForgingBook_GetCategoryEntryCount.c	ForgingBook_GetCategoryEntryCount	natural			b2db244fbc25	98f22bff27
+src/ui/books/forging_book/ForgingBook_GetCategoryEntryOffset.c	ForgingBook_GetCategoryEntryOffset	minor	control-flow	`if (category == 0) return 0;` is redundant before a loop that already yields 0.	6cce02880f24	98f22bff27
+src/ui/books/forging_book/ForgingBook_GetEntryAnimation.c	ForgingBook_GetEntryAnimation	natural			1e3828cbf422	98f22bff27
+src/ui/books/forging_book/ForgingBook_HasDiscoveredAllItems.c	ForgingBook_HasDiscoveredAllItems	natural			db82ad03e8c9	98f22bff27
+src/ui/books/forging_book/ForgingBook_HasDiscoveredAllWeapons.c	ForgingBook_HasDiscoveredAllWeapons	natural			37a7a5a940c3	98f22bff27
+src/ui/books/forging_book/ForgingBook_InitBackgrounds.c	ForgingBook_InitBackgrounds	minor	cast-noise	`CpuSet(((struct CollectionPalette *)ScriptProc_Start(0x92b3, 0x204))->colors, ...)` casts a call result inline, and `size` is reassigned 16 to 15 as a parked local.	797d7ba8061f	98f22bff27
+src/ui/books/forging_book/ForgingBook_InitSprites.c	ForgingBook_InitSprites	minor	pointer-temp	`sprite = &book->sprite; Sprite_Init(sprite, ...); sprite->frame = 5;` then switches to `book->sprite.priority`, so the temp covers one store.	ac55b9b1bb8d	98f22bff27
+src/ui/books/forging_book/ForgingBook_InitializeFromScript.c	ForgingBook_InitializeFromScript	natural			cbcc1a4e3ee3	98f22bff27
+src/ui/books/forging_book/ForgingBook_InitializePageFromScript.c	ForgingBook_InitializePageFromScript	natural			3e6dba753de5	98f22bff27
+src/ui/books/forging_book/ForgingBook_IsCategoryComplete.c	ForgingBook_IsCategoryComplete	natural			349c6a4a8358	98f22bff27
+src/ui/books/forging_book/ForgingBook_IsComplete.c	ForgingBook_IsComplete	natural			b4f9d1fd9c62	98f22bff27
+src/ui/books/forging_book/ForgingBook_IsGridPositionValid.c	ForgingBook_IsGridPositionValid	minor	cast-noise,magic-numbers	`if ((s32)(c * 10 + b * 5 + a) <= 9)` has a needless cast and nested ifs with bare grid constants.	ccee7cf5158b	98f22bff27
+src/ui/books/forging_book/ForgingBook_IsItemDiscovered.c	ForgingBook_IsItemDiscovered	minor	magic-numbers	`gGameState->flags720 | 0x04000400` and `flags724 | 0x8020` are bare always-discovered masks.	310cb6a2e590	98f22bff27
+src/ui/books/forging_book/ForgingBook_IsItemDiscoveryRecorded.c	ForgingBook_IsItemDiscoveryRecorded	natural			9aa8111e6cc4	98f22bff27
+src/ui/books/forging_book/ForgingBook_IsWeaponDiscovered.c	ForgingBook_IsWeaponDiscovered	natural			88c47ba7daa3	98f22bff27
+src/ui/books/forging_book/ForgingBook_OnTaskDestroy.c	ForgingBook_OnTaskDestroy	natural			965095ff494b	98f22bff27
+src/ui/books/forging_book/ForgingBook_RecordItemDiscoveryFromScript.c	ForgingBook_RecordItemDiscoveryFromScript	natural			02c5be4b6dbd	98f22bff27
+src/ui/books/forging_book/ForgingBook_RecordWeaponDiscoveryFromScript.c	ForgingBook_RecordWeaponDiscoveryFromScript	natural			afa597af5557	98f22bff27
+src/ui/books/forging_book/ForgingBook_RefreshCategory.c	ForgingBook_RefreshCategory	contrived	decl-order,control-flow	`s16 unused[2];` exists only for stack size, and `ForgingBook_RefreshCategoryPreview(book)` is called in both branches of the if/else.	5ade080770aa	98f22bff27
+src/ui/books/forging_book/ForgingBook_RefreshCategoryPreview.c	ForgingBook_RefreshCategoryPreview	contrived	value-reuse,control-flow	In case 5, `book->animationIndex = discovered; ... book->frame = discovered; return 0;` stores the known-zero `discovered` in place of 0 and returns from inside the switch.	f402d7771cfe	98f22bff27
+src/ui/books/forging_book/ForgingBook_RefreshEntryDescription.c	ForgingBook_RefreshEntryDescription	minor	control-flow	Both branches repeat the same five-call sequence, differing only in two arguments.	521f7d3c55f3	98f22bff27
+src/ui/books/forging_book/ForgingBook_RefreshEntrySprites.c	ForgingBook_RefreshEntrySprites	natural			43f05f12e54e	98f22bff27
+src/ui/books/forging_book/ForgingBook_RefreshPage.c	ForgingBook_RefreshPage	natural			cb17eb0c0c29	98f22bff27
+src/ui/books/forging_book/ForgingBook_RefreshSelectedEntryText.c	ForgingBook_RefreshSelectedEntryText	minor	control-flow	Four branches each repeat `TextWindow_SetScript ... book->emptyString[0] = 0; ... StartPlayback; ClearScript` (harsher of natural/minor).	40dccf4f97cf	98f22bff27
+src/ui/books/forging_book/ForgingBook_RefreshSelection.c	ForgingBook_RefreshSelection	natural			0bd95b594e92	98f22bff27
+src/ui/books/forging_book/ForgingBook_ReleaseBackgrounds.c	ForgingBook_ReleaseBackgrounds	natural			e084ebb061cd	98f22bff27
+src/ui/books/forging_book/ForgingBook_ReleaseGraphics.c	ForgingBook_ReleaseGraphics	natural			0b8869f92265	98f22bff27
+src/ui/books/forging_book/ForgingBook_RemoveDisplayObjects.c	ForgingBook_RemoveDisplayObjects	natural			f0dbdfe11ee2	98f22bff27
+src/ui/books/forging_book/ForgingBook_ReturnIdleStatus.c	ForgingBook_ReturnIdleStatus	natural			45d88db2c3df	98f22bff27
+src/ui/books/forging_book/ForgingBook_SetAnimation.c	ForgingBook_SetAnimation	minor	pointer-temp	`preview = &book->preview; resource = &book->previewResource;` are used once and then the body switches back to `&book->preview`.	d4e8744ba1f6	98f22bff27
+src/ui/books/forging_book/ForgingBook_SetItemNameText.c	ForgingBook_SetItemNameText	natural			df5493481a20	98f22bff27
+src/ui/books/forging_book/ForgingBook_SetupPageBackground.c	ForgingBook_SetupPageBackground	contrived	pointer-temp,control-flow	Inside the row/column loops, `struct BackgroundLayer *layer = &gBgRecords[3]; layer->width = 16; layer->x = 0; layer->y = 0;` re-stores loop-invariant values each cell.	a5578be70b33	98f22bff27
+src/ui/books/forging_book/ForgingBook_UpdateCategoryCountDigits.c	ForgingBook_UpdateCategoryCountDigits	natural			45ee812f6c4f	98f22bff27
+src/ui/books/forging_book/ForgingBook_UpdateCursorPulse.c	ForgingBook_UpdateCursorPulse	natural	magic-numbers		9eb2cb866404	98f22bff27
+src/ui/books/forging_book/ForgingBook_UpdateHighlightPulse.c	ForgingBook_UpdateHighlightPulse	natural	magic-numbers		c60c2a871e10	98f22bff27
+src/ui/books/forging_book/ForgingBook_UpdateSelectionCursor.c	ForgingBook_UpdateSelectionCursor	natural			68185b3f19a4	98f22bff27
+src/ui/books/forging_book/Lookup_FindValueIndex.c	Lookup_FindValueIndex	minor	naming	Takes `s32 unused` as its first parameter and wraps the search in `if (value <= 9)` before a loop to 9.	d5b1c42e5c8f	98f22bff27
+src/ui/books/forging_book/SceneGrid_IsCellBeforeLimit.c	SceneGrid_IsCellBeforeLimit	contrived	control-flow,decl-order	`cell = row * 2; cell += row; cell *= 2; cell += column;` is spelled step by step and duplicated in both branches instead of `row * 6 + column`.	39bfaa89da61	98f22bff27
+src/ui/books/forging_book/SceneKeyframe_UpdateSelectionVisibility.c	SceneKeyframe_UpdateSelectionVisibility	natural			e485c92e51d1	98f22bff27
+src/ui/books/forging_book/sub_08211820.c	sub_08211820	natural	naming		24821ba4d458	98f22bff27
+src/ui/books/forging_book/sub_08211860.c	sub_08211860	natural	naming		bdcb15f278ea	98f22bff27
+src/ui/books/forging_book/sub_0821290C.c	sub_0821290C	minor	control-flow,naming	Four near-identical direction branches plus `struct FrameTable frames = gUnk_0824FF98;` copied to the stack and the placeholder name sub_0821290C.	4efb4f32ccc0	98f22bff27
+src/ui/books/forging_book/sub_0821353C.c	sub_0821353C	natural	naming		e01a8bf57f84	98f22bff27
+src/ui/books/forging_book/sub_0821358C.c	sub_0821358C	contrived	cast-noise,pointer-temp	`struct DisplaySequenceSprite *entry = (void *)(i * sizeof(*entry) + (u32)book); entry = (void *)((u8 *)entry + 0x500); entry->frame = *frame;` builds the address by casts when book->entries[i] exists.	239191ce117b	98f22bff27
+src/ui/books/forging_book/sub_08213B50.c	sub_08213B50	natural	naming		d522f2924126	98f22bff27
+src/ui/books/monster_book/BestiaryDisplay_Create.c	BestiaryDisplay_Create	natural			83a5b58efb10	98f22bff27
+src/ui/books/monster_book/BestiaryDisplay_CreateEntryAnimations.c	BestiaryDisplay_CreateEntryAnimations	minor	pointer-temp	`animation = &animations[i];` is used alongside `&p->animations[i]` for the same element in one loop body.	b805d81bfd4d	98f22bff27
+src/ui/books/monster_book/BestiaryDisplay_Hide.c	BestiaryDisplay_Hide	natural			bcbc1cdf1d26	98f22bff27
+src/ui/books/monster_book/BestiaryDisplay_OnTaskDestroy.c	BestiaryDisplay_OnTaskDestroy	natural			55e22ec9cd8e	98f22bff27
+src/ui/books/monster_book/BestiaryDisplay_SetEntry.c	BestiaryDisplay_SetEntry	natural			0c57d8302e37	98f22bff27
+src/ui/books/monster_book/BestiaryDisplay_SetPosition.c	BestiaryDisplay_SetPosition	natural			043d783e2327	98f22bff27
+src/ui/books/monster_book/BestiaryDisplay_SetPresentationMode.c	BestiaryDisplay_SetPresentationMode	natural			e65f7af89110	98f22bff27
+src/ui/books/monster_book/BestiaryDisplay_Show.c	BestiaryDisplay_Show	natural			3e34942bf364	98f22bff27
+src/ui/books/monster_book/BestiaryDisplay_UpdateAnimations.c	BestiaryDisplay_UpdateAnimations	minor	cast-noise	Uses a local view `struct BestiaryAnimations { u8 pad0[0x28]; u8 entries[5][0x94]; u8 badge[0x94]; }` of raw byte arrays instead of the display struct.	ee5cb1b5e791	98f22bff27
+src/ui/books/monster_book/BestiaryDisplay_UpdateEntry.c	BestiaryDisplay_UpdateEntry	natural			619a2bbc61ae	98f22bff27
+src/ui/books/monster_book/BestiaryDisplay_UpdatePalettePulse.c	BestiaryDisplay_UpdatePalettePulse	natural			5112fb3a6096	98f22bff27
+src/ui/books/monster_book/Dir_Decompose.c	Dir_Decompose	minor	control-flow	Nested ladder with `u8 m = n - 7;` and per-branch `*a = ...; *b = ...;` where `m == 1 || m == 2` and `m > 1` encode simple bit tests.	b16d90f28905	98f22bff27
+src/ui/books/monster_book/DisplayEntry_SetAnim.c	DisplayEntry_SetAnim	contrived	pointer-temp,control-flow	Each case repeats `sprite = &p->sprite; sprite->frame = N;` while the rest of the function uses `p->sprite` directly.	2bf63100160c	98f22bff27
+src/ui/books/monster_book/PaletteTransition_BlendBankColors.c	PaletteTransition_BlendBankColors	natural			3e369a38038a	98f22bff27
+src/ui/books/monster_book/PaletteTransition_BlendSelectedBanks.c	PaletteTransition_BlendSelectedBanks	natural			cf3e2efa258d	98f22bff27
+src/ui/books/monster_book/PaletteTransition_CopyBanks.c	PaletteTransition_CopyBanks	minor	pointer-temp	Four unrolled `from = ...; to = ...; Palette_CopyBank(to, from);` triples reuse two temps instead of calling with the expressions.	6493ea93491e	98f22bff27
+src/ui/books/monster_book/PaletteTransition_InitDisplays.c	PaletteTransition_InitDisplays	minor	pointer-temp,magic-numbers	`s32 x = e->offsetX; ... u16 *origin = p->origin; x += 0x40; y += 0x54; origin[0] = x;` splits one store into temps.	3523a49c80dd	98f22bff27
+src/ui/books/monster_book/PaletteTransition_InitializeChainDisplays.c	PaletteTransition_InitializeChainDisplays	contrived	pointer-temp,decl-order	In the loop `struct Position *position = &positionValue; s32 x = p->x; s32 offsetX = gUnk_086126CC[i * 2]; ... x += offsetX;` stages every coordinate in a temp.	2db4e03ab8c2	98f22bff27
+src/ui/books/monster_book/PaletteTransition_LoadSource.c	PaletteTransition_LoadSource	contrived	cast-noise,pointer-temp	`src = (u16 *)((u8 *)ScriptProc_Start(0x92B3, resource) + 0x14);` plus locals `bank`, `extra`, `color` and the `object`/`banks` pointer temps (harsher of minor/contrived).	f71400b6ce7d	98f22bff27
+src/ui/books/monster_book/PaletteTransition_ResetBuffers.c	PaletteTransition_ResetBuffers	minor	magic-numbers	`CpuSet(banks->source, banks->destination, 0x04000080)` uses a bare control word and two separate 16-iteration fill loops.	abb991058abe	98f22bff27
+src/ui/books/monster_book/PaletteTransition_Restart.c	PaletteTransition_Restart	minor	pointer-temp,magic-numbers	`s32 x = config->x; ... u16 *origin = p->origin; x += 0x40; y += 0x54; origin[0] = x;` splits one store into temps.	fc921f8cb3cd	98f22bff27
+src/ui/books/monster_book/PaletteTransition_SetAlternateVariantParameters.c	PaletteTransition_SetAlternateVariantParameters	natural	magic-numbers		f5f5229d6e98	98f22bff27
+src/ui/books/monster_book/PaletteTransition_SetVariantParameters.c	PaletteTransition_SetVariantParameters	natural	magic-numbers		4111f30ca339	98f22bff27
+src/ui/books/monster_book/PaletteTransition_StartDisplay.c	PaletteTransition_StartDisplay	minor	pointer-temp,magic-numbers	`s32 x = e->offsetX; ... u16 *origin = p->origin; x += 0x40; y += 0x54;` stages the origin store in temps.	a73e7c560242	98f22bff27
+src/ui/books/monster_book/PaletteTransition_UpdateBlink.c	PaletteTransition_UpdateBlink	natural			0cb0f527e618	98f22bff27
+src/ui/books/monster_book/PaletteTransition_UpdateFade.c	PaletteTransition_UpdateFade	natural			df12843bb27c	98f22bff27
+src/ui/books/monster_book/PaletteTransition_UpdateOutIn.c	PaletteTransition_UpdateOutIn	natural			dc179844ad75	98f22bff27
+src/ui/books/monster_book/PaletteTransition_UpdateWobble.c	PaletteTransition_UpdateWobble	minor	odd-helper	Sign-aware shifts are `shift5` and `shift13`, helpers named for the shift width, not the game.	c61c9681f7e0	98f22bff27
+src/ui/books/monster_book/Palette_BlendColor.c	Palette_BlendColor	natural			34783712c8db	98f22bff27
+src/ui/books/monster_book/Particle_UpdateHoming.c	Particle_UpdateHoming	natural			37a996ca2750	98f22bff27
+src/ui/books/monster_book/PlayerParticleCloud_ShutdownModule.c	PlayerParticleCloud_ShutdownModule	natural			7a9a0419f3d4	98f22bff27
+src/ui/books/monster_book/SceneDisplay_GetAlternateDescriptor.c	SceneDisplay_GetAlternateDescriptor	natural	magic-numbers		2e453630393a	98f22bff27
+src/ui/books/monster_book/SceneDisplay_Idle.c	SceneDisplay_Idle	natural			d416776ffc8e	98f22bff27
+src/ui/books/monster_book/SceneDisplay_InitCurrentAnimation.c	SceneDisplay_InitCurrentAnimation	natural			fe3a50f82094	98f22bff27
+src/ui/books/monster_book/SceneDisplay_SwitchToAlternateDescriptor.c	SceneDisplay_SwitchToAlternateDescriptor	natural			8e29442bcc0d	98f22bff27
+src/ui/books/monster_book/SceneDisplay_UpdateHopAnimation.c	SceneDisplay_UpdateHopAnimation	minor	decl-order	`u32 timer = p->timer; s32 first = timer == 0; p->timer = timer + 1;` stages the increment through locals before the switch.	0a65bdfee99c	98f22bff27
+src/ui/books/monster_book/bestiary.c	Bestiary_AreAllEntriesUnlocked	minor	control-flow	Three nested ifs `if ((s32)state->bestiaryUnlocked[0] == -1) { if (... == -1) { if (... == 0x7FFFF)` instead of one && condition.	96c51eb71737	98f22bff27
+src/ui/books/monster_book/bestiary.c	Bestiary_CountUnlockedGroupEntries	natural			c5ea1811bff7	98f22bff27
+src/ui/books/monster_book/bestiary.c	Bestiary_GetCategoryEntryCount	natural			5a09a1025b8e	98f22bff27
+src/ui/books/monster_book/bestiary.c	Bestiary_GetCategoryFirstEntry	natural			f72ffb95ead8	98f22bff27
+src/ui/books/monster_book/bestiary.c	Bestiary_GetEntryForActor	natural	magic-numbers		fb17948ab647	98f22bff27
+src/ui/books/monster_book/bestiary.c	Bestiary_GetEntryGroup	natural			330d219c30ce	98f22bff27
+src/ui/books/monster_book/bestiary.c	Bestiary_GetGroupEntryCount	natural			896b3f6773ce	98f22bff27
+src/ui/books/monster_book/bestiary.c	Bestiary_GetGroupFirstEntry	natural			d9958e131b5c	98f22bff27
+src/ui/books/monster_book/bestiary.c	Bestiary_IsEntryUnlocked	contrived	control-flow	`if (entry >= 0) wordIndex = entry >> 5; else wordIndex = -((-entry) >> 5);` is a sign-split shift on a bit index, and `if (*word & bit) return 1; return 0;` spells out the test.	002c40830b4c	98f22bff27
+src/ui/books/monster_book/bestiary.c	Bestiary_IsGroupComplete	natural			a9cb9b328f82	98f22bff27
+src/ui/books/monster_book/bestiary.c	Bestiary_IsRewardUnlocked	natural			fa1d08839383	98f22bff27
+src/ui/books/monster_book/bestiary.c	Bestiary_SelectCategoryForEntry	natural			d1c56476e049	98f22bff27
+src/ui/books/monster_book/bestiary.c	Bestiary_UnlockEntry	natural			108d86f426d1	98f22bff27
+src/ui/books/monster_book/bestiary.c	Bestiary_UnlockEntryFromScript	natural			8bfdb40bcf49	98f22bff27
+src/ui/books/monster_book/bestiary.c	Bestiary_UnlockReward	natural			489cb4e5db66	98f22bff27
+src/ui/books/monster_book/bestiary.c	Bestiary_UnlockRewardFromScript	natural			70db38604299	98f22bff27
+src/ui/books/monster_book/bestiary.c	Bestiary_UpdateCompletionBadges	natural			2bcc273c0d51	98f22bff27
+src/ui/books/monster_book/bestiary.c	Script_ConsumeOptionalKeywordValue	natural			2bf6e2333085	98f22bff27
+src/ui/books/monster_book/monster_book.c	MonsterBook_ClearWindows	natural			3ba6594ae39a	98f22bff27
+src/ui/books/monster_book/monster_book.c	MonsterBook_Create	minor	cast-noise	`Task_SetCallbacks(p, (void (*)(void *))MonsterBook_UpdateNavigation, (void (*)(void *))MonsterBook_Destroy)` casts both callbacks.	4c7bcf4a9dac	98f22bff27
+src/ui/books/monster_book/monster_book.c	MonsterBook_Destroy	natural			a89d8a268491	98f22bff27
+src/ui/books/monster_book/monster_book.c	MonsterBook_DrawCategoryWidgets	natural			0a80cf9171de	98f22bff27
+src/ui/books/monster_book/monster_book.c	MonsterBook_DrawCompletionCounts	natural			6e555caac89f	98f22bff27
+src/ui/books/monster_book/monster_book.c	MonsterBook_DrawDetailNumber	natural			cee543e62752	98f22bff27
+src/ui/books/monster_book/monster_book.c	MonsterBook_DrawEntryDetails	minor	control-flow	The reward cases repeat a six-line TextWindow block per kind for two rows, and `y = 16` is a parked local.	224b3551514f	98f22bff27
+src/ui/books/monster_book/monster_book.c	MonsterBook_DrawListNumbers	natural			3c641401e7b7	98f22bff27
+src/ui/books/monster_book/monster_book.c	MonsterBook_DrawListWindows	natural			05eb771e9b4f	98f22bff27
+src/ui/books/monster_book/monster_book.c	MonsterBook_HideCategoryWidgets	natural			8d2054a88706	98f22bff27
+src/ui/books/monster_book/monster_book.c	MonsterBook_HideCompletionCounts	natural			bf3f7c24ea6b	98f22bff27
+src/ui/books/monster_book/monster_book.c	MonsterBook_HideEntryRows	natural			586d38b2c43c	98f22bff27
+src/ui/books/monster_book/monster_book.c	MonsterBook_Init	natural			a91aacba9cbc	98f22bff27
+src/ui/books/monster_book/monster_book.c	MonsterBook_InitWidgets	natural			e3d477cfcc40	98f22bff27
+src/ui/books/monster_book/monster_book.c	MonsterBook_RefreshPage	natural			771d5c2d2845	98f22bff27
+src/ui/books/monster_book/monster_book.c	MonsterBook_RemoveActiveAnimation	natural			934fbbc9df6d	98f22bff27
+src/ui/books/monster_book/monster_book.c	MonsterBook_SetPage	natural			7f4bc90670b1	98f22bff27
+src/ui/books/monster_book/monster_book.c	MonsterBook_SetupPageBackgrounds	minor	parked-constant	`u32 white; ... white = 0x73FF; for (...) palette[0x40 + i] = white;` parks a literal in a local.	35406ef07160	98f22bff27
+src/ui/books/monster_book/monster_book.c	MonsterBook_UpdateDescription	minor	control-flow	`book->transitionFlags = (book->transitionFlags & ~8) | 2; book->transitionFlags &= ~4;` clears bit 4 again right after an earlier clear in the same branch.	9cec85f7fe01	98f22bff27
+src/ui/books/monster_book/monster_book.c	MonsterBook_UpdateHighlightPulse	natural	magic-numbers		7cf3046532f8	98f22bff27
+src/ui/books/monster_book/monster_book.c	MonsterBook_UpdateNavigation	contrived	control-flow,odd-helper	`switch (book->pendingExit) { default: MonsterBook_SetPage(book, 0); ... case 0: if (gPadState[1] & B_BUTTON)` puts default before case 0 as a two-way if, and `MonsterBook_CurrentEntry(book)` wraps one field read.	56d55bb03e92	98f22bff27
+src/ui/books/monster_book/monster_book.c	MonsterBook_UpdateSelectionCursor	natural			e14cbaf7868e	98f22bff27
+src/ui/books/monster_book/sub_081D3750.c	sub_081D3750	contrived	control-flow,cast-noise	`if (p) { current = p->angle; diff = heading - current; } else { current = p->angle; diff = heading - current; }` has identical branches, plus `*angle = current; *angle = (*angle) + actor[0x1e];` and raw `actor[0x1e]`.	3e7bf973d365	98f22bff27
+src/ui/books/monster_book/sub_081D3C90.c	sub_081D3C90	contrived	pointer-temp,decl-order	In the loop `s32 x = p->x; s32 dx = gUnk_086126CC[i * 2]; ... x += dx; position->x = x;` stages every coordinate through temps (harsher of minor/contrived).	951108f788d5	98f22bff27
+src/ui/books/monster_book/sub_081D4CE0.c	sub_081D4CE0	contrived	odd-helper,parked-constant,control-flow	`p->entry = 0; ... if ((u32)p->entry > 0x52) p->entry = 0;` is dead, and `u32 fill = 0; CpuSetArgs(p->origin, 0x05000002, &fill);` goes through a local wrapper that only reorders CpuSet arguments.	8f61ff898911	98f22bff27
 src/ui/world_map.c	PositionMotion_InitTimedInterpolation	natural			1cfc29d134ca	98f22bff27
 src/ui/world_map.c	WorldMap_ApplyPalettePhase	minor	cast-noise,magic-numbers	`(u8 *)gBgPaletteBuffer + 0x40` casts and bare offsets like `base + 0xc0` and `0x04000018` appear in every case.	d6264395e8fc	98f22bff27
 src/ui/world_map.c	WorldMap_BeginFadeIn	natural			7be3f1450a53	98f22bff27
