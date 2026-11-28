@@ -799,3 +799,4 @@ src/ui/pause/status/Hud_OnUnpausedRefresh.c	Hud_OnUnpausedRefresh	natural	natura
 src/ui/pause/status/SceneHud_EnterOptionControls.c	SceneHud_EnterOptionControls	minor	minor	1	single-use controlAnimation pointer kept: direct member access recomputes the address for the keyframe call
 src/ui/pause/status/StatusPanel_BeginRefresh.c	StatusPanel_BeginRefresh	fudged	minor	2	single-use controlAnimation pointer: plain member |= loads through a different address form
 src/ui/pause/status/StatusPanel_ResetSelectionAnimations.c	StatusPanel_ResetSelectionAnimations	contrived	natural	1	-
+src/ui/pause/status/PauseMenu_RefreshPriceDigits.c	PauseMenu_RefreshPriceDigits	fudged	minor	14	one widget-table view (indices 113..121) stays: typed account digit members add the member offset first
