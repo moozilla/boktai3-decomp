@@ -247,3 +247,4 @@ src/monsters/sword/Sword_UpdateSpinningLungeAttack.c	Sword_UpdateSpinningLungeAt
 src/monsters/sword/Sword_UpdateThrustAttack.c	Sword_UpdateThrustAttack	minor	minor	2	Take helper: parked mask test-and-clear
 src/monsters/sword/Sword_UpdateWaveAttack.c	Sword_UpdateWaveAttack	minor	minor	2	Take helper: parked mask test-and-clear
 src/monsters/sword/Sword_UpdateComponentControl.c	Sword_UpdateComponentControl	contrived	minor	3	Flags helper: mask loaded before the field address
+src/monsters/sword/Sword_DestroyTask.c	Sword_DestroyTask	contrived	natural	2	
