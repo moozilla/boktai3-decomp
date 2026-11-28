@@ -994,3 +994,17 @@ src/ui/pause/display/scene_hud.c	SceneHud_BeginRandomActionReturn	contrived	natu
 src/ui/pause/display/scene_hud.c	SceneHud_BeginSelectedActionTransfer	contrived	natural	1	
 src/ui/pause/display/scene_hud.c	SceneHud_ReturnToActionGrid	minor	natural	1	
 src/ui/pause/display/scene_hud.c	SceneHud_BeginActionIconMotion	contrived	natural	1	
+src/ui/pause/display/scene_hud.c	SceneHud_RefreshActionIcons	contrived	contrived	11	category, base, flags and widget cursors plus a final owner = NULL: each one removed changes the strength-reduced registers
+src/ui/pause/display/scene_hud.c	SceneHud_GetActionIconPosition	natural	natural	0	
+src/ui/pause/display/scene_hud.c	PauseMenu_CanUseSelectedItem	natural	natural	0	
+src/ui/pause/display/scene_hud.c	SceneHud_ShowActionPreview	natural	natural	0	
+src/ui/pause/display/scene_hud.c	PauseDisplay_GetItemConditionFrame	natural	natural	0	
+src/ui/pause/menu/pause_menu_actions.c	PauseMenu_SwapItemSlots	natural	natural	0	
+src/ui/pause/menu/pause_menu_actions.c	PauseMenu_ClearItemSlot	natural	natural	0	
+src/ui/pause/menu/pause_menu_actions.c	PauseMenu_ClearItemSlotValues	natural	natural	0	
+src/ui/pause/menu/pause_menu_actions.c	PauseMenu_RequestSecondaryEffectMode	natural	natural	0	
+src/ui/pause/menu/pause_menu_actions.c	PlayerStatusPanel_RestoreStats	natural	natural	0	
+src/ui/pause/menu/pause_menu_actions.c	PauseMenu_RequestRecoveryRefresh	natural	natural	0	
+src/ui/pause/menu/pause_menu_actions.c	PauseMenu_RequestEffectMode	natural	natural	0	
+src/ui/pause/menu/pause_menu_actions.c	PauseMenu_ApplyCharacterSelection	minor	minor	0	
+src/ui/pause/menu/pause_menu_actions.c	PauseMenu_ApplyItemSlot	contrived	minor	8	identical if/else arms around the last clear: a single call drops the (item - 10) range test the ROM keeps
