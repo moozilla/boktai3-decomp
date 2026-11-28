@@ -13,7 +13,6 @@ void SlidingDoors_Unlock(u8 *, u16);
 int SlidingDoors_HasPrimaryId(u8 *, u16);
 int SlidingDoors_HasSecondaryId(u8 *, u16);
 void SlidingDoors_AddPrimaryId(u8 *, u8 *);
-void SlidingDoors_UpdatePoseB(u8 *);
 void SlidingDoors_UpdatePoseC(u8 *);
 u32 TetherActor_CopyPosition(void *);
 int SlidingDoors_CheckActorCompatibility(u8 *, u8 *);
@@ -124,7 +123,7 @@ s32 SlidingDoors_UpdateController(struct SceneObjPool *self)
                 break;
             }
             case 1:
-                SlidingDoors_UpdatePoseB((u8 *)o);
+                SlidingDoors_UpdatePoseB(o);
                 break;
             case 2:
             case 8:
