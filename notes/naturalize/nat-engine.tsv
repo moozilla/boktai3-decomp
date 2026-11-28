@@ -1059,3 +1059,15 @@ src/effects/scene/actor_effects/EffectPart_UpdateLoopAnimation.c	EffectPart_Upda
 src/effects/scene/collider_effect/SceneColliderEffect_UpdateCollider.c	SceneColliderEffect_UpdateCollider	contrived	natural	1	
 src/effects/scene/collider_effect/SceneColliderEffect_DestroyPool.c	SceneColliderEffect_DestroyPool	contrived	natural	1	
 src/effects/scene/collider_effect/sub_08121504.c	sub_08121504	minor	minor	1	stays: sprite alias of the effect, flag byte local and position pointer (reordering them differs)
+src/effects/scene/collider_effect/SceneColliderEffect_OnCollision.c	SceneColliderEffect_OnCollision	natural	natural	0	
+src/effects/scene/collider_effect/ActorCollider_Init.c	ActorCollider_Init	natural	natural	0	
+src/effects/scene/collider_effect/SceneColliderEffect_ResetState.c	SceneColliderEffect_ResetState	natural	natural	0	
+src/effects/scene/collider_effect/SceneEffect_UpdateBlink.c	SceneEffect_UpdateBlink	minor	minor	1	stays: parameter alias for the flag accesses (removing it changes the register assignment)
+src/effects/scene/collider_effect/sub_08121848.c	sub_08121848	natural	natural	0	
+src/effects/scene/collider_effect/SceneColliderEffect_AllocateSprite.c	SceneColliderEffect_AllocateSprite	natural	natural	0	
+src/effects/scene/collider_effect/Direction_IsMiddleQuadrants.c	Direction_IsMiddleQuadrants	natural	natural	0	
+src/effects/scene/collider_effect/SceneColliderEffect_SpawnAimedSprite.c	SceneColliderEffect_SpawnAimedSprite	minor	minor	4	stays: loaded pool copy, sprite alias, delta and position pointers (plain forms change the registers)
+src/effects/scene/collider_effect/SceneColliderEffect_InitPool.c	SceneColliderEffect_InitPool	natural	natural	0	
+src/effects/scene/collider_effect/SceneColliderEffect_EnsurePool.c	SceneColliderEffect_EnsurePool	natural	natural	0	
+src/effects/scene/collider_effect/SceneColliderEffect_ClearPool.c	SceneColliderEffect_ClearPool	natural	natural	0	
+src/effects/scene/collider_effect/ActionGroup_RunSelectedCallbacks.c	ActionGroup_RunSelectedCallbacks	contrived	contrived	3	stays: integer-add address form for the entry (every array form swaps the add operands)
