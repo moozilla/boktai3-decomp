@@ -96,14 +96,12 @@ void Collider_InitManagerBuckets(struct SpatialIndex *manager)
     s32 index;
     s32 width;
     manager->unknownB8 = -1;
-    index = 0;
-    do {
+    for (index = 0; index < 10; index++) {
         manager->buckets[index].active = 0;
         manager->buckets[index].passive = 0;
         manager->buckets[index].activeCount = 0;
         manager->buckets[index].passiveCount = 0;
-        index++;
-    } while (index <= 9);
+    }
     width = SceneTilemap_GetLayoutLength() << 5;
     if (width <= 0)
         width = 0x7fffffff;

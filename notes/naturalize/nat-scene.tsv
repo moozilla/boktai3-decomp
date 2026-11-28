@@ -715,3 +715,4 @@ src/scene/collision/collision_manager.c	Bounds_TestOverlap	minor	minor	0	goto to
 src/scene/collision/collision_manager.c	Collision_DispatchOverlaps	minor	minor	0	continue with an explicit advance stays: for loop and nested if move the advance block
 src/scene/collision/collision_manager.c	Collision_ProcessGroups	natural	natural	0	
 src/scene/collision/collision_manager.c	CategoryLists_Destroy	minor	natural	1	
+src/scene/collision/collision_manager.c	Collider_InitManagerBuckets	minor	natural	1	
