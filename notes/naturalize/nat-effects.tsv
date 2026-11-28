@@ -359,3 +359,5 @@ src/effects/palette/color_fade_controller.c	ColorFade_UpdateChannel	natural	natu
 src/effects/palette/color_fade_controller.c	ColorFade_SetImmediate	natural	natural	0	
 src/effects/palette/color_fade_controller.c	ColorFade_PublishOutputs	natural	natural	0	
 src/effects/palette/color_fade_controller.c	ColorFade_SetMode	minor	natural	1	
+src/effects/palette/color_fade_controller.c	ColorFade_ApplyCommand	natural	natural	0	
+src/effects/palette/color_fade_controller.c	ColorFade_ApplyCommands	minor	natural	1	

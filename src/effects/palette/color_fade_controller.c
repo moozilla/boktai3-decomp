@@ -159,8 +159,9 @@ void ColorFade_ApplyCommand(struct ColorFadeController *, s32, s32 *);
 
 void ColorFade_ApplyCommands(struct ColorFadeController *p)
 {
-    u32 i = 0;
-    for (; i < p->count; i++) {
+    u32 i;
+
+    for (i = 0; i < p->count; i++) {
         s32 *args = p->args[i];
         s32 type = p->types[i];
         switch (type) {
