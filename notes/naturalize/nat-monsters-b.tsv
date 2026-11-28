@@ -317,16 +317,44 @@ src/monsters/skeleton/skeleton_main.c	SceneActorReaction_ReturnToRouteEntry	cont
 src/monsters/skeleton/skeleton_main.c	SceneActorApproach_UpdateRange	minor	minor	10	remaining flag/pointer locals and mask constants stay: stripping them changes agbcc load order
 src/monsters/skeleton/skeleton_main.c	Skeleton_UpdateTargetTransition	contrived	contrived	17	remaining flag/pointer locals and mask constants stay: stripping them changes agbcc load order
 src/monsters/skeleton/skeleton_main.c	SceneActorReaction_SinkThenDefeat	contrived	contrived	28	remaining flag/pointer locals and mask constants stay: stripping them changes agbcc load order
-src/monsters/skeleton/skeleton_main.c	Skeleton_TickActionCooldowns	contrived	natural	6	any local still present is forced by agbcc operand load order
-src/monsters/skeleton/skeleton_main.c	Skeleton_UpdateInactiveState	contrived	natural	6	any local still present is forced by agbcc operand load order
-src/monsters/skeleton/skeleton_main.c	Skeleton_UpdateScriptWaitState	contrived	natural	6	any local still present is forced by agbcc operand load order
-src/monsters/skeleton/skeleton_main.c	Skeleton_UpdateIdleState	contrived	natural	6	any local still present is forced by agbcc operand load order
+src/monsters/skeleton/skeleton_main.c	Skeleton_TickActionCooldowns	contrived	minor	6	state callback keeps its u8 pointer parameter
+src/monsters/skeleton/skeleton_main.c	Skeleton_UpdateInactiveState	contrived	minor	6	state callback keeps its u8 pointer parameter
+src/monsters/skeleton/skeleton_main.c	Skeleton_UpdateScriptWaitState	contrived	minor	6	state callback keeps its u8 pointer parameter
+src/monsters/skeleton/skeleton_main.c	Skeleton_UpdateIdleState	contrived	minor	6	state callback keeps its u8 pointer parameter
 src/monsters/skeleton/skeleton_main.c	SceneActorTerrain_FindOpenNeighborDirection	contrived	contrived	6	plain forms change the code; existing steering stays
-src/monsters/skeleton/skeleton_main.c	Skeleton_UpdateRevivalState	contrived	natural	6	any local still present is forced by agbcc operand load order
-src/monsters/skeleton/skeleton_main.c	Skeleton_UpdateDownedState	contrived	natural	6	any local still present is forced by agbcc operand load order
+src/monsters/skeleton/skeleton_main.c	Skeleton_UpdateRevivalState	contrived	contrived	6	parked flag masks: plain operators change operand load order
+src/monsters/skeleton/skeleton_main.c	Skeleton_UpdateDownedState	contrived	contrived	6	parked flag masks and pointer: plain operators change operand load order
 src/monsters/skeleton/skeleton_main.c	SceneActorReaction_TickHiddenTimeout	contrived	contrived	6	plain forms change the code; existing steering stays
 src/monsters/skeleton/skeleton_main.c	Skeleton_UpdateFacingColliders	contrived	contrived	6	plain forms change the code; existing steering stays
 src/monsters/skeleton/skeleton_main.c	SceneActorControl_SelectBehaviorByTargetAngle	contrived	contrived	6	plain forms change the code; existing steering stays
 src/monsters/skeleton/skeleton_main.c	SceneActorReaction_SelectTileParameter	contrived	contrived	6	plain forms change the code; existing steering stays
 src/monsters/skeleton/skeleton_main.c	Skeleton_OnContactEvent	contrived	contrived	14	blocked2048 local inline and the parked bit/state pointers: ROM copies collider and actor before the availability test and loads masks before addresses
 src/monsters/skeleton/skeleton_main.c	SceneActorReaction_TickHiddenResponse	contrived	contrived	8	parked mask locals and the saved actor copy: the ROM loads each mask before its address and keeps the flag address in the actor's register
+src/monsters/skeleton/skeleton_main.c	Skeleton_UpdateActionCooldown	natural	natural	0	-
+src/monsters/skeleton/skeleton_main.c	SceneActor_UpdateProfileForCategory	natural	natural	0	-
+src/monsters/skeleton/skeleton_main.c	Skeleton_TryEnterIdleRange	natural	natural	0	-
+src/monsters/skeleton/skeleton_main.c	SceneActorControl_TryBeginNearbyBehavior16	natural	natural	0	-
+src/monsters/skeleton/skeleton_main.c	Skeleton_TryBeginGuardedAttack	natural	natural	0	-
+src/monsters/skeleton/skeleton_main.c	Skeleton_TryBeginArmedAttack	natural	natural	0	-
+src/monsters/skeleton/skeleton_main.c	Skeleton_InitVariantMotion	natural	natural	0	-
+src/monsters/skeleton/skeleton_main.c	Skeleton_InitializeCategoryProfile	natural	natural	0	-
+src/monsters/skeleton/skeleton_main.c	SceneActorReaction_IsRangeReady	natural	natural	0	-
+src/monsters/skeleton/skeleton_main.c	Skeleton_TrySelectRetreatCell	natural	natural	0	-
+src/monsters/skeleton/skeleton_main.c	SceneActorScript_ReadPParameters	natural	natural	0	-
+src/monsters/skeleton/skeleton_main.c	SceneActorReaction_ApplyThreshold	natural	natural	0	-
+src/monsters/skeleton/skeleton_main.c	Skeleton_UpdateAttackRecovery	natural	natural	0	-
+src/monsters/skeleton/skeleton_main.c	Skeleton_UpdateAttackWindup	natural	natural	0	-
+src/monsters/skeleton/skeleton_main.c	Skeleton_UpdateAlternateAttackRecovery	natural	natural	0	-
+src/monsters/skeleton/skeleton_main.c	Skeleton_BeginHomingBurst	natural	natural	0	-
+src/monsters/skeleton/skeleton_main.c	Skeleton_UpdateHeavyAttackRecovery	natural	natural	0	-
+src/monsters/skeleton/skeleton_main.c	Skeleton_ConvergeDisplacedPosition	natural	natural	0	-
+src/monsters/skeleton/skeleton_main.c	Vorn_SpawnHazard	natural	natural	0	-
+src/monsters/skeleton/skeleton_main.c	SceneActorControl_InitBehaviorColliders	minor	minor	0	flags local for the collider mask
+src/monsters/skeleton/skeleton_main.c	SceneActorReaction_ParseOptions	minor	minor	0	goto into the shared mode_flags tail
+src/monsters/skeleton/skeleton_main.c	Skeleton_SelectDistanceReaction	minor	minor	0	existing selection accessors
+src/monsters/skeleton/skeleton_main.c	SceneActorScript_TriggerCallOnCount	minor	minor	0	script id pointer local
+src/monsters/skeleton/skeleton_main.c	SceneActorReaction_TrySink	minor	minor	0	state helper and parked status mask
+src/monsters/skeleton/skeleton_main.c	SceneActor_TryForward	minor	minor	0	existing predicate helpers
+src/monsters/skeleton/skeleton_main.c	SceneActorReaction_TryStartContact	minor	minor	0	existing flag accessors
+src/monsters/skeleton/skeleton_main.c	SceneActorControl_CanTurnTowardTarget	contrived	contrived	0	reused x for squares and abs value
+src/monsters/skeleton/skeleton_main.c	Skeleton_ResetRouteReaction	contrived	contrived	0	flag clearing helpers and parked mask
