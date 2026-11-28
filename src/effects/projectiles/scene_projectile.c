@@ -2,6 +2,7 @@
 #include "player/player.h"
 #include "engine/video/display_sequence_inline.h"
 #include "scene/terrain/terrain_sampling.h"
+#include "link/wireless/random.h"
 
 u32 SceneProjectile_ConsumeHitEvent(void)
 {
@@ -210,11 +211,11 @@ void Sprite_Remove(void *);
 void SceneProjectile_ReleaseSlot(struct SceneProjectilePool *pool,
                                  struct SceneProjectile *projectile, u32 index)
 {
-    u32 m;
     projectile->body.flags |= 4;
-    projectile->sprite.flags = (projectile->sprite.flags & ~2) | (m = 1);
+    projectile->sprite.flags &= ~2;
+    projectile->sprite.flags |= 1;
     Sprite_Remove(&projectile->sprite.flags);
-    pool->used &= ~(m << index);
+    pool->used &= ~(1 << index);
 }
 
 extern const s16 gUnk_086149C4[];
