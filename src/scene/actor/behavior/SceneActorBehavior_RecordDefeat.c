@@ -21,11 +21,8 @@ void SceneActorBehavior_RecordDefeat(struct RoomActor *inputActor)
     struct RoomActor *early = inputActor;
     struct RoomActor *actor;
     u32 slot;
-    {
-        struct SceneActorChaseTracking *gate = &inputActor->tracking;
-        if (SceneActorChase_TrackingFlags(gate, 8))
-            return;
-    }
+    if (SceneActorChase_TrackingFlags(&inputActor->tracking, 8))
+        return;
     {
         u32 *field = &early->behaviorFlags;
         u32 mask = ~0x80;
