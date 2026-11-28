@@ -1095,13 +1095,11 @@ void Dog_OnAttackContact(struct ContactCollider *collider, struct ContactCollide
 {
     union SceneActorRegistryPackedPosition position;
     struct ContactPosition delta;
-    s32 direction;
     struct ChaseActor *facingActor = actor;
     if (ActorStatus_IsDown(actor))
         return;
     position.position = *(struct ContactPosition *)&collider->x;
-    direction = ((facingActor->base.body.direction + 0x20) & 0xFF) >> 6;
-    switch (direction) {
+    switch ((((facingActor->base.body.direction + 0x20) & 0xFF) >> 6)) {
         case 0:
             position.packed.x -= 0x100;
             break;

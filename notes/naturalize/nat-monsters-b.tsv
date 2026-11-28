@@ -674,3 +674,4 @@ src/monsters/dog.c	Dog_SelectRetreatOrChase	TBD	TBD	10	TBD
 src/monsters/ghoul.c	Ghoul_UpdateScriptedAction	TBD	TBD	10	TBD
 src/monsters/dog.c	SceneActorAnimation_SpawnTrailAtPosition	TBD	TBD	10	TBD
 src/monsters/ghoul.c	Ghoul_UpdateProbeApproach	TBD	TBD	10	TBD
+src/monsters/dog.c	Dog_OnAttackContact	TBD	TBD	10	TBD
