@@ -575,10 +575,11 @@ void Palette_StartSlide(u32 start, u32 target, u32 duration)
 
 void Palette_StartSlideFromScript(void)
 {
-    s32 a = Script_GetKeywordValue(0x73, 0);
-    s32 b = Script_GetKeywordValue(0x61, 0);
-    s32 c = Script_GetKeywordValue(0x74, 0);
-    Palette_StartSlide(a, b, c);
+    s32 start = Script_GetKeywordValue('s', 0);
+    s32 target = Script_GetKeywordValue('a', 0);
+    s32 duration = Script_GetKeywordValue('t', 0);
+
+    Palette_StartSlide(start, target, duration);
 }
 
 void Palette_SetBrightnessFromScript(void)
