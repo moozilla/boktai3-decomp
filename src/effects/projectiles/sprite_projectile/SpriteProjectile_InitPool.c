@@ -1,8 +1,9 @@
-#include "global.h"
+#include "effects/projectiles/sprite_projectile.h"
 #include "engine/ram.h"
-u32 SpriteProjectile_InitPool(u8 *p)
+
+u32 SpriteProjectile_InitPool(struct ProjectilePool *pool)
 {
-    *(u32 *)(p + 0x860) = 0;
-    gPooledSpriteManager = p;
+    pool->allocated = 0;
+    gPooledSpriteManager = pool;
     return 0;
 }
