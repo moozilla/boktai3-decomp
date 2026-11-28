@@ -797,12 +797,8 @@ int WirelessGameItems_Init(struct WirelessGameItems *p)
     if (!AnimData_Load(&p->spriteResource, 0x18a9))
         return -1;
     item = p->items;
-    i = 0;
-    do {
+    for (i = 0; i < 16; i++, item++)
         WirelessGameItems_InitItem(p, item, i);
-        i++;
-        item++;
-    } while (i <= 15);
     for (i = 0; i < (int)sizeof(p->current); i++) {
         p->current[i] = 0;
         p->pending[i] = 0;
