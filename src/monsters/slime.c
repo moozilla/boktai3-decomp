@@ -584,7 +584,7 @@ void Slime_RunDefeatScript(struct ChaseActor *actor, s32 frame)
     u32 *stateFlags;
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
         SceneActorAnimation_SelectProfileEntry((void *)actor, 10);
-        SceneActorPlacement_PlayCategoryEventSound((void *)actor);
+        SceneActorPlacement_PlayCategoryEventSound(actor);
         Slime_EmitDeathDebris(actor);
         {
             u16 *p = &actor->base.motionFlags;
@@ -611,11 +611,11 @@ void Slime_RunDefeatScript(struct ChaseActor *actor, s32 frame)
             arguments.values = values;
             Script_Call(script, &arguments);
         }
-        if (!(SceneActorChase_QueryMotionFlagComponent(actor, 0x4000)) &&
+        if (!SceneActorChase_QueryMotionFlagComponent(actor, 0x4000) &&
             (u32)(actor->base.category - 11) > 2)
             Bestiary_UnlockEntry(
                 Bestiary_GetEntryForActor(actor->base.category, actor->base.paletteOffset));
-        if (!(SceneActorChase_Bits32(stateFlags, 0x400)))
+        if (!SceneActorChase_Bits32(stateFlags, 0x400))
             SceneActorBehavior_CallTerrainScript((void *)actor);
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
         SceneActorTerrain_EnterState(actor, 1, 0, 2);
