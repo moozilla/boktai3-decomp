@@ -965,8 +965,8 @@ void Slime_FollowPlayer(struct ChaseActor *actor)
 
 void Slime_OnInterrupt(struct ChaseActor *actor)
 {
-    u8 kind = actor->base.controlKind;
-    if (kind != 0x26 && kind != 0x22 && kind != 0x23 && kind != 0x24) {
+    if (actor->base.controlKind != 0x26 && actor->base.controlKind != 0x22 &&
+        actor->base.controlKind != 0x23 && actor->base.controlKind != 0x24) {
         SceneActorChase_SetControl(actor, Slime_StartRandomWait, 0x26);
         SceneActorChase_SetState(actor, 0, 0, 0xF);
     }
