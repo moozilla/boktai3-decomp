@@ -94,13 +94,9 @@ void ScaledShadow_Update(struct ScaledShadow *shadow)
 
 u32 ScaledShadowManager_UpdateAll(struct ScaledShadowManager *manager)
 {
-    struct ScaledShadow *shadow = manager->head;
-    if (shadow) {
-        do {
-            shadow->update(shadow);
-            shadow = shadow->next;
-        } while (shadow);
-    }
+    struct ScaledShadow *shadow;
+    for (shadow = manager->head; shadow; shadow = shadow->next)
+        shadow->update(shadow);
     return 0;
 }
 
