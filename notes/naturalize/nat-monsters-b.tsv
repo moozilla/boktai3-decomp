@@ -385,7 +385,7 @@ src/monsters/vorn/vorn.c	Vorn_UpdateApproachRange	contrived	contrived	8	mask or 
 src/monsters/vorn/vorn_main.c	Vorn_UpdateRecoveryCooldown	minor	natural	8	-
 src/monsters/vorn/vorn_main.c	Vorn_UpdateActionTimers	contrived	contrived	8	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation)
 src/monsters/vorn/vorn_main.c	SceneActorPhase_BeginTimedMotion	contrived	contrived	8	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); local inline helpers kept from the match
-src/monsters/bat.c	Bat_Init	TBD	TBD	10	TBD
+src/monsters/bat.c	Bat_Init	contrived	contrived	10	field pointer locals (register allocation); struct pointer casts; local inline helpers kept from the match
 src/monsters/bee.c	Bee_ApplyContactReaction	TBD	TBD	10	TBD
 src/monsters/bee.c	Bee_StartMoveToBody	TBD	TBD	10	TBD
 src/monsters/bee.c	Bee_ResetRoute	TBD	TBD	10	TBD
@@ -513,3 +513,4 @@ src/monsters/ghost.c	Ghost_UpdateRandomDestination	TBD	TBD	10	TBD
 src/monsters/ghost.c	Ghost_EmitAfterimage	TBD	TBD	10	TBD
 src/monsters/dog.c	Dog_UpdateTargetGate	TBD	TBD	10	TBD
 src/monsters/ghost.c	Ghost_TickVisibilityTransition	TBD	TBD	10	TBD
+src/monsters/bat.c	Bat_Create	natural	natural	0	-
