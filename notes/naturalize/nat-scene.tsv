@@ -517,3 +517,6 @@ src/scene/actor/registry/SceneActorRegistry_CountLiving.c	SceneActorRegistry_Cou
 src/scene/actor/registry/SceneActorRegistry_CountLivingByCategory.c	SceneActorRegistry_CountLivingByCategory	contrived	natural	1	-
 src/scene/actor/registry/SceneActorRegistry_FindLiving.c	SceneActorRegistry_FindLiving	contrived	natural	1	-
 src/scene/actor/registry/SceneActorRegistry_CountLivingByCategoryAndField.c	SceneActorRegistry_CountLivingByCategoryAndField	contrived	contrived	7	offset arithmetic and mask local stay: plain field reads hoist the mask and reload the offset
+src/scene/actor/registry/SceneActorRegistry_RestoreScriptActorFieldAA.c	SceneActorRegistry_RestoreScriptActorFieldAA	minor	minor	0	restart value local and flag helper stay: plain forms differ by one or two instructions
+src/scene/actor/registry/SceneActorRegistry_RequestScriptState.c	SceneActorRegistry_RequestScriptState	contrived	contrived	0	offsetof flag blocks stay: plain |= in either order and through a pointer loads the field first
+src/scene/actor/registry/SceneActorRegistry_ResetCategoryControl.c	SceneActorRegistry_ResetCategoryControl	contrived	natural	4	-
