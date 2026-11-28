@@ -919,3 +919,7 @@ src/ui/pause/inventory/PauseInventory_UpdateConsumableDiscardAnimation.c	PauseIn
 src/ui/pause/inventory/PauseInventory_UpdateConsumableSortConfirmation.c	PauseInventory_UpdateConsumableSortConfirmation	contrived	natural	1	
 src/ui/pause/inventory/PauseInventory_UpdateConsumableSwapAnimation.c	PauseInventory_UpdateConsumableSwapAnimation	contrived	natural	1	
 src/ui/pause/inventory/PauseInventory_UpdateConsumableActions.c	PauseInventory_UpdateConsumableActions	contrived	natural	1	
+src/ui/pause/inventory/PauseInventory_UpdateDiscardBounce.c	PauseInventory_UpdateDiscardBounce	natural	natural	0	
+src/ui/pause/inventory/MotionSequence_ResolveSelection.c	MotionSequence_ResolveSelection	natural	natural	0	
+src/ui/pause/inventory/SceneHud_TickStatTransfer.c	SceneHud_TickStatTransfer	natural	natural	0	
+src/ui/pause/inventory/SceneHud_UpdateActionSwapSelection.c	SceneHud_UpdateActionSwapSelection	contrived	natural	2	
