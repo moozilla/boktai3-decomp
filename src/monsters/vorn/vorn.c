@@ -755,7 +755,7 @@ static inline void Vorn_ClearContextFlags(u16 *flags, u32 bits)
 
 void Vorn_UpdateKnockbackRecovery(struct ChaseActor *actor)
 {
-    struct SceneActorChaseGroup *group = SceneActorChase_GroupOf(actor);
+    struct SceneActorChaseGroup *group = &actor->group;
     s32 timer;
     s16 *x, *z;
     s32 dx, dz;
