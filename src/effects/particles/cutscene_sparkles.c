@@ -253,19 +253,15 @@ void CutsceneSparkle_OnTaskUpdate(void *arg)
 
 void SceneMessages_UnregisterReceiver(void *);
 
-void CutsceneSparkle_OnTaskDestroy(void *arg)
+void CutsceneSparkle_OnTaskDestroy(void *task)
 {
-    struct SparkleEmitter *p = arg;
+    struct SparkleEmitter *emitter = task;
     s32 i;
-    struct SparkleParticle *e = p->particles;
-    u32 z;
-    for (i = 31; i >= 0; i--) {
-        Sprite_Remove(e);
-        e++;
-    }
-    z = 0;
-    SceneMessages_UnregisterReceiver(&p->receiver);
-    gSparkleEmitter = z;
+
+    for (i = 0; i < 32; i++)
+        Sprite_Remove(&emitter->particles[i]);
+    SceneMessages_UnregisterReceiver(&emitter->receiver);
+    gSparkleEmitter = 0;
 }
 
 void SceneMessages_RegisterReceiver(void *, void *, u32);
