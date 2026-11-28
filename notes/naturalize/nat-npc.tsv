@@ -973,3 +973,4 @@ src/ui/pause/menu_transition/SceneMenuPanel_ShowTimedResult.c	SceneMenuPanel_Sho
 src/ui/pause/menu_transition/MenuTransition_FinishSelectionMessage.c	MenuTransition_FinishSelectionMessage	contrived	natural	1	
 src/ui/pause/menu_transition/MenuTransition_UpdateSelectionFade.c	MenuTransition_UpdateSelectionFade	contrived	natural	1	
 src/ui/pause/menu_transition/MenuTransition_UpdateSelectionMessage.c	MenuTransition_UpdateSelectionMessage	contrived	natural	1	
+src/ui/pause/menu_transition/PauseMenu_OnCharacterSelectionUpdate.c	PauseMenu_OnCharacterSelectionUpdate	minor	natural	1	
