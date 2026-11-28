@@ -1,14 +1,12 @@
-#include "global.h"
-void SpriteDrawable_SelectTileFrame(u8 *, u32, u32);
-void Effect_SetPalette(u8 *, u32);
-void ProjectileTask_SetTrailSpriteResources(u8 *p, u32 b)
+#include "effects/projectiles/timed_effect_manager.h"
+void SpriteDrawable_SelectTileFrame(void *, void *, u32);
+void Effect_SetPalette(void *, u32);
+
+void ProjectileTask_SetTrailSpriteResources(struct TimedEffectManager *manager, u32 animation)
 {
-    u8 *q = p + 0x48;
-    s32 i = 3;
-    do {
-        SpriteDrawable_SelectTileFrame(q, *(u32 *)(p + 0x44), b);
-        Effect_SetPalette(q, 1);
-        q += 0x30;
-        i--;
-    } while (i >= 0);
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        SpriteDrawable_SelectTileFrame(&manager->effects[i], manager->trailResource, animation);
+        Effect_SetPalette(&manager->effects[i], 1);
+    }
 }
