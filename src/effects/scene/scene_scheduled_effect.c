@@ -192,16 +192,10 @@ struct SceneScheduledEffect *SceneScheduledEffect_Create(const struct ContactPos
 {
     struct SceneScheduledEffect *effect;
     struct SceneActorBody *body;
-    struct ContactSwarmSprite *sprite;
-    {
-        if (Engine_PauseBits(0x400))
-            return 0;
-    }
-    {
-        u32 mask = 4;
-        if (gPlayerSlotStatus[0] & mask)
-            return 0;
-    }
+    if (Engine_PauseBits(0x400))
+        return 0;
+    if (PlayerSlot_ReadStatus(0, 4))
+        return 0;
     if (!gAnimatedBodyPool)
         return 0;
     effect = SceneScheduledEffect_Allocate(gAnimatedBodyPool);
@@ -214,9 +208,8 @@ struct SceneScheduledEffect *SceneScheduledEffect_Create(const struct ContactPos
     effect->state = 1;
     body = &effect->body;
     SceneBody_Init(body, id, &effect->position, 0, 7, effect);
-    sprite = &effect->sprite;
-    SceneBody_SetSprite(body, sprite);
-    sprite->flags &= ~1;
+    SceneBody_SetSprite(body, &effect->sprite);
+    effect->sprite.flags &= ~1;
     effect->flags = flags;
     if (flags & 1) {
         if (side == 0) {
