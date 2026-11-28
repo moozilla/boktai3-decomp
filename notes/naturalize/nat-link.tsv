@@ -658,3 +658,4 @@ src/link/wireless/connection/WirelessController_PollPeerRosterSend.c	WirelessCon
 src/link/wireless/connection/WirelessController_OnLinkEvent.c	WirelessController_OnLinkEvent	contrived	minor	70	F1 and F0/F2 are separate labels (one range changes the case tree); ignored events 0x10 0x12 0x41
 src/link/wireless/connection/sub_080347D8.c	sub_080347D8	contrived	natural	4	
 src/link/wireless/connection/WirelessController_ClearOperationEntryFlag.c	WirelessController_ClearOperationEntryFlag	contrived	natural	1	falls off the end
+src/link/wireless/connection/WirelessController_InitLinkCallbacks.c	WirelessController_InitLinkCallbacks	contrived	natural	1	
