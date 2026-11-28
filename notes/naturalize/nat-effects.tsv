@@ -675,3 +675,4 @@ src/effects/particles/trap_and_spell_effects/DriftingSprite_Update.c	DriftingSpr
 src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	ScriptedParticle_ResetSingleton	natural	natural	0	-
 src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	ScriptedParticle_RunIdleHook	natural	natural	0	-
 src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	SceneStatusIndicator_Allocate	contrived	minor	3	u8 occupancy predicate stops jump threading
+src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	SceneStatusIndicator_UpdateBlink	contrived	contrived	40	sprite alias, flag toggle temporary, TestMask and mode helpers: each removal changes code

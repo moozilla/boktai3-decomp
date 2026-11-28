@@ -88,13 +88,12 @@ static inline u32 TestMask(u32 *p, u32 mask)
 
 // confidence=low: blinks an indicator for the selected player's active mode.
 
-void SceneStatusIndicator_UpdateBlink(void *owner, struct StatusSlot *input)
+void SceneStatusIndicator_UpdateBlink(void *owner, struct StatusSlot *p)
 {
-    struct StatusSlot *p = input;
     struct StatusSlot *sprite = p;
     u32 active = 0;
     if (p->reset)
-        p->reset = active;
+        p->reset = 0;
     if (gEngineFlags & 0x800) {
         s32 local;
         if (gLinkSession && (local = gLinkSession->localPlayer) >= 0) {
@@ -115,12 +114,9 @@ checkActive:
             sprite->flags &= ~1;
             p->state |= 1;
         }
-        {
-            u32 timer = p->timer;
-            if (timer) {
-                p->timer = timer - 1;
-                return;
-            }
+        if (p->timer) {
+            p->timer--;
+            return;
         }
         {
             u32 flags = p->flags;
@@ -132,7 +128,7 @@ checkActive:
         }
     } else {
         sprite->flags |= 1;
-        p->state &= 0xFFFE;
+        p->state &= ~1;
     }
     p->timer = 38;
 }
