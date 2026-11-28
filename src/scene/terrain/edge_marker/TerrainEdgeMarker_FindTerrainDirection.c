@@ -1,18 +1,11 @@
 #include "scene/terrain/terrain_edge_marker.h"
-static inline u32 TerrainMarker_GetCellIndex(union TerrainMarkerPosition *position)
-{
-    s32 x = position->world.x >> 8;
-    s32 z = position->world.z >> 8;
-    if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
-        return 0;
-    return gTerrainMap->rows[z] + x;
-}
+#include "scene/terrain/terrain_sampling.h"
 static inline struct SceneCell *TerrainMarker_GetCell(u32 index)
 {
     u8 *cells = gTerrainMap->cells;
     if (!cells)
         return 0;
-    return (struct SceneCell *)(cells + (index * 4 + 12));
+    return (struct SceneCell *)&((struct TerrainGrid *)cells)->cells[index];
 }
 static inline u32 TerrainMarker_IsOccupied(struct SceneCell *cell)
 {
@@ -30,8 +23,8 @@ s32 TerrainEdgeMarker_FindTerrainDirection(struct TerrainMarkerRegion *region)
     inside.packed.z = (region->maxZ + region->minZ) >> 1;
     outside = inside;
     outside.packed.x += 32;
-    insideIndex = TerrainMarker_GetCellIndex(&inside);
-    outsideIndex = TerrainMarker_GetCellIndex(&outside);
+    insideIndex = Terrain_GetCellIndex((struct ContactPosition *)&inside);
+    outsideIndex = Terrain_GetCellIndex((struct ContactPosition *)&outside);
     if (insideIndex == outsideIndex)
         return 0;
     insideCell = TerrainMarker_GetCell(insideIndex);
@@ -64,8 +57,8 @@ s32 TerrainEdgeMarker_FindTerrainDirection(struct TerrainMarkerRegion *region)
     inside.world.z = region->maxZ - 16;
     outside = inside;
     outside.world.z += 32;
-    insideIndex = TerrainMarker_GetCellIndex(&inside);
-    outsideIndex = TerrainMarker_GetCellIndex(&outside);
+    insideIndex = Terrain_GetCellIndex((struct ContactPosition *)&inside);
+    outsideIndex = Terrain_GetCellIndex((struct ContactPosition *)&outside);
     if (insideIndex == outsideIndex)
         return 1;
     insideCell = TerrainMarker_GetCell(insideIndex);
@@ -101,8 +94,8 @@ s32 TerrainEdgeMarker_FindTerrainDirection(struct TerrainMarkerRegion *region)
     inside.world.z = (region->maxZ + region->minZ) >> 1;
     outside = inside;
     outside.world.x -= 32;
-    insideIndex = TerrainMarker_GetCellIndex(&inside);
-    outsideIndex = TerrainMarker_GetCellIndex(&outside);
+    insideIndex = Terrain_GetCellIndex((struct ContactPosition *)&inside);
+    outsideIndex = Terrain_GetCellIndex((struct ContactPosition *)&outside);
     if (insideIndex == outsideIndex)
         return 2;
     insideCell = TerrainMarker_GetCell(insideIndex);
@@ -136,8 +129,8 @@ s32 TerrainEdgeMarker_FindTerrainDirection(struct TerrainMarkerRegion *region)
     inside.world.z = region->minZ + 16;
     outside = inside;
     outside.world.z -= 32;
-    insideIndex = TerrainMarker_GetCellIndex(&inside);
-    outsideIndex = TerrainMarker_GetCellIndex(&outside);
+    insideIndex = Terrain_GetCellIndex((struct ContactPosition *)&inside);
+    outsideIndex = Terrain_GetCellIndex((struct ContactPosition *)&outside);
     if (insideIndex == outsideIndex)
         return 3;
     insideCell = TerrainMarker_GetCell(insideIndex);

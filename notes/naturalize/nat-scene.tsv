@@ -921,3 +921,5 @@ src/scene/terrain/nav_mesh.c	Navigation_FindContainingRegion	contrived	natural	2
 src/scene/terrain/nav_mesh.c	ProximityVolume_TranslateBounds	contrived	natural	5	
 src/scene/terrain/edge_marker/TerrainEdgeMarker_SetModeFromScript.c	TerrainEdgeMarker_SetModeFromScript	natural	natural	0	
 src/scene/terrain/edge_marker/TerrainEdgeMarker_Add.c	TerrainEdgeMarker_Add	contrived	minor	3	ContactPosition cast and null grid check stay
+src/scene/terrain/edge_marker/TerrainEdgeMarker_AddFromScript.c	TerrainEdgeMarker_AddFromScript	natural	natural	0	
+src/scene/terrain/edge_marker/TerrainEdgeMarker_FindTerrainDirection.c	TerrainEdgeMarker_FindTerrainDirection	minor	minor	5	flag helper stays: the plain test differs; repeated four-side switch stays
