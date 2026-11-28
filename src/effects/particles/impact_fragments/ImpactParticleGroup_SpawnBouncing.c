@@ -21,16 +21,6 @@ static inline s32 Random(u16 *table, u32 mask, u32 *rng)
     r *= 2;
     return *(u16 *)(r + (u32)table);
 }
-static inline void ClearFlag(u32 *p, u32 mask)
-{
-    u32 v = *p;
-    v &= ~mask;
-    *p = v;
-}
-static inline s32 ReadScalar(const s32 *value)
-{
-    return *value;
-}
 static inline const struct ContactPosition *ReadOrigin(const struct ContactPosition *const *value)
 {
     return *value;
@@ -40,95 +30,96 @@ static inline s32 SpawnInline(s32 count, s32 options, const struct ContactPositi
                               const struct ContactPosition *spread, s32 lifetime, s32 lifetimeMask)
 {
     const struct ContactPosition *velocity = velocityArg;
-    struct ParticleGroupManager *m = gParticleGroupManager;
-    struct ParticleGroup *g;
+    struct ParticleGroupManager *manager = gParticleGroupManager;
+    struct ParticleGroup *group;
     struct ParticleGroup *pool;
-    u32 *rng;
+    u32 *seed;
     s32 priority;
     s32 j;
     s32 i;
     struct ParticleGroupGraphics *resource;
-    if (!m) {
-        m = ImpactParticleManager_Create(0, 0);
-        if (!m)
+    if (!manager) {
+        manager = ImpactParticleManager_Create(0, 0);
+        if (!manager)
             return -1;
     }
-    priority = ReadScalar(&options) >> 8;
+    priority = options >> 8;
     options &= 255;
-    if (ReadScalar(&count) > 8)
+    if (count > 8)
         count = 8;
     if (options <= 20)
-        resource = m->small;
+        resource = manager->small;
     else
-        resource = m->large;
+        resource = manager->large;
     j = 0;
-    rng = &gRandomIndex;
-    pool = m->groups;
-    g = m->groups;
-    for (; j < 6; g++, pool++, j++) {
-        if (!g->active) {
-            g->active = 1;
-            g->type = *((u8 *)&options);
-            g->count = *((u8 *)&count);
+    seed = &gRandomIndex;
+    pool = manager->groups;
+    group = manager->groups;
+    for (; j < 6; group++, pool++, j++) {
+        if (!group->active) {
+            group->active = 1;
+            group->type = *((u8 *)&options);
+            group->count = count;
             if (priority > 0)
-                g->priority = priority - 1;
+                group->priority = priority - 1;
             else
-                g->priority = 2;
+                group->priority = 2;
             i = 0;
             if (i < count) {
-                u16 *table = (u16 *)(0x0203B400 + (g->type >> 8));
-                struct ParticleGroupParticle *p;
+                u16 *table = (u16 *)(0x0203B400 + (group->type >> 8));
+                struct ParticleGroupParticle *particle;
                 u8 *sprite;
                 u32 randomMask;
-                p = pool->particles;
+                particle = pool->particles;
                 sprite = (u8 *)&pool->particles[0].flags;
                 randomMask = 0x3ff;
                 i = count;
                 do {
-                    p->active = 1;
-                    p->unknown1 = 1;
-                    p->timer = 0;
-                    p->lifetime = lifetime + (Random(table, randomMask, rng) & lifetimeMask);
-                    p->cell = CellIndex((struct ContactPosition *)ReadOrigin(&position));
-                    p->height = position->y;
+                    particle->active = 1;
+                    particle->unknown1 = 1;
+                    particle->timer = 0;
+                    particle->lifetime =
+                        lifetime + (Random(table, randomMask, seed) & lifetimeMask);
+                    particle->cell = CellIndex((struct ContactPosition *)ReadOrigin(&position));
+                    particle->height = position->y;
                     if (spread->x) {
-                        s32 r = Random(table, randomMask, rng);
-                        p->velocity.x = velocity->x + Mod(r, spread->x);
+                        particle->velocity.x =
+                            velocity->x + Mod(Random(table, randomMask, seed), spread->x);
                     } else
-                        p->velocity.x = velocity->x;
+                        particle->velocity.x = velocity->x;
                     if (spread->y) {
-                        s32 r = Random(table, randomMask, rng);
-                        p->velocity.y = velocity->y + Mod(r, spread->y);
+                        particle->velocity.y =
+                            velocity->y + Mod(Random(table, randomMask, seed), spread->y);
                     } else
-                        p->velocity.y = velocity->y;
+                        particle->velocity.y = velocity->y;
                     if (spread->z) {
-                        s32 r = Random(table, randomMask, rng);
-                        p->velocity.z = velocity->z + Mod(r, spread->z);
+                        particle->velocity.z =
+                            velocity->z + Mod(Random(table, randomMask, seed), spread->z);
                     } else
-                        p->velocity.z = velocity->z;
-                    if ((Random(table, randomMask, rng) & 15) <= 7)
-                        p->flags |= 4;
+                        particle->velocity.z = velocity->z;
+                    if ((Random(table, randomMask, seed) & 15) <= 7)
+                        particle->flags |= 4;
                     else
-                        p->flags &= ~4;
-                    ClearFlag(&p->flags, 1);
-                    p->position = *position;
-                    p->tile = resource->tileBase + gUnk_08604B90[options];
-                    p->priority = g->priority;
+                        particle->flags &= ~4;
+                    particle->flags &= ~1;
+                    particle->position = *position;
+                    particle->tile = resource->tileBase + gUnk_08604B90[options];
+                    particle->priority = group->priority;
                     sub_08217E40(sprite, 0);
-                    p++;
-                    sprite += 56;
+                    particle++;
+                    sprite += sizeof(*particle);
                 } while (--i);
                 i = count;
             }
             if (i < 8) {
                 u32 inactive = 0, hidden = 1;
                 u32 offset = i * sizeof(struct ParticleGroupParticle);
-                struct ParticleGroupParticle *p =
+                struct ParticleGroupParticle *particle =
                     (struct ParticleGroupParticle *)(offset + (u32)pool->particles);
                 do {
-                    p->active = inactive;
-                    p->flags |= hidden;
-                    p++;
+                    particle->active = inactive;
+                    particle->flags |= hidden;
+                    particle++;
                     i++;
                 } while (i < 8);
             }
@@ -137,10 +128,11 @@ static inline s32 SpawnInline(s32 count, s32 options, const struct ContactPositi
     }
     return 0;
 }
-s32 ImpactParticleGroup_SpawnBouncing(s32 count, s32 options, const struct ContactPosition *position,
-                                const struct ContactPosition *velocity,
-                                const struct ContactPosition *spread, s32 lifetime,
-                                s32 lifetimeMask)
+s32 ImpactParticleGroup_SpawnBouncing(s32 count, s32 options,
+                                      const struct ContactPosition *position,
+                                      const struct ContactPosition *velocity,
+                                      const struct ContactPosition *spread, s32 lifetime,
+                                      s32 lifetimeMask)
 {
     return SpawnInline(count, options, position, velocity, spread, lifetime, lifetimeMask);
 }
