@@ -1,35 +1,14 @@
-#include "global.h"
-struct ScreenSelectionPhase {
-    u8 unknown0[0xAF];
-    u8 pending;
-    u8 entered;
-    u8 unknownB1[0x13];
-    u32 timer;
-    u8 unknownC8[0x1B0];
-    u16 selection;
-    u8 unknown27A[0x1A];
-    u32 requestedSelection;
-    u8 unknown298[0x324];
-    u32 active;
-};
-u32 Trigger_ConsumePending(void *, u32);
-static inline u8 TakeEntry(struct ScreenSelectionPhase *screen)
-{
-    if (screen->entered) {
-        screen->entered = 0;
-        screen->pending = 0;
-        return 1;
-    }
-    return 0;
-}
+#include "bosses/vanargand/scene_departure_display.h"
+#include "bosses/vanargand/vanargand_head_transition.h"
+
 // confidence=low: starts a screen-selection transition from coordinate minus one hundred.
-void VanargandHead_BeginOffscreenSelection(struct ScreenSelectionPhase *screen)
+void VanargandHead_BeginOffscreenSelection(struct DepartureActor *actor)
 {
-    struct ScreenSelectionPhase *state = screen;
-    if (TakeEntry(screen)) {
-        state->selection = -100;
-        state->requestedSelection = -100;
-        Trigger_ConsumePending((u8 *)screen + 0x118, 1);
+    struct VanargandHeadTransition *motion = (struct VanargandHeadTransition *)actor;
+    if (VanargandHead_TakeActionEntry(motion)) {
+        actor->screen.x = -100;
+        actor->targetX = -100;
+        Trigger_ConsumePending(&((struct DepartureActor *)motion)->messages, 1);
     }
-    screen->timer++;
+    motion->actionTimer++;
 }
