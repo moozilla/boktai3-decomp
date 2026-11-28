@@ -1274,17 +1274,14 @@ void Spider_UpdateWanderGoal(struct ChaseActor *input)
             ctx->wanderTimer = 0;
         } else {
             input->base.reactionStart = target;
-            if (!(RandomChoice(indexAddress, table, mask)))
+            if (!RandomChoice(indexAddress, table, mask))
                 input->base.field2C2 = 16;
             else
                 input->base.field2C2 = 64;
             {
-                struct ContactPosition *to;
                 void *mesh = group->route;
-                struct ContactPosition *from = &body->position;
                 s16 moved;
-                to = &input->base.reactionStart;
-                moved = Chase_TryRoute(input, mesh, from, to);
+                moved = Chase_TryRoute(input, mesh, &body->position, &input->base.reactionStart);
                 if (!moved) {
                     SceneActorMovement_ResolveRoutePosition(input);
                     ctx->wanderTimer = moved;
