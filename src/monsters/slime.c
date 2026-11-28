@@ -1116,9 +1116,7 @@ void Slime_EmitDeathDebris(struct ChaseActor *actor)
     u16 *a;
     BURST(v)
     v.y = 0x30;
-    {
-        Slime_DebrisPalette(base, &a, &b);
-    }
+    Slime_DebrisPalette(base, &a, &b);
     {
         u32 sum = *a + *b;
         base = &((struct ChaseActor *)base)->base.body.position;
