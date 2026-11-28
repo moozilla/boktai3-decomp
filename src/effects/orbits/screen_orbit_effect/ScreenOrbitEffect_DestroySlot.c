@@ -1,8 +1,8 @@
 #include "global.h"
+#include "engine/engine.h"
+#include "effects/orbits/screen_orbit_effect.h"
 
-void Effect_Remove(u32 p);
-
-void ScreenOrbitEffect_DestroySlot(u32 unused, u8 *p)
+void ScreenOrbitEffect_DestroySlot(struct ScreenOrbitEffect *effect, struct ScreenOrbitSlot *slot)
 {
-    Effect_Remove((u32)(p + 0x8));
+    Effect_Remove(&slot->sprite);
 }

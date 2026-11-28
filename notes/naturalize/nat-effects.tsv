@@ -317,3 +317,4 @@ src/effects/orbits/orbit_effect/OrbitEffect_UpdateManager.c	OrbitEffect_UpdateMa
 src/effects/orbits/orbit_effect/OrbitEffect_FireVolley.c	OrbitEffect_FireVolley	contrived	minor	40	origin pointer local; s16 half-spread keeps the subtraction after the shift; heading local; local Polar helper
 src/effects/orbits/screen_orbit_effect/ScreenOrbitEffect_ResetSingleton.c	ScreenOrbitEffect_ResetSingleton	natural	natural	0	
 src/effects/orbits/screen_orbit_effect/ScreenOrbitEffect_InitSlot.c	ScreenOrbitEffect_InitSlot	contrived	minor	2	sprite pointer local
+src/effects/orbits/screen_orbit_effect/ScreenOrbitEffect_DestroySlot.c	ScreenOrbitEffect_DestroySlot	minor	natural	1	
