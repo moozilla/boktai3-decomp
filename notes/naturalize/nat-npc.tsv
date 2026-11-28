@@ -990,3 +990,4 @@ src/ui/pause/inventory_grid.c	InventoryGrid_BeginNumberPhaseAlternate	natural	na
 src/ui/pause/inventory_grid.c	InventoryGrid_BeginNumberPhase	natural	natural	0	
 src/ui/pause/inventory_grid.c	InventoryGrid_UpdateNumberPhase	natural	natural	0	
 src/ui/pause/display/scene_hud.c	SceneHud_FinishRandomActionReturn	minor	natural	1	
+src/ui/pause/display/scene_hud.c	SceneHud_BeginRandomActionReturn	contrived	natural	1	
