@@ -1,7 +1,9 @@
 #include "effects/particles/enemy_particle.h"
-void EnemyAttackParticle_ReleaseSlot(struct EnemyParticlePool *a, struct EnemyParticle *b, u32 n)
+
+void EnemyAttackParticle_ReleaseSlot(struct EnemyParticlePool *pool, struct EnemyParticle *particle,
+                                     u32 slot)
 {
-    b->sprite.flags |= 1;
-    Sprite_Remove(&b->sprite);
-    a->mask &= ~(1 << n);
+    particle->sprite.flags |= 1;
+    Sprite_Remove(&particle->sprite);
+    pool->mask &= ~(1 << slot);
 }

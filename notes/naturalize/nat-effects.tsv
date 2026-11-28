@@ -500,3 +500,4 @@ src/effects/particles/enemy_attacks/EnemyAttackParticle_CreatePool.c	EnemyAttack
 src/effects/particles/enemy_attacks/EnemyAttackParticle_DestroyPool.c	EnemyAttackParticle_DestroyPool	contrived	natural	5	
 src/effects/particles/enemy_attacks/EnemyAttackParticle_InitPool.c	EnemyAttackParticle_InitPool	contrived	natural	4	
 src/effects/particles/enemy_attacks/EnemyAttackParticle_FindFreeSlot.c	EnemyAttackParticle_FindFreeSlot	minor	natural	4	
+src/effects/particles/enemy_attacks/EnemyAttackParticle_ReleaseSlot.c	EnemyAttackParticle_ReleaseSlot	minor	natural	1	
