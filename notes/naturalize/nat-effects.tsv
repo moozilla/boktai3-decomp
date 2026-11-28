@@ -547,3 +547,4 @@ src/effects/particles/impact_bursts/ImpactBurst_EmitRandomBurst.c	ImpactBurst_Em
 src/effects/particles/impact_bursts/sub_08015F54.c	sub_08015F54	natural	natural	0	-
 src/effects/particles/impact_fragments/ImpactParticleGroup_Update.c	ImpactParticleGroup_Update	contrived	natural	18	-
 src/effects/particles/impact_fragments/ImpactParticleManager_Update.c	ImpactParticleManager_Update	contrived	natural	1	-
+src/effects/particles/impact_fragments/ImpactParticleManager_Kill.c	ImpactParticleManager_Kill	contrived	natural	1	-
