@@ -2,12 +2,9 @@
 
 s32 ScriptActor_GetDirectionFromScript(void)
 {
-    s32 result;
-    if (Script_SeekToKeyword(0x64) == 0)
-        result = -1;
-    else
-        result = Script_GetValue();
-    return result;
+    if (Script_SeekToKeyword('d'))
+        return Script_GetValue();
+    return -1;
 }
 
 s32 ScriptActor_GetCueOptionFromScript(void)
@@ -332,7 +329,8 @@ void ScriptActor_PlayMotion30FromScript(void)
         else
             lengthOption = 0;
         direction = ScriptActor_GetDirectionFromScript();
-        PlayerCue_Motion30(player, direction, motionOption, lengthOption, ScriptActor_GetCueOptionFromScript());
+        PlayerCue_Motion30(player, direction, motionOption, lengthOption,
+                           ScriptActor_GetCueOptionFromScript());
         ScriptActor_EnableCompletionScript(player);
     }
 }
@@ -637,25 +635,15 @@ void ScriptActor_StartTimedChargeFromScript(void)
     s32 index = Script_GetActorIndex();
     struct Player *actor = gPlayers[index];
     if (actor != NULL) {
-        u16 *timer;
-        s32 value;
-        if (Script_SeekToKeyword('t')) {
-            value = Script_GetValue();
-            timer = &actor->cueRemaining;
-        } else {
-            timer = &actor->cueRemaining;
-            value = 600;
-        }
-        *timer = value;
+        if (Script_SeekToKeyword('t'))
+            actor->cueRemaining = Script_GetValue();
+        else
+            actor->cueRemaining = 600;
         Hud_RegisterTimer(&actor->cueRemaining);
-        if (Script_SeekToKeyword('c')) {
-            value = Script_GetValue();
-            timer = &actor->cueRequired;
-        } else {
-            timer = &actor->cueRequired;
-            value = 720;
-        }
-        *timer = value;
+        if (Script_SeekToKeyword('c'))
+            actor->cueRequired = Script_GetValue();
+        else
+            actor->cueRequired = 720;
         actor->cueElapsed = 0;
         actor->cueParameter = ScriptActor_GetCueOptionFromScript();
         actor->facing = 4;
