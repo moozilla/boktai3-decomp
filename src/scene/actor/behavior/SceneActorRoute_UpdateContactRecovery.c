@@ -58,14 +58,8 @@ void SceneActorRoute_UpdateContactRecovery(struct ChaseActor *actor)
         SubtractContactNode(&delta, node, &actor->base.body.position);
         if (((u32)((delta.x * delta.x) + (delta.z * delta.z))) <= 0xFFFE) {
             SceneActorControl_Begin(actor, group->contactArrivalControl, 0x19, 0);
-            SceneActorBehavior_WriteSelector(3, &actor->base.state2A8);
-            {
-                actor->base.phase2A9 = 1;
-                actor->base.behavior2AA = 0;
-                actor->base.counter2AC = 0;
-                actor->base.field2B1 = 1;
-                return;
-            }
+            Chase_SetState(actor, 3, 1, 0);
+            return;
         }
     }
     if (actor->base.counter2AC == 30) {
