@@ -637,3 +637,4 @@ src/bosses/vanargand/SpritePool_InitEntry.c	SpritePool_InitEntry	contrived	natur
 src/bosses/vanargand/sub_081FEDE8.c	sub_081FEDE8	contrived	natural	1	
 src/bosses/vanargand/VanargandParticle_UpdateManager.c	VanargandParticle_UpdateManager	contrived	partial	1	second cursor pointer and sequence argument locals kept for allocation
 src/bosses/vanargand/VanargandParticle_DestroyManager.c	VanargandParticle_DestroyManager	contrived	natural	1	
+src/bosses/vanargand/sub_081FEFFC.c	sub_081FEFFC	contrived	natural	1	

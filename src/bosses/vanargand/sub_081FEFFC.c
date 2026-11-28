@@ -1,27 +1,16 @@
-#include "global.h"
+#include "bosses/vanargand/sprite_particles.h"
 #include "engine/ram.h"
-struct E {
-    u8 p[0xb8];
-};
-struct A {
-    u8 p0[0x18];
-    u32 w18;
-    u8 p1[0x1c - 0x1c];
-    struct E e[32];
-};
-void SpritePool_InitEntry(struct A *, struct E *, s32);
-u32 sub_081FEFFC(struct A *a)
+
+void SpritePool_InitEntry(struct VanargandParticlePool *, struct VanargandParticle *, s32);
+
+u32 sub_081FEFFC(struct VanargandParticlePool *pool)
 {
-    struct E *e;
+    struct VanargandParticle *particle;
     s32 i;
-    gSpriteParticleManager = a;
-    a->w18 = 0;
-    e = a->e;
-    i = 0;
-    do {
-        SpritePool_InitEntry(a, e, i);
-        i++;
-        e++;
-    } while (i <= 0x1f);
+    gSpriteParticleManager = (u32)pool;
+    pool->activeMask = 0;
+    particle = pool->entries;
+    for (i = 0; i < 32; i++, particle++)
+        SpritePool_InitEntry(pool, particle, i);
     return 0;
 }
