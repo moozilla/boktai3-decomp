@@ -657,12 +657,8 @@ void PileDriver_ReadInitialMode(struct PileDriver *panel)
 void PileDriver_SuppressMainPresentation(void)
 {
     if (gPileDriver) {
-        struct PileDriver *panel;
-        u8 mode;
-        PILE_DRIVER_GLOBAL->skipMainSprite = 1;
-        panel = PILE_DRIVER_GLOBAL;
-        mode = panel->paletteMode;
-        panel->savedMode = mode;
+        gPileDriver->skipMainSprite = 1;
+        gPileDriver->savedMode = gPileDriver->paletteMode;
     }
 }
 
