@@ -881,3 +881,4 @@ src/ui/pause/display/Hud_InitInventoryMenu.c	Hud_InitInventoryMenu	contrived	nat
 src/ui/pause/display/Hud_UpdateInventoryDiscardAnimation.c	Hud_UpdateInventoryDiscardAnimation	contrived	natural	2	
 src/ui/pause/display/Hud_UpdateInventorySortConfirmation.c	Hud_UpdateInventorySortConfirmation	contrived	natural	2	
 src/ui/pause/display/Hud_UpdateInventorySwapAnimation.c	Hud_UpdateInventorySwapAnimation	contrived	natural	2	
+src/ui/pause/display/Hud_UpdateInventoryMenuInput.c	Hud_UpdateInventoryMenuInput	contrived	natural	2	
