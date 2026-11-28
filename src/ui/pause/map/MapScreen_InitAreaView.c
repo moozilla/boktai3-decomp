@@ -1,37 +1,34 @@
 #include "global.h"
-void PauseMenu_CloseTextWindows(u8 *);
+#include "ui/pause/scene_hud_display.h"
+#include "system/game_state/game_state.h"
+void PauseMenu_CloseTextWindows(struct SceneHudState *);
 void MessageWindow_Clear(void);
 void ScrollingDialogue_ClearScript(void);
 void ScrollingDialogue_HideImmediately(void);
 void MessageWindow_SetBounds(u32, u32, u32, u32);
-extern u8 *gGameState;
 extern u32 gUnk_08611BA8[], gUnk_08611BC0[], gUnk_08611BD8[];
-void PauseMenu_HideAllSprites(u8 *);
-void Anim_LoadKeyframe(u8 *, u8 *, u32, u32);
-void PauseMenu_SetPromptIconPositions(u8 *, u32, u32);
-void PauseMenu_SetPairedIcons(u8 *, u32, s32);
-void Hud_SetupBackgroundLayer(u8 *, u32, u32, u32, u32);
-void MapMenu_InitializeDisplay(u8 *);
-void MenuDisplay_SetPaletteOverrides(u8 *, u32, u32, u32, u32);
-void MapScreen_InitAreaView(u8 *s)
+void PauseMenu_HideAllSprites(struct SceneHudState *);
+void PauseMenu_SetPromptIconPositions(struct SceneHudState *, u32, u32);
+void PauseMenu_SetPairedIcons(struct SceneHudState *, u32, s32);
+void Hud_SetupBackgroundLayer(struct SceneHudState *, u32, u32, u32, u32);
+void MapMenu_InitializeDisplay(struct SceneHudState *);
+void MenuDisplay_SetPaletteOverrides(struct SceneHudState *, u32, u32, u32, u32);
+void MapScreen_InitAreaView(struct SceneHudState *p)
 {
-    s16 *index;
-    u8 *obj;
-    PauseMenu_CloseTextWindows(s);
+    PauseMenu_CloseTextWindows(p);
     MessageWindow_Clear();
     ScrollingDialogue_ClearScript();
     ScrollingDialogue_HideImmediately();
     MessageWindow_SetBounds(0, 0x12, 0x1E, 2);
-    *(u32 *)(s + 0x48F8) = gUnk_08611BA8[*(index = (s16 *)(gGameState + 0x5AC))];
-    *(u32 *)(s + 0x48FC) = gUnk_08611BC0[*index];
-    *(u32 *)(s + 0x4900) = gUnk_08611BD8[*index];
-    PauseMenu_HideAllSprites(s);
-    obj = s + 0x1420;
-    *(u32 *)(obj + 8) &= ~1;
-    Anim_LoadKeyframe(obj, s + 0x64, 0x51, 0);
-    PauseMenu_SetPromptIconPositions(s, 0, 0x18);
-    PauseMenu_SetPairedIcons(s, 1, -1);
-    Hud_SetupBackgroundLayer(s, *(u32 *)(s + 0x18), 0, 5, *(u32 *)(s + 0x30));
-    MapMenu_InitializeDisplay(s);
-    MenuDisplay_SetPaletteOverrides(s, 0, 0, 0, 0);
+    p->navigationPages = (void *)gUnk_08611BA8[(s16)gGameState->savedX];
+    *(u32 *)p->unknown48FC = gUnk_08611BC0[(s16)gGameState->savedX];
+    p->mapMarkers = (void *)gUnk_08611BD8[(s16)gGameState->savedX];
+    PauseMenu_HideAllSprites(p);
+    AnimSprite_Show(&p->categoryWidgets[0]);
+    Anim_LoadKeyframe(&p->categoryWidgets[0], p->widgetResource, 0x51, 0);
+    PauseMenu_SetPromptIconPositions(p, 0, 0x18);
+    PauseMenu_SetPairedIcons(p, 1, -1);
+    Hud_SetupBackgroundLayer(p, p->panelResource, 0, 5, *(u32 *)p->unknown30);
+    MapMenu_InitializeDisplay(p);
+    MenuDisplay_SetPaletteOverrides(p, 0, 0, 0, 0);
 }

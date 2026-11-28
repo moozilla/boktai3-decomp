@@ -1012,3 +1012,4 @@ src/ui/pause/menu/pause_menu_actions.c	PauseMenu_ClearEquippedItemState	minor	na
 src/ui/pause/menu/pause_menu_actions.c	SceneHud_CanApplySelectedAction	minor	minor	6	goto success shares the true return between cases
 src/ui/pause/map/GameState_GetWorldMapFlag.c	GameState_GetWorldMapFlag	minor	natural	1	
 src/ui/pause/map/GameState_SetWorldMapFlagFromScript.c	GameState_SetWorldMapFlagFromScript	minor	natural	2	
+src/ui/pause/map/MapScreen_InitAreaView.c	MapScreen_InitAreaView	contrived	minor	3	unnamed map and background fields keep a cast
