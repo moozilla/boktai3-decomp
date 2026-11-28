@@ -875,6 +875,19 @@ exports.fight = function* (opts = {}) {
     const pr = progress.get(target.addr) || { hp: target.health, since: steps };
     if (target.health < pr.hp) { pr.hp = target.health; pr.since = steps; }
     progress.set(target.addr, pr);
+    // A boss whose intro has not played takes no damage (3095's armor wakes
+    // when the player comes close: dialogue 1925). The preview keeps its
+    // distance, so after 30 steps without damage walk up to it, at most 3 times.
+    if (target.boss && steps - pr.since >= 30 && (pr.approaches || 0) < 3 && distance(target) > 160 &&
+        steps - (pr.approachedAt ?? -99) >= 30) {
+      pr.approaches = (pr.approaches || 0) + 1;
+      pr.approachedAt = steps;
+      const r = yield* exports.navigate([target.x, target.z], { frames: 180, noPush: true, noBreak: true,
+        stopIf: () => exports.message().open || scriptControlsPlayer() || distance(target) < 160 });
+      if (opts.trace) opts.trace({ approach: target.boss, reached: r.reached, distance: Math.round(distance(target)) });
+      steps++;
+      continue;
+    }
     if (target.boss === 'Armor' && pr.tranceAttempt !== interruptions && steps - pr.since >= 8 && exports.darkTranceReady()) {
       pr.tranceAttempt = interruptions;
       const changed = yield* exports.enterDarkTrance();
