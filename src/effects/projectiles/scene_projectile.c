@@ -6,15 +6,12 @@
 
 u32 SceneProjectile_ConsumeHitEvent(void)
 {
-    struct SceneProjectilePool *g = gSceneProjectilePool;
-    u32 r;
-    if (g->hitEvent == 0)
-        r = 0;
-    else {
-        g->hitEvent = 0;
-        r = 1;
+    struct SceneProjectilePool *pool = gSceneProjectilePool;
+    if (pool->hitEvent != 0) {
+        pool->hitEvent = 0;
+        return 1;
     }
-    return r;
+    return 0;
 }
 
 void SceneProjectile_UpdateSpriteRotation(struct SceneProjectile *projectile)
