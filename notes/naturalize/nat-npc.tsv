@@ -878,3 +878,4 @@ src/ui/pause/presentation.c	Presentation_ApplyGraphicData	natural	natural	0
 src/ui/pause/presentation.c	TextLabel_DisplaySuffix	natural	natural	0	
 src/ui/pause/presentation.c	TextLabel_FormatSuffix	natural	natural	0	
 src/ui/pause/display/Hud_InitInventoryMenu.c	Hud_InitInventoryMenu	contrived	natural	2	
+src/ui/pause/display/Hud_UpdateInventoryDiscardAnimation.c	Hud_UpdateInventoryDiscardAnimation	contrived	natural	2	
