@@ -80,16 +80,15 @@ void PaletteEffect_UpdateSharedOverride(void *task)
         (target & 1) ? (struct ProjectedDisplayEntry *)(target & ~1) : NULL;
     if (anim) {
         if (AnimationPalette(anim)->paletteIndex != 0x192) {
+            struct DisplayAnimationResource *resource;
+            u8 *colors;
+
             effect->savedPaletteIndex = AnimationPalette(anim)->paletteIndex;
-            {
-                struct DisplayAnimationResource *resource = AnimationPalette(anim);
-                effect->savedPalette = resource->paletteData;
-                resource->paletteIndex = 0x192;
-            }
-            {
-                u8 *tiles = gPaletteBankData + 0x3240;
-                AnimationPalette(anim)->paletteData = tiles;
-            }
+            resource = AnimationPalette(anim);
+            effect->savedPalette = resource->paletteData;
+            resource->paletteIndex = 0x192;
+            colors = gPaletteBankData + 0x3240;
+            AnimationPalette(anim)->paletteData = colors;
         }
     } else if (sprite) {
         if (sprite->paletteIndex != 0x192) {
