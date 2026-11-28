@@ -887,8 +887,8 @@ s32 PileDriver_DestroyLifecycle(struct PileDriver *parent)
         Sprite_Remove(&parent->auxiliary);
         Bg_SetPriority(1, 1);
     }
-    PileDriver_DestroyParticles((void *)parent);
-    PileDriver_UnregisterReceiver((void *)parent);
+    PileDriver_DestroyParticles(parent);
+    PileDriver_UnregisterReceiver(parent);
     gPileDriver = 0;
     return 0;
 }
