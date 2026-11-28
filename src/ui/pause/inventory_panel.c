@@ -341,26 +341,12 @@ void InventoryPanel_StartCallbackBurst(struct InventoryPanel *panel, s32 index, 
 
 void PlayerPanel_RemoveEffects(struct InventoryPanel *panel)
 {
-    s32 group = 0;
-    u32 offset = 0;
-    s32 i;
-    do {
-        struct InventoryPanelCallback *particle =
-            (struct InventoryPanelCallback *)((u8 *)panel + (offset + 0x4458));
-        for (i = 7; i >= 0; i--) {
-            Effect_Remove(&particle->sprite);
-            particle++;
-        }
-        offset += sizeof(struct InventoryPanelCallbackGroup);
-        (*(&group))++;
-    } while (group < 2);
-    {
-        struct SpriteDrawable *effect = panel->numberDigits;
-        for (group = 3; group >= 0; group--) {
-            Effect_Remove(effect);
-            effect++;
-        }
-    }
+    s32 i, j;
+    for (i = 0; i < 2; i++)
+        for (j = 0; j < 8; j++)
+            Effect_Remove(&panel->groups[i].entries[j].sprite);
+    for (i = 0; i < 4; i++)
+        Effect_Remove(&panel->numberDigits[i]);
 }
 
 /* Tentative inventory display family, inferred from slot and item consumers. */

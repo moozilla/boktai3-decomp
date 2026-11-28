@@ -742,3 +742,4 @@ src/ui/pause/inventory_panel.c	InventoryPanel_ShowStatusIcons	fudged	partial	35	
 src/ui/pause/inventory_panel.c	MenuParticle_UpdateMotion	natural	natural	0	
 src/ui/pause/inventory_panel.c	InventoryPanel_UpdateCallbackGroups	fudged	natural	2	
 src/ui/pause/inventory_panel.c	InventoryPanel_StartCallbackBurst	fudged	natural	3	
+src/ui/pause/inventory_panel.c	PlayerPanel_RemoveEffects	fudged	natural	2	
