@@ -709,3 +709,4 @@ src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_InitializeWidget
 src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_PositionWidgets	natural	natural	0	
 src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_HideDisplayObjects	natural	natural	0	
 src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_RemoveWidgets	contrived	natural	1	
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_HandleInput	minor	natural	2	

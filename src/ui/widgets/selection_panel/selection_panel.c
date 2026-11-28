@@ -221,7 +221,6 @@ void SelectionPanel_RemoveWidgets(struct SelectionPanel *panel)
 
 void SelectionPanel_HandleInput(struct SelectionPanel *panel)
 {
-    u16 *keys;
     s32 changed = 0;
     if (panel->maximumPage != 0) {
         if (gPadState[1] & 0x220) {
@@ -249,46 +248,43 @@ void SelectionPanel_HandleInput(struct SelectionPanel *panel)
             RecordPanel_RefreshEntryLabels(panel);
         }
     }
-    {
-        if (gPadState[1] & 0x40) {
+    if (gPadState[1] & 0x40) {
+        panel->column--;
+        if (panel->column < 0)
+            panel->column = panel->maximumColumn;
+        changed = 1;
+    } else if (gPadState[1] & 0x80) {
+        panel->column++;
+        if (panel->column > panel->maximumColumn)
+            panel->column = 0;
+        changed = 1;
+    }
+    if (gPadState[0] & 0x40) {
+        if (panel->heldKeys & 0x80)
+            panel->repeat = 0;
+        else
+            panel->repeat++;
+        panel->heldKeys = 0x40;
+    } else if (gPadState[0] & 0x80) {
+        if (panel->heldKeys & 0x40)
+            panel->repeat = 0;
+        else
+            panel->repeat++;
+        panel->heldKeys = 0x80;
+    } else {
+        panel->repeat = 0;
+    }
+    if (panel->repeat > 10) {
+        if (gPadState[0] & 0x40) {
             panel->column--;
             if (panel->column < 0)
                 panel->column = panel->maximumColumn;
-            changed = 1;
-        } else if (gPadState[1] & 0x80) {
+        } else if (gPadState[0] & 0x80) {
             panel->column++;
             if (panel->column > panel->maximumColumn)
                 panel->column = 0;
-            changed = 1;
         }
-        keys = gPadState;
-        if (keys[0] & 0x40) {
-            if (panel->heldKeys & 0x80)
-                panel->repeat = 0;
-            else
-                panel->repeat++;
-            panel->heldKeys = 0x40;
-        } else if (keys[0] & 0x80) {
-            if (panel->heldKeys & 0x40)
-                panel->repeat = 0;
-            else
-                panel->repeat++;
-            panel->heldKeys = 0x80;
-        } else {
-            panel->repeat = 0;
-        }
-        if (panel->repeat > 10) {
-            if (keys[0] & 0x40) {
-                panel->column--;
-                if (panel->column < 0)
-                    panel->column = panel->maximumColumn;
-            } else if (keys[0] & 0x80) {
-                panel->column++;
-                if (panel->column > panel->maximumColumn)
-                    panel->column = 0;
-            }
-            changed = 1;
-        }
+        changed = 1;
     }
     if (changed) {
         RecordPanel_DrawTime(panel);
