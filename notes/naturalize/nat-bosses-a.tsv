@@ -318,3 +318,4 @@ src/bosses/hresvelgr/Hresvelgr_OnActionTwentyEight.c	Hresvelgr_OnActionTwentyEig
 src/bosses/hresvelgr/Hresvelgr_UpdateRandomAnimation.c	Hresvelgr_UpdateRandomAnimation	contrived	contrived	40	pointer-to-pointer actor reference and open-coded random read stay: removing either changes allocation
 src/bosses/hresvelgr/Hresvelgr_BeginRestAnimation.c	Hresvelgr_BeginRestAnimation	natural	natural	0	
 src/bosses/hresvelgr/Hresvelgr_UpdateRisingProjectile.c	Hresvelgr_UpdateRisingProjectile	contrived	minor	14	saved actor alias, flags pointer with parked mask, and SetVector/CopyVector inlines stay
+src/bosses/hresvelgr/Hresvelgr_UpdateTimedPose.c	Hresvelgr_UpdateTimedPose	contrived	minor	5	saved actor alias and SetPose inline stay
