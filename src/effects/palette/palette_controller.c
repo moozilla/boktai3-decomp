@@ -200,8 +200,7 @@ void Palette_BlendOverlay(struct PaletteController *p, struct PaletteTransition 
 
 void Palette_BuildOverlayColors(struct PaletteController *p, struct PaletteTransition *t)
 {
-    u16 *r = Palette_GetColorSet(p, 0, 2);
-    Palette_ScaleRange(t->colors, r, 0x32, 0, 0xD0);
+    Palette_ScaleRange(t->colors, Palette_GetColorSet(p, PALETTE_SET_SOURCE, 2), 0x32, 0, 0xD0);
 }
 
 void Palette_AdvanceTransitionBlend(struct PaletteController *p, struct PaletteTransition *t)
