@@ -2364,25 +2364,22 @@ u8 Vorn_UpdateContactResponse(struct ChaseActor *actor)
 {
     struct SceneActorContactTracking *motion;
     u16 zero;
-    u16 *motionFlags;
     void *work;
     void **nodeSlot;
     struct SceneActorContactNode *contact;
     struct SceneActorContactTarget *target;
     u16 cell;
-    u32 active;
     u32 *actionFlags;
     work = actor;
-    if (SceneActorContact_MotionFlags(SceneActorContact_ActorFromWork(&work), 0x10))
+    if (SceneActorContact_MotionFlags(work, 0x10))
         return 0;
     if ((u8)Callback_InvokeActor(actor, actor->base.targetQuery))
         return 1;
     if (!SceneActorContact_TestTrackingOwned((void *)&actor->base.tracking, 1, &motion))
         return 0;
-    motionFlags = SceneActorContact_MotionField(actor);
     {
         u16 flags;
-        SCENE_ACTOR_CONTACT_READ_MOTION_FIELD(flags, motionFlags);
+        SCENE_ACTOR_CONTACT_READ_MOTION_FIELD(flags, SceneActorContact_MotionField(actor));
         zero = flags & 0x100;
     }
     if (zero)
@@ -2413,17 +2410,16 @@ u8 Vorn_UpdateContactResponse(struct ChaseActor *actor)
         SceneActorContact_SetTrackingFlags(motion, 0x10);
         return 0;
     }
-    active = SceneActorContact_ReadActorFlags(actor, 0x80, &actionFlags);
-    if (active)
+    if (SceneActorContact_ReadActorFlags(actor, 0x80, &actionFlags))
         return 0;
     *actionFlags |= 0x80;
-    SceneActorChase_ClearBits(motionFlags, 0x100);
+    SceneActorChase_ClearBits(SceneActorContact_MotionField(actor), 0x100);
     SceneActorReaction_ResetResponseState(&actor->group.saved, gUnk_0824E230, 0x689);
     SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
     SceneActorChase_SetState(actor, 3, 1, 0);
-    SceneActorChase_ClearBits(motionFlags, 0x400);
+    SceneActorChase_ClearBits(SceneActorContact_MotionField(actor), 0x400);
     actor->group.turn.turnsRemaining = -1;
-    SceneActorAnimation_SelectDirectionalEntry(SceneActorContact_ActorFromWork(&work), 0);
+    SceneActorAnimation_SelectDirectionalEntry(work, 0);
     actor->group.common.control.timer = 0xB4;
     SceneActorAttachment_ReplaceResponseSlot(actor, 0, 1, actor->base.category);
     SceneActorChase_SetReactionFlags(actor, 0x100);

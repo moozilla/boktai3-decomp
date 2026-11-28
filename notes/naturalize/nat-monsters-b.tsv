@@ -377,3 +377,4 @@ src/monsters/vorn/vorn_main.c	Vorn_BeginPursuitRoute	TBD	TBD	4	TBD
 src/monsters/vorn/vorn_main.c	SceneActor_TrySoloAction	TBD	TBD	4	TBD
 src/monsters/vorn/vorn_main.c	Vorn_BeginResponsePursuit	TBD	TBD	4	TBD
 src/monsters/vorn/vorn_main.c	SceneActor_DispatchContextAction	TBD	TBD	4	TBD
+src/monsters/vorn/vorn_main.c	Vorn_UpdateContactResponse	TBD	TBD	4	TBD
