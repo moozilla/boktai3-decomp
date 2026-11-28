@@ -620,8 +620,7 @@ void SceneActorControl_CallContextScript(struct RoomActor *actor)
     struct Dog *context;
     {
         u32 mask = 0x80000;
-        u32 *field = &actor->statusFlags;
-        if (*field & mask)
+        if (actor->statusFlags & mask)
             return;
     }
     context = actor->context;
