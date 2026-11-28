@@ -860,3 +860,4 @@ src/ui/pause/status/status_options.c	Presentation_UpdateAllocationSelection	cont
 src/ui/pause/presentation.c	SceneHud_RefreshEquipmentAvailability	contrived	natural	3	
 src/ui/pause/presentation.c	SceneHud_ConfigureEquipmentTransfer	minor	natural	1	
 src/ui/pause/presentation.c	Presentation_InitListValues	contrived	natural	1	
+src/ui/pause/presentation.c	InventoryGrid_LayoutStatMarkers	contrived	minor	5	base+i then constant index keeps the original address order

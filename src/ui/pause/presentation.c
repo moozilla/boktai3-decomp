@@ -451,24 +451,18 @@ void InventoryGrid_LayoutStatMarkers(struct SceneHudState *p)
 {
     s32 i;
     for (i = 0; i < 3; i++) {
-        u32 address = (u32)p + i * sizeof(struct AnimSprite);
-        struct AnimSprite *w = (void *)(address + STAT_MARKER_OFFSET(0));
-        w->flags &= ~1;
+        (p->categoryWidgets + i)[85].flags &= ~1;
         p->categoryWidgets[i + 85].position.x = p->comparisonValues[i] - 100;
         p->categoryWidgets[i + 85].position.y = i * 8;
     }
     for (i = 0; i < 3; i++) {
-        u32 address = (u32)p + i * sizeof(struct AnimSprite);
-        struct AnimSprite *w = (void *)(address + STAT_MARKER_OFFSET(1));
-        w->flags &= ~1;
+        (p->categoryWidgets + i)[88].flags &= ~1;
         p->categoryWidgets[i + 88].position.x =
             p->categoryWidgets[i + 85].position.x + p->comparisonOffsets[i];
         p->categoryWidgets[i + 88].position.y = i * 8;
     }
     for (i = 0; i < 3; i++) {
-        u32 address = (u32)p + i * sizeof(struct AnimSprite);
-        struct AnimSprite *w = (void *)(address + STAT_MARKER_OFFSET(2));
-        w->flags &= ~1;
+        (p->categoryWidgets + i)[91].flags &= ~1;
         p->categoryWidgets[i + 91].position.x =
             p->categoryWidgets[i + 88].position.x + p->comparisonDeltas[i];
         p->categoryWidgets[i + 91].position.y = i * 8;
