@@ -577,3 +577,4 @@ src/bosses/vanargand/ScreenPhase_BeginSelection.c	ScreenPhase_BeginSelection	con
 src/bosses/vanargand/VanargandHead_UpdatePrimaryTransitionWait.c	VanargandHead_UpdatePrimaryTransitionWait	contrived	natural	1	
 src/bosses/vanargand/VanargandHead_UpdateSecondaryTransitionWait.c	VanargandHead_UpdateSecondaryTransitionWait	contrived	natural	1	
 src/bosses/vanargand/VanargandHead_UpdateTransitionDisplay.c	VanargandHead_UpdateTransitionDisplay	contrived	natural	1	head actor viewed as its transition struct by cast
+src/bosses/vanargand/VanargandHead_AdvanceToHorizontalTween.c	VanargandHead_AdvanceToHorizontalTween	contrived	natural	1	head actor viewed as its transition struct by cast
