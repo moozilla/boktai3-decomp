@@ -407,3 +407,4 @@ src/bosses/hresvelgr/Hresvelgr_InitializeMotionCollider.c	Hresvelgr_InitializeMo
 src/bosses/hresvelgr/Hresvelgr_InitializeFallingActor.c	Hresvelgr_InitializeFallingActor	contrived	minor	40	block-local frame value and sprite pointer stay: constant load order before the HImode store
 src/bosses/hresvelgr/Hresvelgr_CreateMovingProjectile.c	Hresvelgr_CreateMovingProjectile	natural	natural	0	
 src/bosses/hresvelgr/HresvelgrMotion_CreateConfigured.c	HresvelgrMotion_CreateConfigured	minor	natural	1	
+src/bosses/hresvelgr/HresvelgrMotion_CreateWithDelta.c	HresvelgrMotion_CreateWithDelta	minor	natural	1	
