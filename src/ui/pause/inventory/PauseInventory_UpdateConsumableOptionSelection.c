@@ -12,10 +12,9 @@ void SceneHud_UpdateActionSwapSelection(void);
 void Sound_PlaySong(u32);
 void PauseInventory_UpdateConsumableOptionSelection(struct SceneHudState *p)
 {
-    u8 *input = p->actionInput;
     u32 keys;
     u32 one;
-    if (SceneInput_NavigateGridKeys(input, 0xF0)) {
+    if (SceneInput_NavigateGridKeys(p->actionInput, 0xF0)) {
         SceneHud_GetActionIconPosition(&p->categoryWidgets[5].position, p->actionCursor);
         PauseInventory_RefreshConsumableDescription(p);
         MenuDisplay_UpdateActionPrompt(p, 3);
@@ -27,7 +26,7 @@ void PauseInventory_UpdateConsumableOptionSelection(struct SceneHudState *p)
         PauseInventory_ReturnToConsumableActions(p);
     } else if ((one = 1, one &= keys)) {
         Sound_PlaySong(0xDD);
-        Hud_SaveGridSelection(input);
+        Hud_SaveGridSelection(p->actionInput);
         p->categoryWidgets[6].flags &= ~1;
         SceneHud_GetActionIconPosition(&p->categoryWidgets[6].position, p->actionSelection);
         Hud_SetInteractionCallback(p, SceneHud_UpdateActionSwapSelection, 1);

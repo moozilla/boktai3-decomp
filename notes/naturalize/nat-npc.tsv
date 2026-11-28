@@ -925,3 +925,4 @@ src/ui/pause/inventory/SceneHud_TickStatTransfer.c	SceneHud_TickStatTransfer	nat
 src/ui/pause/inventory/SceneHud_UpdateActionSwapSelection.c	SceneHud_UpdateActionSwapSelection	contrived	natural	2	
 src/ui/pause/inventory/SceneHud_PrepareActionTransferToSlot.c	SceneHud_PrepareActionTransferToSlot	contrived	natural	2	
 src/ui/pause/inventory/SceneHud_PrepareActionTransfer.c	SceneHud_PrepareActionTransfer	contrived	natural	2	
+src/ui/pause/inventory/PauseInventory_UpdateConsumableOptionSelection.c	PauseInventory_UpdateConsumableOptionSelection	contrived	minor	3	one local: the confirm test masks a register loaded with 1
