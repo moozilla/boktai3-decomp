@@ -667,3 +667,4 @@ src/effects/particles/tether_rings/TetherRing_InitializeFromScript.c	TetherRing_
 src/effects/particles/trap_and_spell_effects/SceneMovingParticle_NoopHook.c	SceneMovingParticle_NoopHook	natural	natural	0	-
 src/effects/particles/trap_and_spell_effects/ScriptedParticle_AllocateSlot.c	ScriptedParticle_AllocateSlot	contrived	natural	4	-
 src/effects/particles/trap_and_spell_effects/ScriptedParticle_ReleaseSlot.c	ScriptedParticle_ReleaseSlot	contrived	natural	4	-
+src/effects/particles/trap_and_spell_effects/ScriptedParticle_UpdatePool.c	ScriptedParticle_UpdatePool	contrived	natural	4	-
