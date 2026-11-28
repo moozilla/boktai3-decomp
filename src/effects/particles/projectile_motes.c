@@ -99,52 +99,45 @@ s32 ProjectileMote_CreateBatch(struct ContactPosition *position, s16 *range, s16
     for (i = 0; i < count; i++) {
         struct NativeParticle *particle = ProjectileMote_AllocateEntry(manager);
         s8 sequence;
-        u32 flag;
         if (!particle)
             return -1;
         sprite = &manager->sprites[particle->control.index];
-        {
-            typeof(particle->position) *destination = &particle->position;
-            *destination = *position;
-            if (spread) {
-                if (spread[0])
-                    particle->position.x +=
-                        Mod(ProjectileMote_NextRandom(&gEffectRandomTableIndex), spread[0] * 2) -
-                        spread[0];
-                if (spread[1])
-                    particle->position.y +=
-                        Mod(ProjectileMote_NextRandom(&gEffectRandomTableIndex), spread[1] * 2) -
-                        spread[1];
-            }
-            if (!range) {
-                particle->velocity.x = 0;
-                particle->velocity.y = 0;
-            } else {
-                struct ContactPosition v;
-                if (range[0] == 0)
-                    v.x = 0;
-                else
-                    v.x = Mod(ProjectileMote_NextRandom(&gEffectRandomTableIndex), range[0]);
-                if (range[1] == 0)
-                    v.y = 0;
-                else
-                    v.y = Mod(ProjectileMote_NextRandom(&gEffectRandomTableIndex), range[1]);
-                particle->velocity = v;
-            }
-            ParticleSprite_Initialize(sprite, manager->graphics, 0);
-            Effect_SetOrigin(sprite, -8, -8);
-            flag = ProjectileMote_IsNight();
-            sequence = 13;
-            if (flag)
-                sequence = 14;
-            Anim_SetSequence(
-                &manager->sequences[particle->control.index], manager->resource, sequence, 0,
-                (u8)(Mod(ProjectileMote_NextRandom(&gEffectRandomTableIndex), 2) | animFlags));
-            sprite->flags |= 0x11 | spriteFlags;
-            sprite->priority = priority;
-            particle->control.state = 1;
-            particle->control.flags = tag;
+        particle->position = *position;
+        if (spread) {
+            if (spread[0])
+                particle->position.x +=
+                    Mod(ProjectileMote_NextRandom(&gEffectRandomTableIndex), spread[0] * 2) -
+                    spread[0];
+            if (spread[1])
+                particle->position.y +=
+                    Mod(ProjectileMote_NextRandom(&gEffectRandomTableIndex), spread[1] * 2) -
+                    spread[1];
         }
+        if (!range) {
+            particle->velocity.x = 0;
+            particle->velocity.y = 0;
+        } else {
+            struct ContactPosition v;
+            if (range[0] == 0)
+                v.x = 0;
+            else
+                v.x = Mod(ProjectileMote_NextRandom(&gEffectRandomTableIndex), range[0]);
+            if (range[1] == 0)
+                v.y = 0;
+            else
+                v.y = Mod(ProjectileMote_NextRandom(&gEffectRandomTableIndex), range[1]);
+            particle->velocity = v;
+        }
+        ParticleSprite_Initialize(sprite, manager->graphics, 0);
+        Effect_SetOrigin(sprite, -8, -8);
+        sequence = ProjectileMote_IsNight() ? 14 : 13;
+        Anim_SetSequence(
+            &manager->sequences[particle->control.index], manager->resource, sequence, 0,
+            (u8)(Mod(ProjectileMote_NextRandom(&gEffectRandomTableIndex), 2) | animFlags));
+        sprite->flags |= 0x11 | spriteFlags;
+        sprite->priority = priority;
+        particle->control.state = 1;
+        particle->control.flags = tag;
     }
 
     return 0;
