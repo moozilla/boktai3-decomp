@@ -739,3 +739,5 @@ src/scene/collision/collision_manager.c	GameState_GetBikeRecoveryCount	contrived
 src/scene/collision/collision_manager.c	GameState_AddPickupRewardCount	contrived	natural	1	
 src/scene/collision/collision_manager.c	GameState_AddBikeRecoveryCount	contrived	natural	1	
 src/scene/collision/collision_manager.c	GameState_ResetActionCounts	natural	natural	0	
+src/scene/collision/collider.c	Collider_Register	minor	minor	0	repeated global manager casts stay
+src/scene/collision/collider.c	Collider_InsertPriorityList	minor	minor	1	repeated global manager casts stay

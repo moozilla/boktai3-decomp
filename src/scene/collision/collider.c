@@ -6,8 +6,6 @@
 #include "engine/video/render.h"
 #include "scene/collision/contact_collider_manager.h"
 
-
-
 void Collider_Register(struct ContactCollider *n)
 {
     struct ContactCollider *p;
@@ -23,19 +21,15 @@ void Collider_Register(struct ContactCollider *n)
     ((struct ContactColliderManager *)gColliderManager)->sourceCount++;
 }
 
-
 void Collider_InsertPriorityList(struct ContactCollider *node)
 {
     struct ContactCollider *entry;
     if (!((struct ContactColliderManager *)gColliderManager))
         return;
-    entry = ((struct ContactColliderManager *)gColliderManager)->pending->next;
-    if (entry) {
-        do {
-            if (entry == node)
-                return;
-            entry = entry->next;
-        } while (entry);
+    for (entry = ((struct ContactColliderManager *)gColliderManager)->pending->next; entry;
+         entry = entry->next) {
+        if (entry == node)
+            return;
     }
     entry = ((struct ContactColliderManager *)gColliderManager)->pending;
     node->next = entry->next;
@@ -47,8 +41,6 @@ struct S {
     u8 a[6];
     u16 h6;
 };
-
-
 
 void Collider_Refresh(struct S *p)
 {
@@ -79,7 +71,6 @@ void Collider_Remove(struct ContactCollider *n)
     }
 }
 
-
 struct Collider {
     u8 pad0[4];
     u16 id;
@@ -103,8 +94,8 @@ struct Collider {
     u32 f4c;
 };
 
-void Collider_Init(struct Collider *c, u16 id, u32 flags, u32 a, u32 b, struct ContactPosition *size,
-                   struct ContactPosition *offset)
+void Collider_Init(struct Collider *c, u16 id, u32 flags, u32 a, u32 b,
+                   struct ContactPosition *size, struct ContactPosition *offset)
 {
     c->f6 = flags;
     c->id = id;
@@ -373,12 +364,12 @@ struct ContactBox {
     u8 dir; // facing angle
 };
 
-
 // Collider contact helper: the push-out offset along the side `a` faces (+x, +z, -x, -z)
 
 // that separates box `a` from box `b`.
 
-void Collider_CalculateFacingSeparation(struct ContactBox *a, struct ContactBox *b, struct ContactPosition *out)
+void Collider_CalculateFacingSeparation(struct ContactBox *a, struct ContactBox *b,
+                                        struct ContactPosition *out)
 {
     s32 side = ((a->dir + 0x20) & 0xFF) >> 6;
 
@@ -556,9 +547,6 @@ u32 Collider_TestSegmentZAxis(s16 *a, s16 *b, s16 *c, s16 *d, s16 *out)
     return 1;
 }
 
-
-
-
 u32 Collider_TestSegmentBounds(const struct ContactPosition *start,
                                const struct ContactPosition *end, struct ContactCollider *collider,
                                void *output)
@@ -591,8 +579,6 @@ struct BoundsCollider {
     u8 pad34[0x54 - 0x34];
 };
 
-
-
 static inline s32 Box_OverlapsAxis(struct BoundsCollider *a, struct BoundsCollider *b, s32 i)
 {
     s32 x = a->ext[i];
@@ -615,7 +601,8 @@ static inline s32 Collider_BoxesOverlap(struct BoundsCollider *a, struct BoundsC
 
 // Replace the segment candidate with its enclosing box for the broad-phase test.
 
-static inline void BuildSegmentBounds(struct BoundsCollider **candidate, struct BoundsCollider *storage)
+static inline void BuildSegmentBounds(struct BoundsCollider **candidate,
+                                      struct BoundsCollider *storage)
 {
     struct BoundsCollider *segment = *candidate;
 
@@ -630,7 +617,8 @@ u32 Collider_TestSegmentCollision(struct BoundsCollider *a, struct BoundsCollide
     struct BoundsCollider *bounds = a;
 
     BuildSegmentBounds(&bounds, &box);
-    if (!Collider_BoxesOverlap(bounds, b) || !Collider_TestSegmentBounds(a->pos, a->offset, b, &hit))
+    if (!Collider_BoxesOverlap(bounds, b) ||
+        !Collider_TestSegmentBounds(a->pos, a->offset, b, &hit))
         return 0;
 
     if (!(b->flags & 2)) {
@@ -682,8 +670,6 @@ void PositionList_UpdateTranslatedCoordinates(struct PositionNode **first,
         }
     }
 }
-
-
 
 s32 Box_Overlaps(struct ContactCollider *, struct ContactCollider *);
 s32 sub_08249240(void *, void *, void *);
@@ -737,8 +723,6 @@ void Collision_ProcessPairs(struct ContactCollider **listA, struct ContactCollid
     }
 }
 
-
-
 s32 PositionQueue_FlushPending(struct ContactColliderManager *q)
 {
     if (q->pendingCount) {
@@ -784,7 +768,6 @@ void Collider_ResetManagerLists(void)
 u8 *Task_Create(u32, u32);
 
 void Task_SetCallbacks(u8 *, void *, void *);
-
 
 void Collider_OnManagerDestroy(void);
 
