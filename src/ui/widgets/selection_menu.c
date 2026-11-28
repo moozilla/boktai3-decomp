@@ -479,7 +479,7 @@ void SelectionMenu_Back(struct SelectionMenu *p)
         Sound_PlaySong(0xde);
         Anim_LoadKeyframe(g, &p->panelResource, 0x4d, 0);
         p->choiceCount--;
-        (&p->icons[16 + p->choiceCount])->flags |= 1;
+        AnimSprite_Hide(&p->icons[16 + p->choiceCount]);
         if (!p->choiceCount)
             g->position.x = 16;
         else

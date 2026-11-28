@@ -658,3 +658,5 @@ src/ui/widgets/selection_menu.c	SelectionMenu_InitIconGrid	minor	minor	3	heading
 src/ui/widgets/selection_menu.c	SelectionMenu_PopulateActors	natural	natural	0	
 src/ui/widgets/selection_menu.c	SelectionMenu_PopulateItems	natural	natural	0	
 src/ui/widgets/selection_menu.c	SelectionMenu_RemoveIconGrid	contrived	natural	1	
+src/ui/widgets/selection_menu.c	SelectionMenu_StartAnimateChoice	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_Back	minor	natural	2	
