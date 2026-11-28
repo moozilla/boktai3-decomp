@@ -1,11 +1,8 @@
-#include "global.h"
-struct O {
-    u8 p[0x20];
-    u32 f4c;
-    u32 f50;
-};
-void EnemyAttackParticle_SetVerticalMotion(struct O *o, u32 a, u32 b)
+#include "effects/particles/enemy_particle.h"
+
+void EnemyAttackParticle_SetVerticalMotion(struct EnemyParticleParams *params, s32 gravity,
+                                           s32 verticalSpeed)
 {
-    o->f4c = a;
-    o->f50 = b;
+    params->gravity = gravity;
+    params->verticalSpeed = verticalSpeed;
 }
