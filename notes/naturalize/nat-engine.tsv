@@ -1073,3 +1073,4 @@ src/effects/scene/collider_effect/SceneColliderEffect_ClearPool.c	SceneColliderE
 src/effects/scene/collider_effect/ActionGroup_RunSelectedCallbacks.c	ActionGroup_RunSelectedCallbacks	contrived	contrived	3	stays: integer-add address form for the entry (every array form swaps the add operands)
 src/effects/scene/repeated_effect/RepeatedEffect_TickLowerState.c	RepeatedEffect_TickLowerState	minor	natural	1	
 src/effects/scene/repeated_effect/RepeatedEffect_TickLowerTransition.c	RepeatedEffect_TickLowerTransition	minor	natural	1	
+src/effects/scene/repeated_effect/RepeatedEffect_TickLowerRecovery.c	RepeatedEffect_TickLowerRecovery	minor	natural	1	
