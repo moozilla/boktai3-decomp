@@ -905,23 +905,23 @@ s32 PileDriver_InitializeLifecycle(struct PileDriver *parent)
         parent->savedPlayer = player;
     }
     parent->savedTether = gTetherActor;
-    PileDriver_InitAnchorPositions((void *)parent);
-    PileDriver_ReadInitialMode((void *)parent);
+    PileDriver_InitAnchorPositions(parent);
+    PileDriver_ReadInitialMode(parent);
     if (Script_SeekToKeyword('n'))
         parent->subjectCount = Script_GetValue();
     else
         parent->subjectCount = 4;
-    PileDriver_CreateSubjects((void *)parent);
-    PileDriver_InitializeInteraction((void *)parent);
-    PileDriver_InitParticles((void *)parent);
-    PileDriver_InitTimePalette((void *)parent);
-    PileDriver_InitScriptProperty((void *)parent);
-    PileDriver_RegisterReceiver((void *)parent);
+    PileDriver_CreateSubjects(parent);
+    PileDriver_InitializeInteraction(parent);
+    PileDriver_InitParticles(parent);
+    PileDriver_InitTimePalette(parent);
+    PileDriver_InitScriptProperty(parent);
+    PileDriver_RegisterReceiver(parent);
     {
         s32 mode = gGameState->unk876;
         parent->paletteMode = mode;
     }
-    gPileDriver = (void *)parent;
+    gPileDriver = parent;
     return 0;
 }
 

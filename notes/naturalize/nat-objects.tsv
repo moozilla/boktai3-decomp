@@ -727,3 +727,4 @@ src/objects/pile_driver/control_and_lifecycle.c	PileDriver_DispatchCommands	cont
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_CountActiveSubjects	contrived	natural	1	
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_TickLifecycle	minor	natural	1	
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_DestroyLifecycle	minor	natural	1	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_InitializeLifecycle	minor	minor	4	player and mode temporaries: store address order
