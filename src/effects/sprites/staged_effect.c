@@ -78,16 +78,13 @@ void StagedEffect_MarkOuterSpritesAlternate(struct StagedEffect *effect)
 s32 StagedEffect_CheckScriptCompletion(struct StagedEffect *effect)
 {
     struct SceneEventReceiver *receiver = &effect->receiver.messages;
-    s32 index = 0;
-    if (index < receiver->count[gSceneEventDispatchState->phase]) {
-        do {
-            struct SceneEventDispatchState *dispatch = gSceneEventDispatchState;
-            struct SceneEventCommand *command = receiver->pending[dispatch->phase][index];
-            SceneMessages_SetPendingTrigger(receiver, command);
-            if (command->kind == 3)
-                return 1;
-            index++;
-        } while (index < receiver->count[gSceneEventDispatchState->phase]);
+    s32 index;
+    for (index = 0; index < receiver->count[gSceneEventDispatchState->phase]; index++) {
+        struct SceneEventDispatchState *dispatch = gSceneEventDispatchState;
+        struct SceneEventCommand *command = receiver->pending[dispatch->phase][index];
+        SceneMessages_SetPendingTrigger(receiver, command);
+        if (command->kind == 3)
+            return 1;
     }
     return 0;
 }
