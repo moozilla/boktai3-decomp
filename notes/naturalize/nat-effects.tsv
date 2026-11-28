@@ -450,3 +450,4 @@ src/effects/palette/palette_controller.c	Palette_Destroy	minor	minor	0	non-void 
 src/effects/palette/palette_controller.c	Palette_ReplaceResource	minor	natural	4	u16 copy of the resource id (truncating cast placement)
 src/effects/palette/palette_controller.c	Palette_GetBrightness	minor	minor	5	result local with both branches: an early return changes the branch layout
 src/effects/palette/palette_controller.c	Palette_InitializeFromScript	contrived	minor	3	blendEnabled u16 accessor: the plain flag test drops the truncation the ROM keeps
+src/effects/palette/palette_controller.c	Palette_GetOrCreate	minor	natural	1	

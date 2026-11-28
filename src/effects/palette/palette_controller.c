@@ -474,18 +474,19 @@ s32 Palette_InitializeFromScript(struct PaletteController *p)
 
 struct PaletteController *Palette_GetOrCreate(void)
 {
-    struct PaletteController *r;
+    struct PaletteController *p;
+
     if (gPaletteController != 0)
         return gPaletteController;
-    r = Task_Create(11, 0xe94);
-    if (r) {
-        Task_SetCallbacks(r, Palette_Update, Palette_Destroy);
-        if (Palette_InitializeFromScript(r) < 0) {
-            Task_Kill(r);
+    p = Task_Create(11, sizeof(*p));
+    if (p) {
+        Task_SetCallbacks(p, Palette_Update, Palette_Destroy);
+        if (Palette_InitializeFromScript(p) < 0) {
+            Task_Kill(p);
             return 0;
         }
     }
-    return r;
+    return p;
 }
 
 void Palette_SetBrightnessMode(u32 v)
