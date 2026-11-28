@@ -894,3 +894,4 @@ src/scene/terrain/path/Terrain_LoadPathsResource.c	Terrain_LoadPathsResource	con
 src/scene/terrain/path/Terrain_SetPaths.c	Terrain_SetPaths	contrived	natural	1	-
 src/scene/terrain/path/Route_AdvancePoint.c	Route_AdvancePoint	contrived	natural	6	-
 src/scene/terrain/path/Trap_UpdateProbeContacts.c	Trap_UpdateProbeContacts	contrived	minor	3	Pressed computes its boolean as (-value 
+src/scene/terrain/path/Trap_Register.c	Trap_Register	natural	natural	1	-

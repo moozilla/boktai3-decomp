@@ -24,8 +24,7 @@ void Trap_Register(struct TerrainTrap *trap, u8 *top)
         gTerrainMap->trapTops[gTerrainMap->trapCount] = top;
     } else {
         for (j = gTerrainMap->trapCount; j > i; j--) {
-            gTerrainMap->traps[j] =
-                gTerrainMap->traps[j - 1];
+            gTerrainMap->traps[j] = gTerrainMap->traps[j - 1];
             gTerrainMap->trapTops[j] = gTerrainMap->trapTops[j - 1];
         }
         gTerrainMap->traps[i] = *trap;
