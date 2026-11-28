@@ -197,11 +197,7 @@ void Skeleton_BeginStationaryPursuit(struct ChaseActor *a)
     group->destination->pad = 1;
     if (!Chase(a, group, 0x200))
         Callback_InvokeActor(a, group->fallback);
-    {
-        u16 *p = &context->timer6D8;
-        u32 value = 360;
-        *p = value;
-    }
+    context->timer6D8 = 360;
 }
 
 /* actor must be nonnull: its control context is loaded before the availability gate. */

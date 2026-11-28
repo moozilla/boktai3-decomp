@@ -862,3 +862,4 @@ src/monsters/skeleton/skeleton_main.c	SceneActorControl_SelectBehaviorByTargetAn
 src/monsters/skeleton/skeleton_main.c	SceneActorReaction_TickForwardBurst	contrived	contrived	531	still present: pointer temporaries, parked constants, bare blocks
 src/monsters/skeleton/skeleton_main.c	SceneActorReaction_TickHiddenResponse	contrived	contrived	756	still present: pointer temporaries, parked constants, bare blocks, struct casts
 src/monsters/skeleton/skeleton_main.c	SceneActorReaction_UpdateGate	contrived	contrived	373	still present: helpers or locals
+src/monsters/skeleton/skeleton_main.c	Skeleton_BeginStationaryPursuit	contrived	contrived	423	still present: pointer temporaries
