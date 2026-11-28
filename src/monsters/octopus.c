@@ -486,10 +486,8 @@ void Octopus_UpdateHold(struct ChaseActor *actor, s32 frame)
     position.y = actor->base.body.position.y + gUnk_086062B0[flip][index].y;
     position.z = actor->base.body.position.z + gUnk_086062B0[flip][index].z;
     if (target->mode == 4) {
-        struct ChaseActor *victim;
         ((struct OctopusDrawable *)actor->base.drawable)->mode = 2;
-        victim = target->owner;
-        SceneActorReaction_ApplyHitResponse(victim, 0, &position, 0, flip, 0);
+        SceneActorReaction_ApplyHitResponse(target->owner, 0, &position, 0, flip, 0);
         goto animate;
     }
     if (target->mode > 3)
@@ -505,14 +503,13 @@ void Octopus_UpdateHold(struct ChaseActor *actor, s32 frame)
             start = context->startTick;
             cur = (*(u8 **)gPlayers)[0x4F4];
             if (cur < start) {
-                s32 wrapped = WrapCounter(start);
-                elapsed = cur - wrapped;
+                elapsed = cur - (WrapCounter(start));
             } else
                 elapsed = cur - start;
             if (elapsed > context->holdTicks) {
             release:
                 FacingAngle(actor, &quadrant);
-                CellCenter((struct SceneVec *)&position, actor->base.terrainCell);
+                CellCenter((void *)&position, actor->base.terrainCell);
                 Player_ApplyPositionRequest(player, (struct SceneVec *)&position, 0x40, quadrant,
                                             0x3C, 0, 0, 0);
                 MonsterInit_SetState(actor, 0, 0, 0);
@@ -657,9 +654,11 @@ void SceneActorReaction_RestoreAlternateAfterDelay(void);
 static inline void Palette(struct ChaseActor *a, u32 bank)
 {
     if (a->base.drawableKind == 0)
-        AnimData_SelectPaletteBank(((struct SceneActorRegistrySequenceDrawable *)a->base.drawable)->animation, bank);
+        AnimData_SelectPaletteBank(
+            ((struct SceneActorRegistrySequenceDrawable *)a->base.drawable)->animation, bank);
     else
-        ((struct SceneActorRegistryTileDrawable *)a->base.drawable)->palette = gPaletteBankData + bank * 32;
+        ((struct SceneActorRegistryTileDrawable *)a->base.drawable)->palette =
+            gPaletteBankData + bank * 32;
 }
 
 void Octopus_ReleaseCapturedTarget(struct ChaseActor *actor, s32 frame)
