@@ -845,3 +845,4 @@ src/objects/ship_wheel.c	SceneMessageSprite_UpdateFalling	contrived	natural	4	po
 src/objects/ship_wheel.c	FallingSceneSprite_ProcessMessages	contrived	minor	3	globals local: removing it reorders address computation
 src/objects/ship_wheel.c	FallingSceneSprite_Initialize	contrived	minor	5	ClearVector zero buffer: CpuFill32 form differs
 src/objects/ship_wheel.c	SceneMessageSprite_Create	minor	natural	1	-
+src/objects/ship_wheel.c	SceneMessageSprite_UpdateVisibilityFlicker	contrived	natural	9	-

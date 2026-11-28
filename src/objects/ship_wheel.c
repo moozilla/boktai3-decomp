@@ -302,27 +302,17 @@ s32 SceneMessageSprite_UpdateVisibilityFlicker(struct ProjectedDisplayEntry *act
                                                s32 intervals)
 {
     s32 interval;
-    u32 flags;
     if (elapsed > ((intervals + 1) * intervals) >> 1)
         return 1;
-    interval = 0;
-    flags = actor->flags;
-    if (interval < intervals) {
-        elapsed -= intervals;
-        if (elapsed > 0) {
-            do {
-                interval++;
-                if (interval >= intervals)
-                    break;
-                elapsed -= intervals - interval;
-            } while (elapsed > 0);
-        }
+    for (interval = 0; interval < intervals; interval++) {
+        elapsed -= intervals - interval;
+        if (elapsed <= 0)
+            break;
     }
     if ((interval & 1) == 0)
-        flags |= 1;
+        actor->flags |= 1;
     else
-        flags &= ~1;
-    actor->flags = flags;
+        actor->flags &= ~1;
     return 0;
 }
 
