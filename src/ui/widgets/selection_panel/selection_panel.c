@@ -97,13 +97,10 @@ void SelectionPanel_InitEntryIds(struct SelectionPanel *panel)
     panel->entryIds[4] = 1;
     panel->entryIds[5] = 0x21;
     panel->entryIds[6] = 0x26;
-    {
-
-        if (SelectionPanel_GetLinkModeFlag())
-            panel->entryIds[1] = 0x20;
-        else
-            panel->entryIds[1] = 0x1f;
-    }
+    if (SelectionPanel_GetLinkModeFlag())
+        panel->entryIds[1] = 0x20;
+    else
+        panel->entryIds[1] = 0x1f;
     panel->entryIds[7] = 0x41;
     panel->entryIds[8] = 0x42;
     panel->entryIds[9] = 0x7f;
