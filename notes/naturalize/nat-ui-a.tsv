@@ -832,3 +832,4 @@ src/ui/pause/menu_sequences/MenuSequence_SlideAnimationLeft.c	MenuSequence_Slide
 src/ui/pause/menu_sequences/MenuSequence_UpdateRampDown64.c	MenuSequence_UpdateRampDown64	natural	natural	0	-
 src/ui/pause/menu_sequences/SelectionMenu_ApplyConfirmedReward.c	SelectionMenu_ApplyConfirmedReward	fudged	minor	1	balance pointer block: direct member += reloads the game state pointer
 src/ui/pause/menu_sequences/MenuSequence_CallCompletionScript.c	MenuSequence_CallCompletionScript	fudged	natural	1	-
+src/ui/pause/menu_sequences/Hud_UpdateSecondPostScriptWait.c	Hud_UpdateSecondPostScriptWait	fudged	natural	2	-
