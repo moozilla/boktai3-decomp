@@ -45,22 +45,18 @@ u32 ImpactFragmentManager_Update(struct FragmentManager *manager)
 
 u32 ImpactFragmentManager_Destroy(struct FragmentManager *manager)
 {
-    s32 i = 0;
-    do {
+    s32 i, j;
+
+    for (i = 0; i < 4; i++) {
         struct FragmentGroup *group = &manager->groups[i];
-        u32 active = group->active;
-        s32 next = i + 1;
-        if (active != 0) {
-            s32 j = 0;
-            u8 *enabled = group->enabled;
-            do {
-                if (enabled[j] != 0)
+
+        if (group->active) {
+            for (j = 0; j < 6; j++) {
+                if (group->enabled[j])
                     Sprite_Remove(&group->sprites[j]);
-                j++;
-            } while (j <= 5);
+            }
         }
-        i = next;
-    } while (i <= 3);
+    }
     gFragmentManager = 0;
     return 0;
 }
