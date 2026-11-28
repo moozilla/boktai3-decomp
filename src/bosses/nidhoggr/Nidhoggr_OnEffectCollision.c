@@ -1,6 +1,6 @@
-#include "global.h"
+#include "bosses/nidhoggr/nidhoggr_effect_pool.h"
 
-void Nidhoggr_OnEffectCollision(u32 a, u32 b, u8 *p)
+void Nidhoggr_OnEffectCollision(u32 first, u32 second, struct NidhoggrOwnedEffect *effect)
 {
-    *(p + 0x180) = 0xff;
+    effect->state = 0xff;
 }

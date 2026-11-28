@@ -67,13 +67,7 @@ void Golem_UpdateDefeat(struct ChaseActor *actor)
             control->timer = 0;
         }
         Sound_PlaySong(0x13E);
-        {
-            u16 *flags = &actor->base.colliderA.flags;
-            u32 value = *flags;
-            u32 m = 4;
-            m |= value;
-            *flags = m;
-        }
+        actor->base.colliderA.flags |= 4;
     }
     SceneActorTerrain_ClearCollisionTimers((void *)actor);
     if (!actor->base.restart)
@@ -491,10 +485,7 @@ void Golem_UpdateScriptedAction(struct ChaseActor *obj)
     if (SceneActorControl_TakeFlag(&obj->base.field2B1)) {
         u16 *h;
         SceneActorChase_SetControl(obj, SceneActorReaction_PlayAnimationBUntilComplete, 10);
-        {
-            u32 byte = obj->base.tracking.heading;
-            obj->base.body.direction = byte;
-        }
+        obj->base.body.direction = obj->base.tracking.heading;
         SceneActorAttachment_ReplaceResponseSlot((u8 *)obj, 0, 0, obj->base.category);
         SceneActorBehavior_CallActionScript((u8 *)obj);
         h = (u16 *)&obj->group.common.gate.flags;
@@ -505,9 +496,8 @@ void Golem_UpdateScriptedAction(struct ChaseActor *obj)
         }
         {
             u32 flag = 0x80;
-            u16 *flags = &obj->base.motionFlags;
-            flag |= *flags;
-            *flags = flag;
+            flag |= obj->base.motionFlags;
+            obj->base.motionFlags = flag;
         }
         obj->group.common.gate.counter = obj->group.common.gate.duration;
     }
@@ -633,28 +623,27 @@ void Golem_ResumeDelayedRoute(struct ChaseActor *actor)
         return;
     if ((u8)SceneActorReaction_BeginContactResponse(actor))
         return;
-    if ((s32)actor->base.counter2AC <= 60)
-        goto waiting;
-    SceneActorAttachment_ReplaceResponseSlot((u8 *)actor, 0, 2, actor->base.category);
-    Golem_SetState(actor, 3, 1, 0);
-    SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
-    if (SceneActorChase_MotionFlags(actor, 0x80)) {
-        SceneActorDelay_Prepare((void *)&group->saved, group->common.gate.control, 12, 30);
-        Golem_Arrive_ResumeDelayedRoute(actor);
+    if ((s32)actor->base.counter2AC > 60) {
+        SceneActorAttachment_ReplaceResponseSlot((u8 *)actor, 0, 2, actor->base.category);
+        Golem_SetState(actor, 3, 1, 0);
+        SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
+        if (SceneActorChase_MotionFlags(actor, 0x80)) {
+            SceneActorDelay_Prepare((void *)&group->saved, group->common.gate.control, 12, 30);
+            Golem_Arrive_ResumeDelayedRoute(actor);
+        } else {
+            SceneActorChase_SetActorFlags(actor, 0x10);
+            SceneActorDelay_Prepare((void *)&group->saved, actor->base.onAlternateEntry, 7, 30);
+            Golem_SnapToRoute_ResumeDelayedRoute(group->destination, &group->homeRoute);
+            if (!SceneActorChase_TryRoute(actor, group->route, &actor->base.body.position,
+                                          group->destination)) {
+                SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0);
+                Golem_SetState(actor, 3, 0, 0);
+            } else
+                group->destination->pad = 1;
+        }
     } else {
-        SceneActorChase_SetActorFlags(actor, 0x10);
-        SceneActorDelay_Prepare((void *)&group->saved, actor->base.onAlternateEntry, 7, 30);
-        Golem_SnapToRoute_ResumeDelayedRoute(group->destination, &group->homeRoute);
-        if (!SceneActorChase_TryRoute(actor, group->route, &actor->base.body.position,
-                                      group->destination)) {
-            SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0);
-            Golem_SetState(actor, 3, 0, 0);
-        } else
-            group->destination->pad = 1;
+        actor->base.counter2AC++;
     }
-    return;
-waiting:
-    actor->base.counter2AC++;
 }
 
 extern const u8 gUnk_08606134[];
@@ -670,7 +659,8 @@ void Golem_UpdateAttackProperties(void *);
 static inline u8 Unavailable(struct Golem *a)
 {
     if (a) {
-        if (SceneActorContact_MotionFlags(&a->chase, 0x40) || SceneActorChase_StatusFlags(&a->chase, 0x20000) || a->chase.base.health <= 0)
+        if (SceneActorContact_MotionFlags(&a->chase, 0x40) ||
+            SceneActorChase_StatusFlags(&a->chase, 0x20000) || a->chase.base.health <= 0)
             return 1;
     }
     return 0;

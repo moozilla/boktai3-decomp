@@ -19,7 +19,7 @@ void Collider_SetAttackProperties(void *, int, int, int, int, int);
 void Collider_SetBodyProperties(void *, int, int, int);
 
 void NidhoggrDuel_OnDamageCollision(struct ContactCollider *, struct ContactCollider *,
-                                       struct GridAttackActor *);
+                                    struct GridAttackActor *);
 
 void NidhoggrDuelMinionPool_SpawnActor(void *, void *, int);
 
@@ -31,8 +31,7 @@ void SparkParticle_Spawn(void *, int, void *, int, int, int, int, int);
 
 void NidhoggrDuelOrb_BeginExpansion(void *);
 
-void NidhoggrDuel_SpawnTargetedProjectile(struct GridAttackActor *, struct ContactPosition *,
-                                             int);
+void NidhoggrDuel_SpawnTargetedProjectile(struct GridAttackActor *, struct ContactPosition *, int);
 
 void NidhoggrDuelMinionPool_BeginAllDeaths(void *);
 
@@ -75,8 +74,8 @@ void NidhoggrDuel_SetAnimation(struct GridAttackActor *p, int sequence, int star
 void Collision_CalculateDamageResponse(void *, void *);
 void PlayerStats_AddContactHundredths(struct ContactCollider *, struct ContactCollider *, s32);
 
-void NidhoggrDuel_OnDamageCollision(struct ContactCollider *source,
-                                       struct ContactCollider *other, struct GridAttackActor *p)
+void NidhoggrDuel_OnDamageCollision(struct ContactCollider *source, struct ContactCollider *other,
+                                    struct GridAttackActor *p)
 {
     struct GridAttackActor *base = p;
     Collision_CalculateDamageResponse(source, other);
@@ -167,22 +166,16 @@ void NidhoggrDuel_SpawnGridPattern(struct GridAttackActor *p)
         NidhoggrDuel_SpawnGridContact(p, 0, 1);
         NidhoggrDuel_SpawnGridContact(p, 1, 1);
         NidhoggrDuel_SpawnGridContact(p, 2, 1);
-        {
-            u16 *table = gRandomTable;
-            NidhoggrDuel_SpawnGridContact(p, NidhoggrDuel_RandomColumn(table), 2);
-            NidhoggrDuel_SpawnGridContact(p, NidhoggrDuel_RandomColumn(table), 3);
-            NidhoggrDuel_SpawnGridContact(p, NidhoggrDuel_RandomColumn(table), 4);
-        }
+        NidhoggrDuel_SpawnGridContact(p, NidhoggrDuel_RandomColumn(gRandomTable), 2);
+        NidhoggrDuel_SpawnGridContact(p, NidhoggrDuel_RandomColumn(gRandomTable), 3);
+        NidhoggrDuel_SpawnGridContact(p, NidhoggrDuel_RandomColumn(gRandomTable), 4);
     } else {
         NidhoggrDuel_SpawnGridContact(p, 0, 1);
         NidhoggrDuel_SpawnGridContact(p, 1, 1);
         NidhoggrDuel_SpawnGridContact(p, 2, 1);
-        {
-            u16 *table = gRandomTable;
-            NidhoggrDuel_SpawnGridContact(p, NidhoggrDuel_RandomColumn(table), 2);
-            NidhoggrDuel_SpawnGridContact(p, NidhoggrDuel_RandomColumn(table), 3);
-            NidhoggrDuel_SpawnGridContact(p, NidhoggrDuel_RandomColumn(table), 4);
-        }
+        NidhoggrDuel_SpawnGridContact(p, NidhoggrDuel_RandomColumn(gRandomTable), 2);
+        NidhoggrDuel_SpawnGridContact(p, NidhoggrDuel_RandomColumn(gRandomTable), 3);
+        NidhoggrDuel_SpawnGridContact(p, NidhoggrDuel_RandomColumn(gRandomTable), 4);
     }
 }
 
@@ -196,7 +189,8 @@ static inline void NidhoggrDuel_SetState(struct GridAttackActor *p, void (*fn)(v
     p->pending = 0;
 }
 
-static inline void NidhoggrDuel_StartActionMode(struct GridAttackActor *p, int mode, int zero, int id)
+static inline void NidhoggrDuel_StartActionMode(struct GridAttackActor *p, int mode, int zero,
+                                                int id)
 {
     p->active = mode;
     p->actionReset = zero;
@@ -221,25 +215,24 @@ static inline void NidhoggrDuel_OffsetCoordinate(volatile s16 *coordinate, u32 r
     *coordinate = (rounded + ((random & 63) + center)) - 32;
 }
 void NidhoggrDuel_SpawnTargetedProjectile(struct GridAttackActor *actor,
-                                             struct ContactPosition *point, int kind)
+                                          struct ContactPosition *point, int kind)
 {
     struct ContactPosition velocity;
     struct SceneVec position;
     struct ContactPosition target;
     struct ContactPosition original;
-    struct ContactPosition *vel = &velocity;
     s16 *pos;
-    ZeroFill8(vel);
+    ZeroFill8(&velocity);
     pos = (s16 *)&position;
     original = *point;
-    *(struct ContactPosition *)&position = original;
+    *(struct ContactPosition *)&position = *point;
     NidhoggrDuel_OffsetCoordinate(&pos[0], NidhoggrDuel_RandomValue());
     pos[1] += 1024;
     NidhoggrDuel_OffsetCoordinate(&pos[2], NidhoggrDuel_RandomValue());
     {
         struct ContactPosition *dest = &target;
         *dest = original;
-        BouncingBomb_Spawn(&position, vel, dest, actor->projectileDamage, 50, kind, 0);
+        BouncingBomb_Spawn(&position, &velocity, dest, actor->projectileDamage, 50, kind, 0);
     }
 }
 
@@ -254,8 +247,8 @@ int NidhoggrDuel_OnDamage(struct GridAttackActor *p, int kind, int damage)
                 size.x = 32;
                 size.y = 0;
                 size.z = 32;
-                DamageNumberDisplay_Show(&p->damageCollider, damage, 0, &position->position,
-                                         &size, 1);
+                DamageNumberDisplay_Show(&p->damageCollider, damage, 0, &position->position, &size,
+                                         1);
             }
             NidhoggrDuel_StartActionMode(p, 1, 0, 0);
             NidhoggrDuel_SetState(p, NidhoggrDuel_UpdateDamageHold, 5);
@@ -263,18 +256,12 @@ int NidhoggrDuel_OnDamage(struct GridAttackActor *p, int kind, int damage)
         case 2:
             NidhoggrDuel_StartActionMode(p, 1, 0, 1);
             NidhoggrDuel_SetState(p, NidhoggrDuel_UpdateDamageRecovery, 6);
-            {
-                int angle = position->direction;
-                p->damageAngle = angle;
-            }
+            p->damageAngle = position->direction;
             break;
         case 1: {
-            int angle = (u8)p->players[0]->unk2D;
-            u8 *dst = &p->damageAngle;
-            int zero = 0;
-            *dst = angle;
+            p->damageAngle = p->players[0]->unk2D;
             NidhoggrDuel_AddFlags(p, 2);
-            NidhoggrDuel_StartActionMode(p, 1, zero, 3);
+            NidhoggrDuel_StartActionMode(p, 1, 0, 3);
             NidhoggrDuel_SetState(p, NidhoggrDuel_UpdateDeathState, 8);
         } break;
     }
@@ -302,15 +289,11 @@ int NidhoggrDuel_SelectAttackAnimation(struct GridAttackActor *p)
         index = i & 3;
         if (!((p->attackAnimationHistory >> index) & 1)) {
             p->attackAnimationHistory |= 1 << index;
-            goto done;
+            return index + 4;
         }
     }
     index = start;
-    {
-        int mask = 1 << index;
-        p->attackAnimationHistory = mask;
-    }
-done:
+    p->attackAnimationHistory = 1 << index;
     return index + 4;
 }
 
@@ -532,8 +515,8 @@ void NidhoggrDuel_UpdateTargetedAttack(struct GridAttackActor *p, int tick)
     if (p->reset(p))
         return;
     if (tick == 8)
-        NidhoggrDuel_SpawnTargetedProjectile(
-            base, (struct ContactPosition *)p->targetPositions[0], base->targetAttackParameter);
+        NidhoggrDuel_SpawnTargetedProjectile(base, (struct ContactPosition *)p->targetPositions[0],
+                                             base->targetAttackParameter);
     if (p->animationEnded)
         p->finished = 1;
 }
@@ -582,7 +565,7 @@ void NidhoggrDuel_UpdateStaggerState(struct GridAttackActor *p)
 }
 
 static inline void NidhoggrDuel_SetDeathEffect(struct GridAttackActor *p, int mode, int id,
-                                             int duration)
+                                               int duration)
 {
     p->effectId = id;
     p->effectMode = mode;
@@ -632,8 +615,7 @@ void NidhoggrDuel_UpdateIdleState(struct GridAttackActor *s)
         NidhoggrDuel_SetAnimation(s, 2, 1, 0);
     }
     {
-        u32 *p = (u32 *)&s->damage;
-        *p = 0;
+        s->damage = 0;
         s->special = 0;
     }
     NidhoggrDuel_AddFlags(s, 12);
@@ -666,8 +648,7 @@ void NidhoggrDuel_UpdateAnimationElevenState(struct GridAttackActor *s)
         NidhoggrDuel_SetAnimation(s, 11, 1, 8);
     }
     {
-        u32 *p = (u32 *)&s->damage;
-        *p = 0;
+        s->damage = 0;
         s->special = 0;
     }
     NidhoggrDuel_AddFlags(s, 12);
@@ -681,8 +662,7 @@ void NidhoggrDuel_UpdateAlternateIdleState(struct GridAttackActor *s)
         NidhoggrDuel_SetAnimation(s, 2, 1, 0);
     }
     {
-        u32 *p = (u32 *)&s->damage;
-        *p = 0;
+        s->damage = 0;
         s->special = 0;
     }
     NidhoggrDuel_AddFlags(s, 12);
@@ -791,14 +771,13 @@ int NidhoggrDuel_ApplyPendingDamage(struct GridAttackActor *p)
     int damage, special;
     struct GridAttackPacked size;
     {
-        int *damagePtr = &p->damage;
-        damage = *damagePtr;
+        damage = p->damage;
         {
             u8 *specialPtr = &p->special;
             int value;
             value = *specialPtr;
             special = value;
-            *damagePtr = 0;
+            p->damage = 0;
             *specialPtr = 0;
         }
     }
@@ -871,14 +850,12 @@ static inline void NidhoggrDuel_SelectAction(struct GridAttackActor *p, int id)
 int NidhoggrDuel_SelectNextAction(struct GridAttackActor *p)
 {
     struct GridAttackActor *base = p;
-    int trigger = p->forceAction;
-    if (trigger) {
+    if (p->forceAction) {
         p->forceAction = 0;
         NidhoggrDuel_SelectAction(p, 2);
         return 1;
     } else {
-        int active = NidhoggrDuelBurst_GetEnabled(p->contactBurst);
-        if (active) {
+        if (NidhoggrDuelBurst_GetEnabled(p->contactBurst)) {
             NidhoggrDuel_SelectAction(p, 3);
         } else if (p->attackCount >= p->attackLimit) {
             if (NidhoggrDuelMinionPool_GetActiveCount(p->contactPool) > 0)
@@ -1008,7 +985,8 @@ void NidhoggrDuel_ProcessMessages(struct GridAttackActor *p)
                     NidhoggrDuel_SetMessageY(p, ((u16 *)command)[5]);
                     NidhoggrDuel_SetMessageZ(p, ((u16 *)command)[6]);
                     NidhoggrDuel_SetDrawableX(base, NidhoggrDuel_GetMessageX(p));
-                    NidhoggrDuel_SetDrawableY(base, (u16)base->height + NidhoggrDuel_GetMessageY(p));
+                    NidhoggrDuel_SetDrawableY(base,
+                                              (u16)base->height + NidhoggrDuel_GetMessageY(p));
                     NidhoggrDuel_SetDrawableZ(base, NidhoggrDuel_GetMessageZ(p));
                     Trigger_ConsumePending(&p->receiver, 1);
                     break;
@@ -1263,11 +1241,9 @@ void NidhoggrDuel_UpdateDamageAction(struct GridAttackActor *p)
 
 void NidhoggrDuel_UpdatePassiveAction(struct GridAttackActor *p)
 {
-    u8 *q = &p->entered;
-    if (*q) {
-        *q = 0;
-        q--;
-        *q = 0;
+    if (p->entered) {
+        p->entered = 0;
+        p->finished = 0;
     }
     p->actionTimer++;
 }
@@ -1354,25 +1330,21 @@ void NidhoggrDuel_UpdateAnimationAndTargets(struct GridAttackActor *p)
         gRandomIndex = (gRandomIndex + 1) & 1023;
         angle = *(u16 *)((gRandomIndex << 1) + (u32)gRandomTable);
         actor->drawable.position.x += NidhoggrDuel_Truncate12(gUnk_086149C4[(angle + 64) & 255] *
-                                                            (actor->reactionCooldown << 2));
+                                                              (actor->reactionCooldown << 2));
         actor->drawable.position.z +=
             NidhoggrDuel_Truncate12(gUnk_086149C4[angle & 255] * (actor->reactionCooldown << 2));
         actor->reactionCooldown--;
     }
     SceneActors_UpdateTargetMetrics(owner);
-    i = 0;
-    if (i < actor->targetCount) {
+    for (i = 0; i < actor->targetCount; i++) {
         struct SceneActorBody *base = &owner->transform;
-        do {
-            struct SceneVec *target = owner->targetPositions[i];
-            if (target) {
-                s32 x = target->x - base->position.x;
-                s32 z = target->z - base->position.z;
-                owner->requestedAngles[i] = Math_Atan2(x, z);
-                owner->targetDistances[i] = x * x + z * z;
-            }
-            i++;
-        } while (i < actor->targetCount);
+        struct SceneVec *target = owner->targetPositions[i];
+        if (target) {
+            s32 x = target->x - base->position.x;
+            s32 z = target->z - base->position.z;
+            owner->requestedAngles[i] = Math_Atan2(x, z);
+            owner->targetDistances[i] = x * x + z * z;
+        }
     }
 }
 
@@ -1525,7 +1497,6 @@ void NidhoggrDuel_UpdateCollidersAndPalette(struct GridAttackActor *p)
 
 int NidhoggrDuel_Update(struct GridAttackActor *p)
 {
-    u16 *t;
     NidhoggrDuel_UpdateAnimationAndTargets(p);
     NidhoggrDuel_UpdateActionController(p);
     NidhoggrDuel_RunStateIfUnpaused((u32)p);
@@ -1534,10 +1505,9 @@ int NidhoggrDuel_Update(struct GridAttackActor *p)
         NidhoggrDuel_RequestLinkedActorState(p);
     else
         NidhoggrDuel_NotifyLinkedActorLatePhase(p);
-    t = (u16 *)&p->phaseTimer;
-    (*t)++;
-    if (*t > 0x12b)
-        *t = 0;
+    p->phaseTimer++;
+    if (p->phaseTimer > 0x12b)
+        p->phaseTimer = 0;
     return 0;
 }
 
@@ -1723,13 +1693,12 @@ s32 NidhoggrDuel_Initialize(struct GridAttackActor *p, u32 ctx)
         u32 off;
         dst = (u32 *)p->palette;
         off = 0x2BA0;
-        i = 15;
-        do {
+        for (i = 0; i < 16; i++) {
             palette = *bank + off;
             CpuSet(palette, dst, 0x04000008);
             dst += 8;
             off += 0x20;
-        } while (--i >= 0);
+        }
     }
     {
         palette = gPaletteBankData + 0x3240;
@@ -1743,11 +1712,10 @@ s32 NidhoggrDuel_Initialize(struct GridAttackActor *p, u32 ctx)
     {
         palette = gPaletteBankData + 0x3240;
         dst = (u32 *)p->specialDamageGraphics;
-        i = 15;
-        do {
+        for (i = 0; i < 16; i++) {
             CpuSet(palette, dst, 0x04000008);
             dst += 8;
-        } while (--i >= 0);
+        }
     }
 
     p->animData.palette = p->palette;
@@ -1766,8 +1734,8 @@ s32 NidhoggrDuel_Initialize(struct GridAttackActor *p, u32 ctx)
     else
         p->projectedDisplay = 0;
 
-    p->contactPool =
-        NidhoggrDuelMinionPool_Create(poolHealth, poolValue, poolResource, ctx, (s16)p->contactReward);
+    p->contactPool = NidhoggrDuelMinionPool_Create(poolHealth, poolValue, poolResource, ctx,
+                                                   (s16)p->contactReward);
     p->orbitContact = NidhoggrDuelOrb_Create(position, orbitValue);
     p->contactBurst = NidhoggrDuelBurst_Create(&p->drawable.position);
     p->linkedActorId = Script_GetKeywordValue(0x54, 0);
