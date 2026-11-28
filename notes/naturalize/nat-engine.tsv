@@ -819,3 +819,4 @@ src/effects/projectiles/projectile/ProjectileTask_SelectTerrainTurn.c	Projectile
 src/effects/projectiles/projectile/ProjectileTask_OnType7DirectionalAnimation.c	ProjectileTask_OnType7DirectionalAnimation	contrived	minor	1	parked facing mask: the sprite address is formed between the mask load and the and
 src/effects/projectiles/projectile/ProjectileTask_OnType8DirectionalAnimation.c	ProjectileTask_OnType8DirectionalAnimation	contrived	minor	1	parked facing mask: the sprite address is formed between the mask load and the and
 src/effects/projectiles/projectile/ProjectileTask_StartDirectionalAnimation.c	ProjectileTask_StartDirectionalAnimation	contrived	natural	1	
+src/effects/projectiles/projectile/ProjectileTask_StartType4TimedAnimation.c	ProjectileTask_StartType4TimedAnimation	minor	minor	1	sprite pointer local: the frame store goes through the sprite address
