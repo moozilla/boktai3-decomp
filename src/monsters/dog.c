@@ -2124,9 +2124,8 @@ void Dog_UpdateScriptedAction(struct ChaseActor *actor)
         SceneActorChase_GroupSetFlags(&actor->group, 4);
         {
             u32 flag = 0x80;
-            u16 *flags = &actor->base.motionFlags;
-            flag |= *flags;
-            *flags = flag;
+            flag |= actor->base.motionFlags;
+            actor->base.motionFlags = flag;
         }
         actor->group.common.gate.counter = actor->group.common.gate.duration;
     }
