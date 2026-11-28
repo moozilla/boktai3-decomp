@@ -183,21 +183,18 @@ void ActorBehavior_TickParticipantProgress(struct ChaseActor *a)
     }
     SceneActorAnimation_SelectProfileEntry(&a->base, 14);
     if (Mod(a->base.frameCounter, s->parameter3D8) == 0) {
-        u16 *mode = &a->base.paletteOffset;
-        u32 value = *mode;
+        u32 value = a->base.paletteOffset;
         if (!value) {
             u32 first = a->base.attacks.first[0];
             u32 second = a->base.attacks.second[0];
             u32 last = a->base.attacks.flags[0];
             PlayerContact_ApplySyntheticContact((*(u8 **)gPlayers), first, second, 0, value, last);
         } else {
-            {
-                u32 increment = a->base.attacks.first[0];
-                u16 *counter = &s->participantProgress;
-                *counter = *counter + increment;
-            }
+            u32 increment = a->base.attacks.first[0];
+            u16 *counter = &s->participantProgress;
+            *counter = *counter + increment;
             if (s->participantProgress > 100) {
-                if (*mode == 1)
+                if (a->base.paletteOffset == 1)
                     Player_QueueStatusEffect((*(u8 **)gPlayers), 1);
                 else
                     Player_QueueStatusEffect((*(u8 **)gPlayers), 2);
@@ -207,12 +204,10 @@ void ActorBehavior_TickParticipantProgress(struct ChaseActor *a)
     }
     {
         s32 start = s->participantStart;
-        s32 now = gPlayers[0]->facingChangeEffects;
-        if (now < start) {
-            s32 wrapped = WrapCounter(start);
-            delta = now - wrapped;
+        if (gPlayers[0]->facingChangeEffects < start) {
+            delta = gPlayers[0]->facingChangeEffects - (WrapCounter(start));
         } else
-            delta = now - start;
+            delta = gPlayers[0]->facingChangeEffects - start;
     }
     elapsed = &s->participantElapsed;
     if (*elapsed != delta) {
