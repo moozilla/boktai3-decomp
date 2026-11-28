@@ -823,3 +823,4 @@ src/scene/terrain/terrain_overlay.c	CentipedeOverlay_Create	natural	natural	0	-
 src/scene/terrain/SceneObjects_ClearManager.c	SceneObjects_ClearManager	natural	natural	0	-
 src/scene/terrain/terrain_modifier.c	TerrainModifiers_AddToList	minor	natural	1	-
 src/scene/terrain/terrain_modifier.c	TerrainModifiers_Activate	contrived	natural	2	-
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_ChangeFromScript	minor	natural	1	-

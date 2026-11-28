@@ -236,8 +236,8 @@ s32 TerrainModifiers_ChangeFromScript(void)
         cell = cellIndex(&position);
         height = heightLevel(position.y);
     } else {
+        cell = -1;
         height = -1;
-        cell = height;
     }
     return TerrainModifiers_Change(id, shape, kind, flags, cell, height);
 }
