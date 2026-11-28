@@ -1,4 +1,5 @@
 #include "global.h"
+#include "gba/io_reg.h"
 #include "engine/ram.h"
 #include "link/serial/serial.h"
 
@@ -6,12 +7,12 @@
    queues received data, sends the next queued byte and latches the role. */
 void sub_082227D8(void)
 {
-    u16 a = *(vu16 *)0x04000120;
-    u32 b = *(vu16 *)0x04000124;
-    u32 c = *(vu16 *)0x04000126;
+    u16 a = REG_SIOMULTI0;
+    u32 b = REG_SIOMULTI2;
+    u32 c = REG_SIOMULTI3;
     u32 send = 0;
     gSerialMultiplayer0Word = a;
-    if ((*(vu16 *)0x04000128 & 0x40) || b != 0xFFFF || c != b) {
+    if ((REG_SIOCNT & 0x40) || b != 0xFFFF || c != b) {
         if (b != 0xFFFF || c != b)
             gSerialTransferStatus = -7;
         else
@@ -32,9 +33,9 @@ void sub_082227D8(void)
         }
         if (send == 0xFFFF)
             send = 0x8000;
-        *(vu16 *)0x0400012A = send;
+        REG_SIOMLT_SEND = send;
         if (gSerialConnectionRole == -1) {
-            gSerialConnectionRole = (*(vu16 *)0x04000128 >> 4) & 3;
+            gSerialConnectionRole = (REG_SIOCNT >> 4) & 3;
             if (gSerialConnectionRole != 1)
                 gSerialTransferStatus = -5;
         }
