@@ -866,12 +866,8 @@ u32 Bee_OnDetectionCheck(struct ChaseActor *actor)
         distance = -distance;
     if (distance > 0x200)
         goto zero;
-    {
-        u32 *a = &actor->base.tracking.distance;
-        u32 *b = &actor->base.tracking.limit;
-        if (*a >= *b)
-            goto zero;
-    }
+    if (actor->base.tracking.distance >= actor->base.tracking.limit)
+        goto zero;
     goto one;
 zero:
     return 0;
