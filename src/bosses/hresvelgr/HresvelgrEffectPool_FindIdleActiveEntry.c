@@ -17,19 +17,11 @@ struct EffectPoolEntry *HresvelgrEffectPool_FindIdleActiveEntry(void)
 {
     struct EffectPoolEntry *entry = ((struct EffectPool *)gEffectPoolManager)->entries;
     s32 i;
-    if (((struct EffectPool *)gEffectPoolManager)->count <= 2)
-        goto scan;
-    goto fail;
-found:
-    return entry;
-scan:
-    i = 0;
-    do {
+    if (((struct EffectPool *)gEffectPoolManager)->count > 2)
+        return NULL;
+    for (i = 0; i < 3; entry++, i++) {
         if ((entry->flags & 1) && entry->state == 0)
-            goto found;
-        entry++;
-        i++;
-    } while (i <= 2);
-fail:
+            return entry;
+    }
     return NULL;
 }

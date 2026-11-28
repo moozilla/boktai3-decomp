@@ -345,3 +345,4 @@ src/bosses/hresvelgr/Hresvelgr_InitializeShots.c	Hresvelgr_InitializeShots	contr
 src/bosses/hresvelgr/DirectionBurst_EmitConfigured.c	DirectionBurst_EmitConfigured	contrived	natural	10	
 src/bosses/hresvelgr/DirectionBurst_Emit.c	DirectionBurst_Emit	minor	natural	1	
 src/bosses/hresvelgr/Hresvelgr_OnShotCollision.c	Hresvelgr_OnShotCollision	minor	natural	1	
+src/bosses/hresvelgr/HresvelgrEffectPool_FindIdleActiveEntry.c	HresvelgrEffectPool_FindIdleActiveEntry	contrived	natural	1	
