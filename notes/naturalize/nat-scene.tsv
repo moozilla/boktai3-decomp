@@ -926,3 +926,5 @@ src/scene/terrain/edge_marker/TerrainEdgeMarker_FindTerrainDirection.c	TerrainEd
 src/scene/terrain/edge_marker/TerrainEdgeMarker_AddRegionFromScript.c	TerrainEdgeMarker_AddRegionFromScript	contrived	natural	3	
 src/scene/terrain/edge_marker/TerrainEdgeMarker_UpdateVisibility.c	TerrainEdgeMarker_UpdateVisibility	minor	minor	3	else branch still assigns the zero visible flag: a literal reorders the load
 src/scene/terrain/edge_marker/TerrainEdgeMarker_DestroyManager.c	TerrainEdgeMarker_DestroyManager	contrived	natural	2	
+src/scene/terrain/edge_marker/TerrainEdgeMarker_InitManager.c	TerrainEdgeMarker_InitManager	natural	natural	0	
+src/scene/terrain/edge_marker/TerrainEdgeMarker_CreateManager.c	TerrainEdgeMarker_CreateManager	minor	natural	1	
