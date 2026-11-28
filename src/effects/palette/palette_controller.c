@@ -560,17 +560,19 @@ void Palette_ReplaceResourceFromScript(void)
     }
 }
 
-void Palette_StartSlide(u32 a, u32 b, u32 c)
+void Palette_StartSlide(u32 start, u32 target, u32 duration)
 {
     struct PaletteController *p = gPaletteController;
+
     if (p != 0) {
-        struct PaletteSlide *q = &p->slide;
-        q->start = a;
-        q->target = b;
-        p->slide.value = a;
-        q->time = 0;
-        q->duration = c;
-        p->flags |= 0xc;
+        struct PaletteSlide *slide = &p->slide;
+
+        slide->start = start;
+        slide->target = target;
+        slide->value = start;
+        slide->time = 0;
+        slide->duration = duration;
+        p->flags |= 0xC;
         Palette_SetVariantsFromPalettes(p);
     }
 }
