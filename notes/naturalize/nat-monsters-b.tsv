@@ -396,3 +396,4 @@ src/monsters/bee.c	Bee_TickBehaviorCooldown	TBD	TBD	10	TBD
 src/monsters/bee.c	SceneActorCollision_FireSecondaryAttack	TBD	TBD	10	TBD
 src/monsters/bee.c	Bee_OnDetectionCheck	TBD	TBD	10	TBD
 src/monsters/bee.c	Bee_Init	TBD	TBD	10	TBD
+src/monsters/vorn/Vorn_UpdateDefeat.c	Vorn_UpdateDefeat	contrived	contrived	14	spark table address assembled through a union (as in Bat and Ivy defeat) so agbcc keeps it in a register; idle-control and route-clear local inlines
