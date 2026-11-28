@@ -677,3 +677,6 @@ src/ui/modifier_menu/ModifierMenu_DrawSelectedLabels.c	ModifierMenu_DrawSelected
 src/ui/modifier_menu/ModifierMenu_DrawAvailableLabels.c	ModifierMenu_DrawAvailableLabels	fudged	partial	22	existing row helper keeps its do-while, offset bit local and source pointers (11 loop forms all differ in giv order)
 src/ui/modifier_menu/ModifierMenu_HandleOverviewInput.c	ModifierMenu_HandleOverviewInput	fudged	partial	4	repeat-pair period local and MarkDirty mask helper stay: a literal changes when the constant is loaded
 src/ui/modifier_menu/ModifierMenu_HandleSelectionInput.c	ModifierMenu_HandleSelectionInput	fudged	partial	4	repeat-pair period local and MarkDirty mask helper stay: a literal changes when the constant is loaded
+src/ui/modifier_menu/ModifierMenu_HandleChangedInput.c	ModifierMenu_HandleChangedInput	natural	natural	0	
+src/ui/modifier_menu/ModifierMenu_IgnoreUpdate.c	ModifierMenu_IgnoreUpdate	natural	natural	0	
+src/ui/modifier_menu/ModifierMenu_ClampSourceId.c	ModifierMenu_ClampSourceId	minor	natural	1	
