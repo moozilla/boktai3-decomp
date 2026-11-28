@@ -357,18 +357,19 @@ void CutsceneSparkle_StopEmitting(void)
     }
 }
 
-void *CutsceneSparkle_CreateFromScript(void *a)
+void *CutsceneSparkle_CreateFromScript(void *script)
 {
-    void *p;
+    struct SparkleEmitter *emitter;
+
     if (gSparkleEmitter != 0)
         return gSparkleEmitter;
-    p = gSparkleEmitter = Task_Create(8, 0x780);
-    if (p != 0) {
-        Task_SetCallbacks(p, CutsceneSparkle_OnTaskUpdate, CutsceneSparkle_OnTaskDestroy);
-        if (CutsceneSparkle_Initialize(p, a) < 0) {
-            Task_Kill(p);
+    emitter = gSparkleEmitter = Task_Create(8, sizeof(*emitter));
+    if (emitter != 0) {
+        Task_SetCallbacks(emitter, CutsceneSparkle_OnTaskUpdate, CutsceneSparkle_OnTaskDestroy);
+        if (CutsceneSparkle_Initialize(emitter, script) < 0) {
+            Task_Kill(emitter);
             return 0;
         }
     }
-    return p;
+    return emitter;
 }
