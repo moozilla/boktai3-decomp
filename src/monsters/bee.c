@@ -734,12 +734,10 @@ void Bee_BeginMoveToPosition(struct ChaseActor *actor, struct ContactPosition *t
     struct ContactPosition delta;
     Bee_SetMovementEndpoints(actor, target);
     Bee_AdvanceMovementCurve(actor);
-    {
-        SceneActorTerrain_EnterState(actor, 0, 0, 1);
-        Chase_Delta(&delta, &actor->base.body.position, target);
-        actor->base.nextDirection = Bee_GetBearing(&delta);
-        ZeroFill8(&context->motion);
-    }
+    SceneActorTerrain_EnterState(actor, 0, 0, 1);
+    Chase_Delta(&delta, &actor->base.body.position, target);
+    actor->base.nextDirection = Bee_GetBearing(&delta);
+    ZeroFill8(&context->motion);
 }
 
 void Bee_GetDirectionalFrameAndFlip(u16 a, s32 *b, s32 *c)
