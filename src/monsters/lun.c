@@ -1380,8 +1380,7 @@ void Lun_EnterIdleOrCopyCell(struct ChaseActor *s)
     zero_2 = s->base.motionFlags;
     zero = zero_2 & mask;
     if (zero) {
-        u16 v = g->field442;
-        g->routeDelay = v;
+        g->routeDelay = g->field442;
     } else {
         struct SceneActorChaseTracking *tracking;
         SceneActorChase_SetControl(s, SceneActorControl_OnIdle, 0x10);
