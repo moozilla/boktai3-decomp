@@ -588,3 +588,4 @@ src/scene/actor/steering_actor/SceneSteeringActor_DestroySlot.c	SceneSteeringAct
 src/scene/actor/steering_actor/SceneSteeringActor_BobInPlace.c	SceneSteeringActor_BobInPlace	minor	minor	4	velocity and position pointer block stays: field accesses change registers
 src/scene/actor/steering_actor/SceneSteeringActor_RequestRemovalAll.c	SceneSteeringActor_RequestRemovalAll	contrived	natural	2	-
 src/scene/actor/steering_actor/SceneSteeringActor_UpdatePool.c	SceneSteeringActor_UpdatePool	contrived	natural	2	-
+src/scene/actor/steering_actor/SceneSteeringActor_DestroyPool.c	SceneSteeringActor_DestroyPool	contrived	natural	2	-
