@@ -37,18 +37,13 @@ void Collider_InsertPriorityList(struct ContactCollider *node)
     ((struct ContactColliderManager *)gColliderManager)->pendingCount++;
 }
 
-struct S {
-    u8 a[6];
-    u16 h6;
-};
-
-void Collider_Refresh(struct S *p)
+void Collider_Refresh(struct ContactCollider *collider)
 {
-    if (p->h6 & 0x2000) {
-        if ((p->h6 & 4) == 0)
-            Collider_InsertPriorityList(p);
+    if (collider->flags & 0x2000) {
+        if ((collider->flags & 4) == 0)
+            Collider_InsertPriorityList(collider);
     } else
-        Collider_Register(p);
+        Collider_Register(collider);
 }
 
 void Collider_Remove(struct ContactCollider *n)
