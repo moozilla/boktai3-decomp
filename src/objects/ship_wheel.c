@@ -468,7 +468,7 @@ s32 FallingSceneSprite_Initialize(struct FallingSceneSprite *actor, u32 id)
 
 void *SceneMessageSprite_Create(void *a)
 {
-    void *actor = Task_Create(8, 0xdc);
+    struct FallingSceneSprite *actor = Task_Create(8, sizeof(*actor));
     if (actor != 0) {
         Task_SetCallbacks(actor, SceneMessageSprite_Update, SceneMessageSprite_Destroy);
         if (FallingSceneSprite_Initialize(actor, a) < 0) {
