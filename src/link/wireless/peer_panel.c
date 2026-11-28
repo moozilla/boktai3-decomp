@@ -43,15 +43,10 @@ int WirelessPeerPanel_Init(struct WirelessPeerMenu *owner, struct WirelessPeerPa
 
 void WirelessPeerPanel_Destroy(void *owner, struct WirelessPeerPanel *panel)
 {
-    struct AnimSprite *drawing;
     int i;
     Sprite_Remove(&panel->sprite);
-    drawing = &panel->digits[0];
-    i = 4;
-    do {
-        Anim_Remove(drawing);
-        drawing++;
-    } while (--i >= 0);
+    for (i = 0; i < 5; i++)
+        Anim_Remove(&panel->digits[i]);
 }
 
 u32 WirelessPeerPanel_SetAvailable(void *owner, struct WirelessPeerPanel *panel)
