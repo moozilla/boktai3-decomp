@@ -879,3 +879,4 @@ src/scene/terrain/terrain_modifier.c	TerrainModifiers_ChangeFromScript	minor	nat
 src/scene/terrain/terrain_modifier.c	TerrainModifiers_CreateFromScript	natural	natural	0	
 src/scene/terrain/terrain.c	Terrain_Init	minor	natural	1	
 src/scene/terrain/terrain.c	Terrain_ResetMap	minor	natural	1	
+src/scene/terrain/terrain.c	Terrain_SetNeighborOffsets	minor	natural	1	

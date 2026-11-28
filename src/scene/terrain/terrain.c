@@ -44,12 +44,12 @@ s32 Terrain_ResetMap(void)
 
 void Terrain_SetNeighborOffsets(void)
 {
-    struct EngineMap *a = gTerrainMap;
-    struct TerrainGrid *grid = (struct TerrainGrid *)a->cells;
-    a->neighborOffsets[0] = -(u16)grid->width;
-    a->neighborOffsets[1] = 1;
-    a->neighborOffsets[2] = (u16)grid->width;
-    a->neighborOffsets[3] = 0xFFFF;
+    struct EngineMap *map = gTerrainMap;
+    struct TerrainGrid *grid = (struct TerrainGrid *)map->cells;
+    map->neighborOffsets[0] = -grid->width;
+    map->neighborOffsets[1] = 1;
+    map->neighborOffsets[2] = grid->width;
+    map->neighborOffsets[3] = -1;
 }
 
 void Terrain_BuildRowOffsets(void)
