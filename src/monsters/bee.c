@@ -212,10 +212,7 @@ void Bee_UpdateFacingAnimation(struct RoomActor *actor)
         Bee_GetDirectionalFrameAndFlip(actor->tracking.heading, &variant, &flags);
         Bee_SelectAnimation(actor, entry->value, variant, flags);
         SceneActorAnimation_SelectDirectionalEntry(actor, 1);
-        {
-            u32 direction = actor->tracking.heading;
-            body->savedFacing = direction;
-        }
+        body->savedFacing = actor->tracking.heading;
     } else if (body->savedFacing != actor->tracking.heading) {
         struct SceneActorProfileEntry *entry =
             (void *)SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
@@ -455,7 +452,6 @@ static inline void Bee_AnchorPolarOffset(struct ContactPosition *out, u16 angle,
     out->z = Math_ShiftTowardZero(gUnk_086149C4[angle & 255] * radius, 12);
 }
 
-
 static inline void Bee_ClearAnchorMotion(u32 *zero, void *out)
 {
     *zero = 0;
@@ -594,7 +590,6 @@ static inline u8 Bee_HasRouteFlag(const struct Bee *state, u32 bits)
     return FALSE;
 }
 
-
 void Bee_UpdateFlightHeight(struct ChaseActor *actor)
 {
     s32 delta, absolute;
@@ -651,8 +646,8 @@ void Bee_UpdateFlightHeight(struct ChaseActor *actor)
 void SceneActorCollision_InitBody(u8 *, struct ContactPackedVector *, struct ContactPackedVector *,
                                   void (*)(void), u8 *);
 
-void SceneActorCollision_InitAttack(u8 *, struct ContactPackedVector *, struct ContactPackedVector *,
-                                    void (*)(void), u32, u8 *);
+void SceneActorCollision_InitAttack(u8 *, struct ContactPackedVector *,
+                                    struct ContactPackedVector *, void (*)(void), u32, u8 *);
 
 void Bee_InitColliders(u8 *p)
 {
@@ -1117,7 +1112,6 @@ void Bee_UpdateReactionPhase(struct ChaseActor *actor)
         SceneActorTerrain_EnterState(actor, 0, 2, 3);
     actor->base.counter2AC++;
 }
-
 
 // confidence=low: approaches a saved player position during the recovery animation.
 
