@@ -505,3 +505,4 @@ src/effects/particles/enemy_attacks/SceneOverlayEntry_Init.c	SceneOverlayEntry_I
 src/effects/particles/enemy_attacks/EnemyAttackParticle_UpdateLifetime.c	EnemyAttackParticle_UpdateLifetime	unchanged	unchanged	0	literal local for the flag bit: constant is loaded before the flags word
 src/effects/particles/hit_effects/SceneParticleBurst_AllocateSlot.c	SceneParticleBurst_AllocateSlot	natural	natural	0	u8 predicate helper is how the flag test is written
 src/effects/particles/hit_effects/SceneParticleBurst_UpdateSlot.c	SceneParticleBurst_UpdateSlot	minor	natural	4	-
+src/effects/particles/hit_effects/SceneParticleBurst_ReleaseSlot.c	SceneParticleBurst_ReleaseSlot	contrived	natural	5	index local so it loads before the mask address
