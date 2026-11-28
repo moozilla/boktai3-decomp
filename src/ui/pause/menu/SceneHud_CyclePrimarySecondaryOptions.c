@@ -4,9 +4,6 @@
 #include "system/game_state/game_state.h"
 #include "engine/video/render.h"
 
-// foundry draft (worker best 99.2%); what differs is mostly register allocation and instruction order
-
-#define SceneHud_RefreshPrimaryOptions SelectionPanel_RefreshVisibleEntries
 void SelectionPanel_RefreshVisibleEntries(struct SceneHudState *);
 void SceneHud_RefreshSecondaryOptions(struct SceneHudState *);
 void SceneHud_TickWidgetSlides(struct SceneHudState *);
@@ -24,10 +21,8 @@ void SceneHud_CyclePrimarySecondaryOptions(struct SceneHudState *p)
         Sound_PlaySong(0x10B);
         if (++p->selection >= p->secondaryCount)
             p->selection = 0;
-        {
-            u16 *out = &gGameState->unk50;
-            *out = *(s8 *)((u8 *)p + (p->selection << 3) + 0xDA8);
-        }
+        *(s16 *)&gGameState->unk50 =
+            ((struct SceneHudSecondaryView *)p)->options[p->selection].value;
         p->secondarySlideTimer = 8;
         SceneHud_RefreshSecondaryOptions(p);
     }
