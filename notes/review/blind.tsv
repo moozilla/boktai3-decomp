@@ -8768,6 +8768,100 @@ src/scene/camera/sub_082265D8.c	sub_082265D8	minor	cast-noise	Declares `Camera_S
 src/scene/camera/sub_08226748.c	sub_08226748	natural			53f2bb96a29b	98f22bff27
 src/scene/camera/sub_082267D0.c	sub_082267D0	natural			b94297497a14	98f22bff27
 src/scene/camera/sub_08226CF8.c	sub_08226CF8	contrived	decl-order,control-flow,pointer-temp	Nested bare blocks with `s16 index; if (link && (index = link->localPlayer) >= 0)` and pointer temps `table`, `p = table + index` instead of `gPlayers[index]`.	64717da43e8b	98f22bff27
+src/scene/collision/body/Obj_StepPosition.c	Obj_StepPosition	contrived	cast-noise,decl-order,pointer-temp	`u32 *q = body->sprite; ... q[7] = x; q[8] = y;` with `*(u32 *)&body->position.x` reads uses raw word indexing in bare blocks instead of struct fields.	4ce7679a86be	98f22bff27
+src/scene/collision/body/SceneActorRegistry_ClearObjectContext.c	SceneActorRegistry_ClearObjectContext	natural			dbde7db493be	98f22bff27
+src/scene/collision/body/SceneBody_AppendToRegistry.c	SceneBody_AppendToRegistry	natural			f439b2a3ffda	98f22bff27
+src/scene/collision/body/SceneBody_ClearMovementProbe.c	SceneBody_ClearMovementProbe	natural			bc6aa4a67f94	98f22bff27
+src/scene/collision/body/SceneBody_CreateRegistryTask.c	SceneBody_CreateRegistryTask	natural			e9e3d2bf13d3	98f22bff27
+src/scene/collision/body/SceneBody_DestroyRegistryTask.c	SceneBody_DestroyRegistryTask	natural			5a6a702bc8cc	98f22bff27
+src/scene/collision/body/SceneBody_FindById.c	SceneBody_FindById	natural			4b7ac42e0905	98f22bff27
+src/scene/collision/body/SceneBody_FindByPointer.c	SceneBody_FindByPointer	natural			f18b15546390	98f22bff27
+src/scene/collision/body/SceneBody_GetById.c	SceneBody_GetById	natural			b6695f3c6c77	98f22bff27
+src/scene/collision/body/SceneBody_GetRegistry.c	SceneBody_GetRegistry	minor	control-flow	`if (gSceneBodyRegistry == 0) return 0; return (u32 *)gSceneBodyRegistry;` is a redundant branch plus a cast.	26ea7f25e9b3	98f22bff27
+src/scene/collision/body/SceneBody_Init.c	SceneBody_Init	natural			c6c5c00b1a80	98f22bff27
+src/scene/collision/body/SceneBody_InitRegistry.c	SceneBody_InitRegistry	natural			9907a2852035	98f22bff27
+src/scene/collision/body/SceneBody_ReadPositionFromScript.c	SceneBody_ReadPositionFromScript	natural			e123319b9554	98f22bff27
+src/scene/collision/body/SceneBody_SetKeyframeDisplay.c	SceneBody_SetKeyframeDisplay	natural			eb9abaa31ea5	98f22bff27
+src/scene/collision/body/SceneBody_SetMovementProbe.c	SceneBody_SetMovementProbe	natural			f9564cb8ca3b	98f22bff27
+src/scene/collision/body/SceneBody_SetPositionOffset.c	SceneBody_SetPositionOffset	minor	parked-constant,magic-numbers	`u32 flag = 4; body->flags |= flag;` parks the literal in a local.	ea234075586d	98f22bff27
+src/scene/collision/body/SceneBody_SetPositionTarget.c	SceneBody_SetPositionTarget	natural			72f1380bd354	98f22bff27
+src/scene/collision/body/SceneBody_SetSprite.c	SceneBody_SetSprite	natural			8ed1dbd4a206	98f22bff27
+src/scene/collision/body/SceneBody_StartRoute.c	SceneBody_StartRoute	natural			020b28e852cf	98f22bff27
+src/scene/collision/body/SceneBody_Unregister.c	SceneBody_Unregister	natural			b1acbebb27be	98f22bff27
+src/scene/collision/body/SceneBody_UpdateRegistryTask.c	SceneBody_UpdateRegistryTask	natural			fd90cf1a0ab1	98f22bff27
+src/scene/collision/body/Terrain_LoadFromScript.c	Terrain_LoadFromScript	natural			ecc6f720a650	98f22bff27
+src/scene/collision/body/Terrain_LoadHP.c	Terrain_LoadHP	minor	cast-noise	`h.cells += (u32)src;` converts pointers to u32 for offset arithmetic on a copied header.	9cd1ecfcc4b7	98f22bff27
+src/scene/collision/body/Terrain_SetRenderModeFromScript.c	Terrain_SetRenderModeFromScript	natural			addb98467788	98f22bff27
+src/scene/collision/body/sub_08225994.c	sub_08225994	natural			1eb8e51c3e92	98f22bff27
+src/scene/collision/body/sub_08225C08.c	sub_08225C08	contrived	cast-noise,magic-numbers	`a = ((u8 *)&gHeapHead) + 0x02020400; b = ((u8 *)&gHeapHead); return (u8 *)(a - b + 0x10004);` is address arithmetic that cancels to a constant.	ec746ed49011	98f22bff27
+src/scene/collision/collider.c	Collider_BuildSegmentBounds	natural			04e7c96ef0b8	98f22bff27
+src/scene/collision/collider.c	Collider_CalculateFacingSeparation	minor	value-reuse	`out->y = side; out->z = side;` stores the known-zero `side` instead of 0.	ba5f92c6623e	98f22bff27
+src/scene/collision/collider.c	Collider_EnsureManager	natural			c037dc299b97	98f22bff27
+src/scene/collision/collider.c	Collider_GetManager	minor	cast-noise	`return (struct ContactColliderManager *)gColliderManager;` casts the global to the manager type.	92ce77b763e5	98f22bff27
+src/scene/collision/collider.c	Collider_Init	natural			7c4f6803bef5	98f22bff27
+src/scene/collision/collider.c	Collider_InsertPriorityList	minor	cast-noise	`((struct ContactColliderManager *)gColliderManager)->pending->next` repeats the manager cast instead of a typed local or global.	a48891e68ef7	98f22bff27
+src/scene/collision/collider.c	Collider_OnManagerDestroy	natural			1b806954017c	98f22bff27
+src/scene/collision/collider.c	Collider_Refresh	natural			5ee4460c3b73	98f22bff27
+src/scene/collision/collider.c	Collider_Register	minor	cast-noise	`((struct ContactColliderManager *)gColliderManager)->sourceTail->next = n;` repeats the same cast on every access.	09a820369745	98f22bff27
+src/scene/collision/collider.c	Collider_Remove	minor	cast-noise	`((struct ContactColliderManager *)gColliderManager)->sourceTail = prev;` repeats the cast on each manager access.	1b3fd8f6a72a	98f22bff27
+src/scene/collision/collider.c	Collider_ResetManagerLists	minor	cast-noise	`(struct ContactColliderManager *)gColliderManager` is cast to the manager type before use.	47338c4c0e05	98f22bff27
+src/scene/collision/collider.c	Collider_SetAttackPowerAndForce	natural			a3245601aabf	98f22bff27
+src/scene/collision/collider.c	Collider_SetAttackProperties	natural			5b48276dbf74	98f22bff27
+src/scene/collision/collider.c	Collider_SetBodyProperties	minor	cast-noise	`void *raw` parameter immediately copied into `struct ContactCollider *collider = raw;`.	ec2cfa6443b8	98f22bff27
+src/scene/collision/collider.c	Collider_SetCallback	natural			d4aa7a52e1fc	98f22bff27
+src/scene/collision/collider.c	Collider_SetContactMode	natural			9fb9998c297a	98f22bff27
+src/scene/collision/collider.c	Collider_SetPosition	natural			56b926e0cc9b	98f22bff27
+src/scene/collision/collider.c	Collider_SetSegment	natural			19355128afce	98f22bff27
+src/scene/collision/collider.c	Collider_TestSegmentBounds	natural			329db31cb20e	98f22bff27
+src/scene/collision/collider.c	Collider_TestSegmentCollision	contrived	control-flow,odd-helper,cast-noise	`struct ContactCollider *bounds = a; BuildSegmentBounds(&bounds, &box);` plus `if (!(b->flags & 2)) { b->hitPoint = hit; a->hitPoint = hit; } else { b->hitPoint = hit; }` duplicates the store.	90ca0e457b2a	98f22bff27
+src/scene/collision/collider.c	Collider_TestSegmentXAxis	natural			955fac974ab4	98f22bff27
+src/scene/collision/collider.c	Collider_TestSegmentYAxis	natural			e65a576fdb07	98f22bff27
+src/scene/collision/collider.c	Collider_TestSegmentZAxis	natural			147ee36cf213	98f22bff27
+src/scene/collision/collider.c	Collision_CalculateDamageResponse	contrived	control-flow,flag-accessor	`if (ContactCollider_TestReactionFlags(a, 0x1000)) damage = a->unknown3C; else damage = a->unknown3C;` has identical branches and a flag accessor.	557eea58edb7	98f22bff27
+src/scene/collision/collider.c	Collision_CalculateElementalResponse	contrived	parked-constant,decl-order	`{ u32 m = 0x1000; if (atk->reactionFlags & m) ...}` parks a literal in a bare block (harsher of minor/contrived).	995612315cbf	98f22bff27
+src/scene/collision/collider.c	Collision_ProcessPairs	contrived	parked-constant,pointer-temp	`suppressCallback = 2;` and `priorityMask = 0x200000;` park literals, and `overlaps = Box_Overlaps` holds a function pointer in a local.	588c59d301a7	98f22bff27
+src/scene/collision/collider.c	PositionList_UpdateTranslatedCoordinates	contrived	decl-order	Second loop sits in a bare block that redeclares `node` and `next` shadowing the outer ones, duplicating the update body.	1bd37f88b67f	98f22bff27
+src/scene/collision/collider.c	PositionQueue_FlushPending	contrived	control-flow	`if (gEnginePauseFlags) {...reset...} else {...reset...}` duplicates the same three reset statements in both branches.	0c4528a1f0b9	98f22bff27
+src/scene/collision/collision_manager.c	Bounds_TestOverlap	contrived	control-flow	Three `goto separated;` jumps to a lone `return -1;` instead of a plain early return (harsher of minor/contrived).	bf8036421223	98f22bff27
+src/scene/collision/collision_manager.c	CategoryLists_Destroy	natural			cd2966208226	98f22bff27
+src/scene/collision/collision_manager.c	Collider_CreateManager	natural			d52bf3c58053	98f22bff27
+src/scene/collision/collision_manager.c	Collider_InitManager	natural			2c4b3d2a7929	98f22bff27
+src/scene/collision/collision_manager.c	Collider_InitManagerBuckets	natural			b05a91bc0b9b	98f22bff27
+src/scene/collision/collision_manager.c	Collision_DispatchOverlaps	minor	flag-accessor,value-reuse	`SpatialEntry_TestFlags(other, 3)` is a flag accessor and `other->hit = overlap;` stores the known-1 variable.	1dc7389eb2f8	98f22bff27
+src/scene/collision/collision_manager.c	Collision_ProcessGroups	natural			cf30837bc5ef	98f22bff27
+src/scene/collision/collision_manager.c	GameState_AddBikeRecoveryCount	natural			9642544d181a	98f22bff27
+src/scene/collision/collision_manager.c	GameState_AddPickupRewardCount	natural			a41bbbd0ed1b	98f22bff27
+src/scene/collision/collision_manager.c	GameState_GetBikeRecoveryCount	contrived	cast-noise	A getter that writes the clamped value back with `(*(s16 *)(u32)&gGameState->unk894) = clamped;` and re-reads it through casts.	ec2f93da351a	98f22bff27
+src/scene/collision/collision_manager.c	GameState_GetPickupRewardCount	contrived	cast-noise	A getter that writes the clamped value back with `(*(s16 *)(u32)&gGameState->unk892) = clamped;` and re-reads it through casts.	a183edd5464c	98f22bff27
+src/scene/collision/collision_manager.c	GameState_GetResultIndex	contrived	cast-noise	A getter that writes the clamped value back with `(*(s16 *)(u32)&gGameState->unk890) = clamped;` and re-reads it through casts.	24866107848c	98f22bff27
+src/scene/collision/collision_manager.c	GameState_GetResultTimer	contrived	cast-noise	A getter that writes the clamped value back with `(*(s32 *)(u32)&gGameState->unk88C) = clamped;` and re-reads it through casts.	1dc76747a6fa	98f22bff27
+src/scene/collision/collision_manager.c	GameState_ResetActionCounts	natural			796ed82c81b4	98f22bff27
+src/scene/collision/collision_manager.c	GameState_SetBikeRecoveryCount	contrived	cast-noise,value-reuse	`(*(s16 *)(u32)&gGameState->unk894) = value;` then reads it back through the same cast chain.	f0a206945628	98f22bff27
+src/scene/collision/collision_manager.c	GameState_SetPickupRewardCount	contrived	cast-noise,value-reuse	`(*(s16 *)(u32)&gGameState->unk892) = value;` then reads it back through the same cast chain.	75d36f1f4e85	98f22bff27
+src/scene/collision/collision_manager.c	GameState_SetResultIndex	contrived	cast-noise,value-reuse	`(*(s16 *)(u32)&gGameState->unk890) = value; clamped = (*(s16 *)(u32)&gGameState->unk890);` casts the field to its own width and reads back what it just wrote.	daefef5cd9b5	98f22bff27
+src/scene/collision/collision_manager.c	GameState_SetResultTimer	contrived	cast-noise,value-reuse	`(*(s32 *)(u32)&gGameState->unk88C) = value;` then reads it back through the same cast chain.	334aa040da53	98f22bff27
+src/scene/collision/collision_manager.c	ScriptObjectPool_ClearFlags	minor	flag-accessor,odd-helper	`*flags &= ~bits;` is a helper wrapping one operator on a bare u32 pointer.	407489c6af1d	98f22bff27
+src/scene/collision/collision_manager.c	ScriptObjectPool_CreateFromScript	minor	union-or-alias	`union RegistryE7BCPosition position; ... position.packed.x = ...; &position.coordinates` uses a union to get a second view of one object.	e8baba9c4ee5	98f22bff27
+src/scene/collision/collision_manager.c	ScriptObjectPool_CreateManager	natural			64ae946188eb	98f22bff27
+src/scene/collision/collision_manager.c	ScriptObjectPool_FindFreeObject	natural			9d86b5e4fa7b	98f22bff27
+src/scene/collision/collision_manager.c	ScriptObjectPool_InitManager	natural			a85742881322	98f22bff27
+src/scene/collision/collision_manager.c	ScriptObjectPool_OnManagerDestroy	natural			99d85f58dbea	98f22bff27
+src/scene/collision/collision_manager.c	ScriptObjectPool_OnObjectComplete	natural			e547e7adb67f	98f22bff27
+src/scene/collision/collision_manager.c	ScriptObjectPool_QueueActiveObjects	natural			8407685b8631	98f22bff27
+src/scene/collision/collision_manager.c	ScriptObjectPool_ResetManager	natural			72d78d867f77	98f22bff27
+src/scene/collision/collision_manager.c	ScriptObjectPool_SetFlags	minor	flag-accessor,odd-helper	`*flags |= bits;` is a helper wrapping one operator on a bare u32 pointer.	642dd9abef0d	98f22bff27
+src/scene/collision/spatial_index.c	Collider_OnContactDefault	natural			6f84a7b4a9d9	98f22bff27
+src/scene/collision/spatial_index.c	Collider_ScheduleUpdates	contrived	control-flow	`do { delay = count - 1; } while (0);` is a no-op loop wrapper around one assignment, and `void *unused` is a dead parameter.	bedebea3e92d	98f22bff27
+src/scene/collision/spatial_index.c	Collider_SetCategory	natural			b5f1cc9de057	98f22bff27
+src/scene/collision/spatial_index.c	Collider_SetContactCallback	natural			58cc6702e535	98f22bff27
+src/scene/collision/spatial_index.c	Collider_SetContactParameter	natural			7e9fe7fcd67f	98f22bff27
+src/scene/collision/spatial_index.c	Collider_SetExtents	natural			beae1b0688f9	98f22bff27
+src/scene/collision/spatial_index.c	Collider_SetFixedPositionWithYOffset	minor	cast-noise	`(s16 *)&coordinates` casts a ContactPosition to an s16 pointer for the helper call.	12d70a38c79a	98f22bff27
+src/scene/collision/spatial_index.c	Collider_SetOffset	natural			b785eca3b7f1	98f22bff27
+src/scene/collision/spatial_index.c	SpatialIndex_InitEntry	natural			856ebf9ef8d8	98f22bff27
+src/scene/collision/spatial_index.c	SpatialIndex_InsertEntry	natural			084ef5ad0365	98f22bff27
+src/scene/collision/spatial_index.c	SpatialIndex_RemoveEntry	contrived	control-flow	`goto activeRemoved;`, `goto passiveRemoved;` and `goto freeLink;` jump into the middle of later if-blocks with labels inside them.	fd0804937c07	98f22bff27
+src/scene/collision/spatial_index.c	SpatialIndex_SetPosition	contrived	control-flow,cast-noise	The two branches repeat `entry->position.x = x; ... entry->bucket = bucket;` and `((struct TilemapPanel *)gSceneCamera)->scroll.x` casts the camera.	9b96bab213a9	98f22bff27
 src/scene/range_watch.c	SceneRangeWatch_CheckRange	minor	decl-order	A bare block holds `s32 values[3]; struct ScriptUtilityArguments args;` after a split `inside = 1; if (watch->inside == 1) return;` / else mirror.	c26ca68ed2a7	98f22bff27
 src/scene/range_watch.c	SceneRangeWatch_CreateFromScript	minor	cast-noise	`(void (*)(void *))SceneRangeWatch_Tick` casts both callbacks to a different signature.	4fdae599f760	98f22bff27
 src/scene/range_watch.c	SceneRangeWatch_Destroy	natural			87bd16da2f87	98f22bff27
