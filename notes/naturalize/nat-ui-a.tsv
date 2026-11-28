@@ -760,3 +760,4 @@ src/ui/pause/menu/PauseMenu_IsEquipmentSelectionEnabled.c	PauseMenu_IsEquipmentS
 src/ui/pause/menu/Hud_LoadConditionalPaletteRows.c	Hud_LoadConditionalPaletteRows	contrived	natural	2	
 src/ui/pause/menu/PauseMenu_GetSelectedListEntryType.c	PauseMenu_GetSelectedListEntryType	fudged	natural	2	
 src/ui/pause/menu/SelectionPanel_ClearTileColumns.c	SelectionPanel_ClearTileColumns	contrived	natural	1	
+src/ui/pause/menu/sub_08168214.c	sub_08168214	fudged	partial	45	hidden-mask local set in the for header (same constant local as before, now named), row view pointer and third walking pointer: they fix the order the loop initializes them
