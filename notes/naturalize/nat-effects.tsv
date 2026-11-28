@@ -509,3 +509,11 @@ src/effects/particles/hit_effects/SceneParticleBurst_ReleaseSlot.c	SceneParticle
 src/effects/particles/hit_effects/SceneParticleBurst_CreateWithRanges.c	SceneParticleBurst_CreateWithRanges	contrived	natural	32	s16 sequence local
 src/effects/particles/hit_effects/SceneParticleBurst_Update.c	SceneParticleBurst_Update	contrived	minor	30	alias-free early test through *(&pool) stops gcse sharing the mask address; current slot copy and mask local
 src/effects/particles/hit_effects/SceneParticleBurst_Destroy.c	SceneParticleBurst_Destroy	contrived	minor	55	u8 predicate; zero local so the value loads before the singleton address
+src/effects/particles/hit_effects/SceneParticleBurst_LoadResources.c	SceneParticleBurst_LoadResources	natural	natural	0	-
+src/effects/particles/hit_effects/SceneParticleBurst_Initialize.c	SceneParticleBurst_Initialize	natural	natural	0	-
+src/effects/particles/hit_effects/SceneParticleBurst_EnsureSingleton.c	SceneParticleBurst_EnsureSingleton	natural	natural	0	-
+src/effects/particles/hit_effects/SceneParticleBurst_ResetSingleton.c	SceneParticleBurst_ResetSingleton	natural	natural	0	-
+src/effects/particles/hit_effects/SceneParticleBurst_NoOp.c	SceneParticleBurst_NoOp	natural	natural	0	-
+src/effects/particles/hit_effects/SceneParticleBurst_CreateWithPause.c	SceneParticleBurst_CreateWithPause	natural	natural	0	-
+src/effects/particles/hit_effects/SceneParticleBurst_CreateWhilePaused.c	SceneParticleBurst_CreateWhilePaused	natural	natural	0	-
+src/effects/particles/hit_effects/SceneParticle_UpdateSlot.c	SceneParticle_UpdateSlot	minor	natural	4	-
