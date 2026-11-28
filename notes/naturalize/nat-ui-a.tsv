@@ -752,3 +752,4 @@ src/ui/pause/menu/Hud_RefreshActivePanel.c	Hud_RefreshActivePanel	contrived	natu
 src/ui/pause/menu/PauseMenu_RemoveHeaderAnimation.c	PauseMenu_RemoveHeaderAnimation	fudged	natural	1	
 src/ui/pause/menu/PauseMenu_RemoveEquipmentSlotAnimations.c	PauseMenu_RemoveEquipmentSlotAnimations	fudged	natural	1	
 src/ui/pause/menu/Hud_InitializePanelTransition.c	Hud_InitializePanelTransition	contrived	natural	1	
+src/ui/pause/menu/Hud_InitializeThreeIcons.c	Hud_InitializeThreeIcons	contrived	natural	1	
