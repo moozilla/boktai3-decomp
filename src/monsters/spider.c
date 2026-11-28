@@ -395,11 +395,9 @@ void Spider_UpdateContactWindup(struct ChaseActor *a, s32 n)
                                                  a->base.attacks.parameter[1]);
     }
     if (a->base.restart && n > 60) {
-        {
-            struct ChaseFlags40 *p = (void *)&a->base.motionFlags;
-            u32 mask = ~0x100;
-            p->bits &= mask;
-        }
+        struct ChaseFlags40 *p = (void *)&a->base.motionFlags;
+        u32 mask = ~0x100;
+        p->bits &= mask;
         SceneActorChase_SetBehavior(a, 12);
         Chase_SetCtl(a, nav->gate.control, 26);
         Spider_SelectRouteEntryAwayFromTarget(a);
