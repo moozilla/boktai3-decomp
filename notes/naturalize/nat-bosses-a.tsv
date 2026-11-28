@@ -379,3 +379,4 @@ src/bosses/hresvelgr/Hresvelgr_SetFallingAttackState.c	Hresvelgr_SetFallingAttac
 src/bosses/hresvelgr/Hresvelgr_FindFreeProjectileSlot.c	Hresvelgr_FindFreeProjectileSlot	contrived	natural	3	
 src/bosses/hresvelgr/Hresvelgr_InitializeProjectile.c	Hresvelgr_InitializeProjectile	contrived	natural	2	
 src/bosses/hresvelgr/Hresvelgr_ReleaseProjectile.c	Hresvelgr_ReleaseProjectile	minor	natural	1	
+src/bosses/hresvelgr/Hresvelgr_EmitImpactExplosions.c	Hresvelgr_EmitImpactExplosions	contrived	minor	40	parked -256, table/cursor locals and READ_SAMPLE macro stay: otherwise the random draw allocates other registers
