@@ -830,3 +830,15 @@ src/minigames/dark_generator.c	DarkGenerator_UpdateInteraction	contrived	natural
 src/ui/pause/play_stats.c	PlayStats_UpdateResults	contrived	minor	18	bit local in PlayStats_Enter, game pointer, mapId local and keyframe loop cursors: each plain form moves load or constant order
 src/ui/pause/play_stats.c	PlayStats_RemoveAnimations	contrived	natural	1	
 src/ui/pause/play_stats.c	PlayStats_Initialize	contrived	natural	1	
+src/ui/pause/play_stats.c	PlayStats_SetState	contrived	contrived	5	mask local keeps the constant loading before the flags and lets the two flag stores merge
+src/ui/pause/play_stats.c	SceneActorManager_Exists	natural	natural	0	
+src/ui/pause/play_stats.c	PlayStats_HideEntryAnimations	natural	natural	0	
+src/ui/pause/play_stats.c	PlayStats_DrawLabels	natural	natural	0	
+src/ui/pause/play_stats.c	PlayStats_Update	natural	natural	0	
+src/ui/pause/play_stats.c	PlayStats_OnTaskDestroy	natural	natural	0	
+src/ui/pause/play_stats.c	PlayStats_LoadBackground	natural	natural	0	
+src/ui/pause/play_stats.c	PlayStats_LoadPalette	natural	natural	0	
+src/ui/pause/play_stats.c	PlayStats_InitializeWidgets	natural	natural	0	
+src/ui/pause/play_stats.c	PlayStats_LoadResources	natural	natural	0	
+src/ui/pause/play_stats.c	PlayStats_Create	natural	natural	0	
+src/ui/pause/menu_sequences/StatGauge_Draw.c	StatGauge_Draw	minor	natural	9	
