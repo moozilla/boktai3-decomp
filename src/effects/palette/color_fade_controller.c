@@ -256,11 +256,8 @@ u32 ColorFade_FromScript(void)
     u32 a = Script_GetKeywordValue(0x72, 0);
     s32 n = 0;
     if (Script_SeekToKeyword(0x70)) {
-        u32 *q = buf;
-        while (Script_GetPc() != 0 && n <= 7) {
-            *q++ = Script_GetValue();
-            n++;
-        }
+        while (Script_GetPc() != 0 && n <= 7)
+            buf[n++] = Script_GetValue();
     }
     return ColorFade_QueueCommand(a, n, buf);
 }
