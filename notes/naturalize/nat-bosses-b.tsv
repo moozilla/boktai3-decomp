@@ -529,3 +529,4 @@ src/bosses/vanargand/SceneMover_StepPastScreenX.c	SceneMover_StepPastScreenX	con
 src/bosses/vanargand/VanargandHead_UpdateIdleDisplay.c	VanargandHead_UpdateIdleDisplay	contrived	natural	7	
 src/bosses/vanargand/VanargandHead_UpdateMovingDisplay.c	VanargandHead_UpdateMovingDisplay	contrived	natural	6	
 src/bosses/vanargand/VanargandHead_UpdateDelayedMovement.c	VanargandHead_UpdateDelayedMovement	contrived	natural	6	
+src/bosses/vanargand/VanargandHead_UpdatePastEdgeDeparture.c	VanargandHead_UpdatePastEdgeDeparture	contrived	natural	9	completed starts at zero as before; callback goes through a local so it loads before the slot address
