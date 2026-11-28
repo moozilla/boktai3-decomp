@@ -21,23 +21,15 @@ struct ShadowRegistryEntry *ShadowRegistry_FindEntry(struct ShadowRegistry *regi
 
 s32 ShadowRegistry_LinkEntry(struct ShadowRegistry *registry, struct ShadowRegistryEntry *entry)
 {
-    u32 active = entry->mode;
-    struct ShadowRegistryEntry *first;
-    s32 result;
-    if (active != 0) {
-        result = -1;
-    } else {
-        entry->previous = (void *)active;
-        first = registry->head;
-        entry->next = first;
-        if (first) {
-            first->previous = entry;
-        }
-        registry->head = entry;
-        entry->mode = 1;
-        result = 0;
-    }
-    return result;
+    if (entry->mode != 0)
+        return -1;
+    entry->previous = NULL;
+    entry->next = registry->head;
+    if (entry->next)
+        entry->next->previous = entry;
+    registry->head = entry;
+    entry->mode = 1;
+    return 0;
 }
 
 s32 ShadowRegistry_UnlinkEntry(struct ShadowRegistry *registry, struct ShadowRegistryEntry *entry)
