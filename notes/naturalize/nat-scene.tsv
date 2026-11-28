@@ -529,3 +529,4 @@ src/scene/actor/registry/SceneActorRegistry_FindAvailableAfterId.c	SceneActorReg
 src/scene/actor/registry/SceneActorRegistry_FindAvailableFilteredAfterId.c	SceneActorRegistry_FindAvailableFilteredAfterId	minor	minor	4	mask local stays: a literal is not hoisted out of the loop
 src/scene/actor/registry/SceneActorRegistry_FindNearestCategoryActor.c	SceneActorRegistry_FindNearestCategoryActor	contrived	minor	16	mask parameters, delta pointer and position pointer stay: they fix the hoisted and address registers
 src/scene/actor/registry/SceneActorRegistry_TestNearestPlayerBounds.c	SceneActorRegistry_TestNearestPlayerBounds	minor	minor	3	parked status mask and local vector helpers stay: plain test loads the field first
+src/scene/actor/registry/SceneActorRegistry_TestCategoryFlags.c	SceneActorRegistry_TestCategoryFlags	contrived	contrived	8	success/failure gotos and mask locals stay: structured loops place the return block elsewhere
