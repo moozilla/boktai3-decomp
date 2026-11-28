@@ -684,11 +684,8 @@ void WirelessGameItems_UpdateTemporaryItem(struct WirelessGameItems *p, struct W
         q->entered = 0;
         Item_LoadFrame(p, q, index);
     }
-    if (q->timer > 31) {
-        q->state = 0;
-        q->entered = 1;
-        q->timer = 0;
-    }
+    if (q->timer > 31)
+        WirelessGameItem_EnterState(q, WIRELESS_GAME_ITEM_HIDDEN);
     q->timer++;
 }
 
