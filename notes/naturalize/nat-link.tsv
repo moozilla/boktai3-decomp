@@ -403,3 +403,4 @@ src/link/serial/sub_08222C44.c	sub_08222C44	natural	natural	0
 src/link/serial/sub_08222C64.c	sub_08222C64	natural	natural	0	
 src/link/serial/sub_08222C70.c	sub_08222C70	natural	natural	0	
 src/link/serial/Serial_GetRole.c	Serial_GetRole	contrived	natural	1	
+src/link/serial/Serial_DisableGlobalInterrupts.c	Serial_DisableGlobalInterrupts	minor	natural	1	
