@@ -4292,12 +4292,16 @@ src/monsters/crow.c	Crow_ApproachPlayer	minor	cast-noise,pointer-temp	`pp = &gPl
 src/monsters/crow.c	Crow_ApproachPlayerThenRecoil	minor	cast-noise	`*(s16 *)&actor->base.heightOffset += body->vectors[2].y;` and `*(u16 *)&motion->motion.x +=` in the helper, plus `*(struct ContactPosition *)&gPlayers[0]->position`.	a401592fd6ac	98f22bff27
 src/monsters/crow.c	Crow_BeginReaction	contrived	odd-helper,parked-constant	`Crow_GetReactionTracking(actor, &extra)` returns a flag test and a pointer through an out parameter, then `u32 bit = 8; bit |= extra->flags;`.	8a0ea6e4e580	98f22bff27
 src/monsters/crow.c	Crow_BeginScriptedAction	minor	parked-constant,pointer-temp	`struct SceneActorChaseTracking *extra = &actor->base.tracking; u32 mask = 8; mask |= extra->flags; extra->flags = mask;`.	289e468317c8	98f22bff27
+src/monsters/crow.c	Crow_Create	natural			fb1b23f9a705	98f22bff27
+src/monsters/crow.c	Crow_Destroy	contrived	flag-accessor,magic-numbers,cast-noise	Two flag accessors, `MonsterInit_TestMotionFlags(actor, 0x100)` and `SceneActorPlacement_ReadFlags32(&actor->base, 0x2000000)`, plus `(u8 *)&actor->base.body` casts; harsher verdict chosen.	223d8ed1cba5	98f22bff27
 src/monsters/crow.c	Crow_DisableAttackCollision	minor	flag-accessor	`SceneActorChase_ClearWordFlags(&q->flags, 1)` where `q->flags &= ~1` would do.	0ab6f0dd5ef1	98f22bff27
 src/monsters/crow.c	Crow_GetDirectionalFrameAndFlip	natural			c8f17fcc1cf1	98f22bff27
 src/monsters/crow.c	Crow_GetTimedAction	natural			382be58e65d8	98f22bff27
 src/monsters/crow.c	Crow_HopWithinHomeCell	contrived	odd-helper,control-flow	`Crow_TakeHopEntry(actor, &arrived)` hands back a flag pointer through an out parameter, and `actor->base.body.direction = angle = Crow_NextHopRandom(gRandomTable) & 255;`.	54f1ac6e23ec	98f22bff27
+src/monsters/crow.c	Crow_Init	contrived	parked-constant,value-reuse,flag-accessor,magic-numbers	Parked `u32 zero;` and `flag = 0;` ... `flag = 1; ... if (flag != 1)` locals plus `MonsterInit_SetMotionFlags(actor, 0x60)`, `MonsterInit_SetStatusFlags(actor, 0x02100408)` accessor chain.	4436c13dd7ca	98f22bff27
 src/monsters/crow.c	Crow_InitActionTable	natural			1f886e474545	98f22bff27
 src/monsters/crow.c	Crow_InitColliders	contrived	cast-noise,union-or-alias	`*(u32 *)&s2 = 0; ((u32 *)&s2)[1] &= 0xFFFF0000;` zeroing a packed vector through u32 casts.	ba2bfa73e758	98f22bff27
+src/monsters/crow.c	Crow_InitPlayerTarget	natural			2c1dd435c6ba	98f22bff27
 src/monsters/crow.c	Crow_InitProfile	natural			9ff4e7613791	98f22bff27
 src/monsters/crow.c	Crow_OnAttackContact	minor	parked-constant,pointer-temp	`u32 *flags = &ctx->base.statusFlags; mask = 0xFEFFFFFF; *flags &= mask;`.	abb4d3e79db1	98f22bff27
 src/monsters/crow.c	Crow_OnBodyContact	minor	cast-noise,flag-accessor	`*(u16 *)(index + (u32)((const u16 *)0x0203B400))` raw address and `SceneActor_MaskedHalfword(0x800, &source->flags)`.	eb60712da4dd	98f22bff27
@@ -4309,9 +4313,11 @@ src/monsters/crow.c	Crow_ReadSpawnScript	contrived	pointer-temp,parked-constant,
 src/monsters/crow.c	Crow_RecoverFromDisplacement	contrived	parked-constant,cast-noise,decl-order,value-reuse	`u32 m = 0x20; m |= actor->base.motionFlags;`, `((struct CrowSignedFlags *)field)->bits &= mask;` and `actor->base.body.direction = actor->base.tracking.heading;` stored twice.	15efc4990a40	98f22bff27
 src/monsters/crow.c	Crow_ResetGroundState	natural			4e6e2bd2a1c4	98f22bff27
 src/monsters/crow.c	Crow_ReturnToGround	contrived	pointer-temp,decl-order,magic-numbers	`u16 *height = &actor->base.field2C2;` assigned in both branches and a bare block `y += -280; delta -= y;`.	b24196099675	98f22bff27
+src/monsters/crow.c	Crow_SetBehaviorTable	natural			7aca6c717123	98f22bff27
 src/monsters/crow.c	Crow_SteerAroundPlayer	contrived	control-flow,odd-helper,pointer-temp	`goto clamp;` jumping into the final else block, `Crow_ClampTurnSpeed(..., 4, &step)` out parameter and `u8 *speed = &state->speed; struct ContactPosition *out = &velocity;` in a bare block.	d1a7c7d04ce7	98f22bff27
 src/monsters/crow.c	Crow_StopAtRaisedTerrain	contrived	pointer-temp,flag-accessor	`struct ContactPosition *p = &target; ... *position ... *offset` pointer locals and `Crow_ClearFlags(context, 2)` / `Crow_SetFlags(context, 2)` accessors.	7131af2ac414	98f22bff27
 src/monsters/crow.c	Crow_TryActivatePlayerProximityResponse	contrived	control-flow,parked-constant	`goto zero; ... goto yes; zero: return 0; yes: {` with `u32 mask = 0x80; mask |= actor->base.reactionFlags;`.	2a46217c38e4	98f22bff27
+src/monsters/crow.c	Crow_Update	natural			b5d506973aed	98f22bff27
 src/monsters/crow.c	Crow_UpdateAnimationSequence	natural			00b8edac1212	98f22bff27
 src/monsters/crow.c	Crow_UpdateDefeat	contrived	parked-constant,pointer-temp	`u16 *flags = &actor->base.colliderA.flags; u32 v = *flags; u32 m = 4; m |= v; *flags = m;`.	ebd6fb9ff8b6	98f22bff27
 src/monsters/crow.c	Crow_UpdateDirectionalPose	minor	cast-noise	`SceneActorControl_TakeFlag(&((struct ChaseActor *)actor)->base.field2B2)` casts the RoomActor to ChaseActor repeatedly.	fdc677af8ad1	98f22bff27
@@ -4322,3 +4328,77 @@ src/monsters/crow.c	Crow_UpdatePostAction	natural			fdbac88401b4	98f22bff27
 src/monsters/crow.c	Crow_UpdatePreAction	natural			1697609bc49f	98f22bff27
 src/monsters/crow.c	Crow_UpdateReturnAnimation	natural			5a89a6eca99e	98f22bff27
 src/monsters/crow.c	Crow_UpdateWanderTimer	minor	flag-accessor	`SceneActorPlacement_TestValue(4, context->flags)` tests a flag through a helper.	c1a353340bb6	98f22bff27
+src/monsters/dog.c	Actor_InitLaunchVelocity	natural			ecc30c1d68ab	98f22bff27
+src/monsters/dog.c	Dog_BeginDelayedRouteRecovery	contrived	control-flow,flag-accessor	`goto waiting;` plus `Dog_Arrive_BeginDelayedRouteRecovery(actor)` inline with `goto invalid_target/reroute/invoke`, and a `ClearFlagComponent(..., 6)` accessor.	0806584d4ffa	98f22bff27
+src/monsters/dog.c	Dog_ChasePlayer	minor	parked-constant,flag-accessor	`u32 chasing = 0x80; if (actor->base.motionFlags & chasing)` and `SceneActorChase_GroupSetFlags(group, 4)` accessor.	1f3a78cd43d3	98f22bff27
+src/monsters/dog.c	Dog_ChooseReactionBehavior	contrived	flag-accessor,magic-numbers,cast-noise	`SceneActorChase_QueryMotionFlags(a, 0x8002)`, `ClearWordFlags(&context->flags, 8)`, `SetFlagComponent((void *)&group->common.gate.flags, 4)` many flag accessors with raw masks.	45a70f56ef80	98f22bff27
+src/monsters/dog.c	Dog_Create	natural			32322c503bf8	98f22bff27
+src/monsters/dog.c	Dog_FinishFrame	natural			a010c6e81558	98f22bff27
+src/monsters/dog.c	Dog_Init	contrived	parked-constant,value-reuse,flag-accessor,magic-numbers,pointer-temp	`u32 zero;` and `flag = 0; ... flag = 1; if (flag != 1)` locals, `u32 *speed = &context->nearRangeSquared; *speed = 0x40000;`, and `MonsterInit_SetStatusFlags(actor, 0x2000)` accessor chain.	f7a33d332abe	98f22bff27
+src/monsters/dog.c	Dog_IsActionTimerExpired	natural			110bee25b0da	98f22bff27
+src/monsters/dog.c	Dog_LeapTowardTarget	minor	parked-constant,decl-order	`context = actor->base.context;` assigned twice and `u32 mask = 0x10; if (actor->base.statusFlags & mask)` in a bare block.	17c2b598654a	98f22bff27
+src/monsters/dog.c	Dog_OnAttackContact	contrived	pointer-temp,parked-constant,value-reuse	`struct ChaseActor *facingActor = actor;` alias, `u32 *flags; s32 mask = 0xFEFFFFFF; *flags &= mask;`, and a second `ActorStatus_IsDown(actor)` check; harsher verdict chosen.	d30f02597240	98f22bff27
+src/monsters/dog.c	Dog_OnAuxiliaryUpdate	natural			4bbaca4c8954	98f22bff27
+src/monsters/dog.c	Dog_OnBodyCollision	minor	flag-accessor	`SceneActorTurn_Flags(&collider->flags, 0x800) == 0` instead of a plain mask test.	5ded75097085	98f22bff27
+src/monsters/dog.c	Dog_OnClearActivityFlag	minor	pointer-temp,parked-constant	`u32 *p = &actor->base.statusFlags; u32 m = ~2; *p = *p & m;` instead of `statusFlags &= ~2`.	121f05394680	98f22bff27
+src/monsters/dog.c	Dog_OnItemContact	contrived	value-reuse,cast-noise,odd-helper	`Dog_WriteResponseWords` using `(u32) & ((struct ChaseActor *)0)->base.hitAttributes`, `responseValue = 0;` reuse, and a duplicated tracking.target assignment.	0472c2683289	98f22bff27
+src/monsters/dog.c	Dog_OnReactionCleanup	natural			863f80529897	98f22bff27
+src/monsters/dog.c	Dog_OnSecondaryReactionCleanup	natural			a6dea5f9a79e	98f22bff27
+src/monsters/dog.c	Dog_OnSensorContact	minor	pointer-temp,parked-constant	`int mask; u32 *flags; ... flags = &actor->base.statusFlags; mask = 0xFEFFFFFF; *flags &= mask;`.	32e00ab92712	98f22bff27
+src/monsters/dog.c	Dog_PrepareFrame	natural			011d95a81203	98f22bff27
+src/monsters/dog.c	Dog_ReleaseResources	natural			89ab3af5ea0d	98f22bff27
+src/monsters/dog.c	Dog_RequestHeadingTurn	contrived	parked-constant,flag-accessor,odd-helper	`Motion(a, 0x80)` helper with `u32 bit = mask;` local and `SetTurn` with `u32 bits = 7; bits &= value;`.	7d195f256f43	98f22bff27
+src/monsters/dog.c	Dog_ResetActionState	minor	decl-order	Bare block `{ struct SceneActorControlMotionDrawable *drawable = ...; DisplaySequence_StepState(...); }` at function end.	625c19284023	98f22bff27
+src/monsters/dog.c	Dog_ResetIdleControl	contrived	parked-constant,pointer-temp,magic-numbers	Repeated `{ u32 mask = ~0x380; mask &= *flags; *flags = mask; }` blocks, `s32 mask = ~0x18; mask &= tracking->flags;`, and `clearRouteFlag` helper.	8537bf8de97c	98f22bff27
+src/monsters/dog.c	Dog_ResolvePendingObject	contrived	pointer-temp,parked-constant,odd-helper	`struct ChaseActor *owner = actor; s32 *pendingId = &owner->base.counter304;`, `u32 m2 = 2; u32 v = t->flags & m2; if (BoolOf(v))`.	d54a2a6ef84d	98f22bff27
+src/monsters/dog.c	Dog_RestoreRoute	contrived	parked-constant,pointer-temp,flag-accessor,cast-noise	`chasing = 0x80;` parked constant, `u16 *field = (u16 *)&group->common.gate.flags; u32 mask = 4; mask |= *field;` block, and repeated `*flags & chasing` test after the same test.	2d1af1205a02	98f22bff27
+src/monsters/dog.c	Dog_ResumeAfterReaction	contrived	flag-accessor,magic-numbers	`SceneActorChase_QueryMotionFlags(a, 0x80)`, `SceneActorChase_GroupSetFlags(&a->group, 4)` beside raw `a->base.behaviorFlags |= 0x10`, inconsistent accessor use.	2cc79e8026e3	98f22bff27
+src/monsters/dog.c	Dog_ResumeRoute	contrived	odd-helper,flag-accessor	`Dog_SetMotionBits(a, 0x200)` sets a bit through a `struct ChaseFlags40 *` cast and returns `Chase_MotionFlags(a, 0x80)`, a helper mixing two unrelated operations.	cdd72d3d9efe	98f22bff27
+src/monsters/dog.c	Dog_SelectAnimationOne	natural			bd2d6c19d6bf	98f22bff27
+src/monsters/dog.c	Dog_SelectAnimationZero	natural			cacd082616a1	98f22bff27
+src/monsters/dog.c	Dog_SelectRetreatDirection	contrived	control-flow,cast-noise,parked-constant	Body is `SelectRetreat`, with `goto scanDone`/`finishSouth`, `(struct EngineMap **)0x030052F4`, and `SetTurnClockwise` null-offset macro; harsher verdict chosen.	189c5ada36b3	98f22bff27
+src/monsters/dog.c	Dog_SelectRetreatOrChase	contrived	cast-noise,control-flow,parked-constant	`(*(u32 *)&a->base.state2A8 & 0xFFFFFF) == 0xC0000` plus repeated `if (context->retreatCount <= 3)` nested check and a locals block `state = 3; phase = 1; zero = 0;`.	6e581592de4b	98f22bff27
+src/monsters/dog.c	Dog_SelectTargetAction	contrived	control-flow,flag-accessor,magic-numbers	`goto move;` jumping into an `if` block labeled `move:` with duplicated `Dog_HasAwarenessFlag(context, 8)` branches and a `Response(...)` helper.	7f3570149761	98f22bff27
+src/monsters/dog.c	Dog_SetControlPreset	natural			6f70a84fe9a5	98f22bff27
+src/monsters/dog.c	Dog_SetPrimaryBehaviorPreset	natural			241319465078	98f22bff27
+src/monsters/dog.c	Dog_SetSecondaryBehaviorPreset	natural			ad7fceafbe38	98f22bff27
+src/monsters/dog.c	Dog_TickCooldown	natural			1244fa10aea8	98f22bff27
+src/monsters/dog.c	Dog_Update	minor	pointer-temp	`struct ChaseActor *self = actor;` alias used only for `Dog_FinishFrame(self)`.	46780e232377	98f22bff27
+src/monsters/dog.c	Dog_UpdateActionCooldown	natural			660620baf0cd	98f22bff27
+src/monsters/dog.c	Dog_UpdateActionPhase	natural			78453e503a13	98f22bff27
+src/monsters/dog.c	Dog_UpdateActionTimers	natural			37201ce6b073	98f22bff27
+src/monsters/dog.c	Dog_UpdateAnimationFourteenReaction	natural			dd08a08bf1d7	98f22bff27
+src/monsters/dog.c	Dog_UpdateAnimationSixteenReaction	natural			cb061b4d9f57	98f22bff27
+src/monsters/dog.c	Dog_UpdateArrivalAnimation	minor	parked-constant	`u32 mask = 0x80; if (SceneActorTurn_Flags(&a->base.motionFlags, mask))` inside a bare block.	9ad8e4525da5	98f22bff27
+src/monsters/dog.c	Dog_UpdateCardinalTurn	contrived	flag-accessor,magic-numbers,control-flow	`SceneActorTurn_Flags(motionFlags, 0x480)`, `SceneActorChase_SetActorFlags(actor, 0x10000)` / `ClearWordFlags(&actor->base.behaviorFlags, 0x10000)` repeated in each switch case, and duplicated `SelectDirectionalEntry(..., 0)` in both branches.	2862121f6b60	98f22bff27
+src/monsters/dog.c	Dog_UpdateCollisionBounds	contrived	odd-helper,cast-noise,control-flow,union-or-alias	`TestContext(context, 2, &flags)` out-param then `WordFlags_Has(2, flags)`, `*(struct ContactPosition *)&narrow` casts, and duplicated `c->bounds = ...` if/else blocks.	84c1c8370042	98f22bff27
+src/monsters/dog.c	Dog_UpdateContactRecovery	contrived	odd-helper,control-flow,pointer-temp,cast-noise	`goto moving;` twice, `Dog_ReadDisplacementAxis(..., &x)` out-pointers, shadowed `s32 value` blocks, and `(struct SceneActorChaseFlags16 *)&group->common.gate.flags` cast.	e9574ed987a6	98f22bff27
+src/monsters/dog.c	Dog_UpdateDefeatDelay	contrived	parked-constant,value-reuse	`test = 2; value = ...; test &= value; if (test == 0) { test = 1; test |= value; ... }` hand-expanded bit ops and `mask = 0x1000`.	2b5d335864cb	98f22bff27
+src/monsters/dog.c	Dog_UpdateDefeatFinish	contrived	flag-accessor,magic-numbers	`SceneActorChase_ClearBits(&actor->base.motionFlags, 1)` and `SceneActorChase_SetReactionFlags(actor, 0x10)` two flag accessors; harsher verdict chosen.	3b3adf7a4320	98f22bff27
+src/monsters/dog.c	Dog_UpdateDelayedPursuit	contrived	control-flow,flag-accessor,cast-noise	`if (... <= 60) goto waiting;` with the label at the end, `(u8)` casts and `(void *)&group->saved`, plus several accessor calls; harsher verdict chosen.	294a0a93971e	98f22bff27
+src/monsters/dog.c	Dog_UpdateEntryRecovery	minor	parked-constant	`Dog_QueueEntryRecoveryState` helper with `u32 state = 3; u32 phase = 1;` parked locals.	2bb38f268b05	98f22bff27
+src/monsters/dog.c	Dog_UpdateItemDrop	contrived	pointer-temp,cast-noise,union-or-alias,magic-numbers	`u16 *paletteOffset = &actor->base.paletteOffset;` pointer-temp used once, `(const u16 *)RANDOM_TABLE_ADDR` beside `gRandomTable`, and a union view `position.packed.x` for a single position.	a8bb2a24e31c	98f22bff27
+src/monsters/dog.c	Dog_UpdateLeapAttack	contrived	flag-accessor,parked-constant,odd-helper	`Dog_ClearAttackFlags(a->base.context, 2)` beside `SceneActorChase_AndWordFlags(&context->flags, ~8)`, `SceneActorReaction_EnableMotionFlags(0x100, ...)`, and locals `damage/response/power/extra` copied one by one.	5729237e28a7	98f22bff27
+src/monsters/dog.c	Dog_UpdateLeapControl	minor	flag-accessor	`SceneActorChase_SetActorFlags(a, 0x2000)` accessor in an otherwise plain function.	57848631dcb7	98f22bff27
+src/monsters/dog.c	Dog_UpdateLeapWindup	natural			8af0d35bba18	98f22bff27
+src/monsters/dog.c	Dog_UpdateProbeApproach	contrived	pointer-temp,parked-constant,flag-accessor	Twice `{ u32 bit = 8; u32 *flags = &control->flags; *flags |= bit; }` pointer-and-mask blocks instead of `control->flags |= 8`; harsher verdict chosen.	d9497cd0004c	98f22bff27
+src/monsters/dog.c	Dog_UpdateScriptedAction	minor	parked-constant,flag-accessor	`u32 flag = 0x80; flag |= actor->base.motionFlags; actor->base.motionFlags = flag;` and `SceneActorChase_GroupSetFlags(&actor->group, 4)`.	ff74f606dad8	98f22bff27
+src/monsters/dog.c	Dog_UpdateShadowlessApproach	contrived	odd-helper,cast-noise,union-or-alias	`struct DogApproachContext` fake view with `u8 unknown0[0x658]`, `Dog_TestApproachFlag(context, 1, &flags)` out-param, and `((struct ChaseFlags40 *)flags)->bits &= ~bit;`.	63493df23262	98f22bff27
+src/monsters/dog.c	Dog_UpdateTargetGate	contrived	flag-accessor,pointer-temp,cast-noise,magic-numbers	`v = 0x80; v |= p->base.motionFlags; p->base.motionFlags = v;` hand-expanded OR, `SceneActorChase_TrackingFlags(&p->base.tracking, 8)`, `OrMotion((struct SceneActorReactionMotion *)&p->base.tracking.target, 8)`.	99480c9861d5	98f22bff27
+src/monsters/dog.c	Dog_UpdateTrailAttack	contrived	flag-accessor,parked-constant,odd-helper	`Dog_SetContextFlags(a->base.context, 2)` and `SceneActorReaction_EnableMotionFlags(0x100, ...)` with `u32 mask = ~0x100; *flags = mask & *flags;`.	27accf4ca070	98f22bff27
+src/monsters/dog.c	Dog_UpdateTurnSequence	contrived	control-flow,value-reuse,cast-noise,parked-constant	`group->turn.turnsRemaining |= -1;`, `data` void pointer reused for `onEntry` then `gRandomTable`, `for (;;)` with `wrap = 1023; mask = 3;` locals.	f674dd95ca5e	98f22bff27
+src/monsters/dog.c	SceneActorAnimation_EmitDirectionalTrail	minor	decl-order	`sequence->index = 0; sequence = &...->sequence; sequence->elapsed = 0;` re-derives the same pointer in a bare block.	39633f72c388	98f22bff27
+src/monsters/dog.c	SceneActorAnimation_RefreshTimedAttackCollider	minor	parked-constant	`variant = 0; if (palette == 1) variant = 1;` with a `palette` temp instead of a direct test.	73eaf169cca8	98f22bff27
+src/monsters/dog.c	SceneActorAnimation_SpawnTrailAtPosition	contrived	pointer-temp,parked-constant,naming	`randomOrigin = (u32)&gHeapHead + RESOURCE_REGISTRY_ENTRIES_ADDR; sampleOrigin = randomOrigin;` and `planar = &velocity; s32 speedMask = 31;`.	04047e793573	98f22bff27
+src/monsters/dog.c	SceneActorCollision_InitGateColliders	minor	pointer-temp,parked-constant	`u32 mask = 0x100; struct ContactCollider *collider = &context->collider; mask |= collider->flags; collider->flags = mask;` in a bare block.	e93dfa35b450	98f22bff27
+src/monsters/dog.c	SceneActorControl_BeginHiddenDefeat	contrived	pointer-temp,parked-constant,cast-noise,decl-order	`u32 *field = &actor->base.behaviorFlags; mask = ~0x141C0;`, nested bare blocks with `u32 mask = 0x400; instant = ...`, and `(void *)flags` into `FlagComponentBits`.	1b13f489bf00	98f22bff27
+src/monsters/dog.c	SceneActorControl_CallContextScript	minor	parked-constant,magic-numbers	`u32 mask = 0x80000; if (actor->statusFlags & mask)` parked mask local.	32a0d5e9b079	98f22bff27
+src/monsters/dog.c	SceneActorControl_CompleteBlinkOut	contrived	pointer-temp,parked-constant,cast-noise,decl-order	`u16 value = ...; u16 test = value & mask; flags = &actor->base.motionFlags;` and `SceneActorChase_FlagComponentBits((void *)flags, 0x4000)` re-testing the same bit via a second accessor.	b591f5922c49	98f22bff27
+src/monsters/dog.c	SceneActorControl_TickActionCooldown	contrived	parked-constant,odd-helper,flag-accessor,magic-numbers	`u32 one = 1; cooldown->flags |= one;`, `HasPending(&actor->base.context)` taking a `void **`, and `QueueAction` with `mask = -2; *flags &= mask;`.	d92d85a164f8	98f22bff27
+src/monsters/dog.c	SceneActorMotion_TestTargetTransition	minor	parked-constant,control-flow	`u32 *flags = &context->flags; s32 mask = -5; *flags &= mask;` and `(u8)Dog_IsActionTimerExpired(a)` cast.	d443b9bb721b	98f22bff27
+src/monsters/dog.c	SceneActorMotion_UpdateTargetTransition	contrived	odd-helper,control-flow,parked-constant	`TestContext(c, 4, &flags)` out-param, `s32 mask = -5; *flags &= mask;`, and duplicated `Chase_SetBehavior(a, 19); a->base.nextDirection = ...` branches.	602fd96a1ae9	98f22bff27
+src/monsters/dog.c	SceneActor_ConfigureSecondaryProfileEntry	contrived	parked-constant,value-reuse,pointer-temp,decl-order	`u32 four = 4; z = 0; q = &entry[1].value; entry[1].value = four; q[1] = z;` and `entry[1].flags = v;` reuse of a known value.	459946f41757	98f22bff27
+src/monsters/dog.c	SceneActor_RefreshLivingCountAndProfile	natural			977dd4a9053f	98f22bff27
+src/monsters/dog.c	SceneActor_StartFlaggedAnimationPhase	minor	cast-noise,parked-constant	`u16 mask = 1; struct ChaseFlags40 *flags = (void *)&context->collider.reactionFlags; flags->bits |= mask;`.	e5cd04516626	98f22bff27
+src/monsters/dog.c	SceneActor_UpdateAlternateEntryPhase	natural			64b6419425ee	98f22bff27
+src/monsters/ghost.c	Ghost_NoOp	natural			3852ee661f79	98f22bff27
