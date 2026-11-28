@@ -75,7 +75,7 @@ s32 MenuCursor_ProcessInput(struct MenuCursor *cursor)
 {
     s16 *position = &cursor->position.x;
     s32 step;
-    s32 old, entry;
+    s32 entry;
     step = (gPadState[0] & 2) ? 2 : 1;
     if (gPadState[0] & 0x20)
         position[0] -= step;
@@ -96,36 +96,38 @@ s32 MenuCursor_ProcessInput(struct MenuCursor *cursor)
     if (gPadState[1] & 0x200) {
         Sound_PlaySong(0xDC);
         if (cursor->selectedIndex >= 0) {
-            old = cursor->selectedIndex;
-            entry = cursor->entries[old].bounds.previous;
-            goto validate;
+            struct MenuCursorEntry *point;
+            u32 mask;
+            entry = cursor->entries[cursor->selectedIndex].bounds.previous;
+            point = EntryForIndex(cursor, entry);
+            mask = 1;
+            if (point->bounds.flags & mask)
+                entry = cursor->selectedIndex;
+        } else {
+            entry = MenuCursor_SelectNearestEnabledEntry(cursor);
         }
-        goto nearest;
+        cursor->selectedIndex = entry;
+        MenuCursor_SetPositionFromSelection(cursor);
+        MenuCursor_SetUpdate(cursor, MenuCursor_TickShake);
+        return 1;
     } else if (gPadState[1] & 0x100) {
         Sound_PlaySong(0xDC);
         if (cursor->selectedIndex >= 0) {
-            old = cursor->selectedIndex;
-            entry = cursor->entries[old].bounds.next;
-            goto validate;
+            struct MenuCursorEntry *point;
+            u32 mask;
+            entry = cursor->entries[cursor->selectedIndex].bounds.next;
+            point = EntryForIndex(cursor, entry);
+            mask = 1;
+            if (point->bounds.flags & mask)
+                entry = cursor->selectedIndex;
+        } else {
+            entry = MenuCursor_SelectNearestEnabledEntry(cursor);
         }
-        goto nearest;
+        cursor->selectedIndex = entry;
+        MenuCursor_SetPositionFromSelection(cursor);
+        MenuCursor_SetUpdate(cursor, MenuCursor_TickShake);
+        return 1;
     }
-    goto noInput;
-validate: {
-    struct MenuCursorEntry *point = EntryForIndex(cursor, entry);
-    u16 one = 1;
-    if (point->bounds.flags & one)
-        entry = old;
-}
-    goto apply;
-nearest:
-    entry = MenuCursor_SelectNearestEnabledEntry(cursor);
-apply:
-    cursor->selectedIndex = entry;
-    MenuCursor_SetPositionFromSelection(cursor);
-    MenuCursor_SetUpdate(cursor, MenuCursor_TickShake);
-    return 1;
-noInput:
     return 0;
 }
 
