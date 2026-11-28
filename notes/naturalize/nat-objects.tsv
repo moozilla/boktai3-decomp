@@ -641,3 +641,14 @@ src/objects/pile_driver/PileDriver_UpdateBackgroundEffect.c	PileDriver_UpdateBac
 src/objects/pile_driver/PileDriver_InitBackground.c	PileDriver_InitBackground	contrived	minor	8	display mask local (a helper argument would only move the constant)
 src/objects/pile_driver/PileDriver_InitOverlay.c	PileDriver_InitOverlay	minor	natural	1	
 src/objects/pile_driver/PileDriver_CycleOverlayPalette.c	PileDriver_CycleOverlayPalette	contrived	natural	2	
+src/objects/pile_driver/PileDriver_TickAngleBurst.c	PileDriver_TickAngleBurst	minor	minor	2	angle destination pointer: address computed before the mask constant
+src/objects/pile_driver/PileDriver_DrawBackgroundLayers.c	PileDriver_DrawBackgroundLayers	natural	natural	0	
+src/objects/pile_driver/PileDriver_RunScheduledAction.c	PileDriver_RunScheduledAction	natural	natural	0	
+src/objects/pile_driver/PileDriver_NoOpAction.c	PileDriver_NoOpAction	natural	natural	0	
+src/objects/pile_driver/PileDriver_TickHazardSpawner.c	PileDriver_TickHazardSpawner	natural	natural	0	
+src/objects/pile_driver/PileDriver_TickHandlePosition.c	PileDriver_TickHandlePosition	natural	natural	0	
+src/objects/pile_driver/PileDriver_TickHandleActionA.c	PileDriver_TickHandleActionA	natural	natural	0	
+src/objects/pile_driver/PileDriver_TickHandleActionB.c	PileDriver_TickHandleActionB	natural	natural	0	
+src/objects/pile_driver/PileDriver_InitScheduledAction.c	PileDriver_InitScheduledAction	natural	natural	0	
+src/objects/pile_driver/PileDriver_DrawOverlay.c	PileDriver_DrawOverlay	minor	minor	0	signed shift-toward-zero helper and statement macros: not a plain division
+src/objects/pile_driver/PileDriverRig_HideSprites.c	PileDriverRig_HideSprites	contrived	natural	1	
