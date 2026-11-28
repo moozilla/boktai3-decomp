@@ -1220,3 +1220,4 @@ src/effects/screen/presentation/timed_presentation.c	TimedPresentation_Destroy	m
 src/effects/screen/presentation/TimedPresentation_Create.c	TimedPresentation_Create	natural	natural	0	
 src/effects/screen/presentation/Presentation_ClearTilemap.c	Presentation_ClearTilemap	natural	natural	0	
 src/effects/screen/presentation/Presentation_UpdateDropShakeBlink.c	Presentation_UpdateDropShakeBlink	contrived	contrived	8	stays: union used as a halfword pointer and a flag mask (plain member stores and constants differ)
+src/effects/screen/presentation/Presentation_ConfigureFrameRange.c	Presentation_ConfigureFrameRange	contrived	natural	1	
