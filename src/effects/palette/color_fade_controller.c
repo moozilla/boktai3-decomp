@@ -243,7 +243,7 @@ s32 ColorFade_QueueCommand(u32 id, s32 cnt, u32 *src)
         return -1;
     s->types[s->count] = id;
     for (i = 0; i < cnt; i++)
-        s->args[s->count][i] = *src++;
+        s->args[s->count][i] = src[i];
     s->count++;
     return 0;
 }

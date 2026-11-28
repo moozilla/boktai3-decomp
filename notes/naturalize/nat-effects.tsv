@@ -365,3 +365,4 @@ src/effects/palette/color_fade_controller.c	ColorFade_OnUpdate	natural	natural	0
 src/effects/palette/color_fade_controller.c	ColorFade_OnDestroy	natural	natural	0	
 src/effects/palette/color_fade_controller.c	ColorFade_Init	minor	natural	1	
 src/effects/palette/color_fade_controller.c	ColorFade_Create	minor	natural	1	
+src/effects/palette/color_fade_controller.c	ColorFade_QueueCommand	minor	natural	1	
