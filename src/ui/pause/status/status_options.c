@@ -266,22 +266,16 @@ s32 StatusOptions_GetLevelScaledValue(struct SceneHudState *s)
 void MenuSelection_DrawNumericSummary(struct SceneHudState *s)
 {
     if (s->actionOwner->actionMode != 6) {
-        s32 max;
-        s32 divisor;
-        s32 value;
         Hud_DrawDecimalDigits(Hud_GetMinimum(gGameState->level, 99), 10, 21, 3, 0);
-        value = Hud_GetMinimum(gGameState->rewardTotal, max = 999999);
-        Hud_DrawDecimalDigits(value, divisor = 100000, 23, 4, 0);
+        Hud_DrawDecimalDigits(Hud_GetMinimum(gGameState->rewardTotal, 999999), 100000, 23, 4, 0);
         if (gGameState->level > 98) {
             u16 *p = Hud_GetTilemapCell(0, 23, 5);
             s32 i;
-            i = 0;
-            do {
+            for (i = 0; i < 6; i++)
                 *p++ = 0xF020;
-            } while (++i < 6);
         } else {
-            Hud_DrawDecimalDigits(Hud_GetMinimum(StatusOptions_GetLevelScaledValue(s), max),
-                                  divisor, 23, 5, 0);
+            Hud_DrawDecimalDigits(Hud_GetMinimum(StatusOptions_GetLevelScaledValue(s), 999999),
+                                  100000, 23, 5, 0);
         }
     } else {
         Hud_DrawDecimalDigits(Hud_GetMinimum(gGameState->level + 10, 99), 10, 21, 3, 0);
