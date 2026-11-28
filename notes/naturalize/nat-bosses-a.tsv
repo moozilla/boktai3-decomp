@@ -291,3 +291,4 @@ src/bosses/hresvelgr/Hresvelgr_UpdateHazardVisit.c	Hresvelgr_UpdateHazardVisit	m
 src/bosses/hresvelgr/Hresvelgr_UpdateRecoilBurstPhase.c	Hresvelgr_UpdateRecoilBurstPhase	contrived	minor	12	local AddReactionVector inline stays: component-wise assignments change the stack addressing
 src/bosses/hresvelgr/Hresvelgr_UpdateBurstPhase.c	Hresvelgr_UpdateBurstPhase	contrived	minor	12	local AddReactionVector inline stays: component-wise assignments change the stack addressing
 src/bosses/hresvelgr/Hresvelgr_UpdateAdjacentRecoilBurstPhase.c	Hresvelgr_UpdateAdjacentRecoilBurstPhase	contrived	minor	12	local AddReactionVector inline stays: component-wise assignments change the stack addressing
+src/bosses/hresvelgr/Hresvelgr_UpdateAdjacentBurstPhase.c	Hresvelgr_UpdateAdjacentBurstPhase	contrived	minor	12	local AddReactionVector inline stays: component-wise assignments change the stack addressing
