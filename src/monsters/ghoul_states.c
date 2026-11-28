@@ -72,7 +72,7 @@ void Ghoul_UpdateAimedDiscThrow(struct ChaseActor *actor)
         if (Ghoul_Abs(delta) < 32) {
             Ghoul_CaptureTarget(actor, context, 1);
         } else {
-            SceneActorTerrain_GetCenter((Ghoul_ForwardCell(actor, 1)), &context->discTargets[1]);
+            SceneActorTerrain_GetCenter(Ghoul_ForwardCell(actor, 1), &context->discTargets[1]);
             switch (delta = Ghoul_QuarterDirection(actor->base.body.direction + 32) & 3) {
                 case 0:
                     context->discTargets[1].x += 127;
