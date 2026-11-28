@@ -851,3 +851,4 @@ src/scene/terrain/edge_marker/TerrainEdgeMarker_FindTerrainDirection.c	TerrainEd
 src/scene/terrain/edge_marker/TerrainEdgeMarker_InitManager.c	TerrainEdgeMarker_InitManager	natural	natural	0	-
 src/scene/terrain/edge_marker/TerrainEdgeMarker_CreateManager.c	TerrainEdgeMarker_CreateManager	natural	natural	0	-
 src/scene/terrain/grid/SceneGrid_TryRandomNearbyPosition.c	SceneGrid_TryRandomNearbyPosition	contrived	minor	2	random table pointer local and hand-advanced index stay (ParticleRandom_ReadSample differs)
+src/scene/terrain/grid/SceneGrid_ComputeCellDelta.c	SceneGrid_ComputeCellDelta	contrived	natural	2	-
