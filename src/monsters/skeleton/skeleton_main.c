@@ -1804,12 +1804,10 @@ void Skeleton_UpdateActionCooldown(struct ChaseActor *);
 s32 Skeleton_UpdateActionFlags(struct Skeleton *p)
 {
     u32 m;
-    u16 *q;
     Skeleton_UpdateFacingColliders(&p->chase);
     Skeleton_UpdateActionCooldown(&p->chase);
     m = 0x200;
-    q = &p->chase.base.motionFlags;
-    if ((*q & m) == 0) {
+    if ((p->chase.base.motionFlags & m) == 0) {
         u32 *vp = &p->actionFlags;
         u32 k = 0xFFFFDFFF;
         *vp = *vp & k;
