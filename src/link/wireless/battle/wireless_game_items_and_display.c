@@ -245,20 +245,10 @@ void WirelessGameItem_SetRandomArcVelocity(struct WirelessGameItem *item, int ba
         item->arcVelocity = -velocity;
 }
 
-void WirelessGameItem_SetRandomNegativeArcVelocity(struct WirelessGameItem *p, int base, int mask)
+void WirelessGameItem_SetRandomNegativeArcVelocity(struct WirelessGameItem *item, int base,
+                                                   int mask)
 {
-    u32 index = (gRandomIndex + 1) & 1023;
-    gRandomIndex = index;
-    {
-        u32 offset = index * 2;
-        int random;
-        random = *(u16 *)((u8 *)gRandomTable + offset);
-        random &= mask;
-        {
-            int result = base + random;
-            p->arcVelocity = -result;
-        }
-    }
+    item->arcVelocity = -(base + (randomValue() & mask));
 }
 
 void WirelessGameItems_ApplyMotionWave(struct WirelessGamePosition *arg, int angleArg, int scale)
