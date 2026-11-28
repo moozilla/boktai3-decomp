@@ -713,3 +713,4 @@ src/minigames/result_game/ResultMenu_OnTaskExit.c	ResultMenu_OnTaskExit	natural	
 src/minigames/result_game/result_tutorial.c	ResultTutorial_BlinkPlayer	contrived	natural	8	
 src/minigames/result_game/result_tutorial.c	ResultTutorial_BlinkTarget	contrived	natural	8	
 src/minigames/result_game/result_tutorial.c	ResultTutorial_BlinkPressMarker	contrived	natural	8	
+src/minigames/result_game/result_tutorial.c	ResultTutorial_BlinkTimer	contrived	natural	8	
