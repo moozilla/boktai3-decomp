@@ -7,28 +7,28 @@ s32 Callback_InvokeActor(void *, void *);
 void Hresvelgr_SetRandomTravelTarget(struct HresvelgrTravelActor *);
 void Hresvelgr_SteerTowardTarget(struct HresvelgrTravelActor *);
 s32 SceneMover_IsNearTarget(void *, s32);
-void Hresvelgr_UpdateTargetMotion(struct HresvelgrTravelActor *p)
+void Hresvelgr_UpdateTargetMotion(struct HresvelgrTravelActor *actor)
 {
-    Hresvelgr_SetFlags(p, 0x400040);
-    if (p->changed) {
-        p->changed = 0;
-        ZeroFill8(&p->delta);
-        p->facing = p->targetHeading;
-        p->facing4 = SceneFacing_FourWay(p->facing);
-        p->facing8 = SceneFacing_EightWay(p->facing);
-        Hresvelgr_SetAnimation(p, &p->animation, &p->animationData, 0, 1, 0);
-        Hresvelgr_SetRandomTravelTarget(p);
+    Hresvelgr_SetFlags(actor, 0x400040);
+    if (actor->changed) {
+        actor->changed = 0;
+        ZeroFill8(&actor->delta);
+        actor->facing = actor->targetHeading;
+        actor->facing4 = SceneFacing_FourWay(actor->facing);
+        actor->facing8 = SceneFacing_EightWay(actor->facing);
+        Hresvelgr_SetAnimation(actor, &actor->animation, &actor->animationData, 0, 1, 0);
+        Hresvelgr_SetRandomTravelTarget(actor);
     }
-    if ((u8)Callback_InvokeActor(p, p->callback))
+    if ((u8)Callback_InvokeActor(actor, actor->callback))
         return;
-    if (p->pulse)
+    if (actor->pulse)
         Sound_PlaySong(0x3d9);
-    if (!SceneMover_IsNearTarget(p, 4)) {
-        Hresvelgr_SteerTowardTarget(p);
-        if (++p->phaseFrame > 0x40) {
-            p->phaseFrame = 1;
-            Hresvelgr_SetRandomTravelTarget(p);
+    if (!SceneMover_IsNearTarget(actor, 4)) {
+        Hresvelgr_SteerTowardTarget(actor);
+        if (++actor->phaseFrame > 0x40) {
+            actor->phaseFrame = 1;
+            Hresvelgr_SetRandomTravelTarget(actor);
         }
     } else
-        Hresvelgr_SetRandomTravelTarget(p);
+        Hresvelgr_SetRandomTravelTarget(actor);
 }
