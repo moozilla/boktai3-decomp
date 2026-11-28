@@ -138,7 +138,7 @@ s32 WindCannon_CreateFromScript(void)
     if (!p->initialDead)
         sub_082093F8(p);
     if (p->terrain && !p->initialDead) {
-        TerrainModifiers_RegisterCell(p->terrainCell, (Fan_Cell(&p->sprite.position)), 0,
+        TerrainModifiers_RegisterCell(p->terrainCell, Fan_Cell(&p->sprite.position), 0,
                                       p->sprite.position.y >> 8, 0, 0x803);
     }
     if (p->hasBody) {
