@@ -627,3 +627,4 @@ src/bosses/vanargand/SpriteTrail_InitRenderCollider.c	SpriteTrail_InitRenderColl
 src/bosses/vanargand/SpriteTrail_InitializeEntry.c	SpriteTrail_InitializeEntry	contrived	natural	1	
 src/bosses/vanargand/VanargandHead_SetMotionModeFromScript.c	VanargandHead_SetMotionModeFromScript	contrived	natural	1	
 src/bosses/vanargand/sub_081F2B70.c	sub_081F2B70	contrived	natural	1	
+src/bosses/vanargand/sub_081F2BB0.c	sub_081F2BB0	contrived	natural	1	
