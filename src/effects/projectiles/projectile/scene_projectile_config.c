@@ -4,18 +4,13 @@
 struct SceneProjectile *Projectile_FindFreeSlot(struct SceneProjectilePool *pool, s32 *out)
 {
     struct SceneProjectile *projectile = pool->slots;
-    s32 i = 0;
-    u32 bit = 1;
-    u32 used = pool->used;
-    do {
-        if ((bit << i & used) != 0) {
-            i++;
-            projectile++;
-            continue;
+    s32 i;
+    for (i = 0; i < 10; i++, projectile++) {
+        if (!(pool->used & (1 << i))) {
+            *out = i;
+            return projectile;
         }
-        *out = i;
-        return projectile;
-    } while (i <= 9);
+    }
     return 0;
 }
 
@@ -110,19 +105,16 @@ s32 Projectile_SpawnAtPosition(struct SceneProjectileParams *params,
         void *proc = ScriptProc_Start(0x922E, (u16)projectile->params.script);
         projectile->scriptProc = proc;
         if (projectile->params.mode == 0) {
-            Anim_SetSequence(&projectile->sequence, proc, (u16)projectile->params.sequence, 0,
-                             0);
+            Anim_SetSequence(&projectile->sequence, proc, (u16)projectile->params.sequence, 0, 0);
         } else if (projectile->params.mode == 1) {
             u32 var = (((u16)projectile->params.direction + 0x70) >> 5) & 7;
-            Anim_SetSequence(&projectile->sequence, proc, (u16)projectile->params.sequence, var,
-                             0);
+            Anim_SetSequence(&projectile->sequence, proc, (u16)projectile->params.sequence, var, 0);
         } else {
             u32 var;
             gRandomIndex = (gRandomIndex + 1) & 1023;
             var = ((const u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];
             var &= 3;
-            Anim_SetSequence(&projectile->sequence, proc, (u16)projectile->params.sequence, var,
-                             0);
+            Anim_SetSequence(&projectile->sequence, proc, (u16)projectile->params.sequence, var, 0);
         }
         {
             struct ContactSwarmSprite *sequenceSprite = (struct ContactSwarmSprite *)sprite;
@@ -206,8 +198,7 @@ void Projectile_SetCollisionExtents(struct SceneProjectileParams *params, u16 x,
     params->bounds.z = z;
 }
 
-void ProjectileConfig_SetLaunchOffset(struct SceneProjectileParams *params, u16 x, u16 y,
-                                            u16 z)
+void ProjectileConfig_SetLaunchOffset(struct SceneProjectileParams *params, u16 x, u16 y, u16 z)
 {
     params->offset.x = x;
     params->offset.y = y;

@@ -863,3 +863,18 @@ src/effects/projectiles/projectile/projectile_config.c	TimedEffect_SpawnProjecti
 src/effects/projectiles/projectile/projectile_config.c	Projectile_SetEntryDirection	contrived	minor	3	flags and lifetime locals before the direction cast
 src/effects/projectiles/projectile/projectile_config.c	SceneEntry_SetPosition	contrived	natural	5	
 src/effects/projectiles/projectile/projectile_config.c	ProjectileTask_Destroy	minor	natural	1	
+src/effects/projectiles/projectile/projectile_config.c	Projectile_SetFlightParams	natural	natural	0	
+src/effects/projectiles/projectile/projectile_config.c	Projectile_SetVerticalMotion	natural	natural	0	
+src/effects/projectiles/projectile/projectile_config.c	Projectile_SetDamageParams	natural	natural	0	
+src/effects/projectiles/projectile/projectile_config.c	Projectile_SetCollisionSize	natural	natural	0	
+src/effects/projectiles/projectile/projectile_config.c	Projectile_SetUniformCollisionSize	natural	natural	0	
+src/effects/projectiles/projectile/projectile_config.c	Projectile_SetCollisionOffset	natural	natural	0	
+src/effects/projectiles/projectile/projectile_config.c	Projectile_SetCollisionMask	natural	natural	0	
+src/effects/projectiles/projectile/projectile_config.c	Projectile_SetSpriteParams	natural	natural	0	
+src/effects/projectiles/projectile/projectile_config.c	Projectile_SetUpdateCallback	natural	natural	0	
+src/effects/projectiles/projectile/projectile_config.c	Projectile_SetTypeAndElement	natural	natural	0	
+src/effects/projectiles/projectile/projectile_config.c	Projectile_SetVariant	natural	natural	0	
+src/effects/projectiles/projectile/projectile_config.c	ProjectileTask_RemoveEntry	natural	natural	0	
+src/effects/projectiles/projectile/projectile_config.c	ProjectileTask_GetEntryPosition	natural	natural	0	
+src/effects/projectiles/projectile/projectile_config.c	ProjectileTask_GetKind7Value	natural	natural	0	
+src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_FindFreeSlot	contrived	natural	1	
