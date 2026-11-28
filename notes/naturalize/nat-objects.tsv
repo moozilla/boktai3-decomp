@@ -713,3 +713,4 @@ src/objects/pile_driver/control_and_lifecycle.c	PileDriver_CreateSubjects	minor	
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_InitAnchorPositions	natural	natural	0	
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_InitScriptProperty	minor	natural	1	
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_InitResourceConfiguration	minor	minor	2	gate resource pointer: store address before constant
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_AreSubjectsIdle	contrived	natural	2	

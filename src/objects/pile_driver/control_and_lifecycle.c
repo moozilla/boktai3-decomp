@@ -577,19 +577,12 @@ void PileDriver_InitResourceConfiguration(struct PileDriver *parent)
     PileDriver_InitScheduledAction(parent);
 }
 
-s32 PileDriver_AreSubjectsIdle(struct PileDriver *input)
+s32 PileDriver_AreSubjectsIdle(struct PileDriver *parent)
 {
-    struct PileDriver *parent = (void *)input;
-    s32 i = 0, count = parent->subjectCount;
-    if (i < count) {
-        s32 limit = count;
-        struct PileDriverSubject **subject = parent->subjects;
-        do {
-            if ((*subject)->state != 0)
-                return 0;
-            subject++;
-            i++;
-        } while (i < limit);
+    s32 i;
+    for (i = 0; i < parent->subjectCount; i++) {
+        if (parent->subjects[i]->state != 0)
+            return 0;
     }
     return 1;
 }
