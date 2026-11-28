@@ -638,3 +638,6 @@ src/ui/widgets/selection_menu.c	SelectionMenu_ConsumeCallbackFlag	minor	natural	
 src/ui/widgets/selection_menu.c	Presentation_UpdateActorGraphic	minor	natural	3	
 src/ui/widgets/selection_menu.c	Presentation_ShowItemDescription	natural	natural	0	
 src/ui/widgets/selection_menu.c	Presentation_UpdateItemGraphic	minor	natural	3	
+src/ui/widgets/selection_menu.c	SelectionMenu_CallConfirmScript	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_PlaySelectionSound	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_ConfigureLayers	minor	natural	2	
