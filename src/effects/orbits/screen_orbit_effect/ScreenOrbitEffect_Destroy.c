@@ -1,17 +1,13 @@
 #include "global.h"
+#include "effects/orbits/screen_orbit_effect.h"
 #include "engine/ram.h"
-void ScreenOrbitEffect_DestroySlot(void *, void *);
-u32 ScreenOrbitEffect_Destroy(u8 *s)
+
+u32 ScreenOrbitEffect_Destroy(struct ScreenOrbitEffect *effect)
 {
-    u8 *p = s + 0x20;
-    s32 i = 3;
-    u32 z;
-    do {
-        ScreenOrbitEffect_DestroySlot(s, p);
-        p += 0x38;
-        i--;
-    } while (i >= 0);
-    z = 0;
-    gEffectQuad = z;
+    s32 i;
+
+    for (i = 0; i < 4; i++)
+        ScreenOrbitEffect_DestroySlot(effect, &effect->slots[i]);
+    gEffectQuad = 0;
     return 0;
 }
