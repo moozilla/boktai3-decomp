@@ -560,3 +560,4 @@ src/scene/actor/route_sprite_actor/RouteSpriteActor_TickInactive.c	RouteSpriteAc
 src/scene/actor/route_sprite_actor/RouteSpriteActor_FinishAnimation.c	RouteSpriteActor_FinishAnimation	contrived	natural	3	-
 src/scene/actor/route_sprite_actor/RouteSpriteActor_TickHopToRandomPoint.c	RouteSpriteActor_TickHopToRandomPoint	minor	minor	11	position pointer block and table assignment stay: plain per-field adds reload the fields
 src/scene/actor/route_sprite_actor/RouteSpriteActor_TickWandering.c	RouteSpriteActor_TickWandering	contrived	minor	12	second actor pointer, sequence pointer and u16 timer view stay: they fix the saved registers and the unsigned countdown
+src/scene/actor/route_sprite_actor/RouteSpriteActor_PlanWanderPath.c	RouteSpriteActor_PlanWanderPath	contrived	minor	8	source-delta helper and curve helper stay: inlining the player position read changes one instruction
