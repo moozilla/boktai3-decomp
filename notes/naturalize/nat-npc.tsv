@@ -744,3 +744,9 @@ src/minigames/coffin_bike/MotionActor_UpdateMovementAudio.c	MotionActor_UpdateMo
 src/minigames/coffin_bike/MotionActor_ParsePosition.c	MotionActor_ParsePosition	contrived	minor	6	zero local kept: the ROM materializes the cleared motion.x before loading the position
 src/minigames/coffin_bike/Player_GetHorizontalVelocity.c	Player_GetHorizontalVelocity	minor	natural	1	
 src/minigames/coffin_bike/Player_GetWorldPosition.c	Player_GetWorldPosition	minor	natural	1	
+src/minigames/coffin_bike/Player_SaveCurrentHealth.c	Player_SaveCurrentHealth	minor	minor	1	savedLife pointer kept: plain store loads the value before the destination address
+src/minigames/coffin_bike/CoffinBike_OnActionComplete.c	CoffinBike_OnActionComplete	contrived	contrived	1	flag set and clear stay mask-first through parked locals: plain |= and &= load the constant after the field
+src/minigames/coffin_bike/MotionActor_RunPendingScript.c	MotionActor_RunPendingScript	contrived	contrived	11	flag set and clear stay mask-first through parked locals: plain |= and &= load the constant after the field
+src/minigames/coffin_bike/MotionActor_RunDelayedScript.c	MotionActor_RunDelayedScript	contrived	contrived	0	same shape as RunPendingScript; flag set and clear stay mask-first through parked locals: plain |= and &= load the constant after the field
+src/minigames/coffin_bike/Player_RestoreCurrentHealth.c	Player_RestoreCurrentHealth	natural	natural	0	
+src/minigames/coffin_bike/LinkParticipant_IsLocallySelected.c	LinkParticipant_IsLocallySelected	natural	natural	0	
