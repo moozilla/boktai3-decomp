@@ -15,17 +15,17 @@ void Hud_RestoreGridSelection(void *);
 void Hud_SetGridPosition(void *, int, int);
 void SceneHud_UpdateActionSwap(struct SceneHudState *p)
 {
-    u8 *input = p->actionInput;
     u8 *cursor, *selection, *category;
     struct AnimSprite *animSprite;
-    if (SceneInput_NavigateGridKeys(input, 240)) {
+    if (SceneInput_NavigateGridKeys(p->actionInput, 240)) {
         SceneHud_GetActionIconPosition(&p->categoryWidgets[5].position, p->actionCursor);
         SceneHud_ShowActionPreview(p);
     }
     MenuDisplay_UpdateActionPrompt(p, 4);
     if (gPadState[1] & 1) {
         cursor = &p->actionCursor;
-        if (!MenuDisplay_CanSwapCategoryEntries(p, *cursor, *(selection = &p->actionSelection), 4)) {
+        if (!MenuDisplay_CanSwapCategoryEntries(p, *cursor, *(selection = &p->actionSelection),
+                                                4)) {
             Sound_PlaySong(0x192);
         } else {
             Sound_PlaySong(0x38A);
@@ -40,8 +40,8 @@ void SceneHud_UpdateActionSwap(struct SceneHudState *p)
         }
     } else if (gPadState[1] & 2) {
         Hud_SetInteractionCallback(p, PauseMenu_OnSwapSelectionUpdate, 1);
-        Hud_RestoreGridSelection(input);
-        Hud_SetGridPosition(input, p->actionInput[1], p->actionInput[2]);
+        Hud_RestoreGridSelection(p->actionInput);
+        Hud_SetGridPosition(p->actionInput, p->actionInput[1], p->actionInput[2]);
         SceneHud_GetActionIconPosition(&p->categoryWidgets[5].position, p->actionCursor);
         animSprite = &p->categoryWidgets[6];
         animSprite->flags |= 1;
