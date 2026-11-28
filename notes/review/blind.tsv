@@ -8106,6 +8106,79 @@ src/scene/actor/actor_particles.c	Actor_SetSpriteDepthOffsets	natural			d77bff23
 src/scene/actor/actor_particles.c	Actor_UpdateShadowSpriteParts	contrived	control-flow,union-or-alias	`s16 *coordinates = &pos.x; coordinates[1] = ...` aliases struct fields by index, and `for (i = 3; i <= 4; i++) switch (i)` unrolls two cases in a loop.	c974d2a062b1	98f22bff27
 src/scene/actor/actor_particles.c	Character_SetLowResourceColorEffect	minor	naming,magic-numbers	`s32 six = Div(s->limit * 6, 10); ... p[0] = 20; p[2] = 2; p[3] = 1;` uses number-named locals and raw byte indices.	760d867352be	98f22bff27
 src/scene/actor/actor_particles.c	ChargeMarker_TickHold	minor	control-flow	`if (self->timer == 10) Sound_PlaySong(0x1F8); else if (self->timer == 50) Sound_PlaySong(0x1F8);` duplicates the same branch body.	cf932daff35c	98f22bff27
+src/scene/actor/actor_pool/actor_pool.c	ActorPool_AllocObject	natural			fdf926369ac7	98f22bff27
+src/scene/actor/actor_pool/actor_pool.c	ActorPool_CreateManager	minor	cast-noise	Casts callbacks `(void (*)(void *))ActorPool_UpdateCallback` and returns `(void *)gActorPoolManager`.	73bcd78c8e2f	98f22bff27
+src/scene/actor/actor_pool/actor_pool.c	ActorPool_DestroyCallback	natural			b35d82ae4528	98f22bff27
+src/scene/actor/actor_pool/actor_pool.c	ActorPool_GetManager	natural			3145fd870d09	98f22bff27
+src/scene/actor/actor_pool/actor_pool.c	ActorPool_InitManager	natural			2abea3d87532	98f22bff27
+src/scene/actor/actor_pool/actor_pool.c	ActorPool_LinkObject	natural			1de9a5aca6af	98f22bff27
+src/scene/actor/actor_pool/actor_pool.c	ActorPool_RefreshTargets	minor	cast-noise	Casts a Player field address with `(struct SceneActorBody *)&player->positionalEffectGroup`.	5b28bdacbce2	98f22bff27
+src/scene/actor/actor_pool/actor_pool.c	ActorPool_UnlinkObject	natural			f51fbf5c14c7	98f22bff27
+src/scene/actor/actor_pool/actor_pool.c	ActorPool_UpdateCallback	minor	flag-accessor	Uses `PooledActor_TestFlags(actor, 1)` where `actor->flags & 1` would be written.	b3d154802cbf	98f22bff27
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_ClearStateChanged	minor	control-flow	`if (actor->stateChanged) actor->stateChanged = 0;` is a guarded store with no purpose.	504c14d1a0ac	98f22bff27
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_CreateControllerFromScript	minor	value-reuse	`struct PooledActor *allocated = actor;` is a second name for the same pointer.	02c9e361752c	98f22bff27
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_DispatchActionCallback	natural			2377a450bafa	98f22bff27
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_DispatchStateHandler	natural			aabf2f5b1a0d	98f22bff27
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_InitControllerFromScript	minor	magic-numbers,cast-noise	Bare keyword ids `Script_GetKeywordValue(0x6e, 0)` and `(void *)&position` cast.	ab2ee435f19b	98f22bff27
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_InitializeControllerFromScript	contrived	odd-helper,value-reuse,cast-noise	Duplicate `size2`/`offset2` locals set to the same 32,128,32 values, one-field wrappers `ActorController_SetSelectionCallback(actor, void *fn)`, and `(void *)Actor_OnTrackingAction`.	a81bf013485f	98f22bff27
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_InitializeKeyframeDrawable	minor	cast-noise	Casts `(const struct DisplayPosition *)&actor->body.position` (chose harsher).	dd45221a6c7c	98f22bff27
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_InitializeSequenceDrawable	minor	cast-noise	Casts `(const struct DisplayPosition *)&actor->body.position` (chose harsher).	6a6000473b49	98f22bff27
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_OnColliderContact	natural			622ba466ed19	98f22bff27
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_OnControllerDestroy	natural			7c7d7ac9b6e7	98f22bff27
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_OnControllerUpdate	natural			3a51ccff7de0	98f22bff27
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_OnDamage	natural			c6fff81222e5	98f22bff27
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_OnHitboxContact	natural			3ab5895b561c	98f22bff27
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_OnTrackingAction	minor	cast-noise,magic-numbers	`*(u8 *)&gRandomTable[gRandomIndex]` and `((struct SceneActorBody *)&gPlayers[0]->positionalEffectGroup)->id` casts with bare constants.	0708138bbfb2	98f22bff27
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_PrepareStateUpdate	natural			61c3b122a312	98f22bff27
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_RequestAction	natural			c6869ba1854b	98f22bff27
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_SetAnimationEntry	natural			12e0ce256a42	98f22bff27
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_SetFacingAnimationEntry	contrived	control-flow	Both arms of `if (actor->drawable.kind == 1)` repeat the identical `if (actor->facing8 > 4) { direction = 8 - ...; flip = 1; }` block, differing only by `direction *= stride`.	9588ed1cf891	98f22bff27
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_SetFourDirectionAnimationEntry	contrived	control-flow,decl-order	`u8 side = facing - 1; direction = 0; if (side <= 1) direction = stride; flip = 0; if (facing > 1) flip = 1;` is a range-trick spelling a person would not write.	175000723e66	98f22bff27
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_SetMirroredAnimationEntry	minor	control-flow	`direction = 0; facing = actor->facing4; flip = 0; if (facing > 1) flip = 1;` in the else arm repeats assignments in odd order.	077704271406	98f22bff27
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_ShowDamageNumber	natural			bf07d9c4d146	98f22bff27
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_StartDamageFlash	natural			048500b0e971	98f22bff27
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_TryStartPendingAction	minor	control-flow	`s32 started; if (...) { ... started = 1; } else started = 0; return started;` where a direct return would do.	19368dfb72d7	98f22bff27
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_UpdateAction	natural			b6801b77bcb2	98f22bff27
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_UpdateCollisionAndEffectTimers	contrived	flag-accessor,control-flow,parked-constant	`int selected = 0; if (manager->updateSlot == actor->updateSlot) selected = 1;` plus several `ContactCollider_SetFlags(&actor->bodyCollider, 4)` and `PooledActor_TestFlags(actor, 8)` accessors.	daac004dbfaf	98f22bff27
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_UpdateControllerCollisionAndTimers	natural			02ecc4f7745a	98f22bff27
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_UpdateDrawable	minor	flag-accessor,cast-noise	`PooledActor_TestFlags(actor, 2)` plus a DisplayPosition cast.	6194c87d451f	98f22bff27
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_UpdateDrawableAndTarget	natural			3bd07d3d1eec	98f22bff27
+src/scene/actor/actor_pool/pooled_actor_helpers.c	Actor_CapturePendingHit	natural			bdfb1bbded2e	98f22bff27
+src/scene/actor/actor_pool/pooled_actor_helpers.c	Actor_ClearPendingHit	natural			d8ebb4f44cd5	98f22bff27
+src/scene/actor/actor_pool/pooled_actor_helpers.c	Actor_FindTargetInFacingArc	natural			ff0f4096ac86	98f22bff27
+src/scene/actor/actor_pool/pooled_actor_helpers.c	Actor_GetPartyTarget	natural			0fd5cb4b8cb4	98f22bff27
+src/scene/actor/actor_pool/pooled_actor_helpers.c	Actor_InitBodyCollider	minor	pointer-temp,naming	`struct ContactCollider *q = &actor->bodyCollider;` with untyped `void *a, void *b, void *fn` parameters.	74a084f72954	98f22bff27
+src/scene/actor/actor_pool/pooled_actor_helpers.c	Actor_InitEntity	natural			1ec33e94df87	98f22bff27
+src/scene/actor/actor_pool/pooled_actor_helpers.c	Actor_InitHitSensor	minor	pointer-temp,naming	`struct ContactCollider *q = &actor->hitSensor;` with untyped `void *a, void *b, void *fn` parameters.	bd19b0eda342	98f22bff27
+src/scene/actor/actor_pool/pooled_actor_helpers.c	Actor_RefreshTarget	natural			e31255097dc1	98f22bff27
+src/scene/actor/actor_pool/pooled_actor_helpers.c	Actor_RequestRemoval	natural			0cedc4ce05e8	98f22bff27
+src/scene/actor/actor_pool/pooled_actor_helpers.c	Actor_SetActionParameters	natural			398b4a2eabd2	98f22bff27
+src/scene/actor/actor_pool/pooled_actor_helpers.c	Actor_SetFacingAngle	natural			d4a05651411c	98f22bff27
+src/scene/actor/actor_pool/pooled_actor_helpers.c	Actor_SetHealth	natural			92977d27c8d1	98f22bff27
+src/scene/actor/actor_pool/pooled_actor_helpers.c	Actor_SetHealthLimits	natural			96f11a28d7a7	98f22bff27
+src/scene/actor/actor_pool/pooled_actor_helpers.c	Actor_SetLifecycleCallbacks	natural			9ca4c82e8017	98f22bff27
+src/scene/actor/actor_pool/pooled_actor_helpers.c	Actor_StepFacingAngle	natural			0240252f1ed1	98f22bff27
+src/scene/actor/actor_pool/pooled_actor_helpers.c	Actor_SubtractHealth	natural			69b69645dd68	98f22bff27
+src/scene/actor/actor_pool/pooled_actor_helpers.c	Actor_UpdateSelectedTarget	minor	control-flow	`int selected = 0; if (m->updateSlot == actor->updateSlot) selected = 1; if (selected)` instead of testing directly.	519693f71113	98f22bff27
+src/scene/actor/actor_pool/pooled_motion.c	MotionPool_AdjustHeading	contrived	parked-constant,decl-order,cast-noise	Bare block `{ u32 flag = 1; slot->flags |= flag; }` plus `u32 current = (u8)params->direction; s32 delta = (s8)desired; delta = (s8)(delta - current);` cast juggling.	0a73b7d0ba00	98f22bff27
+src/scene/actor/actor_pool/pooled_motion.c	MotionPool_Create	minor	cast-noise	Casts callbacks `(void (*)(void *))MotionPool_Update`.	8d07c88a4a1d	98f22bff27
+src/scene/actor/actor_pool/pooled_motion.c	MotionPool_Destroy	natural			9fc5e58f57d1	98f22bff27
+src/scene/actor/actor_pool/pooled_motion.c	MotionPool_FindFreeSlot	natural			ccc56d7bd90a	98f22bff27
+src/scene/actor/actor_pool/pooled_motion.c	MotionPool_FinishOnResourceContact	natural			86d464957d14	98f22bff27
+src/scene/actor/actor_pool/pooled_motion.c	MotionPool_HideSlot	natural			82afec9eef6d	98f22bff27
+src/scene/actor/actor_pool/pooled_motion.c	MotionPool_Initialize	natural			18dad8312301	98f22bff27
+src/scene/actor/actor_pool/pooled_motion.c	MotionPool_InitializeParams	natural			54dfa10e366a	98f22bff27
+src/scene/actor/actor_pool/pooled_motion.c	MotionPool_InitializeSlot	minor	pointer-temp	`graphics = &slot->graphics; collider = &slot->collider;` temps and an unused `velocity` local.	7fa133254d07	98f22bff27
+src/scene/actor/actor_pool/pooled_motion.c	MotionPool_SetBounds	natural			472f847c09e2	98f22bff27
+src/scene/actor/actor_pool/pooled_motion.c	MotionPool_SetCallback	natural			4002b2519cd5	98f22bff27
+src/scene/actor/actor_pool/pooled_motion.c	MotionPool_SetContact	natural			e2e703b78728	98f22bff27
+src/scene/actor/actor_pool/pooled_motion.c	MotionPool_SetGraphics	natural			74aef51f0475	98f22bff27
+src/scene/actor/actor_pool/pooled_motion.c	MotionPool_SetLifetimeAndVelocity	natural			7a64a6b8ea28	98f22bff27
+src/scene/actor/actor_pool/pooled_motion.c	MotionPool_SetOffset	natural			c2486a945349	98f22bff27
+src/scene/actor/actor_pool/pooled_motion.c	MotionPool_SetTracking	natural			ad0349b743d2	98f22bff27
+src/scene/actor/actor_pool/pooled_motion.c	MotionPool_Spawn	minor	pointer-temp	Many pointer temps such as `velocity = &slot->velocity; collider = &slot->collider; sprite = &slot->sprite;`.	d2421f683580	98f22bff27
+src/scene/actor/actor_pool/pooled_motion.c	MotionPool_Update	contrived	parked-constant,decl-order,pointer-temp	Bare blocks with `u32 flag = 2; if (slot->flags & flag)`, `u32 moving = slot->flags & 1`, `struct ContactPosition *output = velocity;`, and mixed `sprite->position.x += slot->velocity.x; position->y += velocity->y;`.	92753566369b	98f22bff27
+src/scene/actor/actor_pool/pooled_motion.c	MotionPool_UpdateUntilDeadline	contrived	parked-constant,decl-order	Bare block `{ u32 flag = 2; slot->flags |= flag; }` (chose harsher between minor and contrived).	f467d5d9cef7	98f22bff27
 src/scene/actor/actor_utilities.c	ActorMode_SelectOddStateVariant	natural			6b2032113934	98f22bff27
 src/scene/actor/actor_utilities.c	ActorParticles_SpawnBurst	contrived	parked-constant,odd-helper	`PARTICLE_RANDOM_CAPTURE_ORIGIN(sampleOrigin);` and `ParticleRandom_ReadRelativeSample(sampleOrigin, gRandomTable)` thread a captured origin through the random reads, beside a separate `ActorParticles_FirstRandom` inline.	6daf38b69fb9	98f22bff27
 src/scene/actor/actor_utilities.c	ActorParticles_SpawnDirectionalBurst	minor	cast-noise	`(struct SceneExtent *)&actor->base.body.position` casts a position to another vector type.	5f59f588856c	98f22bff27
@@ -8123,6 +8196,27 @@ src/scene/actor/actor_utilities.c	SceneActorTerrain_FindReachableCell	minor	cont
 src/scene/actor/actor_utilities.c	SceneActorTerrain_IsBelowForwardFloor	minor	control-flow	Nested `if (body->motion.x < 0) { offset.x = -32; offset.z = 0; } else { offset.x = 32; offset.z = 0; }` repeats stores in each branch.	97616863ca82	98f22bff27
 src/scene/actor/actor_utilities.c	SceneActor_SetPositionXZ	minor	odd-helper,naming	`FacingDelta(x, actor->x)` wraps one subtraction, and the function named SetPositionXZ actually sets `actor->facing`.	52cdb24fb09e	98f22bff27
 src/scene/actor/actor_utilities.c	SceneTerrain_IsPathBlocked	natural			38022daa1298	98f22bff27
+src/scene/actor/animation/SceneActorAnimation_SelectDirectionFlagsVariant.c	SceneActorAnimation_SelectDirectionFlagsVariant	minor	cast-noise	`(void *)SceneActorProfiles_GetEntryAddress(...)` cast to reach the entry type.	3c9b819ea894	98f22bff27
+src/scene/actor/animation/SceneActorAnimation_SelectDirectionalEntry.c	SceneActorAnimation_SelectDirectionalEntry	minor	cast-noise	`(void *)SceneActorProfiles_GetEntryAddress(...)` cast to reach the entry type.	90f517284c06	98f22bff27
+src/scene/actor/animation/SceneActorAnimation_SelectDirectionalEntryFlags.c	SceneActorAnimation_SelectDirectionalEntryFlags	minor	cast-noise	`(void *)SceneActorProfiles_GetEntryAddress(...)` cast to reach the entry type.	2b5bd3d2b211	98f22bff27
+src/scene/actor/animation/SceneActorAnimation_SelectDirectionalExtraFlags.c	SceneActorAnimation_SelectDirectionalExtraFlags	minor	cast-noise	`(void *)SceneActorProfiles_GetEntryAddress(...)` cast to reach the entry type.	213d1bd099e7	98f22bff27
+src/scene/actor/animation/SceneActorAnimation_SelectDirectionalFlags.c	SceneActorAnimation_SelectDirectionalFlags	minor	cast-noise	`(void *)SceneActorProfiles_GetEntryAddress(...)` cast to reach the entry type.	7abf2bdd3cb8	98f22bff27
+src/scene/actor/animation/SceneActorAnimation_SelectEntryFlags.c	SceneActorAnimation_SelectEntryFlags	minor	cast-noise	`(void *)SceneActorProfiles_GetEntryAddress(...)` cast to reach the entry type.	72199419c120	98f22bff27
+src/scene/actor/animation/SceneActorAnimation_SelectExplicitVariant.c	SceneActorAnimation_SelectExplicitVariant	minor	cast-noise	`(void *)SceneActorProfiles_GetEntryAddress(...)` cast to reach the entry type.	7ea4628a200b	98f22bff27
+src/scene/actor/animation/SceneActorAnimation_SelectProfileEntry.c	SceneActorAnimation_SelectProfileEntry	minor	cast-noise	`(void *)SceneActorProfiles_GetEntryAddress(...)` cast to reach the entry type.	c3e1f20837c6	98f22bff27
+src/scene/actor/animation/SceneActorPalette_ApplyTransition.c	SceneActorPalette_ApplyTransition	contrived	control-flow,cast-noise,magic-numbers	Switches on `category` twice (case 23 / case 10) with an `alreadyAdvanced` flag, and BindPalette casts `((struct SceneActorAnimationSequenceDrawable *)actor->drawable)->graphics.palette`.	71373553ff66	98f22bff27
+src/scene/actor/animation/SceneActorPalette_BeginTransition.c	SceneActorPalette_BeginTransition	minor	magic-numbers	Discarded call `SceneActorRegistry_FindLiving(category);` and bare `0x2000`/`0x20000` flags and an unused parameter.	9071a06a08e8	98f22bff27
+src/scene/actor/animation/SceneActorPalette_BindActiveTransition.c	SceneActorPalette_BindActiveTransition	contrived	value-reuse,cast-noise,pointer-temp	`struct SceneActorRegistryManager *view = manager;` used in one case, and repeated `((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile.palette` casts after already holding `drawable`.	8b4745fbf001	98f22bff27
+src/scene/actor/animation/SceneActorPalette_ClearCompletedTransitions.c	SceneActorPalette_ClearCompletedTransitions	minor	cast-noise,magic-numbers	`(u8)SceneActorRegistry_TestCategoryFlags(10, 0x20000)` casts and bare masks.	719e51149feb	98f22bff27
+src/scene/actor/animation/SceneActorPalette_IsTransitionComplete.c	SceneActorPalette_IsTransitionComplete	minor	control-flow	`u32 id; ... id = 10; else {...id = 23;}` then a shared count call, splitting one condition across a variable.	5ecb54e04c5f	98f22bff27
+src/scene/actor/animation/SceneActorScript_ClearManagerFlagsFromScript.c	SceneActorScript_ClearManagerFlagsFromScript	natural			d4ce8a7f5067	98f22bff27
+src/scene/actor/animation/SceneActorScript_GetManagerField62.c	SceneActorScript_GetManagerField62	minor	naming	Name `GetManagerField62` and `u16 value; if (...) value = ...; else value = 0; return value;`.	ba6981b6e66f	98f22bff27
+src/scene/actor/animation/SceneActorScript_SetControlBytesFromScript.c	SceneActorScript_SetControlBytesFromScript	minor	cast-noise	`actor = (void *)SceneActorRegistry_FindById(id);` with a separate `control = &actor->control` view struct.	2f46f4c4dd7e	98f22bff27
+src/scene/actor/animation/SceneActorScript_SetFlagFromScript.c	SceneActorScript_SetFlagFromScript	minor	pointer-temp	`u32 *flags = &actor->base.statusFlags; WordFlags_And(~0x04000000, flags);` where the field is used directly in the other arm.	f75c23d85cdb	98f22bff27
+src/scene/actor/animation/SceneActorScript_SetManagerFlagsFromScript.c	SceneActorScript_SetManagerFlagsFromScript	natural			ea41ebbd7b62	98f22bff27
+src/scene/actor/animation/SceneActorScript_SetManagerModeFromScript.c	SceneActorScript_SetManagerModeFromScript	natural			4fd0939cea06	98f22bff27
+src/scene/actor/animation/SceneActorScript_SetPositionFromScript.c	SceneActorScript_SetPositionFromScript	contrived	pointer-temp,decl-order,cast-noise	`s16 *height = &actor->position.y;` inside a bare block that re-spells ReadOrZero as `if (pc) value = Script_GetValue(); else value = 0;`, then `*height` is used, plus `(void *)` find cast.	ca4cbcc358a8	98f22bff27
+src/scene/actor/animation/SceneActorScript_SetPropertiesFromScript.c	SceneActorScript_SetPropertiesFromScript	contrived	odd-helper,pointer-temp,cast-noise	`IsObjectType(actor->objectType, 1)` helper returning u8, `u32 *firstSquare = &actor->rangeSquared;` temp, and `(void *)` find cast (chose harsher).	88491df4b226	98f22bff27
 src/scene/actor/motion_track.c	MotionTrack_Initialize	natural			6e0450533117	98f22bff27
 src/scene/actor/motion_track.c	MotionTrack_Update	contrived	value-reuse,pointer-temp	`savedTarget = target; savedStep = step;` duplicate the pointers and the tail mixes `motion->offset.x` with `savedStep->z` and `motion->base.x` with `savedTarget->z`.	54e885ae1df6	98f22bff27
 src/scene/actor/motion_track.c	OrbitMotion_BeginArc	contrived	decl-order,pointer-temp	A bare block `{ s32 cx = ...; s32 cz = ...; struct OrbitVector *current = motion->position; s32 x = current->x; ... }` plus `target = &motion->base;` exists only to order evaluation.	a349cdcbc870	98f22bff27
