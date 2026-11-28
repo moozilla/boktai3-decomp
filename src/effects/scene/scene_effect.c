@@ -213,15 +213,12 @@ void SceneEffect_UpdateArrival(struct SceneEffectActor *actor)
     struct SceneEffectPackedPosition input;
     struct ContactPosition screen;
     struct ContactPosition world;
-    struct GameState *player;
-    s32 nextState;
-    if (actor->entered == 0) {
+    if (!actor->entered) {
         Anim_SetKeyframes(&actor->animation, actor->animationData, 5, 1, 0);
         actor->animation.flags |= 0x10;
-        player = gGameState;
-        input.x = player->positionX;
-        input.y = player->positionY;
-        input.z = player->positionZ;
+        input.x = gGameState->positionX;
+        input.y = gGameState->positionY;
+        input.z = gGameState->positionZ;
         ProjectPosition(&screen, (struct ContactPosition *)&input);
         if (actor->animation.flags & 4)
             screen.x = 264;
@@ -249,10 +246,7 @@ void SceneEffect_UpdateArrival(struct SceneEffectActor *actor)
         actor->animation.position.z = world.z;
         Anim_SetKeyframes(&actor->animation, actor->animationData, 0, 2, 0);
         ScaledShadow_Enable(actor->shadow);
-        nextState = 7;
-        actor->state = nextState;
-        actor->entered = 0;
-        actor->phase = 0;
+        ChangeState(actor, 7);
     }
 }
 

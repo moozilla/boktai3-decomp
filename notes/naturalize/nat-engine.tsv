@@ -1008,3 +1008,4 @@ src/effects/scene/scene_effect.c	ShadowActor_UpdateTransition	contrived	natural	
 src/effects/scene/scene_effect.c	SceneEffect_UpdateFinishAnimation	minor	natural	1	
 src/effects/scene/scene_effect.c	ShadowActor_UpdateThreeStageAction	contrived	contrived	1	stays: goto into case 0 (collider pointer formed in each case ahead of the shared copy), parked clear mask, counter pointer shared tail, SetRegionFlag
 src/effects/scene/scene_effect.c	SceneEffect_SetScreenEdgePosition	contrived	natural	1	
+src/effects/scene/scene_effect.c	SceneEffect_UpdateArrival	minor	natural	1	
