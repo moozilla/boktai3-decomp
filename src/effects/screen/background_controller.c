@@ -530,9 +530,8 @@ void Background_QueueCommandFromScript(void)
     u32 b = Script_GetKeywordValue(0x72, 0);
     s32 n = 0;
     if (Script_SeekToKeyword(0x70)) {
-        s32 *q = buf;
         while (Script_GetPc() != 0 && n <= 7) {
-            *q++ = Script_GetValue();
+            buf[n] = Script_GetValue();
             n++;
         }
     }
