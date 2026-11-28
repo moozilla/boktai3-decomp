@@ -8,7 +8,6 @@ void SlidingDoors_BeginActivation(struct SceneObjPool *, u16);
 void SlidingDoors_BeginDeactivation(struct SceneObjPool *, u16);
 void SlidingDoors_SetActive(struct SceneObjPool *, u16);
 void SlidingDoors_SetInactive(struct SceneObjPool *, u16);
-void SlidingDoors_AddPrimaryId(u8 *, u8 *);
 u32 TetherActor_CopyPosition(void *);
 int SlidingDoors_CheckActorCompatibility(u8 *, u8 *);
 
@@ -101,7 +100,7 @@ s32 SlidingDoors_UpdateController(struct SceneObjPool *self)
                     self->primary[self->primaryCount] = o->id;
                     self->primaryCount++;
                 }
-                SlidingDoors_AddPrimaryId((u8 *)self, (u8 *)o);
+                SlidingDoors_AddPrimaryId(self, o);
                 if (TetherActor_CopyPosition(&tether)) {
                     struct ContactPosition delta;
                     delta = *(struct ContactPosition *)&o->pos;
@@ -182,7 +181,7 @@ s32 SlidingDoors_UpdateController(struct SceneObjPool *self)
                     self->primary[self->primaryCount] = o->id;
                     self->primaryCount++;
                 }
-                SlidingDoors_AddPrimaryId((u8 *)self, (u8 *)o);
+                SlidingDoors_AddPrimaryId(self, o);
                 if (TetherActor_CopyPosition(&tether)) {
                     struct ContactPosition delta;
                     delta = *(struct ContactPosition *)&o->pos;
@@ -212,7 +211,7 @@ s32 SlidingDoors_UpdateController(struct SceneObjPool *self)
                     self->primary[self->primaryCount] = o->id;
                     self->primaryCount++;
                 }
-                SlidingDoors_AddPrimaryId((u8 *)self, (u8 *)o);
+                SlidingDoors_AddPrimaryId(self, o);
                 if (TetherActor_CopyPosition(&tether)) {
                     struct ContactPosition delta;
                     delta = *(struct ContactPosition *)&o->pos;
@@ -242,7 +241,7 @@ s32 SlidingDoors_UpdateController(struct SceneObjPool *self)
                     self->primary[self->primaryCount] = o->id;
                     self->primaryCount++;
                 }
-                SlidingDoors_AddPrimaryId((u8 *)self, (u8 *)o);
+                SlidingDoors_AddPrimaryId(self, o);
                 if (TetherActor_CopyPosition(&tether)) {
                     struct ContactPosition delta;
                     delta = *(struct ContactPosition *)&o->pos;

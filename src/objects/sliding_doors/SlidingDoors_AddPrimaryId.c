@@ -1,14 +1,10 @@
 #include "global.h"
+#include "objects/sliding_doors/scene_object_controller.h"
 
-int SlidingDoors_HasPrimaryId(u8 *p, u16 id);
-
-void SlidingDoors_AddPrimaryId(u8 *p)
+void SlidingDoors_AddPrimaryId(struct SceneObjPool *pool, struct SceneObjSlot *slot)
 {
-    if (*(u16 *)(p + 0x2e) != 0 && !SlidingDoors_HasPrimaryId(p, *(u16 *)(p + 0x2e))) {
-        u32 i = p[0x1c] * 2;
-        u8 *d = p + 0x1e;
-        d += i;
-        *(u16 *)d = *(u16 *)(p + 0x2e);
-        p[0x1c]++;
+    if (pool->selection != 0 && !SlidingDoors_HasPrimaryId(pool, pool->selection)) {
+        pool->primary[pool->primaryCount] = pool->selection;
+        pool->primaryCount++;
     }
 }
