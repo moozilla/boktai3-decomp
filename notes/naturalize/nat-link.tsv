@@ -439,3 +439,4 @@ src/link/session/LinkSession_RequestHandshakeStart.c	LinkSession_RequestHandshak
 src/link/session/LinkSession_RequestHandshakeContinue.c	LinkSession_RequestHandshakeContinue	contrived	natural	1	
 src/link/session/LinkSession_RequestHandshakeFinish.c	LinkSession_RequestHandshakeFinish	contrived	natural	1	
 src/link/session/LinkSession_SetMenuRequest.c	LinkSession_SetMenuRequest	contrived	natural	1	
+src/link/session/LinkSession_NotifyMenuClosed.c	LinkSession_NotifyMenuClosed	contrived	natural	1	
