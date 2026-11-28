@@ -3,12 +3,7 @@
 
 u32 PopInSprite_GetStateResult(struct ContactImpactEffect *p)
 {
-    u32 r;
-    if (p)
-        r = p->stateResult;
-    else
-        r = 0;
-    return r;
+    return p ? p->stateResult : 0;
 }
 
 s32 __divsi3(s32, s32);
@@ -42,16 +37,15 @@ static inline void ToScreen(struct ContactPosition *screen, struct ContactPositi
     s32 z = world->z;
     s32 sum;
     s32 y;
+
     screen->x = Scale(x - z);
     sum = Scale(x + z);
     y = Scale(world->y);
     screen->y = sum - y;
-    sum += y;
-    screen->z = sum;
+    screen->z = sum + y;
     screen->x = screen->x - gCameraOrigin[0] + 120;
     screen->y = screen->y - gCameraOrigin[1] + 80;
-    sum -= gCameraOrigin[2];
-    screen->z = sum;
+    screen->z -= gCameraOrigin[2];
 }
 
 // confidence=low: configures a contact effect's movement and independent scale ramp.
@@ -64,30 +58,26 @@ static inline void ContactImpactEffect_EnterUpdate(struct ContactImpactEffect *e
     effect->stateResult = 0;
 }
 
-void ContactImpactEffect_BeginMotion(struct ContactImpactEffect *input,
-                                     struct ContactPosition *source,
-                                     struct ContactPosition *destination, u32 time, u32 trackMode,
+void ContactImpactEffect_BeginMotion(void *object, struct ContactPosition *from,
+                                     struct ContactPosition *to, u32 duration, u32 trackMode,
                                      u32 rampDuration, s32 rampFrom, u32 rampTo)
 {
-    struct ContactPosition *from = source;
-    struct ContactPosition *to = destination;
-    u32 duration = time;
-    struct ContactImpactEffect *effect = input;
+    struct ContactImpactEffect *effect = object;
+
     if (!effect)
         return;
     if (from) {
         if (!effect->coordinateMode)
             FromScreen(&effect->world, from, 0);
         else
-            *&effect->world = *from;
+            effect->world = *from;
     } else {
         FromScreen(&effect->world, &effect->sprite.position, 512);
     }
-    if (!effect->coordinateMode) {
+    if (!effect->coordinateMode)
         FromScreen(&effect->target, to, 0);
-    } else if (effect->coordinateMode == 1) {
-        *&effect->target = *to;
-    }
+    else if (effect->coordinateMode == 1)
+        effect->target = *to;
     ToScreen(&effect->sprite.position, &effect->world);
     OrbitMotion_BeginDistanceWave(&effect->motion, &effect->world, &effect->target, duration,
                                   trackMode);
@@ -105,89 +95,36 @@ void ContactImpactEffect_BeginMotion(struct ContactImpactEffect *input,
 
 void OrbitMotion_BeginArc(void *, void *, void *, u32, u32);
 
-static inline void FromScreenCapture(struct ContactPosition *out,
-                                     const struct ContactPosition *screen, s32 offset,
-                                     struct ContactPosition **capture)
+void SceneTarget_BeginMove(void *object, struct ContactPosition *from, struct ContactPosition *to,
+                           s32 rampFrom, u32 rampTo, u32 arcParameter, u32 trackMode)
 {
-    s32 x = screen->x + (s16)gCameraOrigin[0] - 120;
-    s32 y = screen->y + (s16)gCameraOrigin[1] - 80;
-    s32 first = __divsi3((x + y) << 5, 3) + offset;
-    *capture = out;
-    out->x = Half(first);
-    out->y = offset;
-    out->z = Half(__divsi3((y - x) << 5, 3) + offset);
-}
+    struct ContactImpactEffect *effect = object;
 
-static inline void ToScreenArc(struct ContactPosition *screen, struct ContactPosition *world)
-{
-    s32 x = world->x;
-    s32 z = world->z;
-    s32 sum;
-    s32 y;
-    s32 sy, depth;
-    screen->x = Scale(x - z);
-    sum = Scale(x + z);
-    y = Scale(world->y);
-    sy = sum - y;
-
-    screen->y = sy;
-    depth = sum + y;
-    screen->z = depth;
-    screen->x = screen->x - gCameraOrigin[0] + 120;
-    screen->y = screen->y - gCameraOrigin[1] + 80;
-    screen->z -= gCameraOrigin[2];
-}
-
-void SceneTarget_BeginMove(struct ContactImpactEffect *input, struct ContactPosition *source,
-                           struct ContactPosition *destination, s32 initialScale, u32 rampTo,
-                           u32 arcParameter, u32 trackMode)
-{
-    struct ContactPosition *from = source;
-    struct ContactPosition *to = destination;
-    s32 rampFrom = initialScale;
-    struct ContactImpactEffect *effect = input;
-    struct ContactPosition *origin;
-    struct ContactPosition *target;
-    if (!effect)
-        return;
-    if (!to)
+    if (!effect || !to)
         return;
     if (from) {
-        if (!effect->coordinateMode) {
-            struct ContactPosition *out = &effect->world;
-            FromScreenCapture(out, from, 0, &origin);
-        } else {
-            struct ContactPosition *out = &effect->world;
-            *out = *from;
-            origin = out;
-        }
+        if (!effect->coordinateMode)
+            FromScreen(&effect->world, from, 0);
+        else
+            effect->world = *from;
     } else if (!effect->coordinateMode) {
-        struct ContactPosition *out = &effect->world;
-        struct ContactPosition *in = &effect->sprite.position;
-        FromScreenCapture(out, in, 0, &origin);
+        FromScreen(&effect->world, &effect->sprite.position, 0);
     } else {
-        struct ContactPosition *out = &effect->world;
-        struct ContactPosition *in = &effect->sprite.position;
-        s32 height = to->y;
-        FromScreenCapture(out, in, height, &origin);
+        FromScreen(&effect->world, &effect->sprite.position, to->y);
     }
-    if (!effect->coordinateMode) {
-        struct ContactPosition *out = &effect->target;
-        FromScreenCapture(out, to, 0, &target);
-    } else {
-        struct ContactPosition *out = &effect->target;
-        *out = *to;
-        target = out;
-    }
+    if (!effect->coordinateMode)
+        FromScreen(&effect->target, to, 0);
+    else
+        effect->target = *to;
     if (rampFrom < 0)
         effect->rampFrom = (s8)effect->sprite.scaleX;
     else
         effect->rampFrom = rampFrom;
     effect->rampTo = rampTo;
-    ToScreenArc(&effect->sprite.position, origin);
+    ToScreen(&effect->sprite.position, &effect->world);
     effect->sprite.scaleX = effect->rampFrom;
     effect->sprite.scaleY = effect->rampFrom;
-    OrbitMotion_BeginArc(&effect->motion, origin, target, arcParameter, trackMode);
+    OrbitMotion_BeginArc(&effect->motion, &effect->world, &effect->target, arcParameter, trackMode);
     effect->shakeThreshold = trackMode;
     effect->sprite.flags &= ~1;
     ContactImpactEffect_EnterUpdate(effect, ContactImpactEffect_UpdateContact);
@@ -196,25 +133,24 @@ void SceneTarget_BeginMove(struct ContactImpactEffect *input, struct ContactPosi
 
 // confidence=low: begins a stationary world-position effect with a timed callback.
 
-void ContactImpactEffect_BeginTimedPosition(struct ContactImpactEffect *input,
-                                            struct ContactPosition *source, u32 time)
+void ContactImpactEffect_BeginTimedPosition(void *object, struct ContactPosition *from,
+                                            u32 duration)
 {
-    struct ContactPosition *from = source;
-    u32 duration = time;
-    struct ContactImpactEffect *effect = input;
-    if (effect) {
-        if (from) {
-            if (!effect->coordinateMode)
-                FromScreen((struct ContactPosition *)&effect->world.x, from, 0);
-            else
-                *(struct ContactPosition *)&effect->world.x = *from;
-        } else
-            FromScreen((struct ContactPosition *)&effect->world.x,
-                       (struct ContactPosition *)(u16 *)&effect->sprite.position.x, 0);
-        effect->shakeThreshold = duration;
-        effect->sprite.flags &= ~1;
-        ContactImpactEffect_EnterUpdate(effect, ContactImpactEffect_UpdateShakingPosition);
+    struct ContactImpactEffect *effect = object;
+
+    if (!effect)
+        return;
+    if (from) {
+        if (!effect->coordinateMode)
+            FromScreen(&effect->world, from, 0);
+        else
+            effect->world = *from;
+    } else {
+        FromScreen(&effect->world, &effect->sprite.position, 0);
     }
+    effect->shakeThreshold = duration;
+    effect->sprite.flags &= ~1;
+    ContactImpactEffect_EnterUpdate(effect, ContactImpactEffect_UpdateShakingPosition);
 }
 
 void PopInSprite_ClearState(struct ContactImpactEffect *p)
@@ -224,59 +160,36 @@ void PopInSprite_ClearState(struct ContactImpactEffect *p)
     }
 }
 
-static inline void Project(u16 *screen, struct ContactPosition *world)
-{
-    s32 x = world->x;
-    s32 z = world->z;
-    s32 sum;
-    s32 y;
-    s32 sy, depth;
-    screen[0] = Scale(x - z);
-    sum = Scale(x + z);
-    y = Scale(world->y);
-    sy = sum - y;
-    depth = sum + y;
-    screen[0] = screen[0] - gCameraOrigin[0] + 120;
-    screen[1] = sy - gCameraOrigin[1] + 80;
-    screen[2] = depth - gCameraOrigin[2];
-}
-
 // confidence=low: initializes linear world movement and a scale ramp without a motion track.
 
-void ContactImpactEffect_BeginInterpolatedPosition(struct ContactImpactEffect *input,
-                                                   struct ContactPosition *source,
-                                                   struct ContactPosition *destination,
-                                                   s32 initialScale, u32 finalScale, u32 duration)
+void ContactImpactEffect_BeginInterpolatedPosition(void *object, struct ContactPosition *from,
+                                                   struct ContactPosition *to, s32 rampFrom,
+                                                   u32 rampTo, u32 duration)
 {
-    struct ContactPosition *from = source;
-    s32 rampFrom = initialScale;
-    struct ContactImpactEffect *effect = input;
-    if (effect) {
-        if (!effect->coordinateMode) {
-            struct ContactPosition *out = (struct ContactPosition *)(&effect->world.x);
-            struct ContactPosition *origin;
-            origin = out;
-            FromScreen(out, from, 0);
-            FromScreen((struct ContactPosition *)(&effect->target.x), destination, 0);
-            Project((u16 *)&effect->sprite.position.x, (struct ContactPosition *)&effect->world.x);
-        } else if (effect->coordinateMode == 1) {
-            struct ContactPosition *origin = (struct ContactPosition *)(&effect->world.x);
-            *origin = *from;
-            *((struct ContactPosition *)(&effect->target.x)) = *destination;
-            Project((u16 *)&effect->sprite.position.x, (struct ContactPosition *)&effect->world.x);
-        }
-        effect->shakeThreshold = duration;
-        effect->moveTimer = 0;
-        if (rampFrom < 0)
-            effect->rampFrom = (s8)effect->sprite.scaleX;
-        else
-            effect->rampFrom = rampFrom;
-        effect->rampTo = finalScale;
-        effect->sprite.scaleX = effect->rampFrom;
-        effect->sprite.scaleY = effect->rampFrom;
-        effect->sprite.flags &= ~1;
-        ContactImpactEffect_EnterUpdate(effect, ContactImpactEffect_UpdateInterpolatedPosition);
+    struct ContactImpactEffect *effect = object;
+
+    if (!effect)
+        return;
+    if (!effect->coordinateMode) {
+        FromScreen(&effect->world, from, 0);
+        FromScreen(&effect->target, to, 0);
+        ToScreen(&effect->sprite.position, &effect->world);
+    } else if (effect->coordinateMode == 1) {
+        effect->world = *from;
+        effect->target = *to;
+        ToScreen(&effect->sprite.position, &effect->world);
     }
+    effect->shakeThreshold = duration;
+    effect->moveTimer = 0;
+    if (rampFrom < 0)
+        effect->rampFrom = (s8)effect->sprite.scaleX;
+    else
+        effect->rampFrom = rampFrom;
+    effect->rampTo = rampTo;
+    effect->sprite.scaleX = effect->rampFrom;
+    effect->sprite.scaleY = effect->rampFrom;
+    effect->sprite.flags &= ~1;
+    ContactImpactEffect_EnterUpdate(effect, ContactImpactEffect_UpdateInterpolatedPosition);
 }
 
 // confidence=low: alternates the displayed frame between zero and one on staggered timers.
@@ -288,60 +201,41 @@ static inline void SetFrame(struct OrbitEffectSprite *sprite, s32 frame)
 
 void ContactImpactEffect_UpdateBlinkFrame(struct ContactImpactEffect *effect)
 {
-    u32 flags = effect->sprite.flags;
-    flags &= 1;
-    if (!flags) {
-        switch (effect->blinkState) {
-            case 0:
-                if (++effect->blinkTimer > 1) {
-                    {
-                        s32 frame = effect->blinkState;
-                        SetFrame(&effect->sprite, frame);
-                    }
-                    effect->blinkState = 1;
-                    effect->blinkTimer = flags;
-                }
-                break;
-            case 1:
-                if (++effect->blinkTimer > 0) {
-                    {
-                        s32 frame = effect->blinkState;
-                        SetFrame(&effect->sprite, frame);
-                    }
-                    effect->blinkState = flags;
-                    effect->blinkTimer = flags;
-                }
-                break;
-        }
+    if (effect->sprite.flags & 1)
+        return;
+    switch (effect->blinkState) {
+        case 0:
+            if (++effect->blinkTimer > 1) {
+                SetFrame(&effect->sprite, effect->blinkState);
+                effect->blinkState = 1;
+                effect->blinkTimer = 0;
+            }
+            break;
+        case 1:
+            if (++effect->blinkTimer > 0) {
+                SetFrame(&effect->sprite, effect->blinkState);
+                effect->blinkState = 0;
+                effect->blinkTimer = 0;
+            }
+            break;
     }
 }
 
 void PopInSprite_StartAppearing(struct ContactImpactEffect *p)
 {
-    void (*f)(struct ContactImpactEffect *);
     p->sprite.flags &= ~1;
-    f = SpriteController_AnimateGrowing;
-    p->update = f;
-    p->timer = 0;
-    p->stateResult = 0;
+    ContactImpactEffect_EnterUpdate(p, SpriteController_AnimateGrowing);
 }
 
 void PopInSprite_StartDisappearing(struct ContactImpactEffect *p)
 {
-    void (*f)(struct ContactImpactEffect *) = SpriteController_AnimateShrinking;
-    p->update = f;
-    p->timer = 0;
-    p->stateResult = 0;
+    ContactImpactEffect_EnterUpdate(p, SpriteController_AnimateShrinking);
 }
 
 void PopInSprite_SetHidden(struct ContactImpactEffect *p)
 {
-    void (*f)(struct ContactImpactEffect *);
     p->sprite.flags |= 1;
-    f = SpriteController_UpdateStopped;
-    p->update = f;
-    p->timer = 0;
-    p->stateResult = 0;
+    ContactImpactEffect_EnterUpdate(p, SpriteController_UpdateStopped);
 }
 
 /* Installed at controller +0xF4 after setting drawable flag bit zero. */
@@ -352,15 +246,13 @@ void SpriteController_UpdateStopped(struct ContactImpactEffect *controller)
 
 void SpriteController_AnimateGrowing(struct ContactImpactEffect *p)
 {
-    s32 duration;
-    s32 value = Fixed8_Interpolate(0x26, 0x40, 8, p->timer);
+    s32 duration = 8;
+    s32 scale = Fixed8_Interpolate(38, 64, 8, p->timer);
 
-    p->sprite.scaleX = value;
-    p->sprite.scaleY = value;
-
-    duration = 8;
-    if ((s32)p->timer >= duration) {
-        p->sprite.flags &= -2;
+    p->sprite.scaleX = scale;
+    p->sprite.scaleY = scale;
+    if (p->timer >= duration) {
+        p->sprite.flags &= ~1;
         ContactImpactEffect_EnterUpdate(p, PopInSprite_UpdateVisibleIdle);
     } else {
         p->timer++;
@@ -370,10 +262,10 @@ void SpriteController_AnimateGrowing(struct ContactImpactEffect *p)
 void SpriteController_AnimateShrinking(struct ContactImpactEffect *p)
 {
     s32 duration = 8;
-    s32 value = Fixed8_Interpolate(0x40, 0x26, 8, p->timer);
+    s32 scale = Fixed8_Interpolate(64, 38, 8, p->timer);
 
-    p->sprite.scaleX = value;
-    p->sprite.scaleY = value;
+    p->sprite.scaleX = scale;
+    p->sprite.scaleY = scale;
     if (p->timer >= duration)
         PopInSprite_SetHidden(p);
     else
@@ -387,7 +279,7 @@ void PopInSprite_UpdateVisibleIdle(struct ContactImpactEffect *p)
 
 s32 sub_08249350(s32, s32);
 
-static inline void ApplyOffset(u16 *field, s32 random, s32 range)
+static inline void ApplyOffset(s16 *field, s32 random, s32 range)
 {
     s32 offset = sub_08249350(random >> 4, range);
     *field += offset;
@@ -397,148 +289,57 @@ static inline void ApplyOffset(u16 *field, s32 random, s32 range)
 
 void ContactImpactEffect_UpdateShakingPosition(struct ContactImpactEffect *effect)
 {
-    s32 *timer;
-    s32 range;
     const u16 *table;
-    u32 *seed;
+    s32 range;
     u16 index;
-    s32 random;
-    Project((u16 *)&effect->sprite.position.x, (struct ContactPosition *)&effect->world.x);
-    timer = &effect->timer;
-    if (*timer >= effect->shakeThreshold)
+
+    ToScreen(&effect->sprite.position, &effect->world);
+    if (effect->timer >= effect->shakeThreshold)
         effect->stateResult = 1;
-    range = *timer >> 2;
+    range = effect->timer >> 2;
     table = gRandomTable;
-    seed = &gRandomIndex;
-    index = *seed + 1;
+    index = gRandomIndex + 1;
     index &= 0x3FF;
-    *seed = index;
-    random = table[index];
-    ApplyOffset((u16 *)&effect->sprite.position.x, random, range);
+    gRandomIndex = index;
+    ApplyOffset(&effect->sprite.position.x, table[index], range);
     index = (index + 1) & 0x3FF;
-    *seed = index;
-    random = table[index];
-    ApplyOffset((u16 *)&effect->sprite.position.y, random, range);
-    ++*timer;
+    gRandomIndex = index;
+    ApplyOffset(&effect->sprite.position.y, table[index], range);
+    effect->timer++;
 }
 
 void MotionTrack_Update(u8 *);
 
-static inline s32 EffectProjectScale(s32 x)
-{
-    s32 r;
-    s32 y = x * 3;
-    if (y >= 0)
-        r = y >> 5;
-    else
-        r = -((-y) >> 5);
-    return r;
-}
-
 void ContactImpactEffect_UpdateInterpolatedPosition(struct ContactImpactEffect *effect)
 {
-    {
-        u16 *base = &effect->rampFrom;
-        s32 rampTo = effect->rampTo;
-        s32 threshold = effect->shakeThreshold;
-        s32 rampFrom = *(u16 *)base;
-        s32 *timerPtr = &effect->timer;
-        s32 timer = *timerPtr;
-        s32 result;
-        result = Fixed8_Interpolate(rampFrom, rampTo, threshold, timer);
-        effect->sprite.scaleX = result;
-        effect->sprite.scaleY = result;
-    }
-    {
-        struct ContactImpactPackedPosition pos;
-        u16 *q;
-        struct ContactPosition *p;
-        s32 x;
-        s32 z;
-        s32 y;
-        s32 sum;
-        pos.x = Fixed8_Interpolate(effect->world.x, effect->target.x, effect->shakeThreshold,
-                                   effect->timer);
-        pos.y = Fixed8_Interpolate(effect->world.y, effect->target.y, effect->shakeThreshold,
-                                   effect->timer);
-        pos.z = Fixed8_Interpolate(effect->world.z, effect->target.z, effect->shakeThreshold,
-                                   effect->timer);
-        q = (u16 *)&effect->sprite.position.x;
-        p = (struct ContactPosition *)&pos;
-        x = ((s16 *)&pos)[0];
-        z = p->z;
-        q[0] = EffectProjectScale(x - z);
-        sum = EffectProjectScale(x + z);
-        {
-            struct ContactPosition *source = p;
-            y = EffectProjectScale(source->y);
-        }
-        {
-            s32 sy = sum - y;
-            s32 depth = sum + y;
-            q[0] = q[0] - gCameraOrigin[0] + 120;
-            q[1] = sy - gCameraOrigin[1] + 80;
-            q[2] = depth - gCameraOrigin[2];
-        }
-    }
-    {
-        s32 *timer = &effect->timer;
-        s32 t = ++*timer;
-        {
-            u16 *limitp = &effect->shakeThreshold;
-            s32 limit;
-            limit = *limitp;
-            if (t > limit)
-                effect->stateResult = 1;
-        }
-    }
+    struct ContactPosition position;
+    s32 scale =
+        Fixed8_Interpolate(effect->rampFrom, effect->rampTo, effect->shakeThreshold, effect->timer);
+
+    effect->sprite.scaleX = scale;
+    effect->sprite.scaleY = scale;
+    position.x = Fixed8_Interpolate(effect->world.x, effect->target.x, effect->shakeThreshold,
+                                    effect->timer);
+    position.y = Fixed8_Interpolate(effect->world.y, effect->target.y, effect->shakeThreshold,
+                                    effect->timer);
+    position.z = Fixed8_Interpolate(effect->world.z, effect->target.z, effect->shakeThreshold,
+                                    effect->timer);
+    ToScreen(&effect->sprite.position, &position);
+    if (++effect->timer > effect->shakeThreshold)
+        effect->stateResult = 1;
 }
 
 void ContactImpactEffect_UpdateContact(struct ContactImpactEffect *effect)
 {
-    {
-        u16 *base = &effect->rampFrom;
-        s32 rampTo = effect->rampTo;
-        s32 threshold = effect->shakeThreshold;
-        s32 rampFrom = *(u16 *)base;
-        s32 *timerPtr = &effect->timer;
-        s32 timer = *timerPtr;
-        s32 result;
+    s32 scale =
+        Fixed8_Interpolate(effect->rampFrom, effect->rampTo, effect->shakeThreshold, effect->timer);
 
-        result = Fixed8_Interpolate(rampFrom, rampTo, threshold, timer);
-        effect->sprite.scaleX = result;
-        effect->sprite.scaleY = result;
-    }
-
-    {
-        u16 *q = (u16 *)&effect->sprite.position.x;
-        s16 *p = &effect->world.x;
-        s32 y;
-        s32 x, zz;
-        s32 z;
-        x = p[0];
-        zz = p[2];
-        q[0] = EffectProjectScale(x - zz);
-        z = EffectProjectScale(x + zz);
-        y = EffectProjectScale(p[1]);
-        q[1] = z - y;
-        z += y;
-        q[0] = q[0] - gCameraOrigin[0] + 0x78;
-        q[1] = q[1] - gCameraOrigin[1] + 0x50;
-        z -= gCameraOrigin[2];
-        q[2] = z;
-    }
-
+    effect->sprite.scaleX = scale;
+    effect->sprite.scaleY = scale;
+    ToScreen(&effect->sprite.position, &effect->world);
     MotionTrack_Update((u8 *)&effect->motion);
-
-    {
-        s32 *timer = &effect->timer;
-        s32 t = ++*timer;
-
-        if (t > effect->shakeThreshold) {
-            effect->stateResult = 1;
-        }
-    }
+    if (++effect->timer > effect->shakeThreshold)
+        effect->stateResult = 1;
 }
 
 /* ContactImpactEffect_OnUnusedHook: Empty function within the F3E4 actor implementation with no observed callers */
@@ -588,27 +389,27 @@ void PopInSprite_OnTaskDestroy(void *arg)
     gRegistryF3E4Actor = 0;
 }
 
-struct ContactImpactEffect *PopInSprite_CreateHidden(s32 field3B, s32 mode)
+struct ContactImpactEffect *PopInSprite_CreateHidden(s32 priority, s32 coordinateMode)
 {
-    struct ContactImpactEffect *p = Task_Create(0xA, 0xFC);
-    if (p)
-        Task_SetCallbacks(p, PopInSprite_OnTaskUpdate, PopInSprite_OnTaskDestroy);
-    p->coordinateMode = mode;
-    AnimData_Load(p->animation, 0x3641);
-    Sprite_Init(&p->sprite, p->animation, 0x12);
-    p->sprite.priority = field3B;
-    ZeroFill8(&p->sprite.position);
-    p->blinkTimer = 0;
-    p->blinkState = 0;
-    {
-        struct OrbitMotion *in = &p->motion;
-        in->position = 0;
-        in->state = 0;
-        in->mode = 0;
-        in->timer = 0;
-    }
-    PopInSprite_SetHidden(p);
-    return p;
+    struct ContactImpactEffect *effect = Task_Create(0xA, 0xFC);
+    struct OrbitMotion *motion;
+
+    if (effect)
+        Task_SetCallbacks(effect, PopInSprite_OnTaskUpdate, PopInSprite_OnTaskDestroy);
+    effect->coordinateMode = coordinateMode;
+    AnimData_Load(effect->animation, 0x3641);
+    Sprite_Init(&effect->sprite, effect->animation, 0x12);
+    effect->sprite.priority = priority;
+    ZeroFill8(&effect->sprite.position);
+    effect->blinkTimer = 0;
+    effect->blinkState = 0;
+    motion = &effect->motion;
+    motion->position = 0;
+    motion->state = 0;
+    motion->mode = 0;
+    motion->timer = 0;
+    PopInSprite_SetHidden(effect);
+    return effect;
 }
 
 void PopInSprite_Show(void)
@@ -630,38 +431,38 @@ void SceneMessages_RegisterReceiver(void *, s32, s32);
 
 struct ContactImpactEffect *PopInSprite_Create(u32 name)
 {
-    struct ContactImpactEffect **current = &gRegistryF3E4Actor;
-    struct ContactImpactEffect *p = Task_Create(8, 0xFC);
-    if (p)
-        Task_SetCallbacks(p, PopInSprite_OnTaskUpdate, PopInSprite_OnTaskDestroy);
-    *current = p;
-    p->name = name;
-    AnimData_Load(p->animation, 0x3641);
-    Sprite_Init(&p->sprite, p->animation, 2);
-    p->sprite.priority = 2;
+    struct ContactImpactEffect **registry = &gRegistryF3E4Actor;
+    struct ContactImpactEffect *effect = Task_Create(8, 0xFC);
+    struct OrbitMotion *motion;
+
+    if (effect)
+        Task_SetCallbacks(effect, PopInSprite_OnTaskUpdate, PopInSprite_OnTaskDestroy);
+    *registry = effect;
+    effect->name = name;
+    AnimData_Load(effect->animation, 0x3641);
+    Sprite_Init(&effect->sprite, effect->animation, 2);
+    effect->sprite.priority = 2;
     if (Script_SeekToKeyword('p')) {
-        p->sprite.position.x = Script_GetValue();
-        p->sprite.position.y = Script_GetValue();
-        p->sprite.position.z = Script_GetValue();
-    } else
-        ZeroFill8(&p->sprite.position);
+        effect->sprite.position.x = Script_GetValue();
+        effect->sprite.position.y = Script_GetValue();
+        effect->sprite.position.z = Script_GetValue();
+    } else {
+        ZeroFill8(&effect->sprite.position);
+    }
     if (Script_SeekToKeyword('c'))
-        AnimData_SelectPaletteBank(p->animation, Script_GetValue() + 0x4B);
-    p->coordinateMode = 2;
-    p->blinkTimer = 0;
-    p->blinkState = 0;
-    {
-        struct OrbitMotion *in = &p->motion;
-        in->position = 0;
-        in->state = 0;
-        in->mode = 0;
-        in->timer = 0;
-    }
-    SceneMessages_RegisterReceiver(&p->receiver, p->name, 10);
+        AnimData_SelectPaletteBank(effect->animation, Script_GetValue() + 0x4B);
+    effect->coordinateMode = 2;
+    effect->blinkTimer = 0;
+    effect->blinkState = 0;
+    motion = &effect->motion;
+    motion->position = 0;
+    motion->state = 0;
+    motion->mode = 0;
+    motion->timer = 0;
+    SceneMessages_RegisterReceiver(&effect->receiver, effect->name, 10);
     if (Script_SeekToKeyword('i') && Script_GetValue())
-        PopInSprite_SetHidden(p);
-    else {
-        ContactImpactEffect_EnterUpdate(p, PopInSprite_UpdateVisibleIdle);
-    }
-    return p;
+        PopInSprite_SetHidden(effect);
+    else
+        ContactImpactEffect_EnterUpdate(effect, PopInSprite_UpdateVisibleIdle);
+    return effect;
 }
