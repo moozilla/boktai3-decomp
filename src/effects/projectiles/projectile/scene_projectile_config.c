@@ -1,5 +1,6 @@
 #include "effects/projectiles/scene_projectile_config.h"
 #include "player/cutscene/player_cue_sequence.h"
+#include "engine/math/scene_vec_polar.h"
 
 struct SceneProjectile *Projectile_FindFreeSlot(struct SceneProjectilePool *pool, s32 *out)
 {
@@ -20,8 +21,6 @@ struct Behaviors {
 
 extern const struct Behaviors gUnk_0824FE28;
 
-extern const s16 gUnk_086149C4[];
-
 void Memory_Copy(void *, const void *, s32);
 
 void Collider_SetAttackProperties(void *, s32, s32, u32, u32, s32);
@@ -36,15 +35,6 @@ u32 Anim_SetSequence(void *, void *, u32, u32, u32);
 
 void Sound_PlaySong(u32);
 
-/* Scale a signed 12-bit fixed-point product toward zero. */
-
-static inline s32 Truncate(s32 v)
-{
-    if (v >= 0)
-        return v >> 12;
-    return -((-v) >> 12);
-}
-
 s32 Projectile_SpawnAtPosition(struct SceneProjectileParams *params,
                                struct OrbitEffectPosition *position)
 {
@@ -53,8 +43,6 @@ s32 Projectile_SpawnAtPosition(struct SceneProjectileParams *params,
     struct SceneProjectile *projectile;
     s32 slot;
     u8 *component;
-    s32 magnitude;
-    s32 angle;
     struct OrbitEffectSprite *sprite;
     if (!pool) {
         SceneProjectile_CreatePool();
@@ -66,14 +54,8 @@ s32 Projectile_SpawnAtPosition(struct SceneProjectileParams *params,
     Projectile_SetBehaviorCallback(params, behaviors.callback[params->mode]);
     Memory_Copy(&projectile->params, params, sizeof(*params));
     projectile->age = 0;
-    component = (u8 *)&projectile->velocity.x;
-    angle = params->direction;
-    magnitude = params->speed;
-    ((struct OrbitEffectPosition *)component)->x =
-        Truncate(magnitude * gUnk_086149C4[(angle + 0x40) & 0xff]);
-    ((struct OrbitEffectPosition *)component)->y = 0;
-    ((struct OrbitEffectPosition *)component)->z =
-        Truncate(magnitude * gUnk_086149C4[angle & 0xff]);
+    SceneVec_SetPolarXZ((struct ContactPosition *)&projectile->velocity, params->direction,
+                        params->speed);
     component = (u8 *)&projectile->attack;
     Collider_SetAttackProperties(component, params->collisionProperties[2],
                                  params->collisionProperties[3], params->collisionProperties[0],
