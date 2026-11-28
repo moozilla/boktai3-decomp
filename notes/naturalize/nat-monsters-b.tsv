@@ -320,3 +320,4 @@ src/monsters/skeleton/skeleton_main.c	SceneActorReaction_SinkThenDefeat	contrive
 src/monsters/skeleton/skeleton_main.c	Skeleton_TickActionCooldowns	contrived	natural	6	any local still present is forced by agbcc operand load order
 src/monsters/skeleton/skeleton_main.c	Skeleton_UpdateInactiveState	contrived	natural	6	any local still present is forced by agbcc operand load order
 src/monsters/skeleton/skeleton_main.c	Skeleton_UpdateScriptWaitState	contrived	natural	6	any local still present is forced by agbcc operand load order
+src/monsters/skeleton/skeleton_main.c	Skeleton_UpdateIdleState	contrived	natural	6	any local still present is forced by agbcc operand load order

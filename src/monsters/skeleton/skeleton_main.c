@@ -1984,9 +1984,10 @@ void SceneActorAnimation_SelectDirectionalEntry(struct RoomActor *, s32);
 
 void Skeleton_UpdateIdleState(u8 *p)
 {
-    if (p[0x2b2] != 0)
-        p[0x2b2] = 0;
-    SceneActorAnimation_SelectDirectionalEntry(p, 0);
+    struct ChaseActor *actor = (struct ChaseActor *)p;
+    if (actor->base.field2B2)
+        actor->base.field2B2 = 0;
+    SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
 }
 
 static inline s32 Skeleton_ScaleMotion(s32 value)
