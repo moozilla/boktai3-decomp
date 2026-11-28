@@ -3,17 +3,14 @@
 
 void TwinSpriteEffect_InitGraphics(struct PursuingActor *effect)
 {
-    s32 i = 0;
-    do {
-        struct PursuingActorTrail *sprite = &effect->trail[i];
-        void *graphics = sprite->graphics;
-        AnimData_Load(graphics, 0x354d);
-        Sprite_Init(sprite, graphics, 0);
-        AnimData_SelectPaletteBank(graphics, 0x2e2);
+    s32 i;
+    for (i = 0; i < 2; i++) {
+        AnimData_Load(effect->trail[i].graphics, 0x354d);
+        Sprite_Init(&effect->trail[i], effect->trail[i].graphics, 0);
+        AnimData_SelectPaletteBank(effect->trail[i].graphics, 0x2e2);
         effect->trail[i].sprite.flags = 0x201;
         effect->trail[i].lifetime = 0;
-        i++;
-    } while (i < 2);
+    }
     effect->trailIndex = 0;
     effect->trailPeriod = 2;
 }
@@ -51,6 +48,11 @@ void SwooshProjectile_RemoveTrailSprites(struct PursuingActor *actor)
     s32 i;
     for (i = 0; i < 2; i++)
         Sprite_Remove(&actor->trail[i]);
+}
+
+static inline void Disable(struct ContactCollider *c)
+{
+    c->flags |= 4;
 }
 
 void SwooshProjectile_OnPrimaryColliderContact(u32 a, u32 b, struct PursuingActor *actor)
@@ -304,11 +306,6 @@ void PursuingActor_AdvanceChase(struct PursuingActorManager *unused, struct Purs
             }
         }
     }
-}
-
-static inline void Disable(struct ContactCollider *c)
-{
-    c->flags |= 4;
 }
 
 void PursuingActor_UpdateRecoil(struct PursuingActorManager *pool, struct PursuingActor *p)
