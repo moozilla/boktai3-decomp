@@ -1,7 +1,7 @@
 #include "global.h"
 #include "engine/video/display_animation.h"
 #include "player/cutscene/player_cue_sequence.h"
-#include "bosses/nidhoggr/nidhoggr_effect_pool.h"
+#include "bosses/nidhoggr/nidhoggr_animation.h"
 static inline u32 Nidhoggr_StepAnimation(struct NidhoggrOwnedEffect *owner)
 {
     return PlayerCue_StepSequenceEnded((void *)&owner->sprite, &owner->sequence);
@@ -28,14 +28,12 @@ void Nidhoggr_UpdateDetachedAttackEffect(struct NidhoggrOwnedEffect *p)
             break;
         case 1:
             if (p->sprite.position.x - p->referenceCoordinate > 0x1000) {
-                struct ContactCollider *collider;
                 p->update = 0;
                 if (p->onComplete) {
                     Callback_InvokeActor(p, p->onComplete);
                     p->onComplete = 0;
                 }
-                collider = &p->attackCollider;
-                collider->flags |= 4;
+                Nidhoggr_DisablePartCollider(&p->attackCollider);
             }
             break;
     }
