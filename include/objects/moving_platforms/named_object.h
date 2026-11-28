@@ -73,6 +73,6 @@ s32 Route_GetCurrentPointNodeId(void *);
 u32 MovingPlatform_IsWithinRoutePointBounds(struct SceneActorRouteCursor *,
                                          const struct ContactPosition *, u32, u32);
 u8 MovingPlatform_IsPlayerWithinContactBounds(struct NamedObject *);
-struct NamedObject *MovingPlatform_FindNearPosition(void *);
+struct NamedObject *MovingPlatform_FindNearPosition(const struct ContactPosition *);
 void Sound_PlaySong(u32);
 #endif

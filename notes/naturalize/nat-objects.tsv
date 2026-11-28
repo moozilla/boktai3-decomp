@@ -525,3 +525,4 @@ src/objects/markers/proximity_icon.c	ProximityIcon_CreateFromScript	natural	natu
 src/objects/moving_platforms/sub_0810103C.c	sub_0810103C	contrived	natural	1	
 src/objects/moving_platforms/sub_08101094.c	sub_08101094	contrived	natural	5	
 src/objects/moving_platforms/MovingPlatformActor_PlayMovementSound.c	MovingPlatformActor_PlayMovementSound	contrived	natural	5	
+src/objects/moving_platforms/MovingPlatform_FindNearPosition.c	MovingPlatform_FindNearPosition	contrived	natural	1	
