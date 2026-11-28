@@ -11,30 +11,27 @@ u32 PauseMenu_GetPlayerStatusValue(void *);
 void SceneHud_TickActionResult(void);
 void SceneHud_AnimateActionResult(struct SceneHudState *s)
 {
-    short index;
+    s16 keyframe;
     s32 mode;
     u32 palette;
-    struct AnimSprite *animSprite;
     if (!PauseMenu_UpdateSpriteMotion(s, 0))
         return;
     if (++s->actionTransferDelay <= 7)
         return;
     s->motionWidgets[0].flags |= 1;
-    {
-        PauseMenu_StartPaletteTransition(s, 0x16E, PauseMenu_GetPlayerStatusValue(s), 16);
-    }
+    PauseMenu_StartPaletteTransition(s, 0x16E, PauseMenu_GetPlayerStatusValue(s), 16);
     if (!s->actionTransferBonus) {
-        index = 13;
+        keyframe = 13;
         mode = 2;
         palette = 0x3A8;
     } else {
-        index = 13;
+        keyframe = 13;
         mode = 1;
         palette = 0x3A9;
     }
-    animSprite = &s->motionWidgets[14];
-    Anim_SetKeyframes(animSprite, s->actionResultResources[s->actionTransferBonus], index, mode, 4);
-    PauseMenu_SetSpritePalette(animSprite, palette);
+    Anim_SetKeyframes(&s->motionWidgets[14], s->actionResultResources[s->actionTransferBonus],
+                      keyframe, mode, 4);
+    PauseMenu_SetSpritePalette(&s->motionWidgets[14], palette);
     Sound_PlaySong(0x10D);
     Hud_SetInteractionCallback(s, SceneHud_TickActionResult, 1);
 }

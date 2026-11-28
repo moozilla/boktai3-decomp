@@ -1,21 +1,19 @@
+#include "minigames/coffin_bike/coffin_bike.h"
 #include "global.h"
-u8 *Task_Create(u32, u32);
-void Task_SetCallbacks(u8 *, void (*)(void), void (*)(void));
-s32 CoffinBike_InitFromScript(u8 *);
-void Task_Kill(u8 *);
-void CoffinBike_UpdateTask(void);
-void MotionActor_Destroy(void);
+u32 CoffinBike_UpdateTask(struct CoffinBike *);
+s32 MotionActor_Destroy(void *);
+s32 CoffinBike_InitFromScript(struct CoffinBike *);
 
-u8 *CoffinBike_CreateFromScript(void)
+struct CoffinBike *CoffinBike_CreateFromScript(void)
 {
-    u8 *p;
-    p = Task_Create(6, 0x968);
-    if (p != 0) {
-        Task_SetCallbacks(p, CoffinBike_UpdateTask, MotionActor_Destroy);
-        if (CoffinBike_InitFromScript(p) < 0) {
-            Task_Kill(p);
+    struct CoffinBike *bike = Task_Create(6, sizeof(*bike));
+    if (bike) {
+        Task_SetCallbacks(bike, (void (*)(void *))CoffinBike_UpdateTask,
+                          (void (*)(void *))MotionActor_Destroy);
+        if (CoffinBike_InitFromScript(bike) < 0) {
+            Task_Kill(bike);
             return 0;
         }
     }
-    return p;
+    return bike;
 }

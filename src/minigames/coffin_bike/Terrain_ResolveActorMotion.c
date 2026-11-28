@@ -20,12 +20,7 @@ struct TerrainMotion {
 s32 Terrain_GetCellClearance(s16 *);
 s32 Terrain_GetCellHighByte(s16 *);
 void Memory_Clear(void *, u32);
-static inline s32 Abs(s32 x)
-{
-    if (x < 0)
-        x = -x;
-    return x;
-}
+int abs(int);
 static inline s32 Offset(s32 z)
 {
     s32 offset = z + 96;
@@ -39,12 +34,12 @@ void Terrain_ResolveActorMotion(struct TerrainMotion *p)
     u32 shape, flags;
     p->collision = 0;
     p->previousOffset = p->verticalOffset;
-    old.bits.x = (p->x << 4) >> 16;
-    old.bits.y = ((p->y + p->verticalOffset) << 4) >> 16;
-    old.bits.z = (p->z << 4) >> 16;
-    next.bits.x = ((p->x + p->deltaX) << 4) >> 16;
-    next.bits.y = ((p->y + p->verticalOffset + p->deltaY) << 4) >> 16;
-    next.bits.z = ((p->z + p->deltaZ) << 4) >> 16;
+    old.bits.x = (p->x) >> 12;
+    old.bits.y = (p->y + p->verticalOffset) >> 12;
+    old.bits.z = (p->z) >> 12;
+    next.bits.x = (p->x + p->deltaX) >> 12;
+    next.bits.y = (p->y + p->verticalOffset + p->deltaY) >> 12;
+    next.bits.z = (p->z + p->deltaZ) >> 12;
     if ((s16)next.bits.z < 6) {
         next.bits.z = 6;
         p->z = 6 << 12;
@@ -69,13 +64,12 @@ void Terrain_ResolveActorMotion(struct TerrainMotion *p)
         floor = clearance - Offset(next.coordinates[2]);
     }
     flags = Terrain_GetCellHighByte(next.coordinates);
-    shape = 0xF00;
-    shape &= flags;
+    shape = flags & 0xF00;
     flags &= 0xF000;
     difference = floor - y;
     if (y >= floor) {
         p->y = floor << 12;
-        if (Abs(p->verticalOffset >> 8) > 8)
+        if (abs(p->verticalOffset >> 8) > 8)
             p->collision |= 4;
         p->collision |= 1;
         if (p->verticalOffset > 0)
@@ -86,7 +80,7 @@ void Terrain_ResolveActorMotion(struct TerrainMotion *p)
         s32 offset = ~((difference << 12) - 1);
         p->verticalOffset = offset;
         p->y = floor << 12;
-        if (p->deltaY >= 0 && Abs(offset) >> 12 <= 3)
+        if (p->deltaY >= 0 && abs(offset) >> 12 <= 3)
             p->verticalOffset = 0;
     }
     p->previousShape = p->cellFlags;

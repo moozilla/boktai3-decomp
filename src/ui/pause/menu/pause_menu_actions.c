@@ -31,7 +31,6 @@ void PauseMenu_ApplyCharacterSelection(struct SceneHudState *state)
 
 /* PauseMenu_RequestRecoveryRefresh: Clears the accumulated recovery value and sets pending refresh flags; recovery interpretation is tentative */
 
-
 void PauseMenu_RequestRecoveryRefresh(struct SceneHudState *state)
 {
     state->appliedStatB = 0;
@@ -72,17 +71,16 @@ void PauseMenu_ClearItemSlotValues(void)
 
 void PauseMenu_ClearEquippedItemState(void)
 {
-    s16 i = (s16)gGameState->unk50;
-    s16 v = *(s16 *)((u8 *)gGameState + 0x68 + i * 2);
-    struct SceneValueEquipment *equipment = Inventory_GetEquipmentEntry(v);
+    struct SceneValueEquipment *equipment =
+        Inventory_GetEquipmentEntry(*(gGameState->inventory + (s16)gGameState->unk50));
     equipment->condition = 0;
 }
 
-#define SceneHud_TestActionFlag      Inventory_GetUsePermissionFlag
+#define SceneHud_TestActionFlag Inventory_GetUsePermissionFlag
 
 #define SceneHud_GetActionEffectKind Inventory_GetItemUseCondition
 
-#define gActionDefinitions           gUnk_08E61280
+#define gActionDefinitions gUnk_08E61280
 
 extern const struct SceneValueItemDefinition gUnk_08E61280[];
 
@@ -139,18 +137,14 @@ u32 SceneHud_CanApplySelectedAction(u32 action)
                 if (p->scriptStatus[i] && ((s32)gUnk_08E61280[action].effectValueA >> i & 1))
                     return 1;
             }
-            if (GetTimedCounter(p->timedEventSlot) > 0 &&
-                (gUnk_08E61280[action].effectValueA & 8))
+            if (GetTimedCounter(p->timedEventSlot) > 0 && (gUnk_08E61280[action].effectValueA & 8))
                 return 1;
             break;
-        case 5: {
-            s16 *selected = ((struct GameState *)((s16)gGameState->unk50 * 2 +
-                                                  (u32)gGameState))
-                                ->inventory;
-            if (*selected < 0)
+        case 5:
+            if (*(gGameState->inventory + (s16)gGameState->unk50) < 0)
                 return 0;
-            Inventory_GetEquipmentEntry(*selected);
-        } break;
+            Inventory_GetEquipmentEntry(*(gGameState->inventory + (s16)gGameState->unk50));
+            break;
     }
     return 0;
 }
@@ -165,7 +159,6 @@ void PauseMenu_ClearItemSlot(struct SceneHudState *state, u32 value)
 
 // confidence=low: applies the selected storage item effects and clears its menu slot.
 
-
 extern void *const gUnk_08611BF0[];
 
 s32 Inventory_GetQuantityByStorage(u32, u32);
@@ -176,7 +169,6 @@ void sub_08249244(void *, s32, s32, void *);
 
 void Inventory_ClearItemOverrideFlag(u32);
 
-
 void PauseMenu_ApplyItemSlot(struct SceneHudState *p, u32 slot)
 {
     s32 item = Inventory_GetQuantityByStorage(p->actionCategory, slot);
@@ -186,14 +178,13 @@ void PauseMenu_ApplyItemSlot(struct SceneHudState *p, u32 slot)
     if (mode == 1 || mode == 3 || mode == 4 || mode == 5) {
         if (item == 1 || item == 13 || item == 22 || item == 19 || item == 20 || item == 18 ||
             item == 25 || item == 2 || item == 23 || item == 24) {
-            s16 *applied;
             s32 duration = 0x708;
             if (p->actionOwner && WordFlags_Test(&p->actionOwner->statBonusFlags, 0x20000))
                 duration <<= 1;
             sub_0813D834(p->actionOwner, 0, duration);
-            applied = &p->appliedStatB;
-            *applied = 0;
-            goto clear;
+            p->appliedStatB = 0;
+            PauseMenu_ClearItemSlot(p, slot);
+            return;
         }
         if (item == 14) {
             s32 duration = 0x384;
@@ -201,7 +192,8 @@ void PauseMenu_ApplyItemSlot(struct SceneHudState *p, u32 slot)
                 duration <<= 1;
             sub_0813D834(p->actionOwner, 1, duration);
             p->appliedStatB = 0;
-            goto clear;
+            PauseMenu_ClearItemSlot(p, slot);
+            return;
         }
     }
     a = gUnk_08E61280[item].effectValueA;
@@ -219,12 +211,11 @@ void PauseMenu_ApplyItemSlot(struct SceneHudState *p, u32 slot)
     sub_08249244(p, a, b, gUnk_08611BF0[gUnk_08E61280[item].actionKind]);
     if (item == 9) {
         Inventory_ClearItemOverrideFlag(slot);
-        if (Inventory_GetQuantityByStorage(0, slot) != 9)
-            return;
-        goto clear;
+        if (Inventory_GetQuantityByStorage(0, slot) == 9)
+            PauseMenu_ClearItemSlot(p, slot);
+        return;
     }
     if ((u32)(item - 10) <= 1) {
-    clear:
         PauseMenu_ClearItemSlot(p, slot);
     } else {
         PauseMenu_ClearItemSlot(p, slot);

@@ -1,11 +1,8 @@
 #include "global.h"
-void Anim_Step(void *, void *);
-void MapScreen_StepDirectionalIndicators(u8 *s)
+#include "ui/pause/scene_hud_display.h"
+void MapScreen_StepDirectionalIndicators(struct SceneHudState *p)
 {
-    u8 *p = s + 0x38E0;
     s32 i;
-    for (i = 3; i >= 0; i--) {
-        Anim_Step(p, s + 0x84);
-        p += 0x60;
-    }
+    for (i = 0; i < 4; i++)
+        Anim_Step(&p->directionalIndicators[i], p->widgetResource + 0x20);
 }

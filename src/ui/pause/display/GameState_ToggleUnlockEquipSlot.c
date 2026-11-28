@@ -16,8 +16,10 @@ s32 GameState_ToggleUnlockEquipSlot(u8 *p)
 
     slot = p[2] * 3 - 2;
     slot += p[1];
-    if (!GameState_GetUnlockEntry(slot))
-        goto fail;
+    if (!GameState_GetUnlockEntry(slot)) {
+        Sound_PlaySong(0x192);
+        return 0;
+    }
     if (GameState_HasUnlockedInventoryEntry(slot)) {
         n = 0;
         for (i = 0; i <= 7; i++) {
@@ -44,27 +46,32 @@ s32 GameState_ToggleUnlockEquipSlot(u8 *p)
             for (; n <= 7; n++)
                 UNLOCK_SLOT(n) = -1;
             Sound_PlaySong(0xdd);
-        } else
-            goto fail;
+        } else {
+            Sound_PlaySong(0x192);
+            return 0;
+        }
     } else {
         n = 0;
         sel = -1;
         for (i = 0; i <= 11; i++) {
             if (i == slot) {
-                if (n > 7)
-                    goto fail;
+                if (n > 7) {
+                    Sound_PlaySong(0x192);
+                    return 0;
+                }
                 buf[n] = i;
                 sel = n + 8;
                 n++;
             } else if (GameState_HasUnlockedInventoryEntry(i)) {
-                if (n > 7)
-                    goto fail;
+                if (n > 7) {
+                    Sound_PlaySong(0x192);
+                    return 0;
+                }
                 buf[n] = i;
                 n++;
             }
         }
         if (sel < 0) {
-        fail:
             Sound_PlaySong(0x192);
             return 0;
         }

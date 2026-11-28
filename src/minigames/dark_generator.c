@@ -26,10 +26,8 @@ void DarkGenerator_SetUpdate(struct ControlPanel *panel, void (*v)(struct Contro
 void DarkGenerator_ClearPlayerInputHistory(void)
 {
     s32 i;
-    for (i = 0; i <= 0x1f; i++) {
-        u8 *history = gPlayers[0]->unk4FE + 2;
-        history[i] = 0;
-    }
+    for (i = 0; i < 32; i++)
+        gPlayers[0]->inputHistory[i] = 0;
     gPlayers[0]->displaySegmentCount = 0;
 }
 
@@ -62,11 +60,14 @@ void DarkGenerator_ResetPlayerForInteractionPrompt(struct ControlPanel *panel)
     }
 }
 
+static inline void DarkGenerator_SetSegmentFrame(struct ContactSwarmSprite *sprite, u16 frame)
+{
+    sprite->frame = frame;
+}
+
 void DarkGenerator_UpdateAmbientIndicator(struct ControlPanel *panel)
 {
-    u32 frame = panel->display[1].phase >> 3;
-    struct ContactSwarmSprite *sprite = &panel->display[1].sprite;
-    sprite->frame = frame;
+    DarkGenerator_SetSegmentFrame(&panel->display[1].sprite, panel->display[1].phase >> 3);
     panel->display[1].phase += panel->display[1].phaseStep;
     if (panel->display[1].phase > 23)
         panel->display[1].phase = 0;
@@ -106,9 +107,7 @@ void DarkGenerator_ShowRewardBalanceDigits(struct ControlPanel *panel)
 {
     s32 value = gGameState->menuRewardBalance;
     s32 digits[4];
-    s32 *digit;
-    s32 remaining;
-    struct AnimSprite *animSprite;
+    s32 i;
 
     digits[0] = Div(value, 1000);
     value -= digits[0] * 1000;
@@ -118,14 +117,8 @@ void DarkGenerator_ShowRewardBalanceDigits(struct ControlPanel *panel)
     value -= digits[2] * 10;
     digits[3] = value;
 
-    digit = digits;
-    animSprite = panel->widgets + 1;
-    remaining = 3;
-    do {
-        Anim_LoadKeyframe(animSprite, &panel->resource, (u16)(*digit++ + 0x1E), 1);
-        animSprite++;
-        remaining--;
-    } while (remaining >= 0);
+    for (i = 0; i < 4; i++)
+        Anim_LoadKeyframe(&panel->widgets[i + 1], &panel->resource, (u16)(digits[i] + 0x1E), 1);
 }
 
 void DarkGenerator_ShowValueDisplay(struct ControlPanel *panel)
@@ -164,31 +157,28 @@ u32 DarkGenerator_GetInputMultiplier(struct ControlPanel *panel)
 void DarkGenerator_ApplyMultiplierMode(struct ControlPanel *panel)
 {
     s32 mode = panel->multiplier;
+    s32 i;
 
     if (mode == 1) {
-        s32 i;
         for (i = 0; i < 6; i++)
             panel->markers[i].position.y = 0x30;
         panel->multiplierTimer = 4;
         return;
     }
     if (mode == 2) {
-        struct ContactSwarmSprite *q = &panel->markers[1];
-        q->frame = 4;
+        struct ContactSwarmSprite *marker = &panel->markers[1];
+        marker->frame = 4;
     } else if (mode == 5) {
-        struct ContactSwarmSprite *q = &panel->markers[1];
-        q->frame = mode;
+        struct ContactSwarmSprite *marker = &panel->markers[1];
+        marker->frame = 5;
     } else if (mode == 10) {
-        struct ContactSwarmSprite *q = &panel->markers[1];
-        q->frame = 6;
+        struct ContactSwarmSprite *marker = &panel->markers[1];
+        marker->frame = 6;
     }
 
-    {
-        s32 i = 0;
-        do {
-            panel->markers[i].flags &= ~1;
-            panel->markers[i].position.y = 0x38;
-        } while (++i <= 5);
+    for (i = 0; i < 6; i++) {
+        panel->markers[i].flags &= ~1;
+        panel->markers[i].position.y = 0x38;
     }
     panel->multiplierTimer = 10;
     Sound_PlaySong(0x28B);
@@ -196,35 +186,30 @@ void DarkGenerator_ApplyMultiplierMode(struct ControlPanel *panel)
 
 void DarkGenerator_TickMultiplierTimer(struct ControlPanel *panel)
 {
-    u16 *a374 = &panel->multiplierTimer;
-    u32 copy = *a374;
-    s32 countdown = copy;
     s32 i;
 
-    if (*a374 == 0)
+    if (panel->multiplierTimer == 0)
         return;
 
     if (panel->multiplier == 1) {
-        s32 newVal = countdown - 1;
-        *a374 = newVal;
-        if ((s16)newVal == 0) {
-            for (i = 0; i <= 5; i++)
+        if (--panel->multiplierTimer == 0) {
+            for (i = 0; i < 6; i++)
                 panel->markers[i].flags |= 1;
         } else {
-            for (i = 0; i <= 5; i++)
+            for (i = 0; i < 6; i++)
                 panel->markers[i].position.y += 2;
         }
         return;
     }
 
-    if (*a374 > 3) {
-        for (i = 0; i <= 5; i++)
+    if (panel->multiplierTimer > 3) {
+        for (i = 0; i < 6; i++)
             panel->markers[i].position.y -= 2;
     } else {
-        for (i = 0; i <= 5; i++)
+        for (i = 0; i < 6; i++)
             panel->markers[i].position.y += 2;
     }
-    panel->multiplierTimer -= 1;
+    panel->multiplierTimer--;
 }
 
 void DarkGenerator_HideMultiplierSprites(struct ControlPanel *panel)
@@ -232,11 +217,6 @@ void DarkGenerator_HideMultiplierSprites(struct ControlPanel *panel)
     s32 i;
     for (i = 0; i < 6; i++)
         panel->markers[i].flags |= 1;
-}
-
-static inline void DarkGenerator_SetSegmentFrame(struct ContactSwarmSprite *sprite, u16 frame)
-{
-    sprite->frame = frame;
 }
 
 void DarkGenerator_UpdatePlayerSegments(struct ControlPanel *panel)
@@ -353,18 +333,14 @@ s32 DarkGenerator_AccumulateInput(struct ControlPanel *panel)
         panel->multiplier = multiplier;
         DarkGenerator_ApplyMultiplierMode(panel);
     }
-    {
-        u32 sum;
-        step *= panel->multiplier;
-        sum = panel->accumulator = step + panel->accumulator;
-        if ((u16)sum >= panel->duration) {
-            s32 n = 0;
-            while (panel->accumulator >= panel->duration) {
-                n++;
-                panel->accumulator -= panel->duration;
-            }
-            return n;
+    step *= panel->multiplier;
+    if ((panel->accumulator = step + panel->accumulator) >= panel->duration) {
+        s32 n = 0;
+        while (panel->accumulator >= panel->duration) {
+            n++;
+            panel->accumulator -= panel->duration;
         }
+        return n;
     }
     return 0;
 }
@@ -401,30 +377,21 @@ void DarkGenerator_BeginIdle(struct ControlPanel *panel, u32 flag)
 void DarkGenerator_UpdateInteraction(struct ControlPanel *panel)
 {
     struct Player *player = gPlayers[0];
-    u8 *phase = &player->tetherPhase;
-    u32 phaseValue = *phase;
 
-    if (phaseValue == 0) {
+    if (player->tetherPhase == 0) {
         s32 reachedEnd;
         s32 cost;
         s32 total;
-        struct Player *movingPlayer;
 
         panel->ticks++;
         DarkGenerator_UpdateGaugeIndicator(panel);
         reachedEnd = 0;
-        movingPlayer = gPlayers[0];
-        movingPlayer->position.x -= movingPlayer->displaySegmentCount - 3;
-        {
-            struct Player *currentPlayer = gPlayers[0];
-            s16 x = currentPlayer->position.x;
-            movingPlayer = currentPlayer;
-            if (x < 0x380) {
-                movingPlayer->position.x = 0x380;
-            } else if (x > 0x3FF) {
-                movingPlayer->position.x = 0x3FF;
-                reachedEnd = 1;
-            }
+        gPlayers[0]->position.x -= gPlayers[0]->displaySegmentCount - 3;
+        if (gPlayers[0]->position.x < 0x380) {
+            gPlayers[0]->position.x = 0x380;
+        } else if (gPlayers[0]->position.x > 0x3FF) {
+            gPlayers[0]->position.x = 0x3FF;
+            reachedEnd = 1;
         }
         if (reachedEnd) {
             gPlayers[0]->tetherPhase = 1;
@@ -443,7 +410,7 @@ void DarkGenerator_UpdateInteraction(struct ControlPanel *panel)
             cost = DarkGenerator_AccumulateInput(panel);
             total = panel->total += cost;
             if (gGameState->menuRewardBalance < cost) {
-                gGameState->menuRewardBalance = reachedEnd;
+                gGameState->menuRewardBalance = 0;
                 if (panel->cooldown == 0)
                     DarkGenerator_BeginIdle(panel, 0);
             } else if (panel->ticks >= panel->tickLimit && total >= panel->totalLimit) {
@@ -456,9 +423,9 @@ void DarkGenerator_UpdateInteraction(struct ControlPanel *panel)
         DarkGenerator_ShowRewardBalanceDigits(panel);
         if (panel->multiplier > 1)
             Camera_RequestShake(panel->multiplier * 4);
-    } else if ((*(u32 *)phase & 0xFFFF00FF) == 0x10002) {
+    } else if (player->tetherPhase == 2 && player->tetherFrame == 1) {
         ScreenTransition_SendCommand(1, 5, 4, 4, 4, 0x1FFF, 0);
-    } else if (phaseValue == 3) {
+    } else if (player->tetherPhase == 3) {
         if (player->tetherFrame > 0x1F) {
             player->tetherPhase = 4;
             gPlayers[0]->tetherFrame = 0;
@@ -469,7 +436,7 @@ void DarkGenerator_UpdateInteraction(struct ControlPanel *panel)
             gPlayers[0]->side = 1;
             ScreenTransition_SendCommand(0, 5, 4, 4, 4, 0x1FFF, 0);
         }
-    } else if (phaseValue == 4) {
+    } else if (player->tetherPhase == 4) {
         if (player->tetherFrame > 0x1F) {
             player->tetherPhase = 0;
             gPlayers[0]->tetherFrame = 0;
@@ -531,13 +498,14 @@ void DarkGenerator_InitializeValueWidgets(struct ControlPanel *panel)
     position.x = 144;
     position.y = 64;
     zero = position.z = 0;
-    AnimSprite_InitLinked(&panel->widgets[0], &panel->resource, 0x28, 0x30, 1, zero, 0x3C, &position);
+    AnimSprite_InitLinked(&panel->widgets[0], &panel->resource, 0x28, 0x30, 1, zero, 0x3C,
+                          &position);
     panel->widgets[0].paletteBank = 0x3AC;
     panel->widgets[0].palette = (u16 *)(gPaletteBankData + panel->widgets[0].paletteBank * 32);
     position.x += 8;
     for (i = 0; i < 4; i++) {
         AnimSprite_InitLinked(&panel->widgets[i + 1], &panel->resource, 0x1E, 0x30, 1, 0, 0x3C,
-                          &position);
+                              &position);
         panel->widgets[i + 1].paletteBank = 0x3AC;
         panel->widgets[i + 1].palette =
             (u16 *)(gPaletteBankData + panel->widgets[i + 1].paletteBank * 32);
@@ -547,8 +515,7 @@ void DarkGenerator_InitializeValueWidgets(struct ControlPanel *panel)
 
 void DarkGenerator_InitializeMultiplierIcons(struct ControlPanel *panel)
 {
-    struct SceneInputPackedPosition dimensions;
-    struct ContactSwarmSprite *slot;
+    struct ContactPosition dimensions;
     int i;
 
     dimensions.x = 0x84;
@@ -557,24 +524,21 @@ void DarkGenerator_InitializeMultiplierIcons(struct ControlPanel *panel)
 
     AnimData_Load(&panel->markerGraphics, 0xA8E7);
 
-    i = 0;
-    slot = panel->markers;
-    for (; i <= 5; i++) {
-        Sprite_Init(slot, &panel->markerGraphics, 0x11);
+    for (i = 0; i < 6; i++) {
+        Sprite_Init(&panel->markers[i], &panel->markerGraphics, 0x11);
         if (i <= 1)
-            slot->frame = i + 3;
+            panel->markers[i].frame = i + 3;
         else
-            slot->frame = i + 5;
-        *(struct SceneInputPackedPosition *)&slot->position = dimensions;
-        slot->priority = 1;
+            panel->markers[i].frame = i + 5;
+        panel->markers[i].position = dimensions;
+        panel->markers[i].priority = 1;
         dimensions.x += 8;
-        slot++;
     }
 }
 
 void DarkGenerator_InitializeSegments(struct ControlPanel *panel)
 {
-    struct SceneInputPackedPosition dimensions;
+    struct ContactPosition dimensions;
     int i;
 
     dimensions.x = 0x80;
@@ -583,56 +547,32 @@ void DarkGenerator_InitializeSegments(struct ControlPanel *panel)
 
     AnimData_Load(&panel->segmentGraphics, 0xA8E7);
 
-    i = 0;
-    {
-        u32 segmentOffset = (u32) & ((struct ControlPanel *)0)->segments;
-        for (; i <= 6; i++) {
-            u32 offset = i * sizeof(struct ContactSwarmSprite);
-            struct ContactSwarmSprite *segment;
-            struct ControlPanel *base;
-            Sprite_Init((u8 *)panel + (offset + segmentOffset), panel->segmentGraphics, 0x10);
-            segment = (void *)(offset + (u32)panel);
-            segment = (void *)((u8 *)segment + segmentOffset);
-            segment->frame = 0;
-            base = (void *)((u8 *)panel + offset);
-            *(struct SceneInputPackedPosition *)&base->segments[0].position = dimensions;
-            base->segments[0].priority = 1;
-            dimensions.x += 8;
-        }
+    for (i = 0; i < 7; i++) {
+        Sprite_Init(&panel->segments[i], panel->segmentGraphics, 0x10);
+        DarkGenerator_SetSegmentFrame(&panel->segments[i], 0);
+        panel->segments[i].position = dimensions;
+        panel->segments[i].priority = 1;
+        dimensions.x += 8;
     }
 }
 
 s32 DarkGenerator_InitializeFromScript(struct ControlPanel *panel)
 {
-    void *anim;
-    struct ContactSwarmSprite *sprite;
-    void *middleGraphics;
-    struct ContactSwarmSprite *middleSprite;
-    void *lastGraphics;
-    struct ContactSwarmSprite *lastSprite;
-    s32 zero;
-    s32 value = Script_SeekToKeyword('p');
-    if (value)
+    if (Script_SeekToKeyword('p'))
         panel->start = Script_GetValue();
     else
-        panel->start = value;
-    {
-        anim = panel->display[0].graphics;
-        AnimData_Load(anim, 0xC046);
-        sprite = &panel->display[0].sprite;
-        Sprite_Init(sprite, anim, 0);
-        sprite->frame = 0;
-        panel->display[0].sprite.position.x = 0x380;
-        panel->display[0].sprite.position.y = 0;
-        panel->display[0].sprite.position.z = 0x52C;
-        middleGraphics = panel->display[1].graphics;
-        AnimData_Load(middleGraphics, 0xC046);
-        middleSprite = &panel->display[1].sprite;
-        Sprite_Init(middleSprite, middleGraphics, 0);
-        middleSprite->frame = 0;
-        panel->display[1].sprite.position = panel->display[0].sprite.position;
-        panel->display[1].sprite.position.z += 0x300;
-    }
+        panel->start = 0;
+    AnimData_Load(panel->display[0].graphics, 0xC046);
+    Sprite_Init(&panel->display[0].sprite, panel->display[0].graphics, 0);
+    DarkGenerator_SetSegmentFrame(&panel->display[0].sprite, 0);
+    panel->display[0].sprite.position.x = 0x380;
+    panel->display[0].sprite.position.y = 0;
+    panel->display[0].sprite.position.z = 0x52C;
+    AnimData_Load(panel->display[1].graphics, 0xC046);
+    Sprite_Init(&panel->display[1].sprite, panel->display[1].graphics, 0);
+    DarkGenerator_SetSegmentFrame(&panel->display[1].sprite, 0);
+    panel->display[1].sprite.position = panel->display[0].sprite.position;
+    panel->display[1].sprite.position.z += 0x300;
     if (Script_SeekToKeyword('N')) {
         switch (Script_GetValue()) {
             case 4:
@@ -648,11 +588,9 @@ s32 DarkGenerator_InitializeFromScript(struct ControlPanel *panel)
         }
     } else
         panel->display[1].phaseStep = 2;
-    lastGraphics = panel->thirdGraphics;
-    AnimData_Load(lastGraphics, 0xC046);
-    lastSprite = &panel->thirdSprite;
-    Sprite_Init(lastSprite, lastGraphics, 0);
-    lastSprite->frame = 0;
+    AnimData_Load(panel->thirdGraphics, 0xC046);
+    Sprite_Init(&panel->thirdSprite, panel->thirdGraphics, 0);
+    DarkGenerator_SetSegmentFrame(&panel->thirdSprite, 0);
     panel->thirdSprite.position = panel->display[0].sprite.position;
     panel->thirdSprite.position.z += -0x300;
     DarkGenerator_InitializeValueWidgets(panel);
@@ -674,17 +612,12 @@ s32 DarkGenerator_InitializeFromScript(struct ControlPanel *panel)
         panel->thresholds[1] = 300;
         panel->thresholds[2] = 600;
     }
-    value = Script_SeekToKeyword('b');
-    if (value)
+    if (Script_SeekToKeyword('b'))
         panel->multiplierScript = Script_GetValue();
     else
-        panel->multiplierScript = value;
-    {
-        u16 *flag = &panel->multiplier;
-        zero = 0;
-        *flag = 1;
-    }
-    panel->sustainedInput = zero;
+        panel->multiplierScript = 0;
+    panel->multiplier = 1;
+    panel->sustainedInput = 0;
     if (Script_SeekToKeyword('e'))
         panel->endScript = Script_GetValue();
     if (Script_SeekToKeyword('a')) {
@@ -692,14 +625,11 @@ s32 DarkGenerator_InitializeFromScript(struct ControlPanel *panel)
         panel->totalLimit = Script_GetValue();
         panel->limitScript = Script_GetValue();
     }
-    {
-        u32 *counter = &panel->ticks;
-        *counter = zero;
-        panel->total = zero;
-        Sound_PlaySong(0x23E);
-        panel->selection = zero;
-        *counter = zero;
-    }
+    panel->ticks = 0;
+    panel->total = 0;
+    Sound_PlaySong(0x23E);
+    panel->selection = 0;
+    panel->ticks = 0;
     gSegmentDisplay = (u32)panel;
     return 0;
 }

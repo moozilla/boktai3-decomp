@@ -37,7 +37,6 @@ void SceneHud_UpdateStatComparison(struct SceneHudState *p)
     s32 zero = 0;
     s32 i;
     s32 none;
-    void *input;
     u32 slot;
     end = &differences[2];
     do {
@@ -45,11 +44,10 @@ void SceneHud_UpdateStatComparison(struct SceneHudState *p)
     } while ((s32)end >= (s32)differences);
     none = -1;
     MenuDisplay_UpdateActionPrompt(p, 3);
-    input = p->actionInput;
-    if (SceneInput_NavigateGridKeys(input, 240)) {
+    if (SceneInput_NavigateGridKeys(p->actionInput, 240)) {
         SceneHud_GetActionIconPosition(&p->categoryWidgets[5].position, p->actionCursor);
         PauseInventory_RefreshConsumableDescription(p);
-        Hud_SaveGridSelection(input);
+        Hud_SaveGridSelection(p->actionInput);
         for (i = 0; i < 3; i++) {
             s32 value = Player_GetCandidateAttribute(i, Inventory_GetConsumableId(p->actionCursor));
             differences[i] = value - Player_GetCurrentAttribute(i);
@@ -77,7 +75,7 @@ void SceneHud_UpdateStatComparison(struct SceneHudState *p)
             InventoryPanel_DrawStatComparison(p, 0, 0, 1, 0, differences[2]);
         } else {
             Sound_PlaySong(0xDD);
-            Hud_SaveGridSelection(input);
+            Hud_SaveGridSelection(p->actionInput);
             SceneHud_PrepareActionTransfer(p, 0, p->actionSelection);
             Hud_SetInteractionCallback(p, SceneHud_TickStatTransfer, 1);
         }

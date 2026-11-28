@@ -1,4 +1,6 @@
 #include "global.h"
+#include "ui/pause/scene_hud_display.h"
+#include "player/player.h"
 void PauseMenu_CloseTextWindows(void *);
 void MessageWindow_SetBounds(s32, s32, s32, s32);
 void Hud_SetupBackgroundLayer(void *, u32, s32, s32, u32);
@@ -7,7 +9,6 @@ void Hud_DrawDefaultEnergyMeter(void *, s32, s32, s32, u32, u32);
 void Hud_DrawHeaderCounter(void);
 void PauseMenu_HideAllSprites(void *);
 void PauseMenu_ClearSpriteFlags(void *, s32, s32);
-void Anim_LoadKeyframe(void *, void *, u16, s32);
 void PauseMenu_ShowPromptSprite(void *, s32, s32);
 void PauseMenu_LoadSpriteKeyframe(void *, s32, s32);
 void MenuDisplay_SnapshotValues(void *);
@@ -22,26 +23,19 @@ void PauseMenu_SetPromptIconPositions(void *, s32, s32);
 void MenuDisplay_UpdateActionPrompt(void *, s32);
 void Hud_SetInteractionCallback(void *, void (*)(void), s32);
 void PauseMenu_UpdateItemActions(void);
-void PauseInventory_InitEquipmentPage(u8 *p)
+void PauseInventory_InitEquipmentPage(struct SceneHudState *p)
 {
-    u8 *flag = p + 0x4860;
-    u32 z = 0;
-    u8 *o;
-    u32 a, b;
-    *flag = z;
+    p->actionCategory = 0;
     PauseMenu_CloseTextWindows(p);
     MessageWindow_SetBounds(2, 16, 28, 2);
-    Hud_SetupBackgroundLayer(p, *(u32 *)(p + 0x18), 0, 6, *(u32 *)(p + 0x2c));
+    Hud_SetupBackgroundLayer(p, p->panelResource, 0, 6, p->panelConfig);
     Hud_DrawDefaultHealthMeter(p, 1, 2, 12);
-    o = *(u8 **)(p + 0xa40);
-    Hud_DrawDefaultEnergyMeter(p, 1, 2, 14, *(u16 *)(o + 0x428), *(u16 *)(o + 0x42a));
+    Hud_DrawDefaultEnergyMeter(p, 1, 2, 14, p->actionOwner->currentStatB,
+                               p->actionOwner->maximumStatB);
     Hud_DrawHeaderCounter();
     PauseMenu_HideAllSprites(p);
     PauseMenu_ClearSpriteFlags(p, 0, 0x201);
-    {
-        u8 *a = p + 0x1420;
-        Anim_LoadKeyframe(a, p + 0x64, 0x52, 0);
-    }
+    Anim_LoadKeyframe(&p->categoryWidgets[0], p->widgetResource, 0x52, 0);
     PauseMenu_ShowPromptSprite(p, 8, 32);
     PauseMenu_ClearSpriteFlags(p, 0x4d, 1);
     PauseMenu_ClearSpriteFlags(p, 8, 1);
@@ -51,7 +45,7 @@ void PauseInventory_InitEquipmentPage(u8 *p)
     SceneHud_InitializeActionInput(p);
     SceneHud_LayoutActionGrid(p);
     InventoryPanel_ShowStatusIcons(p);
-    InventoryPanel_DrawStatComparison(p, 0, 0, 0, 1, z);
+    InventoryPanel_DrawStatComparison(p, 0, 0, 0, 1, 0);
     ScrollingDialogue_RequestShow();
     SceneHud_ShowActionPreview(p);
     PauseMenu_SetPromptIconPositions(p, 0, 0);

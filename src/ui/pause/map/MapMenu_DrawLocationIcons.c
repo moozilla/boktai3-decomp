@@ -42,7 +42,7 @@ void MapMenu_DrawLocationIcons(void *menu, s32 left, s32 top)
     }
 
     if (!GameState_GetWorldMapFlag(14)) {
-        k = 0;
+        s32 k = 0;
         for (i = 0; i <= 5; i++) {
             for (j = 0; j <= 5; j++) {
                 if (i + j <= 1)

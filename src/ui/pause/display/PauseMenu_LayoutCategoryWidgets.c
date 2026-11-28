@@ -30,15 +30,9 @@ void PauseMenu_LayoutCategoryWidgets(struct SceneHudState *p)
         p->categoryWidgets[i + 18].position.y += Div(i, 3) * 24;
     }
     PauseMenu_RefreshFruitAndUnlockIcons(p);
-    {
-        struct AnimSprite *a = &p->actionPanelWidgets[0];
-        a->flags &= ~1;
-    }
-    {
-        struct AnimSprite *a = &p->actionPanelWidgets[1];
-        a->flags &= ~1;
-    }
+    AnimSprite_Show(&p->actionPanelWidgets[0]);
+    AnimSprite_Show(&p->actionPanelWidgets[1]);
     w = &p->actionPanelWidgets[2];
-    w->flags &= ~1;
+    AnimSprite_Show(w);
     PauseMenu_SetSpritePalette(w, 0x373);
 }

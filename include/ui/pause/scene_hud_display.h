@@ -205,7 +205,7 @@ struct SceneHudState {
     struct AnimSprite statMarkers[3][3];       /* 0x3400: base, bonus, delta */
     struct AnimSprite settingsArrows[2];       /* 0x3760: left and right */
     struct AnimSprite mapPositionMarkers[2]; /* 0x3820 */
-    u8 unknown38E0[0x180];
+    struct AnimSprite directionalIndicators[4]; /* 0x38E0 */
     struct AnimSprite navigationArrows[4]; /* 0x3A60: up, down, left, right. */
     struct AnimSprite accountAnimation;    /* 0x3BE0 */
     struct AnimSprite accountChoices[2];   /* 0x3C40 */
@@ -251,9 +251,9 @@ struct SceneHudState {
     u8 scriptPanelIndex; /* 0x4864: script -i (tentative) */
     u8 unknown4865;
     s16 appliedStatB; /* 0x4866: nonnegative stat B change */
-    u8 unknown4868[2];
+    u16 previousStatA; /* 0x4868: value shown before an item effect */
     u16 savedStatA; /* 0x486A: restored after a previewed item effect */
-    u8 unknown486C[2];
+    u16 previousStatB; /* 0x486C */
     u16 savedStatB; /* 0x486E: restored after a previewed item effect */
     u8 particleEffectRequested, particleEffectMode; /* 0x4870 */
     u16 particleEffectKind;                         /* 0x4872 */

@@ -156,11 +156,8 @@ void SceneHud_RefreshEquipmentPreview(struct SceneHudState *p)
     return;
 show:
     p->actionAnimation.flags &= ~1;
-    {
-        void *anim = &p->actionAnimation;
-        void *data = p->motionResource;
-        Anim_LoadKeyframe(anim, data, (u16)Presentation_SelectGraphicResource(equipment), 1);
-    }
+    Anim_LoadKeyframe(&p->actionAnimation, p->motionResource,
+                      (u16)Presentation_SelectGraphicResource(equipment), 1);
     MessageWindow_SetDisplayMode(1);
     MessageWindow_SetMessageTable(p->timedMessageScript);
     MessageWindow_SetBounds(2, 16, 28, 2);
@@ -247,8 +244,7 @@ void SceneHud_RefreshEquipmentValues(struct SceneHudState *p)
                 for (j = 0; j < 3;
                      display += sizeof(*animSprite) / sizeof(*display), animSprite++, j++) {
                     *display &= ~1;
-                    ((struct AnimSprite *)((u8 *)display - (u32) &
-                                                 ((struct AnimSprite *)0)->flags))
+                    ((struct AnimSprite *)((u8 *)display - (u32) & ((struct AnimSprite *)0)->flags))
                         ->position = position;
                     Anim_LoadKeyframe(animSprite, resource, (u16)(*digit++ + frameBase), 1);
                     position.x += 8;
@@ -299,42 +295,29 @@ s32 Inventory_GetEquipmentValueStub(s32);
 void SceneHud_RefreshEquipmentAvailability(struct SceneHudState *owner)
 {
     s32 i;
-    u32 *flags;
-    u32 mask;
 
     if (owner->actionOwner->actionMode == 6) {
-        struct AnimSprite *animSprite;
         owner->categoryWidgets[10].flags &= ~1;
-        animSprite = &owner->categoryWidgets[10];
-        Anim_LoadKeyframe(animSprite, owner->motionResource, 0x2F, 1);
-        PauseMenu_SetSpritePalette(animSprite, 0x373);
-        mask = 1;
-        flags = &owner->categoryWidgets[11].flags;
-        i = 14;
-        do {
-            *flags |= mask;
-            flags += sizeof(*animSprite) / sizeof(*flags);
-        } while (--i >= 0);
+        Anim_LoadKeyframe(&owner->categoryWidgets[10], owner->motionResource, 0x2F, 1);
+        PauseMenu_SetSpritePalette(&owner->categoryWidgets[10], 0x373);
+        for (i = 1; i < 16; i++)
+            owner->categoryWidgets[i + 10].flags |= 1;
     } else {
-        struct AnimSprite *animSprite;
-        i = 0;
-        animSprite = &owner->categoryWidgets[10];
-        do {
+        for (i = 0; i < 16; i++) {
             s32 id = Inventory_GetEquipmentId(i);
             if (id == 255) {
                 owner->categoryWidgets[i + 10].flags |= 1;
             } else {
                 owner->categoryWidgets[i + 10].flags &= ~1;
-                Anim_LoadKeyframe(animSprite, owner->motionResource, (u16)id, 1);
-                PauseMenu_SetSpritePalette(animSprite, 0x373);
+                Anim_LoadKeyframe(&owner->categoryWidgets[i + 10], owner->motionResource, (u16)id,
+                                  1);
+                PauseMenu_SetSpritePalette(&owner->categoryWidgets[i + 10], 0x373);
                 if (gGameState->level >= gUnk_08E6092C[id].requiredLevel)
-                    PauseMenu_SetSpritePalette(animSprite, 0x373);
+                    PauseMenu_SetSpritePalette(&owner->categoryWidgets[i + 10], 0x373);
                 else
-                    PauseMenu_SetSpritePalette(animSprite, 0x374);
+                    PauseMenu_SetSpritePalette(&owner->categoryWidgets[i + 10], 0x374);
             }
-            animSprite++;
-            i++;
-        } while (i <= 15);
+        }
     }
 }
 
@@ -343,10 +326,8 @@ void SceneHud_RefreshEquipmentAvailability(struct SceneHudState *owner)
 void SceneHud_ConfigureEquipmentTransfer(struct SceneHudState *owner, s32 index, s32 from, s32 to)
 {
     struct AnimSprite *animSprite = &owner->motionWidgets[index];
-    void *motion;
     animSprite->flags &= ~1;
-    motion = owner->motionResource;
-    Anim_LoadKeyframe(animSprite, motion, (u16)Inventory_GetEquipmentId(from), 1);
+    Anim_LoadKeyframe(animSprite, owner->motionResource, (u16)Inventory_GetEquipmentId(from), 1);
     InventoryGrid_GetSlotPosition(&animSprite->position, from);
     InventoryGrid_GetSlotPosition(&owner->actionTargets[index], to);
     PauseMenu_SetSpritePalette(animSprite, owner->categoryWidgets[from + 10].paletteBank);
@@ -442,21 +423,21 @@ void InventoryPanel_UpdateSelectedEquipment(void *, s32, s32, s32, s32);
 void InventoryGrid_UpdateStatPreview(struct SceneHudState *p)
 {
     struct SceneInputItemDescriptor descriptor;
-    s32 t[2];
+    s32 healthMaximum;
+    s32 energyMaximum;
     s32 value;
     value = p->comparisonValues[0] + p->comparisonOffsets[0] + p->comparisonDeltas[0];
     if (value > 120)
         value = 120;
-    t[0] = value * 10;
-    Hud_DrawHealthMeterCells(p, 1, 8, 8, 1, p->actionOwner->currentStatA, t[0]);
+    healthMaximum = value * 10;
+    Hud_DrawHealthMeterCells(p, 1, 8, 8, 1, p->actionOwner->currentStatA, healthMaximum);
     value = p->comparisonValues[1] + p->comparisonOffsets[1] + p->comparisonDeltas[1];
     if (value > 120)
         value = 120;
-    t[0] = value * 5 + 100;
-    Hud_DrawEnergyMeter(p, 1, 8, 10, p->actionOwner->currentStatB, t[0], 1);
+    energyMaximum = value * 5 + 100;
+    Hud_DrawEnergyMeter(p, 1, 8, 10, p->actionOwner->currentStatB, energyMaximum, 1);
     Inventory_GetEquippedDescriptor((s16)gGameState->unk50, &descriptor);
-    t[1] = 7;
-    InventoryPanel_UpdateSelectedUnlock(p, 20, t[1], 0, p->comparisonOffsets[2]);
+    InventoryPanel_UpdateSelectedUnlock(p, 20, 7, 0, p->comparisonOffsets[2]);
     InventoryPanel_UpdateSelectedEquipment(p, 26, 7, 0, p->comparisonOffsets[2]);
 }
 
@@ -467,24 +448,18 @@ void InventoryGrid_LayoutStatMarkers(struct SceneHudState *p)
 {
     s32 i;
     for (i = 0; i < 3; i++) {
-        u32 address = (u32)p + i * sizeof(struct AnimSprite);
-        struct AnimSprite *w = (void *)(address + STAT_MARKER_OFFSET(0));
-        w->flags &= ~1;
+        (p->categoryWidgets + i)[85].flags &= ~1;
         p->categoryWidgets[i + 85].position.x = p->comparisonValues[i] - 100;
         p->categoryWidgets[i + 85].position.y = i * 8;
     }
     for (i = 0; i < 3; i++) {
-        u32 address = (u32)p + i * sizeof(struct AnimSprite);
-        struct AnimSprite *w = (void *)(address + STAT_MARKER_OFFSET(1));
-        w->flags &= ~1;
+        (p->categoryWidgets + i)[88].flags &= ~1;
         p->categoryWidgets[i + 88].position.x =
             p->categoryWidgets[i + 85].position.x + p->comparisonOffsets[i];
         p->categoryWidgets[i + 88].position.y = i * 8;
     }
     for (i = 0; i < 3; i++) {
-        u32 address = (u32)p + i * sizeof(struct AnimSprite);
-        struct AnimSprite *w = (void *)(address + STAT_MARKER_OFFSET(2));
-        w->flags &= ~1;
+        (p->categoryWidgets + i)[91].flags &= ~1;
         p->categoryWidgets[i + 91].position.x =
             p->categoryWidgets[i + 88].position.x + p->comparisonDeltas[i];
         p->categoryWidgets[i + 91].position.y = i * 8;
@@ -501,8 +476,7 @@ void Presentation_CommitListValues(struct SceneHudState *panel)
 {
     s32 i;
     for (i = 0; i <= 2; i++) {
-        *(u16 *)((u8 *)gGameState + i * sizeof(u16) + (u32) & ((struct GameState *)0)->baseStats) +=
-            panel->comparisonOffsets[i];
+        *(gGameState->baseStats + i) += panel->comparisonOffsets[i];
         panel->comparisonOffsets[i] = 0;
     }
     *(u16 *)gGameState->unk42 = panel->entryCount;
@@ -518,9 +492,6 @@ void Presentation_InitListValues(struct SceneHudState *panel)
     } else {
         panel->entryCount = 0;
     }
-    {
-        u16 zero = 0;
-        for (i = 2; i >= 0; i--)
-            panel->comparisonOffsets[i] = zero;
-    }
+    for (i = 0; i < 3; i++)
+        panel->comparisonOffsets[i] = 0;
 }
