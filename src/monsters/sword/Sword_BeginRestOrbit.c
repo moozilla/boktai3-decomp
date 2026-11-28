@@ -10,28 +10,10 @@ extern const s16 gUnk_086149C4[];
 s32 Div(s32, s32);
 void Ivy_BeginChildPulse(struct SwordComponent *);
 
-static inline u8 Take(struct SwordComponent *s)
-{
-    u32 test = 1;
-    u8 *p = &s->entryFlags;
-    u8 value = *p;
-    test &= value;
-    if (test) {
-        u32 zero;
-        s32 mask = -2;
-        mask &= value;
-        zero = 0;
-        *p = mask;
-        s->entryReset = zero;
-        return 1;
-    }
-    return 0;
-}
-
 // confidence=low: positions components around their parent; the resting-state role is tentative.
 void Sword_BeginRestOrbit(struct SwordComponent *component)
 {
-    if (Take(component)) {
+    if (SwordComponent_TakeEntry(component, 1)) {
         struct SwordTask *parent = component->parent;
         s32 choice;
 

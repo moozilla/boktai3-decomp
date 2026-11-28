@@ -833,3 +833,4 @@ src/monsters/sword/Sword_UpdateWaveAttack.c	Sword_UpdateWaveAttack	minor	minor	1
 src/monsters/sword/Sword_UpdateThrustAttack.c	Sword_UpdateThrustAttack	minor	minor	1	entry helper takes a mask and keeps a remainder local: the mask loads before the field address
 src/monsters/sword/Sword_UpdateSpinningLungeAttack.c	Sword_UpdateSpinningLungeAttack	minor	minor	1	entry helper takes a mask and keeps a remainder local: the mask loads before the field address
 src/monsters/sword/IvyChild_UpdateAfterBob.c	IvyChild_UpdateAfterBob	minor	minor	1	entry helper takes a mask and keeps a remainder local: the mask loads before the field address
+src/monsters/sword/Sword_BeginRestOrbit.c	Sword_BeginRestOrbit	minor	minor	1	entry helper takes a mask and keeps a remainder local: the mask loads before the field address
