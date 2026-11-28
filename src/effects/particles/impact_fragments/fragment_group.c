@@ -63,18 +63,15 @@ u32 ImpactFragmentManager_Destroy(struct FragmentManager *manager)
 
 s32 ImpactFragmentManager_Initialize(struct FragmentManager *manager, void *unused)
 {
-    s32 i = 0;
-    do {
+    s32 i, j;
+
+    for (i = 0; i < 4; i++) {
         struct FragmentGroup *group = &manager->groups[i];
-        s32 next;
-        s32 j;
-        u8 *enabled;
+
         group->active = 0;
-        next = i + 1;
-        for (j = 5, enabled = &group->enabled[5]; j >= 0; j--)
-            *enabled-- = 0;
-        i = next;
-    } while (i <= 3);
+        for (j = 0; j < 6; j++)
+            group->enabled[j] = 0;
+    }
     manager->frame = 0;
     gFragmentManager = manager;
     return 0;

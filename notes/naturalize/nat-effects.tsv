@@ -555,3 +555,4 @@ src/effects/particles/impact_fragments/sub_08014C98.c	sub_08014C98	natural	natur
 src/effects/particles/impact_fragments/fragment_group.c	ImpactFragmentGroup_Update	natural	natural	0	-
 src/effects/particles/impact_fragments/fragment_group.c	ImpactFragmentManager_Update	contrived	natural	1	-
 src/effects/particles/impact_fragments/fragment_group.c	ImpactFragmentManager_Destroy	contrived	natural	1	-
+src/effects/particles/impact_fragments/fragment_group.c	ImpactFragmentManager_Initialize	contrived	natural	1	-
