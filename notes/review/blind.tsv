@@ -8072,6 +8072,91 @@ src/player/target_registry/TargetRegistry_Init.c	TargetRegistry_Init	natural			2
 src/player/target_registry/TargetRegistry_RegisterActor.c	TargetRegistry_RegisterActor	minor	flag-accessor,odd-helper	`andm(&entry->flags, ~MOTION_TARGET_COLLIDER);` wraps one operator on a u32 pointer, and it re-redeclares `gSceneLinkList` as volatile.	817e200df42e	98f22bff27
 src/player/target_registry/TargetRegistry_RegisterSceneActor.c	TargetRegistry_RegisterSceneActor	minor	flag-accessor,odd-helper	`orm(&entry->flags, MOTION_TARGET_COLLIDER);` wraps one operator on a u32 pointer, and it re-redeclares `gSceneLinkList` as volatile.	8fe7a4abf4d2	98f22bff27
 src/player/target_registry/TargetRegistry_Update.c	TargetRegistry_Update	natural			293d5a33a0eb	98f22bff27
+src/scene/actor/actor_ability.c	ActorAbility_ActivatePaletteEffect	natural	magic-numbers		7cfc0950acd2	98f22bff27
+src/scene/actor/actor_ability.c	ActorAbility_SpawnAlternateProjectile	minor	decl-order	`args.projectile = ...; args.y = 0; args.z = 0;` fills a local struct that is never read.	fdf62f1e67dc	98f22bff27
+src/scene/actor/actor_ability.c	ActorAbility_SpawnProjectile	minor	decl-order	`args.projectile = ...; args.y = 0; args.z = 0;` fills a local struct that is never read.	9d9937affb89	98f22bff27
+src/scene/actor/actor_ability.c	ActorAbility_UpdateRecovery	natural	magic-numbers		3761be58d5f7	98f22bff27
+src/scene/actor/actor_ability.c	ActorAction_TickRecovery	minor	flag-accessor	`ClearDamageFlag(&stats->damageFlags, ~1);` wraps a single &= on one field instead of writing `stats->damageFlags &= ~1`.	1e29076b7579	98f22bff27
+src/scene/actor/actor_ability.c	ActorAction_TrySpawn	minor	decl-order	`args.y = 0; args.z = 0;` fills an unused local struct, and `(s8)ability->request >= 0` casts the stored result.	cbb6776df9a3	98f22bff27
+src/scene/actor/actor_ability.c	CallbackList_SubtractStateTenValue	natural			d814613e21a8	98f22bff27
+src/scene/actor/actor_ability.c	CallbackStatus_ResetSelectorAndTest	minor	control-flow	`if (!Modifier_IsFourthSourceReady(ability)) return 0;` then the function falls off the end with no return value.	8dba64675af2	98f22bff27
+src/scene/actor/actor_ability.c	ModifierAction_ActivateCost	natural	magic-numbers		0a3a6a854fea	98f22bff27
+src/scene/actor/actor_ability.c	ModifierAction_InitializeSecondary	minor	cast-noise	`struct ActorSecondaryAbility *ability = (void *)&stats->secondaryCallback;` reinterprets a field address as a struct.	f6c6719bc37e	98f22bff27
+src/scene/actor/actor_ability.c	ModifierAction_SpawnBurst	minor	cast-noise	`PalFade_Start(stats, 0x385, 0x385, (s32)target, ...)` takes the palette through a void* cast.	18152def1bb4	98f22bff27
+src/scene/actor/actor_ability.c	Modifier_EvaluateThirdSourceModeOne	natural			9c1f64a2bbf8	98f22bff27
+src/scene/actor/actor_ability.c	Modifier_EvaluateThirdSourceModeTwo	natural			4538563369d3	98f22bff27
+src/scene/actor/actor_ability.c	Modifier_InitFourthSourceEffect	minor	cast-noise	`ability->callback = (void (*)(void))ActorAbility_SpawnProjectile;` repeats a function-pointer cast in every case.	19a69be3d664	98f22bff27
+src/scene/actor/actor_ability.c	Modifier_InitSourceInfo	minor	cast-noise	`struct ActorAbilitySourceInfo *info = (void *)&stats->sourceInfoId;` reinterprets a field address as a struct.	dcefb8c44a3c	98f22bff27
+src/scene/actor/actor_ability.c	Modifier_IsFourthSourceReady	natural			e5fcf002c646	98f22bff27
+src/scene/actor/actor_emitter.c	ActorAction_InitializeMode	minor	magic-numbers,pointer-temp	`host->action.active = 0;` beside `action->callback = NULL;` and `source[13]` is an unnamed index.	dd40788271cf	98f22bff27
+src/scene/actor/actor_emitter.c	ActorEffect_EmitOffsetPair	contrived	value-reuse,cast-noise	`offset.x.hi = -extent.x.hi; offset.y.lo = -extent.y.lo;` derives values from other fields via a bitfield half-pair struct, and the owner is passed as `(u32)owner`.	55bdae1bf386	98f22bff27
+src/scene/actor/actor_emitter.c	ActorEmitter_TryEmit	minor	pointer-temp	`actor = &owner->actor;` is used for some calls while `owner->actor.energy` and `owner->actor.position` reach the same object directly.	f322bbab5779	98f22bff27
+src/scene/actor/actor_emitter.c	ActorEmitter_TryEmitAnimatedPair	contrived	cast-noise	`Anim_SetKeyframes((u8 *)owner + 0x670, (u8 *)owner + 0x7F0, ...)` raw offsets plus `actor` and `owner->actor` used interchangeably (chose harsher).	4146781bfe1f	98f22bff27
+src/scene/actor/actor_emitter.c	ActorEmitter_TryEmitLow	minor	pointer-temp	`actor = &owner->actor;` is mixed with `owner->actor.profile.low.emissionTimer = 0` for the same object.	f6865be41019	98f22bff27
+src/scene/actor/actor_emitter.c	ActorEmitter_TryEmitPair	minor	pointer-temp	`actor = &owner->actor;` is mixed with `owner->actor.energy` for the same object.	678b16790149	98f22bff27
+src/scene/actor/actor_emitter.c	ActorEmitter_UpdateAnimation	contrived	cast-noise	`Anim_SetKeyframes((u8 *)owner + 0x670, (u8 *)owner + 0x7F0, ...)` uses raw byte offsets repeatedly (chose harsher), plus `actor`/`owner->actor` mixing.	256f39a4f182	98f22bff27
+src/scene/actor/actor_emitter.c	CallbackList_SubtractClampedValue	minor	naming	`struct CallbackList { u8 pad0[0x58]; s16 value; }` is a padded partial view of the actor.	0b9de3f1431b	98f22bff27
+src/scene/actor/actor_emitter.c	Modifier_IsFirstSourceReady	minor	naming	`struct O { u8 pad[0x54]; u8 a; u8 pad2[2]; u8 c; u16 h; }` is a placeholder-named padded struct.	0af69c3aba2e	98f22bff27
+src/scene/actor/actor_particles.c	ActorParticles_EmitOffsetBurst	natural			b89d6bb612f6	98f22bff27
+src/scene/actor/actor_particles.c	ActorParticles_SpawnImpactBurst	natural			be9e87393f69	98f22bff27
+src/scene/actor/actor_particles.c	ActorParticles_SpawnSideBurst	minor	naming	`struct SideBurstActor { u8 pad0[0x4a]; u8 field4A; u8 field4B; }` and `layer = p->field4A;` re-read into a temp before each call.	3cbfd16829c9	98f22bff27
+src/scene/actor/actor_particles.c	ActorParticles_UpdateEmitter	natural			10d8adf90752	98f22bff27
+src/scene/actor/actor_particles.c	Actor_ClampMovementSpeed	natural	magic-numbers		3db17638b7a9	98f22bff27
+src/scene/actor/actor_particles.c	Actor_SetSpriteDepthOffsets	natural			d77bff23610c	98f22bff27
+src/scene/actor/actor_particles.c	Actor_UpdateShadowSpriteParts	contrived	control-flow,union-or-alias	`s16 *coordinates = &pos.x; coordinates[1] = ...` aliases struct fields by index, and `for (i = 3; i <= 4; i++) switch (i)` unrolls two cases in a loop.	c974d2a062b1	98f22bff27
+src/scene/actor/actor_particles.c	Character_SetLowResourceColorEffect	minor	naming,magic-numbers	`s32 six = Div(s->limit * 6, 10); ... p[0] = 20; p[2] = 2; p[3] = 1;` uses number-named locals and raw byte indices.	760d867352be	98f22bff27
+src/scene/actor/actor_particles.c	ChargeMarker_TickHold	minor	control-flow	`if (self->timer == 10) Sound_PlaySong(0x1F8); else if (self->timer == 50) Sound_PlaySong(0x1F8);` duplicates the same branch body.	cf932daff35c	98f22bff27
+src/scene/actor/actor_utilities.c	ActorMode_SelectOddStateVariant	natural			6b2032113934	98f22bff27
+src/scene/actor/actor_utilities.c	ActorParticles_SpawnBurst	contrived	parked-constant,odd-helper	`PARTICLE_RANDOM_CAPTURE_ORIGIN(sampleOrigin);` and `ParticleRandom_ReadRelativeSample(sampleOrigin, gRandomTable)` thread a captured origin through the random reads, beside a separate `ActorParticles_FirstRandom` inline.	6daf38b69fb9	98f22bff27
+src/scene/actor/actor_utilities.c	ActorParticles_SpawnDirectionalBurst	minor	cast-noise	`(struct SceneExtent *)&actor->base.body.position` casts a position to another vector type.	5f59f588856c	98f22bff27
+src/scene/actor/actor_utilities.c	ActorParticles_SpawnWideBurst	minor	cast-noise	`(struct SceneExtent *)&actor->base.body.position` casts a position to another vector type.	ab9ca57e04d2	98f22bff27
+src/scene/actor/actor_utilities.c	InventorySlot_PickRandom	contrived	control-flow	`goto found;` followed by `if (idx) { *param = ...; return 1; } else { *param = ...; return 1; }` with identical branches.	29983f0cd627	98f22bff27
+src/scene/actor/actor_utilities.c	Math_GetVectorLength	natural			9bbefcddb467	98f22bff27
+src/scene/actor/actor_utilities.c	SceneActorAnimation_InitEnemySequence	natural			e4e3ffc60257	98f22bff27
+src/scene/actor/actor_utilities.c	SceneActorMotion_AimTowardTarget	natural			df169cb7b6c5	98f22bff27
+src/scene/actor/actor_utilities.c	SceneActorReaction_ResetResponseState	natural			915c79da0c83	98f22bff27
+src/scene/actor/actor_utilities.c	SceneActorRoute_ClampTargetToAnchor	contrived	cast-noise	`((struct SceneActorRouteCursor *)body->currentRoute)->point->x` is repeated four times with the same cast and `(s16)`/`(u16)` conversions.	68c705c9977c	98f22bff27
+src/scene/actor/actor_utilities.c	SceneActorRoute_SelectRandomNextPoint	minor	cast-noise	`Random()` does `offset = gRandomIndex * 2; return *(u16 *)(offset + (u32)table);` and the point address is built with `(void *)(... * 8)`.	48d60741d119	98f22bff27
+src/scene/actor/actor_utilities.c	SceneActorTerrain_CanTraverseCell	minor	decl-order	`height = SceneActorTerrain_GetHeight(cell, &center); SceneActorTerrain_GetCenter(cell, &center);` queries height before center is filled, as the comment admits.	366b16d00106	98f22bff27
+src/scene/actor/actor_utilities.c	SceneActorTerrain_CheckNeighborHeight	minor	control-flow	`SceneActorTerrain_GetCenter(cell, &center);` is repeated in each case instead of once after the switch.	decee5874a15	98f22bff27
+src/scene/actor/actor_utilities.c	SceneActorTerrain_FindReachableCell	minor	control-flow	Four near-identical loops, one per direction, each with its own `cell -= 1; return cell;` tail.	1ad27806056b	98f22bff27
+src/scene/actor/actor_utilities.c	SceneActorTerrain_IsBelowForwardFloor	minor	control-flow	Nested `if (body->motion.x < 0) { offset.x = -32; offset.z = 0; } else { offset.x = 32; offset.z = 0; }` repeats stores in each branch.	97616863ca82	98f22bff27
+src/scene/actor/actor_utilities.c	SceneActor_SetPositionXZ	minor	odd-helper,naming	`FacingDelta(x, actor->x)` wraps one subtraction, and the function named SetPositionXZ actually sets `actor->facing`.	52cdb24fb09e	98f22bff27
+src/scene/actor/actor_utilities.c	SceneTerrain_IsPathBlocked	natural			38022daa1298	98f22bff27
+src/scene/actor/motion_track.c	MotionTrack_Initialize	natural			6e0450533117	98f22bff27
+src/scene/actor/motion_track.c	MotionTrack_Update	contrived	value-reuse,pointer-temp	`savedTarget = target; savedStep = step;` duplicate the pointers and the tail mixes `motion->offset.x` with `savedStep->z` and `motion->base.x` with `savedTarget->z`.	54e885ae1df6	98f22bff27
+src/scene/actor/motion_track.c	OrbitMotion_BeginArc	contrived	decl-order,pointer-temp	A bare block `{ s32 cx = ...; s32 cz = ...; struct OrbitVector *current = motion->position; s32 x = current->x; ... }` plus `target = &motion->base;` exists only to order evaluation.	a349cdcbc870	98f22bff27
+src/scene/actor/motion_track.c	OrbitMotion_BeginCrossedSines	natural			7e37416b9253	98f22bff27
+src/scene/actor/motion_track.c	OrbitMotion_BeginDistanceWave	minor	pointer-temp	`target = &motion->base; *target = *end;` uses a pointer local to a single field.	68276bd79ad3	98f22bff27
+src/scene/actor/motion_track.c	OrbitMotion_BeginVerticalDistanceWave	minor	pointer-temp	`target = &motion->base; *target = *end;` uses a pointer local to a single field.	ddd485414b99	98f22bff27
+src/scene/actor/motion_track.c	PositionMotion_InitParameterizedApproach	natural			12513ffbbe80	98f22bff27
+src/scene/actor/scene_actors.c	SceneActors_ApplyDamage	natural			3fe272a8edfc	98f22bff27
+src/scene/actor/scene_actors.c	SceneActors_ConfigureEffect	minor	cast-noise	`(struct SceneActorBody *)&actor->bodyId` is cast in every case of a long repetitive switch.	6114d18765c5	98f22bff27
+src/scene/actor/scene_actors.c	SceneActors_CopyAvailablePosition	minor	cast-noise	`*(struct StateActorPos *)out = actor->target;` casts an int pointer to a struct.	71904b9c2efc	98f22bff27
+src/scene/actor/scene_actors.c	SceneActors_Destroy	natural			bbd30821716d	98f22bff27
+src/scene/actor/scene_actors.c	SceneActors_FindAvailable	natural			cbcda510ffb0	98f22bff27
+src/scene/actor/scene_actors.c	SceneActors_GetAvailablePosition	natural			d1be982c4ef7	98f22bff27
+src/scene/actor/scene_actors.c	SceneActors_GetBySlot	natural			ef7e91f022a0	98f22bff27
+src/scene/actor/scene_actors.c	SceneActors_Initialize	natural			92c142c27d9b	98f22bff27
+src/scene/actor/scene_actors.c	SceneActors_Register	natural			eec2462a6d48	98f22bff27
+src/scene/actor/scene_actors.c	SceneActors_RunFirstEventScript	natural			ae03bf9a0c31	98f22bff27
+src/scene/actor/scene_actors.c	SceneActors_RunSecondEventScript	natural			f3c98afeb512	98f22bff27
+src/scene/actor/scene_actors.c	SceneActors_RunStateCallback	natural			59d79fbfc54b	98f22bff27
+src/scene/actor/scene_actors.c	SceneActors_ScriptSetEffects	natural			0a8ec11dc04b	98f22bff27
+src/scene/actor/scene_actors.c	SceneActors_SetDamageCallback	natural			25d5ae928db9	98f22bff27
+src/scene/actor/scene_actors.c	SceneActors_SetEventScripts	natural			352dd12a657d	98f22bff27
+src/scene/actor/scene_actors.c	SceneActors_SetHealth	natural			0bd5162ebe91	98f22bff27
+src/scene/actor/scene_actors.c	SceneActors_SetHealthLimits	minor	pointer-temp,decl-order	`{ int *maximumOut = &gGameState->unk61C; *maximumOut = actor->maxHealth; }` uses a bare block and pointer local for one field.	65d77118b405	98f22bff27
+src/scene/actor/scene_actors.c	SceneActors_SetShake	natural			c7320f850f1f	98f22bff27
+src/scene/actor/scene_actors.c	SceneActors_SpawnAmbientParticle	contrived	cast-noise,decl-order	`{ u16 *z = (u16 *)&actor->target.z; horizontalSample -= 0x7f; position.z = *z - horizontalSample; }` uses a bare block and cast pointer, with `cursor`/`gRandomIndex` managed by hand.	887a1b17f81d	98f22bff27
+src/scene/actor/scene_actors.c	SceneActors_StartAnimation	minor	value-reuse	`flags &= 1; if (!flags)` overwrites the parameter instead of testing `flags & 1`.	16aa302b5e77	98f22bff27
+src/scene/actor/scene_actors.c	SceneActors_StartDirectionalAnimation	natural			e4b26d577fe5	98f22bff27
+src/scene/actor/scene_actors.c	SceneActors_StartEightDirectionAnimation	minor	value-reuse	`flags &= 1; if (!flags)` overwrites the parameter instead of testing `flags & 1`.	59e54f38ee83	98f22bff27
+src/scene/actor/scene_actors.c	SceneActors_StartUnmirroredAnimation	minor	value-reuse	`actor->animationMirrored = 0;` is stored and then tested with `if (actor->animationMirrored)`, plus `flags &= 1; if (!flags)`.	15735417881e	98f22bff27
+src/scene/actor/scene_actors.c	SceneActors_Unregister	natural			ffc892a4022e	98f22bff27
+src/scene/actor/scene_actors.c	SceneActors_UpdateAnimation	minor	cast-noise	`Anim_Step(animation, (void *)delta)` passes an int through a pointer cast.	479bc84d2604	98f22bff27
+src/scene/actor/scene_actors.c	SceneActors_UpdateEffects	contrived	flag-accessor	`SceneActors_SetDamageEffectFlags(&actor->damageEffect, SCENE_ACTOR_DAMAGE_EFFECT_ACTIVE, FALSE)` in an if/else plus several `SceneActorState_SetFlags` calls wrap single flag operators.	a9245abbcfd2	98f22bff27
+src/scene/actor/scene_actors.c	SceneActors_UpdateTargetMetrics	natural			e21967d89bc7	98f22bff27
 src/scene/range_watch.c	SceneRangeWatch_CheckRange	minor	decl-order	A bare block holds `s32 values[3]; struct ScriptUtilityArguments args;` after a split `inside = 1; if (watch->inside == 1) return;` / else mirror.	c26ca68ed2a7	98f22bff27
 src/scene/range_watch.c	SceneRangeWatch_CreateFromScript	minor	cast-noise	`(void (*)(void *))SceneRangeWatch_Tick` casts both callbacks to a different signature.	4fdae599f760	98f22bff27
 src/scene/range_watch.c	SceneRangeWatch_Destroy	natural			87bd16da2f87	98f22bff27
