@@ -2968,6 +2968,34 @@ src/engine/task_scheduler.c	Task_LinkToPriorityList	natural			39a2789f8219	98f22
 src/engine/task_scheduler.c	Task_SetCallbacks	natural			3a60ef5f1785	98f22bff27
 src/engine/task_scheduler.c	Task_TryDestroy	natural			6374789a9877	98f22bff27
 src/engine/task_scheduler.c	Task_UnlinkFromPriorityList	natural			b6abc8adfbe4	98f22bff27
+src/engine/video/anim/Anim_ApplyDurationScales.c	Anim_ApplyDurationScales	minor	magic-numbers	Bare `source->statRewardFlags == 0x10` and `!= 0x40` where named constants are expected.	0d43909b3abc	98f22bff27
+src/engine/video/anim/Anim_DrawDecimalDigits.c	Anim_DrawDecimalDigits	contrived	cast-noise,control-flow	`leading = ((0 - suppressZero) | suppressZero) >> 31;` plus a DIGIT macro unrolling eight subtract loops instead of a division loop.	0d795680b747	98f22bff27
+src/engine/video/anim/Anim_ResetDurationScale.c	Anim_ResetDurationScale	natural			ab262e810ef1	98f22bff27
+src/engine/video/anim/Anim_RestartSequence.c	Anim_RestartSequence	natural			226e1ae22f00	98f22bff27
+src/engine/video/anim/Anim_SetDurationScale.c	Anim_SetDurationScale	natural			dff76ef3f8e7	98f22bff27
+src/engine/video/anim/Anim_SetFrameDurationScale.c	Anim_SetFrameDurationScale	natural			590775f3ceb1	98f22bff27
+src/engine/video/anim/Anim_SetKeyframes.c	Anim_SetKeyframes	minor	magic-numbers	Bare playback flags `(flags & 1)`, `(flags & 2)`, `(flags & 4)` and `anim->durationScale = 0x40`.	ec47d810d0fb	98f22bff27
+src/engine/video/anim/Anim_SetSequence.c	Anim_SetSequence	contrived	parked-constant,decl-order,cast-noise	`u32 weight = 0xF; weight &= command;` in a bare block, plus `address = (u8 *)((u32)state->commands + (state->index << 1))` reusing one pointer for unrelated things.	03e7c8de64c9	98f22bff27
+src/engine/video/anim/Anim_Step.c	Anim_Step	minor	magic-numbers	Bare `anim->playbackFlags & 2`, `anim->status |= 4` and `anim->mode == 3` state numbers.	1a453575144d	98f22bff27
+src/engine/video/anim/Box_Overlaps.c	Box_Overlaps	minor	control-flow	`s32 hit = 0; ... if (...) hit = 1; return hit;` and `s32 result = 0; if (...) result = 1;` instead of returning the condition (chose harsher).	b633dbe31d58	98f22bff27
+src/engine/video/anim/Collision_AccumulateNearbyResponse.c	Collision_AccumulateNearbyResponse	natural			5126d3f177c3	98f22bff27
+src/engine/video/anim/Crc_ComputeCcitt16.c	Crc_ComputeCcitt16	natural			c84933b0de3f	98f22bff27
+src/engine/video/anim/Crc_ComputeIbm16.c	Crc_ComputeIbm16	natural			46373ce609f2	98f22bff27
+src/engine/video/anim/Input_UpdateKeyRepeat.c	Input_UpdateKeyRepeat	natural			ddb9cb8b0d20	98f22bff27
+src/engine/video/anim/Math_AngleToEightWayDirection.c	Math_AngleToEightWayDirection	natural			d4823eefd91c	98f22bff27
+src/engine/video/anim/Math_AngleToFourWayDirection.c	Math_AngleToFourWayDirection	natural			92f308e0a69a	98f22bff27
+src/engine/video/anim/Math_Atan2.c	Math_Atan2	natural			0f552bae0ea9	98f22bff27
+src/engine/video/anim/Math_InitHooks.c	Math_InitHooks	natural			b8221213dba5	98f22bff27
+src/engine/video/anim/Math_ShutdownHooks.c	Math_ShutdownHooks	natural			1ab1fb3c2fb8	98f22bff27
+src/engine/video/anim/Palette_BlendBank.c	Palette_BlendBank	natural			ee0278175f4b	98f22bff27
+src/engine/video/anim/Palette_InterpolateBanks.c	Palette_InterpolateBanks	natural			5a1ba90f3c7d	98f22bff27
+src/engine/video/anim/Random_InitValueTable.c	Random_InitValueTable	contrived	control-flow	`do { gRandomTable[i] = value >> (Random_Next15() & 3); } while (0);` is a pointless one-shot loop.	56d560f0aec1	98f22bff27
+src/engine/video/anim/Sprite_BlinkUntilExpired.c	Sprite_BlinkUntilExpired	minor	naming	`#define gDisplayBlinkPeriods gUnk_086149BC` is never used and the function reuses `index` as its return value.	f67f5a296765	98f22bff27
+src/engine/video/anim/String_CopyPadded.c	String_CopyPadded	natural			92bf524ed6ab	98f22bff27
+src/engine/video/anim/Vec16_Lerp.c	Vec16_Lerp	natural			aa3d874e2dab	98f22bff27
+src/engine/video/anim/sub_08220E6C.c	sub_08220E6C	minor	cast-noise,naming	`(struct AnimationKeyframeSequence *)((sequence * 8) + (u32)table)` is a cast-based index where `&table[sequence]` would do.	32f5389e8f25	98f22bff27
+src/engine/video/anim/sub_0822108C.c	sub_0822108C	minor	cast-noise,naming	`(struct AnimationKeyframeSequence *)((sequence * 8) + (u32)table)` instead of `&table[sequence]`, with an unused first parameter.	901a6fc5aeb4	98f22bff27
+src/engine/video/anim/sub_08221548.c	sub_08221548	natural	naming		42d3004abb57	98f22bff27
 src/engine/video/anim_sprite.c	AnimSprite_InitAtPosition	natural	magic-numbers		e9d67ca9ad30	98f22bff27
 src/engine/video/anim_sprite.c	AnimSprite_InitCleared	natural			926090235eef	98f22bff27
 src/engine/video/anim_sprite.c	AnimSprite_InitLinked	minor	cast-noise,magic-numbers	Selects the list with `(u32) - (flags & 0x80) >> 31`, an obfuscated negate-and-shift that a person would write as a plain bit test.	8d9d0a73a066	98f22bff27
@@ -3037,6 +3065,45 @@ src/engine/video/interrupts_video.c	InterruptsAndVideo_RunFrameHook	natural			be
 src/engine/video/interrupts_video.c	InterruptsAndVideo_RunIdleHook	natural			c65461838d4b	98f22bff27
 src/engine/video/interrupts_video.c	InterruptsAndVideo_WaitForVBlank	natural			0386055e3db0	98f22bff27
 src/engine/video/interrupts_video.c	InterruptsAndVideo_WaitFrames	natural			3ec7dffe8c96	98f22bff27
+src/engine/video/palette/Effect_Initialize.c	Effect_Initialize	natural			fb06c50f6857	98f22bff27
+src/engine/video/palette/Effect_Remove.c	Effect_Remove	natural			d573d0d79b61	98f22bff27
+src/engine/video/palette/Effect_SetOrigin.c	Effect_SetOrigin	natural			3217ce793bcc	98f22bff27
+src/engine/video/palette/Effect_SetPalette.c	Effect_SetPalette	natural			d41fbfb8cd9d	98f22bff27
+src/engine/video/palette/ObjShape_InitTables.c	ObjShape_InitTables	natural			1ba89882819d	98f22bff27
+src/engine/video/palette/Palette_ApplyBackgroundFade.c	Palette_ApplyBackgroundFade	contrived	naming,value-reuse,control-flow	`s32 productOrBank = gBgFadeLevel * gFadeMultiplier;` is later reused as the bank loop counter, with near-duplicate fade loops and shadowed `fadeRedBlue`/`fadeGreen`.	68e7d4d435ca	98f22bff27
+src/engine/video/palette/Palette_CacheObjectBank.c	Palette_CacheObjectBank	natural			1f5c0b917986	98f22bff27
+src/engine/video/palette/Palette_CacheReservedObjectBank.c	Palette_CacheReservedObjectBank	natural			ce18a26c4eec	98f22bff27
+src/engine/video/palette/Palette_CopyBank.c	Palette_CopyBank	natural			5061ab9f6b43	98f22bff27
+src/engine/video/palette/Palette_GetBackgroundBuffer.c	Palette_GetBackgroundBuffer	natural			ba7067fa06a0	98f22bff27
+src/engine/video/palette/Palette_LoadWorkingColors.c	Palette_LoadWorkingColors	minor	magic-numbers	`DmaCopy32(3, src, 0x03005160, ...)` uses a raw destination address.	a605b8f75d31	98f22bff27
+src/engine/video/palette/Palette_RefreshObjectBanks.c	Palette_RefreshObjectBanks	natural			2f718a110aaf	98f22bff27
+src/engine/video/palette/Palette_ResetObjectAllocation.c	Palette_ResetObjectAllocation	natural			a684e580f3a9	98f22bff27
+src/engine/video/palette/Palette_SetBackdropColor.c	Palette_SetBackdropColor	natural			d991bd86e980	98f22bff27
+src/engine/video/palette/Palette_UploadBuffers.c	Palette_UploadBuffers	natural			93968059ff25	98f22bff27
+src/engine/video/palette/ParticleSprite_Initialize.c	ParticleSprite_Initialize	natural			bf77a45999ae	98f22bff27
+src/engine/video/palette/ResourceSlots_Reset.c	ResourceSlots_Reset	minor	magic-numbers	`gObjPaletteKeys[i] |= 0xffff;` is an odd way to write an assignment of 0xFFFF.	af21da85a657	98f22bff27
+src/engine/video/palette/SpriteDrawable_SelectTileFrame.c	SpriteDrawable_SelectTileFrame	natural			3ff5c28a2c8b	98f22bff27
+src/engine/video/palette/Video_RestoreDisplayControl.c	Video_RestoreDisplayControl	natural			f7407b7d4247	98f22bff27
+src/engine/video/palette/Video_RestoreWindowLayerMasks.c	Video_RestoreWindowLayerMasks	natural			9c08b3a6c41e	98f22bff27
+src/engine/video/palette/Video_SaveDisplayControl.c	Video_SaveDisplayControl	natural			60f5244f9426	98f22bff27
+src/engine/video/palette/Video_SaveWindowLayerMasks.c	Video_SaveWindowLayerMasks	natural			16a00aff4fca	98f22bff27
+src/engine/video/palette/Video_SetBlendAlpha.c	Video_SetBlendAlpha	natural			1fe67074dffc	98f22bff27
+src/engine/video/palette/Video_SetBlendBrightness.c	Video_SetBlendBrightness	natural			a32f7d87d4d6	98f22bff27
+src/engine/video/palette/Video_SetBlendControl.c	Video_SetBlendControl	natural			58d8d4269fff	98f22bff27
+src/engine/video/palette/Video_SetWindowBounds.c	Video_SetWindowBounds	natural			733dce8d2bcb	98f22bff27
+src/engine/video/palette/Video_SetWindowLayerMasks.c	Video_SetWindowLayerMasks	natural			3036b9ff10c2	98f22bff27
+src/engine/video/palette/sub_08216E54.c	sub_08216E54	contrived	cast-noise,decl-order	`anchor = ((u8 *)&gHeapHead) + 0x0201F400; heapBase = ((u8 *)&gHeapHead); return (void *)(anchor - heapBase + 0x1004);` computes a constant through pointer arithmetic.	58842d555d07	98f22bff27
+src/engine/video/palette/sub_08216ED0.c	sub_08216ED0	natural			f740b5bf90df	98f22bff27
+src/engine/video/palette/sub_08216F18.c	sub_08216F18	natural			7c9ec8df29cc	98f22bff27
+src/engine/video/palette/sub_08217090.c	sub_08217090	natural			8285e8656b88	98f22bff27
+src/engine/video/palette/sub_082170D4.c	sub_082170D4	natural			ca73ac2e683b	98f22bff27
+src/engine/video/palette/sub_082170FC.c	sub_082170FC	natural			22ff49d47920	98f22bff27
+src/engine/video/palette/sub_0821710C.c	sub_0821710C	natural			2485cf92633f	98f22bff27
+src/engine/video/palette/sub_082171C0.c	sub_082171C0	natural			750dabc0590e	98f22bff27
+src/engine/video/palette/sub_08217430.c	sub_08217430	contrived	control-flow,cast-noise	`if ((s32)bound < 0) { Video_SetRenderCallbacks(0, 0, 0, bank); goto nextCopy; }` is an admitted unreachable arm, followed by `do { src++; } while (0);`.	d52880aba88b	98f22bff27
+src/engine/video/palette/sub_08217BBC.c	sub_08217BBC	natural			7dec016281e0	98f22bff27
+src/engine/video/palette/sub_08217C7C.c	sub_08217C7C	minor	cast-noise	`((u16(*)[16])gBgPaletteBuffer)[i]` and `u16(*buffer)[16] = (void *)Palette_GetBackgroundBuffer();` cast the same buffers repeatedly.	09352d2c0c96	98f22bff27
+src/engine/video/palette/sub_08217E40.c	sub_08217E40	minor	parked-constant	`u32 secondList = flags & 0x80; Effect_LinkToList(sprite, secondList != 0);` uses a temp where the expression could be inline.	0e56c7a21dd9	98f22bff27
 src/engine/video/scanline_effect.c	Mosaic_Initialize	natural			84074f1c4d02	98f22bff27
 src/engine/video/scanline_effect.c	Mosaic_ResetParameters	natural			62945de75ac5	98f22bff27
 src/engine/video/scanline_effect.c	Mosaic_SetParameters	natural			18f4d469561a	98f22bff27
@@ -3047,4 +3114,203 @@ src/engine/video/scanline_effect.c	ScanlineEffect_GetVerticalScrollRegister	natu
 src/engine/video/scanline_effect.c	ScanlineEffect_Initialize	natural			3f632b8f4b0f	98f22bff27
 src/engine/video/scanline_effect.c	ScanlineEffect_SetSource	natural			3ed037056523	98f22bff27
 src/engine/video/scanline_effect.c	ScanlineEffect_StageTransfer	natural			504602a6d421	98f22bff27
+src/engine/video/scanline_effect.c	ScanlineEffect_StopTransfer	minor	cast-noise	`switch ((s32)gScanlineEffectMode)` casts the switch value and `target = &REG_BG3HOFS;` is a dummy default.	8f89133ce571	98f22bff27
 src/engine/video/scanline_effect.c	TextWindow_LoadFramePalette	natural			ee7b19c58c4f	98f22bff27
+src/engine/video/sprite.c	AnimData_FindEntry	natural			db3ec958dfdd	98f22bff27
+src/engine/video/sprite.c	AnimData_InitPalettePool	natural			be0564ee3799	98f22bff27
+src/engine/video/sprite.c	AnimData_Load	natural			d886c0eee34b	98f22bff27
+src/engine/video/sprite.c	AnimData_SelectPaletteBank	natural			3b4a15f311bf	98f22bff27
+src/engine/video/sprite.c	AnimData_SetResourceBank	natural			9429cfa4e5ed	98f22bff27
+src/engine/video/sprite.c	Anim_LinkToList	natural			3a2b196fcbd5	98f22bff27
+src/engine/video/sprite.c	Anim_SetCurrentListHead	natural			457efede2980	98f22bff27
+src/engine/video/sprite.c	Anim_UnlinkFromList	natural			e0b433cac47d	98f22bff27
+src/engine/video/sprite.c	Effect_LinkToList	natural			3ac83f520a49	98f22bff27
+src/engine/video/sprite.c	Effect_SetCurrentListHead	natural			2d27db796dc6	98f22bff27
+src/engine/video/sprite.c	Effect_UnlinkFromList	natural			380c54b9ab09	98f22bff27
+src/engine/video/sprite.c	ObjGfx_AllocateTileSlot	natural			327397683a5f	98f22bff27
+src/engine/video/sprite.c	ObjGfx_LoadTiles	contrived	control-flow,value-reuse	`i = 0; src = gArmTileUploadCount; if (i < src) { u32 entryCount = src; do { ... } while (i < entryCount); }` reuses src for the count and then the address and hand-rolls the loop guard.	ae9640ecc4f5	98f22bff27
+src/engine/video/sprite.c	ObjGfx_ResetAllocationCounters	natural			67b0ede7eb5e	98f22bff27
+src/engine/video/sprite.c	ObjGfx_UploadQueuedTiles	natural			782422cc0123	98f22bff27
+src/engine/video/sprite.c	SpriteOam_FinalizeQueue	contrived	value-reuse,cast-noise,decl-order	`void *base` is reused for the OAM buffer then the sine table (`base = (void *)gUnk_086149C4;`) and `entry = (struct OamEntry *)(i * sizeof(*entry) + (u32)base);` does manual pointer arithmetic via u32.	537715734517	98f22bff27
+src/engine/video/sprite.c	SpriteOam_ResetQueue	natural			9b75319f70d7	98f22bff27
+src/engine/video/sprite.c	SpriteTiles_LoadResource	natural			c92f5560921c	98f22bff27
+src/engine/video/sprite.c	Sprite_ApplyAnimation	minor	magic-numbers	`(((resource[1] & 3) << 14) | ((resource[1] & 12) << 28))` and `0x1c00`/`0x2000` are bare masks on raw resource bytes.	7c6c2a737469	98f22bff27
+src/engine/video/sprite.c	Sprite_CopyRenderState	minor	cast-noise,union-or-alias	`*((struct SpriteRenderAnimationState *)&destination->frame) = *((struct SpriteRenderAnimationState *)&source->frame);` copies via a second struct view.	1c71452ca751	98f22bff27
+src/engine/video/sprite.c	Sprite_Init	minor	cast-noise,magic-numbers	`list = (u32) - (flags & 0x80) >> 31;` is an opaque way to compute 0 or 1 from a flag.	3ae19b23846c	98f22bff27
+src/engine/video/sprite.c	Sprite_InitSystem	natural			0d9bd0344871	98f22bff27
+src/engine/video/sprite.c	Sprite_InitUnlinked	natural			2ad60f144a80	98f22bff27
+src/engine/video/sprite.c	Sprite_LinkToList	natural			a8a1f22b0632	98f22bff27
+src/engine/video/sprite.c	Sprite_QueueFramePieces	minor	cast-noise,magic-numbers	`anim = (struct SpriteRenderAnimationState *)&p->frame;` and `piece = (struct SpriteRenderPiece *)pieces;` reach typed views by cast, with many bare flag masks (0x10000, 0x800); borderline, chose the harsher of minor/contrived is not warranted as the structure is readable.	74a333ed1357	98f22bff27
+src/engine/video/sprite.c	Sprite_Remove	natural			2530ba6ca759	98f22bff27
+src/engine/video/sprite.c	Sprite_RenderCameraRelativeList	contrived	control-flow,decl-order	Two nested `do { ... } while (0);` wrap the early return, and `width = resource->width;` is duplicated in both branches.	f7673b427f9d	98f22bff27
+src/engine/video/sprite.c	Sprite_RenderFlipAwareList	minor	control-flow,decl-order	`short t = resource->offsetY; top = y - t;` in one branch only, with `height = resource->height;` duplicated in both branches.	1f7a26913b67	98f22bff27
+src/engine/video/sprite.c	Sprite_RenderScaledList	contrived	control-flow	`do { p = gSpriteListHeads[gRenderListIndex]; if (!p) { return; } } while (0);` is a pointless do-while(0) wrapper.	e2402fe12792	98f22bff27
+src/engine/video/sprite.c	Sprite_RenderUnflippedList	natural			8847d6819e09	98f22bff27
+src/engine/video/sprite.c	Sprite_ResetRenderDefaults	natural			9b63fedf8c9c	98f22bff27
+src/engine/video/sprite.c	Sprite_SetAnimDataIfPresent	natural			5856575077b0	98f22bff27
+src/engine/video/sprite.c	Sprite_SetCurrentListHead	natural			0dc146011f17	98f22bff27
+src/engine/video/sprite.c	Sprite_SetOriginStub	natural			3f014de471a2	98f22bff27
+src/engine/video/sprite.c	Sprite_UnlinkFromList	natural			096f2c5fab04	98f22bff27
+src/engine/video/sprite.c	Video_OnRenderNoOp	natural			1a017b4beb3f	98f22bff27
+src/engine/video/sprite.c	Video_SetRenderCallbacks	natural			96699c8be517	98f22bff27
+src/engine/video/sprite_component/ArmorIndicator_DestroySprite.c	ArmorIndicator_DestroySprite	natural			6640f483ed76	98f22bff27
+src/engine/video/sprite_component/ProximityVolume_ClearLatch.c	ProximityVolume_ClearLatch	minor		`u32 ProximityVolume_ClearLatch(...) { volume->active = 0; }` declares a u32 return and returns nothing.	dea6b8dce87b	98f22bff27
+src/engine/video/sprite_component/ProximityVolume_ContainsPlayer.c	ProximityVolume_ContainsPlayer	natural			7bd5d0628450	98f22bff27
+src/engine/video/sprite_component/ProximityVolume_DispatchUpdate.c	ProximityVolume_DispatchUpdate	natural			47c5a81bd9fb	98f22bff27
+src/engine/video/sprite_component/ProximityVolume_IdleCallback.c	ProximityVolume_IdleCallback	natural			448b665c2add	98f22bff27
+src/engine/video/sprite_component/ProximityVolume_InitializeCallbacks.c	ProximityVolume_InitializeCallbacks	contrived	odd-helper,control-flow	`volume->update = NULL; volume->destroy = NULL;` is immediately overwritten via the `SetCallbacks(volume, ...)` helper that wraps two assignments.	dcc61b2eab73	98f22bff27
+src/engine/video/sprite_component/ProximityVolume_SetParameter.c	ProximityVolume_SetParameter	natural			b696a60b5155	98f22bff27
+src/engine/video/sprite_component/ProximityVolume_SetPosition.c	ProximityVolume_SetPosition	minor	pointer-temp	`struct ContactPosition *stored = &volume->position;` is a pointer temp for a single field.	12d645b60482	98f22bff27
+src/engine/video/sprite_component/ProximityVolume_Update.c	ProximityVolume_Update	natural			b7e09392088a	98f22bff27
+src/engine/video/sprite_component/SceneActorAttachment_MarkContact.c	SceneActorAttachment_MarkContact	natural			33ffecc1f634	98f22bff27
+src/engine/video/sprite_component/SceneMotion_InitState.c	SceneMotion_InitState	natural			01a98af41fe2	98f22bff27
+src/engine/video/sprite_component/SceneSpriteCollider_Init.c	SceneSpriteCollider_Init	minor	parked-constant	`initialFrame = 4; sprite->frame = initialFrame;` parks a literal in a local.	88ec9d13e74f	98f22bff27
+src/engine/video/sprite_component/SpriteComponent_ConfigureCollider.c	SpriteComponent_ConfigureCollider	natural	naming		dbe9f480810a	98f22bff27
+src/engine/video/sprite_component/SpriteComponent_Destroy.c	SpriteComponent_Destroy	minor	value-reuse	`result = (u32)component;` is returned when no destroy callback exists, an odd return value.	101d2f4b3e77	98f22bff27
+src/engine/video/sprite_component/SpriteComponent_GetCollisionStatus.c	SpriteComponent_GetCollisionStatus	natural			f4f41e032cd9	98f22bff27
+src/engine/video/sprite_component/SpriteComponent_Init.c	SpriteComponent_Init	contrived	pointer-temp,control-flow	`component->update = NULL; ... update = SpriteComponent_Update; destroy = ArmorIndicator_DestroySprite;` stores NULLs then parks the callbacks in locals before assigning (chose harsher).	d57693067382	98f22bff27
+src/engine/video/sprite_component/SpriteComponent_Resume.c	SpriteComponent_Resume	natural			d4e43f8492be	98f22bff27
+src/engine/video/sprite_component/SpriteComponent_SetFramePosition.c	SpriteComponent_SetFramePosition	natural			975663d6ee44	98f22bff27
+src/engine/video/sprite_component/SpriteComponent_Suspend.c	SpriteComponent_Suspend	natural			01a8941b4dff	98f22bff27
+src/engine/video/sprite_component/SpriteComponent_Update.c	SpriteComponent_Update	minor	parked-constant	`const s8 baseOrder[1] = {-96}; ... baseOrder[0] - (u8)component->frame` parks a literal in a one-element array.	8ecd88807d6f	98f22bff27
+src/engine/video/sprite_component/sub_08180850.c	sub_08180850	minor		`u32 sub_08180850(...) { volume->active = 1; }` declares a u32 return and returns nothing.	9e4f9bf5a0f0	98f22bff27
+src/engine/video/sprite_oam.c	SpriteOam_QueueCameraRelativeSprites	contrived	control-flow,decl-order,odd-helper	`u32 t = initialFlags; t &= skip; flags = initialFlags; if (t) {...}` plus `goto next;`, a bare cull block and `UnsignedScale(sprite->scaleX)`.	0e86b9881db7	98f22bff27
+src/engine/video/sprite_oam.c	SpriteOam_QueueFlaggedProjectedSprites	contrived	control-flow,decl-order,odd-helper	`goto next;` from several nested spots, a bare `{ u32 loaded ...; u32 cull = loaded & 64; ...}` block and `UnsignedScale(sprite->scaleX)`.	aa5c965cc62c	98f22bff27
+src/engine/video/sprite_oam.c	SpriteOam_QueueOverlayProjectedSprites	contrived	control-flow,decl-order,odd-helper	`goto next;` from several nested spots, a bare `{ u32 loaded ...; u32 cull = loaded & 64; ...}` block and `UnsignedScale(sprite->scaleX)`.	b980843f78ac	98f22bff27
+src/engine/video/sprite_oam.c	SpriteOam_QueueProjectedSprites	contrived	control-flow,decl-order,odd-helper	`goto next;` out of nested blocks, a bare `{ u32 loaded = sprite->flags; u32 cull = loaded & 64; flags = loaded; ...}` block, and the `UnsignedScale(u8 v)` helper that only widens a byte.	01405714380b	98f22bff27
+src/engine/video/sprite_pool.c	SpritePool_Activate	minor	control-flow	`if (slot->sprite.flags & 0x80) Sprite_LinkToList(&slot->sprite, 1); else Sprite_LinkToList(&slot->sprite, 0);` duplicates the call instead of passing the flag.	ea05d8aa7ed9	98f22bff27
+src/engine/video/sprite_pool.c	SpritePool_AdvanceAnimation	natural			112aa96a97b3	98f22bff27
+src/engine/video/sprite_pool.c	SpritePool_Allocate	minor	control-flow	`if (pool != 0 || (pool = SpritePool_Create()) != 0)` assigns inside the condition.	6cbb3f73b68d	98f22bff27
+src/engine/video/sprite_pool.c	SpritePool_Create	natural			a9687451fc5d	98f22bff27
+src/engine/video/sprite_pool.c	SpritePool_Destroy	natural			9ff71c8e77d8	98f22bff27
+src/engine/video/sprite_pool.c	SpritePool_Find	natural			34049ed8a7e9	98f22bff27
+src/engine/video/sprite_pool.c	SpritePool_FindFreeSlot	natural			b04e19aa7b35	98f22bff27
+src/engine/video/sprite_pool.c	SpritePool_Initialize	minor	cast-noise	`gSpritePoolManager = (u32)pool;` stores a pointer in a u32 and `Sprite_InitUnlinked(&slot->sprite, &slot->graphics, 0)` passes a struct where a byte pointer is expected.	795f5fdb78df	98f22bff27
+src/engine/video/sprite_pool.c	SpritePool_Remove	natural			32d5e9a78fd9	98f22bff27
+src/engine/video/sprite_pool.c	SpritePool_SetAnimationFrame	natural			8c7ea54421a8	98f22bff27
+src/engine/video/sprite_pool.c	SpritePool_SetFrame	natural			ea513f2eb9d2	98f22bff27
+src/engine/video/sprite_pool.c	SpritePool_SetPalette	natural			e11dd78369e0	98f22bff27
+src/engine/video/sprite_pool.c	SpritePool_SetPosition	natural			d2a9990975a2	98f22bff27
+src/engine/video/sprite_pool.c	SpritePool_SetResource	natural			12190fe769e1	98f22bff27
+src/engine/video/sprite_pool.c	SpritePool_StartAnimation	natural			89ab37650d35	98f22bff27
+src/engine/video/sprite_pool.c	SpritePool_Update	natural			e7a06aa0f28d	98f22bff27
+src/engine/video/text_graphics.c	BackgroundMap_ClearTextRect	natural			e409ffad61eb	98f22bff27
+src/engine/video/text_graphics.c	TextWindow_BlankRect	natural			c667e9c5e457	98f22bff27
+src/engine/video/text_graphics.c	TextWindow_DrawNarrowGlyph	minor	magic-numbers	`map[y * 32 + x] = tile | ~0xFFF;` builds the map entry with an odd inverted mask.	fb04bb7705d5	98f22bff27
+src/engine/video/text_graphics.c	TextWindow_DrawWideGlyph	minor	magic-numbers	`map[rowOff + ((x + j) & 0x1F)] = tile | ~0xFFF;` builds the map entry with an odd inverted mask.	229a43703612	98f22bff27
+src/engine/video/text_graphics.c	TextWindow_FillTileGraphics	minor	magic-numbers,cast-noise	`CpuFastFill(0x44444444, (void *)0x0600A000, 0x2000);` uses a raw VRAM address cast.	5c022b77e16e	98f22bff27
+src/engine/video/text_graphics.c	TextWindow_InitializeGraphics	natural			a36206d06151	98f22bff27
+src/engine/video/text_graphics.c	Text_ClearGlyphCache	minor	magic-numbers,cast-noise	`Memory_Clear((void *)0x02034400, 0x800);` clears a raw address.	a4d8ca4282d2	98f22bff27
+src/engine/video/text_graphics.c	Text_DrawGlyph	contrived	parked-constant,pointer-temp,decl-order	`mhi = 0xF0F0F0F0; mlo = 0x0F0F0F0F; dst = tile; src = data;` park constants and aliases in locals declared up top, with a hand-walked `for (i = 7; i >= 0; i--)` loop and a reused `i`.	854aaa1d79a3	98f22bff27
+src/engine/video/text_graphics.c	Text_FindCachedGlyph	natural			505fc4732765	98f22bff27
+src/engine/video/text_graphics.c	Text_FlushTileUploads	minor	magic-numbers,cast-noise	`u32 src = 0x02034C00;` and `+ 0x0600A000` are raw addresses held in u32 instead of typed buffers.	3d69127b08bd	98f22bff27
+src/engine/video/text_graphics.c	Text_GetFontResource	natural			b0af67addc65	98f22bff27
+src/engine/video/text_graphics.c	Text_GetGlyphCache	minor	magic-numbers,cast-noise	`return (u32 *)0x02034400;` is a raw address cast.	401bf17cac7c	98f22bff27
+src/engine/video/text_graphics.c	Text_GetNarrowGlyphCount	natural			85f86cd1d8bf	98f22bff27
+src/engine/video/text_graphics.c	Text_GetNarrowGlyphData	natural			ca8fd38a05c2	98f22bff27
+src/engine/video/text_graphics.c	Text_GetWideGlyphCount	natural			868363074a3b	98f22bff27
+src/engine/video/text_graphics.c	Text_GetWideGlyphData	natural			2dd34233ba4c	98f22bff27
+src/engine/video/text_graphics.c	Text_LoadFontResource	natural			b0e40e4cd237	98f22bff27
+src/engine/video/text_graphics.c	Text_QueueTileUpload	minor	magic-numbers,cast-noise	`Memory_Copy(gTextTileUploadCount * 32 + 0x02034C00, (u32)tile, 0x20);` uses a raw address and u32 casts.	5ea1c9855e5f	98f22bff27
+src/engine/video/text_graphics.c	Text_ReleaseCachedGlyph	natural			78ecc8dd1bb5	98f22bff27
+src/engine/video/text_graphics.c	Text_ResetFontResource	natural			8334214880f4	98f22bff27
+src/engine/video/text_graphics.c	Video_OnFrameNoOp	natural			5cea1283c645	98f22bff27
+src/engine/video/tile_animation.c	TileAnimation_Advance	natural			57a781b82de2	98f22bff27
+src/engine/video/tile_animation.c	TileAnimation_Configure	natural			cbbb2ecdf2dc	98f22bff27
+src/engine/video/tile_animation.c	TileAnimation_Create	natural			bf8c3366a441	98f22bff27
+src/engine/video/tile_animation.c	TileAnimation_Destroy	natural			0be69a854223	98f22bff27
+src/engine/video/tile_animation.c	TileAnimation_FindChannel	natural			5ff28d2043aa	98f22bff27
+src/engine/video/tile_animation.c	TileAnimation_FindFreeChannel	natural			5b3ac8936e8a	98f22bff27
+src/engine/video/tile_animation.c	TileAnimation_GetTask	natural			d63a9c574acd	98f22bff27
+src/engine/video/tile_animation.c	TileAnimation_Initialize	natural			2d63393d41f0	98f22bff27
+src/engine/video/tile_animation.c	TileAnimation_Stop	natural			ea92af4487c6	98f22bff27
+src/engine/video/tile_animation.c	TileAnimation_Update	natural			09a83e718bf6	98f22bff27
+src/engine/video/tile_animation.c	TileAnimation_Upload	natural			5d3d067430a0	98f22bff27
+src/engine/video/wrapped_tilemap_cells.c	SceneTilemap_GetWrappedCell	natural			17c242ac39d8	98f22bff27
+src/link/encoded_records/EncodedRecord_DecodeAlternateFields.c	EncodedRecord_DecodeAlternateFields	natural			c87404d34db2	98f22bff27
+src/link/encoded_records/EncodedRecord_DecodeFields.c	EncodedRecord_DecodeFields	natural			79e89ab3f9da	98f22bff27
+src/link/encoded_records/EncodedRecord_EncodeAlternateFields.c	EncodedRecord_EncodeAlternateFields	minor	cast-noise	Reads the session value through `((struct EncodedRecordSession *)gSessionState)->value` instead of a typed session field.	2cc456581d22	98f22bff27
+src/link/encoded_records/EncodedRecord_EncodeFields.c	EncodedRecord_EncodeFields	minor	cast-noise	Reads the session value through `((struct EncodedRecordSession *)gSessionState)->value` instead of a typed session field.	dd637fe5e0a9	98f22bff27
+src/link/encoded_records/EncodedRecord_FormatRows.c	EncodedRecord_FormatRows	natural			e4dc19891ad7	98f22bff27
+src/link/encoded_records/EncodedRecord_NextMaskWord.c	EncodedRecord_NextMaskWord	natural			127ea5e2e603	98f22bff27
+src/link/encoded_records/EncodedRecord_ReadBits.c	EncodedRecord_ReadBits	natural			a510b7647529	98f22bff27
+src/link/encoded_records/EncodedRecord_WriteBits.c	EncodedRecord_WriteBits	natural			bb6bbebb97d7	98f22bff27
+src/link/encoded_records/EncodedRecord_XorRange.c	EncodedRecord_XorRange	natural			5742a9c79513	98f22bff27
+src/link/handshake/CallbackTask_Finish.c	CallbackTask_Finish	natural			afe96b05cc2e	98f22bff27
+src/link/handshake/CallbackTask_Update.c	CallbackTask_Update	natural			fb75627f43bf	98f22bff27
+src/link/handshake/LinkConnection_SetCallbacks.c	LinkConnection_SetCallbacks	natural			ad19df1d73cc	98f22bff27
+src/link/handshake/LinkConnection_SetRetryOptions.c	LinkConnection_SetRetryOptions	natural			7751652a3fd9	98f22bff27
+src/link/handshake/LinkHandshake_AdvanceTimeout.c	LinkHandshake_AdvanceTimeout	natural			a6667e7408c1	98f22bff27
+src/link/handshake/LinkHandshake_OnDestroy.c	LinkHandshake_OnDestroy	natural			ece0c8d11bba	98f22bff27
+src/link/handshake/LinkHandshake_ResetInstance.c	LinkHandshake_ResetInstance	natural			2ff37e1662b7	98f22bff27
+src/link/handshake/LinkHandshake_UpdateRestartState.c	LinkHandshake_UpdateRestartState	natural			e42da87df17a	98f22bff27
+src/link/handshake/SlotMonitor_CheckTimeout.c	SlotMonitor_CheckTimeout	natural			831b054ee0ed	98f22bff27
+src/link/handshake/SlotMonitor_Initialize.c	SlotMonitor_Initialize	natural			b8f4abafaa23	98f22bff27
+src/link/handshake/SlotMonitor_PollResult.c	SlotMonitor_PollResult	natural			05afce48f42a	98f22bff27
+src/link/handshake/sub_08108C94.c	sub_08108C94	minor	magic-numbers,naming	Bare handshake words like `obj->slots[i] == (0x1BC0 | obj->config)` and `(obj->slots[i] & 0xFFC0) == 0x2FC0` with a placeholder function name; chose harsher of natural/minor.	360480d6f99b	98f22bff27
+src/link/handshake/sub_08108FB4.c	sub_08108FB4	natural			38def0a09211	98f22bff27
+src/link/lobby/LinkLobbyPanel_ClearTextWindows.c	LinkLobbyPanel_ClearTextWindows	natural			f18421eaf745	98f22bff27
+src/link/lobby/LinkLobbyPanel_Close.c	LinkLobbyPanel_Close	natural			32ee70173d0d	98f22bff27
+src/link/lobby/LinkLobbyPanel_Create.c	LinkLobbyPanel_Create	natural			c6e3f39318b5	98f22bff27
+src/link/lobby/LinkLobbyPanel_CreateTextWindows.c	LinkLobbyPanel_CreateTextWindows	natural			25b05565a9d4	98f22bff27
+src/link/lobby/LinkLobbyPanel_DrawActorValues.c	LinkLobbyPanel_DrawActorValues	natural			cc7dda80b364	98f22bff27
+src/link/lobby/LinkLobbyPanel_HideSprites.c	LinkLobbyPanel_HideSprites	natural			36694264594a	98f22bff27
+src/link/lobby/LinkLobbyPanel_InitGlyphFrames.c	LinkLobbyPanel_InitGlyphFrames	natural			8491eac7e1f1	98f22bff27
+src/link/lobby/LinkLobbyPanel_LoadBackground.c	LinkLobbyPanel_LoadBackground	minor	cast-noise	Casts and offsets the resource with `(u8 *)ScriptProc_Start(0x92B3, 0xA2F6) + 0x14` instead of a typed palette resource.	e8f04c5627f5	98f22bff27
+src/link/lobby/LinkLobbyPanel_OnTaskDestroy.c	LinkLobbyPanel_OnTaskDestroy	natural			b04c688c5319	98f22bff27
+src/link/lobby/LinkLobbyPanel_OnTaskUpdate.c	LinkLobbyPanel_OnTaskUpdate	natural			44a227169e31	98f22bff27
+src/link/lobby/LinkLobbyPanel_RefreshPlayerNames.c	LinkLobbyPanel_RefreshPlayerNames	natural			55804fefe407	98f22bff27
+src/link/lobby/LinkLobbyPanel_RemoveSprites.c	LinkLobbyPanel_RemoveSprites	natural			6e34e96160a7	98f22bff27
+src/link/lobby/LinkLobbyPanel_ResetInstance.c	LinkLobbyPanel_ResetInstance	natural			ed94d5fc0e65	98f22bff27
+src/link/lobby/RecordMenu_Initialize.c	RecordMenu_Initialize	minor	cast-noise	Splits the assignment as `menu->selection = choices[0]; menu->selection -= 5;` and stores `gActiveRecordMenu = (u32)menu;` through a cast.	fe15a8ffc65b	98f22bff27
+src/link/lobby/RecordMenu_InitializeSprites.c	RecordMenu_InitializeSprites	minor	value-reuse	Uses the leftover loop counter as a constant in `menu->spriteIds[i]` and `menu->states[i] = -1` after the loop instead of writing 8.	084c484c0e72	98f22bff27
+src/link/lobby/RecordMenu_LoadPlayerSprites.c	RecordMenu_LoadPlayerSprites	contrived	control-flow,odd-helper,pointer-temp	`validSelection` is built from `goto no;`/`goto yes;` labels, `if (!payload) return;` tests an address-of that cannot be null, and the switch has a dead `default:` with `Memory_Clear(&pos, 8)`.	167a4feab456	98f22bff27
+src/link/lobby/RecordMenu_PositionSprites.c	RecordMenu_PositionSprites	minor	control-flow	A `switch (i)` where `case 6:` and `default:` both set `x = 0; y = 0`, duplicated branches with no purpose for the reader.	fa6132c5f073	98f22bff27
+src/link/lobby/RecordMenu_UpdateRecords.c	RecordMenu_UpdateRecords	natural			e07bf7724ea5	98f22bff27
+src/link/lobby/RecordMenu_UpdateSelection.c	RecordMenu_UpdateSelection	natural			e5c5772e4b9e	98f22bff27
+src/link/lobby/SceneTask_UpdateTextDelay.c	SceneTask_UpdateTextDelay	natural			0cef35b76a40	98f22bff27
+src/link/lobby/TimerDisplay_DrawRecord.c	RecordMenu_DrawRecords	contrived	cast-noise,control-flow,odd-helper	Repeats `gLinkSession && gLinkSession->localPlayer == 0` in two branches but uses `LinkSession_GetLocalPlayer() == 1` in the third, and stores with `*(u16 *)&gGameState->linkScoreFirstRow = Clamp999(...)` under a comment about reloading the pointer.	be53bfba319d	98f22bff27
+src/link/lobby/TimerDisplay_DrawRecord.c	TimerDisplay_DrawRecord	natural			284518d41499	98f22bff27
+src/link/lobby/sub_0810F254.c	sub_0810F254	natural			9e112fb4eb94	98f22bff27
+src/link/lobby/sub_0810F254.c	sub_0810F264	natural			406a3115ce72	98f22bff27
+src/link/lobby/sub_0810F254.c	sub_0810F268	natural			3df0b316fb06	98f22bff27
+src/link/lobby/sub_0810F254.c	sub_0810F2B8	natural			a0960152453c	98f22bff27
+src/link/menu/LinkMenu_ExchangeChoices.c	LinkMenu_ExchangeChoices	minor	cast-noise	Views the session through `(struct LinkChoiceData *)p->sessionData` with padding arrays like `u8 unknown62[0x12C - 0x62]`, and `SlotState_ResetInactiveMode(data)` takes that view.	4e08fbe5cf02	98f22bff27
+src/link/menu/LinkMenu_ExchangePayload.c	LinkMenu_ExchangePayload	minor	odd-helper,cast-noise	Uses a mask-compare helper `IsPayloadMode(*p->selection)` with `value &= 0x3c00; if (value == 0x1800)` and a padded cast view `(struct LinkPayloadData *)p->sessionData`.	b97d6bcaa4b7	98f22bff27
+src/link/menu/LinkMenu_ShowChoiceMessage.c	LinkMenu_ShowChoiceMessage	minor	parked-constant,odd-helper	Declares `u32 mask;` then assigns `mask = 0x3c00;` inside the loop and uses `SelectionAt` with a never-negative `if (index < 0) return 0xffff;`.	b7d02a178536	98f22bff27
+src/link/menu/LinkMenu_ShowReadyMessage.c	LinkMenu_ShowReadyMessage	minor	parked-constant,odd-helper	Declares `u32 mask;` then assigns `mask = 0x3c00;` inside the loop and uses `SelectionAt` with a never-negative `if (index < 0) return 0xffff;`.	d340667c6304	98f22bff27
+src/link/menu/LinkMenu_UpdateSelection.c	LinkMenu_UpdateSelection	contrived	flag-accessor,magic-numbers	Two mask-compare helpers `IsExchangeChoicesMode` and `IsWaitForPeersMode` each do `value &= 0x3c00; if (value == 0x1000) return 1;` where a person would test the field at the site.	505c7223e4cf	98f22bff27
+src/link/menu/LinkMenu_WaitForReadyPeers.c	LinkMenu_WaitForReadyPeers	contrived	pointer-temp,odd-helper,parked-constant,control-flow,magic-numbers	Stores `startCountdown` via `struct AreaEffectLinkState **session = &state; (*session)->startCountdown = 40;` under a gcse comment, uses `u16 mode = 0x1400; p->requestedMode = mode;`, and duplicates the packet-miss loop and ready tests across branches.	cc1f2be30890	98f22bff27
+src/link/menu/LinkMenu_WaitSelectionMode.c	LinkMenu_WaitSelectionMode	contrived	pointer-temp,flag-accessor,odd-helper	`IsExchangeChoicesMode(&p)` takes a pointer to the parameter and reads `*(*session)->selection` only to keep a load from being reused, beside a second mask helper `IsWaitForPeersMode`.	5b179dc541ac	98f22bff27
+src/link/menu/ScriptPanel_ConfirmSelection.c	ScriptPanel_ConfirmSelection	natural			49fb2d050627	98f22bff27
+src/link/menu/ScriptPanel_OpenTextWindow.c	ScriptPanel_OpenTextWindow	natural			ab617dcaf48d	98f22bff27
+src/link/menu/ScriptPanel_PollSelection.c	ScriptPanel_PollSelection	contrived	parked-constant,value-reuse,pointer-temp,control-flow	Keeps `struct LinkScriptPanel *q = p;`, a `ScriptPanel_Retry` helper with `u32 zero; zero = 0; do { *button-- = zero; } while ((s32)button >= (s32)base);`, and `p->masks[i] |= 0xFFFF` in a do/while.	bae7355532f2	98f22bff27
+src/link/menu/ScriptPanel_WaitForSelectionData.c	ScriptPanel_WaitForSelectionData	natural			0370f2b2948a	98f22bff27
+src/link/menu/SessionMenu_RunEventScript.c	SessionMenu_RunEventScript	natural			03bac0c0779a	98f22bff27
+src/link/menu/SessionMenu_WaitForSelection.c	SessionMenu_WaitForSelection	natural			c201b4c4252b	98f22bff27
+src/link/menu/sub_0810A304.c	sub_0810A304	natural			e185b2f18272	98f22bff27
+src/link/message_panel/ClockPanel_CaptureSnapshot.c	ClockPanel_CaptureSnapshot	contrived	cast-noise,parked-constant,pointer-temp,decl-order	Computes `style += (u8 *)&s->style - (u8 *)s;` from a cast `style = (u8 *)s`, parks `bikeNameOffset = 16` and indexes `dest = s->nameBytes + bikeNameOffset`, and copies the name in two split 16-byte loops.	c399d12dde02	98f22bff27
+src/link/message_panel/ClockPanel_CaptureTime.c	ClockPanel_CaptureTime	minor	cast-noise,union-or-alias	Defines two overlapping views of the session with `u8 unknown120[0x114];` padding and takes `&p->snapshot` while the caller's session is another struct.	146f7f7c6dda	98f22bff27
+src/link/message_panel/LinkSession_GetSlotValues.c	LinkSession_GetSlotValues	natural			2b5444fb2987	98f22bff27
+src/link/message_panel/LinkSession_InitSessionSettings.c	LinkSession_InitSessionSettings	minor	cast-noise	Writes `*(u8 *)&p->exchangeValue = 0;` and `p->sessionData[0x3D] = SunClock_GetPhase();` with a raw offset and a narrowing cast.	ca2639fb9d27	98f22bff27
+src/link/message_panel/LinkSession_ResetTransferCounters.c	LinkSession_ResetTransferCounters	natural			0f55c353b964	98f22bff27
+src/link/message_panel/message_panel.c	MessagePanel_BeginDismiss	natural			ad79bf45773f	98f22bff27
+src/link/message_panel/message_panel.c	MessagePanel_CreateFromScript	natural			209df8cd226c	98f22bff27
+src/link/message_panel/message_panel.c	MessagePanel_CreateTextWindow	natural			671318a30278	98f22bff27
+src/link/message_panel/message_panel.c	MessagePanel_DelayDismiss	natural			2ab5ba5baac6	98f22bff27
+src/link/message_panel/message_panel.c	MessagePanel_GetErrorMessageIndex	natural			31f7bc05ac1a	98f22bff27
+src/link/message_panel/message_panel.c	MessagePanel_HideTextWindow	natural			fb67e2219e9b	98f22bff27
+src/link/message_panel/message_panel.c	MessagePanel_InitFromScript	natural			89a1c052c03d	98f22bff27
+src/link/message_panel/message_panel.c	MessagePanel_LoadBackground	natural			f5044c22ffc3	98f22bff27
+src/link/message_panel/message_panel.c	MessagePanel_OnDestroy	natural			43997dfc20a2	98f22bff27
+src/link/message_panel/message_panel.c	MessagePanel_OnExitState	natural			b75da2aabf3f	98f22bff27
+src/link/message_panel/message_panel.c	MessagePanel_ResetDisplay	natural			5d4779147690	98f22bff27
+src/link/message_panel/message_panel.c	MessagePanel_RunExitScript	natural			b6cec1a634ea	98f22bff27
+src/link/message_panel/message_panel.c	MessagePanel_RunOutcomeScript	minor	cast-noise	Sets a bit through `*(u32 *)gGameState->unk820 |= 1 << result;` instead of a typed flag array.	85dd08122810	98f22bff27
+src/link/message_panel/message_panel.c	MessagePanel_SelectNextState	natural			066b7d839c5a	98f22bff27
+src/link/message_panel/message_panel.c	MessagePanel_ShowFollowup	natural			a0fa7891ae47	98f22bff27
+src/link/message_panel/message_panel.c	MessagePanel_ShowNotice	natural			581d52bcdfca	98f22bff27
+src/link/message_panel/message_panel.c	MessagePanel_ShowOutcome	minor	control-flow	Both branches repeat `TextWindow_Clear(panel->window); TextWindow_SetScript(...); TextWindow_Refresh(...); TextWindow_StartPlayback(...); MessagePanel_SetState(panel, MessagePanel_DelayDismiss, 2);` differing only in script, index and sound.	e7e18ed6f973	98f22bff27
+src/link/message_panel/message_panel.c	MessagePanel_Update	natural			984b1413868e	98f22bff27
+src/link/message_panel/message_panel.c	MessagePanel_WaitForDismiss	natural			995c1dd02094	98f22bff27
+src/link/message_panel/message_panel.c	MessagePanel_WaitForInput	natural			161b94f3664b	98f22bff27
