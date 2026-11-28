@@ -427,3 +427,8 @@ src/link/serial/Serial_ServiceInterrupt.c	Serial_ServiceInterrupt	contrived	cont
 src/link/session/SelectionSlots_ClearValue.c	SelectionSlots_ClearValue	contrived	natural	7	
 src/link/session/LinkSession_ClearFirstPlayerKind.c	LinkSession_ClearFirstPlayerKind	minor	natural	2	now uses the header view
 src/link/session/sub_081090E0.c	sub_081090E0	contrived	natural	2	
+src/link/session/LinkSession_CountPlayerKind.c	LinkSession_CountPlayerKind	natural	natural	0	
+src/link/session/sub_08109184.c	sub_08109184	natural	natural	0	
+src/link/session/LinkSession_IncrementCounter.c	LinkSession_IncrementCounter	natural	natural	0	
+src/link/session/LinkSession_IncrementAlternateCounter.c	LinkSession_IncrementAlternateCounter	natural	natural	0	
+src/link/session/sub_081091AC.c	sub_081091AC	contrived	natural	1	
