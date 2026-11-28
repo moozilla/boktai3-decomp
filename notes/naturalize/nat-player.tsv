@@ -710,3 +710,6 @@ src/player/pile_trap/PileTrap_Update.c	PileTrap_Update	contrived	minor	9	placed 
 src/player/pile_trap/PileTrap_Destroy.c	PileTrap_Destroy	natural	natural	0	-
 src/player/pile_trap/PileTrap_OnCollision.c	PileTrap_OnCollision	natural	natural	0	-
 src/player/pile_trap/SceneMarker_InitSprites.c	SceneMarker_InitSprites	minor	minor	2	collider pointer local: passing the member address recomputes it per call
+src/player/pile_trap/PileTrap_Create.c	PileTrap_Create	natural	natural	0	-
+src/player/pile_trap/PileTrap_TryPlace.c	PileTrap_TryPlace	minor	minor	5	x/y/z locals and draw vector pointer: they order the masks, loads and stores
+src/player/pile_trap/PileTrap_TryActivate.c	PileTrap_TryActivate	minor	natural	2	-
