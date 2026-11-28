@@ -1,7 +1,8 @@
 #include "global.h"
+#include "scene/actor/scene_actor_components.h"
 
-u32 SceneBody_SetPositionTarget(u8 *p, u32 v)
+u32 SceneBody_SetPositionTarget(struct SceneActorBody *body, u32 target)
 {
-    *(u32 *)(p + 0x24) = v;
+    body->field24 = target;
     return 1;
 }

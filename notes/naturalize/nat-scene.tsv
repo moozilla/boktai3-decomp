@@ -784,3 +784,4 @@ src/scene/collision/body/SceneBody_GetRegistry.c	SceneBody_GetRegistry	natural	n
 src/scene/collision/body/SceneBody_Init.c	SceneBody_Init	natural	natural	0	
 src/scene/collision/body/SceneBody_SetMovementProbe.c	SceneBody_SetMovementProbe	natural	natural	0	
 src/scene/collision/body/SceneBody_ClearMovementProbe.c	SceneBody_ClearMovementProbe	contrived	natural	1	
+src/scene/collision/body/SceneBody_SetPositionTarget.c	SceneBody_SetPositionTarget	contrived	natural	1	
