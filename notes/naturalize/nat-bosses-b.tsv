@@ -444,3 +444,4 @@ src/bosses/vanargand/PairedSceneActor_UpdateHalfPresentation.c	PairedSceneActor_
 src/bosses/vanargand/PairedSceneActor_SetResetValues.c	PairedSceneActor_SetResetValues	contrived	natural	1	
 src/bosses/vanargand/VanargandCombat_BeginPlayerRelease.c	VanargandCombat_BeginPlayerRelease	contrived	partial	7	mask local and resource block pointer stay: literal mask or direct argument changes allocation
 src/bosses/vanargand/PairedSceneActor_UpdatePlayerCapture.c	PairedSceneActor_UpdatePlayerCapture	contrived	partial	23	goto-based capture flow, vector helpers, expanded sequence step with flip mask locals and entry-flag pointer stay: stripping them changes layout or allocation
+src/bosses/vanargand/VanargandCombat_UpdatePlayerApproach.c	VanargandCombat_UpdatePlayerApproach	contrived	partial	15	owner/p aliases, next/zero locals, entry pointer and finished goto stay: each plain form changes register allocation or branch layout
