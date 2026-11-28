@@ -746,3 +746,4 @@ src/ui/widgets/selection_panel/hud_config_menu.c	SelectionPanel_WaitConfirmDelay
 src/ui/widgets/selection_panel/hud_config_menu.c	PauseMenu_InitConfigChoice	natural	natural	0	
 src/ui/widgets/selection_panel/hud_config_menu.c	SelectionPanel_ProcessChoice	natural	natural	0	
 src/ui/widgets/selection_panel/hud_config_menu.c	SelectionPanel_WaitThenSleep	natural	natural	0	
+src/ui/widgets/selection_panel/scene_dialog.c	SceneHud_UpdatePageInput	contrived	natural	1	

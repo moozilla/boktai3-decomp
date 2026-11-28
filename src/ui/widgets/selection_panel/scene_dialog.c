@@ -310,8 +310,10 @@ void SceneHud_UpdatePageInput(struct SceneHudState *menu)
     Hud_InitSelectionBounds(0x40, 0x1084);
     Hud_DrawSelectedClock(menu);
     MenuDisplay_UpdateHighlightPalette(menu);
-    if (menu->statusRefreshRequested)
-        goto close;
+    if (menu->statusRefreshRequested) {
+        Hud_SetUpdateCallback(menu, SceneHud_FadeOutPage);
+        return;
+    }
     if (menu->comparisonModifier) {
         PauseMenu_LoadSpriteKeyframe(menu, 1, 0x43);
         PauseMenu_LoadSpriteKeyframe(menu, 2, 0x44);
@@ -322,7 +324,6 @@ void SceneHud_UpdatePageInput(struct SceneHudState *menu)
     PauseMenu_LoadSpriteKeyframe(menu, 2, 0x42);
     if (gPadState[1] & 2) {
         Sound_PlaySong(0x119);
-    close:
         Hud_SetUpdateCallback(menu, SceneHud_FadeOutPage);
         return;
     }
@@ -348,15 +349,15 @@ void SceneHud_UpdatePageInput(struct SceneHudState *menu)
         if (direction == 1) {
             Sound_PlaySong(0x10A);
             menu->mode = SceneDialog_FindNextEnabledEntry(menu, menu->mode);
+            SceneDialog_ConfigureVariantSlot(menu);
+            return;
         } else if (direction == 2) {
             Sound_PlaySong(0x10A);
             menu->mode = SceneDialog_FindPreviousEnabledEntry(menu, menu->mode);
-        } else
-            goto callback;
-        SceneDialog_ConfigureVariantSlot(menu);
-        return;
+            SceneDialog_ConfigureVariantSlot(menu);
+            return;
+        }
     } else
         --menu->pageInputCooldown;
-callback:
     Callback_InvokeActor(menu, menu->pageCallback);
 }
