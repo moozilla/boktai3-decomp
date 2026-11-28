@@ -600,3 +600,5 @@ src/link/wireless/battle/sub_0803BC88.c	sub_0803BC88	contrived	contrived	45	poin
 src/link/wireless/battle/ScenePool_RegisterEntry.c	ScenePool_RegisterEntry	contrived	natural	1	
 src/link/wireless/battle/ScenePool_IsEntryOutsidePlayerBounds.c	ScenePool_IsEntryOutsidePlayerBounds	contrived	minor	12	flag mask local keeps the constant loaded before the entry flags
 src/link/wireless/battle/ScenePool_UpdateOccupiedActorSlots.c	ScenePool_UpdateOccupiedActorSlots	contrived	natural	3	release callee still receives the unused slot index
+src/link/wireless/battle/ScenePool_UpdateOccupiedActorSlots.c	ScenePool_GetRegistryBucketIndex	natural	natural	0	
+src/link/wireless/battle/ScenePool_ParseEntryParameters.c	ScenePool_ParseEntryParameters	contrived	minor	5	position output pointer keeps its base in a register
