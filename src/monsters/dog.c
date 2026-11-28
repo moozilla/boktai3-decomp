@@ -1337,7 +1337,6 @@ void Dog_UpdateArrivalAnimation(struct ChaseActor *a)
 void Dog_ResumeAfterReaction(struct ChaseActor *a)
 {
     struct SceneActorChaseGroup *group;
-    u16 flags;
     if (SceneActorReaction_TakePrepared(a)) {
         SceneActorAnimation_SelectDirectionalEntry(a, 11);
         a->base.restart = 0;
@@ -1347,8 +1346,7 @@ void Dog_ResumeAfterReaction(struct ChaseActor *a)
     }
     group = &a->group;
     a->base.stepDone = 1;
-    flags = SceneActorChase_QueryMotionFlags(a, 0x80);
-    if (flags) {
+    if (SceneActorChase_QueryMotionFlags(a, 0x80)) {
         SceneActor_SetPositionXZ(&a->base.body,
                                  ((struct ChaseRouteProbe *)group->route)->destination.x,
                                  ((struct ChaseRouteProbe *)group->route)->destination.z);
