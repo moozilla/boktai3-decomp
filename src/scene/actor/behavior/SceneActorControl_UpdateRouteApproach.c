@@ -37,9 +37,8 @@ void SceneActorControl_UpdateRouteApproach(struct ChaseActor *actor)
             *p = 0x40;
             scale = p;
         } else {
-            u16 *q = &actor->base.field2C2;
-            u16 v = *q;
-            scale = q;
+            u16 v = actor->base.field2C2;
+            scale = &actor->base.field2C2;
             if (v == 0)
                 *scale = 0x40;
         }
