@@ -1002,7 +1002,7 @@ void Octopus_UpdateDefeat(struct ChaseActor *actor, s32 frame)
 s32 Octopus_SetAnimationRefreshFlag(struct ChaseActor *actor)
 {
     struct ContactCollider *collider = &actor->base.colliderB;
-    collider->flags = 4 | collider->flags;
+    collider->flags |= 4;
     return 1;
 }
 
