@@ -841,15 +841,16 @@ void TerrainModifiers_InitCell(struct TerrainCellOverride *override, u32 index, 
     override->cell.flags = flags;
 }
 
-u8 *TerrainModifiers_FindCellOverride(s32 k, s32 m)
+u8 *TerrainModifiers_FindCellOverride(s32 index, s32 mask)
 {
     struct TerrainCellOverride *best;
-    struct TerrainCellOverride *n = gTerrainMap->boxList;
+    struct TerrainCellOverride *override = gTerrainMap->boxList;
     best = 0;
-    for (; n; n = n->next) {
-        if ((n->flags & m) == 0 && n->index == k) {
-            if (best == 0 || (best->cell.shapeAndHeight & 0xF) < (n->cell.shapeAndHeight & 0xF))
-                best = n;
+    for (; override; override = override->next) {
+        if ((override->flags & mask) == 0 && override->index == index) {
+            if (best == 0 ||
+                (best->cell.shapeAndHeight & 0xF) < (override->cell.shapeAndHeight & 0xF))
+                best = override;
         }
     }
     return (u8 *)best;

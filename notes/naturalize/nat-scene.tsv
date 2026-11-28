@@ -897,3 +897,4 @@ src/scene/terrain/terrain.c	Terrain_MoveFootprint	contrived	contrived	0	footprin
 src/scene/terrain/terrain.c	Terrain_StepTowardCellBoundary	minor	natural	1	
 src/scene/terrain/terrain.c	Terrain_IsSegmentBelowHeightLimit	minor	natural	1	
 src/scene/terrain/terrain.c	TerrainModifiers_InitCell	minor	natural	1	
+src/scene/terrain/terrain.c	TerrainModifiers_FindCellOverride	minor	natural	1	
