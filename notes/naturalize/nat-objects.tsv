@@ -737,3 +737,4 @@ src/objects/pile_driver/control_and_lifecycle.c	PileDriver_SelectMode	natural	na
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_SubmitPlayerMidpoint	natural	natural	0	
 src/objects/pile_driver/PileDriverSubject_SetState.c	PileDriverSubject_SetState	minor	natural	1	
 src/objects/pile_driver/PileDriverSubject_ResetPosition.c	PileDriverSubject_ResetPosition	contrived	natural	1	
+src/objects/pile_driver/PileDriverSubject_ApplyContact.c	PileDriverSubject_ApplyContact	minor	minor	2	reaction mask local: constant loaded before the flags

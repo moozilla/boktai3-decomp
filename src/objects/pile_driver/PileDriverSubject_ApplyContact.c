@@ -13,7 +13,7 @@ void PileDriverSubject_ApplyContact(struct ContactCollider *contact, struct Cont
             subject->contactProgress += amount;
             if (subject->contactProgress >= subject->contactLimit) {
                 subject->contactProgress = subject->contactLimit;
-                PileDriverSubject_SetState((void *)subject, 3);
+                PileDriverSubject_SetState(subject, 3);
             } else {
                 subject->contactCooldown = 12;
                 Sound_PlaySong(0x127);
