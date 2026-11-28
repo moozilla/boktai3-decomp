@@ -55,32 +55,16 @@ void SceneTransition_SpawnParticleBurst(s32 x, s32 y, s32 flags)
 void SceneTransition_SpawnFlyingParticle(s32 x, s32 y, u32 flags)
 {
     struct ContactPosition position, velocity;
-    struct ContactPosition *pos = &position;
-    const u16 *table;
-    u32 *seed;
-    u16 index;
     s32 angle, random;
     u32 attribute;
+    struct ContactPosition *pos = &position;
     pos->x = x;
     pos->y = y;
     pos->z = 0;
-    table = gRandomTable;
-    seed = &gRandomIndex;
-    index = *seed + 1;
-    index &= 0x3FF;
-    angle = table[index];
-    angle >>= 4;
-    angle = angle & 0x1F;
-    index = (index + 1) & 0x3FF;
-    *seed = index;
-    random = table[index];
-    random >>= 4;
-    random &= 3;
+    angle = ((s32)ParticleRandom_ReadDirectSample(gRandomTable) >> 4) & 0x1F;
+    random = ((s32)ParticleRandom_ReadDirectSample(gRandomTable) >> 4) & 3;
     SpriteEffect_SetPolarVelocity(&velocity, angle + 0x10, random + 3);
-    flags &= 1;
-    attribute = 0x400;
-    if (flags)
-        attribute = 0x200;
+    attribute = (flags & 1) ? 0x200 : 0x400;
     attribute |= 0x10;
     SpriteEffectController_Create(&position, &velocity, 0x8639, 0x75F6, 0, attribute, 9, 0x153, 2,
                                   0, 0, 30, 0, 0, 0, 0, 0, 0);
