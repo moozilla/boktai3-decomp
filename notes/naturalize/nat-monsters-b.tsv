@@ -300,3 +300,4 @@ src/monsters/skeleton/skeleton_main.c	SceneActorTarget_ResolvePendingObjectSkele
 src/monsters/skeleton/skeleton_main.c	Skeleton_SelectRandomBehavior	minor	natural	4	-
 src/monsters/skeleton/skeleton_main.c	SceneActorScript_ReadCallScriptConfig	minor	natural	4	-
 src/monsters/skeleton/skeleton_main.c	Skeleton_UpdateActionFlags	contrived	contrived	4	remaining flag/pointer locals and mask constants stay: stripping them changes agbcc load order
+src/monsters/skeleton/skeleton_main.c	Skeleton_OnAttackCollision	contrived	contrived	24	remaining flag/pointer locals and mask constants stay: stripping them changes agbcc load order

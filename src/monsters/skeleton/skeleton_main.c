@@ -1843,11 +1843,10 @@ void Skeleton_OnAttackCollision(u8 *unused, u8 *obj, u8 *ctx)
         return;
     {
         u32 bit = 0x10;
-        u32 *sp = &context->actionFlags;
         u32 *held;
         u32 v;
-        v = *sp & bit;
-        held = sp;
+        v = context->actionFlags & bit;
+        held = &context->actionFlags;
         if (Test(v, ~0)) {
             u32 bit = 0x800;
             if (Test(*held, bit)) {
