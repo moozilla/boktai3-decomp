@@ -750,3 +750,4 @@ src/minigames/coffin_bike/MotionActor_RunPendingScript.c	MotionActor_RunPendingS
 src/minigames/coffin_bike/MotionActor_RunDelayedScript.c	MotionActor_RunDelayedScript	contrived	contrived	0	same shape as RunPendingScript; flag set and clear stay mask-first through parked locals: plain |= and &= load the constant after the field
 src/minigames/coffin_bike/Player_RestoreCurrentHealth.c	Player_RestoreCurrentHealth	natural	natural	0	
 src/minigames/coffin_bike/LinkParticipant_IsLocallySelected.c	LinkParticipant_IsLocallySelected	natural	natural	0	
+src/minigames/coffin_bike/MotionActor_DispatchRequestedState.c	MotionActor_DispatchRequestedState	contrived	contrived	24	flag test inlines, mask-first clears and an empty do-while around the zero: without it the zero loads before the flag store
