@@ -666,3 +666,8 @@ src/objects/pile_driver/PileDriverRig_TickResourceDrain.c	PileDriverRig_TickReso
 src/objects/pile_driver/PileDriverRig_RandomizeMovement.c	PileDriverRig_RandomizeMovement	contrived	minor	22	table union halves, seed/mask locals: constant materialization and register choice
 src/objects/pile_driver/PileDriverRig_TickApproachSubject.c	PileDriverRig_TickApproachSubject	contrived	minor	40	distance/table union, address reuse and x/z position temporaries: register allocation
 src/objects/pile_driver/PileDriverRig_TickWandering.c	PileDriverRig_TickWandering	contrived	minor	32	scale macro for x/z (plain call changes registers); turn step u32 copy
+src/objects/pile_driver/PileDriverRig_TickHoverSelection.c	PileDriverRig_TickHoverSelection	contrived	contrived	8	random sample origin trick and originY pointer: constant materialization
+src/objects/pile_driver/PileDriverRig_TickRise.c	PileDriverRig_TickRise	contrived	contrived	4	do-while(0) and counter pointer: cse restarts after loop note
+src/objects/pile_driver/PileDriverRig_TickHidden.c	PileDriverRig_TickHidden	natural	natural	0	
+src/objects/pile_driver/PileDriverRig_TickReturn.c	PileDriverRig_TickReturn	natural	natural	0	
+src/objects/pile_driver/PileDriverRig_TickSubjectAction.c	PileDriverRig_TickSubjectAction	contrived	natural	2	
