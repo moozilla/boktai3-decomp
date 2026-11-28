@@ -145,24 +145,23 @@ u16 Terrain_GetHeightAt(struct ContactPosition *position)
     return Terrain_SampleHeight(position);
 }
 
-u16 Terrain_GetCellFlagsAt(u16 *pos)
+u16 Terrain_GetCellFlagsAt(struct ContactPosition *position)
 {
     struct EngineMap *map = gTerrainMap;
-    u8 *cells;
+    struct TerrainGrid *grid;
+    struct TerrainCell *cell;
     s32 x, z, index;
     if (map->cells == NULL)
         return 0;
-    cells = map->cells;
-    x = (s16)pos[0] >> 8;
-    z = (s16)pos[2] >> 8;
+    grid = (struct TerrainGrid *)map->cells;
+    x = position->x >> 8;
+    z = position->z >> 8;
     if (x < 0 || z < 0 || x >= gTerrainWidth || z >= gTerrainHeight)
         index = 0;
     else
         index = map->rows[z] + x;
-    /* Keep the indexed byte displacement first for the original Thumb operand order. */
-    return ((struct TerrainGrid *)(index * sizeof(struct TerrainCell) + (u32)cells))
-        ->cells[0]
-        .flags;
+    cell = &grid->cells[index];
+    return cell->flags;
 }
 
 u16 Terrain_GetHeightDifference(struct ContactPosition *a, struct ContactPosition *b)
