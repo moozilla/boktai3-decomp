@@ -683,3 +683,5 @@ src/player/movement/Player_GetForceDirection.c	Player_GetForceDirection	contrive
 src/player/movement/Player_ApplyDirectionalForce.c	Player_ApplyDirectionalForce	minor	natural	2	-
 src/player/movement/Player_EmitPeriodicEffect.c	Player_EmitPeriodicEffect	contrived	natural	1	-
 src/player/movement/Player_AccumulateAction.c	Player_AccumulateAction	minor	minor	1	Player_IsInModeSeven u8 result: double test
+src/player/movement/Player_CanUseSceneFeature.c	Player_CanUseSceneFeature	natural	natural	0	-
+src/player/movement/Player_UpdateTimedScriptEvent.c	Player_UpdateTimedScriptEvent	contrived	minor	5	*(counters + slot) spelling: plain indexing adds the member offset before the index
