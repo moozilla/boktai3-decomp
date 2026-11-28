@@ -676,3 +676,6 @@ src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	ScriptedPa
 src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	ScriptedParticle_RunIdleHook	natural	natural	0	-
 src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	SceneStatusIndicator_Allocate	contrived	minor	3	u8 occupancy predicate stops jump threading
 src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	SceneStatusIndicator_UpdateBlink	contrived	contrived	40	sprite alias, flag toggle temporary, TestMask and mode helpers: each removal changes code
+src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	EffectPool_ReleaseSlot	minor	minor	0	index local before the mask clear
+src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	SceneStatusIndicator_Create	natural	natural	0	-
+src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	SceneStatusIndicator_UpdateManager	contrived	minor	20	entries pointer for the callback argument (induction variable order); u8 occupancy predicate

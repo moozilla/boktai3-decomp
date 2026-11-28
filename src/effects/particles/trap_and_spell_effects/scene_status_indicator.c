@@ -193,40 +193,17 @@ SceneStatusIndicator_Create(struct SceneStatusIndicatorPosition *position)
 
 extern void *gUnk_08610758[];
 
-static inline u8 allocated(u32 *flags, s32 index)
-{
-    if (*flags & (1 << index))
-        return 1;
-    return 0;
-}
-
-static inline u32 *SlotMask(struct SceneStatusIndicatorManager *manager)
-{
-    return &manager->allocated;
-}
-
 s32 SceneStatusIndicator_UpdateManager(struct SceneStatusIndicatorManager *manager)
 {
-    struct SceneStatusIndicator *start = manager->entries;
-    struct SceneStatusIndicator *entry;
+    struct SceneStatusIndicator *entries = manager->entries;
     s32 i;
-    u32 *flags;
-    void **callbacks;
-    u8 *active;
+
     if (!manager->allocated)
         return 0;
-    i = 0;
-    flags = SlotMask(manager);
-    callbacks = gUnk_08610758;
-    active = &manager->entries[0].active;
-    entry = start;
-    do {
-        if (allocated(flags, i))
-            sub_08249240(manager, entry, callbacks[*active]);
-        active += sizeof(*entry);
-        entry++;
-        i++;
-    } while (i <= 11);
+    for (i = 0; i < 12; i++) {
+        if (SceneStatusIndicator_TestMask(&manager->allocated, i))
+            sub_08249240(manager, &entries[i], gUnk_08610758[entries[i].active]);
+    }
     return 0;
 }
 
