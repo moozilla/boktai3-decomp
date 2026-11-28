@@ -440,3 +440,4 @@ src/link/session/LinkSession_RequestHandshakeContinue.c	LinkSession_RequestHands
 src/link/session/LinkSession_RequestHandshakeFinish.c	LinkSession_RequestHandshakeFinish	contrived	natural	1	
 src/link/session/LinkSession_SetMenuRequest.c	LinkSession_SetMenuRequest	contrived	natural	1	
 src/link/session/LinkSession_NotifyMenuClosed.c	LinkSession_NotifyMenuClosed	contrived	natural	1	
+src/link/session/sub_081093DC.c	sub_081093DC	contrived	natural	1	
