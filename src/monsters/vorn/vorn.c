@@ -945,7 +945,7 @@ void Vorn_UpdateApproachRange(struct ChaseActor *actor)
     } else if (SceneActor_IsFacingNearbyTarget(actor)) {
         SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
         if (!Chase_TryRoute(actor, *(void **)(group + 0x1FC), &actor->base.body.position,
-                            &((struct ChaseTarget *)actor->base.tracking.target)->position))
+                            &actor->base.tracking.target->position))
             Callback_InvokeActor(actor, *(void **)(group + 0x224));
         else {
             struct ChaseFlags40 *flags = (void *)&context->flags6D4;
