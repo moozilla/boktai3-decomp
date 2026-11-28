@@ -383,14 +383,14 @@ void RoamingObjectB_InitCollider(struct RoamingObject *owner)
 {
     struct RoamingObjectExtent size, offset;
     struct ContactCollider *collider = &owner->collider;
-    u32 category;
     size.xy.first = 64;
     size.xy.second = 100;
     size.z.first = 64;
-    *(u32 *)&offset.xy = 0x640000;
-    *(u32 *)&offset.z &= 0xFFFF0000;
-    Collider_Init(collider, 0, 0x2001, 0, category = 16, &size, &offset);
-    Collider_SetAttackProperties(collider, 10, 30, 0, 0, category);
+    offset.xy.first = 0;
+    offset.xy.second = 100;
+    offset.z.first = 0;
+    Collider_Init(collider, 0, 0x2001, 0, 16, &size, &offset);
+    Collider_SetAttackProperties(collider, 10, 30, 0, 0, 16);
     Collider_SetCallback(collider, 0, owner);
 }
 
