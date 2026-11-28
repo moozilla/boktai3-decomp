@@ -3,9 +3,8 @@ void SceneActorPlacement_PlayCategoryResponseSound(struct ChaseActor *argument)
 {
     struct RoomActor *actor = (void *)argument;
     u32 mask = 0x400000;
-    u32 *flags = &actor->statusFlags;
-    if (mask & *flags) {
-        *flags &= ~0x400000;
+    if (mask & actor->statusFlags) {
+        actor->statusFlags &= ~0x400000;
         return;
     }
     {
