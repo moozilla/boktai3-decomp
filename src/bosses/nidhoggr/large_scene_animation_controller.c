@@ -3426,10 +3426,7 @@ void *Nidhoggr_CreateCutscene(u16 id, u16 arg)
             Task_Kill(t);
             return NULL;
         }
-        {
-            u16 tmp = t->targetSourceX;
-            t->cameraPos.x = tmp;
-        }
+        t->cameraPos.x = t->targetSourceX;
         /* the original writes x three times (y and z never set) */
         t->cameraPos.x = t->targetSourceY;
         t->cameraPos.x = t->targetSourceZ;
