@@ -9,7 +9,9 @@
 
 struct Player;
 struct VanargandBodyAnimation {
-    u8 unknown0[0x18];
+    u8 unknown0[8];
+    u32 renderFlags; /* 0x08: bit 0 follows actor flag bit 4 (tentative). */
+    u8 unknownC[0x18 - 0xC];
     u16 flags;
     u8 unknown1A[6];
     struct SceneVec position;
@@ -23,7 +25,8 @@ struct VanargandActionSequence {
     u8 playerReady; /* 0x14 (body +0x230): player action mode is 0 or 2 (tentative). */
     u8 step;
     u16 timer;
-    u8 unknown18[0x1E0 - 0x18];
+    u32 spriteFlags; /* 0x18: bit 0 is cleared while actor flag bit 19 is set. */
+    u8 unknown1C[0x1E0 - 0x1C];
 };
 
 void Vanargand_StopActionSequence(struct VanargandActionSequence *sequence);
@@ -93,10 +96,10 @@ struct VanargandPairAttack {
     u16 thresholds[3];
     u32 hitFlags;
     s16 damage;
-    u16 hitDuration;
+    s16 hitDuration;
     s16 accumulatedDamage;
-    u16 flashTimer;
-    u16 delay;
+    s16 flashTimer;
+    s16 delay;
     s16 drainStartFrame;
     s16 repeats;
     s16 selectedHalf; /* 0x5B6 */
@@ -126,7 +129,7 @@ struct VanargandPairAttack {
     s32 attachment; /* 0xF38: passed to Player_AddExperience on entering state 21. */
     u16 flash;
     u16 pendingCue;
-    u32 debugValue; /* 0xF40 */
+    s32 debugValue; /* 0xF40 */
     void *afterimages;
 };
 
