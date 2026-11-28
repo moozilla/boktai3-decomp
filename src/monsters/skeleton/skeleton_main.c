@@ -2649,9 +2649,7 @@ void Skeleton_TurnTowardRouteFacing(struct ChaseActor *a)
     if (tile->elapsed == 0 && (u16)(tile->frameIndex - 1) <= 1) {
         s32 targetDirection = SceneActorTurn_OctantDirection(a->base.nextDirection);
         s32 difference = motion->direction - targetDirection;
-        if (difference < 0)
-            difference = -difference;
-        if (difference <= 0x20)
+        if (abs(difference) <= 0x20)
             motion->direction = targetDirection;
         else if (SceneActorTurn_ActorFlags(a, 0x10000))
             motion->direction += 0x20;
