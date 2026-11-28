@@ -1,23 +1,19 @@
 #include "objects/passage_barriers/cell_gate.h"
-void PassageBarrier_ClampPlayerEdge(struct CellGate *p, s32 b)
+void PassageBarrier_ClampPlayerEdge(struct CellGate *gate, s32 limit)
 {
-    if (p->flags & 8) {
-        u32 v = (u16)gPlayers[0]->position.x;
-        if ((s32)(v & 0xff) >= b) {
-            gPlayers[0]->position.x = ((s16)v >> 8 << 8) + b;
-            {
-                u16 t = gPlayers[0]->position.x;
-                gPlayers[0]->colliderPosition.x = t;
-            }
+    if (gate->flags & 8) {
+        u16 x = gPlayers[0]->position.x;
+
+        if ((x & 0xFF) >= limit) {
+            gPlayers[0]->position.x = ((s16)x >> 8 << 8) + limit;
+            gPlayers[0]->colliderPosition.x = gPlayers[0]->position.x;
         }
     } else {
-        u32 v = (u16)gPlayers[0]->position.z;
-        if ((s32)(v & 0xff) >= b) {
-            gPlayers[0]->position.z = ((s16)v >> 8 << 8) + b;
-            {
-                u16 t = gPlayers[0]->position.z;
-                gPlayers[0]->colliderPosition.z = t;
-            }
+        u16 z = gPlayers[0]->position.z;
+
+        if ((z & 0xFF) >= limit) {
+            gPlayers[0]->position.z = ((s16)z >> 8 << 8) + limit;
+            gPlayers[0]->colliderPosition.z = gPlayers[0]->position.z;
         }
     }
 }

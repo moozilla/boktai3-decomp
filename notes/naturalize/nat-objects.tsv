@@ -591,3 +591,4 @@ src/objects/passage_barriers/PassageBarrier_Destroy.c	PassageBarrier_Destroy	nat
 src/objects/passage_barriers/PassageBarrier_TestTraversalMode.c	PassageBarrier_TestTraversalMode	contrived	natural	1	
 src/objects/passage_barriers/PassageBarrier_TestForcedPassage.c	PassageBarrier_TestForcedPassage	contrived	natural	6	
 src/objects/passage_barriers/PassageBarrier_TestPassage.c	PassageBarrier_TestPassage	contrived	natural	6	
+src/objects/passage_barriers/PassageBarrier_ClampPlayerEdge.c	PassageBarrier_ClampPlayerEdge	contrived	natural	3	
