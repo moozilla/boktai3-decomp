@@ -395,3 +395,4 @@ src/monsters/bee.c	Bee_BeginMoveToPosition	TBD	TBD	10	TBD
 src/monsters/bee.c	Bee_TickBehaviorCooldown	TBD	TBD	10	TBD
 src/monsters/bee.c	SceneActorCollision_FireSecondaryAttack	TBD	TBD	10	TBD
 src/monsters/bee.c	Bee_OnDetectionCheck	TBD	TBD	10	TBD
+src/monsters/bee.c	Bee_Init	TBD	TBD	10	TBD
