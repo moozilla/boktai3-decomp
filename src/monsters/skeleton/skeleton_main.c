@@ -3277,9 +3277,8 @@ void Skeleton_UpdateTargetTransition(struct ChaseActor *a)
     struct Skeleton *c = a->base.context;
     if (!SceneActorReaction_TakePrepared(a)) {
         u32 flag = 0x100;
-        u32 *address = &c->actionFlags;
-        u32 value = *address & flag;
-        u32 *flags = address;
+        u32 value = c->actionFlags & flag;
+        u32 *flags = &c->actionFlags;
         if (IsActive(value)) {
             if (a->base.tracking.distance > c->farDistance) {
                 Skeleton_ReturnToBehavior(a, 17);
