@@ -97,17 +97,15 @@ void Dog_UpdateTargetGate(struct ChaseActor *p)
     struct Dog *context = p->base.context;
     u8 active;
     u32 v;
-    u16 *f;
     context->actionTimer = context->actionDelay;
     active = SceneActorChase_TrackingFlags(&p->base.tracking, 8);
     if (active) {
         SceneActorChase_GroupSetFlags(&p->group, 4);
         v = 0x80;
-        f = &p->base.motionFlags;
-        v |= *f;
-        *f = v;
+        v |= p->base.motionFlags;
+        p->base.motionFlags = v;
         p->group.common.gate.counter = p->group.common.gate.duration;
-        if (SceneActorTurn_Flags(f, 0x100) || !Dog_IsActionTimerExpired(p)) {
+        if (SceneActorTurn_Flags(&p->base.motionFlags, 0x100) || !Dog_IsActionTimerExpired(p)) {
             if (!ContextBlocked(context))
                 Dog_SelectRetreatOrChase(p);
             return;
