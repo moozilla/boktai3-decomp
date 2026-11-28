@@ -456,3 +456,5 @@ src/link/session/SceneActorScript_OnCommand.c	SceneActorScript_OnCommand	contriv
 src/link/session/SceneActorScript_ReturnCommandArgument.c	SceneActorScript_ReturnCommandArgument	natural	natural	0	
 src/link/session/sub_08136F48.c	sub_08136F48	minor	natural	2	
 src/link/session/sub_08137180.c	sub_08137180	contrived	natural	1	
+src/link/session/sub_08137240.c	sub_08137240	natural	natural	0	
+src/link/session/sub_08136F58.c	sub_08136F58	contrived	contrived	10	do-while mask used as both the destination offset and the flag, behavior mask local, u16 clear: register allocation
