@@ -51,11 +51,9 @@ void GroundEffect_DisableProjection(struct SceneGroundEffect *);
 
 void SceneArc_ReleaseSlot(struct SceneArcManager *manager, struct SceneArcSlot *slot, u32 index)
 {
-    u32 mask;
     slot->sprite.flags |= 1;
     GroundEffect_DisableProjection(&slot->ground);
-    mask = 1 << index;
-    manager->activeMask &= ~mask;
+    manager->activeMask &= ~(1 << index);
 }
 
 s32 __divsi3(s32, s32);
@@ -296,7 +294,6 @@ struct SceneArcSlot *SceneArc_FindFreeSlot(struct SceneArcManager *manager, s32 
     } while (index <= 7);
     return 0;
 }
-
 
 struct SceneArcManager *ResourceRegistry_GetResource(u32);
 
