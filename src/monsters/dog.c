@@ -139,10 +139,9 @@ void Dog_RestoreRoute(struct ChaseActor *actor)
         actor->base.field2C2 = 0x20;
         SceneActorDelay_Prepare((void *)&actor->group.saved, group->common.gate.control, 0xC, 0x14);
         if (*flags & chasing) {
-            u16 *time = &group->common.gate.counter;
-            *time += 0x12C;
-            if (*time > actor->group.common.gate.duration)
-                *time = actor->group.common.gate.duration;
+            group->common.gate.counter += 0x12C;
+            if (group->common.gate.counter > actor->group.common.gate.duration)
+                group->common.gate.counter = actor->group.common.gate.duration;
         }
         {
             u16 *field = (u16 *)&group->common.gate.flags;
