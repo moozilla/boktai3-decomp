@@ -634,3 +634,4 @@ src/link/wireless/battle/ScenePool_StateCruise.c	ScenePool_StateCruise	contrived
 src/link/wireless/battle/ScenePool_StateTrackAdaptive.c	ScenePool_StateTrackAdaptive	contrived	minor	32	lateral magnitude copies and written-out random read
 src/link/wireless/battle/ScenePool_StateTrackFast.c	ScenePool_StateTrackFast	contrived	minor	2	written-out random read
 src/link/wireless/battle/ScenePool_StateScheduleMotion.c	ScenePool_StateScheduleMotion	minor	minor	1	the sample macro and local random helper keep the table register weight
+src/link/wireless/battle/ScenePool_StateLateralWeave.c	ScenePool_StateLateralWeave	minor	natural	2	
