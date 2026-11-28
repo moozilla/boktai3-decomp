@@ -813,3 +813,12 @@ src/ui/world_map.c	WorldMap_Create	natural	natural	0	-
 src/scene/terrain/terrain_overlay.c	TerrainOverlay_Update	contrived	minor	16	SceneBody_TestFlags accessor, rowOffset and baseCell helpers and the slot pointer over the key list stay: the plain forms change load order and register allocation
 src/scene/terrain/terrain_overlay.c	TerrainOverlay_AddActor	minor	natural	1	-
 src/scene/terrain/terrain_overlay.c	TerrainOverlay_DestroyDrawables	contrived	natural	3	-
+src/scene/terrain/terrain_overlay.c	TerrainOverlay_RemoveActor	natural	natural	0	-
+src/scene/terrain/terrain_overlay.c	TerrainOverlay_QueueCommand	natural	natural	0	-
+src/scene/terrain/terrain_overlay.c	TerrainOverlay_QueueAddActor	natural	natural	0	-
+src/scene/terrain/terrain_overlay.c	TerrainOverlay_QueueRemoveActor	natural	natural	0	-
+src/scene/terrain/terrain_overlay.c	TerrainOverlay_Initialize	natural	natural	0	-
+src/scene/terrain/terrain_overlay.c	TerrainOverlay_CreateFromScript	natural	natural	0	-
+src/scene/terrain/terrain_overlay.c	CentipedeOverlay_Create	natural	natural	0	-
+src/scene/terrain/SceneObjects_ClearManager.c	SceneObjects_ClearManager	natural	natural	0	-
+src/scene/terrain/terrain_modifier.c	TerrainModifiers_AddToList	minor	natural	1	-

@@ -7,13 +7,10 @@ void TerrainModifiers_ClearGlobal(void)
 
 u32 TerrainModifiers_AddToList(struct TerrainModifier *p)
 {
-    struct TerrainModifier *t;
     p->previous = 0;
-    t = gTerrainModifierManager->head;
-    p->next = t;
-    if (t) {
-        t->previous = p;
-    }
+    p->next = gTerrainModifierManager->head;
+    if (p->next)
+        p->next->previous = p;
     gTerrainModifierManager->head = p;
     return 0;
 }
