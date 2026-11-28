@@ -865,8 +865,7 @@ u32 Bee_OnDetectionCheck(struct ChaseActor *actor)
         goto zero;
     {
         u32 *a = &actor->base.tracking.distance;
-        u32 *b = &actor->base.tracking.limit;
-        if (*a >= *b)
+        if (*a >= actor->base.tracking.limit)
             goto zero;
     }
     goto one;
@@ -874,9 +873,8 @@ zero:
     return 0;
 one: {
     u32 mask = 0x80;
-    u16 *flags = &actor->base.reactionFlags;
-    mask |= *flags;
-    *flags = mask;
+    mask |= actor->base.reactionFlags;
+    actor->base.reactionFlags = mask;
 }
     {
         u32 mask = 0x10;
