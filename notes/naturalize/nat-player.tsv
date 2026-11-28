@@ -853,3 +853,5 @@ src/link/wireless/battle/ScenePool_ParseEntryParameters.c	ScenePool_ParseEntryPa
 src/link/wireless/battle/WirelessObj_InitCollisionVolumes.c	WirelessObj_InitCollisionVolumes	minor	natural	1	-
 src/link/wireless/battle/sub_0803CEE8.c	sub_0803CEE8	contrived	contrived	4	pointer temps for impulse, previous position and vertical speed, limit local, style helper: 2 to 19 insns differ without
 src/link/wireless/battle/ScenePool_DestroyActorSlot.c	ScenePool_DestroyActorSlot	contrived	natural	1	-
+src/link/wireless/battle/ScenePool_ReadActorBounds.c	ScenePool_ReadActorBounds	natural	natural	0	-
+src/link/wireless/battle/ScenePool_IsEntryInSpawnBand.c	ScenePool_IsEntryInSpawnBand	contrived	natural	1	-
