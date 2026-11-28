@@ -733,3 +733,8 @@ src/ui/widgets/selection_panel/hud_config_menu.c	MenuSelection_RefreshOptionText
 src/ui/widgets/selection_panel/hud_config_menu.c	MenuSelection_RefreshAllOptionText	contrived	natural	1	
 src/ui/widgets/selection_panel/hud_config_menu.c	Hud_InitConfigMenu	contrived	natural	1	
 src/ui/widgets/selection_panel/hud_config_menu.c	PauseMenu_BeginSleepPrompt	minor	natural	1	
+src/ui/widgets/selection_panel/hud_config_menu.c	SelectionPanel_UpdateCursor	contrived	contrived	7	unfinished (usage limit): row pointer, y block and s8 first = 0x4e; plain forms reload the row address
+src/ui/widgets/selection_panel/hud_config_menu.c	Hud_SetConfigFirstValueBounds	natural	natural	0	
+src/ui/widgets/selection_panel/hud_config_menu.c	Hud_SetConfigSecondValueBounds	natural	natural	0	
+src/ui/widgets/selection_panel/hud_config_menu.c	Hud_SetConfigThirdValueBounds	natural	natural	0	
+src/ui/widgets/selection_panel/hud_config_menu.c	MenuSelection_ProcessOptionInput	contrived	contrived	1	unfinished (usage limit): plain if/else rewrite differs (17 insns); retry
