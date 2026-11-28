@@ -1014,3 +1014,13 @@ src/ui/pause/map/GameState_GetWorldMapFlag.c	GameState_GetWorldMapFlag	minor	nat
 src/ui/pause/map/GameState_SetWorldMapFlagFromScript.c	GameState_SetWorldMapFlagFromScript	minor	natural	2	
 src/ui/pause/map/MapScreen_InitAreaView.c	MapScreen_InitAreaView	contrived	minor	3	unnamed map and background fields keep a cast
 src/ui/pause/map/MapMenu_DrawLocationIcons.c	MapMenu_DrawLocationIcons	minor	minor	12	i = 0 initializer and an integer-address table lookup: indexing the table loads its address before the shift
+src/ui/pause/map/MapMenu_ResetMarkers.c	MapMenu_ResetMarkers	natural	natural	0	
+src/ui/pause/map/MapMenu_RefreshMarkers.c	MapMenu_RefreshMarkers	natural	natural	0	
+src/ui/pause/map/MapScreen_GetPositionMarkerKeyframe.c	MapScreen_GetPositionMarkerKeyframe	natural	natural	0	
+src/ui/pause/map/MapMenu_PositionMarkers.c	MapMenu_PositionMarkers	natural	natural	0	
+src/ui/pause/map/MapMenu_UpdateInput.c	MapMenu_UpdateInput	natural	natural	0	
+src/ui/pause/map/MapMenu_SelectDirection.c	MapMenu_SelectDirection	natural	natural	0	
+src/ui/pause/map/MapScreen_RefreshAreaDisplay.c	MapScreen_RefreshAreaDisplay	natural	natural	0	
+src/ui/pause/map/MapScreen_ClearMapLayer.c	MapScreen_ClearMapLayer	natural	natural	0	
+src/ui/pause/map/MapMenu_InitializeDisplay.c	MapMenu_InitializeDisplay	minor	minor	2	zero stays: Bg_SetupLayers takes its address
+src/ui/pause/map/MapScreen_StepDirectionalIndicators.c	MapScreen_StepDirectionalIndicators	contrived	natural	1	

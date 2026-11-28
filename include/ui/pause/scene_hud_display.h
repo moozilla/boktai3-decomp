@@ -205,7 +205,7 @@ struct SceneHudState {
     struct AnimSprite statMarkers[3][3];       /* 0x3400: base, bonus, delta */
     struct AnimSprite settingsArrows[2];       /* 0x3760: left and right */
     struct AnimSprite mapPositionMarkers[2]; /* 0x3820 */
-    u8 unknown38E0[0x180];
+    struct AnimSprite directionalIndicators[4]; /* 0x38E0 */
     struct AnimSprite navigationArrows[4]; /* 0x3A60: up, down, left, right. */
     struct AnimSprite accountAnimation;    /* 0x3BE0 */
     struct AnimSprite accountChoices[2];   /* 0x3C40 */
