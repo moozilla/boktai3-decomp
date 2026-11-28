@@ -119,13 +119,14 @@ void DebrisMote_Update(struct MovingParticlePool *manager, struct MovingParticle
 
 void EffectSlot_Release(void *unused, struct MovingParticleEntry *slot)
 {
+    struct MovingParticlePool *pool;
+    s32 index;
+
     if (slot->reset)
         slot->reset = 0;
-    {
-        struct MovingParticlePool *pool = (void *)gSpriteBurstManager;
-        s32 index = slot->index;
-        pool->occupied &= ~(1 << index);
-    }
+    pool = (void *)gSpriteBurstManager;
+    index = slot->index;
+    pool->occupied &= ~(1 << index);
     slot->state = 0;
     Effect_Remove(slot);
     slot->index = -1;

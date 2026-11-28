@@ -474,3 +474,15 @@ src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_EmitParticle	contrived
 src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_ProcessMessages	minor	natural	24	
 src/effects/particles/debris_motes.c	GroundHeight	contrived	natural	1	
 src/effects/particles/debris_motes.c	DebrisMote_UpdatePool	contrived	natural	80	
+src/effects/particles/debris_motes.c	DebrisMote_NoopHook	natural	natural	0	
+src/effects/particles/debris_motes.c	DebrisMote_AllocateEntry	natural	natural	0	
+src/effects/particles/debris_motes.c	DebrisMote_UpdateAnimation	natural	natural	0	
+src/effects/particles/debris_motes.c	DebrisMote_Update	natural	natural	0	
+src/effects/particles/debris_motes.c	DebrisMote_Create	natural	natural	0	
+src/effects/particles/debris_motes.c	DebrisMote_CreateWithOptions	natural	natural	0	
+src/effects/particles/debris_motes.c	SpriteBurst_Create	natural	natural	0	
+src/effects/particles/debris_motes.c	DebrisMote_OnPoolDestroy	natural	natural	0	
+src/effects/particles/debris_motes.c	DebrisMote_InitPool	natural	natural	0	
+src/effects/particles/debris_motes.c	DebrisMote_EnsurePool	natural	natural	0	
+src/effects/particles/debris_motes.c	DebrisMote_ResetPool	natural	natural	0	
+src/effects/particles/debris_motes.c	EffectSlot_Release	minor	minor	6	pool and index locals: the mask word address is formed after the index load
