@@ -646,9 +646,8 @@ void PileDriver_InitializeInteraction(struct PileDriver *panel)
     }
 }
 
-void PileDriver_ReadInitialMode(struct PileDriver *input)
+void PileDriver_ReadInitialMode(struct PileDriver *panel)
 {
-    struct PileDriver *panel = (void *)input;
     s32 mode = Script_SeekToKeyword('m');
     if (mode)
         mode = Script_GetValue();
