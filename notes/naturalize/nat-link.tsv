@@ -611,3 +611,4 @@ src/link/wireless/battle/ScenePool_DestroyActorSlot.c	ScenePool_DestroyActorSlot
 src/link/wireless/battle/ScenePool_ReadActorBounds.c	ScenePool_ReadActorBounds	minor	natural	1	
 src/link/wireless/battle/ScenePool_IsEntryInSpawnBand.c	ScenePool_IsEntryInSpawnBand	minor	natural	1	
 src/link/wireless/battle/ScenePool_DestroyManager.c	ScenePool_DestroyManager	contrived	natural	3	
+src/link/wireless/battle/ScenePool_InitializeManager.c	ScenePool_InitializeManager	contrived	natural	4	
