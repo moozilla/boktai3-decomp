@@ -437,3 +437,6 @@ src/bosses/vanargand/VanargandCombat_InitializeCollider.c	VanargandCombat_Initia
 src/bosses/vanargand/VanargandCombat_InitializeBodyCollider.c	VanargandCombat_InitializeBodyCollider	contrived	natural	3	
 src/bosses/vanargand/sub_081AFF98.c	sub_081AFF98	contrived	partial	4	file-local EnterState inline (same body as in sub_081AF7F4) with its mask local stays: literal mask reorders the load
 src/bosses/vanargand/Vanargand_ClearPartContact.c	Vanargand_ClearPartContact	contrived	natural	1	
+src/bosses/vanargand/VanargandCombat_Deactivate.c	VanargandCombat_Deactivate	unchanged	unchanged	40	mask local and finished pointer stay (expanded state-entry inline); every plain form changes size or allocation
+src/bosses/vanargand/Vanargand_OnPartIdle.c	Vanargand_OnPartIdle	natural	natural	0	
+src/bosses/vanargand/PairedSceneActor_InitializeHalf.c	PairedSceneActor_InitializeHalf	contrived	natural	18	
