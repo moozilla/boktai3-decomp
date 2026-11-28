@@ -871,3 +871,5 @@ src/link/wireless/battle/ScenePool_ApplyMotionControls.c	ScenePool_ApplyMotionCo
 src/link/wireless/battle/ScenePool_SelectStateAtPositionLimit.c	ScenePool_SelectStateAtPositionLimit	contrived	natural	1	-
 src/link/wireless/battle/ScenePool_SetSpeedControlSchedule.c	ScenePool_SetSpeedControlSchedule	contrived	natural	1	-
 src/link/wireless/battle/ScenePool_SetLateralControlSchedule.c	ScenePool_SetLateralControlSchedule	contrived	natural	1	-
+src/link/wireless/battle/ScenePool_ScheduleSpeedControl.c	ScenePool_ScheduleSpeedControl	minor	minor	0	within-range helper kept (existing)
+src/link/wireless/battle/ScenePool_ApplyScheduledSpeedControl.c	ScenePool_ApplyScheduledSpeedControl	contrived	natural	1	-
