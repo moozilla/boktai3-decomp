@@ -563,3 +563,4 @@ src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameItems_Upd
 src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameItems_UpdateBlinkingItem	contrived	natural	1	
 src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameItems_UpdateItemMerge	contrived	minor	9	end pointer, empty local, slot pointer and the never-true count test stay: register and block layout
 src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameItems_UpdateOutgoingItem	contrived	minor	2	start/end pointers and the reset helper stay
+src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameItems_UpdateIncomingItem	contrived	minor	6	start/end pointers and table temporary stay: address order

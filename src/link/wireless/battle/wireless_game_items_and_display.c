@@ -536,32 +536,14 @@ void WirelessGameItems_UpdateOutgoingItem(struct WirelessGameItems *owner,
 }
 
 void WirelessGameItems_UpdateIncomingItem(struct WirelessGameItems *owner,
-                                          struct WirelessGameItem *p, int indexArg)
+                                          struct WirelessGameItem *p, int index)
 {
-    int index = indexArg;
     struct WirelessGameSprite *sprite;
     struct WirelessGameDrawing *drawing = &p->drawing;
     sprite = &p->sprite;
     if (p->entered) {
-        int choice;
-        void *draw;
-        void *resource;
         p->entered = 0;
-        {
-            int value = p->count;
-            struct WirelessGameSprite *dest;
-            dest = sprite;
-            dest->value = value;
-        }
-        p->sprite.flags &= ~1;
-        draw = drawing;
-        resource = &owner->resource;
-        if (index > 7)
-            choice = (index & 3) + 4;
-        else
-            choice = index & 3;
-        Anim_LoadKeyframe(draw, resource, gUnk_0824DE7C[choice], 0);
-        p->drawing.flags &= ~1;
+        Item_LoadFrame(owner, p, index);
         {
             struct ContactPosition *start, *end;
             const u16 *entry;
@@ -587,14 +569,7 @@ void WirelessGameItems_UpdateIncomingItem(struct WirelessGameItems *owner,
     }
     Vec16_Lerp(&drawing->position.words.x, &p->start, &p->end, p->timer, 5);
     WirelessGameItems_ApplyMotionWave(&drawing->position.words.x, p->timer, p->arcVelocity);
-    {
-        u32 x = drawing->position.words.x;
-        u32 y = drawing->position.words.y;
-        struct WirelessGameSprite *dest;
-        dest = sprite;
-        dest->x = x;
-        dest->y = y;
-    }
+    *(struct WirelessGamePair *)&sprite->x = drawing->position.words;
     if (p->timer > 31) {
         int slot = index & 3;
         struct WirelessGameItem *target;
@@ -613,23 +588,18 @@ void WirelessGameItems_UpdateIncomingItem(struct WirelessGameItems *owner,
         target = &owner->items[index & ~4];
         first = owner->current[slot];
         second = owner->pending[slot];
+        WirelessGameItem_EnterState(target, WIRELESS_GAME_ITEM_STEADY);
         {
-            WirelessGameItem_EnterState(target, WIRELESS_GAME_ITEM_STEADY);
-            {
-                int value = first + second;
-                int clear;
-                if (value > 10)
-                    value = 10;
-                else if (value < 0)
-                    value = 0;
-                target->count = value;
-                target->pendingFlag = value < 0 ? -1 : 0;
-                target->shakeTicks = 8;
-                p->count = 0;
-                p->state = 0;
-                p->entered = 1;
-                p->timer = 0;
-            }
+            int value = first + second;
+            if (value > 10)
+                value = 10;
+            else if (value < 0)
+                value = 0;
+            target->count = value;
+            target->pendingFlag = value < 0 ? -1 : 0;
+            target->shakeTicks = 8;
+            p->count = 0;
+            WirelessGameItem_EnterState(p, WIRELESS_GAME_ITEM_HIDDEN);
         }
     }
     p->timer++;
