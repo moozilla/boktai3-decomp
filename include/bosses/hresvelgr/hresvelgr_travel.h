@@ -31,10 +31,11 @@ struct HresvelgrTravelActor {
     u8 targetHeading;
     u8 padCD[0xE4 - 0xCD];
     u8 swayAngle;
-    u8 padE5[0x100 - 0xE5];
+    u8 padE5[0xF0 - 0xE5];
+    u32 eventScripts[4]; /* 0xF0 */
     void *actionCallback; /* 0x100: StateActor actionCallback. */
     void *callback;
-    u8 pad108[4];
+    void *actionRequestCallback; /* 0x108 */
     struct Player *player;
     struct SceneVec *origin;
     s8 savedHeading;
@@ -57,10 +58,17 @@ struct HresvelgrTravelActor {
     s16 turn; /* 0x334: signed heading change of the turning charge, chosen on contact. */
     u16 burstCount;
     struct SceneVec shotOffsets[4];
-    u8 pad358[0x370 - 0x358];
+    u16 unknown358, unknown35A, unknown35C;
+    s16 shotCount, shotRange, shotSpeed; /* 0x35E: shot pool setup values */
+    s16 effectCount, effectRange, effectLifetime;
+    s16 projectileCount, projectileRange, projectileLifetime;
     s16 releaseHeight; /* 0x370: height passed to the released player's position request. */
     u16 backgroundState;
-    u8 pad374[0x382 - 0x374];
+    u16 attackDamage; /* 0x374 */
+    s16 lowerBodyDamage, bodyDamage;
+    u16 unknown37A;
+    u16 playerCount;
+    u16 unknown37E, unknown380;
     u8 cameraState;
     u8 behaviorFinished;
     void *savedCallback;
