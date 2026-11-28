@@ -879,3 +879,4 @@ src/effects/projectiles/projectile/projectile_config.c	ProjectileTask_GetEntryPo
 src/effects/projectiles/projectile/projectile_config.c	ProjectileTask_GetKind7Value	natural	natural	0	
 src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_FindFreeSlot	contrived	natural	1	
 src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_SpawnAtPosition	contrived	contrived	1	
+src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_SpawnAtPosition	contrived	contrived	9	drawable block with palette local, sequence sprite cast block, random table index read

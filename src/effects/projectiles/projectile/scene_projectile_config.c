@@ -42,7 +42,7 @@ s32 Projectile_SpawnAtPosition(struct SceneProjectileParams *params,
     struct SceneProjectilePool *pool = gSceneProjectilePool;
     struct SceneProjectile *projectile;
     s32 slot;
-    u8 *component;
+    struct ContactCollider *attack;
     struct OrbitEffectSprite *sprite;
     if (!pool) {
         SceneProjectile_CreatePool();
@@ -56,22 +56,21 @@ s32 Projectile_SpawnAtPosition(struct SceneProjectileParams *params,
     projectile->age = 0;
     SceneVec_SetPolarXZ((struct ContactPosition *)&projectile->velocity, params->direction,
                         params->speed);
-    component = (u8 *)&projectile->attack;
-    Collider_SetAttackProperties(component, params->collisionProperties[2],
+    attack = &projectile->attack;
+    Collider_SetAttackProperties(attack, params->collisionProperties[2],
                                  params->collisionProperties[3], params->collisionProperties[0],
                                  params->collisionProperties[1], params->collisionProperties[4]);
-    ((struct ContactCollider *)component)->bounds = params->bounds;
-    ((struct ContactCollider *)component)->offset = params->offset;
-    Collider_SetPosition(component, position, 0);
+    attack->bounds = params->bounds;
+    attack->offset = params->offset;
+    Collider_SetPosition(attack, position, 0);
     if (projectile->params.mode == 2) {
         struct ContactCollider *collider = &projectile->body;
         Collider_SetPosition(collider, position, 0);
         Collider_Refresh(collider);
-        collider->flags &= 0xFFFB;
+        collider->flags &= ~4;
     }
     projectile->sprite.position = *position;
-    component = (u8 *)&projectile->graphics;
-    AnimData_Load(component, params->graphicsId);
+    AnimData_Load(&projectile->graphics, params->graphicsId);
     {
         struct OrbitEffectSprite *drawable = &projectile->sprite;
         s32 bank;
@@ -79,7 +78,7 @@ s32 Projectile_SpawnAtPosition(struct SceneProjectileParams *params,
         bank = params->palette;
         sprite = drawable;
         if (bank >= 0)
-            AnimData_SelectPaletteBank(component, bank);
+            AnimData_SelectPaletteBank(&projectile->graphics, bank);
     }
     sprite->flags &= ~1;
     Sprite_LinkToList(sprite, 0);
