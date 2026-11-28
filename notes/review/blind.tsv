@@ -8925,6 +8925,13 @@ src/scene/terrain/edge_marker/TerrainEdgeMarker_FindTerrainDirection.c	TerrainEd
 src/scene/terrain/edge_marker/TerrainEdgeMarker_InitManager.c	TerrainEdgeMarker_InitManager	natural			4561497aa781	98f22bff27
 src/scene/terrain/edge_marker/TerrainEdgeMarker_SetModeFromScript.c	TerrainEdgeMarker_SetModeFromScript	natural			bcfbf22a6ee7	98f22bff27
 src/scene/terrain/edge_marker/TerrainEdgeMarker_UpdateVisibility.c	TerrainEdgeMarker_UpdateVisibility	minor	value-reuse,control-flow	`manager->blinkFrame = visible;` stores the known-zero local, and `if (visible) { for ... &= ~1 } else { for ... |= 1 }` splits one loop in two.	814c7d4e3344	98f22bff27
+src/scene/terrain/grid/SceneGrid_ComputeCellDelta.c	SceneGrid_ComputeCellDelta	natural			8814c617ae65	98f22bff27
+src/scene/terrain/grid/SceneGrid_ResolveEndpoint.c	SceneGrid_ResolveEndpoint	natural			2db86651518d	98f22bff27
+src/scene/terrain/grid/SceneGrid_ScanColumns.c	SceneGrid_ScanColumns	minor	control-flow,decl-order	`noCell: return -255;` is reached by `goto noCell` from inside nested ifs and `gridRow`/`rowBase`/`width` are split temporaries; unsure between minor and contrived, kept minor.	7ae103fd28bb	98f22bff27
+src/scene/terrain/grid/SceneGrid_ScanRows.c	SceneGrid_ScanRows	minor	control-flow,decl-order	Same shape as ScanColumns: `goto noCell` out of nested ifs plus `gridRow = row + 8; width = SceneGrid_Width(); rowBase = gridRow * width + 5;` temporaries.	d3fafdbd1220	98f22bff27
+src/scene/terrain/grid/SceneGrid_ScanTerrainDirection.c	SceneGrid_ScanTerrainDirection	contrived	control-flow,magic-numbers	The same loop body is copied four times in `case 0..3` with only the step changed, and `SceneGrid_IsCellStop` does `flags &= 0x80` on a `u8 *` cast to a cell struct.	09567e55a694	98f22bff27
+src/scene/terrain/grid/SceneGrid_TryRandomNearbyPosition.c	SceneGrid_TryRandomNearbyPosition	minor	pointer-temp	`const u16 *random = gRandomTable;` is a local pointer used only for two indexed reads, and `void *unused` is a dead parameter.	9b1452f2c841	98f22bff27
+src/scene/terrain/grid/sub_0806EB70.c	sub_0806EB70	contrived	control-flow,naming	`*out = *to; goto done;` jumps to a bare `return 1` (comment admits it is for cross-jumping) and the rows-first/columns-first branches duplicate the scan and `first = result = ...` chains.	cd696747a24e	98f22bff27
 src/scene/terrain/nav_mesh.c	Actor_MoveAlongAngle	contrived	pointer-temp,decl-order	`struct NavSteeringPosition *p = &d; ... q = &d; d.x = d.x + pos->x; q->y = pos->y + q->y;` uses two aliasing pointers to the same local and mixes d./q-> access.	e85bac7d188c	98f22bff27
 src/scene/terrain/nav_mesh.c	NavMesh_ClearProbeFlags	natural			a30674fedd64	98f22bff27
 src/scene/terrain/nav_mesh.c	NavMesh_ConsumeProbeEvent	natural			f5b2adaf655e	98f22bff27
@@ -8942,6 +8949,50 @@ src/scene/terrain/nav_mesh.c	PairTable_Lookup	natural			7ce572b69543	98f22bff27
 src/scene/terrain/nav_mesh.c	ProximityVolume_TranslateBounds	minor	naming	Declared u32 with no return statement and named ProximityVolume_TranslateBounds though it fills a NavMeshRoute from `gTerrainMap->navigation`.	15294fb8dfbe	98f22bff27
 src/scene/terrain/nav_mesh.c	Terrain_ApplyBlocked	minor	cast-noise	`u8 *props = ...; ((struct TerrainCell *)props)->flags` casts a byte pointer to the cell struct.	2f7dc36fb218	98f22bff27
 src/scene/terrain/nav_mesh.c	Terrain_SetNavMeshes	natural			0ec5ebab1df4	98f22bff27
+src/scene/terrain/path/Route_AdvancePoint.c	Route_AdvancePoint	natural			91f1fe0e0a41	98f22bff27
+src/scene/terrain/path/Route_Start.c	Route_Start	contrived	union-or-alias,pointer-temp	`union { ... definition; u32 pointCount; ... points; } record;` reuses one local as pointer, count and points, alongside a second `definition` pointer.	252d443994d1	98f22bff27
+src/scene/terrain/path/Terrain_ExportBoxBoundsFromScript.c	Terrain_ExportBoxBoundsFromScript	minor	odd-helper	`half_shift(box->maxY + box->minY)` is a helper that halves and then does `value << 4`, an unusual pairing split from `half`.	ebab2b92d670	98f22bff27
+src/scene/terrain/path/Terrain_FindBoxesById.c	Terrain_FindBoxesById	minor	cast-noise	`((struct TerrainBoxList *)gTerrainMap->boxes)->count` is cast on every loop test and again for the element address.	0dcaf144bd75	98f22bff27
+src/scene/terrain/path/Terrain_GetBoxMaxPosition.c	Terrain_GetBoxMaxPosition	natural			0bbad263590d	98f22bff27
+src/scene/terrain/path/Terrain_GetBoxMinPosition.c	Terrain_GetBoxMinPosition	natural			cd84ff690cb3	98f22bff27
+src/scene/terrain/path/Terrain_IsPositionInBox.c	Terrain_IsPositionInBox	natural			fd7bca1af31b	98f22bff27
+src/scene/terrain/path/Terrain_LoadBoxesResource.c	Terrain_LoadBoxesResource	minor	value-reuse	`return gTrapDispatchStarted = 0;` returns the result of a store instead of a plain `return 0`.	a2bb75f1eaa9	98f22bff27
+src/scene/terrain/path/Terrain_LoadPathsResource.c	Terrain_LoadPathsResource	natural			6762dd48f3c9	98f22bff27
+src/scene/terrain/path/Terrain_SetBoxes.c	Terrain_SetBoxes	natural			262f8bf00e56	98f22bff27
+src/scene/terrain/path/Terrain_SetPaths.c	Terrain_SetPaths	natural			550641ce8121	98f22bff27
+src/scene/terrain/path/Trap_DispatchEvent.c	Trap_DispatchEvent	minor	pointer-temp	`u32 *out = values; *out++ = trigger->kind;` fills the array through a post-incremented pointer rather than indexing, and `command = trap->command` is hoisted mid-fill.	77f034e18ed5	98f22bff27
+src/scene/terrain/path/Trap_FindBySerial.c	Trap_FindBySerial	minor	cast-noise	The traps loop is bounded by `((struct TerrainBoxList *)map->boxes)->count`, a cast to an unrelated struct.	016c5da6bcd2	98f22bff27
+src/scene/terrain/path/Trap_GetDispatchStarted.c	Trap_GetDispatchStarted	natural			2c2e1c9cf308	98f22bff27
+src/scene/terrain/path/Trap_Init.c	Trap_Init	natural			168b8983d645	98f22bff27
+src/scene/terrain/path/Trap_Register.c	Trap_Register	natural			856c84fb6e98	98f22bff27
+src/scene/terrain/path/Trap_UpdateProbeContacts.c	Trap_UpdateProbeContacts	contrived	control-flow,magic-numbers,odd-helper	`Pressed` computes `(-value | value) >> 31` for a nonzero test and `Remove` uses a nested bare block with `if (j < count - 1)` inside a shifting loop, with bare event numbers like `trap->f4 == 0xDD2 || ... 0x1517`.	80fb9071d3e7	98f22bff27
+src/scene/terrain/path/path.c	Path_FindNearestDistantPoint	contrived	cast-noise,value-reuse,control-flow	`Path_GetPointPosition((struct Pos16 *)&point, data, i)` casts a ContactPosition to Pos16 everywhere, `best = chosen;` seeds a u32 from -1, and the zero-out blocks are duplicated.	668827ca8955	98f22bff27
+src/scene/terrain/path/path.c	Path_GetDefinition	natural			288bfce286a2	98f22bff27
+src/scene/terrain/path/path.c	Path_GetPointActionKind	natural			8232015de0f7	98f22bff27
+src/scene/terrain/path/path.c	Path_GetPointData	natural			bc3c0d7b5dcf	98f22bff27
+src/scene/terrain/path/path.c	Path_GetPointFacing	natural			ddc95fa6dd20	98f22bff27
+src/scene/terrain/path/path.c	Path_GetPointFacingById	natural			cadc78d51e66	98f22bff27
+src/scene/terrain/path/path.c	Path_GetPointFromScript	natural			66cf39f18be3	98f22bff27
+src/scene/terrain/path/path.c	Path_GetPointHeightOffset	natural			b14e8d32765a	98f22bff27
+src/scene/terrain/path/path.c	Path_GetPointNodeId	natural			8dbea95acf48	98f22bff27
+src/scene/terrain/path/path.c	Path_GetPointNodeIdById	natural			c573ad8e24b7	98f22bff27
+src/scene/terrain/path/path.c	Path_GetPointPosition	natural			b28442515326	98f22bff27
+src/scene/terrain/path/path.c	Path_GetPointPositionById	natural			eb67574e1996	98f22bff27
+src/scene/terrain/path/path.c	Path_PickRandomPoint	natural			36ae4a2783d6	98f22bff27
+src/scene/terrain/path/path.c	Path_SelectPoint	minor	cast-noise	`Path_FindNearestDistantPoint((struct ContactPosition *)out, (struct ContactPosition *)ref, pathId, d)` casts Pos16 pointers, and `s32 d = dist; d *= d;` is a split square.	0a11b0e7dbae	98f22bff27
+src/scene/terrain/path/path.c	Path_SnapToFarthestPoint	minor	control-flow	Two identical `out->x = 0; out->y = 0; out->z = 0; return best;` early-out blocks are duplicated and `unusedDistance` is an unused parameter.	e6937549bca2	98f22bff27
+src/scene/terrain/path/path.c	Path_SnapToNearestPoint	minor	value-reuse,control-flow	`minDist = best;` seeds the minimum with the -1 sentinel and two identical `out->x = 0; out->y = 0; out->z = 0; return best;` blocks are duplicated.	e32ee644b66e	98f22bff27
+src/scene/terrain/path/path.c	Path_SnapToRandomFarPoint	natural			e53fa0655ddc	98f22bff27
+src/scene/terrain/path/path.c	Path_SnapToRandomPointInBox	contrived	cast-noise,decl-order,magic-numbers	`*(const u16 *)((u8 *)RANDOM_TABLE_ADDR + r * 2)` inside a bare block, `& 0x3FF`, and `PosInBox((struct ContactPosition *)&pos, (struct ContactPosition *)lo, ...)` casts.	ab357b2298d1	98f22bff27
+src/scene/terrain/path/path.c	Route_GetCurrentPointFacing	natural			84f1cace9ee0	98f22bff27
+src/scene/terrain/path/path.c	Route_GetCurrentPointNodeId	natural			2bce77e8796e	98f22bff27
+src/scene/terrain/path/path.c	Route_GetCurrentPointXZ	natural			d941c82da580	98f22bff27
+src/scene/terrain/path/path.c	Route_GetMovementTowardCurrentPoint	minor	pointer-temp,cast-noise	`struct TerrainProbe t; t.x = ctx->point->x;` stores coordinates in a temp struct only to cast them back with `(s16)t.x`.	59178c0ba012	98f22bff27
+src/scene/terrain/path/path.c	Route_GetNextPoint	natural			3bf4f5105805	98f22bff27
+src/scene/terrain/path/path.c	SceneActorRoute_IsOutsidePointBounds	contrived	union-or-alias,decl-order,value-reuse	`union RouteCoordinateWord`, `struct RouteBoundsPoint` and `const s16 pointZ[1] = {point.z.coordinate.value};` in a bare block exist only to reshape how the two coordinates are held.	02f12631cb52	98f22bff27
+src/scene/terrain/path/sub_0821DE0C.c	sub_0821DE0C	minor	naming	`Trap_FindBySerial(probe->serials[i]);` is called in a loop with its result discarded, declared as returning void.	b1583fe0a6f2	98f22bff27
+src/scene/terrain/path/sub_0821E0D0.c	sub_0821E0D0	natural			3e9a80543bec	98f22bff27
+src/scene/terrain/path/sub_0821E2F8.c	sub_0821E2F8	natural			77b44dbdc707	98f22bff27
 src/scene/terrain/terrain.c	CellObject_Init	natural			9772e3f996d8	98f22bff27
 src/scene/terrain/terrain.c	TerrainModifiers_FindCellOverride	natural			00229c885ae7	98f22bff27
 src/scene/terrain/terrain.c	TerrainModifiers_InitCell	natural			cddeda372163	98f22bff27
@@ -8996,3 +9047,110 @@ src/scene/terrain/terrain_overlay.c	TerrainOverlay_QueueCommand	natural			d3dc8c
 src/scene/terrain/terrain_overlay.c	TerrainOverlay_QueueRemoveActor	natural			791ae40acce0	98f22bff27
 src/scene/terrain/terrain_overlay.c	TerrainOverlay_RemoveActor	natural			fc9cda832fb4	98f22bff27
 src/scene/terrain/terrain_overlay.c	TerrainOverlay_Update	minor	magic-numbers	`tiles[0] = 255; ... (cell->flags & 16)` and `(actor->position.x & 255) <= 63` use bare constants for tile sentinel, flags and quadrant thresholds.	97650d6c2226	98f22bff27
+src/script/demo_manager.c	SceneMessages_ConsumeSignal	minor	cast-noise	`(struct SceneMessages *)gSceneEventDispatchState` cast to reach the controller.	ebc7c98d3ab8	98f22bff27
+src/script/demo_manager.c	SceneMessages_Create	natural			d4fd6e21c366	98f22bff27
+src/script/demo_manager.c	SceneMessages_Destroy	natural			1d3bfdbfa358	98f22bff27
+src/script/demo_manager.c	SceneMessages_Dispatch	contrived	control-flow,pointer-temp	`index = 0; if (index < entry->count[...]) { do { ... } while (...); }` is a hand-unrolled loop and `dispatchState = gSceneEventDispatchState` is a temp used once.	3953d6d8b4bc	98f22bff27
+src/script/demo_manager.c	SceneMessages_Enqueue	minor	control-flow	The function is declared `int` and falls off the end with no return value after the `if (entry && ...)` block.	a1186908db52	98f22bff27
+src/script/demo_manager.c	SceneMessages_FindReceiver	natural			1958d6d18dea	98f22bff27
+src/script/demo_manager.c	SceneMessages_FindScript	minor	cast-noise	`(struct SceneMessages *)gSceneEventDispatchState` cast to reach the controller.	2e42ebb0d861	98f22bff27
+src/script/demo_manager.c	SceneMessages_Initialize	minor	cast-noise	`gSceneEventDispatchState = (struct SceneEventDispatchState *)controller;` casts between two unrelated struct types.	7a2e8b1d3750	98f22bff27
+src/script/demo_manager.c	SceneMessages_IsActive	minor	cast-noise	`(struct SceneMessages *)gSceneEventDispatchState` cast, then `result` set in an if/else instead of returning the comparison.	a9cf5a225091	98f22bff27
+src/script/demo_manager.c	SceneMessages_LinkReceiver	natural			4478dc7b4389	98f22bff27
+src/script/demo_manager.c	SceneMessages_RegisterReceiver	minor	cast-noise	`SceneMessages_LinkReceiver((struct SceneMessages *)gSceneEventDispatchState, receiver)` casts the global to another struct.	c285c77bd55c	98f22bff27
+src/script/demo_manager.c	SceneMessages_RequestAdvance	minor	cast-noise	`(struct SceneMessages *)gSceneEventDispatchState` cast to reach the controller.	8d9906ad03da	98f22bff27
+src/script/demo_manager.c	SceneMessages_RunScript	contrived	control-flow,cast-noise	`do { do { *(out++) = *(in++); } while (0); remaining--; } while (remaining);` is a nested do-while with an empty-purpose inner `while (0)`, plus `(u16)SceneMessages_FindScript((u16)message->value)`.	988559f10ea1	98f22bff27
+src/script/demo_manager.c	SceneMessages_ScriptStart	contrived	pointer-temp,decl-order	`u8 *scriptCount = &controller->scriptCount; ... *scriptCount = idCount;` and `self = &controller->self` are pointer locals assigned mid-function with separate `idCount`/`procedureCount` counters.	c841703593fb	98f22bff27
+src/script/demo_manager.c	SceneMessages_Send	minor	cast-noise	`SceneMessages_Enqueue((struct SceneMessages *)gSceneEventDispatchState, message)` casts the global.	4350247a6bec	98f22bff27
+src/script/demo_manager.c	SceneMessages_SetPendingTrigger	natural			e545301abedb	98f22bff27
+src/script/demo_manager.c	SceneMessages_Stop	minor	cast-noise	`(struct SceneMessages *)gSceneEventDispatchState` cast to reach the controller.	bcfe6321c54f	98f22bff27
+src/script/demo_manager.c	SceneMessages_SwapBuffers	natural			b09bd2e26178	98f22bff27
+src/script/demo_manager.c	SceneMessages_UnlinkReceiver	natural			639d921d919d	98f22bff27
+src/script/demo_manager.c	SceneMessages_UnregisterReceiver	minor	cast-noise	`SceneMessages_UnlinkReceiver((struct SceneMessages *)gSceneEventDispatchState, receiver)` casts the global.	8e8bb7d64612	98f22bff27
+src/script/demo_manager.c	SceneMessages_Update	minor	pointer-temp,control-flow	`int active = controller->active; if (active == 1)` copies a field to a local and `while (message = SceneMessages_GetEventMessage(...))` assigns in the condition.	e224687edfd6	98f22bff27
+src/script/demo_manager.c	Trigger_ConsumePending	natural			6b2c7a0c6401	98f22bff27
+src/script/script_keyframe_pool.c	ScriptKeyframe_AddFromScript	contrived	value-reuse,decl-order,control-flow	`u32 present = Script_SeekToKeyword('p'); ... entry->position.x = present;` stores the known-zero flag as the coordinate, `position` is assigned in both branches, and bare blocks scope `id`, `mirror`, `present`.	0aded8a47941	98f22bff27
+src/script/script_keyframe_pool.c	ScriptKeyframe_CreateManagerFromScript	minor	decl-order	A bare block `{ struct ScriptKeyframeManager *manager; u32 capacity; ... }` follows the early return only to declare locals.	cff35edd7f88	98f22bff27
+src/script/script_keyframe_pool.c	ScriptKeyframe_DestroyManager	natural			058074390c6b	98f22bff27
+src/script/script_keyframe_pool.c	ScriptKeyframe_FindFromScript	contrived	control-flow,pointer-temp	The search is written with `goto missing; goto search; found: {...}` labels and parallel `tagCursor`/`entryOffset` cursors instead of a plain indexed loop.	b28b460e8a90	98f22bff27
+src/script/script_keyframe_pool.c	ScriptKeyframe_HideFromScript	natural			5eae1ac0be23	98f22bff27
+src/script/script_keyframe_pool.c	ScriptKeyframe_InitManager	natural			c050ffad14be	98f22bff27
+src/script/script_keyframe_pool.c	ScriptKeyframe_SetFrameFromScript	natural			2fe4ff583d32	98f22bff27
+src/script/script_keyframe_pool.c	ScriptKeyframe_SetMirrorFromScript	natural	magic-numbers		310c52ee9b0a	98f22bff27
+src/script/script_keyframe_pool.c	ScriptKeyframe_SetPriorityFromScript	natural			e298e798f2f0	98f22bff27
+src/script/script_keyframe_pool.c	ScriptKeyframe_SetTargetFromScript	natural			79d46064ac23	98f22bff27
+src/script/script_keyframe_pool.c	ScriptKeyframe_ShowFromScript	natural			718b1ce9d3ed	98f22bff27
+src/script/script_keyframe_pool.c	ScriptKeyframe_TickManager	natural			21d0b25406ec	98f22bff27
+src/script/script_keyframe_pool.c	ScriptKeyframe_UpdateEntry	natural			a5f3cf5b0307	98f22bff27
+src/script/script_options.c	ClockDisplay_DrawBaseTime	natural			0965bd0ba3ab	98f22bff27
+src/script/script_options.c	GameFlag_FindFirstSetIndex	natural			04d361303667	98f22bff27
+src/script/script_options.c	GameFlag_SetFromScript	natural			b986acb42d32	98f22bff27
+src/script/script_options.c	GameFlag_TestFromScript	natural			eb3be08325c7	98f22bff27
+src/script/script_options.c	GameState_ClearChallengeCompletionFlags	natural			0cc723fa4f10	98f22bff27
+src/script/script_options.c	GameState_SetChallengeCompletionFlag	natural			6067b918613c	98f22bff27
+src/script/script_options.c	GameState_SetChallengeCompletionFlagFromScript	natural			596dcd41232b	98f22bff27
+src/script/script_options.c	ModifierMenu_DrawClockAndValue	natural			9fd385414202	98f22bff27
+src/script/script_options.c	Modifier_CreateTableTask	natural			6dc2aa2ead03	98f22bff27
+src/script/script_options.c	Modifier_GetTableTask	natural			6aba6916e5d0	98f22bff27
+src/script/script_options.c	Modifier_InitTableTask	natural			722f686b2168	98f22bff27
+src/script/script_options.c	Modifier_LoadTablesFromScript	natural			5ac52a6c55fb	98f22bff27
+src/script/script_options.c	Modifier_OnTableTaskDestroy	minor	control-flow	The function is declared `u32` and falls off the end after `gScriptRecordTable = 0;` with no return value.	32519aad1057	98f22bff27
+src/script/script_options.c	Modifier_OnTableTaskUpdate	natural			f890d4aa71c9	98f22bff27
+src/script/script_options.c	MotionTween_Advance	natural			b3a391a2e734	98f22bff27
+src/script/script_options.c	ScriptOptions_LoadEntries	natural			ed37bde08381	98f22bff27
+src/script/script_options.c	ScriptOptions_LoadShortRecords	natural			3a67f6e5eaa7	98f22bff27
+src/script/script_options.c	ScriptOptions_LoadTargets	natural			e5160e42c2f0	98f22bff27
+src/script/script_options.c	ScriptOptions_LoadWideRecords	natural			60db9d81bc2d	98f22bff27
+src/script/script_options.c	ScriptRecord_ReadEntries	natural			098be9fb483e	98f22bff27
+src/script/script_options.c	StateFlags_GetCategoryBit	natural			369136c313eb	98f22bff27
+src/script/script_options.c	StateFlags_SetCategoryBit	natural			59b68282809c	98f22bff27
+src/script/script_options.c	StateFlags_TestIndexedFlag	natural			b7cc9b220dd1	98f22bff27
+src/script/script_options.c	Video_DrawClockAndValueOnBackground	natural			8526720274ef	98f22bff27
+src/script/script_record.c	ActorDrain_Update	natural			274e941d3d38	98f22bff27
+src/script/script_record.c	Actor_RecomputeScriptedValue	natural	magic-numbers		cb1597ba6d4c	98f22bff27
+src/script/script_record.c	CallbackList_ResetDispatch	minor	pointer-temp	`drain = &list->drain;` is taken after `list->drain.effect` was already written directly, then used for two stores.	417c287f8dad	98f22bff27
+src/script/script_record.c	CallbackList_RunMatchingState	natural	magic-numbers		88e605621650	98f22bff27
+src/script/script_record.c	CallbackList_RunStateEight	natural			b504acbf30fa	98f22bff27
+src/script/script_record.c	ModifierStats_ApplyKind0	natural	magic-numbers		2f3fff8912ff	98f22bff27
+src/script/script_record.c	ModifierStats_ApplyKind1	natural	magic-numbers		0bee91991469	98f22bff27
+src/script/script_record.c	ModifierStats_ApplyKind11	natural	magic-numbers		b58e001ebd4b	98f22bff27
+src/script/script_record.c	ModifierStats_ApplyKind12	natural	magic-numbers		0b69cca6ebc4	98f22bff27
+src/script/script_record.c	ModifierStats_ApplyKind15	natural	magic-numbers		d838e7b15f30	98f22bff27
+src/script/script_record.c	ModifierStats_ApplyKind3	natural	magic-numbers		2b2a36892123	98f22bff27
+src/script/script_record.c	ModifierStats_ApplyKind7	natural	magic-numbers		d6b3dd7dbac6	98f22bff27
+src/script/script_record.c	ModifierStats_ApplyKinds2And5	natural	magic-numbers		ff75075e2468	98f22bff27
+src/script/script_record.c	ModifierStats_ApplyKinds4And14	natural	magic-numbers		70cb15154932	98f22bff27
+src/script/script_record.c	Modifier_AddKindSixStat	natural			3f42188b324e	98f22bff27
+src/script/script_record.c	Modifier_AddKindThreeStat	natural			01b30fd9fc70	98f22bff27
+src/script/script_record.c	Modifier_InitDrainState	natural			d1619f587905	98f22bff27
+src/script/script_record.c	Modifier_ScaleDefaultStat	natural			76f0f60737fd	98f22bff27
+src/script/script_record.c	Modifier_ScaleKindEightToTenStat	natural			ce9f9265c0e1	98f22bff27
+src/script/script_record.c	Modifier_ScaleKindFourStat	natural			70a6f3294704	98f22bff27
+src/script/script_record.c	Modifier_ScaleKindSevenStat	natural			87ee9d366a90	98f22bff27
+src/script/script_record.c	Modifier_StartDrainIfAboveThreshold	minor	pointer-temp,cast-noise	`struct ActorDrainState *p = &o->drain;` is declared inside the if only for two stores, with `(u32(*)(void *))ActorDrain_Update` cast.	0f975ec925c3	98f22bff27
+src/script/script_record.c	Modifier_UpdateIdleDrain	natural			6a28484ec845	98f22bff27
+src/script/script_record.c	ScriptRecord_FindAttributeModifier	minor	pointer-temp,cast-noise	`cursor = table;` duplicates the table pointer and `(s8)cursor->shortEntries[entryIndex].kind == id` casts the field.	fb975c82df1c	98f22bff27
+src/script/script_record.c	ScriptRecord_FindByteModifier	minor	pointer-temp,cast-noise	`cursor = table;` duplicates the table pointer and `(s8)cursor->byteEntries[entryIndex].kind == id` casts the field.	240dcf11b0cc	98f22bff27
+src/script/script_record.c	ScriptRecord_FindExtendedModifier	minor	pointer-temp,cast-noise	`cursor = table;` duplicates the table pointer and `(s8)cursor->wideEntries[entryIndex].kind == id` casts the field.	04b231dffb69	98f22bff27
+src/script/script_record.c	ScriptRecord_FindModifier	minor	pointer-temp,cast-noise	`cursor = table;` duplicates the table pointer and `(s8)cursor->targets[entryIndex].kind == id` casts the field.	99f0a5a00c82	98f22bff27
+src/script/script_record.c	ScriptRecord_FindModifierRecord	minor	pointer-temp,cast-noise	`struct ScriptOptions *cursor; ... cursor = table;` is a redundant second pointer to the same table and `(s8)cursor->entries[entryIndex].kind == id` casts the field.	2ebb5ae34861	98f22bff27
+src/script/script_record.c	ScriptRecord_GetByteOption	natural			61b0adaebca7	98f22bff27
+src/script/script_record.c	ScriptRecord_GetEntryOption	minor	cast-noise	`((struct ScriptOptions *)gScriptRecordTable)->option` casts the global on both the test and the read.	ec987318342f	98f22bff27
+src/script/script_record.c	ScriptRecord_GetShortOption	minor	cast-noise	`((struct ScriptOptions *)gScriptRecordTable)->shortOption` casts the global.	61c4e500872f	98f22bff27
+src/script/script_record.c	ScriptRecord_GetTargetOption	minor	cast-noise	`((struct ScriptOptions *)gScriptRecordTable)->targetOption` casts the global.	a6c6cc95deec	98f22bff27
+src/script/script_record.c	ScriptRecord_GetWideOption	minor	cast-noise	`((struct ScriptOptions *)gScriptRecordTable)->wideOption` casts the global.	d46cf891dd0c	98f22bff27
+src/script/script_record.c	StatModifier_AddForGlobalMode	natural	magic-numbers		c90c30cc00df	98f22bff27
+src/script/script_record.c	StatModifier_AddForOwnerMode	natural	magic-numbers		1a8294b6983e	98f22bff27
+src/script/script_record.c	StatModifier_InitializeCallbacks	contrived	cast-noise,decl-order	`struct SceneActorStyle *sources = (void *)&p->bodyAnimation;` reinterprets an animation field as a different struct, and the slot-clearing loop sits in a bare block `{ s32 slot; ... }`.	3dd59e0944ab	98f22bff27
+src/script/script_record.c	StatModifier_ScaleAtOwnerThreshold	natural			538ba491470c	98f22bff27
+src/script/script_record.c	StatModifier_ScaleForGlobalMode	natural	magic-numbers		bb86e1b100b6	98f22bff27
+src/script/script_selector.c	SceneActorRegistry_IgnoreEntry1B77	natural			f56dccadd775	98f22bff27
+src/script/script_selector.c	SceneActorRegistry_IgnoreEntry3D0C	natural			a6e2cdbc701c	98f22bff27
+src/script/script_selector.c	SceneActorRegistry_IgnoreScriptEntry	natural			403e29bfea31	98f22bff27
+src/script/script_selector.c	ScriptSelector_CreateTask	natural			cb96ed5ebc2f	98f22bff27
+src/script/script_selector.c	ScriptSelector_InitializeTask	natural	magic-numbers		a5c218a29f1b	98f22bff27
+src/script/script_selector.c	ScriptSelector_MoveSelection	natural			c5e437412e99	98f22bff27
+src/script/script_selector.c	ScriptSelector_UpdateTask	natural	magic-numbers		5c610cdaeab7	98f22bff27
+src/script/script_utility.c	ScriptUtility_CallRepeatedFromScript	natural			499a2189b712	98f22bff27
+src/script/script_utility.c	ScriptUtility_GetRandom	natural			9519b9ac643a	98f22bff27
+src/script/script_utility.c	ScriptUtility_WriteValuesToReference	natural			4f248ba0a711	98f22bff27
