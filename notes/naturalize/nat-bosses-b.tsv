@@ -594,3 +594,4 @@ src/bosses/vanargand/VanargandHead_BeginScaledCooldown.c	VanargandHead_BeginScal
 src/bosses/vanargand/VanargandHead_OnTargetContact.c	VanargandHead_OnTargetContact	natural	natural	0	
 src/bosses/vanargand/sub_081F0678.c	sub_081F0678	natural	natural	0	
 src/bosses/vanargand/VanargandHead_InitContactCollider.c	VanargandHead_InitContactCollider	contrived	natural	2	
+src/bosses/vanargand/VanargandHead_RegisterRenderCallback.c	VanargandHead_RegisterRenderCallback	contrived	natural	1	

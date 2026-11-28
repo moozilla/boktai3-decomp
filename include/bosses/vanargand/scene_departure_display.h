@@ -43,7 +43,8 @@ struct DepartureActor {
     struct DamageNumberSource damageSource;
     u8 unknown204[0x3C];
     u16 damageTimer;
-    u8 unknown242[0x1E];
+    u8 unknown242[0xE];
+    u8 targetEntry[0x10];
     struct SceneVec initialPosition;
     struct ScenePoolVec32 position;
     struct SceneVec screen;

@@ -1,9 +1,10 @@
-#include "global.h"
+#include "bosses/vanargand/scene_departure_display.h"
 
 void VanargandHead_OnTargetContact(void);
-void TargetRegistry_RegisterSceneActor(u8 *, u8 *, void (*)(void));
+void TargetRegistry_RegisterSceneActor(void *, void *, void (*)(void));
 
-void VanargandHead_RegisterRenderCallback(u8 *p)
+void VanargandHead_RegisterRenderCallback(struct DepartureActor *actor)
 {
-    TargetRegistry_RegisterSceneActor(p + 0x250, p + 0x1FC, VanargandHead_OnTargetContact);
+    TargetRegistry_RegisterSceneActor(actor->targetEntry, &actor->damageSource,
+                                      VanargandHead_OnTargetContact);
 }
