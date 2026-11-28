@@ -296,3 +296,238 @@ src/effects/orbits/converging_effects.c	ConvergingEffects_InitSprites	natural	na
 src/effects/orbits/orbit_effect/OrbitEffect_SpawnInwardParticle.c	OrbitEffect_SpawnInwardParticle	contrived	natural	34	spark pointer local; local Polar helper
 src/effects/orbits/orbit_effect/OrbitEffect_AdjustHeading.c	OrbitEffect_AdjustHeading	contrived	minor	1750	heading copy before the delta; flag mask local (movs before the address)
 src/effects/orbits/orbit_effect/OrbitEffect_FireProjectileOnContact.c	OrbitEffect_FireProjectileOnContact	contrived	minor	30	source and position pointer locals (address taken after the call)
+src/effects/orbits/orbit_effect/OrbitEffect_UpdateContraction.c	OrbitEffect_UpdateContraction	contrived	natural	6	
+src/effects/orbits/orbit_effect/RisingActor_AdvanceHeight.c	RisingActor_AdvanceHeight	contrived	contrived	45	zero union and shared void pointer for the volley/collider address: only that gives zero r4 and one derived address register
+src/effects/orbits/orbit_effect/RisingActor_LowerHeight.c	RisingActor_LowerHeight	minor	natural	1	
+src/effects/orbits/orbit_effect/OrbitEffect_HideTrailSprites.c	OrbitEffect_HideTrailSprites	contrived	natural	3	
+src/effects/orbits/orbit_effect/sub_081FDBC4.c	sub_081FDBC4	contrived	natural	3	
+src/effects/orbits/orbit_effect/OrbitEffect_UpdateTrailSprite.c	OrbitEffect_UpdateTrailSprite	contrived	minor	40	age local so the radius zero lands between the increment and its store
+src/effects/orbits/orbit_effect/OrbitEffect_UpdateHomingTrail.c	OrbitEffect_UpdateHomingTrail	contrived	natural	600	local Polar helper filling a velocity vector
+src/effects/orbits/orbit_effect/OrbitEffect_SpawnOrbitTrail.c	OrbitEffect_SpawnOrbitTrail	contrived	natural	8	
+src/effects/orbits/orbit_effect/OrbitEffect_SpawnHomingTrail.c	OrbitEffect_SpawnHomingTrail	contrived	natural	6	
+src/effects/orbits/orbit_effect/OrbitEffect_RemoveTrailSprites.c	OrbitEffect_RemoveTrailSprites	contrived	natural	3	
+src/effects/orbits/orbit_effect/OrbitEffect_InitTrailSprites.c	OrbitEffect_InitTrailSprites	contrived	minor	10	SpriteDrawable cast of the trail
+src/effects/orbits/orbit_effect/OrbitEffect_UpdateWideRadius.c	OrbitEffect_UpdateWideRadius	contrived	natural	3	
+src/effects/orbits/orbit_effect/OrbitEffect_UpdateNarrowRadius.c	OrbitEffect_UpdateNarrowRadius	contrived	natural	3	
+src/effects/orbits/orbit_effect/OrbitEffect_RemoveSlot.c	OrbitEffect_RemoveSlot	contrived	minor	10	collider pointer local
+src/effects/orbits/orbit_effect/OrbitEffect_DestroyManager.c	OrbitEffect_DestroyManager	contrived	minor	6	assignment in the return value
+src/effects/orbits/orbit_effect/OrbitEffect_UpdateExpansion.c	OrbitEffect_UpdateExpansion	natural	natural	0	
+src/effects/orbits/orbit_effect/OrbitEffect_InitSlot.c	OrbitEffect_InitSlot	contrived	minor	8	local clear helper (CpuFill32 orders the store before the destination); collider pointer local
+src/effects/orbits/orbit_effect/OrbitEffect_UpdateManager.c	OrbitEffect_UpdateManager	contrived	contrived	12	local projection/add/scale helpers, flag helpers and pause mask local: each plain form moves registers across the 900-byte loop
+src/effects/orbits/orbit_effect/OrbitEffect_FireVolley.c	OrbitEffect_FireVolley	contrived	minor	40	origin pointer local; s16 half-spread keeps the subtraction after the shift; heading local; local Polar helper
+src/effects/orbits/screen_orbit_effect/ScreenOrbitEffect_ResetSingleton.c	ScreenOrbitEffect_ResetSingleton	natural	natural	0	
+src/effects/orbits/screen_orbit_effect/ScreenOrbitEffect_InitSlot.c	ScreenOrbitEffect_InitSlot	contrived	minor	2	sprite pointer local
+src/effects/orbits/screen_orbit_effect/ScreenOrbitEffect_DestroySlot.c	ScreenOrbitEffect_DestroySlot	minor	natural	1	
+src/effects/orbits/screen_orbit_effect/ScreenOrbitEffect_UpdateIdleSlot.c	ScreenOrbitEffect_UpdateIdleSlot	contrived	natural	1	
+src/effects/orbits/screen_orbit_effect/EffectQuad_UpdateEntries.c	EffectQuad_UpdateEntries	contrived	natural	4	
+src/effects/orbits/screen_orbit_effect/ScreenOrbitEffect_Destroy.c	ScreenOrbitEffect_Destroy	contrived	minor	2	
+src/effects/orbits/screen_orbit_effect/ScreenOrbitEffect_Init.c	ScreenOrbitEffect_Init	contrived	minor	2	u32 singleton cast
+src/effects/orbits/screen_orbit_effect/ScreenOrbitEffect_EnsureSingleton.c	ScreenOrbitEffect_EnsureSingleton	minor	minor	2	u32 singleton cast
+src/effects/orbits/screen_orbit_effect/EffectQuad_StartRemoteEntry.c	EffectQuad_StartRemoteEntry	minor	minor	10	u32 singleton cast; literal local shared by state and flag
+src/effects/orbits/screen_orbit_effect/sub_08232FD0.c	sub_08232FD0	contrived	minor	10	u32 singleton cast; u8 state local
+src/effects/orbits/screen_orbit_effect/ScreenOrbitEffect_UpdateTrackingSlot.c	ScreenOrbitEffect_UpdateTrackingSlot	contrived	minor	45	center and screen pointer locals; sum copied to depth
+src/effects/orbits/screen_orbit_effect/ScreenOrbitEffect_UpdateFixedSlot.c	ScreenOrbitEffect_UpdateFixedSlot	contrived	minor	5	center and screen pointer locals; sum copied to depth
+src/effects/orbits/screen_orbit_effect/TemporarySpritePool_Update.c	TemporarySpritePool_Update	minor	natural	3	
+src/effects/orbits/screen_orbit_effect/TransientSpritePool_Destroy.c	TransientSpritePool_Destroy	contrived	natural	3	
+src/effects/orbits/screen_orbit_effect/TransientSpritePool_Init.c	TransientSpritePool_Init	contrived	natural	3	
+src/effects/orbits/screen_orbit_effect/SpritePool_CreateSingleton.c	SpritePool_CreateSingleton	contrived	natural	1	
+src/effects/orbits/screen_orbit_effect/TransientSpritePool_FindFreeSlot.c	TransientSpritePool_FindFreeSlot	minor	natural	3	
+src/effects/orbits/screen_orbit_effect/TransientSprite_Spawn.c	TransientSprite_Spawn	minor	minor	8	sprite and graphics pointer locals
+src/effects/orbits/screen_orbit_effect/ExplosionEffect_Update.c	ExplosionEffect_Update	contrived	natural	1	
+src/effects/orbits/screen_orbit_effect/ExplosionEffect_Destroy.c	ExplosionEffect_Destroy	minor	natural	1	
+src/effects/orbits/screen_orbit_effect/ExplosionEffect_InitSprite.c	ExplosionEffect_InitSprite	contrived	natural	1	
+src/effects/orbits/screen_orbit_effect/ExplosionEffect_InitCollider.c	ExplosionEffect_InitCollider	minor	natural	1	
+src/effects/orbits/screen_orbit_effect/ExplosionEffect_Init.c	ExplosionEffect_Init	contrived	natural	1	
+src/effects/orbits/screen_orbit_effect/ExplosionEffect_Create.c	ExplosionEffect_Create	minor	natural	1	
+src/effects/orbits/screen_orbit_effect/ExplosionEffect_CreateDelayed.c	ExplosionEffect_CreateDelayed	minor	natural	1	
+src/effects/orbits/screen_orbit_effect/ExplosionEffect_CreateConfigured.c	ExplosionEffect_CreateConfigured	minor	natural	1	
+src/effects/palette/StatusScreen_ClearActive.c	StatusScreen_ClearActive	natural	natural	0	
+src/effects/palette/actor_palette_fade.c	PalFade_Start	contrived	contrived	0	left: row-pointer locals, next counter and walking part pointer; a plain indexed rewrite stays 80+ shape away (channel base pointers spill order)
+src/effects/palette/actor_palette_fade.c	PalFade_Update	minor	minor	0	row base formed as offset plus struct address (add operand order); ternary shift helper
+src/effects/palette/palette_cycle.c	PaletteCycle_RefreshBasePalette	natural	natural	0	
+src/effects/palette/palette_cycle.c	PaletteCycle_UpdateEntry	natural	natural	0	
+src/effects/palette/palette_cycle.c	PaletteCycle_Update	contrived	natural	2	
+src/effects/palette/palette_cycle.c	PaletteCycle_Destroy	natural	natural	0	
+src/effects/palette/palette_cycle.c	PaletteCycle_Initialize	natural	natural	0	
+src/effects/palette/palette_cycle.c	PaletteCycle_Create	natural	natural	0	
+src/effects/palette/palette_cycle.c	PaletteBlend_AddFromScript	natural	natural	0	
+src/effects/palette/color_fade_controller.c	ColorFade_StepFadeOut	natural	natural	0	
+src/effects/palette/color_fade_controller.c	ColorFade_StepFadeIn	natural	natural	0	
+src/effects/palette/color_fade_controller.c	ColorFade_InitChannel	natural	natural	0	
+src/effects/palette/color_fade_controller.c	ColorFade_ClearMode	natural	natural	0	
+src/effects/palette/color_fade_controller.c	ColorFade_UpdateChannel	natural	natural	0	
+src/effects/palette/color_fade_controller.c	ColorFade_SetImmediate	natural	natural	0	
+src/effects/palette/color_fade_controller.c	ColorFade_PublishOutputs	natural	natural	0	
+src/effects/palette/color_fade_controller.c	ColorFade_SetMode	minor	natural	1	
+src/effects/palette/color_fade_controller.c	ColorFade_ApplyCommand	natural	natural	0	
+src/effects/palette/color_fade_controller.c	ColorFade_ApplyCommands	minor	natural	1	
+src/effects/palette/color_fade_controller.c	ColorFade_OnUpdate	natural	natural	0	
+src/effects/palette/color_fade_controller.c	ColorFade_OnDestroy	natural	natural	0	
+src/effects/palette/color_fade_controller.c	ColorFade_Init	minor	natural	1	
+src/effects/palette/color_fade_controller.c	ColorFade_Create	minor	natural	1	
+src/effects/palette/color_fade_controller.c	ColorFade_QueueCommand	minor	natural	1	
+src/effects/palette/color_fade_controller.c	ColorFade_FromScript	minor	natural	1	
+src/effects/palette/palette_set.c	PaletteSet_BlendSourceColors	natural	natural	0	
+src/effects/palette/palette_set.c	PaletteSet_BlendOverlayColors	natural	natural	0	
+src/effects/palette/palette_set.c	PaletteSet_Update	contrived	natural	1	
+src/effects/palette/palette_set.c	PaletteSet_Destroy	natural	natural	0	
+src/effects/palette/palette_set.c	PaletteSet_Initialize	contrived	natural	1	
+src/effects/palette/palette_set.c	PaletteSet_Create	minor	natural	1	
+src/effects/palette/palette_frames.c	PaletteFrames_CaptureColors	natural	natural	0	
+src/effects/palette/palette_frames.c	PaletteFrames_Update	natural	natural	0	
+src/effects/palette/palette_frames.c	PaletteFrames_Destroy	natural	natural	0	
+src/effects/palette/palette_frames.c	PaletteFrames_Initialize	natural	natural	0	
+src/effects/palette/palette_frames.c	PaletteFrames_Create	natural	natural	0	
+src/effects/palette/palette_level_transitions.c	PaletteLevels_Increase	natural	natural	0	
+src/effects/palette/palette_level_transitions.c	PaletteLevels_Decrease	natural	natural	0	
+src/effects/palette/palette_level_transitions.c	PaletteLevels_Update	natural	natural	0	
+src/effects/palette/palette_level_transitions.c	PaletteLevels_Destroy	natural	natural	0	
+src/effects/palette/palette_level_transitions.c	PaletteLevels_Initialize	natural	natural	0	
+src/effects/palette/palette_level_transitions.c	PaletteLevels_Create	minor	natural	1	
+src/effects/palette/palette_level_transitions.c	PaletteLevels_Configure	minor	natural	4	
+src/effects/palette/palette_level_transitions.c	PaletteLevels_ConfigureFromScript	contrived	contrived	14	target/period alias pointers and fill-cursor locals: plain array names move the address setup
+src/effects/palette/palette_level_transitions.c	PaletteLevels_Reset	natural	natural	0	
+src/effects/palette/palette_level_transitions.c	FloatingEffectManager_ClearActive	natural	natural	0	
+src/effects/palette/palette_fade.c	ScanlineScroll_AdvancePhases	minor	natural	5	
+src/effects/palette/palette_fade.c	ScanlineScroll_Update	natural	natural	0	
+src/effects/palette/palette_fade.c	BackgroundScroll_UpdateHorizontal	natural	natural	0	
+src/effects/palette/palette_fade.c	PaletteFade_OnTaskUpdate	natural	natural	0	
+src/effects/palette/palette_fade.c	PaletteFade_OnTaskDestroy	natural	natural	0	
+src/effects/palette/palette_fade.c	PaletteFade_AdvanceColors	minor	minor	0	destination address built in a u32: every indexed form swaps the slot load and index shift
+src/effects/palette/palette_fade.c	PaletteFade_UpdateTransition	natural	natural	0	
+src/effects/palette/palette_fade.c	PaletteFade_SetTransitionParameters	natural	natural	0	
+src/effects/palette/palette_fade.c	PaletteFade_BeginNextTarget	contrived	contrived	0	left: comma expressions, const mask array, owner accessor; plain indexed rewrite stays 46 shape away (red/green/blue extraction order and registers)
+src/effects/palette/palette_fade.c	PaletteFade_LoadPaletteResources	natural	natural	0	
+src/effects/palette/palette_fade.c	PaletteFade_SetupBackground	minor	minor	0	selectedLayer copy: &layer reorders the stack store
+src/effects/palette/palette_fade.c	PaletteFade_InitFromScript	minor	minor	0	goto fail/done and function-pointer cast: direct returns duplicate the exit block
+src/effects/palette/palette_fade.c	PaletteFade_CreateFromScript	natural	natural	0	
+src/effects/palette/palette_fade.c	PaletteFade_SetScrollPosition	natural	natural	0	
+src/effects/palette/palette_fade.c	PaletteFade_SetWaveParameter	minor	natural	1	
+src/effects/palette/palette_fade.c	PaletteFade_StartFromScript	contrived	contrived	0	left: read-red macro and offset arithmetic; plain rewrite stays 24 shape away after 90 variants
+src/effects/palette/palette_fade.c	PaletteFade_StartScrollFromScript	minor	natural	3	
+src/effects/palette/palette_effect.c	PaletteEffect_Create	contrived	minor	4	offsetof comes from lib/rfu/rfu_compat.h (the only project definition)
+src/effects/palette/palette_effect.c	PaletteEffect_ApplyBufferedPalette	natural	natural	0	
+src/effects/palette/palette_effect.c	PaletteEffect_Destroy	natural	natural	0	
+src/effects/palette/palette_effect.c	PaletteEffect_UpdateSharedOverride	minor	minor	7	resource pointer read before the clear value; colors local so the address is built before the second resource load
+src/effects/palette/palette_effect.c	PaletteEffect_StartAnimationOverride	minor	minor	8	index and colors locals: both constants are materialized before the resource load
+src/effects/palette/palette_effect.c	PaletteEffect_StartSpriteOverride	contrived	minor	40	index local: the palette number is materialized before the address and stored after it
+src/effects/palette/palette_effect.c	PaletteEffect_UpdateRedPulse	natural	natural	0	
+src/effects/palette/palette_effect.c	PaletteEffect_StartAnimationRedPulse	natural	natural	0	
+src/effects/palette/palette_effect.c	PaletteEffect_StartSpriteRedPulse	natural	natural	0	
+src/effects/palette/palette_effect.c	PaletteEffect_UpdateWhiteFlash	natural	natural	0	
+src/effects/palette/palette_effect.c	PaletteEffect_StartAnimationWhiteFlash	natural	natural	0	
+src/effects/palette/palette_effect.c	PaletteEffect_StartSpriteWhiteFlash	natural	natural	0	
+src/effects/palette/palette_controller.c	Palette_BlendRange	contrived	minor	60	increments at the loop end; dest advanced after the target pointer for the copy
+src/effects/palette/palette_controller.c	Palette_ScaleRange	contrived	minor	400	mask locals, count guard and copy of count into i: loop.c hoists the two red-blue constants before the counter copy and the green ones after; source advanced before the copy
+src/effects/palette/palette_controller.c	Palette_SetPendingFlags	natural	natural	0	
+src/effects/palette/palette_controller.c	Palette_ClearPendingFlags	natural	natural	0	
+src/effects/palette/palette_controller.c	Palette_TestPendingFlags	natural	natural	0	
+src/effects/palette/palette_controller.c	Palette_GetColorSet	natural	natural	0	
+src/effects/palette/palette_controller.c	Palette_ClearActiveController	natural	natural	0	
+src/effects/palette/palette_controller.c	Palette_BrightnessFadeIn	minor	natural	1	
+src/effects/palette/palette_controller.c	Palette_BrightnessHold	contrived	natural	1	
+src/effects/palette/palette_controller.c	Palette_BlendTransitionColors	minor	natural	1	
+src/effects/palette/palette_controller.c	Palette_BlendOverlay	minor	natural	1	
+src/effects/palette/palette_controller.c	Palette_BuildOverlayColors	minor	natural	1	
+src/effects/palette/palette_controller.c	Palette_UpdateBlendSlide	contrived	natural	1	
+src/effects/palette/palette_controller.c	Palette_BlendVariants	contrived	natural	1	
+src/effects/palette/palette_controller.c	Palette_SetVariantsFromSource	contrived	natural	1	
+src/effects/palette/palette_controller.c	Palette_SetVariantsFromPalettes	contrived	natural	1	
+src/effects/palette/palette_controller.c	Palette_StartSlide	minor	natural	1	
+src/effects/palette/palette_controller.c	Palette_PickTransitionColors	contrived	natural	4	
+src/effects/palette/palette_controller.c	Palette_GetBrightnessThreshold	minor	natural	4	
+src/effects/palette/palette_controller.c	Palette_BrightnessIdle	natural	natural	0	
+src/effects/palette/palette_controller.c	Palette_BrightnessFadeOut	natural	natural	0	
+src/effects/palette/palette_controller.c	Palette_AdvanceTransitionBlend	natural	natural	0	
+src/effects/palette/palette_controller.c	Palette_ApplyOverlayBlend	natural	natural	0	
+src/effects/palette/palette_controller.c	Palette_ResetTransition	natural	natural	0	
+src/effects/palette/palette_controller.c	Palette_NoOpCallback	natural	natural	0	
+src/effects/palette/palette_controller.c	Palette_UpdateOscillation	natural	natural	0	
+src/effects/palette/palette_controller.c	Palette_InitBlendSlide	natural	natural	0	
+src/effects/palette/palette_controller.c	Palette_ApplyFrame	natural	natural	0	
+src/effects/palette/palette_controller.c	Palette_Update	minor	minor	0	non-void task callbacks without a return value: a void return type changes the epilogue register
+src/effects/palette/palette_controller.c	Palette_Destroy	minor	minor	0	non-void task callbacks without a return value: a void return type changes the epilogue register
+src/effects/palette/palette_controller.c	Palette_ReplaceResource	minor	natural	4	u16 copy of the resource id (truncating cast placement)
+src/effects/palette/palette_controller.c	Palette_GetBrightness	minor	minor	5	result local with both branches: an early return changes the branch layout
+src/effects/palette/palette_controller.c	Palette_InitializeFromScript	contrived	minor	3	blendEnabled u16 accessor: the plain flag test drops the truncation the ROM keeps
+src/effects/palette/palette_controller.c	Palette_GetOrCreate	minor	natural	1	
+src/effects/palette/palette_controller.c	Palette_SetBrightnessMode	natural	natural	0	
+src/effects/palette/palette_controller.c	Palette_IsDirty	natural	natural	0	
+src/effects/palette/palette_controller.c	Palette_SetBlend	natural	natural	0	
+src/effects/palette/palette_controller.c	Palette_SetBlendFromScript	natural	natural	0	
+src/effects/palette/palette_controller.c	Palette_GetTransitionLevel	natural	natural	0	
+src/effects/palette/palette_controller.c	Palette_SetBrightnessFromScript	contrived	minor	140	complete/fadeOut/waiting labels (jump2 cross-jump order puts the mode write after the callback call); flags |= 16 repeated as in the ROM
+src/effects/palette/palette_controller.c	Palette_ReplaceResourceFromScript	minor	natural	1	
+src/effects/palette/palette_controller.c	Palette_StartSlideFromScript	minor	natural	1	
+src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_UpdateEmitting	contrived	natural	1	
+src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_UpdateDraining	minor	natural	1	
+src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_OnTaskDestroy	contrived	natural	1	
+src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_ReconfigureFromScript	contrived	natural	1	
+src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_CreateFromScript	minor	natural	1	
+src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_OnUpdateHook	natural	natural	0	
+src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_OnTaskUpdate	natural	natural	0	
+src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_UpdateParticles	contrived	natural	14	
+src/effects/particles/cutscene_sparkles.c	ParticlePool_FindFreeEntry	contrived	minor	10	particles + i spelling: indexed brackets move the base into the loop pointer
+src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_StopEmitting	minor	natural	3	
+src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_Initialize	contrived	minor	40	flags local and pointer step at the loop end: the ROM stores the flags twice from one register
+src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_EmitParticle	contrived	minor	70	base local so the emitter angle is read before the jitter shift
+src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_ProcessMessages	minor	natural	24	
+src/effects/particles/debris_motes.c	GroundHeight	contrived	natural	1	
+src/effects/particles/debris_motes.c	DebrisMote_UpdatePool	contrived	natural	80	
+src/effects/particles/debris_motes.c	DebrisMote_NoopHook	natural	natural	0	
+src/effects/particles/debris_motes.c	DebrisMote_AllocateEntry	natural	natural	0	
+src/effects/particles/debris_motes.c	DebrisMote_UpdateAnimation	natural	natural	0	
+src/effects/particles/debris_motes.c	DebrisMote_Update	natural	natural	0	
+src/effects/particles/debris_motes.c	DebrisMote_Create	natural	natural	0	
+src/effects/particles/debris_motes.c	DebrisMote_CreateWithOptions	natural	natural	0	
+src/effects/particles/debris_motes.c	SpriteBurst_Create	natural	natural	0	
+src/effects/particles/debris_motes.c	DebrisMote_OnPoolDestroy	natural	natural	0	
+src/effects/particles/debris_motes.c	DebrisMote_InitPool	natural	natural	0	
+src/effects/particles/debris_motes.c	DebrisMote_EnsurePool	natural	natural	0	
+src/effects/particles/debris_motes.c	DebrisMote_ResetPool	natural	natural	0	
+src/effects/particles/debris_motes.c	EffectSlot_Release	minor	minor	6	pool and index locals: the mask word address is formed after the index load
+src/effects/particles/enemy_attacks/EnemyAttackParticle_UpdatePool.c	EnemyAttackParticle_UpdatePool	contrived	contrived	190	two slot pointers, ground pointer, byte-offset union, busy local, hand-inlined sequence step mixing both pointers: indexed and helper forms leave 12+ insns
+src/effects/particles/enemy_attacks/EnemyAttackParticle_Emit.c	EnemyAttackParticle_Emit	contrived	minor	50	sprite pointer for the frame store; modes 4 and other keep identical branches
+src/effects/particles/enemy_attacks/EnemyAttackParticle_SetMotionParameters.c	EnemyAttackParticle_SetMotionParameters	contrived	natural	1	
+src/effects/particles/enemy_attacks/EnemyAttackParticle_SetGraphicsParameters.c	EnemyAttackParticle_SetGraphicsParameters	contrived	natural	1	
+src/effects/particles/enemy_attacks/EnemyAttackParticle_SetAnimationParameters.c	EnemyAttackParticle_SetAnimationParameters	contrived	natural	1	
+src/effects/particles/enemy_attacks/EnemyAttackParticle_SetUpdateCallback.c	EnemyAttackParticle_SetUpdateCallback	contrived	natural	1	
+src/effects/particles/enemy_attacks/EnemyAttackParticle_SetVerticalMotion.c	EnemyAttackParticle_SetVerticalMotion	contrived	natural	1	
+src/effects/particles/enemy_attacks/EnemyAttackParticle_AddFlags.c	EnemyAttackParticle_AddFlags	contrived	natural	1	
+src/effects/particles/enemy_attacks/EnemyAttackParticle_EnableShadow.c	EnemyAttackParticle_EnableShadow	contrived	natural	1	
+src/effects/particles/enemy_attacks/EnemyAttackParticle_InitParameters.c	EnemyAttackParticle_InitParameters	contrived	natural	2	
+src/effects/particles/enemy_attacks/EnemyAttackParticle_CreatePool.c	EnemyAttackParticle_CreatePool	contrived	natural	1	
+src/effects/particles/enemy_attacks/EnemyAttackParticle_DestroyPool.c	EnemyAttackParticle_DestroyPool	contrived	natural	5	
+src/effects/particles/enemy_attacks/EnemyAttackParticle_InitPool.c	EnemyAttackParticle_InitPool	contrived	natural	4	
+src/effects/particles/enemy_attacks/EnemyAttackParticle_FindFreeSlot.c	EnemyAttackParticle_FindFreeSlot	minor	natural	4	
+src/effects/particles/enemy_attacks/EnemyAttackParticle_ReleaseSlot.c	EnemyAttackParticle_ReleaseSlot	minor	natural	1	
+src/effects/particles/enemy_attacks/SceneOverlayEntry_Init.c	SceneOverlayEntry_Init	contrived	natural	1	
+src/effects/particles/enemy_attacks/EnemyAttackParticle_UpdateLifetime.c	EnemyAttackParticle_UpdateLifetime	unchanged	unchanged	0	literal local for the flag bit: constant is loaded before the flags word
+src/effects/particles/hit_effects/SceneParticleBurst_AllocateSlot.c	SceneParticleBurst_AllocateSlot	natural	natural	0	u8 predicate helper is how the flag test is written
+src/effects/particles/hit_effects/SceneParticleBurst_UpdateSlot.c	SceneParticleBurst_UpdateSlot	minor	natural	4	-
+src/effects/particles/hit_effects/SceneParticleBurst_ReleaseSlot.c	SceneParticleBurst_ReleaseSlot	contrived	natural	5	index local so it loads before the mask address
+src/effects/particles/hit_effects/SceneParticleBurst_CreateWithRanges.c	SceneParticleBurst_CreateWithRanges	contrived	natural	32	s16 sequence local
+src/effects/particles/hit_effects/SceneParticleBurst_Update.c	SceneParticleBurst_Update	contrived	minor	30	alias-free early test through *(&pool) stops gcse sharing the mask address; current slot copy and mask local
+src/effects/particles/hit_effects/SceneParticleBurst_Destroy.c	SceneParticleBurst_Destroy	contrived	minor	55	u8 predicate; zero local so the value loads before the singleton address
+src/effects/particles/hit_effects/SceneParticleBurst_LoadResources.c	SceneParticleBurst_LoadResources	natural	natural	0	-
+src/effects/particles/hit_effects/SceneParticleBurst_Initialize.c	SceneParticleBurst_Initialize	natural	natural	0	-
+src/effects/particles/hit_effects/SceneParticleBurst_EnsureSingleton.c	SceneParticleBurst_EnsureSingleton	natural	natural	0	-
+src/effects/particles/hit_effects/SceneParticleBurst_ResetSingleton.c	SceneParticleBurst_ResetSingleton	natural	natural	0	-
+src/effects/particles/hit_effects/SceneParticleBurst_NoOp.c	SceneParticleBurst_NoOp	natural	natural	0	-
+src/effects/particles/hit_effects/SceneParticleBurst_CreateWithPause.c	SceneParticleBurst_CreateWithPause	natural	natural	0	-
+src/effects/particles/hit_effects/SceneParticleBurst_CreateWhilePaused.c	SceneParticleBurst_CreateWhilePaused	natural	natural	0	-
+src/effects/particles/hit_effects/SceneParticle_UpdateSlot.c	SceneParticle_UpdateSlot	minor	natural	4	-
+src/effects/particles/hit_effects/SceneParticle_ReleaseSlot.c	SceneParticle_ReleaseSlot	contrived	natural	5	index local so it loads before the mask address
+src/effects/particles/hit_effects/SceneParticle_AllocateSlot.c	SceneParticle_AllocateSlot	natural	natural	0	u8 predicate helper is how the flag test is written
+src/effects/particles/hit_effects/SceneParticle_CreateParticles.c	SceneParticle_CreateParticles	natural	natural	0	-
+src/effects/particles/hit_effects/SceneParticle_CreateDefaultPriority.c	SceneParticle_CreateDefaultPriority	natural	natural	0	-
+src/effects/particles/hit_effects/SceneParticle_CreateAnchoredRanges.c	SceneParticle_CreateAnchoredRanges	contrived	contrived	40	iteration struct keeps the table pointer in a stack slot (a plain pointer local is rematerialized); local union and shared u32 operand for the Z padding clear; offset-first random read macro
+src/effects/particles/hit_effects/SceneParticlePool_Update.c	SceneParticlePool_Update	minor	natural	30	SlotMask accessor and u8 predicate; early return and for-clause init
+src/effects/particles/hit_effects/SceneParticlePool_Destroy.c	SceneParticlePool_Destroy	contrived	minor	55	u8 predicate; zero local so the value loads before the singleton address
+src/effects/particles/hit_effects/SceneParticlePool_LoadResources.c	SceneParticlePool_LoadResources	natural	natural	0	-
+src/effects/particles/hit_effects/SceneParticlePool_Initialize.c	SceneParticlePool_Initialize	natural	natural	0	-
+src/effects/particles/hit_effects/SceneParticlePool_EnsureSingleton.c	SceneParticlePool_EnsureSingleton	minor	natural	1	-
+src/effects/particles/hit_effects/SceneParticlePool_ResetSingleton.c	SceneParticlePool_ResetSingleton	natural	natural	0	-
+src/effects/particles/hit_effects/SceneParticlePool_NoOp.c	SceneParticlePool_NoOp	natural	natural	0	-
+src/effects/particles/impact_bursts/ImpactBurstManager_Destroy.c	ImpactBurstManager_Destroy	contrived	natural	1	-
+src/effects/particles/impact_bursts/ImpactBurstManager_Initialize.c	ImpactBurstManager_Initialize	contrived	natural	2	-

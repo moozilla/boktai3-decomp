@@ -26,7 +26,7 @@ struct MovingParticleEntry *DebrisMote_AllocateEntry(struct MovingParticlePool *
 void SpriteDrawable_SelectTileFrame(void *, void *, u32);
 
 void DebrisMote_UpdateAnimation(struct MovingParticlePool *pool,
-                                         struct MovingParticleEntry *particle)
+                                struct MovingParticleEntry *particle)
 {
     if (particle->animationTimer != 0) {
         particle->animationTimer--;
@@ -47,15 +47,13 @@ static inline s32 GroundHeight(s32 cell, struct ContactPosition *position)
     u8 *definition = TerrainModifiers_FindCellOverride(cell, 1);
     u32 kind;
     s32 height;
+
     if (definition)
-        definition = (void *)&((struct SceneActorChaseTerrainOverride *)definition)->properties;
-    else {
-        struct EngineMap *map = gTerrainMap;
-        u32 offset = (u32) & ((struct SceneActorChaseTerrainGrid *)0)->cells[cell];
-        definition = map->cells + offset;
-    }
-    kind = ((struct SceneActorChaseTerrainCell *)definition)->attributes >> 4;
-    height = (((struct SceneActorChaseTerrainCell *)definition)->attributes & 15) << 8;
+        definition = (u8 *)&((struct TerrainCellOverride *)definition)->cell;
+    else
+        definition = (u8 *)&((struct TerrainGrid *)gTerrainMap->cells)->cells[cell];
+    kind = *definition >> 4;
+    height = (*definition & 15) << 8;
     switch (kind) {
         case 1:
             height -= (u8)position->z;
@@ -98,8 +96,7 @@ static inline u8 Move(struct ContactPosition *position, struct ContactPosition *
     return 0;
 }
 
-void DebrisMote_Update(struct MovingParticlePool *manager,
-                                struct MovingParticleEntry *particle)
+void DebrisMote_Update(struct MovingParticlePool *manager, struct MovingParticleEntry *particle)
 {
     if (particle->reset) {
         particle->sprite.flags &= ~1;
@@ -122,13 +119,14 @@ void DebrisMote_Update(struct MovingParticlePool *manager,
 
 void EffectSlot_Release(void *unused, struct MovingParticleEntry *slot)
 {
+    struct MovingParticlePool *pool;
+    s32 index;
+
     if (slot->reset)
         slot->reset = 0;
-    {
-        struct MovingParticlePool *pool = (void *)gSpriteBurstManager;
-        s32 index = slot->index;
-        pool->occupied &= ~(1 << index);
-    }
+    pool = (void *)gSpriteBurstManager;
+    index = slot->index;
+    pool->occupied &= ~(1 << index);
     slot->state = 0;
     Effect_Remove(slot);
     slot->index = -1;
@@ -137,16 +135,15 @@ void EffectSlot_Release(void *unused, struct MovingParticleEntry *slot)
 }
 
 struct MovingParticleEntry *DebrisMote_Create(const struct ContactPosition *position,
-                                                       const struct ContactPosition *velocity,
-                                                       u32 lifetime, u32 direction)
+                                              const struct ContactPosition *velocity, u32 lifetime,
+                                              u32 direction)
 {
     return SpriteBurst_Create(position, velocity, lifetime, direction, 1);
 }
 
-struct MovingParticleEntry *
-DebrisMote_CreateWithOptions(const struct ContactPosition *position,
-                                      const struct ContactPosition *velocity, u32 lifetime,
-                                      u32 direction, u32 priority)
+struct MovingParticleEntry *DebrisMote_CreateWithOptions(const struct ContactPosition *position,
+                                                         const struct ContactPosition *velocity,
+                                                         u32 lifetime, u32 direction, u32 priority)
 {
     return SpriteBurst_Create(position, velocity, lifetime, direction, priority);
 }
@@ -222,22 +219,14 @@ extern MovingParticleUpdate gUnk_08610740[];
 
 u32 DebrisMote_UpdatePool(struct MovingParticlePool *pool)
 {
-    struct MovingParticleEntry *start = pool->entries;
-    struct MovingParticleEntry *entry;
+    struct MovingParticleEntry *entries = pool->entries;
     s32 i;
-    u32 *occupied;
-    u8 *state;
-    MovingParticleUpdate *callbacks;
+
     if (!pool->occupied)
         return 0;
-    i = 0;
-    occupied = MovingParticle_SlotMask(pool);
-    callbacks = gUnk_08610740;
-    state = &pool->entries[0].state;
-    entry = start;
-    for (; i < 26; state += sizeof(*entry), entry++, i++) {
-        if (MovingParticle_IsOccupied(occupied, i))
-            callbacks[*state](pool, entry);
+    for (i = 0; i < 26; i++) {
+        if (MovingParticle_IsOccupied(&pool->occupied, i))
+            gUnk_08610740[entries[i].state](pool, &entries[i]);
     }
     return 0;
 }

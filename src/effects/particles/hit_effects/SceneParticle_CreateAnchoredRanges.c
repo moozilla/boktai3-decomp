@@ -26,6 +26,7 @@ s32 SceneParticle_CreateAnchoredRanges(const struct ContactPosition *position,
         s32 i;
         const u16 *table;
     } iteration;
+
     if (!position)
         return -1;
     pool = gSceneParticleEmitterPool;
@@ -35,76 +36,72 @@ s32 SceneParticle_CreateAnchoredRanges(const struct ContactPosition *position,
     if (iteration.i < count) {
         iteration.table = gRandomTable;
         do {
-            struct SceneParticleSlot *p = SceneParticle_AllocateSlot(pool);
-            if (!p)
+            struct SceneParticleSlot *slot = SceneParticle_AllocateSlot(pool);
+
+            if (!slot)
                 return -1;
-            effect = &pool->effects[p->index];
-            {
-                p->anchor = position;
-                if (!offset) {
-                    p->offset.x = 0;
-                    p->offset.y = 0;
-                    p->offset.z = 0;
-                } else
-                    p->offset = *offset;
-                if (jitter) {
-                    if (jitter->x)
-                        p->offset.x +=
-                            Mod(ParticleRandom_ReadSample(iteration.table), jitter->x * 2) -
-                            jitter->x;
-                    if (jitter->y)
-                        p->offset.y +=
-                            Mod(ParticleRandom_ReadSample(iteration.table), jitter->y * 2) -
-                            jitter->y;
-                    if (jitter->z)
-                        p->offset.z +=
-                            Mod(ParticleRandom_ReadSample(iteration.table), jitter->z * 2) -
-                            jitter->z;
-                }
-                if (!velocity) {
-                    p->velocity.x = 0;
-                    p->velocity.y = 0;
-                    p->velocity.z = 0;
-                } else {
-                    // concession-ok(local-union): SpriteEffectVector likewise stores signed coordinates over two words; the Z clear preserves the padding halfword.
-                    union {
-                        struct ContactPosition position;
-                        struct {
-                            u32 xy, zPad;
-                        } words;
-                    } value;
-                    if (!velocity->x)
-                        value.position.x = 0;
-                    else
-                        value.position.x =
-                            Mod(ParticleRandom_ReadSample(iteration.table), velocity->x);
-                    if (!velocity->y)
-                        value.position.y = 0;
-                    else
-                        value.position.y =
-                            Mod(ParticleRandom_ReadSample(iteration.table), velocity->y);
-                    {
-                        u32 operand;
-                        if (!velocity->z) {
-                            operand = 0xffff0000;
-                            value.words.zPad &= operand;
-                        } else {
-                            operand = ParticleRandom_ReadSample(iteration.table);
-                            value.position.z = Mod(operand, velocity->z);
-                        }
-                    }
-                    p->velocity = value.position;
-                }
-                p->delay = 0;
-                ParticleSprite_Initialize(effect, pool->graphicsResource, 0);
-                Effect_SetOrigin(effect, -8, -8);
-                Anim_SetSequence(&pool->sequences[p->index], pool->sequenceResource, 12, 0, 0);
-                effect->flags |= 1;
-                effect->priority = priority;
-                p->state = 1;
+            effect = &pool->effects[slot->index];
+            slot->anchor = position;
+            if (!offset) {
+                slot->offset.x = 0;
+                slot->offset.y = 0;
+                slot->offset.z = 0;
+            } else {
+                slot->offset = *offset;
             }
+            if (jitter) {
+                if (jitter->x)
+                    slot->offset.x +=
+                        Mod(ParticleRandom_ReadSample(iteration.table), jitter->x * 2) - jitter->x;
+                if (jitter->y)
+                    slot->offset.y +=
+                        Mod(ParticleRandom_ReadSample(iteration.table), jitter->y * 2) - jitter->y;
+                if (jitter->z)
+                    slot->offset.z +=
+                        Mod(ParticleRandom_ReadSample(iteration.table), jitter->z * 2) - jitter->z;
+            }
+            if (!velocity) {
+                slot->velocity.x = 0;
+                slot->velocity.y = 0;
+                slot->velocity.z = 0;
+            } else {
+                // concession-ok(local-union): SpriteEffectVector likewise stores signed coordinates over two words; the Z clear preserves the padding halfword.
+                union {
+                    struct ContactPosition position;
+                    struct {
+                        u32 xy, zPad;
+                    } words;
+                } value;
+
+                if (!velocity->x)
+                    value.position.x = 0;
+                else
+                    value.position.x = Mod(ParticleRandom_ReadSample(iteration.table), velocity->x);
+                if (!velocity->y)
+                    value.position.y = 0;
+                else
+                    value.position.y = Mod(ParticleRandom_ReadSample(iteration.table), velocity->y);
+                {
+                    u32 operand;
+
+                    if (!velocity->z) {
+                        operand = 0xffff0000;
+                        value.words.zPad &= operand;
+                    } else {
+                        operand = ParticleRandom_ReadSample(iteration.table);
+                        value.position.z = Mod(operand, velocity->z);
+                    }
+                }
+                slot->velocity = value.position;
+            }
+            slot->delay = 0;
+            ParticleSprite_Initialize(effect, pool->graphicsResource, 0);
+            Effect_SetOrigin(effect, -8, -8);
+            Anim_SetSequence(&pool->sequences[slot->index], pool->sequenceResource, 12, 0, 0);
+            effect->flags |= 1;
+            effect->priority = priority;
+            slot->state = 1;
         } while (++iteration.i < count);
     }
-
     return 0;
 }

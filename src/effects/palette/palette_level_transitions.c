@@ -92,7 +92,7 @@ struct PaletteLevels *PaletteLevels_Create(u32 a, u32 unused)
     struct PaletteLevels *p;
     if (gPaletteLevels != 0)
         return gPaletteLevels;
-    p = Task_Create(9, 0x34);
+    p = Task_Create(9, sizeof(*p));
     if (p != 0) {
         Task_SetCallbacks(p, (void (*)(void *))PaletteLevels_Update,
                           (void (*)(void *))PaletteLevels_Destroy);
@@ -106,15 +106,15 @@ struct PaletteLevels *PaletteLevels_Create(u32 a, u32 unused)
 
 int PaletteLevels_Configure(int mode, int first, int count, u8 *initial, u8 *target, u16 *periods)
 {
-    struct PaletteLevels *initialManager = gPaletteLevels;
     struct PaletteLevels *p;
     int i;
-    if (!initialManager) {
+    if (!gPaletteLevels) {
         p = PaletteLevels_Create(0, 0);
         if (!p)
             return -1;
-    } else
-        p = initialManager;
+    } else {
+        p = gPaletteLevels;
+    }
     p->state = mode;
     p->first = first;
     p->count = count;
@@ -161,9 +161,8 @@ s32 PaletteLevels_ConfigureFromScript(void)
         Array_FillDescending(out[0], out[3], 0);
     }
     if (Script_SeekToKeyword('i')) {
-        u16 *out = periodValues;
         for (i = 0; i <= 3; i++)
-            *out++ = Script_GetValue();
+            periodValues[i] = Script_GetValue();
     } else {
         u16 *out = periodValues;
         Array_FillDescending(out[0], out[3], 0);

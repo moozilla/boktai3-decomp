@@ -42,10 +42,6 @@ void ColorFade_ClearMode(struct ColorFadeChannel *p)
     p->mode = 0;
 }
 
-void ColorFade_StepFadeIn(struct ColorFadeChannel *);
-
-void ColorFade_StepFadeOut(struct ColorFadeChannel *);
-
 void ColorFade_UpdateChannel(struct ColorFadeChannel *p)
 {
     switch (p->mode) {
@@ -59,8 +55,6 @@ void ColorFade_UpdateChannel(struct ColorFadeChannel *p)
             break;
     }
 }
-
-void ColorFade_ClearMode(struct ColorFadeChannel *);
 
 void ColorFade_SetImmediate(u32 a, u32 b, u32 c)
 {
@@ -95,30 +89,27 @@ void ColorFade_PublishOutputs(struct ColorFadeController *s)
 
 s32 ColorFade_SetMode(struct ColorFadeChannel *c, s32 x)
 {
-    u32 *p = &c->mode;
     switch (x) {
         case 1:
-            if (*p > 2)
+            if (c->mode > 2)
                 return -1;
-            *p = 1;
+            c->mode = 1;
             break;
         case 2:
-            if (*p > 2)
+            if (c->mode > 2)
                 return -1;
-            *p = 2;
+            c->mode = 2;
             break;
         case 3:
-            *p = 3;
+            c->mode = 3;
             break;
         case 4:
         case 5:
-            *p = 4;
+            c->mode = 4;
             break;
     }
     return 0;
 }
-
-s32 ColorFade_SetMode(struct ColorFadeChannel *, s32);
 
 void ColorFade_ApplyCommand(struct ColorFadeController *p, s32 type, s32 *args)
 {
@@ -156,12 +147,11 @@ void ColorFade_ApplyCommand(struct ColorFadeController *p, s32 type, s32 *args)
     }
 }
 
-void ColorFade_ApplyCommand(struct ColorFadeController *, s32, s32 *);
-
 void ColorFade_ApplyCommands(struct ColorFadeController *p)
 {
-    u32 i = 0;
-    for (; i < p->count; i++) {
+    u32 i;
+
+    for (i = 0; i < p->count; i++) {
         s32 *args = p->args[i];
         s32 type = p->types[i];
         switch (type) {
@@ -183,12 +173,6 @@ void ColorFade_ApplyCommands(struct ColorFadeController *p)
     p->count = 0;
 }
 
-void ColorFade_ApplyCommands(struct ColorFadeController *);
-
-void ColorFade_UpdateChannel(struct ColorFadeChannel *);
-
-void ColorFade_PublishOutputs(struct ColorFadeController *);
-
 u32 ColorFade_OnUpdate(struct ColorFadeController *p)
 {
     ColorFade_ApplyCommands(p);
@@ -203,8 +187,6 @@ void ColorFade_OnDestroy(void)
     gColorFadeController = 0;
 }
 
-void ColorFade_InitChannel(struct ColorFadeChannel *);
-
 s32 ColorFade_Init(struct ColorFadeController *s)
 {
     gColorFadeController = s;
@@ -218,12 +200,13 @@ s32 ColorFade_Init(struct ColorFadeController *s)
     gObjFadeApplied = 0x40;
     gObjFadeColor = 0x1084;
     gObjFadeFlags = 0;
-    return gObjPaletteEffect = 0;
+    gObjPaletteEffect = 0;
+    return 0;
 }
 
 void *ColorFade_Create(void)
 {
-    void *p = Task_Create(0xb, 0x15c);
+    void *p = Task_Create(0xb, sizeof(struct ColorFadeController));
     if (p != 0) {
         Task_SetCallbacks(p, ColorFade_OnUpdate, ColorFade_OnDestroy);
         if (ColorFade_Init(p) < 0) {
@@ -242,12 +225,10 @@ s32 ColorFade_QueueCommand(u32 id, s32 cnt, u32 *src)
         return -1;
     s->types[s->count] = id;
     for (i = 0; i < cnt; i++)
-        s->args[s->count][i] = *src++;
+        s->args[s->count][i] = src[i];
     s->count++;
     return 0;
 }
-
-s32 ColorFade_QueueCommand(u32, s32, u32 *);
 
 u32 ColorFade_FromScript(void)
 {
@@ -255,11 +236,8 @@ u32 ColorFade_FromScript(void)
     u32 a = Script_GetKeywordValue(0x72, 0);
     s32 n = 0;
     if (Script_SeekToKeyword(0x70)) {
-        u32 *q = buf;
-        while (Script_GetPc() != 0 && n <= 7) {
-            *q++ = Script_GetValue();
-            n++;
-        }
+        while (Script_GetPc() != 0 && n <= 7)
+            buf[n++] = Script_GetValue();
     }
     return ColorFade_QueueCommand(a, n, buf);
 }

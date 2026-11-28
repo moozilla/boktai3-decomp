@@ -1,5 +1,6 @@
-#include "global.h"
-void EnemyAttackParticle_SetUpdateCallback(u32 *p, u32 v)
+#include "effects/particles/enemy_particle.h"
+
+void EnemyAttackParticle_SetUpdateCallback(struct EnemyParticleParams *params, void *callback)
 {
-    p[4] = v;
+    params->callback = callback;
 }

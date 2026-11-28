@@ -5,17 +5,11 @@
 #include "engine/ram.h"
 #include "engine/video/display_sequence_sprite.h"
 #include "player/player.h"
+#include "scene/terrain/terrain_cell_probe.h"
+#include "scene/terrain/terrain_sampling.h"
 extern const s16 gUnk_086149C4[];
 void EnemyAttackParticle_ReleaseSlot(struct EnemyParticlePool *, struct EnemyParticle *, s32);
-u8 *TerrainModifiers_FindCellOverride(s32, s32);
 
-static inline u8 *cell(s32 i)
-{
-    u8 *p = TerrainModifiers_FindCellOverride(i, 1);
-    if (p)
-        return p + 4;
-    return gTerrainMap->cells + 12 + i * 4;
-}
 static inline void ComputeVelocity(struct ContactPosition *v, struct EnemyParticleParams *params)
 {
     s32 angle = params->angle;
@@ -52,7 +46,6 @@ s32 EnemyAttackParticle_UpdatePool(struct EnemyParticlePool *pool)
             struct ContactPosition *pos;
             s32 h;
             struct ContactSwarmSprite *sprite;
-            struct ContactPosition *g;
             u32 recompute;
             s32 result;
             result = sub_08249240(base, (void *)i, cursor->params.callback);
@@ -71,24 +64,16 @@ s32 EnemyAttackParticle_UpdatePool(struct EnemyParticlePool *pool)
             pos->z += v->z;
             params->verticalSpeed -= params->gravity;
             h = params->height += params->verticalSpeed;
-            g = pos;
             if (h < 0)
                 o->position.y = *ground - ((~h + 1) >> 12);
             else
                 o->position.y = (h >> 12) + *ground;
             if (o->position.y < 0)
                 goto release;
-            {
-                s32 x = o->position.x >> 8, z = g->z >> 8, index;
-                if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
-                    index = 0;
-                else
-                    index = gTerrainMap->rows[z] + x;
-                if ((u32)((*cell(index) & 15) << 8) > o->position.y) {
-                release:
-                    EnemyAttackParticle_ReleaseSlot(pool, base, i);
-                    continue;
-                }
+            if ((u32)((*cellProps(Terrain_GetCellIndex(&o->position)) & 15) << 8) > o->position.y) {
+            release:
+                EnemyAttackParticle_ReleaseSlot(pool, base, i);
+                continue;
             }
             if (cursor->params.script) {
 

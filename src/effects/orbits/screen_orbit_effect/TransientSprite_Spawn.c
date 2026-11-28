@@ -1,7 +1,7 @@
 #include "effects/orbits/transient_sprite_pool.h"
 #include "engine/video/render.h"
 #include "engine/ram.h"
-void *SpritePool_CreateSingleton(void);
+struct TemporarySpritePool *SpritePool_CreateSingleton(void);
 void Sprite_CopyRenderState(void *, void *, void *, void *);
 s32 Sprite_LinkToList(void *, u32);
 
@@ -20,24 +20,23 @@ struct TemporarySpriteSlot *TransientSprite_Spawn(struct DisplaySequenceSprite *
     struct TemporarySpriteSlot *slot;
     struct DisplaySequenceSprite *sprite;
     struct TransientSpriteGraphics *extra;
-    u8 *colors;
-    struct TemporarySpritePool *pool = (void *)gTransientSpritePool;
-    if (pool == 0) {
+    struct TemporarySpritePool *pool = (struct TemporarySpritePool *)gTransientSpritePool;
+
+    if (!pool) {
         pool = SpritePool_CreateSingleton();
-        if (pool == 0)
-            return 0;
+        if (!pool)
+            return NULL;
     }
     slot = TransientSpritePool_FindFreeSlot(pool);
-    if (slot == 0)
-        return 0;
+    if (!slot)
+        return NULL;
     sprite = &slot->sprite;
     extra = &slot->graphics;
     Sprite_CopyRenderState(sprite, source, extra, graphics);
     sprite->flags |= flags;
     if (palette > 0) {
         extra->paletteIndex = palette;
-        colors = TrailPalette(palette, override);
-        extra->palette = colors;
+        extra->palette = TrailPalette(palette, override);
     }
     if (sprite->flags & 0x80)
         Sprite_LinkToList(sprite, 1);

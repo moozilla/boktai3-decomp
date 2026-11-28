@@ -8,7 +8,7 @@ struct SceneParticlePool *SceneParticlePool_EnsureSingleton(void)
     struct SceneParticlePool *pool;
     if (gSceneParticleEmitterPool)
         return gSceneParticleEmitterPool;
-    pool = Task_Create(10, 0x2C4);
+    pool = Task_Create(10, sizeof(*pool));
     gSceneParticleEmitterPool = pool;
     if (pool) {
         Task_SetCallbacks(pool, (void (*)(void *))SceneParticlePool_Update,

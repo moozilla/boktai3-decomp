@@ -1,5 +1,4 @@
 #include "effects/palette/palette_controller.h"
-#include "engine/video/palette_channel.h"
 #include "engine/video/palette_resource.h"
 #include "engine/video/render.h"
 /* Palette_ClearActiveController: zeroes gPaletteController (the active controller pointer); identical body to the task's destroy callback Palette_Destroy */
@@ -39,40 +38,36 @@ static inline void copy32(const void *source, void *dest, s32 size)
 void Palette_BlendRange(u16 *dest, const u16 *source, const u16 *target, u32 amount, s32 first,
                         s32 end)
 {
-    s32 redBlueMask = 0x7C1F;
-    s32 count;
     u32 inverse;
+    s32 count;
+    s32 i;
+
     amount >>= 1;
     inverse = 32 - amount;
     count = end - first;
-    if (count) {
-        if (amount >= 32) {
-            const u16 *to = target + first;
-            dest += first;
-            copy32(to, dest, count * 2);
-        } else {
-            const u16 *a = source + first, *b = target + first;
-            u16 *out;
-            s32 i;
-            dest += first;
-            out = dest;
-            for (i = 0; i < count; i++) {
-                u32 from = *a;
-                u32 fromRB;
-                u32 fromG;
-                u32 to;
-                fromRB = redBlueMask & from;
-                PALETTE_EXTRACT_CHANNEL(fromG, from, 0x03E0);
-                to = *b;
-                {
-                    u32 rb = (((to & redBlueMask) * amount) + (inverse * fromRB)) & 0xF83E0;
-                    u32 g = (((to & 0x03E0) * amount) + (inverse * fromG)) & 0x7C00;
-                    *out = (rb | g) >> 5;
-                }
-                a++;
-                b++;
-                out++;
-            }
+    if (count == 0)
+        return;
+    if (amount >= 32) {
+        const u16 *to = target + first;
+
+        dest += first;
+        copy32(to, dest, count * 2);
+    } else {
+        const u16 *a = source + first;
+        const u16 *b = target + first;
+        u16 *out = dest + first;
+
+        for (i = 0; i < count; i++) {
+            u32 fromRB = *a & 0x7C1F;
+            u32 fromG = *a & 0x03E0;
+            u32 to = *b;
+            u32 rb = ((to & 0x7C1F) * amount + inverse * fromRB) & 0xF83E0;
+            u32 g = ((to & 0x03E0) * amount + inverse * fromG) & 0x7C00;
+
+            *out = (rb | g) >> 5;
+            a++;
+            b++;
+            out++;
         }
     }
 }
@@ -80,31 +75,33 @@ void Palette_BlendRange(u16 *dest, const u16 *source, const u16 *target, u32 amo
 void Palette_ScaleRange(u16 *dest, const u16 *source, u32 brightness, s32 first, s32 end)
 {
     s32 count;
+    s32 i;
+
     brightness >>= 1;
     count = end - first;
-    if (count) {
-        if (brightness >= 32) {
-            u16 *to;
-            source += first;
-            to = dest + first;
-            copy32(source, to, count * 2);
-        } else {
-            const u16 *in = source + first;
-            u16 *out;
-            s32 i;
-            dest += first;
-            out = dest;
-            if (count > 0) {
-                u32 rbMask = 0x7C1F, rbProduct = 0xF83E0;
-                i = count;
-                do {
-                    u32 color = *in;
-                    u32 rb = ((color & rbMask) * brightness) & rbProduct;
-                    u32 g = ((color & 0x03E0) * brightness) & 0x7C00;
-                    *out = (rb | g) >> 5;
-                    in++;
-                    out++;
-                } while (--i);
+    if (count == 0)
+        return;
+    if (brightness >= 32) {
+        u16 *to;
+
+        source += first;
+        to = dest + first;
+        copy32(source, to, count * 2);
+    } else {
+        const u16 *in = source + first;
+        u16 *out = dest + first;
+
+        if (count > 0) {
+            u32 rbMask = 0x7C1F, rbProduct = 0xF83E0;
+
+            for (i = count; i != 0; i--) {
+                u32 color = *in;
+                u32 rb = ((color & rbMask) * brightness) & rbProduct;
+                u32 g = ((color & 0x03E0) * brightness) & 0x7C00;
+
+                *out = (rb | g) >> 5;
+                in++;
+                out++;
             }
         }
     }
@@ -114,19 +111,17 @@ void Palette_GetStateBlendIndices(u16 *, u16 *);
 
 void Palette_PickTransitionColors(struct PaletteController *p, struct PaletteTransition *t)
 {
-    u16 x[2];
-    u16 *y = &x[1];
-    Palette_GetStateBlendIndices(x, y);
-    t->from = p->colorSets[PALETTE_SET_VARIANT][x[0]];
-    t->to = p->colorSets[PALETTE_SET_VARIANT][*y];
+    u16 from, to;
+
+    Palette_GetStateBlendIndices(&from, &to);
+    t->from = p->colorSets[PALETTE_SET_VARIANT][from];
+    t->to = p->colorSets[PALETTE_SET_VARIANT][to];
 }
 
 s32 Palette_GetBrightnessThreshold(void)
 {
-    u8 v = gSunClock.state - 1;
-    if (v <= 2) {
+    if (gSunClock.state >= 1 && gSunClock.state <= 3)
         return 0x20;
-    }
     return 0x40;
 }
 
@@ -141,49 +136,27 @@ void Palette_BrightnessIdle(struct PaletteTransition *t)
 
 void Palette_BrightnessFadeIn(struct PaletteTransition *t)
 {
-    s32 current;
-    current = t->brightness;
-    if (current < Palette_GetBrightnessThreshold()) {
+    if (t->brightness < Palette_GetBrightnessThreshold()) {
         t->brightness += 4;
-        return;
+    } else {
+        t->brightness = Palette_GetBrightnessThreshold();
+        t->mode = 2;
     }
-    t->brightness = Palette_GetBrightnessThreshold();
-    t->mode = 2;
 }
 
 void Palette_BrightnessHold(struct PaletteTransition *t)
 {
-    s32 d;
-    s32 a;
-    u32 v;
-    u32 *q;
-    u32 u;
-    s32 f1 = Palette_GetBrightnessThreshold();
-    u = t->brightness;
-    d = u - f1;
-    if (d < 0)
-        d = -d;
-    if ((s32)u < Palette_GetBrightnessThreshold()) {
-        a = d;
-        if (a > 8)
-            a = 8;
-        v = t->brightness + a;
-    } else {
-        u = t->brightness;
-        if ((s32)u > Palette_GetBrightnessThreshold()) {
-            a = d;
-            if (a > 8)
-                a = 8;
-            v = t->brightness - a;
-        } else {
-            v = Palette_GetBrightnessThreshold();
-        }
-    }
-    t->brightness = v;
-    q = &t->callback;
-    if (*q != 0) {
-        Script_Call(*q, 0);
-        *q = 0;
+    s32 distance = abs(t->brightness - Palette_GetBrightnessThreshold());
+
+    if (t->brightness < Palette_GetBrightnessThreshold())
+        t->brightness += distance > 8 ? 8 : distance;
+    else if (t->brightness > Palette_GetBrightnessThreshold())
+        t->brightness -= distance > 8 ? 8 : distance;
+    else
+        t->brightness = Palette_GetBrightnessThreshold();
+    if (t->callback != 0) {
+        Script_Call(t->callback, 0);
+        t->callback = 0;
     }
 }
 
@@ -199,35 +172,33 @@ void Palette_BrightnessFadeOut(struct PaletteTransition *t)
 
 void Palette_BlendTransitionColors(struct PaletteController *p, struct PaletteTransition *t)
 {
-    u16 *buf = p->blendBuffer;
-    u16 *b = t->from;
-    u16 *c = t->to;
-    Palette_BlendRange(buf, b, c, t->level, 0, 0xd0);
-    p->current = buf;
+    u16 *colors = p->blendBuffer;
+
+    Palette_BlendRange(colors, t->from, t->to, t->level, 0, 0xD0);
+    p->current = colors;
     p->dirty = 1;
 }
 
 void Palette_BlendOverlay(struct PaletteController *p, struct PaletteTransition *t)
 {
-    u16 *r;
-    u16 *d;
-    if (p->flags & 1) {
-        r = p->blendBuffer;
-    } else if (p->flags & 8) {
-        r = p->palettes[p->selected];
-    } else {
-        r = Palette_GetColorSet(p, 0, p->selected);
-    }
-    d = p->effectBuffer;
-    Palette_BlendRange(d, r, t->colors, t->brightness, 0, 0xD0);
-    p->current = d;
+    u16 *source;
+    u16 *colors;
+
+    if (p->flags & 1)
+        source = p->blendBuffer;
+    else if (p->flags & 8)
+        source = p->palettes[p->selected];
+    else
+        source = Palette_GetColorSet(p, PALETTE_SET_SOURCE, p->selected);
+    colors = p->effectBuffer;
+    Palette_BlendRange(colors, source, t->colors, t->brightness, 0, 0xD0);
+    p->current = colors;
     p->dirty = 1;
 }
 
 void Palette_BuildOverlayColors(struct PaletteController *p, struct PaletteTransition *t)
 {
-    u16 *r = Palette_GetColorSet(p, 0, 2);
-    Palette_ScaleRange(t->colors, r, 0x32, 0, 0xD0);
+    Palette_ScaleRange(t->colors, Palette_GetColorSet(p, PALETTE_SET_SOURCE, 2), 0x32, 0, 0xD0);
 }
 
 void Palette_AdvanceTransitionBlend(struct PaletteController *p, struct PaletteTransition *t)
@@ -284,23 +255,20 @@ s32 Div(s32, s32);
 
 void Palette_UpdateBlendSlide(struct PaletteController *p)
 {
-    struct PaletteSlide *s = &p->slide;
-    s32 r;
-    s32 time = s->time;
+    struct PaletteSlide *slide = &p->slide;
+    s32 time = slide->time;
+
     if (time == 0) {
-        r = s->start;
+        slide->value = slide->start;
+        slide->time++;
+    } else if (slide->duration == 0 || time >= slide->duration) {
+        slide->value = slide->target;
     } else {
-        s32 duration = s->duration;
-        if (duration == 0 || time >= duration) {
-            p->slide.value = s->target;
-            goto end;
-        }
-        r = Div(s->start * (duration - time) + time * s->target, duration);
+        slide->value =
+            Div(slide->start * (slide->duration - time) + time * slide->target, slide->duration);
+        slide->time++;
     }
-    p->slide.value = r;
-    s->time++;
-end:
-    p->blend = s->value;
+    p->blend = slide->value;
 }
 
 void Palette_InitBlendSlide(struct PaletteController *p)
@@ -315,41 +283,24 @@ void Palette_InitBlendSlide(struct PaletteController *p)
 
 void Palette_BlendVariants(struct PaletteController *p)
 {
-    u16 *out_3;
-    u16 *out_2;
     s32 i;
-    u16 *out;
+
     if (p->blend == 0) {
-        i = 0;
-        out = p->palettes[0];
-        do {
-            if (p->colorSets[PALETTE_SET_SOURCE][i]) {
-                CpuSet(p->colorSets[PALETTE_SET_SOURCE][i], out, 0x04000080);
-            }
-            out += 256;
-            i++;
-        } while (i <= 3);
+        for (i = 0; i < 4; i++) {
+            if (p->colorSets[PALETTE_SET_SOURCE][i])
+                CpuSet(p->colorSets[PALETTE_SET_SOURCE][i], p->palettes[i], 0x04000080);
+        }
     } else if (p->blend == 64) {
-        i = 0;
-        out_3 = p->palettes[0];
-        do {
-            if (p->colorSets[PALETTE_SET_DESTINATION][i]) {
-                CpuSet(p->colorSets[PALETTE_SET_DESTINATION][i], out_3, 0x04000080);
-            }
-            out_3 += 256;
-            i++;
-        } while (i <= 3);
+        for (i = 0; i < 4; i++) {
+            if (p->colorSets[PALETTE_SET_DESTINATION][i])
+                CpuSet(p->colorSets[PALETTE_SET_DESTINATION][i], p->palettes[i], 0x04000080);
+        }
     } else {
-        i = 0;
-        out_2 = p->palettes[0];
-        do {
-            if (p->colorSets[PALETTE_SET_SOURCE][i] && p->colorSets[PALETTE_SET_DESTINATION][i]) {
-                Palette_BlendRange(out_2, p->colorSets[PALETTE_SET_SOURCE][i],
+        for (i = 0; i < 4; i++) {
+            if (p->colorSets[PALETTE_SET_SOURCE][i] && p->colorSets[PALETTE_SET_DESTINATION][i])
+                Palette_BlendRange(p->palettes[i], p->colorSets[PALETTE_SET_SOURCE][i],
                                    p->colorSets[PALETTE_SET_DESTINATION][i], p->blend, 0, 208);
-            }
-            out_2 += 256;
-            i++;
-        } while (i <= 3);
+        }
     }
     p->current = p->palettes[p->selected];
     p->dirty = 1;
@@ -357,26 +308,18 @@ void Palette_BlendVariants(struct PaletteController *p)
 
 void Palette_SetVariantsFromSource(struct PaletteController *p)
 {
-    u16 **q = p->colorSets[PALETTE_SET_SOURCE];
-    s32 i = 3;
-    do {
-        q[4 * PALETTE_SET_VARIANT] = *q; // copy source slot to the matching variant slot
-        q++;
-        i--;
-    } while (i >= 0);
+    s32 i;
+
+    for (i = 0; i < 4; i++)
+        p->colorSets[PALETTE_SET_VARIANT][i] = p->colorSets[PALETTE_SET_SOURCE][i];
 }
 
 void Palette_SetVariantsFromPalettes(struct PaletteController *p)
 {
-    s32 i = 3;
-    u16 *v = p->palettes[3];
-    u16 **t = &p->colorSets[PALETTE_SET_VARIANT][3];
-    do {
-        *t = v;
-        v -= 256;
-        t--;
-        i--;
-    } while (i >= 0);
+    s32 i;
+
+    for (i = 0; i < 4; i++)
+        p->colorSets[PALETTE_SET_VARIANT][i] = p->palettes[i];
     Palette_PickTransitionColors(p, &p->transition);
 }
 
@@ -461,31 +404,25 @@ s32 Palette_InitializeFromScript(struct PaletteController *p)
     gBgFadeBankMask = 0;
     p->flags = Script_GetKeywordValue('f', 0);
     if (Script_SeekToKeyword('p')) {
-        u16 **out;
-        i = 0;
-        out = p->colorSets[PALETTE_SET_SOURCE];
-        for (; Script_GetPc() && i < 4; i++) {
-            s32 value = Script_GetValue();
-            if (value != 0x30) {
-                *out = ((struct PaletteResource *)ScriptProc_Start(0x92B3, value))->banks[0];
-            } else {
-                *out = 0;
-            }
-            out++;
+        for (i = 0; Script_GetPc() && i < 4; i++) {
+            s32 resource = Script_GetValue();
+
+            if (resource != 0x30)
+                p->colorSets[PALETTE_SET_SOURCE][i] =
+                    ((struct PaletteResource *)ScriptProc_Start(0x92B3, resource))->banks[0];
+            else
+                p->colorSets[PALETTE_SET_SOURCE][i] = 0;
         }
     }
     if (Script_SeekToKeyword('d')) {
-        u16 **out;
-        i = 0;
-        out = p->colorSets[PALETTE_SET_DESTINATION];
-        for (; Script_GetPc() && i < 4; i++) {
-            s32 value = Script_GetValue();
-            if (value != 0x30) {
-                *out = ((struct PaletteResource *)ScriptProc_Start(0x92B3, value))->banks[0];
-            } else {
-                *out = 0;
-            }
-            out++;
+        for (i = 0; Script_GetPc() && i < 4; i++) {
+            s32 resource = Script_GetValue();
+
+            if (resource != 0x30)
+                p->colorSets[PALETTE_SET_DESTINATION][i] =
+                    ((struct PaletteResource *)ScriptProc_Start(0x92B3, resource))->banks[0];
+            else
+                p->colorSets[PALETTE_SET_DESTINATION][i] = 0;
         }
     }
     if (p->flags & 8) {
@@ -537,18 +474,19 @@ s32 Palette_InitializeFromScript(struct PaletteController *p)
 
 struct PaletteController *Palette_GetOrCreate(void)
 {
-    struct PaletteController *r;
+    struct PaletteController *p;
+
     if (gPaletteController != 0)
         return gPaletteController;
-    r = Task_Create(11, 0xe94);
-    if (r) {
-        Task_SetCallbacks(r, Palette_Update, Palette_Destroy);
-        if (Palette_InitializeFromScript(r) < 0) {
-            Task_Kill(r);
+    p = Task_Create(11, sizeof(*p));
+    if (p) {
+        Task_SetCallbacks(p, Palette_Update, Palette_Destroy);
+        if (Palette_InitializeFromScript(p) < 0) {
+            Task_Kill(p);
             return 0;
         }
     }
-    return r;
+    return p;
 }
 
 void Palette_SetBrightnessMode(u32 v)
@@ -578,19 +516,21 @@ void Palette_SetBlendFromScript(void)
     Palette_SetBlend(Script_GetKeywordValue('r', 0));
 }
 
-void Palette_ReplaceResource(u32 bank, u32 index, u32 resource, u32 flags)
+void Palette_ReplaceResource(u32 set, u32 slot, u32 resource, u32 flags)
 {
     struct PaletteController *p = gPaletteController;
+
     if (p) {
-        u8 *colors;
         u16 id = resource;
-        colors = ScriptProc_Start(0x92B3, id) + 20;
-        p->colorSets[bank][index] = (u16 *)colors;
+        u16 *colors = ((struct PaletteResource *)ScriptProc_Start(0x92B3, id))->banks[0];
+
+        p->colorSets[set][slot] = colors;
         if (flags & 1) {
             if (p->flags & 1) {
-                u16 first, second;
-                Palette_GetStateBlendIndices(&first, &second);
-                if (first == 2)
+                u16 from, to;
+
+                Palette_GetStateBlendIndices(&from, &to);
+                if (from == 2)
                     Palette_BuildOverlayColors(p, &p->transition);
                 Palette_ResetTransition(p);
             }
@@ -607,35 +547,39 @@ void Palette_ReplaceResource(u32 bank, u32 index, u32 resource, u32 flags)
 void Palette_ReplaceResourceFromScript(void)
 {
     if (gPaletteController != 0) {
-        s32 a = Script_GetKeywordValue(0x73, 0);
-        s32 b = Script_GetKeywordValue(0x69, 0);
-        s32 c = Script_GetKeywordValue(0x6e, 0);
-        s32 d = Script_GetKeywordValue(0x66, 0);
-        Palette_ReplaceResource(a, b, c, d);
+        s32 set = Script_GetKeywordValue('s', 0);
+        s32 slot = Script_GetKeywordValue('i', 0);
+        s32 resource = Script_GetKeywordValue('n', 0);
+        s32 flags = Script_GetKeywordValue('f', 0);
+
+        Palette_ReplaceResource(set, slot, resource, flags);
     }
 }
 
-void Palette_StartSlide(u32 a, u32 b, u32 c)
+void Palette_StartSlide(u32 start, u32 target, u32 duration)
 {
     struct PaletteController *p = gPaletteController;
+
     if (p != 0) {
-        struct PaletteSlide *q = &p->slide;
-        q->start = a;
-        q->target = b;
-        p->slide.value = a;
-        q->time = 0;
-        q->duration = c;
-        p->flags |= 0xc;
+        struct PaletteSlide *slide = &p->slide;
+
+        slide->start = start;
+        slide->target = target;
+        slide->value = start;
+        slide->time = 0;
+        slide->duration = duration;
+        p->flags |= 0xC;
         Palette_SetVariantsFromPalettes(p);
     }
 }
 
 void Palette_StartSlideFromScript(void)
 {
-    s32 a = Script_GetKeywordValue(0x73, 0);
-    s32 b = Script_GetKeywordValue(0x61, 0);
-    s32 c = Script_GetKeywordValue(0x74, 0);
-    Palette_StartSlide(a, b, c);
+    s32 start = Script_GetKeywordValue('s', 0);
+    s32 target = Script_GetKeywordValue('a', 0);
+    s32 duration = Script_GetKeywordValue('t', 0);
+
+    Palette_StartSlide(start, target, duration);
 }
 
 void Palette_SetBrightnessFromScript(void)
@@ -644,8 +588,7 @@ void Palette_SetBrightnessFromScript(void)
     if (p) {
         struct PaletteTransition *t = &p->transition;
         s32 enabled = Script_GetKeywordValue('n', 0);
-        u32 query = Script_SeekToKeyword('q');
-        u32 immediate = ((0 - query) | query) >> 31;
+        u8 immediate = Script_SeekToKeyword('q') != 0;
         s32 callback = Script_GetKeywordValue('p', 0);
         p->transition.callback = 0;
         if (!(p->flags & 16)) {
@@ -660,37 +603,26 @@ void Palette_SetBrightnessFromScript(void)
             if (immediate) {
                 t->mode = 2;
                 t->brightness = Palette_GetBrightnessThreshold();
-                goto complete;
-            }
-            if (t->mode == 1) {
+            } else if (t->mode == 1) {
+                t->callback = callback;
+                return;
+            } else if (t->mode != 2) {
+                t->mode = 1;
                 t->callback = callback;
                 return;
             }
-            if (t->mode == 2) {
-                goto complete;
-            }
-            t->mode = 1;
-            t->callback = callback;
-            return;
-        } else {
-            if (!immediate) {
-                if (t->mode == 0) {
-                    goto complete;
-                }
-                if (t->mode != 3) {
-                    goto fadeOut;
-                }
-                goto waiting;
-            }
+        } else if (immediate) {
             t->mode = 0;
             t->brightness = 0;
             p->flags &= ~16;
+        } else if (t->mode != 0) {
+            if (t->mode != 3)
+                goto fadeOut;
+            goto waiting;
         }
-    complete:
         if (callback) {
             Script_Call(callback, 0);
         }
-
         return;
     fadeOut:
         t->mode = 3;
@@ -706,13 +638,15 @@ u32 Palette_GetTransitionLevel(void)
 
 u32 Palette_GetBrightness(void)
 {
-    struct PaletteController *q = gPaletteController;
-    u32 r;
-    if (q) {
-        struct PaletteTransition *t = &q->transition;
-        r = t->brightness;
+    struct PaletteController *p = gPaletteController;
+    u32 brightness;
+
+    if (p) {
+        struct PaletteTransition *t = &p->transition;
+
+        brightness = t->brightness;
     } else {
-        r = 0;
+        brightness = 0;
     }
-    return r;
+    return brightness;
 }

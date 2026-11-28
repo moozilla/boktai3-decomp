@@ -2,16 +2,17 @@
 #include "player/player.h"
 #include "objects/sun_orb/sun_orb_effect.h"
 
-s32 OrbitEffect_UpdateContraction(struct OrbitEffect *p, s32 slot)
+s32 OrbitEffect_UpdateContraction(struct OrbitEffect *effect, s32 slot)
 {
-    u32 r;
-    if ((*(u8 **)gPlayers)[0x457] != 0x1a)
-        p->scale -= 0x4000;
-    if (p->scale > 0)
-        r = 0;
-    else {
-        p->scale = 0;
-        r = 1;
+    u32 done;
+
+    if (gPlayers[0]->tetherMode != 0x1A)
+        effect->scale -= 0x4000;
+    if (effect->scale > 0) {
+        done = 0;
+    } else {
+        effect->scale = 0;
+        done = 1;
     }
-    return r;
+    return done;
 }
