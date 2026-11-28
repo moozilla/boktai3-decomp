@@ -19,15 +19,14 @@ s32 SceneActorBehavior_UpdateTimersAndContacts(struct RoomActor *actor)
             if (flags & mask)
                 control->timer = inactive;
             else {
-                u16 *timerPtr = &actor->hitLockTimer;
-                s16 timer = *timerPtr;
+                s16 timer = actor->hitLockTimer;
                 if (timer) {
                     if (((u16)timer >> 2) & 1) {
                         u32 mask = 0x20;
                         mask |= actor->reactionFlags;
                         actor->reactionFlags = mask;
                     }
-                    (*timerPtr)--;
+                    actor->hitLockTimer--;
                 }
                 if (control->timer)
                     control->timer--;
