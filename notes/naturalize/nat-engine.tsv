@@ -805,3 +805,4 @@ src/effects/projectiles/homing_projectile/HomingProjectile_Spawn.c	HomingProject
 src/effects/projectiles/projectile/SpriteGroup_InitFourSprites.c	SpriteGroup_InitFourSprites	contrived	natural	1	
 src/effects/projectiles/projectile/ProjectileTask_SetTrailSpriteResources.c	ProjectileTask_SetTrailSpriteResources	contrived	natural	1	
 src/effects/projectiles/projectile/ProjectileTask_UpdateTrailSprites.c	ProjectileTask_UpdateTrailSprites	contrived	natural	8	
+src/effects/projectiles/projectile/ProjectileTask_SpawnTrailSprite.c	ProjectileTask_SpawnTrailSprite	contrived	minor	12	parked angle bias, table pointer with two random draws through Rand2 and a halfword radius temporary: each changes register allocation
