@@ -1456,7 +1456,7 @@ extern u32 gUnk_02000560;
 
 extern void *gPairedSceneHalfStateCallbacks[];
 
-void Vanargand_ClearPartContact(void *);
+void Vanargand_ClearPartContact(struct PairedSceneHalf *);
 
 void sub_081AFF98(struct PairedSceneHalf *);
 
