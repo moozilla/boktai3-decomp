@@ -5,9 +5,6 @@
 
 // confidence=low: updates homing effect entries, animation, trails and lifetime.
 
-struct Types {
-    u32 values[4];
-};
 struct Animation {
     const u16 *data;
     u8 flags, count, duration, rate;
@@ -23,7 +20,7 @@ struct Entry {
     struct Animation animation;
     u8 collider[0xa8];
     struct ContactPosition velocity;
-    u8 padEC[0x6c];
+    u8 shadow[0x6c];
     u8 frame, speed, trailCount;
     u8 pad15B[3];
     u16 lifetime, initialLifetime;
@@ -33,15 +30,6 @@ struct Entry {
     void *trails[4];
 };
 extern const s16 gUnk_086149C4[];
-extern const u32 gUnk_0824F760[4];
-s32 sub_08249350(s32, s32);
-void *Player_GetEffectivePosition(s32);
-s32 Hresvelgr_GetHomingShotTargetAngle(void *, void *);
-void Collider_SetPosition(void *, void *, s32);
-void Collider_Refresh(void *);
-s32 Mod(s32, s32);
-void *HresvelgrMotion_CreateConfigured(void *, s32, s32, s32, u32, s32);
-void EffectEntry_Release(void *);
 
 struct Pool {
     u8 unknown0[0x34];
@@ -81,6 +69,6 @@ void HresvelgrEffectPool_AllocateEntry(struct ContactPosition *position, s32 ang
         entry->turnShift = 16;
         Anim_SetSequence(&entry->animation, pool->sequence, 3, 0, 0);
         entry->flags &= ~0x201;
-        ScaledShadow_Enable((u8 *)entry + 0xEC);
+        ScaledShadow_Enable(entry->shadow);
     }
 }

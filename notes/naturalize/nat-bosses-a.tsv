@@ -346,3 +346,10 @@ src/bosses/hresvelgr/DirectionBurst_EmitConfigured.c	DirectionBurst_EmitConfigur
 src/bosses/hresvelgr/DirectionBurst_Emit.c	DirectionBurst_Emit	minor	natural	1	
 src/bosses/hresvelgr/Hresvelgr_OnShotCollision.c	Hresvelgr_OnShotCollision	minor	natural	1	
 src/bosses/hresvelgr/HresvelgrEffectPool_FindIdleActiveEntry.c	HresvelgrEffectPool_FindIdleActiveEntry	contrived	natural	1	
+src/bosses/hresvelgr/Hresvelgr_InitShotCollider.c	Hresvelgr_InitShotCollider	natural	natural	0	
+src/bosses/hresvelgr/Hresvelgr_InitShotPool.c	Hresvelgr_InitShotPool	natural	natural	0	
+src/bosses/hresvelgr/sub_081A36FC.c	sub_081A36FC	natural	natural	0	
+src/bosses/hresvelgr/Hresvelgr_CreateShotPool.c	Hresvelgr_CreateShotPool	natural	natural	0	
+src/bosses/hresvelgr/EffectEntry_Release.c	EffectEntry_Release	natural	natural	0	
+src/bosses/hresvelgr/Hresvelgr_GetHomingShotTargetAngle.c	Hresvelgr_GetHomingShotTargetAngle	minor	minor	0	byte offsets into the homing shot stay: no shared type for it here
+src/bosses/hresvelgr/HresvelgrEffectPool_AllocateEntry.c	HresvelgrEffectPool_AllocateEntry	minor	natural	3	
