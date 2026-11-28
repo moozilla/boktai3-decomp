@@ -276,3 +276,4 @@ src/bosses/hresvelgr/Hresvelgr_SelectNextBehavior.c	Hresvelgr_SelectNextBehavior
 src/bosses/hresvelgr/Hresvelgr_UpdatePrimaryBehavior.c	Hresvelgr_UpdatePrimaryBehavior	natural	natural	0	
 src/bosses/hresvelgr/Hresvelgr_UpdateSecondaryBehavior.c	Hresvelgr_UpdateSecondaryBehavior	natural	natural	0	
 src/bosses/hresvelgr/Hresvelgr_UpdateTriggerBehavior.c	Hresvelgr_UpdateTriggerBehavior	minor	natural	1	
+src/bosses/hresvelgr/Hresvelgr_UpdateActiveMode.c	Hresvelgr_UpdateActiveMode	minor	natural	1	
