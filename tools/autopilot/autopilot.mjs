@@ -87,7 +87,13 @@ const stageOf = (scene) => stageIndex.get(scene) || emptyStage;
 const log = [];
 // scenes the run has been in (carried over from --from), for door choice
 const UNREACHABLE = new Set(from && from.unreachable ? from.unreachable : []);  // 'scene:box' doors no route reached
-const distancesTo = (scene, locked, entrances) => routeDistances(STAGES, scene, UNREACHABLE, locked, entrances);
+// Doors a coffin drag failed through twice (a patrol in a corridor): an escort
+// takes another way round while there is one.
+const COFFIN_FAILS = new Map();
+let escorting = false, draggedIn = false;  // draggedIn: the last door was taken with the coffin
+const distancesTo = (scene, locked, entrances) => routeDistances(STAGES, scene,
+  escorting ? new Set([...UNREACHABLE, ...[...COFFIN_FAILS].filter(([, n]) => n >= 2).map(([edge]) => edge)]) : UNREACHABLE,
+  locked, entrances);
 const SEEN = new Map();  // person id -> rooms they were in
 const VISITS = new Map();  // room visits this run: least visited doors first
 const TRIED = new Set(from && from.tried ? from.tried : []);  // floor items already gone for
@@ -176,7 +182,9 @@ const GOALS = {
       // A coffin in tow goes to the nearest Pile Driver the story allows
       // (escort-targets.py). Scripts on the way can test the drag itself
       // (3124's exit trap plays story 58 only in player tether mode 6).
-      if (L.coffinAvailable()) {
+      // The coffin can register a moment after the player arrives with it.
+      escorting = L.coffinAvailable() || draggedIn;
+      if (escorting) {
         const here = L.where().scene;
         const escort = Object.entries(ESCORT_TARGETS)
           .filter(([, targets]) => targets.some(({ cond }) => L.conditionsAllow(cond)))
@@ -580,16 +588,24 @@ function* throughDoor(g, L, box, { stopIf, alternateLanding } = {}) {
       const life = L.where().life;
       const r = yield* L.carryCoffin(box, { avoid, stopIf, trace: (e) => event({ skill: 'nav', ...e }) });
       event({ skill: 'coffin', box, ...L.where(), ...r });
+      draggedIn = L.where().scene !== scene;
       if (r.reached || L.where().scene !== scene || stopIf?.()) return true;
       if (r.reason !== 'lost grip') break;
-      if (!foughtPatrol && L.where().life < life && L.fightTargets().length) {
+      // A patrol that knocked the coffin loose would do it again: clear it
+      // with the life bar topped up, then top up again before the drag.
+      if (L.where().life < life && L.fightTargets().length) {
         foughtPatrol = true;
-        const f = yield* L.fight({ frames: 600, trace: (e) => event({ skill: 'fight', ...e }) });
+        yield* heal(g, L, 0.9, 2, 0);
+        const f = yield* L.fight({ heal: () => heal(g, L, 0.9, 2, 0), trace: (e) => event({ skill: 'fight', ...e }) });
         event({ skill: 'fought', ...f, scene: L.where().scene });
         if (L.where().scene !== scene) return true;
       }
+      yield* heal(g, L, 1 / 2, 2, 0);
     }
-    if (L.coffinAvailable()) return false;
+    if (L.coffinAvailable()) {
+      if (L.where().scene === scene) COFFIN_FAILS.set(`${scene}:${box}`, (COFFIN_FAILS.get(`${scene}:${box}`) || 0) + 1);
+      return false;
+    }
   }
   const lock = L.closedLock(LOCKS[scene] || [], box);
   if (lock && L.hasItem(lock.item)) {
@@ -610,6 +626,7 @@ function* throughDoor(g, L, box, { stopIf, alternateLanding } = {}) {
         (targets.length && lifeBefore - life() >= lossBudget);
     };
     const r = yield* L.navigate(box, { avoid, avoidCells: floorGaps, stopIf: interrupted, trace: (e) => event({ skill: 'nav', ...e }) });
+    draggedIn = false;
     event({ skill: 'navigate', box, ...r, from: scene });
     if (r.reached) return true;
     if (alternateLanding && r.reason === 'no path') return false;
