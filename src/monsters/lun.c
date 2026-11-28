@@ -412,12 +412,11 @@ void Lun_UpdateWaitingAnimation(struct RoomActor *actor, s32 frame)
 {
     struct SceneActorProfileEntry *entry =
         (void *)SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 11);
-    u32 variant, flags, selection;
+    u32 variant, flags;
     if (actor->field2B2)
         actor->field2B2 = 0;
     Lun_GetDirectionalFrame(actor->body.direction, &variant, &flags);
-    selection = entry->value;
-    Lun_SelectDirectionalAnimation(actor, selection, variant, flags);
+    Lun_SelectDirectionalAnimation(actor, entry->value, variant, flags);
     if (frame <= 29)
         Flag(actor, 32);
     if (frame > 59)
