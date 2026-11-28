@@ -341,7 +341,8 @@ struct Player {
     u16 formCueParameterB;      /* 0x4EA: paired with formCueParameterA. */
     u16 actionCountdown;        /* 0x4EC: mode phase subtracts thirty per update */
     u8 actionEighteenEnabled;   /* 0x4EE: selects phase one and refreshes action parameters */
-    u8 unk4EF[3];
+    u8 unk4EF;
+    u8 dashSpeed, dashDuration; /* 0x4F0: timed resource dash */
     u8 movementRequestAnimated; /* 0x4F2: inverse of immediate movement flag */
     u8 movementAnimationState;  /* 0x4F3: negative byte resets animation (tentative) */
     u8 facingChangeEffects;     /* 0x4F4: bits zero/one enable/select facing cue */

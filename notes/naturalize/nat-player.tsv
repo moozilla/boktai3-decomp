@@ -703,3 +703,4 @@ src/player/movement/Player_GetSmoothedDirection.c	Player_GetSmoothedDirection	co
 src/player/movement/Player_GetMovementRateScale.c	Player_GetMovementRateScale	natural	natural	0	-
 src/player/movement/Player_EmitMovementEffects.c	Player_EmitMovementEffects	contrived	contrived	2	PlayerRef flag wrapper and IsMode u16/u8 helper: mask is loaded before the flag word, double mode test
 src/player/movement/Player_UpdateMovement.c	Player_UpdateMovement	minor	minor	2	HasFlag0-2 and IsModeFive helpers: a shared mask parameter loads the mask late
+src/player/movement/Player_UpdateResourceDash.c	Player_UpdateResourceDash	contrived	minor	1	HasDashFlag flag accessor
