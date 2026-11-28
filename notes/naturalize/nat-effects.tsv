@@ -690,3 +690,4 @@ src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	BurstSpark
 src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	BurstSpark_AllocateSlot	natural	natural	0	-
 src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	EffectPool_UpdateActive	contrived	contrived	0	two-cursor do-while with a callback table alias: indexed forms swap induction variable setup order
 src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	BurstSpark_DestroyPool	contrived	natural	1	-
+src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	BurstSpark_InitPool	contrived	natural	2	-

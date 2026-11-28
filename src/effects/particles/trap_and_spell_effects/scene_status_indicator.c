@@ -345,7 +345,7 @@ struct BurstSpark *BurstSpark_AllocateSlot(struct BurstSparkPool *pool)
 
 extern const s16 gUnk_086149C4[];
 
-u8 *BurstSpark_EnsurePool(void);
+struct BurstSparkPool *BurstSpark_EnsurePool(void);
 
 void Sprite_InitUnlinked(void *, void *, s32);
 
@@ -368,7 +368,7 @@ s32 BurstSpark_Create(const struct ContactPosition *position, s32 priority, s32 
         return 0;
     pool = gBurstSparkPool;
     if (!pool) {
-        pool = (struct BurstSparkPool *)BurstSpark_EnsurePool();
+        pool = BurstSpark_EnsurePool();
         if (!pool)
             return 0;
     }
@@ -430,33 +430,35 @@ u32 BurstSpark_DestroyPool(struct BurstSparkPool *pool)
     return 0;
 }
 
-s32 BurstSpark_InitPool(u8 *p)
+s32 BurstSpark_InitPool(struct BurstSparkPool *pool)
 {
-    AnimData_Load(p + 0x18, 0x8639);
-    gBurstSparkPool = p;
+    AnimData_Load(pool->animation, 0x8639);
+    gBurstSparkPool = pool;
     return 0;
 }
 
-s32 BurstSpark_InitPool(u8 *);
+s32 BurstSpark_InitPool(struct BurstSparkPool *);
 
 s32 EffectPool_UpdateActive(struct BurstSparkPool *);
 
 u32 BurstSpark_DestroyPool(struct BurstSparkPool *);
 
-u8 *BurstSpark_EnsurePool(void)
+struct BurstSparkPool *BurstSpark_EnsurePool(void)
 {
-    u8 *p;
+    struct BurstSparkPool *pool;
+
     if (gBurstSparkPool != 0)
         return gBurstSparkPool;
-    p = Task_Create(0xa, 0x2038);
-    if (p != 0) {
-        Task_SetCallbacks(p, EffectPool_UpdateActive, BurstSpark_DestroyPool);
-        if (BurstSpark_InitPool(p) < 0) {
-            Task_Kill(p);
-            return 0;
+    pool = Task_Create(10, sizeof(*pool));
+    if (pool != 0) {
+        Task_SetCallbacks(pool, (void (*)(void *))EffectPool_UpdateActive,
+                          (void (*)(void *))BurstSpark_DestroyPool);
+        if (BurstSpark_InitPool(pool) < 0) {
+            Task_Kill(pool);
+            return NULL;
         }
     }
-    return p;
+    return pool;
 }
 
 void BurstSpark_ResetSingleton(void)
