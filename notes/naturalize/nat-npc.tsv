@@ -794,3 +794,4 @@ src/minigames/coffin_bike/CoffinBike_InitFromScript.c	CoffinBike_InitFromScript	
 src/minigames/dark_generator.c	DarkGenerator_ShowRewardBalanceDigits	contrived	natural	1	
 src/minigames/dark_generator.c	DarkGenerator_TickMultiplierTimer	contrived	natural	1	
 src/minigames/dark_generator.c	DarkGenerator_ClearPlayerInputHistory	contrived	natural	3	
+src/minigames/dark_generator.c	DarkGenerator_ApplyMultiplierMode	contrived	minor	5	per-branch marker pointer: indexing panel->markers[1] folds the field offset

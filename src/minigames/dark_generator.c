@@ -154,31 +154,28 @@ u32 DarkGenerator_GetInputMultiplier(struct ControlPanel *panel)
 void DarkGenerator_ApplyMultiplierMode(struct ControlPanel *panel)
 {
     s32 mode = panel->multiplier;
+    s32 i;
 
     if (mode == 1) {
-        s32 i;
         for (i = 0; i < 6; i++)
             panel->markers[i].position.y = 0x30;
         panel->multiplierTimer = 4;
         return;
     }
     if (mode == 2) {
-        struct ContactSwarmSprite *q = &panel->markers[1];
-        q->frame = 4;
+        struct ContactSwarmSprite *marker = &panel->markers[1];
+        marker->frame = 4;
     } else if (mode == 5) {
-        struct ContactSwarmSprite *q = &panel->markers[1];
-        q->frame = mode;
+        struct ContactSwarmSprite *marker = &panel->markers[1];
+        marker->frame = 5;
     } else if (mode == 10) {
-        struct ContactSwarmSprite *q = &panel->markers[1];
-        q->frame = 6;
+        struct ContactSwarmSprite *marker = &panel->markers[1];
+        marker->frame = 6;
     }
 
-    {
-        s32 i = 0;
-        do {
-            panel->markers[i].flags &= ~1;
-            panel->markers[i].position.y = 0x38;
-        } while (++i <= 5);
+    for (i = 0; i < 6; i++) {
+        panel->markers[i].flags &= ~1;
+        panel->markers[i].position.y = 0x38;
     }
     panel->multiplierTimer = 10;
     Sound_PlaySong(0x28B);
