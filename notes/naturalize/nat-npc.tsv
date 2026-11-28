@@ -943,3 +943,4 @@ src/ui/pause/inventory/SceneInput_BuildActionGrid.c	SceneInput_BuildActionGrid	c
 src/ui/pause/inventory/SceneHud_DrawComparisonBars.c	SceneHud_DrawComparisonBars	contrived	contrived	5	local panel views, a show helper taking the mask by pointer, and a computed panel base: plain flag clears reorder the three address computations
 src/ui/pause/inventory/PauseMenu_ResetItemCursor.c	PauseMenu_ResetItemCursor	contrived	natural	2	
 src/ui/pause/display/PauseMenu_OnSwapSelectionUpdate.c	PauseMenu_OnSwapSelectionUpdate	contrived	natural	2	
+src/ui/pause/display/PauseMenu_OnItemUseSelectionUpdate.c	PauseMenu_OnItemUseSelectionUpdate	contrived	natural	2	
