@@ -655,3 +655,11 @@ src/objects/pile_driver/PileDriverRig_HideSprites.c	PileDriverRig_HideSprites	co
 src/objects/pile_driver/PileDriverRig_ShowSprites.c	PileDriverRig_ShowSprites	contrived	natural	1	
 src/objects/pile_driver/PileDriverRig_SetState.c	PileDriverRig_SetState	minor	natural	1	
 src/objects/pile_driver/PileDriverRig_SelectActiveSubject.c	PileDriverRig_SelectActiveSubject	contrived	minor	5	random sample read through table address
+src/objects/pile_driver/PileDriverRig_ApplyContact.c	PileDriverRig_ApplyContact	minor	minor	6	rig parameter alias and mask locals: parameter copy sinks into the branch
+src/objects/pile_driver/PileDriverRig_InitMovement.c	PileDriverRig_InitMovement	natural	natural	0	
+src/objects/pile_driver/PileDriverRig_IsSubjectState.c	PileDriverRig_IsSubjectState	natural	natural	0	
+src/objects/pile_driver/PileDriverRig_SetSubjectState.c	PileDriverRig_SetSubjectState	natural	natural	0	
+src/objects/pile_driver/PileDriverRig_GetActiveCount.c	PileDriverRig_GetActiveCount	natural	natural	0	
+src/objects/pile_driver/PileDriverRig_GetParentMode.c	PileDriverRig_GetParentMode	natural	natural	0	
+src/objects/pile_driver/PileDriverRig_RequestSubject.c	PileDriverRig_RequestSubject	natural	natural	0	
+src/objects/pile_driver/PileDriverRig_TickResourceDrain.c	PileDriverRig_TickResourceDrain	contrived	natural	4	
