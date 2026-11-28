@@ -882,3 +882,4 @@ src/scene/terrain/terrain.c	TerrainModifiers_FindCellOverride	natural	natural	0	
 src/scene/terrain/terrain.c	TerrainModifiers_RegisterCell	natural	natural	0	-
 src/scene/terrain/terrain.c	TerrainModifiers_UnregisterCell	natural	natural	0	-
 src/scene/terrain/terrain.c	Terrain_HasHigherCorner	contrived	minor	6	sample probes are cast to Pos16 for the shared cell helpers
+src/scene/terrain/path/Terrain_LoadBoxesResource.c	Terrain_LoadBoxesResource	contrived	natural	2	-
