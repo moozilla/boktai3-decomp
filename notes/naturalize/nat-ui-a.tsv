@@ -764,3 +764,4 @@ src/ui/pause/menu/sub_08168214.c	sub_08168214	fudged	partial	45	hidden-mask loca
 src/ui/pause/menu/Hud_SetElementGroupFlags.c	Hud_SetElementGroupFlags	contrived	partial	6	per-slot row view for the second and third group: indexing them adds the member offset in another order
 src/ui/pause/menu/SceneHud_RefreshWidgetVisibility.c	SceneHud_RefreshWidgetVisibility	contrived	partial	7	per-slot row view in the second loop
 src/ui/pause/menu/PauseMenu_GetEquipmentRowY.c	PauseMenu_GetEquipmentRowY	minor	natural	5	
+src/ui/pause/menu/SceneHud_UpdateSecondaryWidgets.c	SceneHud_UpdateSecondaryWidgets	fudged	natural	1	
