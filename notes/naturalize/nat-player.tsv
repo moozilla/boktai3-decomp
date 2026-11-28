@@ -862,3 +862,4 @@ src/link/wireless/battle/ScenePool_InitializeManager.c	ScenePool_InitializeManag
 src/link/wireless/battle/ScenePool_CreateManager.c	ScenePool_CreateManager	minor	natural	1	-
 src/link/wireless/battle/ScenePool_FindFreeEntry.c	ScenePool_FindFreeEntry	minor	natural	1	-
 src/link/wireless/battle/ScenePool_CreateEntryFromScript.c	ScenePool_CreateEntryFromScript	natural	natural	0	-
+src/link/wireless/battle/ScenePool_SelectInitialDirection.c	ScenePool_SelectInitialDirection	contrived	natural	1	-
