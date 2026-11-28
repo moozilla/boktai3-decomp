@@ -104,20 +104,17 @@ u32 WirelessGame_GetRemotePlayerHealthPercent(void)
     return percent;
 }
 
-static inline u8 GetOpponentHealth(struct WirelessGamePeerStats *q)
-{
-    return q->opponentHealthPercent;
-}
-
 u32 WirelessGame_GetRemoteOpponentHealthPercent(void)
 {
-    struct WirelessGameExchange *p = WirelessExchange_Get();
-    u32 r;
-    if (p)
-        r = GetOpponentHealth(&p->remote);
-    else
-        r = 0;
-    return r;
+    struct WirelessGameExchange *exchange = WirelessExchange_Get();
+    u32 percent;
+    if (exchange) {
+        struct WirelessGamePeerStats *remote = &exchange->remote;
+        percent = remote->opponentHealthPercent;
+    } else {
+        percent = 0;
+    }
+    return percent;
 }
 
 u32 WirelessGame_IsItemToggleEnabled(void)
