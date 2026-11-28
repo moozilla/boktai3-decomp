@@ -927,3 +927,4 @@ src/ui/pause/inventory/SceneHud_PrepareActionTransferToSlot.c	SceneHud_PrepareAc
 src/ui/pause/inventory/SceneHud_PrepareActionTransfer.c	SceneHud_PrepareActionTransfer	contrived	natural	2	
 src/ui/pause/inventory/PauseInventory_UpdateConsumableOptionSelection.c	PauseInventory_UpdateConsumableOptionSelection	contrived	minor	3	one local: the confirm test masks a register loaded with 1
 src/ui/pause/inventory/SceneHud_UpdateStatComparison.c	SceneHud_UpdateStatComparison	contrived	contrived	8	pointer countdown clear, none and slot locals: indexed clears and literal -1 change the register set
+src/ui/pause/display/SolarFruit_ToggleEquipSlot.c	SolarFruit_ToggleEquipSlot	contrived	natural	1	
