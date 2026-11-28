@@ -1746,7 +1746,7 @@ s32 SceneActorReaction_TickHiddenResponse(struct ChaseActor *actor)
         u32 *flags;
         u32 enabled;
         enabled = ((struct Skeleton *)actor)->actionFlags & mask;
-        flags = (&((struct Skeleton *)actor)->actionFlags);
+        flags = &((struct Skeleton *)actor)->actionFlags;
         if (SceneActorControl_TestFlags(enabled, ~0)) {
             ActorStatus_SetDrawableFlags(saved, 1);
             {
