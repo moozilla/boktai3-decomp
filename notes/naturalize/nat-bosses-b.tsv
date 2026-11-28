@@ -412,3 +412,4 @@ src/bosses/vanargand/Vanargand_CycleDebugAnimation.c	Vanargand_CycleDebugAnimati
 src/bosses/vanargand/Vanargand_DestroyAnimatedPart.c	Vanargand_DestroyAnimatedPart	contrived	natural	1	
 src/bosses/vanargand/Vanargand_DestroyPartSprites.c	Vanargand_DestroyPartSprites	contrived	natural	1	
 src/bosses/vanargand/SceneComposite_Destroy.c	SceneComposite_Destroy	contrived	natural	1	
+src/bosses/vanargand/HresvelgrChild_Init.c	HresvelgrChild_Init	contrived	natural	5	frame setter helper (constant order), charge-offset projection inlines
