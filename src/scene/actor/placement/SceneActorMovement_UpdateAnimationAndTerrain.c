@@ -13,10 +13,6 @@ void Obj_StepPosition(void *);
 struct RepeatedEffectPosition;
 s32 RepeatedEffect_RequestNearby(struct RepeatedEffectPosition *);
 
-static inline u32 SceneActorMotion_TestStatus(u32 *flags, u32 bits)
-{
-    return *flags & bits;
-}
 static inline void SceneActorMotion_SetFlags(struct ChaseActor *actor, u32 bits)
 {
     u32 value = bits;
@@ -170,7 +166,7 @@ s32 SceneActorMovement_UpdateAnimationAndTerrain(struct ChaseActor *actor)
             MonsterInit_SetStatusFlags(actor, 0x10000);
         if (!SceneActorMotion_Elapsed(actor)) {
             u32 mask = 0x10000;
-            if (SceneActorMotion_TestStatus(&actor->base.statusFlags, mask)) {
+            if (actor->base.statusFlags & mask) {
                 RepeatedEffect_RequestNearby((void *)position);
                 SceneActorChase_ClearWordFlags(&actor->base.statusFlags, 0x10000);
             }
