@@ -412,3 +412,4 @@ src/monsters/bee.c	Bee_UpdateFacingAnimation	TBD	TBD	10	TBD
 src/monsters/bee.c	Bee_UpdateMovementStop	TBD	TBD	10	TBD
 src/monsters/bee.c	Bee_UpdateDefeat	TBD	TBD	10	TBD
 src/monsters/bee.c	Bee_ReturnToPlayerWhenStopped	TBD	TBD	10	TBD
+src/monsters/bee.c	Bee_FollowWanderRoute	TBD	TBD	10	TBD
