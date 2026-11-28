@@ -1,0 +1,232 @@
+path	function	verdict_before	verdict_after	compiles	stays_and_why
+src/monsters/ivy/ivy.c	Ivy_OnPrimaryContact	contrived	minor	6	Ivy_TestCaptureFlags(context, flag) kept: inline mask argument loads the mask before the field address
+src/monsters/ivy/ivy.c	Ivy_OnSecondaryContact	natural	natural	0	
+src/monsters/ivy/ivy.c	SceneActorReaction_PlayHiddenCue	contrived	natural	5	
+src/monsters/ivy/ivy.c	Ivy_UpdateActiveState	contrived	minor	3	HalfwordFlags_Clear kept:  the ROM loads a 32-bit mask for the u16 field (a plain &= narrows it to 0xF7FF)
+src/monsters/ivy/ivy.c	Ivy_EnterDisabledState	contrived	minor	5	HalfwordFlags_Set kept:  the constant is loaded before the field address
+src/monsters/ivy/ivy.c	SceneActorReaction_FinishAnimation17	contrived	minor	3	HalfwordFlags_Clear kept:  32-bit mask on a u16 field
+src/monsters/ivy/ivy.c	Ivy_UpdateInactiveState	natural	natural	0	
+src/monsters/ivy/ivy.c	Ivy_UpdateGrabAttack	contrived	minor	40	Ivy_ReadFrame struct getter on the first frame test (only a struct return gives the ROM's re-extension copy); Ivy_GetElapsed s32 getter (signed compare); mask local for captureFlags |= (constant before address); HalfwordFlags_Clear/MonsterInit_SetMotionFlags on placement flags
+src/monsters/ivy/ivy.c	Ivy_UpdateHold	contrived	minor	9	IsIdle u8 predicate and ReportDrain/CellCenter inlines kept
+src/monsters/ivy/ivy.c	Ivy_BeginRelease	contrived	minor	4	MonsterInit_SetMotionFlags and ClearHeld accessors
+src/monsters/ivy/ivy.c	Ivy_UpdateHold	minor	minor	1	
+src/monsters/ivy/ivy.c	Ivy_ReleaseCapturedPlayer	contrived	minor	3	ContactCollider_SetFlags on colliderA/B (ROM addresses flags through the collider pointer), HalfwordFlags_Set on placement flags
+src/monsters/ivy/ivy.c	SceneActorControl_UpdateAnimationTransition	contrived	contrived	25	existing flag accessors (HalfwordFlags_Set, SceneActorChase_ClearMotionFlagComponent, ClearWordFlags): plain operators change mask width and reload registers; much more readable (field names, no casts)
+src/monsters/ivy/ivy.c	Ivy_UpdateRestartFlags	minor	minor	0	u8 * parameter with RoomActor cast
+src/monsters/ivy/ivy.c	Ivy_UpdateRestartFlags	minor	natural	1	
+src/monsters/ivy/ivy.c	Ivy_SetAuxiliaryColliderFlag	minor	minor	2	ContactCollider_SetFlags (constant before address)
+src/monsters/ivy/ivy.c	Ivy_UpdateColliderPosition	natural	natural	0	
+src/monsters/ivy/ivy.c	SceneActorControl_WaitForTarget	contrived	contrived	3	ContactCollider_ClearFlags/SetFlags accessors and HalfwordFlags_Clear
+src/monsters/ivy/ivy.c	SceneActorControl_UpdateTargetApproachPhase	contrived	contrived	2	ContactCollider_ClearFlags/SetFlags accessors and HalfwordFlags_Clear
+src/monsters/ivy/ivy.c	Ivy_WaitForHold	natural	natural	0	
+src/monsters/ivy/ivy.c	Ivy_ClearAnimationRestartFlag	natural	natural	0	
+src/monsters/ivy/ivy.c	Ivy_WaitThenBeginRelease	natural	natural	0	
+src/monsters/ivy/ivy.c	Ivy_WaitThenResumeActive	natural	natural	0	
+src/monsters/ivy/ivy.c	SceneActorControl_HideAndDisableCollision	natural	natural	0	
+src/monsters/ivy/ivy.c	Ivy_UpdateIdle	natural	natural	0	
+src/monsters/ivy/ivy.c	Ivy_InitControlPresets	natural	natural	0	
+src/monsters/ivy/ivy.c	Ivy_WaitThenResetPhase	minor	minor	0	empty DEBUG_PRINT arm (compiled-out debug print, accepted form)
+src/monsters/ivy/ivy.c	Ivy_WaitLimitThenResetPhase	minor	minor	0	empty DEBUG_PRINT arm (compiled-out debug print, accepted form)
+src/monsters/ivy/ivy.c	SceneActorControl_BeginSoundTransition	contrived	contrived	40	Chase_MotionFlags and SceneActorChase_ClearMotionFlagComponent accessors (plain test/clear changes mask width and address register); no parked locals left
+src/monsters/ivy/ivy.c	Ivy_NotifyGroup	natural	natural	0	
+src/monsters/ivy/ivy.c	Ivy_InitProfileId	natural	natural	0	
+src/monsters/ivy/ivy.c	Ivy_TickDrawable	minor	natural	3	drawable+0x40 position of the tile drawable stays a raw offset (no type for that drawable)
+src/monsters/ivy/ivy.c	Ivy_InitializeContactColliders	minor	minor	0	packed position words written through u32 casts
+src/monsters/ivy/ivy.c	SceneActor_BeginReaction22	minor	natural	9	
+src/monsters/ivy/ivy.c	SceneActor_FindNearbyPlayerTarget	contrived	contrived	35	unchanged: reversed do/while with parked blocked mask, delta/origin pointers and literal gPlayers address; plain for-loop leaves loop.c hoist order (players pointer hoisted before the 0x1000 mask and delta pointer) and mask/field load order for the leader flags
+src/monsters/ivy/ivy.c	Ivy_FindAdjacentTarget	minor	natural	3	
+src/monsters/ivy/ivy.c	Ivy_GetAnimationStatus	natural	natural	0	
+src/monsters/ivy/ivy.c	Ivy_Update	natural	natural	0	
+src/monsters/ivy/ivy.c	Ivy_UpdateInteraction	natural	natural	0	
+src/monsters/ivy/ivy.c	Ivy_Destroy	contrived	minor	40	MonsterInit_TestMotionFlags and SceneActorPlacement_ReadFlags32 accessors (mask loaded before the field address)
+src/monsters/bee.c	Bee_Destroy	contrived	minor	1	MonsterInit_TestMotionFlags and SceneActorPlacement_ReadFlags32 accessors (mask loaded before the field address)
+src/monsters/crow.c	Crow_Destroy	contrived	minor	1	MonsterInit_TestMotionFlags and SceneActorPlacement_ReadFlags32 accessors (mask loaded before the field address)
+src/monsters/octopus.c	Octopus_Destroy	contrived	minor	1	MonsterInit_TestMotionFlags and SceneActorPlacement_ReadFlags32 accessors (mask loaded before the field address)
+src/monsters/slime.c	Slime_Destroy	contrived	minor	1	MonsterInit_TestMotionFlags and SceneActorPlacement_ReadFlags32 accessors (mask loaded before the field address)
+src/monsters/lun.c	Lun_Destroy	contrived	minor	1	MonsterInit_TestMotionFlags and SceneActorPlacement_ReadFlags32 accessors (mask loaded before the field address)
+src/monsters/ghost.c	Ghost_Destroy	contrived	minor	2	MonsterInit_TestMotionFlags and SceneActorPlacement_ReadFlags32 accessors
+src/monsters/ivy/ivy.c	Ivy_Init	contrived	contrived	30	partial: MonsterInit_*/IvyInit_* helpers stay: each inline's pseudos fix global-alloc spill slot order (plain operators or the shared pursuit-body helper move frame offsets)
+src/monsters/ivy/ivy.c	Ivy_InitColorTransition	minor	natural	1	
+src/monsters/ivy/ivy.c	ColorPulse_FinishRedFade	contrived	minor	3	finished flag: early returns reorder the shared epilogue
+src/monsters/ivy/ivy.c	ColorPulse_FadeRed	contrived	natural	1	
+src/monsters/ivy/ivy.c	Ivy_UpdateRedBrightening	natural	natural	1	
+src/monsters/ivy/ivy.c	ColorPulse_UnpackColor	contrived	minor	1	u8* parameter kept for the prototype
+src/monsters/ivy/ivy.c	Ivy_UpdateBobbing	minor	natural	1	
+src/monsters/ivy/ivy.c	Armor_PlacePrimaryCollider	contrived	contrived	4	x and radius pointer temps: ROM forms the x address and loads the table base before scaling the index
+src/monsters/ivy/ivy.c	Armor_UpdateOrbitingColliders	contrived	contrived	1	trig/angle/radius/point pointer locals fix loop.c hoist order and register choice; table+slot pointer arithmetic likewise
+src/monsters/ivy/ivy.c	Ivy_Create	natural	natural	0	
+src/monsters/ivy/ivy.c	SceneActor_RampColorRed	natural	natural	0	
+src/monsters/ivy/ivy.c	SceneActor_RampColorRedHigh	natural	natural	0	
+src/monsters/ivy/ivy.c	SceneActor_LowerColorRedPeak	natural	natural	0	
+src/monsters/ivy/ivy.c	Ivy_OnDestroy	natural	natural	0	
+src/monsters/ivy/ivy.c	Ivy_InitBobbing	natural	natural	0	
+src/monsters/ivy/ivy.c	Ivy_UpdateGroundHeight	natural	natural	0	
+src/monsters/ivy/ivy.c	Ivy_WaitForRetarget	natural	natural	0	
+src/monsters/ivy/ivy.c	Ivy_UpdateAnchorApproach	natural	natural	0	
+src/monsters/ivy/ivy.c	Ivy_WaitForPrimaryActionCompletion	natural	natural	0	
+src/monsters/ivy/ivy.c	Ivy_WaitForColorRelease	minor	minor	0	result local r: early returns reorder the epilogue
+src/monsters/ivy/ivy.c	Ivy_UpdatePartColliders	minor	minor	0	file-local part structs and (s16)(p->y - 220) narrowing
+src/monsters/ivy/ivy.c	ColorPulse_ApplyContact	contrived	contrived	10	velocity pointer in a bare block and u32 damage/flags temps: address formed before the mode test, load order
+src/monsters/ivy/ivy.c	Ivy_UpdateDefeat	contrived	contrived	14	partial: Flag/SaveFlag/ClearPos helpers, parked mask locals, COUNT macros and spark-table union stay: mask-before-address load order and zero-word CpuSet; needs a shared defeat/tally rewrite across monsters
+src/monsters/ivy/sub_080F2D00.c	sub_080F2D00	minor	natural	1	(u8) cast on the callback result
+src/monsters/ivy/Ivy_WaitForSecondaryActionCompletion.c	Ivy_WaitForSecondaryActionCompletion	minor	natural	1	(u8) cast on the callback result
+src/monsters/ivy/PhaseObject_ApproachTarget.c	PhaseObject_ApproachTarget	minor	natural	1	
+src/monsters/ivy/PhaseObject_BeginEntryMotion.c	PhaseObject_BeginEntryMotion	contrived	natural	1	
+src/monsters/ivy/PhaseObject_EndApproachPause.c	PhaseObject_EndApproachPause	minor	natural	1	
+src/monsters/ivy/Ivy_UpdatePositionTransition.c	Ivy_UpdatePositionTransition	contrived	natural	1	
+src/monsters/ivy/PhaseObject_TickCountdown.c	PhaseObject_TickCountdown	contrived	contrived	3	callback assigned inside the loop (loop.c hoist order); remaining local for the clamp (reload from the field)
+src/monsters/ivy/PhaseObject_UpdateEntryScatter.c	PhaseObject_UpdateEntryScatter	contrived	natural	1	
+src/monsters/ivy/ColorPulse_AlignTargetHeading.c	ColorPulse_AlignTargetHeading	natural	natural	0	
+src/monsters/ivy/ColorPulse_BeginNearApproach.c	ColorPulse_BeginNearApproach	natural	natural	0	
+src/monsters/ivy/ColorPulse_PrepareTargetDash.c	ColorPulse_PrepareTargetDash	natural	natural	0	
+src/monsters/ivy/sub_080F2BE4.c	sub_080F2BE4	natural	natural	0	
+src/monsters/ivy/sub_080F2F24.c	sub_080F2F24	natural	natural	0	
+src/monsters/ivy/PhaseObject_ConvergeEntries.c	PhaseObject_ConvergeEntries	natural	natural	0	
+src/monsters/ivy/PhaseObject_TickEntryReset.c	PhaseObject_TickEntryReset	natural	natural	0	
+src/monsters/ivy/child_group.c	ChildGroup_AdvanceLaunchCycle	minor	natural	1	(u8) on the callback result
+src/monsters/ivy/child_group.c	ChildGroup_WaitForInactiveMembers	contrived	natural	1	
+src/monsters/ivy/child_group.c	ChildGroup_UpdateTrailingMembers	contrived	natural	1	
+src/monsters/ivy/child_group.c	ChildGroup_UpdateLandingState	minor	natural	1	
+src/monsters/ivy/child_group.c	Ivy_SetSegmentFlags	contrived	natural	1	u8* parameter kept for callers
+src/monsters/ivy/child_group.c	Ivy_SetSegmentProperties	contrived	natural	1	u8* parameter kept for callers
+src/monsters/ivy/child_group.c	ChildGroup_LaunchNextInactiveMember	contrived	contrived	1	stride, address and callback offset locals: strength reduction and the order of the activation stores
+src/monsters/ivy/child_group.c	ChildGroup_UpdateOrbitingMembers	contrived	contrived	16	radius/cos/sin/angle pointers in a do-while: loop.c hoist order and register choice
+src/monsters/ivy/child_group.c	ChildGroup_ShowDamageNumber	natural	natural	0	
+src/monsters/ivy/child_group.c	Ivy_InitPaletteBuffers	natural	natural	0	
+src/monsters/ivy/child_group.c	ChildGroup_ReadScriptParameters	natural	natural	0	
+src/monsters/ivy/child_group.c	ChildGroup_ProcessEvent	natural	natural	0	
+src/monsters/ivy/child_group.c	ChildGroup_UpdateTimedOscillation	natural	natural	0	
+src/monsters/ivy/child_group.c	ChildGroup_BeginInactiveState	natural	natural	0	
+src/monsters/ivy/child_group.c	ChildGroup_WaitForTrailingMembers	natural	natural	0	
+src/monsters/ivy/child_group.c	ChildGroup_UpdateTransitionJitter	minor	minor	0	random-table step written out with pointer locals / bare block
+src/monsters/ivy/child_group.c	ChildGroup_UpdateAlternatingCallbacks	minor	minor	0	random-table step written out with pointer locals / bare block
+src/monsters/ivy/ivy_child.c	Ivy_UpdateActions	minor	natural	2	
+src/monsters/ivy/ivy_child.c	Ivy_UpdateChildBobbing	minor	natural	1	
+src/monsters/ivy/ivy_child.c	Ivy_UpdateDefeatBurst	contrived	contrived	16	partial: Ivy_TakeBurstStart/Sword_*/Ivy_ScaleOffset helpers and the parts pointer stay: strength reduction and mask load order; position write spelled with temps order
+src/monsters/ivy/ivy_child.c	Ivy_OnUpdateIdle	natural	natural	0	
+src/monsters/ivy/ivy_child.c	Ivy_OnChildDestroy	natural	natural	0	
+src/monsters/ivy/ivy_child.c	Ivy_BeginChildPulse	natural	natural	0	
+src/monsters/ivy/ivy_child.c	Ivy_ApproachChildBlend	natural	natural	0	
+src/monsters/ivy/ivy_child.c	Ivy_DispatchState	minor	minor	2	parked mask local m: mask loaded before the flag byte
+src/monsters/ivy/ivy_child.c	ActorPhase_ApproachNeutral	minor	minor	6	random-table read through offset local: ROM adds scaled index to base (base loaded after shift)
+src/monsters/ivy/ivy_child.c	Ivy_BeginChildRandomDelay	minor	minor	12	random-table read through byte-offset cast: same hoist order as ApproachNeutral
+src/monsters/ivy/ivy_child.c	Ivy_OnChildContact	contrived	contrived	0	unchanged: 12 interdependent helpers and private structs for a sword child view; not attempted
+src/monsters/mummy/mummy_entry.c	Mummy_UpdateRevival	minor	minor	3	flag peek helper stays
+src/monsters/mummy/mummy_entry.c	Mummy_UpdateHiddenRecovery	minor	natural	0	
+src/monsters/mummy/mummy.c	SceneActor_UpdateAnimationCheckpoint	contrived	minor	1	SceneActorChase_SetMotionFlags: mask loaded before the field
+src/monsters/mummy/mummy.c	SceneActor_UpdateDirectionalAnimation	contrived	minor	1	motion flag accessors: mask loaded before the field address
+src/monsters/mummy/mummy.c	Mummy_UpdateRecoveryWait	contrived	contrived	9	StoreHalf and flag setters stay: mask/value loaded before the field address
+src/monsters/mummy/mummy.c	Mummy_OnBodyCollision	natural	natural	0	
+src/monsters/mummy/mummy.c	Mummy_OnUnusedState	natural	natural	0	
+src/monsters/mummy/mummy.c	Mummy_UpdateWalking	natural	natural	0	
+src/monsters/mummy/mummy.c	Mummy_UpdateIdle	natural	natural	0	
+src/monsters/mummy/mummy.c	Mummy_TurnTowardRoute	contrived	contrived	13	unchanged: motionFlags pointer, prepared local and SceneActorTurn flag accessors all fix load order
+src/monsters/mummy/mummy.c	Mummy_OnAttackCollision	contrived	contrived	19	two views of the actor argument (casts), contact latch and address helpers fix register allocation
+src/monsters/mummy/mummy_entry.c	Mummy_ResumeSavedTarget	contrived	contrived	11	goto rewind and flag accessors remain
+src/monsters/mummy/mummy_entry.c	Mummy_UpdateRevival	minor	minor	5	flag peek helper stays
+src/monsters/mummy/mummy_entry.c	Mummy_ResumeRouteAfterRecovery	contrived	contrived	15	flag accessors remain
+src/monsters/mummy/mummy_entry.c	Mummy_UpdateDefeat	contrived	contrived	46	flag accessors, parked temps and speed/half helpers fix load order
+src/monsters/mummy/mummy_entry.c	Mummy_UpdatePlayerRoute	contrived	contrived	19	mask-first accessors and block remain
+src/monsters/mummy/mummy_entry.c	Mummy_TryStimulusRoute	contrived	contrived	22	flag accessors and parked mask fix load order
+src/monsters/mummy/mummy_entry.c	Mummy_UpdateDelayedPursuit	contrived	minor	11	flag setters: mask loaded before the field
+src/monsters/mummy/mummy_entry.c	Mummy_UpdateProbeNavigation	contrived	contrived	20	parked mask and test accessors fix load order
+src/monsters/mummy/mummy_entry.c	Mummy_ResumeDelayedRoute	contrived	minor	13	flag component helpers remain
+src/monsters/mummy/mummy_entry.c	Mummy_UpdateDescriptorPursuit	minor	natural	4	
+src/monsters/mummy/mummy_entry.c	SceneActor_WaitForControlCompletion	minor	minor	3	busy local kept
+src/monsters/mummy/mummy_entry.c	Mummy_FireAcceleratingVolley	contrived	contrived	21	velocity temps and bare blocks fix allocation
+src/monsters/mummy/mummy_entry.c	SceneActorPath_FaceAndCheckStraightPath	contrived	contrived	13	coordinate temps fix load order
+src/monsters/mummy/mummy_entry.c	Mummy_RequestStraightRoute	minor	natural	10	
+src/monsters/mummy/mummy_entry.c	SceneActor_EnterMotionPhase	contrived	contrived	36	parked masks and flag accessors fix load order
+src/monsters/mummy/mummy_entry.c	Mummy_TryEngageTarget	contrived	contrived	39	gotos and many flag accessors remain
+src/monsters/mummy/mummy_entry.c	Mummy_UpdateBurnDamage	contrived	contrived	106	CASE_BODY tallies, parked values and flag helpers remain
+src/monsters/mummy/mummy_entry.c	SceneActor_StartAdjacentCellRoute	contrived	minor	13	parked 0xFFFFFDFF masks: mask loaded before the field
+src/monsters/mummy/mummy_entry.c	BouncingObject_RefreshNearbyHeading	contrived	contrived	13	repeated context locals and parked masks
+src/monsters/mummy/mummy_entry.c	SceneActor_TryTrackNearbyPlayer	contrived	contrived	47	parked masks and gotos remain
+src/monsters/mummy/mummy_entry.c	Mummy_ResetResponseState	contrived	contrived	22	half-word clear helper: 32-bit mask load
+src/monsters/mummy/mummy_entry.c	Mummy_UpdateTemporaryFlagTimer	minor	natural	6	
+src/monsters/mummy/mummy_entry.c	Mummy_SelectMovementResponse	contrived	contrived	33	flag accessors fix load order
+src/monsters/mummy/mummy_entry.c	Mummy_ResumePlayerPursuit	minor	minor	9	flag component helper remains
+src/monsters/mummy/mummy_entry.c	Mummy_ResumeRouteAfterCheckpoint	contrived	contrived	23	parked masks and clear helper remain
+src/monsters/mummy/mummy_entry.c	Mummy_Init	contrived	contrived	59	MonsterInit helpers fix spill slot order
+src/monsters/mummy/mummy_entry.c	BouncingObject_RefreshNearbyHeading	contrived	contrived	1	repeated context locals and parked masks
+src/monsters/muspell_head/MuspellHead_InitializeColliders.c	MuspellHead_InitializeColliders	contrived	natural	2	
+src/monsters/muspell_head/MuspellHead_RecordDefeat.c	MuspellHead_RecordDefeat	contrived	natural	8	file-local IncrementCounter (shape of SceneState_IncrementCounters.c) replaces H/W/INC macros; plain if/else drops the HImode move of 9999
+src/monsters/muspell_head/MuspellHead_Destroy.c	MuspellHead_Destroy	minor	minor	1	raw +0x24 stays: the s32 tail return needs Sprite_Remove declared s32, which conflicts with the void prototype pulled in by muspell_head.h
+src/monsters/muspell_head/MuspellHead_CreateFromScript.c	MuspellHead_CreateFromScript	natural	natural	0	
+src/monsters/muspell_head/MuspellHead_OnPassiveColliderContact.c	MuspellHead_OnPassiveColliderContact	natural	natural	0	
+src/monsters/muspell_head/MuspellHead_UpdateDefeatEffect.c	MuspellHead_UpdateDefeatEffect	contrived	minor	22	u16 pointer to position.y kept (unsigned halfword add with the address taken before the copy); gRandomTable byte read stays a cast (table address loaded before the index shift)
+src/monsters/muspell_head/MuspellHead_UpdateProjectileAttack.c	MuspellHead_UpdateProjectileAttack	contrived	minor	60	pos pointer to the local position and origin pointer kept (they hold registers across calls); jitter keeps (u16) origin reads into x/z locals (HImode subtract before the mask)
+src/monsters/muspell_head/MuspellHead_UpdateState.c	MuspellHead_UpdateState	contrived	natural	5	(s16) tests of u16 dead/flash; one collider pointer around the flag clear
+src/monsters/muspell_head/MuspellHead_UpdateState.c	MuspellHead_UpdateState	natural	natural	4	collider pointer in both flag branches; PlayerSlot_ReadStatus replaces the parked status mask
+src/monsters/muspell_head/MuspellHead_ApplyHitReaction.c	MuspellHead_ApplyHitReaction	contrived	minor	40	spark loop keeps frame struct, pos/vel/index pointers, limit/mask/zero locals and HitSpark_Sample table variable (loop.c hoisting and register allocation; every single removal changes registers)
+src/monsters/muspell_head/MuspellHead_TryProjectileAttack.c	MuspellHead_TryProjectileAttack	minor	natural	4	sample stays ContactSampleVector (packed s32 bitfield writes)
+src/monsters/muspell_head/MuspellHead_InitializeFromScript.c	MuspellHead_InitializeFromScript	contrived	natural	30	
+src/monsters/ooze/Ooze_BeginAttack.c	Ooze_BeginAttack	minor	natural	4	collider pointer in case 1
+src/monsters/ooze/Ooze_InitializeFromScript.c	Ooze_InitializeFromScript	contrived	minor	12	heading is folded to a quadrant through a u32 copy and a redundant range test before the switch
+src/monsters/ooze/Ooze_ReadScriptValueList.c	Ooze_ReadScriptValueList	minor	natural	3	
+src/monsters/ooze/Ooze_Create.c	Ooze_Create	natural	natural	0	
+src/monsters/ooze/Ooze_InitAttackCollider.c	Ooze_InitAttackCollider	natural	natural	0	
+src/monsters/ooze/Ooze_OnCollision.c	Ooze_OnCollision	natural	natural	0	
+src/monsters/ooze/Ooze_UpdateAttackDelay.c	Ooze_UpdateAttackDelay	natural	natural	0	
+src/monsters/ooze/Ooze_UpdateIdle.c	Ooze_UpdateIdle	natural	natural	0	
+src/monsters/ooze/Ooze_Destroy.c	Ooze_Destroy	minor	minor	0	raw +0x20: s32 tail return needs Sprite_Remove declared s32, conflicts with the void prototype behind monsters/ooze.h
+src/monsters/ooze/SceneTask_DispatchUnlessPaused.c	SceneTask_DispatchUnlessPaused	natural	natural	0	
+src/monsters/poison_hand/PoisonHand_Update.c	PoisonHand_Update	contrived	minor	40	u16 amount copy of damage; dataOwner reused for the random bank and the final age++ (any plain form changes allocation across the particle loop)
+src/monsters/poison_hand/PoisonHand_InitializeFromScript.c	PoisonHand_InitializeFromScript	minor	natural	5	
+src/monsters/poison_hand/PoisonHand_RecordDefeat.c	PoisonHand_RecordDefeat	contrived	natural	1	file-local IncrementCounter replaces H/W/INC macros
+src/monsters/poison_hand/PoisonHand_InitCollider.c	PoisonHand_InitCollider	contrived	minor	2	(u16) casts on the s16 flag fields
+src/monsters/poison_hand/PoisonHand_ApplyHitReaction.c	PoisonHand_ApplyHitReaction	contrived	minor	3	spark loop keeps frame struct, pointers, parked limit/mask/zero (same as MuspellHead_ApplyHitReaction); (u16) on sparkMask
+src/monsters/poison_hand/PoisonHand_Create.c	PoisonHand_Create	natural	natural	0	
+src/monsters/poison_hand/PoisonHand_Destroy.c	PoisonHand_Destroy	minor	minor	0	raw +0x24: s32 tail return needs Sprite_Remove declared s32
+src/monsters/poison_hand/PoisonHand_UpdateDefeatBurst.c	PoisonHand_UpdateDefeatBurst	contrived	minor	14	CopyPosition helper; base/random/palette/attributes locals (argument evaluation order)
+src/monsters/poison_hand/PoisonHand_UpdateEmergence.c	PoisonHand_UpdateEmergence	contrived	minor	16	CopyPosition/Polar/Distance helpers; angle/jitter/palette/attributes locals
+src/monsters/poison_hand/PoisonHand_WaitForPlayerApproach.c	PoisonHand_WaitForPlayerApproach	minor	natural	2	pos/origin pointer locals
+src/monsters/pollen_flowers/PollenFlower_InitializeFromScript.c	PollenFlower_InitializeFromScript	contrived	natural	1	
+src/monsters/pollen_flowers/PollenFlower_UpdateAnimation.c	PollenFlower_UpdateAnimation	minor	natural	1	
+src/monsters/pollen_flowers/PollenFlower_CreateFromScript.c	PollenFlower_CreateFromScript	natural	natural	0	
+src/monsters/pollen_flowers/PollenFlower_ReturnZero.c	PollenFlower_ReturnZero	natural	natural	0	
+src/monsters/pollen_flowers/PollenFlower_Destroy.c	PollenFlower_Destroy	minor	minor	0	raw +0x20: s32 tail return needs Sprite_Remove declared s32
+src/monsters/popbud/Popbud_InitFromScript.c	Popbud_InitFromScript	contrived	natural	3	
+src/monsters/popbud/Popbud_UpdateDamageAnimation.c	Popbud_UpdateDamageAnimation	minor	natural	1	
+src/monsters/popbud/Popbud_InitCollider.c	Popbud_InitCollider	contrived	natural	1	
+src/monsters/popbud/Popbud_RecordDefeat.c	Popbud_RecordDefeat	contrived	minor	2	(u16 *) on unk56E: game_state.h has no counter56E field
+src/monsters/popbud/Combat_ApplyHitReaction.c	Combat_ApplyHitReaction	contrived	natural	2	
+src/monsters/popbud/ProjectileEmitter_UpdateAttack.c	ProjectileEmitter_UpdateAttack	minor	natural	2	pos/origin pointer locals
+src/monsters/popbud/ProjectileEmitter_WaitForPlayerApproach.c	ProjectileEmitter_WaitForPlayerApproach	minor	natural	2	pos/origin pointer locals
+src/monsters/popbud/ProjectileEmitter_EmitAttackFrame.c	ProjectileEmitter_EmitAttackFrame	minor	minor	3	u32 sample holds the table address and then the first random draw
+src/monsters/popbud/Combat_SpawnDirectionalProjectile.c	Combat_SpawnDirectionalProjectile	minor	natural	1	polar/add inline helpers
+src/monsters/popbud/Popbud_Create.c	Popbud_Create	natural	natural	0	
+src/monsters/popbud/Popbud_OnTaskDestroy.c	Popbud_OnTaskDestroy	minor	minor	0	raw +0x24: s32 tail return needs Sprite_Remove declared s32
+src/monsters/screamer/Screamer_HandleDefeat.c	Screamer_HandleDefeat	contrived	minor	2	counter casts for fields missing from game_state.h
+src/monsters/screamer/Screamer_OnColliderContact.c	Screamer_OnColliderContact	natural	natural	0	
+src/monsters/screamer/Screamer_ApplyHitReaction.c	Screamer_ApplyHitReaction	contrived	minor	2	spark loop frame struct and pointer temps: loop invariant allocation
+src/monsters/screamer/Screamer_InitColliders.c	Screamer_InitColliders	contrived	natural	2	(u16) casts on s16 reaction flags passed as u32
+src/monsters/screamer/Screamer_WaitForPlayerApproach.c	Screamer_WaitForPlayerApproach	minor	minor	1	kept temps the ROM spills
+src/monsters/screamer/Screamer_UpdateScream.c	Screamer_UpdateScream	contrived	minor	5	counter pointer temps in the loop case force load/store order
+src/monsters/screamer/SceneDrawablePair_SetFlags.c	SceneDrawablePair_SetFlags	contrived	natural	1	
+src/monsters/screamer/Screamer_UpdateDamageParticles.c	Screamer_UpdateDamageParticles	contrived	minor	30	CopyPosition helper (plain struct copy allocates differently); dataOwner shared by random bank and age increment
+src/monsters/screamer/Screamer_Destroy.c	Screamer_Destroy	minor	minor	0	raw +0x20/0x24: s32 tail return needs Sprite_Remove declared s32
+src/monsters/screamer/Screamer_Create.c	Screamer_Create	natural	natural	0	
+src/monsters/screamer/Screamer_InitFromScript.c	Screamer_InitFromScript	contrived	minor	20	animation resource temp and offset position pointer (direct forms allocate differently)
+src/monsters/statue/Statue_ReadScriptValueList.c	Statue_ReadScriptValueList	contrived	natural	1	
+src/monsters/statue/Statue_ApplyHitReaction.c	Statue_ApplyHitReaction	contrived	minor	2	spark loop frame struct and pointer temps: loop invariant allocation
+src/monsters/statue/Statue_InitCollider.c	Statue_InitCollider	contrived	natural	1	(u16) casts on s16 reaction flags passed as u32
+src/monsters/statue/Statue_RecordDefeat.c	Statue_RecordDefeat	contrived	minor	1	counter casts for fields missing from game_state.h
+src/monsters/statue/Statue_SpawnProjectile.c	Statue_SpawnProjectile	contrived	minor	20	pointer temps around the vector add: direct member adds allocate differently
+src/monsters/statue/Statue_UpdateDeath.c	Statue_UpdateDeath	minor	minor	12	raised pointer temp and byte read of the random table (accessor loads a halfword)
+src/monsters/statue/sub_08203CA0.c	sub_08203CA0	contrived	natural	2	
+src/monsters/statue/sub_08203D18.c	sub_08203D18	contrived	natural	1	
+src/monsters/statue/Statue_InitializeFromScript.c	Statue_InitializeFromScript	contrived	minor	10	(s8) cast in heading fold; Pos16 cast for the shared cell lookup
+src/monsters/statue/Statue_Create.c	Statue_Create	natural	natural	0	
+src/monsters/statue/Statue_Destroy.c	Statue_Destroy	minor	minor	0	raw +0x24: s32 tail return needs Sprite_Remove declared s32
+src/monsters/statue/Statue_UpdateDamageState.c	Statue_UpdateDamageState	contrived	minor	14	raised pointer block for the effect position; Flags_MaskedWord pause test
+src/monsters/sword/ActorPhase_AccelerateTurn.c	ActorPhase_AccelerateTurn	contrived	minor	1	
+src/monsters/sword/ActorPhase_DampMovement.c	ActorPhase_DampMovement	contrived	minor	1	
+src/monsters/sword/ActorPhase_OrbitParent.c	ActorPhase_OrbitParent	contrived	minor	1	
+src/monsters/sword/Sword_DampTargetReturn.c	Sword_DampTargetReturn	contrived	minor	1	
+src/monsters/sword/Sword_UpdateDepthWaveReturn.c	Sword_UpdateDepthWaveReturn	contrived	minor	1	
+src/monsters/sword/Sword_UpdateHorizontalWaveReturn.c	Sword_UpdateHorizontalWaveReturn	contrived	minor	1	
+src/monsters/sword/Sword_UpdateSpinningLunge.c	Sword_UpdateSpinningLunge	contrived	minor	1	
+src/monsters/sword/Sword_UpdateThrustExtension.c	Sword_UpdateThrustExtension	contrived	minor	1	
+src/monsters/sword/Sword_UpdateThrustRetraction.c	Sword_UpdateThrustRetraction	contrived	minor	1	
+src/monsters/sword/TargetMotion_AdvanceFollowSegment.c	TargetMotion_AdvanceFollowSegment	contrived	minor	1	

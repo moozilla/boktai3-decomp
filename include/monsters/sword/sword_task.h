@@ -22,7 +22,11 @@ struct SwordComponent {
     u16 fieldF8;
     u16 fieldFA;
     u16 fieldFC;
-    u8 padFE[0xC];
+    u8 padFE[0x2];
+    s16 velocityX;
+    u16 velocityY;
+    s16 velocityZ;
+    u8 pad106[0x4];
     u16 field10A;
     u8 pad10C[0xC];
     u8 index, entryFlags, angle;
@@ -35,7 +39,11 @@ struct SwordComponent {
     u8 field12B;
     u8 pad12C[2];
     u8 entryReset;
-    u8 pad12F[0x31];
+    u8 pad12F[0x5];
+    /* A flight segment runs from origin to destination; delta is their difference. */
+    struct ContactPosition destination, origin, delta;
+    struct ContactPosition homeOffset, targetSnapshot;
+    struct ContactPosition *target;
     struct SwordTask *parent;
     void (*update)(struct SwordComponent *);
     u32 field168;
@@ -45,10 +53,11 @@ struct SwordComponent {
     void (*thrustUpdate)(struct SwordComponent *);
     void (*lungeUpdate)(struct SwordComponent *);
     u32 field180;
-    u32 field184;
-    u8 pad188[2];
+    s32 timer;
+    u8 targetAngle, orbitAngle;
     s8 orbitDirection, turnSteps;
-    u8 pad18C[8];
+    u8 pad18C, rotationStep;
+    u8 pad18E[6];
 };
 
 /* Sword_Create allocates one task and Sword_UpdateComponents dispatches these four children. */
@@ -82,7 +91,8 @@ struct SwordTask {
     void *update;
     u8 unknownCCC[0x4];
     void *onContact;
-    u8 unknownCD4[0x18];
+    u8 unknownCD4[0x14];
+    void *attackUpdate; /* the attack state the components join after orbiting */
     u32 fieldCEC;
     void *colorUpdate;
     u8 unknownCF4[0x4];
