@@ -704,3 +704,4 @@ src/player/movement/Player_GetMovementRateScale.c	Player_GetMovementRateScale	na
 src/player/movement/Player_EmitMovementEffects.c	Player_EmitMovementEffects	contrived	contrived	2	PlayerRef flag wrapper and IsMode u16/u8 helper: mask is loaded before the flag word, double mode test
 src/player/movement/Player_UpdateMovement.c	Player_UpdateMovement	minor	minor	2	HasFlag0-2 and IsModeFive helpers: a shared mask parameter loads the mask late
 src/player/movement/Player_UpdateResourceDash.c	Player_UpdateResourceDash	contrived	minor	1	HasDashFlag flag accessor
+src/player/movement/Player_IsWithinCoordinateBand.c	Player_IsWithinCoordinateBand	minor	minor	1	low local set to 0xFF before the and (README fact 33)
