@@ -520,3 +520,4 @@ src/scene/actor/registry/SceneActorRegistry_CountLivingByCategoryAndField.c	Scen
 src/scene/actor/registry/SceneActorRegistry_RestoreScriptActorFieldAA.c	SceneActorRegistry_RestoreScriptActorFieldAA	minor	minor	0	restart value local and flag helper stay: plain forms differ by one or two instructions
 src/scene/actor/registry/SceneActorRegistry_RequestScriptState.c	SceneActorRegistry_RequestScriptState	contrived	contrived	0	offsetof flag blocks stay: plain |= in either order and through a pointer loads the field first
 src/scene/actor/registry/SceneActorRegistry_ResetCategoryControl.c	SceneActorRegistry_ResetCategoryControl	contrived	natural	4	-
+src/scene/actor/registry/SceneActorRegistry_DefeatActorsFromScript.c	SceneActorRegistry_DefeatActorsFromScript	contrived	contrived	35	parked zero/one/control constants, flag blocks and install block stay: literals and shared helpers change hoisted registers
