@@ -10,18 +10,9 @@ static inline void InitializeParameters(struct VanargandEffect *effect, u32 pale
                                         s32 delay)
 {
     AnimData_SelectPaletteBank(effect->graphics, palette);
-    {
-        u16 *dest = &effect->variant;
-        *dest = variant;
-    }
-    {
-        u16 *dest = &effect->delay;
-        *dest = delay;
-    }
-    {
-        u16 *dest = &effect->lifetime;
-        *dest = 30;
-    }
+    effect->variant = variant;
+    effect->delay = delay;
+    effect->lifetime = 30;
 }
 
 s32 VanargandEffect_Initialize(struct VanargandEffect *effect, s32 variant, s32 delay,
