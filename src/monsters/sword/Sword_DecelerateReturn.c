@@ -1,69 +1,44 @@
 #include "global.h"
+#include "monsters/sword/sword_task.h"
 #include "scene/actor/scene_actor_init_actor.h"
 
+void Sword_UpdateHorizontalWaveReturn(struct SwordComponent *);
+void Sword_UpdateDepthWaveReturn(struct SwordComponent *);
+
 // confidence=low: slows the sword component and selects its return path when it stops.
-struct SwordReturn {
-    u8 pad0[6];
-    u8 rotation;
-    u8 pad7[0x15];
-    u16 x, y, z;
-    u8 pad22[0x30];
-    u16 bodyRadius;
-    u8 pad54[0x52];
-    u16 attackRadius;
-    u8 padA8[0x58];
-    s16 velocityX;
-    u16 velocityY;
-    s16 velocityZ;
-    u8 pad106[0x2e];
-    u16 endX, endY, endZ;
-    u8 pad13A[2];
-    u16 startX, startY, startZ;
-    u8 pad142[2];
-    s16 deltaX, deltaY, deltaZ;
-    u8 pad14A[0x16];
-    u8 *owner;
-    u8 pad164[0x10];
-    void (*callback)(void);
-    u8 pad178[0x12];
-    u8 direction;
-    u8 pad18B[2];
-    u8 turnRate;
-};
-void Sword_UpdateHorizontalWaveReturn(void);
-void Sword_UpdateDepthWaveReturn(void);
-void Sword_DecelerateReturn(struct SwordReturn *input)
+void Sword_DecelerateReturn(struct SwordComponent *component)
 {
-    struct SwordReturn *p = input;
-    u8 *owner = p->owner;
-    p->rotation += 20;
-    p->x += p->velocityX;
-    p->z += p->velocityZ;
-    if (!(*(u32 *)(owner + 0xd80) & 7)) {
-        if (!p->velocityX && !p->velocityZ) {
+    struct SwordTask *parent = component->parent;
+
+    component->sprite.attribute += 20;
+    component->sprite.position.x += component->velocityX;
+    component->sprite.position.z += component->velocityZ;
+    if (!(parent->ticks & 7)) {
+        if (!component->velocityX && !component->velocityZ) {
             s32 x, z;
-            p->attackRadius = 16;
-            p->bodyRadius = 16;
-            p->endX = p->x;
-            p->endY = p->y;
-            p->endZ = p->z;
-            p->deltaX = p->endX - p->startX;
-            p->deltaY = p->endY - p->startY;
-            p->deltaZ = p->endZ - p->startZ;
-            p->direction = -p->direction;
-            p->turnRate = 246;
-            x = p->deltaX;
+
+            component->body.contactFlags = 16;
+            component->attack.contactFlags = 16;
+            component->destination.x = component->sprite.position.x;
+            component->destination.y = component->sprite.position.y;
+            component->destination.z = component->sprite.position.z;
+            component->delta.x = component->destination.x - component->origin.x;
+            component->delta.y = component->destination.y - component->origin.y;
+            component->delta.z = component->destination.z - component->origin.z;
+            component->orbitDirection = -component->orbitDirection;
+            component->rotationStep = 246;
+            x = component->delta.x;
             if (x < 0)
                 x = -x;
-            z = p->deltaZ;
+            z = component->delta.z;
             if (z < 0)
                 z = -z;
             if (x < z)
-                p->callback = Sword_UpdateHorizontalWaveReturn;
+                component->waveUpdate = Sword_UpdateHorizontalWaveReturn;
             else
-                p->callback = Sword_UpdateDepthWaveReturn;
+                component->waveUpdate = Sword_UpdateDepthWaveReturn;
         }
-        p->velocityX = MonsterInit_Half(p->velocityX);
-        p->velocityZ = MonsterInit_Half(p->velocityZ);
+        component->velocityX = MonsterInit_Half(component->velocityX);
+        component->velocityZ = MonsterInit_Half(component->velocityZ);
     }
 }
