@@ -1,10 +1,9 @@
-// COMPILER: old_agbcc
-#include "global.h"
-/* ProjectileConfig_SetHoming: Sets homing duration target identifier and maximum turning step */
+#include "effects/projectiles/projectile_pool.h"
 
-void ProjectileConfig_SetHoming(u8 *p, u16 a, u32 b, u8 c)
+void ProjectileConfig_SetHoming(struct ProjectileConfig *config, u16 frames, u32 bodyId,
+                                u8 turnStep)
 {
-    *(u16 *)(p + 4) = a;
-    *(u32 *)(p + 0xc) = b;
-    p[7] = c;
+    config->homingFrames = frames;
+    config->bodyId = bodyId;
+    config->turnStep = turnStep;
 }
