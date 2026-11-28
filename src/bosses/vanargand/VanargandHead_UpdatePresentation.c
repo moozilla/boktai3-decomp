@@ -122,8 +122,7 @@ void VanargandHead_UpdatePresentation(struct DepartureActor *actor)
             actor->shakeStrength = 0;
             {
                 s32 *count = &actor->fadeFrame;
-                u32 shift = actor->fadeShift;
-                s32 limit = 1 << shift;
+                s32 limit = 1 << actor->fadeShift;
                 if (*count < limit) {
                     s32 i;
                     (*count)++;
@@ -131,9 +130,8 @@ void VanargandHead_UpdatePresentation(struct DepartureActor *actor)
                         u32 fromBank = actor->foregroundFrom;
                         u8 *from = gPaletteBankData + fromBank * 32;
                         u8 *to = gPaletteBankData + actor->foregroundTo * 32;
-                        u16 *dest = actor->foregroundPalette;
-                        Palette_InterpolateBanks(dest, from, to, actor->fadeFrame,
-                                                 actor->fadeShift);
+                        Palette_InterpolateBanks(actor->foregroundPalette, from, to,
+                                                 actor->fadeFrame, actor->fadeShift);
                     }
                     actor->foregroundGraphics.paletteData = (u8 *)actor->foregroundPalette;
                     Anim_SetDurationScale(
@@ -142,8 +140,7 @@ void VanargandHead_UpdatePresentation(struct DepartureActor *actor)
                     {
                         u8 *from = gPaletteBankData + actor->accentFrom * 32;
                         u8 *to = gPaletteBankData + actor->accentTo * 32;
-                        u16 *dest = actor->accentPalette;
-                        Palette_InterpolateBanks(dest, from, to, actor->fadeFrame,
+                        Palette_InterpolateBanks(actor->accentPalette, from, to, actor->fadeFrame,
                                                  actor->fadeShift);
                     }
                     actor->accentGraphics.paletteData = (u8 *)actor->accentPalette;
