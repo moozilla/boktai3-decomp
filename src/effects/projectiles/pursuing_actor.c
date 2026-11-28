@@ -100,11 +100,9 @@ void PursuingActor_InitColliders(struct PursuingActor *actor, s32 a, s32 b, s32 
 
 void SlashEffect_UpdateColliders(struct PursuingActor *actor)
 {
-    struct ContactCollider *primary = &actor->primary;
-    struct SceneVec *position = &actor->position;
-    Collider_SetPosition(primary, position, 0);
-    Collider_SetPosition(&actor->secondary, position, 0);
-    Collider_Refresh(primary);
+    Collider_SetPosition(&actor->primary, &actor->position, 0);
+    Collider_SetPosition(&actor->secondary, &actor->position, 0);
+    Collider_Refresh(&actor->primary);
 }
 
 static inline u8 Tst(u32 *m, s32 i)

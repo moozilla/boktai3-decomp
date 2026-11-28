@@ -754,3 +754,4 @@ src/system/solar/Solar_GetInterruptCounter.c	Solar_GetInterruptCounter	natural	n
 src/effects/projectiles/pursuing_actor.c	TimedEffect_UpdateVisibility	minor	natural	1	
 src/effects/projectiles/pursuing_actor.c	SwooshProjectile_RemoveTrailSprites	contrived	natural	1	
 src/effects/projectiles/pursuing_actor.c	PursuingActor_InitColliders	minor	natural	1	
+src/effects/projectiles/pursuing_actor.c	SlashEffect_UpdateColliders	minor	natural	1	
