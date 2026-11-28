@@ -171,15 +171,6 @@ u16 Terrain_GetHeightDifference(struct ContactPosition *a, struct ContactPositio
     return abs(Terrain_SampleHeight(a) - Terrain_SampleHeight(b));
 }
 
-#define CELL_AT(cell, index)                                                                       \
-    {                                                                                              \
-        u8 *found = TerrainModifiers_FindCellOverride(index, 1);                                   \
-        if (found)                                                                                 \
-            cell = &((struct TerrainCellOverride *)found)->cell;                                   \
-        else                                                                                       \
-            cell = &((struct TerrainGrid *)gTerrainMap->cells)->cells[index];                      \
-    }
-
 static inline void TerrainCell_MoveToPreviousRow(s32 *cellIndex)
 {
     *cellIndex -= gTerrainWidth;
@@ -202,13 +193,7 @@ u32 Terrain_AreCellsConnected(struct ContactPosition *from, struct ContactPositi
     u32 fromKind;
     u32 toKind;
     toIndex = Terrain_GetCellIndex(to);
-    {
-        u8 *found = TerrainModifiers_FindCellOverride(toIndex, 1);
-        if (found)
-            toCell = &((struct TerrainCellOverride *)found)->cell;
-        else
-            toCell = &((struct TerrainGrid *)gTerrainMap->cells)->cells[toIndex];
-    };
+    toCell = (struct TerrainCell *)cellProps(toIndex);
     toFlags = toCell->flags;
     if (kind == 4) {
         mask = 2;
@@ -222,13 +207,7 @@ u32 Terrain_AreCellsConnected(struct ContactPosition *from, struct ContactPositi
     if (Terrain_GetHeightDifference(from, to) > limit)
         goto blocked;
     fromIndex = Terrain_GetCellIndex(from);
-    {
-        u8 *found = TerrainModifiers_FindCellOverride(fromIndex, 1);
-        if (found)
-            fromCell = &((struct TerrainCellOverride *)found)->cell;
-        else
-            fromCell = &((struct TerrainGrid *)gTerrainMap->cells)->cells[fromIndex];
-    };
+    fromCell = (struct TerrainCell *)cellProps(fromIndex);
     fromKind = fromCell->shapeAndHeight >> 4;
     toKind = toCell->shapeAndHeight >> 4;
     cellDelta = toIndex - fromIndex;
@@ -242,10 +221,10 @@ u32 Terrain_AreCellsConnected(struct ContactPosition *from, struct ContactPositi
         if ((to->z & 0xFF) <= 0x7F) {
             neighborIndex = toIndex;
             TerrainCell_MoveToPreviousRow(&neighborIndex);
-            CELL_AT(cell, neighborIndex);
+            cell = (struct TerrainCell *)cellProps(neighborIndex);
         } else {
             neighborIndex = toIndex + gTerrainWidth;
-            CELL_AT(cell, neighborIndex);
+            cell = (struct TerrainCell *)cellProps(neighborIndex);
         }
         {
             u32 cellHeight, referenceHeight;
@@ -268,10 +247,10 @@ u32 Terrain_AreCellsConnected(struct ContactPosition *from, struct ContactPositi
             return 1;
         if ((to->x & 0xFF) <= 0x7F) {
             neighborIndex = toIndex - 1;
-            CELL_AT(cell, neighborIndex);
+            cell = (struct TerrainCell *)cellProps(neighborIndex);
         } else {
             neighborIndex = toIndex + 1;
-            CELL_AT(cell, neighborIndex);
+            cell = (struct TerrainCell *)cellProps(neighborIndex);
         }
         {
             u32 cellHeight, referenceHeight;
@@ -303,10 +282,10 @@ u32 Terrain_AreCellsConnected(struct ContactPosition *from, struct ContactPositi
             if ((to->z & 0xFF) <= 0x7F) {
                 TerrainCell_MoveToPreviousRow(&neighborIndex);
             lookupNeighbor:
-                CELL_AT(cell, neighborIndex);
+                cell = (struct TerrainCell *)cellProps(neighborIndex);
             } else {
                 neighborIndex += gTerrainWidth;
-                CELL_AT(cell, neighborIndex);
+                cell = (struct TerrainCell *)cellProps(neighborIndex);
             }
         } else
             return 1;
