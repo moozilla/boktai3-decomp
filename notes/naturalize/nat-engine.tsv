@@ -880,3 +880,4 @@ src/effects/projectiles/projectile/projectile_config.c	ProjectileTask_GetKind7Va
 src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_FindFreeSlot	contrived	natural	1	
 src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_SpawnAtPosition	contrived	contrived	1	
 src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_SpawnAtPosition	contrived	contrived	9	drawable block with palette local, sequence sprite cast block, random table index read
+src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_AdjustHeading	contrived	minor	6	sign-extension locals and step local; parked flag
