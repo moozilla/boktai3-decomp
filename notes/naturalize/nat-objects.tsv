@@ -691,3 +691,4 @@ src/objects/pile_driver/control_and_lifecycle.c	PileDriver_CanAcquireTether	mino
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_AreSubjectsSettled	contrived	natural	2	
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_CanAcceptPlayer	minor	natural	1	
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_IsTetherDistant	minor	natural	1	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_AdvanceTetherAcquisition	contrived	minor	12	sourceX local and facing byte casts: operand load order

@@ -73,33 +73,22 @@ void PileDriver_WaitInitialTether(struct PileDriver *panel)
 
 void PileDriver_AdvanceTetherAcquisition(struct PileDriver *panel)
 {
-    u16 *framePointer = &panel->effectFrame;
-    u32 frame;
-    {
-        u32 value = *framePointer;
-        value++;
-        *framePointer = value;
-        frame = (u16)value;
-    }
+    u32 frame = (u16)++panel->effectFrame;
     if (frame <= 5) {
         struct PileDriverInteractionPackedPosition position;
         s32 divisor;
         s32 previousWeight;
         s32 sourceX;
         u32 direction;
-        {
-            u16 *sourceFrame = framePointer;
-            divisor = 6 - *sourceFrame;
-        }
+        divisor = 6 - panel->effectFrame;
         sourceX = gTetherActor->position.x;
         previousWeight = divisor - 1;
         position.x = Div(sourceX * previousWeight + panel->center.x, divisor);
         position.z = Div(gTetherActor->position.z * previousWeight + panel->center.z, divisor);
         direction = gTetherActor->heading;
-        if (*framePointer & 1) {
-            u8 facing = direction;
-            if (facing) {
-                if (facing > 4)
+        if (panel->effectFrame & 1) {
+            if ((u8)direction) {
+                if ((u8)direction > 4)
                     direction++;
                 else
                     direction--;
@@ -108,63 +97,47 @@ void PileDriver_AdvanceTetherAcquisition(struct PileDriver *panel)
         }
         TetherActor_SetInteractionTarget(&position, direction);
     } else if (frame == 6) {
-        {
-            u8 *state = &gTetherActor->state;
-            *state = 12;
-        }
+        gTetherActor->state = 12;
         gTetherActor->position = panel->center;
-        {
-            u8 *heading = &gTetherActor->heading;
-            *heading = 0;
-        }
+        gTetherActor->heading = 0;
         panel->paletteSprite.flags |= 1;
         Sound_PlaySong(249);
     } else if (frame <= 69) {
         if (panel->variant != 2 && frame == 20) {
-            PileDriver_SetState((void *)panel, PileDriver_BeginLongSequence);
+            PileDriver_SetState(panel, PileDriver_BeginLongSequence);
             Sound_PlaySong(294);
         }
         Camera_RequestShake((70 - panel->effectFrame) >> 1);
     } else if (panel->variant == 0) {
-        s32 i = 0;
-        if (i < panel->subjectCount) {
-            struct PileDriverSubject **subject = panel->subjects;
-            do {
-                PileDriverSubject_SetState((void *)*subject++, 1);
-                i++;
-            } while (i < panel->subjectCount);
-        }
+        s32 i;
+        for (i = 0; i < panel->subjectCount; i++)
+            PileDriverSubject_SetState(panel->subjects[i], 1);
         PlayerCue_Stand(PILE_DRIVER_PLAYER, -1);
         Sound_PlaySong(250);
-        PileDriver_SetEffectState((void *)panel, 2);
+        PileDriver_SetEffectState(panel, 2);
     } else if (panel->variant == 1) {
         s32 anyActive;
-        u32 count;
         PlayerCue_Stand(PILE_DRIVER_PLAYER, -1);
         PlayerCue_ReleaseControl(PILE_DRIVER_PLAYER);
         anyActive = 0;
-        count = panel->subjectCount;
-        if (anyActive < (s32)count) {
-            struct PileDriverSubject **subject = panel->subjects;
-            s32 remaining = count;
-            do {
-                if ((*subject)->state == 4)
+        {
+            s32 i;
+            for (i = 0; i < panel->subjectCount; i++) {
+                if (panel->subjects[i]->state == 4)
                     anyActive = 1;
-                subject++;
-                remaining--;
-            } while (remaining != 0);
+            }
         }
         if (anyActive)
-            PileDriver_SetEffectState((void *)panel, 4);
+            PileDriver_SetEffectState(panel, 4);
         else
-            PileDriver_SetEffectState((void *)panel, 3);
+            PileDriver_SetEffectState(panel, 3);
     } else {
         PlayerCue_Stand(PILE_DRIVER_PLAYER, -1);
         PlayerCue_ReleaseControl(PILE_DRIVER_PLAYER);
         Sound_PlaySong(490);
         gTetherActor->state = 14;
         PileDriverRig_SetState(&panel->rig, 1);
-        PileDriver_SetEffectState((void *)panel, 10);
+        PileDriver_SetEffectState(panel, 10);
     }
 }
 
