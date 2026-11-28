@@ -52,9 +52,7 @@ void SceneActorAnimation_SelectDirectionalFlags(struct RoomActor *, s32);
 void Octopus_UpdateActiveCollider(struct ChaseActor *actor)
 {
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
-        u16 *q;
-        q = &actor->base.colliderA.flags;
-        *q = (*q & 0xFFFB) | 8;
+        actor->base.colliderA.flags = (actor->base.colliderA.flags & 0xFFFB) | 8;
         HalfwordFlags_Clear(&actor->base.placementFlags, 0x800);
     }
     SceneActorAnimation_SelectDirectionalFlags(actor, 0xE);
@@ -657,9 +655,11 @@ void SceneActorReaction_RestoreAlternateAfterDelay(void);
 static inline void Palette(struct ChaseActor *a, u32 bank)
 {
     if (a->base.drawableKind == 0)
-        AnimData_SelectPaletteBank(((struct SceneActorRegistrySequenceDrawable *)a->base.drawable)->animation, bank);
+        AnimData_SelectPaletteBank(
+            ((struct SceneActorRegistrySequenceDrawable *)a->base.drawable)->animation, bank);
     else
-        ((struct SceneActorRegistryTileDrawable *)a->base.drawable)->palette = gPaletteBankData + bank * 32;
+        ((struct SceneActorRegistryTileDrawable *)a->base.drawable)->palette =
+            gPaletteBankData + bank * 32;
 }
 
 void Octopus_ReleaseCapturedTarget(struct ChaseActor *actor, s32 frame)
