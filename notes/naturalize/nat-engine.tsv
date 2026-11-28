@@ -933,3 +933,4 @@ src/effects/projectiles/sprite_projectile/SpriteProjectile_ResetPool.c	SpritePro
 src/effects/projectiles/sprite_projectile/SpriteProjectile_Create.c	SpriteProjectile_Create	contrived	contrived	6	union of sequence pointer and constant one; attribute word block; sprite alias; particle random origin macros
 src/effects/projectiles/timed_sprite/TimedSprite_InitCollider.c	TimedSprite_InitCollider	contrived	natural	1	
 src/effects/projectiles/timed_sprite/DirectionalProjectile_AllocateSlot.c	DirectionalProjectile_AllocateSlot	contrived	minor	1	mask test predicate
+src/effects/projectiles/timed_sprite/DirectionalProjectile_AllocateSprite.c	DirectionalProjectile_AllocateSprite	contrived	minor	1	the member address keeps the null test
