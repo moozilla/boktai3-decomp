@@ -791,3 +791,4 @@ src/ui/world_map.c	WorldMap_ApplyPalettePhase	minor	natural	2	flags local is rea
 src/ui/world_map.c	WorldMap_BlendTimedPalettes	minor	natural	2	flags local kept (inlining it does not match)
 src/ui/world_map.c	WorldMap_ProcessConfirm	contrived	minor	10	mask = 4 local: the constant is built before the flags load
 src/ui/world_map.c	WorldMap_InitializeAnimations	contrived	minor	11	sprite pointer advanced in the loop body next to the index (indexing the array does not match)
+src/ui/world_map.c	WorldMap_InitializeBackground	contrived	natural	9	-

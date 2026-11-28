@@ -1,4 +1,5 @@
 #include "ui/world_map.h"
+#include "engine/video/render.h"
 
 void Palette_InterpolateBanks(void *, void *, void *, int, int);
 
@@ -291,15 +292,10 @@ void WorldMap_InitializeBackground(struct WorldMapMenu *menu)
 {
     u8 *background;
     s32 config[2];
-    u16 *display = &gDispCntShadow;
-    s32 clearMask = ~0xf00;
-    *display = clearMask & *display;
+    Bg_DisableDisplay(0xf00);
     Bg_ResetDisplay();
     Hud_SetMode(7);
-    {
-        u32 enabledLayers = 0xd00;
-        *display = enabledLayers | *display;
-    }
+    Bg_EnableDisplay(0xd00);
     background = sub_08216E54(0xdcf7);
     config[0] = 1;
     config[1] = 0;
