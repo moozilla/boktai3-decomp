@@ -273,30 +273,23 @@ void PileDriver_WaitTetherDirectedState(struct PileDriver *panel)
     }
 }
 
-void PileDriver_WaitRigRelease(struct PileDriver *input)
+void PileDriver_WaitRigRelease(struct PileDriver *panel)
 {
-    struct PileDriver *panel = (void *)input;
     s32 anyActive = 0;
     if (panel->paletteMode) {
-        u32 count = panel->subjectCount;
-        if (anyActive < (s32)count) {
-            struct PileDriverSubject **subject = panel->subjects;
-            s32 remaining = count;
-            do {
-                if ((*subject)->state == 4)
-                    anyActive = 1;
-                subject++;
-                remaining--;
-            } while (remaining != 0);
+        s32 i;
+        for (i = 0; i < panel->subjectCount; i++) {
+            if (panel->subjects[i]->state == 4)
+                anyActive = 1;
         }
     }
     if (gGameState->unk618 > 0)
-        PileDriver_RunScheduledAction((void *)panel);
+        PileDriver_RunScheduledAction(panel);
     if (anyActive)
         panel->effectFrame = 0;
     else if (++panel->effectFrame > 119) {
         PileDriverRig_SetState(&panel->rig, 6);
-        PileDriver_SetEffectState((void *)panel, 11);
+        PileDriver_SetEffectState(panel, 11);
     }
 }
 
