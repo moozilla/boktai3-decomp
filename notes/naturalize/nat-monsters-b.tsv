@@ -867,3 +867,4 @@ src/monsters/skeleton/skeleton_main.c	Skeleton_OnContactEvent	contrived	contrive
 src/monsters/skeleton/skeleton_main.c	Skeleton_TickDecayingLunge	contrived	contrived	900	still present: pointer temporaries, parked constants, bare blocks
 src/monsters/skeleton/skeleton_main.c	Skeleton_TurnTowardRouteFacing	contrived	contrived	743	still present: pointer temporaries, parked constants, struct casts
 src/monsters/skeleton/skeleton_main.c	Skeleton_UpdateDownedState	contrived	contrived	341	still present: pointer temporaries
+src/monsters/skeleton/scene_actor_approach.c	Skeleton_UpdateTargetApproach	contrived	contrived	900	still present: pointer temporaries, parked constants, bare blocks, struct casts

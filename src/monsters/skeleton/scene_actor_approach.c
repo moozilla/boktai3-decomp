@@ -213,13 +213,9 @@ void Skeleton_UpdateTargetApproach(struct ChaseActor *actor)
     } else {
         struct ContactPosition diff;
         u32 angle;
-        s32 speed;
-        {
-            struct ContactPosition *out = &diff;
-            struct ContactPosition *from = &actor->base.body.position;
-            struct ContactPosition *to = &actor->base.tracking.target->position;
-            SceneActorTerrain_Subtract(out, to, from);
-        }
+        struct ContactPosition *out = &diff;
+        struct ContactPosition *from = &actor->base.body.position;
+        SceneActorTerrain_Subtract(out, &actor->base.tracking.target->position, from);
         angle = Math_Atan2(diff.x, diff.z);
         if (actor->base.tracking.distance < body->nearDistance) {
             angle = (angle + 0x80) & 0xFF;
