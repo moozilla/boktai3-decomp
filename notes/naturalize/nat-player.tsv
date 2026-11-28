@@ -761,3 +761,4 @@ src/player/stats/Player_IncreaseLifeTowardLimit.c	Player_IncreaseLifeTowardLimit
 src/player/stats/Player_SubtractLifeNonlethal.c	Player_SubtractLifeNonlethal	minor	natural	1	-
 src/player/stats/Player_AddEnergy.c	Player_AddEnergy	natural	natural	0	-
 src/player/stats/Player_SubtractEnergy.c	Player_SubtractEnergy	contrived	natural	1	-
+src/player/stats/Player_SetResistance.c	Player_SetResistance	contrived	natural	1	-
