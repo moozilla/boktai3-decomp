@@ -2280,7 +2280,7 @@ void Skeleton_ShedBones(struct ChaseActor *actor)
     struct Skeleton *context = actor->base.context;
 
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
-        SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0x16);
+        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0x16);
         direction = Skeleton_TruncateFixed6((s32)((actor->base.body.direction + 0x10) & 0xFF)) << 6;
         Skeleton_SetPolarMotion_ShedBones(&headingMotion, direction, 20);
         direction = Skeleton_RandomSample_ShedBones();
