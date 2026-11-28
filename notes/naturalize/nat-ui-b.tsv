@@ -681,3 +681,4 @@ src/ui/widgets/selection_menu.c	SelectionMenu_Create	natural	natural	0
 src/ui/widgets/input_grid/SceneInput_BeginChoice.c	SceneInput_BeginChoice	natural	natural	0	
 src/ui/widgets/input_grid/SceneInput_TickChoice.c	SceneInput_TickChoice	minor	natural	1	
 src/ui/widgets/input_grid/SceneInput_InitGlyphPair.c	SceneInput_InitGlyphPair	minor	natural	1	
+src/ui/widgets/input_grid/SceneInput_DestroyGlyphPair.c	SceneInput_DestroyGlyphPair	contrived	natural	1	
