@@ -83,7 +83,8 @@ void InventoryGrid_UpdateModifierPreview(struct SceneHudState *p)
     } else {
         p->comparisonModifier = key;
         Hud_DrawHealthMeter(p, 1, 8, 8, 1);
-        Hud_DrawEnergyMeter(p, 1, 8, 10, p->actionOwner->currentStatB, p->actionOwner->maximumStatB, 1);
+        Hud_DrawEnergyMeter(p, 1, 8, 10, p->actionOwner->currentStatB, p->actionOwner->maximumStatB,
+                            1);
         PauseMenu_SetPairedIcons(p, 1, -1);
     }
     p->comparisonIndicators[0].flags |= 1;
@@ -234,23 +235,20 @@ void MenuSelection_ProcessConfirmation(struct SceneHudState *s)
         Hud_SetInteractionCallback(s, Presentation_UpdateAllocationSelection, 1);
         MenuDisplay_SetPaletteOverrides(s, 1, 0, 0, 0);
     } else if (state == 1) {
-        struct Player **p;
-        u32 count;
         Sound_PlaySong(0xDD);
         Presentation_CommitListValues(s);
-        p = &s->actionOwner;
-        Player_RefreshStatsAndVitals(*p);
+        Player_RefreshStatsAndVitals(s->actionOwner);
         Presentation_DrawEntryCount(s);
         InventoryGrid_LayoutStatMarkers(s);
         Hud_DrawDefaultHealthMeter(s, 1, 8, 8);
-        Hud_DrawDefaultEnergyMeter(s, 1, 8, 10, (*p)->currentStatB, (*p)->maximumStatB);
+        Hud_DrawDefaultEnergyMeter(s, 1, 8, 10, s->actionOwner->currentStatB,
+                                   s->actionOwner->maximumStatB);
         PauseMenu_SetPairedIcons(s, 1, -1);
-        count = s->entryCount;
-        if (count == 0) {
-            s->categoryWidgets[5].flags |= state;
+        if (s->entryCount == 0) {
+            s->categoryWidgets[5].flags |= 1;
             StatusOptions_SetDescription(s, -1);
             Hud_SetInteractionCallback(s, InventoryGrid_UpdateModifierPreview, 0);
-            MenuDisplay_SetPaletteOverrides(s, 0, 0, 0, count);
+            MenuDisplay_SetPaletteOverrides(s, 0, 0, 0, 0);
         } else {
             StatusOptions_SetDescription(s, s->rowIndex + 20);
             MenuDisplay_SetPaletteOverrides(s, 1, 0, 0, 0);
@@ -284,7 +282,7 @@ void MenuSelection_DrawNumericSummary(struct SceneHudState *s)
             } while (++i < 6);
         } else {
             Hud_DrawDecimalDigits(Hud_GetMinimum(StatusOptions_GetLevelScaledValue(s), max),
-                                       divisor, 23, 5, 0);
+                                  divisor, 23, 5, 0);
         }
     } else {
         Hud_DrawDecimalDigits(Hud_GetMinimum(gGameState->level + 10, 99), 10, 21, 3, 0);

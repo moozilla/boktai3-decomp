@@ -842,3 +842,4 @@ src/ui/pause/play_stats.c	PlayStats_InitializeWidgets	natural	natural	0
 src/ui/pause/play_stats.c	PlayStats_LoadResources	natural	natural	0	
 src/ui/pause/play_stats.c	PlayStats_Create	natural	natural	0	
 src/ui/pause/menu_sequences/StatGauge_Draw.c	StatGauge_Draw	minor	natural	9	
+src/ui/pause/status/status_options.c	MenuSelection_ProcessConfirmation	contrived	natural	3	
