@@ -1,16 +1,8 @@
 #include "objects/pile_driver/pile_driver_rig.h"
 #include "player/player.h"
 #include "engine/math/monster_particle_random.h"
-static inline s32 randomGlobal(void)
+void PileDriverRig_RandomizeMovement(struct PileDriverRig *rig)
 {
-    u32 offset;
-    gRandomIndex = (gRandomIndex + 1) & 1023;
-    offset = gRandomIndex * 2;
-    return *(const u16 *)(offset + (u32)gRandomTable);
-}
-void PileDriverRig_RandomizeMovement(struct PileDriverRig *input)
-{
-    struct PileDriverRig *rig = input;
     s32 angle, difference;
     const u16 *table;
     u32 *seed;
@@ -43,6 +35,6 @@ void PileDriverRig_RandomizeMovement(struct PileDriverRig *input)
     else
         rig->turnRate = -((ParticleRandom_NextSample(table, seed, mask) & 7) + 12);
     rig->turnStep = 0;
-    rig->turnDuration = (randomGlobal() & 63) + 64;
+    rig->turnDuration = (ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR) & 63) + 64;
     rig->motionFlag = 0;
 }

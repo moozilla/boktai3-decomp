@@ -663,3 +663,4 @@ src/objects/pile_driver/PileDriverRig_GetActiveCount.c	PileDriverRig_GetActiveCo
 src/objects/pile_driver/PileDriverRig_GetParentMode.c	PileDriverRig_GetParentMode	natural	natural	0	
 src/objects/pile_driver/PileDriverRig_RequestSubject.c	PileDriverRig_RequestSubject	natural	natural	0	
 src/objects/pile_driver/PileDriverRig_TickResourceDrain.c	PileDriverRig_TickResourceDrain	contrived	natural	4	
+src/objects/pile_driver/PileDriverRig_RandomizeMovement.c	PileDriverRig_RandomizeMovement	contrived	minor	22	table union halves, seed/mask locals: constant materialization and register choice
