@@ -1,39 +1,25 @@
 #include "global.h"
-#include "scene/areas/area_effect_link.h"
-struct EffectQuadPosition {
-    u32 x, y;
-};
-struct EffectQuadEntry {
-    u8 state, unknown1, active, unknown3;
-    u32 frame;
-    u8 drawable[0x28];
-    struct EffectQuadPosition position;
-};
-struct EffectQuad {
-    u8 unknown0[0x20];
-    struct EffectQuadEntry entries[4];
-    void *resource;
-};
-extern struct EffectQuad *gEffectQuad;
-void SpriteDrawable_SelectTileFrame(void *, void *, u32);
-static inline s32 LocalPlayer(void)
-{
-    if (!gLinkSession)
-        return -1;
-    return gLinkSession->localPlayer;
-}
-void EffectQuad_StartRemoteEntry(s32 player, const struct EffectQuadPosition *position)
+#include "engine/video/sprite_drawable_api.h"
+#include "effects/orbits/screen_orbit_effect.h"
+#include "engine/ram.h"
+#include "scene/collision/scene_actor_damage_visibility.h"
+
+void EffectQuad_StartRemoteEntry(s32 player, const struct ContactPosition *position)
 {
     if (gEffectQuad) {
-        if (LocalPlayer() != player) {
-            struct EffectQuadEntry *entry = &gEffectQuad->entries[player];
-            entry->position = *position;
-            SpriteDrawable_SelectTileFrame(entry->drawable, gEffectQuad->resource, 0x33);
+        if (SceneActorDamage_LocalPlayer() != player) {
+            struct ScreenOrbitSlot *slot =
+                &((struct ScreenOrbitEffect *)gEffectQuad)->slots[player];
+
+            slot->world = *position;
+            SpriteDrawable_SelectTileFrame(
+                &slot->sprite, ((struct ScreenOrbitEffect *)gEffectQuad)->resource, 0x33);
             {
-                u32 one = 1;
-                entry->state = one;
-                entry->frame = 0;
-                entry->active = one;
+                u32 entered = 1;
+
+                slot->state = entered;
+                slot->age = 0;
+                slot->entered = entered;
             }
         }
     }
