@@ -78,7 +78,8 @@ struct DepartureActor {
     s16 pendingDamage, slowdownTimer;
     s16 parameterA, parameterB, unknown5C8, parameterC, parameterD, unknown5CE;
     u16 invincibilityTimer, targetMode;
-    u8 unknown5D4[4];
+    u8 unknown5D4[2];
+    s16 startScreenX;
     s16 burstX, burstY, burstTimer;
     u16 endingTimer;
     s16 shakeStrength, phaseTimer2;

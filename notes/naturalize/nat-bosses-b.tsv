@@ -550,3 +550,7 @@ src/bosses/vanargand/VanargandHead_EmitPeriodicParticles.c	VanargandHead_EmitPer
 src/bosses/vanargand/ScreenLayers_SelectRandomVariant.c	ScreenLayers_SelectRandomVariant	contrived	natural	1	
 src/bosses/vanargand/ActorEffect_SpawnOffsetEffect.c	ActorEffect_SpawnOffsetEffect	contrived	natural	1	file-local source position inline stays; the u32 function still has no return value
 src/bosses/vanargand/VanargandHead_UpdatePeriodicEffectAction.c	VanargandHead_UpdatePeriodicEffectAction	contrived	partial	10	input/actor copies and the file-local presentation and random inlines stay
+src/bosses/vanargand/VanargandHead_DestroyTask.c	VanargandHead_DestroyTask	natural	natural	0	
+src/bosses/vanargand/sub_081EEE30.c	sub_081EEE30	natural	natural	0	
+src/bosses/vanargand/sub_081EEEBC.c	sub_081EEEBC	natural	natural	0	
+src/bosses/vanargand/VanargandHead_UpdateCoordinateAdvance.c	VanargandHead_UpdateCoordinateAdvance	contrived	natural	1	
