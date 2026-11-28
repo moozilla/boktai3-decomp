@@ -1102,3 +1102,19 @@ src/effects/screen/background_controller.c	ScrollingBackground_Update	minor	natu
 src/effects/screen/background_controller.c	ScrollingBackground_Destroy	contrived	natural	1	
 src/effects/screen/background_controller.c	ScrollingBackground_Create	natural	natural	1	
 src/effects/screen/background_controller.c	ScrollingBackground_QueueCommandFromScript	minor	natural	1	
+src/effects/screen/background_controller.c	Background_ApplyQueuedCommands	natural	natural	0	
+src/effects/screen/background_controller.c	Background_Update	minor	minor	3	stays: open-coded signed tile division, parked layer mask, tileY preset
+src/effects/screen/background_controller.c	Background_Destroy	natural	natural	0	
+src/effects/screen/background_controller.c	Background_CreateFromScript	natural	natural	0	
+src/effects/screen/background_controller.c	Background_FindMapId	natural	natural	0	
+src/effects/screen/background_controller.c	Background_LoadMapFromScript	natural	natural	0	
+src/effects/screen/background_controller.c	Background_LoadLayerMap	natural	natural	0	
+src/effects/screen/background_controller.c	Background_LoadTilesFromScript	contrived	contrived	2	stays: goto out of the script read loop with an output pointer (a for loop with break differs)
+src/effects/screen/background_controller.c	Background_QueueCommand	natural	natural	0	
+src/effects/screen/background_controller.c	ScrollingBackground_ClearSlots	natural	natural	0	
+src/effects/screen/background_controller.c	ScrollingBackground_ApplyCommands	natural	natural	0	
+src/effects/screen/background_controller.c	ScrollingBackground_Initialize	minor	minor	4	stays: scale, map and blend locals
+src/effects/screen/background_controller.c	ScrollingBackground_CreateFromScript	natural	natural	0	
+src/effects/screen/background_controller.c	ScrollingBackground_QueueCommand	natural	natural	0	
+src/effects/screen/scanline_presentation.c	ScanlinePresentation_UpdateFadeIn	natural	natural	0	
+src/effects/screen/scanline_presentation.c	ScanlinePresentation_UpdateFadeOut	natural	natural	0	
