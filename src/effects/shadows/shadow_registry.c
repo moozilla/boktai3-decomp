@@ -110,15 +110,16 @@ s32 ShadowRegistry_Create(s32 id, s32 mode, struct SceneVec *position)
     entry->id = id;
     destination = &entry->position;
     entry->position = *position;
-    if (Shadow_Initialize(&entry->shadow, destination, mode == 2) < 0)
-        goto fail;
-    if (ShadowRegistry_LinkEntry(registry, entry) < 0)
-        goto fail;
+    if (Shadow_Initialize(&entry->shadow, destination, mode == 2) < 0) {
+        Heap_Free(entry);
+        return -1;
+    }
+    if (ShadowRegistry_LinkEntry(registry, entry) < 0) {
+        Heap_Free(entry);
+        return -1;
+    }
     entry->mode = mode;
     return 0;
-fail:
-    Heap_Free(entry);
-    return -1;
 }
 
 s32 ShadowRegistry_CreateFromScript(void)
