@@ -691,3 +691,15 @@ src/ui/widgets/input_grid/SceneInput_TickPairTransition.c	SceneInput_TickPairTra
 src/ui/widgets/input_grid/SceneInput_GetGridSelection.c	SceneInput_GetGridSelection	minor	natural	1	
 src/ui/widgets/input_grid/SceneInput_BeginPairTransition.c	SceneInput_BeginPairTransition	contrived	natural	12	one cast between SceneInputPosition and ContactPosition for the position copy
 src/ui/widgets/input_grid/SceneInput_RebuildGrid.c	SceneInput_RebuildGrid	contrived	natural	4	
+src/ui/widgets/input_grid/SceneInput_SetGridFlags.c	SceneInput_SetGridFlags	natural	natural	0	
+src/ui/widgets/input_grid/SceneInput_TestGridFlags.c	SceneInput_TestGridFlags	natural	natural	0	
+src/ui/widgets/input_grid/SceneInput_GetNavigationKeys.c	SceneInput_GetNavigationKeys	natural	natural	0	
+src/ui/widgets/input_grid/SceneInput_MoveUp.c	SceneInput_MoveUp	natural	natural	0	
+src/ui/widgets/input_grid/SceneInput_MoveDown.c	SceneInput_MoveDown	natural	natural	0	
+src/ui/widgets/input_grid/SceneInput_MoveLeft.c	SceneInput_MoveLeft	natural	natural	0	
+src/ui/widgets/input_grid/SceneInput_MoveRight.c	SceneInput_MoveRight	natural	natural	0	
+src/ui/widgets/input_grid/SceneInput_NavigateGrid.c	SceneInput_NavigateGrid	natural	natural	0	
+src/ui/widgets/input_grid/SceneInput_PositionCursor.c	SceneInput_PositionCursor	natural	natural	0	
+src/ui/widgets/input_grid/SceneInput_SaveSelection.c	SceneInput_SaveSelection	natural	natural	0	
+src/ui/widgets/input_grid/SceneInput_RestoreSelection.c	SceneInput_RestoreSelection	natural	natural	0	
+src/ui/widgets/input_grid/SceneInput_InitGrid.c	SceneInput_InitGrid	natural	natural	0	
