@@ -119,21 +119,20 @@ u32 Route_GetCurrentPointNodeId(struct SceneActorRouteCursor *cursor)
     return cursor->point->nodeAndFacing & 255;
 }
 
-s32 Path_GetPointPositionById(struct Pos16 *a, u32 b, u32 c)
+s32 Path_GetPointPositionById(struct Pos16 *out, u32 path, u32 point)
 {
-    s32 r;
-    s32 x;
-    x = (s32)Path_GetPointData(Path_GetDefinition(b));
-    if (x != 0) {
-        Path_GetPointPosition(a, (struct SceneActorRoutePoint *)x, c);
-        r = 0;
+    struct SceneActorRoutePoint *data = Path_GetPointData(Path_GetDefinition(path));
+    s32 result;
+    if (data) {
+        Path_GetPointPosition(out, data, point);
+        result = 0;
     } else {
-        a->x = x;
-        a->y = x;
-        a->z = x;
-        r = -1;
+        out->x = 0;
+        out->y = 0;
+        out->z = 0;
+        result = -1;
     }
-    return r;
+    return result;
 }
 
 s32 Path_GetPointFacingById(s32 path, s32 point)
