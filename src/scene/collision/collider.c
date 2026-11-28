@@ -97,21 +97,13 @@ void Collider_Init(struct ContactCollider *collider, u16 id, u32 flags, u32 a, u
     collider->damageScale = 64;
 }
 
-struct PositionCollider {
-    u8 p[8];
-    u16 f8;
-    u16 pa;
-    u16 fc;
-    u16 fe;
-    u16 f10;
-};
-
-void Collider_SetPosition(struct PositionCollider *o, u16 *s, u16 v)
+void Collider_SetPosition(struct ContactCollider *collider, struct ContactPosition *position,
+                          u16 value)
 {
-    o->fc = s[0];
-    o->fe = s[1];
-    o->f10 = s[2];
-    o->f8 = v;
+    collider->position.x = position->x;
+    collider->position.y = position->y;
+    collider->position.z = position->z;
+    collider->unknown8 = value;
 }
 
 struct Pair {
