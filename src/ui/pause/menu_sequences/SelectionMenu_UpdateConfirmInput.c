@@ -1,5 +1,3 @@
-#define SelectionMenu_SetPhase          Hud_SetUpdateCallback
-#define SelectionMenu_SetWidgetPosition PauseMenu_SetSpritePosition
 #include "ui/pause/menu_prompt.h"
 #include "player/player.h"
 #include "engine/input.h"
