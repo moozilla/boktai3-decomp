@@ -861,3 +861,4 @@ src/link/wireless/battle/ScenePool_DestroyManager.c	ScenePool_DestroyManager	con
 src/link/wireless/battle/ScenePool_InitializeManager.c	ScenePool_InitializeManager	contrived	natural	3	-
 src/link/wireless/battle/ScenePool_CreateManager.c	ScenePool_CreateManager	minor	natural	1	-
 src/link/wireless/battle/ScenePool_FindFreeEntry.c	ScenePool_FindFreeEntry	minor	natural	1	-
+src/link/wireless/battle/ScenePool_CreateEntryFromScript.c	ScenePool_CreateEntryFromScript	natural	natural	0	-
