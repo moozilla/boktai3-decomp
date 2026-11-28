@@ -935,3 +935,5 @@ src/scene/terrain/grid/SceneGrid_ResolveEndpoint.c	SceneGrid_ResolveEndpoint	nat
 src/scene/terrain/grid/SceneGrid_ScanRows.c	SceneGrid_ScanRows	minor	minor	0	noCell goto and row temporaries stay: direct returns and arithmetic reorder the blocks
 src/scene/terrain/grid/SceneGrid_ScanColumns.c	SceneGrid_ScanColumns	contrived	contrived	0	column step helpers and row temporaries stay: the plain arithmetic folds differently
 src/scene/terrain/grid/SceneGrid_ScanTerrainDirection.c	SceneGrid_ScanTerrainDirection	minor	minor	0	stop flag helper stays: the plain test differs
+src/scene/terrain/path/Trap_GetDispatchStarted.c	Trap_GetDispatchStarted	natural	natural	0	
+src/scene/terrain/path/Terrain_LoadBoxesResource.c	Terrain_LoadBoxesResource	contrived	natural	2	
