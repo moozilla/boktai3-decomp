@@ -2423,7 +2423,6 @@ static inline s32 Half(s32 value)
 void Skeleton_TickDecayingLunge(struct ChaseActor *p, s32 tick_)
 {
     struct Skeleton *context;
-    s32 tick = tick_;
     struct {
         u32 zero;
         struct ContactPosition step;
@@ -2448,7 +2447,7 @@ void Skeleton_TickDecayingLunge(struct ChaseActor *p, s32 tick_)
         u32 *fl = &p->base.behaviorFlags;
         *fl |= mask;
     }
-    if (Mod(tick, 4) == 0) {
+    if (Mod(tick_, 4) == 0) {
         u32 z;
         s32 h = Half(context->unknown6D1);
         u8 *cp = &context->unknown6D1;
