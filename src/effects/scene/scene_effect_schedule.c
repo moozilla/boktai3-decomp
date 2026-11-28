@@ -4,6 +4,7 @@
 #include "system/game_state/game_state.h"
 #include "engine/ram.h"
 #include "engine/engine_pause.h"
+#include "player/player_slot_status.h"
 
 static inline u8 Occupied(u32 *mask, s32 index)
 {
@@ -56,11 +57,8 @@ s32 SceneEffectSchedule_Tick(struct SceneEffectSchedule *manager)
         return 0;
     if (Engine_PauseBits(0x400))
         return 0;
-    {
-        u32 mask = 4;
-        if (gPlayerSlotStatus[0] & mask)
-            return 0;
-    }
+    if (PlayerSlot_ReadStatus(0, 4))
+        return 0;
     entry = initial;
     for (i = 11; i >= 0; entry++, i--) {
         if (entry->effect && (s16)entry->effect->slot < 0) {

@@ -970,3 +970,4 @@ src/effects/scene/scene_effect_schedule.c	SceneEffectSchedule_FindById	contrived
 src/effects/scene/scene_effect_schedule.c	SceneEffectSchedule_Tick	contrived	minor	1	stays: player status mask local, countdown loop over an entry pointer formed before the guards (register order)
 src/effects/scene/scene_effect_schedule.c	SceneEffectSchedule_AddFromScript	minor	natural	1	
 src/effects/scene/scene_effect_schedule.c	SceneEffectSchedule_RemoveFromScript	minor	natural	1	
+src/effects/scene/scene_effect_schedule.c	SceneEffectSchedule_Tick	minor	minor	1	stays: countdown loop over an entry pointer formed before the guards (register order)
