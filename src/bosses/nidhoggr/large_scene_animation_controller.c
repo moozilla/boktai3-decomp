@@ -785,8 +785,7 @@ void Nidhoggr_UpdatePartMotion(struct Nidhoggr *t)
     p20->x = pe->x + gUnk_0824F33C->x;
     p20->y = pe->y + gUnk_0824F33C->y;
     p20->z = pe->z + gUnk_0824F33C->z;
-    i = 22;
-    for (; i <= 23; i++) {
+    for (i = 22; i <= 23; i++) {
         t->rows[i].position.x = (&t->pos)->x + gUnk_0824F344->x;
         t->rows[i].position.y = (&t->pos)->y + gUnk_0824F344->y;
         t->rows[i].position.z = (&t->pos)->z + gUnk_0824F344->z;
