@@ -605,3 +605,5 @@ src/effects/particles/sabata_frost.c	SabataFrost_CreateTask	minor	natural	1	-
 src/effects/particles/sabata_frost.c	SabataFrost_Create	natural	natural	0	-
 src/effects/particles/sabata_frost.c	SabataFrost_StopEmission	natural	natural	0	-
 src/effects/particles/sabata_frost.c	SabataFrost_StartEmission	minor	minor	0	local function pointer orders the address load; a state setter helper would be needed
+src/effects/particles/scene_debris.c	PanelSprite_Create	natural	natural	0	-
+src/effects/particles/scene_debris.c	PanelKeyframeSprite_Create	contrived	contrived	12	zero-fill struct and ClearPosition helper: CpuFill32 loads the control word one instruction early

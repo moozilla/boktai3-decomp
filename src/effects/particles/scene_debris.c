@@ -44,7 +44,6 @@ s32 PanelKeyframeSprite_Create(struct SceneDebris *owner, u32 key, u32 index, u3
     void *position;
     struct AnimSprite *sprite;
     u32 spriteFlags;
-    u32 frame;
     owner->visual = Heap_Alloc(0x80);
     if (!owner->visual)
         return -1;
@@ -57,9 +56,8 @@ s32 PanelKeyframeSprite_Create(struct SceneDebris *owner, u32 key, u32 index, u3
     ResourceHeader_Relocate(visual, ScriptProc_Start(0xCB05, (u16)key));
     spriteFlags = flags | 0x11;
     sprite = &visual->sprite;
-    frame = (u16)index;
-    AnimSprite_InitLinked(sprite, visual, frame, spriteFlags, (u8)priority, 2, 0x3C, position);
-    Anim_SetKeyframes(sprite, visual, frame, 2, 0);
+    AnimSprite_InitLinked(sprite, visual, (u16)index, spriteFlags, (u8)priority, 2, 0x3C, position);
+    Anim_SetKeyframes(sprite, visual, (u16)index, 2, 0);
     Anim_Step(sprite, visual);
     return 1;
 }
