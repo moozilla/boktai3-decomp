@@ -59,7 +59,7 @@ struct SceneHudSecondaryView {
 };
 struct SceneHudNavigationPage {
     u8 map;
-    u8 unknown1, focusX, focusY, widthTiles, heightTiles;
+    u8 layerScreen, focusX, focusY, widthTiles, heightTiles;
     s8 neighbors[4];
     u8 solidLinks;
     s8 alternate[4];
@@ -75,7 +75,7 @@ struct SceneHudState {
     struct Task task;
     u32 panelResource; /* 0x18: passed to panel initialization */
     u32 resource1C;
-    u8 unknown20[4];
+    void *mapLayerMap; /* 0x20: tilemaps of the area map screens */
     void *accountLayerMap;  /* 0x24: selection/detail background map */
     u32 largePanelResource; /* 0x28: background used in HUD mode eight */
     u32 panelConfig;        /* 0x2C: passed to panel initialization */
@@ -213,7 +213,7 @@ struct SceneHudState {
     struct AnimSprite statMarkers[3][3];       /* 0x3400: base, bonus, delta */
     struct AnimSprite settingsArrows[2];       /* 0x3760: left and right */
     struct AnimSprite mapPositionMarkers[2];   /* 0x3820 */
-    u8 unknown38E0[0x180];
+    struct AnimSprite directionalIndicators[4]; /* 0x38E0 */
     struct AnimSprite navigationArrows[4];   /* 0x3A60: up, down, left, right. */
     struct AnimSprite accountAnimation;      /* 0x3BE0 */
     struct AnimSprite accountChoices[2];     /* 0x3C40 */

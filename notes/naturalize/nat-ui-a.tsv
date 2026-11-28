@@ -859,3 +859,8 @@ src/ui/pause/map/GameState_ClearAreaFlagsFromScript.c	GameState_ClearAreaFlagsFr
 src/ui/pause/map/GameState_SetAreaFlagFromScript.c	GameState_SetAreaFlagFromScript	natural	natural	0	-
 src/ui/pause/map/GameState_ClearAreaFlagFromScript.c	GameState_ClearAreaFlagFromScript	fudged	minor	1	word view cast of the byte array unk5C0
 src/ui/pause/map/MapScreen_SuppressSpecialMarkers.c	MapScreen_SuppressSpecialMarkers	fudged	natural	1	-
+src/ui/pause/map/MapScreen_GetMarkerType.c	MapScreen_GetMarkerType	natural	natural	0	-
+src/ui/pause/map/MapScreen_GetMarkerFlipFlags.c	MapScreen_GetMarkerFlipFlags	natural	natural	0	-
+src/ui/pause/map/MapMenu_DrawActiveMarkers.c	MapMenu_DrawActiveMarkers	minor	minor	1	normal/flipped s16 locals and a one-use attribute helper: the plain conditional constant changes where the two palette words are materialized
+src/ui/pause/map/MapMenu_InitializePageBounds.c	MapMenu_InitializePageBounds	natural	natural	0	-
+src/ui/pause/map/MapScreen_HideDirectionalIndicators.c	MapScreen_HideDirectionalIndicators	fudged	natural	1	-
