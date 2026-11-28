@@ -1,18 +1,13 @@
 #include "global.h"
+#include "monsters/sword/sword_task.h"
 
-struct S080F54D4 {
-    u8 filler[0x178];
-    void *fn;
-    u8 filler2[0x184 - 0x17c];
-    s32 cnt;
-};
-void Sword_UpdateThrustExtension(void);
+void Sword_UpdateThrustExtension(struct SwordComponent *);
 void Sound_PlaySong(u32);
 
-void Sword_UpdateThrustDelay(struct S080F54D4 *s)
+void Sword_UpdateThrustDelay(struct SwordComponent *component)
 {
-    if (--s->cnt == 0) {
-        s->fn = Sword_UpdateThrustExtension;
+    if (--component->timer == 0) {
+        component->thrustUpdate = Sword_UpdateThrustExtension;
         Sound_PlaySong(0x16a);
     }
 }

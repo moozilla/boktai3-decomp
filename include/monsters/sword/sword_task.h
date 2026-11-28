@@ -3,6 +3,7 @@
 
 #include "scene/collision/contact_swarm.h"
 
+struct Player;
 struct SwordTask;
 
 struct SwordTaskStatus {
@@ -37,7 +38,7 @@ struct SwordComponent {
     u16 field128;
     u8 field12A;
     u8 field12B;
-    u8 pad12C[2];
+    u8 blinkElapsed, blinkDuration;
     u8 entryReset;
     u8 pad12F[0x5];
     /* A flight segment runs from origin to destination; delta is their difference. */
@@ -47,7 +48,7 @@ struct SwordComponent {
     struct SwordTask *parent;
     void (*update)(struct SwordComponent *);
     u32 field168;
-    u8 pad16C[4];
+    void (*restUpdate)(struct SwordComponent *);
     void (*bobUpdate)(struct SwordComponent *);
     void (*waveUpdate)(struct SwordComponent *);
     void (*thrustUpdate)(struct SwordComponent *);
@@ -56,20 +57,22 @@ struct SwordComponent {
     s32 timer;
     u8 targetAngle, orbitAngle;
     s8 orbitDirection, turnSteps;
-    u8 pad18C, rotationStep;
+    u8 pad18C;
+    s8 rotationStep;
     u8 pad18E[6];
 };
 
 /* Sword_Create allocates one task and Sword_UpdateComponents dispatches these four children. */
 struct SwordTask {
     u8 unknown0[0x60];
-    void *target;
+    struct Player *target;
     u16 field64, field66, field68, field6A, field6C, field6E, field70;
     u8 unknown72[0xC];
     s16 health, body80, field82, field84, field86, body88, body8A;
     u8 field8C, flags8D, field8E, field8F, field90, field91, field92, field93;
     u8 unknown94[0x6];
-    u16 field9A, field9C;
+    u16 field9A;
+    s16 field9C; /* frames until the body palette is restored */
     u8 field9E, field9F;
     u8 unknownA0[4];
     u16 valueA4;
@@ -82,7 +85,7 @@ struct SwordTask {
     struct SwordComponent components[4];
     u8 unknownB0C[0x4C];
     struct DisplaySequenceState sequence;
-    struct ContactSwarmSprite sprite;
+    struct DisplaySequenceSprite sprite;
     struct ContactSwarmGraphics graphics;
     u8 shadow[0x6C];
     struct ContactCollider attack;

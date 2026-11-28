@@ -17,14 +17,10 @@ static inline u8 Take(struct SwordComponent *s)
     }
     return 0;
 }
-void Sword_UpdateSpinningLungeAttack(struct SwordComponent *s)
+void Sword_UpdateSpinningLungeAttack(struct SwordComponent *component)
 {
-    if (Take(s)) {
-        s->lungeUpdate = Sword_InitSpinningLunge;
-    }
-    {
-        void (*fn)(struct SwordComponent *) = s->lungeUpdate;
-        if (fn)
-            Callback_InvokeActor(s, fn);
-    }
+    if (Take(component))
+        component->lungeUpdate = Sword_InitSpinningLunge;
+    if (component->lungeUpdate)
+        Callback_InvokeActor(component, component->lungeUpdate);
 }

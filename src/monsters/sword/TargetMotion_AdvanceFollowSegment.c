@@ -9,21 +9,24 @@ struct TargetMotionCorrection {
 };
 s32 Div(s32, s32);
 void IvyChild_UpdateAfterBob(struct SwordComponent *);
-void TargetMotion_AdvanceFollowSegment(struct SwordComponent *p)
+void TargetMotion_AdvanceFollowSegment(struct SwordComponent *component)
 {
     struct TargetMotionCorrection correction;
-    correction.x = p->target->x - p->targetSnapshot.x;
-    correction.y = p->target->y - p->targetSnapshot.y;
-    correction.z = p->target->z - p->targetSnapshot.z;
-    p->sprite.attribute += p->rotationStep;
-    p->sprite.position.x = correction.x + p->origin.x + Div(p->delta.x * p->timer, 100);
-    p->sprite.position.y = correction.y + p->origin.y + Div(p->delta.y * p->timer, 100);
-    p->sprite.position.z = correction.z + p->origin.z + Div(p->delta.z * p->timer, 100);
-    p->timer++;
-    if (p->timer > 100) {
-        p->turnSteps = 1;
-        p->sprite.attribute = 128;
-        SwordWaveComponent_SetAction(p, 1, 1);
-        p->update = IvyChild_UpdateAfterBob;
+    correction.x = component->target->x - component->targetSnapshot.x;
+    correction.y = component->target->y - component->targetSnapshot.y;
+    correction.z = component->target->z - component->targetSnapshot.z;
+    component->sprite.attribute += component->rotationStep;
+    component->sprite.position.x =
+        correction.x + component->origin.x + Div(component->delta.x * component->timer, 100);
+    component->sprite.position.y =
+        correction.y + component->origin.y + Div(component->delta.y * component->timer, 100);
+    component->sprite.position.z =
+        correction.z + component->origin.z + Div(component->delta.z * component->timer, 100);
+    component->timer++;
+    if (component->timer > 100) {
+        component->turnSteps = 1;
+        component->sprite.attribute = 128;
+        SwordWaveComponent_SetAction((void *)component, 1, 1);
+        component->update = IvyChild_UpdateAfterBob;
     }
 }

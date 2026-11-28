@@ -1,80 +1,50 @@
+#include "monsters/sword/sword_task.h"
 #include "global.h"
+#include "player/player.h"
 #include "engine/engine.h"
 #include "engine/ram.h"
 
-struct PhaseTarget {
-    u8 unknown0[0x30];
-    s16 position[3];
-};
-struct PhaseParent {
-    u8 unknown0[0x60];
-    struct PhaseTarget *target;
-    u8 unknown64[0xD1C];
-    u32 flags;
-};
-struct PhaseActor {
-    u8 unknown0[6];
-    u8 angle;
-    u8 unknown7[0x15];
-    s16 position[3];
-    u8 unknown22[0x112];
-    s16 destination[3];
-    u8 unknown13A[2];
-    s16 start[3];
-    u8 unknown142[2];
-    s16 delta[3];
-    u8 unknown14A[0x16];
-    struct PhaseParent *parent;
-    u8 unknown164[0x10];
-    void (*update174)(void);
-    u8 unknown178[0xC];
-    s32 timer;
-    u8 unknown188[2];
-    s8 direction;
-    u8 unknown18B[2];
-    s8 angularSpeed;
-};
-void Sword_UpdateHorizontalWaveFlight(void);
-void Sword_UpdateDepthWaveFlight(void);
-void ActorPhase_BeginLunge(struct PhaseActor *p)
+void Sword_UpdateHorizontalWaveFlight(struct SwordComponent *);
+void Sword_UpdateDepthWaveFlight(struct SwordComponent *);
+void ActorPhase_BeginLunge(struct SwordComponent *component)
 {
-    struct PhaseParent *parent = p->parent;
+    struct SwordTask *parent = component->parent;
     s32 speed;
     s32 x;
     s32 z;
-    if (!(parent->flags & 3))
-        --p->angularSpeed;
-    p->angle += (u8)p->angularSpeed;
-    speed = p->angularSpeed;
+    if (!(parent->ticks & 3))
+        --component->rotationStep;
+    component->sprite.attribute += (u8)component->rotationStep;
+    speed = component->rotationStep;
     if (speed < 0)
         speed = -speed;
     if (speed > 9) {
         u32 offset;
         u32 random;
-        p->start[0] = p->position[0];
-        p->start[1] = p->position[1];
-        p->start[2] = p->position[2];
-        p->destination[0] = parent->target->position[0];
-        p->destination[1] = parent->target->position[1] + 220;
-        p->destination[2] = parent->target->position[2];
-        p->delta[0] = p->destination[0] - p->start[0];
-        p->delta[1] = p->destination[1] - p->start[1];
-        p->delta[2] = p->destination[2] - p->start[2];
-        p->timer = 0;
+        component->origin.x = component->sprite.position.x;
+        component->origin.y = component->sprite.position.y;
+        component->origin.z = component->sprite.position.z;
+        component->destination.x = parent->target->position.x;
+        component->destination.y = parent->target->position.y + 220;
+        component->destination.z = parent->target->position.z;
+        component->delta.x = component->destination.x - component->origin.x;
+        component->delta.y = component->destination.y - component->origin.y;
+        component->delta.z = component->destination.z - component->origin.z;
+        component->timer = 0;
         gRandomIndex = (gRandomIndex + 1) & 1023;
         offset = gRandomIndex * 2;
         random = *(const u16 *)(offset + RANDOM_TABLE_ADDR);
         random &= 1;
-        p->direction = random ? -1 : 1;
-        x = p->delta[0];
+        component->orbitDirection = random ? -1 : 1;
+        x = component->delta.x;
         if (x < 0)
             x = -x;
-        z = p->delta[2];
+        z = component->delta.z;
         if (z < 0)
             z = -z;
         if (x < z)
-            p->update174 = Sword_UpdateHorizontalWaveFlight;
+            component->waveUpdate = Sword_UpdateHorizontalWaveFlight;
         else
-            p->update174 = Sword_UpdateDepthWaveFlight;
+            component->waveUpdate = Sword_UpdateDepthWaveFlight;
     }
 }
