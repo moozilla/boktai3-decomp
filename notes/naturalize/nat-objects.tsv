@@ -604,3 +604,7 @@ src/objects/pile_driver/PileDriver_UpdateParticles.c	PileDriver_UpdateParticles	
 src/objects/pile_driver/PileDriver_AddParticle.c	PileDriver_AddParticle	natural	natural	0	
 src/objects/pile_driver/PileDriver_DestroyParticles.c	PileDriver_DestroyParticles	minor	natural	1	
 src/objects/pile_driver/PileDriver_InitParticles.c	PileDriver_InitParticles	minor	natural	1	
+src/objects/pile_driver/PileDriver_SelectTimePalette.c	PileDriver_SelectTimePalette	natural	natural	0	
+src/objects/pile_driver/PileDriver_IsSpriteVisible.c	PileDriver_IsSpriteVisible	natural	natural	0	
+src/objects/pile_driver/PileDriver_AdvancePaletteFrame.c	PileDriver_AdvancePaletteFrame	natural	natural	0	
+src/objects/pile_driver/PileDriver_InitTimePalette.c	PileDriver_InitTimePalette	contrived	minor	14	graphics pointer and bank/frame locals: palette bank sum order
