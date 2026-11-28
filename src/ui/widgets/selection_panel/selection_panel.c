@@ -525,24 +525,20 @@ s32 SelectionPanel_InitializeFromScript(struct SelectionPanel *panel)
         if (panel->nameScript == 0)
             return -1;
     }
-    {
-
-        u32 m = SelectionPanel_GetLinkModeFlag();
-        if (m) {
-            panel->page = 1;
-            panel->maximumPage = 0;
-            panel->maximumColumn = 5;
-            panel->repeat = 0;
-            panel->heldKeys = 0;
-            panel->column = 0;
-        } else {
-            panel->page = m;
-            panel->maximumPage = 1;
-            panel->maximumColumn = 5;
-            panel->repeat = m;
-            panel->heldKeys = m;
-            panel->column = m;
-        }
+    if (SelectionPanel_GetLinkModeFlag()) {
+        panel->page = 1;
+        panel->maximumPage = 0;
+        panel->maximumColumn = 5;
+        panel->repeat = 0;
+        panel->heldKeys = 0;
+        panel->column = 0;
+    } else {
+        panel->page = 0;
+        panel->maximumPage = 1;
+        panel->maximumColumn = 5;
+        panel->repeat = 0;
+        panel->heldKeys = 0;
+        panel->column = 0;
     }
     panel->selectionScript = Script_GetKeywordValue(0x65, 0);
     panel->cancelScript = Script_GetKeywordValue(0x43, 0);
