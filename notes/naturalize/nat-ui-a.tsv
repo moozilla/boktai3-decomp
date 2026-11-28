@@ -665,3 +665,4 @@ src/ui/modifier_menu/ModifierMenu_HideDisplayObjects.c	ModifierMenu_HideDisplayO
 src/ui/modifier_menu/ModifierMenu_DestroyTask.c	ModifierMenu_DestroyTask	fudged	natural	1	
 src/ui/modifier_menu/ModifierMenu_ClearDisplay.c	ModifierMenu_ClearDisplay	fudged	natural	2	
 src/ui/modifier_menu/ModifierMenu_RefreshPreviewModel.c	ModifierMenu_RefreshPreviewModel	fudged	natural	3	
+src/ui/modifier_menu/ModifierMenu_UpdateDescription.c	ModifierMenu_UpdateDescription	fudged	partial	110	byte offset into textSources in mode 0 (shift must precede the base load); source/index locals set load order; empty case 2/default
