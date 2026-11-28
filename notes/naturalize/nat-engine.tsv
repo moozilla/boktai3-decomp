@@ -896,3 +896,4 @@ src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_SetTrack
 src/effects/projectiles/projectile_pool/ProjectileConfig_SetMovement.c	ProjectileConfig_SetMovement	contrived	natural	1	
 src/effects/projectiles/projectile_pool/ProjectileConfig_SetHoming.c	ProjectileConfig_SetHoming	contrived	natural	1	
 src/effects/projectiles/projectile_pool/ProjectileConfig_SetCollision.c	ProjectileConfig_SetCollision	contrived	natural	1	
+src/effects/projectiles/projectile_pool/ProjectileConfig_SetCollisionExtents.c	ProjectileConfig_SetCollisionExtents	contrived	natural	1	
