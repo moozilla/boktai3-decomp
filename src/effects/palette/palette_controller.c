@@ -120,10 +120,8 @@ void Palette_PickTransitionColors(struct PaletteController *p, struct PaletteTra
 
 s32 Palette_GetBrightnessThreshold(void)
 {
-    u8 v = gSunClock.state - 1;
-    if (v <= 2) {
+    if (gSunClock.state >= 1 && gSunClock.state <= 3)
         return 0x20;
-    }
     return 0x40;
 }
 
