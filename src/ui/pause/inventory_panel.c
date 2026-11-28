@@ -317,19 +317,16 @@ void InventoryPanel_StartCallbackBurst(struct InventoryPanel *panel, s32 index, 
         struct InventoryPanelCallback *entry = &group->entries[i];
         s32 angle;
         s32 scale;
-        u32 flags = entry->sprite.flags & (~1);
-        entry->sprite.flags = flags;
-        if ((u8)ParticleRandom_ReadSample(gRandomTable) & 1)
-            flags |= 4;
+        entry->sprite.flags &= ~1;
+        if (ParticleRandom_ReadSample(gRandomTable) & 1)
+            entry->sprite.flags |= 4;
         else
-            flags &= ~4;
-        entry->sprite.flags = flags;
+            entry->sprite.flags &= ~4;
         SpriteDrawable_SelectTileFrame(&entry->sprite, group->context, 0x15);
         Effect_SetPalette(&entry->sprite, 0);
         angle = ((i * 32) + (((s32)ParticleRandom_ReadSample(gRandomTable) >> 3) & 0xf)) - 8;
         scale = (((s32)ParticleRandom_ReadDirectSample(gRandomTable) >> 3) & 1) + 3;
-        entry->velocityX =
-            VanargandProjectile_Scale(gUnk_086149C4[(angle + 0x40) & 0xff] * scale);
+        entry->velocityX = VanargandProjectile_Scale(gUnk_086149C4[(angle + 0x40) & 0xff] * scale);
         entry->velocityY = VanargandProjectile_Scale(gUnk_086149C4[angle & 0xff] * scale) - 2;
         entry->sprite.position.x = entry->velocityX + x;
         entry->sprite.position.y = entry->velocityY + y;
