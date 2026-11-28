@@ -324,11 +324,11 @@ void Mimic_OnAnimationStateChanged(struct ChaseActor *actor)
 void SceneActor_WaitForCategoryAttachment(struct ChaseActor *actor, s32 frame)
 {
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
-        u32 flags = SceneActor_GetDirectionFlags(actor->base.body.direction);
         struct ContactCollider *collider;
-        SceneActorAnimation_SelectEntryFlags(actor, 0, flags);
+        SceneActorAnimation_SelectEntryFlags(
+            actor, 0, (SceneActor_GetDirectionFlags(actor->base.body.direction)));
         collider = &actor->base.colliderB;
-        collider->flags = 4 | collider->flags;
+        collider->flags |= 4;
     }
     if (frame == 160) {
         SceneActorAttachment_ReplaceResponseSlot(actor, 0, 2, actor->base.category);
