@@ -1209,9 +1209,8 @@ void SceneActorPlacement_UpdateMovementSlowdown(struct ChaseActor *a)
             }
             a->base.field2C2 = Div(64, 5);
         } else if (SceneActorChase_TestField(flags, 8)) {
-            u16 *p = flags;
             u32 m = ~8;
-            *p &= m;
+            *flags &= m;
             a->base.field2C2 = 64;
         }
     }
