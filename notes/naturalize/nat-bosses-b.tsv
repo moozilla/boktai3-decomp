@@ -643,3 +643,4 @@ src/bosses/vanargand/VanargandParticle_FindFreeSlot.c	VanargandParticle_FindFree
 src/bosses/vanargand/VanargandParticle_Emit.c	VanargandParticle_Emit	contrived	partial	1	sprite and heading pointers and the shift-toward-zero helper kept
 src/bosses/vanargand/VanargandParticle_InitParams.c	VanargandParticle_InitParams	contrived	natural	1	
 src/bosses/vanargand/VanargandParticle_SetMotionParams.c	VanargandParticle_SetMotionParams	contrived	natural	1	
+src/bosses/vanargand/VanargandParticle_SetSpriteResource.c	VanargandParticle_SetSpriteResource	contrived	natural	1	
