@@ -778,3 +778,4 @@ src/effects/projectiles/scene_projectile.c	SceneProjectile_ConsumeHitEvent	minor
 src/effects/projectiles/scene_projectile.c	SceneProjectile_UpdatePulse	minor	minor	6	parked flag mask: constant-before-load order
 src/effects/projectiles/scene_projectile.c	SceneProjectile_EmitPeriodicParticle	contrived	minor	6	parked flag mask: constant-before-load order
 src/effects/projectiles/scene_projectile.c	SceneProjectile_UpdateHomingRotation	minor	minor	2	parked flag mask: constant-before-load order
+src/effects/projectiles/scene_projectile.c	SceneProjectile_UpdatePool	contrived	contrived	30	several sprite aliases, terrain position and collider pointers, flag mask blocks and the split random draw each change register allocation

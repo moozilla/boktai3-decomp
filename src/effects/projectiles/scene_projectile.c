@@ -221,13 +221,6 @@ s32 Math_Atan2(s32, s32);
 
 u8 *TerrainModifiers_FindCellOverride(s32, s32);
 
-static inline u16 AttackExtent(struct OrbitEffectSprite *sprite)
-{
-    return ((struct SceneProjectile *)((u8 *)sprite - (u32) &
-                                       ((struct SceneProjectile *)0)->sprite))
-        ->attack.contactFlags;
-}
-
 static inline void Shrink(struct SceneProjectileLaunch *launch, s16 *scale,
                           struct OrbitEffectSprite *sprite)
 {
@@ -344,7 +337,7 @@ s32 SceneProjectile_UpdatePool(struct SceneProjectilePool *pool)
     struct ContactCollider *collider;
     struct OrbitEffectSprite *animationSprite;
     struct ContactPosition *terrainPosition;
-    for (projectile = pool->slots, i = 0; i <= 9; i++, projectile++) {
+    for (projectile = pool->slots, i = 0; i < 10; i++, projectile++) {
         struct OrbitEffectSprite *sprite = &projectile->sprite;
         struct SceneProjectileLaunch *launch = &projectile->launch;
         u32 active = pool->used & (1 << i);
@@ -375,7 +368,7 @@ s32 SceneProjectile_UpdatePool(struct SceneProjectilePool *pool)
                         Shrink(launch, &projectile->launch.scale, sprite);
                     }
                     if (control->contactTimer == Div(120, 2)) {
-                        if (AttackExtent(sprite) == 16)
+                        if (projectile->attack.contactFlags == 16)
                             projectile->age = control->lifetime;
                         else if ((targetIndex = Ratatosk_GetSelectedPointIndex()) >= 0) {
                             sprite->position = *SunOrb_GetPosition(targetIndex);
@@ -393,7 +386,7 @@ s32 SceneProjectile_UpdatePool(struct SceneProjectilePool *pool)
                     else if (control->contactTimer <= 29)
                         animationSprite->flags &= ~1;
                     if (control->contactTimer == 1) {
-                        if (AttackExtent(sprite) == 16) {
+                        if (projectile->attack.contactFlags == 16) {
                             struct ContactPosition *target = Player_GetEffectivePosition(0);
                             s32 direction = Math_Atan2(target->x - sprite->position.x,
                                                        target->z - sprite->position.z);
@@ -429,7 +422,7 @@ s32 SceneProjectile_UpdatePool(struct SceneProjectilePool *pool)
                 if (control->trackingEnabled) {
                     s32 dx = control->target->x - sprite->position.x,
                         dz = control->target->z - sprite->position.z;
-                    if (dx * dx + dz * dz <= 1023 ||
+                    if (dx * dx + dz * dz < 1024 ||
                         (u32)((*Cell(Terrain_GetCellIndex(terrainPosition)) & 15) << 8) >
                             (u32)sprite->position.y) {
                         SceneProjectile_ReleaseSlot(pool, projectile, i);
@@ -445,7 +438,7 @@ s32 SceneProjectile_UpdatePool(struct SceneProjectilePool *pool)
                         if (projectile->params.mode == 2) {
                             collider = &projectile->body;
                             Collider_SetPosition(collider, position, 0);
-                            collider->flags &= 0xFFFB;
+                            collider->flags &= ~4;
                         }
                     }
                 }
