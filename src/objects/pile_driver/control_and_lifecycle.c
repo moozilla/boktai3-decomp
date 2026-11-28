@@ -166,38 +166,29 @@ void PileDriver_WaitTetherOrActiveSubject(struct PileDriver *panel)
     }
 }
 
-void PileDriver_UpdateActiveSubjects(struct PileDriver *input)
+void PileDriver_UpdateActiveSubjects(struct PileDriver *panel)
 {
-    struct PileDriver *panel = (void *)input;
     s32 active = 0;
     s32 i = 0;
     for (; i < panel->subjectCount; i++) {
-        struct PileDriverSubject **subject;
-        u32 offset;
-        struct PileDriverSubject **base;
-        /* Keep the indexed slot calculation: direct indexing becomes a different
-         * induction loop in agbcc. The slot is reloaded after callbacks. */
-        offset = i * 4;
-        base = panel->subjects;
-        subject = (void *)((u8 *)base + offset);
-        if ((*subject)->state == 4) {
+        if (panel->subjects[i]->state == 4) {
             active++;
-            if ((*subject)->changed) {
+            if (panel->subjects[i]->changed) {
                 Sound_PlaySong(294);
-                PileDriver_SetState((void *)panel, PileDriver_BeginLongSequence);
-                (*subject)->changed = 0;
+                PileDriver_SetState(panel, PileDriver_BeginLongSequence);
+                panel->subjects[i]->changed = 0;
             }
         }
     }
     if (!panel->allSubjectsNotified && active >= panel->subjectCount) {
         panel->allSubjectsNotified = 1;
-        PileDriver_CallPendingScript((void *)panel, 1);
+        PileDriver_CallPendingScript(panel, 1);
     }
     if (!panel->state)
-        PileDriver_SetState((void *)panel, PileDriver_BeginPulseSequence);
-    if (PileDriver_CanAcceptPlayer((void *)panel)) {
+        PileDriver_SetState(panel, PileDriver_BeginPulseSequence);
+    if (PileDriver_CanAcceptPlayer(panel)) {
         PlayerCue_WalkTo(PILE_DRIVER_PLAYER, &panel->approachPosition, 0, 4);
-        PileDriver_SetEffectState((void *)panel, 5);
+        PileDriver_SetEffectState(panel, 5);
     }
 }
 
