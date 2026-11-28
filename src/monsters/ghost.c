@@ -1717,9 +1717,8 @@ void ActorVisibility_TickRevealDelay(struct ChaseActor *actor)
 
 void Ghost_EndPlayerSlowdown(struct ChaseActor *actor)
 {
-    struct Ghost *q = actor->base.context;
 
-    if (Ghost_TestFlags(q, 0x80)) {
+    if (Ghost_TestFlags(actor->base.context, 0x80)) {
         u8 *p = &gPlayers[0]->movementSpeedReduction;
         *p = *p - 3;
         {
