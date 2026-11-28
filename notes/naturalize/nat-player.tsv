@@ -908,3 +908,4 @@ src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGame_BeginRes
 src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGame_GetSelectedEquipmentEffect	contrived	minor	16	pointer-sum spelling *(slots88 + selected): subscripting adds the member offset to the base first; (s16) of item-6 is the switch operand
 src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameItem_SetRandomArcVelocity	contrived	natural	12	-
 src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameItem_SetRandomNegativeArcVelocity	contrived	natural	5	-
+src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameItems_ApplyMotionWave	contrived	natural	5	-
