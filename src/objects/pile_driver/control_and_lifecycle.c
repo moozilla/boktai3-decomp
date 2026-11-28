@@ -587,16 +587,15 @@ s32 PileDriver_AreSubjectsIdle(struct PileDriver *parent)
     return 1;
 }
 
-void PileDriver_InitializeInteraction(struct PileDriver *input)
+void PileDriver_InitializeInteraction(struct PileDriver *panel)
 {
-    struct PileDriver *panel = (void *)input;
     u32 mode = panel->initialMode;
     switch (mode) {
         case 0: {
             s32 option;
-            if (PileDriver_AreSubjectsIdle((void *)panel)) {
-                PileDriver_InitPaletteSprite((void *)panel);
-                PileDriver_SetEffectState((void *)panel, 0);
+            if (PileDriver_AreSubjectsIdle(panel)) {
+                PileDriver_InitPaletteSprite(panel);
+                PileDriver_SetEffectState(panel, 0);
                 return;
             }
             if (Script_SeekToKeyword('O'))
@@ -605,35 +604,30 @@ void PileDriver_InitializeInteraction(struct PileDriver *input)
                 option = 0;
             if (option && gTetherActor) {
                 s32 active;
-                u32 count;
                 u8 *tetherState = &gTetherActor->state;
                 active = 0;
                 *tetherState = 12;
                 gTetherActor->position = panel->center;
                 gTetherActor->heading = 0;
-                count = panel->subjectCount;
-                if (active < (s32)count) {
-                    struct PileDriverSubject **subject = panel->subjects;
-                    s32 remaining = count;
-                    do {
-                        if ((*subject)->state == 4)
+                {
+                    s32 i;
+                    for (i = 0; i < panel->subjectCount; i++) {
+                        if (panel->subjects[i]->state == 4)
                             active = 1;
-                        subject++;
-                        remaining--;
-                    } while (remaining != 0);
+                    }
                 }
                 if (active) {
-                    PileDriver_SetEffectState((void *)panel, 4);
+                    PileDriver_SetEffectState(panel, 4);
                     return;
                 }
             } else
-                PileDriver_InitPaletteSprite((void *)panel);
-            PileDriver_SetEffectState((void *)panel, 3);
+                PileDriver_InitPaletteSprite(panel);
+            PileDriver_SetEffectState(panel, 3);
             break;
         }
         case 1: {
-            PileDriver_InitRig((void *)panel);
-            PileDriver_InitResourceConfiguration((void *)panel);
+            PileDriver_InitRig(panel);
+            PileDriver_InitResourceConfiguration(panel);
             gTetherActor->state = 12;
             gTetherActor->position = panel->center;
             gTetherActor->heading = 0;
@@ -644,10 +638,10 @@ void PileDriver_InitializeInteraction(struct PileDriver *input)
                 panel->resourceScale = 120;
             else
                 panel->resourceScale = 100;
-            PileDriver_InitBackground((void *)panel);
-            PileDriver_InitOverlay((void *)panel);
-            PileDriver_InitAuxiliarySprite((void *)panel);
-            PileDriver_SetEffectState((void *)panel, 8);
+            PileDriver_InitBackground(panel);
+            PileDriver_InitOverlay(panel);
+            PileDriver_InitAuxiliarySprite(panel);
+            PileDriver_SetEffectState(panel, 8);
         }
     }
 }
