@@ -1005,3 +1005,4 @@ src/effects/scene/sprite_notice.c	SceneTrailEffect_EnsurePool	natural	natural	0
 src/effects/scene/sprite_notice.c	SceneTrailEffect_ResetPool	natural	natural	0	
 src/effects/scene/ground_effect.c	GroundEffect_Initialize	minor	minor	0	stays: flags field address passed as the particle sprite (shared header layout), resource block
 src/effects/scene/scene_effect.c	ShadowActor_UpdateTransition	contrived	natural	1	
+src/effects/scene/scene_effect.c	SceneEffect_UpdateFinishAnimation	minor	natural	1	

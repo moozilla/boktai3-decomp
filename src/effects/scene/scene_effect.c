@@ -38,15 +38,13 @@ void ScaledShadow_Disable(void *);
 
 void SceneEffect_UpdateFinishAnimation(struct SceneEffectActor *actor)
 {
-    u8 *entered = &actor->entered;
-    u32 phase = *entered;
-    if (phase == 0) {
-        Anim_SetKeyframes(&actor->animation, actor->animationData, 6, 2, phase);
+    if (!actor->entered) {
+        Anim_SetKeyframes(&actor->animation, actor->animationData, 6, 2, 0);
         ScaledShadow_Disable(actor->shadow);
-        (*entered)++;
-    } else if (actor->animationEnded != 0) {
+        actor->entered++;
+    } else if (actor->animationEnded) {
         actor->update = 0;
-        if (actor->destroy != 0) {
+        if (actor->destroy) {
             Callback_InvokeActor(actor, actor->destroy);
             actor->destroy = 0;
         }
