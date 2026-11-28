@@ -1203,7 +1203,6 @@ void Slime_EmitTargetedReactionBurst(struct ChaseActor *input)
         u16 *power;
         u16 *parameter;
         u32 *flags;
-        u16 *value;
         struct ContactPosition *position;
         u32 sum, attack, response, bits, v;
         palette = Slime_TargetBurstPalette(actor);
@@ -1215,8 +1214,7 @@ void Slime_EmitTargetedReactionBurst(struct ChaseActor *input)
         response = *parameter;
         flags = Slime_TargetBurstFlags(actor);
         bits = *flags | variant;
-        value = &actor->base.attacks.parameter[1];
-        v = *value;
+        v = actor->base.attacks.parameter[1];
         position = &actor->base.body.position;
         SpriteProjectile_Create(position, &velocity, 0xB96C, 0xA929, 6, 24, 0, 0, sum, 0, 0, attack,
                                 response, bits, v);
