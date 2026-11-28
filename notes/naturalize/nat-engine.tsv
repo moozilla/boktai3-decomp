@@ -906,3 +906,4 @@ src/effects/projectiles/projectile_pool/ProjectileConfig_EnableOptionalSpriteFla
 src/effects/projectiles/projectile_pool/ProjectileConfig_EnableOption58.c	ProjectileConfig_EnableOption58	contrived	natural	1	
 src/effects/projectiles/projectile_pool/TimedSpriteEffect_OnColliderContact.c	TimedSpriteEffect_OnColliderContact	contrived	natural	1	
 src/effects/projectiles/projectile_pool/TimedSpriteEffect_UpdateDefault.c	TimedSpriteEffect_UpdateDefault	contrived	minor	1	parked flag mask
+src/effects/projectiles/projectile_pool/sub_08202F48.c	sub_08202F48	contrived	minor	1	sign-extension locals; parked flag
