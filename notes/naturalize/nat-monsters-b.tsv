@@ -686,23 +686,23 @@ src/monsters/ghoul.c	Ghoul_SelectRetreatRoutePoint	contrived	contrived	10	field 
 src/monsters/ghoul.c	Ghoul_ResumePendingRoute	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); void pointer casts for shared prototypes; local inline helpers kept from the match
 src/monsters/ghoul.c	Ghoul_Init	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); struct pointer casts; void pointer casts for shared prototypes; local inline helpers kept from the match
 src/monsters/dog.c	Dog_ChooseReactionBehavior	contrived	contrived	10	void pointer casts for shared prototypes; local inline helpers kept from the match
-src/monsters/octopus.c	Octopus_UpdateHold	TBD	TBD	10	TBD
+src/monsters/octopus.c	Octopus_UpdateHold	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); raw offset access; struct pointer casts; void pointer casts for shared prototypes; goto layout; local inline helpers kept from the match
 src/monsters/dog.c	Dog_UpdateProbeApproach	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation)
 src/monsters/dog.c	Dog_Init	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); void pointer casts for shared prototypes; local inline helpers kept from the match
-src/monsters/octopus.c	Octopus_ReturnToRoutePoint	TBD	TBD	10	TBD
+src/monsters/octopus.c	Octopus_ReturnToRoutePoint	contrived	contrived	10	field pointer locals (register allocation); raw offset access; struct pointer casts; local inline helpers kept from the match
 src/monsters/dog.c	Dog_UpdateShadowlessApproach	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); struct pointer casts; local inline helpers kept from the match
-src/monsters/octopus.c	Octopus_SetAnimationRefreshFlag	TBD	TBD	10	TBD
-src/monsters/octopus.c	SceneActorReaction_WaitHiddenForAdjacentTarget	TBD	TBD	10	TBD
-src/monsters/octopus.c	SceneActorReaction_BeginHiddenCollisionless	TBD	TBD	10	TBD
-src/monsters/octopus.c	Octopus_UpdateCaptureMotion	TBD	TBD	10	TBD
-src/monsters/octopus.c	SceneActorTarget_FindNearbyPlayer	TBD	TBD	10	TBD
-src/monsters/octopus.c	SceneActorReaction_FindAdjacentTarget	TBD	TBD	10	TBD
-src/monsters/octopus.c	Octopus_Init	TBD	TBD	10	TBD
-src/monsters/ghoul_states.c	Ghoul_OnAttackCollision	TBD	TBD	10	TBD
-src/monsters/ghoul_states.c	Ghoul_UpdateAimedDiscThrow	TBD	TBD	10	TBD
-src/monsters/ghoul_states.c	Ghoul_UpdateStandingState	TBD	TBD	10	TBD
-src/monsters/ghoul_states.c	Ghoul_TurnTowardRoute	TBD	TBD	10	TBD
-src/monsters/ghoul_states.c	Ghoul_UpdateDyingState	TBD	TBD	10	TBD
+src/monsters/octopus.c	Octopus_SetAnimationRefreshFlag	minor	natural	10	-
+src/monsters/octopus.c	SceneActorReaction_WaitHiddenForAdjacentTarget	minor	minor	10	void pointer casts for shared prototypes
+src/monsters/octopus.c	SceneActorReaction_BeginHiddenCollisionless	contrived	contrived	10	local inline helpers kept from the match
+src/monsters/octopus.c	Octopus_UpdateCaptureMotion	contrived	contrived	10	raw offset access; struct pointer casts; void pointer casts for shared prototypes
+src/monsters/octopus.c	SceneActorTarget_FindNearbyPlayer	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); struct pointer casts; union view; local inline helpers kept from the match
+src/monsters/octopus.c	SceneActorReaction_FindAdjacentTarget	contrived	contrived	10	goto layout; local inline helpers kept from the match
+src/monsters/octopus.c	Octopus_Init	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); struct pointer casts; void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/ghoul_states.c	Ghoul_OnAttackCollision	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); hex complement masks
+src/monsters/ghoul_states.c	Ghoul_UpdateAimedDiscThrow	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); struct pointer casts; void pointer casts for shared prototypes
+src/monsters/ghoul_states.c	Ghoul_UpdateStandingState	minor	minor	10	void pointer casts for shared prototypes
+src/monsters/ghoul_states.c	Ghoul_TurnTowardRoute	contrived	contrived	10	field pointer locals (register allocation); struct pointer casts; void pointer casts for shared prototypes
+src/monsters/ghoul_states.c	Ghoul_UpdateDyingState	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); void pointer casts for shared prototypes
 src/monsters/bat_restore.c	Bat_UpdateLandingRecovery	contrived	contrived	6	arrive helper keeps the shared fallback goto
 src/monsters/dog.c	Actor_InitLaunchVelocity	natural	natural	0	-
 src/monsters/dog.c	SceneActor_RefreshLivingCountAndProfile	natural	natural	0	-
@@ -784,3 +784,43 @@ src/monsters/ghoul.c	Ghoul_SetBehaviorTable	natural	natural	0	-
 src/monsters/ghoul.c	Ghoul_Update	natural	natural	0	-
 src/monsters/ghoul.c	Ghoul_OnMessage	natural	natural	0	-
 src/monsters/ghoul.c	Ghoul_Create	minor	minor	0	void pointer casts for shared prototypes
+src/monsters/ghoul_states.c	Ghoul_OnBodyCollision	natural	natural	0	-
+src/monsters/ghoul_states.c	Ghoul_UpdateIdleState	natural	natural	0	-
+src/monsters/ghoul_states.c	Ghoul_UpdateDeathAnimation	minor	minor	0	void pointer casts for shared prototypes
+src/monsters/ghoul_states.c	Ghoul_UpdateHiddenRecovery	minor	minor	0	void pointer casts for shared prototypes
+src/monsters/octopus.c	Octopus_OnBodyContact	natural	natural	0	-
+src/monsters/octopus.c	Octopus_OnAttackContact	natural	natural	0	-
+src/monsters/octopus.c	Octopus_UpdateActiveCollider	minor	minor	0	field pointer locals (register allocation)
+src/monsters/octopus.c	SceneActor_BeginReactionAnimation	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/octopus.c	Octopus_UpdateIdleState	natural	natural	0	-
+src/monsters/octopus.c	Ivy_ApplyHeldTargetDamage	contrived	contrived	0	field pointer locals (register allocation); void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/octopus.c	SceneActor_EndReactionAnimation	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); raw offset access; void pointer casts for shared prototypes
+src/monsters/octopus.c	Octopus_UpdateCaptureAttack	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); struct pointer casts; void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/octopus.c	SceneActorReaction_PlayEntry17	minor	minor	0	void pointer casts for shared prototypes
+src/monsters/octopus.c	Octopus_ThrowCapturedTarget	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); struct pointer casts; void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/octopus.c	Octopus_ReleaseCapturedTarget	contrived	contrived	0	void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/octopus.c	Octopus_UpdateStagger	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); struct pointer casts; void pointer casts for shared prototypes
+src/monsters/octopus.c	Octopus_UpdateDefeat	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); raw offset access; void pointer casts for shared prototypes; raw group offsets; local inline helpers kept from the match
+src/monsters/octopus.c	Octopus_UpdateBodyColliderPosition	natural	natural	0	-
+src/monsters/octopus.c	SceneActorReaction_ReacquireAdjacentTarget	contrived	contrived	0	void pointer casts for shared prototypes
+src/monsters/octopus.c	SceneActorReaction_AwaitTargetControl	natural	natural	0	-
+src/monsters/octopus.c	SceneActorReaction_WaitForAdjacentTarget	contrived	contrived	0	void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/octopus.c	SceneActorReaction_RestoreAfterControl	minor	minor	0	void pointer casts for shared prototypes
+src/monsters/octopus.c	Octopus_StartHoldControl	natural	natural	0	-
+src/monsters/octopus.c	Octopus_ClearStateChangedFlag	natural	natural	0	-
+src/monsters/octopus.c	Octopus_WaitThenResetPhase	natural	natural	0	-
+src/monsters/octopus.c	Octopus_EnterThrowPhase	natural	natural	0	-
+src/monsters/octopus.c	Octopus_EnterReleasePhase	natural	natural	0	-
+src/monsters/octopus.c	Octopus_ClearAnimationRestartFlag	natural	natural	0	-
+src/monsters/octopus.c	Octopus_WaitLimitThenResetPhase	natural	natural	0	-
+src/monsters/octopus.c	SceneActorReaction_ReturnToIdle	natural	natural	0	-
+src/monsters/octopus.c	Octopus_InitControlPresets	natural	natural	0	-
+src/monsters/octopus.c	Octopus_PlayReactionAndBeginTransition	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation)
+src/monsters/octopus.c	Octopus_InitProfileId	natural	natural	0	-
+src/monsters/octopus.c	SceneActorCollision_InitCompactBody	contrived	contrived	0	union view
+src/monsters/octopus.c	Octopus_BeginReturnToRoutePoint	minor	minor	0	void pointer casts for shared prototypes
+src/monsters/octopus.c	Octopus_BeginIdleAnimation	natural	natural	0	-
+src/monsters/octopus.c	Octopus_GetAnimationStatus	natural	natural	0	-
+src/monsters/octopus.c	Octopus_Update	natural	natural	0	-
+src/monsters/octopus.c	Octopus_UpdateInteraction	natural	natural	0	-
+src/monsters/octopus.c	Octopus_Create	minor	minor	0	field pointer locals (register allocation)
