@@ -448,48 +448,46 @@ void PileDriver_CreateSubjects(struct PileDriver *parent)
         }
     }
     parent->parameter = Script_GetKeywordValue('S', 0);
-    {
-        for (i = 0; i < parent->subjectCount; i++) {
-            u32 row, variant, appearDelay;
-            position = parent->origin;
-            switch (i) {
-                case 0:
-                    position.x -= 514;
-                    position.z += 76;
-                    row = 1;
-                    variant = 0;
-                    appearDelay = 6;
-                    break;
-                case 2:
-                    position.x += 76;
-                    position.z -= 514;
-                    row = 1;
-                    variant = 1;
-                    appearDelay = 3;
-                    break;
-                case 3:
-                    position.x -= 76;
-                    position.z += 514;
-                    row = 0;
-                    variant = 0;
-                    appearDelay = 0;
-                    break;
-                case 1:
-                    position.x += 514;
-                    position.z -= 76;
-                    row = 0;
-                    variant = 1;
-                    appearDelay = 9;
-                    break;
-                default:
-                    row = 0;
-                    variant = 0;
-                    appearDelay = 0;
-            }
-            parent->subjects[i] = (struct PileDriverSubject *)PileDriverSubject_Create(
-                &position, row, variant, initialStates[i], kind, contactLimit, colliderSetting,
-                appearDelay);
+    for (i = 0; i < parent->subjectCount; i++) {
+        u32 row, variant, appearDelay;
+        position = parent->origin;
+        switch (i) {
+            case 0:
+                position.x -= 514;
+                position.z += 76;
+                row = 1;
+                variant = 0;
+                appearDelay = 6;
+                break;
+            case 2:
+                position.x += 76;
+                position.z -= 514;
+                row = 1;
+                variant = 1;
+                appearDelay = 3;
+                break;
+            case 3:
+                position.x -= 76;
+                position.z += 514;
+                row = 0;
+                variant = 0;
+                appearDelay = 0;
+                break;
+            case 1:
+                position.x += 514;
+                position.z -= 76;
+                row = 0;
+                variant = 1;
+                appearDelay = 9;
+                break;
+            default:
+                row = 0;
+                variant = 0;
+                appearDelay = 0;
         }
+        parent->subjects[i] = (struct PileDriverSubject *)PileDriverSubject_Create(
+            &position, row, variant, initialStates[i], kind, contactLimit, colliderSetting,
+            appearDelay);
     }
 }
 
