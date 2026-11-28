@@ -1,5 +1,6 @@
 #include "objects/ship_wheel.h"
 #include "player/cutscene/player_cue_sequence.h"
+#include "scene/motion/scene_actor_terrain.h"
 
 // Drawable layout shared with ActorDisplay_UpdateForegroundSprite.
 
@@ -15,16 +16,13 @@ void ShipWheel_SlideOpen(struct ShipWheel *owner)
 void ShipWheel_ProcessMessages(struct ShipWheel *obj)
 {
     struct SceneEventReceiver *receiver = &obj->receiver;
-    s32 i = 0;
-    if (i < receiver->count[gSceneEventDispatchState->phase]) {
-        do {
-            struct SceneEventDispatchState *globals = gSceneEventDispatchState;
-            struct SceneEventCommand *command = receiver->pending[globals->phase][i];
-            SceneMessages_SetPendingTrigger(receiver, command);
-            if (command->kind == 7)
-                ShipWheel_SlideOpen(obj);
-            i++;
-        } while (i < receiver->count[gSceneEventDispatchState->phase]);
+    s32 i;
+    for (i = 0; i < receiver->count[gSceneEventDispatchState->phase]; i++) {
+        struct SceneEventDispatchState *globals = gSceneEventDispatchState;
+        struct SceneEventCommand *command = receiver->pending[globals->phase][i];
+        SceneMessages_SetPendingTrigger(receiver, command);
+        if (command->kind == 7)
+            ShipWheel_SlideOpen(obj);
     }
 }
 
@@ -328,6 +326,12 @@ s32 SceneMessageSprite_UpdateVisibilityFlicker(struct ProjectedDisplayEntry *act
     return 0;
 }
 
+static inline void SetFallingSpriteUpdate(void (*update)(struct FallingSceneSprite *),
+                                          void (**slot)(struct FallingSceneSprite *))
+{
+    *slot = update;
+}
+
 void SceneMessageSprite_EnterHiddenState(struct FallingSceneSprite *actor)
 {
     void (*f)(struct FallingSceneSprite *) = SceneMessageSprite_UpdateHiddenState;
@@ -361,12 +365,6 @@ void SceneMessageSprite_StartFalling(struct FallingSceneSprite *actor)
     f = SceneMessageSprite_UpdateFalling;
     actor->update = f;
     actor->timer = z;
-}
-
-static inline void SetFallingSpriteUpdate(void (*update)(struct FallingSceneSprite *),
-                                          void (**slot)(struct FallingSceneSprite *))
-{
-    *slot = update;
 }
 
 void SceneMessageSprite_UpdateHiddenState(struct FallingSceneSprite *actor)

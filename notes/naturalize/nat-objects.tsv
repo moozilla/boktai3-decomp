@@ -830,3 +830,4 @@ src/objects/ship_wheel.c	SceneFade_BeginSoundFade	contrived	natural	4	-
 src/objects/ship_wheel.c	SceneFade_BeginTargetMove	contrived	natural	2	ContactPosition casts
 src/objects/ship_wheel.c	SceneFade_BeginSecondMove	contrived	natural	5	ContactPosition cast
 src/objects/ship_wheel.c	SceneFade_BeginFinalMove	contrived	natural	2	ContactPosition cast
+src/objects/ship_wheel.c	ShipWheel_ProcessMessages	contrived	minor	3	receiver alias and globals local: removing them reorders address computation
