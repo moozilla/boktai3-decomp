@@ -496,3 +496,4 @@ src/effects/particles/enemy_attacks/EnemyAttackParticle_SetVerticalMotion.c	Enem
 src/effects/particles/enemy_attacks/EnemyAttackParticle_AddFlags.c	EnemyAttackParticle_AddFlags	contrived	natural	1	
 src/effects/particles/enemy_attacks/EnemyAttackParticle_EnableShadow.c	EnemyAttackParticle_EnableShadow	contrived	natural	1	
 src/effects/particles/enemy_attacks/EnemyAttackParticle_InitParameters.c	EnemyAttackParticle_InitParameters	contrived	natural	2	
+src/effects/particles/enemy_attacks/EnemyAttackParticle_CreatePool.c	EnemyAttackParticle_CreatePool	contrived	natural	1	
