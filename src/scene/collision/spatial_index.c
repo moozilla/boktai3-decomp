@@ -65,24 +65,13 @@ void Collider_SetExtents(struct SpatialEntry *entry, s32 x, s32 y, s32 z)
     entry->extents.z = z;
 }
 
-static inline s8 SpatialIndex_ReadAttachedBucket(struct SpatialEntry *entry, s8 **bucketField)
-{
-    s8 *field = &entry->bucket;
-    s8 current = *field;
-    *bucketField = field;
-    return current;
-}
-
 static inline u8 SpatialIndex_NeedsReinsert(struct SpatialEntry *entry, s32 bucket)
 {
-    s8 *field;
-    s8 previous;
     if (!(entry->registrationFlags & 1))
         return 0;
     if (entry->flags & 8)
         return 0;
-    previous = SpatialIndex_ReadAttachedBucket(entry, &field);
-    if (previous < 0 || bucket == *field || !SpatialIndex_RemoveEntry(entry))
+    if (entry->bucket < 0 || bucket == entry->bucket || !SpatialIndex_RemoveEntry(entry))
         return 0;
     return 1;
 }
