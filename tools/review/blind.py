@@ -331,6 +331,42 @@ def report(table: dict, previous: dict, live: list[dict] | None = None) -> str:
     return "\n".join(out)
 
 
+def self_grades(directory: Path) -> dict[tuple[str, str], dict]:
+    """The last self-grade row per function in the naturalize logs, for rewritten functions
+    (at least one compile attempt)."""
+    rows = {}
+    for log in sorted(directory.glob("*.tsv")):
+        with log.open(newline="") as f:
+            for r in csv.DictReader(f, delimiter="\t"):
+                try:
+                    tries = int(r.get("compiles") or 0)
+                except ValueError:
+                    tries = 0
+                if tries > 0 and r.get("verdict_after") in VERDICTS:
+                    rows[(r["path"], r["function"])] = dict(r, log=log.name)
+    return rows
+
+
+def agreement(table: dict, grades: dict) -> tuple[dict[str, Counter], list[tuple[dict, dict]], int]:
+    """Blind verdicts for self-graded functions: {self grade: Counter(blind verdict)}, the
+    (grade, blind row) pairs, and how many graded functions have no blind row. A grade whose
+    path moved is matched by function name when the name is unique in the table."""
+    by_name = defaultdict(list)
+    for key in table:
+        by_name[key[1]].append(key)
+    out, pairs, unmatched = defaultdict(Counter), [], 0
+    for key, g in grades.items():
+        b = table.get(key)
+        if b is None and len(by_name.get(key[1], [])) == 1:
+            b = table[by_name[key[1]][0]]
+        if b is None:
+            unmatched += 1
+            continue
+        out[g["verdict_after"]][b["verdict"]] += 1
+        pairs.append((g, b))
+    return out, pairs, unmatched
+
+
 def committed_table(rev: str, root: Path = ROOT) -> dict:
     r = subprocess.run(["git", "show", f"{rev}:{TABLE.as_posix()}"], cwd=root,
                        capture_output=True, text=True)
@@ -352,6 +388,8 @@ def main(argv=None) -> int:
     g.add_argument("--dir", default=str(CHUNK_DIR))
     r = sub.add_parser("report")
     r.add_argument("--against", default="HEAD")
+    s = sub.add_parser("selfgrade", help="blind verdicts against the naturalize self-grades")
+    s.add_argument("--logs", default=str(ROOT / "notes" / "naturalize"))
     a = ap.parse_args(argv)
     table_path = ROOT / TABLE
 
@@ -399,6 +437,19 @@ def main(argv=None) -> int:
         return status
     if a.cmd == "report":
         print(report(read_table(table_path), committed_table(a.against), manifest()))
+        return 0
+    if a.cmd == "selfgrade":
+        table, grades = read_table(table_path), self_grades(Path(a.logs))
+        agree, pairs, unmatched = agreement(table, grades)
+        print("| self-grade after rewrite | functions | blind natural | blind minor | blind contrived |")
+        print("|---|---|---|---|---|")
+        for g in VERDICTS:
+            c = agree.get(g, Counter())
+            n = sum(c.values())
+            if n:
+                cells = " | ".join(f"{c[v]} ({100 * c[v] / n:.0f}%)" for v in VERDICTS)
+                print(f"| {g} | {n} | {cells} |")
+        print(f"\nrewritten functions graded: {len(grades)}; without a blind row: {unmatched}")
         return 0
     return 1
 

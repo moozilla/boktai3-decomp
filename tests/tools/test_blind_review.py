@@ -82,5 +82,18 @@ class MergeTests(unittest.TestCase):
         self.assertIn('| a | 1 | 1 (+1) | 0 (-1) | 0 | 100.0% |', text)
 
 
+class SelfGradeTests(unittest.TestCase):
+    def test_agreement_matches_moved_paths_by_unique_name(self):
+        table = {('src/a/new.c', 'f'): {'verdict': 'contrived'},
+                 ('src/a/x.c', 'g'): {'verdict': 'natural'}}
+        grades = {('src/a/old.c', 'f'): {'verdict_after': 'minor'},
+                  ('src/a/x.c', 'g'): {'verdict_after': 'natural'},
+                  ('src/a/x.c', 'h'): {'verdict_after': 'natural'}}
+        agree, pairs, unmatched = blind.agreement(table, grades)
+        self.assertEqual(agree['minor']['contrived'], 1)
+        self.assertEqual(agree['natural']['natural'], 1)
+        self.assertEqual((len(pairs), unmatched), (2, 1))
+
+
 if __name__ == '__main__':
     unittest.main()
