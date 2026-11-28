@@ -855,21 +855,21 @@ src/monsters/lun.c	SceneActorControl_ConsumeLiftFlagPenalty	contrived	contrived	
 src/monsters/lun.c	Lun_PlayResponseAndResetState	contrived	contrived	10	hex complement masks; local inline helpers kept from the match
 src/monsters/lun.c	Lun_OnUpdate	minor	natural	10	-
 src/monsters/lun.c	Lun_Init	contrived	contrived	10	field pointer locals (register allocation); struct pointer casts; local inline helpers kept from the match
-src/monsters/spider.c	Spider_AdvanceTurnAnimation	TBD	TBD	10	TBD
-src/monsters/spider.c	Spider_SelectRecoveryRoute	TBD	TBD	10	TBD
-src/monsters/spider.c	Spider_UpdateContactWindup	TBD	TBD	10	TBD
-src/monsters/spider.c	Spider_UpdateDefeat	TBD	TBD	10	TBD
-src/monsters/spider.c	Spider_UpdateProbeNavigation	TBD	TBD	10	TBD
-src/monsters/spider.c	SceneActor_IsWithinTetherRange	TBD	TBD	10	TBD
-src/monsters/spider.c	Spider_UpdateWanderGoal	TBD	TBD	10	TBD
-src/monsters/spider.c	SceneActorPlacement_BeginContactRoute	TBD	TBD	10	TBD
-src/monsters/spider.c	SceneActorPlacement_SelectPlayerApproach	TBD	TBD	10	TBD
-src/monsters/spider.c	SceneActorPlacement_BeginNearbyPlayerContact	TBD	TBD	10	TBD
-src/monsters/spider.c	Spider_SelectRouteEntryAwayFromTarget	TBD	TBD	10	TBD
+src/monsters/spider.c	Spider_AdvanceTurnAnimation	contrived	contrived	10	struct pointer casts; void pointer casts for shared prototypes; goto layout; local inline helpers kept from the match
+src/monsters/spider.c	Spider_SelectRecoveryRoute	contrived	contrived	10	struct pointer casts; void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/spider.c	Spider_UpdateContactWindup	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); struct pointer casts; void pointer casts for shared prototypes
+src/monsters/spider.c	Spider_UpdateDefeat	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); raw offset access; void pointer casts for shared prototypes
+src/monsters/spider.c	Spider_UpdateProbeNavigation	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); raw offset access; struct pointer casts; local inline helpers kept from the match
+src/monsters/spider.c	SceneActor_IsWithinTetherRange	minor	minor	10	field pointer locals (register allocation)
+src/monsters/spider.c	Spider_UpdateWanderGoal	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); void pointer casts for shared prototypes; goto layout; local inline helpers kept from the match
+src/monsters/spider.c	SceneActorPlacement_BeginContactRoute	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); local inline helpers kept from the match
+src/monsters/spider.c	SceneActorPlacement_SelectPlayerApproach	contrived	contrived	10	field pointer locals (register allocation); struct pointer casts; void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/spider.c	SceneActorPlacement_BeginNearbyPlayerContact	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/spider.c	Spider_SelectRouteEntryAwayFromTarget	contrived	contrived	10	field pointer locals (register allocation); struct pointer casts; void pointer casts for shared prototypes; raw group offsets; local inline helpers kept from the match
 src/monsters/mimic.c	Mimic_UpdateHitRecovery	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); void pointer casts for shared prototypes; local inline helpers kept from the match
-src/monsters/spider.c	Spider_OnUpdate	TBD	TBD	10	TBD
+src/monsters/spider.c	Spider_OnUpdate	minor	natural	10	-
 src/monsters/mimic.c	SceneActor_EnterFlaggedEntryPhase	minor	minor	10	struct pointer casts
-src/monsters/spider.c	Spider_Init	TBD	TBD	10	TBD
+src/monsters/spider.c	Spider_Init	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); raw offset access; void pointer casts for shared prototypes; local inline helpers kept from the match
 src/monsters/mimic.c	SceneActor_LeapTowardTarget	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); void pointer casts for shared prototypes; local inline helpers kept from the match
 src/monsters/mimic.c	SceneActor_EnterShadowlessPhase	minor	minor	10	struct pointer casts
 src/monsters/mimic.c	SceneActor_RestoreSavedTargetOnCompletion	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order)
@@ -977,3 +977,35 @@ src/monsters/slime.c	Slime_Update	natural	natural	0	-
 src/monsters/slime.c	Slime_OnMessage	minor	minor	0	struct pointer casts; void pointer casts for shared prototypes
 src/monsters/slime.c	Slime_Init	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); struct pointer casts; void pointer casts for shared prototypes; local inline helpers kept from the match
 src/monsters/slime.c	Slime_Create	natural	natural	0	-
+src/monsters/spider.c	blocked2048	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); raw offset access; goto layout
+src/monsters/spider.c	Spider_OnAttackCollision	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); raw offset access; hex complement masks
+src/monsters/spider.c	SceneActorContact_ApplyWithinBounds	contrived	contrived	0	local inline helpers kept from the match
+src/monsters/spider.c	Spider_SelectActiveAnimation	natural	natural	0	-
+src/monsters/spider.c	Spider_SelectIdleAnimation	natural	natural	0	-
+src/monsters/spider.c	Spider_UpdateHiddenRecovery	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); raw offset access; void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/spider.c	Spider_OnSecondaryColliderContact	natural	natural	0	-
+src/monsters/spider.c	Spider_OnActionEvent	natural	natural	0	-
+src/monsters/spider.c	SceneActorReaction_ResumeEntryTarget	minor	minor	0	void pointer casts for shared prototypes
+src/monsters/spider.c	Spider_UpdateLandingMotion	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); struct pointer casts; local inline helpers kept from the match
+src/monsters/spider.c	Spider_UpdatePreAction	natural	natural	0	-
+src/monsters/spider.c	Spider_HandleUnusedAction	natural	natural	0	-
+src/monsters/spider.c	Spider_ApproachRouteProbe	contrived	contrived	0	field pointer locals (register allocation); raw offset access
+src/monsters/spider.c	SceneActorControl_UpdateEntryWait	natural	natural	0	-
+src/monsters/spider.c	SceneActorControl_UpdateRouteResponse	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); local inline helpers kept from the match
+src/monsters/spider.c	Spider_UpdateIdleWander	contrived	contrived	0	field pointer locals (register allocation); void pointer casts for shared prototypes; raw group offsets
+src/monsters/spider.c	Spider_TickActionUntilComplete	natural	natural	0	-
+src/monsters/spider.c	Spider_TickActionTimer	natural	natural	0	-
+src/monsters/spider.c	Spider_SetBehaviorTables	natural	natural	0	-
+src/monsters/spider.c	Spider_InitColliders	minor	minor	0	hex complement masks
+src/monsters/spider.c	SceneActorRoute_ResetStep	minor	minor	0	void pointer casts for shared prototypes
+src/monsters/spider.c	Spider_InitProfile	natural	natural	0	-
+src/monsters/spider.c	Spider_BeginPlayerPursuit	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); struct pointer casts; local inline helpers kept from the match
+src/monsters/spider.c	Spider_ClearGroupFlag	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); struct pointer casts
+src/monsters/spider.c	SceneActorPlacement_TriggerTetherAction	contrived	contrived	0	field pointer locals (register allocation); void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/spider.c	SceneActorPlacement_UpdateTetherTimer	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); local inline helpers kept from the match
+src/monsters/spider.c	SceneActorPlacement_UpdateMovementSlowdown	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); local inline helpers kept from the match
+src/monsters/spider.c	Spider_SelectRandomEntry	contrived	contrived	0	void pointer casts for shared prototypes; parameter alias copy; local inline helpers kept from the match
+src/monsters/spider.c	Spider_GetAnimationEvent	minor	minor	0	struct pointer casts
+src/monsters/spider.c	SceneActorPlacement_BeginDefaultResponse	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); hex complement masks
+src/monsters/spider.c	Spider_OnSecondaryUpdate	natural	natural	0	-
+src/monsters/spider.c	Spider_Create	natural	natural	0	-
