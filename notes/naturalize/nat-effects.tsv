@@ -587,3 +587,6 @@ src/effects/particles/projectile_motes.c	ProjectileMote_UpdateAnimatedMotion	nat
 src/effects/particles/projectile_motes.c	ProjectileMote_ReleaseEntry	natural	natural	0	-
 src/effects/particles/projectile_motes.c	ProjectileMote_AllocateEntry	contrived	natural	2	-
 src/effects/particles/projectile_motes.c	ProjectileMote_CreateBatch	minor	natural	3	-
+src/effects/particles/projectile_motes.c	ProjectileMote_CreateWithFlag	natural	natural	0	-
+src/effects/particles/projectile_motes.c	ProjectileMote_CreateWithoutFlag	natural	natural	0	-
+src/effects/particles/projectile_motes.c	EffectPool_UpdateEntries	contrived	natural	1	-

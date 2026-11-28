@@ -163,19 +163,16 @@ s32 sub_08249240(void *, void *, void *);
 
 s32 EffectPool_UpdateEntries(struct ParticleManager *pool)
 {
-    u32 mask = 0x200;
-    struct NativeParticleState *state = &pool->entries[0].control;
-    struct NativeParticle *entry = pool->entries;
-    s32 i = 31;
-    do {
-        if (state->active) {
-            if (!(Engine_PauseBits(mask) || ((gEngineFlags & 0x800) && (gEnginePauseFlags & 7))) ||
-                !(state->flags & 1))
-                sub_08249240(pool, entry, gUnk_086106B4[state->state]);
+    s32 i;
+
+    for (i = 0; i < 32; i++) {
+        struct NativeParticle *entry = &pool->entries[i];
+        if (entry->control.active) {
+            if (!(Engine_PauseBits(0x200) || ((gEngineFlags & 0x800) && (gEnginePauseFlags & 7))) ||
+                !(entry->control.flags & 1))
+                sub_08249240(pool, entry, gUnk_086106B4[entry->control.state]);
         }
-        state = (void *)((u8 *)state + sizeof(*entry));
-        entry++;
-    } while (--i >= 0);
+    }
     return 0;
 }
 
