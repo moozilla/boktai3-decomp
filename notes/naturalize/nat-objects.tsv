@@ -566,3 +566,5 @@ src/objects/moving_platforms/MovingPlatform_SnapTetherToPlatform.c	MovingPlatfor
 src/objects/moving_platforms/MovingPlatform_InitManager.c	MovingPlatform_InitManager	natural	natural	0	
 src/objects/moving_platforms/MovingPlatform_CreateManager.c	MovingPlatform_CreateManager	contrived	natural	1	
 src/objects/moving_platforms/MovingPlatform_UpdatePool.c	MovingPlatform_UpdatePool	contrived	minor	6	used-mask pointer in the loop, slot pointer base
+src/objects/moving_platforms/MovingPlatform_Destroy.c	MovingPlatform_Destroy	minor	minor	2	unchanged: used-mask pointer initialized apart from the loop index keeps the loop register order
+src/objects/moving_platforms/MovingPlatform_CreateFromScript.c	MovingPlatform_CreateFromScript	contrived	contrived	25	empty do-while around the follow read, sprite/route union view, option and palette helpers: each changes allocation or literal pool placement

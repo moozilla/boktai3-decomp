@@ -44,7 +44,7 @@ void MovingPlatform_CreateFromScript(void)
     } view;
     u32 sequence;
     s32 follow;
-    s32 cell;
+    s32 m;
     struct SceneActorRouteCursor *route;
     struct SceneActorBody *body;
     if (!manager)
@@ -89,8 +89,7 @@ void MovingPlatform_CreateFromScript(void)
     e->row = Script_GetKeywordValue('T', 0);
     AnimData_Load(e->anim, 0xB019);
     switch (e->kind) {
-        case 0: {
-            s32 m;
+        case 0:
             view.sprite->position.y = e->lowerHeight;
             e->state = 1;
             e->handlers[0] = MovingPlatform_TryCapturePlayer;
@@ -103,9 +102,7 @@ void MovingPlatform_CreateFromScript(void)
                 e->field_E0 = m;
             e->row = 0;
             break;
-        }
-        case 3: {
-            s32 m;
+        case 3:
             view.sprite->position.y = e->lowerHeight;
             e->state = 1;
             e->handlers[0] = MovingPlatform_TryCapturePlayer;
@@ -118,9 +115,7 @@ void MovingPlatform_CreateFromScript(void)
                 e->field_E0 = m;
             e->row = 0;
             break;
-        }
-        case 1: {
-            s32 m;
+        case 1:
             view.sprite->position.y = e->lowerHeight;
             e->state = 1;
             e->handlers[0] = MovingPlatform_UpdateEntryTrigger;
@@ -144,7 +139,6 @@ void MovingPlatform_CreateFromScript(void)
             if (e->row > 2)
                 e->row = 0;
             break;
-        }
         case 2:
             e->state = 4;
             e->handlers[0] = MovingPlatform_ConstrainPlayer;
@@ -215,8 +209,9 @@ void MovingPlatform_CreateFromScript(void)
         Player_AddAttachmentFlags(gPlayers[0], 1, e->name);
         MovingPlatform_EnableFlags(8, e);
         gPlayers[0]->shadow[1] |= 1;
-        cell = SceneActorTerrain_GetCellIndex(&e->body.position);
-        TerrainModifiers_RegisterCell(&e->registration, cell, 0, e->body.position.y >> 8, 0xFF, 4);
+        TerrainModifiers_RegisterCell(&e->registration,
+                                      SceneActorTerrain_GetCellIndex(&e->body.position), 0,
+                                      e->body.position.y >> 8, 0xFF, 4);
         MovingPlatform_EnableFlags(1, e);
         Player_SetPositionAndSave(gPlayers[0], &e->body.position);
         if (follow == 2) {
@@ -234,7 +229,7 @@ void MovingPlatform_CreateFromScript(void)
         case 1:
         case 3:
             if ((u8)MovingPlatform_IsWithinRoutePointBounds(view.route, &e->body.position,
-                                                         (s16)e->speed, (s16)e->speed))
+                                                            (s16)e->speed, (s16)e->speed))
                 e->state = 3;
             break;
     }
