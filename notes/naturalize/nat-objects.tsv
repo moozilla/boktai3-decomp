@@ -910,3 +910,4 @@ src/objects/sliding_doors/SlidingDoors_Init.c	SlidingDoors_Init	contrived	natura
 src/objects/sliding_doors/SlidingDoors_ScriptAppend.c	SlidingDoors_ScriptAppend	contrived	natural	3	-
 src/objects/sliding_doors/SlidingDoors_Append.c	SlidingDoors_Append	natural	natural	0	
 src/objects/solar_bomb/SolarBomb_SetState.c	SolarBomb_SetState	minor	natural	1	-
+src/objects/solar_bomb/sub_08233B78.c	sub_08233B78	contrived	minor	25	position and sine pointers: hoisted address order

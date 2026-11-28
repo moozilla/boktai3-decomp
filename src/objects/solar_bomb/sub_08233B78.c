@@ -1,57 +1,35 @@
-#include "global.h"
-#include "effects/bat_flock.h"
+#include "objects/solar_bomb.h"
+#include "engine/math/scene_vec_polar.h"
 
-struct E {
-    u32 flags;
-    u8 pad4[0x14];
-    s16 x, y, z;
-    u8 pad1E[0xA];
-    u16 angle;
-    u16 radius;
-};
-struct S {
-    u8 pad0[0x1C];
-    u32 flags;
-    u8 pad20[0x44];
-    s16 x, y, z;
-    u8 pad6A[2];
-    struct E e[8];
-    u8 pad1CC[0x1CC - 0x1CC];
-    u32 frames;
-    u8 pad1D0[0xA];
-    u16 timer;
-};
-extern const s16 gUnk_086149C4[];
 s32 Div(s32, s32);
-void SolarBomb_SetState(struct S *, void (*)(struct S *));
-void sub_08233CAC(struct S *);
-void SpriteDrawable_SelectTileFrame(void *, u32, u32);
+void SpriteDrawable_SelectTileFrame(void *, void *, u32);
 
-void sub_08233B78(struct S *p)
+void sub_08233B78(struct SolarBomb *bomb)
 {
-    struct E *e;
     s32 i;
-    if (++p->timer > 29) {
+    if (++bomb->age > 29) {
         for (i = 0; i < 8; i++) {
-            p->e[i].flags |= 1;
-            SolarBomb_SetState(p, sub_08233CAC);
+            bomb->particles[i].flags |= 1;
+            SolarBomb_SetState(bomb, sub_08233CAC);
         }
-        p->flags &= ~1;
+        bomb->sprite.flags &= ~1;
     } else {
-        s32 n = 32 - p->timer;
+        s32 n = 32 - bomb->age;
         s32 d = n + 1;
-        s16 *px = &p->x, *py = &p->y, *pz = &p->z;
-        const s16 *t = gUnk_086149C4;
-        e = p->e;
-        for (i = 7; i >= 0; i--) {
-            e->angle = (e->angle + 4) & 255;
-            e->radius = Div(e->radius * n, d);
-            e->x = *px + scale(e->radius * t[(e->angle + 64) & 255]);
-            e->y = (30 - p->timer) * 10 + *py;
-            e->z = *pz + scale(e->radius * t[e->angle & 255]);
-            if (p->timer == 8)
-                SpriteDrawable_SelectTileFrame(e, p->frames, 6);
-            e++;
+        const s16 *x = &bomb->source.x, *y = &bomb->source.y, *z = &bomb->source.z;
+        const s16 *sine = gUnk_086149C4;
+        struct SolarBombParticle *particle = bomb->particles;
+        for (i = 0; i < 8; i++) {
+            particle->angle = (particle->angle + 4) & 255;
+            particle->radius = Div(particle->radius * n, d);
+            particle->position.x = *x + SceneVec_TruncateComponent(
+                                            particle->radius * sine[(particle->angle + 64) & 255]);
+            particle->position.y = (30 - bomb->age) * 10 + *y;
+            particle->position.z =
+                *z + SceneVec_TruncateComponent(particle->radius * sine[particle->angle & 255]);
+            if (bomb->age == 8)
+                SpriteDrawable_SelectTileFrame(particle, bomb->particleResource, 6);
+            particle++;
         }
     }
 }
