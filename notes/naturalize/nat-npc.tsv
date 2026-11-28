@@ -905,3 +905,4 @@ src/ui/pause/display/scene_hud_animation.c	MotionSequence_ConfirmReset	natural	n
 src/ui/pause/display/scene_hud_animation.c	SceneHud_UpdateActionGridInput	contrived	minor	10	group flag and prompt blocks: comparison expressions compile to a different sequence
 src/ui/pause/display/scene_hud_animation.c	SceneHud_UpdateActionChoice	contrived	minor	4	block computing the prompt flag: a comparison argument compiles differently
 src/ui/pause/display/scene_hud_animation.c	SceneHud_LoadActionMotion	contrived	natural	2	
+src/ui/pause/display/scene_hud_animation.c	SceneHud_UpdateActionTransferSelection	contrived	minor	8	cursor value temp before the swap check; block computing the prompt flag

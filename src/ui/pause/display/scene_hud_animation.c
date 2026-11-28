@@ -151,49 +151,42 @@ void Hud_SetGridPosition(void *, u32, u32);
 
 void SceneHud_UpdateActionTransferSelection(struct SceneHudState *p)
 {
-    u8 *grid = p->actionInput;
-    u8 *selected;
     u32 value, mode;
-    if (SceneInput_NavigateGridKeys(grid, 0xf0)) {
+    if (SceneInput_NavigateGridKeys(p->actionInput, 0xf0)) {
         SceneHud_SetActionCursorPosition(&p->categoryWidgets[5].position, p->actionCursor);
         SceneHud_ShowSelectionDescription(p);
     }
-    selected = &p->actionCursor;
-    value = *selected;
+    value = p->actionCursor;
     mode = 1;
     if (value <= 7)
         mode = 0;
     MenuDisplay_UpdateActionPrompt(p, mode);
     if (gPadState[1] & 1) {
-        u8 *source;
         u32 current;
         if (p->actionInput[1] <= 1) {
-            current = *selected;
-            source = &p->actionSelection;
-            if (!MenuDisplay_CanSwapCategoryEntries(p, current, *source, 0)) {
+            current = p->actionCursor;
+            if (!MenuDisplay_CanSwapCategoryEntries(p, current, p->actionSelection, 0)) {
                 Sound_PlaySong(0x192);
                 return;
             }
             Sound_PlaySong(0x38a);
             {
-                s32 slot = SolarFruit_GetInventorySlot(*source);
-                if (slot != -1)
-                    SceneHud_LoadActionMotion(p, 0, *source, *selected, 0);
-                if (SolarFruit_GetInventorySlot(*selected) != -1)
-                    SceneHud_LoadActionMotion(p, 1, *selected, *source, 0);
+                if (SolarFruit_GetInventorySlot(p->actionSelection) != -1)
+                    SceneHud_LoadActionMotion(p, 0, p->actionSelection, p->actionCursor, 0);
+                if (SolarFruit_GetInventorySlot(p->actionCursor) != -1)
+                    SceneHud_LoadActionMotion(p, 1, p->actionCursor, p->actionSelection, 0);
                 MenuDisplay_BeginActionTransfer(p, 0);
             }
         } else {
-            current = *selected;
-            source = &p->actionSelection;
-            if (!MenuDisplay_CanSwapCategoryEntries(p, current, *source, 1)) {
+            current = p->actionCursor;
+            if (!MenuDisplay_CanSwapCategoryEntries(p, current, p->actionSelection, 1)) {
                 Sound_PlaySong(0x192);
                 return;
             }
-            if (GameState_GetUnlockEntry(*source - 8))
-                SceneHud_LoadActionMotion(p, 0, *source, *selected, 1);
-            if (GameState_GetUnlockEntry(*selected - 8))
-                SceneHud_LoadActionMotion(p, 1, *selected, *source, 1);
+            if (GameState_GetUnlockEntry(p->actionSelection - 8))
+                SceneHud_LoadActionMotion(p, 0, p->actionSelection, p->actionCursor, 1);
+            if (GameState_GetUnlockEntry(p->actionCursor - 8))
+                SceneHud_LoadActionMotion(p, 1, p->actionCursor, p->actionSelection, 1);
             MenuDisplay_BeginActionTransfer(p, 1);
         }
         p->categoryWidgets[p->actionSelection + 10].flags |= 1;
@@ -201,11 +194,11 @@ void SceneHud_UpdateActionTransferSelection(struct SceneHudState *p)
         Hud_SetInteractionCallback(p, SceneHud_FinishActionTransfer, 1);
     } else if (gPadState[1] & 2) {
         Hud_SetInteractionCallback(p, SceneHud_UpdateActionChoice, 1);
-        SceneHud_ConfigureActionGrid(grid, 0, 0);
+        SceneHud_ConfigureActionGrid(p->actionInput, 0, 0);
         p->categoryWidgets[6].flags |= 1;
-        Hud_RestoreGridSelection(grid);
-        Hud_SetGridPosition(grid, p->actionInput[1], p->actionInput[2]);
-        SceneHud_SetActionCursorPosition(&p->categoryWidgets[5].position, *selected);
+        Hud_RestoreGridSelection(p->actionInput);
+        Hud_SetGridPosition(p->actionInput, p->actionInput[1], p->actionInput[2]);
+        SceneHud_SetActionCursorPosition(&p->categoryWidgets[5].position, p->actionCursor);
         Sound_PlaySong(0xde);
     }
 }
