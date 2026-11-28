@@ -600,9 +600,7 @@ void Lun_UpdateDefeat(struct ChaseActor *actor)
     if (TakeFlag(&actor->base.field2B2)) {
         SceneActorAnimation_SelectProfileEntry((void *)actor, 10);
         SceneActorPlacement_PlayCategoryEventSound(actor);
-        {
-            SceneActorChase_ClearWordFlags(&actor->base.statusFlags, 0x100000);
-        }
+        SceneActorChase_ClearWordFlags(&actor->base.statusFlags, 0x100000);
         {
             struct ContactCollider *c = &actor->base.colliderB;
             c->flags |= 4;
