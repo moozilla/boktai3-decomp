@@ -758,3 +758,4 @@ src/effects/projectiles/pursuing_actor.c	SlashEffect_UpdateColliders	minor	natur
 src/effects/projectiles/pursuing_actor.c	TwinSpriteEffect_InitGraphics	minor	natural	1	
 src/effects/projectiles/pursuing_actor.c	SwooshProjectile_OnPrimaryColliderContact	contrived	natural	1	
 src/effects/projectiles/pursuing_actor.c	SlashEffect_OnSecondaryColliderContact	contrived	natural	1	
+src/effects/projectiles/pursuing_actor.c	PursuingActor_TurnTowardPlayer	contrived	minor	5	pointer-based vector subtraction (an unshared inline subtract in the original): direct member math keeps delta in registers

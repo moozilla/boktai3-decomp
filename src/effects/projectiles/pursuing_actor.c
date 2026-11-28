@@ -124,10 +124,10 @@ struct PursuingActor *SlashEffect_AllocateSlot(struct PursuingActorManager *b)
 void PursuingActor_TurnTowardPlayer(struct PursuingActor *actor)
 {
     struct SceneVec delta;
-    struct SceneVec *out;
+    struct SceneVec *toTarget;
     struct Player **players;
-    struct SceneVec *left, *right;
-    s32 angle, difference, magnitude;
+    struct SceneVec *target, *from;
+    s32 difference;
     if (actor->turnDelay) {
         actor->turnDelay--;
         return;
@@ -135,22 +135,18 @@ void PursuingActor_TurnTowardPlayer(struct PursuingActor *actor)
     if (!actor->turnTimer)
         return;
     players = gPlayers;
-    out = &delta;
-    right = &actor->position;
-    left = &players[0]->position;
-    delta.x = left->x - actor->position.x;
-    out->y = left->y - right->y;
-    out->z = left->z - right->z;
-    angle = Math_Atan2(delta.x, out->z);
-    difference = angle - actor->heading;
+    toTarget = &delta;
+    from = &actor->position;
+    target = &players[0]->position;
+    delta.x = target->x - actor->position.x;
+    toTarget->y = target->y - from->y;
+    toTarget->z = target->z - from->z;
+    difference = Math_Atan2(delta.x, toTarget->z) - actor->heading;
     if (difference > 128)
         difference -= 256;
     else if (difference < -128)
         difference += 256;
-    magnitude = difference;
-    if (difference < 0)
-        magnitude = -difference;
-    if (magnitude > 8) {
+    if (abs(difference) > 8) {
         if (difference > 0)
             actor->heading += actor->turnSpeed;
         else
