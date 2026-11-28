@@ -908,3 +908,4 @@ src/scene/terrain/path/path.c	Path_GetPointPositionById	contrived	natural	2	-
 src/scene/terrain/path/path.c	Path_GetPointFacingById	minor	natural	2	-
 src/scene/terrain/path/path.c	Path_GetPointNodeIdById	minor	natural	2	-
 src/scene/terrain/path/path.c	Path_GetPointFromScript	contrived	natural	2	-
+src/scene/terrain/path/path.c	Path_PickRandomPoint	contrived	minor	2	random sample block stays

@@ -218,9 +218,6 @@ s32 Path_PickRandomPoint(struct Pos16 *out, u32 pathId)
 {
     struct SceneActorRouteDefinition *def = Path_GetDefinition(pathId);
     s32 point;
-    s32 x, z, cell, height;
-    u8 *props;
-    u32 surface;
     if (def == 0 || def->pointCount == 0) {
         out->x = 0;
         out->y = 0;
@@ -233,31 +230,7 @@ s32 Path_PickRandomPoint(struct Pos16 *out, u32 pathId)
         point = Mod(sample, def->pointCount);
     }
     Path_GetPointPositionById(out, pathId, point);
-    x = (s16)out->x >> 8;
-    z = (s16)out->z >> 8;
-    if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
-        cell = 0;
-    else
-        cell = gTerrainMap->rows[z] + x;
-    props = TerrainModifiers_FindCellOverride(cell, 1);
-    if (props)
-        props = (u8 *)&((struct TerrainCellOverride *)props)->cell;
-    else {
-        struct EngineMap *map = gTerrainMap;
-        u32 index = cell;
-        props = (u8 *)&((struct TerrainGrid *)map->cells)->cells[index];
-    }
-    surface = *props >> 4;
-    height = (*props & 15) << 8;
-    switch (surface) {
-        case 1:
-            height -= (u8)out->z;
-            break;
-        case 2:
-            height -= (u8)out->x;
-            break;
-    }
-    out->y = height;
+    Pos16_SnapToTerrain(out);
     return point;
 }
 
