@@ -10,16 +10,14 @@ void Sprite_Init(void *, void *, u32);
 s32 EffectSpritePool_InitializeEntries(struct EffectSpritePool *pool)
 {
     struct EffectSpriteEntry *entry = pool->entries;
-    u32 zero = 0;
-    s32 i = 31;
-    do {
+    s32 i;
+    for (i = 0; i < 32; entry++, i++) {
         Sprite_Init(entry, pool->animation, 0);
         entry->flags |= 1;
-        entry->owner = zero;
-        entry->frame = zero;
-        entry->mode = zero;
-        entry->state = zero;
-        entry++;
-    } while (--i >= 0);
+        entry->owner = 0;
+        entry->frame = 0;
+        entry->mode = 0;
+        entry->state = 0;
+    }
     return 0;
 }

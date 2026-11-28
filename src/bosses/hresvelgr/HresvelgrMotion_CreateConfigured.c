@@ -1,26 +1,23 @@
 #include "global.h"
 #include "engine/ram.h"
-#define MotionEntryManager_Create Hresvelgr_CreateEffectPool
-struct MotionEntry {
-    u8 unknown0[0x54];
-    u16 parameter54, parameter56, unknown58, parameter5A;
-};
+#include "bosses/hresvelgr/motion_entry_layout.h"
+
 void *Hresvelgr_CreateEffectPool(void);
-struct MotionEntry *HresvelgrMotion_Create(u32, u32, u32, u32);
-void *HresvelgrMotion_CreateConfigured(u32 a, u32 b, u32 c, u32 d, u32 e, u32 f)
+struct MotionEntry *HresvelgrMotion_Create(struct ContactPosition *, u32, u32, u32);
+
+struct MotionEntry *HresvelgrMotion_CreateConfigured(struct ContactPosition *origin, u32 type,
+                                                     u32 height, u32 radius, u32 angularStep,
+                                                     u32 lifetime)
 {
     struct MotionEntry *entry;
-    void *result;
+
     if (!gMotionEntryManager)
         gMotionEntryManager = Hresvelgr_CreateEffectPool();
-    entry = HresvelgrMotion_Create(a, b, 0, f);
-    if (entry) {
-        entry->parameter54 = d;
-        entry->parameter56 = c;
-        entry->parameter5A = e;
-        result = &entry->unknown0;
-    } else {
-        result = 0;
-    }
-    return result;
+    entry = HresvelgrMotion_Create(origin, type, 0, lifetime);
+    if (!entry)
+        return NULL;
+    entry->radius = radius;
+    entry->height = height;
+    entry->angularStep = angularStep;
+    return entry;
 }

@@ -17,11 +17,8 @@ int Weather_ConfigureCooldown(void)
     if (result)
         result = Script_GetValue();
     else if (gWeatherCooldownRange > 0) {
-        gRandomIndex = (gRandomIndex + 1) & 1023;
-        {
-            u32 offset = gRandomIndex * 2;
-            result = Mod(*(u16 *)((u8 *)gRandomTable + offset), gWeatherCooldownRange);
-        }
+        gRandomIndex = (gRandomIndex + 1) & 0x3FF;
+        result = Mod(*(gRandomIndex + gRandomTable), gWeatherCooldownRange);
     }
     gWeatherCooldownBase = base;
     gWeatherCooldownRange = spread;

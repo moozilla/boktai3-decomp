@@ -1,6 +1,7 @@
 #include "global.h"
+#include "bosses/hresvelgr/hresvelgr_travel.h"
 
-void Hresvelgr_SetLinkedActor(u8 *p, u32 v)
+void Hresvelgr_SetLinkedActor(struct HresvelgrTravelActor *actor, void *hazards)
 {
-    *(u32 *)(p + 0x420) = v;
+    actor->hazards = hazards;
 }

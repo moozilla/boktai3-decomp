@@ -1,21 +1,19 @@
 #include "global.h"
+#include "effects/weather/weather_state.h"
 #include "engine/engine_globals.h"
 #include "engine/ram.h"
+#include "engine/math/monster_particle_random.h"
+
 s32 Mod(s32, s32);
-struct S {
-    u8 f[0x1e];
-    u16 a;
-    u8 g[0xc];
-    u16 b;
-    u16 c;
-};
-void Weather_SetRandomDuration(struct S *s)
+
+void Weather_SetRandomDuration(struct WeatherState *weather)
 {
-    s->a = s->b;
-    if (s->c != 0) {
-        gRandomIndex = (gRandomIndex + 1) & 0x3ff;
-        s->a += Mod(*(u16 *)(((u8 *)gRandomTable) + gRandomIndex * 2), s->c);
+    weather->thunderCountdown = weather->thunderInterval;
+    if (weather->thunderIntervalRange != 0) {
+        gRandomIndex = (gRandomIndex + 1) & 0x3FF;
+        weather->thunderCountdown +=
+            Mod(*(gRandomIndex + gRandomTable), weather->thunderIntervalRange);
     }
-    if (s->a <= 9)
-        s->a = 10;
+    if (weather->thunderCountdown < 10)
+        weather->thunderCountdown = 10;
 }

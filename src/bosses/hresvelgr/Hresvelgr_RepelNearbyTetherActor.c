@@ -1,25 +1,16 @@
 #include "global.h"
+#include "bosses/hresvelgr/hresvelgr_projectile.h"
 
-struct P {
-    s16 x;
-    s16 pad;
-    s16 y;
-};
-struct A {
-    u8 f[0x20];
-    s16 x;
-    s16 pad;
-    s16 y;
-};
-struct P *TetherActor_GetPosition(void);
+struct ContactPosition *TetherActor_GetPosition(void);
 s32 Math_Atan2(s32, s32);
 void TetherActor_RequestKindNineAction(s32, s32);
 
-void Hresvelgr_RepelNearbyTetherActor(struct A *p)
+void Hresvelgr_RepelNearbyTetherActor(struct HresvelgrProjectile *projectile)
 {
-    struct P *q = TetherActor_GetPosition();
-    s32 dx = q->x - p->x;
-    s32 dy = q->y - p->y;
-    if (dx * dx + dy * dy <= 0xFFFF)
-        TetherActor_RequestKindNineAction(0x80, Math_Atan2(dx, dy));
+    struct ContactPosition *target = TetherActor_GetPosition();
+    s32 dx = target->x - projectile->sprite.position.x;
+    s32 dz = target->z - projectile->sprite.position.z;
+
+    if (dx * dx + dz * dz < 0x10000)
+        TetherActor_RequestKindNineAction(0x80, Math_Atan2(dx, dz));
 }

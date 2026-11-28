@@ -1,28 +1,36 @@
 #include "global.h"
+#include "effects/weather/weather_state.h"
 #include "engine/ram.h"
-#include "effects/weather/weather_layout.h"
-extern int (*const gUnk_08604C80[])(struct Weather *);
-extern u8 *gGameState;
-void Weather_UpdateTilemapScroll(void *);
-void WeatherParticles_Update(void *);
-int Weather_Update(struct Weather *p)
+#include "system/game_state/game_state.h"
+
+extern s32 (*const gUnk_08604C80[])(struct WeatherState *);
+
+void Weather_UpdateTilemapScroll(struct WeatherState *);
+void WeatherParticles_Update(struct WeatherState *);
+
+s32 Weather_Update(struct WeatherState *weather)
 {
-    int (*f)(struct Weather *) = gUnk_08604C80[p->state];
-    if (f)
-        f(p);
-    if (p->state > 1)
-        Weather_UpdateTilemapScroll(p);
-    if (p->state == 3) {
-        *(s16 *)(gGameState + 0x87a) = 32767;
+    s32 (*update)(struct WeatherState *) = gUnk_08604C80[weather->phase];
+
+    if (update)
+        update(weather);
+    if (weather->phase > 1)
+        Weather_UpdateTilemapScroll(weather);
+    if (weather->phase == 3) {
+        s16 *timer = &gGameState->unk87A;
+
+        *timer = 0x7FFF;
         gStormActive = 1;
     } else {
-        if (*(s16 *)(gGameState + 0x87a) > 0)
-            (*(s16 *)(gGameState + 0x87a))--;
+        s16 *timer = &gGameState->unk87A;
+
+        if (*timer > 0)
+            (*timer)--;
         gStormActive = 0;
     }
     if (gWeatherCollisionTimer > 0)
         gWeatherCollisionTimer--;
-    WeatherParticles_Update(p);
-    p->frame++;
+    WeatherParticles_Update(weather);
+    weather->frame++;
     return 0;
 }

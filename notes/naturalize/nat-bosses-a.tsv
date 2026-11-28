@@ -298,3 +298,149 @@ src/bosses/hresvelgr/Hresvelgr_UpdateRandomVolleyPhase.c	Hresvelgr_UpdateRandomV
 src/bosses/hresvelgr/Hresvelgr_UpdateAlternatingVolley.c	Hresvelgr_UpdateAlternatingVolley	contrived	minor	12	actor alias, local random helper with table union, and address-arithmetic offset helper stay
 src/bosses/hresvelgr/Hresvelgr_UpdateMotionPhase.c	Hresvelgr_UpdateMotionPhase	contrived	contrived	8	two pointer aliases including *(&actor) stay: plain parameter use changes argument register order
 src/bosses/hresvelgr/Hresvelgr_UpdateTurningCharge.c	Hresvelgr_UpdateTurningCharge	contrived	contrived	2	not finished: usage limit; port to the travel actor differs in 10 hunks
+src/bosses/hresvelgr/Hresvelgr_UpdateTurningCharge.c	Hresvelgr_UpdateTurningCharge	contrived	minor	40	per-case actor alias p, u8 bool inlines, parked-mask PlayerCanMove and local RandomValue stay: all 31 removal combinations change allocation
+src/bosses/hresvelgr/Hresvelgr_UpdatePlayerRelease.c	Hresvelgr_UpdatePlayerRelease	contrived	minor	45	saved actor alias, bool player-flag inlines, parked flag mask and local terrain property and polar helpers stay: each removal changes allocation
+src/bosses/hresvelgr/Hresvelgr_UpdateTargetMotion.c	Hresvelgr_UpdateTargetMotion	minor	natural	1	
+src/bosses/hresvelgr/Hresvelgr_UpdateAlternatingOrbit.c	Hresvelgr_UpdateAlternatingOrbit	minor	natural	2	
+src/bosses/hresvelgr/Hresvelgr_PlayDelayedReposition.c	Hresvelgr_PlayDelayedReposition	minor	natural	1	
+src/bosses/hresvelgr/Hresvelgr_PlayAscentSequence.c	Hresvelgr_PlayAscentSequence	minor	minor	5	SetVector with a speed local stays: direct velocity stores change constant register order
+src/bosses/hresvelgr/Hresvelgr_UpdateAlternatingMotion.c	Hresvelgr_UpdateAlternatingMotion	natural	natural	0	
+src/bosses/hresvelgr/Hresvelgr_PlaySideTargetSequence.c	Hresvelgr_PlaySideTargetSequence	natural	natural	0	
+src/bosses/hresvelgr/Hresvelgr_PlayDescent.c	Hresvelgr_PlayDescent	minor	minor	1	void * parameter with actor alias stays: typed parameter changes allocation
+src/bosses/hresvelgr/OffsetActor_PlayBoundarySequence.c	OffsetActor_PlayBoundarySequence	minor	minor	1	u8 boolean inline stays: plain condition compiles without the materialized flag
+src/bosses/hresvelgr/OffsetActor_PlayTargetSequence.c	OffsetActor_PlayTargetSequence	minor	minor	3	object alias and SetTarget inline stay: removing either changes allocation or store order
+src/bosses/hresvelgr/Hresvelgr_PlayTargetedTravel.c	Hresvelgr_PlayTargetedTravel	minor	natural	1	
+src/bosses/hresvelgr/Hresvelgr_PlayNearestPointTravel.c	Hresvelgr_PlayNearestPointTravel	minor	minor	1	body/actor alias stays: removing it changes allocation
+src/bosses/hresvelgr/Hresvelgr_EmitRandomMotionBurst.c	Hresvelgr_EmitRandomMotionBurst	contrived	minor	14	single-field random table union and mixed shared random helpers stay (direct read in three draws, randomValue in the fourth)
+src/bosses/hresvelgr/Hresvelgr_UpdateOscillatingMotionBurst.c	Hresvelgr_UpdateOscillatingMotionBurst	contrived	minor	14	single-field random table union and mixed shared random helpers stay (direct read in three draws, randomValue in the fourth)
+src/bosses/hresvelgr/Hresvelgr_UpdateBoundaryBarrage.c	Hresvelgr_UpdateBoundaryBarrage	contrived	minor	14	SetHeading sector helpers with parked masks, RandomValue split division, parked palette bank (reused in the facing test) and two vector helpers stay
+src/bosses/hresvelgr/Hresvelgr_OnActionTwentyEight.c	Hresvelgr_OnActionTwentyEight	contrived	natural	1	
+src/bosses/hresvelgr/Hresvelgr_UpdateRandomAnimation.c	Hresvelgr_UpdateRandomAnimation	contrived	contrived	40	pointer-to-pointer actor reference and open-coded random read stay: removing either changes allocation
+src/bosses/hresvelgr/Hresvelgr_BeginRestAnimation.c	Hresvelgr_BeginRestAnimation	natural	natural	0	
+src/bosses/hresvelgr/Hresvelgr_UpdateRisingProjectile.c	Hresvelgr_UpdateRisingProjectile	contrived	minor	14	saved actor alias, flags pointer with parked mask, and SetVector/CopyVector inlines stay
+src/bosses/hresvelgr/Hresvelgr_UpdateTimedPose.c	Hresvelgr_UpdateTimedPose	contrived	minor	5	saved actor alias and SetPose inline stay
+src/bosses/hresvelgr/ActorReaction_BeginCollisionPhase.c	ActorReaction_BeginCollisionPhase	natural	natural	0	
+src/bosses/hresvelgr/Hresvelgr_UpdateFlaggedMotionBurst.c	Hresvelgr_UpdateFlaggedMotionBurst	contrived	minor	2	saved actor alias and single-field random table union stay
+src/bosses/hresvelgr/ActorReaction_UpdateCallbackGate.c	ActorReaction_UpdateCallbackGate	contrived	contrived	6	parked one and saved alias stay: plain constants change register order
+src/bosses/hresvelgr/Hresvelgr_ApplyRequestedAction.c	Hresvelgr_ApplyRequestedAction	contrived	natural	1	
+src/bosses/hresvelgr/Hresvelgr_InitializeRadialOffsets.c	Hresvelgr_InitializeRadialOffsets	contrived	contrived	8	raw address arithmetic for the radial entry, shift-based angle and parked radius stay; fields remain unnamed
+src/bosses/hresvelgr/Hresvelgr_UpdateAnimationAndTargets.c	Hresvelgr_UpdateAnimationAndTargets	contrived	minor	10	owner alias, sprite base pointer and TestFlags inline stay
+src/bosses/hresvelgr/ActorReaction_Tick.c	ActorReaction_Tick	contrived	minor	1	private struct view stays
+src/bosses/hresvelgr/Hresvelgr_CopyUpdateTable.c	Hresvelgr_CopyUpdateTable	natural	natural	0	
+src/bosses/hresvelgr/sub_081A14FC.c	sub_081A14FC	contrived	contrived	40	two compiled-out allocation branches, sub-expression modulo, raw division helper calls (libgcc unsigned divide has no symbol name) and local vector helpers stay: removing the branches left 88 diff points after hill-climbing
+src/bosses/hresvelgr/Hresvelgr_DispatchSceneMessages.c	Hresvelgr_DispatchSceneMessages	contrived	contrived	6	do-while loop with director pointer, second actor alias and local mode/action helpers stay: a for loop or removing either alias changes allocation
+src/bosses/hresvelgr/Hresvelgr_ApplyContactDamage.c	Hresvelgr_ApplyContactDamage	contrived	contrived	9	parked table reset, goto exits, second actor alias and local setter helpers stay: all nine removals change allocation or tail layout
+src/bosses/hresvelgr/Hresvelgr_UpdateCollisionPresentation.c	Hresvelgr_UpdateCollisionPresentation	contrived	contrived	19	parked flag masks, flags pointer, test inline, second actor alias, reset pointers and (s16) collider cast stay: each removal changes allocation
+src/bosses/hresvelgr/Hresvelgr_UpdateShots.c	Hresvelgr_UpdateShots	contrived	natural	4	private pool view; falls off the end as before
+src/bosses/hresvelgr/Hresvelgr_DestroyShotPool.c	Hresvelgr_DestroyShotPool	contrived	minor	4	private pool view and one byte offset stay
+src/bosses/hresvelgr/Hresvelgr_FindInactiveShot.c	Hresvelgr_FindInactiveShot	contrived	natural	5	
+src/bosses/hresvelgr/Hresvelgr_Destroy.c	Hresvelgr_Destroy	contrived	natural	1	
+src/bosses/hresvelgr/Hresvelgr_SetLinkedActor.c	Hresvelgr_SetLinkedActor	contrived	natural	1	
+src/bosses/hresvelgr/EffectVariant_SetProperties.c	EffectVariant_SetProperties	minor	natural	2	
+src/bosses/hresvelgr/Hresvelgr_Create.c	Hresvelgr_Create	natural	natural	0	
+src/bosses/hresvelgr/Hresvelgr_ReleaseShot.c	Hresvelgr_ReleaseShot	natural	natural	0	
+src/bosses/hresvelgr/Hresvelgr_TickShot.c	Hresvelgr_TickShot	natural	natural	0	
+src/bosses/hresvelgr/Hresvelgr_GetAnimationIdentifier.c	Hresvelgr_GetAnimationIdentifier	minor	minor	0	magic offset into the singleton stays: gHresvelgr is declared as a byte pointer elsewhere
+src/bosses/hresvelgr/Hresvelgr_InitializeShots.c	Hresvelgr_InitializeShots	contrived	minor	12	local position setter inline stays
+src/bosses/hresvelgr/DirectionBurst_EmitConfigured.c	DirectionBurst_EmitConfigured	contrived	natural	10	
+src/bosses/hresvelgr/DirectionBurst_Emit.c	DirectionBurst_Emit	minor	natural	1	
+src/bosses/hresvelgr/Hresvelgr_OnShotCollision.c	Hresvelgr_OnShotCollision	minor	natural	1	
+src/bosses/hresvelgr/HresvelgrEffectPool_FindIdleActiveEntry.c	HresvelgrEffectPool_FindIdleActiveEntry	contrived	natural	1	
+src/bosses/hresvelgr/Hresvelgr_InitShotCollider.c	Hresvelgr_InitShotCollider	natural	natural	0	
+src/bosses/hresvelgr/Hresvelgr_InitShotPool.c	Hresvelgr_InitShotPool	natural	natural	0	
+src/bosses/hresvelgr/sub_081A36FC.c	sub_081A36FC	natural	natural	0	
+src/bosses/hresvelgr/Hresvelgr_CreateShotPool.c	Hresvelgr_CreateShotPool	natural	natural	0	
+src/bosses/hresvelgr/EffectEntry_Release.c	EffectEntry_Release	natural	natural	0	
+src/bosses/hresvelgr/Hresvelgr_GetHomingShotTargetAngle.c	Hresvelgr_GetHomingShotTargetAngle	minor	minor	0	byte offsets into the homing shot stay: no shared type for it here
+src/bosses/hresvelgr/HresvelgrEffectPool_AllocateEntry.c	HresvelgrEffectPool_AllocateEntry	minor	natural	3	
+src/bosses/hresvelgr/sub_081A398C.c	sub_081A398C	minor	minor	1	single-exit boolean stays: early returns change branch layout
+src/bosses/hresvelgr/HresvelgrEffectPool_UpdateEntry.c	HresvelgrEffectPool_UpdateEntry	contrived	contrived	14	angle mask variable, self-address AND, zero store and frame accessor stay: each removal changes allocation
+src/bosses/hresvelgr/HresvelgrEffectPool_UpdateActiveEntries.c	HresvelgrEffectPool_UpdateActiveEntries	contrived	natural	3	
+src/bosses/hresvelgr/Hresvelgr_DestroyHomingShotPool.c	Hresvelgr_DestroyHomingShotPool	contrived	minor	3	private pool view and byte offsets stay
+src/bosses/hresvelgr/Hresvelgr_FindInactiveEffect.c	Hresvelgr_FindInactiveEffect	contrived	natural	1	
+src/bosses/hresvelgr/Hresvelgr_InitHomingShotCollider.c	Hresvelgr_InitHomingShotCollider	natural	natural	0	
+src/bosses/hresvelgr/HresvelgrEffectPool_CreateEntries.c	HresvelgrEffectPool_CreateEntries	natural	natural	0	
+src/bosses/hresvelgr/HresvelgrEffectPool_Initialize.c	HresvelgrEffectPool_Initialize	natural	natural	0	
+src/bosses/hresvelgr/sub_081A3F70.c	sub_081A3F70	natural	natural	0	
+src/bosses/hresvelgr/HresvelgrEffectPool_Create.c	HresvelgrEffectPool_Create	natural	natural	0	
+src/bosses/hresvelgr/HresvelgrEffectPool_CreateEntry.c	HresvelgrEffectPool_CreateEntry	natural	natural	0	
+src/bosses/hresvelgr/Hresvelgr_ReleaseEffect.c	Hresvelgr_ReleaseEffect	natural	natural	0	
+src/bosses/hresvelgr/Hresvelgr_OnHomingShotCollision.c	Hresvelgr_OnHomingShotCollision	minor	minor	0	byte offset to the entry lifetime stays: no shared entry type
+src/bosses/hresvelgr/HresvelgrMotion_UpdatePosition.c	HresvelgrMotion_UpdatePosition	natural	natural	0	
+src/bosses/hresvelgr/HresvelgrMotion_Create.c	HresvelgrMotion_Create	minor	minor	0	local random-table address macro and signed Mod calls stay
+src/bosses/hresvelgr/Hresvelgr_UpdateEffects.c	Hresvelgr_UpdateEffects	contrived	natural	3	
+src/bosses/hresvelgr/HresvelgrMotion_UpdateFalling.c	HresvelgrMotion_UpdateFalling	minor	natural	1	
+src/bosses/hresvelgr/HresvelgrMotion_UpdateTimedFallingSprite.c	HresvelgrMotion_UpdateTimedFallingSprite	minor	natural	1	
+src/bosses/hresvelgr/Hresvelgr_UpdateMotionEntry.c	Hresvelgr_UpdateMotionEntry	contrived	natural	1	
+src/bosses/hresvelgr/Hresvelgr_DestroyEffectPool.c	Hresvelgr_DestroyEffectPool	contrived	minor	1	private pool view stays
+src/bosses/hresvelgr/EffectSpritePool_InitializeEntries.c	EffectSpritePool_InitializeEntries	contrived	natural	1	
+src/bosses/hresvelgr/EffectSpritePool_Initialize.c	EffectSpritePool_Initialize	natural	natural	0	
+src/bosses/hresvelgr/Hresvelgr_SetFallingAttackState.c	Hresvelgr_SetFallingAttackState	minor	natural	1	
+src/bosses/hresvelgr/Hresvelgr_FindFreeProjectileSlot.c	Hresvelgr_FindFreeProjectileSlot	contrived	natural	3	
+src/bosses/hresvelgr/Hresvelgr_InitializeProjectile.c	Hresvelgr_InitializeProjectile	contrived	natural	2	
+src/bosses/hresvelgr/Hresvelgr_ReleaseProjectile.c	Hresvelgr_ReleaseProjectile	minor	natural	1	
+src/bosses/hresvelgr/Hresvelgr_EmitImpactExplosions.c	Hresvelgr_EmitImpactExplosions	contrived	minor	40	parked -256, table/cursor locals and READ_SAMPLE macro stay: otherwise the random draw allocates other registers
+src/bosses/hresvelgr/Hresvelgr_RepelNearbyTetherActor.c	Hresvelgr_RepelNearbyTetherActor	minor	natural	1	
+src/bosses/hresvelgr/Hresvelgr_UpdateProjectileImpact.c	Hresvelgr_UpdateProjectileImpact	minor	natural	1	
+src/bosses/hresvelgr/Hresvelgr_UpdateFallingProjectile.c	Hresvelgr_UpdateFallingProjectile	contrived	natural	5	
+src/bosses/hresvelgr/Hresvelgr_UpdateProjectilePool.c	Hresvelgr_UpdateProjectilePool	minor	natural	2	
+src/bosses/hresvelgr/Hresvelgr_DestroyProjectilePool.c	Hresvelgr_DestroyProjectilePool	minor	natural	2	
+src/bosses/hresvelgr/Hresvelgr_InitializeProjectilePool.c	Hresvelgr_InitializeProjectilePool	minor	natural	2	
+src/bosses/hresvelgr/sub_081A4ED8.c	sub_081A4ED8	natural	natural	0	
+src/bosses/hresvelgr/Hresvelgr_CreateProjectilePool.c	Hresvelgr_CreateProjectilePool	natural	natural	0	
+src/bosses/hresvelgr/Hresvelgr_SpawnProjectile.c	Hresvelgr_SpawnProjectile	natural	natural	0	
+src/bosses/hresvelgr/sub_081A47D0.c	sub_081A47D0	natural	natural	0	
+src/bosses/hresvelgr/Hresvelgr_CreateEffectPool.c	Hresvelgr_CreateEffectPool	natural	natural	0	
+src/bosses/hresvelgr/Math_BlendWithTableFactor.c	Math_BlendWithTableFactor	natural	natural	0	
+src/bosses/hresvelgr/sub_0819F49C.c	sub_0819F49C	contrived	natural	8	
+src/bosses/hresvelgr/sub_0819F4D8.c	sub_0819F4D8	contrived	minor	60	second arc keeps its down-counted angle induction: an up-counted index swaps the pointer and direction registers
+src/bosses/hresvelgr/DirectionBurst_EmitOffset.c	DirectionBurst_EmitOffset	natural	natural	3	angle/offset locals stay: folding them reassociates the subtraction
+src/bosses/hresvelgr/DirectionBurst_EmitStaggeredLine.c	DirectionBurst_EmitStaggeredLine	natural	natural	3	angle/offset locals stay: folding them reassociates the subtraction
+src/bosses/hresvelgr/Hresvelgr_UpdateRecoveryPhase.c	Hresvelgr_UpdateRecoveryPhase	natural	natural	0	
+src/bosses/hresvelgr/Hresvelgr_UpdateFacingActionPhase.c	Hresvelgr_UpdateFacingActionPhase	natural	natural	0	
+src/bosses/hresvelgr/Hresvelgr_ResetMotionState.c	Hresvelgr_ResetMotionState	contrived	minor	30	local SetState and position/origin/offset pointers stay: direct member sums allocate the actor differently
+src/bosses/hresvelgr/Hresvelgr_UpdateFallingMotion.c	Hresvelgr_UpdateFallingMotion	contrived	minor	60	local SetState and sprite/vector pointers stay for register allocation
+src/bosses/hresvelgr/TimedEffect_UpdateShutdown.c	TimedEffect_UpdateShutdown	contrived	natural	3	
+src/bosses/hresvelgr/Hresvelgr_UpdateMovingProjectile.c	Hresvelgr_UpdateMovingProjectile	minor	natural	1	
+src/bosses/hresvelgr/Hresvelgr_DestroyMovingProjectile.c	Hresvelgr_DestroyMovingProjectile	minor	natural	1	
+src/bosses/hresvelgr/Hresvelgr_InitializeMotionCollider.c	Hresvelgr_InitializeMotionCollider	minor	natural	1	
+src/bosses/hresvelgr/Hresvelgr_InitializeFallingActor.c	Hresvelgr_InitializeFallingActor	contrived	minor	40	block-local frame value and sprite pointer stay: constant load order before the HImode store
+src/bosses/hresvelgr/Hresvelgr_CreateMovingProjectile.c	Hresvelgr_CreateMovingProjectile	natural	natural	0	
+src/bosses/hresvelgr/HresvelgrMotion_CreateConfigured.c	HresvelgrMotion_CreateConfigured	minor	natural	1	
+src/bosses/hresvelgr/HresvelgrMotion_CreateWithDelta.c	HresvelgrMotion_CreateWithDelta	minor	natural	1	
+src/bosses/hresvelgr/HresvelgrMotion_SetEnabled.c	HresvelgrMotion_SetEnabled	contrived	minor	55	difference helper and position pointers stay: member-wise differences lose the stack pointer order
+src/bosses/hresvelgr/DamageNumberDisplay_ShowWithDefaultScale.c	DamageNumberDisplay_ShowWithDefaultScale	minor	minor	1	local vector setter stays: member stores build the vector as words
+src/bosses/hresvelgr/HresvelgrDebug_NudgeScreenPositionWithA.c	HresvelgrDebug_NudgeScreenPositionWithA	contrived	natural	1	
+src/bosses/hresvelgr/HresvelgrDebug_NudgeScreenPositionWithB.c	HresvelgrDebug_NudgeScreenPositionWithB	contrived	natural	1	
+src/bosses/hresvelgr/Debug_NudgeWorldPositionWithA.c	Debug_NudgeWorldPositionWithA	contrived	minor	20	second screen pointer, shift helper and split locals stay for register allocation
+src/bosses/hresvelgr/Debug_NudgeWorldPositionWithB.c	Debug_NudgeWorldPositionWithB	contrived	minor	2	second screen pointer, shift helper and split locals stay for register allocation
+src/bosses/hresvelgr/sub_081A2C80.c	sub_081A2C80	contrived	minor	4	second actor pointer (state) stays: without it the parameter and its copy collapse; two local callback setters keep value-before-address order
+src/effects/weather/sub_08017428.c	sub_08017428	natural	natural	0	
+src/effects/weather/Weather_IsActive.c	Weather_IsActive	contrived	natural	1	
+src/effects/weather/Weather_TestFlags.c	Weather_TestFlags	natural	natural	0	
+src/effects/weather/Weather_SetRandomDuration.c	Weather_SetRandomDuration	contrived	minor	8	random draw written *(index + table): the ROM loads the table address after scaling the index, which table[index] does not
+src/effects/weather/Weather_EnterPhase.c	Weather_EnterPhase	natural	natural	0	
+src/effects/weather/Weather_GetStormVolume.c	Weather_GetStormVolume	contrived	natural	1	
+src/effects/weather/Weather_UpdateTilemapScroll.c	Weather_UpdateTilemapScroll	minor	natural	1	
+src/effects/weather/Weather_ClearEffects.c	Weather_ClearEffects	contrived	natural	2	
+src/effects/weather/WeatherParticles_Update.c	WeatherParticles_Update	contrived	minor	9	position read written *(endpoint + positions): positions[endpoint] swaps the operands of the address add
+src/effects/weather/sub_08017684.c	sub_08017684	contrived	natural	3	
+src/effects/weather/Weather_UpdateStormTrigger.c	Weather_UpdateStormTrigger	contrived	minor	14	goto beginStorm/done: the storm-start block sits between the countdown branch and the exit; cooldown address and flag-clear accessors stay (the ROM recomputes 0x630 and loads the mask before the flags)
+src/effects/weather/Weather_WaitForStorm.c	Weather_WaitForStorm	minor	natural	1	
+src/effects/weather/Weather_StormOnset.c	Weather_StormOnset	contrived	natural	3	
+src/effects/weather/Weather_ActiveStorm.c	Weather_ActiveStorm	contrived	minor	9	random draws open coded as *(index + table); accumulated light goes through a named local: += reads it with the wrong width/order
+src/effects/weather/Weather_StormEnd.c	Weather_StormEnd	contrived	minor	8	flag-clear helper (mask loaded before the flags); random draw open coded as *(index + table)
+src/effects/weather/Weather_ActiveStorm.c	Weather_ActiveStorm	minor	minor	8	supersedes the earlier row (that commit did not match): particle count is draw % 4 + 4; light accumulation stays in a nested block
+src/effects/weather/Weather_Update.c	Weather_Update	contrived	minor	10	unk87A written through a local s16 pointer: a plain member store of 0x7FFF is coalesced into one register
+src/effects/weather/Weather_Destroy.c	Weather_Destroy	minor	natural	1	
+src/effects/weather/Weather_Initialize.c	Weather_Initialize	contrived	minor	12	offset-walk block adding unk876>>2 to counters628[2] stays: with plain member access cse keeps 0x876 in r7 for the later read
+src/effects/weather/Weather_Create.c	Weather_Create	contrived	natural	1	
+src/effects/weather/Weather_ConfigureCooldown.c	Weather_ConfigureCooldown	contrived	minor	1	random draw open coded as *(index + table); unused result kept
+src/effects/weather/Weather_Start.c	Weather_Start	contrived	minor	1	falls off the end of an int function, as the ROM does
+src/effects/weather/Weather_Stop.c	Weather_Stop	contrived	minor	1	falls off the end of an int function, as the ROM does
+src/effects/weather/Weather_GetType.c	Weather_GetType	natural	natural	0	
+src/effects/weather/Weather_GetTypeFromScript.c	Weather_GetTypeFromScript	natural	natural	0	
+src/effects/weather/Weather_SpawnTerrainParticles.c	Weather_SpawnTerrainParticles	contrived	minor	14	last random draw open coded as *(index + table); position copy written *(positions + endpoint)
+src/effects/sun_discs/SunDiscPool_UpdateTravellingDisc.c	SunDiscPool_UpdateTravellingDisc	contrived	minor	12	shared entry struct and terrain height; pointer copies (sprite, anim, velocityZ, difference/previous), u8 flag predicate and vector helpers stay for the allocation
+src/effects/sun_discs/SunDiscPool_UpdateFallingDisc.c	SunDiscPool_UpdateFallingDisc	contrived	minor	8	shared entry struct, step helper (now in sun_disc.h) and terrain height; sprite/anim pointer copies stay
+src/effects/sun_discs/SunDiscPool_SpawnDisc.c	SunDiscPool_SpawnDisc	contrived	contrived	1	only ported to the changed header (velocity vector; field at 0xF0 renamed age -> fallFlags, 0xF6 is now age); not yet naturalized

@@ -1,64 +1,49 @@
 #include "global.h"
+#include "effects/weather/weather_state.h"
 #include "engine/video/render.h"
+#include "gba/io_reg.h"
 #include "engine/ram.h"
 #include "engine/engine_globals.h"
-struct Weather {
-    u8 pad[24];
-    u32 timer;
-    u8 entered, pad1d[51];
-    int bank;
-    void *script0, *script;
-};
-extern u8 *gGameState;
-void Palette_SetBrightnessMode(int);
-void Script_Call(void *, int);
-void Weather_EnterPhase(void *, int);
-int Weather_SpawnTerrainParticles(void *, int, int, int);
-int Mod(int, int);
-static inline void clearFlag(void)
+#include "system/game_state/game_state.h"
+
+void Palette_SetBrightnessMode(s32);
+void Script_Call(void *, s32);
+s32 Weather_SpawnTerrainParticles(struct WeatherState *, s32, s32, s32);
+s32 Mod(s32, s32);
+
+static inline void Weather_ClearStormFlag(void)
 {
-    u32 *flags = (void *)(gGameState + 0x868);
-    u32 mask = ~4096;
+    u32 *flags = &gGameState->flags868;
+    u32 mask = ~0x1000;
     *flags &= mask;
 }
-int Weather_StormEnd(struct Weather *p)
+
+s32 Weather_StormEnd(struct WeatherState *weather)
 {
-    int mask;
-    if (p->entered) {
-        p->entered = 0;
+    if (weather->entered) {
+        weather->entered = 0;
         Palette_SetBrightnessMode(3);
-        clearFlag();
-        if (p->script)
-            Script_Call(p->script, 0);
+        Weather_ClearStormFlag();
+        if (weather->onStormEnd)
+            Script_Call(weather->onStormEnd, 0);
     }
-    mask = 512;
-    gDispCntShadow = mask | gDispCntShadow;
-    if (p->timer <= 9 && !(p->timer & 1))
-        gDispCntShadow &= ~mask;
-    if (p->timer <= 7)
-        Weather_SpawnTerrainParticles(p, 3, 10, 10);
-    if (p->timer > 29) {
-        Weather_EnterPhase(p, 0);
-        {
-            u16 *reg = &gDispCntShadow;
-            u32 m;
-            m = ~512;
-            *reg = m & *reg;
-        }
-        *(int *)(gGameState + 0x630) = gWeatherCooldownBase;
+    Bg_EnableDisplay(DISPCNT_BG1_ON);
+    if (weather->phaseTimer <= 9 && !(weather->phaseTimer & 1))
+        Bg_DisableDisplay(DISPCNT_BG1_ON);
+    if (weather->phaseTimer <= 7)
+        Weather_SpawnTerrainParticles(weather, 3, 10, 10);
+    if (weather->phaseTimer > 29) {
+        Weather_EnterPhase(weather, 0);
+        Bg_DisableDisplay(DISPCNT_BG1_ON);
+        gGameState->counters628[2] = gWeatherCooldownBase;
         if (gWeatherCooldownRange > 0) {
-            int r;
-            gRandomIndex = (gRandomIndex + 1) & 1023;
-            {
-                u32 offset = gRandomIndex * 2;
-                r = *(u16 *)((u8 *)gRandomTable + offset);
-            }
-            *(int *)(gGameState + 0x630) += Mod(r, gWeatherCooldownRange);
+            gRandomIndex = (gRandomIndex + 1) & 0x3FF;
+            gGameState->counters628[2] +=
+                Mod(*(gRandomIndex + gRandomTable), gWeatherCooldownRange);
         }
         return 1;
-    } else {
-        p->bank = 0;
-        p->timer++;
-        return 0;
     }
+    weather->tilemapLayer = 0;
+    weather->phaseTimer++;
+    return 0;
 }

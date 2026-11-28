@@ -2,24 +2,24 @@
 #include "bosses/hresvelgr/hresvelgr_travel.h"
 #include "engine/math/scene_vec_polar.h"
 
-static inline void AddVector(struct SceneVec *a, struct SceneVec *b)
+static inline void AddVector(struct SceneVec *offset, struct SceneVec *out)
 {
-    b->x += a->x;
-    b->y += a->y;
-    b->z += a->z;
+    out->x += offset->x;
+    out->y += offset->y;
+    out->z += offset->z;
 }
 
-void Hresvelgr_UpdateAlternatingOrbit(struct HresvelgrTravelActor *p, int tick)
+void Hresvelgr_UpdateAlternatingOrbit(struct HresvelgrTravelActor *actor, int tick)
 {
-    Hresvelgr_SetFlags(p, 0x1c);
-    if (p->changed) {
-        p->changed = 0;
-        p->side = (p->side + 1) & 1;
+    Hresvelgr_SetFlags(actor, 0x1c);
+    if (actor->changed) {
+        actor->changed = 0;
+        actor->side = (actor->side + 1) & 1;
     }
     if (tick > 119) {
-        SceneVec_SetPolarXZ(&p->position, (p->side << 6) | 128, 1280);
-        AddVector(p->origin, &p->position);
-        p->position.y = p->origin->y;
-        p->finished = 1;
+        SceneVec_SetPolarXZ(&actor->position, (actor->side << 6) | 128, 1280);
+        AddVector(actor->origin, &actor->position);
+        actor->position.y = actor->origin->y;
+        actor->finished = 1;
     }
 }

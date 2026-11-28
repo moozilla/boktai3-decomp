@@ -1,10 +1,11 @@
 #include "global.h"
+#include "bosses/hresvelgr/hresvelgr_shot.h"
 
-void Hresvelgr_ReleaseShot(u8 *);
+void Hresvelgr_ReleaseShot(struct HresvelgrShot *);
 
-void Hresvelgr_OnShotCollision(u32 a, u32 b, u8 *p)
+void Hresvelgr_OnShotCollision(u32 a, u32 b, struct HresvelgrShot *shot)
 {
-    if (*(u16 *)(p + 0x8A)) {
-        Hresvelgr_ReleaseShot(p);
+    if (shot->lifetime) {
+        Hresvelgr_ReleaseShot(shot);
     }
 }

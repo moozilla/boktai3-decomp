@@ -29,7 +29,7 @@ struct Entry {
     void *trails[4];
 };
 extern const s16 gUnk_086149C4[];
-extern const u32 gUnk_0824F760[4];
+extern const struct Types gUnk_0824F760;
 s32 sub_08249350(s32, s32);
 void *Player_GetEffectivePosition(s32);
 s32 Hresvelgr_GetHomingShotTargetAngle(void *, void *);
@@ -67,55 +67,51 @@ static inline void AddVelocity(struct Vec *out, struct Vec *position, struct Vec
         out->z = velocity->z + z;
     }
 }
-static inline void Animate(struct Entry *p)
+static inline u32 Frame(struct Entry *entry)
 {
-    PlayerCue_StepSequence((struct ContactSwarmSprite *)p, &p->animation);
+    return entry->frame;
 }
-static inline u32 Frame(struct Entry *p)
-{
-    return p->frame;
-}
-void HresvelgrEffectPool_UpdateEntry(void *pool, struct Entry *p)
+void HresvelgrEffectPool_UpdateEntry(void *pool, struct Entry *entry)
 {
     s32 reverse = 0;
-    if (sub_08249350(p->frame, p->homingInterval) == 0) {
-        s32 diff = Hresvelgr_GetHomingShotTargetAngle(p, Player_GetEffectivePosition(0));
-        s32 heading = p->heading;
+    if (sub_08249350(entry->frame, entry->homingInterval) == 0) {
+        s32 diff = Hresvelgr_GetHomingShotTargetAngle(entry, Player_GetEffectivePosition(0));
+        s32 heading = entry->heading;
         u32 angleMask;
         diff -= heading;
         angleMask = 255;
         *(&diff) &= angleMask;
         if (diff > 128) {
-            diff = angleMask - diff;
+            diff = 255 - diff;
             reverse = 1;
         }
-        diff >>= p->turnShift;
+        diff >>= entry->turnShift;
         if (reverse == 1)
             diff = heading - diff;
         else
             diff = heading + diff;
-        p->heading = diff & angleMask;
+        entry->heading = diff & angleMask;
     }
-    SetVelocity(&p->velocity, p->heading, p->speed);
-    AddVelocity(&p->position, &p->position, &p->velocity);
-    Animate(p);
-    Collider_SetPosition(p->collider, &p->position, 0);
+    SetVelocity(&entry->velocity, entry->heading, entry->speed);
+    AddVelocity(&entry->position, &entry->position, &entry->velocity);
+    PlayerCue_StepSequence((struct ContactSwarmSprite *)entry, &entry->animation);
+    Collider_SetPosition(entry->collider, &entry->position, 0);
     {
         u32 zero = 0;
-        p->collider[0x42] = zero;
+        entry->collider[0x42] = zero;
     }
-    Collider_Refresh(p->collider);
+    Collider_Refresh(entry->collider);
     {
-        u8 *trailCount = &p->trailCount;
-        if (*trailCount <= 3 && !(Frame(p) & 31)) {
+        u8 *trailCount = &entry->trailCount;
+        if (*trailCount <= 3 && !(Frame(entry) & 31)) {
             s32 index;
-            u32 types[4];
+            struct Types types;
             s32 angle, sample;
             const u16 *table = gRandomTable;
             gRandomIndex = (gRandomIndex + 1) & 1023;
             sample = table[gRandomIndex];
             index = Mod((sample >> 3) & 15, 4);
-            *(struct Types *)types = *(const struct Types *)gUnk_0824F760;
+            types = gUnk_0824F760;
             gRandomIndex = (gRandomIndex + 1) & 1023;
             {
                 s32 loaded = table[gRandomIndex];
@@ -123,21 +119,22 @@ void HresvelgrEffectPool_UpdateEntry(void *pool, struct Entry *p)
                 sample = loaded;
             }
             angle = ((sample >> 3) & 127) + 64;
-            p->trails[*trailCount] =
-                HresvelgrMotion_CreateConfigured(&p->position, index, angle, 96, types[index], 200);
+            entry->trails[*trailCount] = HresvelgrMotion_CreateConfigured(
+                &entry->position, index, angle, 96, types.values[index], 200);
             (*trailCount)++;
         }
     }
-    if (p->lifetime)
-        p->lifetime--;
-    if (p->lifetime < (p->initialLifetime >> 3))
-        p->flags |= 0x200;
-    if (!(p->lifetime & 31)) {
-        p->homingInterval = p->homingInterval > 2 ? p->homingInterval - 1 : p->homingInterval;
-        p->speed++;
-        if (p->turnShift > 2)
-            p->turnShift >>= 1;
+    if (entry->lifetime)
+        entry->lifetime--;
+    if (entry->lifetime < (entry->initialLifetime >> 3))
+        entry->flags |= 0x200;
+    if (!(entry->lifetime & 31)) {
+        entry->homingInterval =
+            entry->homingInterval > 2 ? entry->homingInterval - 1 : entry->homingInterval;
+        entry->speed++;
+        if (entry->turnShift > 2)
+            entry->turnShift >>= 1;
     }
-    if (!p->lifetime)
-        EffectEntry_Release(p);
+    if (!entry->lifetime)
+        EffectEntry_Release(entry);
 }

@@ -2,12 +2,12 @@
 #include "engine/video/render.h"
 #include "engine/engine.h"
 #include "engine/math/monster_particle_random.h"
-#include "effects/weather/weather_layout.h"
+#include "effects/weather/weather_state.h"
 // confidence=low: scrolls weather tilemap layers and adjusts their randomized drift.
 s32 SceneTilemap_GetScrollDelta(void);
 s32 Div(s32, s32);
 void BgGfx_LoadTilemapSimple(u32, u32, u32, u32, u32);
-void Weather_UpdateTilemapScroll(struct Weather *p)
+void Weather_UpdateTilemapScroll(struct WeatherState *p)
 {
     s32 x;
     s32 y;
@@ -15,47 +15,47 @@ void Weather_UpdateTilemapScroll(struct Weather *p)
     p->scroll += SceneTilemap_GetScrollDelta();
     x = ((s16 *)gCameraOrigin)[0] + gCamera.offsetX + p->scroll;
     y = ((s16 *)gCameraOrigin)[1] + gCamera.offsetY;
-    if (!p->timer) {
-        p->timer = (ParticleRandom_ReadDirectSample(gRandomTable) & 127) + 128;
-        if (p->alternate)
-            p->target = (ParticleRandom_ReadSample(gRandomTable) & 3) - 1;
+    if (!p->driftTimer) {
+        p->driftTimer = (ParticleRandom_ReadDirectSample(gRandomTable) & 127) + 128;
+        if (p->alternateScroll)
+            p->targetDrift = (ParticleRandom_ReadSample(gRandomTable) & 3) - 1;
         else
-            p->target = (ParticleRandom_ReadSample(gRandomTable) & 7) - 1;
+            p->targetDrift = (ParticleRandom_ReadSample(gRandomTable) & 7) - 1;
     } else
-        p->timer--;
+        p->driftTimer--;
     if (!(p->frame & 15)) {
-        if (p->drift < p->target)
+        if (p->drift < p->targetDrift)
             p->drift++;
-        else if (p->drift > p->target)
+        else if (p->drift > p->targetDrift)
             p->drift--;
     }
-    if (p->alternate) {
+    if (p->alternateScroll) {
         if (p->frame & 1) {
-            p->x[0] += 2;
-            p->x[0] += p->drift;
-            p->y[0] -= 4;
-            p->y[0] -= p->drift;
+            p->scrollX[0] += 2;
+            p->scrollX[0] += p->drift;
+            p->scrollY[0] -= 4;
+            p->scrollY[0] -= p->drift;
         } else {
-            p->x[1] += 3;
-            p->x[1] += p->drift;
-            p->y[1] -= 8;
-            p->y[1] -= p->drift;
+            p->scrollX[1] += 3;
+            p->scrollX[1] += p->drift;
+            p->scrollY[1] -= 8;
+            p->scrollY[1] -= p->drift;
         }
     } else {
         if (p->frame & 1) {
-            p->x[0] += 3;
-            p->x[0] += p->drift;
-            p->y[0] -= 8;
-            p->y[0] -= p->drift;
+            p->scrollX[0] += 3;
+            p->scrollX[0] += p->drift;
+            p->scrollY[0] -= 8;
+            p->scrollY[0] -= p->drift;
         } else {
-            p->x[1] += 6;
-            p->x[1] += p->drift;
-            p->y[1] -= 16;
-            p->y[1] -= p->drift;
+            p->scrollX[1] += 6;
+            p->scrollX[1] += p->drift;
+            p->scrollY[1] -= 16;
+            p->scrollY[1] -= p->drift;
         }
     }
-    pixelX = (x + p->x[p->layer]) & 255;
-    pixelY = (y + p->y[p->layer]) & 255;
+    pixelX = (x + p->scrollX[p->tilemapLayer]) & 255;
+    pixelY = (y + p->scrollY[p->tilemapLayer]) & 255;
     tileX = Div(x - 128, 8);
     tileY = Div(y - 128, 8) & ~1;
     BgGfx_LoadTilemapSimple(1, tileX, tileY, pixelX, pixelY);

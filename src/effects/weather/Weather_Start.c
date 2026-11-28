@@ -1,11 +1,13 @@
 #include "global.h"
+#include "effects/weather/weather_state.h"
 #include "engine/ram.h"
-int Weather_EnterPhase(void *, int);
+
 int Weather_Start(void)
 {
-    u8 *p = gWeatherState;
-    if (!p)
+    struct WeatherState *weather = gWeatherState;
+
+    if (!weather)
         return -1;
-    Weather_EnterPhase(p, 1);
-    p[32] = 1;
+    Weather_EnterPhase(weather, 1);
+    weather->enabled = 1;
 }

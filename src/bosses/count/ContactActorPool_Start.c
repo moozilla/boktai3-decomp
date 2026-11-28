@@ -90,7 +90,7 @@ s32 ContactActorPool_Start(struct ContactActorPool *pool, const struct ContactPo
         Collider_SetPosition(&slot->resourceCollider, actorPosition, 0);
         health = &slot->healthCollider;
         Collider_SetPosition(health, actorPosition, 0);
-        ContactCollider_SetFlags(health, 4);
+        health->flags |= 4;
     }
     pool->state = 1;
     return 0;

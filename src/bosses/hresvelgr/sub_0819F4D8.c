@@ -12,10 +12,9 @@ void sub_0819F4D8(const struct ContactPosition *origin, s32 direction, s32 spaci
     *coordinate -= spacing;
     switch (direction) {
         case 0:
-            for (angle = -16, i = 2; i >= 0; i--) {
-                DirectionBurst_Emit(&position, angle, kind, parameter);
+            for (i = 0; i < 3; i++) {
+                DirectionBurst_Emit(&position, (i - 1) * 16, kind, parameter);
                 *coordinate += spacing;
-                angle += 16;
             }
             break;
         case 1:
