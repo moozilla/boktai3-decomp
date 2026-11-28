@@ -819,3 +819,19 @@ src/scene/lifecycle/sub_08224F14.c	sub_08224F14	natural	natural	0
 src/scene/lifecycle/sub_082250AC.c	sub_082250AC	natural	natural	0	
 src/scene/lifecycle/SceneLifecycle_ResetSubsystems.c	SceneLifecycle_ResetSubsystems	natural	natural	0	
 src/scene/lifecycle/WirelessPacketQueue_Pop.c	WirelessPacketQueue_Pop	contrived	natural	1	
+src/scene/lifecycle/SceneMessages_GetEventMessage.c	SceneMessages_GetEventMessage	natural	natural	0	
+src/scene/lifecycle/SceneLifecycle_InitFrameCounterPointer.c	SceneLifecycle_InitFrameCounterPointer	contrived	contrived	0	raw RAM addresses stay: no named symbols exist and naming them needs the shared symbol table
+src/scene/lifecycle/Script_ExecuteBlockWrapper.c	Script_ExecuteBlockWrapper	natural	natural	0	
+src/scene/lifecycle/Script_CallProcedureWrapper.c	Script_CallProcedureWrapper	natural	natural	0	
+src/scene/lifecycle/SceneLifecycle_IsTransitionBlocked.c	SceneLifecycle_IsTransitionBlocked	natural	natural	0	
+src/scene/lifecycle/SceneLifecycle_RequestRestart.c	SceneLifecycle_RequestRestart	minor	minor	0	raw RAM address stays: no named symbol exists
+src/scene/lifecycle/SceneLifecycle_EnablePlayTimeCounter.c	SceneLifecycle_EnablePlayTimeCounter	natural	natural	0	
+src/scene/lifecycle/SceneLifecycle_DisablePlayTimeCounter.c	SceneLifecycle_DisablePlayTimeCounter	natural	natural	0	
+src/scene/lifecycle/System_ShutdownAndSoftReset.c	System_ShutdownAndSoftReset	natural	natural	0	
+src/scene/lifecycle/SceneLifecycle_InitSceneState.c	SceneLifecycle_InitSceneState	minor	minor	0	parked flag: a plain or loads the shadow register before the constant
+src/scene/lifecycle/SceneLifecycle_ResumeScene.c	SceneLifecycle_ResumeScene	minor	minor	0	pointer temp and parked mask: a plain and loads the word before the constant
+src/scene/lifecycle/SceneLifecycle_PauseScene.c	SceneLifecycle_PauseScene	minor	minor	0	pointer temp and parked flag: a plain or loads the word before the constant
+src/scene/lifecycle/SceneLifecycle_OnTransitionCleanup.c	SceneLifecycle_OnTransitionCleanup	natural	natural	0	
+src/scene/lifecycle/SceneLifecycle_ReleaseSceneResources.c	SceneLifecycle_ReleaseSceneResources	natural	natural	0	
+src/scene/lifecycle/SceneLifecycle_ResetSceneRegistries.c	SceneLifecycle_ResetSceneRegistries	natural	natural	0	
+src/scene/lifecycle/SceneLifecycle_UpdateTask.c	SceneLifecycle_UpdateTask	contrived	contrived	7	procedure gotos and parked masks, pointers and flags stay: structured forms drop the reload and retest
