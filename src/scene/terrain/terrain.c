@@ -59,8 +59,8 @@ void Terrain_BuildRowOffsets(void)
     s32 width = ((struct TerrainGrid *)gTerrainMap->cells)->width;
     u16 *row = gTerrainMap->rows;
     s32 offset = 0;
-    s32 i = 0;
-    for (; i < ((struct TerrainGrid *)gTerrainMap->cells)->height; i++) {
+    s32 i;
+    for (i = 0; i < ((struct TerrainGrid *)gTerrainMap->cells)->height; i++) {
         row[i] = offset;
         offset += width;
     }

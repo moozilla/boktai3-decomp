@@ -857,3 +857,4 @@ src/scene/terrain/grid/SceneGrid_ScanColumns.c	SceneGrid_ScanColumns	contrived	m
 src/scene/terrain/grid/SceneGrid_ResolveEndpoint.c	SceneGrid_ResolveEndpoint	natural	natural	0	-
 src/scene/terrain/grid/sub_0806EB70.c	sub_0806EB70	contrived	minor	7	goto done on the from == to path stays: cross-jumping merges the final store only that way
 src/scene/terrain/grid/SceneGrid_ScanTerrainDirection.c	SceneGrid_ScanTerrainDirection	minor	minor	1	IsCellStop helper with a flags copy stays (plain flag test allocates differently)
+src/scene/terrain/terrain.c	Terrain_BuildRowOffsets	minor	natural	1	-
