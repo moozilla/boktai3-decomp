@@ -688,3 +688,7 @@ src/scene/camera/Camera_SetScreenOffsetFromScript.c	Camera_SetScreenOffsetFromSc
 src/scene/camera/Camera_UpdatePositionMode.c	Camera_UpdatePositionMode	minor	minor	0	render state pointer stays: direct camera fields reload the base address
 src/scene/camera/Camera_UpdateShake.c	Camera_UpdateShake	contrived	minor	1	unnamed controller fields stay
 src/scene/camera/Camera_Update.c	Camera_Update	contrived	minor	1	private scale helper stays
+src/scene/camera/Camera_Destroy.c	Camera_Destroy	natural	natural	0	
+src/scene/camera/Camera_Initialize.c	Camera_Initialize	minor	minor	0	game state pointer and projection helpers stay
+src/scene/camera/Camera_Create.c	Camera_Create	natural	natural	0	
+src/scene/camera/CameraTracking_UpdatePosition.c	CameraTracking_UpdatePosition	minor	minor	1	borrowed shift and flag helpers stay
