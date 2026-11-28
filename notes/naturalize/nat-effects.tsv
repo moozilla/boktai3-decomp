@@ -578,3 +578,6 @@ src/effects/particles/linear_motes.c	LinearMote_CreateWithMode	natural	natural	0
 src/effects/particles/linear_motes.c	LinearMote_Create	natural	natural	0	-
 src/effects/particles/linear_motes.c	ParticleEffectPool_Update	contrived	contrived	0	state cursor, start and callback table locals: induction variable and hoist order; each fails when removed
 src/effects/particles/linear_motes.c	ParticleEffectPool_DestroyTask	contrived	natural	1	-
+src/effects/particles/linear_motes.c	ParticleEffectPool_Init	natural	natural	0	-
+src/effects/particles/linear_motes.c	ParticleEffectPool_GetOrCreate	natural	natural	0	-
+src/effects/particles/linear_motes.c	ParticleEffectPool_ResetSingleton	natural	natural	0	-
