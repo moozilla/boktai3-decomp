@@ -187,7 +187,6 @@ void SceneBurstActor_UpdateTimedBurst(void *unused, struct PairedSceneHalf *acto
 {
     struct ContactPosition point;
     struct ContactPosition *out;
-    struct ContactPosition *base;
     struct ContactPosition *offset;
     u32 mask = 0x20;
     actor->actionFlags |= mask;
@@ -200,10 +199,9 @@ void SceneBurstActor_UpdateTimedBurst(void *unused, struct PairedSceneHalf *acto
     if (actor->actionCounters[1] <= 0x2C && !(actor->actionCounters[1] & 15)) {
         out = &point;
         offset = &actor->targetPosition;
-        base = actor->origin;
-        out->x = offset->x + base->x;
-        out->y = offset->y + base->y;
-        out->z = offset->z + base->z;
+        out->x = offset->x + actor->origin->x;
+        out->y = offset->y + actor->origin->y;
+        out->z = offset->z + actor->origin->z;
         ImpactBurst_EmitBurst(out, (s16)actor->fieldB0, 0, 0x40, 4, 4, 4, 4);
     }
     if (++actor->actionCounters[1] > 0x5A)
