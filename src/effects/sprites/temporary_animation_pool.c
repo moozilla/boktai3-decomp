@@ -19,13 +19,11 @@ s32 TemporaryAnimationPool_Update(struct TemporaryAnimationPool *pool)
 s32 TemporaryAnimationPool_Destroy(struct TemporaryAnimationPool *pool)
 {
     struct TemporaryAnimationSlot *slot = pool->slots;
-    s32 remaining = 15;
-    do {
+    s32 i;
+    for (i = 0; i < 16; i++, slot++) {
         if (slot->animation.active)
             Anim_Remove(&slot->animation);
-        --remaining;
-        ++slot;
-    } while (remaining >= 0);
+    }
     gTemporaryAnimationPool = NULL;
     return 0;
 }

@@ -1279,3 +1279,4 @@ src/effects/shadows/shadow_registry.c	ShadowRegistry_SetEntryPosition	natural	na
 src/effects/shadows/shadow_registry.c	ParticleManager_ClearTaskPtr	natural	natural	0	
 src/effects/sprites/projected_display.c	ProjectedDisplay_UpdateEntries	minor	natural	1	
 src/effects/sprites/temporary_animation_pool.c	TemporaryAnimationPool_Update	minor	natural	1	
+src/effects/sprites/temporary_animation_pool.c	TemporaryAnimationPool_Destroy	minor	natural	1	
