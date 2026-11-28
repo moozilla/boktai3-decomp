@@ -137,7 +137,7 @@ void Ghoul_UpdateDiscThrow(struct ChaseActor *actor)
         if (Ghoul_Abs(delta) < 32) {
             context->discTargets[1] = actor->base.tracking.target->position;
         } else {
-            SceneActorTerrain_GetCenter((Ghoul_ForwardCell(actor, 1)), &context->discTargets[1]);
+            SceneActorTerrain_GetCenter(Ghoul_ForwardCell(actor, 1), &context->discTargets[1]);
             switch (delta = Ghoul_QuarterDirection(actor->base.body.direction + 32) & 3) {
                 case 0:
                     context->discTargets[1].x += 127;
@@ -968,7 +968,7 @@ s32 Ghoul_ResumePendingRoute(struct ChaseActor *actor)
         {
             void *route = *routeSlot;
             struct ContactPosition *position = &actor->base.body.position;
-            SceneActorChase_TryRoute(actor, route, position, (Ghoul_InitialDiscTarget(context)));
+            SceneActorChase_TryRoute(actor, route, position, Ghoul_InitialDiscTarget(context));
         }
         {
             u32 mask = ~1;
