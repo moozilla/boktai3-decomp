@@ -732,3 +732,4 @@ src/player/state/Player_StartForcedStun.c	Player_StartForcedStun	minor	natural	1
 src/player/state/Player_AdvanceTetherPhase.c	Player_AdvanceTetherPhase	minor	natural	1	-
 src/player/state/Player_SpawnMovementModifierEffects.c	Player_SpawnMovementModifierEffects	contrived	minor	7	table, cursor pointer and u16 index locals: they order the random table and cursor loads around one cursor store
 src/player/state/Player_ClearScriptToggle.c	Player_ClearScriptToggle	contrived	natural	1	-
+src/player/state/Player_SetScriptToggle.c	Player_SetScriptToggle	contrived	natural	1	-
