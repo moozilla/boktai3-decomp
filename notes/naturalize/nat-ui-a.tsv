@@ -777,3 +777,4 @@ src/ui/pause/menu/PauseMenu_FinishEquipmentSelection.c	PauseMenu_FinishEquipment
 src/ui/pause/menu/SceneHud_TickWidgetSlides.c	SceneHud_TickWidgetSlides	minor	natural	1	
 src/ui/pause/menu/SelectionPanel_RefreshVisibleEntries.c	SelectionPanel_RefreshVisibleEntries	contrived	natural	1	
 src/ui/pause/menu/SceneHud_RefreshSecondaryOptions.c	SceneHud_RefreshSecondaryOptions	contrived	natural	2	
+src/ui/pause/menu/SelectionPanel_RefreshSecondaryEntries.c	SelectionPanel_RefreshSecondaryEntries	contrived	natural	1	
