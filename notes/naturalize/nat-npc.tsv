@@ -742,3 +742,4 @@ src/minigames/result_game/result_tutorial.c	ResultTutorial_Finish	natural	natura
 src/minigames/result_game/result_tutorial.c	ResultTutorial_Initialize	natural	natural	0	
 src/script/script_utility.c	ScriptUtility_ClearControlFlag	contrived	natural	2	
 src/minigames/coffin_bike/actor_recoil.c	CoffinBike_ReceiveBodyContact	contrived	minor	6	bool-returning damage helpers kept: they force the materialized compare and the cached flag address
+src/minigames/coffin_bike/actor_recoil.c	CoffinBike_ApplyDirectionalImpulse	contrived	minor	9	Recoil_IsIgnored and CoffinBike_SetPolarVelocity inlines kept; callback cast at registration

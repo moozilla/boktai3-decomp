@@ -151,38 +151,37 @@ static inline struct ActorStats *CoffinBike_GetStats(void *owner)
     return owner;
 }
 
-void CoffinBike_ApplyDirectionalImpulse(void *owner, struct SpatialEntry *msg)
+void CoffinBike_ApplyDirectionalImpulse(struct ActorStats *stats, struct SpatialEntry *msg)
 {
-    struct ScenePoolVec32 src, dst, diff;
+    struct {
+        struct ScenePoolVec32 target;
+        struct ScenePoolVec32 self;
+        struct ScenePoolVec32 diff;
+    } positions;
     struct ContactPosition vel;
     s32 angle;
-    s32 a, b, c, d;
-    if (!ScenePool_CanAcceptControl(owner))
+    if (!ScenePool_CanAcceptControl((struct ScenePoolActor *)stats))
         return;
     if (Recoil_IsIgnored(msg->category))
         return;
-    a = CoffinBike_GetStats(owner)->contactPosition.x + CoffinBike_GetStats(owner)->contactOffset.x;
-    dst.x = a;
-    b = CoffinBike_GetStats(owner)->contactPosition.z + CoffinBike_GetStats(owner)->contactOffset.z;
-    dst.z = b;
-    c = msg->position.x + msg->offset.x;
-    src.x = c;
-    d = msg->position.z + msg->offset.z;
-    src.z = d;
-    diff.x = a - c;
-    diff.z = b - d;
-    angle = Math_Atan2(a - c, b - d);
+    positions.self.x = stats->contactPosition.x + stats->contactOffset.x;
+    positions.self.z = stats->contactPosition.z + stats->contactOffset.z;
+    positions.target.x = msg->position.x + msg->offset.x;
+    positions.target.z = msg->position.z + msg->offset.z;
+    positions.diff.x = positions.self.x - positions.target.x;
+    positions.diff.z = positions.self.z - positions.target.z;
+    angle = Math_Atan2(positions.diff.x, positions.diff.z);
     angle = (angle >> 5) << 5;
     CoffinBike_SetPolarVelocity(&vel, angle, 8);
-    CoffinBike_GetStats(owner)->knockback.forward = vel.x << 10;
-    CoffinBike_GetStats(owner)->knockback.lateral = vel.z << 10;
+    stats->knockback.forward = vel.x << 10;
+    stats->knockback.lateral = vel.z << 10;
     if ((u32)(angle - 10) > 0xEC) {
-        CoffinBike_GetStats(owner)->motion.forward += 0x3000;
-        CoffinBike_GetStats(owner)->knockbackTimer = 10;
+        stats->motion.forward += 0x3000;
+        stats->knockbackTimer = 10;
     } else {
-        CoffinBike_GetStats(owner)->motion.forward -= 0x2000;
-        CoffinBike_GetStats(owner)->boost = 0;
-        CoffinBike_GetStats(owner)->knockbackTimer = 15;
+        stats->motion.forward -= 0x2000;
+        stats->boost = 0;
+        stats->knockbackTimer = 15;
     }
 }
 
@@ -229,7 +228,7 @@ void CoffinBike_InitCollisionVolumes(struct RecoilCollisionActor *p)
     SpatialIndex_InitEntry(&p->hitVolume, (struct ContactPosition *)&position,
                            (struct ContactPosition *)&extents,
                            (struct ContactPosition *)&relativeOffset, 44, group, 0, 15, 12,
-                           CoffinBike_ApplyDirectionalImpulse, owner);
+                           (SpatialContactCallback)CoffinBike_ApplyDirectionalImpulse, owner);
     SpatialIndex_InsertEntry(&p->bodyVolume);
 }
 
