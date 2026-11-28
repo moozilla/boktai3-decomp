@@ -727,3 +727,16 @@ src/minigames/result_game/result_tutorial.c	ResultTutorial_ReadScript	minor	natu
 src/minigames/result_game/result_tutorial.c	ResultTutorial_Close	contrived	natural	4	
 src/minigames/result_game/result_tutorial.c	ResultTutorial_FadeOut	minor	natural	2	
 src/minigames/result_game/result_tutorial.c	ResultTutorial_CreateTask	minor	natural	1	
+src/minigames/result_game/result_tutorial.c	ResultTutorial_DemonstrateMovement	natural	natural	0	
+src/minigames/result_game/result_tutorial.c	ResultTutorial_RaiseMarker	natural	natural	0	
+src/minigames/result_game/result_tutorial.c	ResultTutorial_LowerMarker	natural	natural	0	
+src/minigames/result_game/result_tutorial.c	ResultTutorial_DemonstrateTracking	natural	natural	0	
+src/minigames/result_game/result_tutorial.c	ResultTutorial_SlideMarkerIn	natural	natural	0	
+src/minigames/result_game/result_tutorial.c	ResultTutorial_SlideMarkerOut	natural	natural	0	
+src/minigames/result_game/result_tutorial.c	ResultTutorial_InitializePressDemo	natural	natural	0	
+src/minigames/result_game/result_tutorial.c	ResultTutorial_DemonstrateEarlyPress	natural	natural	0	
+src/minigames/result_game/result_tutorial.c	ResultTutorial_DemonstrateLatePress	natural	natural	0	
+src/minigames/result_game/result_tutorial.c	ResultTutorial_AnimateLevel	natural	natural	0	
+src/minigames/result_game/result_tutorial.c	ResultTutorial_UpdateSequence	natural	natural	0	
+src/minigames/result_game/result_tutorial.c	ResultTutorial_Finish	natural	natural	0	
+src/minigames/result_game/result_tutorial.c	ResultTutorial_Initialize	natural	natural	0	
