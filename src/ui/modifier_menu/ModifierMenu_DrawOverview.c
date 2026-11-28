@@ -7,7 +7,7 @@ void ModifierMenu_DrawOverview(struct ModifierMenu *menu)
 {
     struct ModifierDisplayObject *object;
     s32 index;
-    menu->previewFlags &= ~1;
+    menu->preview.view.parts[2].flags &= ~1;
     object = &menu->displays[8];
     object->flags |= 1;
     object = &menu->displays[13];

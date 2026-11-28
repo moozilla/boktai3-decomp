@@ -659,3 +659,4 @@ src/ui/modifier_menu/ModifierMenu_InitHeaderBackdrop.c	ModifierMenu_InitHeaderBa
 src/ui/modifier_menu/ModifierMenu_UpdateHeaderObjects.c	ModifierMenu_UpdateHeaderObjects	fudged	natural	1	
 src/ui/modifier_menu/ModifierMenu_DrawOverview.c	ModifierMenu_DrawOverview	fudged	natural	1	
 src/ui/modifier_menu/ModifierMenu_DrawPendingChoice.c	ModifierMenu_DrawPendingChoice	fudged	natural	25	
+src/ui/modifier_menu/ModifierMenu_InitializePreview.c	ModifierMenu_InitializePreview	fudged	natural	2	header: preview model named at +0xE34

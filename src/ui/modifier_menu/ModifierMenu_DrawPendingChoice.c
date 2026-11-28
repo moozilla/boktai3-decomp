@@ -13,7 +13,7 @@ void ModifierMenu_DrawPendingChoice(struct ModifierMenu *menu)
     s32 i;
     s32 start;
     s32 end;
-    menu->previewFlags |= 1;
+    menu->preview.view.parts[2].flags |= 1;
     object = &menu->displays[8];
     Anim_LoadKeyframe(object, &menu->graphicsB, 29, 0);
     object->flags &= ~1;
