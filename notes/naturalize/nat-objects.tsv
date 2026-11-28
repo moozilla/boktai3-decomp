@@ -592,3 +592,4 @@ src/objects/passage_barriers/PassageBarrier_TestTraversalMode.c	PassageBarrier_T
 src/objects/passage_barriers/PassageBarrier_TestForcedPassage.c	PassageBarrier_TestForcedPassage	contrived	natural	6	
 src/objects/passage_barriers/PassageBarrier_TestPassage.c	PassageBarrier_TestPassage	contrived	natural	6	
 src/objects/passage_barriers/PassageBarrier_ClampPlayerEdge.c	PassageBarrier_ClampPlayerEdge	contrived	natural	3	
+src/objects/passage_barriers/PassageBarrier_TestPlayerCell.c	PassageBarrier_TestPlayerCell	natural	natural	1	
