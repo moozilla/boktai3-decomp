@@ -716,3 +716,6 @@ src/player/pile_trap/PileTrap_TryActivate.c	PileTrap_TryActivate	minor	natural	2
 src/player/pile_trap/PileTrap_BeginRecovery.c	PileTrap_BeginRecovery	natural	natural	0	-
 src/player/pile_trap/PileTrap_Hide.c	PileTrap_Hide	natural	natural	0	-
 src/player/pile_trap/PileTrap_IsActive.c	PileTrap_IsActive	natural	natural	0	-
+src/player/state/Player_BeginPositionRequest.c	Player_BeginPositionRequest	natural	natural	0	-
+src/player/state/Player_ApplyPositionRequest.c	Player_ApplyPositionRequest	natural	natural	0	-
+src/player/state/Player_InitState25.c	Player_InitState25	contrived	natural	1	-
