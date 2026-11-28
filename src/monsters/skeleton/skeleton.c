@@ -148,10 +148,8 @@ void Skeleton_UpdateProbeApproach(struct Skeleton *actor)
 
 void Skeleton_UpdateEntryPhase(struct Skeleton *actor)
 {
-    if (SceneActorControl_TakeFlag(&actor->chase.base.field2B1)) {
-        void *control = actor->chase.base.onEntry;
-        SceneActorChase_SetControl(actor, control, 2);
-    }
+    if (SceneActorControl_TakeFlag(&actor->chase.base.field2B1))
+        SceneActorChase_SetControl(actor, actor->chase.base.onEntry, 2);
     if (SceneActorReaction_IsRangeReady(&actor->chase)) {
         if ((u8)Callback_InvokeActor(actor, actor->chase.base.contactQuery.opaque))
             return;

@@ -275,3 +275,4 @@ src/monsters/skeleton/skeleton_rise.c	Skeleton_UpdateRiseRecovery	contrived	cont
 src/monsters/skeleton/skeleton_rise.c	Skeleton_UpdateDelayedArrival	contrived	contrived	8	goto invalid_target/invoke pair stays (ROM shares one indirect-call tail); flag-block constant and pointer parameters stay
 src/monsters/skeleton/skeleton_rise.c	Skeleton_SetAttackControlTable	contrived	natural	3	-
 src/monsters/skeleton/skeleton.c	Skeleton_UpdateProbeApproach	contrived	contrived	5	flag-pointer blocks stay: agbcc loads the bit before the flags address only through the locals
+src/monsters/skeleton/skeleton.c	Skeleton_UpdateEntryPhase	minor	natural	1	-
