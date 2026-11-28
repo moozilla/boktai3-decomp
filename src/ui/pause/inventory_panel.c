@@ -3,6 +3,7 @@
 #include "system/game_state/game_state.h"
 #include "player/player.h"
 #include "ui/pause/inventory_panel.h"
+#include "ui/pause/menu_display.h"
 #include "ui/pause/scene_hud_display.h"
 #include "engine/math/monster_particle_random.h"
 #include "engine/engine.h"
@@ -51,22 +52,7 @@ s32 InventoryPanel_CreateEntry(void **out, s32 position, s32 index, s32 slotMode
     return result;
 }
 
-struct MenuDigit {
-    u8 unknown0[8];
-    u32 flags;
-    u8 unknownC[0x14];
-    s16 x, y;
-    u8 unknown24[0x3C];
-};
-
-struct MenuDisplay {
-    u8 unknown0[0x1420];
-    struct MenuDigit digits[1];
-};
-
 void Hud_FillDigitCells(s32, s32, s32, s32);
-
-void MenuDisplay_LoadDecimalDigits(struct MenuDisplay *, s32, s32, s32, s32);
 
 void InventoryPanel_SetEntryRow(struct MenuDisplay *p, s32 x, s32 y, s32 value, s32 frameBase,
                                 s32 first)
@@ -74,14 +60,14 @@ void InventoryPanel_SetEntryRow(struct MenuDisplay *p, s32 x, s32 y, s32 value, 
     s32 i;
     if (value < 0) {
         for (i = 0; i < 3; i++)
-            p->digits[first + i].flags |= 1;
+            p->hud.categoryWidgets[first + i].flags |= 1;
         Hud_FillDigitCells(3, x, y, 0);
     } else {
         Hud_FillDigitCells(3, x, y, -1);
         for (i = 0; i < 3; i++) {
-            p->digits[first + i].x = x * 8 + i * 8;
-            p->digits[first + i].y = y * 8;
-            p->digits[first + i].flags &= ~1;
+            p->hud.categoryWidgets[first + i].position.x = x * 8 + i * 8;
+            p->hud.categoryWidgets[first + i].position.y = y * 8;
+            p->hud.categoryWidgets[first + i].flags &= ~1;
         }
         MenuDisplay_LoadDecimalDigits(p, value, 100, frameBase, first);
     }

@@ -727,3 +727,10 @@ src/ui/pause/menu_display.c	MenuDisplay_FindEntryIndex	natural	natural	0
 src/ui/pause/menu_display.c	MenuDisplay_InterpolateActivePairPositions	natural	natural	0	
 src/ui/pause/menu_display.c	MenuDisplay_BeginActionTransfer	minor	natural	1	
 src/ui/pause/menu_display.c	MenuDisplay_IsCategoryEntryEmpty	fudged	partial	10	index-first GameState address casts: array indexing adds the member offset first
+src/ui/pause/menu_display.c	MenuDisplay_CanSwapCategoryEntries	natural	natural	0	
+src/ui/pause/menu_display.c	MenuDisplay_GetCategoryEntryValue	natural	natural	0	
+src/ui/pause/menu_display.c	MenuDisplay_CountAvailableEntries	natural	natural	0	
+src/ui/pause/menu_display.c	MenuDisplay_UpdateActionPrompt	minor	minor	0	void setter called through an s32 pointer type: the caller forwards the leftover register
+src/ui/pause/menu_display.c	MenuDisplay_SnapshotValues	natural	natural	0	
+src/ui/pause/menu_display.c	MenuDisplay_LoadDecimalDigits	natural	natural	0	
+src/ui/pause/inventory_panel.c	InventoryPanel_SetEntryRow	fudged	natural	1	-
