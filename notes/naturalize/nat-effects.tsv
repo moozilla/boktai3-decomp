@@ -542,3 +542,4 @@ src/effects/particles/impact_bursts/ImpactBurst_EmitBurst.c	ImpactBurst_EmitBurs
 src/effects/particles/impact_bursts/ImpactBurst_EmitAngledBurst.c	ImpactBurst_EmitAngledBurst	natural	natural	0	-
 src/effects/particles/impact_bursts/ImpactBurst_CreateFromScript.c	ImpactBurst_CreateFromScript	natural	natural	0	-
 src/effects/particles/impact_bursts/ImpactBurst_EmitChargeSparkle.c	ImpactBurst_EmitChargeSparkle	minor	natural	1	-
+src/effects/particles/impact_bursts/ImpactBurst_EmitOffset.c	ImpactBurst_EmitOffset	contrived	minor	22	sample pointer built from RANDOM_TABLE_ADDR (offset-first add, reload register)
