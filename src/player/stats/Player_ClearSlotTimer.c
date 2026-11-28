@@ -1,9 +1,9 @@
 #include "global.h"
+#include "player/player.h"
+#include "system/game_state/game_state.h"
 /* Player_ClearSlotTimer: Clears the game-state timer entry selected by the player's slot index */
 
-extern u8 *gGameState;
-
-void Player_ClearSlotTimer(u8 *p)
+void Player_ClearSlotTimer(struct Player *p)
 {
-    *(u32 *)(gGameState + p[0x472] * 4 + 0x628) = 0;
+    *(gGameState->counters628 + p->timedEventSlot) = 0;
 }

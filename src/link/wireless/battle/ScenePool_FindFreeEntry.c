@@ -1,4 +1,3 @@
-#include "global.h"
 #include "link/wireless/scene_pool.h"
 
 struct ScenePoolEntry *ScenePool_FindFreeEntry(struct ScenePoolManager *manager, u32 *index)

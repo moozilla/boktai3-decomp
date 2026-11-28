@@ -1,9 +1,11 @@
 #include "global.h"
 #include "link/wireless/wireless_knockback_actor.h"
-#include "engine/math/scene_vec_polar.h"
 
 /* tentative: applies knockback velocity away from attacker and stun timer */
 
+struct Vec3s {
+    s16 x, y, z, w;
+};
 struct Vec3i {
     s32 x, y, z, w;
 };
@@ -21,7 +23,15 @@ struct Msg {
     u8 speed;
 };
 
+extern const s16 gUnk_086149C4[];
 s32 Math_Atan2(s32, s32);
+
+static inline s32 scaleMotion(s32 value)
+{
+    if (value >= 0)
+        return value >> 12;
+    return -((-value) >> 12);
+}
 
 static inline u8 isBusy(struct WirelessKnockbackActor *obj)
 {
@@ -38,16 +48,23 @@ static inline bool32 isKind(s32 kind, s32 want)
     return FALSE;
 }
 
-void SceneMotion_PlayKindSound(struct Msg *);
-void WirelessObj_ApplyKnockback(struct WirelessKnockbackActor *objArg, struct Msg *msg)
+static inline void polar(struct Vec3s *v, s32 angle, s32 speed)
 {
+    v->x = scaleMotion(gUnk_086149C4[(angle + 64) & 255] * speed);
+    v->y = 0;
+    v->z = scaleMotion(gUnk_086149C4[angle & 255] * speed);
+}
+void SceneMotion_PlayKindSound(struct Msg *);
+void WirelessObj_ApplyKnockback(struct WirelessKnockbackActor *objArg, struct Msg *msgArg)
+{
+    struct Msg *msg = msgArg;
     struct WirelessKnockbackActor *obj = objArg;
     struct {
         struct Vec3i target;
         struct Vec3i self;
         struct Vec3i diff;
     } l;
-    struct SceneVec vel;
+    struct Vec3s vel;
     s32 angle;
     s32 t;
 
@@ -74,7 +91,7 @@ void WirelessObj_ApplyKnockback(struct WirelessKnockbackActor *objArg, struct Ms
             l.diff.z = l.self.z - l.target.z;
             angle = Math_Atan2(l.diff.x, l.diff.z);
             angle = (angle >> 5) << 5;
-            SceneVec_SetPolarXZ(&vel, angle, msg->speed);
+            polar(&vel, angle, msg->speed);
             t = obj->unk338 >> 1;
             obj->velX = vel.x << 10;
             obj->velZ = vel.z << 10;

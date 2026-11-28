@@ -27,23 +27,21 @@ s32 ScenePool_StateTrackAdaptive(void *manager, struct ScenePoolActor *actor,
             if (absolute < 0)
                 absolute = -absolute;
             if (absolute > 0x1e000) {
-                s32 lateral = entry->unknown5c;
-                s32 magnitude = lateral;
-                if (lateral < 0)
+                s32 magnitude = entry->unknown5c;
+                if (magnitude < 0)
                     magnitude = -magnitude;
                 if (magnitude > 0xa000) {
-                    if (lateral > 0)
+                    if (entry->unknown5c > 0)
                         actor->controlFlags |= 0x80;
                     else
                         actor->controlFlags |= 0x40;
                 }
             } else {
-                s32 lateral = entry->unknown5c;
-                s32 magnitude = lateral;
-                if (lateral < 0)
+                s32 magnitude = entry->unknown5c;
+                if (magnitude < 0)
                     magnitude = -magnitude;
                 if (magnitude <= 0x9fff) {
-                    if (lateral > 0)
+                    if (entry->unknown5c > 0)
                         actor->controlFlags |= 0x40;
                     else
                         actor->controlFlags |= 0x80;
@@ -76,10 +74,11 @@ s32 ScenePool_StateTrackAdaptive(void *manager, struct ScenePoolActor *actor,
             s32 sample;
             gRandomIndex = (gRandomIndex + 1) & 0x3ff;
             sample = *((u8 *)RANDOM_TABLE_ADDR + (gRandomIndex << 1));
-            if (sample <= 127)
+            if (sample <= 127) {
                 ScenePool_EnterStateAndClearHistory(entry, 2);
-            else
+            } else {
                 ScenePool_EnterStateAndClearHistory(entry, 0);
+            }
         } else if (entry->direction > 0) {
             ScenePool_EnterStateAndClearHistory(entry, 1);
         } else {

@@ -4,7 +4,7 @@ s32 ScenePool_StateLateralWeave(void *manager, struct ScenePoolActor *actor,
 {
     if (entry->stateEntered) {
         entry->stateEntered = 0;
-        if ((s32)entry->unknown5c > 0)
+        if (entry->unknown5c > 0)
             entry->settingB = 1;
         else
             entry->settingB = -1;

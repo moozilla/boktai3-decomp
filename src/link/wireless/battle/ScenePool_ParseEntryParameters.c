@@ -25,16 +25,13 @@ s32 ScenePool_ParseEntryParameters(struct ScenePoolEntry *entry)
         position.z = 0;
     }
     {
-        struct ScenePoolVec32 *out = &entry->position;
-        out->x = position.x << 12;
-        out->y = position.y << 12;
-        out->z = position.z << 12;
+        struct ScenePoolVec32 *dst = &entry->position;
+        dst->x = position.x << 12;
+        dst->y = position.y << 12;
+        dst->z = position.z << 12;
     }
     range = Script_GetKeywordValue('r', 20000);
     entry->origin = entry->position.x;
     entry->limit = entry->position.x + (range << 12);
-    entry->state = 0;
-    entry->stateFrame = 0;
-    entry->stateEntered = 1;
-    Memory_Clear(entry->history, sizeof(entry->history));
+    ScenePool_EnterStateAndClearHistory(entry, 0);
 }

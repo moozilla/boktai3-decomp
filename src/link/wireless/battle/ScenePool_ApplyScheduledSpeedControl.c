@@ -1,6 +1,4 @@
-#include "global.h"
 #include "link/wireless/scene_pool.h"
-
 void ScenePool_ApplyScheduledSpeedControl(struct ScenePoolActor *actor,
                                           struct ScenePoolEntry *entry)
 {

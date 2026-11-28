@@ -10,7 +10,6 @@ s32 ScenePool_StateEmitBursts(void *manager, struct ScenePoolActor *actor,
 {
     s32 level;
     struct ScenePoolVec32 velocity;
-    u8 *kindAddress;
     u32 fire;
     u32 steer;
     if (entry->stateEntered)
@@ -18,35 +17,26 @@ s32 ScenePool_StateEmitBursts(void *manager, struct ScenePoolActor *actor,
     ScenePool_UpdateSpeedPulse(actor, entry, gUnk_086058B4);
     fire = 0;
     steer = 0;
-    {
-        u8 *source = &entry->kind;
-        u32 initialKind = *source;
-        kindAddress = source;
-        switch (initialKind) {
-            case 2:
-                if (entry->stateFrame == 45 || entry->stateFrame == 90 || entry->stateFrame == 135)
-                    fire = 1;
-                if (entry->stateFrame > 114)
-                    break;
-                goto applySteering;
-                break;
-            case 3:
-                if (entry->stateFrame == 60)
-                    fire = 1;
-                if (entry->stateFrame <= 39)
-                    steer = 1;
-                break;
-        }
+    switch (entry->kind) {
+        case 2:
+            if (entry->stateFrame == 45 || entry->stateFrame == 90 || entry->stateFrame == 135)
+                fire = 1;
+            if (entry->stateFrame <= 114)
+                steer = 1;
+            break;
+        case 3:
+            if (entry->stateFrame == 60)
+                fire = 1;
+            if (entry->stateFrame <= 39)
+                steer = 1;
+            break;
     }
     if (steer) {
-        s32 lateral, magnitude;
-    applySteering:
-        lateral = entry->unknown5c;
-        magnitude = lateral;
-        if (lateral < 0)
+        s32 magnitude = entry->unknown5c;
+        if (magnitude < 0)
             magnitude = -magnitude;
         if (magnitude > 0xa000) {
-            if (lateral > 0)
+            if (entry->unknown5c > 0)
                 actor->controlFlags |= 0x80;
             else
                 actor->controlFlags |= 0x40;
@@ -54,7 +44,7 @@ s32 ScenePool_StateEmitBursts(void *manager, struct ScenePoolActor *actor,
         ScenePoolActor_SetStateFlags(actor, 0x10);
     }
     if (fire) {
-        switch (*kindAddress) {
+        switch (entry->kind) {
             case 2: {
                 velocity.x = Player_GetHorizontalVelocity(entry->motionPhase) + 1;
                 velocity.y = 0;
@@ -84,55 +74,32 @@ s32 ScenePool_StateEmitBursts(void *manager, struct ScenePoolActor *actor,
     }
     if (entry->stateFrame > 149) {
         s32 random;
-        s32 kind;
-        u32 *history;
-        u32 clear;
         gRandomIndex = (gRandomIndex + 1) & 0x3ff;
         random = *(const u8 *)(RANDOM_TABLE_ADDR + (gRandomIndex << 1));
-        kind = *kindAddress;
-        switch (kind) {
-            case 0: {
-                u8 *entered;
-                entry->state = kind;
-                entry->stateFrame = kind;
-                entered = &entry->stateEntered;
-                kind = 1;
-                *entered = kind;
-                Memory_Clear((u32 *)(entered + 8), 0x100);
+        switch (entry->kind) {
+            case 0:
+                ScenePool_EnterStateAndClearHistory(entry, 0);
                 break;
-            }
             case 1:
                 ScenePool_EnterStateAndClearHistory(entry, 0);
                 break;
             case 2:
                 if (random <= 63) {
-                    entry->state = 2;
-                    clear = 0;
-                    entry->stateFrame = clear;
-                    entry->stateEntered = 1;
-                    history = entry->history;
+                    ScenePool_EnterStateAndClearHistory(entry, 2);
                 } else {
-                    entry->state = 1;
-                    clear = 0;
-                    entry->stateFrame = clear;
-                    entry->stateEntered = 1;
-                    history = entry->history;
+                    ScenePool_EnterStateAndClearHistory(entry, 1);
                 }
-                Memory_Clear(history, 0x100);
                 break;
             case 3:
                 if (random <= 63) {
                     ScenePool_EnterStateAndClearHistory(entry, 2);
-                    break;
+                } else {
+                    ScenePool_EnterStateAndClearHistory(entry, 1);
                 }
-                ScenePool_EnterStateAndClearHistory(entry, 1);
-                return 0;
-            default:
-                return 0;
+                break;
         }
         return 0;
-    } else {
-        entry->stateFrame++;
-        return 0;
     }
+    entry->stateFrame++;
+    return 0;
 }

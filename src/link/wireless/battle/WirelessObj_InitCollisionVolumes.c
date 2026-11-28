@@ -1,10 +1,12 @@
 #include "global.h"
 #include "link/wireless/scene_pool.h"
-#include "scene/collision/spatial_index.h"
 
 void WirelessObj_ApplyKnockback();
 void sub_0803CB40();
 void ScenePool_OnProximityContact();
+void SpatialIndex_InitEntry(void *, void *, void *, void *, s32, s32, s32, s32, s32, void (*)(),
+                            void *);
+void SpatialIndex_InsertEntry(void *);
 void WirelessObj_InitCollisionVolumes(struct ScenePoolActor *actor)
 {
     struct ContactPosition pos, size, offset;

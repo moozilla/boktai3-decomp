@@ -15,10 +15,11 @@ s32 ScenePool_StateLaunchArc(void *manager, struct ScenePoolActor *actor,
         entry->stateEntered = 0;
     ScenePool_UpdateSpeedPulse(actor, entry, gUnk_0860588C);
     if (entry->stateFrame <= 29) {
-        s32 lateral = entry->unknown5c;
-        s32 magnitude = lateral < 0 ? -lateral : lateral;
+        s32 magnitude = entry->unknown5c;
+        if (magnitude < 0)
+            magnitude = -magnitude;
         if (magnitude > 0xa000) {
-            if (lateral > 0)
+            if (entry->unknown5c > 0)
                 actor->controlFlags |= 0x80;
             else
                 actor->controlFlags |= 0x40;
@@ -51,55 +52,32 @@ s32 ScenePool_StateLaunchArc(void *manager, struct ScenePoolActor *actor,
     }
     if (entry->stateFrame > 149) {
         s32 random;
-        s32 kind;
-        u32 *history;
-        u32 clear;
         gRandomIndex = (gRandomIndex + 1) & 0x3ff;
         random = *(const u8 *)(RANDOM_TABLE_ADDR + (gRandomIndex << 1));
-        kind = entry->kind;
-        switch (kind) {
-            case 0: {
-                u8 *entered;
-                entry->state = kind;
-                entry->stateFrame = kind;
-                entered = &entry->stateEntered;
-                kind = 1;
-                *entered = kind;
-                Memory_Clear((u32 *)(entered + 8), 0x100);
+        switch (entry->kind) {
+            case 0:
+                ScenePool_EnterStateAndClearHistory(entry, 0);
                 break;
-            }
             case 1:
                 ScenePool_EnterStateAndClearHistory(entry, 0);
                 break;
             case 2:
                 if (random <= 63) {
-                    entry->state = 2;
-                    clear = 0;
-                    entry->stateFrame = clear;
-                    entry->stateEntered = 1;
-                    history = entry->history;
+                    ScenePool_EnterStateAndClearHistory(entry, 2);
                 } else {
-                    entry->state = 1;
-                    clear = 0;
-                    entry->stateFrame = clear;
-                    entry->stateEntered = 1;
-                    history = entry->history;
+                    ScenePool_EnterStateAndClearHistory(entry, 1);
                 }
-                Memory_Clear(history, 0x100);
                 break;
             case 3:
                 if (random <= 63) {
                     ScenePool_EnterStateAndClearHistory(entry, 2);
-                    break;
+                } else {
+                    ScenePool_EnterStateAndClearHistory(entry, 1);
                 }
-                ScenePool_EnterStateAndClearHistory(entry, 1);
-                return 0;
-            default:
-                return 0;
+                break;
         }
         return 0;
-    } else {
-        entry->stateFrame++;
-        return 0;
     }
+    entry->stateFrame++;
+    return 0;
 }

@@ -7,7 +7,7 @@ s32 Player_ApplyForcedFacing(struct Player *p, s32 frame, u32 direction, s32 res
                              s32 request, u32 option)
 {
     if (p->tetherMode == 0x1A)
-        goto noRequest;
+        return 0;
     if (resetValue > 0)
         p->positionResetValue = resetValue;
     direction = ((s32)((direction + 0xE0) & 0xFF) >> 6) * 2 + 1;
@@ -27,9 +27,6 @@ s32 Player_ApplyForcedFacing(struct Player *p, s32 frame, u32 direction, s32 res
         p->positionResetTimer = 0;
     Player_SetStatusBits(&p->statusFlags, 0x40000);
     if (request > 0)
-        goto startRequest;
-noRequest:
+        return PlayerContact_ApplySyntheticContact(p, request, 0, 0, 0, option);
     return 0;
-startRequest:
-    return PlayerContact_ApplySyntheticContact(p, request, 0, 0, 0, option);
 }

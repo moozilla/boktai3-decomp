@@ -1,33 +1,33 @@
 #include "global.h"
 #include "link/wireless/scene_pool.h"
 #include "engine/math/scene_vec_polar.h"
-#include "scene/actor/actor_stats.h"
 
 typedef void (*ScenePoolStateFunc)(struct ScenePoolManager *, struct ScenePoolActor *,
                                    struct ScenePoolEntry *, u32);
 extern ScenePoolStateFunc gUnk_0860585C[];
+extern const s16 gUnk_086149C4[];
 
 void ScenePool_ApplyMotionControls(struct ScenePoolActor *, struct ScenePoolEntry *);
 s32 Callback_InvokeActor(void *, void *);
-void ScenePool_ClampMotionSpeeds(void *);
+void ScenePool_ClampMotionSpeeds(struct ScenePoolActor *);
 s32 Div(s32, s32);
-void Actor_ClampMovementSpeed(void *);
+void Actor_ClampMovementSpeed(struct ScenePoolActor *);
 s32 Math_Atan2(s32, s32);
-void Terrain_ResolveActorMotion(void *);
+void Terrain_ResolveActorMotion(struct ScenePoolActor *);
 void Character_GetHeightAdjustedPosition(void *, struct ContactPosition *);
 void SpatialIndex_SetPosition(void *, int, int, int);
 void ScenePool_UpdateProximityCollider(struct ScenePoolActor *);
 void ScenePool_UpdateActorDrawablePosition(struct ScenePoolActor *);
-void CharacterModel_UpdateAccessoryAnimations(void *);
+void CharacterModel_UpdateAccessoryAnimations(u8 *);
 s32 Anim_Step(void *, void *);
-s32 CharacterModel_GetPrimaryPaletteIndex(void *);
-void ActorAction_TickRecovery(void *, s32);
+s32 CharacterModel_GetPrimaryPaletteIndex(u8 *);
+void ActorAction_TickRecovery(struct ScenePoolActor *, s32);
 s32 ScenePool_UpdateProximityCooldown(struct ScenePoolActor *);
-void ModifierAction_SpawnBurst(void *, s32);
-void PalFade_Start(void *, s32, u16, u32, u32, u32, u32, u32);
-void ActorStats_ApplyPendingDamage(void *);
+void ModifierAction_SpawnBurst(struct ScenePoolActor *, s32);
+void PalFade_Start(struct ScenePoolActor *, s32, u16, u32, u32, u32, u32, u32);
+void ActorStats_ApplyPendingDamage(struct ScenePoolActor *);
 void ActorParticles_UpdateEmitter(void *, void *, u32);
-void PalFade_Update(void *);
+void PalFade_Update(struct ScenePoolActor *);
 void CharacterModel_SetAnimationFlags(void *, int);
 void CharacterModel_ClearAnimationFlags(void *, int);
 void ActorMarkerPool_HideMarker(int);
@@ -36,7 +36,7 @@ u8 ScenePool_IsNearPrimaryPlayer(struct ScenePoolActor *);
 void SpatialIndex_InsertEntry(void *);
 void ScenePool_ResetProximityContact(struct ScenePoolActor *);
 void Character_UpdateTimedEffect(void *);
-void ActorParticles_SpawnImpactBurst(void *);
+void ActorParticles_SpawnImpactBurst(struct ScenePoolActor *);
 
 #define ACTOR_OFFSET(member) ((u32) & ((struct ScenePoolActor *)0)->member)
 
@@ -76,8 +76,8 @@ static inline void ModifyFlags(u32 *p, u32 value, u32 set)
 
 // confidence=low: per-frame update of one occupied scene-pool actor slot: state dispatch, motion integration,
 // spatial-index placement, proximity/damage effects and marker visibility.
-void ScenePool_UpdateOccupiedActor(struct ScenePoolManager *manager, struct ScenePoolActor *slot,
-                                   struct ScenePoolEntry *entry, u32 index)
+void ScenePool_UpdateOccupiedActor(struct ScenePoolManager *pool, struct ScenePoolActor *slot,
+                                   struct ScenePoolEntry *item, u32 index)
 {
     struct ScenePoolActor *actor = slot;
     struct ScenePoolActor *view = actor;
@@ -85,38 +85,51 @@ void ScenePool_UpdateOccupiedActor(struct ScenePoolManager *manager, struct Scen
     s32 *speedB, *speedA, *vert;
     s32 *pprevZ;
     u32 *flags;
-    s32 dx, dz, frames, lim;
+    s32 dx, dz, frames, lim, h, heading;
     u32 above, below;
     s32 *pprevX, *ox, *i1, *i2;
     u16 *ph;
-    struct ContactPosition position;
+    struct ContactPosition pos;
     u32 fieldOffset;
     s8 *earlyFrames;
     s32 *earlyForward;
 
-    actor->stateFlags = 0;
-    actor->controlFlags = 0;
-    if (!TestFlags(&actor->stateFlags, 0x20) && (actor->boundsFlags & 0x800))
-        ActorStats_SetDamageFlags(4, &actor->flags5ee);
+    {
+        u32 *p = &actor->stateFlags;
+        u32 mask;
+        *p = 0;
+        actor->controlFlags = 0;
+        mask = 0x20;
+        if (!(*p & mask) && (actor->boundsFlags & 0x800)) {
+            u32 bit = 4;
+            bit |= actor->flags5ee;
+            actor->flags5ee = bit;
+        }
+    }
     if (TestBit(view, 4)) {
         ClearBits(slot, ~6);
-        ScenePool_EnterStateAndClearHistory(entry, 11);
-    } else if (TestBit(slot, 2)) {
-        ClearBits(slot, ~2);
-        ScenePool_EnterStateAndClearHistory(entry, 10);
+        ScenePool_EnterStateAndClearHistory(item, 11);
+    } else {
+        if (TestBit(slot, 2)) {
+            ClearBits(slot, ~2);
+            ScenePool_EnterStateAndClearHistory(item, 10);
+        }
     }
     if (view->movementFlags & 2)
         view->lateralSpeed = 0;
     if (view->movementFlags & 1)
         view->verticalSpeed = 0;
-    entry->direction = manager->playerPositions[entry->motionPhase][0] - slot->position.x;
-    entry->unknown5c = manager->playerPositions[entry->motionPhase][2] - slot->position.z;
-    if (entry->state <= 11)
-        gUnk_0860585C[entry->state](manager, slot, entry, index);
+    {
+        s32 target = item->motionPhase;
+        item->direction = pool->playerPositions[target][0] - slot->position.x;
+        item->unknown5c = pool->playerPositions[target][2] - slot->position.z;
+    }
+    if (item->state <= 11)
+        gUnk_0860585C[item->state](pool, slot, item, index);
     fieldOffset = ACTOR_OFFSET(motionLock);
     earlyFrames = (s8 *)((u8 *)actor + fieldOffset);
     if (*earlyFrames <= 0)
-        ScenePool_ApplyMotionControls(slot, entry);
+        ScenePool_ApplyMotionControls(slot, item);
     Callback_InvokeActor(actor, actor->drain.callback);
     fieldOffset = ACTOR_OFFSET(forwardSpeed);
     earlyForward = (s32 *)((u8 *)actor + fieldOffset);
@@ -159,7 +172,7 @@ void ScenePool_UpdateOccupiedActor(struct ScenePoolManager *manager, struct Scen
         i1 = &actor->impulse[1];
         i2 = &actor->impulse[2];
     } else {
-        Memory_Clear(actor->impulse, 0x10);
+        Memory_Clear(actor->impulse, sizeof(actor->impulse));
         ox = &actor->steering;
         i1 = &actor->impulse[1];
         i2 = &actor->impulse[2];
@@ -197,20 +210,23 @@ void ScenePool_UpdateOccupiedActor(struct ScenePoolManager *manager, struct Scen
         *vert -= v << 9;
         actor->movementFlags &= ~1;
     }
-    Character_GetHeightAdjustedPosition(actor, &position);
-    SpatialIndex_SetPosition(&actor->motionCollider, position.x, position.y, position.z);
-    if ((s16)*ph < 0) {
-        SpatialIndex_SetPosition(&actor->hitCollider, position.x, position.y, position.z);
-    } else {
-        struct SceneVec off;
-        SceneVec_SetPolarXZ(&off, (s16)*ph, 20);
-        SpatialIndex_SetPosition(&actor->hitCollider, position.x + off.x, position.y,
-                                 position.z + off.z);
+    {
+        Character_GetHeightAdjustedPosition(actor, &pos);
+        SpatialIndex_SetPosition(&actor->motionCollider, pos.x, pos.y, pos.z);
+        h = *ph;
+        heading = (s16)h;
+        if (heading < 0) {
+            SpatialIndex_SetPosition(&actor->hitCollider, pos.x, pos.y, pos.z);
+        } else {
+            struct SceneVec off;
+            SceneVec_SetPolarXZ(&off, (s16)*ph, 20);
+            SpatialIndex_SetPosition(&actor->hitCollider, pos.x + off.x, pos.y, pos.z + off.z);
+        }
     }
     ScenePool_UpdateProximityCollider(slot);
     ScenePool_UpdateActorDrawablePosition(slot);
     CharacterModel_UpdateAccessoryAnimations(slot->model);
-    if (entry->kind == 3) {
+    if (item->kind == 3) {
         u16 *timer = &actor->unknown308;
         u32 current = *timer;
         u16 t = current;
@@ -224,15 +240,19 @@ void ScenePool_UpdateOccupiedActor(struct ScenePoolManager *manager, struct Scen
         }
     }
     ActorAction_TickRecovery(actor, CharacterModel_GetPrimaryPaletteIndex(slot->model));
-    if (TestFlags(flags, 0x10) && entry->kind == 3 && !entry->unknown3b &&
-        ScenePool_UpdateProximityCooldown(slot)) {
-        ModifierAction_SpawnBurst(actor, CharacterModel_GetPrimaryPaletteIndex(slot->model));
-        slot->proximityCooldown = 480;
-        entry->unknown3b = 0xF0;
+    if ((TestFlags(flags, 0x10)) && item->kind == 3) {
+        if (item->unknown3b)
+            goto countdown;
+        if (ScenePool_UpdateProximityCooldown(slot)) {
+            ModifierAction_SpawnBurst(actor, CharacterModel_GetPrimaryPaletteIndex(slot->model));
+            slot->proximityCooldown = 480;
+            item->unknown3b = 0xF0;
+        }
     }
-    if (entry->unknown3b) {
+    if (item->unknown3b) {
         u32 enable;
-        entry->unknown3b--;
+    countdown:
+        item->unknown3b--;
         actor->motionCollider.hit = 0;
         actor->unknown68 = 0;
         actor->unknown326 = 0;
@@ -240,13 +260,13 @@ void ScenePool_UpdateOccupiedActor(struct ScenePoolManager *manager, struct Scen
             enable = 1;
             ClearBits(actor, ~1);
         }
-        if (entry->unknown3b == 0)
+        if (item->unknown3b == 0)
             PalFade_Start(actor, CharacterModel_GetPrimaryPaletteIndex(slot->model),
                           actor->recoveryValue, 0, 0, 0x10, enable, enable);
     }
     if (!(TestFlags(flags, 0x21))) {
         if (actor->motionCollider.hit)
-            entry->idleFrame += actor->motionCollider.kind;
+            item->idleFrame += actor->motionCollider.kind;
         ActorStats_ApplyPendingDamage(actor);
         ActorParticles_UpdateEmitter(actor, actor->colorEffect, actor->currentAmount);
     }
@@ -284,5 +304,5 @@ void ScenePool_UpdateOccupiedActor(struct ScenePoolManager *manager, struct Scen
     Character_UpdateTimedEffect(&actor->unknown68);
     if (!(TestFlags(flags, 0x20)) && (actor->movementFlags & 4))
         ActorParticles_SpawnImpactBurst(actor);
-    entry->position = actor->position;
+    item->position = actor->position;
 }

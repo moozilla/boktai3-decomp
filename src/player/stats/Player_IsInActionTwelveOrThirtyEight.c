@@ -1,11 +1,11 @@
 #include "global.h"
+#include "player/player.h"
 
-s32 Player_IsInActionTwelveOrThirtyEight(u8 *p)
+s32 Player_IsInActionTwelveOrThirtyEight(struct Player *p)
 {
-    u8 v = p[0x457];
+    u8 mode = p->tetherMode;
 
-    if (v == 0xC || v == 0x26) {
+    if (mode == 0xC || mode == 0x26)
         return 1;
-    }
     return 0;
 }

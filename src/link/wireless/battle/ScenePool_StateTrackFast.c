@@ -22,12 +22,11 @@ s32 ScenePool_StateTrackFast(void *manager, struct ScenePoolActor *actor,
     ScenePool_UpdateSpeedPulse(actor, entry, gUnk_086058A0);
     if (entry->speedControlActive) {
         if (!(actor->controlFlags & 0x200)) {
-            s32 metric = entry->unknown5c;
-            s32 absolute = metric;
-            if (metric < 0)
+            s32 absolute = entry->unknown5c;
+            if (absolute < 0)
                 absolute = -absolute;
             if (absolute > 0xa000) {
-                if (metric > 0)
+                if (entry->unknown5c > 0)
                     actor->controlFlags |= 0x80;
                 else
                     actor->controlFlags |= 0x40;
@@ -45,10 +44,11 @@ s32 ScenePool_StateTrackFast(void *manager, struct ScenePoolActor *actor,
             s32 sample;
             gRandomIndex = (gRandomIndex + 1) & 0x3ff;
             sample = *((u8 *)RANDOM_TABLE_ADDR + (gRandomIndex << 1));
-            if (sample <= 127)
+            if (sample <= 127) {
                 ScenePool_EnterStateAndClearHistory(entry, 2);
-            else
+            } else {
                 ScenePool_EnterStateAndClearHistory(entry, 0);
+            }
         } else if (entry->direction > 0) {
             ScenePool_EnterStateAndClearHistory(entry, 1);
         } else {

@@ -1,12 +1,12 @@
 #include "global.h"
 #include "link/wireless/scene_pool.h"
-#include "scene/actor/actor_ability.h"
 struct Style {
     u16 args[6];
 };
 extern const struct Style gUnk_0860582C[];
 void SceneActorStyle_Initialize(void *, int, int, int, int, int, int, u32, u32);
 void ActorAction_InitializeMode(void *, void *, int);
+void ScriptRecord_FindAttributeModifier(void *, int);
 void ScenePool_InitActorBounds(void *, struct ScenePoolEntry *);
 void CharacterModel_SetComponentKeyframes(void *, void *);
 void CharacterModel_LoadSecondaryPalette(void *, int);
