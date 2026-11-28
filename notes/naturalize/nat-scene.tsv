@@ -738,3 +738,4 @@ src/scene/collision/collision_manager.c	GameState_GetPickupRewardCount	contrived
 src/scene/collision/collision_manager.c	GameState_GetBikeRecoveryCount	contrived	contrived	0	u32 address casts stay: plain member access does not reload the game state pointer after the store
 src/scene/collision/collision_manager.c	GameState_AddPickupRewardCount	contrived	natural	1	
 src/scene/collision/collision_manager.c	GameState_AddBikeRecoveryCount	contrived	natural	1	
+src/scene/collision/collision_manager.c	GameState_ResetActionCounts	natural	natural	0	
