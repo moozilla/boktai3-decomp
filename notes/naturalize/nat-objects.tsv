@@ -548,3 +548,4 @@ src/objects/moving_platforms/MovingPlatform_RegisterFollowCells.c	MovingPlatform
 src/objects/moving_platforms/MovingPlatform_UpdateTerrainRegistration.c	MovingPlatform_UpdateTerrainRegistration	contrived	minor	6	SetFlag helper: the mask is the register the result is built in (a plain |= differs by one insn)
 src/objects/moving_platforms/MovingPlatform_IsMapCellOccupied.c	MovingPlatform_IsMapCellOccupied	minor	natural	1	
 src/objects/moving_platforms/MovingPlatform_TryCapturePlayer.c	MovingPlatform_TryCapturePlayer	contrived	minor	6	attr local; position casts between SceneVec and ContactPosition
+src/objects/moving_platforms/MovingPlatform_UpdateEntryTrigger.c	MovingPlatform_UpdateEntryTrigger	contrived	minor	3	difference helper: body position is addressed before the player vector; position casts
