@@ -1481,17 +1481,15 @@ static inline u8 BoolOf(u32 v)
 
 s32 SceneActorTarget_ResolvePendingObjectSkeleton(struct ChaseActor *actor)
 {
-    struct ChaseActor *owner = actor;
     struct SceneActorChaseTracking *state;
-    s32 *pendingId = &owner->base.counter304;
-    if (*pendingId > 0) {
+    if (actor->base.counter304 > 0) {
         struct ContactPosition delta;
         struct ContactPosition *target;
         s32 x, z;
         u32 cell;
-        SceneActorTarget_ResetContactResponse((void *)owner);
+        SceneActorTarget_ResetContactResponse((void *)actor);
         {
-            u16 *flags = &owner->group.common.gate.flags;
+            u16 *flags = &actor->group.common.gate.flags;
             u32 mask;
             mask = ~2;
             mask &= *flags;
@@ -1500,17 +1498,18 @@ s32 SceneActorTarget_ResolvePendingObjectSkeleton(struct ChaseActor *actor)
         {
             u32 mask = 0x80;
             u16 *flags;
-            flags = &owner->base.reactionFlags;
+            flags = &actor->base.reactionFlags;
             mask |= *flags;
             *flags = mask;
         }
-        state = &owner->base.tracking;
+        state = &actor->base.tracking;
         {
             u32 mask = 0x10;
             state->flags = (*(&mask)) | state->flags;
         }
         {
-            struct SceneActorChaseTarget *object = SceneActorContacts_FindObjectById(*pendingId);
+            struct SceneActorChaseTarget *object =
+                SceneActorContacts_FindObjectById(actor->base.counter304);
             state->target = object;
             x = object->position.x >> 8;
             z = object->position.z >> 8;
@@ -1520,38 +1519,35 @@ s32 SceneActorTarget_ResolvePendingObjectSkeleton(struct ChaseActor *actor)
         } else {
             cell = gTerrainMap->rows[z] + x;
         }
-        SceneActorContact_SaveTargetCell(owner, cell);
+        actor->base.savedTargetCell = cell;
         {
             struct ContactPosition *out = &delta;
-            struct ContactPosition *source = &owner->base.body.position;
+            struct ContactPosition *source = &actor->base.body.position;
             target = &state->target->position;
             {
                 u32 xDelta = (u16)target->x;
-                struct ContactPosition *first;
                 xDelta -= (u16)source->x;
-                first = &delta;
-                first->x = xDelta;
+                delta.x = xDelta;
             }
             out->y = (u16)target->y - (u16)source->y;
             out->z = (u16)target->z - (u16)source->z;
             {
-                struct ContactPosition *first = &delta;
                 u32 direction;
                 u8 *field;
-                direction = Math_Atan2(first->x, out->z);
-                field = &owner->base.body.direction;
+                direction = Math_Atan2(delta.x, out->z);
+                field = &actor->base.body.direction;
                 *field = direction;
             }
         }
         {
-            struct Skeleton *context = owner->base.context;
+            struct Skeleton *context = actor->base.context;
             u32 *sf = &context->actionFlags;
             u32 mask = 0xFFFFFCFF;
             *sf &= mask;
         }
         return 1;
     } else {
-        struct SceneActorChaseTracking *link = &owner->base.tracking;
+        struct SceneActorChaseTracking *link = &actor->base.tracking;
         u32 mask = 2;
         u32 pending = link->flags & mask;
         state = link;
