@@ -5,28 +5,24 @@ void Effect_Remove(void *);
 void ImpactParticleManager_ClearActiveGroups(void)
 {
     struct ParticleGroupManager *manager = gParticleGroupManager;
-    if (manager != 0) {
-        s32 i = 0;
-        do {
-            struct ParticleGroup *group = &manager->groups[i];
-            u32 t = group->active;
-            s32 next = i + 1;
-            if (t != 0) {
-                struct ParticleGroupParticle *particle = group->particles;
-                u32 *sprite = &group->particles[0].flags;
-                s32 k = 7;
-                do {
-                    if (particle->active) {
-                        Effect_Remove(sprite);
-                        particle->active = 0;
-                    }
-                    particle++;
-                    sprite = (void *)((u8 *)sprite + sizeof(*particle));
-                    k--;
-                } while (k >= 0);
-                group->active = 0;
+    s32 i, j;
+
+    if (!manager)
+        return;
+    for (i = 0; i < 6; i++) {
+        struct ParticleGroup *group = &manager->groups[i];
+
+        if (group->active) {
+            for (j = 0; j < 8; j++) {
+                struct ParticleGroupParticle *particle = &group->particles[j];
+                u32 *sprite = &particle->flags;
+
+                if (particle->active) {
+                    Effect_Remove(sprite);
+                    particle->active = 0;
+                }
             }
-            i = next;
-        } while (i <= 5);
+            group->active = 0;
+        }
     }
 }
