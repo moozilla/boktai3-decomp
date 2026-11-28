@@ -70,11 +70,8 @@ s32 VanargandHead_Update(void *arg)
             p->valueA4 = 0;
             Sound_StopSong(0x590);
         }
-        {
-            s32 *pl = &actor->player;
-            Player_GetWorldPosition(*pl, actor->position);
-            actor->velocity = Player_GetHorizontalVelocity(*pl);
-        }
+        Player_GetWorldPosition(actor->player, actor->position);
+        actor->velocity = Player_GetHorizontalVelocity(actor->player);
         SceneTilemap_CopyScrollSourceState(&scroll[1]);
         actor->scrollX = scroll[1].a;
     }
