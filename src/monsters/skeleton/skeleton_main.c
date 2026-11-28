@@ -175,7 +175,7 @@ void Skeleton_BeginStationaryPursuit(struct ChaseActor *a)
         return;
     if (context->timer6D8)
         return;
-    SceneActorAnimation_SelectDirectionalEntry((void *)a, 0);
+    SceneActorAnimation_SelectDirectionalEntry(&a->base, 0);
     a->base.tracking.target = (u32)(((u8 **)gPlayers)[0] + 0x24);
     a->base.field2C2 = Div(64, 3);
     if (MotionFlags(a, 0x80))
