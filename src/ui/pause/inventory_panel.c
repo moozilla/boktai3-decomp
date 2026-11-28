@@ -26,13 +26,10 @@ s32 InventoryPanel_CreateEntry(void **out, s32 position, s32 index, s32 slotMode
     if (slotMode) {
         if (index > 7) {
             kind = 4;
-            data[0] = GameState_GetUnlockEntry(
-                          ((struct GameState *)((u8 *)gGameState + index * 2))->inventory[0]) -
-                      1;
+            data[0] = GameState_GetUnlockEntry(*(gGameState->inventory + index)) - 1;
         } else {
             kind = 0;
-            equipment = Inventory_GetEquipmentEntry(
-                ((struct GameState *)((u8 *)gGameState + index * 2))->inventory[0]);
+            equipment = Inventory_GetEquipmentEntry(*(gGameState->inventory + index));
             ActionRecord_CopyFromEntry(equipment, data);
         }
     } else if (kind == 4) {
