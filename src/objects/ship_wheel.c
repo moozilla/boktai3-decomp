@@ -73,12 +73,13 @@ void ShipWheel_RequestStop(void)
 
 void *ShipWheel_Create(void *a)
 {
-    void *wheel;
+    struct ShipWheel *wheel;
     if (gShipWheel != 0)
         return gShipWheel;
-    wheel = Task_Create(0xb, 0xe4);
+    wheel = Task_Create(0xb, sizeof(*wheel));
     if (wheel != 0) {
-        Task_SetCallbacks(wheel, ShipWheel_Update, ShipWheel_OnDestroy);
+        Task_SetCallbacks(wheel, (void (*)(void *))ShipWheel_Update,
+                          (void (*)(void *))ShipWheel_OnDestroy);
         if (ShipWheel_Initialize(wheel, a) < 0) {
             Task_Kill(wheel);
             return 0;
