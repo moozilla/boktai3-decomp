@@ -1,41 +1,22 @@
 #include "objects/passage_barriers/cell_gate.h"
-s32 PassageBarrier_TestPassage(struct CellGate *p)
+s32 PassageBarrier_TestPassage(struct CellGate *gate)
 {
-    struct Player *a = gPlayers[0];
-    u32 r;
-    if (a->tetherMode == 4) {
-        u32 t = a->coordinateAxis;
-        if (t == 1) {
-            if (p->flags & 0x10)
-                goto yes;
-        }
-        if (t == 7) {
-            if (p->flags & 8)
-                goto yes;
-        }
-        goto no;
+    struct Player *player = gPlayers[0];
+
+    if (player->tetherMode == 4) {
+        u32 axis = player->coordinateAxis;
+
+        if (axis == 1 && (gate->flags & 0x10))
+            return 1;
+        if (axis == 7 && (gate->flags & 8))
+            return 1;
+        return 0;
     } else {
-        u32 f, v;
-        if (a->actionMode == 3)
-            goto yes;
-        v = gPlayerPassageState;
-        f = 0;
-        if (v != 0) {
-            if (gPlayerInteractionMode == 5)
-                f = 1;
-        }
-        if (f == 0) {
-            if (gPlayers[0]->actionMode != 4)
-                goto no;
-        }
-        if (PassageBarrier_TestPlayerEdge(p, 0x28) == 0)
-            goto no;
+        if (player->actionMode == 3)
+            return 1;
+        if ((PassageBarrier_IsSpecialMode() || gPlayers[0]->actionMode == 4) &&
+            PassageBarrier_TestPlayerEdge(gate, 40))
+            return 1;
     }
-yes:
-    r = 1;
-    goto end;
-no:
-    r = 0;
-end:
-    return r;
+    return 0;
 }
