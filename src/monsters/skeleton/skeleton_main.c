@@ -3282,25 +3282,18 @@ void SceneActorReaction_SinkThenDefeat(struct ChaseActor *actor, s32 frame)
             SceneActorAttachment_ReplaceResponseSlot(actor, 0, 1, actor->base.category);
         }
         {
-            u16 *destination = &actor->base.colliderA.flags;
-            u32 flags = *destination;
+            u32 flags = actor->base.colliderA.flags;
             u32 mask = 4;
             mask |= flags;
-            *destination = mask;
+            actor->base.colliderA.flags = mask;
         }
         ActorStatus_ClearDrawableFlags(actor, 1);
-        {
-            u32 zero;
-            u8 *first;
-            state = 3;
-            first = &actor->base.state2A8;
-            zero = 0;
-            *first = state;
-            actor->base.phase2A9 = zero;
-            actor->base.behavior2AA = zero;
-            actor->base.counter2AC = zero;
-            actor->base.field2B1 = 1;
-        }
+        state = 3;
+        actor->base.state2A8 = state;
+        actor->base.phase2A9 = 0;
+        actor->base.behavior2AA = 0;
+        actor->base.counter2AC = 0;
+        actor->base.field2B1 = 1;
         actor->base.attachmentTimer = 0;
         actor->base.restart = 0;
         actor->base.colliderA.responseValue = 0;
@@ -3325,9 +3318,8 @@ void SceneActorReaction_SinkThenDefeat(struct ChaseActor *actor, s32 frame)
             actor->base.health = health;
             {
                 u32 mask = 8;
-                u16 *field = &actor->base.motionFlags;
-                mask |= *field;
-                *field = mask;
+                mask |= actor->base.motionFlags;
+                actor->base.motionFlags = mask;
             }
             {
                 u32 mask = 0x400;
