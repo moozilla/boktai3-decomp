@@ -16,13 +16,10 @@ void ScrollingDialogue_RequestShow(void);
 void ModifierMenu_InitSavedCursors(struct ModifierMenu *);
 s32 ModifierMenu_Initialize(struct ModifierMenu *menu)
 {
-    u32 flags;
     menu->textReleased = 0;
     ModifierMenu_ValidateSavedSelection(menu);
     ModifierMenu_LoadSavedSelection(menu);
-    flags = Engine_PauseBits(0x800);
-    /* The masked value is zero or 0x800: negation extracts its nonzero flag. */
-    menu->specialHeader = Script_GetKeywordValue('E', (0 - flags) >> 31);
+    menu->specialHeader = Script_GetKeywordValue('E', Engine_PauseBits(0x800) != 0);
     menu->script = (void *)Script_GetKeywordValue('e', 0);
     if (Script_GetKeywordValue('f', 1)) {
         menu->inputDelay = 32;
