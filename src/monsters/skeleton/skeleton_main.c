@@ -2807,7 +2807,7 @@ void Skeleton_BeginKnockedFlight(struct ChaseActor *actor)
         actor->base.secondaryMotion.y =
             (ParticleRandom_ReadRelativeSample(origin, (const u16 *)RANDOM_TABLE_ADDR) & 0x1F) +
             0x18;
-        SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0x11);
+        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0x11);
         ActorShadow_Enable(actor->base.shadow);
     } else {
         if (*(u8 *)actor->base.body.movementProbe & 1) {
