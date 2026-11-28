@@ -792,3 +792,4 @@ src/effects/projectiles/homing_projectile/HomingProjectile_SetMotionParams.c	Hom
 src/effects/projectiles/homing_projectile/HomingProjectile_SetPrimaryColliderParams.c	HomingProjectile_SetPrimaryColliderParams	contrived	natural	1	
 src/effects/projectiles/homing_projectile/HomingProjectile_SetSecondaryColliderParams.c	HomingProjectile_SetSecondaryColliderParams	contrived	natural	1	
 src/effects/projectiles/homing_projectile/HomingProjectile_BeginImpact.c	HomingProjectile_BeginImpact	contrived	contrived	8	pointer-based flip flags: direct array stores change the frame setup
+src/effects/projectiles/homing_projectile/HomingProjectile_ReleaseSlot.c	HomingProjectile_ReleaseSlot	contrived	minor	3	collider pointer local: the flag write goes through the collider address
