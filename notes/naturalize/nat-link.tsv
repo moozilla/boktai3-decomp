@@ -524,3 +524,9 @@ src/link/wireless/peer_panel.c	WirelessPeerMenu_UpdateStatusElevenNotice	natural
 src/link/wireless/peer_panel.c	WirelessPeerMenu_UpdateStatusTwentyEightNotice	natural	natural	0	
 src/link/wireless/peer_panel.c	WirelessPeerMenu_UpdateExit	natural	natural	0	
 src/link/wireless/peer_panel.c	WirelessPeerMenu_UpdateConnectionState	contrived	natural	1	
+src/link/wireless/exit.c	WirelessExit_Update	natural	natural	0	
+src/link/wireless/exit.c	WirelessExit_OnDestroy	natural	natural	0	
+src/link/wireless/exit.c	WirelessExit_Init	natural	natural	0	
+src/link/wireless/exit.c	WirelessExit_Create	natural	natural	0	
+src/link/wireless/link_indicator.c	WirelessLinkIndicator_Get	natural	natural	0	
+src/link/wireless/link_indicator.c	WirelessLinkIndicator_SelectStrengthFrame	contrived	natural	4	
