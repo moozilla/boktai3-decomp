@@ -1837,7 +1837,7 @@ s32 Spider_Init(void *object)
     Spider_InitColliders(actor);
     extra = Script_GetKeywordValue(0x66, 0);
     if (Script_GetKeywordValue(0x54, 0))
-        Spider_SetFlags(arg0, 0x10);
+        arg0->flags62C |= 0x10;
     MonsterInit_InstallAnimationCallbacks(
         actor, Spider_OnUpdate, Spider_GetAnimationEvent, Spider_AdvanceTurnAnimation,
         Spider_SelectActiveAnimation, Spider_SelectIdleAnimation, Spider_OnActionEvent,
@@ -1868,8 +1868,8 @@ s32 Spider_Init(void *object)
         MonsterInit_MaskColliderFlags(&actor->base.colliderA, ~0x100);
     if (Script_GetKeywordValue(0x53, 0) != 0 || !MonsterInit_IsInCurrentRegion(actor))
         SceneActorPlacement_HideActor(actor, 0);
-    SceneActorAnimation_SelectDirectionalEntry(actor, 0);
-    if (MonsterInit_GetDrawableKind(actor) == 0)
+    SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
+    if (actor->base.drawableKind == 0)
         DisplaySequence_Step(actor->base.drawable);
     else
         Anim_Step(actor->base.drawable + 0x20, actor->base.drawable);
@@ -1883,7 +1883,7 @@ s32 Spider_Init(void *object)
         MonsterInit_SetState(actor, 3, 0, 0);
         ScaledShadow_Initialize((u8 *)actor + 0x360, &actor->base.body.position, 0x40, 0x10, 0x60,
                                 0x64, 0xA00, 1, 5, 1, 0);
-        Spider_SetFlags(arg0, 1);
+        arg0->flags62C |= 1;
     } else {
         MonsterInit_SetControl(actor, SceneActorReaction_RestoreAlternateAfterDelay, 0xE);
         SceneActorDelay_Prepare((void *)&group->saved, actor->base.onAlternateEntry, 7, 0x3C);
