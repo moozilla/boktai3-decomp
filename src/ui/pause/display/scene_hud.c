@@ -222,22 +222,16 @@ void SceneHud_BeginSelectedActionTransfer(struct SceneHudState *s)
 {
     struct ContactPosition from;
     struct SceneInputPackedPosition to;
-    u8 *selection = &s->actionSelection;
-    u32 index = *selection + 10;
-    u32 offset = index * 0x60;
-    u8 *base = (u8 *)s + 0x1428;
-    u32 *flags = (u32 *)(base + offset);
     s32 keyframe;
-    u32 later;
-    *flags |= 1;
+    s->categoryWidgets[s->actionSelection + 10].flags |= 1;
     SceneHud_GetActionIconPosition(&from, s->actionCursor);
     to.x = 16;
     to.y = 48;
     to.z = 0;
-    keyframe =
-        Selection_GetDisplayFrame(SceneHud_FindCategoryAction(s->actionCategory, *selection));
-    later = *selection + 10;
-    PauseMenu_BeginSpriteMotion(s, 0, keyframe, s->categoryWidgets[later].paletteBank, &from, &to,
+    keyframe = Selection_GetDisplayFrame(
+        SceneHud_FindCategoryAction(s->actionCategory, s->actionSelection));
+    PauseMenu_BeginSpriteMotion(s, 0, keyframe,
+                                s->categoryWidgets[s->actionSelection + 10].paletteBank, &from, &to,
                                 24, 16);
     Sound_PlaySong(0x38a);
     Hud_SetInteractionCallback(s, InventoryGrid_BeginNumberPhase, 1);
