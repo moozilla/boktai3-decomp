@@ -1,33 +1,22 @@
-#include "global.h"
+#include "bosses/vanargand/sprite_particles.h"
 #include "scene/terrain/terrain_overlay.h"
-#define SpritePoolControl_Init VanargandParticle_InitParams
-struct SpritePoolControl {
-    u8 unknown0[0x20];
-    u32 resource;
-    u8 unknown24[0x34 - 0x24];
-};
-struct SpritePoolEntry {
-    u32 flags;
-    u8 unknown4[0x10 - 4];
-    u32 cleared[2];
-    u8 unknown18[0x38 - 0x18];
-    struct SpritePoolControl control;
-    u8 animation[28];
-    struct TerrainOverlayDrawable drawable;
-};
-void VanargandParticle_InitParams(struct SpritePoolControl *);
-void Sprite_InitUnlinked(struct TerrainOverlayDrawable *, void *, s32);
-static inline void ClearEntryFields(void *dest)
+
+void VanargandParticle_InitParams(struct VanargandParticleParams *);
+void Sprite_InitUnlinked(void *, void *, s32);
+
+static inline void ClearEntryFields(void *destination)
 {
     u32 zero = 0;
-    CpuSet(&zero, dest, 0x05000002);
+    CpuSet(&zero, destination, 0x05000002);
 }
-void SpritePool_InitEntry(void *pool, struct SpritePoolEntry *entry, s32 index)
+
+void SpritePool_InitEntry(struct VanargandParticlePool *pool, struct VanargandParticle *particle,
+                          s32 index)
 {
-    struct SpritePoolControl *control = &entry->control;
-    VanargandParticle_InitParams(control);
-    entry->flags = 0;
-    ClearEntryFields(entry->cleared);
-    AnimData_Load(entry->animation, control->resource);
-    Sprite_InitUnlinked(&entry->drawable, entry->animation, 0x11);
+    struct VanargandParticleParams *params = &particle->params;
+    VanargandParticle_InitParams(params);
+    particle->timer = 0;
+    ClearEntryFields(&particle->heading);
+    AnimData_Load(&particle->resource, params->resource);
+    Sprite_InitUnlinked(&particle->sprite, &particle->resource, 0x11);
 }

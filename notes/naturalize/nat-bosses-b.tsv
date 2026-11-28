@@ -632,3 +632,5 @@ src/bosses/vanargand/VanargandHead_DestroyImpactSprite.c	VanargandHead_DestroyIm
 src/bosses/vanargand/VanargandHead_InitImpactSprite.c	VanargandHead_InitImpactSprite	contrived	natural	1	
 src/bosses/vanargand/TimedSprite_Init.c	TimedSprite_Init	contrived	natural	1	
 src/bosses/vanargand/VanargandHead_CreateImpactSprite.c	VanargandHead_CreateImpactSprite	contrived	natural	1	
+src/bosses/vanargand/VanargandParticle_OnDefaultUpdate.c	VanargandParticle_OnDefaultUpdate	natural	natural	0	
+src/bosses/vanargand/SpritePool_InitEntry.c	SpritePool_InitEntry	contrived	natural	1	
