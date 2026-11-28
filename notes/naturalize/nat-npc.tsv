@@ -944,3 +944,4 @@ src/ui/pause/inventory/SceneHud_DrawComparisonBars.c	SceneHud_DrawComparisonBars
 src/ui/pause/inventory/PauseMenu_ResetItemCursor.c	PauseMenu_ResetItemCursor	contrived	natural	2	
 src/ui/pause/display/PauseMenu_OnSwapSelectionUpdate.c	PauseMenu_OnSwapSelectionUpdate	contrived	natural	2	
 src/ui/pause/display/PauseMenu_OnItemUseSelectionUpdate.c	PauseMenu_OnItemUseSelectionUpdate	contrived	natural	2	
+src/ui/pause/display/PauseMenu_OnItemSelectionTransitionUpdate.c	PauseMenu_OnItemSelectionTransitionUpdate	contrived	natural	2	
