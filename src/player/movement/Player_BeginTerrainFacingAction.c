@@ -5,7 +5,7 @@ s32 Player_BeginTerrainFacingAction(struct Player *p)
 {
     u32 direction;
     u16 angle;
-    u8 facing;
+    u32 mask;
 
     if (p->actionMode == 5) {
         p->actionLatch464 = 1;
@@ -18,19 +18,15 @@ s32 Player_BeginTerrainFacingAction(struct Player *p)
     p->terrainRecoveryCounter = 0;
     angle = Math_Atan2(p->position.x - p->terrainTarget->x, p->position.z - p->terrainTarget->z);
     direction = (angle + 96) >> 6;
-    {
-        s32 mask = 3;
-        mask &= direction;
-        mask <<= 1;
-        mask += 1;
-        facing = p->facing = mask;
-        if ((u32)mask > 4) {
-            p->heading = (8 - p->facing) >> 1;
-            p->side = 1;
-        } else {
-            p->heading = facing >> 1;
-            p->side = 0;
-        }
+    mask = 3;
+    mask &= direction;
+    p->facing = mask * 2 + 1;
+    if (p->facing > 4) {
+        p->heading = (8 - p->facing) >> 1;
+        p->side = 1;
+    } else {
+        p->heading = p->facing >> 1;
+        p->side = 0;
     }
     p->contactActionTag = 0xE6;
     p->actionPhase488 = 0;
