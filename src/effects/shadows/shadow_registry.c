@@ -195,16 +195,13 @@ s32 ShadowRegistry_SetPositionFromScript(void)
 {
     struct ShadowScriptPosition position;
     u32 id = Script_GetKeywordValue('n', 0);
-    s32 result;
-    if (Script_SeekToKeyword('p') == 0) {
-        result = -1;
-    } else {
+    if (Script_SeekToKeyword('p')) {
         position.x = Script_GetValue();
         position.y = Script_GetValue();
         position.z = Script_GetValue();
-        result = ShadowRegistry_SetEntryPosition(id, (void *)&position);
+        return ShadowRegistry_SetEntryPosition(id, (void *)&position);
     }
-    return result;
+    return -1;
 }
 
 void ParticleManager_ClearTaskPtr(void)
