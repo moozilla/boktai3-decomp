@@ -1051,8 +1051,8 @@ void SceneActor_EasePlayerHeight(struct ChaseActor *actor)
         target = gPlayers[0]->position.y + offset;
         Ghost_EaseHeight(target, &actor->base.body.position.y);
     } else {
-        s32 wave = gUnk_086149C4[state->flightPhase] << 5;
-        target = gPlayers[0]->position.y + offset + VanargandProjectile_Scale(wave);
+        target = gPlayers[0]->position.y + offset +
+                 VanargandProjectile_Scale((gUnk_086149C4[state->flightPhase] << 5));
         Ghost_EaseHeight(target, &actor->base.body.position.y);
         state->flightPhase += 2;
     }
