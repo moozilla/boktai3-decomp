@@ -1,31 +1,14 @@
-#include "global.h"
-#include "engine/engine.h"
-struct E {
-    u32 id;
-    u8 p[0x28];
-};
-struct T {
-    u8 n;
-};
-struct A {
-    u8 p[0xc];
-    struct T *fc;
-    u8 q[0x214];
-    struct E e[1];
-};
-struct E *Trap_FindBySerial(u32 id)
+#include "engine/runtime.h"
+#include "scene/terrain/path.h"
+#include "objects/warp_circle/engine_map.h"
+#include "engine/engine_globals.h"
+struct TerrainTrap *Trap_FindBySerial(u32 serial)
 {
     s32 i = 0;
-    struct A *a = gTerrainMap;
-    if (i < a->fc->n) {
-        s32 n = a->fc->n;
-        struct E *e = a->e;
-        do {
-            if (e->id == id)
-                return e;
-            e++;
-            i++;
-        } while (i < n);
+    struct EngineMap *map = gTerrainMap;
+    for (; i < ((struct TerrainBoxList *)map->boxes)->count; i++) {
+        if (map->traps[i].serial == serial)
+            return &map->traps[i];
     }
     return 0;
 }
