@@ -337,3 +337,4 @@ src/effects/orbits/screen_orbit_effect/ExplosionEffect_Update.c	ExplosionEffect_
 src/effects/orbits/screen_orbit_effect/ExplosionEffect_Destroy.c	ExplosionEffect_Destroy	minor	natural	1	
 src/effects/orbits/screen_orbit_effect/ExplosionEffect_InitSprite.c	ExplosionEffect_InitSprite	contrived	natural	1	
 src/effects/orbits/screen_orbit_effect/ExplosionEffect_InitCollider.c	ExplosionEffect_InitCollider	minor	natural	1	
+src/effects/orbits/screen_orbit_effect/ExplosionEffect_Init.c	ExplosionEffect_Init	contrived	natural	1	
