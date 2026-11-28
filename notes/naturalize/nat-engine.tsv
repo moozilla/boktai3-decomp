@@ -809,3 +809,4 @@ src/effects/projectiles/projectile/ProjectileTask_SpawnTrailSprite.c	ProjectileT
 src/effects/projectiles/projectile/ProjectileTask_ClearTrailSprites.c	ProjectileTask_ClearTrailSprites	natural	natural	0	
 src/effects/projectiles/projectile/ProjectileTask_StartDefaultTimedAnimation.c	ProjectileTask_StartDefaultTimedAnimation	minor	minor	1	sprite pointer local: the frame store goes through the sprite address
 src/effects/projectiles/projectile/ProjectileTask_StartAlternateTimedAnimation.c	ProjectileTask_StartAlternateTimedAnimation	minor	minor	1	sprite pointer local: the frame store goes through the sprite address
+src/effects/projectiles/projectile/ProjectileTask_OnDefaultDirectionalAnimation.c	ProjectileTask_OnDefaultDirectionalAnimation	contrived	minor	12	parked facing mask: the sprite address is formed between the mask load and the and
