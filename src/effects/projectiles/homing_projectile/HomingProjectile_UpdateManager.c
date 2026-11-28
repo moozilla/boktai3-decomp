@@ -42,8 +42,7 @@ s32 HomingProjectile_UpdateManager(struct HomingManager *m)
     struct HomingSlot *p = m->slots;
     s32 i;
     u32 flagMask = 4;
-    for (i = 0; i <= 2; i++, p++) {
-        void **palette = &p->graphics.palette;
+    for (i = 0; i < 3; i++, p++) {
         if (m->activeMask & (1 << i)) {
             struct HomingSprite *sprite = &p->sprite;
             struct HomingParams *params = &p->params;
@@ -82,11 +81,9 @@ s32 HomingProjectile_UpdateManager(struct HomingManager *m)
                     bit = 1;
                     first = (u8)(input.raw & bit);
                     if (first != (((*command & 0x30) >> 4) & bit)) {
-                        struct HomingSprite *dst = sprite;
-                        dst->flags |= flagMask;
+                        sprite->flags |= flagMask;
                     } else {
-                        struct HomingSprite *dst = sprite;
-                        dst->flags &= ~4;
+                        sprite->flags &= ~4;
                     }
                 }
                 {
@@ -97,21 +94,9 @@ s32 HomingProjectile_UpdateManager(struct HomingManager *m)
                     bit = 2;
                     first = (u8)(input.raw & bit);
                     if (first != (((*command & 0x30) >> 4) & bit)) {
-                        u32 value;
-                        {
-                            struct HomingSprite *src = sprite;
-                            value = src->flags;
-                        }
-                        {
-                            value |= 8;
-                        }
-                        {
-                            struct HomingSprite *dst = sprite;
-                            dst->flags = value;
-                        }
+                        sprite->flags |= 8;
                     } else {
-                        struct HomingSprite *dst = sprite;
-                        dst->flags &= ~8;
+                        sprite->flags &= ~8;
                     }
                 }
                 if (++state->elapsed >= state->duration) {
@@ -140,12 +125,7 @@ s32 HomingProjectile_UpdateManager(struct HomingManager *m)
                             }
                         }
                     }
-                    {
-                        u32 offset = state->index << 1;
-                        const u16 *table;
-                        table = state->commands;
-                        command = (const u16 *)((u32)table + offset);
-                    }
+                    command = state->commands + state->index;
                     DisplaySequence_UpdateWeight(state, command);
                     if (!state->duration)
                         state->duration = 1;
@@ -161,11 +141,11 @@ s32 HomingProjectile_UpdateManager(struct HomingManager *m)
                 Collider_SetPosition(collider, where, 0);
             }
             if (p->flashTimer > 0) {
-                *palette = m->palettes[1];
+                p->graphics.palette = m->palettes[1];
                 p->graphics.paletteMode = 0xE012;
                 p->flashTimer--;
             } else
-                *palette = m->palettes[0];
+                p->graphics.palette = m->palettes[0];
             if (p->lifetime >= ((i * 30) + 200))
                 HomingProjectile_ReleaseSlot(m, p, i);
             p->lifetime++;
