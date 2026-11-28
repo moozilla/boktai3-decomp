@@ -895,3 +895,4 @@ src/ui/pause/display/SceneHud_InitEquipmentTransfer.c	SceneHud_InitEquipmentTran
 src/ui/pause/display/SceneHud_TickEquipmentToggle.c	SceneHud_TickEquipmentToggle	contrived	natural	4	
 src/ui/pause/inventory/PauseInventory_InitEquipmentSelectionPage.c	PauseInventory_InitEquipmentSelectionPage	contrived	minor	3	block computing the prompt flag: a comparison or ternary argument compiles differently
 src/ui/pause/inventory/SceneHud_ShowEquipmentDetails.c	SceneHud_ShowEquipmentDetails	contrived	natural	1	
+src/ui/pause/inventory/SceneHud_LayoutEquipmentGrid.c	SceneHud_LayoutEquipmentGrid	contrived	minor	8	the fourth action panel widget is still addressed by offset (it overlaps the field after the three-element array)
