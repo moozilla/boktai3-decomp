@@ -18,7 +18,6 @@ void PauseMenu_ClearItemSlot(void *, u32);
 void SceneHud_ResolveActionConfirmation(struct SceneHudState *p)
 {
     int r = PauseMenu_UpdateBinaryChoice(p);
-    u8 *selection;
     if (r == 0) {
         Sound_PlaySong(222);
         SceneHud_RefreshActionIcons(p);
@@ -27,13 +26,12 @@ void SceneHud_ResolveActionConfirmation(struct SceneHudState *p)
         SceneHud_GetActionIconPosition(&p->categoryWidgets[5].position, p->actionCursor);
         SceneHud_ShowActionPreview(p);
         PauseMenu_ClearSpriteFlags(p, 5, 1);
-        MenuDisplay_SetPaletteOverrides(p, 1, 0, 0, r);
+        MenuDisplay_SetPaletteOverrides(p, 1, 0, 0, 0);
     } else if (r == 1) {
         PauseMenu_AddSpriteFlags(p, 5, 1);
         MessageWindow_Clear();
-        selection = &p->actionSelection;
-        SceneHud_BeginActionIconMotion(p, 0, *selection, 36);
-        PauseMenu_ClearItemSlot(p, *selection);
+        SceneHud_BeginActionIconMotion(p, 0, p->actionSelection, 36);
+        PauseMenu_ClearItemSlot(p, p->actionSelection);
         SceneHud_RefreshActionIcons(p);
         Hud_SetInteractionCallback(p, PauseMenu_OnItemSelectionTransitionUpdate, 1);
     }
