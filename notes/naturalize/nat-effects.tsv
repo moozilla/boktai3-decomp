@@ -581,3 +581,8 @@ src/effects/particles/linear_motes.c	ParticleEffectPool_DestroyTask	contrived	na
 src/effects/particles/linear_motes.c	ParticleEffectPool_Init	natural	natural	0	-
 src/effects/particles/linear_motes.c	ParticleEffectPool_GetOrCreate	natural	natural	0	-
 src/effects/particles/linear_motes.c	ParticleEffectPool_ResetSingleton	natural	natural	0	-
+src/effects/particles/projectile_motes.c	ProjectileMote_ResetManager	natural	natural	0	-
+src/effects/particles/projectile_motes.c	ProjectileMote_IgnoreUpdate	natural	natural	0	-
+src/effects/particles/projectile_motes.c	ProjectileMote_UpdateAnimatedMotion	natural	natural	0	-
+src/effects/particles/projectile_motes.c	ProjectileMote_ReleaseEntry	natural	natural	0	-
+src/effects/particles/projectile_motes.c	ProjectileMote_AllocateEntry	contrived	natural	2	-

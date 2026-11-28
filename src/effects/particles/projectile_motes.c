@@ -49,25 +49,18 @@ void ProjectileMote_ReleaseEntry(struct ParticleManager *manager, struct NativeP
 
 struct NativeParticle *ProjectileMote_AllocateEntry(struct ParticleManager *manager)
 {
-    s32 index = 0;
-    u32 one = 1;
-    u32 *active = &manager->entries[0].control.active;
-    struct NativeParticle *particle = manager->entries;
-    struct NativeParticle *result;
-    do {
-        if (*active != 1) {
-            particle->control.index = index;
-            *active = one;
-            result = particle;
-            goto end;
+    s32 i;
+
+    for (i = 0; i < 32; i++) {
+        struct NativeParticle *particle = &manager->entries[i];
+
+        if (particle->control.active != 1) {
+            particle->control.index = i;
+            particle->control.active = 1;
+            return particle;
         }
-        active = (u32 *)((u8 *)active + sizeof(*particle));
-        particle = particle + 1;
-        index++;
-    } while (index <= 0x1f);
-    result = 0;
-end:
-    return result;
+    }
+    return NULL;
 }
 
 extern const u16 gUnk_086141BC[];
