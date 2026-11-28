@@ -782,3 +782,4 @@ src/ui/pause/menu/PauseMenu_UpdateEquipmentSelection.c	PauseMenu_UpdateEquipment
 src/ui/pause/menu/SceneHud_ApplySecondarySelection.c	SceneHud_ApplySecondarySelection	fudged	minor	9	selected action id stored through an s16 view of unk50: plain member store forms the destination address after the load
 src/ui/pause/menu/SceneHud_UpdateTertiaryWidgets.c	SceneHud_UpdateTertiaryWidgets	contrived	natural	1	-
 src/ui/pause/menu/PauseMenu_RefreshEquipmentSlotIcons.c	PauseMenu_RefreshEquipmentSlotIcons	contrived	natural	8	per-row option and sprite locals; option pointer declared first fixes the strength-reduced pointer order
+src/ui/pause/menu/PauseMenu_CreateSelectionWidgets.c	PauseMenu_CreateSelectionWidgets	contrived	natural	4	-
