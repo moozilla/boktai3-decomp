@@ -299,3 +299,4 @@ src/effects/orbits/orbit_effect/OrbitEffect_FireProjectileOnContact.c	OrbitEffec
 src/effects/orbits/orbit_effect/OrbitEffect_UpdateContraction.c	OrbitEffect_UpdateContraction	contrived	natural	6	
 src/effects/orbits/orbit_effect/RisingActor_AdvanceHeight.c	RisingActor_AdvanceHeight	contrived	contrived	45	zero union and shared void pointer for the volley/collider address: only that gives zero r4 and one derived address register
 src/effects/orbits/orbit_effect/RisingActor_LowerHeight.c	RisingActor_LowerHeight	minor	natural	1	
+src/effects/orbits/orbit_effect/OrbitEffect_HideTrailSprites.c	OrbitEffect_HideTrailSprites	contrived	natural	3	
