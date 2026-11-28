@@ -837,3 +837,4 @@ src/ui/pause/menu_sequences/Hud_BeginRetryPanel.c	Hud_BeginRetryPanel	contrived	
 src/ui/pause/menu_sequences/Hud_GetGridSelection.c	Hud_GetGridSelection	fudged	natural	1	-
 src/ui/pause/menu_sequences/SceneInput_ReadRepeatingDirections.c	SceneInput_ReadRepeatingDirections	natural	natural	0	-
 src/ui/pause/menu_sequences/Hud_MoveGridUp.c	Hud_MoveGridUp	fudged	natural	2	-
+src/ui/pause/menu_sequences/Hud_MoveGridDown.c	Hud_MoveGridDown	fudged	natural	2	-
