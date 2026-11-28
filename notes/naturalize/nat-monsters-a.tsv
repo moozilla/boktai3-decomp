@@ -721,3 +721,10 @@ src/bosses/nidhoggr/effect_pool.c	NidhoggrEffect_DestroyTask	natural	natural	0
 src/bosses/nidhoggr/effect_pool.c	NidhoggrEffect_Create	natural	natural	0	
 src/bosses/nidhoggr/effect_pool.c	NidhoggrEffect_OnContact	natural	natural	0	
 src/bosses/nidhoggr/effect_pool.c	NidhoggrEffect_CreatePositionEffect	natural	natural	0	
+src/bosses/nidhoggr/Nidhoggr_DestroyCollidableEffect.c	Nidhoggr_DestroyCollidableEffect	contrived	natural	0	effect and boss struct members instead of byte offsets
+src/bosses/nidhoggr/Nidhoggr_DestroyShadowedEffect.c	Nidhoggr_DestroyShadowedEffect	contrived	natural	0	effect and boss struct members instead of byte offsets
+src/bosses/nidhoggr/Nidhoggr_OnEffectCollision.c	Nidhoggr_OnEffectCollision	contrived	natural	0	effect and boss struct members instead of byte offsets
+src/bosses/nidhoggr/SceneAnimation_OnEffectContact.c	SceneAnimation_OnEffectContact	contrived	natural	0	effect and boss struct members instead of byte offsets
+src/bosses/nidhoggr/SceneAnimation_InitTimedCollider.c	SceneAnimation_InitTimedCollider	contrived	natural	0	effect and boss struct members instead of byte offsets
+src/bosses/nidhoggr/BossAttack_ActivateCollider.c	BossAttack_ActivateCollider	contrived	natural	0	effect and boss struct members instead of byte offsets
+src/bosses/nidhoggr/Nidhoggr_UpdateDistanceLimitedEffect.c	Nidhoggr_UpdateDistanceLimitedEffect	natural	natural	0	
