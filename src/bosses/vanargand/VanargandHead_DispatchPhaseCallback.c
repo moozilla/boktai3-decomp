@@ -1,7 +1,9 @@
-#include "global.h"
+#include "bosses/vanargand/scene_departure_display.h"
+#include "engine/engine.h"
+
 extern const u32 gUnk_08613DCC[];
-void Callback_InvokeActor(void *, u32);
-void VanargandHead_DispatchPhaseCallback(u8 *p)
+
+void VanargandHead_DispatchPhaseCallback(struct DepartureActor *actor)
 {
-    Callback_InvokeActor(p, gUnk_08613DCC[p[0xae]]);
+    Callback_InvokeActor(actor, (void *)gUnk_08613DCC[actor->statePhase]);
 }
