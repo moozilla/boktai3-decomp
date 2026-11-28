@@ -853,3 +853,4 @@ src/ui/pause/status/status_options.c	StatusOptions_GetMappedState	natural	natura
 src/ui/pause/status/status_options.c	StatusOptions_MapSelectionMask	natural	natural	0	
 src/ui/pause/status/status_options.c	SelectionPanel_CaptureSettings	natural	natural	0	
 src/ui/pause/status/status_options.c	Hud_InitStatusMenu	contrived	natural	6	
+src/ui/pause/status/status_options.c	InventoryGrid_UpdateModifierPreview	minor	natural	1	

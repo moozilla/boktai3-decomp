@@ -74,14 +74,13 @@ void StatusOptions_SetDescription(struct SceneHudState *s, s32 selection)
 
 void InventoryGrid_UpdateModifierPreview(struct SceneHudState *p)
 {
-    u16 key = gPadState[0] & 4;
-    if (key) {
+    if (gPadState[0] & 4) {
         p->comparisonModifier = 1;
         Hud_DrawHealthRatio(p, 1, 7, 8);
         Hud_DrawEnergyRatio(p, 1, 7, 10);
         PauseMenu_HidePromptIcons(p);
     } else {
-        p->comparisonModifier = key;
+        p->comparisonModifier = 0;
         Hud_DrawHealthMeter(p, 1, 8, 8, 1);
         Hud_DrawEnergyMeter(p, 1, 8, 10, p->actionOwner->currentStatB, p->actionOwner->maximumStatB,
                             1);
