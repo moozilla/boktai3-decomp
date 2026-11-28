@@ -700,19 +700,15 @@ void WirelessGameItems_InitItem(struct WirelessGameItems *owner, struct Wireless
     int choice;
     struct WirelessGameSprite *sprite;
     if ((u32)index <= 3 || (u32)(index - 8) <= 3)
-        state = 1;
+        state = WIRELESS_GAME_ITEM_STEADY;
     else
-        state = 0;
+        state = WIRELESS_GAME_ITEM_HIDDEN;
     p->count = 0;
     p->pendingFlag = 0;
     sprite = &p->sprite;
     Sprite_Init(sprite, &owner->spriteResource, 0x10011);
-    {
-        u8 *visible;
-        sprite->value = 0;
-        visible = &p->sprite.visible;
-        *visible = 0;
-    }
+    sprite->value = 0;
+    p->sprite.visible = 0;
     if (index > 7)
         choice = (index & 3) + 4;
     else
@@ -723,9 +719,7 @@ void WirelessGameItems_InitItem(struct WirelessGameItems *owner, struct Wireless
                               gUnk_0824DE94);
     }
     p->drawing.changed = 1;
-    p->state = state;
-    p->entered = 1;
-    p->timer = 0;
+    WirelessGameItem_EnterState(p, state);
 }
 
 void WirelessGameItems_DestroyItem(struct WirelessGameItems *a, struct WirelessGameItem *p,

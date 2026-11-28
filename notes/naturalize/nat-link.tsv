@@ -566,3 +566,4 @@ src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameItems_Upd
 src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameItems_UpdateIncomingItem	contrived	minor	6	start/end pointers and table temporary stay: address order
 src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameItems_UpdateScatteredItem	contrived	minor	12	table pointer block and start/end pointers fix base registers; random-angle block keeps the call before the angle bias
 src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameItems_UpdateTemporaryItem	minor	natural	1	
+src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameItems_InitItem	minor	natural	3	named animation local keeps the table load before the argument setup
