@@ -550,3 +550,4 @@ src/objects/moving_platforms/MovingPlatform_IsMapCellOccupied.c	MovingPlatform_I
 src/objects/moving_platforms/MovingPlatform_TryCapturePlayer.c	MovingPlatform_TryCapturePlayer	contrived	minor	6	attr local; position casts between SceneVec and ContactPosition
 src/objects/moving_platforms/MovingPlatform_UpdateEntryTrigger.c	MovingPlatform_UpdateEntryTrigger	contrived	minor	3	difference helper: body position is addressed before the player vector; position casts
 src/objects/moving_platforms/MovingPlatform_ConstrainTether.c	MovingPlatform_ConstrainTether	contrived	minor	3	difference helper: argument order
+src/objects/moving_platforms/MovingPlatform_ClampTetherAtBarrier.c	MovingPlatform_ClampTetherAtBarrier	contrived	minor	8	difference helper; attributes local: loaded value is the ands result

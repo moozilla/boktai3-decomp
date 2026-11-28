@@ -2,49 +2,35 @@
 #include "player/player.h"
 #include "engine/engine.h"
 #include "objects/moving_platforms/named_object_flags.h"
-extern const struct SceneVec gUnk_086064B4;
+#include "scene/motion/scene_actor_terrain.h"
+extern const struct ContactPosition gUnk_086064B4;
 s32 TetherActor_TestStatusFlags(u32);
-void TetherActor_CopyPosition(struct SceneVec *);
-void TetherActor_SetPosition(struct SceneVec *);
+void TetherActor_CopyPosition(struct ContactPosition *);
+void TetherActor_SetPosition(struct ContactPosition *);
 u8 MovingPlatform_IsMapCellOccupied(s32);
-u8 *TerrainModifiers_FindCellOverride(s32, s32);
-static inline u8 *CellData(s32 cell)
-{
-    u8 *p = TerrainModifiers_FindCellOverride(cell, 1);
-    if (p)
-        return p + 4;
-    return gTerrainMap->cells + (cell * 4 + 12);
-}
-static inline u32 Attributes(s32 cell)
-{
-    return *(u16 *)(CellData(cell) + 2);
-}
-static inline void Difference(struct SceneVec *d, const struct SceneVec *b,
-                              const struct SceneVec *a)
+static inline void Difference(struct ContactPosition *d, const struct ContactPosition *b,
+                              const struct ContactPosition *a)
 {
     d->x = a->x - b->x;
     d->y = a->y - b->y;
     d->z = a->z - b->z;
 }
-void MovingPlatform_ClampTetherAtBarrier(struct NamedObject *o)
+void MovingPlatform_ClampTetherAtBarrier(struct NamedObject *object)
 {
-    struct SceneVec tether;
-    struct SceneVec delta;
-    s32 x, z, cell;
+    struct ContactPosition tether;
+    struct ContactPosition delta;
+    s32 cell;
+    u32 attributes;
     if (!TetherActor_TestStatusFlags(1))
         return;
-    if (!NamedObjectFlags_Has(0x10, &o->flags))
+    if (!NamedObjectFlags_Has(0x10, &object->flags))
         return;
     TetherActor_CopyPosition(&tether);
-    x = tether.x >> 8;
-    z = tether.z >> 8;
-    if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
-        cell = 0;
-    else
-        cell = gTerrainMap->rows[z] + x;
-    if (!(Attributes(cell) & 0x80))
+    cell = SceneActorTerrain_GetCellIndex(&tether);
+    attributes = ((u16 *)SceneActorTerrain_GetCell(cell))[1];
+    if (!(attributes & 0x80))
         return;
-    Difference(&delta, (struct SceneVec *)&o->body.position.x, &tether);
+    Difference(&delta, &object->body.position, &tether);
     if (delta.x > gUnk_086064B4.x || delta.x < -gUnk_086064B4.x || delta.y > gUnk_086064B4.y ||
         delta.y < -gUnk_086064B4.y || delta.z > gUnk_086064B4.z || delta.z < -gUnk_086064B4.z) {
         if (delta.x > gUnk_086064B4.x)
@@ -55,10 +41,10 @@ void MovingPlatform_ClampTetherAtBarrier(struct NamedObject *o)
             delta.z = gUnk_086064B4.z;
         else if (delta.z < -gUnk_086064B4.z)
             delta.z = -gUnk_086064B4.z;
-        tether.x = o->body.position.x + delta.x;
-        tether.y = o->body.position.y;
-        tether.z = o->body.position.z + delta.z;
+        tether.x = object->body.position.x + delta.x;
+        tether.y = object->body.position.y;
+        tether.z = object->body.position.z + delta.z;
         TetherActor_SetPosition(&tether);
-        MovingPlatform_EnableFlags(0x200, o);
+        MovingPlatform_EnableFlags(0x200, object);
     }
 }
