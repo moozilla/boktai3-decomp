@@ -995,3 +995,4 @@ src/effects/scene/scene_scheduled_effect.c	SceneScheduledEffect_ResetSingleton	n
 src/effects/scene/sprite_notice.c	SceneScheduledEffect_Shutdown	natural	natural	0	
 src/effects/scene/sprite_notice.c	SequencedSprite_StepAnimation	minor	minor	1	stays: notice alias of the parameter, sprite data local before the step call
 src/effects/scene/sprite_notice.c	SpriteNotice_TickManager	contrived	natural	1	
+src/effects/scene/sprite_notice.c	SceneAnimatedEffect_OnTaskDestroy	minor	natural	1	

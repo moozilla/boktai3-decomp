@@ -117,18 +117,11 @@ s32 SpriteNotice_TickManager(struct SpriteNoticeManager *manager)
     return 0;
 }
 
-static inline u8 SpriteNotice_TestSlot(u32 *m, s32 i)
-{
-    if (*m & (1 << i))
-        return TRUE;
-    return FALSE;
-}
-
 u32 SceneAnimatedEffect_OnTaskDestroy(struct SpriteNoticeManager *manager)
 {
     s32 index;
     for (index = 0; index < 32; index++) {
-        if (SpriteNotice_TestSlot(&manager->occupied, index))
+        if (SpriteNotice_IsOccupied(&manager->occupied, index))
             Effect_Remove(&manager->slots[index].sprite);
     }
     gSpriteNoticeManager = NULL;
