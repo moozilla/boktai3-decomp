@@ -355,33 +355,22 @@ void WirelessGameItems_UpdateSteadyItem(struct WirelessGameItems *owner,
     item->timer++;
 }
 
-void WirelessGameItems_UpdateBlinkingItem(struct WirelessGameItems *p, struct WirelessGameItem *q,
-                                          int index)
+void WirelessGameItems_UpdateBlinkingItem(struct WirelessGameItems *owner,
+                                          struct WirelessGameItem *item, int index)
 {
-    if (q->entered)
-        q->entered = 0;
-    if (q->timer & 1) {
-        int choice;
-        void *draw;
-        q->sprite.value = q->count;
-        q->sprite.flags &= ~1;
-        draw = &q->drawing;
-        p = (void *)&p->resource;
-        if (index > 7)
-            choice = (index & 3) + 4;
-        else
-            choice = index & 3;
-        Anim_LoadKeyframe(draw, p, gUnk_0824DE7C[choice], 0);
-        q->drawing.flags &= ~1;
+    if (item->entered)
+        item->entered = 0;
+    if (item->timer & 1) {
+        Item_LoadFrame(owner, item, index);
     } else {
-        q->sprite.flags |= 1;
-        q->drawing.flags |= 1;
+        item->sprite.flags |= 1;
+        item->drawing.flags |= 1;
     }
-    if (q->timer > 9) {
-        WirelessGameItem_EnterState(q, WIRELESS_GAME_ITEM_STEADY);
-        q->count = 0;
+    if (item->timer > 9) {
+        WirelessGameItem_EnterState(item, WIRELESS_GAME_ITEM_STEADY);
+        item->count = 0;
     }
-    q->timer++;
+    item->timer++;
 }
 
 extern const u16 gUnk_0824DE7C[], gUnk_0824DE8C[];
