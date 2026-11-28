@@ -17,17 +17,12 @@ struct E *Hresvelgr_FindInactiveShot(void)
     struct G *g = gDirectionBurstEmitter;
     struct E *e;
     s32 i;
-    if (g->n <= 0x1f)
-        goto setup;
-    goto none;
-found:
-    return e;
-setup:
+    if (g->n > 31)
+        return 0;
     e = g->e;
-    for (i = 0; i <= 0x1f; e++, i++) {
-        if ((e->fl & 1) != 0 && e->h == 0)
-            goto found;
+    for (i = 0; i < 32; e++, i++) {
+        if ((e->fl & 1) && e->h == 0)
+            return e;
     }
-none:
     return 0;
 }
