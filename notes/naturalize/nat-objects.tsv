@@ -539,3 +539,4 @@ src/objects/moving_platforms/MovingPlatform_ApplyVerticalImpulseAndJitter.c	Movi
 src/objects/moving_platforms/MovingPlatform_ReleaseMember.c	MovingPlatform_ReleaseMember	minor	natural	1	
 src/objects/moving_platforms/MovingPlatform_UpdateRouteFollower.c	MovingPlatform_UpdateRouteFollower	contrived	minor	40	managerSlot pointer: the global address is loaded before the follow-state call
 src/objects/moving_platforms/MovingPlatform_UpdateContactTrigger.c	MovingPlatform_UpdateContactTrigger	contrived	minor	1	separate manager locals
+src/objects/moving_platforms/MovingPlatform_UpdateMovementSound.c	MovingPlatform_UpdateMovementSound	contrived	contrived	1	unchanged: plain slot indexing drops the mask/slot pointer registers the ROM keeps; stopped at the usage limit, retry later
