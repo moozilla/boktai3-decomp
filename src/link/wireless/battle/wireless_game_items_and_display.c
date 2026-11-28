@@ -757,22 +757,17 @@ void WirelessGameItems_PublishPendingEffects(struct WirelessGameItems *p)
     }
 }
 
-extern void *gUnk_086057DC[];
+extern void (*gUnk_086057DC[])(struct WirelessGameItems *, struct WirelessGameItem *, int);
 
 int Wireless_GetStatus(void);
-
-void sub_08249244(void *, void *, int, void *);
 
 int WirelessGameItems_Update(struct WirelessGameItems *p)
 {
     if (!Wireless_GetStatus()) {
         struct WirelessGameItem *q = p->items;
-        int i = 0;
-        do {
-            sub_08249244(p, q, i, gUnk_086057DC[q->state]);
-            i++;
-            q++;
-        } while (i <= 15);
+        int i;
+        for (i = 0; i < 16; i++, q++)
+            gUnk_086057DC[q->state](p, q, i);
         WirelessGameItems_PublishPendingEffects(p);
     }
     return 0;
