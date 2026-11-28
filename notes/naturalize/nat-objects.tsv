@@ -665,3 +665,4 @@ src/objects/pile_driver/PileDriverRig_RequestSubject.c	PileDriverRig_RequestSubj
 src/objects/pile_driver/PileDriverRig_TickResourceDrain.c	PileDriverRig_TickResourceDrain	contrived	natural	4	
 src/objects/pile_driver/PileDriverRig_RandomizeMovement.c	PileDriverRig_RandomizeMovement	contrived	minor	22	table union halves, seed/mask locals: constant materialization and register choice
 src/objects/pile_driver/PileDriverRig_TickApproachSubject.c	PileDriverRig_TickApproachSubject	contrived	minor	40	distance/table union, address reuse and x/z position temporaries: register allocation
+src/objects/pile_driver/PileDriverRig_TickWandering.c	PileDriverRig_TickWandering	contrived	minor	32	scale macro for x/z (plain call changes registers); turn step u32 copy
