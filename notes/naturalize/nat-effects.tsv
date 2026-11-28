@@ -311,3 +311,5 @@ src/effects/orbits/orbit_effect/OrbitEffect_UpdateWideRadius.c	OrbitEffect_Updat
 src/effects/orbits/orbit_effect/OrbitEffect_UpdateNarrowRadius.c	OrbitEffect_UpdateNarrowRadius	contrived	natural	3	
 src/effects/orbits/orbit_effect/OrbitEffect_RemoveSlot.c	OrbitEffect_RemoveSlot	contrived	minor	10	collider pointer local
 src/effects/orbits/orbit_effect/OrbitEffect_DestroyManager.c	OrbitEffect_DestroyManager	contrived	minor	6	assignment in the return value
+src/effects/orbits/orbit_effect/OrbitEffect_UpdateExpansion.c	OrbitEffect_UpdateExpansion	natural	natural	0	
+src/effects/orbits/orbit_effect/OrbitEffect_InitSlot.c	OrbitEffect_InitSlot	contrived	minor	8	local clear helper (CpuFill32 orders the store before the destination); collider pointer local

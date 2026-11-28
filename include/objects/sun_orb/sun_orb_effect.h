@@ -26,7 +26,8 @@ struct OrbitEffectSprite {
     u32 flags;
     u8 unk_04[2], rotation, priority;
     u8 scaleX, scaleY;
-    u8 unk_0A[6];
+    u8 unk_0A[2];
+    void *animation;
     u16 frame;
     u8 unk_12[0xA];
     struct OrbitEffectPosition position;
@@ -69,7 +70,7 @@ struct OrbitEffectTarget {
 struct OrbitEffectManager {
     struct Task task;
     u32 activeSlots;
-    u8 unk_1C[0x38 - 0x1C];
+    u8 animation[0x38 - 0x1C]; /* shared by the slots' sprites */
     struct OrbitEffect slots[4];
     u32 unk_EE8, unk_EEC;
     s32 count;
