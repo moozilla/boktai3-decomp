@@ -838,3 +838,12 @@ src/effects/projectiles/projectile/TimedEffect_UpdateDeceleration.c	TimedEffect_
 src/effects/projectiles/projectile/TimedEffect_UpdateHoming.c	TimedEffect_UpdateHoming	contrived	contrived	2	union shares one register for the collider manager and the contact position; per-exit lifetime tails with gotos
 src/effects/projectiles/projectile/ProjectileTask_StartImpactAnimation.c	ProjectileTask_StartImpactAnimation	contrived	natural	1	
 src/effects/projectiles/projectile/Boss_FinalExplosions.c	Boss_FinalExplosions	contrived	minor	1	spawn and origin pointer locals: the original keeps both addresses in registers
+src/effects/projectiles/projectile/ProjectileTask_UpdateExpandingImpact.c	ProjectileTask_UpdateExpandingImpact	minor	minor	0	collider pointer temp; parked flag masks; sequence state pointer
+src/effects/projectiles/projectile/ProjectileTask_SpawnImpactChildren.c	ProjectileTask_SpawnImpactChildren	contrived	contrived	1	random cursor, table and params aliases assigned at the loop top; RANDOM_NEXT form changes the frame
+src/effects/projectiles/projectile/projectile_impact.c	Projectile_UpdateAnimation	minor	minor	0	sprite and parent count pointer locals
+src/effects/projectiles/projectile/projectile_impact.c	Projectile_UpdateAnimationTail	natural	natural	0	
+src/effects/projectiles/projectile/projectile_impact.c	Projectile_InitResetDelay	minor	minor	0	sprite pointer local
+src/effects/projectiles/projectile/projectile_impact.c	Projectile_UpdateResetDelay	minor	minor	0	parked flag mask: constant-before-load order
+src/effects/projectiles/projectile/projectile_impact.c	Projectile_SpawnImpactPair	contrived	contrived	1	random cursor, table and mask aliases and position helpers; the plain random macro form is 132 instructions off
+src/effects/projectiles/projectile/projectile_impact.c	Projectile_InitFromType	natural	natural	0	
+src/effects/projectiles/projectile/timed_effect.c	TimedEffect_UpdateTerrainTurn	contrived	minor	3	s16/u16 sector locals force the extensions
