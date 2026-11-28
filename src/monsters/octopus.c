@@ -1231,7 +1231,7 @@ void SceneActorReaction_BeginHiddenCollisionless(struct ChaseActor *actor)
     if (TakeReset(actor)) {
         ActorStatus_SetBodyBit(actor, 1);
         ResetState(actor, 3);
-        SceneActorTerrain_DisableCollision((void *)actor);
+        SceneActorTerrain_DisableCollision(actor);
     }
     actor->base.counter2AC++;
 }
