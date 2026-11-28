@@ -54,10 +54,8 @@ s32 SceneEffectSchedule_Tick(struct SceneEffectSchedule *manager)
     s32 i;
     if (!manager->occupiedMask)
         return 0;
-    {
-        if (Engine_PauseBits(0x400))
-            return 0;
-    }
+    if (Engine_PauseBits(0x400))
+        return 0;
     {
         u32 mask = 4;
         if (gPlayerSlotStatus[0] & mask)
