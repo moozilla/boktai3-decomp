@@ -144,22 +144,11 @@ u16 Terrain_GetHeightAt(u16 *point)
 
 u16 Terrain_GetCellFlagsAt(u16 *pos)
 {
-    struct EngineMap *map = gTerrainMap;
-    u8 *cells;
-    s32 x, z, index;
-    if (map->cells == NULL)
+    struct TerrainGrid *grid;
+    if (gTerrainMap->cells == NULL)
         return 0;
-    cells = map->cells;
-    x = (s16)pos[0] >> 8;
-    z = (s16)pos[2] >> 8;
-    if (x < 0 || z < 0 || x >= gTerrainWidth || z >= gTerrainHeight)
-        index = 0;
-    else
-        index = map->rows[z] + x;
-    /* Keep the indexed byte displacement first for the original Thumb operand order. */
-    return ((struct TerrainGrid *)(index * sizeof(struct TerrainCell) + (u32)cells))
-        ->cells[0]
-        .flags;
+    grid = (struct TerrainGrid *)gTerrainMap->cells;
+    return (Terrain_GetCellIndex((struct ContactPosition *)pos) + grid->cells)->flags;
 }
 
 u16 Terrain_GetHeightDifference(struct ContactPosition *a, struct ContactPosition *b)
