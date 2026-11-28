@@ -748,3 +748,8 @@ src/objects/pile_driver/PileDriverSubject_TickDeparting.c	PileDriverSubject_Tick
 src/objects/pile_driver/PileDriverSubject_TickResetDelay.c	PileDriverSubject_TickResetDelay	natural	natural	0	
 src/objects/pile_driver/PileDriverSubject_Update.c	PileDriverSubject_Update	contrived	natural	2	
 src/objects/pile_driver/PileDriverSubject_Initialize.c	PileDriverSubject_Initialize	minor	natural	2	
+src/objects/pile_driver/PileDriverSubject_UpdateTimedEffect.c	PileDriverSubject_UpdateTimedEffect	natural	natural	0	
+src/objects/pile_driver/PileDriverSubject_UpdatePaletteBank.c	PileDriverSubject_UpdatePaletteBank	natural	natural	0	
+src/objects/pile_driver/PileDriverSubject_Destroy.c	PileDriverSubject_Destroy	natural	natural	0	
+src/objects/pile_driver/PileDriverSubject_InitCollider.c	PileDriverSubject_InitCollider	natural	natural	0	
+src/objects/pile_driver/PileDriverSubject_Create.c	PileDriverSubject_Create	natural	natural	0	
