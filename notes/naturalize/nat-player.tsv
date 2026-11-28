@@ -884,3 +884,6 @@ src/link/wireless/battle/ScenePool_StateLaunchArc.c	ScenePool_StateLaunchArc	con
 src/link/wireless/battle/ScenePool_StateLaunchShortArc.c	ScenePool_StateLaunchShortArc	contrived	minor	6	random byte read through a byte pointer
 src/link/wireless/battle/ScenePool_StateEmitBursts.c	ScenePool_StateEmitBursts	contrived	minor	14	random byte read through a byte pointer; state flag helper
 src/link/wireless/battle/ScenePool_StateBrakeThenAccelerate.c	ScenePool_StateBrakeThenAccelerate	contrived	natural	1	-
+src/link/wireless/battle/ScenePool_StateBrake.c	ScenePool_StateBrake	natural	natural	0	-
+src/link/wireless/battle/ScenePool_StatePlayRemovalEffects.c	ScenePool_StatePlayRemovalEffects	natural	natural	0	-
+src/link/wireless/battle/ScenePool_StateDepartForward.c	ScenePool_StateDepartForward	contrived	contrived	9	flag pointer, mask and zero locals for the bit clear (mask set before the load; zero set before the store)
