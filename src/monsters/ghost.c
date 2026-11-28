@@ -298,10 +298,9 @@ void Ghost_TurnTowardHeading(struct ChaseActor *actor)
     struct ActorAnim *sequence;
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
         s32 current = ((((s32)actor->base.body.direction) + 0x70) >> 5) & 7;
-        u8 desired = actor->base.nextDirection;
-        s32 target = ((((s32)desired) + 0x70) >> 5) & 7;
+        s32 target = ((((s32)actor->base.nextDirection) + 0x70) >> 5) & 7;
         if (current == target) {
-            actor->base.body.direction = desired;
+            actor->base.body.direction = actor->base.nextDirection;
             SceneActorChase_SetControl(actor, actor->base.onStanding, 0);
             actor->base.stepDone = 1;
             return;
@@ -323,9 +322,8 @@ void Ghost_TurnTowardHeading(struct ChaseActor *actor)
             actor->base.field2C2 = 64;
             scale = &actor->base.field2C2;
         } else {
-            u16 *p = &actor->base.field2C2;
-            u16 value = *p;
-            scale = p;
+            u16 value = actor->base.field2C2;
+            scale = &actor->base.field2C2;
             if (!value)
                 *scale = 64;
         }
