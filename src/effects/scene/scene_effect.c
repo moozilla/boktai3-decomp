@@ -146,47 +146,6 @@ static inline void ProjectPosition(struct ContactPosition *out, struct ContactPo
     out->z = d - (*(struct ContactPosition *)gCameraOrigin).z;
 }
 
-static inline s32 ProjectedX(struct ContactPosition *position)
-{
-    return position->x;
-}
-
-void SceneEffect_SetScreenEdgePosition(struct SceneEffectActor *actor)
-{
-    struct SceneEffectPackedPosition position;
-    struct ContactPosition screen;
-    s32 height;
-    struct GameState *savedState, *currentState;
-    s32 y, screenX, screenY, coordinate;
-    struct ContactPosition *world;
-    ShadowActor_UpdateTransition(actor);
-    savedState = gGameState;
-    position.x = (u16)savedState->positionX;
-    position.y = (u16)savedState->positionY;
-    position.z = (u16)savedState->positionZ;
-    ProjectPosition(&screen, (struct ContactPosition *)&position);
-    {
-        if (actor->animation.flags & 4)
-            screen.x = 0xe0;
-        else
-            screen.x = 0x10;
-    }
-    currentState = gGameState;
-    world = (struct ContactPosition *)&position;
-    y = currentState->positionY;
-    screenX = ProjectedX(&screen) + (*(struct ContactPosition *)gCameraOrigin).x - 0x78;
-    screenY = screen.y + (*(struct ContactPosition *)gCameraOrigin).y - 0x50;
-    coordinate = __divsi3((screenX + screenY) << 5, 3) + y;
-    world->x = ShiftTowardZero(coordinate, 1);
-    height = y;
-    world->y = height;
-    coordinate = __divsi3((screenY - screenX) << 5, 3) + height;
-    world->z = ShiftTowardZero(coordinate, 1);
-    actor->animation.position.x = position.x;
-    actor->animation.position.y = position.y;
-    actor->animation.position.z = position.z;
-}
-
 static inline void UnprojectPosition(struct ContactPosition *out, struct ContactPosition *in, s32 y)
 {
     s32 a, b, c;
@@ -197,6 +156,25 @@ static inline void UnprojectPosition(struct ContactPosition *out, struct Contact
     out->y = y;
     c = __divsi3((b - a) << 5, 3) + y;
     out->z = ShiftTowardZero(c, 1);
+}
+
+void SceneEffect_SetScreenEdgePosition(struct SceneEffectActor *actor)
+{
+    struct SceneEffectPackedPosition position;
+    struct ContactPosition screen;
+    ShadowActor_UpdateTransition(actor);
+    position.x = gGameState->positionX;
+    position.y = gGameState->positionY;
+    position.z = gGameState->positionZ;
+    ProjectPosition(&screen, (struct ContactPosition *)&position);
+    if (actor->animation.flags & 4)
+        screen.x = 0xe0;
+    else
+        screen.x = 0x10;
+    UnprojectPosition((struct ContactPosition *)&position, &screen, gGameState->positionY);
+    actor->animation.position.x = position.x;
+    actor->animation.position.y = position.y;
+    actor->animation.position.z = position.z;
 }
 
 void SceneEffect_UpdateRingSpawn(struct SceneEffectActor *actor)
