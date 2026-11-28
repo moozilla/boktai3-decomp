@@ -197,7 +197,7 @@ void Bee_UpdateRecoveryAnimation(struct ChaseActor *actor)
 
 void Bee_UpdateFacingAnimation(struct RoomActor *actor)
 {
-    struct Bee *body = (void *)actor->context;
+    struct Bee *body = actor->context;
     u32 variant, flags;
     if (SceneActorControl_TakeFlag(&actor->field2B2)) {
         struct SceneActorProfileEntry *entry =
@@ -205,10 +205,7 @@ void Bee_UpdateFacingAnimation(struct RoomActor *actor)
         Bee_GetDirectionalFrameAndFlip(actor->tracking.heading, &variant, &flags);
         Bee_SelectAnimation(actor, entry->value, variant, flags);
         SceneActorAnimation_SelectDirectionalEntry(actor, 1);
-        {
-            u32 direction = actor->tracking.heading;
-            body->savedFacing = direction;
-        }
+        body->savedFacing = actor->tracking.heading;
     } else if (body->savedFacing != actor->tracking.heading) {
         struct SceneActorProfileEntry *entry =
             (void *)SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
@@ -219,10 +216,7 @@ void Bee_UpdateFacingAnimation(struct RoomActor *actor)
         Bee_SelectAnimation(actor, entry->value, variant, flags);
         sequence->index = frame;
         sequence->elapsed = time;
-        {
-            u32 direction = actor->tracking.heading;
-            body->savedFacing = direction;
-        }
+        body->savedFacing = actor->tracking.heading;
     } else
         actor->restart = 0;
 }
