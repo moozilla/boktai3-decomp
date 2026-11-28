@@ -684,3 +684,6 @@ src/scene/camera/Camera_SetCenteredBounds.c	Camera_SetCenteredBounds	natural	nat
 src/scene/camera/Camera_SetCenteredBoundsFromScript.c	Camera_SetCenteredBoundsFromScript	minor	natural	1	
 src/scene/camera/Camera_SetBounds.c	Camera_SetBounds	natural	natural	0	
 src/scene/camera/Camera_SetBoundsFromScript.c	Camera_SetBoundsFromScript	minor	natural	1	
+src/scene/camera/Camera_SetScreenOffsetFromScript.c	Camera_SetScreenOffsetFromScript	natural	natural	0	
+src/scene/camera/Camera_UpdatePositionMode.c	Camera_UpdatePositionMode	minor	minor	0	render state pointer stays: direct camera fields reload the base address
+src/scene/camera/Camera_UpdateShake.c	Camera_UpdateShake	contrived	minor	1	unnamed controller fields stay
