@@ -96,27 +96,22 @@ u8 PuzzleBlock_CheckNeighborHeight(struct SceneObject *object, s32 index, s32 di
     u8 *reference = &object->cellRef.cell.height;
     s32 delta = 0, neighbor;
     struct SceneCell *cell;
-    u8 *dynamic;
     switch (direction) {
         case 0:
-            delta = -((s16 *)gTerrainMap->cells)[2];
+            delta = -SceneActorTerrain_Width();
             break;
         case 1:
             delta = 1;
             break;
         case 2:
-            delta = ((s16 *)gTerrainMap->cells)[2];
+            delta = SceneActorTerrain_Width();
             break;
         case 3:
             delta = -1;
             break;
     }
     neighbor = index + delta;
-    dynamic = TerrainModifiers_FindCellOverride(neighbor, 1);
-    if (dynamic)
-        cell = (struct SceneCell *)(dynamic + 4);
-    else
-        cell = (struct SceneCell *)(gTerrainMap->cells + 12 + neighbor * 4);
+    cell = (struct SceneCell *)SceneActorTerrain_GetCell(neighbor);
     if (cell) {
         if ((u32)(cell->height & 15) >= (u32)(*reference & 15))
             return 1;
