@@ -50,7 +50,8 @@ static inline void Mimic_SaveRouteControl(struct ChaseActor *actor, struct Mimic
     u8 outside = SceneActorAttachment_TestPositionWindow((void *)actor, &context->origin, 32, 32);
     if (!outside) {
         SceneActorChase_AndWordFlags(flags, ~0xc0);
-        SaveControl((struct SceneActorDelayedResponse *)&group->saved, actor->base.onAlternateEntry, 2);
+        SaveControl((struct SceneActorDelayedResponse *)&group->saved, actor->base.onAlternateEntry,
+                    2);
     } else {
         SceneActorChase_AndWordFlags(flags, ~0xC0);
         SaveControl((struct SceneActorDelayedResponse *)&group->saved, actor->base.onStanding, 0);
@@ -70,11 +71,7 @@ void Mimic_UpdateHitRecovery(struct ChaseActor *actor)
         u16 *flags;
         motion = &actor->base.tracking;
         motion->target = NULL;
-        {
-            u16 *h;
-            h = &actor->base.field2C2;
-            *h = 0x40;
-        }
+        actor->base.field2C2 = 0x40;
         actor->group.common.gate.flags = 0;
         {
             u16 *h;
@@ -113,8 +110,7 @@ void Mimic_UpdateHitRecovery(struct ChaseActor *actor)
     }
     if ((s32)actor->base.counter2AC > 30) {
         struct SceneActorChaseGroup *group = &actor->group;
-        u32 *cc = &actor->base.behaviorFlags;
-        SceneActorChase_AndWordFlags(cc, ~0x100);
+        SceneActorChase_AndWordFlags(&actor->base.behaviorFlags, ~0x100);
         {
             struct Mimic *current = actor->base.context;
             u16 mask = 1;
@@ -127,10 +123,9 @@ void Mimic_UpdateHitRecovery(struct ChaseActor *actor)
         {
             void *route = actor->group.route;
             struct ContactPosition *position = &actor->base.body.position;
-            struct ContactPosition *target = &context->origin;
-            s32 result = Nav_IsPositionInMesh(route, position, target);
-            u32 *savedFlags = cc;
-            if (Mimic_FinishRoute(actor, result, route, position, target))
+            s32 result = Nav_IsPositionInMesh(route, position, &context->origin);
+            u32 *savedFlags = &actor->base.behaviorFlags;
+            if (Mimic_FinishRoute(actor, result, route, position, &context->origin))
                 Mimic_SaveRouteControl(actor, context, group, savedFlags);
         }
     } else {
