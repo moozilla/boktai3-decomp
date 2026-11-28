@@ -283,3 +283,4 @@ src/bosses/hresvelgr/Hresvelgr_UpdateBehaviorMode.c	Hresvelgr_UpdateBehaviorMode
 src/bosses/hresvelgr/Actor_SetHeadingVelocity.c	Actor_SetHeadingVelocity	contrived	natural	1	
 src/bosses/hresvelgr/ActorAnimation_ResetSequence.c	ActorAnimation_ResetSequence	contrived	natural	1	
 src/bosses/hresvelgr/sub_0819EB84.c	sub_0819EB84	minor	natural	2	
+src/bosses/hresvelgr/sub_0819EBD0.c	sub_0819EBD0	minor	natural	2	
