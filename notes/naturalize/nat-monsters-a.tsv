@@ -736,3 +736,4 @@ src/bosses/nidhoggr/effect_pool.c	Nidhoggr_CreateOwnedSeekingEffect	contrived	mi
 src/bosses/nidhoggr/effect_pool.c	Nidhoggr_UpdateOwnedSeekingEffect	contrived	natural	0	state switch replaces the goto layout; effect struct members
 src/bosses/nidhoggr/Nidhoggr_UpdateSeekingAttackEffect.c	Nidhoggr_UpdateSeekingAttackEffect	contrived	natural	0	state switch replaces the goto layout; effect struct members
 src/bosses/nidhoggr/Nidhoggr_UpdateFallingAttackEffect.c	Nidhoggr_UpdateFallingAttackEffect	contrived	minor	0	effect and boss members; saved position pointer, collider pointer with s32 mask and case-255 boss local stay: saved-register choice and mask built before the flag load
+src/bosses/nidhoggr/Nidhoggr_UpdateDetachedAttackEffect.c	Nidhoggr_UpdateDetachedAttackEffect	contrived	minor	0	disable uses the existing helper; first-case collider pointer and mask local stay: mask built before the flag load
