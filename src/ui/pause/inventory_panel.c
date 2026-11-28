@@ -113,10 +113,8 @@ s32 InventoryPanel_UpdateSelectedEquipment(struct InventoryPanel *p, s32 x, s32 
     void *value;
     s32 kind = InventoryPanel_CreateEntry(&value, position, (s16)gGameState->unk50, 1, 0);
     if (query) {
-        if (kind != 0) {
-            kind = -1;
-            goto done;
-        }
+        if (kind != 0)
+            return -1;
     } else {
         if (kind != 0) {
             Hud_FillDigitCells(3, x, y, 0);
@@ -127,9 +125,7 @@ s32 InventoryPanel_UpdateSelectedEquipment(struct InventoryPanel *p, s32 x, s32 
         else
             HideSelected(p, x, y);
     }
-    kind = (s32)value;
-done:
-    return kind;
+    return (s32)value;
 }
 
 s32 InventoryPanel_UpdateSelectedUnlock(struct InventoryPanel *, s32, s32, s32, s32);
