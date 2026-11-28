@@ -858,3 +858,4 @@ src/ui/pause/map/Script_GetSelectedStateSlot.c	Script_GetSelectedStateSlot	contr
 src/ui/pause/map/GameState_ClearAreaFlagsFromScript.c	GameState_ClearAreaFlagsFromScript	fudged	minor	2	word view cast of the byte array unk5C0
 src/ui/pause/map/GameState_SetAreaFlagFromScript.c	GameState_SetAreaFlagFromScript	natural	natural	0	-
 src/ui/pause/map/GameState_ClearAreaFlagFromScript.c	GameState_ClearAreaFlagFromScript	fudged	minor	1	word view cast of the byte array unk5C0
+src/ui/pause/map/MapScreen_SuppressSpecialMarkers.c	MapScreen_SuppressSpecialMarkers	fudged	natural	1	-
