@@ -234,3 +234,4 @@ src/monsters/sword/Sword_BeginRestOrbit.c	Sword_BeginRestOrbit	contrived	minor	8
 src/monsters/sword/Sword_UpdateBodyPaletteRestore.c	Sword_UpdateBodyPaletteRestore	contrived	minor	5	resource cast to the graphics struct
 src/monsters/sword/ActorPhase_BeginLunge.c	ActorPhase_BeginLunge	contrived	minor	6	raw random-table read
 src/monsters/sword/Sword_BeginTargetOrbit.c	Sword_BeginTargetOrbit	contrived	minor	6	raw random-table read
+src/monsters/sword/Sword_InitSpinningLunge.c	Sword_InitSpinningLunge	contrived	natural	3	
