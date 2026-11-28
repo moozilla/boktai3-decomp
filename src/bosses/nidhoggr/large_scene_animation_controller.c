@@ -1458,7 +1458,7 @@ void Nidhoggr_InitSuspendedObject(struct Nidhoggr *t)
     struct SpriteRenderResource *anim = &t->suspendedAnim;
     struct DisplaySequenceSprite *sprite;
     u32 h;
-    u8 *collider;
+    struct ContactCollider *collider;
     u8 bz;
     AnimData_Load(anim, 0xc7f0);
     AnimData_SelectPaletteBank(anim, 0x1a3);
