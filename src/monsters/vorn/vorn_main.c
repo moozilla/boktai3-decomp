@@ -1324,7 +1324,7 @@ void SceneActor_ResetContextAnimation(struct Vorn *p)
     Memory_Clear(&q->vector6D8, 8);
     SceneActorReaction_ResetResponseState(&p->chase.group.saved.control, gUnk_0824E230, 0x2F8);
     SceneActorMovement_ResolveRoutePosition(p);
-    SceneActorAnimation_SelectDirectionalEntry(p, 0);
+    SceneActorAnimation_SelectDirectionalEntry((void *)p, 0);
     {
         struct SceneActorAnimationTileDrawable *drawable = p->chase.base.drawable;
         Anim_Step(&drawable->tile, &drawable->resource);

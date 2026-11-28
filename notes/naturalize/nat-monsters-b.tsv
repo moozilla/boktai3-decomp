@@ -372,3 +372,4 @@ src/monsters/vorn/vorn_main.c	Vorn_UpdateAnimationRetries	TBD	TBD	4	TBD
 src/monsters/vorn/vorn_main.c	SceneActorControl_WaitForRouteResult	TBD	TBD	4	TBD
 src/monsters/vorn/vorn_main.c	SceneActorPhase_UpdateCooldown	TBD	TBD	4	TBD
 src/monsters/vorn/vorn_main.c	Vorn_FindSlotByValue	TBD	TBD	4	TBD
+src/monsters/vorn/vorn_main.c	SceneActor_ResetContextAnimation	TBD	TBD	4	TBD
