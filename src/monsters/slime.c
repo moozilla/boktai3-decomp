@@ -803,10 +803,7 @@ s32 Slime_GetAnimationMovePulse(struct ChaseActor *actor)
     else {
         MonsterInit_SetStatusFlags(actor, 0x10000);
         result = Mod(sequence->index, 6);
-        {
-            const u16 *table = gUnk_08605D58;
-            result = table[result];
-        }
+        result = gUnk_08605D58[result];
     }
     return result;
 }
