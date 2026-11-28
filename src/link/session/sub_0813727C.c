@@ -32,9 +32,6 @@ static inline u32 TestSlot(s32 i)
     return gPlayerSlotStatus[i] & mask;
 }
 
-
-
-
 struct FlagHalfword {
     s16 bits;
 };
@@ -175,8 +172,8 @@ u32 sub_0813727C(struct ChaseActor *actor)
     SetFlags(actor, 0x10);
     SaveControl((void *)&group->saved, actor->base.onAlternateEntry, 7);
     ResetControl(actor, ActorFlags(actor, 0x200000), flagsp);
-    ProximityVolume_TranslateBounds(actor->group.route, &actor->base.body.position);
-    dest = actor->group.destination;
+    ProximityVolume_TranslateBounds(group->route, &actor->base.body.position);
+    dest = group->destination;
     {
         struct SceneActorRegistryRoute *link = &group->homeRoute;
         dest->x = link->point->x;
@@ -195,11 +192,7 @@ u32 sub_0813727C(struct ChaseActor *actor)
         actor->group.common.gate.flags = 0;
         actor->group.common.gate.counter = 0;
         resetFlags = flagsp;
-        {
-            u32 mask = ~0x380;
-            ((struct FlagHalfword *)resetFlags)->bits =
-                mask & ((struct FlagHalfword *)resetFlags)->bits;
-        }
+        ClearHalfFlags(resetFlags, ~0x380);
         {
             s32 mask = ~0x18;
             struct SceneActorReactionMotion *motion = (void *)&actor->base.tracking.target;
