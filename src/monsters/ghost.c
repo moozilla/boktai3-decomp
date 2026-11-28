@@ -979,66 +979,63 @@ void Ghost_RequestVisibility(struct ChaseActor *input, const u16 *inputRequest)
         return;
     if (!SceneActor_MaskedHalfword(0x4000, &actor->base.motionFlags))
         return;
-    {
-        u32 requested = request[1];
-        if (requested == 0) {
-            u32 mask = 0x20;
-            u32 *flags;
-            u32 active;
-            u32 *savedFlags;
-            flags = &state->flags;
-            active = *flags & mask;
-            savedFlags = flags;
-            active = SceneActorControl_TestFlags(active, ~0);
-            if (!active) {
-                u32 hidden = SceneActorVisibility_IsHidden(actor);
-                if (hidden) {
-                    state->visibilityTimer = 0;
+    if (request[1] == 0) {
+        u32 mask = 0x20;
+        u32 *flags;
+        u32 active;
+        u32 *savedFlags;
+        flags = &state->flags;
+        active = *flags & mask;
+        savedFlags = flags;
+        active = SceneActorControl_TestFlags(active, ~0);
+        if (!active) {
+            u32 hidden = SceneActorVisibility_IsHidden(actor);
+            if (hidden) {
+                state->visibilityTimer = 0;
+                {
+                    u32 mask = ~0x240;
                     {
-                        u32 mask = ~0x240;
-                        {
-                            u32 old = *savedFlags & mask;
-                            *savedFlags = old | 0x20;
-                        }
-                    }
-                    Sound_PlaySong(0x21E);
-                    {
-                        u32 mask = 0x800;
-                        u16 *flags;
-                        flags = &actor->base.placementFlags;
-                        mask |= *flags;
-                        *flags = mask;
+                        u32 old = *savedFlags & mask;
+                        *savedFlags = old | 0x20;
                     }
                 }
+                Sound_PlaySong(0x21E);
+                {
+                    u32 mask = 0x800;
+                    u16 *flags;
+                    flags = &actor->base.placementFlags;
+                    mask |= *flags;
+                    *flags = mask;
+                }
             }
-        } else {
-            u32 mask = 0x40;
-            u32 *flags;
-            u32 active;
-            u32 *savedFlags;
-            flags = &state->flags;
-            active = *flags & mask;
-            savedFlags = flags;
-            active = SceneActorControl_TestFlags(active, ~0);
-            if (!active) {
-                u32 hidden = SceneActorVisibility_IsHidden(actor);
-                if (!hidden) {
-                    state->visibilityTimer = 0;
+        }
+    } else {
+        u32 mask = 0x40;
+        u32 *flags;
+        u32 active;
+        u32 *savedFlags;
+        flags = &state->flags;
+        active = *flags & mask;
+        savedFlags = flags;
+        active = SceneActorControl_TestFlags(active, ~0);
+        if (!active) {
+            u32 hidden = SceneActorVisibility_IsHidden(actor);
+            if (!hidden) {
+                state->visibilityTimer = 0;
+                {
+                    u32 mask = ~0x220;
                     {
-                        u32 mask = ~0x220;
-                        {
-                            u32 old = *savedFlags & mask;
-                            *savedFlags = old | 0x40;
-                        }
+                        u32 old = *savedFlags & mask;
+                        *savedFlags = old | 0x40;
                     }
-                    Sound_PlaySong(0x21E);
-                    {
-                        u32 mask = 0x800;
-                        u16 *flags;
-                        flags = &actor->base.placementFlags;
-                        mask |= *flags;
-                        *flags = mask;
-                    }
+                }
+                Sound_PlaySong(0x21E);
+                {
+                    u32 mask = 0x800;
+                    u16 *flags;
+                    flags = &actor->base.placementFlags;
+                    mask |= *flags;
+                    *flags = mask;
                 }
             }
         }
