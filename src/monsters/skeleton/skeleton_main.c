@@ -990,11 +990,9 @@ void Skeleton_RestorePursuitRoute(struct ChaseActor *actor)
         destination->z = link->point->z;
     }
     destination->y = CellHeight(destination, CellIndex(destination));
-    {
-        (group->destination)->pad = 0;
-        if (!Chase_RestorePursuitRoute(actor, group, 0x200))
-            Callback_InvokeActor(actor, group->fallback);
-    }
+    group->destination->pad = 0;
+    if (!Chase_RestorePursuitRoute(actor, group, 0x200))
+        Callback_InvokeActor(actor, group->fallback);
 }
 
 #define gSceneActorReactionCategory7TileParameters gUnk_08606078
