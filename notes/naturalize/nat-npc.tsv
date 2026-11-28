@@ -993,3 +993,4 @@ src/ui/pause/display/scene_hud.c	SceneHud_FinishRandomActionReturn	minor	natural
 src/ui/pause/display/scene_hud.c	SceneHud_BeginRandomActionReturn	contrived	natural	1	
 src/ui/pause/display/scene_hud.c	SceneHud_BeginSelectedActionTransfer	contrived	natural	1	
 src/ui/pause/display/scene_hud.c	SceneHud_ReturnToActionGrid	minor	natural	1	
+src/ui/pause/display/scene_hud.c	SceneHud_BeginActionIconMotion	contrived	natural	1	

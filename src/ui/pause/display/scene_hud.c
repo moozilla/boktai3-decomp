@@ -156,18 +156,13 @@ void SceneHud_SetIconPalette(struct AnimSprite *, u16);
 void SceneHud_BeginActionIconMotion(struct SceneHudState *s, s32 index, s32 source, s32 target)
 {
     struct AnimSprite *w = &s->motionWidgets[index];
-    void *resource;
     w->flags &= ~1;
-    resource = s->motionResource;
     Anim_LoadKeyframe(
-        w, resource,
+        w, s->motionResource,
         (u16)Selection_GetDisplayFrame(SceneHud_FindCategoryAction(s->actionCategory, source)), 1);
     SceneHud_GetActionIconPosition(&w->position, source);
     SceneHud_GetActionIconPosition(&s->actionTargets[index], target);
-    source += 10;
-    s = (struct SceneHudState *)((u8 *)s + source * 0x60);
-    s = (struct SceneHudState *)((u8 *)s + 0x145a);
-    SceneHud_SetIconPalette(w, *(u16 *)s);
+    SceneHud_SetIconPalette(w, s->categoryWidgets[source + 10].paletteBank);
 }
 
 #define SceneHud_ClearWidgetFlags PauseMenu_ClearSpriteFlags
