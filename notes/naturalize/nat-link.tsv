@@ -449,3 +449,4 @@ src/link/session/LinkSession_RunSession.c	LinkSession_RunSession	contrived	minor
 src/link/session/SessionMenu_Destroy.c	SessionMenu_Destroy	natural	natural	0	
 src/link/session/LinkSession_Create.c	LinkSession_Create	contrived	minor	18	goto fail, separate heap pointer and entry cursor, 16-bit bitfield store for the all-ones slots, sessionData script view: register and branch layout
 src/link/session/LinkSession_SetState.c	LinkSession_SetState	contrived	natural	1	
+src/link/session/LinkSession_ConsumeStateEntry.c	LinkSession_ConsumeStateEntry	minor	natural	1	
