@@ -765,3 +765,4 @@ src/ui/widgets/selection_panel/scene_dialog.c	SceneDialog_UpdateEntryFade	natura
 src/ui/widgets/selection_panel/scene_dialog.c	Hud_UpdateBlendRamp	natural	natural	0	
 src/ui/widgets/menu_cursor.c	MenuCursor_Create	contrived	natural	2	
 src/ui/widgets/menu_cursor.c	MenuCursor_ProcessInput	contrived	minor	40	u32 mask = 1 and entry pointer for the disabled test: a literal moves the movs after the flag load
+src/ui/widgets/menu_cursor.c	MenuCursor_FindEntryAtPosition	contrived	minor	30	u32 mask = 1 in the loop: a literal moves the movs after the flag load

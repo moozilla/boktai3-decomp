@@ -53,20 +53,16 @@ s32 MenuCursor_SelectNearestEnabledEntry(struct MenuCursor *cursor)
 
 s32 MenuCursor_FindEntryAtPosition(struct MenuCursor *cursor)
 {
-    s16 *position = &cursor->sprite.position.x;
-    s32 i = 0;
-    if (i < cursor->entryCount) {
+    struct ContactPosition *position = &cursor->sprite.position;
+    s32 i;
+    for (i = 0; i < cursor->entryCount; i++) {
         u32 mask = 1;
-        s32 count = cursor->entryCount;
-        struct MenuCursorBounds *entry = &cursor->entries[0].bounds;
-        do {
-            if (!(entry->flags & mask) && position[0] >= entry->left &&
-                position[0] <= entry->right && position[1] >= entry->top &&
-                position[1] <= entry->bottom)
-                return i;
-            entry = (void *)((u8 *)entry + sizeof(struct MenuCursorEntry));
-            ++i;
-        } while (i < count);
+        if (!(cursor->entries[i].bounds.flags & mask) &&
+            position->x >= cursor->entries[i].bounds.left &&
+            position->x <= cursor->entries[i].bounds.right &&
+            position->y >= cursor->entries[i].bounds.top &&
+            position->y <= cursor->entries[i].bounds.bottom)
+            return i;
     }
     return -1;
 }
