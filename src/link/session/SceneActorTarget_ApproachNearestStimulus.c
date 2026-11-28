@@ -14,9 +14,6 @@ s8 SceneStimulus_FindOverlapFromIndex(s32, s32, u32, u8, u16, s32);
 u32 sub_081376B4(void *, struct ContactPosition *, s32);
 u8 SceneActorTarget_CanReplaceByDistance(void *, struct ContactPosition *, u32);
 
-#define FIELD(p, off, T) (*(T *)((u8 *)(p) + (off)))
-
-
 static inline u32 CellHeight(u32 cell, struct ContactPosition *position)
 {
     u32 shape, height;
@@ -43,8 +40,6 @@ slopeX:
 done:
     return height;
 }
-
-#define GROUP_FIELD(g, off, T) (*(T *)((u8 *)(g) + (off)))
 
 static inline u8 MoveTo(struct ChaseActor *actor, struct SceneActorChaseGroup *group,
                         struct ContactPosition *position, u16 *flags, u32 blocked)
@@ -125,7 +120,7 @@ u32 SceneActorTarget_ApproachNearestStimulus(struct ChaseActor *actor)
         control = &group->common.control;
         SceneActorChase_AndWordFlags(&actor->base.behaviorFlags, 0xFFFEBE3F);
         control->counter = 0;
-        FIELD(control, 0x14, u16) = 0;
+        control->field14 = 0;
         control->timer = 0;
         *timer = 180;
         SceneActorAttachment_ReplaceResponseSlot(actor, 0, 1, actor->base.category);
@@ -138,10 +133,10 @@ u32 SceneActorTarget_ApproachNearestStimulus(struct ChaseActor *actor)
         u32 t = *p & mask;
         flagsp = p;
         if (t) {
-            u16 *value = &FIELD(actor, 0x418, u16);
+            u16 *value = &actor->group.common.gate.counter;
             *value += 300;
-            if (*value > FIELD(actor, 0x416, u16))
-                *value = FIELD(actor, 0x416, u16);
+            if (*value > actor->group.common.gate.duration)
+                *value = actor->group.common.gate.duration;
         }
     }
     group->common.control.counter = bestTag;
@@ -153,8 +148,8 @@ u32 SceneActorTarget_ApproachNearestStimulus(struct ChaseActor *actor)
         dest->z = route->point->z;
         dest->y = CellHeight(Terrain_GetCellIndex(dest), dest);
     }
-    GROUP_FIELD(group, 0x200, struct ContactPosition *)->y = actor->base.body.position.y;
-    GROUP_FIELD(group, 0x200, struct ContactPosition *)->pad = 0;
+    group->destination->y = actor->base.body.position.y;
+    group->destination->pad = 0;
     if (!MoveTo(actor, group, position, flagsp, 0x200)) {
         Callback_InvokeActor(actor, group->fallback);
     } else {
@@ -169,8 +164,8 @@ u32 SceneActorTarget_ApproachNearestStimulus(struct ChaseActor *actor)
             actor->base.statusFlags |= mask;
         }
         SceneActorAttachment_RetargetNearestPlayer(actor, &group->common.control.targetPosition);
-        if (*(void **)&group->common.field440)
-            Callback_InvokeActor(actor, *(void **)&group->common.field440);
+        if (group->common.field440)
+            Callback_InvokeActor(actor, (void *)group->common.field440);
     }
     return 1;
 }

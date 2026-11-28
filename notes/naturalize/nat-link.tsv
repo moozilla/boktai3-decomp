@@ -467,3 +467,4 @@ src/link/session/sub_08137AFC.c	sub_08137AFC	contrived	minor	4	value mask helper
 src/link/session/sub_0813727C.c	sub_0813727C	contrived	contrived	1	also uses the shared slot status accessor
 src/link/session/SceneActorTarget_TrySelectNearestParticipant.c	SceneActorTarget_TrySelectNearestParticipant	natural	natural	0	
 src/link/session/sub_08137E28.c	sub_08137E28	contrived	minor	9	RouteCursor byte view and chase inline spellings stay: passing the typed cursor changes allocation
+src/link/session/SceneActorTarget_ApproachNearestStimulus.c	SceneActorTarget_ApproachNearestStimulus	contrived	contrived	20	flags pointer, mask locals, goto cell height and MoveTo blocked parameter stay: register assignment
