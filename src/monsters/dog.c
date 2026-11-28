@@ -2544,7 +2544,6 @@ void Dog_UpdateProbeApproach(struct ChaseActor *actor)
     struct SceneActorChaseGroup *nav = &actor->group;
     struct Dog *control = actor->base.context;
     s32 speed;
-    u32 event;
 
     if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
         SceneActorChase_SetControl(actor, SceneActorMotion_UpdateTargetTransition, 0x2A);
@@ -2557,8 +2556,7 @@ void Dog_UpdateProbeApproach(struct ChaseActor *actor)
     speed = Callback_InvokeActor(actor, actor->base.animationQuery.opaque);
     actor->base.field2C2 = 0x20;
     SceneActorTurn_ApplyActorDuration(actor);
-    event = NavMesh_ConsumeProbeEvent(nav->route);
-    if (event) {
+    if (NavMesh_ConsumeProbeEvent(nav->route)) {
         if (SceneActorBehavior_RequestDescriptorTurn(actor, nav->route, 0x20, 0x20, speed)) {
             Chase_SetBehavior(actor, 18);
         }

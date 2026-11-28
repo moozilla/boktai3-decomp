@@ -687,3 +687,4 @@ src/monsters/ghoul.c	Ghoul_ResumePendingRoute	TBD	TBD	10	TBD
 src/monsters/ghoul.c	Ghoul_Init	TBD	TBD	10	TBD
 src/monsters/dog.c	Dog_ChooseReactionBehavior	TBD	TBD	10	TBD
 src/monsters/octopus.c	Octopus_UpdateHold	TBD	TBD	10	TBD
+src/monsters/dog.c	Dog_UpdateProbeApproach	TBD	TBD	10	TBD
