@@ -1870,7 +1870,7 @@ void Nidhoggr_UpdateDamageFlashAndPartAnimations(struct Nidhoggr *t)
                     t->flags[5]--;
                 } else {
                     Nidhoggr_SelectRandomPart22Animation(t);
-                    Nidhoggr_PlayNearbyRandomSound((struct SceneVec *)((u8 *)t + 0x66FC));
+                    Nidhoggr_PlayNearbyRandomSound((struct SceneVec *)&t->colliders[0].x);
                     t->flags[5] = gUnk_0824F584[t->flags[3]];
                 }
                 break;
@@ -1899,7 +1899,7 @@ void Nidhoggr_UpdateDamageFlashAndPartAnimations(struct Nidhoggr *t)
                     t->flags[6]--;
                 } else {
                     Nidhoggr_SelectRandomPart23Animation(t);
-                    Nidhoggr_PlayNearbyRandomSound((struct SceneVec *)((u8 *)t + 0x6750));
+                    Nidhoggr_PlayNearbyRandomSound((struct SceneVec *)&t->colliders[1].x);
                     t->flags[6] = gUnk_0824F584[t->flags[4]];
                 }
                 break;
