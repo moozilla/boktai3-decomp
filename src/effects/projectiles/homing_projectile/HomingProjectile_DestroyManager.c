@@ -1,27 +1,18 @@
-#include "global.h"
+#include "effects/projectiles/homing_projectile.h"
 #include "engine/ram.h"
-struct E {
-    u8 p[0x160];
-};
-struct A {
-    u8 p0[0x18];
-    u32 w18;
-    u8 p1[0x1c - 0x1c];
-    struct E e[3];
-};
+
 void Collider_Remove(void *);
-void HomingProjectile_ReleaseSlot(struct A *, struct E *, s32);
-u32 HomingProjectile_DestroyManager(struct A *a)
+void HomingProjectile_ReleaseSlot(struct HomingManager *, struct HomingSlot *, s32);
+
+u32 HomingProjectile_DestroyManager(struct HomingManager *manager)
 {
-    struct E *e = a->e;
-    s32 i = 0;
-    do {
-        if (a->w18 & (1 << i)) {
-            Collider_Remove((u8 *)e + 0x78);
-            HomingProjectile_ReleaseSlot(a, e, i);
+    struct HomingSlot *p = manager->slots;
+    s32 i;
+    for (i = 0; i < 3; i++, p++) {
+        if (manager->activeMask & (1 << i)) {
+            Collider_Remove(&p->primaryCollider);
+            HomingProjectile_ReleaseSlot(manager, p, i);
         }
-        i++;
-        e++;
-    } while (i <= 2);
-    return gHomingManager = 0;
+    }
+    return (u32)(gHomingManager = 0);
 }
