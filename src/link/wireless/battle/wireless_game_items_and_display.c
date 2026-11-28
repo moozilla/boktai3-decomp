@@ -223,30 +223,21 @@ void WirelessGame_BeginResults(void)
 u32 WirelessGame_GetSelectedEquipmentEffect(void)
 {
     struct GameState *g = gGameState;
-    u32 r;
-    /* Add the selected offset before the table base: direct slots88 indexing
-     * changes agbcc address/register ordering. */
-    switch (
-        (s16)(*(u16 *)((u8 *)g + g->selected * 2 + (u32) & ((struct GameState *)0)->slots88) - 6)) {
-        case 0:
-            r = 1;
-            break;
-        case 1:
-            r = 4;
-            break;
-        case 2:
-            r = 6;
-            break;
-        case 3:
-        case 4:
-        case 5:
-            r = 3;
-            break;
+    /* Index plus base: slots88[selected] adds the two in the other order. */
+    switch (*(g->selected + g->slots88)) {
+        case 6:
+            return 1;
+        case 7:
+            return 4;
+        case 8:
+            return 6;
+        case 9:
+        case 10:
+        case 11:
+            return 3;
         default:
-            r = 0;
-            break;
+            return 0;
     }
-    return r;
 }
 
 void WirelessGameItem_SetRandomArcVelocity(struct WirelessGameItem *arg, int baseArg, int mask)
