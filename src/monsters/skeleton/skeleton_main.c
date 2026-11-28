@@ -206,76 +206,52 @@ void Skeleton_BeginStationaryPursuit(struct ChaseActor *a)
 
 void Skeleton_HandleVisibilityRequest(struct ChaseActor *input, const u16 *inputRequest)
 {
-    struct ChaseActor *actor = input;
-    const u16 *request = inputRequest;
-    struct Skeleton *state = actor->base.context;
-    u32 unavailable = SceneActor_ActionsBlocked(actor);
-    if (unavailable)
+    struct Skeleton *state = input->base.context;
+    if (SceneActor_ActionsBlocked(input))
         return;
     {
         u32 mask = 0x4000;
-        u16 *flags;
-        flags = &actor->base.motionFlags;
-        if (!(*flags & mask))
+        if (!(input->base.motionFlags & mask))
             return;
     }
-    {
-        u32 requested = request[1];
-        if (requested == 0) {
-            u32 mask = 0x4000;
-            u32 *flags;
-            u32 active;
-            u32 *savedFlags;
-            flags = &state->actionFlags;
-            active = *flags & mask;
-            savedFlags = flags;
-            active = SceneActorControl_TestFlags(active, ~0);
-            if (!active) {
-                u32 hidden = SceneActorVisibility_IsHidden(actor);
-                if (hidden) {
-                    {
-                        u16 *timer;
-                        timer = &state->visibilityFrame;
-                        *timer = 0;
-                    }
-                    {
-                        u32 mask = ~0x18000;
-                        {
-                            u32 old = *savedFlags & mask;
-                            *savedFlags = old | 0x4000;
-                        }
-                    }
-                    Sound_PlaySong(0x21E);
+    if (inputRequest[1] == 0) {
+        u32 mask = 0x4000;
+        u32 active;
+        u32 *savedFlags;
+        active = state->actionFlags & mask;
+        savedFlags = &state->actionFlags;
+        active = SceneActorControl_TestFlags(active, ~0);
+        if (!active) {
+            u32 hidden = SceneActorVisibility_IsHidden(input);
+            if (hidden) {
+                u16 *timer;
+                timer = &state->visibilityFrame;
+                *timer = 0;
+                {
+                    u32 mask = ~0x18000;
+                    *savedFlags = (*savedFlags & mask) | 0x4000;
                 }
+                Sound_PlaySong(0x21E);
             }
-        } else {
-            u32 mask = 0x8000;
-            u32 *flags;
-            u32 active;
-            u32 *savedFlags;
-            flags = &state->actionFlags;
-            active = *flags & mask;
-            savedFlags = flags;
-            active = SceneActorControl_TestFlags(active, ~0);
-            if (!active) {
-                u32 hidden = SceneActorVisibility_IsHidden(actor);
-                if (!hidden) {
-                    u32 hiddenZero = hidden;
-                    {
-                        u32 zero = hiddenZero;
-                        u16 *timer;
-                        timer = &state->visibilityFrame;
-                        *timer = zero;
-                    }
-                    {
-                        u32 mask = ~0x14000;
-                        {
-                            u32 old = *savedFlags & mask;
-                            *savedFlags = old | 0x8000;
-                        }
-                    }
-                    Sound_PlaySong(0x21E);
+        }
+    } else {
+        u32 mask = 0x8000;
+        u32 active;
+        u32 *savedFlags;
+        active = state->actionFlags & mask;
+        savedFlags = &state->actionFlags;
+        active = SceneActorControl_TestFlags(active, ~0);
+        if (!active) {
+            u32 hidden = SceneActorVisibility_IsHidden(input);
+            if (!hidden) {
+                u16 *timer;
+                timer = &state->visibilityFrame;
+                *timer = hidden;
+                {
+                    u32 mask = ~0x14000;
+                    *savedFlags = (*savedFlags & mask) | 0x8000;
                 }
+                Sound_PlaySong(0x21E);
             }
         }
     }
