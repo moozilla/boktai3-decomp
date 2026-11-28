@@ -677,3 +677,4 @@ src/monsters/ghoul.c	Ghoul_UpdateProbeApproach	TBD	TBD	10	TBD
 src/monsters/dog.c	Dog_OnAttackContact	TBD	TBD	10	TBD
 src/monsters/dog.c	Dog_UpdateCardinalTurn	TBD	TBD	10	TBD
 src/monsters/ghoul.c	Ghoul_RefreshMotionRoute	TBD	TBD	10	TBD
+src/monsters/dog.c	Dog_UpdateArrivalAnimation	TBD	TBD	10	TBD

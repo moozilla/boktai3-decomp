@@ -1311,7 +1311,6 @@ void Dog_UpdateDefeatFinish(struct ChaseActor *actor, s32 frame)
 void Dog_UpdateArrivalAnimation(struct ChaseActor *a)
 {
     u16 saved;
-    u16 *flags;
     u16 *originalScale;
     if (SceneActorReaction_TakePrepared(a)) {
         SceneActorAnimation_SelectDirectionalEntry(a, 11);
@@ -1321,13 +1320,12 @@ void Dog_UpdateArrivalAnimation(struct ChaseActor *a)
     saved = *originalScale;
     {
         u32 mask = 0x80;
-        flags = &a->base.motionFlags;
-        if (SceneActorTurn_Flags(flags, mask)) {
+        if (SceneActorTurn_Flags(&a->base.motionFlags, mask)) {
             *originalScale = Div(0x40, 3);
         }
     }
 
-    SceneActorTurn_ApplyDuration(a, flags);
+    SceneActorTurn_ApplyDuration(a, &a->base.motionFlags);
     a->base.field2C2 = saved;
     if (a->base.restart) {
         a->base.stepDone = 1;
