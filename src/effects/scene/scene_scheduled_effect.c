@@ -269,7 +269,7 @@ void SceneScheduledEffect_EnsureSingleton(void)
 {
     struct SceneScheduledEffectPool *p;
     if (gAnimatedBodyPool == 0) {
-        p = Task_Create(10, 0x550);
+        p = Task_Create(10, sizeof(*p));
         if (p != 0) {
             Task_SetCallbacks(p, (void (*)(void *))StateSpritePool_Tick,
                               (void (*)(void *))AnimatedBodyPool_Destroy);

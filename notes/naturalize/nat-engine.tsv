@@ -982,3 +982,4 @@ src/effects/scene/scene_scheduled_effect.c	AnimatedBodyPool_Destroy	contrived	na
 src/effects/scene/scene_scheduled_effect.c	StateSpritePool_Tick	contrived	natural	1	
 src/effects/scene/scene_scheduled_effect.c	StateSpritePool_Tick	natural	natural	1	
 src/effects/scene/scene_scheduled_effect.c	SceneScheduledEffect_Create	minor	natural	1	stays: (s32) casts on the unsigned type switch (signed case dispatch)
+src/effects/scene/scene_scheduled_effect.c	SceneScheduledEffect_EnsureSingleton	minor	natural	1	
