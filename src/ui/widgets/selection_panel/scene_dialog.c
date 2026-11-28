@@ -1,3 +1,4 @@
+#include "gba/io_reg.h"
 #include "ui/widgets/scene_dialog.h"
 
 void PauseMenu_CloseTextWindows(void *);
@@ -196,9 +197,9 @@ void PauseMenu_SaveDisplayState(struct SceneHudState *menu)
     gDispCntShadow = flags;
     CpuSet(Video_GetBackgroundMap(1), menu->savedBackgroundMap, 0x04000200);
     menu->savedBackground = gBgRecords[1];
-    menu->savedBlendControl = *(vu16 *)0x04000050;
-    menu->savedBackgroundControl = *(vu16 *)0x0400000A;
-    *(vu16 *)0x04000050 = 0;
+    menu->savedBlendControl = REG_BLDCNT;
+    menu->savedBackgroundControl = REG_BG1CNT;
+    REG_BLDCNT = 0;
     gFadeMultiplier = 0x40;
     Bg_SetCharacterBase(1, 2);
     Bg_SetPriority(1, 1);

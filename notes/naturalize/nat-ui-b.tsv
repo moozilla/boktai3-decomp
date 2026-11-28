@@ -747,3 +747,14 @@ src/ui/widgets/selection_panel/hud_config_menu.c	PauseMenu_InitConfigChoice	natu
 src/ui/widgets/selection_panel/hud_config_menu.c	SelectionPanel_ProcessChoice	natural	natural	0	
 src/ui/widgets/selection_panel/hud_config_menu.c	SelectionPanel_WaitThenSleep	natural	natural	0	
 src/ui/widgets/selection_panel/scene_dialog.c	SceneHud_UpdatePageInput	contrived	natural	1	
+src/ui/widgets/selection_panel/scene_dialog.c	PauseMenu_InitSleepTab	natural	natural	0	
+src/ui/widgets/selection_panel/scene_dialog.c	SelectionPanel_ConfirmTransition	natural	natural	0	
+src/ui/widgets/selection_panel/scene_dialog.c	SelectionPanel_ProcessFlaggedChoice	natural	natural	0	
+src/ui/widgets/selection_panel/scene_dialog.c	SelectionPanel_ProcessSecondChoice	natural	natural	0	
+src/ui/widgets/selection_panel/scene_dialog.c	SceneDialog_BeginTimedMessage	natural	natural	0	
+src/ui/widgets/selection_panel/scene_dialog.c	SceneDialog_SelectResultPhase	natural	natural	0	
+src/ui/widgets/selection_panel/scene_dialog.c	SceneDialog_FinishSuccessfulResult	natural	natural	0	
+src/ui/widgets/selection_panel/scene_dialog.c	SceneDialog_FinishFailedResult	natural	natural	0	
+src/ui/widgets/selection_panel/scene_dialog.c	PauseMenu_EnterPrompt	natural	natural	0	
+src/ui/widgets/selection_panel/scene_dialog.c	SceneDialog_ConfigureVariantSlot	natural	natural	0	
+src/ui/widgets/selection_panel/scene_dialog.c	PauseMenu_SaveDisplayState	contrived	contrived	7	bgEnable = 0x100 local and flags &= chain: direct or merged masks differ; Bg_DisableDisplay matches but adds literal-param warnings
