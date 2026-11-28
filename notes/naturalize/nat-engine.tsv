@@ -752,3 +752,4 @@ src/system/solar/Solar_IsEnabled.c	Solar_IsEnabled	natural	natural	0
 src/system/solar/Solar_GetMeasurementPhase.c	Solar_GetMeasurementPhase	natural	natural	0	
 src/system/solar/Solar_GetInterruptCounter.c	Solar_GetInterruptCounter	natural	natural	0	
 src/effects/projectiles/pursuing_actor.c	TimedEffect_UpdateVisibility	minor	natural	1	
+src/effects/projectiles/pursuing_actor.c	SwooshProjectile_RemoveTrailSprites	contrived	natural	1	

@@ -48,12 +48,9 @@ void TimedEffect_UpdateVisibility(struct PursuingActor *effect)
 
 void SwooshProjectile_RemoveTrailSprites(struct PursuingActor *actor)
 {
-    struct PursuingActorTrail *trail = actor->trail;
-    s32 i = 1;
-    do {
-        Sprite_Remove(trail);
-        trail++;
-    } while (--i >= 0);
+    s32 i;
+    for (i = 0; i < 2; i++)
+        Sprite_Remove(&actor->trail[i]);
 }
 
 void SwooshProjectile_OnPrimaryColliderContact(u32 a, u32 b, struct PursuingActor *actor)
