@@ -403,3 +403,4 @@ src/bosses/hresvelgr/Hresvelgr_UpdateFallingMotion.c	Hresvelgr_UpdateFallingMoti
 src/bosses/hresvelgr/TimedEffect_UpdateShutdown.c	TimedEffect_UpdateShutdown	contrived	natural	3	
 src/bosses/hresvelgr/Hresvelgr_UpdateMovingProjectile.c	Hresvelgr_UpdateMovingProjectile	minor	natural	1	
 src/bosses/hresvelgr/Hresvelgr_DestroyMovingProjectile.c	Hresvelgr_DestroyMovingProjectile	minor	natural	1	
+src/bosses/hresvelgr/Hresvelgr_InitializeMotionCollider.c	Hresvelgr_InitializeMotionCollider	minor	natural	1	
