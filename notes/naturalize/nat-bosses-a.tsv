@@ -357,3 +357,4 @@ src/bosses/hresvelgr/sub_081A398C.c	sub_081A398C	minor	minor	1	single-exit boole
 src/bosses/hresvelgr/HresvelgrEffectPool_UpdateEntry.c	HresvelgrEffectPool_UpdateEntry	contrived	contrived	14	angle mask variable, self-address AND, zero store and frame accessor stay: each removal changes allocation
 src/bosses/hresvelgr/HresvelgrEffectPool_UpdateActiveEntries.c	HresvelgrEffectPool_UpdateActiveEntries	contrived	natural	3	
 src/bosses/hresvelgr/Hresvelgr_DestroyHomingShotPool.c	Hresvelgr_DestroyHomingShotPool	contrived	minor	3	private pool view and byte offsets stay
+src/bosses/hresvelgr/Hresvelgr_FindInactiveEffect.c	Hresvelgr_FindInactiveEffect	contrived	natural	1	

@@ -17,17 +17,12 @@ struct E *Hresvelgr_FindInactiveEffect(void)
     struct G *g = gMotionEntryManager;
     struct E *e;
     s32 i;
-    if (g->n <= 0x1f)
-        goto setup;
-    goto none;
-found:
-    return e;
-setup:
+    if (g->n > 0x1f)
+        return 0;
     e = g->e;
-    for (i = 0; i <= 0x1f; e++, i++) {
+    for (i = 0; i < 32; e++, i++) {
         if (e->h == 0 && (e->fl & 1) != 0)
-            goto found;
+            return e;
     }
-none:
     return 0;
 }
