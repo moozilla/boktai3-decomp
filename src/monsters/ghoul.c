@@ -356,8 +356,7 @@ void Ghoul_WaitForRouteResult(struct ChaseActor *actor)
 {
     u8 busy;
     if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
-        void *control = actor->base.onEntry;
-        SceneActorChase_SetControl(actor, control, 2);
+        SceneActorChase_SetControl(actor, actor->base.onEntry, 2);
     }
     busy = Callback_InvokeActor(actor, actor->base.contactQuery.opaque);
     if (!busy) {
