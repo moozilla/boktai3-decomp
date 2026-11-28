@@ -280,24 +280,8 @@ u32 NavMesh_FindRoute(void *route, void *origin, void *destination)
 
 int Terrain_ApplyBlocked(struct NavMeshRoute *route, void *origin, struct ContactPosition *pos)
 {
-    s32 x = (s16)pos->x >> 8;
-    s32 z = (s16)pos->z >> 8;
-    s32 cell;
-    u8 *props;
-    u32 flags;
-    if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
-        cell = 0;
-    else
-        cell = gTerrainMap->rows[z] + x;
-    props = TerrainModifiers_FindCellOverride(cell, 1);
-    if (props)
-        props += 4;
-    else {
-        struct EngineMap *map = gTerrainMap;
-        u32 offset = cell * 4 + 12;
-        props = map->cells + offset;
-    }
-    flags = *(u16 *)(props + 2);
+    u8 *props = SceneActorTerrain_GetCell(Terrain_GetCellIndex(pos));
+    u32 flags = ((struct TerrainCell *)props)->flags;
     if (flags & 2) {
         route->status = 0;
         return 0;
