@@ -259,7 +259,6 @@ void Vorn_RestoreRouteMovement(struct ChaseActor *a)
 {
     struct Vorn *context = a->base.context;
     struct SceneActorChaseGroup *group = &context->chase.group;
-    u32 *action;
     if (Chase_TakeArrived(a)) {
         DEBUG_PRINT();
     }
@@ -274,8 +273,7 @@ void Vorn_RestoreRouteMovement(struct ChaseActor *a)
         SceneActorMovement_ResolveRoutePosition(a);
         control = &group->common.control;
         actionMask = 0x200000;
-        action = &a->base.behaviorFlags;
-        if (Chase_Bits32(action, actionMask)) {
+        if (Chase_Bits32(&a->base.behaviorFlags, actionMask)) {
             s32 mask;
             u32 *state = &a->base.statusFlags;
             mask = ~0x1000000;
@@ -291,7 +289,7 @@ void Vorn_RestoreRouteMovement(struct ChaseActor *a)
         }
         {
             s32 mask = ~0x90;
-            *action = mask & *action;
+            a->base.behaviorFlags = mask & a->base.behaviorFlags;
         }
         a->base.field2C2 = 64;
         Memory_Clear(group->destination, 8);
