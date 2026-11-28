@@ -201,8 +201,7 @@ void Dog_SelectTargetAction(struct ChaseActor *actor)
         angle =
             RotationPhase_HeadingDistance(Math_Atan2(delta.x, delta.z), actor->base.body.direction);
         if (angle <= 23) {
-            u32 mode = actor->base.paletteOffset;
-            if (mode == 0 || mode == 2) {
+            if (actor->base.paletteOffset == 0 || actor->base.paletteOffset == 2) {
                 if (actor->base.tracking.distance < context->nearRangeSquared &&
                     !context->nearTimer) {
                     Response(actor, nav, 0, 0x75);
