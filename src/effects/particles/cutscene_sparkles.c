@@ -55,24 +55,17 @@ void CutsceneSparkle_UpdateParticles(struct SparkleEmitter *emitter)
 
 /* Tentative particle pool: caller clears bit zero and increments the count. */
 
-struct SparkleParticle *ParticlePool_FindFreeEntry(struct SparkleEmitter *p)
+struct SparkleParticle *ParticlePool_FindFreeEntry(struct SparkleEmitter *emitter)
 {
-    s32 i, offset;
-    u32 mask;
-    struct SparkleEmitter *cursor;
-    if (p->count > 31)
+    s32 i;
+
+    if (emitter->count > 31)
         return NULL;
-    i = 0;
-    mask = 1;
-    cursor = p;
-    offset = 0;
-    for (; i <= 31; i++) {
-        if (cursor->particles[0].sprite.flags & mask)
-            return (void *)((u8 *)p + (offset + (u32) & ((struct SparkleEmitter *)0)->particles));
-        cursor = (void *)((u8 *)cursor + sizeof(struct SparkleParticle));
-        offset += sizeof(struct SparkleParticle);
+    for (i = 0; i < 32; i++) {
+        if ((emitter->particles + i)->sprite.flags & 1)
+            return emitter->particles + i;
     }
-    return 0;
+    return NULL;
 }
 
 extern const s16 gUnk_086149C4[];
