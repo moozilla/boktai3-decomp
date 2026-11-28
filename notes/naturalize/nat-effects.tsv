@@ -473,3 +473,4 @@ src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_Initialize	contrived	m
 src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_EmitParticle	contrived	minor	70	base local so the emitter angle is read before the jitter shift
 src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_ProcessMessages	minor	natural	24	
 src/effects/particles/debris_motes.c	GroundHeight	contrived	natural	1	
+src/effects/particles/debris_motes.c	DebrisMote_UpdatePool	contrived	natural	80	
