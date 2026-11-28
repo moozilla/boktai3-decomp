@@ -159,12 +159,9 @@ void WorldMap_UpdateIndicators(struct WorldMapMenu *menu)
 
 void WorldMap_BlendPaletteBanks(u8 *output, u8 *from, u8 *to, int amount, int shift, int bankCount)
 {
-    u16(*outputBank)[16] = (u16(*)[16])output;
-    u16(*firstBank)[16] = (u16(*)[16])from;
-    u16(*secondBank)[16] = (u16(*)[16])to;
     int bank;
     for (bank = 0; bank < bankCount; bank++) {
-        Palette_InterpolateBanks(outputBank[bank], firstBank[bank], secondBank[bank], amount,
+        Palette_InterpolateBanks(output + bank * 32, from + bank * 32, to + bank * 32, amount,
                                  shift);
     }
 }
