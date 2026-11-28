@@ -290,3 +290,4 @@ src/bosses/hresvelgr/Hresvelgr_UpdateGroundSlam.c	Hresvelgr_UpdateGroundSlam	min
 src/bosses/hresvelgr/Hresvelgr_UpdateHazardVisit.c	Hresvelgr_UpdateHazardVisit	minor	minor	9	self alias stays: replacing any of its seven uses changes allocation
 src/bosses/hresvelgr/Hresvelgr_UpdateRecoilBurstPhase.c	Hresvelgr_UpdateRecoilBurstPhase	contrived	minor	12	local AddReactionVector inline stays: component-wise assignments change the stack addressing
 src/bosses/hresvelgr/Hresvelgr_UpdateBurstPhase.c	Hresvelgr_UpdateBurstPhase	contrived	minor	12	local AddReactionVector inline stays: component-wise assignments change the stack addressing
+src/bosses/hresvelgr/Hresvelgr_UpdateAdjacentRecoilBurstPhase.c	Hresvelgr_UpdateAdjacentRecoilBurstPhase	contrived	minor	12	local AddReactionVector inline stays: component-wise assignments change the stack addressing
