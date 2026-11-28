@@ -895,3 +895,4 @@ src/scene/terrain/terrain.c	Terrain_SampleSurface	minor	minor	3	second lookup st
 src/scene/terrain/terrain.c	Terrain_MovePoint	minor	natural	1	
 src/scene/terrain/terrain.c	Terrain_MoveFootprint	contrived	contrived	0	footprint macros hide the shared exit gotos: left as is
 src/scene/terrain/terrain.c	Terrain_StepTowardCellBoundary	minor	natural	1	
+src/scene/terrain/terrain.c	Terrain_IsSegmentBelowHeightLimit	minor	natural	1	
