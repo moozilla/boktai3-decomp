@@ -235,3 +235,4 @@ src/monsters/sword/Sword_UpdateBodyPaletteRestore.c	Sword_UpdateBodyPaletteResto
 src/monsters/sword/ActorPhase_BeginLunge.c	ActorPhase_BeginLunge	contrived	minor	6	raw random-table read
 src/monsters/sword/Sword_BeginTargetOrbit.c	Sword_BeginTargetOrbit	contrived	minor	6	raw random-table read
 src/monsters/sword/Sword_InitSpinningLunge.c	Sword_InitSpinningLunge	contrived	natural	3	
+src/monsters/sword/Sword_InitWaveAttack.c	Sword_InitWaveAttack	contrived	natural	2	
