@@ -1,19 +1,19 @@
 #include "global.h"
-u8 *Task_Create(u32, u32);
-void Task_SetCallbacks(u8 *, void (*)(u8 *), void (*)(u8 *));
-void ExplosionEffect_Update(u8 *);
-void ExplosionEffect_Destroy(u8 *);
-void Task_Kill(u8 *);
-s32 ExplosionEffect_Init(u8 *, u8 *, u32, s32, s32, s32, s32, s32, u32);
-u8 *ExplosionEffect_Create(u8 *pos, u32 flag, s32 duration, s32 arg3, s32 frame)
+#include "engine/engine.h"
+#include "effects/orbits/explosion_effect.h"
+
+struct ExplosionEffect *ExplosionEffect_Create(struct ContactPosition *position, u32 collisionId,
+                                               s32 attack, s32 arg3, s32 palette)
 {
-    u8 *obj = Task_Create(10, 184);
-    if (obj) {
-        Task_SetCallbacks(obj, ExplosionEffect_Update, ExplosionEffect_Destroy);
-        if (ExplosionEffect_Init(obj, pos, flag, duration, arg3, 0x240004, 60, frame, 0) < 0) {
-            Task_Kill(obj);
-            return 0;
+    struct ExplosionEffect *effect = (void *)Task_Create(10, sizeof(*effect));
+
+    if (effect) {
+        Task_SetCallbacks(&effect->task, ExplosionEffect_Update, ExplosionEffect_Destroy);
+        if (ExplosionEffect_Init(effect, position, collisionId, attack, arg3, 0x240004, 60, palette,
+                                 0) < 0) {
+            Task_Kill(&effect->task);
+            return NULL;
         }
     }
-    return obj;
+    return effect;
 }
