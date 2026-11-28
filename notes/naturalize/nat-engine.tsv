@@ -799,3 +799,4 @@ src/effects/projectiles/homing_projectile/HomingProjectile_OnSecondaryCollision.
 src/effects/projectiles/homing_projectile/HomingProjectile_UpdateDefaultBehavior.c	HomingProjectile_UpdateDefaultBehavior	natural	natural	0	
 src/effects/projectiles/homing_projectile/HomingProjectile_SetBehaviorCallback.c	HomingProjectile_SetBehaviorCallback	natural	natural	0	
 src/effects/projectiles/homing_projectile/HomingProjectile_InitParams.c	HomingProjectile_InitParams	minor	natural	3	
+src/effects/projectiles/homing_projectile/HomingProjectile_UpdateDefaultState.c	HomingProjectile_UpdateDefaultState	contrived	contrived	24	shared void component pointer, pointer-based flip flags repeated four times, pointer vector locals and Aim/SpawnTrail inlines: each changes register allocation

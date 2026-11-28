@@ -4,8 +4,8 @@
 struct LocalVec {
     s16 x, y, z;
 } __attribute__((aligned(4)));
-void TrapSpellParticles_CreateDefaultBurst(void *, u32, u32, u32, u32, u32, u32, u32, u32, u32,
-                                             u32, u32);
+void TrapSpellParticles_CreateDefaultBurst(void *, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32,
+                                           u32);
 struct ContactPosition *Player_GetEffectivePosition(s32);
 s32 Math_Atan2(s32, s32);
 u32 Anim_SetSequence(struct DisplaySequenceState *, u8 *, u16, u8, u8);
@@ -29,26 +29,24 @@ static inline void SpawnTrail(struct HomingSlot *p)
     gRandomIndex = (gRandomIndex + 1) & 0x3ff;
     seed = gRandomIndex;
     t = *((u8 *)(RANDOM_TABLE_ADDR + sizeof(*gRandomTable) * seed));
-    TrapSpellParticles_CreateDefaultBurst(&p->origin, 0x28, 0x20, 0xc, 4, 0x18, t, 0x20, 0x20, 3,
-                                            2, 0x200);
+    TrapSpellParticles_CreateDefaultBurst(&p->origin, 0x28, 0x20, 0xc, 4, 0x18, t, 0x20, 0x20, 3, 2,
+                                          0x200);
 }
 
 s32 HomingProjectile_UpdateDefaultState(struct HomingSlot *p, s32 slot)
 {
     struct HomingParams *params = &p->params;
-    s32 *state = &p->state;
     u32 sequence;
     void *component;
     u8 *saved;
-    switch (*state) {
+    switch (p->state) {
         case 0: {
-            u32 time = p->lifetime;
-            if (time & 1)
+            if (p->lifetime & 1)
                 SpawnTrail(p);
             p->sprite.flags |= 0x400;
             p->sprite.position.y = p->target.y - ((30 - p->lifetime) * 2);
             if (p->lifetime > 30) {
-                *state = 1;
+                p->state = 1;
                 p->sprite.flags &= ~0x400;
                 Aim(p, params);
                 sequence = (params->variant == 0) ? (7) : (0);
@@ -131,11 +129,9 @@ s32 HomingProjectile_UpdateDefaultState(struct HomingSlot *p, s32 slot)
                                           p->params.shotC, 0x3c, 0x1e, -20);
                 }
             } else {
-                u32 elapsed;
                 if (p->sequence.index != 4)
                     break;
-                elapsed = p->sequence.elapsed;
-                if (elapsed != 0)
+                if (p->sequence.elapsed != 0)
                     break;
                 {
                     struct LocalVec from = {p->sprite.position.x, p->sprite.position.y + 0x100,
@@ -161,7 +157,7 @@ s32 HomingProjectile_UpdateDefaultState(struct HomingSlot *p, s32 slot)
                         d->y = Div(d->y * speed, length);
                         d->z = Div(d->z * speed, length);
                     }
-                    BouncingBomb_Spawn(f, d, t, p->params.shotA, p->params.shotB, 0x50, elapsed);
+                    BouncingBomb_Spawn(f, d, t, p->params.shotA, p->params.shotB, 0x50, 0);
                 }
             }
             sequence = (params->variant == 0) ? (7) : (0);
