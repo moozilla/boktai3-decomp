@@ -133,11 +133,10 @@ struct Projectile *SpriteProjectile_Create(struct ContactPosition *position,
     p->colliderFlags = colliderFlags;
     p->resourceId = resource;
     p->soundDelay = 0;
-    if (!p->colliderFlags) {
+    if (!p->colliderFlags)
         p->active = 1;
-    } else {
+    else
         p->active = 2;
-    }
     sprite = p;
     p->sprite.position = *position;
     AnimData_Load(&p->graphics, resource);
@@ -163,8 +162,7 @@ struct Projectile *SpriteProjectile_Create(struct ContactPosition *position,
         table = (const u16 *)RANDOM_TABLE_ADDR;
         sprite->sprite.attribute = ParticleRandom_ReadDirectSample(table);
         spinSample = ParticleRandom_ReadDirectSample(table);
-        spinSample &= 255;
-        if (spinSample <= 127)
+        if ((spinSample & 255) <= 127)
             p->spin = -1;
         else
             p->spin = playback.active;

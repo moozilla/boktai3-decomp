@@ -925,3 +925,9 @@ src/effects/projectiles/sprite_projectile/SpriteProjectile_EnsurePool.c	SpritePr
 src/effects/projectiles/sprite_projectile/sub_081274F4.c	sub_081274F4	contrived	natural	1	
 src/effects/projectiles/sprite_projectile/SpriteProjectile_UpdateExpiry.c	SpriteProjectile_UpdateExpiry	contrived	minor	1	sprite alias of the projectile: the original keeps both registers
 src/effects/projectiles/sprite_projectile/SpriteProjectile_UpdateRebounds.c	SpriteProjectile_UpdateRebounds	contrived	minor	14	sprite alias, delay and lifetime pointer locals, goto stepped, signed vector casts
+src/effects/projectiles/sprite_projectile/StateSlotPool_Update.c	StateSlotPool_Update	contrived	contrived	5	used mask pointer computed from the entry array through a u16 offset; plain member forms spill differently
+src/effects/projectiles/sprite_projectile/BurstSpark_RunIdleHook.c	BurstSpark_RunIdleHook	natural	natural	0	
+src/effects/projectiles/sprite_projectile/SpriteProjectilePool_AllocateSlot.c	SpriteProjectilePool_AllocateSlot	natural	natural	0	
+src/effects/projectiles/sprite_projectile/SpriteProjectile_OnContact.c	SpriteProjectile_OnContact	natural	natural	0	
+src/effects/projectiles/sprite_projectile/SpriteProjectile_ResetPool.c	SpriteProjectile_ResetPool	natural	natural	0	
+src/effects/projectiles/sprite_projectile/SpriteProjectile_Create.c	SpriteProjectile_Create	contrived	contrived	6	union of sequence pointer and constant one; attribute word block; sprite alias; particle random origin macros
