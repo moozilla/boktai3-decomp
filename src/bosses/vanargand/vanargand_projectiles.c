@@ -661,12 +661,9 @@ void VanargandAfterimagePool_Destroy(struct VanargandAfterimagePool *pool)
 s32 VanargandAfterimagePool_Init(struct VanargandAfterimagePool *pool)
 {
     s32 i;
-    struct VanargandAfterimage *afterimage;
     pool->count = 0;
-    for (i = 0, afterimage = pool->slots; i <= 7; i++) {
-        VanargandAfterimagePool_InitializeSlot(pool, afterimage, i);
-        afterimage++;
-    }
+    for (i = 0; i < 8; i++)
+        VanargandAfterimagePool_InitializeSlot(pool, &pool->slots[i], i);
     return 0;
 }
 
