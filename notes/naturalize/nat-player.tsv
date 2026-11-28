@@ -679,3 +679,4 @@ src/player/movement/Player_BeginTerrainCellRecovery.c	Player_BeginTerrainCellRec
 src/player/movement/Player_IsTurnTerrainBlocked.c	Player_IsTurnTerrainBlocked	minor	natural	6	-
 src/player/movement/Player_SelectLockedTurnDirection.c	Player_SelectLockedTurnDirection	natural	natural	0	-
 src/player/movement/Player_UpdateLockedMovement.c	Player_UpdateLockedMovement	contrived	natural	6	-
+src/player/movement/Player_GetForceDirection.c	Player_GetForceDirection	contrived	contrived	28	double do-while and goto fail: they weight the direction pseudo so it keeps r4 (AGBCC_PRI on d)
