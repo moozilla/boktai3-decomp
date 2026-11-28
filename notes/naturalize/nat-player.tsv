@@ -811,3 +811,18 @@ src/link/wireless/peer_panel.c	WirelessPeerMenu_UpdateDismissibleNotice	natural	
 src/link/wireless/peer_panel.c	WirelessPeerMenu_UpdatePeerConfirmation	contrived	minor	37	separate bit local and two address locals before the slot search (decides registers and order); remote reassigned after the search; digits + i spelling (index order of the address add)
 src/link/wireless/peer_panel.c	WirelessPeerMenu_UpdatePeerUnavailable	contrived	minor	12	digits + i spelling: indexing adds the operands in the other order
 src/link/wireless/peer_panel.c	WirelessPeerMenu_UpdateConnectionState	contrived	natural	1	-
+src/link/wireless/peer_panel.c	WirelessPeerMenu_UpdateStatusNotice	natural	natural	0	-
+src/link/wireless/peer_panel.c	WirelessPeerMenu_UpdateStatusElevenNotice	natural	natural	0	-
+src/link/wireless/peer_panel.c	WirelessPeerMenu_UpdateStatusTwentyEightNotice	natural	natural	0	-
+src/link/wireless/peer_panel.c	WirelessPeerMenu_UpdateExit	natural	natural	0	-
+src/link/wireless/status_menu.c	WirelessStatusMenu_Get	natural	natural	0	-
+src/link/wireless/status_menu.c	WirelessStatusMenu_InitDisplay	minor	minor	11	shadow pointer plus mask local: ROM sets the mask before loading the register and writes the result in the mask register
+src/link/wireless/status_menu.c	WirelessStatusMenu_LoadPrimaryBackground	natural	natural	0	-
+src/link/wireless/status_menu.c	WirelessStatusMenu_LoadStatusBackground	natural	natural	0	-
+src/link/wireless/status_menu.c	WirelessStatusMenu_UpdateIdleState	natural	natural	0	-
+src/link/wireless/status_menu.c	WirelessStatusMenu_UpdateDisconnectState	natural	natural	0	-
+src/link/wireless/status_menu.c	WirelessStatusMenu_UpdateDismissibleMessageState	natural	natural	0	-
+src/link/wireless/status_menu.c	WirelessStatusMenu_UpdateExitState	natural	natural	0	-
+src/link/wireless/status_menu.c	WirelessStatusMenu_Update	natural	natural	0	-
+src/link/wireless/status_menu.c	WirelessStatusMenu_Destroy	natural	natural	0	-
+src/link/wireless/status_menu.c	WirelessStatusMenu_InitFromScript	minor	natural	1	-
