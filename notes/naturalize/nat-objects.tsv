@@ -924,3 +924,4 @@ src/objects/solar_roots/SolarRoot_FindNearestEntryDistance.c	SolarRoot_FindNeare
 src/objects/solar_roots/AnimatedMarker_RegisterOccupiedCell.c	AnimatedMarker_RegisterOccupiedCell	contrived	natural	3	-
 src/objects/solar_roots/SolarRoot_RegisterCellEffect.c	SolarRoot_RegisterCellEffect	contrived	natural	1	-
 src/objects/solar_roots/SolarRoot_PlayImpactEffect.c	SolarRoot_PlayImpactEffect	minor	natural	1	-
+src/objects/solar_roots/AnimatedMarker_BeginReveal.c	AnimatedMarker_BeginReveal	minor	minor	4	collider pointer local: store order
