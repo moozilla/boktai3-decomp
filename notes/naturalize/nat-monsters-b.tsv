@@ -839,3 +839,4 @@ src/monsters/lun.c	Lun_HandlePlayerContact	TBD	TBD	10	TBD
 src/monsters/slime.c	Slime_RunDefeatScript	TBD	TBD	10	TBD
 src/monsters/lun.c	ActorBehavior_TickParticipantProgress	TBD	TBD	10	TBD
 src/monsters/slime.c	Slime_GetAnimationMovePulse	TBD	TBD	10	TBD
+src/monsters/slime.c	Slime_FollowPlayer	TBD	TBD	10	TBD
