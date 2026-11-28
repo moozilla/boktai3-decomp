@@ -868,3 +868,4 @@ src/monsters/spider.c	SceneActorPlacement_BeginNearbyPlayerContact	TBD	TBD	10	TB
 src/monsters/spider.c	Spider_SelectRouteEntryAwayFromTarget	TBD	TBD	10	TBD
 src/monsters/mimic.c	Mimic_UpdateHitRecovery	TBD	TBD	10	TBD
 src/monsters/spider.c	Spider_OnUpdate	TBD	TBD	10	TBD
+src/monsters/mimic.c	SceneActor_EnterFlaggedEntryPhase	TBD	TBD	10	TBD

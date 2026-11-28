@@ -154,11 +154,9 @@ s32 Mimic_UpdateReactionState(struct ChaseActor *actor)
 void SceneActor_EnterFlaggedEntryPhase(struct RoomActor *actor)
 {
     if (SceneActorControl_TakeFlag(&actor->field2B2)) {
-        u32 flags = SceneActor_GetDirectionFlags(actor->body.direction);
-        struct ContactCollider *collider;
-        SceneActorAnimation_SelectEntryFlags(actor, 16, flags);
-        collider = &((struct ChaseActor *)actor)->base.colliderB;
-        collider->flags &= 0xFFFB;
+        SceneActorAnimation_SelectEntryFlags(actor, 16,
+                                             (SceneActor_GetDirectionFlags(actor->body.direction)));
+        (&((struct ChaseActor *)actor)->base.colliderB)->flags &= 0xFFFB;
     }
     if (actor->restart)
         actor->stepDone = 1;
