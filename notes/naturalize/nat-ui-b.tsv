@@ -866,3 +866,19 @@ src/scene/terrain/terrain.c	Terrain_IsSegmentBelowHeightLimit	minor	minor	1	cell
 src/scene/terrain/terrain.c	Terrain_AreCellsConnected	contrived	contrived	14	goto blocked/success/lookupNeighbor and the previous-row pointer helper stay: returns and a plain subtraction change block layout and registers
 src/scene/terrain/terrain.c	Terrain_AdjustBlockedMovement	contrived	contrived	6	AcceptPosition helper, goto copy, the to/kind aliases and parenthesized width tests stay: plain forms move the shared tails
 src/scene/terrain/terrain.c	Terrain_GetHigherNeighborMask	minor	minor	1	probe structs are cast to ContactPosition for the shared cell index helper
+src/scene/terrain/terrain.c	Terrain_Init	natural	natural	0	-
+src/scene/terrain/terrain.c	Terrain_ResetMap	natural	natural	0	-
+src/scene/terrain/terrain.c	Terrain_SetNeighborOffsets	natural	natural	0	-
+src/scene/terrain/terrain.c	Terrain_UpdateSize	natural	natural	0	-
+src/scene/terrain/terrain.c	Terrain_LoadGridResource	natural	natural	0	-
+src/scene/terrain/terrain.c	Terrain_SetGrid	natural	natural	0	-
+src/scene/terrain/terrain.c	Terrain_GetCardinalDirectionToCell	natural	natural	0	-
+src/scene/terrain/terrain.c	Terrain_GetHeightDifference	natural	natural	0	-
+src/scene/terrain/terrain.c	Terrain_MovePoint	natural	natural	0	-
+src/scene/terrain/terrain.c	Terrain_MoveFootprint	contrived	contrived	1	unchanged: probe macros with per-direction exit labels reproduce the shared blocked exits
+src/scene/terrain/terrain.c	Terrain_StepTowardCellBoundary	natural	natural	0	-
+src/scene/terrain/terrain.c	TerrainModifiers_InitCell	natural	natural	0	-
+src/scene/terrain/terrain.c	TerrainModifiers_FindCellOverride	natural	natural	0	-
+src/scene/terrain/terrain.c	TerrainModifiers_RegisterCell	natural	natural	0	-
+src/scene/terrain/terrain.c	TerrainModifiers_UnregisterCell	natural	natural	0	-
+src/scene/terrain/terrain.c	Terrain_HasHigherCorner	contrived	minor	6	sample probes are cast to Pos16 for the shared cell helpers

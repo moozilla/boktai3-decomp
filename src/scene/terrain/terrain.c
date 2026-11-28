@@ -857,22 +857,18 @@ s32 Terrain_HasHigherCorner(struct ContactPosition *p, s32 threshold)
     u8 *data = cellProps(index);
     s32 height;
     struct TerrainSignedProbe sample;
-    u32 low;
     if (!data)
         return 0;
     height = *data & 15;
-    low = 255;
-    if ((u8)p->x < threshold) {
-        low &= (u16)p->z;
-        if ((s32)low < threshold)
+    if ((p->x & 255) < threshold) {
+        if ((p->z & 255) < threshold)
             return 0;
         sample.x = x;
         sample.y = y;
         sample.z = z + 255;
         data = cellProps(cellIndexAt((struct Pos16 *)&sample));
     } else {
-        low &= (u16)p->z;
-        if ((s32)low >= threshold) {
+        if ((p->z & 255) >= threshold) {
             sample.x = x + 255;
             sample.y = y;
             sample.z = z;
