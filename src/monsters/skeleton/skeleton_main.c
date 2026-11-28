@@ -1765,13 +1765,12 @@ s32 SceneActorReaction_TickHiddenResponse(struct ChaseActor *actor)
     field = &actor->base.motionFlags;
     if (*field & mask) {
         u32 mask = 0x10000;
-        u32 *input;
+        u32 *actionFlags;
         u32 *flags;
         u32 enabled;
-        input = &((struct Skeleton *)actor)->actionFlags;
-        enabled = *input & mask;
-        actor = (void *)input;
-        flags = (void *)actor;
+        actionFlags = &((struct Skeleton *)actor)->actionFlags;
+        enabled = *actionFlags & mask;
+        flags = actionFlags;
         if (SceneActorControl_TestFlags(enabled, ~0)) {
             ActorStatus_SetDrawableFlags(saved, 1);
             {
@@ -1782,13 +1781,11 @@ s32 SceneActorReaction_TickHiddenResponse(struct ChaseActor *actor)
             Skeleton_UpdateVisibilityFlicker(saved);
         }
     } else {
-        struct Skeleton *context = (void *)actor;
-        u16 *timer;
+        struct Skeleton *skeleton = (struct Skeleton *)actor;
         SceneActorReaction_SetProfileEntries(actor);
-        Skeleton_TickActionCooldowns(actor);
-        timer = &context->timer6D8;
-        if (*timer)
-            --*timer;
+        Skeleton_TickActionCooldowns((u8 *)actor);
+        if (skeleton->timer6D8)
+            skeleton->timer6D8--;
     }
     return 1;
 }
