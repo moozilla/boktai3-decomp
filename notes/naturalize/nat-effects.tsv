@@ -559,3 +559,4 @@ src/effects/particles/impact_fragments/fragment_group.c	ImpactFragmentManager_In
 src/effects/particles/impact_fragments/fragment_group.c	ImpactFragmentManager_Create	natural	natural	0	-
 src/effects/particles/impact_fragments/fragment_group.c	AnimatedParticleManager_ClearSingleton	natural	natural	0	-
 src/effects/particles/impact_fragments/ImpactFragment_Update.c	ImpactFragment_Update	natural	natural	0	-
+src/effects/particles/impact_fragments/ImpactFragmentGroup_SpawnRadial.c	ImpactFragmentGroup_SpawnRadial	contrived	contrived	40	parallel per-field cursors, (base->active >> 8) adds and a byte cursor for velocity.y: strength reduction order and address forms; table address offset by type >> 8
