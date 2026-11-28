@@ -530,3 +530,8 @@ src/scene/actor/registry/SceneActorRegistry_FindAvailableFilteredAfterId.c	Scene
 src/scene/actor/registry/SceneActorRegistry_FindNearestCategoryActor.c	SceneActorRegistry_FindNearestCategoryActor	contrived	minor	16	mask parameters, delta pointer and position pointer stay: they fix the hoisted and address registers
 src/scene/actor/registry/SceneActorRegistry_TestNearestPlayerBounds.c	SceneActorRegistry_TestNearestPlayerBounds	minor	minor	3	parked status mask and local vector helpers stay: plain test loads the field first
 src/scene/actor/registry/SceneActorRegistry_TestCategoryFlags.c	SceneActorRegistry_TestCategoryFlags	contrived	contrived	8	success/failure gotos and mask locals stay: structured loops place the return block elsewhere
+src/scene/actor/registry/SceneActorRegistry_GetFirstActor.c	SceneActorRegistry_GetFirstActor	natural	natural	0	-
+src/scene/actor/registry/SceneActorRegistry_FindById.c	SceneActorRegistry_FindById	natural	natural	0	-
+src/scene/actor/registry/SceneActorRegistry_TestScriptActorPresent.c	SceneActorRegistry_TestScriptActorPresent	natural	natural	0	-
+src/scene/actor/registry/SceneActorRegistry_TestScriptActorLiving.c	SceneActorRegistry_TestScriptActorLiving	minor	minor	0	result local stays: a comparison return compiles differently
+src/scene/actor/registry/SceneActorRegistry_UpdateActors.c	SceneActorRegistry_UpdateActors	contrived	contrived	25	private accessors, do-while game load, flag-field union, parked masks and goto loop stay: each plain form changes load order or register choice
