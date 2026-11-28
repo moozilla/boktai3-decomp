@@ -841,3 +841,7 @@ src/scene/range_watch.c	SceneRangeWatch_CheckRange	natural	natural	0
 src/scene/range_watch.c	SceneRangeWatch_Tick	minor	minor	0	separate call branches stay: one combined condition merges the calls
 src/scene/range_watch.c	SceneRangeWatch_Destroy	natural	natural	0	
 src/scene/range_watch.c	SceneRangeWatch_Initialize	contrived	natural	1	
+src/scene/range_watch.c	SceneRangeWatch_CreateFromScript	natural	natural	0	
+src/scene/room_queries/SceneActorQuery_FindInRectangle.c	SceneActorQuery_FindInRectangle	minor	minor	0	do loop and body pointer block stay: a for loop reorders the loop exit
+src/scene/room_queries/SceneActorQuery_FindPlayerInBounds.c	SceneActorQuery_FindPlayerInBounds	natural	natural	0	
+src/scene/room_queries/sub_0806F06C.c	sub_0806F06C	contrived	contrived	0	goto back to the loop head stays: continue in a do or for loop moves the loop test
