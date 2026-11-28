@@ -32,17 +32,13 @@ setup:
                 if (z < 0)
                     z = -z;
                 if (z <= 128) {
-                    s32 squaredX = x;
-                    s32 squaredZ = z;
-                    squaredX *= x;
-                    squaredZ *= z;
-                    if (squaredX + squaredZ <= 16384)
+                    if (x * x + z * z <= 16384)
                         goto found;
                 }
             }
         }
-        position = (void *)((u8 *)position + 0xFC);
-        state += 0xFC;
+        position = (void *)((u8 *)position + sizeof(*entry));
+        state += sizeof(*entry);
         entry++;
         i++;
     } while (i < limit);

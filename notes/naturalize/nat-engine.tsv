@@ -1078,3 +1078,4 @@ src/effects/scene/repeated_effect/RepeatedEffect_TickUpperRecovery.c	RepeatedEff
 src/effects/scene/repeated_effect/RepeatedEffect_TickManager.c	RepeatedEffect_TickManager	minor	natural	1	
 src/effects/scene/repeated_effect/RepeatedEffect_InitState.c	RepeatedEffect_InitState	minor	natural	1	
 src/effects/scene/repeated_effect/RepeatedEffect_DestroyManager.c	RepeatedEffect_DestroyManager	contrived	natural	1	
+src/effects/scene/repeated_effect/RepeatedEffect_RequestNearby.c	RepeatedEffect_RequestNearby	contrived	contrived	1	stays: gotos and parallel field pointers over the entries (the indexed search keeps no pointer walk), count limit local
