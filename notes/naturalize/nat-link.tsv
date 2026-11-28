@@ -608,3 +608,4 @@ src/link/wireless/battle/ScenePool_OnProximityContact.c	ScenePool_OnProximityCon
 src/link/wireless/battle/WirelessObj_InitCollisionVolumes.c	WirelessObj_InitCollisionVolumes	minor	natural	2	
 src/link/wireless/battle/sub_0803CEE8.c	sub_0803CEE8	contrived	contrived	30	same motion pointer temps as sub_0803BC88, style helper and parameter pointer block
 src/link/wireless/battle/ScenePool_DestroyActorSlot.c	ScenePool_DestroyActorSlot	contrived	natural	1	
+src/link/wireless/battle/ScenePool_ReadActorBounds.c	ScenePool_ReadActorBounds	minor	natural	1	
