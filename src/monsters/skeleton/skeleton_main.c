@@ -1975,8 +1975,9 @@ void Skeleton_UpdateInactiveState(u8 *p)
 
 void Skeleton_UpdateScriptWaitState(u8 *p)
 {
-    if (p[0x2b2] != 0)
-        p[0x2b2] = 0;
+    struct ChaseActor *actor = (struct ChaseActor *)p;
+    if (actor->base.field2B2)
+        actor->base.field2B2 = 0;
 }
 
 void SceneActorAnimation_SelectDirectionalEntry(struct RoomActor *, s32);

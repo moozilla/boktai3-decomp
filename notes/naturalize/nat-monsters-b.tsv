@@ -319,3 +319,4 @@ src/monsters/skeleton/skeleton_main.c	Skeleton_UpdateTargetTransition	contrived	
 src/monsters/skeleton/skeleton_main.c	SceneActorReaction_SinkThenDefeat	contrived	contrived	28	remaining flag/pointer locals and mask constants stay: stripping them changes agbcc load order
 src/monsters/skeleton/skeleton_main.c	Skeleton_TickActionCooldowns	contrived	natural	6	any local still present is forced by agbcc operand load order
 src/monsters/skeleton/skeleton_main.c	Skeleton_UpdateInactiveState	contrived	natural	6	any local still present is forced by agbcc operand load order
+src/monsters/skeleton/skeleton_main.c	Skeleton_UpdateScriptWaitState	contrived	natural	6	any local still present is forced by agbcc operand load order
