@@ -408,3 +408,5 @@ src/bosses/vanargand/Vanargand_ApplyPendingDamage.c	Vanargand_ApplyPendingDamage
 src/bosses/vanargand/Vanargand_ApplyRequestedMode.c	Vanargand_ApplyRequestedMode	contrived	partial	4	kept: parameter locals a/b (constants loaded together), callback local
 src/bosses/vanargand/Vanargand_UpdateAnimationAndTargets.c	Vanargand_UpdateAnimationAndTargets	contrived	partial	40	local boss view kept: the target pointer array at 0x110 and a full switch to the shared struct change loop address allocation
 src/bosses/vanargand/Vanargand_UpdatePresentation.c	Vanargand_UpdatePresentation	contrived	partial	30	kept: flag set/clear helpers and mask local (constant-before-address order), health collider pointer, switch kind local, self alias; signed boss timers in the header
+src/bosses/vanargand/Vanargand_CycleDebugAnimation.c	Vanargand_CycleDebugAnimation	natural	natural	0	
+src/bosses/vanargand/Vanargand_DestroyAnimatedPart.c	Vanargand_DestroyAnimatedPart	contrived	natural	1	
