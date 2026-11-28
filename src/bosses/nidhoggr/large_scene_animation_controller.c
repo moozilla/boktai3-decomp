@@ -873,14 +873,12 @@ void SceneAnimation_SetSlotState(void *, u32, u32);
 
 void Nidhoggr_SetBackgroundMode(struct Nidhoggr *t, u32 mode)
 {
-    u8 *cur = &t->bgMode;
-    if (*cur != mode) {
+    if (t->bgMode != mode) {
         u32 index = mode;
-        u32 zero = 0;
-        *cur = mode;
-        Bg_SetupLayers(2, 0, t->bgScript, zero, 0, 1, &index);
+        t->bgMode = mode;
+        Bg_SetupLayers(2, 0, t->bgScript, 0, 0, 1, &index);
         BgGfx_LoadTilemapSimple(3, 0, 0, 0, 0);
-        if (*cur) {
+        if (t->bgMode) {
             SceneAnimation_SetSlotState(t, 0x15, 0x33);
             SceneAnimation_SetSlotState(t, 0x14, 0x34);
         } else {
