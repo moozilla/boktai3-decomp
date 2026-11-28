@@ -724,3 +724,4 @@ src/minigames/result_game/result_tutorial.c	ResultTutorial_MovePlayer	contrived	
 src/minigames/result_game/result_tutorial.c	ResultTutorial_Press	minor	natural	1	
 src/minigames/result_game/result_tutorial.c	ResultTutorial_DemonstrateAccuratePress	contrived	natural	1	
 src/minigames/result_game/result_tutorial.c	ResultTutorial_ReadScript	minor	natural	1	
+src/minigames/result_game/result_tutorial.c	ResultTutorial_Close	contrived	natural	4	

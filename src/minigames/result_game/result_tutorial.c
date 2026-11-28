@@ -1,3 +1,4 @@
+#include "engine/engine_pause_flags.h"
 #include "minigames/result_game/result_tutorial.h"
 #include "script/script_utility.h"
 
@@ -640,12 +641,7 @@ int ResultTutorial_Close(struct ResultMenu *tutorial)
                 args.values = &value;
                 if (tutorial->completionScript)
                     Script_Call(tutorial->completionScript, &args);
-                {
-                    u32 *flags = &gEnginePauseFlags;
-                    u32 mask;
-                    mask = ~4;
-                    *flags &= mask;
-                }
+                Engine_ClearPauseFlags(4);
                 ScrollingDialogue_RequestHide();
                 Task_Kill(tutorial);
                 return 1;
