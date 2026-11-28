@@ -340,14 +340,12 @@ void SceneActorControl_BeginTimedBehavior56(struct ChaseActor *s, struct Skeleto
         default:
             return;
     }
+    SceneActorChase_SetControl(s, Skeleton_UpdateHopToOpenCell, 0x38);
+    SceneActorTerrain_EnterState(s, 3, 0, 0);
     {
-        SceneActorChase_SetControl(s, Skeleton_UpdateHopToOpenCell, 0x38);
-        SceneActorTerrain_EnterState(s, 3, 0, 0);
-        {
-            u16 *flags = &s->base.reactionFlags;
-            u32 mask = 0xFFFFF636;
-            *flags &= mask;
-        }
+        u16 *flags = &s->base.reactionFlags;
+        u32 mask = 0xFFFFF636;
+        *flags &= mask;
     }
 }
 

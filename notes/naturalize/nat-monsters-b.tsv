@@ -292,3 +292,4 @@ src/monsters/skeleton/skeleton_main.c	SceneActorControl_RestartBehavior57	minor	
 src/monsters/skeleton/skeleton_main.c	Skeleton_BeginStationaryPursuit	contrived	contrived	15	remaining flag/pointer locals and mask constants stay: stripping them changes agbcc load order
 src/monsters/skeleton/skeleton_main.c	Skeleton_HandleVisibilityRequest	contrived	contrived	59	remaining flag/pointer locals and mask constants stay: stripping them changes agbcc load order
 src/monsters/skeleton/skeleton_main.c	Skeleton_UpdateVisibilityFlicker	contrived	contrived	33	remaining flag/pointer locals and mask constants stay: stripping them changes agbcc load order
+src/monsters/skeleton/skeleton_main.c	SceneActorControl_BeginTimedBehavior56	minor	minor	8	remaining flag/pointer locals and mask constants stay: stripping them changes agbcc load order
