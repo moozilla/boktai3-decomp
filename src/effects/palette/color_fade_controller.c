@@ -95,24 +95,23 @@ void ColorFade_PublishOutputs(struct ColorFadeController *s)
 
 s32 ColorFade_SetMode(struct ColorFadeChannel *c, s32 x)
 {
-    u32 *p = &c->mode;
     switch (x) {
         case 1:
-            if (*p > 2)
+            if (c->mode > 2)
                 return -1;
-            *p = 1;
+            c->mode = 1;
             break;
         case 2:
-            if (*p > 2)
+            if (c->mode > 2)
                 return -1;
-            *p = 2;
+            c->mode = 2;
             break;
         case 3:
-            *p = 3;
+            c->mode = 3;
             break;
         case 4:
         case 5:
-            *p = 4;
+            c->mode = 4;
             break;
     }
     return 0;

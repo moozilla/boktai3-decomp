@@ -347,3 +347,15 @@ src/effects/palette/actor_palette_fade.c	PalFade_Update	minor	minor	0	row base f
 src/effects/palette/palette_cycle.c	PaletteCycle_RefreshBasePalette	natural	natural	0	
 src/effects/palette/palette_cycle.c	PaletteCycle_UpdateEntry	natural	natural	0	
 src/effects/palette/palette_cycle.c	PaletteCycle_Update	contrived	natural	2	
+src/effects/palette/palette_cycle.c	PaletteCycle_Destroy	natural	natural	0	
+src/effects/palette/palette_cycle.c	PaletteCycle_Initialize	natural	natural	0	
+src/effects/palette/palette_cycle.c	PaletteCycle_Create	natural	natural	0	
+src/effects/palette/palette_cycle.c	PaletteBlend_AddFromScript	natural	natural	0	
+src/effects/palette/color_fade_controller.c	ColorFade_StepFadeOut	natural	natural	0	
+src/effects/palette/color_fade_controller.c	ColorFade_StepFadeIn	natural	natural	0	
+src/effects/palette/color_fade_controller.c	ColorFade_InitChannel	natural	natural	0	
+src/effects/palette/color_fade_controller.c	ColorFade_ClearMode	natural	natural	0	
+src/effects/palette/color_fade_controller.c	ColorFade_UpdateChannel	natural	natural	0	
+src/effects/palette/color_fade_controller.c	ColorFade_SetImmediate	natural	natural	0	
+src/effects/palette/color_fade_controller.c	ColorFade_PublishOutputs	natural	natural	0	
+src/effects/palette/color_fade_controller.c	ColorFade_SetMode	minor	natural	1	
