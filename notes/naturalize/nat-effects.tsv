@@ -426,3 +426,4 @@ src/effects/palette/palette_controller.c	Palette_GetColorSet	natural	natural	0
 src/effects/palette/palette_controller.c	Palette_ClearActiveController	natural	natural	0	
 src/effects/palette/palette_controller.c	Palette_BrightnessFadeIn	minor	natural	1	
 src/effects/palette/palette_controller.c	Palette_BrightnessHold	contrived	natural	1	
+src/effects/palette/palette_controller.c	Palette_BlendTransitionColors	minor	natural	1	
