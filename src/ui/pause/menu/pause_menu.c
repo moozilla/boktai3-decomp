@@ -216,10 +216,7 @@ static inline s32 BendCosine(s32 angle, s32 bend)
 
 static inline s32 BendSine(s32 angle, s32 bend)
 {
-    const s16 *tbl = gUnk_086149C4;
-    s32 wrapped = 255;
-    wrapped &= angle;
-    return ScaleBend(tbl[wrapped] * bend);
+    return ScaleBend(gUnk_086149C4[angle & 255] * bend);
 }
 
 void PauseMenu_BeginSpriteMotion(struct SceneHudState *hud, u32 index, u32 keyframe, u32 palette,
@@ -231,8 +228,7 @@ void PauseMenu_BeginSpriteMotion(struct SceneHudState *hud, u32 index, u32 keyfr
     motion->to = *to;
     if (bend != 0) {
         s32 angle = Math_Atan2(to->x - from->x, to->y - from->y);
-        angle += 64;
-        angle &= 255;
+        angle = (angle + 64) & 255;
         motion->bendX = BendCosine(angle, bend);
         motion->bendY = BendSine(angle, bend);
     } else {
