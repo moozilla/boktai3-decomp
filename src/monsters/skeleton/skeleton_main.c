@@ -2862,8 +2862,7 @@ void Actor_RestoreSnapshot(struct ChaseActor *s);
 void Skeleton_UpdateReactionTransition(u8 *s, s32 arg)
 {
     struct ChaseActor *actor = (void *)s;
-    u32 queued = SceneActorReaction_TakePrepared(actor);
-    if (queued || arg == 0x1E || arg == 0x37) {
+    if (SceneActorReaction_TakePrepared(actor) || arg == 0x1E || arg == 0x37) {
         SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0x12);
     } else if (arg > 0x5F) {
         SceneActorChase_SetControl(actor, Actor_RestoreSnapshot, 13);
