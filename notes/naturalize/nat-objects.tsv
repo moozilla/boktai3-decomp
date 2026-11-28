@@ -679,3 +679,4 @@ src/objects/pile_driver/PileDriverRig_TickSprites.c	PileDriverRig_TickSprites	co
 src/objects/pile_driver/PileDriverRig_TickSecondarySprites.c	PileDriverRig_TickSecondarySprites	contrived	contrived	25	register-sharing unions and output alias: allocation order
 src/objects/pile_driver/PileDriverRig_TickPrimarySprites.c	PileDriverRig_TickPrimarySprites	minor	minor	1	output alias of sprite: allocation
 src/objects/pile_driver/PileDriver_TickRig.c	PileDriver_TickRig	minor	minor	6	collider flag mask locals: operand register order
+src/objects/pile_driver/PileDriverRig_RemoveSprites.c	PileDriverRig_RemoveSprites	contrived	natural	1	
