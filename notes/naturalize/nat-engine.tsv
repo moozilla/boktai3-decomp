@@ -1058,3 +1058,4 @@ src/effects/scene/actor_effects/sub_08232264.c	sub_08232264	natural	natural	0
 src/effects/scene/actor_effects/EffectPart_UpdateLoopAnimation.c	EffectPart_UpdateLoopAnimation	minor	natural	1	
 src/effects/scene/collider_effect/SceneColliderEffect_UpdateCollider.c	SceneColliderEffect_UpdateCollider	contrived	natural	1	
 src/effects/scene/collider_effect/SceneColliderEffect_DestroyPool.c	SceneColliderEffect_DestroyPool	contrived	natural	1	
+src/effects/scene/collider_effect/sub_08121504.c	sub_08121504	minor	minor	1	stays: sprite alias of the effect, flag byte local and position pointer (reordering them differs)
