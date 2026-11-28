@@ -609,3 +609,4 @@ src/scene/areas/AreaEffect_ScaleGainAtPosition.c	AreaEffect_ScaleGainAtPosition	
 src/scene/areas/AreaEffect_TestPlayerCoverage.c	AreaEffect_TestPlayerCoverage	contrived	minor	8	success/failure gotos and the pending boolean block stay: structured forms differ
 src/scene/areas/AreaEffect_AddSpriteFromScript.c	AreaEffect_AddSpriteFromScript	minor	natural	1	cell index and ground height helpers stay
 src/scene/areas/AreaEffect_EnableEntryFromScript.c	AreaEffect_EnableEntryFromScript	contrived	natural	2	
+src/scene/areas/AreaEffect_DisableEntryFromScript.c	AreaEffect_DisableEntryFromScript	contrived	natural	2	
