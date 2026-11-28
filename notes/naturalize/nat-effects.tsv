@@ -319,3 +319,4 @@ src/effects/orbits/screen_orbit_effect/ScreenOrbitEffect_ResetSingleton.c	Screen
 src/effects/orbits/screen_orbit_effect/ScreenOrbitEffect_InitSlot.c	ScreenOrbitEffect_InitSlot	contrived	minor	2	sprite pointer local
 src/effects/orbits/screen_orbit_effect/ScreenOrbitEffect_DestroySlot.c	ScreenOrbitEffect_DestroySlot	minor	natural	1	
 src/effects/orbits/screen_orbit_effect/ScreenOrbitEffect_UpdateIdleSlot.c	ScreenOrbitEffect_UpdateIdleSlot	contrived	natural	1	
+src/effects/orbits/screen_orbit_effect/EffectQuad_UpdateEntries.c	EffectQuad_UpdateEntries	contrived	natural	4	
