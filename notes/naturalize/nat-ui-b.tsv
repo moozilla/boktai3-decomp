@@ -635,3 +635,4 @@ src/ui/widgets/selection_menu.c	SelectionMenu_SetActorIcon	natural	natural	0
 src/ui/widgets/selection_menu.c	Presentation_SetItemGraphic	natural	natural	0	
 src/ui/widgets/selection_menu.c	SelectionMenu_SetCallback	natural	natural	0	
 src/ui/widgets/selection_menu.c	SelectionMenu_ConsumeCallbackFlag	minor	natural	2	
+src/ui/widgets/selection_menu.c	Presentation_UpdateActorGraphic	minor	natural	3	

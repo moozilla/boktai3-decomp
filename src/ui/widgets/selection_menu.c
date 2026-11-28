@@ -148,7 +148,7 @@ void Presentation_UpdateActorGraphic(struct SelectionMenu *p, u32 fallback)
         Presentation_ApplyGraphicSettings(actor, p->actorMessages);
         {
             u32 resource = Presentation_SelectGraphicResource(actor);
-            (&p->highlight)->flags &= ~1;
+            AnimSprite_Show(&p->highlight);
             Anim_LoadKeyframe(&p->highlight, &p->iconResource, (u16)resource, 0);
         }
     } else {
@@ -157,7 +157,7 @@ void Presentation_UpdateActorGraphic(struct SelectionMenu *p, u32 fallback)
             ScrollingDialogue_ClearScript();
         else
             ScrollingDialogue_SetScript(fallback);
-        (&p->highlight)->flags |= 1;
+        AnimSprite_Hide(&p->highlight);
     }
 }
 
