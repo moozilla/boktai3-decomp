@@ -8,7 +8,6 @@ void SlidingDoors_BeginActivation(struct SceneObjPool *, u16);
 void SlidingDoors_BeginDeactivation(struct SceneObjPool *, u16);
 void SlidingDoors_SetActive(struct SceneObjPool *, u16);
 void SlidingDoors_SetInactive(struct SceneObjPool *, u16);
-int SlidingDoors_HasSecondaryId(u8 *, u16);
 void SlidingDoors_AddPrimaryId(u8 *, u8 *);
 u32 TetherActor_CopyPosition(void *);
 int SlidingDoors_CheckActorCompatibility(u8 *, u8 *);
@@ -326,7 +325,7 @@ s32 SlidingDoors_UpdateController(struct SceneObjPool *self)
             SlidingDoors_BeginDeactivation(self, self->secondary[i]);
     }
     for (i = 0; i < self->primaryCount; i++) {
-        if (!SlidingDoors_HasSecondaryId((u8 *)self, self->primary[i]))
+        if (!SlidingDoors_HasSecondaryId(self, self->primary[i]))
             SlidingDoors_BeginActivation(self, self->primary[i]);
     }
     for (i = 0; i < self->count; i++) {
