@@ -785,3 +785,5 @@ src/player/target_registry/TargetRegistry_Create.c	TargetRegistry_Create	natural
 src/link/wireless/character_table.c	WirelessText_GetCharacterTable	natural	natural	0	-
 src/link/wireless/character_table.c	WirelessText_GetCharacterCode	natural	natural	0	-
 src/link/wireless/character_table.c	WirelessText_FindCharacterIndex	contrived	natural	1	-
+src/link/wireless/character_table.c	WirelessText_DecodeString	natural	natural	0	-
+src/link/wireless/character_table.c	WirelessText_EncodeString	contrived	natural	1	-
