@@ -547,7 +547,7 @@ void DarkGenerator_InitializeMultiplierIcons(struct ControlPanel *panel)
 
 void DarkGenerator_InitializeSegments(struct ControlPanel *panel)
 {
-    struct SceneInputPackedPosition dimensions;
+    struct ContactPosition dimensions;
     int i;
 
     dimensions.x = 0x80;
@@ -556,22 +556,12 @@ void DarkGenerator_InitializeSegments(struct ControlPanel *panel)
 
     AnimData_Load(&panel->segmentGraphics, 0xA8E7);
 
-    i = 0;
-    {
-        u32 segmentOffset = (u32) & ((struct ControlPanel *)0)->segments;
-        for (; i <= 6; i++) {
-            u32 offset = i * sizeof(struct ContactSwarmSprite);
-            struct ContactSwarmSprite *segment;
-            struct ControlPanel *base;
-            Sprite_Init((u8 *)panel + (offset + segmentOffset), panel->segmentGraphics, 0x10);
-            segment = (void *)(offset + (u32)panel);
-            segment = (void *)((u8 *)segment + segmentOffset);
-            segment->frame = 0;
-            base = (void *)((u8 *)panel + offset);
-            *(struct SceneInputPackedPosition *)&base->segments[0].position = dimensions;
-            base->segments[0].priority = 1;
-            dimensions.x += 8;
-        }
+    for (i = 0; i < 7; i++) {
+        Sprite_Init(&panel->segments[i], panel->segmentGraphics, 0x10);
+        DarkGenerator_SetSegmentFrame(&panel->segments[i], 0);
+        panel->segments[i].position = dimensions;
+        panel->segments[i].priority = 1;
+        dimensions.x += 8;
     }
 }
 
