@@ -79,85 +79,81 @@ void WorldMap_UpdateIndicators(struct WorldMapMenu *menu)
 {
     u32 available = menu->availableEntries;
     struct AnimSpriteResource *resource = &menu->resource;
-    struct AnimSprite *widgets = menu->animations;
-    struct AnimSprite *animSprite;
+    struct AnimSprite *sprites = menu->animations;
     struct MenuCursorEntry *entry;
     if (available & 2)
-        Anim_LoadKeyframe(widgets + 1, resource, 14, 0);
+        Anim_LoadKeyframe(&sprites[1], resource, 14, 0);
     else
-        Anim_LoadKeyframe(widgets + 1, resource, 13, 0);
+        Anim_LoadKeyframe(&sprites[1], resource, 13, 0);
     if (available & 4)
-        Anim_LoadKeyframe(widgets + 2, resource, 16, 0);
+        Anim_LoadKeyframe(&sprites[2], resource, 16, 0);
     else
-        Anim_LoadKeyframe(widgets + 2, resource, 15, 0);
+        Anim_LoadKeyframe(&sprites[2], resource, 15, 0);
     if (available & 8)
-        Anim_LoadKeyframe(widgets + 3, resource, 18, 0);
+        Anim_LoadKeyframe(&sprites[3], resource, 18, 0);
     else
-        Anim_LoadKeyframe(widgets + 3, resource, 17, 0);
+        Anim_LoadKeyframe(&sprites[3], resource, 17, 0);
     if (available & 16)
-        Anim_LoadKeyframe(widgets + 4, resource, 20, 0);
+        Anim_LoadKeyframe(&sprites[4], resource, 20, 0);
     else
-        Anim_LoadKeyframe(widgets + 4, resource, 19, 0);
+        Anim_LoadKeyframe(&sprites[4], resource, 19, 0);
     if (available & 32)
-        Anim_LoadKeyframe(widgets + 5, resource, 22, 0);
+        Anim_LoadKeyframe(&sprites[5], resource, 22, 0);
     else
-        Anim_LoadKeyframe(widgets + 5, resource, 21, 0);
+        Anim_LoadKeyframe(&sprites[5], resource, 21, 0);
     if (available & 64) {
-        animSprite = widgets + 6;
-        Anim_LoadKeyframe(animSprite, resource, 23, 0);
-        animSprite->flags &= ~1;
+        Anim_LoadKeyframe(&sprites[6], resource, 23, 0);
+        AnimSprite_Show(&sprites[6]);
     } else
-        (widgets + 6)->flags |= 1;
+        AnimSprite_Hide(&sprites[6]);
     if (available & 128) {
-        animSprite = widgets + 7;
-        Anim_LoadKeyframe(animSprite, resource, 24, 0);
-        animSprite->flags &= ~1;
+        Anim_LoadKeyframe(&sprites[7], resource, 24, 0);
+        AnimSprite_Show(&sprites[7]);
     } else
-        (widgets + 7)->flags |= 1;
+        AnimSprite_Hide(&sprites[7]);
     if (available & 256) {
-        animSprite = widgets + 8;
-        Anim_LoadKeyframe(animSprite, resource, 26, 0);
-        animSprite->flags &= ~1;
+        Anim_LoadKeyframe(&sprites[8], resource, 26, 0);
+        AnimSprite_Show(&sprites[8]);
     } else
-        (widgets + 8)->flags |= 1;
+        AnimSprite_Hide(&sprites[8]);
     if (available & 1)
-        Anim_LoadKeyframe(widgets, resource, 28, 0);
+        Anim_LoadKeyframe(&sprites[0], resource, 28, 0);
     else
-        Anim_LoadKeyframe(widgets, resource, 27, 0);
+        Anim_LoadKeyframe(&sprites[0], resource, 27, 0);
     if (menu->selection >= 0 && Test(menu->selectionCursor, 2)) {
-        (widgets + 9)->flags &= ~1;
-        Anim_LoadKeyframe(widgets + 9, resource, (u16)(menu->selection + 29), 0);
+        AnimSprite_Show(&sprites[9]);
+        Anim_LoadKeyframe(&sprites[9], resource, (u16)(menu->selection + 29), 0);
     } else
-        (widgets + 9)->flags |= 1;
+        AnimSprite_Hide(&sprites[9]);
     if (menu->update == WorldMap_UpdateTimedEffect || !menu->update) {
-        (&menu->animations[11])->flags |= 1;
-        (&menu->animations[12])->flags |= 1;
+        AnimSprite_Hide(&menu->animations[11]);
+        AnimSprite_Hide(&menu->animations[12]);
     } else {
-        widgets = &menu->animations[11];
+        sprites = &menu->animations[11];
         entry = MenuCursor_GetEntry(menu->selectionCursor, menu->initialSelection);
         if (entry) {
-            widgets->width = entry->x;
-            widgets->height = entry->y;
-            widgets->flags &= ~1;
+            sprites->width = entry->x;
+            sprites->height = entry->y;
+            AnimSprite_Show(sprites);
         } else {
-            widgets->width = 0;
-            widgets->height = 0;
-            widgets->flags |= 1;
+            sprites->width = 0;
+            sprites->height = 0;
+            AnimSprite_Hide(sprites);
         }
         if ((u16)menu->cancelSelection <= 8) {
-            widgets = &menu->animations[12];
+            sprites = &menu->animations[12];
             entry = MenuCursor_GetEntry(menu->selectionCursor, menu->cancelSelection);
             if (entry) {
-                widgets->width = entry->x + 16;
-                widgets->height = entry->y;
-                widgets->flags &= ~1;
+                sprites->width = entry->x + 16;
+                sprites->height = entry->y;
+                AnimSprite_Show(sprites);
             } else {
-                widgets->width = 0;
-                widgets->height = 0;
-                widgets->flags |= 1;
+                sprites->width = 0;
+                sprites->height = 0;
+                AnimSprite_Hide(sprites);
             }
         } else
-            (&menu->animations[12])->flags |= 1;
+            AnimSprite_Hide(&menu->animations[12]);
     }
 }
 
