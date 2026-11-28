@@ -373,7 +373,6 @@ static inline u32 Bee_ReturnRandom(void)
 
 void Bee_ReturnToPlayerWhenStopped(struct ChaseActor *actor)
 {
-    s32 length;
     struct ContactPosition *motion;
     if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
         struct Bee *body = actor->base.context;
@@ -381,20 +380,11 @@ void Bee_ReturnToPlayerWhenStopped(struct ChaseActor *actor)
         SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
         ZeroFill8(&body->motion);
         angle = (u8)Bee_ReturnRandom();
-        {
-            const s16 *table = gUnk_086149C4;
-            s32 vx = Math_ShiftTowardZero(table[angle], 6);
-            actor->base.secondaryMotion.x = vx;
-        }
-        {
-            const s16 *table = gUnk_086149C4;
-            s32 vz = Math_ShiftTowardZero(table[(angle + 64) & 255], 6);
-            actor->base.secondaryMotion.z = vz;
-        }
+        actor->base.secondaryMotion.x = Math_ShiftTowardZero(gUnk_086149C4[angle], 6);
+        actor->base.secondaryMotion.z = Math_ShiftTowardZero(gUnk_086149C4[(angle + 64) & 255], 6);
     }
     motion = &actor->base.secondaryMotion;
-    length = motion->x * motion->x + motion->z * motion->z;
-    if (!length) {
+    if (!(motion->x * motion->x + motion->z * motion->z)) {
         Bee_DisableMovement(actor);
         ZeroFill8(motion);
         Bee_BeginMoveToPosition(actor,
