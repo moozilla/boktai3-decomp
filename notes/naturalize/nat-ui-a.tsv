@@ -726,3 +726,4 @@ src/ui/pause/menu_display.c	MenuDisplay_DrawStatComparison	fudged	fudged	25	row 
 src/ui/pause/menu_display.c	MenuDisplay_FindEntryIndex	natural	natural	0	
 src/ui/pause/menu_display.c	MenuDisplay_InterpolateActivePairPositions	natural	natural	0	
 src/ui/pause/menu_display.c	MenuDisplay_BeginActionTransfer	minor	natural	1	
+src/ui/pause/menu_display.c	MenuDisplay_IsCategoryEntryEmpty	fudged	partial	10	index-first GameState address casts: array indexing adds the member offset first

@@ -223,37 +223,29 @@ s32 ItemRecord_MeetsLevelRequirement(u32);
 
 u32 MenuDisplay_IsCategoryEntryEmpty(struct MenuDisplay *menu, u32 entry, u32 category)
 {
-    u32 empty;
-    s32 value;
     switch (category) {
         case 0:
-            if (((struct GameState *)(entry * sizeof(s16) + (u32)gGameState))->unk828[0] != -1)
-                goto no;
-        yes:
-            empty = 1;
-            goto end;
+            if (((struct GameState *)(entry * sizeof(s16) + (u32)gGameState))->unk828[0] == -1)
+                return 1;
+            break;
         case 1:
-            if (((struct GameState *)(entry * sizeof(s16) + (u32)gGameState))->table160[424] != 0)
-                goto no;
-            goto yes;
+            if (((struct GameState *)(entry * sizeof(s16) + (u32)gGameState))->table160[424] == 0)
+                return 1;
+            break;
         case 2:
-            if (Inventory_GetEquipmentId(entry) != 0xff)
-                goto no;
-            goto yes;
+            if (Inventory_GetEquipmentId(entry) == 0xff)
+                return 1;
+            break;
         case 3:
-            value = ((struct GameState *)(entry * sizeof(s16) + (u32)gGameState))->table160[0];
-            goto chk;
+            if (((struct GameState *)(entry * sizeof(s16) + (u32)gGameState))->table160[0] < 0)
+                return 1;
+            break;
         case 4:
-            value = Inventory_GetQuantityByStorage(menu->hud.actionCategory, entry);
-        chk:
-            if (value < 0)
-                goto yes;
-        default:
-        no:
-            empty = 0;
+            if (Inventory_GetQuantityByStorage(menu->hud.actionCategory, entry) < 0)
+                return 1;
+            break;
     }
-end:
-    return empty;
+    return 0;
 }
 
 u32 MenuDisplay_CanSwapCategoryEntries(void *hud, u32 first, u32 second, u32 category)
