@@ -637,3 +637,7 @@ src/scene/camera/sub_08225F40.c	sub_08225F40	contrived	natural	1
 src/scene/camera/sub_082260D8.c	sub_082260D8	contrived	minor	1	projection helpers and repeated global camera casts stay
 src/scene/camera/sub_0822624C.c	sub_0822624C	natural	natural	0	
 src/scene/camera/sub_08226380.c	sub_08226380	minor	natural	1	
+src/scene/camera/sub_082263DC.c	sub_082263DC	natural	natural	0	
+src/scene/camera/sub_08226454.c	sub_08226454	natural	natural	0	
+src/scene/camera/sub_082264B0.c	sub_082264B0	natural	natural	0	
+src/scene/camera/sub_08226528.c	sub_08226528	minor	natural	1	

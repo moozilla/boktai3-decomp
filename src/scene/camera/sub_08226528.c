@@ -1,23 +1,15 @@
 #include "global.h"
 #include "engine/ram.h"
-struct Cam {
-    u8 pad[0x1c];
-    u16 mode;
-    u16 timer;
-    u8 pad2[0x48];
-    u16 kind;
-    u8 pad3[0x32];
-    u32 a;
-    u32 b;
-};
-void sub_08226528(u32 a, u32 b)
+#include "scene/camera/scene_camera_controller.h"
+
+void sub_08226528(struct CameraPosition *source, u32 *enabled)
 {
-    struct Cam *camera = (struct Cam *)gActiveCamera;
+    struct SceneCameraController *camera = (struct SceneCameraController *)gActiveCamera;
     if (camera != NULL) {
-        camera->a = a;
-        camera->b = b;
-        camera->mode = 1;
-        camera->kind = 7;
-        camera->timer = 0;
+        camera->source = source;
+        camera->enabled = enabled;
+        camera->moving = 1;
+        camera->positionMode = 7;
+        camera->completionMode = 0;
     }
 }
