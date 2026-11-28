@@ -223,18 +223,18 @@ void WorldMap_BlendTimedPalettes(struct WorldMapMenu *menu)
         case 2:
             if (!extra)
                 extra = base + 0x100;
-            WorldMap_BlendPaletteBanks(((u8 *)gBgPaletteBuffer), base + 0x60, base + 0xc0,
+            WorldMap_BlendPaletteBanks((u8 *)gBgPaletteBuffer, base + 0x60, base + 0xc0,
                                        menu->elapsed, menu->shift, 2);
-            WorldMap_BlendPaletteBanks(((u8 *)gBgPaletteBuffer) + 0x40, base + 0xa0, extra,
+            WorldMap_BlendPaletteBanks((u8 *)gBgPaletteBuffer + 0x40, base + 0xa0, extra,
                                        menu->elapsed, menu->shift, 1);
             break;
         case 1:
         case 3:
             if (!extra)
                 extra = base + 0x100;
-            WorldMap_BlendPaletteBanks(((u8 *)gBgPaletteBuffer), base + 0xc0, base, menu->elapsed,
+            WorldMap_BlendPaletteBanks((u8 *)gBgPaletteBuffer, base + 0xc0, base, menu->elapsed,
                                        menu->shift, 2);
-            WorldMap_BlendPaletteBanks(((u8 *)gBgPaletteBuffer) + 0x40, extra, base + 0x40,
+            WorldMap_BlendPaletteBanks((u8 *)gBgPaletteBuffer + 0x40, extra, base + 0x40,
                                        menu->elapsed, menu->shift, 1);
             break;
     }
