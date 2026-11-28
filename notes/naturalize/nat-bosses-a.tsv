@@ -323,3 +323,4 @@ src/bosses/hresvelgr/ActorReaction_BeginCollisionPhase.c	ActorReaction_BeginColl
 src/bosses/hresvelgr/Hresvelgr_UpdateFlaggedMotionBurst.c	Hresvelgr_UpdateFlaggedMotionBurst	contrived	minor	2	saved actor alias and single-field random table union stay
 src/bosses/hresvelgr/ActorReaction_UpdateCallbackGate.c	ActorReaction_UpdateCallbackGate	contrived	contrived	6	parked one and saved alias stay: plain constants change register order
 src/bosses/hresvelgr/Hresvelgr_ApplyRequestedAction.c	Hresvelgr_ApplyRequestedAction	contrived	natural	1	
+src/bosses/hresvelgr/Hresvelgr_InitializeRadialOffsets.c	Hresvelgr_InitializeRadialOffsets	contrived	contrived	8	raw address arithmetic for the radial entry, shift-based angle and parked radius stay; fields remain unnamed
