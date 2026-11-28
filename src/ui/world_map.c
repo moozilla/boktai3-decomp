@@ -369,12 +369,12 @@ void WorldMap_UpdateSelection(struct WorldMapMenu *menu)
 
 void WorldMap_UpdateOpeningDelay(struct WorldMapMenu *menu)
 {
-    s32 v;
+    s32 selectedIndex;
     if (menu->selectionCursor == 0)
-        v = -1;
+        selectedIndex = -1;
     else
-        v = menu->selectionCursor->selectedIndex;
-    menu->selection = v;
+        selectedIndex = menu->selectionCursor->selectedIndex;
+    menu->selection = selectedIndex;
     menu->timer++;
     if (menu->timer > 0x3c)
         WorldMap_BeginSelection(menu);
