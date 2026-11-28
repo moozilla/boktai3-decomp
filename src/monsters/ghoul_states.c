@@ -242,7 +242,6 @@ void SceneActorAttachment_ReplaceResponseSlot(void *, s32, s32, u32);
 void Ghoul_UpdateDyingState(struct ChaseActor *actor, s32 frame)
 {
     struct SceneActorChaseGroup *group = &actor->group;
-    s32 blockingFlags;
     u32 mask;
     if (SceneActorReaction_TakePrepared(actor)) {
         u32 test;
@@ -265,8 +264,7 @@ void Ghoul_UpdateDyingState(struct ChaseActor *actor, s32 frame)
     if ((s16)group->field5C6 <= 0) {
         mask = 0x80;
         mask <<= 5;
-        blockingFlags = actor->base.statusFlags & mask;
-        if (blockingFlags == 0) {
+        if ((actor->base.statusFlags & mask) == 0) {
             SceneActorChase_SetControl(actor, Ghoul_UpdateDeathAnimation, 6);
         }
     }
