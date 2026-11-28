@@ -716,3 +716,4 @@ src/minigames/result_game/result_tutorial.c	ResultTutorial_BlinkPressMarker	cont
 src/minigames/result_game/result_tutorial.c	ResultTutorial_BlinkTimer	contrived	natural	8	
 src/minigames/result_game/result_tutorial.c	ResultTutorial_BlinkLevel	contrived	natural	8	
 src/minigames/result_game/result_tutorial.c	ResultTutorial_BlinkScore	contrived	minor	8	flags pointer to the first marker
+src/minigames/result_game/result_tutorial.c	ResultTutorial_FadeIn	minor	natural	2	

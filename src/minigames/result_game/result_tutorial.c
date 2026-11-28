@@ -27,16 +27,14 @@ void Sound_PlayTrackedSong(int);
 void ResultMenu_OnTaskExit(void *);
 int ResultTutorial_FadeIn(struct ResultMenu *tutorial)
 {
-    int result;
-    if (tutorial->alpha != 16) {
-        int fade = tutorial->timer >> 1;
-        Blend_SetAlpha(0, 8 - fade, fade + 8);
-        tutorial->alpha = fade + 8;
-        ++tutorial->timer;
-        result = 0;
-    } else
-        result = 1;
-    return result;
+    int fade;
+    if (tutorial->alpha == 16)
+        return 1;
+    fade = tutorial->timer >> 1;
+    Blend_SetAlpha(0, 8 - fade, fade + 8);
+    tutorial->alpha = fade + 8;
+    ++tutorial->timer;
+    return 0;
 }
 
 int ResultTutorial_FadeOut(struct ResultMenu *tutorial)
