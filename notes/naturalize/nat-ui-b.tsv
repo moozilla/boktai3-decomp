@@ -738,3 +738,4 @@ src/ui/widgets/selection_panel/hud_config_menu.c	Hud_SetConfigFirstValueBounds	n
 src/ui/widgets/selection_panel/hud_config_menu.c	Hud_SetConfigSecondValueBounds	natural	natural	0	
 src/ui/widgets/selection_panel/hud_config_menu.c	Hud_SetConfigThirdValueBounds	natural	natural	0	
 src/ui/widgets/selection_panel/hud_config_menu.c	MenuSelection_ProcessOptionInput	contrived	contrived	1	unfinished (usage limit): plain if/else rewrite differs (17 insns); retry
+src/ui/widgets/selection_panel/hud_config_menu.c	MenuSelection_ProcessOptionInput	contrived	natural	34	
