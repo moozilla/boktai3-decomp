@@ -613,3 +613,4 @@ src/bosses/vanargand/MotionEffectPool_FindFreeEntry.c	MotionEffectPool_FindFreeE
 src/bosses/vanargand/MotionEffectPool_OnRenderComplete.c	MotionEffectPool_OnRenderComplete	natural	natural	0	
 src/bosses/vanargand/VanargandHead_OnEffectMotionComplete.c	VanargandHead_OnEffectMotionComplete	unchanged	unchanged	5	u8 one stays: literal stores load the constant twice
 src/bosses/vanargand/SpriteGroup_RemoveSlot.c	SpriteGroup_RemoveSlot	contrived	partial	4	shared mask local stays so the constant loads before the flags
+src/bosses/vanargand/SpriteGroup_UpdateSlots.c	SpriteGroup_UpdateSlots	contrived	natural	2	
