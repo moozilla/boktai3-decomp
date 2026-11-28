@@ -1118,3 +1118,4 @@ src/effects/screen/background_controller.c	ScrollingBackground_CreateFromScript	
 src/effects/screen/background_controller.c	ScrollingBackground_QueueCommand	natural	natural	0	
 src/effects/screen/scanline_presentation.c	ScanlinePresentation_UpdateFadeIn	natural	natural	0	
 src/effects/screen/scanline_presentation.c	ScanlinePresentation_UpdateFadeOut	natural	natural	0	
+src/effects/screen/scanline_presentation.c	ScanlinePresentation_UpdateNoise	minor	minor	1	stays: amplitude pointer reloaded inside the loop

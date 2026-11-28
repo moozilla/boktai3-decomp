@@ -25,8 +25,7 @@ void ScanlinePresentation_UpdateNoise(struct ScanlinePresentation *p)
     s16 *amplitude;
     for (i = 0; i < p->start; i++)
         p->rows[p->active][i] = 0;
-    i = p->start;
-    for (; i < p->end; i++) {
+    for (i = p->start; i < p->end; i++) {
         s32 sample = ScanlinePresentation_NextNoiseRandom();
         s32 v;
         amplitude = &p->amplitude;
@@ -228,13 +227,14 @@ s32 sub_0800DC90(struct ScanlinePresentation *p)
     ResourceHeader_Relocate(&p->header, res);
     if (number >= 0)
         AnimSprite_InitLinked(&p->layers[0], &p->header, (u16)(number + 0x17), 0x870, 0, 0, 0x3C,
-                          &attr);
+                              &attr);
     else
         AnimSprite_InitLinked(&p->layers[0], &p->header, 0x17, 0x871, 0, 0, 0x3C, &attr);
     AnimSprite_InitLinked(&p->layers[1], &p->header, 0x16, 0x871, 0, 0, 0x3C, &attr);
     if (shown)
         p->layers[1].flags &= ~1;
-    AnimSprite_InitLinked(&p->layers[3], &p->header, p->banner ? 0x26 : 1, 0x871, 0, 0, 0x3C, &attr);
+    AnimSprite_InitLinked(&p->layers[3], &p->header, p->banner ? 0x26 : 1, 0x871, 0, 0, 0x3C,
+                          &attr);
     if (p->digitsA >= 0) {
         p->layers[3].flags &= ~1;
         digits[0] = Mod(p->digitsA, 10);
