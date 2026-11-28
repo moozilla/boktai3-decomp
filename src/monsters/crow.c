@@ -546,8 +546,7 @@ void Crow_SteerAroundPlayer(struct ChaseActor *actor)
     }
     actor->base.body.motion = velocity;
     if (!state->turnDelay) {
-        s32 difference = Crow_NormalizeHeading(angle - actor->base.body.direction);
-        if (difference > 0)
+        if ((Crow_NormalizeHeading(angle - actor->base.body.direction)) > 0)
             actor->base.body.direction += step;
         else
             actor->base.body.direction -= step;
