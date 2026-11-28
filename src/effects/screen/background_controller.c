@@ -411,26 +411,19 @@ s32 Background_LoadMapsFromScript(void)
                 indices[i] = Script_ReadValue(p);
                 p = Script_GetPc();
             } else
-                indices[i] = (s32)p;
+                indices[i] = 0;
         }
     } else {
-        s32 *out;
-        i = 3;
-        out = indices + 3;
-        for (; i >= 0; i--) {
-            *out = i;
-            out--;
-        }
+        for (i = 3; i >= 0; i--)
+            indices[i] = i;
     }
     if (!explicitIndices && Script_SeekToKeyword('c')) {
         u8 *p = Script_GetPc();
-        s32 *out = indices;
-        for (i = 3; i >= 0; i--) {
+        for (i = 0; i < 4; i++) {
             if (p) {
-                *out = Background_FindMapId(&resource, Script_ReadValue(p));
+                indices[i] = Background_FindMapId(&resource, Script_ReadValue(p));
                 p = Script_GetPc();
             }
-            out++;
         }
     }
     if (base[0] == 'M' && base[1] == 'P') {

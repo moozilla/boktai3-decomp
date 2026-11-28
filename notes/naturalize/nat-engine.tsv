@@ -1096,3 +1096,4 @@ src/effects/scene/repeated_effect/RepeatedEffect_AddFromScript.c	RepeatedEffect_
 src/effects/scene/repeated_effect/RepeatedEffect_GetStateFromScript.c	RepeatedEffect_GetStateFromScript	contrived	contrived	3	stays: goto search with parallel byte pointers (indexed loop forms keep a different register set)
 src/effects/screen/background_controller.c	Background_Initialize	minor	minor	1	stays: offset locals and mode flag helper
 src/effects/screen/background_controller.c	Background_Create	natural	natural	1	
+src/effects/screen/background_controller.c	Background_LoadMapsFromScript	contrived	natural	1	
