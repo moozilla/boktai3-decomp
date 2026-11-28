@@ -807,3 +807,5 @@ src/link/wireless/peer_panel.c	WirelessPeerPanel_ClearName	contrived	natural	4	-
 src/link/wireless/peer_panel.c	WirelessPeerMenu_GetFirstConnectedPlayer	contrived	natural	1	-
 src/link/wireless/peer_panel.c	WirelessPeerPanel_Update	contrived	natural	1	-
 src/link/wireless/peer_panel.c	WirelessPeerMenu_UpdateCancelInput	minor	natural	1	-
+src/link/wireless/peer_panel.c	WirelessPeerMenu_UpdateDismissibleNotice	natural	natural	0	-
+src/link/wireless/peer_panel.c	WirelessPeerMenu_UpdatePeerConfirmation	contrived	minor	37	separate bit local and two address locals before the slot search (decides registers and order); remote reassigned after the search; digits + i spelling (index order of the address add)

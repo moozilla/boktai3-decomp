@@ -184,7 +184,6 @@ static inline struct AnimSprite *WirelessPeerPanel_GetDigit(struct WirelessPeerP
 
 void WirelessPeerMenu_UpdatePeerConfirmation(struct WirelessPeerMenu *menu)
 {
-    u8 alias;
     u8 connected = Wireless_GetConnectedSlotMask();
     struct WirelessPeerPanel *remote;
     int i;
@@ -198,24 +197,19 @@ void WirelessPeerMenu_UpdatePeerConfirmation(struct WirelessPeerMenu *menu)
         if (connected && (connected == gRfuLinkStatus->connSlotFlag)) {
             if (Wireless_GetPeerHandshakeData()) {
                 u8 *name;
-                void *draw;
+                struct AnimSprite *digits;
                 int bit;
                 i = 0;
-                alias = gRfuLinkStatus->connSlotFlag;
-                {
-                    int tested = alias & 1;
-                    bit = tested;
-                }
+                bit = gRfuLinkStatus->connSlotFlag;
+                bit &= 1;
                 name = menu->panels[1].confirmationName;
-                draw = menu->panels[1].digits;
+                digits = menu->panels[1].digits;
                 if (!bit) {
-                    struct RfuLinkStatus **links = &gRfuLinkStatus;
-                    do {
-                        i++;
-                        if (i > 3) {
+                    while (++i < 4) {
+                        if ((gRfuLinkStatus->connSlotFlag >> i) & 1) {
                             break;
                         }
-                    } while (!(((*links)->connSlotFlag >> i) & 1));
+                    }
                 }
                 remote = &menu->panels[1];
                 Memory_Clear(name, 24);
@@ -223,10 +217,11 @@ void WirelessPeerMenu_UpdatePeerConfirmation(struct WirelessPeerMenu *menu)
                 {
                     u8 *packet = gRfuLinkStatus->partner[i].gname;
                     int value = packet[11] | (packet[12] << 8);
-                    Anim_DrawDecimalDigits(draw, &menu->digitResource, value, 5, 0, 136, 70, 8, 0);
+                    Anim_DrawDecimalDigits(digits, &menu->digitResource, value, 5, 0, 136, 70, 8,
+                                           0);
                 }
                 for (i = 0; i < 5; i++) {
-                    WirelessPeerPanel_GetDigit(remote, i)->flags &= ~1;
+                    (remote->digits + i)->flags &= ~1;
                 }
                 TextWindow_SetString(menu->windows[2], 2, remote->confirmationName);
                 Sound_PlaySong(495);
@@ -235,7 +230,7 @@ void WirelessPeerMenu_UpdatePeerConfirmation(struct WirelessPeerMenu *menu)
         } else {
             TextWindow_Refresh(menu->windows[2], 7);
             for (i = 0; i < 5; i++) {
-                WirelessPeerPanel_GetDigit(remote, i)->flags |= 1;
+                (remote->digits + i)->flags |= 1;
             }
         }
         menu->previousSlots = connected;
@@ -248,9 +243,7 @@ void WirelessPeerMenu_UpdatePeerConfirmation(struct WirelessPeerMenu *menu)
             Wireless_RequestDisconnectPeer();
         } else {
             Wireless_RequestAdvanceConnection();
-            menu->state = 7;
-            menu->entered = 1;
-            menu->timer = connected;
+            WirelessPeerMenu_SetState(menu, 7);
         }
     }
     menu->timer++;
