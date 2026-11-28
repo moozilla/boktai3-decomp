@@ -78,10 +78,8 @@ void VanargandHead_UpdatePastEdgeDeparture(struct DepartureActor *input, s32 tim
         ActorDisplay_UpdateAccentSprite(input);
         VanargandHead_EmitPeriodicParticles(input, time);
         if (result) {
-            {
-                void (*callback)(void *) = VanargandHead_UpdateIdleDisplay;
-                input->callback = callback;
-            }
+            void (*callback)(void *) = VanargandHead_UpdateIdleDisplay;
+            input->callback = callback;
             input->stateTimer = 0;
             input->entered = one;
             input->phase = 0;
