@@ -788,3 +788,4 @@ src/ui/pause/menu/SelectionPanel_RefreshAttachedPanel.c	SelectionPanel_RefreshAt
 src/ui/pause/menu/PauseMenu_RefreshEquipmentPanel.c	PauseMenu_RefreshEquipmentPanel	minor	natural	1	-
 src/ui/pause/menu/SelectionPanel_ResetSecondarySelection.c	SelectionPanel_ResetSecondarySelection	fudged	natural	1	-
 src/ui/pause/menu/SceneHud_CyclePrimarySecondaryOptions.c	SceneHud_CyclePrimarySecondaryOptions	fudged	minor	1	selected action id stored through an s16 view of unk50, as in ApplySecondarySelection
+src/ui/pause/menu/SelectionPanel_RefreshPrimaryIfReady.c	SelectionPanel_RefreshPrimaryIfReady	fudged	natural	1	-

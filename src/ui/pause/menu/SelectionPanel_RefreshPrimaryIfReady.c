@@ -1,15 +1,13 @@
-
 #include "global.h"
 #include "engine/video/render.h"
-struct SelectionPanel {
-    u8 pad[0xA5E];
-    u8 state;
-};
-void Hud_DrawHealthMeter(struct SelectionPanel *, u32, u32, u32, u32);
-void SceneHud_TickWidgetSlides(struct SelectionPanel *);
-void SelectionPanel_RefreshPrimaryIfReady(struct SelectionPanel *p)
+#include "ui/pause/scene_hud_display.h"
+
+void Hud_DrawHealthMeter(struct SceneHudState *, u32, u32, u32, u32);
+void SceneHud_TickWidgetSlides(struct SceneHudState *);
+
+void SelectionPanel_RefreshPrimaryIfReady(struct SceneHudState *p)
 {
-    if (!(gEnginePauseFlags & 1) && p->state <= 2) {
+    if (!(gEnginePauseFlags & 1) && p->controlMode <= 2) {
         Hud_DrawHealthMeter(p, 0, 4, 1, 1);
         SceneHud_TickWidgetSlides(p);
     }
