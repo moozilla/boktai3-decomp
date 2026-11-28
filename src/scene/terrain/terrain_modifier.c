@@ -128,22 +128,20 @@ s32 TerrainModifiers_Deactivate(u16 id)
     return 0;
 }
 
-s32 TerrainModifiers_Activate(u32 id)
+s32 TerrainModifiers_Activate(u16 id)
 {
-    struct TerrainModifier *e;
     struct TerrainModifier *n;
-    u16 k = id;
     if (gTerrainModifierManager == 0)
         return -1;
-    e = gTerrainModifierManager->head;
-    while (e != 0) {
-        n = e->next;
-        if (e->id == k && e->active == 0) {
-            e->active = 1;
-            TerrainModifiers_RegisterCell(&e->registration, e->cell, e->shape, e->height, 0xff,
-                                          e->flags);
+    n = gTerrainModifierManager->head;
+    while (n != 0) {
+        struct TerrainModifier *next = n->next;
+        if (n->id == id && n->active == 0) {
+            n->active = 1;
+            TerrainModifiers_RegisterCell(&n->registration, n->cell, n->shape, n->height, 0xff,
+                                          n->flags);
         }
-        e = n;
+        n = next;
     }
     return 0;
 }
