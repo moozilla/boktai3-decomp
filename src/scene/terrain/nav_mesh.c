@@ -120,12 +120,10 @@ static inline s32 NavMesh_NextNodeSlot(s32 *currentSlot, s32 slot)
 
 /* Returns 2 for the cached endpoints, 1 for a route, or 0 if no route exists. */
 
-u32 NavMesh_FindRoute(void *route, void *origin, void *destination)
+u32 NavMesh_FindRoute(struct NavMeshRoute *state, const struct ContactPosition *from,
+                      const struct ContactPosition *to)
 {
     s32 i;
-    struct NavMeshRoute *state = route;
-    const struct ContactPosition *from = origin;
-    const struct ContactPosition *to = destination;
     struct NavMeshResource *table;
     struct NavMeshGraph *mesh;
     struct NavMeshRegion *regions;
@@ -204,13 +202,10 @@ u32 NavMesh_FindRoute(void *route, void *origin, void *destination)
         }
     }
 
-    {
-        u16 current;
-        for (t = 0; t < 6; t++)
-            originRegions[t] = 0xFF;
-        originRegion = &regions[current = state->region];
-        originRegions[0] = current;
-    }
+    for (t = 0; t < 6; t++)
+        originRegions[t] = 0xFF;
+    originRegion = &regions[state->region];
+    originRegions[0] = state->region;
     originCount = 1;
     for (i = 0; i <= 11 && originRegion->nodes[i] != 0xFF && originCount <= 5; i++) {
         struct NavMeshNode *node;
