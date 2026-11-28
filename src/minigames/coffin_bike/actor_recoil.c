@@ -91,45 +91,42 @@ void CoffinBike_ReceiveBodyContact(void *owner, struct SpatialEntry *other)
         obj->damageTimer = 0;
         return;
     }
-    if (Recoil_TestDamageFlags(1, obj, &flags))
-        goto sound;
-    if (msg->mask == 7) {
-        obj->damageTimer = 0;
-        goto sound;
+    if (!Recoil_TestDamageFlags(1, obj, &flags)) {
+        if (msg->mask == 7) {
+            obj->damageTimer = 0;
+        } else if (CoffinBike_IsDamageCategory(msg->category, 4) ||
+                   CoffinBike_IsDamageCategory(msg->category, 3)) {
+            obj->damageTimer = 0;
+        } else {
+            obj->pendingDamage = msg->kind;
+            obj->damageType = msg->mask;
+            ActorStats_SetDamageFlags(1, flags);
+            positions.self.x = obj->contactPosition.x + obj->contactOffset.x;
+            positions.self.y = obj->contactPosition.y + obj->contactOffset.y;
+            positions.self.z = obj->contactPosition.z + obj->contactOffset.z;
+            positions.target.x = msg->position.x + msg->offset.x;
+            positions.target.y = msg->position.y + msg->offset.y;
+            positions.target.z = msg->position.z + msg->offset.z;
+            positions.diff.x = positions.self.x - positions.target.x;
+            positions.diff.y = positions.self.y - positions.target.y;
+            positions.diff.z = positions.self.z - positions.target.z;
+            angle = Math_Atan2(positions.diff.x, positions.diff.z);
+            angle = (angle >> 5) << 5;
+            CoffinBike_SetPolarVelocity(&vel, angle, msg->parameter);
+            durationScale = obj->secondaryConfig[0] >> 1;
+            obj->knockback.forward = vel.x << 10;
+            obj->knockback.lateral = vel.z << 10;
+            obj->knockbackTimer = 60 - durationScale;
+            if (obj->knockbackTimer < 10)
+                obj->knockbackTimer = 10;
+            if ((u32)(angle - 10) > 0xEC) {
+                obj->motion.forward += 0x3000;
+            } else {
+                obj->motion.forward -= 0x100;
+                obj->boost = 0;
+            }
+        }
     }
-    if (CoffinBike_IsDamageCategory(msg->category, 4) ||
-        CoffinBike_IsDamageCategory(msg->category, 3)) {
-        obj->damageTimer = 0;
-        goto sound;
-    }
-    obj->pendingDamage = msg->kind;
-    obj->damageType = msg->mask;
-    ActorStats_SetDamageFlags(1, flags);
-    positions.self.x = obj->contactPosition.x + obj->contactOffset.x;
-    positions.self.y = obj->contactPosition.y + obj->contactOffset.y;
-    positions.self.z = obj->contactPosition.z + obj->contactOffset.z;
-    positions.target.x = msg->position.x + msg->offset.x;
-    positions.target.y = msg->position.y + msg->offset.y;
-    positions.target.z = msg->position.z + msg->offset.z;
-    positions.diff.x = positions.self.x - positions.target.x;
-    positions.diff.y = positions.self.y - positions.target.y;
-    positions.diff.z = positions.self.z - positions.target.z;
-    angle = Math_Atan2(positions.diff.x, positions.diff.z);
-    angle = (angle >> 5) << 5;
-    CoffinBike_SetPolarVelocity(&vel, angle, msg->parameter);
-    durationScale = obj->secondaryConfig[0] >> 1;
-    obj->knockback.forward = vel.x << 10;
-    obj->knockback.lateral = vel.z << 10;
-    obj->knockbackTimer = 60 - durationScale;
-    if (obj->knockbackTimer < 10)
-        obj->knockbackTimer = 10;
-    if ((u32)(angle - 10) > 0xEC) {
-        obj->motion.forward += 0x3000;
-    } else {
-        obj->motion.forward -= 0x100;
-        obj->boost = 0;
-    }
-sound:
     SceneMotion_PlayKindSound(msg);
     if (CoffinBike_IsDamageCategory(msg->category, 4) ||
         CoffinBike_IsDamageCategory(msg->category, 3)) {
@@ -164,11 +161,9 @@ void CoffinBike_ApplyDirectionalImpulse(void *owner, struct SpatialEntry *msg)
         return;
     if (Recoil_IsIgnored(msg->category))
         return;
-    a = CoffinBike_GetStats(owner)->contactPosition.x +
-        CoffinBike_GetStats(owner)->contactOffset.x;
+    a = CoffinBike_GetStats(owner)->contactPosition.x + CoffinBike_GetStats(owner)->contactOffset.x;
     dst.x = a;
-    b = CoffinBike_GetStats(owner)->contactPosition.z +
-        CoffinBike_GetStats(owner)->contactOffset.z;
+    b = CoffinBike_GetStats(owner)->contactPosition.z + CoffinBike_GetStats(owner)->contactOffset.z;
     dst.z = b;
     c = msg->position.x + msg->offset.x;
     src.x = c;
