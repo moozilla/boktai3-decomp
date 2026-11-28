@@ -131,7 +131,6 @@ s32 ScaledShadow_Initialize(struct ScaledShadow *shadow, struct SceneVec *source
                             int shift, int nearShift, int mode)
 {
     struct ScaledShadowManager *manager = (void *)gScaledShadowManager;
-    struct ShadowAnimationResource *resource;
     struct ScaledShadowSprite *sprite;
     if (!manager && !(manager = ScaledShadowManager_Create(0, 0)))
         return -1;
@@ -152,10 +151,9 @@ s32 ScaledShadow_Initialize(struct ScaledShadow *shadow, struct SceneVec *source
         shadow->update = ScaledShadow_Update;
     else
         shadow->update = ScaledShadow_UpdateNoOp;
-    resource = &shadow->resource;
-    AnimData_Load(resource, 0x1C1B);
+    AnimData_Load(&shadow->resource, 0x1C1B);
     sprite = &shadow->sprite;
-    Sprite_Init(sprite, resource, 514);
+    Sprite_Init(sprite, &shadow->resource, 514);
     sprite->frame = 5;
     shadow->sprite.priority = 2;
     ScaledShadowManager_AddShadow(manager, shadow);

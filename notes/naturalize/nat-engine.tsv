@@ -1231,3 +1231,4 @@ src/effects/shadows/terrain_shadow.c	Shadow_Initialize	contrived	minor	1	stays: 
 src/effects/shadows/scaled_shadow.c	ScaledShadowManager_AddShadow	minor	natural	1	
 src/effects/shadows/scaled_shadow.c	ScaledShadowManager_UpdateAll	minor	natural	1	
 src/effects/shadows/scaled_shadow.c	ScaledShadow_Initialize	minor	minor	1	stays: sprite pointer local
+src/effects/shadows/scaled_shadow.c	ScaledShadow_Initialize	minor	minor	1	stays: sprite pointer local
