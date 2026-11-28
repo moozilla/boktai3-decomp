@@ -26,10 +26,8 @@ void DarkGenerator_SetUpdate(struct ControlPanel *panel, void (*v)(struct Contro
 void DarkGenerator_ClearPlayerInputHistory(void)
 {
     s32 i;
-    for (i = 0; i <= 0x1f; i++) {
-        u8 *history = gPlayers[0]->unk4FE + 2;
-        history[i] = 0;
-    }
+    for (i = 0; i < 32; i++)
+        gPlayers[0]->inputHistory[i] = 0;
     gPlayers[0]->displaySegmentCount = 0;
 }
 
