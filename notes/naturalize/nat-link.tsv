@@ -591,3 +591,6 @@ src/link/wireless/battle/ScenePool_FindFreeActorSlot.c	ScenePool_UpdateActorDraw
 src/link/wireless/battle/ScenePool_FindFreeActorSlot.c	ScenePool_ResetProximityContact	natural	natural	0	
 src/link/wireless/battle/ScenePool_InitActorBounds.c	ScenePool_InitActorBounds	minor	minor	0	local views copy the 44-byte movement block between the actor and the participant; no shared type covers it
 src/link/wireless/battle/ScenePool_InitActorAppearance.c	ScenePool_InitActorAppearance	contrived	natural	1	
+src/link/wireless/battle/ScenePool_ReleaseActorSlot.c	ScenePool_ReleaseActorSlot	natural	natural	0	
+src/link/wireless/battle/ScenePool_UpdateProximityCooldown.c	ScenePool_UpdateProximityCooldown	natural	natural	0	
+src/link/wireless/battle/ScenePool_UpdateProximityCollider.c	ScenePool_UpdateProximityCollider	contrived	natural	1	
