@@ -770,3 +770,4 @@ src/scene/collision/collider.c	Collision_CalculateElementalResponse	minor	minor	
 src/scene/collision/body/sub_08225994.c	sub_08225994	natural	natural	0	
 src/scene/collision/body/sub_08225C08.c	sub_08225C08	contrived	contrived	0	heap-relative return arithmetic stays: the documented expression is what the compiler leaves unfolded
 src/scene/collision/body/SceneActorRegistry_ClearObjectContext.c	SceneActorRegistry_ClearObjectContext	contrived	natural	1	
+src/scene/collision/body/SceneBody_AppendToRegistry.c	SceneBody_AppendToRegistry	contrived	natural	2	
