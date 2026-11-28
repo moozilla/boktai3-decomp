@@ -285,30 +285,20 @@ u32 MenuParticle_UpdateMotion(struct InventoryPanelCallback *particle, void *con
 
 void InventoryPanel_UpdateCallbackGroups(struct InventoryPanel *panel)
 {
-    s32 i = 0;
-    do {
-        struct InventoryPanelCallbackGroup *group;
-        s32 enabled;
-        s32 next;
-        group = &panel->groups[i];
-        enabled = group->active;
-        next = i + 1;
-        if (enabled) {
+    s32 i, j;
+    for (i = 0; i <= 1; i++) {
+        struct InventoryPanelCallbackGroup *group = &panel->groups[i];
+        if (group->active) {
             s32 active = 0;
-            struct InventoryPanelCallbackState *state = &group->entries[0].state;
-            struct InventoryPanelCallback *entry = group->entries;
-            s32 j = 7;
-            do {
-                if (state->active &&
-                    sub_08249240(entry, group->context, state->callback))
+            for (j = 0; j < 8; j++) {
+                struct InventoryPanelCallback *entry = &group->entries[j];
+                if (entry->state.active &&
+                    sub_08249240(entry, group->context, entry->state.callback))
                     active = 1;
-                state = (struct InventoryPanelCallbackState *)((u8 *)state + sizeof(*entry));
-                entry++;
-            } while (--j >= 0);
+            }
             group->active = active;
         }
-        i = next;
-    } while (i <= 1);
+    }
 }
 
 /* Tentative inventory display family, inferred from slot and item consumers. */
