@@ -1202,3 +1202,4 @@ src/effects/screen/orbit_background/OrbitBackground_Tick.c	OrbitBackground_Tick	
 src/effects/screen/orbit_background/OrbitBackground_UpdatePosition.c	OrbitBackground_UpdatePosition	contrived	minor	1	stays: unsigned reads of some coordinates, wrapped angle difference computed in two steps, final height variable
 src/effects/screen/orbit_background/OrbitBackground_Initialize.c	OrbitBackground_Initialize	minor	minor	1	stays: orbit scale helper borrowed from the Vanargand header
 src/effects/screen/presentation/Presentation_InitializeSprites.c	Presentation_InitializeSprites	contrived	natural	1	
+src/effects/screen/presentation/Presentation_InitializeBackground.c	Presentation_InitializeBackground	contrived	contrived	1	stays: parked id, palette, zero and one locals; display mask built through a pointer
