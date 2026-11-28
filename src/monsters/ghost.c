@@ -1848,23 +1848,21 @@ u8 SceneActorBehavior_IsNearParticipant(struct ChaseActor *);
 
 u32 ActorContact_UpdateColliderPositions(struct RoomActor *actor)
 {
-    u16 *control;
     struct ContactPosition *position;
     ActorContact_TickAuxiliaryTimers(actor);
     {
         u32 mask = 0x20;
 
-        control = &actor->motionFlags;
-        if (*control & mask)
+        if (actor->motionFlags & mask)
             goto done;
     }
-    if (*control & 0x110)
+    if (actor->motionFlags & 0x110)
         goto secondary;
     {
         u32 near = (u32)SceneActorBehavior_IsNearParticipant((void *)actor) << 24;
         position = (void *)actor;
         position = &((struct RoomActor *)position)->body.position;
-        if (!near || SceneActorTurn_Flags(control, 6))
+        if (!near || SceneActorTurn_Flags(&actor->motionFlags, 6))
             goto primary;
     }
 secondary: {
