@@ -774,3 +774,4 @@ src/objects/puzzle_blocks.c	PuzzleBlock_PlayObjectSplashEffect	natural	natural	0
 src/objects/puzzle_blocks.c	PuzzleBlock_SpawnDirectionalDust	contrived	contrived	5	word masking, address macro and scatter helpers: plain halfword form differs 70+ instructions
 src/objects/puzzle_blocks.c	PuzzleBlock_PlayObjectImpactEffect	natural	natural	0	
 src/objects/puzzle_blocks.c	PuzzleBlock_TryStepDown	contrived	minor	4	callback locals and saved index: cell computed before sum
+src/objects/puzzle_blocks.c	PuzzleBlock_TryPushNeighbor	minor	minor	5	getCell helper for origin: return block order
