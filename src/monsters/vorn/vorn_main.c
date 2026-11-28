@@ -2053,7 +2053,7 @@ static inline void Vorn_ResetContext(struct Vorn *a)
 
 void Vorn_BeginResponsePursuit(struct Vorn *a, u32 reset, const void *unused, u32 unused2)
 {
-    struct Vorn *ctx = (void *)a->chase.base.context;
+    struct Vorn *ctx = a->chase.base.context;
     struct SceneActorChaseGroup *group = &ctx->chase.group;
     struct VornResponseFlags *flags;
 
