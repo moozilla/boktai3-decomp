@@ -79,11 +79,10 @@ void PairedSceneActor_UpdateHalfPresentation(struct VanargandAttackPair *owner,
             offset->z = shift12(gUnk_086149C4[direction] * amplitude);
             {
                 struct ContactPosition *dst = &half->sprite.position;
-                struct ContactPosition *source = &jitter;
                 struct ContactPosition *first = &jitter;
                 dst->x = (u16)half->sprite.position.x + (u16)first->x;
-                dst->y = (u16)dst->y + (u16)source->y;
-                dst->z = (u16)dst->z + (u16)source->z;
+                dst->y = (u16)dst->y + (u16)jitter.y;
+                dst->z = (u16)dst->z + (u16)jitter.z;
             }
             {
                 s32 *shake;
