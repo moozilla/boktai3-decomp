@@ -1,20 +1,19 @@
 #include "global.h"
+#include "engine/engine.h"
 #include "engine/ram.h"
-void AnimData_Load(void *, u32);
-void Sprite_InitUnlinked(void *, void *, u32);
-u32 TransientSpritePool_Init(u8 *s)
+#include "engine/video/sprite_pool.h"
+#include "effects/orbits/transient_sprite_pool.h"
+
+s32 TransientSpritePool_Init(struct TemporarySpritePool *pool)
 {
-    u8 *p;
+    struct TemporarySpriteSlot *slot;
     s32 i;
-    gTransientSpritePool = s;
-    p = s + 0x18;
-    i = 0xf;
-    do {
-        u8 *q = p + 0x30;
-        AnimData_Load(q, 0xda6d);
-        Sprite_InitUnlinked(p + 4, q, 0);
-        i--;
-        p += 0x4c;
-    } while (i >= 0);
+
+    gTransientSpritePool = (u8 *)pool;
+    slot = pool->slots;
+    for (i = 0; i < 16; i++, slot++) {
+        AnimData_Load(&slot->graphics, 0xDA6D);
+        Sprite_InitUnlinked(&slot->sprite, &slot->graphics, 0);
+    }
     return 0;
 }
