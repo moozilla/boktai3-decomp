@@ -686,3 +686,6 @@ src/player/movement/Player_AccumulateAction.c	Player_AccumulateAction	minor	mino
 src/player/movement/Player_CanUseSceneFeature.c	Player_CanUseSceneFeature	natural	natural	0	-
 src/player/movement/Player_UpdateTimedScriptEvent.c	Player_UpdateTimedScriptEvent	contrived	minor	5	*(counters + slot) spelling: plain indexing adds the member offset before the index
 src/player/movement/Player_TickModeParticles.c	Player_TickModeParticles	minor	natural	2	-
+src/player/movement/Player_ClampCameraOffsets.c	Player_ClampCameraOffsets	natural	natural	0	-
+src/player/movement/Player_UpdateCameraOffset.c	Player_UpdateCameraOffset	natural	natural	0	-
+src/player/movement/Player_BeginDirectionalCameraOffset.c	Player_BeginDirectionalCameraOffset	minor	natural	1	-
