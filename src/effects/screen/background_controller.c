@@ -271,9 +271,9 @@ void *Background_Create(u16 id, struct BackgroundConfig *c)
 {
     struct Background *p;
     if (c->priority == 0)
-        p = Task_Create(9, 0x140);
+        p = Task_Create(9, sizeof(*p));
     else
-        p = Task_Create(0xb, 0x140);
+        p = Task_Create(0xb, sizeof(*p));
     if (p != 0) {
         Task_SetCallbacks(p, Background_Update, Background_Destroy);
         if (Background_Initialize(p, id, c) < 0) {
