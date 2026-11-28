@@ -1457,10 +1457,7 @@ void SceneActorMotion_ArmPrimaryCollider(struct SceneActorMotionView *actor)
     health = actor->health;
     actor->primaryCollider.cost = health;
     actor->result2E4 = health;
-    {
-        u16 *field = &actor->primaryCollider.responseParameter;
-        *field = 40;
-    }
+    actor->primaryCollider.responseParameter = 40;
     actor->parameter2D8 = 0;
     actor->field2DC = 0;
     actor->mode2E6 = 1;
