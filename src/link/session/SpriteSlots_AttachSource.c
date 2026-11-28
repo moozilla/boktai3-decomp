@@ -1,36 +1,29 @@
-#define SpriteSlots_Create PositionEffectDisplay_Create
 #include "global.h"
+#include "link/session/player_slot_display_entry.h"
 #include "engine/ram.h"
-struct SpriteSlot {
-    u32 flags;
-    u8 unk04[0x38];
-    void *source;
-    u8 unk40[2];
-    u16 active;
-    u8 unk44[0x1c];
+struct PlayerSlotDisplay {
+    u8 task[0x18];
+    struct PlayerSlotDisplaySlot slots[4];
+    void *sequenceResource;
 };
-struct SpriteSlots {
-    u8 unk00[0x34];
-    struct SpriteSlot slots[4];
-};
-struct SpriteSlots *PositionEffectDisplay_Create(void);
-s32 SpriteSlots_AttachSource(void *source)
+struct PlayerSlotDisplay *PositionEffectDisplay_Create(void);
+s32 SpriteSlots_AttachSource(const struct ContactPosition *source)
 {
-    struct SpriteSlots *initial = gSpriteSlots;
-    struct SpriteSlots *p;
+    struct PlayerSlotDisplay *initial = (void *)gSpriteSlots;
+    struct PlayerSlotDisplay *display;
     s32 i;
     if (!initial) {
-        p = PositionEffectDisplay_Create();
-        if (!p)
+        display = PositionEffectDisplay_Create();
+        if (!display)
             return -1;
     } else {
-        p = initial;
+        display = initial;
     }
     for (i = 0; i < 4; i++) {
-        if (!p->slots[i].active) {
-            p->slots[i].source = source;
-            p->slots[i].flags &= ~1;
-            p->slots[i].active = 1;
+        if (!display->slots[i].active) {
+            display->slots[i].source = source;
+            display->slots[i].sprite.flags &= ~1;
+            display->slots[i].active = 1;
             return i;
         }
     }

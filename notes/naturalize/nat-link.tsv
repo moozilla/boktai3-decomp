@@ -485,3 +485,5 @@ src/link/session/sub_08138750.c	sub_08138750	minor	minor	0	local view struct
 src/link/session/PositionEffectDisplay_UpdateSources.c	PositionEffectDisplay_UpdateSources	minor	minor	0	position pointer and sprite cast
 src/link/session/PositionEffectDisplay_Destroy.c	PositionEffectDisplay_Destroy	contrived	natural	1	
 src/link/session/PlayerSlotDisplay_Initialize.c	PlayerSlotDisplay_Initialize	contrived	natural	2	
+src/link/session/PositionEffectDisplay_Create.c	PositionEffectDisplay_Create	natural	natural	0	
+src/link/session/SpriteSlots_AttachSource.c	SpriteSlots_AttachSource	minor	natural	3	initial/display split stays
