@@ -270,44 +270,41 @@ static inline void CutsceneSparkle_Start(struct SparkleEmitter *p, s32 speed, s3
     CutsceneSparkle_SetTimer(p, 0);
 }
 
-s32 CutsceneSparkle_Initialize(struct SparkleEmitter *p, void *script)
+s32 CutsceneSparkle_Initialize(struct SparkleEmitter *emitter, void *script)
 {
-    void *animation;
-    struct SparkleParticle *sprite;
+    struct SparkleParticle *particle;
     s32 i;
 
-    p->script = script;
-    animation = p->animation;
-    AnimData_Load(animation, 0xCC88);
-    AnimData_SelectPaletteBank(animation, 0x255);
-    sprite = p->particles;
-    i = 0;
-    do {
+    emitter->script = script;
+    AnimData_Load(emitter->animation, 0xCC88);
+    AnimData_SelectPaletteBank(emitter->animation, 0x255);
+    particle = emitter->particles;
+    for (i = 0; i < 32; i++) {
         u32 flags;
-        Sprite_Init(sprite, p->animation, 0);
-        flags = sprite->sprite.flags | 1;
-        sprite->sprite.flags = flags;
+
+        Sprite_Init(particle, emitter->animation, 0);
+        flags = particle->sprite.flags | 1;
+        particle->sprite.flags = flags;
         if (i & 1)
             flags |= 0x200;
         else
             flags |= 0x400;
-        sprite->sprite.flags = flags;
-        sprite++;
-        i++;
-    } while (i <= 31);
-    SceneMessages_RegisterReceiver(&p->receiver, p->script, 10);
-    CutsceneSparkle_SetUpdate(p, CutsceneSparkle_UpdateEmitting);
-    CutsceneSparkle_SetTimer(p, 0);
-    p->count = 0;
-    p->angle = CutsceneSparkle_QuantizeDirection(Script_GetKeywordValue('d', 5));
-    p->speed = Script_GetKeywordValue('p', 64);
-    p->palette = Script_GetKeywordValue('c', 8);
+        particle->sprite.flags = flags;
+        particle++;
+    }
+    SceneMessages_RegisterReceiver(&emitter->receiver, emitter->script, 10);
+    CutsceneSparkle_SetUpdate(emitter, CutsceneSparkle_UpdateEmitting);
+    CutsceneSparkle_SetTimer(emitter, 0);
+    emitter->count = 0;
+    emitter->angle = CutsceneSparkle_QuantizeDirection(Script_GetKeywordValue('d', 5));
+    emitter->speed = Script_GetKeywordValue('p', 64);
+    emitter->palette = Script_GetKeywordValue('c', 8);
     if (Script_GetKeywordValue('i', 1)) {
-        CutsceneSparkle_Start(p, p->speed, p->angle, p->palette);
+        CutsceneSparkle_Start(emitter, emitter->speed, emitter->angle, emitter->palette);
     } else {
         Sound_PauseChannel12(8);
-        CutsceneSparkle_SetUpdate(p, CutsceneSparkle_UpdateDraining);
-        CutsceneSparkle_SetTimer(p, 0);
+        CutsceneSparkle_SetUpdate(emitter, CutsceneSparkle_UpdateDraining);
+        CutsceneSparkle_SetTimer(emitter, 0);
     }
     return 0;
 }

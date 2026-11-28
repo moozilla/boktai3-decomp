@@ -469,3 +469,4 @@ src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_OnTaskUpdate	natural	n
 src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_UpdateParticles	contrived	natural	14	
 src/effects/particles/cutscene_sparkles.c	ParticlePool_FindFreeEntry	contrived	minor	10	particles + i spelling: indexed brackets move the base into the loop pointer
 src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_StopEmitting	minor	natural	3	
+src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_Initialize	contrived	minor	40	flags local and pointer step at the loop end: the ROM stores the flags twice from one register
