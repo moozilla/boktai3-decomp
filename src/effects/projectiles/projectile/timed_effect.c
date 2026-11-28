@@ -151,22 +151,10 @@ s32 TimedEffect_UpdateTerrainTurn(void *ctx, struct Task4E01Projectile *e, s32 i
 
 /* sub_081DA3D8.c */
 
-extern const s16 gUnk_086149C4[];
 void TimedEffect_RemoveFromManager(struct TimedEffectManager *, struct TimedEffect *, s32);
 s32 TimedEffect_UpdateTerrainTurn(void *, struct Task4E01Projectile *, s32);
 void ProjectileTask_BeginImpactAnimation(struct TimedEffect *);
 
-static inline s32 Scale(s32 value)
-{
-    return value >= 0 ? value >> 12 : -((-value) >> 12);
-}
-static inline void Polar(struct ContactPosition *output, s32 direction, s32 speed)
-{
-    s32 x = Scale(gUnk_086149C4[(direction + 64) & 255] * speed);
-    output->x = x;
-    output->y = 0;
-    output->z = Scale(gUnk_086149C4[direction & 255] * speed);
-}
 s32 TimedEffect_UpdateManager(struct TimedEffectManager *manager)
 {
     struct TimedEffect *entry = manager->entries;
@@ -189,7 +177,7 @@ s32 TimedEffect_UpdateManager(struct TimedEffectManager *manager)
                     goto next;
                 }
                 if (cursor->flags & 1) {
-                    Polar(&entry->velocity, config->direction, config->speed);
+                    SceneVec_SetPolarXZ(&entry->velocity, config->direction, config->speed);
                     {
                         s32 mask = ~1;
                         cursor->flags &= mask;
