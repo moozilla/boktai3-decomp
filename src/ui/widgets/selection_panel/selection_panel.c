@@ -214,13 +214,9 @@ void SelectionPanel_HideDisplayObjects(struct SelectionPanel *panel)
 
 void SelectionPanel_RemoveWidgets(struct SelectionPanel *panel)
 {
-    struct AnimSprite *q = panel->widgets;
     s32 i;
-
-    for (i = 9; i >= 0; i--) {
-        Anim_Remove(q);
-        q++;
-    }
+    for (i = 0; i < 10; i++)
+        Anim_Remove(&panel->widgets[i]);
 }
 
 void SelectionPanel_HandleInput(struct SelectionPanel *panel)
