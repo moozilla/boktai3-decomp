@@ -558,3 +558,4 @@ src/scene/actor/registry/scene_actor_profiles.c	SceneActorProfiles_FindOrAdd	nat
 src/scene/actor/route_sprite_actor/RouteSpriteActor_RunEventScript.c	RouteSpriteActor_RunEventScript	natural	natural	0	-
 src/scene/actor/route_sprite_actor/RouteSpriteActor_TickInactive.c	RouteSpriteActor_TickInactive	natural	natural	0	-
 src/scene/actor/route_sprite_actor/RouteSpriteActor_FinishAnimation.c	RouteSpriteActor_FinishAnimation	contrived	natural	3	-
+src/scene/actor/route_sprite_actor/RouteSpriteActor_TickHopToRandomPoint.c	RouteSpriteActor_TickHopToRandomPoint	minor	minor	11	position pointer block and table assignment stay: plain per-field adds reload the fields
