@@ -12,7 +12,11 @@ void PileDriver_InitBackground(struct PileDriver *panel)
     id = 0;
     Bg_SetupLayers(3, 0, map, 0, 0, 1, &id);
     Bg_SetLayerMap(1, panel->backgroundMap, 0);
-    Bg_DisableDisplay(DISPCNT_BG1_ON);
+    {
+        u16 *control = &gDispCntShadow;
+        s32 mask = ~DISPCNT_BG1_ON;
+        *control = mask & *control;
+    }
     Bg_SetPriority(1, 0);
     REG_BLDCNT = 0x3C42;
     REG_BLDALPHA = BLDALPHA_BLEND(0x10, 8);
