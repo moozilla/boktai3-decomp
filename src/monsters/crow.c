@@ -1042,10 +1042,8 @@ void Crow_ReadSpawnScript(void *input)
         u32 value;
         u32 distance;
         u32 offset;
-        {
-            u32 *radius = &(s->orbitRange);
-            *radius = Crow_ReadScriptValue();
-        }
+        u32 *radius = &(s->orbitRange);
+        *radius = Crow_ReadScriptValue();
         s->speed = Crow_ReadScriptValue();
         distance = Crow_ReadScriptValue();
         s->distance = distance;
@@ -1085,29 +1083,18 @@ void Crow_ReadSpawnScript(void *input)
                 value = 0;
             actor->position.z = value;
         }
-        copy = (void *)&s->storedPosition;
+        copy = &s->storedPosition;
         *copy = actor->position;
         actor->cellIndex = Crow_GetPositionCell((struct ContactPosition *)&s->storedPosition);
-        {
-            u32 cell = actor->cellIndex;
-            s32 gh;
-            gh = Crow_GetGroundHeight(cell, (void *)&s->storedPosition);
-            actor->groundHeight = gh;
-        }
+        actor->groundHeight = Crow_GetGroundHeight(actor->cellIndex, &s->storedPosition);
         {
             u16 y = *height;
             actor->heightOffset = y;
             s->heightOffset = y;
         }
         *height = actor->groundHeight;
-        {
-            u16 cell = actor->cellIndex;
-            s->homeCell = cell;
-        }
-        {
-            u16 gh = actor->groundHeight;
-            s->groundHeight = gh;
-        }
+        s->homeCell = actor->cellIndex;
+        s->groundHeight = actor->groundHeight;
     }
 }
 
