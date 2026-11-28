@@ -272,25 +272,24 @@ extern const u16 gUnk_0824DE7C[];
 
 extern const u16 gUnk_0824DE8C[];
 
-static inline void Item_LoadFrame(struct WirelessGameItems *owner, struct WirelessGameItem *p,
+static inline void Item_LoadFrame(struct WirelessGameItems *owner, struct WirelessGameItem *item,
                                   int index)
 {
-    int choice;
-    int count = p->count;
-    struct WirelessGameSprite *sprite = &p->sprite;
-    struct WirelessGameDrawing *drawing;
+    int count = item->count;
+    struct WirelessGameSprite *sprite = &item->sprite;
+    int frame;
     sprite->value = count;
-    p->sprite.flags &= ~1;
+    item->sprite.flags &= ~1;
     {
-        struct WirelessGameDrawing *d = drawing = &p->drawing;
-        struct AnimSpriteResource *res = &owner->resource;
+        struct WirelessGameDrawing *drawing = &item->drawing;
+        struct AnimSpriteResource *resource = &owner->resource;
         if (index > 7)
-            choice = (index & 3) + 4;
+            frame = (index & 3) + 4;
         else
-            choice = index & 3;
-        Anim_LoadKeyframe(d, res, gUnk_0824DE7C[choice], 0);
+            frame = index & 3;
+        Anim_LoadKeyframe(drawing, resource, gUnk_0824DE7C[frame], 0);
     }
-    p->drawing.flags &= ~1;
+    item->drawing.flags &= ~1;
 }
 
 static inline void Item_Place(struct WirelessGameItem *p, struct WirelessGameSprite *sprite,
@@ -320,47 +319,40 @@ static inline void Item_Place(struct WirelessGameItem *p, struct WirelessGameSpr
     *(struct WirelessGamePair *)&sprite->x = drawing->position.words;
 }
 
-void WirelessGameItems_UpdateSteadyItem(struct WirelessGameItems *owner, struct WirelessGameItem *p,
-                                        int index)
+void WirelessGameItems_UpdateSteadyItem(struct WirelessGameItems *owner,
+                                        struct WirelessGameItem *item, int index)
 {
-    if (p->entered) {
-        p->entered = 0;
-        Item_LoadFrame(owner, p, index);
-        p->shakeTicks = 0;
-        Item_Place(p, &p->sprite, &p->drawing, index);
+    if (item->entered) {
+        item->entered = 0;
+        Item_LoadFrame(owner, item, index);
+        item->shakeTicks = 0;
+        Item_Place(item, &item->sprite, &item->drawing, index);
     }
-    if (p->count) {
+    if (item->count) {
         int slot = index & 3;
-        int ticks = p->shakeTicks;
-        if (ticks) {
-            u8 *shakeTicks = &p->shakeTicks;
-            *shakeTicks = ticks - 1;
-            Item_Place(p, &p->sprite, &p->drawing, index);
+        if (item->shakeTicks) {
+            u8 *ticks = &item->shakeTicks;
+            (*ticks)--;
+            Item_Place(item, &item->sprite, &item->drawing, index);
         }
-        if (p->timer > 29) {
-            p->timer = 30;
+        if (item->timer > 29) {
+            item->timer = 30;
             if (index > 7) {
                 int sum = owner->current[slot] + owner->pending[slot];
-                if (sum <= 0) {
-                    p->state = 2;
-                    p->entered = 1;
-                    p->timer = 0;
-                } else {
-                    p->count = sum;
-                }
+                if (sum <= 0)
+                    WirelessGameItem_EnterState(item, WIRELESS_GAME_ITEM_BLINKING);
+                else
+                    item->count = sum;
             } else {
-                p->state = 4;
-                p->entered = 1;
-                p->timer = 0;
+                WirelessGameItem_EnterState(item, WIRELESS_GAME_ITEM_OUTGOING);
             }
         }
-    load:
-        Item_LoadFrame(owner, p, index);
+        Item_LoadFrame(owner, item, index);
     } else {
-        p->sprite.flags |= 1;
-        p->drawing.flags |= 1;
+        item->sprite.flags |= 1;
+        item->drawing.flags |= 1;
     }
-    p->timer++;
+    item->timer++;
 }
 
 void WirelessGameItems_UpdateBlinkingItem(struct WirelessGameItems *p, struct WirelessGameItem *q,
