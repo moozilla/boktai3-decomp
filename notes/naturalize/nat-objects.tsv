@@ -703,3 +703,8 @@ src/objects/pile_driver/control_and_lifecycle.c	PileDriver_WaitTetherDirectedSta
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_WaitRigRelease	contrived	natural	3	
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_WaitRigIdle	minor	natural	1	
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_AdvanceTetherReturn	minor	natural	2	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_IsWithinHorizontalRadius	natural	natural	0	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_WaitInitialTether	natural	natural	0	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_HoldInteraction	natural	natural	0	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_WaitTetherReturn	minor	minor	3	sourceX local and duplicated direction: operand load order
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_InitPaletteSprite	contrived	minor	6	position sprite alias: allocation

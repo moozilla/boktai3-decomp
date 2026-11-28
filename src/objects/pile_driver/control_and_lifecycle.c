@@ -369,9 +369,8 @@ void PileDriver_HoldInteraction(struct PileDriver *input)
 {
 }
 
-void PileDriver_InitPaletteSprite(struct PileDriver *input)
+void PileDriver_InitPaletteSprite(struct PileDriver *parent)
 {
-    struct PileDriver *parent = (void *)input;
     if (!parent->skipMainSprite) {
         struct PileDriverPaletteSprite *sprite;
         struct PileDriverPaletteSprite *positionSprite;
@@ -382,9 +381,7 @@ void PileDriver_InitPaletteSprite(struct PileDriver *input)
         s32 i;
         sprite = &parent->paletteSprite;
         positionSprite = sprite;
-        {
-            graphics = &parent->paletteSprite.graphics;
-        }
+        graphics = &parent->paletteSprite.graphics;
         AnimData_Load(graphics, 0xC039);
         Sprite_Init(sprite, graphics, 0);
         sprite->renderMode = 3;
@@ -400,11 +397,7 @@ void PileDriver_InitPaletteSprite(struct PileDriver *input)
         sprite->transform[1] = 0;
         sprite->transform[2] = 0;
         {
-            struct ContactPosition position;
-            {
-                const struct ContactPosition *origin = &parent->origin;
-                position = *origin;
-            }
+            struct ContactPosition position = parent->origin;
             positionSprite->position = position;
         }
         sprite->active = 1;
