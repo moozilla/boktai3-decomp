@@ -59,10 +59,9 @@ u8 SceneActorReaction_ApplyAreaDamage(struct ChaseActor *actor)
         goto fail;
     collider = GetDamageCollider(actor);
     {
-        u16 *p = &actor->base.colliderA.responseValue;
-        u32 value = *p;
+        u32 value = actor->base.colliderA.responseValue;
         displayCollider = collider;
-        timer = p;
+        timer = &actor->base.colliderA.responseValue;
         if (value)
             goto fail;
     }
