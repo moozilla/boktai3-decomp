@@ -742,7 +742,7 @@ s32 Terrain_StepTowardCellBoundary(struct ContactPosition *out, struct ContactPo
     else
         flags |= 1;
     if (flags & 0x10) {
-        p.x = from->x + Div(rz * dx, dz < 0 ? -dz : dz);
+        p.x = from->x + Div(rz * dx, abs(dz));
         p.z = z1;
         if (p.x >= x0 && p.x <= x1) {
             if ((p.x & 0xFF00) > (from->x & 0xFF00))
@@ -752,7 +752,7 @@ s32 Terrain_StepTowardCellBoundary(struct ContactPosition *out, struct ContactPo
         }
     }
     if (flags & 1) {
-        p.x = from->x + Div(fz * dx, dz < 0 ? -dz : dz);
+        p.x = from->x + Div(fz * dx, abs(dz));
         p.z = z0 - 1;
         if (p.x >= x0 && p.x <= x1) {
             if ((p.x & 0xFF00) > (from->x & 0xFF00))
@@ -763,7 +763,7 @@ s32 Terrain_StepTowardCellBoundary(struct ContactPosition *out, struct ContactPo
     }
     if (flags & 0x100) {
         p.x = x0 - 1;
-        p.z = from->z + Div(dz * fx, dx < 0 ? -dx : dx);
+        p.z = from->z + Div(dz * fx, abs(dx));
         if (p.z >= z0 && p.z <= z1) {
             if ((p.z & 0xFF00) > (from->z & 0xFF00))
                 p.z = from->z | 0xFF;
@@ -773,7 +773,7 @@ s32 Terrain_StepTowardCellBoundary(struct ContactPosition *out, struct ContactPo
     }
     if (flags & 0x1000) {
         p.x = x1;
-        p.z = from->z + Div(dz * rx, dx < 0 ? -dx : dx);
+        p.z = from->z + Div(dz * rx, abs(dx));
         if (p.z >= z0 && p.z <= z1) {
             if ((p.z & 0xFF00) > (from->z & 0xFF00))
                 p.z = from->z | 0xFF;

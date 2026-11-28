@@ -893,3 +893,5 @@ src/scene/terrain/terrain.c	Terrain_AreCellsConnected	contrived	minor	8	success 
 src/scene/terrain/terrain.c	Terrain_AdjustBlockedMovement	contrived	minor	3	shared copy label and diff remap stay
 src/scene/terrain/terrain.c	Terrain_SampleSurface	minor	minor	3	second lookup stays inline: cellHeightAt and Pos16_SnapToTerrain order the loads differently
 src/scene/terrain/terrain.c	Terrain_MovePoint	minor	natural	1	
+src/scene/terrain/terrain.c	Terrain_MoveFootprint	contrived	contrived	0	footprint macros hide the shared exit gotos: left as is
+src/scene/terrain/terrain.c	Terrain_StepTowardCellBoundary	minor	natural	1	
