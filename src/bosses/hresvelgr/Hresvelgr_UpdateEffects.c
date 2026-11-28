@@ -1,26 +1,20 @@
 #include "global.h"
-struct E {
-    u16 a;
-    u16 b;
-    u8 f[5];
-    u8 c;
-    u8 g[0x5c - 10];
+#include "bosses/hresvelgr/motion_entry_layout.h"
+
+struct MotionPool {
+    u8 unknown0[0x5c];
+    struct MotionEntry entries[32];
 };
-extern const u32 gUnk_08611F40[];
-void Callback_InvokeActor(void *, u32);
-void Hresvelgr_UpdateEffects(u8 *p)
+extern void (*const gUnk_08611F40[])(struct MotionEntry *);
+
+void Hresvelgr_UpdateEffects(struct MotionPool *pool)
 {
-    void *q = p + 0x5c;
-    const u32 *t = gUnk_08611F40;
-    s32 i = 0x1f;
-    struct E *e = (struct E *)(p + 0xac);
-    do {
-        if (e->a != 0) {
-            Callback_InvokeActor(q, t[e->c]);
-            e->b++;
+    s32 i;
+    struct MotionEntry *entry = pool->entries;
+    for (i = 0; i < 32; entry++, i++) {
+        if (entry->lifetime != 0) {
+            gUnk_08611F40[entry->mode](entry);
+            entry->frame++;
         }
-        e++;
-        q = (u8 *)q + 0x5c;
-        i--;
-    } while (i >= 0);
+    }
 }

@@ -358,3 +358,14 @@ src/bosses/hresvelgr/HresvelgrEffectPool_UpdateEntry.c	HresvelgrEffectPool_Updat
 src/bosses/hresvelgr/HresvelgrEffectPool_UpdateActiveEntries.c	HresvelgrEffectPool_UpdateActiveEntries	contrived	natural	3	
 src/bosses/hresvelgr/Hresvelgr_DestroyHomingShotPool.c	Hresvelgr_DestroyHomingShotPool	contrived	minor	3	private pool view and byte offsets stay
 src/bosses/hresvelgr/Hresvelgr_FindInactiveEffect.c	Hresvelgr_FindInactiveEffect	contrived	natural	1	
+src/bosses/hresvelgr/Hresvelgr_InitHomingShotCollider.c	Hresvelgr_InitHomingShotCollider	natural	natural	0	
+src/bosses/hresvelgr/HresvelgrEffectPool_CreateEntries.c	HresvelgrEffectPool_CreateEntries	natural	natural	0	
+src/bosses/hresvelgr/HresvelgrEffectPool_Initialize.c	HresvelgrEffectPool_Initialize	natural	natural	0	
+src/bosses/hresvelgr/sub_081A3F70.c	sub_081A3F70	natural	natural	0	
+src/bosses/hresvelgr/HresvelgrEffectPool_Create.c	HresvelgrEffectPool_Create	natural	natural	0	
+src/bosses/hresvelgr/HresvelgrEffectPool_CreateEntry.c	HresvelgrEffectPool_CreateEntry	natural	natural	0	
+src/bosses/hresvelgr/Hresvelgr_ReleaseEffect.c	Hresvelgr_ReleaseEffect	natural	natural	0	
+src/bosses/hresvelgr/Hresvelgr_OnHomingShotCollision.c	Hresvelgr_OnHomingShotCollision	minor	minor	0	byte offset to the entry lifetime stays: no shared entry type
+src/bosses/hresvelgr/HresvelgrMotion_UpdatePosition.c	HresvelgrMotion_UpdatePosition	natural	natural	0	
+src/bosses/hresvelgr/HresvelgrMotion_Create.c	HresvelgrMotion_Create	minor	minor	0	local random-table address macro and signed Mod calls stay
+src/bosses/hresvelgr/Hresvelgr_UpdateEffects.c	Hresvelgr_UpdateEffects	contrived	natural	3	
