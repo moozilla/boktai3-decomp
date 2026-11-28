@@ -3314,3 +3314,83 @@ src/link/message_panel/message_panel.c	MessagePanel_ShowOutcome	minor	control-fl
 src/link/message_panel/message_panel.c	MessagePanel_Update	natural			984b1413868e	98f22bff27
 src/link/message_panel/message_panel.c	MessagePanel_WaitForDismiss	natural			995c1dd02094	98f22bff27
 src/link/message_panel/message_panel.c	MessagePanel_WaitForInput	natural			161b94f3664b	98f22bff27
+src/link/panel/LinkPanelSlots_HideAnimations.c	LinkPanelSlots_HideAnimations	natural			21e4a03532ac	98f22bff27
+src/link/panel/LinkPanelSlots_InitBackgroundResources.c	LinkPanelSlots_InitBackgroundResources	minor	parked-constant,cast-noise	One-element array `u32 maps[1]; maps[0] = 2;` only holds a literal and `((struct PaletteResource *)ScriptProc_Start(0x92B3, 0xA2F6))->banks` casts a call result.	b4359cee7789	98f22bff27
+src/link/panel/LinkPanelSlots_RemoveAnimations.c	LinkPanelSlots_RemoveAnimations	natural			63542c5a466f	98f22bff27
+src/link/panel/LinkPanelSlots_ShowSlotDefaultFrame.c	LinkPanelSlots_ShowSlotDefaultFrame	natural			dcef13615a84	98f22bff27
+src/link/panel/LinkPanelSlots_ShowSlotReadyFrame.c	LinkPanelSlots_ShowSlotReadyFrame	natural			c7c331d3c532	98f22bff27
+src/link/panel/LinkPanel_GetValueFromScript.c	LinkPanel_GetValueFromScript	contrived	control-flow,cast-noise	The getBlock helper uses `goto done` over raw `u8 *p = gLinkSession; p[0x53]; p += 0xE0` and the caller reads `block[0x7D]`, raw offsets with no struct.	f04462b45bad	98f22bff27
+src/link/panel/LinkPanel_SelectActiveAnimation.c	LinkPanel_SelectActiveAnimation	minor	control-flow	Both branches repeat `panel->animations[i].flags &= ~1;` and differ only in the stored value.	62fa63b62f41	98f22bff27
+src/link/panel/LinkPanel_SetTimeFromScript.c	LinkPanel_SetTimeFromScript	natural			62879e681fa5	98f22bff27
+src/link/panel/LinkSelection_UpdateParticipantScores.c	LinkSelection_UpdateParticipantScores	contrived	odd-helper,value-reuse	Chose harsher: `bonus = -10; bonus -= Div(...)`, repeated `p->points[i]` store/reload, and tiny `Valid`/`Time`/`Positive`/`Negative` inlines with null checks that wrap array reads.	4645e45a61ce	98f22bff27
+src/link/panel/SceneMenu_InitializeDisplay.c	SceneMenu_InitializeDisplay	natural			7f80cec70d80	98f22bff27
+src/link/panel/SessionMenu_InvokeCallback.c	SessionMenu_InvokeCallback	contrived	odd-helper,pointer-temp	`SessionMenu_GetCurrent(&session)` just returns `*slot`, and `case 0` and `case 1` do the same call through two aliases of gLinkSession.	6514dbc3d9c6	98f22bff27
+src/link/panel/SlotMenu_CreateTextWindows.c	SlotMenu_CreateTextWindows	natural			f8b2ab93e8e6	98f22bff27
+src/link/panel/SlotMenu_InitializeEntryValues.c	SlotMenu_InitializeEntryValues	natural			c3488766f216	98f22bff27
+src/link/panel/SlotState_ResetInactiveMode.c	SlotState_ResetInactiveMode	contrived	control-flow	`for (i = 0; i < 1; i++) { if (i == 0) {` is a single-pass loop with a redundant guard over `u8 mode[1]`.	83aeb91eb3b6	98f22bff27
+src/link/panel/SlotText_CopySelectedString.c	SlotText_CopySelectedString	minor	control-flow	`do { ... if (!ch) break; dst[i] = ch; i++; } while (i < 0x20);` is a hand-shaped copy loop instead of a plain bounded loop.	d8bf88ed6d21	98f22bff27
+src/link/panel/link_panel.c	LinkPanel_Close	natural			40c02996b4d5	98f22bff27
+src/link/panel/link_panel.c	LinkPanel_Create	minor	cast-noise	`(void (*)(void *))LinkPanel_Update` and `(struct LinkPanel *)gLinkPanel` casts hide mismatched types.	92fc499e55fc	98f22bff27
+src/link/panel/link_panel.c	LinkPanel_Destroy	natural			a0e3f9c77a30	98f22bff27
+src/link/panel/link_panel.c	LinkPanel_GetConnectionStatus	minor	magic-numbers	Bare state numbers like `(u32)(state - 5) <= 1`, `state == 8` and return codes 2/4/6 with no names.	2a4791820ac0	98f22bff27
+src/link/panel/link_panel.c	LinkPanel_InitFromScript	natural			a3c1a9ae12d4	98f22bff27
+src/link/panel/link_panel.c	LinkPanel_InitMessageDisplay	natural			5e67381899a1	98f22bff27
+src/link/panel/link_panel.c	LinkPanel_RunCompletionScript	natural			f8722f748432	98f22bff27
+src/link/panel/link_panel.c	LinkPanel_Update	natural			591689ed37e1	98f22bff27
+src/link/panel/link_panel.c	LinkPanel_UpdateAnimations	contrived	control-flow,cast-noise	Jumps via `goto inactive;`, `goto increment;`, `goto step;` and an always-true `&peer->sessionData[0x40 + i * sizeof(...)]` condition.	d44df34700ae	98f22bff27
+src/link/panel/link_panel.c	LinkPanel_UpdateConnection	minor	control-flow	The redraw block resets `previousStatus`/`currentStatus` and message state that the following unconditional loop redoes, with `panel->message = 0xff;` then immediately `panel->message = 2;`.	a80c0aaaccf2	98f22bff27
+src/link/panel/link_panel.c	LinkPanel_UpdateExitTransition	natural			c817270d337b	98f22bff27
+src/link/panel/link_panel.c	LinkPanel_UpdateLastEntry	natural			87f892969a10	98f22bff27
+src/link/panel/link_panel.c	LinkPanel_UpdateStatusMessage	contrived	control-flow,magic-numbers	The block `if ((s8)panel->message == 4) return; if (delayMessage(panel)) return; ScrollingDialogue_ClearScript(); ...` is copy-pasted six times and `panel->message = status;` appears in one case.	6660ad1b9188	98f22bff27
+src/link/panel/sub_0810BB4C.c	sub_0810BB4C	minor	naming	`p->positive[i]++; p->positive[i] = LinkResults_LimitCounter(p->positive[i], 0, 20);` uses a generic clamp helper with an unused min on a u16.	e75d88c75aee	98f22bff27
+src/link/panel/sub_0810BB4C.c	sub_0810BB90	minor	naming	`p->negative[i]++; p->negative[i] = LinkResults_LimitCounter(p->negative[i], 0, 20);` mirrors the positive counter with a placeholder name.	19957164bc7e	98f22bff27
+src/link/panel/sub_0810BD34.c	sub_0810BD34	natural			fcac03aa767f	98f22bff27
+src/link/panel/sub_0810BF60.c	sub_0810BF60	natural			2f62b0860419	98f22bff27
+src/link/panel/sub_0810C0BC.c	sub_0810C0BC	contrived	control-flow,value-reuse	`for (i = 0; i < 7; i++) switch (i)` with `case 0: position.x = i; position.y = i;` stores the loop variable as a zero.	effbc7747629	98f22bff27
+src/link/panel/sub_0810C128.c	sub_0810C128	natural			8ce5acc69555	98f22bff27
+src/link/player/ActorEffect_SelectFlashingValue.c	ActorEffect_SelectFlashingValue	contrived	control-flow	`do { result = value; goto done; } while (0); flash: ... done:` is goto and dead-loop scaffolding around a simple conditional.	9eae3952dcb5	98f22bff27
+src/link/player/ActorEffect_SelectModeFlag.c	ActorEffect_SelectModeFlag	minor	parked-constant,control-flow	`u32 mask = 2;` parked in an inline and `if (p->statusFlags & 16)` repeated in both branches of `!IsFeatureEnabled()`.	12fef8c31a01	98f22bff27
+src/link/player/ActorEffect_TestStatusFlags.c	ActorEffect_TestStatusFlags	minor	parked-constant,control-flow	`u32 mask = 0x80;` parked only for the first test, followed by five `return 10` branches instead of one combined mask test.	aed1c1b97d5d	98f22bff27
+src/link/player/ActorMotion_ApplyHeadingDrift.c	ActorMotion_ApplyHeadingDrift	contrived	union-or-alias,parked-constant,cast-noise	`u32 direction = 7; direction &= angle;` and a packed `struct PlayerFacingByte *facing = (struct PlayerFacingByte *)&p->facing; facing->index = direction;` write the byte through an alias.	eedddfce04e0	98f22bff27
+src/link/player/Actor_ProbeDiagonalTurnDir.c	Actor_ProbeDiagonalTurnDir	minor	magic-numbers,control-flow	Offsets are applied in split steps (`v.x -= 30; v.z -= 30; v.x -= 100;`) and four near-duplicate cases use bare numbers.	17c7660548df	98f22bff27
+src/link/player/ContactCollider_GetImpactDirection.c	ContactCollider_GetImpactDirection	minor	control-flow	Three separate `return ImpactDirection(angle);` calls with an else that falls through to a fourth.	1f33615e002d	98f22bff27
+src/link/player/LinkPlayer_AdvanceActionTick.c	LinkPlayer_AdvanceActionTick	natural			38514ba4dd45	98f22bff27
+src/link/player/LinkPlayer_BeginTerrainRecovery.c	LinkPlayer_BeginTerrainRecovery	contrived	decl-order,parked-constant	A bare block `{ s32 mask = 3; mask &= direction; mask <<= 1; mask += 1; facing = p->facing = mask; ...}` builds the facing in a reused temp.	90b33371f5f7	98f22bff27
+src/link/player/LinkPlayer_BlendPalette.c	LinkPlayer_BlendPalette	contrived	control-flow,pointer-temp	Two near-duplicate loops (a `for` and `while (1) { ... if (++i > 15) break; }`) with `u16 **palette = &p->palette;`, `brightnessPtr = &p->brightness;` and a 6-argument blend inline taking pointers.	3aeb474bbd01	98f22bff27
+src/link/player/LinkPlayer_ClampCameraOffsets.c	LinkPlayer_ClampCameraOffsets	natural			e80e8881b9f7	98f22bff27
+src/link/player/LinkPlayer_ClampToRecoveryTerrainCell.c	LinkPlayer_ClampToRecoveryTerrainCell	contrived	cast-noise	Chose harsher: raw `gTerrainMap->cells + (cell * 4 + 12)`, `*(u16 *)(properties + 2)` and `*(s16 *)(gTerrainMap->cells + 4)` read the map without struct fields.	171e67e9bcbb	98f22bff27
+src/link/player/LinkPlayer_FlushPendingEffects.c	LinkPlayer_FlushPendingEffects	natural			167ca21d387a	98f22bff27
+src/link/player/LinkPlayer_GetAbilityCostById.c	LinkPlayer_GetAbilityCostById	natural			7f162fff00ce	98f22bff27
+src/link/player/LinkPlayer_GetElapsedActionTicks.c	LinkPlayer_GetElapsedActionTicks	natural			f3795cd7121c	98f22bff27
+src/link/player/LinkPlayer_GetInitialActionCount.c	LinkPlayer_GetInitialActionCount	natural			1ef4dfeb18af	98f22bff27
+src/link/player/LinkPlayer_GetSelectedAbilityCost.c	LinkPlayer_GetSelectedAbilityCost	natural			2acc4cedf2d3	98f22bff27
+src/link/player/LinkPlayer_GetSessionPlayerData.c	LinkPlayer_GetSessionPlayerData	minor	cast-noise	`u8 *session = (u8 *)gLinkSession;` with `session + (slot * 68 + 0x1C0)` is raw offset arithmetic plus a cast back to the struct for one field.	6dd3e97c7bda	98f22bff27
+src/link/player/LinkPlayer_HasAbilityEnergy.c	LinkPlayer_HasAbilityEnergy	natural			998aced71e8a	98f22bff27
+src/link/player/LinkPlayer_HasSlotValueAtLeast.c	LinkPlayer_HasSlotValueAtLeast	natural			5277ec90aa03	98f22bff27
+src/link/player/LinkPlayer_InitAbilityState.c	LinkPlayer_InitAbilityState	contrived	union-or-alias,cast-noise	`struct LinkAbilityState *ability = (struct LinkAbilityState *)&p->thresholdMode;` overlays a second struct on the player and reads `((const u8 *)p->actionConfig)[0x3E]`.	7e7e8cb4251c	98f22bff27
+src/link/player/LinkPlayer_InitAnimationSlots.c	LinkPlayer_InitAnimationSlots	natural			fa5f646bac9a	98f22bff27
+src/link/player/LinkPlayer_InitAnimationState.c	LinkPlayer_InitAnimationState	natural			9c882b2533c7	98f22bff27
+src/link/player/LinkPlayer_InitEnergy.c	LinkPlayer_InitEnergy	natural			e139d56703fd	98f22bff27
+src/link/player/LinkPlayer_InitHealth.c	LinkPlayer_InitHealth	natural			cecbef570fb1	98f22bff27
+src/link/player/LinkPlayer_InitOptionalPlayerState.c	LinkPlayer_InitOptionalPlayerState	natural			f335e6bf3f14	98f22bff27
+src/link/player/LinkPlayer_InitializeActor.c	LinkPlayer_InitializeActor	minor	cast-noise	`*(struct ContactPosition *)p->effectPosition = p->animation.position;` casts an array to a struct, alongside unrolled `p->effectModes[0..3] = 4` stores.	50ef2a4700be	98f22bff27
+src/link/player/LinkPlayer_IsAbilityIdValid.c	LinkPlayer_IsAbilityIdValid	minor	odd-helper	`ge(b)` wraps `x >= 0` in a u8 helper and the first parameter `s32 a` is unused.	ad99dcbf9f94	98f22bff27
+src/link/player/LinkPlayer_LoadAnimationParameters.c	LinkPlayer_LoadAnimationParameters	natural			1762267afe32	98f22bff27
+src/link/player/LinkPlayer_LoadBaseStats.c	LinkPlayer_LoadBaseStats	minor	cast-noise	`((const u8 *)p->actionConfig)[0x3D]` reads a raw offset from a typed pointer.	98877d5dedec	98f22bff27
+src/link/player/LinkPlayer_ReadSlotFromScript.c	LinkPlayer_ReadSlotFromScript	natural			1883667d818f	98f22bff27
+src/link/player/LinkPlayer_RemoveAuxiliaryResources.c	LinkPlayer_RemoveAuxiliaryResources	natural			45bea02505aa	98f22bff27
+src/link/player/LinkPlayer_ResetToIdleState.c	LinkPlayer_ResetToIdleState	minor	cast-noise	`p->updateCallback = (void *)Player_UpdateLinkKind;` and `p->visualPosition = (struct SceneVec *)&p->animation.position;` casts, plus a two-element clearing loop.	6f5daa42a1c3	98f22bff27
+src/link/player/LinkPlayer_SetFacingActionOrigin.c	LinkPlayer_SetFacingActionOrigin	natural			cd0b2426ae6e	98f22bff27
+src/link/player/LinkPlayer_SetScaledDirectionalVelocity.c	LinkPlayer_SetScaledDirectionalVelocity	natural			4a78cab77a0f	98f22bff27
+src/link/player/PaletteFade_ApplySelectiveBrightness.c	PaletteFade_ApplySelectiveBrightness	contrived	control-flow,cast-noise	Four near-duplicate copy loops with `(s16)(((u32)(c << 16) >> 21) & 0x1F)` in one and `((u32)(c << 16) >> 21) & mask` with `s32 mask = 0x1F;` in another, and a `for (i = 15; i >= 0; i--)` variant.	ba07c3c60489	98f22bff27
+src/link/player/PlayerCue_UpdateFacingPose.c	PlayerCue_UpdateFacingPose	contrived	pointer-temp,decl-order	`u8 *direction = &p->facing; *direction = ...` and `u8 *facing = &p->heading; *facing = side;` repeated in each branch with differently typed `side` locals.	129e2264c563	98f22bff27
+src/link/player/PlayerCue_UpdateOffsetBurst.c	PlayerCue_UpdateOffsetBurst	minor	cast-noise	`pt = *(struct ContactPosition *)&p->position;` and `(struct ContactSwarmSprite *)&p->secondaryDrawFlags` cast to other types.	105aaf2f938d	98f22bff27
+src/link/player/PlayerCue_UpdatePoseRecovery.c	PlayerCue_UpdatePoseRecovery	minor	cast-noise	`(struct ContactSwarmSprite *)&p->secondaryDrawFlags` is cast at both step calls, and the facing/heading block is repeated inline.	847ec292402d	98f22bff27
+src/link/player/PlayerCue_UpdateSpiralPose.c	PlayerCue_UpdateSpiralPose	minor	cast-noise,magic-numbers	`p->animation.palette = (u16 *)((u32)gPaletteBankData + 0x2DE0);` and `(p->tetherFrame & 7) >= 7 - (p->tetherFrame >> 2)` with bare numbers.	6b3498b3645c	98f22bff27
+src/link/player/PlayerCue_UpdateTerrainSlide.c	PlayerCue_UpdateTerrainSlide	minor	cast-noise	An unused `struct PackedVec` is declared and the sequence is passed through `(struct ContactSwarmSprite *)&p->secondaryDrawFlags`.	5e53c9d730fa	98f22bff27
+src/link/player/PlayerLink_IsActionModeAllowed.c	PlayerLink_IsActionModeAllowed	natural			7ba57111e719	98f22bff27
+src/link/player/Player_AccumulateActionCharge.c	Player_AccumulateActionCharge	natural			0109834dd036	98f22bff27
+src/link/player/Player_ApplyContact.c	Player_ApplyContact	contrived	value-reuse,control-flow	`shift = 0; ... p->contactActionTag = shift;` stores a zero variable, `goto done;` skips the tail, and `InMode` helper repeats the active/mode test with a `u16 a` temp.	3d7bdb3b0889	98f22bff27
+src/link/player/Player_ApplyContactCosts.c	Player_ApplyContactCosts	natural			a21f63a63b76	98f22bff27
+src/link/player/Player_ApplyGatedContact.c	Player_ApplyGatedContact	natural			3b7214529e4c	98f22bff27
+src/link/player/Player_ApplyLinkedContactResponse.c	Player_ApplyLinkedContactResponse	minor	flag-accessor	`flagBits(&source->reactionFlags, 0x40000)` and `flagBits(&p->statusFlags, 0x8000)` wrap `&` through a helper while other tests in the same function write `source->flags & 0x100` directly.	92c416d4e0f5	98f22bff27
