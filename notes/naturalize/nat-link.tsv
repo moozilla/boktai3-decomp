@@ -375,3 +375,4 @@ src/link/selection/SceneMenu_WaitForConfirmation.c	SceneMenu_WaitForConfirmation
 src/link/selection/SceneMenu_WaitForAcknowledgements.c	SceneMenu_WaitForAcknowledgements	minor	minor	3	mask local and guarded do-while stay (a literal mask would add a warning)
 src/link/serial/HashTable_Init.c	HashTable_Init	contrived	natural	1	
 src/link/serial/HashTable_Destroy.c	HashTable_Destroy	minor	natural	1	
+src/link/serial/HashNode_Init.c	HashNode_Init	minor	natural	1	
