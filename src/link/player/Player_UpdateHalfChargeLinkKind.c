@@ -70,7 +70,7 @@ void Player_UpdateHalfChargeLinkKind(struct Player *p)
                 u32 ang;
                 u8 *cell;
                 u32 flags;
-                if (++*(u16 *)&p->unk4A6 != 5)
+                if (++p->unk4A6 != 5)
                     break;
                 pt = *(struct ContactPosition *)&p->position;
                 ang = ((p->facing + 5) & 7) << 5;
@@ -88,7 +88,7 @@ void Player_UpdateHalfChargeLinkKind(struct Player *p)
                 p->tetherMode = 4;
                 p->tetherPhase = flags;
             } else {
-                *(u16 *)&p->unk4A6 = cond;
+                p->unk4A6 = cond;
             }
             break;
         }

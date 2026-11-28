@@ -27,10 +27,10 @@ void sub_0823C760(struct Player *p)
     if (p->tetherMode != 2) {
         if (LinkPlayer_HasSlotValueAtLeast(p, 1)) {
             Player_PlayLocalSong(p->slot, 0x392);
-            p->unk4EF[1] = LinkPlayer_GetSlotValue(p) * 2 + 14;
-            if (p->unk4EF[1] > 0x20)
-                p->unk4EF[1] = 0x20;
-            p->unk4EF[2] = Div(0x200, p->unk4EF[1]);
+            p->dashSpeed = LinkPlayer_GetSlotValue(p) * 2 + 14;
+            if (p->dashSpeed > 0x20)
+                p->dashSpeed = 0x20;
+            p->dashDuration = Div(0x200, p->dashSpeed);
             Player_SetTetherMode(p, 2, 0);
         } else {
             Player_PlayLocalSong(p->slot, 0x192);
@@ -39,17 +39,17 @@ void sub_0823C760(struct Player *p)
     }
     switch (p->tetherPhase) {
         case 0:
-            if (++p->tetherFrame >= p->unk4EF[2]) {
+            if (++p->tetherFrame >= p->dashDuration) {
                 Player_SetTetherMode(p, 0, 0);
                 break;
             }
-            if (p->tetherFrame < p->unk4EF[2] - 8) {
+            if (p->tetherFrame < p->dashDuration - 8) {
                 p->actionEighteenParameter = 0x172;
                 p->actionEighteenDuration = 0x20;
             }
             if ((s16)p->directionHistory[0] != -1 && p->cameraOffsetActive == 0)
                 p->facing = Player_GetLinkedSmoothedDirection(p);
-            LinkPlayer_SetScaledDirectionalVelocity(p, p->unk4EF[1]);
+            LinkPlayer_SetScaledDirectionalVelocity(p, p->dashSpeed);
             Player_PlayActionCueSound(p, 1);
             Player_UpdateActionFacingSide(p);
             Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 1), 0x20);

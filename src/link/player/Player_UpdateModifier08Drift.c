@@ -22,34 +22,34 @@ void Player_UpdateModifier08Drift(struct Player *p)
 
     if (p->movementVelocityLocked) {
         if (!Player_IsFlaggedWithGlobalModifier08(p->movementStatus)) {
-            p->unk48D[0] = 0;
-            p->unk48D[1] = 0;
+            p->lockedSoundPlayed = 0;
+            p->lockedSoundTimer = 0;
             p->movementVelocityLocked = 0;
         } else if (p->movementContactFlags & 1) {
-            if (p->unk48D[2] & 1) {
-                p->unk48D[0] = 0;
-                p->unk48D[1] = 0;
+            if (p->lockedFacing & 1) {
+                p->lockedSoundPlayed = 0;
+                p->lockedSoundTimer = 0;
                 p->movementVelocityLocked = 0;
             } else {
-                p->unk48D[2] = Actor_ProbeDiagonalTurnDir(p);
-                angle = ((p->unk48D[2] + 5) & 7) * 32;
+                p->lockedFacing = Actor_ProbeDiagonalTurnDir(p);
+                angle = ((p->lockedFacing + 5) & 7) * 32;
                 p->lockedVelocity.x = scale(gUnk_086149C4[(angle + 64) & 255] * 10);
                 p->lockedVelocity.z = scale(gUnk_086149C4[angle] * 10);
             }
-        } else if (!p->unk48D[0]) {
-            if (p->unk48D[1]) {
+        } else if (!p->lockedSoundPlayed) {
+            if (p->lockedSoundTimer) {
                 Player_PlayLocalSong(p->slot, 0x335);
-                p->unk48D[0] = 1;
+                p->lockedSoundPlayed = 1;
             } else {
-                p->unk48D[1]++;
+                p->lockedSoundTimer++;
             }
         }
     } else if (Player_IsFlaggedWithGlobalModifier08(p->movementStatus)) {
         if ((u8)(p->tetherMode - 1) <= 1 ||
             (p->tetherMode == 6 && (s16)p->directionHistory[0] >= 0)) {
             p->movementVelocityLocked = 1;
-            p->unk48D[2] = p->facing;
-            angle = ((p->unk48D[2] + 5) & 7) * 32;
+            p->lockedFacing = p->facing;
+            angle = ((p->lockedFacing + 5) & 7) * 32;
             t = gUnk_086149C4;
             p->lockedVelocity.x = scale(t[(angle + 64) & 255] * 10);
             /* reusing the table variable for the result keeps it in r2 */

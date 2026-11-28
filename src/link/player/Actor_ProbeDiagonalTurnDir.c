@@ -9,7 +9,7 @@ s32 Actor_ProbeDiagonalTurnDir(struct Player *p)
 {
     struct SceneVec v;
 
-    switch (p->unk48D[2]) {
+    switch (p->lockedFacing) {
         case 0:
             v = p->position;
             v.x -= 30;
