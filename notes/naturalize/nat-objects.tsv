@@ -676,3 +676,4 @@ src/objects/pile_driver/PileDriverRig_TickContactPause.c	PileDriverRig_TickConta
 src/objects/pile_driver/PileDriverRig_TickHideBurst.c	PileDriverRig_TickHideBurst	contrived	natural	2	
 src/objects/pile_driver/PileDriverRig_CheckContactTransition.c	PileDriverRig_CheckContactTransition	natural	natural	0	
 src/objects/pile_driver/PileDriverRig_TickSprites.c	PileDriverRig_TickSprites	contrived	natural	3	
+src/objects/pile_driver/PileDriverRig_TickSecondarySprites.c	PileDriverRig_TickSecondarySprites	contrived	contrived	25	register-sharing unions and output alias: allocation order
