@@ -20,8 +20,6 @@ void Terrain_Init(void)
     Terrain_ResetMap();
 }
 
-#define Terrain_ClearTrap Trap_Init
-
 void Trap_Init(void *);
 
 s32 Terrain_ResetMap(void)
