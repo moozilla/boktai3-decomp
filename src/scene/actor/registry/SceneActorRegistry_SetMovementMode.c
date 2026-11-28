@@ -26,15 +26,13 @@ void SceneActorRegistry_SetMovementMode(struct ChaseActor *actor, s32 mode)
             u32 *savedFlags;
             {
                 u32 mask = 0x10;
-                u32 *flags = &actor->base.behaviorFlags;
-                *flags |= mask;
+                actor->base.behaviorFlags |= mask;
             }
             {
                 struct ContactPosition *p = &target;
                 struct SceneActorRegistryRoute *home = &group->homeRoute;
-                struct SceneActorChaseRoutePoint *route = home->point;
-                p->x = route->x;
-                p->z = route->z;
+                p->x = home->point->x;
+                p->z = home->point->z;
                 {
                     s32 x = p->x >> 8;
                     s32 z = p->z >> 8;
@@ -48,17 +46,15 @@ void SceneActorRegistry_SetMovementMode(struct ChaseActor *actor, s32 mode)
             group->destination->pad = 1;
             if (!SceneActorAttachment_TestPositionWindow(actor, &target, 32, 32)) {
                 {
-                    u32 *flags = savedFlags;
                     u32 mask = ~0xc0;
-                    *flags &= mask;
+                    *savedFlags &= mask;
                 }
                 SceneActorTerrain_EnterState(actor, 0, 0, 7);
                 SceneActorTerrain_InstallControl(actor, actor->base.onAlternateEntry, 1);
             } else {
                 {
-                    u32 *flags = savedFlags;
                     u32 mask = ~0xd0;
-                    *flags &= mask;
+                    *savedFlags &= mask;
                 }
                 SceneActorTerrain_EnterState(actor, 0, 0, 0);
                 SceneActorTerrain_InstallControl(actor, actor->base.onStanding, 0);
