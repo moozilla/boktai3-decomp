@@ -681,3 +681,5 @@ src/ui/modifier_menu/ModifierMenu_HandleChangedInput.c	ModifierMenu_HandleChange
 src/ui/modifier_menu/ModifierMenu_IgnoreUpdate.c	ModifierMenu_IgnoreUpdate	natural	natural	0	
 src/ui/modifier_menu/ModifierMenu_ClampSourceId.c	ModifierMenu_ClampSourceId	minor	natural	1	
 src/ui/modifier_menu/ModifierMenu_ValidateSavedSelection.c	ModifierMenu_ValidateSavedSelection	fudged	partial	4	SAVED_GAME_STATE reload cast stays: plain gGameState keeps the pointer across the stores
+src/ui/modifier_menu/ModifierMenu_LoadSavedSelection.c	ModifierMenu_LoadSavedSelection	natural	natural	0	
+src/ui/modifier_menu/ModifierMenu_UpdateCapacityFlash.c	ModifierMenu_UpdateCapacityFlash	minor	natural	2	
