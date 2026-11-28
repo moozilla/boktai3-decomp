@@ -882,7 +882,6 @@ void Dog_SelectRetreatOrChase(struct ChaseActor *a)
             }
         }
         if (a->base.tracking.distance > context->chaseRangeSquared) {
-            struct ChaseTarget *target;
             if (a->base.controlKind == 0x1A)
                 return;
             if ((*(u32 *)&a->base.state2A8 & 0xFFFFFF) == 0xC0000)
@@ -894,11 +893,8 @@ void Dog_SelectRetreatOrChase(struct ChaseActor *a)
                 SceneActorChase_TrackPlayer(a);
             {
                 void *route = group->route;
-                struct ContactPosition *from = &a->base.body.position;
-                struct ContactPosition *to;
-                target = (void *)a->base.tracking.target;
-                to = &target->position;
-                if (!Chase_TryRoute(a, route, from, to)) {
+                if (!Chase_TryRoute(a, route, &a->base.body.position,
+                                    &a->base.tracking.target->position)) {
                     Callback_InvokeActor(a, group->fallback);
                     return;
                 }

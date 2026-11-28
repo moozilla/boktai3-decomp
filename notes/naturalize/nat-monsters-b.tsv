@@ -670,3 +670,4 @@ src/monsters/dog.c	Dog_UpdateCollisionBounds	TBD	TBD	10	TBD
 src/monsters/dog.c	SceneActorControl_CallContextScript	TBD	TBD	10	TBD
 src/monsters/ghoul.c	Ghoul_UpdateDisplacementRecovery	TBD	TBD	10	TBD
 src/monsters/ghoul.c	Ghoul_UpdateDiscThrow	TBD	TBD	10	TBD
+src/monsters/dog.c	Dog_SelectRetreatOrChase	TBD	TBD	10	TBD
