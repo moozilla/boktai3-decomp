@@ -842,3 +842,4 @@ src/scene/terrain/terrain_modifier.c	TerrainModifiers_ActivateFromScript	natural
 src/scene/terrain/terrain_modifier.c	TerrainModifiers_CreateFromScript	natural	natural	0	-
 src/scene/terrain/TerrainModifiers_ResetState.c	TerrainModifiers_ResetState	natural	natural	0	-
 src/scene/terrain/edge_marker/TerrainEdgeMarker_Add.c	TerrainEdgeMarker_Add	contrived	natural	4	-
+src/scene/terrain/edge_marker/TerrainEdgeMarker_AddRegionFromScript.c	TerrainEdgeMarker_AddRegionFromScript	contrived	natural	4	-
