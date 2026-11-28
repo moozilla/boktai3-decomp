@@ -1516,11 +1516,7 @@ void Nidhoggr_StartSuspendedObjectShake(struct Nidhoggr *p)
 
 u32 Nidhoggr_IsSuspendedObjectReady(struct Nidhoggr *p)
 {
-    u32 r = 0;
-    if (p->suspendedState == 4) {
-        r = 1;
-    }
-    return r;
+    return p->suspendedState == 4;
 }
 
 u32 Nidhoggr_IsSuspendedObjectHidden(struct Nidhoggr *p)
