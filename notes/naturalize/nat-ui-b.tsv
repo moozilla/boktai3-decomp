@@ -931,3 +931,4 @@ src/scene/terrain/nav_mesh.c	Terrain_ApplyBlocked	contrived	natural	10
 src/scene/terrain/nav_mesh.c	NavMesh_ConsumeProbeEvent	minor	natural	2	
 src/scene/terrain/nav_mesh.c	Navigation_FindContainingRegion	contrived	natural	2	
 src/scene/terrain/nav_mesh.c	NavMesh_FindRoute	contrived	contrived	3	macro node/link gathering, next-slot helper in the destination loop, pointer parameter copies
+src/scene/terrain/nav_mesh.c	ProximityVolume_TranslateBounds	contrived	minor	1	no return value despite u32 (checked next)

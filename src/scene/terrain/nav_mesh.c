@@ -542,19 +542,6 @@ u32 Navigation_FindContainingRegion(const struct ContactPosition *position)
     return 255;
 }
 
-struct NavHdr {
-    u16 count;
-    u16 pad;
-    s32 offsets[1];
-};
-
-struct NavEntry {
-    u16 count;
-    u16 pad;
-    s32 f4;
-    s32 regionOffset;
-};
-
 struct Vec2 {
     s32 x, y;
 };
@@ -570,28 +557,20 @@ struct Probe {
     struct Vec2 pos2;
 };
 
-struct World {
-    u8 pad[0x14];
-    struct NavHdr *nav;
-};
-
 // Declared non-void without a return statement: r0 is left unset.
 
 u32 ProximityVolume_TranslateBounds(struct Probe *out, struct Vec2 *pos)
 {
-    struct NavHdr *hdr = ((struct World *)gTerrainMap)->nav;
+    struct NavMeshResource *resource = gTerrainMap->navigation;
     s32 i, j;
 
     out->region = 0xff;
     out->index = 0xff;
-    for (i = 0; i < hdr->count; i++) {
-        s32 off = i * 4;
-        s32 *offs = hdr->offsets;
-        struct NavEntry *e = (struct NavEntry *)((u8 *)hdr + *(s32 *)((u8 *)offs + off));
-        u8 *region = (u8 *)e + e->regionOffset;
-        for (j = 0; j < e->count; j++) {
-            if (NavMesh_IsPointInsideRegion((struct NavMeshRegion *)region,
-                                            (struct ContactPosition *)pos, j)) {
+    for (i = 0; i < resource->count; i++) {
+        struct NavMeshGraph *mesh = GetMesh(resource, i);
+        struct NavMeshRegion *regions = (void *)((u8 *)mesh + mesh->regionOffset);
+        for (j = 0; j < mesh->count; j++) {
+            if (NavMesh_IsPointInsideRegion(regions, (struct ContactPosition *)pos, j)) {
                 out->region = i;
                 out->index = j;
             }
