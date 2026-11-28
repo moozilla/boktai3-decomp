@@ -585,13 +585,11 @@ static inline void QueueAction(struct ChaseActor *actor)
 void SceneActorControl_TickActionCooldown(struct ChaseActor *actor)
 {
     struct Dog *cooldown = actor->base.context;
-    u32 flags;
     if (SceneActor_ActionsBlocked(actor))
         return;
     {
         u32 mask = 0xE33F;
-        flags = actor->base.motionFlags;
-        if (mask & flags)
+        if (mask & actor->base.motionFlags)
             return;
     }
     if (SceneActorTurn_ActorFlags(actor, 0x10))
@@ -602,14 +600,13 @@ void SceneActorControl_TickActionCooldown(struct ChaseActor *actor)
         cooldown->actionTimer--;
         return;
     }
-    if (flags & 0x80)
+    if (actor->base.motionFlags & 0x80)
         cooldown->actionTimer = cooldown->alternateActionDelay;
     else
         cooldown->actionTimer = cooldown->actionDelay;
     {
         u32 one = 1;
-        u32 *p = &cooldown->flags;
-        *p |= one;
+        cooldown->flags |= one;
     }
     if (HasPending(&actor->base.context)) {
         QueueAction(actor);
