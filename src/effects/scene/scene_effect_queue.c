@@ -9,18 +9,19 @@
 
 s32 MessageQueue_GetMessagesById(u32, struct SceneEffectMessage **);
 
-static inline void QueueRequest(struct SceneEffectQueue *p, s32 type, s32 side, s32 count)
+static inline s32 QueueRequest(struct SceneEffectQueue *p, s32 type, s32 side, s32 count)
 {
     s32 next = p->writeIndex;
     next++;
     if (next > 1)
         next -= 2;
-    if (next != p->readIndex) {
-        p->requests[p->writeIndex].type = type;
-        p->requests[p->writeIndex].side = side;
-        p->requests[p->writeIndex].remaining = count;
-        p->writeIndex = next;
-    }
+    if (next == p->readIndex)
+        return 0;
+    p->requests[p->writeIndex].type = type;
+    p->requests[p->writeIndex].side = side;
+    p->requests[p->writeIndex].remaining = count;
+    p->writeIndex = next;
+    return 1;
 }
 
 static inline struct SceneEffectRequest *PeekRequest(struct SceneEffectQueue *p)
@@ -231,32 +232,14 @@ void SceneEffectQueue_PostTypeThreeMessage(s32 value)
 s32 SceneEffectQueue_QueueTypeZeroEffect(void)
 {
     union SceneActorRegistryPackedPosition position;
-    struct SceneEffectQueue *queue;
-    s32 next, side;
+    s32 side;
     if (!gSceneEffectQueue || (gEnginePauseFlags & 7))
-        goto fail;
-    position.packed.x = (u16)gGameState->positionX;
-    position.packed.y = (u16)gGameState->positionY;
-    position.packed.z = (u16)gGameState->positionZ;
+        return 0;
+    position.packed.x = gGameState->positionX;
+    position.packed.y = gGameState->positionY;
+    position.packed.z = gGameState->positionZ;
     SET_PROJECTED_EFFECT_SIDE(&position.position, side);
-    queue = (struct SceneEffectQueue *)gSceneEffectQueue;
-    next = queue->writeIndex;
-    next++;
-    if (next > 1)
-        next -= 2;
-    if (next != queue->readIndex)
-        goto write;
-fail:
-    return 0;
-write: {
-    struct SceneEffectQueue *base = queue;
-    struct SceneEffectQueue **owner = &base;
-    (*owner)->requests[queue->writeIndex].type = 0;
-    (*owner)->requests[queue->writeIndex].side = side;
-    (*owner)->requests[queue->writeIndex].remaining = 1;
-    queue->writeIndex = next;
-    return 1;
-}
+    return QueueRequest((struct SceneEffectQueue *)gSceneEffectQueue, 0, side, 1);
 }
 
 s32 SceneEffectQueue_QueueTypeOneEffect(void)

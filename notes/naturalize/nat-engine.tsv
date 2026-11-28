@@ -1017,3 +1017,4 @@ src/effects/scene/scene_effect.c	SceneEffect_UpdateRingSpawn	natural	natural	0
 src/effects/scene/scene_effect.c	SceneEffect_UpdateActor	natural	natural	0	
 src/effects/scene/scene_effect.c	SceneEffect_DestroyActor	natural	natural	0	
 src/effects/scene/scene_effect.c	SceneEffectRing_Update	contrived	contrived	1	stays: open-coded projection with a zero local set mid-way, world position and collider pointers
+src/effects/scene/scene_effect_queue.c	SceneEffectQueue_QueueTypeZeroEffect	contrived	natural	1	
