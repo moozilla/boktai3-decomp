@@ -285,41 +285,24 @@ void Palette_InitBlendSlide(struct PaletteController *p)
 
 void Palette_BlendVariants(struct PaletteController *p)
 {
-    u16 *out_3;
-    u16 *out_2;
     s32 i;
-    u16 *out;
+
     if (p->blend == 0) {
-        i = 0;
-        out = p->palettes[0];
-        do {
-            if (p->colorSets[PALETTE_SET_SOURCE][i]) {
-                CpuSet(p->colorSets[PALETTE_SET_SOURCE][i], out, 0x04000080);
-            }
-            out += 256;
-            i++;
-        } while (i <= 3);
+        for (i = 0; i < 4; i++) {
+            if (p->colorSets[PALETTE_SET_SOURCE][i])
+                CpuSet(p->colorSets[PALETTE_SET_SOURCE][i], p->palettes[i], 0x04000080);
+        }
     } else if (p->blend == 64) {
-        i = 0;
-        out_3 = p->palettes[0];
-        do {
-            if (p->colorSets[PALETTE_SET_DESTINATION][i]) {
-                CpuSet(p->colorSets[PALETTE_SET_DESTINATION][i], out_3, 0x04000080);
-            }
-            out_3 += 256;
-            i++;
-        } while (i <= 3);
+        for (i = 0; i < 4; i++) {
+            if (p->colorSets[PALETTE_SET_DESTINATION][i])
+                CpuSet(p->colorSets[PALETTE_SET_DESTINATION][i], p->palettes[i], 0x04000080);
+        }
     } else {
-        i = 0;
-        out_2 = p->palettes[0];
-        do {
-            if (p->colorSets[PALETTE_SET_SOURCE][i] && p->colorSets[PALETTE_SET_DESTINATION][i]) {
-                Palette_BlendRange(out_2, p->colorSets[PALETTE_SET_SOURCE][i],
+        for (i = 0; i < 4; i++) {
+            if (p->colorSets[PALETTE_SET_SOURCE][i] && p->colorSets[PALETTE_SET_DESTINATION][i])
+                Palette_BlendRange(p->palettes[i], p->colorSets[PALETTE_SET_SOURCE][i],
                                    p->colorSets[PALETTE_SET_DESTINATION][i], p->blend, 0, 208);
-            }
-            out_2 += 256;
-            i++;
-        } while (i <= 3);
+        }
     }
     p->current = p->palettes[p->selected];
     p->dirty = 1;

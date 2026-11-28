@@ -430,3 +430,4 @@ src/effects/palette/palette_controller.c	Palette_BlendTransitionColors	minor	nat
 src/effects/palette/palette_controller.c	Palette_BlendOverlay	minor	natural	1	
 src/effects/palette/palette_controller.c	Palette_BuildOverlayColors	minor	natural	1	
 src/effects/palette/palette_controller.c	Palette_UpdateBlendSlide	contrived	natural	1	
+src/effects/palette/palette_controller.c	Palette_BlendVariants	contrived	natural	1	
