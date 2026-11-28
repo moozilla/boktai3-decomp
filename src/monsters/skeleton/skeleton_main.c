@@ -2747,7 +2747,7 @@ void Skeleton_UpdateRevivalState(struct ChaseActor *p, s32 n)
     if (SceneActorControl_TakeFlag(&p->base.field2B2)) {
         s32 m;
         u16 *a;
-        SceneActorAnimation_SelectDirectionalEntry(p, 7);
+        SceneActorAnimation_SelectDirectionalEntry(&p->base, 7);
         a = &p->base.motionFlags;
         m = -2;
         *a = m & *a;
