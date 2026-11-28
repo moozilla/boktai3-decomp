@@ -756,9 +756,9 @@ void *ScrollingBackground_Create(u16 id, struct ScrollingBackgroundConfig *c)
 {
     struct ScrollingBackground *p;
     if (c->priority == 0)
-        p = Task_Create(9, 0xf8);
+        p = Task_Create(9, sizeof(*p));
     else
-        p = Task_Create(0xb, 0xf8);
+        p = Task_Create(0xb, sizeof(*p));
     if (p != 0) {
         Task_SetCallbacks(p, ScrollingBackground_Update, ScrollingBackground_Destroy);
         if (ScrollingBackground_Initialize(p, id, c) < 0) {
