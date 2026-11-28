@@ -777,14 +777,13 @@ int ResultTutorial_Initialize(struct ResultMenu *tutorial, void *owner, void *un
 
 void *ResultTutorial_CreateTask(void *a, void *b)
 {
-    void *obj;
-    obj = Task_Create(11, 0x7F4);
-    if (obj != 0) {
-        Task_SetCallbacks(obj, (void (*)(void *))ResultTutorial_Finish, ResultMenu_OnTaskExit);
-        if (ResultTutorial_Initialize(obj, a, b) < 0) {
-            Task_Kill(obj);
+    struct ResultMenu *tutorial = Task_Create(11, sizeof(*tutorial));
+    if (tutorial != 0) {
+        Task_SetCallbacks(tutorial, (void (*)(void *))ResultTutorial_Finish, ResultMenu_OnTaskExit);
+        if (ResultTutorial_Initialize(tutorial, a, b) < 0) {
+            Task_Kill(tutorial);
             return 0;
         }
     }
-    return obj;
+    return tutorial;
 }

@@ -726,3 +726,4 @@ src/minigames/result_game/result_tutorial.c	ResultTutorial_DemonstrateAccuratePr
 src/minigames/result_game/result_tutorial.c	ResultTutorial_ReadScript	minor	natural	1	
 src/minigames/result_game/result_tutorial.c	ResultTutorial_Close	contrived	natural	4	
 src/minigames/result_game/result_tutorial.c	ResultTutorial_FadeOut	minor	natural	2	
+src/minigames/result_game/result_tutorial.c	ResultTutorial_CreateTask	minor	natural	1	
