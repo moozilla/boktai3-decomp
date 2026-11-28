@@ -846,3 +846,4 @@ src/ui/pause/menu_sequences/Hud_RestoreGridSelection.c	Hud_RestoreGridSelection	
 src/ui/pause/menu_sequences/Hud_SaveSecondaryGridSelection.c	Hud_SaveSecondaryGridSelection	minor	minor	0	bytes 7..9 form a second saved cursor that the shared widgets grid header names flags/repeat; byte indices kept rather than misleading members
 src/ui/pause/menu_sequences/Hud_RestoreSecondaryGridSelection.c	Hud_RestoreSecondaryGridSelection	minor	minor	0	same second saved cursor bytes as the save function
 src/ui/pause/menu_sequences/Hud_SetGridPosition.c	Hud_SetGridPosition	contrived	natural	1	-
+src/ui/pause/menu_sequences/MenuSequence_SelectEntryMessage.c	MenuSequence_SelectEntryMessage	fudged	natural	1	-
