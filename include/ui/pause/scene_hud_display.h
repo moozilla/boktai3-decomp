@@ -177,7 +177,8 @@ struct SceneHudState {
     s8 tertiarySelection;  /* 0xF4A */
     u8 tertiaryVisible;    /* 0xF4B */
     u8 tertiarySlideTimer; /* 0xF4C */
-    u8 unknownF4D[3];
+    u8 equipmentOptionCount; /* 0xF4D: leading secondary options that are equipment */
+    u8 unknownF4E[2];
     struct SceneHudTertiaryOption tertiaryOptions[8]; /* 0xF50 */
     struct AnimSprite tertiaryWidgets[3];       /* 0xF70 */
     struct AnimSprite extraWidgetsA[3];         /* 0x1090 */
