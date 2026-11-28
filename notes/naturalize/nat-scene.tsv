@@ -811,3 +811,4 @@ src/scene/collision/stimulus/SceneStimulus_CreateFromScript.c	SceneStimulus_Crea
 src/scene/collision/stimulus/SceneStimulus_AddFromScript.c	SceneStimulus_AddFromScript	minor	minor	0	zero local stays: literal zeros materialize separately for the two arguments
 src/scene/collision/stimulus/SceneStimulus_FindExclusionRegionSlot.c	SceneStimulus_FindExclusionRegionSlot	contrived	natural	1	
 src/scene/collision/stimulus/SceneStimulus_AddExclusionRegionsFromScript.c	SceneStimulus_AddExclusionRegionsFromScript	minor	natural	1	
+src/scene/collision/stimulus/SceneStimulus_RemoveExclusionRegionsFromScript.c	SceneStimulus_RemoveExclusionRegionsFromScript	minor	natural	1	
