@@ -1223,3 +1223,5 @@ src/effects/screen/presentation/Presentation_UpdateDropShakeBlink.c	Presentation
 src/effects/screen/presentation/Presentation_ConfigureFrameRange.c	Presentation_ConfigureFrameRange	contrived	natural	1	
 src/effects/screen/presentation/Presentation_ConfigureLayout.c	Presentation_ConfigureLayout	contrived	natural	1	
 src/effects/screen/presentation/Presentation_Initialize.c	Presentation_Initialize	contrived	natural	1	
+src/effects/screen/presentation/Presentation_Create.c	Presentation_Create	natural	natural	0	
+src/effects/screen/presentation/Actor_ClearSingletonInstance.c	Actor_ClearSingletonInstance	natural	natural	0	

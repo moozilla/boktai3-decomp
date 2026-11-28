@@ -4,9 +4,8 @@
 // Provisional name: Presentation_Destroy
 void Anim_Remove(void *);
 // Release all five presentation layers and restore display-control bits.
-s32 Presentation_Destroy(u8 *p)
+s32 Presentation_Destroy(struct PresentationSequence *p)
 {
-    u8 *layer;
     s32 i;
     {
         s32 value = gDispCntShadow;
@@ -18,6 +17,6 @@ s32 Presentation_Destroy(u8 *p)
         }
     }
     for (i = 0; i < 5; i++)
-        Anim_Remove(&((struct PresentationSequence *)p)->layers[i]);
+        Anim_Remove(&p->layers[i]);
     return 0;
 }
