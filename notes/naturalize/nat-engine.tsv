@@ -850,3 +850,8 @@ src/effects/projectiles/projectile/timed_effect.c	TimedEffect_UpdateTerrainTurn	
 src/effects/projectiles/projectile/timed_effect.c	TimedEffect_UpdateManager	contrived	contrived	1	parallel cursor and tail pointers, goto, always-true zero test
 src/effects/projectiles/projectile/timed_effect.c	TimedEffect_RemoveFromManager	minor	natural	1	
 src/effects/projectiles/projectile/timed_effect.c	TimedEffect_InitManager	minor	natural	1	
+src/effects/projectiles/projectile/timed_effect.c	TimedEffect_DestroyManager	natural	natural	0	
+src/effects/projectiles/projectile/timed_effect.c	ProjectileTask_GetOrCreate	natural	natural	0	
+src/effects/projectiles/projectile/timed_effect.c	TimedEffect_GetOrCreateManager	natural	natural	0	
+src/effects/projectiles/projectile/timed_effect.c	TimedEffect_FindFreeEntry	natural	natural	0	
+src/effects/projectiles/projectile/timed_effect.c	TimedEffect_OnContact	minor	natural	1	

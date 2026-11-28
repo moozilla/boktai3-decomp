@@ -17,24 +17,17 @@ void TimedEffect_OnContact(struct ContactCollider *self, struct ContactCollider 
 {
     struct TimedEffect *entry = owner;
     struct TimedEffectConfig *config = &entry->config;
-    struct ContactCollider *o;
-    struct TimedEffect *e;
 
     if (config->type == 3) {
-        entry->config.flags |= 0x80;
+        config->flags |= 0x80;
         Projectile_SetUpdateCallback(config, ProjectileTask_SpawnImpactChildren);
     } else if (config->type != 8) {
         if (config->type == 9) {
             Projectile_SetUpdateCallback(config, Boss_FinalExplosions);
-        } else {
-            e = entry;
-            if ((self->contactFlags & 1) || (other->contactFlags & 1)) {
-                o = other;
-                if (!(o->contactFlags & 0x20)) {
-                    e->config.flags |= 0x80;
-                    ProjectileTask_StartTerminalAnimation(e);
-                }
-            }
+        } else if (((self->contactFlags & 1) || (other->contactFlags & 1)) &&
+                   !(other->contactFlags & 0x20)) {
+            config->flags |= 0x80;
+            ProjectileTask_StartTerminalAnimation(entry);
         }
     }
 }
