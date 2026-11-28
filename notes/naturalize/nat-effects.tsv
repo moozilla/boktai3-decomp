@@ -304,3 +304,4 @@ src/effects/orbits/orbit_effect/sub_081FDBC4.c	sub_081FDBC4	contrived	natural	3
 src/effects/orbits/orbit_effect/OrbitEffect_UpdateTrailSprite.c	OrbitEffect_UpdateTrailSprite	contrived	minor	40	age local so the radius zero lands between the increment and its store
 src/effects/orbits/orbit_effect/OrbitEffect_UpdateHomingTrail.c	OrbitEffect_UpdateHomingTrail	contrived	natural	600	local Polar helper filling a velocity vector
 src/effects/orbits/orbit_effect/OrbitEffect_SpawnOrbitTrail.c	OrbitEffect_SpawnOrbitTrail	contrived	natural	8	
+src/effects/orbits/orbit_effect/OrbitEffect_SpawnHomingTrail.c	OrbitEffect_SpawnHomingTrail	contrived	natural	6	
