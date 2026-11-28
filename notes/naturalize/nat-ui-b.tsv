@@ -685,3 +685,4 @@ src/ui/widgets/input_grid/SceneInput_DestroyGlyphPair.c	SceneInput_DestroyGlyphP
 src/ui/widgets/input_grid/SceneInput_MapGlyphIndex.c	SceneInput_MapGlyphIndex	natural	natural	0	
 src/ui/widgets/input_grid/SceneInput_SetGlyphPair.c	SceneInput_SetGlyphPair	natural	natural	0	
 src/ui/widgets/input_grid/SceneInput_GetGridPosition.c	SceneInput_GetGridPosition	minor	natural	2	
+src/ui/widgets/input_grid/SceneInput_InitMarkerPair.c	SceneInput_InitMarkerPair	minor	natural	1	
