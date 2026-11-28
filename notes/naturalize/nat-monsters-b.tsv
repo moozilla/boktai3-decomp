@@ -835,26 +835,26 @@ src/monsters/slime.c	Slime_ApplyBodyHit	TBD	TBD	10	TBD
 src/monsters/slime.c	Slime_ResolveBodyContact	TBD	TBD	10	TBD
 src/monsters/slime.c	Slime_ResetAnimation	TBD	TBD	10	TBD
 src/monsters/slime.c	Slime_UpdateShake	TBD	TBD	10	TBD
-src/monsters/lun.c	Lun_HandlePlayerContact	TBD	TBD	10	TBD
+src/monsters/lun.c	Lun_HandlePlayerContact	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); local inline helpers kept from the match
 src/monsters/slime.c	Slime_RunDefeatScript	TBD	TBD	10	TBD
-src/monsters/lun.c	ActorBehavior_TickParticipantProgress	TBD	TBD	10	TBD
+src/monsters/lun.c	ActorBehavior_TickParticipantProgress	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); local inline helpers kept from the match
 src/monsters/slime.c	Slime_GetAnimationMovePulse	TBD	TBD	10	TBD
 src/monsters/slime.c	Slime_FollowPlayer	TBD	TBD	10	TBD
-src/monsters/lun.c	Lun_ApproachMovementTarget	TBD	TBD	10	TBD
+src/monsters/lun.c	Lun_ApproachMovementTarget	contrived	contrived	10	struct pointer casts; local inline helpers kept from the match
 src/monsters/slime.c	Slime_EmitDeathDebris	TBD	TBD	10	TBD
-src/monsters/lun.c	Lun_UpdateDefeat	TBD	TBD	10	TBD
+src/monsters/lun.c	Lun_UpdateDefeat	contrived	contrived	10	void pointer casts for shared prototypes; local inline helpers kept from the match
 src/monsters/slime.c	SceneActorMotion_RefreshGroundHeight	TBD	TBD	10	TBD
-src/monsters/lun.c	Lun_DecayRouteMotion	TBD	TBD	10	TBD
-src/monsters/lun.c	ActorContact_InitializeBodyAndSecondary	TBD	TBD	10	TBD
-src/monsters/lun.c	SceneActorControl_ResetCollisionFlags	TBD	TBD	10	TBD
-src/monsters/lun.c	SceneActorControl_ResetTargetFlags	TBD	TBD	10	TBD
-src/monsters/lun.c	RouteActor_UpdateRandomDestination	TBD	TBD	10	TBD
-src/monsters/lun.c	Lun_OnTargetCheck	TBD	TBD	10	TBD
-src/monsters/lun.c	Lun_EnterIdleOrCopyCell	TBD	TBD	10	TBD
-src/monsters/lun.c	SceneActorControl_ConsumeLiftFlagPenalty	TBD	TBD	10	TBD
-src/monsters/lun.c	Lun_PlayResponseAndResetState	TBD	TBD	10	TBD
-src/monsters/lun.c	Lun_OnUpdate	TBD	TBD	10	TBD
-src/monsters/lun.c	Lun_Init	TBD	TBD	10	TBD
+src/monsters/lun.c	Lun_DecayRouteMotion	contrived	contrived	10	local inline helpers kept from the match
+src/monsters/lun.c	ActorContact_InitializeBodyAndSecondary	minor	natural	10	-
+src/monsters/lun.c	SceneActorControl_ResetCollisionFlags	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); hex complement masks
+src/monsters/lun.c	SceneActorControl_ResetTargetFlags	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); hex complement masks
+src/monsters/lun.c	RouteActor_UpdateRandomDestination	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); local inline helpers kept from the match
+src/monsters/lun.c	Lun_OnTargetCheck	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); struct pointer casts; goto layout
+src/monsters/lun.c	Lun_EnterIdleOrCopyCell	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order)
+src/monsters/lun.c	SceneActorControl_ConsumeLiftFlagPenalty	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); struct pointer casts; local inline helpers kept from the match
+src/monsters/lun.c	Lun_PlayResponseAndResetState	contrived	contrived	10	hex complement masks; local inline helpers kept from the match
+src/monsters/lun.c	Lun_OnUpdate	minor	natural	10	-
+src/monsters/lun.c	Lun_Init	contrived	contrived	10	field pointer locals (register allocation); struct pointer casts; local inline helpers kept from the match
 src/monsters/spider.c	Spider_AdvanceTurnAnimation	TBD	TBD	10	TBD
 src/monsters/spider.c	Spider_SelectRecoveryRoute	TBD	TBD	10	TBD
 src/monsters/spider.c	Spider_UpdateContactWindup	TBD	TBD	10	TBD
@@ -883,3 +883,38 @@ src/monsters/mimic.c	SceneActor_AcquireCollisionTarget	TBD	TBD	10	TBD
 src/monsters/mimic.c	SceneActor_PrepareStationaryReaction	TBD	TBD	10	TBD
 src/monsters/mimic.c	SceneActor_IsCollisionTargetUnavailable	TBD	TBD	10	TBD
 src/monsters/mimic.c	Mimic_Init	TBD	TBD	10	TBD
+src/monsters/lun.c	Lun_OnBodyContact	natural	natural	0	-
+src/monsters/lun.c	Lun_UpdateDirectionalPoseNoSelect	contrived	contrived	0	void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/lun.c	Lun_OnSpecialAnimation	contrived	contrived	0	local inline helpers kept from the match
+src/monsters/lun.c	Lun_UpdateDirectionalPose	contrived	contrived	0	void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/lun.c	Lun_TurnTowardSavedDirection	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); struct pointer casts; void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/lun.c	Lun_UpdateWaitingAnimation	contrived	contrived	0	void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/lun.c	Lun_ResumeAfterLiftPenalty	contrived	contrived	0	local inline helpers kept from the match
+src/monsters/lun.c	SetAnimationFlags	minor	minor	0	field pointer locals (register allocation)
+src/monsters/lun.c	Lun_FollowRoute	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/lun.c	Lun_ChooseMovementDestination	natural	natural	0	-
+src/monsters/lun.c	Lun_UpdateTimedRecovery	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/lun.c	Lun_UpdateLaunchedReaction	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); local inline helpers kept from the match
+src/monsters/lun.c	Lun_InitMotionPreset	natural	natural	0	-
+src/monsters/lun.c	Lun_BeginLinkedIdleReaction	contrived	contrived	0	local inline helpers kept from the match
+src/monsters/lun.c	Lun_UpdateHoverHeight	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/lun.c	Lun_UpdateSway	natural	natural	0	-
+src/monsters/lun.c	Lun_SelectRandomRouteEntry	contrived	contrived	0	void pointer casts for shared prototypes; parameter alias copy; local inline helpers kept from the match
+src/monsters/lun.c	Lun_GetRouteProgressRate	contrived	contrived	0	parameter alias copy
+src/monsters/lun.c	Lun_SetMovementEndpoints	natural	natural	0	-
+src/monsters/lun.c	Lun_StepCurveMotion	natural	natural	0	-
+src/monsters/lun.c	Lun_InitProfile	natural	natural	0	-
+src/monsters/lun.c	Lun_ResetMovementState	natural	natural	0	-
+src/monsters/lun.c	Lun_GetDirectionalFrame	natural	natural	0	-
+src/monsters/lun.c	Lun_BeginMoveToPosition	natural	natural	0	-
+src/monsters/lun.c	RouteActor_ReflectAtRaisedTerrain	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); local inline helpers kept from the match
+src/monsters/lun.c	Lun_UpdateMovement	natural	natural	0	-
+src/monsters/lun.c	Lun_UpdateTerrainBounce	natural	natural	0	-
+src/monsters/lun.c	Lun_RenewPlayerRoute	contrived	contrived	0	void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/lun.c	Lun_FollowParticipantDisplacement	contrived	contrived	0	struct pointer casts; void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/lun.c	Lun_InitSecondaryActionTable	natural	natural	0	-
+src/monsters/lun.c	RouteActor_UpdatePlayerDestinationPhase	contrived	contrived	0	local inline helpers kept from the match
+src/monsters/lun.c	Lun_ChooseDelayedDestination	natural	natural	0	-
+src/monsters/lun.c	Lun_InitReactionTable	natural	natural	0	-
+src/monsters/lun.c	Lun_OnPlayerTargetInit	natural	natural	0	-
+src/monsters/lun.c	Lun_Create	natural	natural	0	-
