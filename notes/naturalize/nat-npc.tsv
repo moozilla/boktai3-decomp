@@ -909,3 +909,4 @@ src/ui/pause/display/scene_hud_animation.c	SceneHud_UpdateActionTransferSelectio
 src/ui/pause/display/PauseInventory_ReturnToEquipmentSelection.c	PauseInventory_ReturnToEquipmentSelection	contrived	minor	3	pointer local for the action animation flag store; block computing the prompt flag
 src/ui/pause/display/PauseInventory_EnterEquipmentSelection.c	PauseInventory_EnterEquipmentSelection	contrived	natural	2	
 src/ui/pause/display/PauseMenu_LayoutCategoryWidgets.c	PauseMenu_LayoutCategoryWidgets	minor	natural	3	
+src/ui/pause/display/SceneHud_RefreshEquippedActionIcons.c	SceneHud_RefreshEquippedActionIcons	minor	natural	1	

@@ -17,14 +17,8 @@ void SceneHud_RefreshEquippedActionIcons(struct SceneHudState *p)
     unlock = (&gGameState->inventory[8])[slot];
     action = (&gGameState->slots88[4])[gGameState->actionAuxiliarySlot];
     if (unlock == -1 || action == -1) {
-        {
-            struct AnimSprite *a = &p->comparisonUnlockWidget;
-            a->flags |= 1;
-        }
-        {
-            struct AnimSprite *a = &p->comparisonActionWidget;
-            a->flags |= 1;
-        }
+        AnimSprite_Hide(&p->comparisonUnlockWidget);
+        AnimSprite_Hide(&p->comparisonActionWidget);
     } else {
         entry = GameState_GetUnlockEntry(unlock);
         description = SolarFruit_GetInventorySlot(action);
@@ -36,10 +30,7 @@ void SceneHud_RefreshEquippedActionIcons(struct SceneHudState *p)
             Anim_LoadKeyframe(&p->comparisonActionWidget, resource, 0, 0);
         else
             Anim_LoadKeyframe(&p->comparisonActionWidget, resource, 1, 0);
-        {
-            struct AnimSprite *a = &p->comparisonActionWidget;
-            a->flags &= ~1;
-        }
+        AnimSprite_Show(&p->comparisonActionWidget);
         if (description <= 5)
             CpuSet(gPaletteBankData + ((0x349 + description) << 5), p->comparisonPalette,
                    0x4000008);
