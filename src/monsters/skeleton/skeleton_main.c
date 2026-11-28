@@ -2481,11 +2481,9 @@ void SceneActorReaction_TickMultiHitAnimation(struct ChaseActor *p)
     struct Skeleton *state = p->base.context;
     struct SceneActorAnimationTileDrawable *drawable = p->base.drawable;
     struct AnimSprite *animation = &drawable->tile;
-    u32 frame;
     if (SceneActorReaction_TakePrepared(p))
         SceneActorAnimation_SelectDirectionalEntry(&p->base, 0x17);
-    frame = animation->frameIndex;
-    if ((u16)(frame - 3) <= 2 || (u16)(frame - 7) <= 2)
+    if ((u16)(animation->frameIndex - 3) <= 2 || (u16)(animation->frameIndex - 7) <= 2)
         Collider_Refresh(&state->attackCollider);
     if ((animation->frameIndex == 4 || animation->frameIndex == 7) && animation->elapsed == 0)
         Sound_PlaySong(0x3AA);
