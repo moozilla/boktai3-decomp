@@ -161,15 +161,8 @@ void WirelessGame_SuppressPlayerReset(void)
 void WirelessGame_AddWeightedScore(int index, int amount)
 {
     struct WirelessGameExchange *p = WirelessExchange_Get();
-    if (p) {
-        int *total = &p->total;
-        int weight = p->weights[index];
-        {
-            int value = weight;
-            value *= amount;
-            *total += value;
-        }
-    }
+    if (p)
+        p->total += p->weights[index] * amount;
 }
 
 /* WirelessGame_IsRoundActive: Tests whether the controller is in gameplay state 7 */
