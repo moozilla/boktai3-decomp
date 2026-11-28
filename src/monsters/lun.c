@@ -558,9 +558,7 @@ void Lun_ApproachMovementTarget(struct ChaseActor *a, s32 frame)
     if (Move(a)) {
         a->base.stepDone = 1;
         ClearFlag((struct SceneActorReactionMotionFlags *)&a->base.motionFlags, ~0x120);
-        {
-            SceneActorChase_ClearWordFlags(&a->base.behaviorFlags, 0x80);
-        }
+        SceneActorChase_ClearWordFlags(&a->base.behaviorFlags, 0x80);
         SetMotionFlags(a, 0x100000);
         ctx->hoverPhase = 0;
         {
