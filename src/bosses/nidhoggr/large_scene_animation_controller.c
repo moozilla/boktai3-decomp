@@ -1508,11 +1508,9 @@ void Nidhoggr_StartSuspendedObjectRetraction(struct Nidhoggr *p)
 
 void Nidhoggr_StartSuspendedObjectShake(struct Nidhoggr *p)
 {
-    u8 *q = &p->suspendedState;
-    if (*q == 4) {
-        u32 z = 0;
-        *q = 5;
-        p->suspendedTimer = z;
+    if (p->suspendedState == 4) {
+        p->suspendedState = 5;
+        p->suspendedTimer = 0;
     }
 }
 
