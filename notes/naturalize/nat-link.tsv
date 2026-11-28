@@ -422,3 +422,4 @@ src/link/serial/SerialLink_QueueSendWord.c	SerialLink_QueueSendWord	contrived	na
 src/link/serial/Serial_ReadLatestPacket.c	Serial_ReadLatestPacket	contrived	contrived	3	pointer-plus-offset reads stay: array indexing reorders the address
 src/link/serial/Orbit_OffsetFromAngle.c	Orbit_OffsetFromAngle	contrived	natural	1	
 src/link/serial/sub_082222BC.c	sub_082222BC	contrived	natural	3	
+src/link/serial/PolarInterpolation_SetCurrentFromPoint.c	PolarInterpolation_SetCurrentFromPoint	contrived	natural	1	
