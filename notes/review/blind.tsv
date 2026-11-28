@@ -7583,5 +7583,85 @@ src/player/cutscene/player_cue_actions.c	PlayerCue_AcknowledgePendingTrigger	nat
 src/player/cutscene/player_cue_actions.c	PlayerCue_BeginAcknowledgement	natural			ee0076126b10	98f22bff27
 src/player/cutscene/player_cue_actions.c	PlayerCue_CompleteAction	natural			6fc5620f343e	98f22bff27
 src/player/cutscene/player_cue_actions.c	PlayerCue_EnterStandUpdate	natural			7c871bcb34e7	98f22bff27
+src/player/cutscene/player_cue_actions.c	PlayerCue_RestartAlternateAnimation	minor	cast-noise	`(struct ContactSwarmSprite *)&player->secondaryDrawFlags` cast to reach the sprite.	67f61b011bce	98f22bff27
+src/player/cutscene/player_cue_actions.c	PlayerCue_UpdateAim	natural	magic-numbers		51cf159eaa85	98f22bff27
+src/player/cutscene/player_cue_actions.c	PlayerCue_UpdateAimHoldA	natural			bc88200af88f	98f22bff27
+src/player/cutscene/player_cue_actions.c	PlayerCue_UpdateAimHoldB	natural			f4ba1590b27c	98f22bff27
+src/player/cutscene/player_cue_actions.c	PlayerCue_UpdateAlternateFade	minor	cast-noise	Every phase repeats the `(struct ContactSwarmSprite *)&player->secondaryDrawFlags` cast.	cb53f2f39a65	98f22bff27
+src/player/cutscene/player_cue_actions.c	PlayerCue_UpdateAlternateFormChange	minor	value-reuse	`Player_UpdateFacingSide(player);` is called twice in a row in case 4, and `(s16)` casts on the sprite y compare.	a94863036f0b	98f22bff27
+src/player/cutscene/player_cue_actions.c	PlayerCue_UpdateDeparture	natural	magic-numbers		dd5da881df4a	98f22bff27
+src/player/cutscene/player_cue_actions.c	PlayerCue_UpdateFaceSide	natural			bde723a16215	98f22bff27
+src/player/cutscene/player_cue_actions.c	PlayerCue_UpdateFormChange	minor	control-flow	Case 3 calls `Player_UpdateFacingSide(player);` three times with unrelated statements between, and reads `ActorVariant_GetTableValue(0, 10)` with a literal 0 mode.	c9c0caf0481e	98f22bff27
+src/player/cutscene/player_cue_actions.c	PlayerCue_UpdateHidden	natural			c35fddbad2f4	98f22bff27
+src/player/cutscene/player_cue_actions.c	PlayerCue_UpdateKnockdownRecovery	minor	value-reuse	`player->terrainRecoveryCounter = 0;` is stored inside a condition that already requires `player->terrainRecoveryCounter == 0`.	a4588be48c2b	98f22bff27
+src/player/cutscene/player_cue_actions.c	PlayerCue_UpdateMotionFade	minor	cast-noise	Every phase repeats `PlayerCue_StepSequence((struct ContactSwarmSprite *)&player->secondaryDrawFlags, ...)` with a cast to an unrelated struct.	b66e0002d019	98f22bff27
+src/player/cutscene/player_cue_actions.c	PlayerCue_UpdateMoveDestination	contrived	parked-constant,pointer-temp,control-flow	SetFacingFromMotionAngle does `u32 mask = 7; ... u8 *facing = &player->facing; *facing = mask;`, and the script-call block is duplicated in two branches with `s32 x = 0; s32 z = 0;` preset.	82adb3c65fca	98f22bff27
+src/player/cutscene/player_cue_actions.c	PlayerCue_UpdatePeriodicParticles	natural			8b48abc3a68a	98f22bff27
+src/player/cutscene/player_cue_actions.c	PlayerCue_UpdateRecoilRecovery	natural			08624d6cf540	98f22bff27
+src/player/cutscene/player_cue_actions.c	PlayerCue_UpdateRecoilSlide	minor	value-reuse,cast-noise	`player->recoilSpeed = 0;` is stored in the branch where `player->recoilSpeed` is already zero, and the sequence call casts `&player->secondaryDrawFlags`.	92d76aba326c	98f22bff27
+src/player/cutscene/player_cue_actions.c	PlayerCue_UpdateRunOverlay	natural			034f708a8758	98f22bff27
+src/player/cutscene/player_cue_actions.c	PlayerCue_UpdateRunTo	minor	parked-constant	`u32 mask = 7; mask &= sector;` parks the mask in a local, and the same 0x34 factor is written as 52 elsewhere in this file.	b50bf498954d	98f22bff27
+src/player/cutscene/player_cue_actions.c	PlayerCue_UpdateScaleTransition	minor	cast-noise	`player->animation.scaleX = 64 - ((u8)player->tetherFrame << 2);` casts appear with no reason a reader can see.	4a4b456f3525	98f22bff27
+src/player/cutscene/player_cue_actions.c	PlayerCue_UpdateSideArrival	contrived	value-reuse,odd-helper	`s16 phase = player->tetherPhase;` is passed as `FoldSideFacing(player, phase)` and stored as `player->side = phase`, and again as the flip-mask argument of StepSequenceEndedWithFirstFlipMask(..., phase).	2309420c49e6	98f22bff27
+src/player/cutscene/player_cue_actions.c	PlayerCue_UpdateSideDeparture	minor	odd-helper	`FoldSideFacingZero(player)` is a one-use helper next to a near-identical `FoldSideFacing`, duplicating the heading/side fold written inline elsewhere.	56c47e79b7aa	98f22bff27
+src/player/cutscene/player_cue_actions.c	PlayerCue_UpdateSideFade	minor	cast-noise	Every phase repeats `PlayerCue_StepSequence((struct ContactSwarmSprite *)&player->secondaryDrawFlags, ...)`.	188aaf160b7c	98f22bff27
+src/player/cutscene/player_cue_actions.c	PlayerCue_UpdateSideRecoil	minor	value-reuse,cast-noise	`player->recoilSpeed = 0;` is stored in the else branch of `if (player->recoilSpeed)`, plus the struct cast on `&player->secondaryDrawFlags`.	07439b50f059	98f22bff27
+src/player/cutscene/player_cue_actions.c	PlayerCue_UpdateSideWalkTarget	contrived	parked-constant,pointer-temp,cast-noise	PlayerCue_FaceSideWalkAngle does `u32 mask = 7; ... u8 *facing = &player->facing; ... u8 *heading = &player->heading; *heading = mask;` and the arrive branch repeats the mask pattern inline.	ec3859789a21	98f22bff27
+src/player/cutscene/player_cue_actions.c	PlayerCue_UpdateSpiralMotion	minor	cast-noise	`player->animation.position = *(struct ContactPosition *)&player->position;` and the `(u16 *)(gPaletteBankData + (... << 5))` cast.	d6362562c421	98f22bff27
+src/player/cutscene/player_cue_actions.c	PlayerCue_UpdateSpiralRecovery	minor	cast-noise	`*(struct ContactPosition *)&player->position` and the `(struct ContactSwarmSprite *)&player->secondaryDrawFlags` cast.	c973b9ba85f8	98f22bff27
+src/player/cutscene/player_cue_actions.c	PlayerCue_UpdateStandDiagonal	natural			0a6ccdae59c7	98f22bff27
+src/player/cutscene/player_cue_actions.c	PlayerCue_UpdateStandDiagonalB	natural			979c5e808fb4	98f22bff27
+src/player/cutscene/player_cue_actions.c	PlayerCue_UpdateTargetDash	contrived	odd-helper,union-or-alias,cast-noise,decl-order	Goes through `TargetDash_SetKeyframes` (a union `TargetDashKeyframeSelection` round trip), `TargetDash_EmitRelativeTargetSpark` computing `(u32)&gHeapHead + RESOURCE_REGISTRY_ENTRIES_ADDR`, and `*(struct ContactPosition *)&player->movementStart = ...` casts with bare blocks per case.	3661768cde94	98f22bff27
+src/player/cutscene/player_cue_actions.c	PlayerCue_UpdateTimedChargePulse	minor	flag-accessor	Repeats the script-call block with `struct ScriptUtilityArguments call` twice and uses `Player_SetStatusBits(&player->statusFlags, 0xA0)` mask helpers.	05407c0442af	98f22bff27
+src/player/cutscene/player_cue_actions.c	PlayerCue_UpdateTurningPalette	minor	odd-helper,magic-numbers	`PackPaletteGreen(0x2C00, green) | red` wraps a single shift/or with the constant passed as an argument, and `(31 * (fromWeight + toWeight)) >> 3` is an odd form.	b52ac9f8a37b	98f22bff27
+src/player/cutscene/player_cue_actions.c	PlayerCue_UpdateWalkTarget	contrived	decl-order,cast-noise	Uses a bare block `{ u8 d = ...; d |= 1; player->facing = d; }` and `direction |= 1;` as a separate statement, plus the `(struct ContactSwarmSprite *)&player->secondaryDrawFlags` cast.	317c8c665b6a	98f22bff27
+src/player/cutscene/player_cue_actions.c	Player_AdvanceScriptDestination	contrived	parked-constant,union-or-alias,cast-noise	Uses `u32 mask = 7; mask &= shifted;`, a discarded `Player_GetMovementRateScale(12);` call, and `PlayerCue_ResolveReference(player)` (a union round-trip) inside the sound condition.	e9c6943f0c06	98f22bff27
+src/player/cutscene/player_cue_actions.c	Player_RestartAnimationFromResource	minor	cast-noise	`(struct ContactSwarmSprite *)&player->secondaryDrawFlags` casts a flags field to a sprite struct.	351a0e360584	98f22bff27
+src/player/cutscene/player_cue_actions.c	Player_RestartAnimationFromSetup	minor	cast-noise	`(struct ContactSwarmSprite *)&player->secondaryDrawFlags` casts a flags field to an unrelated struct to reach the sprite.	4e7961b1e5ff	98f22bff27
+src/player/cutscene/player_cue_actions.c	Player_TurnTowardTargetFacing	natural			8965f8f06cea	98f22bff27
+src/player/cutscene/player_cue_actions.c	Player_UpdateFourPhaseAction	natural			df9d3e46d395	98f22bff27
+src/player/cutscene/player_cue_actions.c	Player_UpdateRecoilAction	natural			8179b4e0759f	98f22bff27
+src/player/cutscene/player_cue_actions.c	Player_UpdateSixPhaseAction	natural			dd2a83711c40	98f22bff27
+src/player/cutscene/player_cue_actions.c	Player_UpdateSongCueAnimation	natural	magic-numbers		91255f24cba1	98f22bff27
+src/player/cutscene/player_cue_actions.c	Player_UpdateStateMotionCue	contrived	flag-accessor,pointer-temp,cast-noise	Chains `GetStatBonusFlags(player, 0x10000000)`, `HasHighStatBonusFlag(player)` and `GetActionFlags(player, 1)` helpers that null-check and take `u32 *events = &player->statBonusFlags;` just to apply `&`.	1a77461bbb85	98f22bff27
+src/player/cutscene/player_cue_actions.c	Player_UpdateThreePhaseBaseAnimationAction	natural			66463d5ce1cb	98f22bff27
+src/player/cutscene/player_cue_actions.c	Player_UpdateTimedChargeAction	minor	decl-order,flag-accessor	A bare block `{ s32 rate = gGameState->unk876; player->cueElapsed += rate; }` and the script-call block with `struct ScriptUtilityArguments call` is repeated twice; mask-argument helpers like `Player_AddStatusFlags(player, 0xA0)`.	49dd896dcc8d	98f22bff27
+src/player/cutscene/player_cue_actions.c	Player_UpdateTimedCueAnimation	contrived	control-flow	Jumps into switch labels with `goto reset;` and `goto dispatch;` and falls through `case 3` into `case 2`.	d50b5054d422	98f22bff27
+src/player/cutscene/player_cue_actions.c	Player_UpdateTimedDirectionAction	natural			df38e5b4bf3c	98f22bff27
+src/player/cutscene/player_cue_actions.c	Player_UpdateTransitionAnimation	natural	magic-numbers		a7e6863fbe75	98f22bff27
+src/player/cutscene/player_cue_actions.c	Player_UpdateTriggerAnimation	contrived	control-flow,cast-noise	Jumps into switch labels with `goto dispatch;` and `goto reset;` with a fallthrough into `case 1`, switches on `(s32)player->tetherPhase`, and case 3 repeats the same Player_SetAnimation call in both branches.	49384bdea773	98f22bff27
 src/player/cutscene/player_cue_actions.c	ScriptActor_CallCompletionScript	minor	pointer-temp	`u32 *slot = &player->cueParameter; u32 script = *slot;` pointer local to a single field.	2a22e172e41e	98f22bff27
 src/player/cutscene/player_cue_actions.c	ScriptActor_EnableCompletionScript	natural			9c27c6c8cfb9	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_BeginMode27	natural			1b8f202ef628	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_BeginMode28	natural			343f7574c9c9	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_BeginOddDirection	natural	magic-numbers		bd7686552f61	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_Face	natural			6b1f405925ec	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_GetUp	natural			5cdd008a145a	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_Hide	natural			ea3730e4c253	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_Idle	natural			62c2dbe546e3	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_Kneel	minor	control-flow	`Player_EnterKindTwo(player);` is called at the top and again before `ActorSequence_Begin(player, 0x15, 0);`.	a02ca3a2c2d7	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_KneelDown	minor	control-flow	`Player_EnterKindTwo(player);` is called twice around `Player_UpdateFacingSide(player);`.	db29e76ef5d4	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_KneelGasp	minor	control-flow	`Player_EnterKindTwo(player);` is called twice with a sound call between.	0d8cfdfdc8af	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_Motion29	natural			1c7f6332d144	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_Motion29B	natural			abf4bde11b16	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_Motion30	natural			1ebf87f48d29	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_Motion30End	natural	magic-numbers		115edcf2ebda	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_Motion7	natural			d8af4e1ac33d	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_Motion7End	natural			95959bb97111	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_Motion7Front	natural			8f371f6d4d07	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_Motion7Turn	minor	pointer-temp	`u8 *facingValue = &player->facing; *facingValue = GetSideFacing(*facingValue);` goes through a pointer local to a single field.	eb02b46fd39a	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_Motion7Variant3	minor	control-flow	`ActorSequence_Begin(player, 7, 3);` is repeated in three branches that differ only in the callback.	d6801e69c9e7	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_Motion7Variant7	minor	control-flow	Calls `PlayerCue_Motion7Turn(player, facing, parameter);` under `(u8)(player->actionMode - 3) <= 2` and then falls on to run the rest of the body as well.	d3873ccab217	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_MoveTo	minor	cast-noise	`*(struct ContactPosition *)&player->cueDestination = *(struct ContactPosition *)&player->position;` casts on both sides.	9e162fdf2628	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_OverlayOff	natural			610150feaac7	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_OverlayOn	natural			b11b409dcffd	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_OverlaySet	natural			cc7b21ebb869	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_SetPosition	minor	cast-noise	`*(struct ContactPosition *)&player->position = *position;` casts the destination to another struct.	aa66a0e9a954	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_Stand	natural			5d531260849f	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_StandVariant2	natural			28402161b234	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_StandVariant3	contrived	pointer-temp,odd-helper	Uses `u8 *heading = &player->heading; u8 *side = &player->side; *heading = IsFrontQuadrant(quadrant); *side = IsBackQuadrant(quadrant);` with two tiny helpers that wrap one comparison each.	58ddb666d985	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_WalkTo	minor	cast-noise,control-flow	`*(struct ContactPosition *)&player->cueDestination = *destination;` and the `actionMode == 5` branch sets the same callback as the final `else`.	ffd86922b1d3	98f22bff27
+src/player/cutscene/player_cue_commands.c	Player_EnableStatGaugeAndHistoryFromScript	natural			5344bc92aba8	98f22bff27
+src/player/cutscene/player_cue_commands.c	Player_EnableStatGaugeFromScript	natural			25c0cd7181a7	98f22bff27
+src/player/cutscene/player_cue_commands.c	Player_EnterKindTwo	contrived	cast-noise,control-flow	Repeats `((struct PlayerPendingNotification *)gPlayerPendingActor)->callback(...)` casts on every access, and both arms of `if (... & 0x10) ... else ...` call the identical callback.	30ad5f85df30	98f22bff27
+src/player/cutscene/player_cue_commands.c	Player_RestrictActionRequestsFromScript	natural			328f2fd45bcf	98f22bff27
