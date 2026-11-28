@@ -505,3 +505,6 @@ src/link/wireless/status_menu.c	WirelessStatusMenu_UpdateExitState	natural	natur
 src/link/wireless/status_menu.c	WirelessStatusMenu_Update	natural	natural	0	
 src/link/wireless/status_menu.c	WirelessStatusMenu_Destroy	natural	natural	0	
 src/link/wireless/status_menu.c	WirelessStatusMenu_InitFromScript	minor	natural	1	
+src/link/wireless/status_menu.c	WirelessStatusMenu_Create	natural	natural	0	
+src/link/wireless/peer_panel.c	WirelessPeerMenu_InitBackground	natural	natural	0	
+src/link/wireless/peer_panel.c	WirelessPeerPanel_Init	contrived	natural	6	
