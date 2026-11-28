@@ -134,7 +134,7 @@ static inline void Bee_SelectAnimation(struct RoomActor *actor, u32 selection, u
 
 void Bee_UpdateTurnAnimation(struct RoomActor *actor)
 {
-    struct Bee *body = (void *)actor->context;
+    struct Bee *body = actor->context;
     u32 variant, flags;
     if (SceneActorControl_TakeFlag(&actor->field2B2)) {
         struct SceneActorProfileEntry *entry =
@@ -146,10 +146,7 @@ void Bee_UpdateTurnAnimation(struct RoomActor *actor)
             sequence->frameCount = 0;
         }
         Bee_SelectAnimation(actor, entry->value, variant, flags);
-        {
-            u32 direction = actor->body.direction;
-            body->savedFacing = direction;
-        }
+        body->savedFacing = actor->body.direction;
     } else if (body->savedFacing != actor->body.direction) {
         struct SceneActorProfileEntry *entry =
             (void *)SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
@@ -160,10 +157,7 @@ void Bee_UpdateTurnAnimation(struct RoomActor *actor)
         Bee_SelectAnimation(actor, entry->value, variant, flags);
         sequence->index = frame;
         sequence->elapsed = time;
-        {
-            u32 direction = actor->body.direction;
-            body->savedFacing = direction;
-        }
+        body->savedFacing = actor->body.direction;
     } else
         actor->restart = 0;
 }
