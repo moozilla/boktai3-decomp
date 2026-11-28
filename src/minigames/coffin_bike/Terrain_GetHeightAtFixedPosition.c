@@ -1,16 +1,15 @@
+#include "link/wireless/scene_pool.h"
 #include "global.h"
-struct H {
-    u32 lo : 16;
-    u32 hi : 16;
+struct TerrainCoordinate {
+    s32 x : 16;
+    s32 y : 16;
+    s32 z : 16;
 };
-struct Z {
-    struct H a, b;
-};
-u32 Terrain_GetCellClearance(struct Z *);
-u32 Terrain_GetHeightAtFixedPosition(u32 *p)
+s32 Terrain_GetCellClearance(struct TerrainCoordinate *);
+s32 Terrain_GetHeightAtFixedPosition(struct ScenePoolVec32 *position)
 {
-    struct Z z;
-    z.a.lo = (p[0] << 4) >> 16;
-    z.b.lo = (p[2] << 4) >> 16;
-    return Terrain_GetCellClearance(&z);
+    struct TerrainCoordinate point;
+    point.x = position->x >> 12;
+    point.z = position->z >> 12;
+    return Terrain_GetCellClearance(&point);
 }
