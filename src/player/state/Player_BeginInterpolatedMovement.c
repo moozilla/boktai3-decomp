@@ -1,4 +1,3 @@
-#define Player_PrepareInterpolatedMovement Player_InitState25
 #include "global.h"
 #include "player/player.h"
 #include "player/player_slot_status.h"

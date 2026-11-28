@@ -719,3 +719,4 @@ src/player/pile_trap/PileTrap_IsActive.c	PileTrap_IsActive	natural	natural	0	-
 src/player/state/Player_BeginPositionRequest.c	Player_BeginPositionRequest	natural	natural	0	-
 src/player/state/Player_ApplyPositionRequest.c	Player_ApplyPositionRequest	natural	natural	0	-
 src/player/state/Player_InitState25.c	Player_InitState25	contrived	natural	1	-
+src/player/state/Player_BeginInterpolatedMovement.c	Player_BeginInterpolatedMovement	minor	natural	1	-
