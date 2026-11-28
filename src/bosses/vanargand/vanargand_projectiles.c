@@ -340,19 +340,17 @@ void VanargandProjectile_UpdateRadialExpiry(struct VanargandProjectilePool *owne
             u8 *radii;
             union ParticleRandomTableSource source;
             const u16 *table;
-            u32 *randomIndex;
             i = 0;
             angles = effect->angles;
             radii = effect->radii;
             source.halves[0] = (u16)RANDOM_TABLE_ADDR;
             source.halves[1] = RANDOM_TABLE_ADDR >> 16;
             table = ParticleRandom_GetTable(&source);
-            randomIndex = &gRandomIndex;
             do {
                 angles[i] =
-                    (s16)((ParticleRandom_NextSample(table, randomIndex, 1023) & 31) + 240) +
+                    (s16)((ParticleRandom_NextSample(table, &gRandomIndex, 1023) & 31) + 240) +
                     effect->direction;
-                radii[i] = (ParticleRandom_NextSample(table, randomIndex, 1023) & 15) + 24;
+                radii[i] = (ParticleRandom_NextSample(table, &gRandomIndex, 1023) & 15) + 24;
             } while (++i < 6);
         }
     }
