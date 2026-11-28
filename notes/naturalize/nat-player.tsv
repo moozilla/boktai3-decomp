@@ -727,3 +727,4 @@ src/player/state/Player_ResetModePosition.c	Player_ResetModePosition	natural	nat
 src/player/state/Player_ApplyForcedFacing.c	Player_ApplyForcedFacing	contrived	natural	2	-
 src/player/state/Player_RequestTimedReset.c	Player_RequestTimedReset	natural	natural	0	-
 src/player/state/Player_TryStartStun.c	Player_TryStartStun	minor	natural	4	-
+src/player/state/sub_0815A104.c	sub_0815A104	minor	natural	1	-

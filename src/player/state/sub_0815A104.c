@@ -1,7 +1,8 @@
 #include "global.h"
-s32 Player_TryStartStun(u8 *, s32, s32);
+#include "player/player.h"
+s32 Player_TryStartStun(struct Player *, s32, s32);
 
-s32 sub_0815A104(u8 *a, s32 b)
+s32 sub_0815A104(struct Player *p, s32 duration)
 {
-    return Player_TryStartStun(a, b, 0);
+    return Player_TryStartStun(p, duration, 0);
 }
