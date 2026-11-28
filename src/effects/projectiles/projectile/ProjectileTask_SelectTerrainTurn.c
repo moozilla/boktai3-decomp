@@ -29,7 +29,6 @@ s32 ProjectileTask_SelectTerrainTurn(u16 *a, u16 *b, s32 original)
     struct ContactPosition center;
     u32 angle;
     s32 turnAngle;
-    s32 centerX;
     TerrainModifiers_FindCellOverride(CellIndex(a), 1);
     if (direction & 1) {
         direction += 4;
@@ -41,14 +40,11 @@ s32 ProjectileTask_SelectTerrainTurn(u16 *a, u16 *b, s32 original)
     cell = CellIndex(a);
     other = CellIndex(b);
     width = gTerrainWidth;
-    if (((((cell + 1) == other) || ((cell - 1) == other)) || ((cell + width) == other)) ||
-        ((cell - width) == other)) {
+    if (cell + 1 == other || cell - 1 == other || cell + width == other || cell - width == other)
         far = 0;
-    } else {
+    else
         far = 1;
-    }
-    centerX = (sub_08249350(cell, width) << 8) + 128;
-    center.x = centerX;
+    center.x = (sub_08249350(cell, width) << 8) + 128;
     center.y = 0;
     center.z = ((cell / width) << 8) + 128;
     centerCoords = (u16 *)&center;
@@ -96,13 +92,12 @@ s32 ProjectileTask_SelectTerrainTurn(u16 *a, u16 *b, s32 original)
     }
     if (direction > 7) {
         direction -= 8;
-    } else if (0 > direction) {
+    } else if (direction < 0) {
         direction += 8;
     }
-    if (((direction - original) != 4) && ((original - direction) != 4)) {
+    if (direction - original != 4 && original - direction != 4) {
         if (far) {
-            u32 height = SignedCoordinate(a[1]);
-            if (height <= (((*SceneActorTerrain_GetCell(next)) & 15) << 8)) {
+            if ((u32)SignedCoordinate(a[1]) <= (*SceneActorTerrain_GetCell(next) & 15) << 8) {
                 direction += 4;
             }
         }
