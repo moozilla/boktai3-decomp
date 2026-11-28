@@ -37,30 +37,25 @@ u32 TerrainOverlay_QueueRemoveActor(u32 *);
 
 void SceneBody_Unregister(void *);
 
-static inline u8 HasSlot(u32 *occupied, u32 bit)
+static inline u8 Occupied(u32 *mask, s32 i)
 {
-    if (*occupied & bit)
-        return 1;
-    return 0;
+    if (*mask & (1 << i))
+        return TRUE;
+    return FALSE;
 }
 
 s32 AnimatedBodyPool_Destroy(struct SceneScheduledEffectPool *pool)
 {
-    s32 i = 0;
-    u32 *occupied = &pool->occupied;
-    struct SceneScheduledEffect *slot;
-    u16 *flags = &pool->slots[0].flags;
-    slot = pool->slots;
-    do {
-        struct SceneActorBody *bodies = &pool->slots[0].body;
-        if (HasSlot(occupied, 1 << i)) {
-            Anim_Remove(&slot[i]);
-            if (*(u16 *)((u8 *)flags + i * sizeof(*slot)) & 1)
-                TerrainOverlay_QueueRemoveActor((void *)((u32)bodies + i * sizeof(*slot)));
-            SceneBody_Unregister(&slot[i].body);
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        if (Occupied(&pool->occupied, i)) {
+            struct SceneScheduledEffect *slot = &pool->slots[i];
+            Anim_Remove(slot);
+            if (slot->flags & 1)
+                TerrainOverlay_QueueRemoveActor((u32 *)&slot->body);
+            SceneBody_Unregister(&slot->body);
         }
-        i++;
-    } while (i <= 3);
+    }
     gAnimatedBodyPool = 0;
     return 0;
 }
@@ -68,13 +63,6 @@ s32 AnimatedBodyPool_Destroy(struct SceneScheduledEffectPool *pool)
 extern void *gUnk_08610704[];
 
 s32 Callback_InvokeActor(void *, void *);
-
-static inline u8 Occupied(u32 *mask, s32 i)
-{
-    if (*mask & (1 << i))
-        return TRUE;
-    return FALSE;
-}
 
 static inline u32 Paused(void)
 {

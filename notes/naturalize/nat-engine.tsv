@@ -971,3 +971,11 @@ src/effects/scene/scene_effect_schedule.c	SceneEffectSchedule_Tick	contrived	min
 src/effects/scene/scene_effect_schedule.c	SceneEffectSchedule_AddFromScript	minor	natural	1	
 src/effects/scene/scene_effect_schedule.c	SceneEffectSchedule_RemoveFromScript	minor	natural	1	
 src/effects/scene/scene_effect_schedule.c	SceneEffectSchedule_Tick	minor	minor	1	stays: countdown loop over an entry pointer formed before the guards (register order)
+src/effects/scene/ground_effect.c	GroundEffect_CreateManager	natural	natural	0	
+src/effects/scene/ground_effect.c	GroundEffect_Destroy	natural	natural	0	
+src/effects/scene/scene_effect_schedule.c	SceneEffectSchedule_Allocate	natural	natural	0	
+src/effects/scene/scene_effect_schedule.c	SceneEffectSchedule_Destroy	natural	natural	0	
+src/effects/scene/scene_effect_schedule.c	SceneEffectSchedule_Initialize	natural	natural	0	
+src/effects/scene/scene_effect_schedule.c	SceneEffectSchedule_Create	natural	natural	0	
+src/effects/scene/scene_effect_schedule.c	SceneEffectSchedule_Reset	natural	natural	0	
+src/effects/scene/scene_scheduled_effect.c	AnimatedBodyPool_Destroy	contrived	natural	1	
