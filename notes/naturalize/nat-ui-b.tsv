@@ -789,3 +789,4 @@ src/ui/world_map.c	WorldMap_UpdateIndicators	contrived	minor	12	Test(cursor, 2) 
 src/ui/world_map.c	WorldMap_BlendPaletteBanks	contrived	natural	1	-
 src/ui/world_map.c	WorldMap_ApplyPalettePhase	minor	natural	2	flags local is read like the sibling blend function (inlining availableEntries into the condition does not match)
 src/ui/world_map.c	WorldMap_BlendTimedPalettes	minor	natural	2	flags local kept (inlining it does not match)
+src/ui/world_map.c	WorldMap_ProcessConfirm	contrived	minor	10	mask = 4 local: the constant is built before the flags load

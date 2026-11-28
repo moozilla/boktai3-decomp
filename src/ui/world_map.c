@@ -243,12 +243,11 @@ void WorldMap_BlendTimedPalettes(struct WorldMapMenu *menu)
 void WorldMap_ProcessConfirm(struct WorldMapMenu *menu)
 {
     if (gPadState[1] & 1) {
-        struct MenuCursor *list = menu->selectionCursor;
+        struct MenuCursor *cursor = menu->selectionCursor;
         u32 mask = 4;
-        u32 flags = list->stateFlags;
-        if (flags & mask)
+        if (cursor->stateFlags & mask)
             Sound_PlaySong(0x192);
-        else if ((flags & 2) && menu->selection >= 0) {
+        else if ((cursor->stateFlags & 2) && menu->selection >= 0) {
             if (menu->entryValues[menu->selection])
                 WorldMap_BeginFadeOut(menu);
             MenuCursor_SetSelectionFlag(menu->selectionCursor);
