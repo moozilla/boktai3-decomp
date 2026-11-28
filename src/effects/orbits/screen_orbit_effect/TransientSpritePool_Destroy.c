@@ -1,15 +1,17 @@
 #include "global.h"
+#include "engine/engine.h"
 #include "engine/ram.h"
-void Sprite_Remove(void *);
-u32 TransientSpritePool_Destroy(u8 *s)
+#include "effects/orbits/transient_sprite_pool.h"
+
+u32 TransientSpritePool_Destroy(struct TemporarySpritePool *pool)
 {
-    u8 *p = s + 0x18;
-    s32 i = 0xf;
-    do {
-        if (p[8] != 0)
-            Sprite_Remove(p + 4);
-        i--;
-        p += 0x4c;
-    } while (i >= 0);
-    return gTransientSpritePool = 0;
+    struct TemporarySpriteSlot *slot = pool->slots;
+    s32 i;
+
+    for (i = 0; i < 16; i++, slot++) {
+        if (slot->sprite.unknown4[0])
+            Sprite_Remove(&slot->sprite);
+    }
+    gTransientSpritePool = NULL;
+    return 0;
 }
