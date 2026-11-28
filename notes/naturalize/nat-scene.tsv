@@ -514,3 +514,4 @@ src/scene/actor/registry/SceneActorRegistry_ScheduleAvailableActors.c	SceneActor
 src/scene/actor/registry/SceneActorRegistry_EnsureActorSubsystems.c	SceneActorRegistry_EnsureActorSubsystems	minor	minor	0	flag set blocks and HasFlag stay: plain |= loads the field before the mask
 src/scene/actor/registry/SceneActorRegistry_SetMovementMode.c	SceneActorRegistry_SetMovementMode	contrived	contrived	0	mask blocks and saved flag pointer stay: plain operators load the field first
 src/scene/actor/registry/SceneActorRegistry_CountLiving.c	SceneActorRegistry_CountLiving	contrived	natural	11	-
+src/scene/actor/registry/SceneActorRegistry_CountLivingByCategory.c	SceneActorRegistry_CountLivingByCategory	contrived	natural	1	-
