@@ -866,3 +866,4 @@ src/monsters/skeleton/skeleton_main.c	Skeleton_BeginStationaryPursuit	contrived	
 src/monsters/skeleton/skeleton_main.c	Skeleton_OnContactEvent	contrived	contrived	706	still present: pointer temporaries, parked constants, bare blocks
 src/monsters/skeleton/skeleton_main.c	Skeleton_TickDecayingLunge	contrived	contrived	900	still present: pointer temporaries, parked constants, bare blocks
 src/monsters/skeleton/skeleton_main.c	Skeleton_TurnTowardRouteFacing	contrived	contrived	743	still present: pointer temporaries, parked constants, struct casts
+src/monsters/skeleton/skeleton_main.c	Skeleton_UpdateDownedState	contrived	contrived	341	still present: pointer temporaries
