@@ -1058,9 +1058,8 @@ s32 Vorn_TryRestorePatrolRoute(struct ChaseActor *actor)
     actor->group.common.gate.counter = 0;
     Chase_ClearBits(&actor->base.motionFlags, 0x380);
     {
-        struct SceneActorReactionMotion *m = savedMotion;
         s32 mask = ~0x18;
-        m->flags &= mask;
+        savedMotion->flags &= mask;
     }
     {
         struct SceneActorRegistryControl *control = &actor->group.common.control;
