@@ -33,20 +33,6 @@ static inline s32 Contains(struct ContactPosition *position, struct TerrainTrap 
     return 0;
 }
 
-static inline s32 Append(struct TrapProbe *p, s32 count, const u32 *serial, s32 *index)
-{
-    s32 i;
-    for (i = 0; i < count; i++)
-        if (p->serials[i] == *serial) {
-            *index = i;
-            return 1;
-        }
-    if (count > 9)
-        return 2;
-    p->serials[count] = *serial;
-    *index = count;
-    return 0;
-}
 static inline s32 Remove(struct TrapProbe *p, s32 count, const u32 *serial, s32 *index)
 {
     s32 i;
@@ -93,33 +79,26 @@ void Trap_UpdateProbeContacts(struct TrapProbe *probe)
     s32 i;
     gTrapDispatchStarted = 1;
     count = probe->count;
-    i = 0;
-    for (; i < gTerrainMap->trapCount; i++) {
-        {
-            {
-                struct TerrainTrap *trap = &gTerrainMap->traps[i];
-                if ((trap->f6 != probe->kind) && (trap->f6 != 0x14C9))
-                    goto nextTrap;
-                if (Pressed(trap) && Contains(probe->position, trap)) {
-                    s32 result = Append_0821DE30(probe->serials, count, &trap->serial, &index);
-                    if (result == 0) {
-                        if ((((trap->f4 == 0xDD2) || (trap->f4 == 0x14C9)) ||
-                             (trap->f4 == 0x1516)) ||
-                            (trap->f4 == 0x1517))
-                            Trap_DispatchEvent(probe, trap, 0xDD2);
-                        count++;
-                    } else if (result == 1) {
-                        if (((trap->f4 == 0xA5BF) || (trap->f4 == 0x1516)) || (trap->f4 == 0x1517))
-                            Trap_DispatchEvent(probe, trap, 0xA5BF);
-                    } else if (result == 2)
-                        return;
-                } else if (Remove(probe, count, &trap->serial, &index) == 1) {
-                    count--;
-                    if (((trap->f4 == 0xD5CC) || (trap->f4 == 0x14C9)) || (trap->f4 == 0x1516))
-                        Trap_DispatchEvent(probe, trap, 0xD5CC);
-                }
-            nextTrap:
-            }
+    for (i = 0; i < gTerrainMap->trapCount; i++) {
+        struct TerrainTrap *trap = &gTerrainMap->traps[i];
+        if (trap->f6 != probe->kind && trap->f6 != 0x14C9)
+            continue;
+        if (Pressed(trap) && Contains(probe->position, trap)) {
+            s32 result = Append_0821DE30(probe->serials, count, &trap->serial, &index);
+            if (result == 0) {
+                if (trap->f4 == 0xDD2 || trap->f4 == 0x14C9 || trap->f4 == 0x1516 ||
+                    trap->f4 == 0x1517)
+                    Trap_DispatchEvent(probe, trap, 0xDD2);
+                count++;
+            } else if (result == 1) {
+                if (trap->f4 == 0xA5BF || trap->f4 == 0x1516 || trap->f4 == 0x1517)
+                    Trap_DispatchEvent(probe, trap, 0xA5BF);
+            } else if (result == 2)
+                return;
+        } else if (Remove(probe, count, &trap->serial, &index) == 1) {
+            count--;
+            if (trap->f4 == 0xD5CC || trap->f4 == 0x14C9 || trap->f4 == 0x1516)
+                Trap_DispatchEvent(probe, trap, 0xD5CC);
         }
     }
     probe->count = count;
