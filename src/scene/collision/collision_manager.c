@@ -343,12 +343,12 @@ s16 GameState_GetBikeRecoveryCount(void)
 
 void GameState_AddPickupRewardCount(s32 value)
 {
-    s32 clamped = (*(s16 *)(u32)&gGameState->unk892) + value;
+    s32 clamped = gGameState->unk892 + value;
     if (clamped > 0x3E7)
         clamped = 0x3E7;
     else if (clamped < 0)
         clamped = 0;
-    (*(s16 *)(u32)&gGameState->unk892) = clamped;
+    gGameState->unk892 = clamped;
 }
 
 void GameState_AddBikeRecoveryCount(s32 value)

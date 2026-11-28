@@ -726,3 +726,14 @@ src/scene/collision/collision_manager.c	ScriptObjectPool_OnManagerDestroy	natura
 src/scene/collision/collision_manager.c	ScriptObjectPool_InitManager	natural	natural	0	
 src/scene/collision/collision_manager.c	ScriptObjectPool_CreateManager	natural	natural	0	
 src/scene/collision/collision_manager.c	ScriptObjectPool_FindFreeObject	contrived	natural	3	
+src/scene/collision/collision_manager.c	ScriptObjectPool_CreateFromScript	natural	natural	0	
+src/scene/collision/collision_manager.c	ScriptObjectPool_ResetManager	natural	natural	0	
+src/scene/collision/collision_manager.c	GameState_SetResultIndex	contrived	contrived	0	u32 address casts stay: plain member access does not reload the game state pointer after the store
+src/scene/collision/collision_manager.c	GameState_SetResultTimer	contrived	contrived	0	u32 address casts stay: plain member access does not reload the game state pointer after the store
+src/scene/collision/collision_manager.c	GameState_SetPickupRewardCount	contrived	contrived	0	u32 address casts stay: plain member access does not reload the game state pointer after the store
+src/scene/collision/collision_manager.c	GameState_SetBikeRecoveryCount	contrived	contrived	0	u32 address casts stay: plain member access does not reload the game state pointer after the store
+src/scene/collision/collision_manager.c	GameState_GetResultIndex	contrived	contrived	0	u32 address casts stay: plain member access does not reload the game state pointer after the store
+src/scene/collision/collision_manager.c	GameState_GetResultTimer	contrived	contrived	0	u32 address casts stay: plain member access does not reload the game state pointer after the store
+src/scene/collision/collision_manager.c	GameState_GetPickupRewardCount	contrived	contrived	0	u32 address casts stay: plain member access does not reload the game state pointer after the store
+src/scene/collision/collision_manager.c	GameState_GetBikeRecoveryCount	contrived	contrived	0	u32 address casts stay: plain member access does not reload the game state pointer after the store
+src/scene/collision/collision_manager.c	GameState_AddPickupRewardCount	contrived	natural	1	
