@@ -6,6 +6,12 @@
 
 void TerrainModifiers_UnregisterCell(void *);
 void TerrainModifiers_RegisterCell(void *, u32, u32, u32, u32, u32);
+static inline void SetFlag(u16 *flags, u32 mask)
+{
+    u32 m = mask;
+    m |= *flags;
+    *flags = m;
+}
 void MovingPlatform_UpdateTerrainRegistration(struct NamedObject *object)
 {
     s32 cell;
@@ -25,6 +31,6 @@ void MovingPlatform_UpdateTerrainRegistration(struct NamedObject *object)
         cell = SceneActorTerrain_GetCellIndex(&object->body.position);
         TerrainModifiers_RegisterCell(&object->registration, cell, 0, object->body.position.y >> 8,
                                       0xFF, 4);
-        MovingPlatform_EnableFlags(1, object);
+        SetFlag((u16 *)&object->flags, 1);
     }
 }
