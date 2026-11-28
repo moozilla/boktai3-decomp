@@ -1,6 +1,4 @@
 #include "global.h"
-#define gEffectVariantValues    gUnk_08611EB8
-#define gEffectVariantFlagModes gUnk_08611EF8
 extern const u32 gUnk_08611EB8[];
 extern const s32 gUnk_08611EF8[];
 struct EffectVariant {
@@ -14,9 +12,9 @@ void EffectVariant_SetProperties(struct EffectVariant *effect, s32 variant)
 {
     s32 index = (variant & 0xFF) >> 4;
     effect->variant = variant;
-    effect->value = gEffectVariantValues[index];
+    effect->value = gUnk_08611EB8[index];
     effect->flags &= ~12;
-    switch (gEffectVariantFlagModes[index]) {
+    switch (gUnk_08611EF8[index]) {
         case 1:
             effect->flags |= 4;
             break;

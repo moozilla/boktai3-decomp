@@ -336,3 +336,4 @@ src/bosses/hresvelgr/Hresvelgr_DestroyShotPool.c	Hresvelgr_DestroyShotPool	contr
 src/bosses/hresvelgr/Hresvelgr_FindInactiveShot.c	Hresvelgr_FindInactiveShot	contrived	natural	5	
 src/bosses/hresvelgr/Hresvelgr_Destroy.c	Hresvelgr_Destroy	contrived	natural	1	
 src/bosses/hresvelgr/Hresvelgr_SetLinkedActor.c	Hresvelgr_SetLinkedActor	contrived	natural	1	
+src/bosses/hresvelgr/EffectVariant_SetProperties.c	EffectVariant_SetProperties	minor	natural	2	
