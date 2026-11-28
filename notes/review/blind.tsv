@@ -5866,3 +5866,178 @@ src/npc/kuro/Kuro_UpdateState17AnimationB.c	Kuro_UpdateState17AnimationB	natural
 src/npc/kuro/Kuro_UpdateTargetFacing.c	Kuro_UpdateTargetFacing	contrived	parked-constant,value-reuse,decl-order,cast-noise	`u32 mask = 0x1000; p->displayFlags |= mask;` inside bare blocks, a `u8 near` flag set by an if/else, `s32 oppositeFacing` plus `u8 opposite` temporaries and `(s8)` casts.	b5c2cc3d6199	98f22bff27
 src/npc/kuro/sub_081D1A8C.c	sub_081D1A8C	contrived	pointer-temp,value-reuse,parked-constant,decl-order,naming	`struct ContactPosition *from = pos; struct ContactPosition *to = target;` duplicate existing pointers, with `u8 *savedFacing = facing;`, `int speed = 5;` and `int value = actor->direction;` temporaries.	b6da6c5607b7	98f22bff27
 src/npc/kuro/sub_081D1C38.c	sub_081D1C38	contrived	pointer-temp,value-reuse,parked-constant,decl-order,naming	`struct ContactPosition *from = pos; struct ContactPosition *to = target;` duplicate existing pointers, with `u8 *savedFacing = facing;`, `int speed = 8;` and `int value = actor->direction;` temporaries.	0f0ebe10543b	98f22bff27
+src/npc/manager/MessageWindow_ResetInstance.c	MessageWindow_ResetInstance	natural			26ac107ff147	98f22bff27
+src/npc/manager/SceneActorManager_Create.c	SceneActorManager_Create	natural			bd369a2cb2a5	98f22bff27
+src/npc/manager/SceneActorManager_Destroy.c	SceneActorManager_Destroy	natural			dc16fb881317	98f22bff27
+src/npc/manager/SceneActorManager_Init.c	SceneActorManager_Init	natural			06c20436055c	98f22bff27
+src/npc/manager/SceneActorManager_Update.c	SceneActorManager_Update	minor	cast-noise	Casts such as `(struct SceneActorBody *)&manager->player->positionalEffectGroup` and `(struct ContactPosition *)&player->position` suggest mismatched types.	f234a0294f23	98f22bff27
+src/npc/manager/scene_actor_animation.c	Actor_BeginScriptControl	minor	magic-numbers,cast-noise	Keywords as bare hex like `Script_SeekToKeyword(0x6e)` and `(u8)actor->routeId` casts, `void *m = gSceneActorListManager`.	60241687a10f	98f22bff27
+src/npc/manager/scene_actor_animation.c	Actor_EmitTowardNearbyActors	minor	flag-accessor,pointer-temp	`SceneActor_TestFlags(actor, 0x1000)` and `struct ContactPosition *origin = &emitter->position;` re-pointed locals inside the loop.	324aa4eeb87c	98f22bff27
+src/npc/manager/scene_actor_animation.c	Actor_EndScriptControl	minor	control-flow	`switch (mode) { case 0: ... case 1: ... }` with no return after it (falls off the end of an int function).	a08679702130	98f22bff27
+src/npc/manager/scene_actor_animation.c	Actor_InitBehaviorFromScript	contrived	parked-constant,value-reuse,magic-numbers	`int a = 80, b = 96;` in the else branch, `Script_GetKeywordValue('C', 1)` read twice, and `turnRate = 4` stored three times including once overwritten by `Script_GetKeywordValue('B', 4)`.	0da08e04fc66	98f22bff27
+src/npc/manager/scene_actor_animation.c	Actor_IsInReactionStateFromScript	natural			943a3b73ebd1	98f22bff27
+src/npc/manager/scene_actor_animation.c	Actor_IsWithinHorizontalRange	natural			254d4f58fc86	98f22bff27
+src/npc/manager/scene_actor_animation.c	Actor_NoopRender	natural			84aa7bf7b8f3	98f22bff27
+src/npc/manager/scene_actor_animation.c	Actor_NoopUpdate	natural			2f11b547fdf8	98f22bff27
+src/npc/manager/scene_actor_animation.c	Actor_OnConfiguredAnimationUpdate	minor	flag-accessor,magic-numbers	`SceneActor_SetFlags(actor, 4096);` flag accessor with bare mask.	32c577d508bb	98f22bff27
+src/npc/manager/scene_actor_animation.c	Actor_OnDescendingFadeUpdate	contrived	cast-noise,parked-constant,magic-numbers	`int a = 0x40; int b = 0;` parked locals and repeated `(struct ContactPosition *)actor->drawable.common.position` casts with a `position->y = height + b` temp.	cb55fa4f1307	98f22bff27
+src/npc/manager/scene_actor_animation.c	Actor_OnHiddenIdleUpdate	minor	flag-accessor,magic-numbers	`SceneActor_SetFlags(actor, 256);` flag accessor with bare mask.	028c7989921d	98f22bff27
+src/npc/manager/scene_actor_animation.c	Actor_OnIdleUpdate	minor	flag-accessor,magic-numbers	`SceneActor_SetFlags(actor, 4096);` flag accessor with bare mask.	b88f51ac0f54	98f22bff27
+src/npc/manager/scene_actor_animation.c	Actor_OnPathFollowUpdate	contrived	pointer-temp,cast-noise	Locals `body`, `route`, `position`, `drawable` mix with `actor->drawable.common.kind` and `(u16 *)route->point` casts, with duplicated keyframe/non-keyframe branches.	17ce7c9e0fd9	98f22bff27
+src/npc/manager/scene_actor_animation.c	Actor_OnRisingFadeUpdate	contrived	cast-noise,parked-constant,magic-numbers	`a = 0x40; b = 0;` assigned then reassigned per case and repeated `(struct ContactPosition *)actor->drawable.common.position` casts.	50fa61a34541	98f22bff27
+src/npc/manager/scene_actor_animation.c	Actor_OnTimedIdleUpdate	minor	flag-accessor,magic-numbers	`SceneActor_SetFlags(actor, 4096);` flag accessor with bare mask.	16ce13e20854	98f22bff27
+src/npc/manager/scene_actor_animation.c	Actor_PlayAnimationEntry	natural			b4a5681fe782	98f22bff27
+src/npc/manager/scene_actor_animation.c	Actor_PlayFootstepSound	minor	pointer-temp	`const s8 *table = info->payload.footstepFrames; const s8 *frames = table + foot;` uses two pointer temps for one index.	6fb2a2065a23	98f22bff27
+src/npc/manager/scene_actor_animation.c	Actor_SelectPathNodeAction	minor	parked-constant,magic-numbers	`int mask; mask = 7;` parks a literal in a local.	03ad0b1c7bab	98f22bff27
+src/npc/manager/scene_actor_animation.c	Actor_SetAttachmentEffect	minor	magic-numbers	Bare kinds and sound ids such as `case 4: actor->effectKind = 1;` and `Sound_PlaySong(0x1ec)` repeated across a long switch.	5946f74b9b21	98f22bff27
+src/npc/manager/scene_actor_animation.c	Actor_SetFourWayAnimation	contrived	control-flow,naming	Both branches compute the same flip and `u32 facing; direction = 0; facing = actor->facing4; flip = 0;` is a redundant second path, with unused parameter `c`.	1bc6adf5d010	98f22bff27
+src/npc/manager/scene_actor_animation.c	Actor_SetFrontBackAnimation	contrived	control-flow	`if (kind == 1) { direction = actor->facing8 == 4 ? stride : 0; ... } else { direction = actor->facing8 == 4 ? stride : 0; ... }` are identical branches.	c1c1d352ad2a	98f22bff27
+src/npc/manager/scene_actor_animation.c	Actor_SetMirroredEightWayAnimation	contrived	control-flow	The `if (kind == 1)` and else branches duplicate the same direction/flip code, then `actor->facing8 = actor->facing8 * stride;` appears only in else.	84dfb349ec1e	98f22bff27
+src/npc/manager/scene_actor_animation.c	Actor_SetMirroredFourWayAnimation	minor	naming,cast-noise	Parameters `int a, int b, int stride, int c, int d` and `void *draw = &actor->drawable.common.kind`.	dc0f454fc328	98f22bff27
+src/npc/manager/scene_actor_animation.c	Actor_SetUndirectedAnimation	minor	naming	Parameters `u32 x, u32 y, u32 z, u32 s0, u32 s1` are placeholder names.	faf35363d049	98f22bff27
+src/npc/manager/scene_actor_animation.c	Actor_UpdateInteractionCue	contrived	flag-accessor,pointer-temp,magic-numbers	It builds `operands` (identity, x, y, z, parameters) that are never used before `Script_Call(nearest->script, 0)`, and calls `PlayerKind()` twice.	f9f3f2f78855	98f22bff27
+src/npc/manager/scene_actor_animation.c	Actor_UpdateMovementAnimationAndEffects	minor	flag-accessor,cast-noise,magic-numbers	`SceneActor_TestFlags(actor, 0x400)`, `void *drawable = &actor->drawable.common.kind` and `(struct DisplayPosition *)&body->position` are small oddities.	39f143fdc278	98f22bff27
+src/npc/manager/scene_actor_animation.c	Actor_UpdateNavigationStep	contrived	pointer-temp,parked-constant	`s32 limit = 0x9C3;` plus `current`, `from` and `target` pointer aliases mixed with `probe->current.x`.	fb1d1b83a800	98f22bff27
+src/npc/manager/scene_actor_animation.c	Actor_UpdateNavigationWalk	contrived	pointer-temp,parked-constant	`s32 limit = 0x1103;`, `struct ContactPosition *current = &actor->probe.current;` mixed with `probe->current.x` and an alias `from = pos`.	8906ae1d8950	98f22bff27
+src/npc/manager/scene_actor_animation.c	Actor_UpdateRunToPosition	contrived	pointer-temp,value-reuse	`struct ContactPosition *from = pos; struct ContactPosition *to = target;` pure aliases and `u32 limit` temp.	7e7130462e0b	98f22bff27
+src/npc/manager/scene_actor_animation.c	Actor_UpdateTargetFacing	contrived	cast-noise,magic-numbers,control-flow	`u8 near` flag computed with if/else, `u8 opposite = facing - behind;` and `(s8)` casts around `Ghoul_Abs` make the logic hard to follow.	820dfe772f36	98f22bff27
+src/npc/manager/scene_actor_animation.c	Actor_UpdateTurnToAngle	minor	flag-accessor,magic-numbers	`SceneActor_SetFlags(actor, 0x1000);` and `s8 angle` / `s32 delta = (s8)(actor->direction - angle)` clamp code.	1ca26a3c5a4d	98f22bff27
+src/npc/manager/scene_actor_animation.c	Actor_UpdateVisibilityAndShadow	contrived	flag-accessor,cast-noise,magic-numbers	Three `SceneActor_TestFlags(actor, 0x100/0x200)` accessor calls plus `Trap_UpdateProbeContacts(&actor->positionLink.id)` and `&actor->drawable.common.kind` as the drawable (harsher of minor/contrived).	12c4c356480f	98f22bff27
+src/npc/manager/scene_actor_animation.c	Actor_UpdateWalkToPosition	contrived	pointer-temp,value-reuse	`struct ContactPosition *from = pos; struct ContactPosition *to = target;` are pure aliases and `u32 limit = actor->distanceSquared;` is a one-use temp.	03f2d54df255	98f22bff27
+src/npc/manager/scene_actor_animation.c	Packet_QueueFromScript	minor	magic-numbers	`queue->count[queue->count[queue->buffer]] > 7` and `packet->zero = 0` are odd but documented.	6be23061c297	98f22bff27
+src/npc/manager/scene_actor_animation.c	SceneActorAnimation_UpdateRouteWalk	contrived	pointer-temp,parked-constant	`s32 limit = 0x9C3;` plus aliases `current`, `from`, `target`, `probe` and `pos` redeclared in two scopes.	455cc0899c17	98f22bff27
+src/npc/manager/scene_actor_animation.c	SceneCharacter_GetPathNodeState	natural			bd59efe451b0	98f22bff27
+src/npc/manager/scene_actor_animation.c	SceneCharacter_UpdateAlternateOneShotActionState	natural			e981f2ca4acd	98f22bff27
+src/npc/manager/scene_actor_animation.c	SceneCharacter_UpdateIdleState	natural			7c1fc5aab720	98f22bff27
+src/npc/manager/scene_actor_animation.c	SceneCharacter_UpdateOneShotActionState	natural			75c857fc3b32	98f22bff27
+src/npc/manager/scene_actor_animation.c	SceneCharacter_UpdatePathActionState	contrived	control-flow,pointer-temp	Same `s8 *firstRead = (s8 *)&actor->hasDestination; ... goto checkSchedule;` pattern as the wait state.	f7c5f1a8eeb8	98f22bff27
+src/npc/manager/scene_actor_animation.c	SceneCharacter_UpdatePathResumeState	natural			eb7dbc5edc13	98f22bff27
+src/npc/manager/scene_actor_animation.c	SceneCharacter_UpdatePathTurnState	minor	decl-order	`int close = SceneActor_HasNearbyTarget(...)` temp used once, declared at top.	13b4c1a8ffaa	98f22bff27
+src/npc/manager/scene_actor_animation.c	SceneCharacter_UpdatePathWaitState	contrived	control-flow,pointer-temp	`s8 *firstRead = (s8 *)&actor->hasDestination; int flag = *firstRead; s8 *hasDestination = firstRead;` and `goto checkSchedule`.	6de517130f23	98f22bff27
+src/npc/manager/scene_actor_animation.c	SceneCharacter_UpdatePhaseReactionState	minor	naming,magic-numbers	Parameter `u8 *a` is a placeholder and `actor->action = 0xB;` with `actor->ticks += 1`.	99c0b927c69b	98f22bff27
+src/npc/manager/scene_actor_animation.c	SceneCharacter_UpdatePhaseTransitionState	minor	decl-order	`int close = SceneActor_HasNearbyTarget(manager, actor);` single-use temp declared at top.	f7d60b5fe153	98f22bff27
+src/npc/manager/scene_actor_animation.c	SceneCharacter_UpdatePhaseWindowWaitState	natural			b1c3a6b96d44	98f22bff27
+src/npc/manager/scene_actor_animation.c	SceneCharacter_UpdateProximityWaitState	natural			368d3d33d0d8	98f22bff27
+src/npc/manager/scene_actor_animation.c	SceneCharacter_UpdateStandState	natural			eb546f3e833f	98f22bff27
+src/npc/manager/scene_actor_animation.c	SceneCharacter_UpdateStopState	natural			f7da7916e09e	98f22bff27
+src/npc/manager/scene_actor_animation.c	SceneCharacter_UpdateTargetProximityState	contrived	odd-helper,pointer-temp	`SceneActor_IsNearBodyPosition(actor, manager->target, body)` takes an unneeded `body` and mixes `body->position.x` with `a->y`.	40f42672ae51	98f22bff27
+src/npc/manager/scene_actor_animation.c	SceneCharacter_UpdateTetherReactionState	minor	naming,magic-numbers	Parameter `u8 *a` is a placeholder and `actor->action = 0xa;` with braces around a single statement.	277bac6a8c11	98f22bff27
+src/npc/manager/scene_actor_animation.c	SceneCharacter_UpdateTurnState	minor	pointer-temp	`int controlled = actor->controlled; if (controlled) {` copies a field into a local for one test.	e283b98bb51f	98f22bff27
+src/npc/manager/scene_actor_lifecycle.c	Actor_Allocate	natural			0ec02ef4e629	98f22bff27
+src/npc/manager/scene_actor_lifecycle.c	Actor_Destroy	natural			142e13bf7763	98f22bff27
+src/npc/manager/scene_actor_lifecycle.c	Actor_DestroyShadow	natural			72c7672d7aba	98f22bff27
+src/npc/manager/scene_actor_lifecycle.c	Actor_DisableShadow	natural			02ecf0ed0ead	98f22bff27
+src/npc/manager/scene_actor_lifecycle.c	Actor_EnableShadow	natural			03b58e664a55	98f22bff27
+src/npc/manager/scene_actor_lifecycle.c	Actor_FindById	natural			dbb33ee168f5	98f22bff27
+src/npc/manager/scene_actor_lifecycle.c	Actor_FindResourceData	natural			9a5f53139cc5	98f22bff27
+src/npc/manager/scene_actor_lifecycle.c	Actor_FindResourceEntry	minor	pointer-temp	Loops with `entry++` but returns `&gUnk_086054D4[i]` instead of `entry`.	e27c4f41fec0	98f22bff27
+src/npc/manager/scene_actor_lifecycle.c	Actor_InitDrawable	minor	pointer-temp	`void *drawable = &actor->drawable.common;` plus `keyframes`/`part` locals for single fields.	a85be7ceaa6b	98f22bff27
+src/npc/manager/scene_actor_lifecycle.c	Actor_InitMotion	minor	flag-accessor,pointer-temp	`SceneActorBody_SetFlags(body, 4);` and `body = &actor->body;` local assigned mid-function.	13e725d8f43d	98f22bff27
+src/npc/manager/scene_actor_lifecycle.c	Actor_InitResources	natural			9a0fc8db305d	98f22bff27
+src/npc/manager/scene_actor_lifecycle.c	Actor_InitShadow	minor	magic-numbers	`ScaledShadow_Initialize(&actor->shadow, resourceId, size, size, size, size, 2000, 400, 2, 4, 1);` bare numbers.	cfdbf23fade0	98f22bff27
+src/npc/manager/scene_actor_lifecycle.c	Actor_LinkToManager	natural			d4dd0e062e43	98f22bff27
+src/npc/manager/scene_actor_lifecycle.c	Actor_RegisterMotion	natural			38907ebb7259	98f22bff27
+src/npc/manager/scene_actor_lifecycle.c	Actor_ResetPaletteBank	natural			8d2cc748f5e8	98f22bff27
+src/npc/manager/scene_actor_lifecycle.c	Actor_RunCallbacks	natural			6d6759fe59ed	98f22bff27
+src/npc/manager/scene_actor_lifecycle.c	Actor_SetDefaultPaletteBank	natural			af19512ff70a	98f22bff27
+src/npc/manager/scene_actor_lifecycle.c	Actor_SetPaletteBank	minor	pointer-temp	`struct DisplayAnimation *drawable = &actor->drawable.common;` local used once.	97b1e3fee512	98f22bff27
+src/npc/manager/scene_actor_lifecycle.c	Actor_UnlinkFromManager	natural			363503ab8394	98f22bff27
+src/npc/manager/scene_actor_lifecycle.c	Actor_UnregisterMotion	natural			8e5811773524	98f22bff27
+src/npc/otenko/Otenko_ApplyDeceleratingBlink.c	Otenko_ApplyDeceleratingBlink	minor	parked-constant	`u32 mask = 0x100; npc->displayFlags = mask | npc->displayFlags;` parks a literal in a local instead of `npc->displayFlags |= 0x100`.	58ac9b08d356	98f22bff27
+src/npc/otenko/Otenko_CommandFromScript.c	Otenko_CommandFromScript	contrived	parked-constant,pointer-temp,cast-noise	`mode = 0x10;` and `update = sub_081CEE50;` are parked in locals and `s16 *pos = &npc->body.position.x;` indexes pos[0]/pos[2] (harsher verdict among several oddities).	5955c1281525	98f22bff27
+src/npc/otenko/Otenko_CreateFromScript.c	Otenko_CreateFromScript	contrived	parked-constant,decl-order,control-flow	`u8 one = 1;`, `mode = 0x19;`, separate `update`/`updateB`/`updateC` locals and a bare `{ s32 speed = 400; ... }` block steer codegen in every switch case with repeated state-setting.	d50c50ddbea4	98f22bff27
+src/npc/otenko/Otenko_CreateTransitionEffect.c	Otenko_CreateTransitionEffect	natural			3f0ee5c63a5c	98f22bff27
+src/npc/otenko/Otenko_DestroyTransitionEffect.c	Otenko_DestroyTransitionEffect	natural			723fbd1c0e88	98f22bff27
+src/npc/otenko/Otenko_DispatchCommands.c	Otenko_DispatchCommands	contrived	parked-constant,flag-accessor,odd-helper,control-flow,cast-noise	`u32 modeBit = 2;`, `u32 mask = ~4;`, `if (i < ...) do { ... } while (...)`, and helpers like `MaskedMessageFlags`/`FacingBits` with `(u8 *)m)[8]` casts.	89e8fb8e8b0d	98f22bff27
+src/npc/otenko/Otenko_DispatchModeHandler.c	Otenko_DispatchModeHandler	natural			2f720d75dbc3	98f22bff27
+src/npc/otenko/Otenko_EnterProjectedIdle.c	Otenko_EnterProjectedIdle	contrived	control-flow,parked-constant,value-reuse	`do { ... } while (0);` wraps plain assignments, `st = 0x22;` is parked, and `projection->height` is assigned twice.	9555c89f47c1	98f22bff27
+src/npc/otenko/Otenko_EnterState29.c	Otenko_EnterState29	natural			7e8963bbfb47	98f22bff27
+src/npc/otenko/Otenko_EnterState30.c	Otenko_EnterState30	natural			222af5136835	98f22bff27
+src/npc/otenko/Otenko_EnterTriggeredMode.c	Otenko_EnterTriggeredMode	natural			05ba1b04a67f	98f22bff27
+src/npc/otenko/Otenko_FollowSceneTarget.c	Otenko_FollowSceneTarget	contrived	parked-constant,decl-order,pointer-temp	`s32 snapDistance = 0x90000;`, `struct ContactPosition *snapPosition = position;`, redeclared shadow `targetPosition` in an inner block, and `s32 mask = 0x800;` parked locals.	8f28b395f205	98f22bff27
+src/npc/otenko/Otenko_IsTransitionEffectFinished.c	Otenko_IsTransitionEffectFinished	natural			011af7ae5620	98f22bff27
+src/npc/otenko/Otenko_OnDestroy.c	Otenko_OnDestroy	natural			5c87e1e839f8	98f22bff27
+src/npc/otenko/Otenko_OnModeUpdate.c	Otenko_OnModeUpdate	natural			10556b0d4ccd	98f22bff27
+src/npc/otenko/Otenko_OnStateChange.c	Otenko_OnStateChange	natural			2a7a68540284	98f22bff27
+src/npc/otenko/Otenko_OnStateEffectUpdate.c	Otenko_OnStateEffectUpdate	contrived	parked-constant,decl-order,value-reuse,cast-noise,pointer-temp	`u32 work = context;` later reused as `work = 3`, `zero = 0;` passed repeatedly, `origin`/`saved` struct copies, and `s16 *w = &npc->body.positionOffset.x; *w = 4; w++;`.	64108fae9853	98f22bff27
+src/npc/otenko/Otenko_OnStateUpdate.c	Otenko_OnStateUpdate	natural			15b342b5101e	98f22bff27
+src/npc/otenko/Otenko_OnTransitionEffectDestroy.c	Otenko_OnTransitionEffectDestroy	natural			908607b9347c	98f22bff27
+src/npc/otenko/Otenko_PlayAnimation12.c	Otenko_PlayAnimation12	minor	parked-constant	`{ u32 mask = 0x409; npc->displayFlags |= mask; }` parks the literal in a bare block.	106f17b38f74	98f22bff27
+src/npc/otenko/Otenko_PlayAttachmentEffect.c	Otenko_PlayAttachmentEffect	natural			48ac691a148f	98f22bff27
+src/npc/otenko/Otenko_RequestRigAction.c	Otenko_RequestRigAction	minor	pointer-temp	`struct OtenkoEffectState *effect = &npc->effect; effect->projected = 1;` is a pointer local for one field.	d1ba96729ab5	98f22bff27
+src/npc/otenko/Otenko_SetBehaviorFourFromScript.c	Otenko_SetBehaviorFourFromScript	minor	parked-constant	`state = 6;` and `callback = Actor_OnConfiguredAnimationUpdate;` are parked in locals before being stored.	946eaf1fc825	98f22bff27
+src/npc/otenko/Otenko_SetBehaviorTwoFromScript.c	Otenko_SetBehaviorTwoFromScript	minor	parked-constant	`state = 0x12;` and `callback = Otenko_FollowSceneTarget;` are parked in locals before being stored.	29d1f42af325	98f22bff27
+src/npc/otenko/Otenko_SpawnTransitionParticle.c	Otenko_SpawnTransitionParticle	contrived	union-or-alias,decl-order,pointer-temp	`union ParticleRandomTableSource source; source.halves[0] = (u16)RANDOM_TABLE_ADDR;` plus `u32 value = (u16)effect->origin.x; value -= 80;` blocks and a `seed` pointer (harsher verdict).	aa4ba2ae6dfd	98f22bff27
+src/npc/otenko/Otenko_StopFromScript.c	Otenko_StopFromScript	minor	parked-constant	`mode = 0x11;` and `update = Otenko_UpdateStopped;` are parked in locals before being stored.	3cdec6e2f136	98f22bff27
+src/npc/otenko/Otenko_UpdateAnimation14.c	Otenko_UpdateAnimation14	minor	naming	`STATE_COMMAND_RESTART(Otenko_UpdateAnimation14, 0xe)` defines the whole function through a macro.	7720b49c4fad	98f22bff27
+src/npc/otenko/Otenko_UpdateAnimation15.c	Otenko_UpdateAnimation15	natural	magic-numbers		9266ad61284d	98f22bff27
+src/npc/otenko/Otenko_UpdateAnimation17.c	Otenko_UpdateAnimation17	natural	magic-numbers		f2c75e3d27f0	98f22bff27
+src/npc/otenko/Otenko_UpdateAnimation18.c	Otenko_UpdateAnimation18	minor	naming	`STATE_COMMAND_RESTART(Otenko_UpdateAnimation18, 0x12)` defines the whole function through a macro.	a35ea392548c	98f22bff27
+src/npc/otenko/Otenko_UpdateAnimation19.c	Otenko_UpdateAnimation19	natural	magic-numbers		231d1b38ccce	98f22bff27
+src/npc/otenko/Otenko_UpdateAnimation20.c	Otenko_UpdateAnimation20	natural	magic-numbers		f79b91a45ee8	98f22bff27
+src/npc/otenko/Otenko_UpdateAnimation21.c	Otenko_UpdateAnimation21	natural	magic-numbers		5d6b54667eea	98f22bff27
+src/npc/otenko/Otenko_UpdateAnimation22.c	Otenko_UpdateAnimation22	natural	magic-numbers		d0ee3e5ba3e4	98f22bff27
+src/npc/otenko/Otenko_UpdateAnimation23.c	Otenko_UpdateAnimation23	natural	magic-numbers		877a2708ed98	98f22bff27
+src/npc/otenko/Otenko_UpdateAnimation24.c	Otenko_UpdateAnimation24	natural	magic-numbers		9b93a085a0e8	98f22bff27
+src/npc/otenko/Otenko_UpdateAnimation25.c	Otenko_UpdateAnimation25	natural	magic-numbers		76916936a240	98f22bff27
+src/npc/otenko/Otenko_UpdateAnimation26.c	Otenko_UpdateAnimation26	natural	magic-numbers		f6d5de869bec	98f22bff27
+src/npc/otenko/Otenko_UpdateAnimation27.c	Otenko_UpdateAnimation27	natural	magic-numbers		79d5afba05fa	98f22bff27
+src/npc/otenko/Otenko_UpdateAnimation28.c	Otenko_UpdateAnimation28	natural	magic-numbers		b9aa23d4e93b	98f22bff27
+src/npc/otenko/Otenko_UpdateAnimation3AtCurrentPosition.c	Otenko_UpdateAnimation3AtCurrentPosition	natural			b38f3c830974	98f22bff27
+src/npc/otenko/Otenko_UpdateAnimationEight.c	Otenko_UpdateAnimationEight	natural			ddef336f5d4f	98f22bff27
+src/npc/otenko/Otenko_UpdateBlinkOut.c	Otenko_UpdateBlinkOut	minor	flag-accessor	`orr(&npc->displayFlags, 0x100);` wraps a single OR in a helper taking the mask as an argument.	2a14989b81ba	98f22bff27
+src/npc/otenko/Otenko_UpdateBlinkPhase.c	Otenko_UpdateBlinkPhase	minor	parked-constant	`u32 mask = 0x100; npc->displayFlags = mask | npc->displayFlags;` parks a literal in a local.	76435448bc00	98f22bff27
+src/npc/otenko/Otenko_UpdateBlinkWithCallback.c	Otenko_UpdateBlinkWithCallback	minor	parked-constant	`u32 mask = 0x100; npc->displayFlags = mask | npc->displayFlags;` parks a literal in a local.	5507c785919b	98f22bff27
+src/npc/otenko/Otenko_UpdateDashSlide.c	Otenko_UpdateDashSlide	natural			46ae4dc3854f	98f22bff27
+src/npc/otenko/Otenko_UpdateDescendingDash.c	Otenko_UpdateDescendingDash	minor	parked-constant	`{ u32 mask = 0x409; npc->displayFlags |= mask; }` parks a literal in a bare block.	ebc391b7b9ab	98f22bff27
+src/npc/otenko/Otenko_UpdateMode.c	Otenko_UpdateMode	natural			34d57371fb23	98f22bff27
+src/npc/otenko/Otenko_UpdateParticleDisappearance.c	Otenko_UpdateParticleDisappearance	minor	parked-constant,decl-order	`case 2: { u32 mask = 0x100; npc->displayFlags |= mask; }` and `void (*callback)(void); callback = Actor_OnHiddenIdleUpdate;` park values in locals.	b1db9e9720d9	98f22bff27
+src/npc/otenko/Otenko_UpdateProjectedIdle.c	Otenko_UpdateProjectedIdle	natural			0886308b297c	98f22bff27
+src/npc/otenko/Otenko_UpdateProjectedMove.c	Otenko_UpdateProjectedMove	minor	odd-helper,cast-noise	`project(npc, (struct ContactPosition *)&position);` casts a PackedContactVector and near-duplicate `project`/`projectTarget` helpers exist.	cfd4389c716a	98f22bff27
+src/npc/otenko/Otenko_UpdateProjectedVisible.c	Otenko_UpdateProjectedVisible	minor	parked-constant	`{ u32 m = 0x100; npc->displayFlags = m | npc->displayFlags; }` parks a literal in a bare block.	179433f8965f	98f22bff27
+src/npc/otenko/Otenko_UpdateRisingToTerrain.c	Otenko_UpdateRisingToTerrain	minor	parked-constant	`{ u32 mask = 0x409; npc->displayFlags |= mask; }` parks a literal in a bare block.	96480a84022c	98f22bff27
+src/npc/otenko/Otenko_UpdateState31.c	Otenko_UpdateState31	natural	magic-numbers		5a138e88f06a	98f22bff27
+src/npc/otenko/Otenko_UpdateState32.c	Otenko_UpdateState32	natural	magic-numbers		6e93103a5266	98f22bff27
+src/npc/otenko/Otenko_UpdateState33.c	Otenko_UpdateState33	natural	magic-numbers		201e042a932e	98f22bff27
+src/npc/otenko/Otenko_UpdateStopped.c	Otenko_UpdateStopped	contrived	parked-constant,decl-order	`s32 two = 2;`, `s32 m = -3; npc->commandFlags = m & npc->commandFlags;` and `void (*next)(void)` are three parked locals in bare blocks (harsher verdict).	f1d8edd91b2c	98f22bff27
+src/npc/otenko/Otenko_UpdateTransitionEffect.c	Otenko_UpdateTransitionEffect	natural			8604611667e9	98f22bff27
+src/npc/otenko/Otenko_UpdateTransitionFade.c	Otenko_UpdateTransitionFade	minor	parked-constant,pointer-temp	`u32 mask = 0x300; npc->displayFlags |= mask;` appears twice and `struct ContactPosition *origin = &position;` is a pointer to a local.	6017bd5a92aa	98f22bff27
+src/npc/otenko/Otenko_UpdateTransitionParticles.c	Otenko_UpdateTransitionParticles	natural			94a40aba77c9	98f22bff27
+src/npc/otenko/Otenko_UpdateTurnInPlace.c	Otenko_UpdateTurnInPlace	natural			7e9b26444858	98f22bff27
+src/npc/otenko/SceneEffect_InitParticleRing.c	SceneEffect_InitParticleRing	natural			29d2505c1bb8	98f22bff27
+src/npc/otenko/sub_081CEE50.c	sub_081CEE50	contrived	parked-constant,value-reuse,decl-order	`u32 one, zero; one = 1; zero = 0;` reused as `npc->done = one;` and `npc->animationPhase = zero;`, plus `two = 2`, `three = 3` and `mask = 0x100` parked locals.	7e60c7401f2d	98f22bff27
+src/npc/otenko/sub_081CF398.c	sub_081CF398	natural			7f8e83ad171e	98f22bff27
+src/npc/otenko/sub_081CFB04.c	sub_081CFB04	natural			a5dc9ceefff0	98f22bff27
+src/npc/otenko/sub_081CFCF8.c	sub_081CFCF8	natural			00bd69adf5e3	98f22bff27
+src/npc/otenko/sub_081CFD3C.c	sub_081CFD3C	natural			7d172d52fb4a	98f22bff27
+src/npc/otenko/sub_081CFD6C.c	sub_081CFD6C	natural			8392e7708a7d	98f22bff27
+src/npc/otenko/sub_081CFD84.c	sub_081CFD84	natural			187968dbf6ed	98f22bff27
+src/npc/otenko/sub_081D010C.c	sub_081D010C	contrived	control-flow,parked-constant,value-reuse	`do { npc->stageEntered = 0; } while (0);` wraps one store, and `k = 0x24; zero = 0;` are parked and reused as `npc->state = k;` and `npc->animationPhase = zero;`.	a019901b3890	98f22bff27
+src/npc/otenko/sub_081D0864.c	sub_081D0864	contrived	union-or-alias,parked-constant	`union { u32 flags; u8 counter; } work; work.flags = 1;` is used as a mask and then re-read as a byte, with `m2 = 2;` and `t = 3;` parked locals.	0af34fc17d5d	98f22bff27
+src/npc/sabata_rider/ActorScript_ParseParams.c	ActorScript_ParseParams	contrived	cast-noise,magic-numbers	`state = (struct MotionState *)(player + 0x18);` with `*(s32 *)(player + 0x5F4)` raw offsets and a never-null `if (state == NULL)` check in the helper.	05e8c5dfa550	98f22bff27
+src/npc/sabata_rider/SabataRider_ClearManager.c	SabataRider_ClearManager	natural			c75a5baaf1d4	98f22bff27
+src/npc/sabata_rider/SceneActor_DispatchCommands.c	SceneActor_DispatchCommands	contrived	flag-accessor,cast-noise,control-flow	`SetAttachmentFlags((struct RegistryActorAttachment *)&p->control.owner, 4);`, `RegistryActor_TestMotionFlags(...)` and `((u8 *)&m->remaining)[0] = cmd->c;` with an `if (i < ...) do {} while (++i < ...)` loop.	eba196f3de1d	98f22bff27
+src/npc/sabata_rider/collision.c	ActorCollision_InitBounds	minor	union-or-alias	`union RegistryCollisionVector position; position.packed.x = ...` uses a union view and repeats the whole setup block twice.	1766c824b90f	98f22bff27
+src/npc/sabata_rider/collision.c	ActorMotion_ApplyInput	natural	magic-numbers		63c9ed80205a	98f22bff27
+src/npc/sabata_rider/collision.c	ActorMotion_SetKnockback	minor	cast-noise	`struct RegistryCollisionMessage *body = (void *)actor->stats.contactHeader;` casts a header to a message type.	c4d9b714c35f	98f22bff27
+src/npc/sabata_rider/collision.c	Actor_ApplyKnockback	contrived	flag-accessor,odd-helper	`RegistryActor_TestDamageFlags(1, actor)`, `RegistryActor_IsDamageKind(msg->kind, 4)` and `ActorStats_SetDamageFlags(1, &actor->stats.damageFlags)` wrap single operators (harsher verdict).	781eb631b063	98f22bff27
+src/npc/sabata_rider/lookup.c	SabataRider_FindAvailableEntry	natural			ca3e8618a0e4	98f22bff27
+src/npc/sabata_rider/lookup.c	SabataRider_FindEntryByName	natural			d4c9d7a2171e	98f22bff27
+src/npc/sabata_rider/lookup.c	SabataRider_RegisterMessageReceiver	minor	flag-accessor	`RegistryActor_MessagePauseBits(REGISTRY_ACTOR_MESSAGES_PAUSED) == 0` wraps a mask test in a helper.	13bcca567c09	98f22bff27
+src/npc/sabata_rider/lookup.c	SabataRider_SetKeyframes	natural			ea9f44c4cfc6	98f22bff27
+src/npc/sabata_rider/manager.c	ActorAction_RunActiveCallbacks	natural			b5d8c3417529	98f22bff27
+src/npc/sabata_rider/manager.c	ActorManager_Destroy	natural			4b86d9ff5d80	98f22bff27
+src/npc/sabata_rider/manager.c	SabataRider_DisableCommandsFromScript	minor	flag-accessor	`ClearDrawFlags(&object->control.motion, ~REGISTRY_ACTOR_MOTION_COMMANDS);` wraps `flags &= mask`.	8aec39602c61	98f22bff27
+src/npc/sabata_rider/manager.c	SabataRider_EnsureManager	natural			e312de74e536	98f22bff27
+src/npc/sabata_rider/manager.c	SabataRider_FindOwnedEntry	natural			5a34259a030c	98f22bff27
+src/npc/sabata_rider/manager.c	SabataRider_InitManager	natural			eba80b3edbca	98f22bff27
+src/npc/sabata_rider/manager.c	SabataRider_ResetUpdateState	natural			b1655b62a5ac	98f22bff27
+src/npc/sabata_rider/manager.c	SabataRider_StartFallFromScript	minor	flag-accessor	`RegistryActor_SetMotionFlags(REGISTRY_ACTOR_MOTION_COMMANDS, &object->control.motion);` is a flag setter helper.	cb0bac008d99	98f22bff27
+src/npc/sabata_rider/manager.c	SabataRider_UpdateAnimation	minor	control-flow	`if (actor == 0 || ((flags = actor->control.updateFlags) & 0x14) == 0)` tests a pointer already dereferenced and assigns inside the condition.	2669e1f3eece	98f22bff27
+src/npc/sabata_rider/motion.c	ActorMotion_UpdateDampedFall	minor	pointer-temp	`struct RegistryActor *motion = actor;` is an alias of the same pointer used interchangeably with `actor`.	0fbde370fa58	98f22bff27
+src/npc/sabata_rider/motion.c	ActorMotion_UpdateFallFrame	contrived	pointer-temp,parked-constant,decl-order	`forwardLimit = 0x3000;` with five pointer locals (`previousOffset`, `verticalPosition`, ...) and `motion = actor` alias, plus `(u32) ~(...>> 12) >> 31` nonnegative tricks.	7dc9667ad70a	98f22bff27
+src/npc/sabata_rider/motion.c	ActorPhysics_UpdateFallMotion	contrived	pointer-temp,parked-constant,decl-order	`forwardLimit = 0x3000;` with five pointer locals (`pprevZ`, `pvz`, `py`, ...) and `motion = actor` alias, plus `(u32) ~(...>> 12) >> 31` nonnegative tricks.	fc9674383faf	98f22bff27
+src/npc/sabata_rider/motion.c	SceneActor_UpdateFallState	contrived	pointer-temp,parked-constant,decl-order	`forwardLimit = 0x3000;` with five pointer locals (`prevX`, `curX`, `posY`, ...) and `motion = actor` alias, plus `(u32) ~(...>> 12) >> 31` nonnegative tricks.	f6c1c66d390f	98f22bff27
+src/npc/sabata_rider/motion.c	SceneActor_UpdateKnockbackFall	contrived	pointer-temp,parked-constant,decl-order	`forwardLimit = 0x3000;` with five pointer locals (`prev`, `cur`, `py`, ...) and `motion = actor` alias, plus `(u32) ~(...>> 12) >> 31` nonnegative tricks.	15774fb42b97	98f22bff27
+src/npc/sabata_rider/script.c	SabataRider_CreateFromScript	minor	flag-accessor	`RegistryActor_SetMotionFlags(REGISTRY_ACTOR_MOTION_COMMANDS, &actor->control.motion);` is a flag setter helper in otherwise plain code.	3bc74197053b	98f22bff27
+src/npc/sabata_rider/script.c	SabataRider_ResetFromScript	minor	pointer-temp,flag-accessor	`struct RegistryActor *entry = actor;` duplicates the pointer and `RegistryActor_MessagePauseBits(REGISTRY_ACTOR_MESSAGES_PAUSED)` wraps a mask test.	a972bb485577	98f22bff27
