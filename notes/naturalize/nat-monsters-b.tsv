@@ -831,19 +831,19 @@ src/monsters/dog.c	Dog_Arrive_BeginDelayedRouteRecovery	contrived	contrived	1	ar
 src/monsters/mummy/mummy_entry.c	Mummy_Arrive_pursuit	contrived	contrived	1	arrive helper keeps the shared fallback goto
 src/monsters/mummy/mummy_entry.c	Mummy_ArriveWithDirectFallback	contrived	contrived	1	arrive helper keeps the shared fallback goto
 src/monsters/mummy/mummy_entry.c	Mummy_Arrive_path	contrived	contrived	1	arrive helper keeps the shared fallback goto
-src/monsters/slime.c	Slime_ApplyBodyHit	TBD	TBD	10	TBD
-src/monsters/slime.c	Slime_ResolveBodyContact	TBD	TBD	10	TBD
-src/monsters/slime.c	Slime_ResetAnimation	TBD	TBD	10	TBD
-src/monsters/slime.c	Slime_UpdateShake	TBD	TBD	10	TBD
+src/monsters/slime.c	Slime_ApplyBodyHit	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation)
+src/monsters/slime.c	Slime_ResolveBodyContact	contrived	contrived	10	void pointer casts for shared prototypes; parameter alias copy; local inline helpers kept from the match
+src/monsters/slime.c	Slime_ResetAnimation	minor	minor	10	void pointer casts for shared prototypes
+src/monsters/slime.c	Slime_UpdateShake	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); struct pointer casts; void pointer casts for shared prototypes
 src/monsters/lun.c	Lun_HandlePlayerContact	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); local inline helpers kept from the match
-src/monsters/slime.c	Slime_RunDefeatScript	TBD	TBD	10	TBD
+src/monsters/slime.c	Slime_RunDefeatScript	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); void pointer casts for shared prototypes
 src/monsters/lun.c	ActorBehavior_TickParticipantProgress	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); local inline helpers kept from the match
-src/monsters/slime.c	Slime_GetAnimationMovePulse	TBD	TBD	10	TBD
-src/monsters/slime.c	Slime_FollowPlayer	TBD	TBD	10	TBD
+src/monsters/slime.c	Slime_GetAnimationMovePulse	minor	minor	10	struct pointer casts
+src/monsters/slime.c	Slime_FollowPlayer	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); struct pointer casts
 src/monsters/lun.c	Lun_ApproachMovementTarget	contrived	contrived	10	struct pointer casts; local inline helpers kept from the match
-src/monsters/slime.c	Slime_EmitDeathDebris	TBD	TBD	10	TBD
+src/monsters/slime.c	Slime_EmitDeathDebris	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); struct pointer casts; local inline helpers kept from the match
 src/monsters/lun.c	Lun_UpdateDefeat	contrived	contrived	10	void pointer casts for shared prototypes; local inline helpers kept from the match
-src/monsters/slime.c	SceneActorMotion_RefreshGroundHeight	TBD	TBD	10	TBD
+src/monsters/slime.c	SceneActorMotion_RefreshGroundHeight	minor	minor	10	void pointer casts for shared prototypes
 src/monsters/lun.c	Lun_DecayRouteMotion	contrived	contrived	10	local inline helpers kept from the match
 src/monsters/lun.c	ActorContact_InitializeBodyAndSecondary	minor	natural	10	-
 src/monsters/lun.c	SceneActorControl_ResetCollisionFlags	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); hex complement masks
@@ -939,3 +939,41 @@ src/monsters/mimic.c	Mimic_UpdateBehavior	natural	natural	0	-
 src/monsters/mimic.c	Mimic_OnUpdate	natural	natural	0	-
 src/monsters/mimic.c	Mimic_ReleaseResources	natural	natural	0	-
 src/monsters/mimic.c	Mimic_Create	minor	minor	0	field pointer locals (register allocation)
+src/monsters/slime.c	Slime_StartWalkChoice	minor	minor	0	struct pointer casts; void pointer casts for shared prototypes
+src/monsters/slime.c	Slime_RollMoveFlag	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); struct pointer casts; void pointer casts for shared prototypes
+src/monsters/slime.c	Slime_StartRandomWait	minor	minor	0	struct pointer casts; void pointer casts for shared prototypes
+src/monsters/slime.c	Slime_UpdateReturnToIdle	minor	minor	0	struct pointer casts; void pointer casts for shared prototypes
+src/monsters/slime.c	Slime_UpdateRandomWait	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); struct pointer casts; void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/slime.c	Slime_PlayWaitAnimation	minor	minor	0	void pointer casts for shared prototypes
+src/monsters/slime.c	Slime_TickWaitTimer	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order)
+src/monsters/slime.c	Slime_UpdateWalkTransition	minor	minor	0	struct pointer casts; void pointer casts for shared prototypes
+src/monsters/slime.c	Slime_OnUnusedControlEvent	natural	natural	0	-
+src/monsters/slime.c	Slime_ConvergeReactionMotion	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); struct pointer casts; void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/slime.c	Slime_UpdateLaunch	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); struct pointer casts; local inline helpers kept from the match
+src/monsters/slime.c	Slime_UpdateStill	natural	natural	0	-
+src/monsters/slime.c	Slime_UpdateActionScript	minor	minor	0	field pointer locals (register allocation)
+src/monsters/slime.c	Slime_SetSecondaryStateTable	natural	natural	0	-
+src/monsters/slime.c	Slime_ApproachSavedTarget	contrived	contrived	0	local inline helpers kept from the match
+src/monsters/slime.c	Slime_RestoreSavedTarget	natural	natural	0	-
+src/monsters/slime.c	Slime_RunUpdateThenWait	natural	natural	0	-
+src/monsters/slime.c	Slime_SetPrimaryStateTable	natural	natural	0	-
+src/monsters/slime.c	Slime_InitColliders	contrived	contrived	0	struct pointer casts; hex complement masks
+src/monsters/slime.c	Slime_ResetIdlePlayback	natural	natural	0	-
+src/monsters/slime.c	Slime_OnUnusedEvent	natural	natural	0	-
+src/monsters/slime.c	Slime_InitProfile	natural	natural	0	-
+src/monsters/slime.c	Slime_SelectWanderTarget	contrived	contrived	0	goto layout; local inline helpers kept from the match
+src/monsters/slime.c	Slime_TryEnrage	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); struct pointer casts; local inline helpers kept from the match
+src/monsters/slime.c	Slime_OnInterrupt	natural	natural	0	-
+src/monsters/slime.c	Slime_ReadSplitScript	natural	natural	0	-
+src/monsters/slime.c	Slime_RunPendingActionScript	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); local inline helpers kept from the match
+src/monsters/slime.c	Slime_GetRandomVariantFlags	natural	natural	0	-
+src/monsters/slime.c	Slime_EmitTargetedReactionBurst	contrived	contrived	0	field pointer locals (register allocation); parameter alias copy; local inline helpers kept from the match
+src/monsters/slime.c	Slime_EmitScatteredReactionBurst	contrived	contrived	0	field pointer locals (register allocation); parameter alias copy; local inline helpers kept from the match
+src/monsters/slime.c	Slime_PlayPendingSound	contrived	contrived	0	local inline helpers kept from the match
+src/monsters/slime.c	SceneActorMotion_ArmPrimaryCollider	minor	minor	0	field pointer locals (register allocation)
+src/monsters/slime.c	Slime_ResolveDamageReaction	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); local inline helpers kept from the match
+src/monsters/slime.c	Slime_ProcessPendingStateChange	contrived	contrived	0	local inline helpers kept from the match
+src/monsters/slime.c	Slime_Update	natural	natural	0	-
+src/monsters/slime.c	Slime_OnMessage	minor	minor	0	struct pointer casts; void pointer casts for shared prototypes
+src/monsters/slime.c	Slime_Init	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); struct pointer casts; void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/slime.c	Slime_Create	natural	natural	0	-
