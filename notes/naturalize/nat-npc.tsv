@@ -917,3 +917,4 @@ src/ui/pause/display/SceneHud_ShowSelectionDescription.c	SceneHud_ShowSelectionD
 src/ui/pause/display/GameState_ToggleUnlockEquipSlot.c	GameState_ToggleUnlockEquipSlot	contrived	natural	1	
 src/ui/pause/inventory/PauseInventory_UpdateConsumableDiscardAnimation.c	PauseInventory_UpdateConsumableDiscardAnimation	contrived	natural	1	
 src/ui/pause/inventory/PauseInventory_UpdateConsumableSortConfirmation.c	PauseInventory_UpdateConsumableSortConfirmation	contrived	natural	1	
+src/ui/pause/inventory/PauseInventory_UpdateConsumableSwapAnimation.c	PauseInventory_UpdateConsumableSwapAnimation	contrived	natural	1	
