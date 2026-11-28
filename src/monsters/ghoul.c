@@ -187,15 +187,11 @@ void Ghoul_UpdateScriptedAction(struct ChaseActor *obj)
     struct Ghoul *control = obj->base.context;
     if (SceneActorControl_TakeFlag(&obj->base.field2B1)) {
         u16 *h;
-        u16 value;
         SceneActorChase_SetControl(obj, SceneActorReaction_PlayAnimationBUntilComplete, 10);
-        {
-            u32 byte = obj->base.tracking.heading;
-            obj->base.body.direction = byte;
-        }
+        obj->base.body.direction = obj->base.tracking.heading;
         SceneActorAttachment_ReplaceResponseSlot((u8 *)obj, 0, 0, obj->base.category);
         SceneActorBehavior_CallActionScript((u8 *)obj);
-        h = (void *)&obj->group.common.gate.flags;
+        h = &obj->group.common.gate.flags;
         {
             u32 flag = 4;
             flag |= *h;
@@ -207,8 +203,7 @@ void Ghoul_UpdateScriptedAction(struct ChaseActor *obj)
             flag |= *flags;
             *flags = flag;
         }
-        value = obj->group.common.gate.duration;
-        obj->group.common.gate.counter = value;
+        obj->group.common.gate.counter = obj->group.common.gate.duration;
     }
     if (obj->base.stepDone) {
         Ghoul_EnterIdleControl(obj);
