@@ -736,3 +736,4 @@ src/objects/pile_driver/control_and_lifecycle.c	PileDriver_IsPresent	natural	nat
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_SelectMode	natural	natural	0	
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_SubmitPlayerMidpoint	natural	natural	0	
 src/objects/pile_driver/PileDriverSubject_SetState.c	PileDriverSubject_SetState	minor	natural	1	
+src/objects/pile_driver/PileDriverSubject_ResetPosition.c	PileDriverSubject_ResetPosition	contrived	natural	1	
