@@ -473,14 +473,12 @@ int ResultTutorial_DemonstrateLatePress(struct ResultMenu *tutorial)
 
 int ResultTutorial_DemonstrateAccuratePress(struct ResultMenu *tutorial)
 {
-    int state = tutorial->phase;
-    int *alias;
-    switch (state) {
+    switch (tutorial->phase) {
         case 0:
             tutorial->phase = 1;
             tutorial->pressState = 255;
-            tutorial->pressed = state;
-            tutorial->timer = state;
+            tutorial->pressed = 0;
+            tutorial->timer = 0;
             break;
 
         case 1:
@@ -494,19 +492,15 @@ int ResultTutorial_DemonstrateAccuratePress(struct ResultMenu *tutorial)
             break;
 
         case 2:
-            alias = &tutorial->playerPosition;
-            *alias -= gUnk_0824DB94[4];
-            state = tutorial->playerPosition;
-            if ((state - (tutorial->targetPosition)) <= 95) {
+            tutorial->playerPosition -= gUnk_0824DB94[4];
+            if (tutorial->playerPosition - tutorial->targetPosition <= 95)
                 ResultTutorial_Press(tutorial, 1);
-            }
-            if ((tutorial->playerPosition) <= 0) {
+            if (tutorial->playerPosition <= 0) {
                 tutorial->playerPosition = 0;
                 return 1;
             }
             break;
     }
-
     return 0;
 }
 
