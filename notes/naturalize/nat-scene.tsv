@@ -647,3 +647,4 @@ src/scene/camera/sub_082267D0.c	sub_082267D0	minor	natural	2
 src/scene/camera/sub_08226CF8.c	sub_08226CF8	minor	minor	0	local index and table pointer stay: a direct player lookup reorders the table load or reloads the index
 src/scene/camera/Camera_ReturnZero.c	Camera_ReturnZero	natural	natural	0	
 src/scene/camera/Camera_ClearInstance.c	Camera_ClearInstance	contrived	natural	1	
+src/scene/camera/Camera_ClampCenteredPosition.c	Camera_ClampCenteredPosition	minor	natural	1	
