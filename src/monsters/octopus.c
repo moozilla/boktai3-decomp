@@ -1406,22 +1406,18 @@ void *SceneActorTarget_FindNearbyPlayer(struct ChaseActor *actor)
     void *result = 0;
     s32 limit = actor->base.tracking.limit * 2;
 
-    u32 flags;
     s16 delta[4];
     union ScenePlayerSlot *players;
     struct ContactPosition *position;
     s32 count;
     u32 excluded;
     s16 *difference;
-    {
-        struct Player *initial = (struct Player *)gUnknown_02000580[0];
-        u32 mask = 0x10000;
-        flags = initial->statusFlags;
-        if (flags & mask) {
-            limit = 0x24000;
-        }
+    struct Player *initial = (struct Player *)gUnknown_02000580[0];
+    u32 mask = 0x10000;
+    if (initial->statusFlags & mask) {
+        limit = 0x24000;
     }
-    if ((actor->base.controlKind == 3) && (flags & 0x40000)) {
+    if ((actor->base.controlKind == 3) && (initial->statusFlags & 0x40000)) {
         return 0;
     }
     excluded = 0x1000;
@@ -1430,10 +1426,9 @@ void *SceneActorTarget_FindNearbyPlayer(struct ChaseActor *actor)
     players = (union ScenePlayerSlot *)gPlayers;
     count = 0;
     do {
-        struct Player *player = players->player;
-        if (player && !(player->statusFlags & excluded)) {
+        if (players->player && !(players->player->statusFlags & excluded)) {
             s32 distance;
-            SubtractPosition(difference, &player->position, position);
+            SubtractPosition(difference, &players->player->position, position);
             distance = difference[0] * difference[0] + difference[2] * difference[2];
             if (limit > distance) {
                 limit = distance;

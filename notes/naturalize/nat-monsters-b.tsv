@@ -695,3 +695,4 @@ src/monsters/octopus.c	Octopus_SetAnimationRefreshFlag	TBD	TBD	10	TBD
 src/monsters/octopus.c	SceneActorReaction_WaitHiddenForAdjacentTarget	TBD	TBD	10	TBD
 src/monsters/octopus.c	SceneActorReaction_BeginHiddenCollisionless	TBD	TBD	10	TBD
 src/monsters/octopus.c	Octopus_UpdateCaptureMotion	TBD	TBD	10	TBD
+src/monsters/octopus.c	SceneActorTarget_FindNearbyPlayer	TBD	TBD	10	TBD
