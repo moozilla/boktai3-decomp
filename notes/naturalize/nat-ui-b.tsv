@@ -891,3 +891,4 @@ src/scene/terrain/path/Trap_FindBySerial.c	Trap_FindBySerial	contrived	minor	4	b
 src/scene/terrain/path/Terrain_GetBoxMinPosition.c	Terrain_GetBoxMinPosition	minor	natural	1	-
 src/scene/terrain/path/Terrain_GetBoxMaxPosition.c	Terrain_GetBoxMaxPosition	contrived	natural	1	-
 src/scene/terrain/path/Terrain_LoadPathsResource.c	Terrain_LoadPathsResource	contrived	natural	2	-
+src/scene/terrain/path/Terrain_SetPaths.c	Terrain_SetPaths	contrived	natural	1	-

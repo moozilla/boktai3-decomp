@@ -1,10 +1,6 @@
 #include "global.h"
-#include "engine/engine_globals.h"
-struct A {
-    u8 p[0x10];
-    void *f10;
-};
+#include "engine/engine.h"
 void Terrain_SetPaths(void *v)
 {
-    ((struct A *)gTerrainMap)->f10 = v;
+    gTerrainMap->routes = v;
 }
