@@ -808,3 +808,4 @@ src/objects/roaming_object.c	RoamingObjectB_InitializePosition	contrived	natural
 src/objects/roaming_object.c	RoamingObjectB_InitCollider	minor	natural	5	collider pointer local
 src/objects/roaming_object.c	RoamingObject_UpdateAnimation	minor	natural	2	-
 src/objects/roaming_object.c	RoamingObject_InitGraphics	minor	natural	2	-
+src/objects/roaming_object.c	RoamingObject_InitHomeBounds	minor	natural	1	-
