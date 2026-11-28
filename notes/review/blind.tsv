@@ -11175,6 +11175,134 @@ src/ui/town/shop/Shop_FindEmptyItemSlot.c	Shop_FindEmptyItemSlot	natural			3d84c
 src/ui/town/shop/Shop_FindEquippedSlot.c	Shop_FindEquippedSlot	natural			e2055b11fec3	98f22bff27
 src/ui/town/shop/Shop_FinishAndCallScript.c	Shop_FinishAndCallScript	natural			7ee1b444e26a	98f22bff27
 src/ui/town/shop/Shop_HandleClockShortcut.c	Shop_HandleClockShortcut	minor	magic-numbers	It clears a flag with `panel->interactionFlags &= 0xFD;` and tests `gPadState[0] & 4` / `gPadState[1] & 1` as bare masks.	eac1b1e9ff08	98f22bff27
+src/ui/town/shop/Shop_HandlePageKeys.c	Shop_HandlePageKeys	minor	magic-numbers	Bare masks `gPadState[1] & 0x200`, `0x100` and `panel->interactionFlags |= 0x40` where named buttons/flags are expected; otherwise a plain page-turn.	a893a056b94d	98f22bff27
+src/ui/town/shop/Shop_InitCatalogBackground.c	Shop_InitCatalogBackground	minor	cast-noise	Reads the page count through `((struct ShopScriptCatalog *)p)->pageCount` on a ShopTail pointer.	79ceff9c353b	98f22bff27
+src/ui/town/shop/Shop_InitMessageBox.c	Shop_InitMessageBox	natural			55e03b77b654	98f22bff27
+src/ui/town/shop/Shop_InitPanel.c	Shop_InitPanel	contrived	cast-noise	Five copy-pasted loops each doing `AnimSprite_InitLinked(&((struct ShopPanel *)p)->comparison[k][i], ...)` plus `((struct ShopInitTransitions *)p)->transition` over an `u8 unknown0[0x1AF0]` overlay.	476b6126675e	98f22bff27
+src/ui/town/shop/Shop_InitializeController.c	Shop_InitializeController	minor	control-flow	`owner->itemPageCount = owner->pageCount;` repeated in three switch cases and `case 1: default:` shares a body; chose the harsher verdict.	ba55f96db089	98f22bff27
+src/ui/town/shop/Shop_PopulateConsumableGrid.c	Shop_PopulateConsumableGrid	contrived	control-flow,parked-constant,cast-noise	`hiddenLoop:` goto loop with `u32 mask = 1;` and byte-offset math `(offset + (u32)base)`, `flagIndex * 0x60 + (u32)flagsBase`.	3e848bd2a70f	98f22bff27
+src/ui/town/shop/Shop_PopulateEquipmentGrid.c	Shop_PopulateEquipmentGrid	contrived	cast-noise,decl-order	Hand-rolled `rowBytes += 0x180` and `animSprite = (void *)(offset + (u32)base)` inside bare blocks instead of indexing the sprite arrays.	eca7d1fff4f4	98f22bff27
+src/ui/town/shop/Shop_PopulateItemGrid.c	Shop_PopulateItemGrid	minor	cast-noise	Every flag write goes through `((struct ShopFlagsView *)panel)->widgets[slot + 5].flags`.	1fe5e4af7f67	98f22bff27
+src/ui/town/shop/Shop_PrepareEquipmentDescriptor.c	Shop_PrepareEquipmentDescriptor	natural			0b92b73485a6	98f22bff27
+src/ui/town/shop/Shop_ReadCompletionScript.c	Shop_ReadCompletionScript	minor	value-reuse	`p->completionScript = result;` stores the known-zero result instead of 0.	233d94a469c1	98f22bff27
+src/ui/town/shop/Shop_ReadScriptCatalog.c	Shop_ReadScriptCatalog	natural			0e15aab8892c	98f22bff27
+src/ui/town/shop/Shop_RefreshCatalogDisplay.c	Shop_RefreshCatalogDisplay	minor	cast-noise	`struct ShopPageView *pages = (struct ShopPageView *)p;` and `(struct ShopPanel *)p` overlay views of the same object.	032771574ef1	98f22bff27
+src/ui/town/shop/Shop_RefreshConsumableValue.c	Shop_RefreshConsumableValue	contrived	control-flow,cast-noise	`goto hidden;` jumps into the else-branch label `hidden:` and the display calls take `(void *)panel, (void *)&position`.	104d20baffc6	98f22bff27
+src/ui/town/shop/Shop_RefreshEquipmentValue.c	Shop_RefreshEquipmentValue	minor	control-flow,cast-noise	A switch whose `case 4: case 5:` falls through into `default:` after an if/else if, plus `(void *)panel` casts.	fc6aa280bd78	98f22bff27
+src/ui/town/shop/Shop_RefreshItemValue.c	Shop_RefreshItemValue	contrived	control-flow,cast-noise	`goto hidden;` into the else-branch label `hidden:` and `(void *)panel, (void *)&position` casts.	65027556ac09	98f22bff27
+src/ui/town/shop/Shop_RunController.c	Shop_RunController	minor	cast-noise	`((struct ShopLifecycle *)p)->callback` reads a field through a second struct view.	468bb9326569	98f22bff27
+src/ui/town/shop/Shop_SelectActionDestination.c	Shop_SelectActionDestination	minor	decl-order	`short destination = (u16)panel->destination;` and a bare block `{ u32 column = 3 & destination; ... }` just to hold a temp.	8e80b5f4643b	98f22bff27
+src/ui/town/shop/Shop_SetControllerCallback.c	Shop_SetControllerCallback	natural			44e2cc205a61	98f22bff27
+src/ui/town/shop/Shop_ShowConsumableDescription.c	Shop_ShowConsumableDescription	minor	decl-order,magic-numbers	`*(panel->selection + gGameState->table160)` and a bare block `{ s32 text = ... + 48; ... }` for one temp, with bare 394/999 literals.	c002d9002985	98f22bff27
+src/ui/town/shop/Shop_ShowItemDescription.c	Shop_ShowItemDescription	minor	magic-numbers	`frame = 395; if (!condition) frame--;` and `text + 234`, `text += 55` bare numbers; otherwise readable.	5433c4242cc5	98f22bff27
+src/ui/town/shop/Shop_TickActionSelection.c	Shop_TickActionSelection	natural			7c274cbda8be	98f22bff27
+src/ui/town/shop/Shop_TickController.c	Shop_TickController	natural			3202653f94c2	98f22bff27
+src/ui/town/shop/Shop_TickDiscardConfirmation.c	Shop_TickDiscardConfirmation	natural			c85cdbd40ee4	98f22bff27
+src/ui/town/shop/Shop_TickDiscardFeedback.c	Shop_TickDiscardFeedback	minor	cast-noise	`((struct ShopLifecycle *)p)->frame` read twice through a cast overlay.	0f5e5f725c30	98f22bff27
+src/ui/town/shop/Shop_TickDiscardTransition.c	Shop_TickDiscardTransition	minor	cast-noise	`((struct ShopSwapView *)p)->pair` over `u8 unknown0[0x1AF0]` and `(ShopCallback)Shop_TickDiscardFeedback` cast.	aad79c1ce802	98f22bff27
+src/ui/town/shop/Shop_TickModeMenu.c	Shop_TickModeMenu	minor	cast-noise	`SceneInputPanel_HighlightMode((void *)panel, ((struct ShopHighlightView *)panel)->colors)` casts.	6606451e0c51	98f22bff27
+src/ui/town/shop/Shop_TickMoveSelection.c	Shop_TickMoveSelection	natural			5f9d26b965d8	98f22bff27
+src/ui/town/shop/Shop_TickPurchaseConfirmation.c	Shop_TickPurchaseConfirmation	natural			363e4d74d85e	98f22bff27
+src/ui/town/shop/Shop_TickPurchaseTransition.c	Shop_TickPurchaseTransition	contrived	value-reuse,cast-noise	`descriptor.modifierA = category;` stores the category as the modifiers, `catalog->catalog[index + catalog->page * 8]` repeated, discarded `GameState_GetConsumableDescriptor(...)` call and `(struct ShopPurchaseDescriptor *)definition` cast.	98af00af0053	98f22bff27
+src/ui/town/shop/Shop_TickResetConfirmation.c	Shop_TickResetConfirmation	natural			14d11ce554da	98f22bff27
+src/ui/town/shop/Shop_TickSaleConfirmation.c	Shop_TickSaleConfirmation	natural			e4637a792fa0	98f22bff27
+src/ui/town/shop/Shop_TickSaleFeedback.c	Shop_TickSaleFeedback	minor	cast-noise	`((struct ShopLifecycle *)p)->frame` read twice through a cast overlay.	a37763170a17	98f22bff27
+src/ui/town/shop/Shop_TickSaleTransition.c	Shop_TickSaleTransition	contrived	pointer-temp,cast-noise	`s16 *funds; funds = &gGameState->unk7B0; *funds += value;` repeated in three cases, and `((struct ShopSaleView *)p)->pair` overlay.	60c256e2f79d	98f22bff27
+src/ui/town/shop/Shop_TickSwapTransition.c	Shop_TickSwapTransition	minor	cast-noise	`((struct ShopSwapView *)p)->pair` over `u8 unknown0[0x1AF0]`.	c58cb6b88ab9	98f22bff27
+src/ui/town/shop/Shop_UpdateActionPrompt.c	Shop_UpdateActionPrompt	contrived	control-flow	`if (action) { switch (action) { case 0: default: break; ...` nested inside a switch with `case 2: default: break;` and early returns; no reader purpose.	9a37697c1e84	98f22bff27
+src/ui/town/shop/Shop_UpdateDisplay.c	Shop_UpdateDisplay	minor	cast-noise,magic-numbers	Many `(struct ShopPanel *)p` / `(struct ShopActionView *)p` casts and bare `interactionFlags & 0x10/0x20/0x40/0xC0` masks.	900a94371f39	98f22bff27
+src/ui/town/shop/Shop_UpdateMixedCatalogCategory.c	Shop_UpdateMixedCatalogCategory	minor		Declared `u32` but falls off the end without a return after `panel->destination = Shop_FindActionDestination(panel);`.	a9bcf2ecceea	98f22bff27
+src/ui/town/shop/Shop_UpdateModePrompt.c	Shop_UpdateModePrompt	natural			177ad00c7cbf	98f22bff27
+src/ui/town/shop/Shop_WaitForController.c	Shop_WaitForController	minor	cast-noise	`((struct ShopLifecycle *)p)->frame > 31` reads through a cast overlay.	a571bc284334	98f22bff27
+src/ui/town/shop/sub_0805F904.c	sub_0805F904	minor	cast-noise,naming	`descriptor = *(struct EquipmentDescriptor *)Equipment_GetDefinition(kind);` then `descriptor.modifierA = 0;` and an unused-looking `fallback.condition = 500;` stand-in; unsure so harsher.	20ca9b8ff0d2	98f22bff27
+src/ui/town/solar_bank/SolarBank_ApplyInterestFromScript.c	SolarBank_ApplyInterestFromScript	minor	magic-numbers	`if ((u32)(value - 1) <= 9997)` unsigned range trick and bare 9998/9999 caps.	8b3abdaba51c	98f22bff27
+src/ui/town/solar_bank/SolarBank_BeginAmountEntry.c	SolarBank_BeginAmountEntry	natural			d5cf140b7b0b	98f22bff27
+src/ui/town/solar_bank/SolarBank_BeginClosing.c	SolarBank_BeginClosing	natural			969e4a12d5a4	98f22bff27
+src/ui/town/solar_bank/SolarBank_BeginOpening.c	SolarBank_BeginOpening	natural			90023adbb1ec	98f22bff27
+src/ui/town/solar_bank/SolarBank_BeginSelection.c	SolarBank_BeginSelection	natural			d08c8de8dc02	98f22bff27
+src/ui/town/solar_bank/SolarBank_Create.c	SolarBank_Create	natural			4ee81fb5225a	98f22bff27
+src/ui/town/solar_bank/SolarBank_GetBalance.c	SolarBank_GetBalance	natural			da3cb239ed43	98f22bff27
+src/ui/town/solar_bank/SolarBank_Init.c	SolarBank_Init	minor	value-reuse	`if ((e = Script_SeekToKeyword('e')) != 0) ... else panel->completionScript = e;` stores the known-zero variable.	9fb2a6cfcda3	98f22bff27
+src/ui/town/solar_bank/SolarBank_InitWidgets.c	SolarBank_InitWidgets	contrived	pointer-temp,parked-constant,value-reuse	`struct ContactPosition *position = &pos;` inside each loop, `labelPlayback.priority = 0; ... labelPriority = labelPlayback.priority;` and `bankResource`/`commonResource` aliases.	3f0cae77f710	98f22bff27
+src/ui/town/solar_bank/SolarBank_OnDestroy.c	SolarBank_OnDestroy	minor	cast-noise	`struct AnimSprite *sprites = &panel->label;` indexed `sprites[i]` for 16 entries to walk what are separate named fields.	ab58c10a6581	98f22bff27
+src/ui/town/solar_bank/SolarBank_OnUpdate.c	SolarBank_OnUpdate	natural			9c3c907f5b63	98f22bff27
+src/ui/town/solar_bank/SolarBank_RefreshAmountDigits.c	SolarBank_RefreshAmountDigits	minor	control-flow	The whole digit-splitting block (`if (value == 0) ... Div(value, 1000)`) is duplicated for transferAmount and balance.	e0839c2bce42	98f22bff27
+src/ui/town/solar_bank/SolarBank_SetBalanceFromScript.c	SolarBank_SetBalanceFromScript	natural			f328f7dc31d9	98f22bff27
+src/ui/town/solar_bank/SolarBank_SetState.c	SolarBank_SetState	natural			98578a8f30a3	98f22bff27
+src/ui/town/solar_bank/SolarBank_UpdateExitDelay.c	SolarBank_UpdateExitDelay	natural			44939a469b37	98f22bff27
+src/ui/town/solar_bank/SolarBank_UpdateOpening.c	SolarBank_UpdateOpening	natural			85e5c032775c	98f22bff27
+src/ui/town/solar_bank/SolarBank_UpdateSelection.c	SolarBank_UpdateSelection	natural			bbd05e3ce170	98f22bff27
+src/ui/town/solar_bank/SolarBank_UpdateTransferInput.c	SolarBank_UpdateTransferInput	contrived	control-flow,cast-noise,decl-order	`goto resetHold0;`/`goto blink;` jumps, `u32 *bal = (u32 *)&panel->balance;`, `*((u16 *)&gGameState->unk7B0)` and `repeatMask = 3; repeatMask &= h;` with the left/right bodies duplicated.	e14936f42009	98f22bff27
+src/ui/town/solar_bank/SpriteMenu_HideAll.c	SpriteMenu_HideAll	minor	cast-noise	`struct AnimSprite *sprites = &panel->label;` then `sprites[i].flags |= 1` over 16 entries.	0aaa71ae3a99	98f22bff27
+src/ui/town/solar_bank/SpriteMenu_InitBackground.c	SpriteMenu_InitBackground	minor	parked-constant	`s32 zero; ... zero = 0; Bg_SetupLayers(..., &zero);` local holding only a literal.	4e5739c983aa	98f22bff27
+src/ui/town/solar_bank/SpriteMenu_InitText.c	SpriteMenu_InitText	natural			d41253f19ed1	98f22bff27
+src/ui/town/solar_bank/SpriteMenu_LoadPalette.c	SpriteMenu_LoadPalette	minor	cast-noise	`(u8 *)ScriptProc_Start(0x92B3, 0x2E9) + 0x1B4` raw offset into a returned resource.	bb07f403aa95	98f22bff27
+src/ui/town/solar_bank/SpriteMenu_UpdateTimedFade.c	SpriteMenu_UpdateTimedFade	natural			2b9085a74b33	98f22bff27
+src/ui/town/solar_bank/sub_081BB248.c	sub_081BB248	natural			bd129924df1e	98f22bff27
+src/ui/town/storage/MenuPanel_FindEmptyOppositeHalf.c	MenuPanel_FindEmptyOppositeHalf	natural			c29af7135ec1	98f22bff27
+src/ui/town/storage/MenuPanel_IsEntryAvailable.c	MenuPanel_IsEntryAvailable	minor	control-flow	`case 0: default: break;` empty case beside the real cases.	93f784a19e9e	98f22bff27
+src/ui/town/storage/MenuPanel_IsEntryEmpty.c	MenuPanel_IsEntryEmpty	minor	cast-noise	`*(entry + gGameState->table160) < 0` pointer-plus-index spelling instead of `table160[entry]`.	1a9786e9add4	98f22bff27
+src/ui/town/storage/MenuPanel_ShowDescription.c	MenuPanel_ShowDescription	natural			47fbc7ed497f	98f22bff27
+src/ui/town/storage/MenuPanel_SwapConsumableSlots.c	MenuPanel_SwapConsumableSlots	contrived	cast-noise,pointer-temp	`address <<= 1; address += (u32)current; indexed = (struct GameState *)address; slot = &indexed->party[0];` is a hand-built byte address for `gGameState->party[i]`.	ec9502952030	98f22bff27
+src/ui/town/storage/Storage_BeginCategoryBrowse.c	Storage_BeginCategoryBrowse	natural			fc1aeb60e283	98f22bff27
+src/ui/town/storage/Storage_BeginCategoryMode.c	Storage_BeginCategoryMode	contrived	parked-constant,cast-noise	`none = -1;` local passed as `MenuPanel_ShowDescription(p, 4, p->description, none)`, `modeIndex = mode - 1; if (modeIndex <= 1)` unsigned trick, and a local overlay struct of `unknown` arrays.	6c1e0823bdb2	98f22bff27
+src/ui/town/storage/Storage_BeginEquipmentSpecialMove.c	Storage_BeginEquipmentSpecialMove	minor	value-reuse	Parallel arrays filled one element at a time (`enabled[1] = 0; starts[1].x = 0; ... targets[1].z = 0;`) instead of initializers.	3d84f6d0fc33	98f22bff27
+src/ui/town/storage/Storage_BeginItemSpecialMove.c	Storage_BeginItemSpecialMove	minor	value-reuse	Same piecewise `starts[1].x = 0; ... targets[1].z = 0;` zero fill of the second transition entry.	fd0b951bca7a	98f22bff27
+src/ui/town/storage/Storage_BeginModeSelection.c	Storage_BeginModeSelection	minor	cast-noise	File-local overlay `struct StorageCategoryMenu` made of `u8 unknown1738[0x15]` padding to reach fields.	fd12f9cb7219	98f22bff27
+src/ui/town/storage/Storage_BeginSelectedItemTransition.c	Storage_BeginSelectedItemTransition	natural			5809e2b45fbf	98f22bff27
+src/ui/town/storage/Storage_BeginSwapTransition.c	Storage_BeginSwapTransition	contrived	pointer-temp,control-flow,cast-noise	`enabledBase = enabled, frameBase = frames, ...` alias pointers in the for-init, `flags += sizeof(struct AnimSprite) / sizeof(*flags);` walking a flags pointer, and `targetBase[i] = starts[1 - i]`.	975b441b61a7	98f22bff27
+src/ui/town/storage/Storage_CompleteCategoryRemoval.c	Storage_CompleteCategoryRemoval	minor	cast-noise	Local overlay struct with `u8 unknown1755[3]; u8 categoryKinds[0xE]` and `*(p->slots[p->selection] + gGameState->table160) = -1;`.	9765a8df7622	98f22bff27
+src/ui/town/storage/Storage_Create.c	Storage_Create	natural			77f97a54c824	98f22bff27
+src/ui/town/storage/Storage_Destroy.c	Storage_Destroy	minor	cast-noise	`struct AnimSprite *sprites = screen->controls;` indexed to 56 to reach several separate sprite arrays.	9c916963fc5f	98f22bff27
+src/ui/town/storage/Storage_FindEquippedItemSlot.c	Storage_FindEquippedItemSlot	natural			c4e7e00e2d61	98f22bff27
+src/ui/town/storage/Storage_GetSlotPosition.c	Storage_GetSlotPosition	natural			8457ca99438c	98f22bff27
+src/ui/town/storage/Storage_HideItemDetails.c	Storage_HideItemDetails	natural			b983510e587c	98f22bff27
+src/ui/town/storage/Storage_Init.c	Storage_Init	natural			1ed90d033b02	98f22bff27
+src/ui/town/storage/Storage_InitBackground.c	Storage_InitBackground	minor	parked-constant	`s32 zero; ... zero = 0; Bg_SetupLayers(..., &zero);` local that only holds a literal.	3231c475d2b8	98f22bff27
+src/ui/town/storage/Storage_InitEntries.c	Storage_InitEntries	minor	value-reuse	`screen->completionScript = found;` stores the known-zero result of `Script_SeekToKeyword` in the else branch.	40f64a7bd930	98f22bff27
+src/ui/town/storage/Storage_InitSelectionGrid.c	Storage_InitSelectionGrid	minor	parked-constant	`u32 repeat = 0; ... grid->repeat = repeat;` local that only holds a literal.	00eb72ec6b9f	98f22bff27
+src/ui/town/storage/Storage_InitSlotMapping.c	Storage_InitSlotMapping	natural			2cc4b88f6ec4	98f22bff27
+src/ui/town/storage/Storage_InitTextOptions.c	Storage_InitTextOptions	minor	naming	Unused `#define Script_GetArgumentPc ...` aliases and fields `optionI, optionW, optionA, optionS` named after script keywords.	6d744b6bdf86	98f22bff27
+src/ui/town/storage/Storage_InitWidgetPalette.c	Storage_InitWidgetPalette	natural			1dcbb4d8c860	98f22bff27
+src/ui/town/storage/Storage_InitWidgets.c	Storage_InitWidgets	contrived	parked-constant,odd-helper,value-reuse	`labelPlayback.priority = 0; ... labelPriority = labelPlayback.priority;` passed to one call, and `ZeroFill8(&pos);` to reset a position.	c62446b17cb6	98f22bff27
+src/ui/town/storage/Storage_LoadDisplayResources.c	Storage_LoadDisplayResources	minor	cast-noise	`((struct StorageTextView *)screen)->paletteResource = resource + 0x1b4;` second struct view for one field.	ae68deb9106d	98f22bff27
+src/ui/town/storage/Storage_RebuildGrid.c	Storage_RebuildGrid	natural			53004df0e405	98f22bff27
+src/ui/town/storage/Storage_RefreshCategoryWidgets.c	Storage_RefreshCategoryWidgets	minor	cast-noise,decl-order	`p->state == (u32)Storage_UpdateSwapSelection` function-pointer-as-u32 compare and a bare block for `categoryKind`/`position`.	fdea1cf4ced1	98f22bff27
+src/ui/town/storage/Storage_RefreshConsumableSlots.c	Storage_RefreshConsumableSlots	contrived	control-flow,cast-noise,parked-constant	`goto carriedRowDone;`/`goto carriedDone;` loops, `(void *)(rowBytes + (u32)p)` byte addressing, `(u32) & ((struct StorageScreen *)0)->categorySlots` and `Storage_ClearOffset(&rowSlot)`.	43190e09d03b	98f22bff27
+src/ui/town/storage/Storage_RefreshEquipmentSlots.c	Storage_RefreshEquipmentSlots	contrived	control-flow,cast-noise,parked-constant	`goto carriedRowDone;` loops, `STORAGE_MEMBER_OFFSET(firstSlots)` null-pointer offsetof math, and `Storage_ClearOffset(&rowSlot)` to zero locals.	6b61f5812309	98f22bff27
+src/ui/town/storage/Storage_RefreshItemSlots.c	Storage_RefreshItemSlots	contrived	control-flow,cast-noise	`goto storedRowDone;` out of `do { ... } while (1)` and `widget = (void *)(rowBytes + (u32)base)` / `rowBytes += 0x180` instead of indexing `firstSlots`.	31bb9b7edc3a	98f22bff27
+src/ui/town/storage/Storage_RefreshSelectedItemDetails.c	Storage_RefreshSelectedItemDetails	natural			1d5fec6cbeea	98f22bff27
+src/ui/town/storage/Storage_ResetCategoryPalette.c	Storage_ResetCategoryPalette	natural			2ac2251a4ac3	98f22bff27
+src/ui/town/storage/Storage_SetCategoryPalette.c	Storage_SetCategoryPalette	natural			c3cf9a692ec3	98f22bff27
+src/ui/town/storage/Storage_SetGridFlags.c	Storage_SetGridFlags	natural			352e1dd3d5e8	98f22bff27
+src/ui/town/storage/Storage_SetInteractionMode.c	Storage_SetInteractionMode	natural			9963eb6e26ee	98f22bff27
+src/ui/town/storage/Storage_SetState.c	Storage_SetState	natural			d53870d81873	98f22bff27
+src/ui/town/storage/Storage_SetUpdateCallback.c	Storage_SetUpdateCallback	natural			ff474f0b485a	98f22bff27
+src/ui/town/storage/Storage_ShowConsumableDescription.c	Storage_ShowConsumableDescription	minor	cast-noise,decl-order	Local overlay `struct StoragePanel` with `u8 unknown1740[0x21]` and a bare block doing `text += 48; text += item;`.	2e70ece1c562	98f22bff27
+src/ui/town/storage/Storage_ShowEquipmentDescription.c	Storage_ShowEquipmentDescription	minor	pointer-temp,control-flow	`struct AnimSprite *banner = &panel->banner;` temp, plus `if (!data)` re-test after already returning on an empty entry; unsure so harsher.	916332412576	98f22bff27
+src/ui/town/storage/Storage_ShowItemDescription.c	Storage_ShowItemDescription	minor	control-flow	`Script_ParseStringRef(panel->itemText);` called and discarded, then called again as `text = Script_ParseStringRef(panel->itemText);`.	8aa0d17bda80	98f22bff27
+src/ui/town/storage/Storage_SortSelectedCategory.c	Storage_SortSelectedCategory	natural			06ffd4e8e879	98f22bff27
+src/ui/town/storage/Storage_TickCategorySelection.c	Storage_TickCategorySelection	natural			096831bd2ea8	98f22bff27
+src/ui/town/storage/Storage_Update.c	Storage_Update	natural			4593438d8c6a	98f22bff27
+src/ui/town/storage/Storage_UpdateBrowse.c	Storage_UpdateBrowse	contrived	value-reuse,cast-noise	`category = p->categories[p->categorySelection];` reloaded twice, `keyframes = gStorageCategoryKeyframes;` struct copy just to index it, and a local overlay struct of `u8 unknown...` blobs.	056b11220d11	98f22bff27
+src/ui/town/storage/Storage_UpdateBrowseIntro.c	Storage_UpdateBrowseIntro	natural			287828698afb	98f22bff27
+src/ui/town/storage/Storage_UpdateCategoryBrowse.c	Storage_UpdateCategoryBrowse	contrived	control-flow,cast-noise	`goto allow; goto error; goto check;` jumping into and out of if/else bodies inside a switch, with `u32 allowed` set in two places and an `unknown` padded overlay struct.	a75567c9cc7c	98f22bff27
+src/ui/town/storage/Storage_UpdateCategoryConfirmation.c	Storage_UpdateCategoryConfirmation	natural			80efa27bafe6	98f22bff27
+src/ui/town/storage/Storage_UpdateCloseDelay.c	Storage_UpdateCloseDelay	natural			89a5e439ed7d	98f22bff27
+src/ui/town/storage/Storage_UpdateCursorPosition.c	Storage_UpdateCursorPosition	natural			9324e5940c5a	98f22bff27
+src/ui/town/storage/Storage_UpdateItemTransition.c	Storage_UpdateItemTransition	natural			38a614dd44fb	98f22bff27
+src/ui/town/storage/Storage_UpdateModeSelection.c	Storage_UpdateModeSelection	natural			51b60af3bdbd	98f22bff27
+src/ui/town/storage/Storage_UpdateOpeningDelay.c	Storage_UpdateOpeningDelay	natural			8a40f33cb2e1	98f22bff27
+src/ui/town/storage/Storage_UpdateSortConfirmation.c	Storage_UpdateSortConfirmation	natural			2b26bd7e1260	98f22bff27
+src/ui/town/storage/Storage_UpdateSwapSelection.c	Storage_UpdateSwapSelection	contrived	pointer-temp,decl-order,odd-helper	`{ u8 *sourceSlot = &p->grid.selection; u8 *destinationSlot = &p->grid.savedSelection; source = *sourceSlot; ...}` bare block, and `distinctInventorySlots` inline with `u32 result = 0;`.	e2b652fc1d0d	98f22bff27
+src/ui/town/storage/sub_081BDC14.c	sub_081BDC14	natural			846fbf263b45	98f22bff27
+src/ui/town/storage/sub_081BE130.c	sub_081BE130	contrived	control-flow	`for (i = 0; i < 48; i++) ;` empty-body loop with no purpose for a reader.	3a8a5051221e	98f22bff27
+src/ui/town/storage/sub_081BE140.c	sub_081BE140	contrived	control-flow	`for (i = 0; i < 48; i++) ;` empty-body loop with no purpose for a reader.	bdf14e23a887	98f22bff27
+src/ui/town/storage/sub_081BE150.c	sub_081BE150	natural			50b5059cf495	98f22bff27
+src/ui/town/storage/sub_081BE154.c	sub_081BE154	contrived	control-flow	Two back-to-back `for (i = 0; i < 16; i++) ;` empty-body loops.	ff6493987112	98f22bff27
+src/ui/town/storage/sub_081BE730.c	sub_081BE730	minor	value-reuse	Piecewise `starts[1].x = 0; ... targets[1].z = 0;` zero fill and `0x121`/`0x373` magic numbers.	bc56715cd6a1	98f22bff27
+src/ui/town/storage/sub_081BEBE0.c	sub_081BEBE0	minor	cast-noise	`((struct StorageTextView *)screen)->itemText` second struct view for one field and `Storage_UpdateCursorPosition(&screen->gridKind, ...)`.	189f810cac01	98f22bff27
+src/ui/town/storage/sub_081BECF0.c	sub_081BECF0	natural			823c2dd588f3	98f22bff27
 src/ui/town/town_map.c	TownMap_ApplyPaletteStep	natural			13422b9ccb15	98f22bff27
 src/ui/town/town_map.c	TownMap_ConfigureDisplay	natural			d3c527f9e5ba	98f22bff27
 src/ui/town/town_map.c	TownMap_ConfirmSelection	minor	flag-accessor	It uses `TestFlags(menu->cursor, 2)` instead of `menu->cursor->stateFlags & 2`.	5ab8d87c8e33	98f22bff27
