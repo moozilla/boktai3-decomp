@@ -20,20 +20,18 @@ void SceneHud_OpenStatComparison(struct SceneHudState *p, s32 reset)
     s16 *end;
     s32 zero = 0;
     s32 i;
-    void *input;
     end = &differences[2];
     do {
         *end-- = zero;
     } while ((s32)end >= (s32)differences);
     PauseInventory_RefreshConsumableIcons(p);
     Hud_SetInteractionCallback(p, SceneHud_UpdateStatComparison, 1);
-    input = p->actionInput;
-    Inventory_InitializeSelectionGrid(input, 1, 0);
+    Inventory_InitializeSelectionGrid(p->actionInput, 1, 0);
     if (reset)
-        Hud_SetGridPosition(input, 0, 0);
-    Hud_SaveGridSelection(input);
+        Hud_SetGridPosition(p->actionInput, 0, 0);
+    Hud_SaveGridSelection(p->actionInput);
     PauseInventory_RefreshConsumableDescription(p);
-    Hud_SaveGridSelection(input);
+    Hud_SaveGridSelection(p->actionInput);
     MenuDisplay_SetPaletteOverrides(p, 1, 0, 0, 0);
     for (i = 0; i < 3; i++) {
         s32 value = Player_GetCandidateAttribute(i, Inventory_GetConsumableId(p->actionCursor));
