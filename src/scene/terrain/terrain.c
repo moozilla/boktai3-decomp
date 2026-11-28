@@ -831,13 +831,14 @@ s32 Terrain_IsSegmentBelowHeightLimit(struct ContactPosition *start, struct Cont
     return 0;
 }
 
-void TerrainModifiers_InitCell(struct TerrainCellOverride *r, u32 a, u32 b, u32 c, u32 d, u32 e)
+void TerrainModifiers_InitCell(struct TerrainCellOverride *override, u32 index, u32 shape,
+                               u32 height, u32 attribute, u32 flags)
 {
-    r->index = a;
-    r->flags = 0;
-    r->cell.shapeAndHeight = (b << 4) | c;
-    r->cell.attribute = d;
-    r->cell.flags = e;
+    override->index = index;
+    override->flags = 0;
+    override->cell.shapeAndHeight = (shape << 4) | height;
+    override->cell.attribute = attribute;
+    override->cell.flags = flags;
 }
 
 u8 *TerrainModifiers_FindCellOverride(s32 k, s32 m)
