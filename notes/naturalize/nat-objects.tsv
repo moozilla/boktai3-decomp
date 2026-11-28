@@ -838,3 +838,4 @@ src/objects/ship_wheel.c	SceneMessageSprite_EnterHiddenState	minor	natural	2	exi
 src/objects/ship_wheel.c	SceneMessageSprite_StartVisibilityFlicker	minor	natural	2	existing callback setter helper
 src/objects/ship_wheel.c	SceneMessageSprite_StartLandingAnimation	minor	natural	3	existing callback setter helper
 src/objects/ship_wheel.c	SceneMessageSprite_StartFalling	contrived	natural	4	existing callback setter helper
+src/objects/ship_wheel.c	SceneMessageSprite_UpdateHiddenState	minor	natural	2	existing callback setter helper
