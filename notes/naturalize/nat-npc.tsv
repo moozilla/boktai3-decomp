@@ -955,3 +955,4 @@ src/ui/pause/display/SceneHud_FinishActionSlide.c	SceneHud_FinishActionSlide	con
 src/ui/pause/display/SceneHud_ResolveActionConfirmation.c	SceneHud_ResolveActionConfirmation	minor	natural	2	
 src/ui/pause/display/SceneHud_UpdateActionSelection.c	SceneHud_UpdateActionSelection	minor	natural	2	
 src/ui/pause/display/SceneHud_UpdateActionSwap.c	SceneHud_UpdateActionSwap	contrived	minor	6	
+src/ui/pause/display/SceneHud_UpdateActionSwap.c	SceneHud_UpdateActionSwap	minor	natural	3	
