@@ -510,3 +510,9 @@ src/objects/markers/interaction/InteractionMarker_Tick.c	InteractionMarker_Tick	
 src/objects/markers/interaction/InteractionMarker_Destroy.c	InteractionMarker_Destroy	natural	natural	0	
 src/objects/markers/saved_position/SavedPositionMarker_InitializeFromScript.c	SavedPositionMarker_InitializeFromScript	contrived	minor	16	draw-part pointers set in both branches and palette tile locals: spill slot order and cross-jumping
 src/objects/markers/saved_position/SavedPositionMarker_CreateFromScript.c	SavedPositionMarker_CreateFromScript	minor	natural	1	
+src/objects/markers/saved_position/SavedPositionMarker_IsStoredPositionNearby.c	SavedPositionMarker_IsStoredPositionNearby	natural	natural	0	
+src/objects/markers/saved_position/SavedPositionMarker_SetState.c	SavedPositionMarker_SetState	natural	natural	0	
+src/objects/markers/saved_position/SavedPositionMarker_TickDormant.c	SavedPositionMarker_TickDormant	natural	natural	0	
+src/objects/markers/saved_position/SavedPositionMarker_Tick.c	SavedPositionMarker_Tick	natural	natural	0	
+src/objects/markers/saved_position/SavedPositionMarker_Destroy.c	SavedPositionMarker_Destroy	natural	natural	0	
+src/objects/markers/saved_position/SavedPositionMarker_TickIdle.c	SavedPositionMarker_TickIdle	minor	minor	1	button and blocked mask locals: constant loaded before the word
