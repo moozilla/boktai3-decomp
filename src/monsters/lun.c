@@ -1166,8 +1166,7 @@ void SceneActorControl_ResetCollisionFlags(struct ChaseActor *input)
     struct ChaseActor *actor = input;
     struct Lun *state = actor->base.context;
     u32 mask = 0x100000;
-    u32 *flags = &actor->base.statusFlags;
-    *flags |= mask;
+    actor->base.statusFlags |= mask;
     SceneActorChase_ClearWordFlags(&state->flags3D4, 1);
     {
         struct ContactCollider *colliderB = &actor->base.colliderB;
