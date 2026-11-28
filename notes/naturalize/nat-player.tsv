@@ -788,3 +788,5 @@ src/link/wireless/character_table.c	WirelessText_FindCharacterIndex	contrived	na
 src/link/wireless/character_table.c	WirelessText_DecodeString	natural	natural	0	-
 src/link/wireless/character_table.c	WirelessText_EncodeString	contrived	natural	1	-
 src/link/wireless/character_table.c	WirelessText_InitCharacterTableFromScript	contrived	natural	2	-
+src/link/wireless/link_indicator.c	WirelessLinkIndicator_Get	natural	natural	0	-
+src/link/wireless/link_indicator.c	WirelessLinkIndicator_SelectStrengthFrame	contrived	natural	5	-
