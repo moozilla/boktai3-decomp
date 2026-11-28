@@ -359,8 +359,7 @@ void SceneActorControl_WaitForRouteResult(struct ChaseActor *actor)
     u8 busy;
     u8 zero;
     if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
-        void *control = actor->base.onEntry;
-        Chase_SetCtl(actor, control, 2);
+        Chase_SetCtl(actor, actor->base.onEntry, 2);
     }
     busy = Callback_InvokeActor(actor, actor->base.contactQuery.opaque);
     if (!busy) {
