@@ -1284,12 +1284,9 @@ void Spider_UpdateWanderGoal(struct ChaseActor *input)
             else
                 input->base.field2C2 = 64;
             {
-                struct ContactPosition *to;
-                void *mesh = group->route;
-                struct ContactPosition *from = &body->position;
                 s16 moved;
-                to = &input->base.reactionStart;
-                moved = Chase_TryRoute(input, mesh, from, to);
+                moved = Chase_TryRoute(input, group->route, &body->position,
+                                       &input->base.reactionStart);
                 if (!moved) {
                     SceneActorMovement_ResolveRoutePosition(input);
                     ctx->wanderTimer = moved;
@@ -1297,8 +1294,7 @@ void Spider_UpdateWanderGoal(struct ChaseActor *input)
             }
             if (Test(ctx, 8 | (((u16)mask >> 16) | ((u16)(u32)indexAddress >> 16)))) {
                 u32 value = 60;
-                s16 *timer = &ctx->wanderTimer;
-                *timer = value;
+                ctx->wanderTimer = value;
             } else
                 ctx->wanderTimer = 120;
         }
