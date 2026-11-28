@@ -603,3 +603,4 @@ src/objects/pile_driver/PileDriver_CallPendingScript.c	PileDriver_CallPendingScr
 src/objects/pile_driver/PileDriver_UpdateParticles.c	PileDriver_UpdateParticles	natural	natural	0	
 src/objects/pile_driver/PileDriver_AddParticle.c	PileDriver_AddParticle	natural	natural	0	
 src/objects/pile_driver/PileDriver_DestroyParticles.c	PileDriver_DestroyParticles	minor	natural	1	
+src/objects/pile_driver/PileDriver_InitParticles.c	PileDriver_InitParticles	minor	natural	1	
