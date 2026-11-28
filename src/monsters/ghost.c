@@ -438,11 +438,9 @@ void Ghost_UpdateHitStagger(struct ChaseActor *actor, s32 tick)
     taken = SceneActorControl_TakeFlag(&actor->base.field2B2);
     f = &actor->base.motionFlags;
     if (taken) {
-        {
-            u32 value = 0x20;
-            value |= *f;
-            *f = value;
-        }
+        u32 value = 0x20;
+        value |= *f;
+        *f = value;
         SceneActorAnimation_SelectDirectionalEntry((void *)actor, 3);
         Ghost_ClearActionFlags(actor);
         SceneActor_EndLinkedReaction(actor);
@@ -459,17 +457,13 @@ void Ghost_UpdateHitStagger(struct ChaseActor *actor, s32 tick)
         }
     }
     {
-        s32 current = actor->base.reactionStart.x;
-        s16 *field = &actor->base.reactionEnd.x;
-        s32 difference = current - *field;
-        priorX = field;
+        s32 difference = actor->base.reactionStart.x - actor->base.reactionEnd.x;
+        priorX = &actor->base.reactionEnd.x;
         x = SceneActorDisplacement_Quarter(difference);
     }
     {
-        s32 current = actor->base.reactionStart.z;
-        s16 *field = &actor->base.reactionEnd.z;
-        s32 difference = current - *field;
-        priorZ = field;
+        s32 difference = actor->base.reactionStart.z - actor->base.reactionEnd.z;
+        priorZ = &actor->base.reactionEnd.z;
         z = SceneActorDisplacement_Quarter(difference);
     }
     x = Ghost_ClampMotion(x);
@@ -491,10 +485,7 @@ void Ghost_UpdateHitStagger(struct ChaseActor *actor, s32 tick)
         MonsterInit_SetStatusFlags(actor, 0x100000);
         SceneActor_EndLinkedReaction(actor);
         Ghost_SetFlags(ctx, 0x10);
-        {
-            u16 v = ctx->delayDuration;
-            ctx->delay = v;
-        }
+        ctx->delay = ctx->delayDuration;
         SceneActorTerrain_EnterState(actor, 0, 2, 2);
     }
 }

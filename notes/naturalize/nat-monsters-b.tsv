@@ -425,3 +425,4 @@ src/monsters/bat_restore.c	Bat_UpdateDefeat	TBD	TBD	10	TBD
 src/monsters/ghost.c	Ghost_BeginContactReaction	TBD	TBD	10	TBD
 src/monsters/ghost.c	Ghost_UpdateEnergyDrainAnimation	TBD	TBD	10	TBD
 src/monsters/vorn/vorn_main.c	Vorn_ResetRecoveryMode	contrived	minor	2	u8 pointer parameter kept to match the shared prototype
+src/monsters/ghost.c	Ghost_UpdateHitStagger	TBD	TBD	10	TBD
