@@ -607,9 +607,8 @@ u32 Bat_LookupAnimationEntry(void *object)
 void Ghoul_TickCooldown(struct ChaseActor *actor)
 {
     struct Ghoul *context = actor->base.context;
-    u16 v = context->discCooldown;
-    if (v != 0)
-        context->discCooldown = v - 1;
+    if (context->discCooldown != 0)
+        context->discCooldown--;
 }
 
 /* Ghoul_SelectRandomRoutePoint: Chooses a random entry different from the current index and resets its progress byte */
