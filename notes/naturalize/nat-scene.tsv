@@ -501,3 +501,16 @@ src/scene/actor/registry/SceneActorRecord_FindEmpty.c	SceneActorRecord_FindEmpty
 src/scene/actor/registry/SceneActorRecord_FindPair.c	SceneActorRecord_FindPair	natural	natural	0	-
 src/scene/actor/registry/SceneActorRecord_CanRecordPair.c	SceneActorRecord_CanRecordPair	natural	natural	0	-
 src/scene/actor/registry/SceneActorRegistry_UnlinkActor.c	SceneActorRegistry_UnlinkActor	minor	natural	1	-
+src/scene/actor/registry/SceneActorRecord_Tick.c	SceneActorRecord_Tick	minor	minor	0	enabled flag helper stays: the plain test loads the field after the mask
+src/scene/actor/registry/SceneActorRegistry_LinkActor.c	SceneActorRegistry_LinkActor	minor	minor	0	flag helper and mask block stay: plain tests load the field after the mask
+src/scene/actor/registry/SceneActorRecord_RecordPair.c	SceneActorRecord_RecordPair	natural	natural	0	-
+src/scene/actor/registry/SceneActorRegistry_InitializeList.c	SceneActorRegistry_InitializeList	natural	natural	0	-
+src/scene/actor/registry/SceneActorRegistry_DispatchMessages.c	SceneActorRegistry_DispatchMessages	natural	natural	0	-
+src/scene/actor/registry/SceneActorRegistry_MarkCategoryOne.c	SceneActorRegistry_MarkCategoryOne	natural	natural	0	-
+src/scene/actor/registry/SceneActorRegistry_NoOp.c	SceneActorRegistry_NoOp	natural	natural	0	-
+src/scene/actor/registry/SceneActorRegistry_AdvanceCursor.c	SceneActorRegistry_AdvanceCursor	minor	minor	0	raw byte-offset tracking flag set stays: typed |= changes the or operand order
+src/scene/actor/registry/SceneActorRegistry_CountAvailable.c	SceneActorRegistry_CountAvailable	contrived	contrived	0	mask arguments parked in locals stay: literal tests are not hoisted into saved registers
+src/scene/actor/registry/SceneActorRegistry_ScheduleAvailableActors.c	SceneActorRegistry_ScheduleAvailableActors	contrived	contrived	0	parked constants and block assignments stay: they fix the hoisted registers
+src/scene/actor/registry/SceneActorRegistry_EnsureActorSubsystems.c	SceneActorRegistry_EnsureActorSubsystems	minor	minor	0	flag set blocks and HasFlag stay: plain |= loads the field before the mask
+src/scene/actor/registry/SceneActorRegistry_SetMovementMode.c	SceneActorRegistry_SetMovementMode	contrived	contrived	0	mask blocks and saved flag pointer stay: plain operators load the field first
+src/scene/actor/registry/SceneActorRegistry_CountLiving.c	SceneActorRegistry_CountLiving	contrived	natural	11	-
