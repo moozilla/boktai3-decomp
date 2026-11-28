@@ -821,3 +821,4 @@ src/effects/projectiles/projectile/ProjectileTask_OnType8DirectionalAnimation.c	
 src/effects/projectiles/projectile/ProjectileTask_StartDirectionalAnimation.c	ProjectileTask_StartDirectionalAnimation	contrived	natural	1	
 src/effects/projectiles/projectile/ProjectileTask_StartType4TimedAnimation.c	ProjectileTask_StartType4TimedAnimation	minor	minor	1	sprite pointer local: the frame store goes through the sprite address
 src/effects/projectiles/projectile/ProjectileTask_StartTimedImpact.c	ProjectileTask_StartTimedImpact	contrived	minor	1	collider pointer temp: the bounds copy goes through the collider address
+src/effects/projectiles/projectile/ProjectileTask_UpdateTimedSprite.c	ProjectileTask_UpdateTimedSprite	minor	minor	1	s32 trail frame local forces the signed load; parked flag mask for constant-before-load order
