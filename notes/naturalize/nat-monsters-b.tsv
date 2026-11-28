@@ -510,3 +510,4 @@ src/monsters/ghost.c	Ghost_RequestVisibility	TBD	TBD	10	TBD
 src/monsters/ghost.c	SceneActor_EasePlayerHeight	TBD	TBD	10	TBD
 src/monsters/ghost.c	SceneActor_InitLinkedReactionColliders	TBD	TBD	10	TBD
 src/monsters/ghost.c	Ghost_UpdateRandomDestination	TBD	TBD	10	TBD
+src/monsters/ghost.c	Ghost_EmitAfterimage	TBD	TBD	10	TBD

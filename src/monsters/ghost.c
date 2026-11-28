@@ -1503,11 +1503,9 @@ void Ghost_EmitAfterimage(struct ChaseActor *actor)
         {
             struct ActorAnim *source = &((struct GhostVisual *)actor->base.drawable)->sequence.anim;
             u32 sequence = source->unused;
-            {
-                Anim_SetSequence(&ctx->visuals[ctx->visualIndex].sequence.anim,
-                                 ctx->visuals[ctx->visualIndex].sequence.resource, sequence,
-                                 (u8)variant, (u8)flags);
-            }
+            Anim_SetSequence(&ctx->visuals[ctx->visualIndex].sequence.anim,
+                             ctx->visuals[ctx->visualIndex].sequence.resource, sequence,
+                             (u8)variant, (u8)flags);
         }
         Ghost_StepAfterimage(&(&ctx->visuals[ctx->visualIndex])->sprite,
                              &ctx->visuals[ctx->visualIndex].sequence.anim,
