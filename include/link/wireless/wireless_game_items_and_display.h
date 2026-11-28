@@ -115,7 +115,7 @@ void WirelessGameItems_UpdateItemMerge(struct WirelessGameItems *owner,
 void WirelessGameItems_UpdateOutgoingItem(struct WirelessGameItems *owner,
                                           struct WirelessGameItem *p, int index);
 void WirelessGameItems_UpdateIncomingItem(struct WirelessGameItems *owner,
-                                          struct WirelessGameItem *p, int indexArg);
+                                          struct WirelessGameItem *item, int index);
 void WirelessGameItems_UpdateTemporaryItem(struct WirelessGameItems *p, struct WirelessGameItem *q,
                                            int index);
 void WirelessGameItems_InitItem(struct WirelessGameItems *owner, struct WirelessGameItem *p,
