@@ -1,6 +1,3 @@
-#define SceneComposite_RemoveAnimatedSprite Vanargand_DestroyAnimatedPart
-#define SceneComposite_RemoveSpriteArray    Vanargand_DestroyPartSprites
-#define SpritePair_Remove                   Vanargand_RemovePartSprites
 #include "global.h"
 #include "engine/ram.h"
 struct SceneComposite {
