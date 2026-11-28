@@ -565,3 +565,10 @@ src/effects/particles/impact_fragments/ImpactParticleGroup_SpawnRadial.c	ImpactP
 src/effects/particles/impact_fragments/ImpactParticleGroup_UpdateBouncing.c	ImpactParticleGroup_UpdateBouncing	contrived	contrived	9	halfword-built random table pointer, s16 reread of coordinates, sprite cursor: constant materialization and extension order
 src/effects/particles/impact_fragments/ImpactParticleGroup_UpdateFrozen.c	ImpactParticleGroup_UpdateFrozen	contrived	contrived	8	two inline cell lookups through a byte pointer, type reload helper, flags assignment in the condition, byte-offset table read: spill and reload order
 src/effects/particles/impact_fragments/ImpactFragment_Spawn.c	ImpactFragment_Spawn	contrived	contrived	0	origin-relative random reads keep the table offset arithmetic the ROM has; plain reads differ by 26+ instructions
+src/effects/particles/linear_motes.c	ScriptedColliderPool_HasActorAtPosition	natural	natural	0	-
+src/effects/particles/linear_motes.c	ScriptedColliderPool_StopAll	natural	natural	0	-
+src/effects/particles/linear_motes.c	ScriptedColliderActor_SpawnFixed	natural	natural	0	-
+src/effects/particles/linear_motes.c	ScriptedColliderPool_RunIdleHook	natural	natural	0	-
+src/effects/particles/linear_motes.c	SceneMovingParticle_AllocateEntry	natural	natural	0	-
+src/effects/particles/linear_motes.c	LinearMote_UpdateAlternatingFrame	natural	natural	0	-
+src/effects/particles/linear_motes.c	LinearMote_UpdateMotion	minor	natural	1	-
