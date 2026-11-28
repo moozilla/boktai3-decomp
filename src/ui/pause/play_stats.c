@@ -424,14 +424,9 @@ s32 PlayStats_Initialize(struct PlayStatsScreen *screen)
         c = Mod(seconds, 10) + '0';
         screen->timeText[6] = c;
     }
-    {
-        u8 *colon = &screen->timeText[5];
-        u8 zero = 0;
-        *colon = ':';
-        colon -= 3;
-        *colon = ':';
-        screen->timeText[8] = zero;
-    }
+    screen->timeText[5] = ':';
+    screen->timeText[2] = ':';
+    screen->timeText[8] = 0;
     value = gGameState->unk520;
     if (value > 99999999)
         value = 99999999;
