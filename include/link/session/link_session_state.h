@@ -20,7 +20,8 @@ struct AreaEffectLinkState {
     u16 participantCount; /* 0x1A */
     u8 unknown1C;
     u8 exchangeBusy; /* 0x1D */
-    u8 unknown1E[3];
+    u8 menuClosed; /* 0x1E */
+    u8 unknown1F[2];
     u8 readyPhase; /* 0x21 */
     u8 unknown22;
     u8 menuEvent;  /* 0x23; session menu callbacks */

@@ -434,3 +434,4 @@ src/link/session/LinkSession_IncrementAlternateCounter.c	LinkSession_IncrementAl
 src/link/session/sub_081091AC.c	sub_081091AC	contrived	natural	1	
 src/link/session/sub_08109264.c	sub_08109264	natural	natural	0	position bitfield struct; falls off the end
 src/link/session/sub_08109324.c	sub_08109324	contrived	natural	1	
+src/link/session/LinkSession_SetCancelRequest.c	LinkSession_SetCancelRequest	contrived	natural	1	
