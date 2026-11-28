@@ -26,21 +26,16 @@ void SceneNpc_SetSpecialModeFromScript(void)
 
 extern const s16 gUnk_086149C4[];
 
-static inline s32 ShiftRandom(u16 value, s32 shift)
-{
-    return value >> shift;
-}
-
 static inline s32 Scale(s32 n)
 {
     return n >= 0 ? n >> 12 : -(-n >> 12);
 }
 
-void SabataFrost_SpawnParticle(struct SabataFrost *input)
+void SabataFrost_SpawnParticle(struct SabataFrost *emitter)
 {
-    struct SabataFrost *emitter = input;
     struct FrostParticle *slot = 0;
     s32 i;
+
     for (i = 0; i < 12; i++) {
         if (!emitter->particles[i].lifetime) {
             slot = &emitter->particles[i];
@@ -49,38 +44,32 @@ void SabataFrost_SpawnParticle(struct SabataFrost *input)
     }
     if (slot) {
         u32 sampleOrigin;
-        const u16 *table;
-        u32 index;
-        u32 secondIndex;
         s32 angle;
-        s32 magnitude;
+        s32 speed;
         s32 mask;
+        struct SabataFrost *owner;
         s32 sample;
         struct ContactPosition *velocity;
-        struct SabataFrost *animationOwner;
+
         slot->sprite.position = *emitter->source;
         PARTICLE_RANDOM_CAPTURE_ORIGIN(sampleOrigin);
-        table = gRandomTable;
-        index = (gRandomIndex + 1) & 1023;
-        angle = ShiftRandom(table[index], 4);
+        angle = ((s32)ParticleRandom_ReadDirectSample(gRandomTable) >> 4);
         mask = 63;
-        animationOwner = emitter;
-        secondIndex = (index + 1) & 1023;
-        gRandomIndex = secondIndex;
-        sample = ShiftRandom(table[secondIndex], 4) & 1;
+        owner = emitter;
+        sample = ((s32)ParticleRandom_ReadDirectSample(gRandomTable) >> 4) & 1;
         velocity = &slot->velocity;
         angle &= mask;
-        magnitude = sample + 1;
-        velocity->x = Scale(gUnk_086149C4[(angle + 64) & 255] * magnitude);
+        speed = sample + 1;
+        velocity->x = Scale(gUnk_086149C4[(angle + 64) & 255] * speed);
         velocity->y = 0;
-        velocity->z = Scale(gUnk_086149C4[angle] * magnitude);
-        {
-            s32 lift = ShiftRandom(
-                ParticleRandom_ReadRelativeSample(sampleOrigin, (const u16 *)RANDOM_TABLE_ADDR), 4);
-            slot->velocity.y = (lift & 3) + 4;
-        }
+        velocity->z = Scale(gUnk_086149C4[angle] * speed);
+        slot->velocity.y = (((s32)ParticleRandom_ReadRelativeSample(
+                                 sampleOrigin, (const u16 *)RANDOM_TABLE_ADDR) >>
+                             4) &
+                            3) +
+                           4;
         slot->lifetime = 60;
-        Anim_SetSequence(&slot->sequence, animationOwner->resource, 0, 0, 4);
+        Anim_SetSequence(&slot->sequence, owner->resource, 0, 0, 4);
         slot->sprite.flags &= ~1;
     }
 }

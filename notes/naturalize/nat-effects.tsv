@@ -594,3 +594,5 @@ src/effects/particles/projectile_motes.c	ProjectileMote_DestroyManager	contrived
 src/effects/particles/projectile_motes.c	ProjectileMote_LoadResources	natural	natural	0	-
 src/effects/particles/projectile_motes.c	EffectPool_InitManager	natural	natural	0	-
 src/effects/particles/projectile_motes.c	EffectPool_CreateManager	natural	natural	0	-
+src/effects/particles/sabata_frost.c	SceneNpc_SetSpecialModeFromScript	minor	minor	0	u8 mode local sets the constant load order
+src/effects/particles/sabata_frost.c	SabataFrost_SpawnParticle	contrived	contrived	40	origin-relative third draw; mask local, owner alias and sample temp keep register allocation
