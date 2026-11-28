@@ -788,10 +788,7 @@ void SelectionMenu_ReviewChoice(struct SelectionMenu *p)
         g = &p->icons[18];
         Anim_LoadKeyframe(&p->cursors[0], &p->panelResource, 0x4d, 0);
         ScrollingDialogue_ClearScript();
-        {
-            u8 *result = p->result;
-            Presentation_SetActorIconFrame(p, g, result);
-        }
+        Presentation_SetActorIconFrame(p, g, p->result);
         g->flags &= ~1;
         g->position.x = 104;
         g->position.y = 40;
@@ -807,7 +804,7 @@ void SelectionMenu_ReviewChoice(struct SelectionMenu *p)
             else
                 MessageWindow_ShowMessage(2);
         }
-        (&p->highlight)->flags |= 1;
+        AnimSprite_Hide(&p->highlight);
         ScrollingDialogue_ClearScript();
     }
     if (gPadState[0] & 4) {
@@ -824,12 +821,12 @@ void SelectionMenu_ReviewChoice(struct SelectionMenu *p)
                 SelectionMenu_SetCallback(p, SelectionMenu_Confirm);
                 return;
             }
-            (&p->icons[18])->flags |= 1;
+            AnimSprite_Hide(&p->icons[18]);
             p->cursors[2].flags |= 1;
             SelectionMenu_Back(p);
             return;
         } else if (gPadState[1] & 2) {
-            (&p->icons[18])->flags |= 1;
+            AnimSprite_Hide(&p->icons[18]);
             p->cursors[2].flags |= 1;
             SelectionMenu_Back(p);
             return;

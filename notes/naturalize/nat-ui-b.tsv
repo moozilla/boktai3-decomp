@@ -660,3 +660,11 @@ src/ui/widgets/selection_menu.c	SelectionMenu_PopulateItems	natural	natural	0
 src/ui/widgets/selection_menu.c	SelectionMenu_RemoveIconGrid	contrived	natural	1	
 src/ui/widgets/selection_menu.c	SelectionMenu_StartAnimateChoice	natural	natural	0	
 src/ui/widgets/selection_menu.c	SelectionMenu_Back	minor	natural	2	
+src/ui/widgets/selection_menu.c	SelectionMenu_AdvanceChoice	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_DrawStatistics	minor	minor	1	k2 = 10 parked column constant: a literal moves its movs
+src/ui/widgets/selection_menu.c	SelectionMenu_ActorAvailability	minor	minor	2	state pointer local: gGameState->inventory[i] swaps the address add operands
+src/ui/widgets/selection_menu.c	SelectionMenu_ItemAvailability	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_OpenActorPage	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_RefreshActorPage	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_RefreshItemPage	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_ReviewChoice	minor	natural	18	
