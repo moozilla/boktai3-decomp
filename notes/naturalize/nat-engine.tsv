@@ -1286,3 +1286,4 @@ src/effects/sprites/staged_effect.c	StagedEffect_WaitForScript	contrived	contriv
 src/effects/sprites/projected_display.c	ProjectedDisplay_InitializeEntries	minor	natural	1	
 src/effects/sprites/staged_effect.c	StagedEffect_ShakeAndReveal	contrived	natural	1	
 src/effects/sprites/staged_effect.c	StagedEffect_BlendAndShake	contrived	natural	1	
+src/effects/sprites/staged_effect.c	StagedEffect_PlayShakeSequence	contrived	natural	1	
