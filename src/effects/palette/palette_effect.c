@@ -125,15 +125,13 @@ void PaletteEffect_StartSpriteOverride(struct ProjectedDisplayEntry *sprite, s32
 {
     struct PaletteEffect *effect = PaletteEffect_Create(0, sprite, hold, 0, start);
     if (effect != 0) {
-        u8 *palette;
         Task_SetCallbacks(effect, PaletteEffect_UpdateSharedOverride, PaletteEffect_Destroy);
         {
             u16 index = 0x192;
-            palette = gPaletteBankData;
-            palette += 0x3240;
-            palette -= start << 5;
+            u8 *colors = &gPaletteBankData[0x3240 - start * 32];
+
             sprite->paletteIndex = index;
-            sprite->paletteData = palette;
+            sprite->paletteData = colors;
         }
     }
 }
