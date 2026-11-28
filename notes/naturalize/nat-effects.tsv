@@ -530,3 +530,4 @@ src/effects/particles/hit_effects/SceneParticlePool_EnsureSingleton.c	SceneParti
 src/effects/particles/hit_effects/SceneParticlePool_ResetSingleton.c	SceneParticlePool_ResetSingleton	natural	natural	0	-
 src/effects/particles/hit_effects/SceneParticlePool_NoOp.c	SceneParticlePool_NoOp	natural	natural	0	-
 src/effects/particles/impact_bursts/ImpactBurstManager_Destroy.c	ImpactBurstManager_Destroy	contrived	natural	1	-
+src/effects/particles/impact_bursts/ImpactBurstManager_Initialize.c	ImpactBurstManager_Initialize	contrived	natural	2	-
