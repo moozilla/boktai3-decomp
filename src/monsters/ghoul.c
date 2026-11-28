@@ -509,10 +509,9 @@ void Ghoul_ResumeContactRoute(struct ChaseActor *actor)
         Ghoul_PrepareReturnAction((void *)&group->saved, 30, group->common.gate.control, 12);
         SceneActorChase_GroupSetFlags(group, 4);
         if (SceneActorChase_QueryMotionFlags(actor, 0x80)) {
-            u16 *timer = &group->common.gate.counter;
-            *timer += 300;
-            if (*timer > group->common.gate.duration)
-                *timer = group->common.gate.duration;
+            group->common.gate.counter += 300;
+            if (group->common.gate.counter > group->common.gate.duration)
+                group->common.gate.counter = group->common.gate.duration;
         }
     } else {
         SceneActorChase_SetActorFlags(actor, 16);
