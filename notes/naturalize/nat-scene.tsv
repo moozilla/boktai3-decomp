@@ -751,3 +751,4 @@ src/scene/collision/collider.c	Collider_SetAttackProperties	natural	natural	0
 src/scene/collision/collider.c	Collider_SetContactMode	contrived	natural	1	
 src/scene/collision/collider.c	Collider_SetBodyProperties	natural	natural	0	
 src/scene/collision/collider.c	Collider_SetCallback	contrived	natural	1	
+src/scene/collision/collider.c	Collider_CalculateFacingSeparation	contrived	natural	1	
