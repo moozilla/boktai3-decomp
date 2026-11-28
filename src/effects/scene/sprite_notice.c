@@ -12,9 +12,8 @@ void SceneScheduledEffect_Shutdown(void)
 
 /* Steps an animated sprite's display sequence (SceneParticle_StepSprite, as in SceneParticleBurst_UpdateSlot); sets result=2 when the sequence ends. */
 
-void SequencedSprite_StepAnimation(struct SpriteNoticeManager *owner, struct SpriteNotice *slot)
+void SequencedSprite_StepAnimation(struct SpriteNoticeManager *owner, struct SpriteNotice *notice)
 {
-    struct SpriteNotice *notice = slot;
     struct SceneParticleEffect *sprite = &notice->sprite;
     if (notice->entered) {
         notice->sprite.flags &= ~1;

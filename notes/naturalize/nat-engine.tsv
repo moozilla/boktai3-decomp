@@ -983,3 +983,14 @@ src/effects/scene/scene_scheduled_effect.c	StateSpritePool_Tick	contrived	natura
 src/effects/scene/scene_scheduled_effect.c	StateSpritePool_Tick	natural	natural	1	
 src/effects/scene/scene_scheduled_effect.c	SceneScheduledEffect_Create	minor	natural	1	stays: (s32) casts on the unsigned type switch (signed case dispatch)
 src/effects/scene/scene_scheduled_effect.c	SceneScheduledEffect_EnsureSingleton	minor	natural	1	
+src/effects/scene/scene_scheduled_effect.c	SceneScheduledEffect_UpdateEntry	natural	natural	0	
+src/effects/scene/scene_scheduled_effect.c	SceneScheduledEffect_FinalizeEntry	natural	natural	0	
+src/effects/scene/scene_scheduled_effect.c	SceneScheduledEffect_Allocate	natural	natural	0	
+src/effects/scene/scene_scheduled_effect.c	SceneScheduledEffect_OnColliderContact	natural	natural	0	
+src/effects/scene/scene_scheduled_effect.c	StateSprite_InitCollider	natural	natural	0	
+src/effects/scene/scene_scheduled_effect.c	StateSprite_InitAnimation	natural	natural	0	
+src/effects/scene/scene_scheduled_effect.c	SceneScheduledEffect_LoadResource	natural	natural	0	
+src/effects/scene/scene_scheduled_effect.c	SceneScheduledEffect_InitializeManager	natural	natural	0	
+src/effects/scene/scene_scheduled_effect.c	SceneScheduledEffect_ResetSingleton	natural	natural	0	
+src/effects/scene/sprite_notice.c	SceneScheduledEffect_Shutdown	natural	natural	0	
+src/effects/scene/sprite_notice.c	SequencedSprite_StepAnimation	minor	minor	1	stays: notice alias of the parameter, sprite data local before the step call
