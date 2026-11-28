@@ -3361,7 +3361,6 @@ static inline void Fill32(void *dst, u32 *tmp, u32 size)
 s32 Nidhoggr_Init(struct Nidhoggr *t, s32 unusedA, s32 unusedB)
 {
     s32 i;
-    u8 *p;
     u32 tmp;
     t->active = 1;
     t->pos.x = -0xe00;
@@ -3369,11 +3368,8 @@ s32 Nidhoggr_Init(struct Nidhoggr *t, s32 unusedA, s32 unusedB)
     t->pos.z = -0x80;
     t->timer = 0;
     t->shuffleCursor = 0xff;
-    {
-        u8 z = 0;
-        for (i = 8, p = &t->dead[8]; i >= 0; p--, i--)
-            *p = z;
-    }
+    for (i = 0; i < 9; i++)
+        t->dead[i] = 0;
     NidhoggrEffect_InitPool(&t->effectPool);
     Nidhoggr_InitBackgrounds(t);
     Nidhoggr_InitParts(t);
