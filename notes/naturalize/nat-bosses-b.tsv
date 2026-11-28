@@ -413,3 +413,4 @@ src/bosses/vanargand/Vanargand_DestroyAnimatedPart.c	Vanargand_DestroyAnimatedPa
 src/bosses/vanargand/Vanargand_DestroyPartSprites.c	Vanargand_DestroyPartSprites	contrived	natural	1	
 src/bosses/vanargand/SceneComposite_Destroy.c	SceneComposite_Destroy	contrived	natural	1	
 src/bosses/vanargand/HresvelgrChild_Init.c	HresvelgrChild_Init	contrived	natural	5	frame setter helper (constant order), charge-offset projection inlines
+src/bosses/vanargand/Vanargand_InitBackgroundAttachment.c	Vanargand_InitBackgroundAttachment	contrived	natural	3	display-control clear through an inline (mask loaded first)
