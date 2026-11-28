@@ -1,6 +1,8 @@
 #include "global.h"
-void Vanargand_SetPairedEffectParameter(u8 *p, u32 v)
+#include "bosses/vanargand/paired_scene_actor.h"
+
+void Vanargand_SetPairedEffectParameter(struct VanargandAttackPair *pair, u32 value)
 {
-    *(u16 *)(p + 0x43E) = v;
-    *(u16 *)(p + 0x222) = v;
+    pair->halves[1].unknown18A = value;
+    pair->halves[0].unknown18A = value;
 }
