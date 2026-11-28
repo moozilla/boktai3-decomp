@@ -1500,11 +1500,9 @@ void Nidhoggr_StartSuspendedObjectDescent(struct Nidhoggr *p)
 
 void Nidhoggr_StartSuspendedObjectRetraction(struct Nidhoggr *p)
 {
-    u8 *q = &p->suspendedState;
-    if (*q == 4 || *q == 6) {
-        u32 z = 0;
-        *q = 7;
-        p->suspendedTimer = z;
+    if (p->suspendedState == 4 || p->suspendedState == 6) {
+        p->suspendedState = 7;
+        p->suspendedTimer = 0;
     }
 }
 
