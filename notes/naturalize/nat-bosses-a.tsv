@@ -298,3 +298,4 @@ src/bosses/hresvelgr/Hresvelgr_UpdateRandomVolleyPhase.c	Hresvelgr_UpdateRandomV
 src/bosses/hresvelgr/Hresvelgr_UpdateAlternatingVolley.c	Hresvelgr_UpdateAlternatingVolley	contrived	minor	12	actor alias, local random helper with table union, and address-arithmetic offset helper stay
 src/bosses/hresvelgr/Hresvelgr_UpdateMotionPhase.c	Hresvelgr_UpdateMotionPhase	contrived	contrived	8	two pointer aliases including *(&actor) stay: plain parameter use changes argument register order
 src/bosses/hresvelgr/Hresvelgr_UpdateTurningCharge.c	Hresvelgr_UpdateTurningCharge	contrived	contrived	2	not finished: usage limit; port to the travel actor differs in 10 hunks
+src/bosses/hresvelgr/Hresvelgr_UpdateTurningCharge.c	Hresvelgr_UpdateTurningCharge	contrived	minor	40	per-case actor alias p, u8 bool inlines, parked-mask PlayerCanMove and local RandomValue stay: all 31 removal combinations change allocation

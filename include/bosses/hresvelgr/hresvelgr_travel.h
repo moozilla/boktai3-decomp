@@ -27,7 +27,7 @@ struct HresvelgrTravelActor {
     u8 padB3[0xBC - 0xB3];
     u32 contactFlags, contactAttributes;
     u32 actionTimer; /* 0xC4: StateActor actionTimer. */
-    u8 padC8[0xCC - 0xC8];
+    u32 targetDistance; /* 0xC8 */
     u8 targetHeading;
     u8 padCD[0xE4 - 0xCD];
     u8 swayAngle;
@@ -53,7 +53,8 @@ struct HresvelgrTravelActor {
     u8 side;
     u16 sequence, sequenceStep; /* 0x32C: position in the action sequence. */
     u16 chargeCount;
-    u8 pad332[4];
+    u8 pad332[2];
+    s16 turn; /* 0x334: signed heading change of the turning charge, chosen on contact. */
     u16 burstCount;
     struct SceneVec shotOffsets[4];
     u8 pad358[0x372 - 0x358];
