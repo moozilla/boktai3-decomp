@@ -241,20 +241,16 @@ void PileDriver_AdvanceSubjectDeparture(struct PileDriver *panel)
     }
 }
 
-void PileDriver_AdvanceArrivalRamp(struct PileDriver *input)
+void PileDriver_AdvanceArrivalRamp(struct PileDriver *panel)
 {
-    struct PileDriver *panel = (void *)input;
-    u16 *frame = &panel->effectFrame;
-    if (*frame <= 69) {
-        *frame += 1;
-        if (*frame == 70)
-            PileDriver_CallPendingScript(input, 3);
+    if (panel->effectFrame <= 69) {
+        if (++panel->effectFrame == 70)
+            PileDriver_CallPendingScript(panel, 3);
     }
     if (panel->arrivalRampEnabled) {
-        u16 *fade = &panel->arrivalRampFrame;
-        if (*fade <= 59)
-            *fade += 1;
-        Camera_RequestShake(*fade >> 1);
+        if (panel->arrivalRampFrame <= 59)
+            panel->arrivalRampFrame++;
+        Camera_RequestShake(panel->arrivalRampFrame >> 1);
     }
 }
 
