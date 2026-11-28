@@ -303,3 +303,4 @@ src/monsters/skeleton/skeleton_main.c	Skeleton_UpdateActionFlags	contrived	contr
 src/monsters/skeleton/skeleton_main.c	Skeleton_OnAttackCollision	contrived	contrived	24	remaining flag/pointer locals and mask constants stay: stripping them changes agbcc load order
 src/monsters/skeleton/skeleton_main.c	Skeleton_UpdateHopToOpenCell	minor	minor	14	remaining flag/pointer locals and mask constants stay: stripping them changes agbcc load order
 src/monsters/skeleton/skeleton_main.c	SceneActorReaction_TickContactAnimation	minor	minor	14	remaining flag/pointer locals and mask constants stay: stripping them changes agbcc load order
+src/monsters/skeleton/skeleton_main.c	SceneActorReaction_TickQueuedContact	contrived	contrived	27	remaining flag/pointer locals and mask constants stay: stripping them changes agbcc load order

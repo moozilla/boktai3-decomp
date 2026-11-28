@@ -2193,16 +2193,13 @@ void SceneActorReaction_TickQueuedContact(struct ChaseActor *p)
     }
     {
         u32 mask = 0x20;
-        u32 *address = &state->actionFlags;
-        u32 value = *address & mask;
-        flags = address;
+        u32 value = state->actionFlags & mask;
+        flags = &state->actionFlags;
         queued = Test(value, ~0);
     }
     if (queued) {
-        {
-            s32 mask = ~0x20;
-            *flags &= mask;
-        }
+        s32 mask = ~0x20;
+        *flags &= mask;
         SceneActorChase_SetControl(p, Skeleton_ShedBones, 0x25);
     } else if (p->base.restart) {
         SceneActorChase_SetControl(p, Skeleton_UpdateAttackRecovery, 0x24);
