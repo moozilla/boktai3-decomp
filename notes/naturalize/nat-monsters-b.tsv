@@ -279,3 +279,11 @@ src/monsters/skeleton/skeleton.c	Skeleton_UpdateEntryPhase	minor	natural	1	-
 src/monsters/skeleton/skeleton.c	Skeleton_UpdateEntryRecoveryPhase	contrived	minor	6	state/phase locals stay: shared constant registers across the stores
 src/monsters/skeleton/skeleton.c	Skeleton_UpdateBehaviorCallbacks	contrived	contrived	12	sameRegion/test/dispatch/pending helpers stay: each plain form changes the compare/load order
 src/monsters/skeleton/skeleton.c	Skeleton_Init	contrived	contrived	71	accessor wrappers stay: agbcc evaluation order of the actor pointer at each site
+src/monsters/skeleton/skeleton.c	Skeleton_ReactToContact	minor	minor	14	SceneActorChase flag accessors stay (existing shared accessors; plain forms change mask/address order)
+src/monsters/skeleton/skeleton.c	Skeleton_Update	minor	minor	1	m = 0x2000 local stays: mask must load before the flags
+src/monsters/skeleton/skeleton.c	Skeleton_SetMovementControlPreset	natural	natural	0	-
+src/monsters/skeleton/skeleton.c	Skeleton_Destroy	natural	natural	0	-
+src/monsters/skeleton/skeleton.c	Skeleton_Create	natural	natural	0	-
+src/monsters/skeleton/skeleton.c	Actor_StepTowardTargetAxis	natural	natural	0	-
+src/monsters/skeleton/skeleton.c	SceneActorTerrain_CompareNeighborHeight	natural	natural	0	-
+src/monsters/skeleton/skeleton.c	Skeleton_StepPosition	natural	natural	0	-

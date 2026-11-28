@@ -231,7 +231,7 @@ static inline u8 pending(struct Skeleton *actor)
 
 s32 Skeleton_UpdateBehaviorCallbacks(struct ChaseActor *actor)
 {
-    struct Skeleton *state = actor;
+    struct Skeleton *state = (void *)actor;
     struct SceneActorRegistryControlGroup *block = &state->chase.group.common;
     if (Engine_PauseBits(0x400))
         return 0;

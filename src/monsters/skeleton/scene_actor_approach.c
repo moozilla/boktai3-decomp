@@ -228,7 +228,7 @@ void Skeleton_UpdateTargetApproach(struct ChaseActor *actor)
             actor->base.field2C2 = 0x20;
             actor->base.body.direction = angle;
         }
-        SceneActorAnimation_SelectDirectionalEntry(actor, 1);
+        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 1);
         Skeleton_ApplyApproachMotion(
             actor, body, angle, Callback_InvokeActor(actor, actor->base.animationQuery.opaque));
     }

@@ -274,7 +274,7 @@ void Skeleton_UpdateDefeat(struct ChaseActor *actor)
     u8 *categoryp;
     const u16 *lateTable;
     if (SceneActorReaction_TakePrepared(actor)) {
-        SceneActorAnimation_SelectDirectionalEntry(actor, 10);
+        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 10);
         actor->base.restart = 0;
         SceneActorAttachment_ReplaceResponseSlot(actor, 0, 127, 0);
         SceneActorAttachment_ReplaceResponseSlot(actor, 1, 127, 0);
@@ -300,7 +300,7 @@ void Skeleton_UpdateDefeat(struct ChaseActor *actor)
             actor->base.placementFlags = m | actor->base.placementFlags;
         }
     }
-    SceneActorTerrain_ClearCollisionTimers(actor);
+    SceneActorTerrain_ClearCollisionTimers(&actor->base);
     /* Allocation-only: the two bounded exit arms preserve this global table
      * lifetime until jump2; neither arm nor this initial copy emits code. */
     lateTable = (const u16 *)actor;
