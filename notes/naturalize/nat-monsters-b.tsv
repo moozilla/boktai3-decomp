@@ -266,3 +266,8 @@ src/monsters/spider.c	Spider_Destroy	contrived	minor	1	shadow+0x40 offset: secon
 src/monsters/ghoul.c	Ghoul_Destroy	natural	natural	0	
 src/monsters/skeleton/scene_actor_approach.c	SceneActorApproach_RunCategoryAction	minor	natural	2	-
 src/monsters/skeleton/scene_actor_approach.c	Skeleton_UpdateTargetApproach	contrived	contrived	30	mask blocks (gate flags, behaviorFlags, reactionFlags, actionFlags) and Subtract pointer temps stay: agbcc loads the mask or argument pointers before the field address only through a local
+src/monsters/skeleton/scene_actor_approach.c	SceneActorApproach_RunTimedAction	natural	natural	0	-
+src/monsters/skeleton/scene_actor_approach.c	SceneActorApproach_RunAlternateTimedAction	natural	natural	0	-
+src/monsters/skeleton/scene_actor_approach.c	SceneActorApproach_CaptureTargetAndRunAction	natural	natural	0	-
+src/monsters/skeleton/scene_actor_approach.c	Skeleton_SetReactionControlTable	natural	natural	0	-
+src/monsters/skeleton/Skeleton_UpdateDefeat.c	Skeleton_UpdateDefeat	contrived	contrived	40	BURST macro, spark-count variables, state/response unions, the late-table sound branch and mask locals stay: each carries register allocation (the plain rewrite stops at 290 shape differences)
