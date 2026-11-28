@@ -2590,8 +2590,7 @@ void Dog_UpdateProbeApproach(struct ChaseActor *actor)
 void Dog_UpdateActionPhase(struct ChaseActor *p)
 {
     if (SceneActorControl_TakeFlag(&p->base.field2B1)) {
-        void *control = p->base.onEntry;
-        SceneActorChase_SetControl(p, control, 2);
+        SceneActorChase_SetControl(p, p->base.onEntry, 2);
     }
     if (Dog_IsActionTimerExpired(p)) {
         if ((u8)Callback_InvokeActor(p, p->base.contactQuery.opaque))
