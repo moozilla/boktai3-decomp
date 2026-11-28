@@ -363,13 +363,9 @@ void SelectionMenu_HideMarkers(struct SelectionMenu *p)
 
 void SelectionMenu_StepCursors(struct SelectionMenu *p)
 {
-    struct AnimSprite *e = &p->cursors[0];
-    s32 i = 2;
-    do {
-        Anim_Step(e, &p->panelResource);
-        e++;
-        i--;
-    } while (i >= 0);
+    s32 i;
+    for (i = 0; i < 3; i++)
+        Anim_Step(&p->cursors[i], &p->panelResource);
 }
 
 void SelectionMenu_RemovePanel(struct SelectionMenu *p)

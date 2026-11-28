@@ -648,3 +648,5 @@ src/ui/widgets/selection_menu.c	SelectionMenu_InitHighlight	natural	natural	0
 src/ui/widgets/selection_menu.c	SelectionMenu_PositionCursors	natural	natural	0	
 src/ui/widgets/selection_menu.c	SelectionMenu_PositionInventoryMarkers	contrived	minor	2	index-first sum into inventory: inventory[i] swaps the operands of the address add
 src/ui/widgets/selection_menu.c	SelectionMenu_PositionEquipmentMarkers	contrived	minor	2	index-first sum into party: party[i] swaps the operands of the address add
+src/ui/widgets/selection_menu.c	SelectionMenu_HideMarkers	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_StepCursors	contrived	natural	1	
