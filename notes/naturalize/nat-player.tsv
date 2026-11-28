@@ -810,3 +810,4 @@ src/link/wireless/peer_panel.c	WirelessPeerMenu_UpdateCancelInput	minor	natural	
 src/link/wireless/peer_panel.c	WirelessPeerMenu_UpdateDismissibleNotice	natural	natural	0	-
 src/link/wireless/peer_panel.c	WirelessPeerMenu_UpdatePeerConfirmation	contrived	minor	37	separate bit local and two address locals before the slot search (decides registers and order); remote reassigned after the search; digits + i spelling (index order of the address add)
 src/link/wireless/peer_panel.c	WirelessPeerMenu_UpdatePeerUnavailable	contrived	minor	12	digits + i spelling: indexing adds the operands in the other order
+src/link/wireless/peer_panel.c	WirelessPeerMenu_UpdateConnectionState	contrived	natural	1	-
