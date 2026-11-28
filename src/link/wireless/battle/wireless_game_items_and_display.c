@@ -422,27 +422,14 @@ extern const u16 gUnk_0824DE7C[], gUnk_0824DE8C[];
 void Vec16_Lerp(void *, void *, void *, int, int);
 
 void WirelessGameItems_UpdateItemMerge(struct WirelessGameItems *owner, struct WirelessGameItem *p,
-                                       int indexArg)
+                                       int index)
 {
-    int index = indexArg;
     struct WirelessGameSprite *sprite = &p->sprite;
     struct WirelessGameDrawing *drawing = &p->drawing;
     if (p->entered) {
-        int choice;
         int y;
-        void *draw;
-        void *resource;
         p->entered = 0;
-        sprite->value = p->count;
-        sprite->flags &= ~1;
-        draw = drawing;
-        resource = &owner->resource;
-        if (index > 7)
-            choice = (index & 3) + 4;
-        else
-            choice = index & 3;
-        Anim_LoadKeyframe(draw, resource, gUnk_0824DE7C[choice], 0);
-        p->drawing.flags &= ~1;
+        Item_LoadFrame(owner, p, index);
         {
             struct ContactPosition *end = &p->end;
             y = 128;
@@ -455,15 +442,11 @@ void WirelessGameItems_UpdateItemMerge(struct WirelessGameItems *owner, struct W
         WirelessGameItem_SetRandomArcVelocity(p, 32, 15);
     }
     Vec16_Lerp(&drawing->position.words.x, &p->start, &p->end, p->timer, 5);
-    WirelessGameItems_ApplyMotionWave(&drawing->position.words.x, p->timer, p->arcVelocity);
-    *(struct WirelessGamePair *)&sprite->x = *(struct WirelessGamePair *)&drawing->position.words.x;
+    WirelessGameItems_ApplyMotionWave(&drawing->position.coords, p->timer, p->arcVelocity);
+    *(struct WirelessGamePair *)&sprite->x = drawing->position.words;
     if (p->timer > 31) {
-        /* Keep the byte-offset temporary for the original register lifetime. */
-        int offset = (index & ~4) * sizeof(struct WirelessGameItem) + (u32) &
-                     ((struct WirelessGameItems *)0)->items;
-        struct WirelessGameItem *target;
+        struct WirelessGameItem *target = &owner->items[index & ~4];
         int count;
-        target = (struct WirelessGameItem *)((u8 *)owner + offset);
         count = p->count;
         if (target->state == 1)
             count += target->count;
