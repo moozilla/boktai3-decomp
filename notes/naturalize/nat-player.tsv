@@ -775,3 +775,10 @@ src/player/stats/PlayerStats_AddContactHundredths.c	PlayerStats_AddContactHundre
 src/player/stats/PlayerAction_BeginMode24.c	PlayerAction_BeginMode24	minor	natural	1	-
 src/player/target_registry/TargetRegistry_FindById.c	TargetRegistry_FindById	natural	natural	0	-
 src/player/target_registry/TargetRegistry_FindNearestInCone.c	TargetRegistry_FindNearestInCone	minor	natural	6	-
+src/player/target_registry/TargetRegistry_RegisterActor.c	TargetRegistry_RegisterActor	contrived	contrived	4	volatile list global and mask helper: the helper loads the mask before the flag word, and volatile forces the list reload
+src/player/target_registry/TargetRegistry_RegisterSceneActor.c	TargetRegistry_RegisterSceneActor	contrived	contrived	4	volatile list global and mask helper: the helper loads the mask before the flag word, and volatile forces the list reload
+src/player/target_registry/SceneLink_RemoveNode.c	SceneLink_RemoveNode	natural	natural	0	-
+src/player/target_registry/TargetRegistry_Update.c	TargetRegistry_Update	natural	natural	0	-
+src/player/target_registry/TargetRegistry_Destroy.c	TargetRegistry_Destroy	natural	natural	0	-
+src/player/target_registry/TargetRegistry_Init.c	TargetRegistry_Init	natural	natural	0	-
+src/player/target_registry/TargetRegistry_Create.c	TargetRegistry_Create	natural	natural	0	-
