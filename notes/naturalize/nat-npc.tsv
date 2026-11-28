@@ -948,3 +948,5 @@ src/ui/pause/display/PauseMenu_OnItemSelectionTransitionUpdate.c	PauseMenu_OnIte
 src/ui/pause/display/PauseMenu_OnItemUseConfirmationUpdate.c	PauseMenu_OnItemUseConfirmationUpdate	contrived	natural	2	
 src/ui/pause/display/PauseMenu_OnSortConfirmationUpdate.c	PauseMenu_OnSortConfirmationUpdate	contrived	natural	2	
 src/ui/pause/inventory/PauseInventory_InitEquipmentPage.c	PauseInventory_InitEquipmentPage	contrived	natural	2	
+src/ui/pause/display/SceneHud_UpdateActionFeedback.c	SceneHud_UpdateActionFeedback	natural	natural	0	
+src/ui/pause/display/SceneHud_InitializeActionInput.c	SceneHud_InitializeActionInput	contrived	natural	1	
