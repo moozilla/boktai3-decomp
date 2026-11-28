@@ -1891,8 +1891,9 @@ zero:
 
 void Skeleton_OnContactEvent(u8 *unused, struct ContactCollider *collider, struct ChaseActor *actor)
 {
-    struct Skeleton *skeleton = actor->base.context;
-    u32 *state = (u32 *)skeleton;
+    int mask;
+    u32 *flags;
+    u32 *state = actor->base.context;
     if (blocked2048((u8 *)actor))
         return;
     {
@@ -1906,11 +1907,9 @@ void Skeleton_OnContactEvent(u8 *unused, struct ContactCollider *collider, struc
             return;
     }
     if ((blocked2048((u8 *)actor) == 0) && (collider->contactFlags & 0xF)) {
-        u32 *flags;
-        u32 mask;
         actor->base.counter304 = collider->collisionId;
         flags = &actor->base.statusFlags;
-        mask = ~0x1000000;
+        mask = 0xFEFFFFFF;
         *flags &= mask;
     }
     {
