@@ -405,3 +405,4 @@ src/monsters/crow.c	Crow_ReadSpawnScript	TBD	TBD	10	TBD
 src/monsters/crow.c	Crow_Init	TBD	TBD	10	TBD
 src/monsters/bat_restore.c	Bat_RestoreSavedState	TBD	TBD	10	TBD
 src/monsters/bat_restore.c	Bat_ResumeSavedTarget	TBD	TBD	10	TBD
+src/monsters/bat_restore.c	Bat_UpdateLandingRecovery	TBD	TBD	10	TBD
