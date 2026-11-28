@@ -1580,10 +1580,8 @@ u8 Vorn_BeginPursuitRoute(struct Vorn *actor, u32 reset)
     if (reset != 1 && Vorn_HasPursuitFlag(&flags, 4) && !Vorn_TestResponseFlags(flags, 2))
         return 0;
     context->pursuitCooldown = 60;
-    {
-        Vorn_SetResponseFlags(flags, 4);
-        flags->bits &= ~2;
-    }
+    Vorn_SetResponseFlags(flags, 4);
+    flags->bits &= ~2;
     context->field6EC = 60;
     if (reset == 1)
         StartRoute(&actor->chase.base.body.id, &group->homeRoute, group);
