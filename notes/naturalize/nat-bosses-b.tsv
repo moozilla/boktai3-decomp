@@ -527,3 +527,4 @@ src/bosses/vanargand/ActorMotion_AdvanceTowardScreenTarget.c	ActorMotion_Advance
 src/bosses/vanargand/SceneMover_ApproachScreenX.c	SceneMover_ApproachScreenX	contrived	partial	3	position/screen pointer locals and a scoped y stay for the projection address order
 src/bosses/vanargand/SceneMover_StepPastScreenX.c	SceneMover_StepPastScreenX	contrived	partial	7	parameter copy and file-local projection inline stay: expanded writes reload the position address
 src/bosses/vanargand/VanargandHead_UpdateIdleDisplay.c	VanargandHead_UpdateIdleDisplay	contrived	natural	7	
+src/bosses/vanargand/VanargandHead_UpdateMovingDisplay.c	VanargandHead_UpdateMovingDisplay	contrived	natural	6	
