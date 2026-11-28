@@ -412,13 +412,11 @@ void WorldMap_OnUpdate(struct WorldMapMenu *menu)
 
 void WorldMap_Destroy(struct WorldMapMenu *menu)
 {
-    struct AnimSprite *animation = menu->animations;
-    s32 i = 12;
-    do {
-        if (animation->active)
-            Anim_Remove(animation);
-        ++animation;
-    } while (--i >= 0);
+    s32 i;
+    for (i = 0; i < 13; i++) {
+        if (menu->animations[i].active)
+            Anim_Remove(&menu->animations[i]);
+    }
     if (menu->selectionCursor)
         menu->selectionCursor = 0;
     gSelectionPanel = 0;
