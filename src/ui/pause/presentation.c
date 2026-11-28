@@ -502,9 +502,6 @@ void Presentation_InitListValues(struct SceneHudState *panel)
     } else {
         panel->entryCount = 0;
     }
-    {
-        u16 zero = 0;
-        for (i = 2; i >= 0; i--)
-            panel->comparisonOffsets[i] = zero;
-    }
+    for (i = 0; i < 3; i++)
+        panel->comparisonOffsets[i] = 0;
 }
