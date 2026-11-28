@@ -409,12 +409,11 @@ void SelectionPanel_OnCloseRequested(struct SelectionPanel *panel)
 
 void SelectionPanel_UpdateConfirmTransition(struct SelectionPanel *panel)
 {
-    u8 *flag = &panel->entering;
-    if (*flag) {
+    if (panel->entering) {
         ScreenTransition_SendCommand(3, 4, 4, 4, 4, 0xffff, 0);
         GameState_SetResultIndex(panel->column + panel->page * 6);
         panel->timer = 0;
-        *flag = 0;
+        panel->entering = 0;
     }
     CharacterModel_UpdatePairedAnimations(&panel->preview.model, 0);
     PaletteFade_CycleMenuColors(&panel->paletteCycle);

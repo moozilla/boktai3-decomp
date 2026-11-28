@@ -718,3 +718,4 @@ src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_CommitSelection	
 src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_RunSelectionScript	natural	natural	0	
 src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_RunCancelScript	natural	natural	0	
 src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_OnCloseRequested	minor	natural	1	
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_UpdateConfirmTransition	minor	natural	1	
