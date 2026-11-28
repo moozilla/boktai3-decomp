@@ -1,4 +1,6 @@
 #include "global.h"
+#include "engine/ram.h"
+#include "link/serial/serial.h"
 
 void Serial_CheckMultiplayerReady(void);
 void Serial_EnableInterrupt(void);
@@ -7,9 +9,9 @@ s32 Serial_DetectRoleAndEnableInterrupt(void)
 {
     s32 r;
     Serial_CheckMultiplayerReady();
-    r = *(s32 *)0x03005324;
+    r = gSerialTransferStatus;
     if (r >= 0) {
-        if (*(s32 *)0x0300531C != 0) {
+        if (gSerialConnectionRole != 0) {
             Serial_EnableInterrupt();
             r = 1;
         } else {

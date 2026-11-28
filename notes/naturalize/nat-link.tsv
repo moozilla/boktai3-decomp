@@ -411,3 +411,5 @@ src/link/serial/Serial_ResetTransferHardware.c	Serial_ResetTransferHardware	cont
 src/link/serial/sub_08223044.c	sub_08223044	contrived	natural	1	
 src/link/serial/Serial_ReinitializeMultiplayerLines.c	Serial_ReinitializeMultiplayerLines	contrived	natural	1	
 src/link/serial/Serial_CheckMultiplayerReady.c	Serial_CheckMultiplayerReady	minor	natural	1	
+src/link/serial/sub_08223180.c	sub_08223180	natural	natural	0	
+src/link/serial/Serial_DetectRoleAndEnableInterrupt.c	Serial_DetectRoleAndEnableInterrupt	contrived	natural	1	
