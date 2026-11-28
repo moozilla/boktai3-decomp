@@ -738,3 +738,4 @@ src/objects/pile_driver/control_and_lifecycle.c	PileDriver_SubmitPlayerMidpoint	
 src/objects/pile_driver/PileDriverSubject_SetState.c	PileDriverSubject_SetState	minor	natural	1	
 src/objects/pile_driver/PileDriverSubject_ResetPosition.c	PileDriverSubject_ResetPosition	contrived	natural	1	
 src/objects/pile_driver/PileDriverSubject_ApplyContact.c	PileDriverSubject_ApplyContact	minor	minor	2	reaction mask local: constant loaded before the flags
+src/objects/pile_driver/PileDriverSubject_TickAppearing.c	PileDriverSubject_TickAppearing	minor	natural	1	
