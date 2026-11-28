@@ -231,13 +231,13 @@ static inline u8 pending(struct Skeleton *actor)
 
 s32 Skeleton_UpdateBehaviorCallbacks(struct ChaseActor *actor)
 {
-    struct Skeleton *state = (void *)actor;
+    struct Skeleton *state = actor;
     struct SceneActorRegistryControlGroup *block = &state->chase.group.common;
     if (Engine_PauseBits(0x400))
         return 0;
     if (test(4, gUnk_02000560))
         return 0;
-    if (!(test(2, actor->base.behaviorFlags))) {
+    if (!test(2, actor->base.behaviorFlags)) {
         if (!sameRegion(&actor->base.regionId)) {
             SceneActorPlacement_HideActor(actor, 0);
             return 0;
@@ -254,7 +254,8 @@ s32 Skeleton_UpdateBehaviorCallbacks(struct ChaseActor *actor)
         SceneActorPlacement_ConsumeShakeFlags(actor);
         SceneActorTarget_OnBindingChanged(actor);
         return 1;
-    } else {
+    }
+    {
         if (!(actor->base.behaviorFlags & 1) && sameRegion(&actor->base.regionId))
             SceneActorPlacement_ShowActor(actor, 0);
         SceneActorTarget_OnBindingChanged(actor);
