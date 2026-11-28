@@ -696,3 +696,4 @@ src/objects/pile_driver/control_and_lifecycle.c	PileDriver_WaitSettledSubjects	m
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_WaitTetherOrActiveSubject	minor	natural	3	
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_UpdateActiveSubjects	contrived	natural	3	
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_AdvancePlayerArrival	minor	natural	2	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_AdvanceSubjectDeparture	minor	natural	2	
