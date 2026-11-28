@@ -1253,9 +1253,7 @@ void Octopus_UpdateStagger(struct ChaseActor *, s32);
 
 s32 Octopus_PlayReactionAndBeginTransition(struct ChaseActor *actor)
 {
-    u16 *flags;
     u16 suppressed;
-    u32 offset;
     u32 value;
     s32 result;
     if (actor->base.reactionSoundVariant == 0)
@@ -1264,9 +1262,7 @@ s32 Octopus_PlayReactionAndBeginTransition(struct ChaseActor *actor)
         Sound_PlaySong(0x13E);
     {
         u32 mask = 0x100;
-        offset = 0x2D4;
-        flags = &actor->base.motionFlags;
-        value = *flags;
+        value = actor->base.motionFlags;
         suppressed = mask & value;
     }
     if (!suppressed) {
@@ -1276,7 +1272,7 @@ s32 Octopus_PlayReactionAndBeginTransition(struct ChaseActor *actor)
     } else {
         u32 mask = ~0x20;
         mask &= value;
-        *flags = mask;
+        actor->base.motionFlags = mask;
         result = 0;
     }
     return result;
