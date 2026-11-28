@@ -968,12 +968,12 @@ void Bee_FollowWanderRoute(struct ChaseActor *actor)
             Bee_MakePolarVector(
                 &dest, (actor->base.tracking.heading + 128 + (Bee_NextRandom() & 63)) & 255, 320);
             Bee_ClearRouteFlags(body, 8);
-            body->remaining = (6 << (Bee_GetMovementVariant(actor)));
+            body->remaining = (6 << Bee_GetMovementVariant(actor));
         } else {
             Bee_MakePolarVector(
                 &dest, Bee_OffsetHeading(Bee_NextRandom(), &actor->base.tracking.heading) & 255,
                 512);
-            body->remaining = (40 << (Bee_GetMovementVariant(actor)));
+            body->remaining = (40 << Bee_GetMovementVariant(actor));
         }
         Bee_AddPosition(&dest, &actor->base.body.position);
         Bee_BuildMovementCurve(actor, &dest);
@@ -981,7 +981,7 @@ void Bee_FollowWanderRoute(struct ChaseActor *actor)
         ZeroFill8(&body->motion);
     }
     Chase_Delta(&delta, &actor->base.body.position, &body->points[body->index]);
-    actor->base.body.direction = ((actor->base.tracking.heading));
+    actor->base.body.direction = actor->base.tracking.heading;
     if ((body->remaining > 0) && (((delta.x * delta.x) + (delta.z * delta.z)) > 1024)) {
         s32 steps = Bee_Max(Math_ShiftTowardZero(body->remaining, 5), 1);
         actor->base.body.motion.x +=
@@ -998,13 +998,13 @@ void Bee_FollowWanderRoute(struct ChaseActor *actor)
         Bee_AddPosition(&dest, &actor->base.body.position);
         Bee_BuildMovementCurve(actor, &dest);
         Bee_SubVector(actor, &actor->base.body.position, &dest);
-        body->remaining = ((body->duration) << (Bee_GetMovementVariant(actor)));
+        body->remaining = (body->duration << Bee_GetMovementVariant(actor));
         body->index = 0;
         actor->base.counter2AC = 0;
         return;
     } else {
-        actor->base.body.position.x = (body->points[(body->index - 1)].x);
-        actor->base.body.position.z = (body->points[(body->index - 1)].z);
+        actor->base.body.position.x = body->points[body->index - 1].x;
+        actor->base.body.position.z = body->points[body->index - 1].z;
     }
     if (((s32)actor->base.counter2AC) <= 19)
         actor->base.counter2AC++;
@@ -1212,8 +1212,8 @@ void Bee_FollowAnchorRoute(struct ChaseActor *actor)
             actor->base.counter2AC = 0;
             return;
         }
-        actor->base.body.position.x = (route->points[(route->index - 1)].x);
-        actor->base.body.position.z = (route->points[(route->index - 1)].z);
+        actor->base.body.position.x = route->points[route->index - 1].x;
+        actor->base.body.position.z = route->points[route->index - 1].z;
     }
     if ((s32)actor->base.counter2AC <= 19)
         actor->base.counter2AC++;
