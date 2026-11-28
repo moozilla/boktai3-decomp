@@ -71,26 +71,16 @@ int WirelessPeerPanel_SetNameFromPacket(struct WirelessPeerMenu *owner,
     TextWindow_Refresh(owner->windows[peer], peer + 3);
 }
 
-static inline void WirelessPeerPanel_FillName(struct WirelessPeerPanel *panel, u8 value)
-{
-    int i = sizeof(panel->name) - 1;
-    u8 *panelBytes = (u8 *)panel;
-    do {
-        panelBytes[offsetof(struct WirelessPeerPanel, name) + i] = value;
-    } while (--i >= 0);
-}
-
 int WirelessPeerPanel_ClearName(struct WirelessPeerMenu *owner, struct WirelessPeerPanel *panel,
                                 int peer)
 {
     void *name = WirelessExchange_GetPeerEntry(peer);
+    int i;
     panel->flags = 0;
-    WirelessPeerPanel_FillName(panel, 0);
+    for (i = 0; i < 16; i++)
+        panel->name[i] = 0;
     Memory_Copy(name, panel->name, 16);
-    {
-        int id = owner->windows[peer];
-        TextWindow_Refresh(id, peer + 3);
-    }
+    TextWindow_Refresh(owner->windows[peer], peer + 3);
 }
 
 int WirelessPeerMenu_GetFirstConnectedPlayer(const u8 *handshake)
