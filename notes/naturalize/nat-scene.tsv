@@ -877,3 +877,4 @@ src/scene/terrain/terrain_modifier.c	TerrainModifiers_CreateFromScript	natural	n
 src/scene/terrain/terrain_modifier.c	TerrainModifiers_Activate	minor	natural	3	
 src/scene/terrain/terrain_modifier.c	TerrainModifiers_ChangeFromScript	minor	natural	2	
 src/scene/terrain/terrain_modifier.c	TerrainModifiers_CreateFromScript	natural	natural	0	
+src/scene/terrain/terrain.c	Terrain_Init	minor	natural	1	

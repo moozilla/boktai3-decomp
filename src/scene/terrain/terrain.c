@@ -13,10 +13,10 @@ s32 Terrain_ResetMap(void);
 
 void Terrain_Init(void)
 {
-    void *p = Heap_Alloc(0xE24);
-    Memory_Clear(p, 0xE24);
-    ResourceRegistry_RegisterResource(0x56C2, p, 1);
-    gTerrainMap = p;
+    struct EngineMap *map = Heap_Alloc(sizeof(*map));
+    Memory_Clear(map, sizeof(*map));
+    ResourceRegistry_RegisterResource(0x56C2, map, 1);
+    gTerrainMap = map;
     Terrain_ResetMap();
 }
 
