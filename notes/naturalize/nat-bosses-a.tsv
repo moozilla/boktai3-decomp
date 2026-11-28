@@ -404,3 +404,4 @@ src/bosses/hresvelgr/TimedEffect_UpdateShutdown.c	TimedEffect_UpdateShutdown	con
 src/bosses/hresvelgr/Hresvelgr_UpdateMovingProjectile.c	Hresvelgr_UpdateMovingProjectile	minor	natural	1	
 src/bosses/hresvelgr/Hresvelgr_DestroyMovingProjectile.c	Hresvelgr_DestroyMovingProjectile	minor	natural	1	
 src/bosses/hresvelgr/Hresvelgr_InitializeMotionCollider.c	Hresvelgr_InitializeMotionCollider	minor	natural	1	
+src/bosses/hresvelgr/Hresvelgr_InitializeFallingActor.c	Hresvelgr_InitializeFallingActor	contrived	minor	40	block-local frame value and sprite pointer stay: constant load order before the HImode store
