@@ -1,28 +1,23 @@
 #include "global.h"
 #include "engine/video/palette_pulse.h"
 #include "engine/video/render.h"
+#include "ui/pause/scene_hud_display.h"
 
-struct Hud {
-    u8 pad0[0xc70];
-    u8 paletteEnabled;
-    u8 padC71[0x77f];
-    u8 paletteState;
-};
 extern const u16 gUnk_08610E78[];
 u16 *Hud_GetTilemapCell(s32, s32, s32);
-s32 PauseMenu_IsEquipmentSelectionEnabled(struct Hud *);
-void Hud_LoadConditionalPaletteRows(struct Hud *hud)
+s32 PauseMenu_IsEquipmentSelectionEnabled(struct SceneHudState *);
+
+void Hud_LoadConditionalPaletteRows(struct SceneHudState *hud)
 {
     const u16 *source = gUnk_08610E78;
-    s32 row, nextRow, column;
+    s32 row, column;
 
-    for (row = 0; row < 4; row = nextRow) {
+    for (row = 0; row < 4; row++) {
         u16 *primary = Hud_GetTilemapCell(0, 0, row + 16);
         u16 *secondary = Hud_GetTilemapCell(0, 22, row + 16);
         u16 *tertiary = Hud_GetTilemapCell(0, 26, row + 16);
-        nextRow = row + 1;
-        for (column = 3; column >= 0; column--) {
-            if (hud->paletteEnabled)
+        for (column = 0; column < 4; column++) {
+            if (hud->primaryVisible)
                 *primary++ = *source;
             if (!PauseMenu_IsEquipmentSelectionEnabled(hud)) {
                 *secondary++ = *source;
@@ -31,6 +26,6 @@ void Hud_LoadConditionalPaletteRows(struct Hud *hud)
             source++;
         }
     }
-    hud->paletteState = 0;
-    Palette_UpdateHighlightPulse(gBgPaletteBank13Color2, &hud->paletteState);
+    hud->unknown13F0 = 0;
+    Palette_UpdateHighlightPulse(gBgPaletteBank13Color2, &hud->unknown13F0);
 }
