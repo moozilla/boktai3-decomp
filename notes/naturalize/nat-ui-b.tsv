@@ -705,3 +705,4 @@ src/ui/widgets/input_grid/SceneInput_RestoreSelection.c	SceneInput_RestoreSelect
 src/ui/widgets/input_grid/SceneInput_InitGrid.c	SceneInput_InitGrid	natural	natural	0	
 src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_ClearTextWindows	contrived	natural	2	
 src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_InitEntryIds	minor	natural	1	
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_InitializeWidgets	minor	natural	1	

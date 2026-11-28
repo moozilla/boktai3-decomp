@@ -128,11 +128,8 @@ void SelectionPanel_InitializeWidgets(struct SelectionPanel *panel)
         AnimSprite_InitLinked(&panel->widgets[i], &panel->auxiliaryResource, panel->entryIds[i],
                               0x10, 1, 0, 0, 0);
         panel->cachedIds[i] = 0xFFFF;
-        {
-
-            if (SelectionPanel_GetLinkModeFlag())
-                panel->widgets[i].flags |= 1;
-        }
+        if (SelectionPanel_GetLinkModeFlag())
+            panel->widgets[i].flags |= 1;
     }
     panel->widgets[6].attribute1A = 0;
     panel->widgets[3].attribute1A = 0;
