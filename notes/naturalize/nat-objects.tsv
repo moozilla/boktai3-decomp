@@ -560,3 +560,4 @@ src/objects/moving_platforms/MovingPlatform_UpdatePlayerAttachment.c	MovingPlatf
 src/objects/moving_platforms/MovingPlatform_UpdateTetherAttachment.c	MovingPlatform_UpdateTetherAttachment	contrived	natural	1	
 src/objects/moving_platforms/MovingPlatform_ResolveAttachmentPosition.c	MovingPlatform_ResolveAttachmentPosition	natural	natural	0	
 src/objects/moving_platforms/MovingPlatform_UpdateFollowers.c	MovingPlatform_UpdateFollowers	contrived	natural	1	
+src/objects/moving_platforms/MovingPlatform_MoveAttachedPlayer.c	MovingPlatform_MoveAttachedPlayer	minor	minor	4	mask local clearing the flag: mask loads before the halfword; the accessor would add a lint warning

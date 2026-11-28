@@ -1,11 +1,10 @@
-#define Player_SetAttachmentPosition Player_SetPositionAndSave
 #include "global.h"
 #include "player/player.h"
 #include "engine/ram.h"
 #include "objects/moving_platforms/named_object_flags.h"
 #include "objects/moving_platforms/named_object.h"
 void MovingPlatform_ResolveAttachmentPosition(struct SceneVec *, struct SceneVec *,
-                                           struct NamedObject *);
+                                              struct NamedObject *);
 void Player_SetPositionAndSave(struct Player *, struct SceneVec *);
 void MovingPlatform_MoveAttachedPlayer(struct NamedObject *object)
 {
