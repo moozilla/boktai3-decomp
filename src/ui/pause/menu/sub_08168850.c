@@ -52,9 +52,8 @@ void sub_08168850(struct SceneHudState *p)
             i = 0;
             unlockState = (struct GameState **)0x02000710;
             noAction = 0;
-            rec = (struct SceneHudSecondaryOption *)(count * sizeof(*rec) +
-                                                     (u32)((struct SceneHudSecondaryView *)p)
-                                                         ->options);
+            rec = (struct SceneHudSecondaryOption
+                       *)(count * sizeof(*rec) + (u32)((struct SceneHudSecondaryView *)p)->options);
             for (; i < 8; i++) {
                 u8 *q = (u8 *)*unlockState;
                 s16 *slot = ((struct GameState *)(i * 2 + (u32)q))->inventory + 8;

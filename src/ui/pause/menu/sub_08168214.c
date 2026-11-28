@@ -77,8 +77,8 @@ void sub_08168214(struct SceneHudState *p)
                 show(third);
             else
                 hideWithMask(third, hidden);
-            Anim_LoadKeyframe(third, p->motionResource,
-                              (u16)(p->tertiaryOptions[k].icon + 0xE7), 0);
+            Anim_LoadKeyframe(third, p->motionResource, (u16)(p->tertiaryOptions[k].icon + 0xE7),
+                              0);
         } else {
             hideWithMask(third, hidden);
         }
