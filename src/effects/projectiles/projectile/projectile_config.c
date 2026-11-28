@@ -320,11 +320,8 @@ s32 SceneEntry_SetPosition(s32 index, struct ContactPosition *position)
     if (!manager || index < 0 || index >= manager->capacity)
         return -1;
     {
-        struct Task4E01Projectile **slot = &manager->entries;
-        u32 offset = index * sizeof(struct Task4E01Projectile);
-        u8 *base = (u8 *)*slot;
-        *(struct ContactPosition *)(base + offset + (u32) &
-                                    ((struct Task4E01Projectile *)0)->sprite.position) = *position;
+        struct Task4E01Projectile *entry = &manager->entries[index];
+        entry->sprite.position = *position;
     }
     return 0;
 }
