@@ -9,6 +9,6 @@ s32 DirectionalProjectile_InitPool(struct TimedSpritePool *pool)
     AnimData_Load(&pool->graphics, 0x0000D45E);
     pool->sequenceData = ScriptProc_Start(0x0000922E, 0x00001DC3);
     pool->allocated = 0;
-    gMovingSpritePool = pool;
+    gMovingSpritePool = (u32)pool;
     return 0;
 }

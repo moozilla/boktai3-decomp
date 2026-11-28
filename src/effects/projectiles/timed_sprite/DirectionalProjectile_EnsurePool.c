@@ -9,7 +9,7 @@ struct TimedSpritePool *DirectionalProjectile_EnsurePool(void)
 {
     struct TimedSpritePool *pool;
     if (gMovingSpritePool != 0)
-        return gMovingSpritePool;
+        return (struct TimedSpritePool *)gMovingSpritePool;
     pool = Task_Create(0xa, sizeof(struct TimedSpritePool));
     if (pool != 0) {
         Task_SetCallbacks(pool, (void (*)(void *))TimedSpritePool_UpdateActive,
