@@ -194,24 +194,35 @@ def pending(rows: list[dict], table: dict) -> list[dict]:
 
 
 def make_chunks(rows: list[dict], size: int) -> list[list[dict]]:
-    """About `size` functions per chunk; a directory stays in one chunk when it fits, and a
-    chunk is filled with whole directories before a large directory is split."""
+    """About `size` functions per chunk. Whole directories are packed while they fit (a chunk
+    may run to a quarter over `size` to keep one together); a directory too big for that is
+    split, filling the current chunk first, so chunks do not come out small."""
     by_dir = defaultdict(list)
     for r in rows:
         by_dir[r["path"].rsplit("/", 1)[0]].append(r)
+    limit = size + size // 4
     chunks, cur = [], []
     for d in sorted(by_dir):
         group = by_dir[d]
-        if cur and len(cur) + len(group) > size:
+        if len(cur) + len(group) <= limit:
+            cur += group
+        elif len(group) <= size:
+            chunks.append(cur)
+            cur = list(group)
+        else:
+            while len(cur) + len(group) > limit:
+                take = size - len(cur)
+                cur += group[:take]
+                group = group[take:]
+                chunks.append(cur)
+                cur = []
+            cur += group
+        if len(cur) >= size:
             chunks.append(cur)
             cur = []
-        while len(group) > size:
-            chunks.append(group[:size])
-            group = group[size:]
-        cur += group
     if cur:
         chunks.append(cur)
-    return chunks
+    return [c for c in chunks if c]
 
 
 CHUNK_COLUMNS = ["path", "function", "first", "last", "hash", "commit"]

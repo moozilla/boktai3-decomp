@@ -41,9 +41,10 @@ class ChunkTests(unittest.TestCase):
                 for d, n in spec for i in range(n)]
 
     def test_directories_stay_together_and_large_ones_split(self):
-        chunks = blind.make_chunks(self.rows([('a', 3), ('b', 4), ('c', 11)]), 5)
-        self.assertEqual([len(c) for c in chunks], [3, 4, 5, 5, 1])
-        self.assertEqual({r['path'].split('/')[1] for r in chunks[1]}, {'b'})
+        chunks = blind.make_chunks(self.rows([('a', 3), ('b', 4), ('c', 11)]), 8)
+        self.assertEqual([len(c) for c in chunks], [8, 10])
+        self.assertEqual({r['path'].split('/')[1] for r in chunks[0]}, {'a', 'b'})
+        self.assertEqual(sum(map(len, chunks)), 18)
 
     def test_pending_skips_current_rows(self):
         live = [{'path': 'p', 'function': 'f', 'hash': '1'},
