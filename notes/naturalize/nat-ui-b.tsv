@@ -670,3 +670,11 @@ src/ui/widgets/selection_menu.c	SelectionMenu_RefreshItemPage	natural	natural	0
 src/ui/widgets/selection_menu.c	SelectionMenu_ReviewChoice	minor	natural	18	
 src/ui/widgets/selection_menu.c	SelectionMenu_NavigateGrid	contrived	contrived	40	pressed-up local, held pad pointer and left = 0x10 mask local: cse reuses the pad read (no ip reload) and ands operands swap otherwise
 src/ui/widgets/selection_menu.c	SelectionMenu_Choose	minor	natural	2	
+src/ui/widgets/selection_menu.c	SelectionMenu_AnimateChoice	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_Close	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_Hide	minor	minor	17	g pointer for the panel and highlight flags: direct members or AnimSprite_Hide change register choice (10 insns)
+src/ui/widgets/selection_menu.c	SelectionMenu_Confirm	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_Update	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_Destroy	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_Initialize	contrived	contrived	5	goto fail/configure: plain or combined early returns place the shared return -1 block at another address
+src/ui/widgets/selection_menu.c	SelectionMenu_Create	natural	natural	0	
