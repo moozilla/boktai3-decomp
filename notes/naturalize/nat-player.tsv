@@ -840,3 +840,4 @@ src/link/wireless/battle/sub_0803BC88.c	sub_0803BC88	contrived	contrived	37	poin
 src/link/wireless/battle/ScenePool_ReleaseActorSlot.c	ScenePool_ReleaseActorSlot	natural	natural	0	-
 src/link/wireless/battle/ScenePool_UpdateProximityCooldown.c	ScenePool_UpdateProximityCooldown	minor	minor	1	collider pointer: ROM forms the member address first
 src/link/wireless/battle/ScenePool_UpdateProximityCollider.c	ScenePool_UpdateProximityCollider	contrived	natural	1	-
+src/link/wireless/battle/ScenePool_IsNearPrimaryPlayer.c	ScenePool_IsNearPrimaryPlayer	minor	natural	1	-
