@@ -1,3 +1,6 @@
+#include "bosses/vanargand/vanargand_parts.h"
+#include "engine/math/monster_particle_random.h"
+#include "scene/motion/route_sprite_playback.h"
 #include "scene/motion/route_sprite_actor.h"
 #include "engine/video/display_animation.h"
 #include "engine/engine.h"
@@ -5,10 +8,6 @@
 #include "engine/math/movement_curve.h"
 s32 Div(s32, s32);
 void RouteSpriteActor_PlanWanderPath(struct RouteSpriteActor *);
-static inline s32 Truncate12(s32 value)
-{
-    return value >= 0 ? value >> 12 : -((-value) >> 12);
-}
 static inline s32 Truncate8(s32 value)
 {
     return value >= 0 ? value >> 8 : -((-value) >> 8);
@@ -16,18 +15,6 @@ static inline s32 Truncate8(s32 value)
 static inline s32 Truncate6(s32 value)
 {
     return value >= 0 ? value >> 6 : -((-value) >> 6);
-}
-static inline void Polar(struct ContactPosition *v, s32 angle, s32 radius)
-{
-    v->x = Truncate12(gUnk_086149C4[(angle + 64) & 255] * radius);
-    v->y = 0;
-    v->z = Truncate12(gUnk_086149C4[angle & 255] * radius);
-}
-/* Copy of RouteSpriteActor_StepPlayback taking the sequence separately; the
- * hint in the reverse-hold branch keeps flags live so reload picks r2 there. */
-static inline u32 Step2(struct RouteSpriteActor *owner, struct DisplaySequenceState *state)
-{
-    return PlayerCue_StepSequenceEnded(&owner->sprite, state);
 }
 /* confidence=low: glides through the 12 spline waypoints from
  * RouteSpriteActor_PlanWanderPath while bobbing; after a full path and the
@@ -43,9 +30,8 @@ void RouteSpriteActor_TickWandering(struct RouteSpritePool *pool, struct RouteSp
     if (actor->entered) {
         Anim_SetSequence(sequence, pool->sequenceResource, 0xE, 0, finished);
         actor->timer = actor->initialTimer;
-        gRandomIndex = (gRandomIndex + 1) & 1023;
-        actor->angle = ((const u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];
-        Polar(&actor->target, (u8)actor->angle, 0x18);
+        actor->angle = ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR);
+        Vanargand_MakeRadialVector(&actor->target, (u8)actor->angle, 0x18);
         actor->moveTimer = 0x460;
         actor->frames = 0;
         actor->entered = 0;
@@ -83,7 +69,7 @@ void RouteSpriteActor_TickWandering(struct RouteSpritePool *pool, struct RouteSp
     actor->savedPosition.x = self->sprite.position.x;
     actor->savedPosition.z = self->sprite.position.z;
     actor->angle += 6;
-    Step2(self, sequence);
+    PlayerCue_StepSequenceEnded(&self->sprite, sequence);
     if (*(u16 *)&actor->timer)
         (*(u16 *)&actor->timer)--;
     else if (finished) {
