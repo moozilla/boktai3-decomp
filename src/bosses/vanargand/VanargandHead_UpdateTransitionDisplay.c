@@ -45,17 +45,15 @@ void VanargandHead_UpdateTransitionDisplay(u8 *p)
         Anim_SetSequence(state, *(void **)(p + 0x390), 2, 0, 0);
         StepPlaybackOne(foreground, state, flag);
     }
-    {
-        if (*(u32 *)(context + 0xC4) == 0x78) {
-            struct Drawable *foreground;
-            struct DisplaySequenceState *state;
-            *(u32 *)(p + 0x2FC) = 0;
-            state = (struct DisplaySequenceState *)(p + 0x2EC);
-            Anim_SetSequence(state, *(void **)(p + 0x390), 0, 0, 0);
-            foreground = (struct Drawable *)(p + 0x2C0);
-            StepPlayback(foreground, state);
-            Trigger_ConsumePending(context + 0x118, 1);
-        }
-        (*(u32 *)(context + 0xC4))++;
+    if (*(u32 *)(context + 0xC4) == 0x78) {
+        struct Drawable *foreground;
+        struct DisplaySequenceState *state;
+        *(u32 *)(p + 0x2FC) = 0;
+        state = (struct DisplaySequenceState *)(p + 0x2EC);
+        Anim_SetSequence(state, *(void **)(p + 0x390), 0, 0, 0);
+        foreground = (struct Drawable *)(p + 0x2C0);
+        StepPlayback(foreground, state);
+        Trigger_ConsumePending(context + 0x118, 1);
     }
+    (*(u32 *)(context + 0xC4))++;
 }
