@@ -555,3 +555,6 @@ src/scene/actor/registry/scene_actor_profiles.c	SceneActorProfiles_FindDefaultIn
 src/scene/actor/registry/scene_actor_profiles.c	SceneActorProfiles_Find	minor	minor	0	guarded do-while stays: a for loop differs by three instructions
 src/scene/actor/registry/scene_actor_profiles.c	SceneActorProfiles_Add	natural	natural	0	-
 src/scene/actor/registry/scene_actor_profiles.c	SceneActorProfiles_FindOrAdd	natural	natural	0	-
+src/scene/actor/route_sprite_actor/RouteSpriteActor_RunEventScript.c	RouteSpriteActor_RunEventScript	natural	natural	0	-
+src/scene/actor/route_sprite_actor/RouteSpriteActor_TickInactive.c	RouteSpriteActor_TickInactive	natural	natural	0	-
+src/scene/actor/route_sprite_actor/RouteSpriteActor_FinishAnimation.c	RouteSpriteActor_FinishAnimation	contrived	natural	3	-
