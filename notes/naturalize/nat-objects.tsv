@@ -886,3 +886,4 @@ src/objects/sliding_doors/SlidingDoors_AnimateInactive.c	SlidingDoors_AnimateIna
 src/objects/sliding_doors/SlidingDoors_AnimateActive.c	SlidingDoors_AnimateActive	contrived	natural	1	-
 src/objects/sliding_doors/SlidingDoors_UpdateRaising.c	SlidingDoors_UpdateRaising	minor	natural	2	-
 src/objects/sliding_doors/SlidingDoors_UpdateRaised.c	SlidingDoors_UpdateRaised	minor	natural	1	-
+src/objects/sliding_doors/SlidingDoors_BeginDeactivation.c	SlidingDoors_BeginDeactivation	minor	natural	1	-
