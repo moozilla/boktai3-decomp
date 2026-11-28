@@ -92,7 +92,7 @@ int PaletteSet_Initialize(struct PaletteSet *p, u16 id)
 void *PaletteSet_Create(u32 arg)
 {
     struct PaletteSet *obj;
-    obj = Task_Create(12, 0x2C8);
+    obj = Task_Create(12, sizeof(*obj));
     if (obj != 0) {
         Task_SetCallbacks(obj, (void *)PaletteSet_Update, (void *)PaletteSet_Destroy);
         if (PaletteSet_Initialize(obj, arg) < 0) {

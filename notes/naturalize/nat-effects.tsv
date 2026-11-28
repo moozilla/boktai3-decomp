@@ -372,3 +372,4 @@ src/effects/palette/palette_set.c	PaletteSet_BlendOverlayColors	natural	natural	
 src/effects/palette/palette_set.c	PaletteSet_Update	contrived	natural	1	
 src/effects/palette/palette_set.c	PaletteSet_Destroy	natural	natural	0	
 src/effects/palette/palette_set.c	PaletteSet_Initialize	contrived	natural	1	
+src/effects/palette/palette_set.c	PaletteSet_Create	minor	natural	1	
