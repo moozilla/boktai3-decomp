@@ -389,9 +389,8 @@ s32 Path_SnapToRandomFarPoint(struct Pos16 *out, struct Pos16 *ref, u32 pathId, 
     return start;
 }
 
-// The random table (gRandomTable) is addressed by its numeric address here; the
-
-// symbol form changes reload order and register choice in the loop.
+// The random table is addressed by RANDOM_TABLE_ADDR here; the gRandomTable symbol changes
+// reload order and register choice in the loop.
 
 static inline u8 PosInBox(struct ContactPosition *p, struct ContactPosition *lo,
                           struct ContactPosition *hi)
@@ -418,15 +417,15 @@ s32 Path_SnapToRandomPointInBox(struct Pos16 *out, struct Pos16 *lo, struct Pos1
     }
     data = Path_GetPointData(def);
     if (!data) {
-        out->x = data;
-        out->y = data;
-        out->z = data;
+        out->x = 0;
+        out->y = 0;
+        out->z = 0;
         return best;
     }
     {
         u32 r = (gRandomIndex + 1) & 0x3FF;
         gRandomIndex = r;
-        start = Mod(*(const u16 *)((u8 *)0x0203B400 + r * 2), def->pointCount);
+        start = Mod(*(const u16 *)((u8 *)RANDOM_TABLE_ADDR + r * 2), def->pointCount);
     }
     Path_GetPointPosition(&pos, data, 0);
     out->x = pos.x;
