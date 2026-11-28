@@ -793,3 +793,4 @@ src/scene/collision/body/Obj_StepPosition.c	Obj_StepPosition	contrived	minor	1	w
 src/scene/collision/body/Terrain_LoadHP.c	Terrain_LoadHP	natural	natural	0	
 src/scene/collision/body/Terrain_LoadFromScript.c	Terrain_LoadFromScript	natural	natural	0	
 src/scene/collision/body/Terrain_SetRenderModeFromScript.c	Terrain_SetRenderModeFromScript	minor	natural	1	
+src/scene/collision/stimulus/SceneStimulus_TestSquareOverlap.c	SceneStimulus_TestSquareOverlap	minor	natural	1	
