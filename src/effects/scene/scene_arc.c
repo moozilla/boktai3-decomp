@@ -252,12 +252,8 @@ s32 SceneArc_InitializeManager(struct SceneArcManager *manager)
     manager->activeMask = 0;
     manager->animationResource = ScriptProc_Start(0x922e, 0x871c);
     slot = manager->slots;
-    index = 0;
-    do {
+    for (index = 0; index < 8; index++, slot++)
         SceneArc_InitializeSlot(manager, slot, index);
-        index++;
-        slot++;
-    } while (index <= 7);
     return 0;
 }
 
