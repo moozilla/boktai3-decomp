@@ -329,10 +329,8 @@ void SceneHud_RefreshEquipmentAvailability(struct SceneHudState *owner)
 void SceneHud_ConfigureEquipmentTransfer(struct SceneHudState *owner, s32 index, s32 from, s32 to)
 {
     struct AnimSprite *animSprite = &owner->motionWidgets[index];
-    void *motion;
     animSprite->flags &= ~1;
-    motion = owner->motionResource;
-    Anim_LoadKeyframe(animSprite, motion, (u16)Inventory_GetEquipmentId(from), 1);
+    Anim_LoadKeyframe(animSprite, owner->motionResource, (u16)Inventory_GetEquipmentId(from), 1);
     InventoryGrid_GetSlotPosition(&animSprite->position, from);
     InventoryGrid_GetSlotPosition(&owner->actionTargets[index], to);
     PauseMenu_SetSpritePalette(animSprite, owner->categoryWidgets[from + 10].paletteBank);
