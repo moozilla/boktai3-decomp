@@ -1243,10 +1243,9 @@ void Vorn_BeginTargetPursuit(struct Vorn *actor)
     Chase_SetCtl(&actor->chase, SceneActorReaction_RestoreAfterDelay, 14);
     {
         u32 mask = 16;
-        u32 *p = &actor->chase.base.behaviorFlags;
-        u32 value = *p;
+        u32 value = actor->chase.base.behaviorFlags;
         value |= mask;
-        *p = value;
+        actor->chase.base.behaviorFlags = value;
     }
     actor->chase.base.field2C2 = 32;
     SceneActorDelay_Prepare((void *)&group->saved, actor->chase.base.onAlternateEntry, 7, 60);
