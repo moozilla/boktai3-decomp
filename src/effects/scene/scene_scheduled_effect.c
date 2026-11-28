@@ -78,31 +78,13 @@ static inline u32 Locked(void)
 
 s32 StateSpritePool_Tick(struct SceneScheduledEffectPool *pool)
 {
-    struct SceneScheduledEffect *start = pool->slots;
-    struct SceneScheduledEffect *slot;
-    u32 state;
+    struct SceneScheduledEffect *slots = pool->slots;
     s32 i;
-    u32 mask;
-    void **table;
-    if (pool->occupied) {
-        if (!Paused()) {
-            if (!Locked()) {
-                i = 0;
-                mask = (u32)start + sizeof(pool->slots);
-                table = gUnk_08610704;
-                state = (u32)&pool->slots[0].state;
-                slot = start;
-                for (; i < 4;) {
-                    if (Occupied((u32 *)mask, i))
-                        Callback_InvokeActor(slot, table[*(s16 *)state]);
-                    {
-                        u32 stride = sizeof(*slot);
-                        state += stride;
-                        slot = (void *)((u32)slot + stride);
-                    }
-                    i++;
-                }
-            }
+    if (pool->occupied && !Paused() && !Locked()) {
+        for (i = 0; i < 4; i++) {
+            struct SceneScheduledEffect *slot = &slots[i];
+            if (Occupied(&pool->occupied, i))
+                Callback_InvokeActor(slot, gUnk_08610704[slot->state]);
         }
     }
     return 0;
