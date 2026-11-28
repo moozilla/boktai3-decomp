@@ -3337,7 +3337,7 @@ void SceneActorReaction_SinkThenDefeat(struct ChaseActor *actor, s32 frame)
     if (SceneActorReaction_TakePrepared(actor)) {
         ClearRoute(actor, group);
         if (!ContextFlag(actor->base.context)) {
-            SceneActorAnimation_SelectDirectionalEntry((void *)actor, 3);
+            SceneActorAnimation_SelectDirectionalEntry(&actor->base, 3);
             SceneActorAttachment_ReplaceResponseSlot(actor, 0, 1, actor->base.category);
         }
         {
@@ -3380,10 +3380,8 @@ void SceneActorReaction_SinkThenDefeat(struct ChaseActor *actor, s32 frame)
                 actor->base.body.position;
         if (frame > 8) {
             u32 zeroWord = 0;
-            {
-                s16 health = zeroWord;
-                actor->base.health = health;
-            }
+            s16 health = zeroWord;
+            actor->base.health = health;
             {
                 u32 mask = 8;
                 u16 *field = &actor->base.motionFlags;
