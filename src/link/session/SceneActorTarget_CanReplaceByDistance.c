@@ -7,7 +7,7 @@ s32 SceneActorTarget_CanReplaceByDistance(struct ChaseActor *actor,
 {
     struct ContactPosition delta;
     s32 distance;
-    if (((struct SceneActorTargetIdentityView *)((u8 *)actor + 0x3D4))->identity == identity)
+    if (((struct SceneActorTargetIdentityView *)&actor->group)->identity == identity)
         return 1;
     if (actor->group.common.control.field14)
         return 0;
