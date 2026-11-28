@@ -90,10 +90,8 @@ s32 InventoryPanel_UpdateSelectedUnlock(struct InventoryPanel *p, s32 x, s32 y, 
     void *value;
     s32 kind = InventoryPanel_CreateEntry(&value, position, (s16)gGameState->unk50, 1, 0);
     if (query) {
-        if (kind != 4) {
-            kind = -1;
-            goto done;
-        }
+        if (kind != 4)
+            return -1;
     } else {
         if (kind != 4) {
             HideSelected(p, x, y);
@@ -104,9 +102,7 @@ s32 InventoryPanel_UpdateSelectedUnlock(struct InventoryPanel *p, s32 x, s32 y, 
         else
             HideSelected(p, x, y);
     }
-    kind = (s32)value;
-done:
-    return kind;
+    return (s32)value;
 }
 
 /* Tentative inventory display family, inferred from slot and item consumers. */
