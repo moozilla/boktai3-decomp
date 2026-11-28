@@ -2334,11 +2334,6 @@ static inline void HeadingStep(struct ContactPosition *v, u8 *heading, s32 speed
     v->z = Truncate(speed * gUnk_086149C4[direction]);
 }
 
-static inline void CpuSet_2(int ctl, u32 *src, struct ContactPosition *dst)
-{
-    CpuSet(src, dst, ctl);
-}
-
 static inline void AddHalf(s16 *dst, const s16 *src)
 {
     *dst += *src;
@@ -2353,7 +2348,6 @@ void SceneActorReaction_TickForwardBurst(struct ChaseActor *p_)
 {
     u8 *heading;
     struct {
-        u32 zero;
         struct ContactPosition step;
     } scratch;
     struct ContactPosition jitter;
@@ -2374,8 +2368,7 @@ void SceneActorReaction_TickForwardBurst(struct ChaseActor *p_)
         u32 *fl = &p_->base.behaviorFlags;
         *fl |= mask;
     }
-    scratch.zero = 0;
-    CpuSet_2(0x05000002, &scratch.zero, &scratch.step);
+    ZeroFill8(&scratch.step);
     jitter.x = 0x52;
     jitter.y = 0;
     jitter.z = 0x52;

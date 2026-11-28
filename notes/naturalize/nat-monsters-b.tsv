@@ -843,3 +843,4 @@ src/monsters/sword/Sword_UpdateDepthWaveFlight.c	Sword_UpdateDepthWaveFlight	min
 src/monsters/sword/ActorPhase_DampMovement.c	ActorPhase_DampMovement	minor	natural	3	-
 src/monsters/sword/Sword_UpdateDamage.c	Sword_UpdateDamage	minor	minor	38	do/while(0) wrappers: without them the reaction flags land in r3 not r2, or a u16 local loads a halfword
 src/monsters/skeleton/skeleton_main.c	Skeleton_ShedBones	contrived	minor	2	polar motion and position helpers
+src/monsters/skeleton/skeleton_main.c	SceneActorReaction_TickForwardBurst	contrived	contrived	7	motion add pointer temps and the parked behavior mask stay: agbcc load order
