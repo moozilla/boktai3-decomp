@@ -1,8 +1,5 @@
+#include "engine/word_flags.h"
 #include "scene/areas/area_effect.h"
-static inline u32 tst(u32 *a, u32 m)
-{
-    return *a & m;
-}
 void AreaEffect_HideSprites(struct AreaEffectManager *manager)
 {
     if (manager->visible == 1) {
@@ -13,5 +10,6 @@ void AreaEffect_HideSprites(struct AreaEffectManager *manager)
                 manager->entries[i].spriteFlags |= 1;
         }
     }
-    AreaEffect_AccumulatePlayerResource(manager, tst(&manager->player->statusFlags, 0x20) ? 2 : 0);
+    AreaEffect_AccumulatePlayerResource(
+        manager, WordFlags_Test(&manager->player->statusFlags, 0x20) ? 2 : 0);
 }

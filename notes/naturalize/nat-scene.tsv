@@ -612,3 +612,5 @@ src/scene/areas/AreaEffect_EnableEntryFromScript.c	AreaEffect_EnableEntryFromScr
 src/scene/areas/AreaEffect_DisableEntryFromScript.c	AreaEffect_DisableEntryFromScript	contrived	natural	2	
 src/scene/areas/AreaEffect_AccumulatePlayerResource.c	AreaEffect_AccumulatePlayerResource	contrived	minor	36	shared Flags_MaskedWord keeps the mask loaded before the flag word; action read before the player copy
 src/scene/areas/AreaEffect_UpdateResourceFromPlayerFlags.c	AreaEffect_UpdateResourceFromPlayerFlags	contrived	minor	5	parked mask: a plain test loads the flags before the constant
+src/scene/areas/AreaEffect_ShowEnabledSprites.c	AreaEffect_ShowEnabledSprites	minor	minor	0	parked mask: a plain test loads the flags before the constant
+src/scene/areas/AreaEffect_HideSprites.c	AreaEffect_HideSprites	minor	minor	3	plain mask test loads the flags before the constant
