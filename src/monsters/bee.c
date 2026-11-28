@@ -318,15 +318,13 @@ void Bee_UpdateDefeat(struct ChaseActor *actor, s32 frame)
     u16 script;
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
         SceneActorAnimation_SelectDirectionalEntry((void *)actor, 10);
-        SceneActorPlacement_PlayCategoryEventSound((void *)actor);
+        SceneActorPlacement_PlayCategoryEventSound(actor);
         {
             u16 *flags = &actor->base.colliderA.flags;
-            {
-                u32 v = *flags;
-                u32 m = 4;
-                m |= v;
-                *flags = m;
-            }
+            u32 v = *flags;
+            u32 m = 4;
+            m |= v;
+            *flags = m;
         }
     }
     if (!Sprite_BlinkUntilExpired(actor->base.drawable, frame, 10, 30))

@@ -410,3 +410,4 @@ src/monsters/bat_restore.c	Bat_UpdateDefeat	TBD	TBD	10	TBD
 src/monsters/bee.c	Bee_UpdateTurnAnimation	TBD	TBD	10	TBD
 src/monsters/bee.c	Bee_UpdateFacingAnimation	TBD	TBD	10	TBD
 src/monsters/bee.c	Bee_UpdateMovementStop	TBD	TBD	10	TBD
+src/monsters/bee.c	Bee_UpdateDefeat	TBD	TBD	10	TBD
