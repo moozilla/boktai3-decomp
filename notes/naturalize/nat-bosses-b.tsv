@@ -435,3 +435,4 @@ src/bosses/vanargand/VanargandCombat_BeginTimedState.c	VanargandCombat_BeginTime
 src/bosses/vanargand/VanargandCombat_InitializeContact.c	VanargandCombat_InitializeContact	contrived	partial	7	value local for reactionFlags and the ContactCollider_TestFlags accessor stay (load order, ands operand order); open-coded signed shift stays
 src/bosses/vanargand/VanargandCombat_InitializeCollider.c	VanargandCombat_InitializeCollider	contrived	natural	3	
 src/bosses/vanargand/VanargandCombat_InitializeBodyCollider.c	VanargandCombat_InitializeBodyCollider	contrived	natural	3	
+src/bosses/vanargand/sub_081AFF98.c	sub_081AFF98	contrived	partial	4	file-local EnterState inline (same body as in sub_081AF7F4) with its mask local stays: literal mask reorders the load
