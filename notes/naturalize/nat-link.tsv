@@ -514,3 +514,4 @@ src/link/wireless/peer_panel.c	WirelessPeerPanel_SetUnavailable	natural	natural	
 src/link/wireless/peer_panel.c	WirelessPeerPanel_SetNameFromPacket	contrived	natural	1	
 src/link/wireless/peer_panel.c	WirelessPeerPanel_ClearName	contrived	natural	3	
 src/link/wireless/peer_panel.c	WirelessPeerMenu_GetFirstConnectedPlayer	contrived	natural	1	
+src/link/wireless/peer_panel.c	WirelessPeerPanel_Update	contrived	natural	1	
