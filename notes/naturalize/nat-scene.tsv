@@ -1040,3 +1040,4 @@ src/scene/actor/reaction/SceneActorReaction_ApplyLinkedAreaDamage.c	SceneActorRe
 src/scene/camera/CameraTracking_UpdatePosition.c	CameraTracking_UpdatePosition	minor	minor	0	second pass: truncating shift helper and masked flag test are required (plain / 128 and & change code)
 src/scene/actor/reaction/SceneActorReaction_RestoreAfterTurns.c	SceneActorReaction_RestoreAfterTurns	minor	minor	0	second pass: reused data local, parked wrap/mask and flag halfword temp all change register allocation when removed
 src/scene/actor/behavior/SceneActorRoute_UpdateContactRecovery.c	SceneActorRoute_UpdateContactRecovery	minor	minor	15	second pass: remaining parked masks and helpers stay (load order)
+src/scene/actor/behavior/SceneActorRoute_UpdateWaitPhase.c	SceneActorRoute_UpdateWaitPhase	minor	minor	15	second pass: remaining parked masks and helpers stay (load order)
