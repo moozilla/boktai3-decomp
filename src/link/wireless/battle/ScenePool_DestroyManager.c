@@ -2,7 +2,6 @@
 #include "engine/ram.h"
 
 void ScenePool_DestroyActorSlot(struct ScenePoolManager *, struct ScenePoolActor *);
-void HashTable_Destroy(u32 *);
 void Heap_Free(void *);
 
 u32 ScenePool_DestroyManager(struct ScenePoolManager *manager)
@@ -16,7 +15,7 @@ u32 ScenePool_DestroyManager(struct ScenePoolManager *manager)
         i--;
     } while (i >= 0);
     zero = 0;
-    HashTable_Destroy(manager->registry);
+    HashTable_Destroy(&manager->registry);
     Heap_Free(manager->entries);
     manager->entries = (void *)zero;
     gScenePool = zero;

@@ -27,9 +27,9 @@ void ScenePool_SpawnEntriesNearPlayers(struct ScenePoolManager *m)
         n = regions[0] == regions[1] ? 1 : 2;
         for (k = 0; k < n; k++) {
             u32 *region = &regions[k];
-            u32 *bucketCount = &m->registry[0];
+            u32 *bucketCount = &m->registry.bucketCount;
             u32 hash = sub_08249498(*region, *bucketCount);
-            struct ScenePoolNode *node = ((struct ScenePoolNode **)m->registry[1])[hash];
+            struct ScenePoolNode *node = ((struct ScenePoolNode **)m->registry.buckets)[hash];
             if (node) {
                 u32 *seen = m->seenIds;
                 do {

@@ -1,6 +1,7 @@
 #ifndef GUARD_SCENE_POOL_H
 #define GUARD_SCENE_POOL_H
 #include "engine/engine.h"
+#include "link/serial/hash_table.h"
 #include "scene/actor/modifier_list.h"
 #include "scene/collision/spatial_entry.h"
 
@@ -15,7 +16,7 @@ struct ScenePoolVec32 {
  * occupy 0x17c bytes; the manager also owns four 0x8b0 actor slots.
  * State meanings remain provisional until the dispatcher's callers are mapped. */
 struct ScenePoolEntry {
-    u8 unknown0[0x0c];
+    struct HashNode node; /* chained into the manager's registry */
     s32 scriptId;
     u32 index;
     struct ScenePoolVec32 position;
@@ -155,7 +156,7 @@ struct ScenePoolManager {
     s32 playerPositions[2][4];
     u32 configuration, currentConfiguration;
     u32 firstId, lastId;
-    u32 registry[3];
+    struct HashTable registry;
 };
 /* Five signed thresholds used by the adjacent forward-speed callbacks. */
 struct ScenePoolSpeedBounds {

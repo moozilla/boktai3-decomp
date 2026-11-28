@@ -597,3 +597,4 @@ src/link/wireless/battle/ScenePool_UpdateProximityCollider.c	ScenePool_UpdatePro
 src/link/wireless/battle/ScenePool_IsNearPrimaryPlayer.c	ScenePool_IsNearPrimaryPlayer	minor	natural	1	
 src/link/wireless/battle/ScenePool_UpdateOccupiedActor.c	ScenePool_UpdateOccupiedActor	contrived	contrived	60	partial: typed actor, entry and manager members; actor aliases, pointer temps, offset arithmetic and mask-argument accessors remain because each removal changes register allocation
 src/link/wireless/battle/sub_0803BC88.c	sub_0803BC88	contrived	contrived	45	pointer temps, mask local, frame and heading locals and the timer zero stay: removing any changes register allocation
+src/link/wireless/battle/ScenePool_RegisterEntry.c	ScenePool_RegisterEntry	contrived	natural	1	
