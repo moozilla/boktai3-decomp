@@ -52,7 +52,8 @@ struct DepartureActor {
     s32 screenLimit;
     u8 unknown2A4[8];
     s32 fixedZ;
-    u8 unknown2B0[0x10];
+    u8 unknown2B0[4];
+    s32 speed, volleyCount, volleyInterval;
     struct DepartureDrawable foreground, accent;
     struct ContactSwarmGraphics foregroundGraphics, accentGraphics;
     u32 effectResource, effectGraphics;
@@ -66,7 +67,8 @@ struct DepartureActor {
     u16 fadeFrom[4][16], fadeTo[4][16], savedPalettes[4][16];
     s32 setting;
     u32 unknown58C, hit;
-    u8 unknown594[8];
+    u8 unknown594[4];
+    s32 volleysFired;
     s32 emitted, dispersalTimer;
     u8 unknown5A4, effectEnabled;
     s16 effectStyle;
