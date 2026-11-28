@@ -631,3 +631,5 @@ src/scene/areas/AreaEffect_UpdateLinkVisibility.c	AreaEffect_UpdateLinkVisibilit
 src/scene/areas/AreaEffect_TickLink.c	AreaEffect_TickLink	contrived	natural	1	
 src/scene/areas/AreaEffect_DestroyLink.c	AreaEffect_DestroyLink	minor	natural	1	
 src/scene/areas/AreaEffect_InitializeLink.c	AreaEffect_InitializeLink	minor	natural	1	
+src/scene/areas/AreaEffect_CreateLink.c	AreaEffect_CreateLink	natural	natural	0	
+src/scene/areas/AreaEffect_CreateOnce.c	AreaEffect_CreateOnce	minor	natural	1	
