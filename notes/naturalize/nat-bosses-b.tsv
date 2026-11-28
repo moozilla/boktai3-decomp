@@ -596,3 +596,4 @@ src/bosses/vanargand/sub_081F0678.c	sub_081F0678	natural	natural	0
 src/bosses/vanargand/VanargandHead_InitContactCollider.c	VanargandHead_InitContactCollider	contrived	natural	2	
 src/bosses/vanargand/VanargandHead_RegisterRenderCallback.c	VanargandHead_RegisterRenderCallback	contrived	natural	1	
 src/bosses/vanargand/VanargandHead_DispatchPendingCommands.c	VanargandHead_DispatchPendingCommands	contrived	partial	5	the if/do-while around the receiver loop and the palette macro stay (a for loop reorders the loop test)
+src/bosses/vanargand/VanargandHead_InitBackgroundAndMotion.c	VanargandHead_InitBackgroundAndMotion	contrived	partial	15	fill/value scratch struct, screen pointer and control local stay: the fill word must be stored after the destination address is formed
