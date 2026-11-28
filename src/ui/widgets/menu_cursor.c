@@ -200,13 +200,10 @@ void MenuCursor_OnDestroy(struct MenuCursor *cursor)
 void MenuCursor_CopyEntries(struct MenuCursor *cursor, u32 count, struct MenuCursorEntry *entries)
 {
     s32 i;
-    struct MenuCursorEntry *dest;
     if (count <= 16) {
         cursor->entryCount = count;
-        i = 0;
-        for (; i < cursor->entryCount; i++) {
+        for (i = 0; i < cursor->entryCount; i++)
             cursor->entries[i] = entries[i];
-        }
     }
 }
 
