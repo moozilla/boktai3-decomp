@@ -613,3 +613,5 @@ src/link/wireless/battle/ScenePool_IsEntryInSpawnBand.c	ScenePool_IsEntryInSpawn
 src/link/wireless/battle/ScenePool_DestroyManager.c	ScenePool_DestroyManager	contrived	natural	3	
 src/link/wireless/battle/ScenePool_InitializeManager.c	ScenePool_InitializeManager	contrived	natural	4	
 src/link/wireless/battle/ScenePool_CreateManager.c	ScenePool_CreateManager	contrived	natural	1	
+src/link/wireless/battle/ScenePool_UpdateManager.c	ScenePool_UpdateManager	contrived	contrived	6	union scan word, byte-offset region store and participant pointer walk fix register use; indexed forms differ widely
+src/link/wireless/battle/ScenePool_FindFreeEntry.c	ScenePool_FindFreeEntry	contrived	natural	1	
