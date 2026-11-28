@@ -753,3 +753,8 @@ src/scene/collision/collider.c	Collider_SetBodyProperties	natural	natural	0
 src/scene/collision/collider.c	Collider_SetCallback	contrived	natural	1	
 src/scene/collision/collider.c	Collider_CalculateFacingSeparation	contrived	natural	1	
 src/scene/collision/collider.c	PositionQueue_FlushPending	minor	minor	2	reset block stays in both branches: merging them changes the block layout
+src/scene/collision/collider.c	Collider_OnManagerDestroy	natural	natural	0	
+src/scene/collision/collider.c	Collider_ResetManagerLists	natural	natural	0	
+src/scene/collision/collider.c	Collider_EnsureManager	natural	natural	0	
+src/scene/collision/collider.c	Collider_GetManager	natural	natural	0	
+src/scene/collision/collider.c	Collider_BuildSegmentBounds	contrived	minor	1	signed half and absolute value helpers stay

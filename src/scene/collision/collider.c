@@ -331,19 +331,6 @@ void Collider_CalculateFacingSeparation(struct ContactCollider *a, struct Contac
 
 // Builds a center/half-extent box from two corner points.
 
-struct HalfBox {
-    u16 x, y, z;
-};
-
-struct BoxOut {
-    u8 pad0[0x14];
-    s16 f14, f16, f18;
-    u8 pad1a[2];
-    s16 ex, ey, ez;
-    u8 pad22[2];
-    s16 cx, cy, cz;
-};
-
 static inline s32 Half(s16 n)
 {
     if (n >= 0)
@@ -356,21 +343,22 @@ static inline s16 Abs16(s16 v)
     return v < 0 ? -v : v;
 }
 
-void Collider_BuildSegmentBounds(struct HalfBox *a, struct HalfBox *b, struct BoxOut *o)
+void Collider_BuildSegmentBounds(struct ContactPosition *a, struct ContactPosition *b,
+                                 struct ContactCollider *o)
 {
     u16 t;
     t = Half(a->x - b->x);
-    o->cx = Half(a->x + b->x);
-    o->ex = Abs16(t);
+    o->x = Half(a->x + b->x);
+    o->bounds.x = Abs16(t);
     t = Half(a->y - b->y);
-    o->cy = Half(a->y + b->y);
-    o->ey = Abs16(t);
+    o->y = Half(a->y + b->y);
+    o->bounds.y = Abs16(t);
     t = Half(a->z - b->z);
-    o->cz = Half(a->z + b->z);
-    o->ez = Abs16(t);
-    o->f14 = 0;
-    o->f16 = 0;
-    o->f18 = 0;
+    o->z = Half(a->z + b->z);
+    o->bounds.z = Abs16(t);
+    o->offset.x = 0;
+    o->offset.y = 0;
+    o->offset.z = 0;
 }
 
 // Clips segment a->b against the box (center c, half-extents d) on its near
