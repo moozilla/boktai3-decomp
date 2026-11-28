@@ -12,7 +12,7 @@ u32 PauseMenu_ReadDirectionRepeat(struct SceneHudState *hud)
     }
     if (gPadState[0] & 0xf0) {
         if (++hud->directionRepeatTimer > 9) {
-            hud->directionRepeatTimer = pressed;
+            hud->directionRepeatTimer = 0;
             return gPadState[0];
         }
     }
