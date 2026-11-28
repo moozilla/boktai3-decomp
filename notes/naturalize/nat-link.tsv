@@ -436,3 +436,4 @@ src/link/session/sub_08109264.c	sub_08109264	natural	natural	0	position bitfield
 src/link/session/sub_08109324.c	sub_08109324	contrived	natural	1	
 src/link/session/LinkSession_SetCancelRequest.c	LinkSession_SetCancelRequest	contrived	natural	1	
 src/link/session/LinkSession_RequestHandshakeStart.c	LinkSession_RequestHandshakeStart	contrived	natural	1	
+src/link/session/LinkSession_RequestHandshakeContinue.c	LinkSession_RequestHandshakeContinue	contrived	natural	1	
