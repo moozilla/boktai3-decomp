@@ -334,8 +334,7 @@ static inline void SetFallingSpriteUpdate(void (*update)(struct FallingSceneSpri
 
 void SceneMessageSprite_EnterHiddenState(struct FallingSceneSprite *actor)
 {
-    void (*f)(struct FallingSceneSprite *) = SceneMessageSprite_UpdateHiddenState;
-    actor->update = f;
+    SetFallingSpriteUpdate(SceneMessageSprite_UpdateHiddenState, &actor->update);
     actor->timer = 0;
 }
 
