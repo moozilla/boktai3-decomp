@@ -142,12 +142,9 @@ s32 Path_GetPointPositionById(struct Pos16 *a, u32 b, u32 c)
 s32 Path_GetPointFacingById(s32 path, s32 point)
 {
     void *data = Path_GetPointData(Path_GetDefinition(path));
-    s32 result;
-    if (data != NULL)
-        result = Path_GetPointFacing(data, point);
-    else
-        result = 0;
-    return result;
+    if (data == NULL)
+        return 0;
+    return Path_GetPointFacing(data, point);
 }
 
 s32 Path_GetPointNodeIdById(s32 path, s32 point)
