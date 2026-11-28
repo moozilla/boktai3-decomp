@@ -422,3 +422,4 @@ src/effects/weather/Weather_SetRandomDuration.c	Weather_SetRandomDuration	contri
 src/effects/weather/Weather_EnterPhase.c	Weather_EnterPhase	natural	natural	0	
 src/effects/weather/Weather_GetStormVolume.c	Weather_GetStormVolume	contrived	natural	1	
 src/effects/weather/Weather_UpdateTilemapScroll.c	Weather_UpdateTilemapScroll	minor	natural	1	
+src/effects/weather/Weather_ClearEffects.c	Weather_ClearEffects	contrived	natural	2	
