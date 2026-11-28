@@ -128,4 +128,18 @@ struct SwordTask {
 typedef char SwordComponentSizeCheck[sizeof(struct SwordComponent) == 0x194 ? 1 : -1];
 typedef char SwordTaskSizeCheck[sizeof(struct SwordTask) == 0xDA4 ? 1 : -1];
 
+/* Consumes the pending entry action named by mask and restarts its progress. */
+static inline u8 SwordComponent_TakeEntry(struct SwordComponent *component, u32 mask)
+{
+    u32 flags = component->entryFlags;
+    if (mask & flags) {
+        u32 remaining = ~mask;
+        remaining &= flags;
+        component->entryFlags = remaining;
+        component->entryReset = 0;
+        return 1;
+    }
+    return 0;
+}
+
 #endif
