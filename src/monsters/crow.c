@@ -193,14 +193,12 @@ void Crow_UpdateDirectionalPose(struct RoomActor *actor)
     struct SceneActorProfileEntry *entry;
     struct SceneActorBody *body;
     s32 variant, flags;
-    u32 selection;
     if (!SceneActorControl_TakeFlag(&((struct ChaseActor *)actor)->base.field2B2))
         return;
     body = &((struct ChaseActor *)actor)->base.body;
     entry = (void *)SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 2);
     Crow_GetDirectionalFrameAndFlip(body->direction, &variant, &flags);
-    selection = entry->value;
-    Crow_SelectAnimation(actor, selection, variant, flags);
+    Crow_SelectAnimation(actor, entry->value, variant, flags);
 }
 
 void Crow_OnSpecialAnimation(struct ChaseActor *actor)
@@ -636,7 +634,7 @@ void Crow_ApproachPlayer(struct ChaseActor *actor)
         }
         pp = &gPlayers;
         Chase_Delta(&delta, &actor->base.body.position,
-                               &((struct SceneActorChasePlayer *)*pp)->target.position);
+                    &((struct SceneActorChasePlayer *)*pp)->target.position);
         if (Crow_HeadingMagnitude(Crow_NormalizeHeading(Math_Atan2(delta.x, delta.z) -
                                                         actor->base.body.direction)) > 0x40) {
             SceneActorTerrain_EnterState(actor, 0, 0, 1);
@@ -783,8 +781,8 @@ adjust: {
 void SceneActorCollision_InitBody(u8 *, struct ContactPackedVector *, struct ContactPackedVector *,
                                   void (*)(void), u8 *);
 
-void SceneActorCollision_InitAttack(u8 *, struct ContactPackedVector *, struct ContactPackedVector *,
-                                    void (*)(void), u32, u8 *);
+void SceneActorCollision_InitAttack(u8 *, struct ContactPackedVector *,
+                                    struct ContactPackedVector *, void (*)(void), u32, u8 *);
 
 void Crow_InitColliders(u8 *p)
 {
@@ -1225,7 +1223,8 @@ static inline u8 Crow_ApproachSavedPosition(struct ChaseActor *actor,
         motion->direction = Math_Atan2(dx, dz);
         *(u16 *)&motion->motion.x +=
             Math_ShiftTowardZero(gUnk_086149C4[(motion->direction + 64) & 255] * speed, 12);
-        *(u16 *)&motion->motion.z += Math_ShiftTowardZero(gUnk_086149C4[motion->direction] * speed, 12);
+        *(u16 *)&motion->motion.z +=
+            Math_ShiftTowardZero(gUnk_086149C4[motion->direction] * speed, 12);
     }
     return 0;
 }
