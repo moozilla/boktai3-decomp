@@ -353,7 +353,6 @@ void SceneTransition_LoadBackground(struct SceneTransition *screen)
     void *resource;
     s32 layer;
     u16 tile;
-    u16 firstTile;
     struct ScreenPaletteResource *palette;
     {
         u16 *control = &gDispCntShadow;
@@ -371,12 +370,8 @@ void SceneTransition_LoadBackground(struct SceneTransition *screen)
     Bg_SetupLayers(2, 0, resource, 0, 0, 1, &layer);
     Bg_SetPriority(3, 3);
     resource = ScriptProc_Start(0xCEEF, 0x8E32);
-    {
-        struct BackgroundResource *tiles = resource;
-        tile = 0xD759;
-        firstTile = tiles->size;
-    }
-    Bg_UploadTileEntries(2, resource, 1, &tile, firstTile);
+    tile = 0xD759;
+    Bg_UploadTileEntries(2, resource, 1, &tile, ((struct BackgroundResource *)resource)->size);
     palette = SceneTransition_StartSunScript();
     CpuSet(palette->colors, gBgPaletteBuffer, 0x04000080);
 }
