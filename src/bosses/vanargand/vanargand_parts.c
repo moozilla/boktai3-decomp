@@ -35,12 +35,8 @@ void Vanargand_UpdatePartTracking(struct VanargandAttackPair *boss, struct Paire
                 MotionTrack_Initialize(&p->motion, &p->offset, &delta, 0, 4);
             }
             MotionTrack_Update(&p->motion);
-            {
-                u32 v = ++p->actionCounters[1];
-                if (v & 64) {
-                    PairedSceneHalf_BeginActionPhase(p, 1);
-                }
-            }
+            if (++p->actionCounters[1] & 64)
+                PairedSceneHalf_BeginActionPhase(p, 1);
             break;
         case 1:
             p->finished = 1;
