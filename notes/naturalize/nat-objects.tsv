@@ -545,3 +545,4 @@ src/objects/moving_platforms/MovingPlatform_UpdateMovementSound.c	MovingPlatform
 src/objects/moving_platforms/MovingPlatform_InitLookupHooks.c	MovingPlatform_InitLookupHooks	natural	natural	0	
 src/objects/moving_platforms/MovingPlatform_InitFollowHooks.c	MovingPlatform_InitFollowHooks	natural	natural	0	
 src/objects/moving_platforms/MovingPlatform_RegisterFollowCells.c	MovingPlatform_RegisterFollowCells	contrived	minor	30	flag mask/pointer block and bit test helpers: mask loads before the halfword; flag test keeps a 0/1 value
+src/objects/moving_platforms/MovingPlatform_UpdateTerrainRegistration.c	MovingPlatform_UpdateTerrainRegistration	contrived	natural	6	
