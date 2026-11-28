@@ -103,13 +103,12 @@ void WirelessPeerPanel_Update(struct WirelessPeerMenu *menu, struct WirelessPeer
     if (!index) {
         int value = Wireless_GetLocalSessionId();
         Anim_DrawDecimalDigits(panel->digits, &menu->digitResource, value, 5, 0, 24, 70, 8, 0);
-        goto available;
-    }
-    if (Wireless_GetConnectedSlotMask()) {
-    available:
         WirelessPeerPanel_SetAvailable(menu, panel);
-    } else
+    } else if (Wireless_GetConnectedSlotMask()) {
+        WirelessPeerPanel_SetAvailable(menu, panel);
+    } else {
         WirelessPeerPanel_SetUnavailable(menu, panel);
+    }
     if (status) {
         peer = WirelessPeerMenu_GetFirstConnectedPlayer(status);
         if (!index) {
