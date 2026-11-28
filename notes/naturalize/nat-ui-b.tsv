@@ -938,3 +938,10 @@ src/scene/terrain/nav_mesh.c	NavMesh_UpdateContainingRegion	contrived	minor	10	l
 src/scene/terrain/nav_mesh.c	NavMesh_SteerCardinal	contrived	natural	12	
 src/scene/terrain/nav_mesh.c	NavMesh_SteerOctant	contrived	natural	12	
 src/scene/terrain/nav_mesh.c	NavMesh_FindRoute	contrived	contrived	40	destination loop still steps through NavMesh_NextNodeSlot and the node macro (plain i++ moves 50 instructions)
+src/scene/terrain/nav_mesh.c	NavMesh_LoadResource	natural	natural	0	
+src/scene/terrain/nav_mesh.c	Terrain_SetNavMeshes	natural	natural	0	
+src/scene/terrain/nav_mesh.c	NavMesh_IsPointInsideRegion	natural	natural	0	
+src/scene/terrain/nav_mesh.c	PairTable_Lookup	natural	natural	0	
+src/scene/terrain/nav_mesh.c	NavMesh_ClearProbeFlags	natural	natural	0	
+src/scene/terrain/nav_mesh.c	NavMesh_UpdateProbe	natural	natural	0	
+src/scene/terrain/nav_mesh.c	Actor_MoveAlongAngle	contrived	contrived	40	pointer aliases p and q: no single-pointer or direct form keeps the two address copies of d
