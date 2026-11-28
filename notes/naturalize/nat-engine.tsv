@@ -814,3 +814,4 @@ src/effects/projectiles/projectile/ProjectileTask_OnDefaultTimedAnimation.c	Proj
 src/effects/projectiles/projectile/ProjectileTask_OnAlternateTimedAnimation.c	ProjectileTask_OnAlternateTimedAnimation	minor	minor	2	parked flag mask: constant-before-load order
 src/effects/projectiles/projectile/ProjectileTask_StartTerminalAnimation.c	ProjectileTask_StartTerminalAnimation	minor	minor	6	per-case sprite temporaries and parked flag mask keep the cases from merging
 src/effects/projectiles/projectile/ProjectileTask_BeginImpactAnimation.c	ProjectileTask_BeginImpactAnimation	contrived	minor	8	parked flag byte: constant-before-load order
+src/effects/projectiles/projectile/ProjectileTask_ResolveTerrainDirection.c	ProjectileTask_ResolveTerrainDirection	contrived	minor	8	dimensions struct copy and a second open-coded cell index through a width pointer: pointer caching; direction reused for the neighbor cell
