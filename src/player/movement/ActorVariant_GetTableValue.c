@@ -3,23 +3,15 @@ extern const u16 gUnk_08610980[], gUnk_086109F4[], gUnk_08610A68[], gUnk_08610AD
 s32 ActorVariant_GetTableValue(s32 kind, s32 index)
 {
     s32 result;
-    const u16 *table;
-    if (kind == 0) {
-        table = gUnk_08610980;
-        result = table[index];
-    } else if (kind == 1) {
-        table = gUnk_086109F4;
-        result = table[index];
-    } else if (kind == 2) {
-        table = gUnk_08610A68;
-        result = table[index];
-    } else {
-        if (kind != 6)
-            return 0;
-        else {
-            table = gUnk_08610ADC;
-            result = table[index];
-        }
-    }
+    if (kind == 0)
+        result = gUnk_08610980[index];
+    else if (kind == 1)
+        result = gUnk_086109F4[index];
+    else if (kind == 2)
+        result = gUnk_08610A68[index];
+    else if (kind == 6)
+        result = gUnk_08610ADC[index];
+    else
+        return 0;
     return result;
 }
