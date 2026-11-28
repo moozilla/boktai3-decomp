@@ -434,24 +434,12 @@ struct SceneCallbackPool *ProjectileEffect_EnsureManager(void)
 s32 SlotRegistry_ClaimMatchingSlot(struct SceneCallbackPool *registry, s32 start, s32 id,
                                    u8 *claimed)
 {
-    struct NativeEffectSlotKey *slot;
-    s32 index = start;
-    u8 *entry;
-    u32 offset;
-    if (index <= 15) {
-        offset = index * sizeof(struct ScenePoolSlot);
-        slot = (struct NativeEffectSlotKey *)(offset + (u32)&registry->slots[0].key);
-        do {
-            if (slot->active) {
-                entry = claimed + index;
-                if (!*entry && slot->id == id) {
-                    *entry = 1;
-                    return 1;
-                }
-            }
-            slot = (void *)((u8 *)slot + sizeof(struct ScenePoolSlot));
-            index++;
-        } while (index <= 15);
+    s32 i;
+    for (i = start; i < 16; i++) {
+        if (registry->slots[i].key.active && !claimed[i] && registry->slots[i].key.id == id) {
+            claimed[i] = 1;
+            return 1;
+        }
     }
     return 0;
 }
