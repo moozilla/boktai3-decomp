@@ -109,13 +109,10 @@ void InventoryGrid_ShowNumber(struct SceneHudState *s, s32 value,
         position = *origin;
         position.x -= (4 - first) * 4;
         position.y -= 4;
-        i = 0;
-        number = digits;
-        digit = s->numberDigits;
-        do {
-            if (i < first)
+        for (i = 0, number = digits, digit = s->numberDigits; i < 4; i++) {
+            if (i < first) {
                 digit->flags |= 1;
-            else {
+            } else {
                 digit->flags &= ~1;
                 SpriteDrawable_SelectTileFrame(&s->numberDigits[i], s->numberDigitResource,
                                                *number + 42);
@@ -124,7 +121,7 @@ void InventoryGrid_ShowNumber(struct SceneHudState *s, s32 value,
             }
             number++;
             digit++;
-        } while (++i <= 3);
+        }
     }
 }
 
