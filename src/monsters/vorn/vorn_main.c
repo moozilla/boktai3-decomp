@@ -150,10 +150,9 @@ void Vorn_UpdateAnimationRetries(struct ChaseActor *actor)
     }
     Callback_InvokeActor(actor, actor->base.contactQuery.opaque);
     if (actor->base.stepDone) {
-        u8 *retries = &context->unknown696;
-        if (*retries) {
+        if (context->unknown696) {
             Chase_SetCtl(actor, SceneActor_UpdateDelayedAnimation, 0x24);
-            --*retries;
+            --context->unknown696;
             context->delayedAnimationTimer = RetryDuration();
             ++context->delayedAnimationFlags;
         } else {
