@@ -542,3 +542,6 @@ src/objects/moving_platforms/MovingPlatform_UpdateContactTrigger.c	MovingPlatfor
 src/objects/moving_platforms/MovingPlatform_UpdateMovementSound.c	MovingPlatform_UpdateMovementSound	contrived	contrived	1	unchanged: plain slot indexing drops the mask/slot pointer registers the ROM keeps; stopped at the usage limit, retry later
 src/objects/moving_platforms/MovingPlatform_IsPlayerWithinContactBounds.c	MovingPlatform_IsPlayerWithinContactBounds	natural	natural	0	
 src/objects/moving_platforms/MovingPlatform_UpdateMovementSound.c	MovingPlatform_UpdateMovementSound	contrived	minor	30	used-mask pointer and the slot pointer reused for the tracked platform: loop hoists both addresses
+src/objects/moving_platforms/MovingPlatform_InitLookupHooks.c	MovingPlatform_InitLookupHooks	natural	natural	0	
+src/objects/moving_platforms/MovingPlatform_InitFollowHooks.c	MovingPlatform_InitFollowHooks	natural	natural	0	
+src/objects/moving_platforms/MovingPlatform_RegisterFollowCells.c	MovingPlatform_RegisterFollowCells	contrived	minor	30	flag mask/pointer block and bit test helpers: mask loads before the halfword; flag test keeps a 0/1 value
