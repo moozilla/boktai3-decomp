@@ -721,29 +721,25 @@ int WirelessGameItems_Destroy(struct WirelessGameItems *owner)
     return 0;
 }
 
-int WirelessGameItems_Init(struct WirelessGameItems *p)
+int WirelessGameItems_Init(struct WirelessGameItems *owner)
 {
     struct AnimSpriteResource *resource;
     struct WirelessGameItem *item;
     int i;
-    gWirelessGameItems = p;
+    gWirelessGameItems = owner;
     resource = ScriptProc_Start(0xcb05, 0x5d04);
     if (!resource)
         return -1;
-    p->resource = *resource;
-    ResourceHeader_Relocate(&p->resource, resource);
-    if (!AnimData_Load(&p->spriteResource, 0x18a9))
+    owner->resource = *resource;
+    ResourceHeader_Relocate(&owner->resource, resource);
+    if (!AnimData_Load(&owner->spriteResource, 0x18a9))
         return -1;
-    item = p->items;
-    i = 0;
-    do {
-        WirelessGameItems_InitItem(p, item, i);
-        i++;
-        item++;
-    } while (i <= 15);
-    for (i = 0; i < (int)sizeof(p->current); i++) {
-        p->current[i] = 0;
-        p->pending[i] = 0;
+    item = owner->items;
+    for (i = 0; i < 16; i++, item++)
+        WirelessGameItems_InitItem(owner, item, i);
+    for (i = 0; i < (int)sizeof(owner->current); i++) {
+        owner->current[i] = 0;
+        owner->pending[i] = 0;
     }
     return 0;
 }
