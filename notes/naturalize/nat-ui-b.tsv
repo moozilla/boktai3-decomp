@@ -797,3 +797,16 @@ src/ui/world_map.c	WorldMap_InitializeFromScript	contrived	natural	1	-
 src/ui/world_map.c	WorldMap_SetVisibleFromScript	contrived	natural	1	-
 src/ui/world_map.c	WorldMap_UpdateSelection	minor	natural	2	-
 src/ui/world_map.c	WorldMap_UpdateOpeningDelay	minor	natural	2	-
+src/ui/world_map.c	PositionMotion_InitTimedInterpolation	natural	natural	0	-
+src/ui/world_map.c	WorldMap_SetUpdate	natural	natural	0	-
+src/ui/world_map.c	WorldMap_ShowIndicators	minor	minor	4	two sprites cleared with flags &= ~1 and the rest with AnimSprite_Show: the inline computes the sprite address before the load, which only matches the middle sites
+src/ui/world_map.c	WorldMap_OnUnusedTransition	natural	natural	0	-
+src/ui/world_map.c	WorldMap_ConfigureDisplay	natural	natural	0	-
+src/ui/world_map.c	WorldMap_BeginFadeIn	natural	natural	0	-
+src/ui/world_map.c	WorldMap_BeginFadeOut	natural	natural	0	-
+src/ui/world_map.c	WorldMap_BeginSelection	natural	natural	0	-
+src/ui/world_map.c	WorldMap_UpdateTimedEffect	natural	natural	0	-
+src/ui/world_map.c	WorldMap_UpdateScriptDelay	natural	natural	0	-
+src/ui/world_map.c	WorldMap_OnUpdate	natural	natural	0	-
+src/ui/world_map.c	WorldMap_StartTimedEffectFromScript	natural	natural	0	-
+src/ui/world_map.c	WorldMap_Create	natural	natural	0	-
