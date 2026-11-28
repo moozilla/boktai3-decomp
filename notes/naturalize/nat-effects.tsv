@@ -330,3 +330,4 @@ src/effects/orbits/screen_orbit_effect/ScreenOrbitEffect_UpdateFixedSlot.c	Scree
 src/effects/orbits/screen_orbit_effect/TemporarySpritePool_Update.c	TemporarySpritePool_Update	minor	natural	3	
 src/effects/orbits/screen_orbit_effect/TransientSpritePool_Destroy.c	TransientSpritePool_Destroy	contrived	natural	3	
 src/effects/orbits/screen_orbit_effect/TransientSpritePool_Init.c	TransientSpritePool_Init	contrived	natural	3	
+src/effects/orbits/screen_orbit_effect/SpritePool_CreateSingleton.c	SpritePool_CreateSingleton	contrived	natural	1	
