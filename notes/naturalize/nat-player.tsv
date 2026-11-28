@@ -858,3 +858,4 @@ src/link/wireless/battle/ScenePool_IsEntryInSpawnBand.c	ScenePool_IsEntryInSpawn
 src/link/wireless/battle/ScenePool_SpawnEntriesNearPlayers.c	ScenePool_SpawnEntriesNearPlayers	contrived	minor	18	region and bucket count pointers (one address register order); idx locals before the Mod calls
 src/link/wireless/battle/ScenePool_UpdateManager.c	ScenePool_UpdateManager	contrived	contrived	60	union scan word, region offset and cursor pointers: without the union only i and offset registers swap; plain indexed loop is 29-43 insns off
 src/link/wireless/battle/ScenePool_DestroyManager.c	ScenePool_DestroyManager	contrived	natural	1	-
+src/link/wireless/battle/ScenePool_InitializeManager.c	ScenePool_InitializeManager	contrived	natural	3	-
