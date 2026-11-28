@@ -194,14 +194,12 @@ void PauseMenu_UpdateItemActions(void);
 
 void SceneHud_ReturnToActionGrid(struct SceneHudState *s)
 {
-    void *input;
     SceneHud_RefreshActionIcons(s);
-    input = s->actionInput;
-    Hud_RestoreSecondaryGridSelection(input);
+    Hud_RestoreSecondaryGridSelection(s->actionInput);
     if (s->mode == 1)
-        Inventory_InitializeSelectionGrid(input, 1, 0xe1);
+        Inventory_InitializeSelectionGrid(s->actionInput, 1, 0xe1);
     else
-        Inventory_InitializeSelectionGrid(input, 1, 0x61);
+        Inventory_InitializeSelectionGrid(s->actionInput, 1, 0x61);
     SceneHud_ClearWidgetFlags(s, 4, 1);
     SceneHud_SetWidgetFlags(s, 6, 1);
     SceneHud_SetWidgetFlags(s, 5, 1);
