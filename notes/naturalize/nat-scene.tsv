@@ -974,3 +974,4 @@ src/scene/terrain/path/path.c	Path_GetPointFromScript	minor	minor	0	saved vector
 src/scene/terrain/path/path.c	SceneActorRoute_IsOutsidePointBounds	contrived	contrived	0	coordinate word union and one element array stay: plain locals change the stack layout
 src/scene/terrain/path/path.c	Path_PickRandomPoint	contrived	natural	4	
 src/scene/terrain/path/path.c	Path_SnapToNearestPoint	contrived	natural	1	
+src/scene/terrain/path/path.c	Path_SnapToFarthestPoint	contrived	natural	1	
