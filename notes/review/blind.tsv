@@ -1374,6 +1374,121 @@ src/effects/bat_flock.c	BatFlock_CreateTask	natural			b40b3237bc92	98f22bff27
 src/effects/bat_flock.c	BatFlock_Destroy	natural			53f3f2ac183b	98f22bff27
 src/effects/bat_flock.c	BatFlock_Initialize	natural			e028c00ae2cd	98f22bff27
 src/effects/bat_flock.c	BatFlock_Update	natural			a7aa7ad3dc1a	98f22bff27
+src/effects/bursts/charged_burst/ChargedBurst_Create.c	ChargedBurst_Create	natural			3b489dcca562	98f22bff27
+src/effects/bursts/charged_burst/ChargedBurst_EmitSpark.c	ChargedBurst_EmitSpark	contrived	parked-constant,decl-order,cast-noise	Parks constants and aliases with `u32 byteMask; byteMask = 255;`, `mask = 1023;`, `u8 *delayAddress = &burst->sparkDelay;` and a `union ParticleRandomTableSource source` filled by halves, with bare blocks per axis.	53998fc4a848	98f22bff27
+src/effects/bursts/charged_burst/ChargedBurst_EmitTerminalDebris.c	ChargedBurst_EmitTerminalDebris	minor	cast-noise	Compares through `(u32)SceneActorTerrain_GetHeight(...)` with a separate `u32 height` local.	6d49995ad340	98f22bff27
+src/effects/bursts/charged_burst/ChargedBurst_Init.c	ChargedBurst_Init	natural			12e2e2261451	98f22bff27
+src/effects/bursts/charged_burst/ChargedBurst_InitCollider.c	ChargedBurst_InitCollider	natural			1a338a7b3df5	98f22bff27
+src/effects/bursts/charged_burst/ChargedBurst_InitCoreEffect.c	ChargedBurst_InitCoreEffect	natural			5027362c0f5d	98f22bff27
+src/effects/bursts/charged_burst/ChargedBurst_InitParticles.c	ChargedBurst_InitParticles	natural			8ca7f12c2b89	98f22bff27
+src/effects/bursts/charged_burst/ChargedBurst_OnTaskDestroy.c	ChargedBurst_OnTaskDestroy	natural			9ab35f0a7fdf	98f22bff27
+src/effects/bursts/charged_burst/ChargedBurst_OnTaskUpdate.c	ChargedBurst_OnTaskUpdate	natural			477d243a6808	98f22bff27
+src/effects/bursts/charged_burst/ChargedBurst_SetState.c	ChargedBurst_SetState	natural			6fb0cd1e0cbc	98f22bff27
+src/effects/bursts/charged_burst/TimedDisplay_AdvanceIntro.c	TimedDisplay_AdvanceIntro	natural			fcca9512d268	98f22bff27
+src/effects/bursts/charged_burst/sub_0823350C.c	sub_0823350C	minor	naming	Placeholder name `sub_0823350C` and `SpriteDrawable_SelectTileFrame(&burst->sparks[i], ...)` passes the spark rather than its sprite.	a2a89f0db6b7	98f22bff27
+src/effects/bursts/explosion.c	Explosion_Create	natural			e285d7fcb405	98f22bff27
+src/effects/bursts/explosion.c	Explosion_CreateAt	minor	control-flow	Writes `explosion->silent = 1;` after the if-block even when Task_Create returned null.	695e4e109cf4	98f22bff27
+src/effects/bursts/explosion.c	Explosion_CreateDelayed	minor	magic-numbers	Passes bare `262144, 60` to Explosion_Init instead of named reaction flags and hit duration.	7f714fca9533	98f22bff27
+src/effects/bursts/explosion.c	Explosion_CreateImmediate	minor	magic-numbers	Passes bare `262144, 60` to Explosion_Init instead of named reaction flags and hit duration.	bdd7976c6add	98f22bff27
+src/effects/bursts/explosion.c	Explosion_CreateWithCollisionFlags	natural			027da6330287	98f22bff27
+src/effects/bursts/explosion.c	Explosion_Destroy	natural			7b4defa01086	98f22bff27
+src/effects/bursts/explosion.c	Explosion_Init	natural			1c284baf5890	98f22bff27
+src/effects/bursts/explosion.c	Explosion_InitCollider	natural			0c507279c213	98f22bff27
+src/effects/bursts/explosion.c	Explosion_InitColliderWithFlags	natural			0eb7863c444a	98f22bff27
+src/effects/bursts/explosion.c	Explosion_InitSprite	natural			4cbf79a96654	98f22bff27
+src/effects/bursts/explosion.c	Explosion_InitWithCollisionFlags	natural			b26c85eb6c0c	98f22bff27
+src/effects/bursts/explosion.c	Explosion_Update	natural			1bb09bd95878	98f22bff27
+src/effects/bursts/fragment_burst/FragmentBurst_AllocateSlot.c	FragmentBurst_AllocateSlot	natural			979b2fa039df	98f22bff27
+src/effects/bursts/fragment_burst/FragmentBurst_AllocateSpriteGroup.c	FragmentBurst_AllocateSpriteGroup	contrived	control-flow	Wraps another call with `if (!burst) return NULL; return burst;`, which does nothing.	857966a74e35	98f22bff27
+src/effects/bursts/fragment_burst/FragmentBurst_Create.c	FragmentBurst_Create	minor	decl-order	Reads the random sample in a bare block with `u32 value = table[gRandomIndex]; value &= 3;` and takes an unused `u32 unused` parameter.	2a2ea0e95d4c	98f22bff27
+src/effects/bursts/fragment_burst/FragmentBurst_EnsurePool.c	FragmentBurst_EnsurePool	natural			dffc614c34eb	98f22bff27
+src/effects/bursts/fragment_burst/FragmentBurst_InitPool.c	FragmentBurst_InitPool	natural			41791b435b9a	98f22bff27
+src/effects/bursts/fragment_burst/FragmentBurst_NoOpState.c	FragmentBurst_NoOpState	natural			4530e2ce82cb	98f22bff27
+src/effects/bursts/fragment_burst/FragmentBurst_OnContact.c	FragmentBurst_OnContact	natural			fe30418d3c74	98f22bff27
+src/effects/bursts/fragment_burst/FragmentBurst_ResetPool.c	FragmentBurst_ResetPool	natural			7d7c23a5ee8c	98f22bff27
+src/effects/bursts/fragment_burst/FragmentBurst_RunCompletionScript.c	FragmentBurst_RunCompletionScript	natural			46bef9abeee3	98f22bff27
+src/effects/bursts/fragment_burst/FragmentBurst_UpdateImpactAnimation.c	FragmentBurst_UpdateImpactAnimation	minor	cast-noise	Casts with `PlayerCue_StepSequence((struct ContactSwarmSprite *)sprite, &burst->sequences[i])` although the sprite is already a DisplaySequenceSprite.	6ad9008249a7	98f22bff27
+src/effects/bursts/fragment_burst/FragmentBurst_UpdateRadialAnimation.c	FragmentBurst_UpdateRadialAnimation	contrived	decl-order,control-flow,cast-noise	Routes values through `FragmentSequence_Prepare(&sequenceOwner, pool, flipX, flipY, &resource, &mirrors)`, a `sequenceOwner` copy of burst, and a loop that overwrites `ended` four times.	32a6c983db7c	98f22bff27
+src/effects/bursts/fragment_burst/SpriteGroupPool_Destroy.c	SpriteGroupPool_Destroy	minor	naming	Checks occupancy with the raw placeholder field `burst->sprites[j].unknown4[0]`.	fcc8419fbba2	98f22bff27
+src/effects/bursts/fragment_burst/SpriteGroup_Release.c	SpriteGroup_Release	minor	naming	Checks liveness with the raw placeholder field `burst->sprites[i].unknown4[0]`.	c054b779bcb8	98f22bff27
+src/effects/bursts/fragment_burst/SpritePool4_UpdateActive.c	SpritePool4_UpdateActive	natural			1102b1ab6243	98f22bff27
+src/effects/bursts/fragment_burst/sub_081281D0.c	sub_081281D0	natural			04100adabe6f	98f22bff27
+src/effects/bursts/fragment_effect/FragmentEffect_DestroyManager.c	FragmentEffect_DestroyManager	natural			2dde94422222	98f22bff27
+src/effects/bursts/fragment_effect/FragmentEffect_GetOrCreateManager.c	FragmentEffect_GetOrCreateManager	natural			d7a76abbecc6	98f22bff27
+src/effects/bursts/fragment_effect/FragmentEffect_GrowToFullSize.c	FragmentEffect_GrowToFullSize	natural			7bd4e093cd73	98f22bff27
+src/effects/bursts/fragment_effect/FragmentEffect_InitCollider.c	FragmentEffect_InitCollider	natural			158f35793775	98f22bff27
+src/effects/bursts/fragment_effect/FragmentEffect_InitManager.c	FragmentEffect_InitManager	natural			dc6fca3505ea	98f22bff27
+src/effects/bursts/fragment_effect/FragmentEffect_NoOp.c	FragmentEffect_NoOp	natural			602c142a706d	98f22bff27
+src/effects/bursts/fragment_effect/FragmentEffect_OnColliderContact.c	FragmentEffect_OnColliderContact	natural			f5775e8116a0	98f22bff27
+src/effects/bursts/fragment_effect/FragmentEffect_ResetManagerReference.c	FragmentEffect_ResetManagerReference	natural			60bc2af50819	98f22bff27
+src/effects/bursts/fragment_effect/FragmentEffect_ShrinkAndRemove.c	FragmentEffect_Create	contrived	cast-noise,parked-constant	It calls `FragmentEffect_InitCollider(fragment, a, b, c, d, 0, 0, 0)` through a declaration with 8 parameters although the definition takes 5, and keeps a `heading` temp only to pass `fragment->angle`.	36dc80404836	98f22bff27
+src/effects/bursts/fragment_effect/FragmentEffect_ShrinkAndRemove.c	FragmentEffect_ShrinkAndRemove	minor	value-reuse	The init block stores `fragment->timer = 0;` twice (once after scaleTimer and again after scaleY).	14057736ef42	98f22bff27
+src/effects/bursts/fragment_effect/FragmentEffect_SpawnRandomParticle.c	FragmentEffect_SpawnRandomParticle	contrived	decl-order,pointer-temp,cast-noise	Bare blocks, `planar = &velocity;` aliasing a local, and `randomOrigin`/`sampleOrigin` computed from `(u32)&gHeapHead + RESOURCE_REGISTRY_ENTRIES_ADDR` only to cancel out.	f0a4b02b228f	98f22bff27
+src/effects/bursts/fragment_effect/FragmentEffect_UpdateCollider.c	FragmentEffect_UpdateCollider	natural			8c870b77e8e7	98f22bff27
+src/effects/bursts/fragment_effect/FragmentEffect_UpdateManager.c	FragmentEffect_UpdateManager	natural			4ab2a3cd7d77	98f22bff27
+src/effects/bursts/fragment_effect/FragmentEffect_UpdateOrbit.c	FragmentEffect_UpdateOrbit	minor	cast-noise,magic-numbers	The random read is spelled out as `sample = *(const u8 *)(RANDOM_TABLE_ADDR + index * 2);` with a raw address cast instead of a sample helper.	0d37b8db49ac	98f22bff27
+src/effects/bursts/fragment_effect/PursuingActor_RetireAll.c	PursuingActor_CreateHomingSlashFromScript	minor	control-flow	The OptionalValue() helper is used for position but the 'h' and 'P' groups spell out `if (Script_GetPc()) turnTimer = Script_GetValue(); else turnTimer = 0;` seven times.	d135766a8e1c	98f22bff27
+src/effects/bursts/fragment_effect/PursuingActor_RetireAll.c	PursuingActor_RecoilAll	natural			ec8b63089281	98f22bff27
+src/effects/bursts/fragment_effect/PursuingActor_RetireAll.c	PursuingActor_RetireAll	natural			d1064293fbfc	98f22bff27
+src/effects/bursts/fragment_effect/sub_0812C3D0.c	sub_0812C3D0	natural			3eb1f467cc24	98f22bff27
+src/effects/bursts/large_fragment_effect.c	FragmentSpritePool_DestroyTask	minor	flag-accessor	Uses `Tst(&pool->occupied, i)`, a second one-operator bit-test helper in the same file.	cf5dfabbd763	98f22bff27
+src/effects/bursts/large_fragment_effect.c	FragmentSpritePool_GetOrCreate	minor	cast-noise	Returns `u8 *p` with `(void (*)(void *))` and `(struct FragmentInitManager *)p` casts.	9e66ba4b6b43	98f22bff27
+src/effects/bursts/large_fragment_effect.c	FragmentSpritePool_Init	minor	union-or-alias	Takes `struct FragmentInitManager *s` with `u8 filler[0x18]; u8 a[0x20]; u32 c;` as a second struct view of the pool.	8a8536be94fe	98f22bff27
+src/effects/bursts/large_fragment_effect.c	FragmentSpritePool_ResetSingleton	natural			b62743f2fc4f	98f22bff27
+src/effects/bursts/large_fragment_effect.c	FragmentSpritePool_UpdateTask	minor	flag-accessor	Tests the mask through `test(&pool->occupied, 1 << i)` instead of writing `pool->occupied & (1 << i)`.	15a8ab7ae4f9	98f22bff27
+src/effects/bursts/large_fragment_effect.c	LargeFragmentEffect_InitCollider	minor	naming	Takes `u32 a, u32 b, u32 c, u32 d, u32 unused1, u32 unused2, u32 unused3` with placeholder and unused parameters.	10a1297867bc	98f22bff27
+src/effects/bursts/large_fragment_effect.c	LargeFragmentEffect_IsActive	minor	cast-noise	Casts the global with `(struct FragmentStatePool *)gFragmentEffectManager` to a local struct with `unk_00[0x3C]` padding.	aa38fff038bf	98f22bff27
+src/effects/bursts/large_fragment_effect.c	LargeFragmentEffect_OnCollision	natural			337c0e3df213	98f22bff27
+src/effects/bursts/large_fragment_effect.c	LargeFragmentEffect_RunIdleHook	natural			1666bd59b2b0	98f22bff27
+src/effects/bursts/large_fragment_effect.c	LargeFragmentEffect_SpawnRandomParticle	contrived	decl-order,pointer-temp	Same shape: bare blocks with `planar = &velocity;`, `sampleOrigin = randomOrigin;` and a `physical` pointer local.	e546b8539879	98f22bff27
+src/effects/bursts/large_fragment_effect.c	LargeFragmentEffect_StopAll	minor	cast-noise	Casts the global with `(struct FragmentStatePool *)gFragmentEffectManager` to a local padded struct.	3a0b5c4fd2c7	98f22bff27
+src/effects/bursts/large_fragment_effect.c	LargeFragmentEffect_UpdateAnimation	minor	cast-noise	Casts one object to three views: `(struct ScriptedColliderActor *)p`, `(struct ContactSwarmSprite *)p`, `(struct DisplaySequenceState *)&p->sequence`.	98adbb9373cd	98f22bff27
+src/effects/bursts/large_fragment_effect.c	LargeFragmentEffect_UpdateCollider	natural			d6e83eaf0bf7	98f22bff27
+src/effects/bursts/large_fragment_effect.c	SceneSlot_Allocate	natural			c10c1b9a2aef	98f22bff27
+src/effects/bursts/large_fragment_effect.c	SceneSlot_EmitPulse	contrived	decl-order,pointer-temp	Uses bare blocks, `planar = &velocity;` and `sampleOrigin = randomOrigin;` inside them to order evaluation.	41b80e9fce27	98f22bff27
+src/effects/bursts/large_fragment_effect.c	SceneSlot_Remove	natural			989efb584de1	98f22bff27
+src/effects/bursts/large_fragment_effect.c	SceneSlot_UpdateTimedPulse	natural			22238363b307	98f22bff27
+src/effects/bursts/large_fragment_effect.c	ScriptedColliderActor_Create	minor	cast-noise	Casts pools and slots between types: `(struct ScriptedColliderActor *)SceneSlot_Allocate((struct LargeFragmentSlotPool *)manager)`.	1d0243b3e6bb	98f22bff27
+src/effects/bursts/linked_effect/ActorEffect_InitColliders.c	ActorEffect_InitColliders	minor	pointer-temp	`position = &effect->sprite.position;` is a pointer local reused twice and `effect->colliders[1].responseValue` is written through the array after `body` was set up.	69c5cb5b4fbf	98f22bff27
+src/effects/bursts/linked_effect/ActorEffect_OrientFromPositions.c	ActorEffect_OrientFromPositions	contrived	control-flow,pointer-temp,cast-noise	It calls `LinkedEffect_SetVariant(&effect->sprite.position, (u8)angle);` twice in a row and walks `colliders->flags |= 4; colliders++; colliders->flags |= 4;` instead of indexing.	5fb56cfcdda3	98f22bff27
+src/effects/bursts/linked_effect/ActorEffect_Spawn.c	ActorEffect_Spawn	minor	cast-noise	`effect = FragmentProjectilePool_AllocSprite(pool);` assigns a FragmentEffectSprite pointer result to a LinkedEffect pointer through a mismatched prototype.	2700006bab49	98f22bff27
+src/effects/bursts/linked_effect/ActorEffect_UpdatePool.c	ActorEffect_UpdatePool	contrived	parked-constant,odd-helper	Two one-use inlines `Locked()` and `Paused()` each park a literal in a local (`u32 mask = 4;`, `u32 mask = 0x400;`) and the call is wrapped as `!(Paused())`.	6a065c1873a2	98f22bff27
+src/effects/bursts/linked_effect/FragmentProjectilePool_AllocSprite.c	FragmentProjectilePool_AllocSprite	minor	odd-helper	A wrapper returns `&effect->sprite` after a NULL test, with a comment that it exists because agbcc keeps the null test.	b45126ce20f2	98f22bff27
+src/effects/bursts/linked_effect/FragmentProjectilePool_Cleanup.c	FragmentProjectilePool_Cleanup	natural			425a0af35c87	98f22bff27
+src/effects/bursts/linked_effect/FragmentProjectilePool_GetOrCreate.c	FragmentProjectilePool_GetOrCreate	natural			1a8dda0f80ff	98f22bff27
+src/effects/bursts/linked_effect/FragmentProjectilePool_Init.c	FragmentProjectilePool_Init	natural			1da241a6c148	98f22bff27
+src/effects/bursts/linked_effect/FragmentProjectilePool_InitModule.c	FragmentProjectilePool_InitModule	natural			0e904b5c07a1	98f22bff27
+src/effects/bursts/linked_effect/FragmentProjectilePool_RequestRemovalAll.c	FragmentProjectilePool_RequestRemovalAll	natural			4882b77b3688	98f22bff27
+src/effects/bursts/linked_effect/FragmentProjectilePool_ResetSingleton.c	FragmentProjectilePool_ResetSingleton	natural			769f844b2f19	98f22bff27
+src/effects/bursts/linked_effect/LargeEffectPool_AllocateSlot.c	LargeEffectPool_AllocateSlot	natural			423835c6cf6f	98f22bff27
+src/effects/bursts/linked_effect/LinkedEffect_ApplyVariant.c	LinkedEffect_ApplyVariant	contrived	control-flow,pointer-temp	It calls `LinkedEffect_SetVariant(&effect->sprite.position, source->variant);` twice and does `colliders->flags |= 4; colliders++; colliders->flags |= 4;`.	6af20c0591ca	98f22bff27
+src/effects/bursts/linked_effect/LinkedEffect_BeginRisingTravel.c	LinkedEffect_BeginRisingTravel	minor	cast-noise	The random distance is read as `*(const u16 *)(index * 2 + RANDOM_TABLE_ADDR) & 255` with a raw table address and index bookkeeping at the site.	8ec75f999e94	98f22bff27
+src/effects/bursts/linked_effect/LinkedEffect_FinishRemoval.c	LinkedEffect_FinishRemoval	natural			676c1f1e0080	98f22bff27
+src/effects/bursts/linked_effect/LinkedEffect_FollowTarget.c	LinkedEffect_FollowTarget	contrived	odd-helper,pointer-temp,cast-noise	Two near-duplicate random helpers `RandomValue()` and `RandomByte()` with different shapes, a one-call wrapper `LinkedEffect_TargetDelta`, and `s32 magnitude = turn;` as an abs copy.	b8aa3c82edf1	98f22bff27
+src/effects/bursts/linked_effect/LinkedEffect_SetVariant.c	LinkedEffect_SetVariant	contrived	union-or-alias,parked-constant,pointer-temp,cast-noise,decl-order	Per-iteration unions `read` and `projection` (`read.mask = 3;`, `projection.heightMask = 15;`), `sample = 15;` parked before use, and `planar = &velocity;`.	fc241e7af70d	98f22bff27
+src/effects/bursts/linked_effect/LinkedEffect_UpdateColliders.c	LinkedEffect_UpdateColliders	minor	flag-accessor,pointer-temp	A one-use `ClearFlags(body, 4)` helper is used while the other branch writes `body->flags |= 4;` inline.	2b95945e491f	98f22bff27
+src/effects/bursts/radial_burst/CallbackGroup_EmitAtPosition.c	CallbackGroup_EmitAtPosition	minor	pointer-temp	It caches `emitter = &burst->emitter` but still writes `burst->emitter.graphics` and `burst->emitter.particlesActive = 1;`, plus a separate `drawable` pointer used for only some accesses.	3e7704448e26	98f22bff27
+src/effects/bursts/radial_burst/CallbackGroup_UpdateActive.c	CallbackGroup_UpdateActive	minor	value-reuse	`burst->emitter.particlesActive = count;` stores the known-zero count instead of 0.	f620d1ece1a5	98f22bff27
+src/effects/bursts/radial_burst/PaletteTransition_UpdateFadeIn.c	PaletteTransition_UpdateFadeIn	natural			24f41a9b5045	98f22bff27
+src/effects/bursts/radial_burst/PaletteTransition_UpdateFadeOut.c	PaletteTransition_UpdateFadeOut	natural			dbbc20f6e209	98f22bff27
+src/effects/bursts/radial_burst/PaletteTransition_UpdateOwnerFade.c	PaletteTransition_UpdateOwnerFade	natural			4c1720697d49	98f22bff27
+src/effects/bursts/radial_burst/RadialBurstEffect_BlendSpritePalette.c	RadialBurstEffect_BlendSpritePalette	minor	parked-constant,cast-noise	`u32 mask = 31;` is parked in a local and green/blue are extracted via `((color << 16) >> 21) & mask`.	576c22d2fb44	98f22bff27
+src/effects/bursts/radial_burst/RadialBurstEffect_EmitOrbitParticle.c	RadialBurstEffect_EmitOrbitParticle	minor	pointer-temp	It caches `emitter = &burst->emitter` yet writes `SpriteDrawable_SelectTileFrame(&particle->drawable, burst->emitter.graphics, 4)` and `burst->emitter.particlesActive = 1;`.	c5f80b38e931	98f22bff27
+src/effects/bursts/radial_burst/RadialBurstEffect_RemoveParticles.c	RadialBurstEffect_RemoveParticles	natural			212f1df050e0	98f22bff27
+src/effects/bursts/radial_burst/RadialBurstEffect_StartBurst.c	RadialBurstEffect_StartBurst	contrived	union-or-alias,parked-constant,decl-order,cast-noise,pointer-temp	A `bank` union aliasing random and sine tables, `jitterMask = 15;` parked, nested blocks, and `state = (struct RadialParticleState *)((u8 *)state + sizeof(*particle));` stepping a second view of the particle.	fc35dec999f0	98f22bff27
+src/effects/bursts/radial_burst/RadialBurstEffect_UpdateBurstParticle.c	RadialBurstEffect_UpdateBurstParticle	natural			33749f1beac2	98f22bff27
+src/effects/bursts/radial_burst/RadialBurstEffect_UpdateParticle.c	RadialBurstEffect_UpdateParticle	natural			7676e297b0c5	98f22bff27
+src/effects/bursts/radial_burst/sub_08235DB0.c	sub_08235DB0	natural			81574de65677	98f22bff27
+src/effects/bursts/radial_burst/sub_08235E20.c	sub_08235E20	natural			97f6703b1684	98f22bff27
+src/effects/bursts/radial_burst/sub_082364A4.c	sub_082364A4	natural			4ef99492e811	98f22bff27
+src/effects/bursts/spiral_burst/SpiralBurst_Create.c	SpiralBurst_Create	natural			75498c8e83ea	98f22bff27
+src/effects/bursts/spiral_burst/SpiralBurst_Init.c	SpiralBurst_Init	natural			e9e5d3cceb81	98f22bff27
+src/effects/bursts/spiral_burst/SpiralBurst_InitCollider.c	SpiralBurst_InitCollider	minor	cast-noise	The collider is held as `u8 *collider = burst->collider;` rather than a typed collider pointer.	463020d666c8	98f22bff27
+src/effects/bursts/spiral_burst/SpiralBurst_InitParticles.c	SpiralBurst_InitParticles	contrived	union-or-alias,cast-noise,pointer-temp	`table = (const u16 *)((u32)gRandomTable & ~(phase >> 8));` (a mask that is always a no-op), a `wave` union, and `frame = (void *)((u8 *)frame + sizeof(struct SpiralParticle));` stepping two views.	e9c60fb1f4ca	98f22bff27
+src/effects/bursts/spiral_burst/SpiralBurst_OnTaskDestroy.c	SpiralBurst_OnTaskDestroy	natural			fb4cecd9b526	98f22bff27
+src/effects/bursts/spiral_burst/SpiralBurst_OnTaskUpdate.c	SpiralBurst_OnTaskUpdate	natural			6939a2fa5d69	98f22bff27
+src/effects/bursts/spiral_burst/SpiralBurst_SetState.c	SpiralBurst_SetState	natural			3c0ace34cf4f	98f22bff27
+src/effects/bursts/spiral_burst/SpiralBurst_UpdateParticles.c	SpiralBurst_UpdateParticles	contrived	pointer-temp,cast-noise,control-flow,naming	Out-parameter helpers `GetSpiralUpdateState(p, &initialFrame, &owner)` and `FirstSpiralParticle`, a `do { } while (--i >= 0)` with parallel `off`/`sprite`/`motion` cursors, and `(u32) & ((struct SpiralBurst *)0)->particles`.	5076f9739422	98f22bff27
 src/effects/contact_impact.c	ContactImpactEffect_BeginInterpolatedPosition	natural			c906a3230ce8	98f22bff27
 src/effects/contact_impact.c	ContactImpactEffect_BeginMotion	natural			37e84bea7e41	98f22bff27
 src/effects/contact_impact.c	ContactImpactEffect_BeginTimedPosition	natural			a600e4d7f560	98f22bff27
@@ -1399,6 +1514,144 @@ src/effects/contact_impact.c	SceneTarget_BeginMove	natural			0a0464d5d130	98f22b
 src/effects/contact_impact.c	SpriteController_AnimateGrowing	minor	parked-constant	`s32 duration = 8;` is a local holding a literal that `Fixed8_Interpolate(38, 64, 8, p->timer)` repeats as a bare 8.	07ef998bba03	98f22bff27
 src/effects/contact_impact.c	SpriteController_AnimateShrinking	minor	parked-constant	`s32 duration = 8;` is a local holding a literal that `Fixed8_Interpolate(64, 38, 8, p->timer)` repeats as a bare 8.	df816174fcf0	98f22bff27
 src/effects/contact_impact.c	SpriteController_UpdateStopped	natural			7b774c16b78b	98f22bff27
+src/effects/directional_effect/DirectionalEffect_AddParticle.c	DirectionalEffect_AddParticle	natural			e9b68e788c0e	98f22bff27
+src/effects/directional_effect/DirectionalEffect_DecodeAnimationMode.c	DirectionalEffect_DecodeAnimationMode	contrived	control-flow,value-reuse	`switch (v) { case 0: v = 0; ... case 1: v = 1; ... case 2: v = 2; ...}` assigns each case its own value, and the prototype uses s32 pointers where callers pass u32.	ee722777bfd2	98f22bff27
+src/effects/directional_effect/DirectionalEffect_Init.c	DirectionalEffect_Init	minor	cast-noise	`sprite->position = *(union DirectionalSpritePosition *)&player->position;` casts the player position into a second view.	c4992ebcee7d	98f22bff27
+src/effects/directional_effect/DirectionalEffect_PlaceSprite.c	DirectionalEffect_PlaceSprite	natural			a5e8fb96de00	98f22bff27
+src/effects/directional_effect/DirectionalEffect_Spawn.c	DirectionalEffect_Spawn	natural			f872fe8dee38	98f22bff27
+src/effects/directional_effect/DirectionalEffect_Update.c	DirectionalEffect_Update	natural			93857f9724f5	98f22bff27
+src/effects/directional_effect/Player_DestroyDirectionalEffect.c	Player_DestroyDirectionalEffect	natural			2ed7d9124368	98f22bff27
+src/effects/directional_effect/Player_OnDirectionalEffectAnimationEvent.c	Player_OnDirectionalEffectAnimationEvent	natural			29634c564a19	98f22bff27
+src/effects/directional_effect/Player_ShowDirectionalEffect.c	Player_ShowDirectionalEffect	natural			2d75a59a5903	98f22bff27
+src/effects/directional_effect/Player_StartDirectionalEffect.c	Player_StartDirectionalEffect	natural			353c9cb425e0	98f22bff27
+src/effects/directional_effect/sub_08238CE0.c	sub_08238CE0	natural			f257e6b0ae15	98f22bff27
+src/effects/directional_effect/sub_08238FE0.c	sub_08238FE0	minor	pointer-temp	It declares `spark` and `drawable` pointers but still writes `SpriteDrawable_SelectTileFrame(&spark->drawable, ...)` instead of using `drawable`.	63e23ec4ff33	98f22bff27
+src/effects/feathers/FadingSprite_UpdateExpiry.c	FadingSprite_UpdateExpiry	natural			254f7875f607	98f22bff27
+src/effects/feathers/FeatherEffectPool_AllocEntry.c	FeatherEffectPool_AllocEntry	natural			8c2c745427c1	98f22bff27
+src/effects/feathers/FeatherEffectPool_ClipScatterPath.c	FeatherEffectPool_ClipScatterPath	contrived	value-reuse,cast-noise	`cell = (s32)gRandomTable;` reuses the cell index to hold the random table address, then passes `(const u16 *)cell`.	7e95ff6812de	98f22bff27
+src/effects/feathers/FeatherEffectPool_CreateDirectional.c	FeatherEffectPool_CreateDirectional	natural			29a226791882	98f22bff27
+src/effects/feathers/FeatherEffectPool_DestroyTask.c	FeatherEffectPool_DestroyTask	natural			074f09d72522	98f22bff27
+src/effects/feathers/FeatherEffectPool_GetOrCreate.c	FeatherEffectPool_GetOrCreate	natural			f03ed170bc21	98f22bff27
+src/effects/feathers/FeatherEffectPool_Init.c	FeatherEffectPool_Init	natural			32518f8cd9c8	98f22bff27
+src/effects/feathers/FeatherEffectPool_ResetSingleton.c	FeatherEffectPool_ResetSingleton	natural			2f56f2ebfd1a	98f22bff27
+src/effects/feathers/FeatherEffectPool_SpawnGroundScatter.c	FeatherEffectPool_SpawnGroundScatter	contrived	value-reuse,decl-order,cast-noise,parked-constant	`const u8 *data = (const u8 *)gRandomTable;` is reused as `*(data = SceneActorTerrain_GetCell(cell)) >> 4`, and a block does `s32 mask = 15; mask &= value; floor = mask;`.	d3b60df80995	98f22bff27
+src/effects/feathers/FeatherEffectPool_UpdateOpeningAnimation.c	FeatherEffectPool_UpdateOpeningAnimation	natural			d9dde6f2cb6d	98f22bff27
+src/effects/feathers/FeatherEffectPool_UpdateScatterAnimation.c	FeatherEffectPool_UpdateScatterAnimation	natural			27fd8c00149e	98f22bff27
+src/effects/feathers/FeatherEffectPool_UpdateTask.c	FeatherEffectPool_UpdateTask	natural			effcd8e77a2a	98f22bff27
+src/effects/feathers/sub_08128B48.c	sub_08128B48	natural			27ca035d29b7	98f22bff27
+src/effects/floating_item_effect.c	FloatingEffectManager_Create	natural			7d4049d7e50a	98f22bff27
+src/effects/floating_item_effect.c	FloatingEffectManager_Destroy	natural			30807e1df14d	98f22bff27
+src/effects/floating_item_effect.c	FloatingEffectManager_GetOrCreate	natural			738d248303d9	98f22bff27
+src/effects/floating_item_effect.c	FloatingEffectManager_Update	natural			964f3addf59a	98f22bff27
 src/effects/floating_item_effect.c	FloatingEffect_Bob	natural			e5640d7b8076	98f22bff27
 src/effects/floating_item_effect.c	FloatingEffect_Init	natural			8ea9792acbd3	98f22bff27
 src/effects/floating_item_effect.c	FloatingEffect_Project	natural			0ccc347fb4d7	98f22bff27
+src/effects/floating_item_effect.c	FloatingEffect_RiseAndSettle	contrived	control-flow	Uses `goto increment;` with a duplicated `effect->mode == 3` test and a trailing `increment: effect->timer++;` label where a plain if/else would do (harsher of minor/contrived).	7c35a567464c	98f22bff27
+src/effects/floating_item_effect.c	FloatingEffect_RiseAndShrink	natural			5a98968755d3	98f22bff27
+src/effects/floating_item_effect.c	FloatingEffect_ShrinkAway	natural			f3808c7e3bd6	98f22bff27
+src/effects/floating_item_effect.c	FloatingEffect_Wait	natural			f794b949dbb3	98f22bff27
+src/effects/floating_item_effect.c	FloatingItemEffect_Spawn	contrived	control-flow	Has three identical `case 0/2/3: FloatingEffect_SetState(effect, FLOATING_EFFECT_RISE_AND_SETTLE); break;` arms, a do-while slot scan, and `manager->active &= ~(1 << item);` using item as a slot index.	8054e1bfa4a9	98f22bff27
+src/effects/floating_item_effect.c	FloatingItemEffect_UpdateFlight	minor	cast-noise	Casts with `FloatingEffect_ProjectVec(&to, (void *)&target->position);` and `(s16)(sprite->position.x - 8)`, plus a `u32 targetIndex` temp for `effect->index`.	48d640e8d3f6	98f22bff27
+src/effects/floating_item_effect.c	LinkedWidgetSet_Init	minor	value-reuse	Declares `struct ContactPosition zero;` filled with `ZeroFill8(&zero)` and passed as `&zero` to AnimSprite_InitLinked.	7367371d1774	98f22bff27
+src/effects/floating_item_effect.c	ScanlineWave_Reset	natural			7775d0988707	98f22bff27
+src/effects/link_effect.c	DirectionalActor_GetForwardPosition	natural			2d0319088651	98f22bff27
+src/effects/link_effect.c	LinkEffect_UpdateEndpoints	natural			8ed7f05d1034	98f22bff27
+src/effects/link_effect.c	LinkEffect_UpdateProjectileBurst	minor	pointer-temp,cast-noise	Uses `spawn = &position; *spawn = *effect->target;` and `(u32)SunOrb_GetPositionFromManager(effect->manager, effect->orb)`.	c925752d84ec	98f22bff27
+src/effects/link_effect.c	LinkEffect_UpdateSecondOrb	natural			1e56d219d384	98f22bff27
+src/effects/link_effect.c	SceneBurstEmitter_Init	minor	cast-noise	Round-trips pointers through integers: `(struct OrbitEffectManager *)SunOrb_GetOrCreateManager((u32)effect->projectileManager)`.	b79c66dfef2e	98f22bff27
+src/effects/link_effect.c	SceneBurstEmitter_OnDestroy	natural			48115cd291b5	98f22bff27
+src/effects/link_effect.c	SceneBurstEmitter_RequestCleanup	natural			2b64d9fa382c	98f22bff27
+src/effects/link_effect.c	SceneBurstEmitter_SetState	natural			e575be862162	98f22bff27
+src/effects/link_effect.c	SceneBurstEmitter_TransitionIfComplete	natural			f79c573cf2ea	98f22bff27
+src/effects/link_effect.c	SceneEffect_CreateEntryTask	minor	cast-noise	Callbacks are cast with `(void (*)(void *))SceneEffect_UpdateEntryState` and the size is a bare `Task_Create(8, 0x40)`.	7ae725464376	98f22bff27
+src/effects/link_effect.c	SceneEffect_CreateLinkedEntry	natural			552f5c4a965a	98f22bff27
+src/effects/link_effect.c	SceneEffect_CreateMovingTask	minor	cast-noise	Callbacks cast with `(void (*)(void *))SceneEffect_UpdateMovingState` and size `Task_Create(8, 0xE4)`.	86326b4e74c2	98f22bff27
+src/effects/link_effect.c	SceneEffect_UpdateEntryState	natural			537df3910188	98f22bff27
+src/effects/link_effect.c	SceneEffect_UpdateMovingState	natural			e24f55eaa087	98f22bff27
+src/effects/link_effect.c	SceneOrbitHazard_Activate	natural			a474cb06cc86	98f22bff27
+src/effects/link_effect.c	SceneOrbitHazard_Init	natural			2c53bf809ae7	98f22bff27
+src/effects/link_effect.c	SceneOrbitHazard_OnDestroy	natural			a4d559016daf	98f22bff27
+src/effects/link_effect.c	SceneOrbitHazard_SetState	natural			598643f949a3	98f22bff27
+src/effects/link_effect.c	SceneOrbitHazard_TransitionIfComplete	natural			1ea90a4d585a	98f22bff27
+src/effects/link_effect.c	SceneOrbitHazard_UpdateOrbit	natural			eceda7e9224f	98f22bff27
+src/effects/link_effect.c	SceneOrbitHazard_UpdateTravel	natural			b0b1ba781b82	98f22bff27
+src/effects/orbits/screen_orbit_effect/EffectQuad_StartRemoteEntry.c	EffectQuad_StartRemoteEntry	contrived	value-reuse,decl-order,cast-noise	A bare block holds `u32 entered = 1;` stored as `slot->state = entered;` and `slot->entered = entered;`, and gEffectQuad is cast twice.	cad7c3a0caa9	98f22bff27
+src/effects/orbits/screen_orbit_effect/EffectQuad_UpdateEntries.c	EffectQuad_UpdateEntries	natural			f19791a16f25	98f22bff27
+src/effects/orbits/screen_orbit_effect/ExplosionEffect_Create.c	ExplosionEffect_Create	minor	magic-numbers	Bare `0x240004, 60` passed to ExplosionEffect_Init.	94b94a4c35e5	98f22bff27
+src/effects/orbits/screen_orbit_effect/ExplosionEffect_CreateConfigured.c	ExplosionEffect_CreateConfigured	natural			7482ab8b3f0f	98f22bff27
+src/effects/orbits/screen_orbit_effect/ExplosionEffect_CreateDelayed.c	ExplosionEffect_CreateDelayed	minor	magic-numbers	Bare `0x240004, 60` passed to ExplosionEffect_Init.	1329c735f2d0	98f22bff27
+src/effects/orbits/screen_orbit_effect/ExplosionEffect_Destroy.c	ExplosionEffect_Destroy	natural			55e9a8527ce8	98f22bff27
+src/effects/orbits/screen_orbit_effect/ExplosionEffect_Init.c	ExplosionEffect_Init	natural	naming		abc859bd0ede	98f22bff27
+src/effects/orbits/screen_orbit_effect/ExplosionEffect_InitCollider.c	ExplosionEffect_InitCollider	natural	magic-numbers		5b588aee04b8	98f22bff27
+src/effects/orbits/screen_orbit_effect/ExplosionEffect_InitSprite.c	ExplosionEffect_InitSprite	natural	magic-numbers		f842054d5b55	98f22bff27
+src/effects/orbits/screen_orbit_effect/ExplosionEffect_Update.c	ExplosionEffect_Update	natural	magic-numbers		df38253a266f	98f22bff27
+src/effects/orbits/screen_orbit_effect/ScreenOrbitEffect_Destroy.c	ScreenOrbitEffect_Destroy	natural			4418e4812a33	98f22bff27
+src/effects/orbits/screen_orbit_effect/ScreenOrbitEffect_DestroySlot.c	ScreenOrbitEffect_DestroySlot	natural			14c59eee6183	98f22bff27
+src/effects/orbits/screen_orbit_effect/ScreenOrbitEffect_EnsureSingleton.c	ScreenOrbitEffect_EnsureSingleton	natural			777c4f214764	98f22bff27
+src/effects/orbits/screen_orbit_effect/ScreenOrbitEffect_Init.c	ScreenOrbitEffect_Init	natural			1ac8a322a593	98f22bff27
+src/effects/orbits/screen_orbit_effect/ScreenOrbitEffect_InitSlot.c	ScreenOrbitEffect_InitSlot	minor	pointer-temp	`sprite = &slot->sprite;` is used for calls but `slot->sprite.priority = 1;` still goes through the slot.	8f33cf6e4554	98f22bff27
+src/effects/orbits/screen_orbit_effect/ScreenOrbitEffect_ResetSingleton.c	ScreenOrbitEffect_ResetSingleton	natural			05960af31a68	98f22bff27
+src/effects/orbits/screen_orbit_effect/ScreenOrbitEffect_UpdateFixedSlot.c	ScreenOrbitEffect_UpdateFixedSlot	contrived	control-flow,pointer-temp	The same Project/DistanceSquared/PlaceOnRing block is duplicated in both branches and `center = &effect->center; screen = &projected;` are mixed with direct `effect->center.x` and `projected.x` uses.	e9a6f60e9966	98f22bff27
+src/effects/orbits/screen_orbit_effect/ScreenOrbitEffect_UpdateIdleSlot.c	ScreenOrbitEffect_UpdateIdleSlot	natural			392ee8c2c68b	98f22bff27
+src/effects/orbits/screen_orbit_effect/ScreenOrbitEffect_UpdateTrackingSlot.c	ScreenOrbitEffect_UpdateTrackingSlot	contrived	pointer-temp,control-flow	`Math_Atan2(projected.x - effect->center.x, screen->z - center->z)` mixes alias pointers with direct access, and `if (slot->entered) slot->entered = 0;` is a pointless guard (chose harsher).	1f9c28da495f	98f22bff27
+src/effects/orbits/screen_orbit_effect/SpritePool_CreateSingleton.c	SpritePool_CreateSingleton	natural			dc99192cccad	98f22bff27
+src/effects/orbits/screen_orbit_effect/TemporarySpritePool_Update.c	TemporarySpritePool_Update	natural			d7f24f9fb8c6	98f22bff27
+src/effects/orbits/screen_orbit_effect/TransientSpritePool_Destroy.c	TransientSpritePool_Destroy	minor	naming	`if (slot->sprite.unknown4[0])` tests an unnamed byte array element as the active flag.	b3a2bbcbe9ec	98f22bff27
+src/effects/orbits/screen_orbit_effect/TransientSpritePool_FindFreeSlot.c	TransientSpritePool_FindFreeSlot	natural			5d8c5927c2ac	98f22bff27
+src/effects/orbits/screen_orbit_effect/TransientSpritePool_Init.c	TransientSpritePool_Init	natural			e798bf552e8e	98f22bff27
+src/effects/orbits/screen_orbit_effect/TransientSprite_Spawn.c	TransientSprite_Spawn	minor	control-flow	`if (sprite->flags & 0x80) Sprite_LinkToList(sprite, 1); else Sprite_LinkToList(sprite, 0);` duplicates the call instead of passing the condition.	45d16205cc74	98f22bff27
+src/effects/orbits/screen_orbit_effect/sub_08232FD0.c	sub_08232FD0	contrived	parked-constant,decl-order,cast-noise	A bare block holds `u8 state = 2;` used once as `slot->state = state;` and gEffectQuad is cast twice.	7d8fcf39463d	98f22bff27
+src/effects/palette/StatusScreen_ClearActive.c	StatusScreen_ClearActive	natural			f7a1c5e4cf71	98f22bff27
+src/effects/palette/actor_palette_fade.c	PalFade_Start	contrived	control-flow,decl-order,cast-noise,pointer-temp	Loop is `for (j = 0; j < 2; j = next)` with `next = j + 1`, `idx = k;`, `accr = (s16 *)(j * 32 + (u32)accrBase);` and a duplicated `slot = &((struct ActorStats *)self)->renderers;` in both branches.	7bc763914229	98f22bff27
+src/effects/palette/actor_palette_fade.c	PalFade_Update	contrived	cast-noise	"`out = (u16 *)(j * 32 + (u32)f);` builds a row pointer by casting the struct address to an integer, commented ""as in the ROM""."	e652f1c0a5f4	98f22bff27
+src/effects/palette/color_fade_controller.c	ColorFade_ApplyCommand	natural	magic-numbers		1a5f090c4426	98f22bff27
+src/effects/palette/color_fade_controller.c	ColorFade_ApplyCommands	natural	magic-numbers		c9f5acd3f222	98f22bff27
+src/effects/palette/color_fade_controller.c	ColorFade_ClearMode	natural			e57cf9d5fd53	98f22bff27
+src/effects/palette/color_fade_controller.c	ColorFade_Create	natural			d13540723ed1	98f22bff27
+src/effects/palette/color_fade_controller.c	ColorFade_FromScript	natural	magic-numbers		17158384c0d3	98f22bff27
+src/effects/palette/color_fade_controller.c	ColorFade_Init	natural	magic-numbers		b7dc244b14f6	98f22bff27
+src/effects/palette/color_fade_controller.c	ColorFade_InitChannel	natural	magic-numbers		e5a83eb1668d	98f22bff27
+src/effects/palette/color_fade_controller.c	ColorFade_OnDestroy	natural			39289cce2e83	98f22bff27
+src/effects/palette/color_fade_controller.c	ColorFade_OnUpdate	natural			8d03a50b0b8e	98f22bff27
+src/effects/palette/color_fade_controller.c	ColorFade_PublishOutputs	natural			01f05d84d780	98f22bff27
+src/effects/palette/color_fade_controller.c	ColorFade_QueueCommand	natural			b4d7aab67ae5	98f22bff27
+src/effects/palette/color_fade_controller.c	ColorFade_SetImmediate	natural	naming		d9c72b2e065f	98f22bff27
+src/effects/palette/color_fade_controller.c	ColorFade_SetMode	natural	magic-numbers		e98fa30b80ca	98f22bff27
+src/effects/palette/color_fade_controller.c	ColorFade_StepFadeIn	natural	magic-numbers		b257dea2c4e5	98f22bff27
+src/effects/palette/color_fade_controller.c	ColorFade_StepFadeOut	natural	magic-numbers		c712403bde4c	98f22bff27
+src/effects/palette/color_fade_controller.c	ColorFade_UpdateChannel	natural	magic-numbers		27b5f52867e6	98f22bff27
+src/effects/palette/palette_controller.c	Palette_AdvanceTransitionBlend	natural	magic-numbers		ceeedfd9d515	98f22bff27
+src/effects/palette/palette_controller.c	Palette_ApplyFrame	natural	magic-numbers		88faff53eaf2	98f22bff27
+src/effects/palette/palette_controller.c	Palette_ApplyOverlayBlend	minor	odd-helper	The body is only `Palette_BlendOverlay(p, t);`, a pure forwarding wrapper.	e261b9311cd2	98f22bff27
+src/effects/palette/palette_controller.c	Palette_BlendOverlay	natural	magic-numbers		2121a4cd9633	98f22bff27
+src/effects/palette/palette_controller.c	Palette_BlendRange	natural	magic-numbers		7af2146b6892	98f22bff27
+src/effects/palette/palette_controller.c	Palette_BlendTransitionColors	natural	magic-numbers		6a85cefc38b7	98f22bff27
+src/effects/palette/palette_controller.c	Palette_BlendVariants	natural	magic-numbers		6bac15ff84e3	98f22bff27
+src/effects/palette/palette_controller.c	Palette_BrightnessFadeIn	natural	magic-numbers		06c5e6c61028	98f22bff27
+src/effects/palette/palette_controller.c	Palette_BrightnessFadeOut	natural	magic-numbers		19891c41ca4b	98f22bff27
+src/effects/palette/palette_controller.c	Palette_BrightnessHold	natural	magic-numbers		276c00318ad2	98f22bff27
+src/effects/palette/palette_controller.c	Palette_BrightnessIdle	natural			076835cc0b75	98f22bff27
+src/effects/palette/palette_controller.c	Palette_BuildOverlayColors	natural	magic-numbers		ba7e17f899c5	98f22bff27
+src/effects/palette/palette_controller.c	Palette_ClearActiveController	natural			34a89e58de6e	98f22bff27
+src/effects/palette/palette_controller.c	Palette_ClearPendingFlags	minor	flag-accessor	`p->pending &= ~x;` is wrapped in a helper taking the mask as an argument.	517ab5d8c1e6	98f22bff27
+src/effects/palette/palette_controller.c	Palette_Destroy	natural			72031e695060	98f22bff27
+src/effects/palette/palette_controller.c	Palette_GetBrightnessThreshold	natural	magic-numbers		34d3595a602d	98f22bff27
+src/effects/palette/palette_controller.c	Palette_GetColorSet	natural			c8e1eb6b67e1	98f22bff27
+src/effects/palette/palette_controller.c	Palette_GetOrCreate	natural			f18c5c5351a5	98f22bff27
+src/effects/palette/palette_controller.c	Palette_InitBlendSlide	natural	magic-numbers		27ab5d79a34d	98f22bff27
+src/effects/palette/palette_controller.c	Palette_InitializeFromScript	minor	odd-helper,magic-numbers	`blendEnabled(p) && (p->flags & 2)` uses a one-use inline for `p->flags & 8` while the same test is written inline elsewhere in the function.	a85ff26e8677	98f22bff27
+src/effects/palette/palette_controller.c	Palette_IsDirty	natural			bd80d385c292	98f22bff27
+src/effects/palette/palette_controller.c	Palette_NoOpCallback	natural			221c24e493a9	98f22bff27
+src/effects/palette/palette_controller.c	Palette_PickTransitionColors	natural			5aed5ae30c4e	98f22bff27
+src/effects/palette/palette_controller.c	Palette_ResetTransition	natural			441b0b998db0	98f22bff27
+src/effects/palette/palette_controller.c	Palette_ScaleRange	contrived	parked-constant	`u32 rbMask = 0x7C1F, rbProduct = 0xF83E0;` park literals in locals inside a redundant `if (count > 0)` with `for (i = count; i != 0; i--)` (chose harsher).	a6b9c755b525	98f22bff27
+src/effects/palette/palette_controller.c	Palette_SetBlend	natural			52ec8bf9f718	98f22bff27
+src/effects/palette/palette_controller.c	Palette_SetBlendFromScript	natural			4683b3ddaa27	98f22bff27
+src/effects/palette/palette_controller.c	Palette_SetBrightnessMode	minor	pointer-temp	`struct PaletteTransition *t = &gPaletteController->transition; t->mode = v;` is a pointer local for a single field write.	75025da98da0	98f22bff27
+src/effects/palette/palette_controller.c	Palette_SetPendingFlags	minor	flag-accessor	`Palette_SetPendingFlags(p, 7)` wraps one `p->pending |= x;` that a person writes at the site.	4aa2ced63b19	98f22bff27
+src/effects/palette/palette_controller.c	Palette_SetVariantsFromPalettes	natural			4d5de27d9f38	98f22bff27
+src/effects/palette/palette_controller.c	Palette_SetVariantsFromSource	natural			f0e2861620a0	98f22bff27
+src/effects/palette/palette_controller.c	Palette_TestPendingFlags	minor	flag-accessor	`return p->pending & x;` is wrapped in a helper taking the mask as an argument.	3ea2b5420991	98f22bff27
+src/effects/palette/palette_controller.c	Palette_Update	natural			5cbbaaa68c3f	98f22bff27
+src/effects/palette/palette_controller.c	Palette_UpdateBlendSlide	natural			f46b2c6a1532	98f22bff27
+src/effects/palette/palette_controller.c	Palette_UpdateOscillation	natural	magic-numbers		c75abb9b9360	98f22bff27
