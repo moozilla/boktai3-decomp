@@ -43,3 +43,20 @@ exports.barrierTargets = () => {
 // Skeleton_UpdateBehaviorCallbacks waits while the actor is hit-locked.
 // A rollout can let the lock expire before spending another attack.
 exports.combatWait = (target) => target.hidden ? 24 : target.hitLock ? Math.min(16, target.hitLock) : 0;
+
+// AxeArmor_Update applies pending damage to health at 0x12A and switches to
+// AxeArmor_UpdateDeath once it runs out. Its swings drop a dragged coffin.
+exports.axeArmorTargets = () => {
+  const out = [];
+  const update = g.addr('AxeArmor_Update') & ~1;
+  for (let list = 0; list < 14; list++) {
+    for (let t = $.gTaskLists[list].head, n = 0; t && n < 512; t = t.next, n++) {
+      if ((t.flags & 1) || (t.update & ~1) !== update) continue;
+      const armor = g.at(t.$addr, 'struct AxeArmor');
+      if (armor.dead || armor.health <= 0) continue;
+      const { x, y, z } = armor.sprite.position;
+      out.push({ addr: t.$addr, health: armor.health, alive: true, category: 'AxeArmor', hitLock: armor.flashTimer, x, y, z });
+    }
+  }
+  return out;
+};

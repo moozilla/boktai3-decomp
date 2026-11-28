@@ -538,6 +538,9 @@ exports.menuSearch = function* (goal, opts = {}) {
   // remembered cursors of other grids are left out (they multiply states, not choices)
   const keyOf = () => { const m = exports.menuState(); return m ? [m.callback, m.sub, m.page, ...m.grid.slice(0, 4), m.extra[1]].join(',') : ''; };
   yield g.press('start', 2); yield g.press(0, 60);
+  // START is ignored while the player reels from a hit or swings: try again
+  const opened = () => exports.menuState() && exports.menuState().callback !== fieldCb;
+  for (let i = 0; i < 4 && !opened(); i++) { yield g.press(0, 16); yield g.press('start', 2); yield g.press(0, 60); }
   // the menu opens on the page it was left on: L/R to the page asked for (1 items, 3 Solar Gun)
   for (let i = 0; i < 8 && opts.page !== undefined && exports.menuState() && exports.menuState().page !== opts.page; i++) {
     yield g.press(exports.menuState().page > opts.page ? 'l' : 'r', 2); yield g.press(0, 40);
@@ -785,7 +788,7 @@ exports.fightTargets = () => {
     ignored = new Set();
   }
   // The scene heap can give a later enemy the same address.
-  const reg = exports.barrierTargets().concat(exports.vampireTargets(), exports.hresvelgrTargets());
+  const reg = exports.barrierTargets().concat(exports.vampireTargets(), exports.hresvelgrTargets(), exports.axeArmorTargets());
   const owners = new Set(reg.map((e) => e.addr));
   for (const enemy of exports.enemies()) {
     if (!enemy.alive || ignored.has(enemy.addr) || owners.has(enemy.addr)) continue;
@@ -822,14 +825,14 @@ exports.fight = function* (opts = {}) {
       continue;
     }
     // A boss can take a third of the life bar in one exchange, more than
-    // the preview window shows. Below 40% life, the caller may use items.
+    // the preview window shows. Below half life, a caller that passes heal uses items.
     {
       const max = p.maximumStatA || 0;
       // A boss that takes a fifth of the bar in one exchange needs a longer
       // preview to show the hit, and life weighs more against damage dealt.
       if (max && lastLife - life() >= max / 5 && living().some((e) => e.boss)) heavyHits = true;
       lastLife = life();
-      if (opts.heal && steps >= healAfter && max && life() * 2 < max && living().some((e) => e.boss)) {
+      if (opts.heal && steps >= healAfter && max && life() * 2 < max) {
         const before = life();
         yield* opts.heal();
         if (life() <= before) healAfter = steps + 20;  // the menu stays shut while the player reels
