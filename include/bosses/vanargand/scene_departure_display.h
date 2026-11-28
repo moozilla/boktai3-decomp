@@ -73,7 +73,8 @@ struct DepartureActor {
     u8 unknown5A4, effectEnabled;
     s16 effectStyle;
     s32 fadeFrame, fadeShift;
-    u8 unknown5B0[0xC];
+    s32 endingDelay, previousMotion;
+    u8 unknown5B8[4];
     u32 endingFinished;
     s16 pendingDamage, slowdownTimer;
     s16 parameterA, parameterB, unknown5C8, parameterC, parameterD, unknown5CE;

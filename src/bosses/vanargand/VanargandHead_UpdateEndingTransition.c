@@ -1,109 +1,53 @@
-#include "global.h"
-struct S7Trans {
-    u8 pad0[0x90];
-    u32 frame;
-    s16 hp;
-    u8 pad96[0xC];
-    u8 progressFlag;
-    u8 padA3;
-    u32 progress;
-    u8 padA8[7];
-    u8 finished, entered, initialize;
-    u8 padB2[0x12];
-    u32 timer;
-    u8 padC8[0x38];
-    void (*callback)(void);
-    u8 pad104[0x190];
-    u32 val294;
-    u8 pad298[0x104];
-    u32 state;
-    u8 pad3A0[0x210];
-    s32 counter;
-};
-void SceneMover_InterpolateScreenX(void);
-void VanargandHead_UpdatePaletteDispersal(void);
+#include "bosses/vanargand/scene_departure_display.h"
+#include "bosses/vanargand/vanargand_head_transition.h"
+
+void SceneMover_InterpolateScreenX(struct DepartureActor *, s32);
+void VanargandHead_UpdatePaletteDispersal(struct DepartureActor *);
 void sub_081EEE30(void);
-void ScreenTransition_SendCommand(u32, u32, u32, u32, u32, u32, u32);
+void ScreenTransition_SendCommand(s32, s32, s32, s32, s32, s32, s32);
 
-static inline u8 ConsumeEntry(struct S7Trans *p)
+void VanargandHead_UpdateEndingTransition(struct DepartureActor *actor)
 {
-    u8 *q = &p->entered;
-    if (*q) {
-        *q = 0;
-        *(q - 1) = 0;
-        return TRUE;
+    struct VanargandHeadTransition *motion = (struct VanargandHeadTransition *)actor;
+    if (VanargandHead_TakeActionEntry(motion) == TRUE) {
+        VanargandHead_TransitionTo(motion, (void (*)(void))SceneMover_InterpolateScreenX);
+        actor->targetX = 100;
+        actor->endingPhase = 0;
+        actor->endingDelay = 0;
     }
-    return FALSE;
-}
-static inline void SetCallback(void (*v)(void), void (**a)(void))
-{
-    *a = v;
-}
-
-static inline void StartCallback(struct S7Trans *p, void (*callback)(void))
-{
-    p->callback = callback;
-    p->frame = 0;
-    p->initialize = 1;
-    p->progressFlag = 0;
-    p->progress = 0;
-}
-
-void VanargandHead_UpdateEndingTransition(struct S7Trans *p)
-{
-    struct S7Trans *q = p;
-    u32 f = ConsumeEntry(p);
-    if (f == 1) {
-        SetCallback(SceneMover_InterpolateScreenX, &p->callback);
-        p->frame = 0;
-        p->initialize = 1;
-        p->progressFlag = 0;
-        p->progress = 0;
-        q->val294 = 100;
-        q->state = 0;
-        q->counter = 0;
-    }
-    switch (q->state) {
+    switch (actor->endingPhase) {
         case 0:
-            if (p->finished) {
-                StartCallback(p, sub_081EEE30);
-                {
-                    u32 *sp = &q->state;
-                    *sp = *sp + 1;
-                }
+            if (motion->actionFlags[0]) {
+                VanargandHead_TransitionTo(motion, sub_081EEE30);
+                actor->endingPhase++;
             }
             break;
         case 1:
-            if (p->hp <= 0) {
-                StartCallback(p, VanargandHead_UpdatePaletteDispersal);
-                {
-                    u32 *sp = &q->state;
-                    *sp = *sp + 1;
-                }
+            if (((struct DepartureActor *)motion)->health <= 0) {
+                VanargandHead_TransitionTo(motion,
+                                           (void (*)(void))VanargandHead_UpdatePaletteDispersal);
+                actor->endingPhase++;
             }
-            if (p->timer > 600) {
-                q->val294 = 0xa0;
-                StartCallback(p, SceneMover_InterpolateScreenX);
-                q->state = 3;
+            if (motion->actionTimer > 600) {
+                actor->targetX = 160;
+                VanargandHead_TransitionTo(motion, (void (*)(void))SceneMover_InterpolateScreenX);
+                actor->endingPhase = 3;
             }
         case 2:
-            if (p->finished) {
+            if (motion->actionFlags[0]) {
                 ScreenTransition_SendCommand(1, 3, 0x1f, 0x1f, 0x1f, 0xFFFF, 0);
-                q->state = 4;
+                actor->endingPhase = 4;
             }
             break;
         case 3:
-            if (p->finished) {
-                StartCallback(p, sub_081EEE30);
-            }
+            if (motion->actionFlags[0])
+                VanargandHead_TransitionTo(motion, sub_081EEE30);
             break;
-        case 4: {
-            s32 *cp = &q->counter;
-            if (*cp > 8) {
-                StartCallback(p, sub_081EEE30);
-            }
-            *cp = *cp + 1;
-        } break;
+        case 4:
+            if (actor->endingDelay > 8)
+                VanargandHead_TransitionTo(motion, sub_081EEE30);
+            actor->endingDelay++;
+            break;
     }
-    p->timer++;
+    motion->actionTimer++;
 }
