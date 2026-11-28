@@ -880,3 +880,4 @@ src/ui/pause/map/GameState_SetWorldMapFlagFromScript.c	GameState_SetWorldMapFlag
 src/ui/pause/map/GameState_GetWorldMapFlag.c	GameState_GetWorldMapFlag	fudged	natural	1	-
 src/ui/pause/map/MapMenu_DrawLocationIcons.c	MapMenu_DrawLocationIcons	contrived	minor	2	k counter and nested block for the tile cycle
 src/ui/pause/map/sub_0816CB50.c	sub_0816CB50	contrived	minor	5	row mask spelled 0xFFFFFFFE: ~1 materializes the constant in another register
+src/ui/pause/map/MapScreen_InitAreaView.c	MapScreen_InitAreaView	contrived	minor	2	single-use control sprite pointer: member access folds the flags offset into the address
