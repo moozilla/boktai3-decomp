@@ -1342,10 +1342,9 @@ u8 SceneActorPlacement_BeginContactRoute(struct ChaseActor *p)
         OrFlags((u16 *)&group->gate.flags, 4);
         {
             u32 mask = 128;
-            u16 *flags = &p->base.motionFlags;
-            u32 value = *flags;
+            u32 value = p->base.motionFlags;
             mask |= value;
-            *flags = mask;
+            p->base.motionFlags = mask;
         }
         group->gate.counter = group->gate.duration;
         result = 1;
