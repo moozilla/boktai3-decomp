@@ -682,11 +682,9 @@ u32 Bee_GetMovementAnimationCode(struct ChaseActor *actor)
     index = sample;
     if (index > 7)
         index = 7;
-    {
-        if (Bee_HasRouteFlag(state, 4))
-            return Bee_ReadMovementCode(gUnk_08605D68, index) + 6;
-        return Bee_ReadMovementCode(gUnk_08605D68, index);
-    }
+    if (Bee_HasRouteFlag(state, 4))
+        return (gUnk_08605D68[index]) + 6;
+    return (gUnk_08605D68[index]);
 }
 
 void Bee_SetMovementEndpoints(struct ChaseActor *actor, struct ContactPosition *target)
