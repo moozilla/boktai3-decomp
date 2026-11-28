@@ -42,13 +42,12 @@ void ShipWheel_OnDestroy(struct ShipWheel *wheel)
 s32 ShipWheel_Initialize(struct ShipWheel *wheel, void *owner)
 {
     struct ContactSwarmSprite *sprite = &wheel->sprite;
-    struct ContactSwarmGraphics *resource = &wheel->graphics;
-    AnimData_Load(resource, 0x2173);
+    AnimData_Load(&wheel->graphics, 0x2173);
     TimePalette_InitTransition(&wheel->palette, gPaletteBankData + 0x2D20,
                                gPaletteBankData + 0x2D40, gPaletteBankData + 0x2D60);
     wheel->graphics.paletteData = wheel->palette.colors;
     wheel->graphics.paletteIndex = 0x169;
-    Sprite_Init(sprite, resource, 0);
+    Sprite_Init(sprite, &wheel->graphics, 0);
     wheel->sequenceResource = ScriptProc_Start(0x922E, 0x2990);
     if (!wheel->sequenceResource)
         return -1;
