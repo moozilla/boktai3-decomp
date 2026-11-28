@@ -468,3 +468,6 @@ src/link/session/sub_0813727C.c	sub_0813727C	contrived	contrived	1	also uses the
 src/link/session/SceneActorTarget_TrySelectNearestParticipant.c	SceneActorTarget_TrySelectNearestParticipant	natural	natural	0	
 src/link/session/sub_08137E28.c	sub_08137E28	contrived	minor	9	RouteCursor byte view and chase inline spellings stay: passing the typed cursor changes allocation
 src/link/session/SceneActorTarget_ApproachNearestStimulus.c	SceneActorTarget_ApproachNearestStimulus	contrived	contrived	20	flags pointer, mask locals, goto cell height and MoveTo blocked parameter stay: register assignment
+src/link/session/LinkSession_ToggleConnectionRole.c	LinkSession_ToggleConnectionRole	natural	natural	0	
+src/link/session/LinkSession_UpdatePlayerValueAverage.c	LinkSession_UpdatePlayerValueAverage	minor	minor	0	band alias define and sum read-back
+src/link/session/LinkSession_HasParticipantCount.c	LinkSession_HasParticipantCount	contrived	natural	1	
