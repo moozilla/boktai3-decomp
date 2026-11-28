@@ -648,3 +648,6 @@ src/scene/camera/sub_08226CF8.c	sub_08226CF8	minor	minor	0	local index and table
 src/scene/camera/Camera_ReturnZero.c	Camera_ReturnZero	natural	natural	0	
 src/scene/camera/Camera_ClearInstance.c	Camera_ClearInstance	contrived	natural	1	
 src/scene/camera/Camera_ClampCenteredPosition.c	Camera_ClampCenteredPosition	minor	natural	1	
+src/scene/camera/Camera_ClampDiagonalPosition.c	Camera_ClampDiagonalPosition	natural	natural	0	
+src/scene/camera/Camera_ApplyPositionBounds.c	Camera_ApplyPositionBounds	natural	natural	0	
+src/scene/camera/Camera_ResetOffset.c	Camera_ResetOffset	contrived	natural	1	
