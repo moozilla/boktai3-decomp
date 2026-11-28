@@ -655,3 +655,4 @@ src/link/wireless/connection/WirelessController_RebuildAvailablePeerList.c	Wirel
 src/link/wireless/connection/WirelessController_BuildPeerRosterPacket.c	WirelessController_BuildPeerRosterPacket	contrived	natural	1	falls off the end
 src/link/wireless/connection/WirelessController_UpdatePeerRosterSend.c	WirelessController_UpdatePeerRosterSend	contrived	natural	1	
 src/link/wireless/connection/WirelessController_PollPeerRosterSend.c	WirelessController_PollPeerRosterSend	minor	natural	1	
+src/link/wireless/connection/WirelessController_OnLinkEvent.c	WirelessController_OnLinkEvent	contrived	minor	70	F1 and F0/F2 are separate labels (one range changes the case tree); ignored events 0x10 0x12 0x41
