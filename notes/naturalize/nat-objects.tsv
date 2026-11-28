@@ -640,3 +640,4 @@ src/objects/pile_driver/PileDriver_BeginBackgroundBurst.c	PileDriver_BeginBackgr
 src/objects/pile_driver/PileDriver_UpdateBackgroundEffect.c	PileDriver_UpdateBackgroundEffect	contrived	minor	62	frame/shifted truncation locals (register choice); hide block mask local; shake read through table address
 src/objects/pile_driver/PileDriver_InitBackground.c	PileDriver_InitBackground	contrived	minor	8	display mask local (a helper argument would only move the constant)
 src/objects/pile_driver/PileDriver_InitOverlay.c	PileDriver_InitOverlay	minor	natural	1	
+src/objects/pile_driver/PileDriver_CycleOverlayPalette.c	PileDriver_CycleOverlayPalette	contrived	natural	2	
