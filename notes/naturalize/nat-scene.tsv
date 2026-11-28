@@ -563,3 +563,5 @@ src/scene/actor/route_sprite_actor/RouteSpriteActor_TickWandering.c	RouteSpriteA
 src/scene/actor/route_sprite_actor/RouteSpriteActor_PlanWanderPath.c	RouteSpriteActor_PlanWanderPath	contrived	minor	8	source-delta helper and curve helper stay: inlining the player position read changes one instruction
 src/scene/actor/route_sprite_actor/RouteSpriteActor_TickPausing.c	RouteSpriteActor_TickPausing	minor	minor	4	sprite and sequence pointers stay: passing the fields changes saved registers
 src/scene/actor/route_sprite_actor/RouteSpriteActor_TickEmitting.c	RouteSpriteActor_TickEmitting	contrived	minor	7	sprite/sequence pointers and jitter helper stay: direct forms change registers and truncation
+src/scene/actor/route_sprite_actor/RouteSpritePool_AllocateSlot.c	RouteSpritePool_AllocateSlot	natural	natural	0	-
+src/scene/actor/route_sprite_actor/RouteSpritePool_TryAllocateSlot.c	RouteSpritePool_TryAllocateSlot	minor	natural	1	-
