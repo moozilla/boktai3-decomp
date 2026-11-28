@@ -849,3 +849,4 @@ src/monsters/sword/Sword_DecelerateReturn.c	Sword_DecelerateReturn	minor	natural
 src/monsters/sword/Sword_UpdateLungeSpinup.c	Sword_UpdateLungeSpinup	minor	natural	1	-
 src/monsters/skeleton/skeleton_main.c	Skeleton_TurnTowardRouteFacing	contrived	contrived	3	octant mask local and delta negate stay: abs there changes the branch layout
 src/monsters/skeleton/skeleton.c	Actor_StepTowardTargetAxis	minor	minor	1	-
+src/monsters/sword/ActorPhase_DampMovement.c	ActorPhase_DampMovement	natural	natural	1	-

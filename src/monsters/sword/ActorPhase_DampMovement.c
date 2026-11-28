@@ -1,12 +1,7 @@
 #include "monsters/sword/sword_task.h"
 #include "global.h"
+#include "scene/actor/scene_actor_init_actor.h"
 void Sword_UpdateThrustRetraction(struct SwordComponent *);
-static inline s32 HalveTowardZero(s32 value)
-{
-    if (value >= 0)
-        return value >> 1;
-    return -(-value >> 1);
-}
 void ActorPhase_DampMovement(struct SwordComponent *p)
 {
     struct SwordTask *parent = p->parent;
@@ -25,7 +20,7 @@ void ActorPhase_DampMovement(struct SwordComponent *p)
             p->delta.z = p->destination.z - p->origin.z;
             p->thrustUpdate = Sword_UpdateThrustRetraction;
         }
-        p->velocityX = HalveTowardZero(p->velocityX);
-        p->velocityZ = HalveTowardZero(p->velocityZ);
+        p->velocityX = MonsterInit_Half(p->velocityX);
+        p->velocityZ = MonsterInit_Half(p->velocityZ);
     }
 }
