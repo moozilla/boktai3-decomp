@@ -9069,6 +9069,31 @@ src/script/demo_manager.c	SceneMessages_UnlinkReceiver	natural			639d921d919d	98
 src/script/demo_manager.c	SceneMessages_UnregisterReceiver	minor	cast-noise	`SceneMessages_UnlinkReceiver((struct SceneMessages *)gSceneEventDispatchState, receiver)` casts the global.	8e8bb7d64612	98f22bff27
 src/script/demo_manager.c	SceneMessages_Update	minor	pointer-temp,control-flow	`int active = controller->active; if (active == 1)` copies a field to a local and `while (message = SceneMessages_GetEventMessage(...))` assigns in the condition.	e224687edfd6	98f22bff27
 src/script/demo_manager.c	Trigger_ConsumePending	natural			6b2c7a0c6401	98f22bff27
+src/script/key_trigger/KeyTrigger_Create.c	KeyTrigger_Create	natural			67a45037488e	98f22bff27
+src/script/key_trigger/KeyTrigger_Destroy.c	KeyTrigger_Destroy	natural			274e6c1c293e	98f22bff27
+src/script/key_trigger/KeyTrigger_Init.c	KeyTrigger_Init	minor	magic-numbers	`Script_SeekToKeyword(0x70)` and `t->flags |= 2` use hex keyword codes and bare flag masks.	13fa7f87bcb3	98f22bff27
+src/script/key_trigger/KeyTrigger_Update.c	KeyTrigger_Update	minor	naming,magic-numbers	`t->flags &= ~1;` and `gEnginePauseFlags & 7` use bare masks, and the task struct is redeclared locally as `Task08197EC4`.	3b244ff8a566	98f22bff27
+src/script/runtime/GameState_ClearSessionFlags.c	GameState_ClearSessionFlags	minor	cast-noise	`((struct SessionSave *)gSessionState)->saveRequested = 0;` repeats the cast three times instead of a typed global.	89b2436e28d9	98f22bff27
+src/script/runtime/GameState_LoadSessionOrInitDefaults.c	GameState_LoadSessionOrInitDefaults	contrived	decl-order,parked-constant,value-reuse,cast-noise	`{ u32 value = 5; *(u16 *)(gGameState + 0x12) = value; }` in bare blocks and `selectedSlot = result;` stores the known-zero result instead of 0.	3094d078941a	98f22bff27
+src/script/runtime/GameState_ResetSessionCounters.c	GameState_ResetSessionCounters	natural			d3e23a62fc32	98f22bff27
+src/script/runtime/SceneLifecycle_LoadFromScript.c	SceneLifecycle_LoadFromScript	minor	magic-numbers	`Script_SeekToKeyword(0x6e)` and `gSceneTransitionFlags |= 0x10` use bare codes and `Script_SetEntryProcedure((s16)s)` casts a u16.	438013ac5df8	98f22bff27
+src/script/runtime/Script_ClearActorRegistry.c	Script_ClearActorRegistry	natural			26425333d038	98f22bff27
+src/script/runtime/Script_CreateActorFromRegistry.c	Script_CreateActorFromRegistry	natural			b7056ca6e141	98f22bff27
+src/script/runtime/Script_GetActorFactory.c	Script_GetActorFactory	minor	cast-noise	`*(u16 *)0x030025F4` reads a raw address through a cast and the table is passed as `(u32)gUnk_08603300`.	45764f9bca99	98f22bff27
+src/script/runtime/Script_GetSavedVariable.c	Script_GetSavedVariable	natural			5ee04c0b08bb	98f22bff27
+src/script/runtime/Script_HandleMapCommand.c	Script_HandleMapCommand	natural			b78a2b68c1dc	98f22bff27
+src/script/runtime/Script_InitActorRegistry.c	Script_InitActorRegistry	minor	cast-noise	`vu16 *count = (vu16 *)0x030025F4;` uses a raw RAM address cast instead of a declared global.	535d166e8d4b	98f22bff27
+src/script/runtime/Script_InitEngineCommandHook.c	Script_InitEngineCommandHook	natural			8d1d40d166e6	98f22bff27
+src/script/runtime/Script_InvokeRegistryCommand.c	Script_InvokeRegistryCommand	natural			3fbf15fdd1b8	98f22bff27
+src/script/runtime/Script_RegisterEngineCommands.c	Script_RegisterEngineCommands	natural			cba7bdf2fdd7	98f22bff27
+src/script/runtime/Script_RestartScene.c	Script_RestartScene	minor	magic-numbers	`gSceneTransitionFlags = 0x40;` and `|= 0x100` are bare flag masks.	b063f64acd80	98f22bff27
+src/script/runtime/Script_SaveVariables.c	Script_SaveVariables	natural			7b78f19e8dad	98f22bff27
+src/script/runtime/Script_SearchActorRegistry.c	Script_SearchActorRegistry	minor	odd-helper	`s32 middle = Div(start + end, 2);` calls a divide helper where `/ 2` or a shift would be written.	cf2ef9514511	98f22bff27
+src/script/runtime/Script_SendMessage.c	Script_SendMessage	contrived	cast-noise	`count = ((u32)count << 16) + 0x10000u >> 16;` spells a u16 increment as shift arithmetic.	41d2d347f271	98f22bff27
+src/script/runtime/Script_ShutdownActorRegistryStub.c	Script_ShutdownActorRegistryStub	natural			273e1d379793	98f22bff27
+src/script/runtime/Trap_CreateFromScript.c	Trap_CreateFromScript	contrived	control-flow,magic-numbers	`trap.flags |= 0; /* reproduces the original's reload and store */` right after `trap.flags = 0;`, plus magic `0x14C9`/`0x1516`/`0xDD2` constants.	beb003260d17	98f22bff27
+src/script/runtime/sub_082254C8.c	sub_082254C8	minor	control-flow,cast-noise	`if ((id = gScriptEntryProcedure) != 0) ...; if (id == 0)` splits an if/else and `*(u32 *)(scene + 0x1c) = 0;` is a raw offset.	2e1ee37b9e3f	98f22bff27
+src/script/runtime/sub_08225504.c	sub_08225504	natural			2cc7ae205b3b	98f22bff27
 src/script/script_keyframe_pool.c	ScriptKeyframe_AddFromScript	contrived	value-reuse,decl-order,control-flow	`u32 present = Script_SeekToKeyword('p'); ... entry->position.x = present;` stores the known-zero flag as the coordinate, `position` is assigned in both branches, and bare blocks scope `id`, `mirror`, `present`.	0aded8a47941	98f22bff27
 src/script/script_keyframe_pool.c	ScriptKeyframe_CreateManagerFromScript	minor	decl-order	A bare block `{ struct ScriptKeyframeManager *manager; u32 capacity; ... }` follows the early return only to declare locals.	cff35edd7f88	98f22bff27
 src/script/script_keyframe_pool.c	ScriptKeyframe_DestroyManager	natural			058074390c6b	98f22bff27
@@ -9152,5 +9177,170 @@ src/script/script_selector.c	ScriptSelector_InitializeTask	natural	magic-numbers
 src/script/script_selector.c	ScriptSelector_MoveSelection	natural			c5e437412e99	98f22bff27
 src/script/script_selector.c	ScriptSelector_UpdateTask	natural	magic-numbers		5c610cdaeab7	98f22bff27
 src/script/script_utility.c	ScriptUtility_CallRepeatedFromScript	natural			499a2189b712	98f22bff27
+src/script/script_utility.c	ScriptUtility_ClearControlFlag	minor	magic-numbers	`gEngineFlags &= ~0x200;` and `gEnginePauseFlags & 8` use bare masks.	bdbba2ab9618	98f22bff27
+src/script/script_utility.c	ScriptUtility_ClearControlFlagFromScript	natural			6008d13ddb1e	98f22bff27
+src/script/script_utility.c	ScriptUtility_GetKeys	natural			e72965bdf32e	98f22bff27
 src/script/script_utility.c	ScriptUtility_GetRandom	natural			9519b9ac643a	98f22bff27
+src/script/script_utility.c	ScriptUtility_IsControlFlagSet	minor	magic-numbers	`if (gEngineFlags & 0x200) return TRUE; return FALSE;` uses a bare mask and a redundant if/return.	1064581dfcc0	98f22bff27
+src/script/script_utility.c	ScriptUtility_ReadIndexed	minor	cast-noise	`((s16 *)base)[size != 1 ? index * 2 : index]` indexes a u8 buffer through an s16 cast with a doubled index.	117ba39fe4fb	98f22bff27
+src/script/script_utility.c	ScriptUtility_SetControlFlag	minor	magic-numbers	`gEngineFlags |= 0x200;` and `gEnginePauseFlags & 8` use bare masks (harsher of natural/minor).	4bb4412ef255	98f22bff27
+src/script/script_utility.c	ScriptUtility_SetControlFlagFromScript	natural			a8fc5c9fe925	98f22bff27
+src/script/script_utility.c	ScriptUtility_SetPauseLatch	minor	magic-numbers	`gEngineFlags |= 0x800;` bare mask, with the UBFIX return.	aae89a4743bb	98f22bff27
+src/script/script_utility.c	ScriptUtility_WritePauseLatchToReference	minor	control-flow,magic-numbers	`if (gEngineFlags & 0x800) ...(&reference, 0, 1); else ...(&reference, 0, 0);` duplicates the call instead of writing the boolean.	1e8a1f8c1c33	98f22bff27
 src/script/script_utility.c	ScriptUtility_WriteValuesToReference	natural			4f248ba0a711	98f22bff27
+src/script/script_virtual_machine.c	GameState_BackupActiveRegions	natural			b3bf98dec323	98f22bff27
+src/script/script_virtual_machine.c	GameState_BackupRegionRange	natural			d2f2dd35d9f2	98f22bff27
+src/script/script_virtual_machine.c	GameState_ClearActiveRegions	natural			c1a9b9e00c93	98f22bff27
+src/script/script_virtual_machine.c	GameState_GetBackupRegionPointer	natural			b87f45be8870	98f22bff27
+src/script/script_virtual_machine.c	GameState_GetBackupStateBase	natural			24dcc43dc529	98f22bff27
+src/script/script_virtual_machine.c	GameState_GetBackupVariableBase	natural			c12fa32c6e14	98f22bff27
+src/script/script_virtual_machine.c	GameState_ResetActiveRegions	natural			9a90e1851418	98f22bff27
+src/script/script_virtual_machine.c	GameState_RestoreActiveRegions	natural			aab3aff02cae	98f22bff27
+src/script/script_virtual_machine.c	GameState_SelectRamBase	minor	magic-numbers	`(u32)gGameStateStorage & ~(timer >> 16)` and `(timer & 127) * 8` are bare magic with casts.	38ba5898f24d	98f22bff27
+src/script/script_virtual_machine.c	ScriptProc_Start	minor	decl-order,magic-numbers	`u32 third = saved_context;` is a one-use temp and `special` is a numeric flag compared `== 1`.	9539fbfaceee	98f22bff27
+src/script/script_virtual_machine.c	Script_ApplyOperator	minor	control-flow	`left <<= right; return left;` assigns to the parameter then returns it in several cases instead of returning the expression.	3a25a27f819d	98f22bff27
+src/script/script_virtual_machine.c	Script_AssignVariableOperand	minor	magic-numbers	`(descriptor & 0xF00000) == 0x800000` bare masks duplicated from the decode function.	94954b885f8b	98f22bff27
+src/script/script_virtual_machine.c	Script_BackupVariableOperand	contrived	cast-noise,value-reuse	`u8 *bytes = (u8 *)&ref; ... index += *(u16 *)(bytes + 6);` reads ref.index through a raw byte offset and adds to a zeroed `index = 0`.	1c5bdbf8095b	98f22bff27
+src/script/script_virtual_machine.c	Script_Call	natural			2ee189e3031b	98f22bff27
+src/script/script_virtual_machine.c	Script_CallFromOperands	natural			cd41fecad866	98f22bff27
+src/script/script_virtual_machine.c	Script_CallInlineProcedure	minor	decl-order	`s32 high = p[1] << 8; s32 id = (s16)(p[0] | high);` splits a halfword read into a temp.	4d3bd973ab2a	98f22bff27
+src/script/script_virtual_machine.c	Script_ClearCommandTables	natural			3ca051b289b6	98f22bff27
+src/script/script_virtual_machine.c	Script_ClearLocalVariables	natural			f721dcd6ea18	98f22bff27
+src/script/script_virtual_machine.c	Script_ConvertTextToShiftJis	minor	magic-numbers	`row = Div(row - 0x21, 2) + 0x81;` and `src[0] == 13 && src[1] == 10` use bare constants and an unused `p` style aliasing (harsher).	d8621df1d4d6	98f22bff27
+src/script/script_virtual_machine.c	Script_DecodeCommandOffset	natural			3896639bfcb4	98f22bff27
+src/script/script_virtual_machine.c	Script_DecodeOperand	contrived	decl-order,magic-numbers	`s32 high = cursor[1] << 8; *value = cursor[0] | high;` repeated temporaries in several cases plus `*cursor++` and bare opcode numbers (harsher).	c91fb9d4856c	98f22bff27
+src/script/script_virtual_machine.c	Script_DecodePacket	minor	decl-order,cast-noise	`u8 *q = p + 1; ... (q[2] << 16) | (q[1] << 8) | p[1]` mixes an alias with the base pointer, plus `u32 high` temp.	ab314230441d	98f22bff27
+src/script/script_virtual_machine.c	Script_DecodeVariableReference	natural			eb6bfe72a270	98f22bff27
+src/script/script_virtual_machine.c	Script_DecodeVariableValue	minor	magic-numbers	`(descriptor & 0xF00000) == 0x800000` and `ignored, first` locals use bare masks and dummy outputs.	07450f7faaae	98f22bff27
+src/script/script_virtual_machine.c	Script_DiscardValueIfZero	natural			eb10ee02fe92	98f22bff27
+src/script/script_virtual_machine.c	Script_EvalExpression	contrived	decl-order,pointer-temp	`struct Slot *target = slot;` aliases `slot` and `frame.type`/`frame.value` live in the stack struct only to order storage.	d68721cc9216	98f22bff27
+src/script/script_virtual_machine.c	Script_ExecuteBlock	minor	control-flow,cast-noise	`p = (u8 *)1; goto done;` and `goto stop;` use goto and a pointer holding a flag (harsher).	b482c7be6717	98f22bff27
+src/script/script_virtual_machine.c	Script_ExecuteIf	natural			9ee503e94787	98f22bff27
+src/script/script_virtual_machine.c	Script_ExecuteNativeCommand	natural			8fc9d9f1c35e	98f22bff27
+src/script/script_virtual_machine.c	Script_ExecutePrint	minor	control-flow	`while (*q) q++;` is a dead scan and `buffer` is converted but never used.	3ae91ba233a7	98f22bff27
+src/script/script_virtual_machine.c	Script_ExecuteReturn	minor	value-reuse	`gScriptVm.result = (u32)p;` stores the known-null pointer instead of 0.	61230a23efe4	98f22bff27
+src/script/script_virtual_machine.c	Script_ExecuteSwitch	natural			5d6154061c9a	98f22bff27
+src/script/script_virtual_machine.c	Script_FindCommand	natural			7b090769381a	98f22bff27
+src/script/script_virtual_machine.c	Script_FindResourceKey	natural			3115af3e684d	98f22bff27
+src/script/script_virtual_machine.c	Script_GetCallArgument	minor	cast-noise	`u32 *e = (u32 *)gScriptVm.argSp[-1]; return ((u32 *)e[1])[n - 1];` casts words to pointers.	2997ce2828cc	98f22bff27
+src/script/script_virtual_machine.c	Script_GetKeywordValue	minor	cast-noise	`u8 k = keyword;` narrowing local before the call.	b89fcc736271	98f22bff27
+src/script/script_virtual_machine.c	Script_GetPc	natural			cb0ecb1bfa9c	98f22bff27
+src/script/script_virtual_machine.c	Script_GetProcedure	minor	cast-noise	`*out = ((u8 *)e)[3];` and `e[0] & 0xFFFFFF` read byte and low 24 bits of the same word through a cast.	3045a73987e8	98f22bff27
+src/script/script_virtual_machine.c	Script_GetSectionThreeData	natural			87ef5efc288b	98f22bff27
+src/script/script_virtual_machine.c	Script_GetStackArgument	minor	cast-noise	`*(u32 *)((u8 *)gScriptVm.argSp - (n * 4 + 4))` byte arithmetic where `argSp[-1 - n]` would do.	1d8f8f65e32f	98f22bff27
+src/script/script_virtual_machine.c	Script_GetStringRef	natural			a6644c06d8f8	98f22bff27
+src/script/script_virtual_machine.c	Script_GetValue	natural			00dcc1b1cd66	98f22bff27
+src/script/script_virtual_machine.c	Script_GetValueSafe	natural			710163c5e2c9	98f22bff27
+src/script/script_virtual_machine.c	Script_GetVector	natural			07f74842ae2e	98f22bff27
+src/script/script_virtual_machine.c	Script_GetVector32	natural			225da9e00eff	98f22bff27
+src/script/script_virtual_machine.c	Script_InitRuntime	natural			39c87beaffbd	98f22bff27
+src/script/script_virtual_machine.c	Script_LoadScript	natural			dc07f3709238	98f22bff27
+src/script/script_virtual_machine.c	Script_LookupArchive	minor	cast-noise	`e = (struct ScriptArchiveEntry *)((lo << 3) + (u32)tbl);` is a raw offset where `&tbl[lo]` would do.	7bf7f12c19de	98f22bff27
+src/script/script_virtual_machine.c	Script_LookupResource	minor	cast-noise	`header.keys += (u32)base;` and `((u32 *)header.records)[index] + (u32)base` keep pointers as u32 with casts.	d5a44b291949	98f22bff27
+src/script/script_virtual_machine.c	Script_ParseStringRef	natural			d2ca4b950379	98f22bff27
+src/script/script_virtual_machine.c	Script_PopCtrlNextKeyword	natural			c4e2a28be9ca	98f22bff27
+src/script/script_virtual_machine.c	Script_PushArgumentFrame	natural			a608a3e7172d	98f22bff27
+src/script/script_virtual_machine.c	Script_PushCtrlNextKeyword	natural			2bc10252818c	98f22bff27
+src/script/script_virtual_machine.c	Script_ReadBackupVariableOperand	contrived	cast-noise,value-reuse	`u8 *bytes = (u8 *)&ref; ... index += *(u16 *)(bytes + 6);` reads ref.index through a raw byte offset and adds to a zeroed `index = 0`.	a771b5852d90	98f22bff27
+src/script/script_virtual_machine.c	Script_ReadNextKeyword	natural			40357b069644	98f22bff27
+src/script/script_virtual_machine.c	Script_ReadProcTable	natural			e6494fb6bdc0	98f22bff27
+src/script/script_virtual_machine.c	Script_ReadReference	natural			f17a017436e2	98f22bff27
+src/script/script_virtual_machine.c	Script_ReadReferenceValue	minor	magic-numbers	`(descriptor & 0xF00000) == 0x800000` bare masks and region selection copied again.	933242bd8c9a	98f22bff27
+src/script/script_virtual_machine.c	Script_ReadString	natural			436a1298a9c8	98f22bff27
+src/script/script_virtual_machine.c	Script_ReadTypedVariable	minor	union-or-alias,magic-numbers	`((struct ScriptShortArrayView *)p)->elements[index]` uses a one-element struct view to read s16, plus bare type numbers.	a231728fe66d	98f22bff27
+src/script/script_virtual_machine.c	Script_ReadValue	natural			66036a22fd2d	98f22bff27
+src/script/script_virtual_machine.c	Script_ReadValueSafe	natural			0cbf9e1f50df	98f22bff27
+src/script/script_virtual_machine.c	Script_ReadVector16	minor	pointer-temp	`vector = destination;` copies the parameter to a local alias for no reason.	4734655c8440	98f22bff27
+src/script/script_virtual_machine.c	Script_ReadVector32	minor	pointer-temp	`vector = destination;` copies the parameter to a local alias for no reason.	aad59af6fc01	98f22bff27
+src/script/script_virtual_machine.c	Script_RegisterBuiltinCommands	contrived	magic-numbers	`gScriptCommandTable.count = Div(0x30, 8);` calls a divide helper on two constants to get 6.	285bd0cb4e86	98f22bff27
+src/script/script_virtual_machine.c	Script_RegisterCommandTable	natural			f21fff0b28a0	98f22bff27
+src/script/script_virtual_machine.c	Script_ResetArgumentStack	natural			db9b6ed5e351	98f22bff27
+src/script/script_virtual_machine.c	Script_ResetKeywordStack	natural			f34334984e2c	98f22bff27
+src/script/script_virtual_machine.c	Script_ResetLocalVariables	natural			380eb509bde9	98f22bff27
+src/script/script_virtual_machine.c	Script_ResetStacks	natural			c7518d34f24d	98f22bff27
+src/script/script_virtual_machine.c	Script_RestoreArgumentStack	natural			069fd335c523	98f22bff27
+src/script/script_virtual_machine.c	Script_RestoreContext	contrived	union-or-alias,cast-noise	`*(struct Block0821AF04 *)gScriptSectionBases = src[1];` and `*(struct ScriptProcedureTable *)&src[0]` reinterpret raw blocks through casts.	2006cd29bd56	98f22bff27
+src/script/script_virtual_machine.c	Script_RunBlock	natural			b538bbb5d7e0	98f22bff27
+src/script/script_virtual_machine.c	Script_RunMainBlock	minor	cast-noise	`(struct ScriptUtilityArguments *)gUnk_08614184` casts a const byte table to an argument struct.	3547a4b41eb1	98f22bff27
+src/script/script_virtual_machine.c	Script_RunProcedureBlock	natural			f25d01a1e8f5	98f22bff27
+src/script/script_virtual_machine.c	Script_SaveContext	minor	union-or-alias,cast-noise	`dst[0] = *(struct Block0821AEDC *)&gScriptProcedureTable;` copies via an ad hoc 16-byte struct view.	5c9b8b87d10c	98f22bff27
+src/script/script_virtual_machine.c	Script_SeekToKeyword	minor	cast-noise	`u8 k = keyword;` narrowing local exists only so the body matches.	fd8890982cb8	98f22bff27
+src/script/script_virtual_machine.c	Script_SelectConditionalBlock	contrived	control-flow	`goto condition_next;` / `goto block_next;` with `condition = 1` and `p = (u8 *)condition` hand-roll a loop out of labels.	f7a15c75b16c	98f22bff27
+src/script/script_virtual_machine.c	Script_SetEntryProcedure	natural			d668dd290a98	98f22bff27
+src/script/script_virtual_machine.c	Script_SetPc	natural			8df53ce5491a	98f22bff27
+src/script/script_virtual_machine.c	Script_SetResultFromOperand	natural			bff2569d1748	98f22bff27
+src/script/script_virtual_machine.c	Script_SetStackArgument	minor	cast-noise	`*(u32 *)((u8 *)gScriptVm.argSp - (n * 4 + 4)) = v;` byte arithmetic through casts.	9368afad334a	98f22bff27
+src/script/script_virtual_machine.c	Script_WriteReferenceValue	minor	magic-numbers	`(descriptor & 0xF00000) == 0x800000` bare masks and region selection copied again.	fe992410274f	98f22bff27
+src/script/script_virtual_machine.c	Script_WriteTypedVariable	minor	union-or-alias,magic-numbers	`((struct ScriptWordArrayView *)p)->elements[index] = value;` uses one-element struct views for array access.	8920b9b43fb2	98f22bff27
+src/script/script_virtual_machine.c	Text_LookupString	natural			f121f4dd1ce4	98f22bff27
+src/script/script_virtual_machine.c	sub_0821AAF4	contrived	pointer-temp,control-flow	`pc = &gScriptVm.pc;` assigned inside the loop and `*pc = (u8 *)type;` stores the known-zero type to clear the PC.	af98a871d34a	98f22bff27
+src/script/script_virtual_machine.c	sub_0821AB78	natural			476b8ee91838	98f22bff27
+src/script/script_virtual_machine.c	sub_0821ABF8	natural			4732cb5c87b6	98f22bff27
+src/script/script_virtual_machine.c	sub_0821AD98	natural			2726d009c1f4	98f22bff27
+src/system/clock/Clock_CalculateDateDifference.c	Clock_CalculateDateDifference	contrived	parked-constant,value-reuse	`u16 yearCycle = 100; ... yearCycle = 400;` in yearDays parks and reuses a literal local for the Div calls.	ef9d3610b9ba	98f22bff27
+src/system/clock/Clock_CalculateWeekday.c	Clock_CalculateWeekday	natural			832ffbcc8be5	98f22bff27
+src/system/clock/Clock_CheckRtcDate.c	Clock_CheckRtcDate	minor	value-reuse	`SunClock_SetDateTime(2005, 7, 28, 12, 0, 0, status); gSunClock.pad9 = status;` reuses `status` for the known value 1.	10b3f417971c	98f22bff27
+src/system/clock/Clock_CheckRtcStatus.c	Clock_CheckRtcStatus	contrived	control-flow,cast-noise	`if ((s32)probe < 0) return 1; return 1;` has two identical returns and `probe = Rtc_CheckAndReset() << 24; status = probe >> 24;` round-trips a byte.	a276ead6ef48	98f22bff27
+src/system/clock/Clock_ClearState.c	Clock_ClearState	natural			11246c6b15bc	98f22bff27
+src/system/clock/Clock_DaysInMonth.c	Clock_DaysInMonth	natural			067b608151d1	98f22bff27
+src/system/clock/Clock_DecodeBcd.c	Clock_DecodeBcd	natural			3ce0349ecb15	98f22bff27
+src/system/clock/Clock_EncodeBcd.c	Clock_EncodeBcd	natural			194daa499a7e	98f22bff27
+src/system/clock/Clock_GetDateDifferenceFromScript.c	Clock_GetDateDifferenceFromScript	natural			48f12836acf4	98f22bff27
+src/system/clock/Clock_GetWeekdayFromScript.c	Clock_GetWeekdayFromScript	natural			de7d3245a7d2	98f22bff27
+src/system/clock/Clock_IsEarlyMorning.c	Clock_IsEarlyMorning	natural			9a4fac29d5ee	98f22bff27
+src/system/clock/Clock_PackDate.c	Clock_PackDate	natural			2e18976c1252	98f22bff27
+src/system/clock/Clock_ReadValidatedRtcDateTime.c	Clock_ReadValidatedRtcDateTime	minor	naming,magic-numbers	`gRtcDateTime.b0 & 0xf0) > 0x9f` and fields `b0`..`b7` are bare byte names with bare validity limits.	c905b6007c73	98f22bff27
+src/system/clock/Clock_RunReservedHook.c	Clock_RunReservedHook	natural			3c2bdae9a75f	98f22bff27
+src/system/clock/Clock_SyncFromRtc.c	Clock_SyncFromRtc	minor	cast-noise	`u32 year = (u16)Clock_DecodeBcd(gRtcDateTime[0]); u16 month, day, ...` casts and narrow locals for values passed straight on.	dc30120a30fc	98f22bff27
+src/system/clock/Clock_UnpackDate.c	Clock_UnpackDate	natural			c225caa54743	98f22bff27
+src/system/clock/SunClock_GetAuxiliaryState.c	SunClock_GetAuxiliaryState	natural			9c7b890f4e69	98f22bff27
+src/system/clock/SunClock_GetBaseHour.c	SunClock_GetBaseHour	natural			ed00f1340aba	98f22bff27
+src/system/clock/SunClock_GetBaseMinute.c	SunClock_GetBaseMinute	natural			309455c70baf	98f22bff27
+src/system/clock/SunClock_GetDateTimeFromScript.c	SunClock_GetDateTimeFromScript	natural			34e2a07d597c	98f22bff27
+src/system/clock/SunClock_GetLightPhaseFromScript.c	SunClock_GetLightPhaseFromScript	minor	decl-order	`u8 r = gSunClock.phase;` is read early and returned although `gSunClock.phase` is read again for the write.	9f81525aa25e	98f22bff27
+src/system/clock/SunClock_GetMoonAgeTenths.c	SunClock_GetMoonAgeTenths	natural			5718d8854435	98f22bff27
+src/system/clock/SunClock_GetMoonPhase.c	SunClock_GetMoonPhase	natural			3310213dcf61	98f22bff27
+src/system/clock/SunClock_GetMoonPhaseIndex.c	SunClock_GetMoonPhaseIndex	natural			991ce6af6242	98f22bff27
+src/system/clock/SunClock_GetPackedDate.c	SunClock_GetPackedDate	natural			86b359fd3291	98f22bff27
+src/system/clock/SunClock_GetPhase.c	SunClock_GetPhase	contrived	control-flow,decl-order	`do { day = 0; } while (0);` blocks and the `WRAP_WINDOW(day)` macros exist only to raise register priority per the file's own comment.	e7a84a6a41ec	98f22bff27
+src/system/clock/SunClock_GetSecond.c	SunClock_GetSecond	natural			43ae2d31e001	98f22bff27
+src/system/clock/SunClock_GetSunriseHour.c	SunClock_GetSunriseHour	natural			8bd899c6e5b7	98f22bff27
+src/system/clock/SunClock_GetSunriseMinute.c	SunClock_GetSunriseMinute	natural			9a9664e7b944	98f22bff27
+src/system/clock/SunClock_GetSunriseSpanFromScript.c	SunClock_GetSunriseSpanFromScript	natural			d1eae5df70a3	98f22bff27
+src/system/clock/SunClock_GetSunsetHour.c	SunClock_GetSunsetHour	natural			684b797211a1	98f22bff27
+src/system/clock/SunClock_GetSunsetMinute.c	SunClock_GetSunsetMinute	natural			62fd798aef44	98f22bff27
+src/system/clock/SunClock_GetSunsetSpanFromScript.c	SunClock_GetSunsetSpanFromScript	natural			79b9dc89de34	98f22bff27
+src/system/clock/SunClock_GetWeekday.c	SunClock_GetWeekday	natural			ebd0fa646e7d	98f22bff27
+src/system/clock/SunClock_RunReservedHook.c	SunClock_RunReservedHook	natural			af9b8e81666e	98f22bff27
+src/system/clock/SunClock_RunReservedMoonHook.c	SunClock_RunReservedMoonHook	natural			f200b2f5d939	98f22bff27
+src/system/clock/SunClock_SetDateTime.c	SunClock_SetDateTime	minor	pointer-temp	`struct SunClock *k; ... k = &gSunClock;` aliases the global for all field stores, and `Clock_PackDate()` is declared without its arguments.	d2719c932d53	98f22bff27
+src/system/clock/SunClock_SetMoonAge.c	SunClock_SetMoonAge	natural			7cd4429d176a	98f22bff27
+src/system/clock/SunClock_TickFrame.c	SunClock_TickFrame	minor	pointer-temp	`clock = &gSunClock;` appears mid-function while other lines still write `gSunClock.moonAgeTenths`, mixing both spellings.	c71c0e4bafba	98f22bff27
+src/system/clock/Time_CalculateEclipticObliquity.c	Time_CalculateEclipticObliquity	natural			ed5a8af234e3	98f22bff27
+src/system/clock/Time_CalculateLunarLongitude.c	Time_CalculateLunarLongitude	natural			5026f53ec1d3	98f22bff27
+src/system/clock/Time_CalculateModifiedJulianDate.c	Time_CalculateModifiedJulianDate	natural			447395fbab5e	98f22bff27
+src/system/clock/Time_CalculateMoonAge.c	Time_CalculateMoonAge	natural			c65943123a66	98f22bff27
+src/system/clock/Time_CalculateSolarLatitude.c	Time_CalculateSolarLatitude	natural			87a9a1d5336b	98f22bff27
+src/system/clock/Time_CalculateSolarLongitude.c	Time_CalculateSolarLongitude	natural			37b2d7fd96ca	98f22bff27
+src/system/clock/Time_CalculateSolarRiseTransitSet.c	Time_CalculateSolarRiseTransitSet	minor	decl-order,naming	`{ double transit; double value; double offset; ... }` bare block holding temporaries mid-function and raw `s->d[3]`/`s->n[1]` array slots.	4fbe79c677bf	98f22bff27
+src/system/clock/Time_CalculateSunriseSunset.c	Time_CalculateSunriseSunset	natural			d64915fd8176	98f22bff27
+src/system/clock/Time_CalculateSunriseSunsetCore.c	Time_CalculateSunriseSunsetCore	contrived	decl-order,cast-noise,control-flow	`Time_CalculateModifiedJulianDate((s32)&c, ...)` passes a pointer as an unused arg, nested bare blocks shadow `old`/`fraction`, and the rise and set conversion code is duplicated.	fc953246c9c6	98f22bff27
+src/system/clock/clock_events.c	ClockEvents_Create	minor	cast-noise	`Task_SetCallbacks(clock, (void (*)(void *))ClockEvents_Update, (void (*)(void *))ClockEvents_Destroy);` casts both callbacks.	dba1ff3571ca	98f22bff27
+src/system/clock/clock_events.c	ClockEvents_Destroy	natural			4997100905ed	98f22bff27
+src/system/clock/clock_events.c	ClockEvents_Initialize	natural			44a794d86295	98f22bff27
+src/system/clock/clock_events.c	ClockEvents_RunScript	natural			401ef526f4d5	98f22bff27
+src/system/clock/clock_events.c	ClockEvents_Update	contrived	control-flow,parked-constant,value-reuse	`do { zero = 0; } while (0);` then `clock->frame = zero;` and `clock->armed[0] = zero;` use a parked zero local.	6cc3bf5a8161	98f22bff27
+src/system/clock/region_menu.c	RegionMenuParams_SetFromScript	natural			3d7ccee1f502	98f22bff27
+src/system/clock/region_menu.c	Time_CreateRegionMenu	natural			996ea10bfc52	98f22bff27
+src/system/clock/region_menu.c	Time_HandleRegionKeypad	contrived	decl-order,parked-constant,magic-numbers	`s32 value = 1;` set twice, `{ s16 *p = &gDispCntShadow; s32 m = ~3; *p &= m; }` in a bare block, and bare `gPadState[1] & 0x100` key masks and song ids.	7181ee5fbfbf	98f22bff27
+src/system/clock/region_menu.c	Time_LoadRegionList	minor	cast-noise,magic-numbers	`CpuSet((u8 *)ScriptProc_Start(0x92B3, 0x204) + 0x14, ...)` and `u32 value = 3; ... &value` with bare animation ids (harsher).	84b9719b5c45	98f22bff27
+src/system/clock/region_menu.c	Time_OnLoadSave	minor	cast-noise,magic-numbers	`if (region - 1 > 52)` and `((struct TimeState *)gSessionState)->region` use an unsigned range trick and a cast to a local struct.	54137162feff	98f22bff27
+src/system/clock/region_menu.c	Time_OnRegionListSelect	minor	decl-order,cast-noise	`{ s32 sel = menu->selected; ((struct TimeState *)gSessionState)->region = sel; }` uses a bare block and a cast to a locally declared struct.	69b96b70cb9b	98f22bff27
+src/system/clock/region_menu.c	Time_ShowRegionMenu	minor	control-flow	`if (first == 1) first = 0; ... menu->skipped += first;` uses a flag as a counter increment to count skipped rows.	854a85c1a66a	98f22bff27
+src/system/clock/sub_08229180.c	sub_08229180	minor	cast-noise,magic-numbers	`Clock_EncodeBcd((u8)(a + 0x30))` and repeated `(u8)` casts on every argument.	54be3027af5a	98f22bff27
+src/system/clock/sun_clock.c	SunClock_Refresh	natural			efdcfa7dedd7	98f22bff27
+src/system/clock/sun_clock.c	SunClock_SetSunrise	minor	pointer-temp,magic-numbers	`struct SunClock *c = &gSunClock;` aliases a global and `gSessionState[0xb]` is a bare byte offset for the daylight-saving flag.	ba76ffb178da	98f22bff27
+src/system/clock/sun_clock.c	SunClock_SetSunset	minor	pointer-temp,magic-numbers	`struct SunClock *c = &gSunClock;` aliases a global and `gSessionState[0xb]` is a bare byte offset for the daylight-saving flag.	8ec64c39d82b	98f22bff27
+src/system/clock/time_palette.c	TimePalette_GetSourceIndex	natural			4e4e5d650534	98f22bff27
+src/system/clock/time_palette.c	TimePalette_InitTransition	natural			5e353370dc8b	98f22bff27
+src/system/clock/time_palette.c	TimePalette_UpdateTransition	natural			01f9f3376dd9	98f22bff27
