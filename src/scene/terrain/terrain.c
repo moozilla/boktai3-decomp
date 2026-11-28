@@ -140,39 +140,9 @@ s32 Terrain_GetCardinalDirectionToCell(s32 start, s32 target)
     return -1;
 }
 
-u16 Terrain_GetHeightAt(u16 *point)
+u16 Terrain_GetHeightAt(struct ContactPosition *position)
 {
-    s32 x, z;
-    u32 cell;
-    u8 *definition;
-    u32 type;
-    s32 height;
-
-    x = (s16)point[0] >> 8;
-    z = (s16)point[2] >> 8;
-    if (x < 0 || z < 0 || x >= gTerrainWidth || z >= gTerrainHeight)
-        cell = 0;
-    else
-        cell = gTerrainMap->rows[z] + x;
-    definition = TerrainModifiers_FindCellOverride(cell, 1);
-    if (definition)
-        definition = (u8 *)&((struct TerrainCellOverride *)definition)->cell;
-    else {
-        struct EngineMap *map = gTerrainMap;
-        u32 index = cell;
-        definition = (u8 *)&((struct TerrainGrid *)map->cells)->cells[index];
-    }
-    type = *definition >> 4;
-    height = (*definition & 15) << 8;
-    switch (type) {
-        case 1:
-            height -= (u8)point[2];
-            break;
-        case 2:
-            height -= (u8)point[0];
-            break;
-    }
-    return height;
+    return Terrain_SampleHeight(position);
 }
 
 u16 Terrain_GetCellFlagsAt(u16 *pos)

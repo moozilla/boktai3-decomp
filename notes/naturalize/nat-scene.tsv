@@ -886,3 +886,4 @@ src/scene/terrain/terrain.c	Terrain_LoadGridResource	natural	natural	0
 src/scene/terrain/terrain.c	Terrain_SetGrid	natural	natural	0	
 src/scene/terrain/terrain.c	CellObject_Init	contrived	natural	2	
 src/scene/terrain/terrain.c	Terrain_GetCardinalDirectionToCell	minor	minor	2	i & 3 stays: the plain index changes the loop strength reduction
+src/scene/terrain/terrain.c	Terrain_GetHeightAt	contrived	natural	1	
