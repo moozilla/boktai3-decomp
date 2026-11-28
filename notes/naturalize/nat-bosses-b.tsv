@@ -451,3 +451,4 @@ src/bosses/vanargand/VanargandCombat_UpdateGuardedApproach.c	VanargandCombat_Upd
 src/bosses/vanargand/VanargandCombat_UpdateRisingStrike.c	VanargandCombat_UpdateRisingStrike	contrived	partial	14	entry-flag pointer, mask/zero/next locals and state-block locals stay: each plain form changes register allocation or size
 src/bosses/vanargand/VanargandCombat_UpdateFlankingStrike.c	VanargandCombat_UpdateFlankingStrike	contrived	partial	14	entry-flag pointer, mask/zero/next locals and state-block locals stay: each plain form changes register allocation or size
 src/bosses/vanargand/PairedSceneActor_InitHalves.c	PairedSceneActor_InitHalves	contrived	natural	12	
+src/bosses/vanargand/Vanargand_SetPartAnimationParameter.c	Vanargand_SetPartAnimationParameter	contrived	natural	1	
