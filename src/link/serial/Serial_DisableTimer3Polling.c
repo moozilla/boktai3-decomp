@@ -1,25 +1,20 @@
 #include "global.h"
+#include "gba/io_reg.h"
+#include "engine/ram.h"
 
 void InterruptsAndVideo_OnUnusedInterrupt(void);
-
-struct T {
-    u32 a;
-    u32 b;
-    void (*f)(void);
-};
 
 void Serial_DisableTimer3Polling(void)
 {
     u16 ie;
-    struct T *t;
-    *(vu16 *)0x04000208 = 0;
-    ie = *(vu16 *)0x04000200;
-    *(vu16 *)0x04000200 = 0;
-    *(vu16 *)0x0400010E = 0;
-    *(vu16 *)0x0400010C = 0;
-    t = (struct T *)0x03003A10;
-    t->f = InterruptsAndVideo_OnUnusedInterrupt;
-    *(vu16 *)0x04000200 = ie & 0xFFBF;
-    *(vu16 *)0x04000208 = 1;
-    *(vu16 *)0x04000202 = 0x40;
+    REG_IME = 0;
+    // concession-ok(literal-local): saves the live REG_IE value to restore it, not a constant
+    ie = REG_IE;
+    REG_IE = 0;
+    REG_TM3CNT_H = 0;
+    REG_TM3CNT_L = 0;
+    gSerialInterruptState[2] = InterruptsAndVideo_OnUnusedInterrupt;
+    REG_IE = ie & ~INTR_FLAG_TIMER3;
+    REG_IME = 1;
+    REG_IF = INTR_FLAG_TIMER3;
 }

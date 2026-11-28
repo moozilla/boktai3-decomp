@@ -4,6 +4,11 @@
 void Bg_SetupLayers(int, int, void *, int, int, int, void *);
 u8 *sub_08216E54(u16);
 void ScreenPalette_ProjectPosition(s32, void *, s32, s32);
+static inline void ClearDisplayControl(u16 mask)
+{
+    gDispCntShadow &= ~mask;
+}
+
 void Vanargand_InitBackgroundAttachment(u8 *owner, struct ScreenPaletteTransition *part,
                                         void *coordinates)
 {
@@ -17,11 +22,7 @@ void Vanargand_InitBackgroundAttachment(u8 *owner, struct ScreenPaletteTransitio
     part->timer = 0;
     part->enabled = 0;
     part->state = 0;
-    {
-        u16 *control = &gDispCntShadow;
-        s32 mask = ~0x200;
-        *control = mask & *control;
-    }
+    ClearDisplayControl(0x200);
     part->palettes = owner + 0x918;
     ScreenPalette_ProjectPosition(1, part->coordinates, 136, -70);
 }

@@ -6,13 +6,19 @@
 #include "player/target_registry/target_registry.h"
 #include "scene/collision/contact_collider.h"
 
+/* A second sprite and its graphics, drawn alongside a damage part. */
+struct VanargandPartSprite {
+    struct DisplaySequenceSprite sprite;
+    struct SpriteRenderResource graphics;
+};
+
 struct VanargandDamagePart {
     struct DisplaySequenceSprite sprite;
     struct SpriteRenderResource graphics;
     struct DisplaySequenceState sequence;
     const void *sequenceResource;
     u32 sequenceId;
-    u8 auxiliarySprite[0xA8 - 0x60];
+    struct VanargandPartSprite auxiliarySprite;
     struct ContactCollider collider;
     u16 damage, contactFlags;
     u32 flags;
@@ -20,7 +26,7 @@ struct VanargandDamagePart {
     u8 unknown108[8];
     struct MotionTarget target;
     s16 targetActive;
-    u8 unknown122[2];
+    u16 targetDefense; /* subtracted from the damage a targeted hit reports (tentative) */
     u32 pendingFlags;
     u16 pendingDamage, accumulatedDamage, flashTimer;
     u16 contactCooldown;

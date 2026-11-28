@@ -1,15 +1,15 @@
 #include "global.h"
-#include "monsters/sword/sword_return_component_layout.h"
+#include "monsters/sword/sword_task.h"
 s32 Div(s32, s32);
-void Sword_AccelerateReturnTurn(struct SwordReturnComponent *);
-void Sword_UpdateThrustRetraction(struct SwordReturnComponent *p)
+void Sword_AccelerateReturnTurn(struct SwordComponent *);
+void Sword_UpdateThrustRetraction(struct SwordComponent *p)
 {
-    p->x = p->startX + Div(p->dx * p->timer, 20);
-    p->y = p->startY + Div(p->dy * p->timer, 20);
-    p->z = p->startZ + Div(p->dz * p->timer, 20);
+    p->sprite.position.x = p->origin.x + Div(p->delta.x * p->timer, 20);
+    p->sprite.position.y = p->origin.y + Div(p->delta.y * p->timer, 20);
+    p->sprite.position.z = p->origin.z + Div(p->delta.z * p->timer, 20);
     p->timer--;
     if (p->timer == 0) {
-        p->done = 1;
-        p->callback178 = Sword_AccelerateReturnTurn;
+        p->turnSteps = 1;
+        p->thrustUpdate = Sword_AccelerateReturnTurn;
     }
 }

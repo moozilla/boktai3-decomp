@@ -2,10 +2,7 @@
 #include "link/lobby/record_menu.h"
 #include "scene/areas/area_effect_link.h"
 #include "engine/ram.h"
-s32 Script_SeekToKeyword(u32);
-u32 Script_GetTextSourcePc(void);
-u32 Script_GetPc(void);
-s32 Script_GetKeywordValue(u32, s32);
+const u8 *Script_GetTextSourcePc(void);
 void Bg_ClearTilemap(s32);
 void LinkLobbyPanel_LoadBackground(struct RecordMenu *);
 void LinkLobbyPanel_InitGlyphFrames(struct RecordMenu *);
@@ -19,16 +16,11 @@ void RecordMenu_UpdateRecords(struct RecordMenu *);
 void ScreenTransition_SendCommand(s32, s32, s32, s32, s32, s32, s32);
 static inline u8 *GetChoices(void)
 {
-    struct AreaEffectLinkState *state = gLinkSession;
-    u32 result;
-    if (!state)
-        return 0;
-    result = state->unavailable;
-    if (result != 1)
-        return 0;
-    result = (u32)state->outgoingChoices;
-    return (u8 *)result;
+    if (!gLinkSession || gLinkSession->unavailable != 1)
+        return NULL;
+    return gLinkSession->outgoingChoices;
 }
+
 static inline u8 LimitSelection(u8 value, s32 min, s32 max)
 {
     if (value > max)
@@ -37,11 +29,11 @@ static inline u8 LimitSelection(u8 value, s32 min, s32 max)
         value = min;
     return value;
 }
+
 s32 RecordMenu_Initialize(struct RecordMenu *menu)
 {
     u8 *choices;
-    s32 selection;
-    s32 zero;
+
     if (Script_SeekToKeyword('s')) {
         menu->titleScript = Script_GetTextSourcePc();
         if (!menu->titleScript)
@@ -61,39 +53,24 @@ s32 RecordMenu_Initialize(struct RecordMenu *menu)
     choices = GetChoices();
     if (!choices)
         return -1;
-    {
-        s32 choice = choices[0];
-        u8 *field = &menu->selection;
-        *field = choice - 5;
-    }
-    selection = LimitSelection(menu->selection, 0, 5);
-    {
-        u8 *field = &menu->selection;
-        zero = 0;
-        *field = selection;
-        Bg_ClearTilemap(3);
-        Bg_ClearTilemap(2);
-        Bg_ClearTilemap(1);
-        Bg_ClearTilemap(0);
-        LinkLobbyPanel_LoadBackground(menu);
-        LinkLobbyPanel_InitGlyphFrames(menu);
-        RecordMenu_InitializeSprites(menu);
-        RecordMenu_LoadPlayerSprites(menu);
-        RecordMenu_PositionSprites(menu);
-        ModifierMenu_InitSelectionSnapshot(menu->textPanel, menu->paletteResource);
-        LinkLobbyPanel_CreateTextWindows(menu);
-        LinkLobbyPanel_RefreshPlayerNames(menu);
-        {
-            void (*next)(struct RecordMenu *) = RecordMenu_UpdateRecords;
-            menu->update = next;
-        }
-        menu->redraw = 1;
-        {
-            menu->leaving = zero;
-            if (Script_GetKeywordValue('f', 0))
-                ScreenTransition_SendCommand(2, 5, 4, 4, 4, 65535, zero);
-        }
-    }
-    gActiveRecordMenu = menu;
+    menu->selection = choices[0];
+    menu->selection -= 5;
+    menu->selection = LimitSelection(menu->selection, 0, 5);
+    Bg_ClearTilemap(3);
+    Bg_ClearTilemap(2);
+    Bg_ClearTilemap(1);
+    Bg_ClearTilemap(0);
+    LinkLobbyPanel_LoadBackground(menu);
+    LinkLobbyPanel_InitGlyphFrames(menu);
+    RecordMenu_InitializeSprites(menu);
+    RecordMenu_LoadPlayerSprites(menu);
+    RecordMenu_PositionSprites(menu);
+    ModifierMenu_InitSelectionSnapshot(&menu->paletteCycle, menu->paletteResource);
+    LinkLobbyPanel_CreateTextWindows(menu);
+    LinkLobbyPanel_RefreshPlayerNames(menu);
+    RecordMenu_Begin(menu, RecordMenu_UpdateRecords, 0);
+    if (Script_GetKeywordValue('f', 0))
+        ScreenTransition_SendCommand(2, 5, 4, 4, 4, 0xFFFF, 0);
+    gActiveRecordMenu = (u32)menu;
     return 1;
 }

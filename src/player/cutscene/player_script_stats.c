@@ -3,26 +3,20 @@
 
 s32 Script_GetActorIndex(void)
 {
-    s32 result;
-    if (Script_SeekToKeyword(0x69) == 0)
-        result = 0;
-    else
-        result = Script_GetValue();
-    return result;
+    if (Script_SeekToKeyword('i'))
+        return Script_GetValue();
+    return 0;
 }
 
 s32 Script_ReadPositionOption(s16 *position)
 {
-    s32 result;
-    if (Script_SeekToKeyword(0x70) == 0) {
-        result = 0;
-    } else {
+    if (Script_SeekToKeyword('p')) {
         position[0] = Script_GetValue();
         position[1] = Script_GetValue();
         position[2] = Script_GetValue();
-        result = 1;
+        return 1;
     }
-    return result;
+    return 0;
 }
 
 void ScriptActor_SetPositionFromScript(void)
@@ -53,7 +47,7 @@ s32 ScriptActor_GetFacingFromScript(void)
     struct Player *player = actor;
     if (actor == NULL)
         return gGameState->unk36;
-    if ((u8)(actor->tetherMode - 4) <= 1)
+    if (actor->tetherMode == 4 || actor->tetherMode == 5)
         return (player->coordinateAxis + 4) & 7;
     return actor->facing;
 }
@@ -286,11 +280,9 @@ void ScriptActor_ClearSlotsFromScript(void)
     s32 index = Script_GetActorIndex();
     player = gPlayers[index];
     if (player) {
-        s32 slot = 0;
-        do {
+        s32 slot;
+        for (slot = 0; slot < 2; slot++)
             Player_ClearStateTimer(player, slot);
-            slot++;
-        } while (slot <= 1);
     }
 }
 
@@ -299,14 +291,8 @@ u32 ScriptActor_TestTimedEventCounter(void)
     struct Player *player;
     s32 actorIndex = Script_GetActorIndex();
     player = gPlayers[actorIndex];
-    if (player != 0) {
-        u32 slot = player->timedEventSlot;
-        struct GameState *state = gGameState;
-        if (slot[state->counters628] > 0)
-            goto positiveCounter;
-    }
-    return 0;
-positiveCounter:
+    if (player == NULL || *(gGameState->counters628 + player->timedEventSlot) <= 0)
+        return 0;
     return 1;
 }
 
@@ -316,8 +302,6 @@ void ScriptActor_ClearTimedEventCounter(void)
     s32 actorIndex = Script_GetActorIndex();
     player = gPlayers[actorIndex];
     if (player) {
-        u32 slot = player->timedEventSlot;
-        struct GameState *state = gGameState;
-        slot[state->counters628] = 0;
+        *(gGameState->counters628 + player->timedEventSlot) = 0;
     }
 }

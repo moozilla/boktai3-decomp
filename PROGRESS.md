@@ -10,34 +10,32 @@ Without concessions: **100.000%**. With concessions (register pins, asm barriers
 |---|---:|
 | `volatile` | 2 (+17 excused) |
 | `cflags` | 0 (+50 excused) |
-| `goto` (tracked, not scored) | 2,006 |
+| `goto` (tracked, not scored) | 1,376 |
 
 | Warnings (`python3 tools/concessions.py`; not scored) | |
 |---|---:|
 | `dead-code` | 11 (+1 excused) |
 | `proved-zero` | 17 |
-| `once-loop` | 75 (+1 excused) |
+| `once-loop` | 56 (+1 excused) |
 | `stmt-expr` | 1 |
-| `const-local` | 898 (+12 excused) |
-| `literal-local` | 2,535 (+1 excused) |
-| `addr-deref` | 16 |
-| `subtract-negative` | 8 |
-| `duplicate-branches` | 18 (+6 excused) |
-| `placeholder-name` | 2 |
-| `volatile-view` | 2 |
-| `local-union` | 64 (+2 excused) |
-| `literal-param` | 2,706 (+99 excused) |
-| total | 6,353 |
+| `const-local` | 664 (+12 excused) |
+| `literal-local` | 2,156 (+32 excused) |
+| `addr-deref` | 10 |
+| `subtract-negative` | 2 |
+| `duplicate-branches` | 17 (+6 excused) |
+| `local-union` | 58 (+2 excused) |
+| `literal-param` | 2,807 (+169 excused) |
+| total | 5,799 |
 
-Steering debt (parked constant uses and unresolved inline constant arguments): **6,139**.
+Steering debt (parked constant uses and unresolved inline constant arguments): **5,627**.
 
-Source files with no warning: **4,558** of 6,041.
+Source files with no warning: **4,678** of 6,041.
 
 Nonmatching drafts (`#ifdef NONMATCHING`, not counted above): **0 functions**, 0.000% of code, mean fuzzy match 0.0%.
 
 Intentional assembly (GBA header, crt0, SDK assembly; not counted above): 4,916 bytes.
 
-RAM objects with one shared declaration (`symbols/ram.csv`, tracked here only): **99.9%** (29,456 / 29,473 bytes); no other declaration left: 88.6%.
+RAM objects with one shared declaration (`symbols/ram.csv`, tracked here only): **99.9%** (29,444 / 29,473 bytes); no other declaration left: 88.5%.
 
 ```
 ██████████████████████████████████████████████████ 100.00%

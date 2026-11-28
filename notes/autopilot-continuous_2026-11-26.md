@@ -14,6 +14,7 @@ position. The run used the source port and the worktree-local mGBA harness.
 | Permanent skeleton defeats recognized | 42 | 3073 | 176,907 | 3,631 |
 | Default continuous route | 50 | 3154 | 214,322 | 3,913 |
 | Live floor-trap routing | 51 | 3154 | 212,902 | 3,893 |
+| Count defeated, coffin escort | 57 | 3219 | 307,497 | 4,311 |
 
 The Bronze Armor reward in scene 2803 reused storage after `Armor_Destroy`
 unregistered the body. `TerrainOverlay_Update` still had that body in its
@@ -73,7 +74,14 @@ The movies, function coverage, mGBA checkpoints and demo live under
 `build/autopilot/` in the worker checkout. The terrain overlay repair is
 in the source under `UBFIX`, so the port build needs no extra patch.
 
+The port takes its code addresses from `build/boktai3.elf`. A worktree
+without a built base clones the main checkout's ELF, which can predate the
+function renames. Every renamed function then drops out of the port's code
+table, and the first VBlank traps in `invoke` ("interrupt handler at unknown
+address 0x8213fd9"). Build the ROM in the worktree before the port.
+
 ```sh
+make disasm && python3 tools/build.py
 build/venv/bin/python port/build_game.py -j2
 build/venv/bin/python port/agent/gametypes.py --jobs 2
 make -f tools/emu/Makefile build/emu/harness
@@ -81,4 +89,40 @@ node tools/autopilot/autopilot.mjs story --until-story 51 --verify --coverage
 ```
 
 The default room budget is 96. `--scenes 8` reproduces the earlier smoke
-budget.
+budget. The story-51 run uses 91 rooms, so longer runs from a blank save
+need `--scenes 400`.
+
+## Past story 51 (2026-11-28, unverified)
+
+Continuing from the story-51 movie, the planner reached story 54 in the
+Count's arena (scene 3247). It entered with 37 of 100 life, and the Count
+killed the player with 197 HP left. After Continue, the Count registers
+only after its intro script runs. The room loop then saw no targets and no
+doors, so it waited while the player took damage. Two general fixes
+followed. Before a boss or curtain fight, the planner now heals to three
+quarters of max life, using up to three items. When a boss is live in a
+room where no door works, it fights again, up to three times per room. That run healed from 37 to 100 and beat the
+Count with 29 life left. It reached story 57 in 3219 at frame 244,134 (port only, not yet
+verified on the ROM). Story 58 is set in scene 3124 in the same dungeon. Exploration instead
+left for the overworld and looped between the hubs 2569 and 2553.
+A story-goal fallback (story.py: the scene that sets the next value) now
+takes over after 24 rooms without a beat. It is still being tested.
+
+Later the same night (still unverified): from a blank save the Count wins
+only on later attempts. Life drops by about 45 per hit, more than a 60-frame
+preview shows. After a fifth of the bar goes in one exchange, the fight now
+previews 120 frames and weighs life at 8. Below half life it uses items from
+the pause menu without idling afterward. A failed menu open is retried 20
+steps later. Six Continue retries are allowed per room. From the story-54 checkpoint, the Count fell on
+the fourth attempt. While the coffin is available, the planner routes to
+the nearest escort target the story allows (the Pile Driver in 6201). It
+keeps a cell away from live enemies, and from cells where dragging cost
+life earlier in that room. The run then carried the coffin through 3219, 3148,
+3141, 3124 and 3112 out to 6201. Story 58 still did not fire: 3124's CD22
+trap requires tether mode 6 on entry. The next check is whether the drag was
+attached at that door, or whether the door's proc 937 path ran instead.
+A blank-save `--scenes 400 --until-story 57 --verify --coverage` run reached
+story 57 in 3219 at frame 307,497 and matched the ROM, with 4,311 of 11,384
+functions executed.
+The previous one stopped at story 54 and matched the ROM with 4,158 of
+11,384 functions executed.

@@ -1,5 +1,7 @@
+#include "engine/engine_pause_flags.h"
 #include "script/script_utility.h"
 #include "script/script_virtual_machine.h"
+#include "link/wireless/random.h"
 
 s32 ScriptUtility_WriteValuesToReference(void)
 {
@@ -17,37 +19,23 @@ s32 ScriptUtility_CallRepeatedFromScript(void)
     s32 count = Script_GetKeywordValue('a', 0);
     s32 repeats = Script_GetKeywordValue('r', 0);
     s32 values[count];
+    s32 i, j;
     args.count = count;
     args.values = values;
     if (Script_SeekToKeyword('e')) {
         u32 script = Script_GetValue();
         if (Script_SeekToKeyword('d')) {
             u8 *pc = Script_GetPc();
-            s32 current = 0;
-            if (current < repeats)
-                do {
-                    s32 next;
-                    s32 *destination;
-                    current++;
-                    next = current;
-                    if (count > 0) {
-                        destination = values;
-                        current = count;
-                        do {
-                            *destination++ = Script_ReadValue(pc);
-                            pc = Script_GetPc();
-                        } while (--current != 0);
-                    }
-                    Script_RunBlock(script, &args);
-                    current = next;
-                } while (current < repeats);
-        } else {
-            if (repeats > 0) {
-                s32 index = repeats;
-                do {
-                    Script_RunBlock(script, &args);
-                } while (--index != 0);
+            for (i = 0; i < repeats; i++) {
+                for (j = 0; j < count; j++) {
+                    values[j] = Script_ReadValue(pc);
+                    pc = Script_GetPc();
+                }
+                Script_RunBlock(script, &args);
             }
+        } else {
+            for (i = 0; i < repeats; i++)
+                Script_RunBlock(script, &args);
         }
     }
     return 0;
@@ -58,37 +46,20 @@ s32 ScriptUtility_GetRandom(void)
     if (Script_SeekToKeyword('p')) {
         s32 bound = Script_GetValue();
         if (bound > 0) {
-            gRandomIndex = (gRandomIndex + 1) & 1023;
-            {
-                u32 offset = gRandomIndex * sizeof(gRandomTable[0]);
-                s32 sample = *(u16 *)(offset + (u32)gRandomTable);
-                return Mod(sample >> 3, bound);
-            }
+            s32 sample = RANDOM_NEXT();
+            return Mod(sample >> 3, bound);
         }
     }
-    gRandomIndex = (gRandomIndex + 1) & 1023;
-    {
-        u32 offset = gRandomIndex * sizeof(gRandomTable[0]);
-        return *(u16 *)(offset + (u32)gRandomTable);
-    }
+    return RANDOM_NEXT();
 }
 
 u32 ScriptUtility_GetKeys(void)
 {
-    if (Script_SeekToKeyword('p')) {
-        u32 keys = gPadState[1];
-        return keys;
-    }
+    if (Script_SeekToKeyword('p'))
+        return gPadState[1];
     if (Script_SeekToKeyword('s'))
         return gPadState[0];
-    {
-        u32 keys;
-        if (Script_SeekToKeyword('r') == 0)
-            keys = gPadState[1];
-        else
-            keys = gPadState[2];
-        return keys;
-    }
+    return Script_SeekToKeyword('r') == 0 ? gPadState[1] : gPadState[2];
 }
 
 s32 ScriptUtility_ReadIndexed(void)
@@ -106,14 +77,7 @@ s32 ScriptUtility_ReadIndexed(void)
     size = Script_GetValue();
     if (!size)
         return base[index];
-    {
-        s32 offset;
-        if (size != 1)
-            offset = index * 4;
-        else
-            offset = index * 2;
-        return *(s16 *)((u32)base + offset);
-    }
+    return ((s16 *)base)[size != 1 ? index * 2 : index];
 }
 
 void Sound_SuspendPlayer30Song(void);
@@ -123,7 +87,7 @@ void ScriptUtility_SetControlFlag(s32 stopSong)
     gEngineFlags |= 0x200;
     if (stopSong && !(gEnginePauseFlags & 8)) {
         Sound_SuspendPlayer30Song();
-        gEnginePauseFlags |= 8;
+        Engine_SetPauseFlags(8);
     }
 }
 
@@ -144,10 +108,7 @@ void ScriptUtility_ClearControlFlag(void)
     gEngineFlags &= ~0x200;
     if (gEnginePauseFlags & 8) {
         Sound_RestartPlayer30Song();
-        {
-            u32 mask = ~8;
-            gEnginePauseFlags &= mask;
-        }
+        Engine_ClearPauseFlags(8);
     }
 }
 
@@ -163,20 +124,15 @@ u32 ScriptUtility_IsControlFlagSet(void)
     return FALSE;
 }
 
-/* ScriptUtility_SetPauseLatch: Sets bit 0x800 in the shared control flags and preserves the incoming return value; pairs with ScriptUtility_WritePauseLatchToReference. */
+/* ScriptUtility_SetPauseLatch: Sets bit 0x800 in the shared control flags; pairs with ScriptUtility_WritePauseLatchToReference. */
 
-u32 ScriptUtility_SetPauseLatch(u32 result)
+u32 ScriptUtility_SetPauseLatch(void)
 {
-    u32 *flags;
-    do {
-        do {
-            do {
-                flags = &gEngineFlags;
-            } while (0);
-        } while (0);
-    } while (0);
-    *flags |= 0x800;
-    return result;
+    gEngineFlags |= 0x800;
+#ifdef UBFIX
+    // falls off the end: the result is whatever the caller left in r0
+    return 0;
+#endif
 }
 
 void ScriptUtility_WritePauseLatchToReference(void)

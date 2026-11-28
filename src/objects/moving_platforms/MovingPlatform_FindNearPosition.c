@@ -1,47 +1,33 @@
+#include "objects/moving_platforms/named_object.h"
 #include "scene/motion/scene_actor_terrain.h"
-#define gNamedObjectContactBounds gUnk_086064B4
-#include "global.h"
-#include "scene/collision/contact_actor.h"
-#include "engine/ram.h"
-struct NamedObjectContactSlot {
-    u8 unknown00[0x10C];
-    struct ContactPosition position;
-    u8 unknown114[0x19C - 0x114];
-};
-struct NamedObjectContactPool {
-    u8 task[0x1C];
-    struct NamedObjectContactSlot slots[12];
-    u32 activeMask;
-};
+
 extern const struct ContactPosition gUnk_086064B4;
+
 static inline u8 IsActive(u32 *mask, s32 i)
 {
     if (*mask & (1 << i))
         return TRUE;
     return FALSE;
 }
-struct NamedObjectContactSlot *MovingPlatform_FindNearPosition(const struct ContactPosition *position)
+
+struct NamedObject *MovingPlatform_FindNearPosition(const struct ContactPosition *position)
 {
-    struct NamedObjectContactPool *pool = gNamedActorManager;
+    struct NamedObjectManager *manager = gNamedActorManager;
     struct ContactPosition delta;
     s32 i;
-    if (!pool)
+
+    if (!manager)
         return NULL;
-    if (!pool->activeMask)
+    if (!manager->used)
         return NULL;
-    goto search;
-found:
-    return &pool->slots[i];
-search: {
     for (i = 0; i < 12; i++) {
-        if (IsActive(&pool->activeMask, i)) {
-            SceneActorTerrain_Subtract(&delta, position, &pool->slots[i].position);
+        if (IsActive(&manager->used, i)) {
+            SceneActorTerrain_Subtract(&delta, position, &manager->slots[i].body.position);
             if (delta.x <= gUnk_086064B4.x && delta.x >= -gUnk_086064B4.x &&
                 delta.y <= gUnk_086064B4.y && delta.y >= -gUnk_086064B4.y &&
                 delta.z <= gUnk_086064B4.z && delta.z >= -gUnk_086064B4.z)
-                goto found;
+                return &manager->slots[i];
         }
     }
-}
     return NULL;
 }

@@ -1,10 +1,5 @@
-#define Interrupts_DisableMaster Serial_DisableGlobalInterrupts
-#define Interrupts_EnableMaster  Serial_EnableGlobalInterrupts
 #include "global.h"
 #include "engine/ram.h"
-struct SerialPacket {
-    u16 words[4];
-};
 void Serial_DisableGlobalInterrupts(void);
 void Serial_EnableGlobalInterrupts(void);
 s32 Serial_ReceivePacket(u16 *out)

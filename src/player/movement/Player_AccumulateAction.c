@@ -1,4 +1,3 @@
-#define Player_TriggerAccumulatorEvent Player_EmitPeriodicEffect
 #include "global.h"
 #include "player/player.h"
 void Player_EmitPeriodicEffect(struct Player *);

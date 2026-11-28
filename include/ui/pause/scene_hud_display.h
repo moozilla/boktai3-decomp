@@ -70,9 +70,10 @@ struct SceneHudState {
     u32 panelResource; /* 0x18: passed to panel initialization */
     u8 unknown1C[8];
     void *accountLayerMap; /* 0x24: selection/detail background map */
-    u8 unknown28[4];
-    u32 panelConfig; /* 0x2C: passed to panel initialization */
-    u8 unknown30[0xC];
+    u32 largePanelResource; /* 0x28: background used in HUD mode eight */
+    u32 panelConfig;        /* 0x2C: passed to panel initialization */
+    u8 unknown30[8];
+    u32 largePanelConfig; /* 0x38 */
     const void *actionTextScript;        /* 0x3C */
     const u8 *timedMessageScript;        /* 0x40 */
     const void *optionAScript;           /* 0x44: -a script pointer, meaning tentative */
@@ -121,7 +122,7 @@ struct SceneHudState {
     u16 meterPulseFrame;       /* 0xA64: 60-frame HUD meter pulse */
     u16 fieldValueMode;    /* 0xA66 */
     u16 *fieldValueSource; /* 0xA68 */
-    u8 playerValueEnabled, unknownA6D;
+    u8 playerValueEnabled, messageDisplayTimer;
     u16 timedStateParameter;                            /* 0xA6E: sixth argument to 081781B4 */
     u16 timedStateStart;                                /* 0xA70: negative input clamps to zero */
     u16 timedStateValue;                                /* 0xA72 */
@@ -165,7 +166,7 @@ struct SceneHudState {
     u8 unknownDB0[0x78];
     struct AnimSprite secondaryWidgets[3]; /* 0xE28 */
     s8 selection;                                /* 0xF48 */
-    u8 unknownF49;
+    u8 callbackBurstTimer; /* 0xF49: set to six with the panel burst (tentative) */
     s8 tertiarySelection;  /* 0xF4A */
     u8 tertiaryVisible;    /* 0xF4B */
     u8 tertiarySlideTimer; /* 0xF4C */
@@ -235,7 +236,7 @@ struct SceneHudState {
     u16 savedDisplayControl;                        /* 0x43D8 */
     u16 savedMosaicHalfword, savedMosaicParameter;  /* 0x43DA */
     u8 savedSpriteMosaicAttribute, savedMosaicByte; /* 0x43DE */
-    u8 unknown43E0[8];
+    u16 savedFade[4];                               /* 0x43E0: BG color/banks, OBJ color/flags */
     u8 directionRepeatTimer; /* 0x43E8 */
     u8 binaryChoice;         /* 0x43E9: left/right toggles; A confirms, B cancels */
     u8 unknown43EA[2];
@@ -247,19 +248,22 @@ struct SceneHudState {
     u8 actionTransferBonus; /* 0x4861: bonus animation/palette selection (tentative) */
     u8 selectedStat,
         appliedStatIncrease; /* 0x4862: base-stat bonus selection and clamped increase */
-    u8 unknown4864[2];
+    u8 scriptPanelIndex; /* 0x4864: script -i (tentative) */
+    u8 unknown4865;
     s16 appliedStatB; /* 0x4866: nonnegative stat B change */
     u8 unknown4868[2];
     u16 savedStatA; /* 0x486A: restored after a previewed item effect */
     u8 unknown486C[2];
     u16 savedStatB; /* 0x486E: restored after a previewed item effect */
-    u8 unknown4870[4];
+    u8 particleEffectRequested, particleEffectMode; /* 0x4870 */
+    u16 particleEffectKind;                         /* 0x4872 */
     u8 primaryEffectRequested, primaryEffectMode; /* 0x4874 */
-    u8 unknown4876[6];
+    u8 unknown4876[2];
+    u32 pageExitScript; /* 0x4878 */
     u8 secondaryEffectRequested, secondaryEffectMode; /* 0x487C */
     u8 unknown487E;
     u8 effectActive; /* 0x487F: cleared when previewed stats are restored */
-    u8 unknown4880[4];
+    u32 effectScript; /* 0x4880 */
     struct SceneValueEquipment alternateEquipment; /* 0x4884 */
     u8 unknown4894[4];
     s8 comparisonProfiles[0x10]; /* 0x4898: profile index per party member, extent tentative */
@@ -280,7 +284,7 @@ struct SceneHudState {
     u8 accountSelection; /* 0x48E4: account prompt choice */
     u8 pageReturnToParent; /* 0x48E5 */
     u8 selectedQuantity;   /* 0x48E6: multiplied by valueRate */
-    u8 unknown48E7;
+    u8 loanOptionV;        /* 0x48E7: script -V, passed to the loan display */
     u8 quantityArrowFrame; /* 0x48E8: arrow keyframe base, 0x13 up and 0x16 down */
     u8 quantityArrowTimer; /* 0x48E9: arrow animation, wraps at sixteen */
     u16 valueRate;         /* 0x48EA */

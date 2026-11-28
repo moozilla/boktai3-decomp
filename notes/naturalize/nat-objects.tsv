@@ -1,0 +1,542 @@
+path	function	verdict_before	verdict_after	compiles	what_stays_and_why
+src/objects/animated_tile.c	AnimatedTile_Allocate	contrived	natural	2	u8 slot predicate (typed) kept: ROM keeps a 0/1 flag; OnManagerDestroy shares the predicate
+src/objects/animated_tile.c	AnimatedTile_OnManagerDestroy	contrived	natural	1	typed slot predicate
+src/objects/animated_tile.c	AnimatedTilePool_FindByName	contrived	natural	8	
+src/objects/animated_tile.c	CallbackSlots_DispatchActive	contrived	minor	8	one small inline kept to dispatch a slot: direct form flips the operand order of the slot address add
+src/objects/animated_tile.c	AnimatedTile_CreateFromScript	contrived	minor	5	allocated->tile second variable: ROM copies the result after the null test
+src/objects/animated_tile.c	AnimatedTile_TickFadeOut	minor	natural	3	slot local: ROM reads slot before forming the mask address
+src/objects/animated_tile.c	AnimatedTile_UpdateIdleState	natural	natural	0	
+src/objects/animated_tile.c	AnimatedTile_TickAlternateAnimation	natural	natural	0	
+src/objects/animated_tile.c	AnimatedTilePool_UpdateDelay	natural	natural	0	
+src/objects/animated_tile.c	AnimatedTile_OnStateComplete	natural	natural	0	
+src/objects/animated_tile.c	AnimatedTile_InitManager	natural	natural	0	
+src/objects/animated_tile.c	AnimatedTile_CreateManager	natural	natural	0	
+src/objects/animated_tile.c	AnimatedTile_ResetManager	natural	natural	0	
+src/objects/animated_tile.c	AnimatedTile_StartAlternateAnimationFromScript	natural	natural	0	
+src/objects/bat_curtain/debris_particles.c	sub_08012B34	contrived	minor	30	random-origin dance in the angle branches kept (ROM loads a dead 0x0403B714 per branch); velocity/position pointers kept: direct fields reallocate
+src/objects/bat_curtain/debris_particles.c	Debris_Update	natural	natural	0	
+src/objects/bat_curtain/breakable_barrier.c	BreakableBarrier_ConsumeEntered	contrived	natural	1	
+src/objects/bat_curtain/breakable_barrier.c	BreakableBarriers_Update	minor	natural	4	
+src/objects/bat_curtain/breakable_barrier.c	BreakableBarriers_Destroy	minor	natural	1	
+src/objects/bat_curtain/breakable_barrier.c	BreakableBarriers_Initialize	contrived	natural	6	barrier pointer walks with i
+src/objects/bat_curtain/breakable_barrier.c	BreakableBarrier_SetState	natural	natural	0	
+src/objects/bat_curtain/breakable_barrier.c	BreakableBarrier_OnColliderHit	natural	natural	0	
+src/objects/bat_curtain/breakable_barrier.c	BreakableBarrier_Initialize	natural	natural	0	
+src/objects/bat_curtain/breakable_barrier.c	BreakableBarrier_Destroy	natural	natural	0	
+src/objects/bat_curtain/breakable_barrier.c	BreakableBarrier_Hide	natural	natural	0	
+src/objects/bat_curtain/breakable_barrier.c	BreakableBarrier_UpdateSprite	natural	natural	0	
+src/objects/bat_curtain/breakable_barrier.c	BatCurtain_Create	natural	natural	0	
+src/objects/bat_curtain/BreakableBarriers_Reset.c	BreakableBarriers_Reset	natural	natural	0	
+src/objects/bat_curtain/breakable_barrier.c	BreakableBarrier_Update	contrived	minor	12	ContactCollider_ClearFlags kept to re-enable the collider: plain &= ~4 loads a halfword mask literal
+src/objects/bat_curtain/breakable_barrier.c	BreakableBarrier_UpdateBroken	contrived	natural	2	
+src/objects/bat_curtain/breakable_barrier.c	BreakableBarrier_SetPosition	minor	minor	1	non-void function without return: ROM never writes r0; kept
+src/objects/bouncing_bombs/BouncingBomb_Allocate.c	BouncingBomb_Allocate	minor	natural	3	u8 slot predicate: ROM keeps a 0/1 flag
+src/objects/bouncing_bombs/BouncingBomb_UpdatePool.c	BouncingBomb_UpdatePool	contrived	minor	12	mask = 4 local kept: the ROM loads the mask before the flag word
+src/objects/bouncing_bombs/BouncingBomb_DestroyPool.c	BouncingBomb_DestroyPool	contrived	natural	1	
+src/objects/bouncing_bombs/BouncingBomb_GetNearbyHeading.c	BouncingBomb_GetNearbyHeading	contrived	natural	15	
+src/objects/bouncing_bombs/BouncingBomb_ApplyContactImpulse.c	BouncingBomb_ApplyContactImpulse	contrived	minor	8	out/from pointer locals: ROM forms the output and subtrahend addresses first
+src/objects/bouncing_bombs/BouncingBomb_HandleTimerContact.c	BouncingBomb_HandleTimerContact	contrived	minor	14	self copy and WordFlags_Test kept: ROM copies the object and loads the mask first
+src/objects/bouncing_bombs/BouncingBomb_IsActive.c	BouncingBomb_IsActive	contrived	contrived	12	second object view kept: ROM copies the pointer before the null test
+src/objects/bouncing_bombs/BouncingBomb_InitializeColliders.c	BouncingBomb_InitializeColliders	natural	natural	0	
+src/objects/bouncing_bombs/BouncingBomb_Spawn.c	BouncingBomb_Spawn	contrived	minor	3	second object view for the sprite writes: ROM copies the pointer
+src/objects/bouncing_bombs/BouncingBomb_SpawnFromScript.c	BouncingBomb_SpawnFromScript	minor	natural	2	
+src/objects/bouncing_bombs/BouncingBomb_TickRemoval.c	BouncingBomb_TickRemoval	natural	natural	0	
+src/objects/bouncing_bombs/BouncingBomb_InitializePool.c	BouncingBomb_InitializePool	natural	natural	0	
+src/objects/bouncing_bombs/BouncingBomb_EnsurePool.c	BouncingBomb_EnsurePool	natural	natural	0	
+src/objects/bouncing_bombs/BouncingBomb_ResetPool.c	BouncingBomb_ResetPool	natural	natural	0	
+src/objects/bouncing_bombs/BouncingBomb_TickActive.c	BouncingBomb_TickActive	contrived	minor	18	sprite/pos/velocity/cellPtr pointer locals kept: direct fields reallocate the whole physics step
+src/objects/coffin/tether_actor.c	TetherActor_RemoveSegments	minor	natural	1	
+src/objects/coffin/tether_actor.c	TetherActor_CreateAuxiliarySprite	minor	minor	4	graphics/sprite pointers kept: ROM forms them around the load call
+src/objects/coffin/tether_actor.c	TetherActor_RemoveAuxiliarySprite	minor	natural	1	
+src/objects/coffin/tether_actor.c	TetherActor_UpdateShake	minor	natural	1	
+src/objects/coffin/tether_actor.c	TetherActor_EmitDirectionalEffect	contrived	natural	1	
+src/objects/coffin/tether_actor.c	TetherActor_EmitRandomEffect	contrived	natural	6	
+src/objects/coffin/tether_actor.c	TetherActor_EmitRingEffects	contrived	minor	4	angle &= 255 and (u16) velocity reads kept for the exact load widths
+src/objects/coffin/tether_actor.c	TetherActor_EmitPointEffect	contrived	natural	4	
+src/objects/coffin/tether_actor.c	TetherActor_UpdateGlow	minor	minor	9	level = 128; level -= frame kept: ROM loads the frame before the constant
+src/objects/coffin/tether_actor.c	TetherActor_SelectPalette	contrived	contrived	20	source-field, saved-display and buffer pointers kept: ROM copies both before the loop
+src/objects/coffin/tether_actor.c	TetherActor_UpdateMovingEffects	contrived	natural	4	
+src/objects/coffin/tether_actor.c	TetherActor_UpdateSegments	minor	natural	3	
+src/objects/coffin/tether_actor.c	TetherActor_BlendPalette	contrived	contrived	10	parked masks and shifted-copy channel extraction: color bitfields and plain shifts reallocate
+src/objects/coffin/tether_actor.c	TetherActor_InitializeSegments	natural	natural	0	
+src/objects/coffin/tether_actor.c	TetherActor_UpdatePalette	natural	natural	0	
+src/objects/coffin/tether_actor.c	TetherActor_UpdateEffects	natural	natural	0	
+src/objects/coffin/tether_actor.c	TetherActor_SetState	natural	natural	0	
+src/objects/coffin/tether_actor.c	TetherActor_SetHeadingEntry	natural	natural	0	
+src/objects/coffin/tether_actor.c	TetherActor_SetEntry	natural	natural	0	
+src/objects/coffin/tether_actor.c	TetherActor_ApplyPendingEffect	natural	natural	0	
+src/objects/coffin/tether_actor.c	TetherActor_UpdatePendingEffect	natural	natural	0	
+src/objects/coffin/tether_actor.c	TetherActor_SetCardinalEntry	contrived	contrived	8	saved/second flag pointers and bare block: ROM keeps &flags[1] in its own register
+src/objects/coffin/tether_actor.c	TetherActor_RemoveStatusFlags	contrived	natural	1	
+src/objects/coffin/tether_actor.c	TetherActor_BeginAuxiliaryState	contrived	minor	12	do-while(0) around cell index stays: without it the constant 0 cell pseudo outranks actor in global alloc (r4/r5 swap)
+src/objects/coffin/tether_actor.c	TetherActor_SetTransformFromScript	contrived	natural	3	
+src/objects/coffin/tether_actor.c	TetherActor_CopyPosition	minor	natural	2	
+src/objects/coffin/tether_actor.c	TetherActor_TestInteractionPath	contrived	contrived	9	comma expression and u8 views stay: every early-return/flag form orders the 1 and 0 returns differently (jump2 tail order)
+src/objects/coffin/tether_actor.c	TetherActor_SetPosition	minor	minor	4	double-pointer view of display position stays: single pointer local drops 4 bytes (reload folded)
+src/objects/coffin/tether_actor.c	TetherActor_BeginDirectedState	contrived	minor	15	savedActor reload and ARMOR_CAPTURE_COMPONENT_DELTA stay: the plain subtraction allocates the address/actor pseudos to r5/r6 swapped
+src/objects/coffin/tether_actor.c	TetherActor_SelectInteractionState	natural	natural	0	
+src/objects/coffin/tether_actor.c	TetherActor_ClearInstance	natural	natural	0	
+src/objects/coffin/tether_actor.c	TetherActor_AdjustSlopeMovement	contrived	natural	14	
+src/objects/coffin/tether_actor.c	TetherActor_TestNearbyInteraction	contrived	minor	30	one goto yes keeps the single return-TRUE copy in the neighbor branch (jump2 would keep the last copy); cornerPosition pointer keeps &corner in a register
+src/objects/coffin/tether_actor.c	TetherActor_ClearExternalStatus	minor	minor	2	pointer local for gGameState->unk5AA stays: the plain store loads the -1 before the address
+src/objects/coffin/tether_actor.c	TetherActor_TestMatchingStatus	contrived	contrived	7	goto yes/no stays: every if/return form emits the shared return-0 block in a different place (jump2 tail order)
+src/objects/coffin/tether_actor.c	TetherActor_CopySampledPosition	minor	natural	3	
+src/objects/coffin/tether_actor.c	TetherActor_CanStartInteraction	minor	natural	1	
+src/objects/coffin/tether_actor.c	TetherActor_SetInteractionTarget	natural	natural	0	
+src/objects/coffin/tether_actor.c	TetherActor_GetPosition	natural	natural	0	
+src/objects/coffin/tether_actor.c	TetherActor_IsState	natural	natural	0	
+src/objects/coffin/tether_actor.c	TetherActor_ResetInteraction	natural	natural	0	
+src/objects/coffin/tether_actor.c	TetherActor_RequestPaletteBlend	natural	natural	0	
+src/objects/coffin/tether_actor.c	TetherActor_SetInteractionPathFromScript	contrived	contrived	2	comma-expression path test stays: nested ifs and calling TetherActor_TestInteractionPath both move the SetState tails
+src/objects/coffin/tether_actor.c	TetherActor_StartInteractionEffect	contrived	natural	4	
+src/objects/coffin/tether_actor.c	TetherActor_GetParameter	minor	natural	2	
+src/objects/coffin/tether_actor.c	TetherActor_BeginDetachedState	minor	natural	1	
+src/objects/coffin/tether_actor.c	TetherActor_BeginDisplayPositionState	minor	natural	1	
+src/objects/coffin/tether_actor.c	TetherActor_GetStatusFlags	minor	natural	2	
+src/objects/coffin/tether_actor.c	TetherActor_IsStateOne	natural	natural	0	
+src/objects/coffin/tether_actor.c	TetherActor_SetParameter	natural	natural	0	
+src/objects/coffin/tether_actor.c	TetherActor_TestStatusFlags	natural	natural	0	
+src/objects/coffin/tether_actor.c	TetherActor_GetStatusTag	natural	natural	0	
+src/objects/coffin/tether_actor.c	TetherActor_AddStatusFlags	natural	natural	0	
+src/objects/coffin/tether_actor.c	TetherActor_BeginKindFourStateNine	natural	natural	0	
+src/objects/coffin/tether_actor.c	TetherActor_BeginKindFourStateTen	natural	natural	0	
+src/objects/coffin/tether_actor.c	TetherActor_GetRequestStatus	minor	natural	1	
+src/objects/coffin/tether_actor.c	TetherActor_GetRequestMode	minor	natural	1	
+src/objects/coffin/tether_actor.c	TetherActor_InitInteractionFromScript	minor	natural	1	
+src/objects/coffin/tether_actor.c	TetherActor_RequestKindNineAction	natural	natural	0	
+src/objects/coffin/tether_actor.c	TetherActor_WriteTransformToScript	natural	natural	0	
+src/objects/coffin/tether_actor.c	TetherActor_RequestPositionSample	natural	natural	0	
+src/objects/coffin/tether_actor.c	TetherActor_StartAuxiliaryState	natural	natural	0	
+src/objects/coffin/tether_actor.c	TetherActor_GetSavedKind	natural	natural	0	
+src/objects/coffin/tether_actor.c	TetherActor_GetConfiguredKind	natural	natural	0	
+src/objects/coffin/tether_actor.c	TetherActor_InitKindFromScript	minor	minor	7	selectedKind pointer temps stay: plain gGameState->unk5AA stores reload the base and offset for the read
+src/objects/coffin/tether_actor.c	TetherActor_InitDisplayFromScript	contrived	natural	4	
+src/objects/coffin/tether_actor.c	TetherActor_InitBodyFromScript	contrived	minor	9	initialConfig/config copy stays: one pointer gives a 3-insn difference after the display-kind branch
+src/objects/coffin/tether_actor.c	TetherActor_InitSecondaryCollider	contrived	natural	1	
+src/objects/coffin/tether_actor.c	TetherActor_AccumulateCharge	minor	natural	1	
+src/objects/coffin/tether_actor.c	TetherActor_UpdateChargeDecay	contrived	natural	3	
+src/objects/coffin/tether_actor.c	TetherActor_UpdateChargeAndCooldown	minor	natural	2	
+src/objects/coffin/tether_actor.c	TetherActor_InitChargeCollider	natural	natural	0	
+src/objects/coffin/tether_actor.c	TetherActor_InitStateParameters	natural	natural	0	
+src/objects/coffin/tether_actor.c	TetherActor_UpdateInteractionCooldown	natural	natural	0	
+src/objects/coffin/tether_actor.c	TetherActor_UpdateSecondaryColliderValues	minor	natural	3	
+src/objects/coffin/tether_actor.c	TetherActor_OnChargeContact	contrived	minor	18	mask and responseMask locals and the actor input copy stay: each fixes the order of one mask load or the parameter move
+src/objects/coffin/tether_actor.c	TetherActor_UpdateSampledPosition	contrived	natural	4	
+src/objects/coffin/tether_actor.c	TetherActor_HandleFlaggedCell	contrived	natural	12	
+src/objects/coffin/tether_actor.c	TetherActor_UpdateWorldPosition	contrived	minor	3	block-local display pointer for x stays: plain cast store reorders the position load
+src/objects/coffin/tether_actor.c	TetherActor_TestTerrainTransition	contrived	natural	7	
+src/objects/coffin/tether_actor.c	TetherActor_UpdateInteractionValue	minor	natural	1	
+src/objects/coffin/tether_actor.c	TetherActor_UpdateIdleState	contrived	natural	4	
+src/objects/coffin/tether_actor.c	TetherActor_UpdateLockedShake	minor	minor	6	PARTICLE_RANDOM_SAVE_ORIGIN stays: plain table loads reorder the random draws
+src/objects/coffin/tether_actor.c	TetherActor_SelectNextState	contrived	contrived	4	gotos into the shared return arms stay: plain returns make jump2 keep the other copy
+src/objects/coffin/tether_actor.c	TetherActor_BlockPlayerAcrossTerrain	contrived	natural	8	
+src/objects/coffin/tether_actor.c	TetherActor_LimitPlayerDistance	minor	minor	4	truncateShift stays for the position lerps
+src/objects/coffin/tether_actor.c	TetherActor_UpdateFollowingState	minor	natural	1	
+src/objects/coffin/tether_actor.c	TetherActor_UpdateSecondaryLock	natural	natural	0	
+src/objects/coffin/tether_actor.c	TetherActor_TestStepDelta	contrived	natural	2	
+src/objects/coffin/tether_actor.c	TetherActor_TestStepPosition	minor	minor	9	local surfaceHeight helper stays for the second lookup: writing the terrain helpers there swaps candidate/mask registers (global alloc priority)
+src/objects/coffin/tether_actor.c	TetherActor_TestNearDelta	natural	natural	0	
+src/objects/coffin/tether_actor.c	TetherActor_UpdateWanderingState	minor	natural	3	
+src/objects/coffin/tether_actor.c	TetherActor_UpdateRoamingState	minor	minor	8	sector/mask block for the heading stays: plain & 7 loads the mask before the shifted angle
+src/objects/coffin/tether_actor.c	TetherActor_UpdateAuxiliaryTransition	contrived	minor	60	frame/frameBits pair, mask local and goto show stay: each shifts allocation or the visible test
+src/objects/coffin/tether_actor.c	TetherActor_UpdateRecoveryState	contrived	contrived	30	work pointer still serves as timer pointer then random table: splitting it moves the table below the RNG constants in allocation
+src/objects/coffin/tether_actor.c	TetherActor_UpdateKindNineRecoil	minor	natural	2	
+src/objects/coffin/tether_actor.c	TetherActor_UpdateBounceReturn	contrived	contrived	4	table address offset by stateFrame>>16 (always 0) stays: a constant address gets folded into each draw
+src/objects/coffin/tether_actor.c	TetherActor_UpdateDescendingState	natural	natural	0	
+src/objects/coffin/tether_actor.c	TetherActor_UpdateRapidDescendingState	natural	natural	0	
+src/objects/coffin/tether_actor.c	TetherActor_UpdatePassiveState	natural	natural	0	
+src/objects/coffin/tether_actor.c	TetherActor_UpdateSpecialEntryTransition	contrived	natural	1	
+src/objects/coffin/tether_actor.c	TetherActor_UpdateDirectedEntryTransition	contrived	natural	1	
+src/objects/coffin/tether_actor.c	TetherActor_UpdateDirectedMovement	minor	natural	1	
+src/objects/coffin/tether_actor.c	TetherActor_UpdateDirectedState	contrived	natural	1	
+src/objects/coffin/tether_actor.c	TetherActor_UpdateReverseDirectedMovement	minor	natural	1	
+src/objects/coffin/tether_actor.c	TetherActor_UpdateReverseDirectedState	minor	natural	1	
+src/objects/coffin/tether_actor.c	TetherActor_UpdateSpecialEntryState	natural	natural	0	
+src/objects/coffin/tether_actor.c	TetherActor_Tick	minor	natural	5	segmentsOnly() helper keeps the mask-first operand order of the pause flag test
+src/objects/coffin/tether_actor.c	TetherActor_CreateFromScript	minor	natural	1	
+src/objects/coffin/tether_actor.c	TetherActor_Destroy	natural	natural	0	
+src/objects/coffin/tether_actor.c	TetherActor_InitializeFromScript	natural	natural	0	
+src/objects/coffin/tether_presentation.c	TetherActor_IsNearRequestTerrain	contrived	natural	13	u16 cellFlags() accessor keeps the value-then-mask AND order; position pointer inside the probe loop keeps one address register for the stack vector
+src/objects/coffin/tether_presentation.c	TetherActor_PositionRequestIndicator	contrived	natural	7	actorBlocked() accessor keeps the mask-first operand order
+src/objects/coffin/tether_presentation.c	ScenePaletteFade_InitFromScript	contrived	natural	8	
+src/objects/coffin/tether_presentation.c	PaletteScreen_LoadResources	minor	natural	2	
+src/objects/coffin/tether_presentation.c	TetherActor_CreateRequestIndicator	minor	natural	1	
+src/objects/coffin/tether_presentation.c	ScenePaletteFade_Create	minor	natural	1	
+src/objects/coffin/tether_presentation.c	DirectionMarker_Update	minor	natural	3	
+src/objects/coffin/tether_presentation.c	ScenePaletteFade_BlendPaletteBanks	minor	natural	1	
+src/objects/coffin/tether_presentation.c	ScenePaletteFade_SetState	minor	natural	1	
+src/objects/coffin/tether_presentation.c	DirectionMarker_GetAnimation	natural	natural	0	
+src/objects/coffin/tether_presentation.c	TetherActor_UpdateRequestIndicator	natural	natural	0	
+src/objects/coffin/tether_presentation.c	TetherActor_DestroyRequestIndicator	natural	natural	0	
+src/objects/coffin/tether_presentation.c	TetherActor_InitRequestIndicator	natural	natural	0	
+src/objects/coffin/tether_presentation.c	ScenePaletteFade_SetBackgroundOffsets	natural	natural	0	
+src/objects/coffin/tether_presentation.c	ScenePaletteFade_BeginDelay	natural	natural	0	
+src/objects/coffin/tether_presentation.c	ScenePaletteFade_BeginBlend	natural	natural	0	
+src/objects/coffin/tether_presentation.c	ScenePaletteFade_BeginHold	natural	natural	0	
+src/objects/coffin/tether_presentation.c	ScenePaletteFade_UpdateDelay	natural	natural	0	
+src/objects/coffin/tether_presentation.c	ScenePaletteFade_UpdateBlend	natural	natural	0	
+src/objects/coffin/tether_presentation.c	ScenePaletteFade_UpdateHold	natural	natural	0	
+src/objects/coffin/tether_presentation.c	ScenePaletteFade_Update	natural	natural	0	
+src/objects/coffin/tether_presentation.c	ScenePaletteFade_Destroy	natural	natural	0	
+src/objects/deck_cannons/DeckCannon_UpdateCannon.c	DeckCannon_UpdateCannon	contrived	natural	1	state table typed from the unnamed gUnk_0824F6C8
+src/objects/deck_cannons/DeckCannon_DestroyCannon.c	DeckCannon_DestroyCannon	contrived	natural	1	
+src/objects/deck_cannons/DeckCannon_DestroyProjectile.c	DeckCannon_DestroyProjectile	contrived	natural	1	
+src/objects/deck_cannons/DeckCannon_OnProjectileCollision.c	DeckCannon_OnProjectileCollision	contrived	natural	1	
+src/objects/deck_cannons/DeckCannon_UpdateMuzzleFlash.c	DeckCannon_UpdateMuzzleFlash	contrived	natural	1	
+src/objects/deck_cannons/DeckCannon_DestroyMuzzleFlash.c	DeckCannon_DestroyMuzzleFlash	contrived	natural	1	
+src/objects/deck_cannons/DeckCannon_CreateCannon.c	DeckCannon_CreateCannon	minor	natural	1	
+src/objects/deck_cannons/DeckCannon_UpdateProjectile.c	DeckCannon_UpdateProjectile	minor	natural	1	
+src/objects/deck_cannons/DeckCannon_InitProjectile.c	DeckCannon_InitProjectile	contrived	minor	8	local update/destroy pair loads both addresses before either store; constant direction locals materialize the angle before the field address
+src/objects/deck_cannons/DeckCannon_SpawnProjectile.c	DeckCannon_SpawnProjectile	contrived	natural	1	
+src/objects/deck_cannons/DeckCannon_InitMuzzleFlash.c	DeckCannon_InitMuzzleFlash	minor	minor	3	local update/destroy pair loads both addresses before either store
+src/objects/deck_cannons/DeckCannon_SpawnMuzzleFlash.c	DeckCannon_SpawnMuzzleFlash	contrived	natural	1	
+src/objects/deck_cannons/DeckCannon_ReadOptions.c	DeckCannon_ReadOptions	contrived	natural	3	
+src/objects/deck_cannons/DeckCannon_Create.c	DeckCannon_Create	contrived	natural	2	
+src/objects/deck_cannons/sub_0819A414.c	sub_0819A414	contrived	contrived	6	offset arithmetic: the ROM adds the battery base before the 0x28/0xD68 member offset, which every typed array form folds the other way
+src/objects/deck_cannons/DeckCannon_Update.c	DeckCannon_Update	contrived	natural	6	RunCallback() helper stops jump threading past the reload of update
+src/objects/deck_cannons/CallbackSlot_BeginPaletteTransition.c	CallbackSlot_BeginPaletteTransition	minor	minor	1	constant state local materializes the value before the field address
+src/objects/deck_cannons/sub_08199BD8.c	sub_08199BD8	minor	minor	1	constant state local materializes the value before the field address
+src/objects/deck_cannons/DeckCannon_InitCannon.c	DeckCannon_InitCannon	minor	minor	1	local update/destroy pair loads both addresses before either store
+src/objects/deck_cannons/ScriptValues_LoadRotatedArray.c	ScriptValues_LoadRotatedArray	contrived	natural	6	
+src/objects/deck_cannons/BackgroundAnimation_Destroy.c	BackgroundAnimation_Destroy	contrived	natural	1	
+src/objects/deck_cannons/PaletteCycleBackground_Init.c	PaletteCycleBackground_Init	contrived	natural	3	
+src/objects/deck_cannons/PaletteCycleBackground_Create.c	PaletteCycleBackground_Create	minor	natural	1	
+src/objects/deck_cannons/DeckCannon_LoadAnimation.c	DeckCannon_LoadAnimation	natural	natural	0	
+src/objects/deck_cannons/CallbackSlot_RestorePosition.c	CallbackSlot_RestorePosition	natural	natural	0	
+src/objects/deck_cannons/CallbackSlot_StartWhenTimerReady.c	CallbackSlot_StartWhenTimerReady	natural	natural	0	
+src/objects/deck_cannons/ScriptValues_TickRotation.c	ScriptValues_TickRotation	natural	natural	0	
+src/objects/deck_cannons/SceneEffect_UpdatePulsePalette.c	SceneEffect_UpdatePulsePalette	natural	natural	0	
+src/objects/dungeon_prop/scenery.c	DungeonScenery_UpdateBurst	contrived	contrived	16	pointer locals, shared mask local and Sample()/AdvanceAndSample() decide which addresses the loop hoists; every single simplification changes register allocation
+src/objects/dungeon_prop/scenery.c	DungeonScenery_RunPendingScript	natural	natural	0	
+src/objects/dungeon_prop/scenery.c	DungeonScenery_Update	natural	natural	0	
+src/objects/dungeon_prop/scenery.c	DungeonProp_Destroy	natural	natural	0	
+src/objects/dungeon_prop/scenery.c	DungeonScenery_InitHitCollider	natural	natural	0	
+src/objects/dungeon_prop/scenery.c	DungeonScenery_UpdateFade	contrived	minor	39	collider widget pointer plus ClearFlags(w, -5) and `4 | flags` keep the flag register order; constant-first mask local in the fading branch; Next() helper and dest local
+src/objects/coffin/tether_presentation.c	ScenePaletteFade_InitFromScript	natural	natural	1	
+src/objects/dungeon_prop/scenery.c	DungeonScenery_Initialize	minor	minor	4	palette upload block keeps the CpuSet mode local so the constant is loaded before the bank address
+src/objects/dungeon_prop/scenery.c	DungeonScenery_ApplyHitFlash	contrived	minor	7	local copy of the object parameter and an unused 4-byte scratch array give the original frame and register choice
+src/objects/dungeon_prop/scenery_motion.c	SceneryMotion_SteerXZ	contrived	contrived	12	vector pointer temps, split distance/u16 locals and saved velocity pointer each pin an address register; only the atan2 delta block came out
+src/objects/dungeon_prop/scenery_motion.c	SceneryMotion_SteerXY	contrived	contrived	2	same pointer and distance temps as SteerXZ
+src/objects/dungeon_prop/scenery_motion.c	DungeonProp_CreateFromScript	natural	natural	0	
+src/objects/dungeon_prop/scenery_motion.c	SceneryMotion_UpdateAngle	natural	natural	0	
+src/objects/dungeon_prop/scenery_motion.c	SceneryMotion_UpdateFoldedOrbit	natural	natural	0	
+src/objects/dungeon_prop/scenery_motion.c	SceneryMotion_UpdateAbsoluteSines	natural	natural	0	
+src/objects/dungeon_prop/scenery_motion.c	SceneryMotion_InterpolatePosition	natural	natural	0	
+src/objects/dungeon_prop/scenery_motion.c	SceneryMotion_CalculateArcCenter	natural	natural	0	
+src/objects/dungeon_prop/scenery_motion.c	SceneryMotion_UpdateCrossedSines	minor	minor	1	destination x pointer in the projection helper keeps the store address order
+src/objects/floor_switch/FloorSwitch_AllocateSlot.c	FloorSwitch_AllocateSlot	contrived	natural	1	Tst() helper kept
+src/objects/floor_switch/FloorSwitch_UpdateRegionVisibility.c	FloorSwitch_UpdateRegionVisibility	contrived	natural	8	u8 Eq() helper and region local keep the compare order
+src/objects/floor_switch/FloorSwitch_Release.c	FloorSwitch_Release	contrived	natural	1	
+src/objects/floor_switch/SpriteSlots_UpdateActive.c	SpriteSlots_UpdateActive	contrived	natural	8	switches base local
+src/objects/floor_switch/FloorSwitch_OnManagerDestroy.c	FloorSwitch_OnManagerDestroy	contrived	natural	1	Tst() helper kept
+src/objects/floor_switch/FloorSwitch_InitManager.c	FloorSwitch_InitManager	contrived	natural	1	
+src/objects/floor_switch/FloorSwitch_GetOrCreateManager.c	FloorSwitch_GetOrCreateManager	minor	natural	1	
+src/objects/floor_switch/FloorSwitch_RunStateScript.c	FloorSwitch_RunStateScript	natural	natural	0	
+src/objects/floor_switch/FloorSwitch_SetOccupant.c	FloorSwitch_SetOccupant	natural	natural	0	
+src/objects/floor_switch/FloorSwitch_ResetManager.c	FloorSwitch_ResetManager	natural	natural	0	
+src/objects/floor_switch/FloorSwitch_InitHooks.c	FloorSwitch_InitHooks	natural	natural	0	
+src/objects/floor_switch/FloorSwitch_UpdateOccupancy.c	FloorSwitch_UpdateOccupancy	contrived	natural	10	found flag is never set but gives the original tail
+src/objects/floor_switch/FloorSwitch_Create.c	FloorSwitch_Create	contrived	contrived	8	found block placed before the scan loop (goto layout), duplicate placed pointer and per-component stack vector pointer; index loops and shared subtract change register allocation
+src/objects/floor_traps.c	FloorTrap_IsTetherNearby	contrived	natural	1	
+src/objects/floor_traps.c	FloorTrap_StepHold	contrived	minor	4	self alias of the trigger is still needed for the sprite step
+src/objects/floor_traps.c	FloorTrap_StepActivation	contrived	minor	3	self alias of the trigger is still needed for the sprite step
+src/objects/floor_traps.c	FloorTrap_StepRelease	contrived	minor	3	self alias of the trigger is still needed for the sprite step
+src/objects/floor_traps.c	ScriptTriggerActor_DispatchPendingScripts	natural	natural	0	
+src/objects/floor_traps.c	FloorTrap_ApplyContactEffects	contrived	contrived	8	kind and mask locals: plain stores or the shared control install helper move stack spill slots
+src/objects/floor_traps.c	FloorTrap_EmitParticles	minor	minor	2	one local keeps the repeated 1 arguments in a callee-saved register
+src/objects/floor_traps.c	FloorTrapPool_Allocate	natural	natural	0	
+src/objects/floor_traps.c	FloorTrapPool_UpdateIdleState	natural	natural	0	
+src/objects/floor_traps.c	FloorTrap_TickIdle	natural	natural	0	
+src/objects/floor_traps.c	FloorTrap_TickDelay	natural	natural	0	
+src/objects/floor_traps.c	FloorTrap_StepPress	natural	natural	0	
+src/objects/floor_traps.c	FloorTrapPool_RunPendingScripts	natural	natural	0	
+src/objects/floor_traps.c	FloorTrap_RestartHold	natural	natural	0	
+src/objects/floor_traps.c	FloorTrapPool_EnterStateThree	natural	natural	0	
+src/objects/floor_traps.c	FloorTrap_SetStateFromScript	contrived	natural	7	
+src/objects/floor_traps.c	Tile_SetEnabledFromScript	minor	natural	1	
+src/objects/floor_traps.c	FloorTrap_CreateFromScript	contrived	contrived	345	inlined sequence step and countdown argument loops: PlayerCue_StepSequence() and index loops come within 9 instructions but gcse spill-slot order differs
+src/objects/floor_traps.c	FloorTrap_TickManager	minor	minor	1	mask local keeps the mask-first operand order of the pause flag test
+src/objects/floor_traps.c	FloorTrapPool_FindByName	natural	natural	0	
+src/objects/floor_traps.c	FloorTrapPool_IsReadyFromScript	natural	natural	0	
+src/objects/floor_traps.c	TilePool_Destroy	natural	natural	0	
+src/objects/floor_traps.c	FloorTrapPool_Init	natural	natural	0	
+src/objects/floor_traps.c	FloorTrapPool_Create	natural	natural	0	
+src/objects/floor_traps.c	FloorTrapPool_ResetInstance	natural	natural	0	
+src/objects/hazards/animated_hazard.c	AnimatedHazard_AnimateAttack	contrived	natural	1	
+src/objects/hazards/animated_hazard.c	AnimatedHazard_AnimateHold	contrived	natural	1	
+src/objects/hazards/animated_hazard.c	AnimatedHazard_AnimateRetraction	contrived	natural	1	
+src/objects/hazards/animated_hazard.c	AnimatedHazard_CreateProximity	contrived	contrived	1	open-coded ground height: see next row
+src/objects/hazards/animated_hazard.c	AnimatedHazard_Create	contrived	natural	4	
+src/objects/hazards/animated_hazard.c	AnimatedHazard_CreateProximity	contrived	minor	30	keeps open-coded ground height: with the shared terrain helpers delay is spilled instead of hold (global allocation priority) or the store order of hold/duration flips
+src/objects/hazards/animated_hazard.c	AnimatedHazard_ConsumeEntered	minor	minor	1	result local: early returns let jump2 reorder the flag clear
+src/objects/hazards/animated_hazard.c	AnimatedHazard_CreateProximity	contrived	minor	30	keeps open-coded ground height: with the shared terrain helpers delay is spilled instead of hold (global allocation priority) or the hold/duration store order flips
+src/objects/hazards/animated_hazard.c	AnimatedHazard_GetManager	natural	natural	0	
+src/objects/hazards/animated_hazard.c	AnimatedHazard_SetState	natural	natural	0	
+src/objects/hazards/animated_hazard.c	AnimatedHazard_Initialize	natural	natural	0	
+src/objects/hazards/animated_hazard.c	AnimatedHazard_Deactivate	natural	natural	0	
+src/objects/hazards/animated_hazard.c	AnimatedHazard_Noop	natural	natural	0	
+src/objects/hazards/animated_hazard.c	AnimatedHazard_WaitForPlayer	natural	natural	0	
+src/objects/hazards/animated_hazard.c	AnimatedHazard_EmitWarning	natural	natural	0	
+src/objects/hazards/animated_hazard.c	AnimatedHazard_Update	natural	natural	0	
+src/objects/hazards/animated_hazard.c	AnimatedHazard_RemoveSprite	natural	natural	0	
+src/objects/hazards/animated_hazard.c	AnimatedHazardManager_Update	natural	natural	0	
+src/objects/hazards/animated_hazard.c	AnimatedHazardManager_Destroy	natural	natural	0	
+src/objects/hazards/animated_hazard.c	AnimatedHazardManager_Initialize	natural	natural	0	
+src/objects/hazards/animated_hazard.c	AnimatedHazardManager_Create	natural	natural	0	
+src/objects/hazards/animated_hazard.c	AnimatedHazardManager_GetFreeSlot	natural	natural	0	
+src/objects/hazards/animated_hazard.c	AnimatedHazardManager_RetractAll	natural	natural	0	
+src/objects/hazards/damage_controller.c	DamageController_Initialize	minor	natural	1	
+src/objects/hazards/damage_controller.c	DamageController_Create	minor	natural	1	
+src/objects/hazards/damage_controller.c	DamageController_AccumulateHit	natural	natural	0	
+src/objects/hazards/damage_controller.c	DamageController_Update	natural	natural	0	
+src/objects/hazards/damage_controller.c	DamageController_Destroy	natural	natural	0	
+src/objects/hazards/directional_force/DirectionalForce_Tick.c	DirectionalForce_Tick	contrived	minor	3200	one local draw helper that also returns the table remains: the second-mode magnitude draw needs the table loaded after the cursor into r3
+src/objects/hazards/directional_force/DirectionalForce_InitializeFromScript.c	DirectionalForce_InitializeFromScript	contrived	natural	52	
+src/objects/hazards/directional_force/DirectionalForce_ConfigureFixedFromScript.c	DirectionalForce_ConfigureFixedFromScript	minor	natural	1	
+src/objects/hazards/directional_force/DirectionalForce_ConfigureRandomFromScript.c	DirectionalForce_ConfigureRandomFromScript	minor	natural	1	
+src/objects/hazards/directional_force/DirectionalForce_CreateFromScript.c	DirectionalForce_CreateFromScript	minor	natural	1	
+src/objects/hazards/directional_force/DirectionalForce_Stop.c	DirectionalForce_Stop	natural	natural	0	
+src/objects/hazards/directional_force/DirectionalForce_StopFromScript.c	DirectionalForce_StopFromScript	natural	natural	0	
+src/objects/hazards/directional_force/DirectionalForce_ConfigureRandom.c	DirectionalForce_ConfigureRandom	natural	natural	0	
+src/objects/hazards/directional_force/DirectionalForce_ConfigureFixed.c	DirectionalForce_ConfigureFixed	natural	natural	0	
+src/objects/hazards/directional_force/DirectionalForce_SetThreshold.c	DirectionalForce_SetThreshold	natural	natural	0	
+src/objects/hazards/directional_force/DirectionalForce_SetThresholdFromScript.c	DirectionalForce_SetThresholdFromScript	natural	natural	0	
+src/objects/hazards/directional_force/DirectionalForce_Destroy.c	DirectionalForce_Destroy	natural	natural	0	
+src/objects/hazards/falling_object_effects/FadingParticleManager_Update.c	FadingParticleManager_Update	contrived	natural	2	
+src/objects/hazards/falling_object_effects/FadingParticleManager_Destroy.c	FadingParticleManager_Destroy	contrived	natural	2	
+src/objects/hazards/falling_object_effects/FadingParticleManager_Initialize.c	FadingParticleManager_Initialize	contrived	natural	2	
+src/objects/hazards/falling_object_effects/FadingParticleManager_Create.c	FadingParticleManager_Create	contrived	natural	2	
+src/objects/hazards/falling_object_effects/FadingParticleGroup_Spawn.c	FadingParticleGroup_Spawn	contrived	contrived	120	constant-built table pointer, hand-walked sprite/anim pointers and a local sampler remain: index form with ParticleRandom_ReadSample is 15 instructions off (cursor address must be hoisted to the outer loop preheader)
+src/objects/hazards/falling_object_effects/FadingParticleGroup_Update.c	FadingParticleGroup_Update	contrived	contrived	80	hand-walked field pointers, expanded sequence step and a raw/compare/time lifetime countdown remain: index form changes induction variables (91 insns); plain countdown loses the ROM's clamp-to-zero compare
+src/objects/hazards/falling_object_effects/PaletteLevels_ClearController.c	PaletteLevels_ClearController	natural	natural	0	
+src/objects/hazards/falling_objects.c	FallingObject_ReceiveHit	minor	minor	6	object alias keeps the health reloads on a second register
+src/objects/hazards/falling_objects.c	FallingObjectManager_AddObject	contrived	natural	1	
+src/objects/hazards/falling_objects.c	FallingObject_CreateFromScript	minor	natural	1	
+src/objects/hazards/falling_objects.c	FallingObjectManager_Create	minor	natural	1	
+src/objects/hazards/falling_objects.c	FallingObject_UpdateFinish	minor	minor	1	flag word read/mask locals keep the constant as the orrs destination
+src/objects/hazards/falling_objects.c	FallingObjectManager_ClearGlobal	natural	natural	0	
+src/objects/hazards/falling_objects.c	FallingObject_ReceiveAttackHit	natural	natural	0	
+src/objects/hazards/falling_objects.c	FallingObjectManager_RemoveObject	natural	natural	0	
+src/objects/hazards/falling_objects.c	FallingObject_ClearEffect	natural	natural	0	
+src/objects/hazards/falling_objects.c	FallingObject_Destroy	natural	natural	0	
+src/objects/hazards/falling_objects.c	FallingObject_UpdateFalling	natural	natural	0	
+src/objects/hazards/falling_objects.c	FallingObject_UpdateLanding	natural	natural	0	
+src/objects/hazards/falling_objects.c	FallingObject_UpdateShatter	natural	natural	0	
+src/objects/hazards/falling_objects.c	FallingObject_UpdateBounceAway	natural	natural	0	
+src/objects/hazards/falling_objects.c	FallingObject_UpdateWaiting	natural	natural	0	
+src/objects/hazards/falling_objects.c	FallingObject_SpawnFinishParticles	natural	natural	0	
+src/objects/hazards/falling_objects.c	FallingObjectManager_Update	natural	natural	0	
+src/objects/hazards/falling_objects.c	FallingObjectManager_Destroy	natural	natural	0	
+src/objects/hazards/falling_objects.c	FallingObjectManager_Initialize	natural	natural	0	
+src/objects/hazards/falling_objects.c	FallingObject_Create	contrived	natural	10	
+src/objects/hazards/timed_hazard/TimedHazard_OnDamageContact.c	TimedHazard_OnDamageContact	contrived	minor	4	mask local keeps the constant loaded before the flag word
+src/objects/hazards/timed_hazard/TimedHazard_LinkInstance.c	TimedHazard_LinkInstance	contrived	natural	1	
+src/objects/hazards/timed_hazard/TimedHazard_UnlinkInstance.c	TimedHazard_UnlinkInstance	minor	natural	1	
+src/objects/hazards/timed_hazard/ColliderSprite_Destroy.c	ColliderSprite_Destroy	contrived	natural	2	
+src/objects/hazards/timed_hazard/sub_08232420.c	sub_08232420	contrived	natural	1	
+src/objects/hazards/timed_hazard/sub_08232420.c	sub_0823269C	natural	natural	0	
+src/objects/hazards/timed_hazard/TimedHazard_UpdateActivationDelay.c	TimedHazard_UpdateActivationDelay	minor	minor	4	shared active local: a literal reloads the constant for the second store
+src/objects/hazards/timed_hazard/ColliderObject_Update.c	ColliderObject_Update	minor	natural	1	
+src/objects/hazards/timed_hazard/ColliderSpritePool_Update.c	ColliderSpritePool_Update	minor	natural	1	
+src/objects/hazards/timed_hazard/ScriptSpriteManager_Destroy.c	ScriptSpriteManager_Destroy	minor	natural	1	
+src/objects/hazards/timed_hazard/ScriptSpriteManager_Init.c	ScriptSpriteManager_Init	contrived	natural	1	
+src/objects/hazards/timed_hazard/ColliderSpritePool_Create.c	ColliderSpritePool_Create	minor	natural	1	
+src/objects/hazards/timed_hazard/TimedHazard_ResetManager.c	TimedHazard_ResetManager	natural	natural	0	
+src/objects/hazards/timed_hazard/TimedHazard_OnAttackContact.c	TimedHazard_OnAttackContact	natural	natural	0	
+src/objects/hit_switch.c	HitSwitch_ReceiveCollision	contrived	minor	3	mask local keeps the constant loaded before the reaction flags and reused as the cooldown
+src/objects/hit_switch.c	HitSwitch_UpdateStatic	contrived	natural	1	
+src/objects/hit_switch.c	HitSwitch_UpdateBobbing	contrived	natural	1	
+src/objects/hit_switch.c	HitSwitch_AnimateBobbingCompletion	minor	natural	1	
+src/objects/hit_switch.c	HitSwitch_InitCollider	contrived	natural	1	
+src/objects/hit_switch.c	HitSwitch_InitEntryFromScript	contrived	natural	4	
+src/objects/hit_switch.c	HitSwitch_UpdateSharedFlash	contrived	contrived	3	hand-split color channels: masked halfword locals give 56+ differing instructions
+src/objects/hit_switch.c	HitSwitch_SetUpdate	natural	natural	0	
+src/objects/hit_switch.c	HitSwitch_RegisterCompletedCell	natural	natural	0	
+src/objects/hit_switch.c	HitSwitch_AnimateStaticCompletion	natural	natural	0	
+src/objects/hit_switch.c	HitSwitch_TickCompletedStatic	natural	natural	0	
+src/objects/hit_switch.c	HitSwitch_UpdateCompletedBobbing	natural	natural	0	
+src/objects/hit_switch.c	HitSwitch_UpdateManager	natural	natural	0	
+src/objects/hit_switch.c	HitSwitch_DestroyManager	natural	natural	0	
+src/objects/hit_switch.c	HitSwitch_CreateManager	natural	natural	0	
+src/objects/hit_switch.c	HitSwitch_GetCompletionFromScript	natural	natural	0	
+src/objects/hit_switch.c	HitSwitch_AddFromScript	natural	natural	0	
+src/objects/ice_boulders.c	IceBoulder_UpdateDamageAnimation	minor	natural	1	
+src/objects/ice_boulders.c	IceBoulder_AnimateSparkleTransition	contrived	natural	1	
+src/objects/ice_boulders.c	IceBoulder_CreateFromScript	contrived	minor	25	open-coded cell index, flag pointer and mask locals remain: shared terrain helper reorders gcse spill slots; plain flag sets reload the mask second
+src/objects/ice_boulders.c	IceBoulder_ApplyContactDamage	contrived	minor	8	Mask() word tests keep constant-first operand order; clamp ternary keeps the halfword store shape
+src/objects/ice_boulders.c	IceBoulder_UnregisterTerrain	contrived	contrived	12	mask, pointer and value locals through TestV: plain flag test/clear reloads the flag word in another order
+src/objects/ice_boulders.c	IceBoulder_UpdateBehaviorAnimation	minor	natural	2	
+src/objects/ice_boulders.c	IceBoulderPool_UpdateActors	contrived	contrived	20	cursor/callback/used pointer locals and slot helpers: struct loop reorders two loop-invariant loads (1 insn)
+src/objects/ice_boulders.c	IceBoulderPool_DestroyActors	contrived	contrived	8	mask/pointer locals for the terrain flag: plain test/clear reloads in another order
+src/objects/ice_boulders.c	IceBoulderPool_Allocate	minor	minor	3	Tst slot helper keeps the 0/1 test value
+src/objects/ice_boulders.c	IceBoulder_InitializeCollider	natural	natural	0	
+src/objects/ice_boulders.c	IceBoulderPool_OnStateNoOp	natural	natural	0	
+src/objects/ice_boulders.c	IceBoulder_UpdateHealthAnimation	natural	natural	0	
+src/objects/ice_boulders.c	IceBoulder_AnimateRemoval	natural	natural	0	
+src/objects/ice_boulders.c	IceBoulderPool_InitManager	natural	natural	0	
+src/objects/ice_boulders.c	IceBoulderPool_Create	natural	natural	0	
+src/objects/ice_boulders.c	IceBoulderPool_ResetInstance	natural	natural	0	
+src/objects/interaction_prompts.c	InteractionPrompt_InitSlot	minor	natural	3	
+src/objects/interaction_prompts.c	InteractionPrompt_CheckApproach	contrived	minor	1	repeated facing test remains
+src/objects/interaction_prompts.c	InteractionPrompt_CheckInput	contrived	minor	2	repeated facing test remains
+src/objects/interaction_prompts.c	InteractionPrompt_CheckRemaining	contrived	minor	1	repeated facing test remains
+src/objects/interaction_prompts.c	InteractionPrompt_InitManager	minor	natural	1	
+src/objects/interaction_prompts.c	InteractionPrompt_ScriptCreate	minor	minor	4	drawable flag pointer: plain member access spills differently
+src/objects/interaction_prompts.c	InteractionPrompt_ScriptMove	minor	natural	1	
+src/objects/interaction_prompts.c	InteractionPrompt_ConsumeEntered	minor	minor	0	result local: early returns reorder the flag clear
+src/objects/interaction_prompts.c	InteractionPrompt_SetState	natural	natural	0	
+src/objects/interaction_prompts.c	InteractionPrompt_FindByScriptId	natural	natural	0	
+src/objects/interaction_prompts.c	InteractionPrompt_SetMarkerFadeLevel	natural	natural	0	
+src/objects/interaction_prompts.c	InteractionPrompt_SetPosition	natural	natural	0	
+src/objects/interaction_prompts.c	LevelController_Update	natural	natural	0	
+src/objects/interaction_prompts.c	Actor_CanInteractWithController	natural	natural	0	
+src/objects/interaction_prompts.c	LevelController_RunScript	natural	natural	0	
+src/objects/interaction_prompts.c	InteractionPrompt_SelectTarget	natural	natural	0	
+src/objects/interaction_prompts.c	InteractionPrompt_ReleaseTarget	natural	natural	0	
+src/objects/interaction_prompts.c	InteractionPrompt_UpdateAll	natural	natural	0	
+src/objects/interaction_prompts.c	InteractionPrompt_DestroyManager	natural	natural	0	
+src/objects/interaction_prompts.c	InteractionPrompt_CreateManagerTask	natural	natural	0	
+src/objects/interaction_prompts.c	InteractionPrompt_ScriptRelease	natural	natural	0	
+src/objects/items/item_container.c	TriggerManager_Update	contrived	minor	40	projection keeps the i*8+p+60 form (the array index strength-reduces into an induction register); shown/object pointer pair (one pointer moves the flag clears, 47 insns)
+src/objects/items/item_container.c	TriggerManager_InsertTrigger	minor	natural	1	
+src/objects/items/item_container.c	TriggerManager_RemoveTrigger	minor	natural	1	
+src/objects/items/item_container.c	Trigger_UpdateShake	contrived	natural	12	
+src/objects/items/item_container.c	Trigger_CreateDrop	contrived	natural	8	
+src/objects/items/item_container.c	Trigger_CreateContainer	contrived	minor	12	cleanup chain on allocation failure; sound branch
+src/objects/items/item_container.c	TriggerManager_InitManager	minor	natural	1	
+src/objects/items/item_container.c	Trigger_CreateDropFromScript	minor	natural	2	
+src/objects/items/item_container.c	Trigger_CreateContainerFromScript	minor	natural	2	
+src/objects/items/item_container.c	Trigger_MoveDropsByItemFromScript	contrived	natural	2	
+src/objects/items/item_container.c	Trigger_RunScript	contrived	natural	6	
+src/objects/items/item_container.c	Trigger_UpdateActivation	minor	natural	2	
+src/objects/items/item_container.c	Trigger_TryOpenNearby	contrived	minor	10	goto next shared between two advance paths (continue and nested-condition forms move the advance block)
+src/objects/items/item_container.c	TriggerManager_DestroyAllOfType	minor	natural	1	falls off the end (returns leftover)
+src/objects/items/item_container.c	Trigger_UpdateDropTimer	minor	natural	1	
+src/objects/items/item_container.c	Trigger_UpdateFalling	minor	natural	1	
+src/objects/items/item_container.c	Trigger_UpdateProximity	contrived	contrived	30	box/pointer aliases (out, v, o, proj = i*8+manager+60): the array index and direct box forms strength-reduce or reorder 4-50 insns
+src/objects/items/item_container.c	TriggerManager_Initialize	contrived	contrived	10	projection address built as i*8+p+60: &p->projected[i] strength-reduces into a stepping register
+src/objects/items/item_container.c	Trigger_Destroy	natural	natural	0	
+src/objects/items/item_container.c	Trigger_UpdateLanding	natural	natural	0	
+src/objects/items/item_container.c	Trigger_UpdateBobbingAnimation	natural	natural	0	
+src/objects/items/item_container.c	Trigger_UpdateGrounded	natural	natural	0	
+src/objects/items/item_container.c	Trigger_UpdateIdleAnimation	natural	natural	0	
+src/objects/items/item_container.c	Trigger_UpdateOpeningAnimation	natural	natural	0	
+src/objects/items/item_container.c	Trigger_UpdateLockedPause	natural	natural	0	
+src/objects/items/item_container.c	Trigger_UpdateLockedRecovery	natural	natural	0	
+src/objects/items/item_container.c	TriggerManager_DestroyManager	natural	natural	0	
+src/objects/items/item_container.c	TriggerManager_GetOrCreate	natural	natural	0	
+src/objects/items/item_container.c	TriggerManager_DestroyAllOfTypeFromScript	natural	natural	0	
+src/objects/items/item_container.c	Trigger_MoveDropsByItem	natural	natural	0	
+src/objects/items/collectible/EffectPool_ClearManager.c	EffectPool_ClearManager	natural	natural	0	
+src/objects/items/collectible/ActorParticles_SpawnAlternatingBurst.c	ActorParticles_SpawnAlternatingBurst	minor	natural	5	local ROM-table random helper (distinct cursor and table)
+src/objects/items/collectible/Collectible_OnDeactivate.c	Collectible_OnDeactivate	contrived	natural	1	
+src/objects/items/collectible/Collectible_StartDeath.c	Collectible_StartDeath	contrived	natural	8	(u8) casts on the sequence arguments; local camera view
+src/objects/items/collectible/Collectible_IsNearPlayer.c	Collectible_IsNearPlayer	contrived	minor	8	shared fail label: every structured form emits a second return-0 path
+src/objects/items/collectible/Collectible_UpdateEntry.c	Collectible_UpdateEntry	contrived	minor	25	body pointer and mask locals fix the constant-before-load order; local camera view
+src/objects/items/collectible/CallbackPool_InvokeActive.c	CallbackPool_InvokeActive	minor	natural	1	
+src/objects/items/collectible/Collectible_DestroyManager.c	Collectible_DestroyManager	contrived	natural	2	
+src/objects/items/collectible/ActorParticles_InitPool.c	ActorParticles_InitPool	minor	natural	3	
+src/objects/items/collectible/Collectible_CreateManager.c	Collectible_CreateManager	minor	natural	1	
+src/objects/items/collectible/Collectible_ApplyPickupReward.c	Collectible_ApplyPickupReward	contrived	natural	1	
+src/objects/items/collectible/Collectible_OnPickup.c	Collectible_OnPickup	contrived	minor	6	body pointer and mask locals fix the constant-before-load order
+src/objects/items/collectible/Collectible_OnContact.c	Collectible_OnContact	contrived	minor	4	mask local: constant loaded before the flag word
+src/objects/items/collectible/sub_08115AC8.c	sub_08115AC8	contrived	minor	6	(u8) casts on the sequence arguments
+src/objects/items/sprite_drop/Collectible_ClearManager.c	Collectible_ClearManager	natural	natural	0	
+src/objects/items/sprite_drop/SpriteDrop_IsNearPlayer.c	SpriteDrop_IsNearPlayer	contrived	minor	1	shared fail label: structured forms emit a second return-0 path
+src/objects/items/sprite_drop/SpriteDrop_OnDeactivate.c	SpriteDrop_OnDeactivate	contrived	natural	1	
+src/objects/items/sprite_drop/SpriteDrop_UpdateEntry.c	SpriteDrop_UpdateEntry	contrived	natural	1	local camera view
+src/objects/items/sprite_drop/CallbackPool_InvokeActiveSmall.c	CallbackPool_InvokeActiveSmall	contrived	contrived	10	hand-built callback and entry addresses: indexed forms compute the entry address first (4-6 insns)
+src/objects/items/sprite_drop/CallbackPool_RemoveSmallSprites.c	CallbackPool_RemoveSmallSprites	minor	natural	1	
+src/objects/items/sprite_drop/ActorParticles_InitCompactPool.c	ActorParticles_InitCompactPool	minor	natural	1	
+src/objects/items/sprite_drop/SpriteDrop_CreateManager.c	SpriteDrop_CreateManager	minor	natural	1	
+src/objects/items/sprite_drop/SpriteDrop_OnExpire.c	SpriteDrop_OnExpire	contrived	natural	1	
+src/objects/items/sprite_drop/sub_081160CC.c	sub_081160CC	contrived	natural	7	
+src/objects/light_fixtures.c	LightFixture_ConsumeEnteredFlag	minor	natural	1	
+src/objects/light_fixtures.c	LightFixture_Activate	contrived	natural	5	
+src/objects/light_fixtures.c	LightFixture_UpdateRouteMotion	minor	minor	8	step pointer and movement struct fix the stack order
+src/objects/light_fixtures.c	LightFixture_ScriptCreate	contrived	natural	1	
+src/objects/light_fixtures.c	LightFixture_OnHit	minor	minor	4	second slot alias: without it the argument registers swap
+src/objects/light_fixtures.c	LightFixture_FindFreeSlot	natural	natural	0	
+src/objects/light_fixtures.c	LightFixture_EnterState	natural	natural	0	
+src/objects/light_fixtures.c	LightFixture_InitSlot	natural	natural	0	
+src/objects/light_fixtures.c	LightFixture_RunScript	natural	natural	0	
+src/objects/light_fixtures.c	LightFixture_NullCallback	natural	natural	0	
+src/objects/light_fixtures.c	LightFixture_UpdateAnimation	natural	natural	0	
+src/objects/light_fixtures.c	LightFixture_Idle	natural	natural	0	
+src/objects/light_fixtures.c	LightFixture_React	natural	natural	0	
+src/objects/light_fixtures.c	LightFixture_UpdateFollowMotion	natural	natural	0	
+src/objects/light_fixtures.c	LightFixture_UpdateAll	natural	natural	0	
+src/objects/light_fixtures.c	LightFixture_DestroyManager	natural	natural	0	
+src/objects/light_fixtures.c	LightFixture_InitManager	natural	natural	0	
+src/objects/light_fixtures.c	LightFixture_GetOrCreateManager	natural	natural	0	
+src/objects/light_fixtures.c	LightFixture_ScriptSetTimeout	natural	natural	0	
+src/objects/light_fixtures.c	LightFixture_ScriptSetState	natural	natural	0	
+src/objects/loot_deposits/LootDepositPool_AddStatusFlags.c	LootDepositPool_AddStatusFlags	contrived	natural	1	
+src/objects/loot_deposits/LootDepositPool_RemoveStatusFlags.c	LootDepositPool_RemoveStatusFlags	contrived	natural	1	
+src/objects/loot_deposits/LootDepositPool_TestStatusFlags.c	LootDepositPool_TestStatusFlags	contrived	natural	2	
+src/objects/loot_deposits/LootDepositPool_Allocate.c	LootDepositPool_Allocate	minor	natural	1	
+src/objects/loot_deposits/sub_08104280.c	sub_08104280	contrived	natural	1	
+src/objects/loot_deposits/LootDeposit_CallMemberScript.c	LootDeposit_CallMemberScript	minor	natural	1	
+src/objects/loot_deposits/LootDeposit_CreateFromScript.c	LootDeposit_CreateFromScript	contrived	minor	18	render pointer, argument address arithmetic and a script destination pointer: plain forms change 25-80 insns
+src/objects/loot_deposits/sub_08104748.c	sub_08104748	contrived	minor	9	self alias: without it the hit timer address is built from the argument register
+src/objects/loot_deposits/sub_081047B4.c	sub_081047B4	minor	natural	1	
+src/objects/loot_deposits/LootDeposit_UpdateMemberProximity.c	LootDeposit_UpdateMemberProximity	contrived	minor	4	local clear, scale and flag helpers kept
+src/objects/loot_deposits/LootDeposit_UpdateMemberSway.c	LootDeposit_UpdateMemberSway	contrived	minor	1	local scale helpers kept
+src/objects/loot_deposits/LootDeposit_UpdateMemberRemoval.c	LootDeposit_UpdateMemberRemoval	contrived	natural	3	
+src/objects/loot_deposits/LootDepositPool_InitManager.c	LootDepositPool_InitManager	contrived	natural	2	
+src/objects/loot_deposits/LootDepositPool_CreateManager.c	LootDepositPool_CreateManager	contrived	natural	2	
+src/objects/loot_deposits/LootDeposit_UpdateMemberFall.c	LootDeposit_UpdateMemberFall	contrived	minor	6	local ground height helper with a position alias: the shared terrain helpers reorder 9 insns
+src/objects/loot_deposits/callback_pool_feedback.c	LootDepositCallbackPool_UpdateShake	minor	natural	4	
+src/objects/loot_deposits/callback_pool_feedback.c	LootDepositCallbackPool_SpawnHitParticles	contrived	minor	6	vector cleared through a stack array: a fill macro changes 15 insns
+src/objects/loot_deposits/callback_pool_feedback.c	LootDepositCallbackPool_RefreshHealthDisplay	contrived	natural	1	
+src/objects/loot_deposits/callback_pool_feedback.c	LootDepositCallbackPool_ApplyDamage	contrived	contrived	4	damage vector cleared through a stack array: fill macro and named locals change 2-22 insns
+src/objects/loot_deposits/callback_pool_feedback.c	LootDeposit_EmitRemovalDebris	contrived	contrived	24	first particle's nested angle and pointer aliases pick the registers (7 insns); shared random helpers differ
+src/objects/loot_deposits/callback_pool_feedback.c	LootDepositFeedback_SetState	contrived	contrived	31	table union and per-axis blocks: 27 shared-helper combinations all differ by 20+ insns
+src/objects/loot_deposits/callback_pool_feedback.c	LootDepositCallbackPool_InitializeCollider	natural	natural	0	
+src/objects/loot_deposits/callback_pool_feedback.c	LootDepositFeedback_CheckPlayerRange	natural	natural	0	
+src/objects/loot_deposits/callback_pool_feedback.c	LootDepositFeedback_IsPlayerInsideOriginRange	natural	natural	0	
+src/objects/loot_deposits/LootDepositPool_OnStateNoOp.c	LootDepositPool_OnStateNoOp	natural	natural	0	
+src/objects/loot_deposits/LootDepositPool_ResetManager.c	LootDepositPool_ResetManager	natural	natural	0	
+src/objects/loot_deposits/LootDepositCallbackPool_UpdateEntries.c	LootDepositCallbackPool_UpdateEntries	minor	minor	1	entries base and index pointer kept; only shared slot test
+src/objects/loot_deposits/LootDepositCallbackPool_DestroyEntries.c	LootDepositCallbackPool_DestroyEntries	minor	minor	1	shared slot test moved to the header
+src/objects/markers/interaction/InteractionMarker_InitializeFromScript.c	InteractionMarker_InitializeFromScript	contrived	minor	40	terrain lookup with a point alias and draw-part pointers set in both branches: shared helpers and field access change 4-98 insns
+src/objects/markers/interaction/InteractionMarker_TickIdle.c	InteractionMarker_TickIdle	minor	minor	7	button and blocked mask locals: constant loaded before the word
+src/objects/markers/interaction/InteractionMarker_CreateFromScript.c	InteractionMarker_CreateFromScript	minor	natural	1	
+src/objects/markers/interaction/InteractionMarker_IsPlayerNearby.c	InteractionMarker_IsPlayerNearby	natural	natural	0	
+src/objects/markers/interaction/InteractionMarker_SetState.c	InteractionMarker_SetState	natural	natural	0	
+src/objects/markers/interaction/InteractionMarker_TickInteraction.c	InteractionMarker_TickInteraction	natural	natural	0	
+src/objects/markers/interaction/InteractionMarker_TickDormant.c	InteractionMarker_TickDormant	natural	natural	0	
+src/objects/markers/interaction/InteractionMarker_Tick.c	InteractionMarker_Tick	natural	natural	0	
+src/objects/markers/interaction/InteractionMarker_Destroy.c	InteractionMarker_Destroy	natural	natural	0	
+src/objects/markers/saved_position/SavedPositionMarker_InitializeFromScript.c	SavedPositionMarker_InitializeFromScript	contrived	minor	16	draw-part pointers set in both branches and palette tile locals: spill slot order and cross-jumping
+src/objects/markers/saved_position/SavedPositionMarker_CreateFromScript.c	SavedPositionMarker_CreateFromScript	minor	natural	1	
+src/objects/markers/saved_position/SavedPositionMarker_IsStoredPositionNearby.c	SavedPositionMarker_IsStoredPositionNearby	natural	natural	0	
+src/objects/markers/saved_position/SavedPositionMarker_SetState.c	SavedPositionMarker_SetState	natural	natural	0	
+src/objects/markers/saved_position/SavedPositionMarker_TickDormant.c	SavedPositionMarker_TickDormant	natural	natural	0	
+src/objects/markers/saved_position/SavedPositionMarker_Tick.c	SavedPositionMarker_Tick	natural	natural	0	
+src/objects/markers/saved_position/SavedPositionMarker_Destroy.c	SavedPositionMarker_Destroy	natural	natural	0	
+src/objects/markers/saved_position/SavedPositionMarker_TickIdle.c	SavedPositionMarker_TickIdle	minor	minor	1	button and blocked mask locals: constant loaded before the word
+src/objects/markers/saved_position/SavedPositionMarker_TickInteraction.c	SavedPositionMarker_TickInteraction	natural	natural	0	
+src/objects/markers/proximity_icon.c	ProximityIcon_IsPlayerNearby	natural	natural	0	
+src/objects/markers/proximity_icon.c	ProximityIcon_Update	natural	natural	0	
+src/objects/markers/proximity_icon.c	ProximityIcon_Destroy	natural	natural	0	
+src/objects/markers/proximity_icon.c	ProximityIcon_InitFromScript	minor	minor	22	shared value local before assigning frame: switch cases keep their own result register
+src/objects/markers/proximity_icon.c	ProximityIcon_CreateFromScript	natural	natural	0	
+src/objects/moving_platforms/sub_0810103C.c	sub_0810103C	contrived	natural	1	
+src/objects/moving_platforms/sub_08101094.c	sub_08101094	contrived	natural	5	
+src/objects/moving_platforms/MovingPlatformActor_PlayMovementSound.c	MovingPlatformActor_PlayMovementSound	contrived	natural	5	
+src/objects/moving_platforms/MovingPlatform_FindNearPosition.c	MovingPlatform_FindNearPosition	contrived	natural	1	
+src/objects/moving_platforms/MovingPlatform_AllocateSlot.c	MovingPlatform_AllocateSlot	natural	natural	0	
+src/objects/moving_platforms/MovingPlatform_EmitMovementTrail.c	MovingPlatform_EmitMovementTrail	natural	natural	0	
+src/objects/moving_platforms/MovingPlatform_IsWithinRoutePointBounds.c	MovingPlatform_IsWithinRoutePointBounds	minor	minor	7	coordinate locals: all four loads precede both subtractions
+src/objects/moving_platforms/MovingPlatform_StepTowardTarget.c	MovingPlatform_StepTowardTarget	contrived	natural	4	
+src/objects/moving_platforms/MovingPlatform_FindByName.c	MovingPlatform_FindByName	contrived	natural	1	
+src/objects/moving_platforms/MovingPlatform_GetFollowTarget.c	MovingPlatform_GetFollowTarget	contrived	natural	1	
+src/objects/moving_platforms/sub_081012EC.c	sub_081012EC	contrived	minor	3	(s16) speed reads for the three step bounds
+src/objects/moving_platforms/MovingPlatformActor_InitMovementHooks.c	MovingPlatformActor_InitMovementHooks	natural	natural	0	
+src/objects/moving_platforms/sub_08101500.c	sub_08101500	natural	natural	0	
+src/objects/moving_platforms/MovingPlatform_ApplyVerticalImpulseAndJitter.c	MovingPlatform_ApplyVerticalImpulseAndJitter	contrived	natural	28	
+src/objects/moving_platforms/MovingPlatform_ReleaseMember.c	MovingPlatform_ReleaseMember	minor	natural	1	
+src/objects/moving_platforms/MovingPlatform_UpdateRouteFollower.c	MovingPlatform_UpdateRouteFollower	contrived	minor	40	managerSlot pointer: the global address is loaded before the follow-state call
+src/objects/moving_platforms/MovingPlatform_UpdateContactTrigger.c	MovingPlatform_UpdateContactTrigger	contrived	minor	1	separate manager locals
+src/objects/moving_platforms/MovingPlatform_UpdateMovementSound.c	MovingPlatform_UpdateMovementSound	contrived	contrived	1	unchanged: plain slot indexing drops the mask/slot pointer registers the ROM keeps; stopped at the usage limit, retry later

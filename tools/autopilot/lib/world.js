@@ -285,7 +285,21 @@ exports.navigate = function* (target, opts = {}) {
     const here = exports.cellOf(p.position.x, p.position.z);
     const traps = exports.floorTrapCells();
     const obstacles = new Set([...blocked, ...avoid, ...traps]);
-    let path = goals.has(here.join(',')) ? [here] : exports.findPath(grid, here, goals, obstacles);
+    // opts.avoidEnemies (dragging the coffin): a contact knocks it loose, so keep
+    // a cell away from live enemies where the room has another way round.
+    const danger = new Set();
+    const near = (cx, cz) => {
+      for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
+        const k = `${cx + dx},${cz + dz}`;
+        if (k !== here.join(',') && !goals.has(k)) danger.add(k);
+      }
+    };
+    if (opts.avoidEnemies) {
+      for (const e of exports.fightTargets()) if (!e.boss && !e.barrier) near(e.x >> 8, e.z >> 8);
+      for (const k of exports.dragHazards?.get(scene0) ?? []) near(...k.split(',').map(Number));
+    }
+    let path = goals.has(here.join(',')) ? [here] :
+      (danger.size && exports.findPath(grid, here, goals, new Set([...obstacles, ...danger]))) || exports.findPath(grid, here, goals, obstacles);
     if (!path && blocked.size) path = exports.findPath(grid, here, goals, obstacles, true);
     plans++;
     if (opts.trace) opts.trace({ plan: plans, here, path: path && simplify(path), blocked: [...blocked],
@@ -801,11 +815,28 @@ exports.fight = function* (opts = {}) {
     return KEY8[`${sx},${sz}`];
   };
   const life = () => $.gPlayers[0]?.currentStatA ?? 0;
-  let steps = 0, interruptions = 0;
+  let steps = 0, interruptions = 0, healAfter = 0, heavyHits = false, lastLife = life();
   while (exports.where().scene === scene && p && life() > 0 && living().length && S.frame - start < (opts.frames ?? 6000)) {
     if (yield* exports.clearInterruptions(opts)) {
       interruptions++;
       continue;
+    }
+    // A boss can take a third of the life bar in one exchange, more than
+    // the preview window shows. Below 40% life, the caller may use items.
+    {
+      const max = p.maximumStatA || 0;
+      // A boss that takes a fifth of the bar in one exchange needs a longer
+      // preview to show the hit, and life weighs more against damage dealt.
+      if (max && lastLife - life() >= max / 5 && living().some((e) => e.boss)) heavyHits = true;
+      lastLife = life();
+      if (opts.heal && steps >= healAfter && max && life() * 2 < max && living().some((e) => e.boss)) {
+        const before = life();
+        yield* opts.heal();
+        if (life() <= before) healAfter = steps + 20;  // the menu stays shut while the player reels
+        lastLife = life();
+        if (opts.trace) opts.trace({ healed: [before, life()] });
+        continue;
+      }
     }
     // Intro and defeat scripts can expose a live target before input returns.
     // Wait for the next message or transition while the VM owns player control.
@@ -847,6 +878,15 @@ exports.fight = function* (opts = {}) {
         if (opts.trace) opts.trace({ trance: changed, tranceForm: 'solar', target: target.addr });
         if (changed) continue;
       }
+    }
+    // Other bosses that hit for a fifth of the bar: Solar Django's attacks,
+    // compared with the plain ones by the same search as for Hresvelgr.
+    if (heavyHits && target.boss && target.boss !== 'Armor' && target.boss !== 'Hresvelgr' &&
+        !pr.solarAttempt && exports.solarTranceReady()) {
+      pr.solarAttempt = true;
+      const changed = yield* exports.enterSolarTrance();
+      if (opts.trace) opts.trace({ trance: changed, tranceForm: 'solar', target: target.addr });
+      if (changed) continue;
     }
     if (target.boss === 'Hresvelgr' && !pr.triedFreeGun && !transformed && weapon.energy < (frame?.cost ?? 3)) {
       pr.triedFreeGun = true;
@@ -895,7 +935,7 @@ exports.fight = function* (opts = {}) {
         if (exports.where().scene !== scene) continue;  // walked out through a door
         const mid = S.snapshot();
         const look = opts.look ?? (longPreview ? exports.solarTranceLook(S.frame - decisionFrame) :
-          target.boss ? 60 : weapon.gun ? 40 : 20);
+          target.boss ? (heavyHits ? 120 : 60) : weapon.gun ? 40 : 20);
         if (look > 0) yield g.press(0, look);
         if (exports.where().scene !== scene) continue;
         const e = living().find((actor) => actor.addr === target.addr), dist = e ? distance(e) : 0;
@@ -903,7 +943,7 @@ exports.fight = function* (opts = {}) {
         const lost = life0 - life();
         const spent = Math.max(0, weapon.energy - exports.weapon().energy);
         const trinityCost = trinityHits ? exports.hresvelgrTrinityCost(hits0, trinityHits(), target.health) : 0;
-        const score = dealt - (opts.lifeCost ?? 3) * lost - trinityCost - spent / 8 - dist / 400 - (life() > 0 ? 0 : 10000);
+        const score = dealt - (opts.lifeCost ?? (heavyHits ? 8 : 3)) * lost - trinityCost - spent / 8 - dist / 400 - (life() > 0 ? 0 : 10000);
         if (!best || score > best.score) best = { score, t, mid };
       }
       return best;

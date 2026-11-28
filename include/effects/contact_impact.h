@@ -20,19 +20,14 @@ struct ContactImpactEffect {
     void (*update)(struct ContactImpactEffect *);
     s32 timer;
 };
-struct ContactImpactPackedPosition {
-    u32 x : 16, y : 16, z : 16, pad : 16;
-};
 u32 PopInSprite_GetStateResult(struct ContactImpactEffect *);
-void ContactImpactEffect_BeginMotion(struct ContactImpactEffect *, struct ContactPosition *,
+void ContactImpactEffect_BeginMotion(void *object, struct ContactPosition *,
                                      struct ContactPosition *, u32, u32, u32, s32, u32);
-void SceneTarget_BeginMove(struct ContactImpactEffect *, struct ContactPosition *,
-                           struct ContactPosition *, s32, u32, u32, u32);
-void ContactImpactEffect_BeginTimedPosition(struct ContactImpactEffect *, struct ContactPosition *,
-                                            u32);
+void SceneTarget_BeginMove(void *object, struct ContactPosition *, struct ContactPosition *, s32,
+                           u32, u32, u32);
+void ContactImpactEffect_BeginTimedPosition(void *object, struct ContactPosition *, u32);
 void PopInSprite_ClearState(struct ContactImpactEffect *);
-void ContactImpactEffect_BeginInterpolatedPosition(struct ContactImpactEffect *,
-                                                   struct ContactPosition *,
+void ContactImpactEffect_BeginInterpolatedPosition(void *object, struct ContactPosition *,
                                                    struct ContactPosition *, s32, u32, u32);
 void ContactImpactEffect_UpdateBlinkFrame(struct ContactImpactEffect *);
 void PopInSprite_StartAppearing(struct ContactImpactEffect *);

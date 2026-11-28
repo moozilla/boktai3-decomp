@@ -1,12 +1,6 @@
 #ifndef GUARD_SCENE_INPUT_GRID_H
 #define GUARD_SCENE_INPUT_GRID_H
 #include "ui/widgets/scene_input.h"
-struct SceneInputMovingWidget {
-    u32 flags;
-    u8 unknown4[0x14];
-    struct SceneInputPosition position;
-    u8 unknown20[0x40];
-};
 struct SceneInputGrid {
     u8 kind, row, column;
     u8 unknown3[3];

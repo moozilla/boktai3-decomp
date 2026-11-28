@@ -1,0 +1,744 @@
+path	function	verdict_before	verdict_after	compiles	stays_and_why
+src/npc/manager/scene_actor_lifecycle.c	Actor_FindResourceData	natural	natural	0	
+src/npc/manager/scene_actor_lifecycle.c	Actor_FindResourceEntry	natural	natural	0	
+src/npc/manager/scene_actor_lifecycle.c	Actor_InitResources	natural	natural	0	
+src/npc/manager/scene_actor_lifecycle.c	Actor_LinkToManager	natural	natural	0	
+src/npc/manager/scene_actor_lifecycle.c	Actor_UnlinkFromManager	natural	natural	0	
+src/npc/manager/scene_actor_lifecycle.c	Actor_FindById	natural	natural	0	
+src/npc/manager/scene_actor_lifecycle.c	Actor_Allocate	natural	natural	0	
+src/npc/manager/scene_actor_lifecycle.c	Actor_RunCallbacks	contrived	natural	1	
+src/npc/manager/scene_actor_lifecycle.c	Actor_DestroyShadow	natural	natural	0	
+src/npc/manager/scene_actor_lifecycle.c	Actor_DisableShadow	natural	natural	0	
+src/npc/manager/scene_actor_lifecycle.c	Actor_EnableShadow	natural	natural	0	
+src/npc/manager/scene_actor_lifecycle.c	Actor_RegisterMotion	natural	natural	0	
+src/npc/manager/scene_actor_lifecycle.c	Actor_UnregisterMotion	natural	natural	0	
+src/npc/manager/scene_actor_lifecycle.c	Actor_SetDefaultPaletteBank	natural	natural	0	
+src/npc/manager/scene_actor_lifecycle.c	Actor_ResetPaletteBank	natural	natural	0	
+src/npc/manager/scene_actor_lifecycle.c	Actor_Destroy	natural	natural	0	
+src/npc/manager/scene_actor_lifecycle.c	Actor_InitShadow	contrived	natural	1	
+src/npc/manager/scene_actor_lifecycle.c	Actor_InitMotion	minor	minor	2	SceneActorBody_SetFlags(body,4) stays: the plain |= loads the mask after the field (inline u32 parameter materializes it first)
+src/npc/manager/scene_actor_lifecycle.c	Actor_InitDrawable	minor	minor	2	keyframes/part pointer locals stay: ROM addresses paletteIndex through a sub-struct base (+0xe0/+0x100); field access folds the offset
+src/npc/manager/scene_actor_lifecycle.c	Actor_SetPaletteBank	minor	minor	1	drawable pointer local stays: ROM computes the address before storing paletteBank
+src/npc/manager/scene_actor_animation.c	Actor_UpdateMovementAnimationAndEffects	contrived	minor	4	SceneActor_TestFlags(actor,0x400) stays: ROM materializes the mask before loading the flags
+src/npc/manager/scene_actor_animation.c	Actor_NoopUpdate	natural	natural	0	
+src/npc/manager/scene_actor_animation.c	Actor_NoopRender	natural	natural	0	
+src/npc/manager/scene_actor_animation.c	Actor_UpdateVisibilityAndShadow	minor	minor	1	SceneActor_TestFlags stays: ROM materializes the mask before the flags load
+src/npc/manager/scene_actor_animation.c	Actor_SetMirroredFourWayAnimation	contrived	natural	1	
+src/npc/manager/scene_actor_animation.c	Actor_SetFrontBackAnimation	contrived	natural	1	duplicated kind branches are in the ROM
+src/npc/manager/scene_actor_animation.c	Actor_SetFourWayAnimation	minor	minor	10	else-branch facing local stays: it orders the facing load between direction=0 and flip=0
+src/npc/manager/scene_actor_animation.c	Actor_SetMirroredEightWayAnimation	natural	natural	0	
+src/npc/manager/scene_actor_animation.c	Actor_SetUndirectedAnimation	natural	natural	0	
+src/npc/manager/scene_actor_animation.c	Actor_PlayAnimationEntry	natural	natural	0	
+src/npc/manager/scene_actor_animation.c	Actor_PlayFootstepSound	contrived	natural	4	table/frames pointer pair: ROM adds the foot index to the array base
+src/npc/manager/scene_actor_animation.c	Actor_IsWithinHorizontalRange	natural	natural	0	
+src/npc/manager/scene_actor_animation.c	Actor_SetAttachmentEffect	natural	natural	0	
+src/npc/manager/scene_actor_animation.c	Packet_QueueFromScript	natural	natural	0	
+src/npc/manager/scene_actor_animation.c	Actor_IsInReactionStateFromScript	contrived	natural	8	(u8)(state-13) > 2 range test: two comparisons are not folded
+src/npc/manager/scene_actor_animation.c	Actor_EndScriptControl	contrived	natural	2	
+src/npc/manager/scene_actor_animation.c	Actor_EmitTowardNearbyActors	contrived	minor	8	SceneActor_TestFlags stays (mask-first order); origin pointer: ROM keeps &emitter->position in a register
+src/npc/manager/scene_actor_animation.c	Actor_UpdateInteractionCue	contrived	minor	62	SceneActor_TestFlags twice (mask-first order in the loop)
+src/npc/manager/scene_actor_animation.c	Actor_BeginScriptControl	natural	natural	0	
+src/npc/manager/scene_actor_animation.c	Actor_InitBehaviorFromScript	minor	natural	1	
+src/npc/manager/scene_actor_animation.c	Actor_OnHiddenIdleUpdate	natural	natural	0	
+src/npc/manager/scene_actor_animation.c	Actor_OnIdleUpdate	natural	natural	0	
+src/npc/manager/scene_actor_animation.c	Actor_UpdateWalkToPosition	contrived	minor	13	follow-up: facing block replaced by the shared setter
+src/npc/manager/scene_actor_animation.c	Actor_UpdateTurnToAngle	contrived	minor	2	SceneActor_SetFlags stays
+src/npc/manager/scene_actor_animation.c	Actor_OnDescendingFadeUpdate	contrived	minor	1	position cast of drawable.common.position stays (shared union type)
+src/npc/manager/scene_actor_animation.c	Actor_OnRisingFadeUpdate	contrived	minor	1	position cast of drawable.common.position stays
+src/npc/manager/scene_actor_animation.c	Actor_OnConfiguredAnimationUpdate	natural	natural	0	
+src/npc/manager/scene_actor_animation.c	Actor_OnPathFollowUpdate	contrived	minor	5	(u16*) route point cast: ROM reads x/z with ldrh; u16 casts of radiusA
+src/npc/manager/scene_actor_animation.c	Actor_UpdateTargetFacing	contrived	minor	3	range test kept as a near flag (ROM materializes it); SetFlags
+src/npc/manager/scene_actor_animation.c	Actor_OnTimedIdleUpdate	natural	natural	0	
+src/npc/manager/scene_actor_animation.c	Actor_UpdateNavigationStep	contrived	minor	8	distance/limit locals and from copy of pos: ROM keeps them across the range compare
+src/npc/manager/scene_actor_animation.c	SceneActorAnimation_UpdateRouteWalk	contrived	minor	6	distance/limit locals and from copy, as in Actor_UpdateNavigationStep
+src/npc/manager/scene_actor_animation.c	Actor_UpdateNavigationWalk	contrived	minor	1	distance/limit locals and from copy
+src/npc/manager/scene_actor_animation.c	Actor_UpdateRunToPosition	contrived	minor	2	distance/limit locals and from/to copies
+src/npc/manager/scene_actor_animation.c	Actor_SelectPathNodeAction	minor	minor	4	shared mask local: the ROM keeps one 7 in r2 for both facing octants
+src/npc/manager/scene_actor_animation.c	SceneCharacter_GetPathNodeState	natural	natural	0	
+src/npc/manager/scene_actor_animation.c	SceneCharacter_UpdateIdleState	natural	natural	0	
+src/npc/manager/scene_actor_animation.c	SceneCharacter_UpdateStandState	natural	natural	0	
+src/npc/manager/scene_actor_animation.c	SceneCharacter_UpdateOneShotActionState	natural	natural	0	
+src/npc/manager/scene_actor_animation.c	SceneCharacter_UpdateProximityWaitState	contrived	natural	40	
+src/npc/manager/scene_actor_animation.c	SceneCharacter_UpdateTurnState	natural	natural	0	
+src/npc/manager/scene_actor_animation.c	SceneCharacter_UpdateAlternateOneShotActionState	natural	natural	0	
+src/npc/manager/scene_actor_animation.c	SceneCharacter_UpdateStopState	natural	natural	0	
+src/npc/manager/scene_actor_animation.c	SceneCharacter_UpdateTetherReactionState	natural	natural	0	
+src/npc/manager/scene_actor_animation.c	SceneCharacter_UpdatePhaseReactionState	natural	natural	0	
+src/npc/manager/scene_actor_animation.c	SceneCharacter_UpdatePathWaitState	contrived	minor	30	goto checkSchedule: both cover paths share one state change; two pointers to hasDestination: ROM copies the address before the first test
+src/npc/manager/scene_actor_animation.c	SceneCharacter_UpdatePathActionState	contrived	minor	1	same fudges as SceneCharacter_UpdatePathWaitState
+src/npc/manager/scene_actor_animation.c	SceneCharacter_UpdatePathTurnState	natural	natural	0	
+src/npc/manager/scene_actor_animation.c	SceneCharacter_UpdateTargetProximityState	contrived	minor	3	body passed to the range helper: ROM reads x through the body pointer
+src/npc/manager/scene_actor_animation.c	SceneCharacter_UpdatePhaseTransitionState	natural	natural	0	
+src/npc/manager/scene_actor_animation.c	SceneCharacter_UpdatePhaseWindowWaitState	contrived	natural	6	
+src/npc/manager/scene_actor_animation.c	SceneCharacter_UpdatePathResumeState	minor	natural	1	
+src/npc/manager/SceneActorManager_Destroy.c	SceneActorManager_Destroy	minor	natural	1	
+src/npc/manager/SceneActorManager_Update.c	SceneActorManager_Update	contrived	natural	1	
+src/npc/manager/SceneActorManager_Init.c	SceneActorManager_Init	natural	natural	0	
+src/npc/manager/SceneActorManager_Create.c	SceneActorManager_Create	natural	natural	0	
+src/npc/manager/MessageWindow_ResetInstance.c	MessageWindow_ResetInstance	natural	natural	0	
+src/npc/sabata_rider/collision.c	Actor_ApplyKnockback	minor	minor	6	boolean predicate helpers and mask-first flag setter: ROM materializes the booleans and the mask; grouped position struct keeps one stack base
+src/npc/sabata_rider/collision.c	ActorMotion_SetKnockback	natural	natural	0	
+src/npc/sabata_rider/collision.c	ActorCollision_InitBounds	contrived	natural	5	
+src/npc/sabata_rider/collision.c	ActorMotion_ApplyInput	minor	minor	3	inline ApplyBoost keeps an owner alias of actor: ROM holds a second copy of the pointer (r7) for the later boost-frame accesses
+src/npc/sabata_rider/ActorScript_ParseParams.c	ActorScript_ParseParams	contrived	minor	18	local ScriptPosition/MotionState views of the player stay, and the null test on the player sub-struct
+src/npc/sabata_rider/lookup.c	SabataRider_FindAvailableEntry	natural	natural	0	
+src/npc/sabata_rider/lookup.c	SabataRider_FindEntryByName	natural	natural	0	
+src/npc/sabata_rider/lookup.c	SabataRider_RegisterMessageReceiver	natural	natural	0	
+src/npc/sabata_rider/lookup.c	SabataRider_SetKeyframes	natural	natural	0	
+src/npc/sabata_rider/motion.c	ActorMotion_UpdateDampedFall	minor	minor	2	actor alias stays: without it allocation swaps
+src/npc/sabata_rider/motion.c	ActorMotion_UpdateFallFrame	contrived	contrived	0	actor alias (motion) and field pointer temps stay: ROM keeps a second actor copy and forms the field addresses before the speed test; looks like a shared inline that did not reproduce
+src/npc/sabata_rider/motion.c	SceneActor_UpdateFallState	contrived	contrived	0	actor alias (motion) and field pointer temps stay: ROM keeps a second actor copy and forms the field addresses before the speed test; looks like a shared inline that did not reproduce
+src/npc/sabata_rider/motion.c	SceneActor_UpdateKnockbackFall	contrived	contrived	0	actor alias (motion) and field pointer temps stay: ROM keeps a second actor copy and forms the field addresses before the speed test; looks like a shared inline that did not reproduce
+src/npc/sabata_rider/motion.c	ActorPhysics_UpdateFallMotion	contrived	contrived	8	actor alias (motion) and field pointer temps stay: ROM keeps a second actor copy and forms the field addresses before the speed test; looks like a shared inline that did not reproduce
+src/npc/sabata_rider/SceneActor_DispatchCommands.c	SceneActor_DispatchCommands	contrived	contrived	36	guarded do-while and block-local dispatch state: a for loop rotates reload's spill registers; p/self actor alias; mask-first flag helpers
+src/npc/sabata_rider/manager.c	SabataRider_FindOwnedEntry	natural	natural	0	
+src/npc/sabata_rider/manager.c	SabataRider_StartFallFromScript	minor	minor	1	RegistryActor_SetMotionFlags stays: mask materialized before the load
+src/npc/sabata_rider/manager.c	SabataRider_DisableCommandsFromScript	minor	minor	1	ClearDrawFlags stays: complement mask materialized before the load
+src/npc/sabata_rider/manager.c	SabataRider_UpdateAnimation	minor	minor	1	flags assigned inside the condition: moves two instructions without it
+src/npc/sabata_rider/manager.c	SabataRider_ResetUpdateState	natural	natural	0	
+src/npc/sabata_rider/manager.c	ActorAction_RunActiveCallbacks	natural	natural	0	
+src/npc/sabata_rider/manager.c	ActorManager_Destroy	contrived	natural	6	
+src/npc/sabata_rider/manager.c	SabataRider_InitManager	natural	natural	0	
+src/npc/sabata_rider/manager.c	SabataRider_EnsureManager	natural	natural	0	
+src/npc/sabata_rider/SabataRider_ClearManager.c	SabataRider_ClearManager	natural	natural	0	
+src/npc/sabata_rider/script.c	SabataRider_CreateFromScript	natural	natural	0	
+src/npc/sabata_rider/script.c	SabataRider_ResetFromScript	contrived	minor	5	entry alias of actor stays: ROM keeps a second copy of the pointer for the contact removal
+src/npc/actor_sequence.c	SceneActorSequence_UpdateBackgroundScroll	natural	natural	0	
+src/npc/actor_sequence.c	SceneActorSequence_BeginFadeIn	natural	natural	0	
+src/npc/actor_sequence.c	SceneActorSequence_UpdateFadeIn	minor	natural	1	
+src/npc/actor_sequence.c	SceneActorSequence_BeginDownwardMotion	contrived	contrived	8	s16 view and value locals stay: ROM builds the point as a setter inline would, and the brief allows no new helper (a shared point setter matched Corner/Second/Final/Downward)
+src/npc/actor_sequence.c	SceneActorSequence_UpdateFadeInHold	minor	natural	1	
+src/npc/actor_sequence.c	SceneActorSequence_BeginCornerMotion	contrived	contrived	8	s16 view and value locals stay: ROM builds the point as a setter inline would, and the brief allows no new helper (a shared point setter matched Corner/Second/Final/Downward)
+src/npc/actor_sequence.c	SceneActorSequence_BeginCenterMotion	natural	natural	0	
+src/npc/actor_sequence.c	SceneActorSequence_UpdateCenterMotion	natural	natural	0	
+src/npc/actor_sequence.c	SceneActorSequence_UpdateFirstWaypointMotion	natural	natural	0	
+src/npc/actor_sequence.c	SceneActorSequence_BeginSecondWaypointMotion	contrived	contrived	8	s16 view and value locals stay: ROM builds the point as a setter inline would, and the brief allows no new helper (a shared point setter matched Corner/Second/Final/Downward)
+src/npc/actor_sequence.c	SceneActorSequence_UpdateSecondWaypointMotion	natural	natural	0	
+src/npc/actor_sequence.c	SceneActorSequence_BeginFinalWaypointMotion	contrived	contrived	8	s16 view and value locals stay: ROM builds the point as a setter inline would, and the brief allows no new helper (a shared point setter matched Corner/Second/Final/Downward)
+src/npc/actor_sequence.c	SceneActorSequence_UpdateFinalWaypointMotion	natural	natural	0	
+src/npc/actor_sequence.c	SceneActorSequence_BeginFadeOut	natural	natural	0	
+src/npc/actor_sequence.c	SceneActorSequence_UpdateCompletionDelay	natural	natural	0	
+src/npc/actor_sequence.c	SceneActorSequence_UpdateActorAnimation	contrived	contrived	1	one-line read helper stays: a direct field read folds to the known case constant
+src/npc/actor_sequence.c	SceneActorSequence_Update	natural	natural	0	
+src/npc/actor_sequence.c	SceneActorSequence_OnDestroy	natural	natural	0	
+src/npc/actor_sequence.c	SceneActorSequence_InitDisplayResources	contrived	natural	23	display pointer, mask-first local and enabled-bits local: ROM loads address, mask, then the register, and builds the bits after the and
+src/npc/actor_sequence.c	SceneActorSequence_InitFromScript	natural	natural	0	
+src/npc/actor_sequence.c	SceneActorSequence_CreateFromScript	natural	natural	0	
+src/npc/story_character/StoryCharacter_DispatchCommand.c	StoryCharacter_DispatchCommand	natural	natural	0	
+src/npc/story_character/StoryCharacter_OnCommand.c	StoryCharacter_OnCommand	natural	natural	0	
+src/npc/story_character/StoryCharacter_EnterPendingState.c	StoryCharacter_EnterPendingState	contrived	natural	7	
+src/npc/story_character/StoryCharacter_OnUpdateState.c	StoryCharacter_OnUpdateState	minor	natural	1	
+src/npc/story_character/StoryCharacter_ProcessDirectionMessages.c	StoryCharacter_ProcessDirectionMessages	contrived	contrived	14	enter/height value locals, guarded do-while and callback local stay: constant load order and loop test shape differ without them
+src/npc/story_character/StoryCharacter_OnUpdateDisplay.c	StoryCharacter_OnUpdateDisplay	natural	natural	0	
+src/npc/story_character/StoryCharacter_OnRender.c	StoryCharacter_OnRender	natural	natural	0	
+src/npc/story_character/StoryCharacter_OnUnregisterReceiver.c	StoryCharacter_OnUnregisterReceiver	natural	natural	0	
+src/npc/story_character/StoryCharacter_CreateFromScriptEntry.c	StoryCharacter_CreateFromScriptEntry	contrived	contrived	13	setHandler, ten/fail/model locals stay: callback stores and state constants reorder without them
+src/npc/story_character/StoryCharacter_CreateFromScript.c	StoryCharacter_CreateFromScript	natural	natural	0	
+src/npc/story_character/StoryCharacter_UpdateAnimation4State.c	StoryCharacter_UpdateAnimation4State	natural	natural	0	
+src/npc/story_character/StoryCharacter_UpdateAnimation5State.c	StoryCharacter_UpdateAnimation5State	natural	natural	0	
+src/npc/story_character/StoryCharacter_UpdateAnimation6State.c	StoryCharacter_UpdateAnimation6State	natural	natural	0	
+src/npc/story_character/StoryCharacter_UpdateAnimation10State.c	StoryCharacter_UpdateAnimation10State	natural	natural	0	
+src/npc/story_character/StoryCharacter_UpdateAnimation11State.c	StoryCharacter_UpdateAnimation11State	natural	natural	0	
+src/npc/story_character/StoryCharacter_UpdateAnimation15State.c	StoryCharacter_UpdateAnimation15State	natural	natural	0	
+src/npc/story_character/StoryCharacter_UpdateAnimation17State.c	StoryCharacter_UpdateAnimation17State	natural	natural	0	
+src/npc/story_character/StoryCharacter_UpdateAnimation18State.c	StoryCharacter_UpdateAnimation18State	natural	natural	0	
+src/npc/story_character/StoryCharacter_UpdateAnimation20State.c	StoryCharacter_UpdateAnimation20State	natural	natural	0	
+src/npc/story_character/StoryCharacter_UpdateAnimation21State.c	StoryCharacter_UpdateAnimation21State	natural	natural	0	
+src/npc/story_character/StoryCharacter_UpdateAnimation22State.c	StoryCharacter_UpdateAnimation22State	natural	natural	0	
+src/npc/story_character/StoryCharacter_StartAnimation23State.c	StoryCharacter_StartAnimation23State	natural	natural	0	
+src/npc/story_character/StoryCharacter_UpdateAnimation24State.c	StoryCharacter_UpdateAnimation24State	natural	natural	0	
+src/npc/story_character/StoryCharacter_StartAnimation25State.c	StoryCharacter_StartAnimation25State	natural	natural	0	
+src/npc/story_character/StoryCharacter_UpdateAnimation26State.c	StoryCharacter_UpdateAnimation26State	natural	natural	0	
+src/npc/story_character/StoryCharacter_StartKind28Animation4.c	StoryCharacter_StartKind28Animation4	natural	natural	0	
+src/npc/story_character/Actor_UpdateKindTwentyEightEntryFive.c	Actor_UpdateKindTwentyEightEntryFive	natural	natural	0	
+src/npc/story_character/StoryCharacter_RunApproachAndFinishSequence.c	StoryCharacter_RunApproachAndFinishSequence	natural	natural	0	
+src/npc/story_character/StoryCharacter_StartKind9Or10Animation4.c	StoryCharacter_StartKind9Or10Animation4	natural	natural	0	
+src/npc/story_character/Actor_UpdateKindFourEntryFour.c	Actor_UpdateKindFourEntryFour	natural	natural	0	
+src/npc/story_character/Actor_UpdateKindFourEntryFourFlagsTwo.c	Actor_UpdateKindFourEntryFourFlagsTwo	natural	natural	0	
+src/npc/story_character/Actor_UpdateKindFourEntryFive.c	Actor_UpdateKindFourEntryFive	natural	natural	0	
+src/npc/story_character/Actor_UpdateKindFourEntryFiveFlagsSix.c	Actor_UpdateKindFourEntryFiveFlagsSix	natural	natural	0	
+src/npc/story_character/Actor_UpdateKindFourEntrySeven.c	Actor_UpdateKindFourEntrySeven	natural	natural	0	
+src/npc/story_character/StoryCharacter_UpdateTwoStageAnimation.c	StoryCharacter_UpdateTwoStageAnimation	natural	natural	0	
+src/npc/story_character/Actor_UpdateKindFourEntryTen.c	Actor_UpdateKindFourEntryTen	natural	natural	0	
+src/npc/story_character/Actor_UpdateKindFiveEntryFour.c	Actor_UpdateKindFiveEntryFour	natural	natural	0	
+src/npc/story_character/Actor_UpdateKindFiveEntryFourFlagsSix.c	Actor_UpdateKindFiveEntryFourFlagsSix	natural	natural	0	
+src/npc/story_character/Actor_UpdateKindFiveEntryFive.c	Actor_UpdateKindFiveEntryFive	natural	natural	0	
+src/npc/story_character/Actor_BeginKindFourEntrySix.c	Actor_BeginKindFourEntrySix	contrived	natural	2	
+src/npc/story_character/StoryCharacter_StartKind9Or10Animation2.c	StoryCharacter_StartKind9Or10Animation2	minor	natural	1	
+src/npc/story_character/StoryCharacter_StartKind5Animation6Then7.c	StoryCharacter_StartKind5Animation6Then7	minor	natural	1	
+src/npc/story_character/StoryCharacter_StartKind9Animation6Then5.c	StoryCharacter_StartKind9Animation6Then5	minor	natural	1	
+src/npc/story_character/StoryCharacter_UpdateAnimation13State.c	StoryCharacter_UpdateAnimation13State	minor	minor	3	speed copy (spd) stays: ROM keeps a second copy of the speed for both velocity components
+src/npc/story_character/StoryCharacter_UpdateAnimation16State.c	StoryCharacter_UpdateAnimation16State	contrived	contrived	6	parked flag masks stay: ROM materializes the mask before loading displayFlags; local Npc struct view
+src/npc/story_character/StoryCharacter_UpdateTargetApproach.c	StoryCharacter_UpdateTargetApproach	contrived	contrived	12	angle pointer pair, product local and out/value block stay: heading velocity code reallocates without them; local struct view
+src/npc/story_character/StoryCharacter_RunEntryAnimSequence.c	StoryCharacter_RunEntryAnimSequence	minor	minor	1	zero local stays: shared as argument and frame reset
+src/npc/story_character/StoryCharacter_ApproachTargetPose.c	StoryCharacter_ApproachTargetPose	contrived	natural	1	
+src/npc/story_character/StoryCharacter_SpawnRaisedEffect.c	StoryCharacter_SpawnRaisedEffect	contrived	minor	8	effects word pointer into the unnamed 0x20 block and a target pointer: ROM keeps both addresses
+src/npc/story_character/StoryCharacter_RunPaletteFlashSequence.c	StoryCharacter_RunPaletteFlashSequence	contrived	natural	2	
+src/npc/story_character/StoryCharacter_StartAndMaybeFinishAnim.c	StoryCharacter_StartAndMaybeFinishAnim	contrived	natural	2	
+src/npc/story_character/StoryCharacter_UpdateDescendingDash.c	StoryCharacter_UpdateDescendingDash	contrived	minor	4	unsigned casts on distance (used as dash speed); ground position pointer
+src/npc/story_character/sub_081C8FB0.c	sub_081C8FB0	contrived	natural	3	
+src/npc/story_character/Actor_UpdateAcceleratingBlink.c	Actor_UpdateAcceleratingBlink	contrived	natural	1	
+src/npc/story_character/Actor_UpdateKindNineteenEntryFour.c	Actor_UpdateKindNineteenEntryFour	minor	natural	1	
+src/npc/story_character/Actor_UpdateKindNineteenEntrySix.c	Actor_UpdateKindNineteenEntrySix	minor	natural	1	
+src/npc/story_character/Actor_UpdateKindNineteenEntrySeven.c	Actor_UpdateKindNineteenEntrySeven	minor	natural	1	
+src/npc/story_character/Actor_UpdateKindTwentyPairEntryFour.c	Actor_UpdateKindTwentyPairEntryFour	minor	natural	1	
+src/npc/story_character/Actor_BeginKindFifteenEntryNine.c	Actor_BeginKindFifteenEntryNine	contrived	natural	1	
+src/npc/story_character/Actor_UpdateKindFifteenEntryTenTimed.c	Actor_UpdateKindFifteenEntryTenTimed	contrived	natural	1	
+src/npc/story_character/SceneCharacter_UpdateAnimationFiveSixFive.c	SceneCharacter_UpdateAnimationFiveSixFive	contrived	natural	1	
+src/npc/story_character/SceneCharacter_StartSlowAnimationSeven.c	SceneCharacter_StartSlowAnimationSeven	contrived	natural	1	
+src/npc/story_character/SceneCharacter_StartAnimationSeven.c	SceneCharacter_StartAnimationSeven	contrived	natural	1	
+src/npc/story_character/SceneCharacter_UpdateAnimationSevenSixFive.c	SceneCharacter_UpdateAnimationSevenSixFive	contrived	natural	1	
+src/npc/story_character/SceneCharacter_StartAnimationEleven.c	SceneCharacter_StartAnimationEleven	contrived	natural	1	
+src/npc/story_character/StoryCharacter_UpdateTwoStageAnimationB.c	StoryCharacter_UpdateTwoStageAnimationB	natural	natural	0	
+src/npc/story_character/Actor_UpdateKindFiveEntryEight.c	Actor_UpdateKindFiveEntryEight	natural	natural	0	
+src/npc/story_character/Actor_UpdateKindFiveEntryTen.c	Actor_UpdateKindFiveEntryTen	natural	natural	0	
+src/npc/story_character/SceneCharacter_UpdateAnimationFiveToIdle.c	SceneCharacter_UpdateAnimationFiveToIdle	natural	natural	0	
+src/npc/story_character/StoryCharacter_UpdateDashAnimation13.c	StoryCharacter_UpdateDashAnimation13	contrived	minor	3	unsigned casts on distance (used as dash speed); ground position pointer
+src/npc/story_character/StoryCharacter_StartKind5Animation9AndAttach.c	StoryCharacter_StartKind5Animation9AndAttach	contrived	natural	2	
+src/npc/story_character/StoryCharacter_UpdateEightWayBurst.c	StoryCharacter_UpdateEightWayBurst	contrived	minor	6	variance = 5 parked (passed to both emit calls from a register); u16 pointer add on position.x (member add rewrites the whole word)
+src/npc/story_character/StoryCharacter_UpdateHoverBob.c	StoryCharacter_UpdateHoverBob	contrived	minor	1	SceneActor_SetFlags (mask materialized before the load); raw 0x1CC palette buffer offset; ContactPosition view of the display position
+src/npc/story_character/StoryCharacter_UpdateRiseToTerrain.c	StoryCharacter_UpdateRiseToTerrain	contrived	minor	9	SceneActor_SetFlags; local RiseTag view of unknown20; ContactPosition view of the display position
+src/npc/story_character/StoryCharacter_SpawnRadialEffect.c	StoryCharacter_SpawnRadialEffect	contrived	contrived	24	dead origin constant 0x403B714 loaded in the prologue needs the relative-sample origin pair; table, velocity pointer and bits locals fix register order
+src/npc/story_character/SceneCharacter_UpdateAnimationThirteen.c	SceneCharacter_UpdateAnimationThirteen	natural	natural	0	
+src/npc/story_character/SceneCharacter_UpdateAnimationSeven.c	SceneCharacter_UpdateAnimationSeven	natural	natural	0	
+src/npc/story_character/StoryCharacter_UpdateKind29AttackEffect.c	StoryCharacter_UpdateKind29AttackEffect	contrived	minor	20	position out pointer (member stores on the stack struct would rewrite whole words)
+src/npc/story_character/StoryCharacter_UpdateDelayedAttackEffect.c	StoryCharacter_UpdateDelayedAttackEffect	contrived	minor	2	position out pointer (member stores on the stack struct would rewrite whole words)
+src/npc/story_character/StoryCharacter_UpdateFacingAnimation.c	StoryCharacter_UpdateFacingAnimation	minor	minor	1	effects pointer computed once at entry (field access recomputes it per branch)
+src/npc/story_character/sub_081CB5B0.c	sub_081CB5B0	contrived	minor	5	u32 mask parked before the displayFlags OR (mask-first); callback local before the prevState store
+src/npc/story_character/SceneCharacter_UpdatePalettePulse.c	SceneCharacter_UpdatePalettePulse	minor	natural	2	from/to locals (inline arguments reorder the address computations)
+src/npc/story_character/SceneCharacter_UpdateAlternatePalettePulse.c	SceneCharacter_UpdateAlternatePalettePulse	minor	natural	2	from/to locals (inline arguments reorder the address computations)
+src/npc/story_character/sub_081CBB1C.c	sub_081CBB1C	contrived	minor	22	pointer copies (facing, velocity, from, to) and the first velocity product: register allocation across Math_Atan2
+src/npc/story_character/StoryCharacter_StartAnimStep.c	StoryCharacter_StartAnimStep	contrived	natural	3	
+src/npc/story_character/SceneCharacter_StartAnimationThree.c	SceneCharacter_StartAnimationThree	contrived	natural	1	
+src/npc/story_character/StoryCharacter_SimpleStep.c	StoryCharacter_SimpleStep	contrived	natural	2	
+src/npc/story_character/SceneCharacter_UpdateSlowingBlink.c	SceneCharacter_UpdateSlowingBlink	contrived	minor	2	
+src/npc/story_character/SceneCharacter_UpdateAcceleratingBlink.c	SceneCharacter_UpdateAcceleratingBlink	contrived	natural	2	
+src/npc/story_character/SceneCharacter_UpdateContinuousBlink.c	SceneCharacter_UpdateContinuousBlink	contrived	natural	2	
+src/npc/story_character/SceneCharacter_UpdateAnimationTen.c	SceneCharacter_UpdateAnimationTen	natural	natural	0	
+src/npc/story_character/SceneCharacter_FaceSceneTarget.c	SceneCharacter_FaceSceneTarget	natural	natural	0	
+src/npc/story_character/SceneCharacter_UpdateParticleDissolve.c	SceneCharacter_UpdateParticleDissolve	contrived	minor	1	the copied orb position is a ContactPosition view of effects.unknown8
+src/npc/story_character/SceneCharacter_OnStateChange.c	SceneCharacter_OnStateChange	contrived	minor	4	callback local loaded before the prevState store; result variable (early returns reorder the epilogue)
+src/npc/story_character/Actor_TickCallbacks.c	Actor_TickCallbacks	minor	minor	0	cast of the stored callback to its three-argument type
+src/npc/story_character/message_actor_08612344.c	MessageActor_RestoreIdleAfterState49	contrived	minor	3	callback local loaded before the prevState store
+src/npc/story_character/message_actor_08612344.c	SceneCharacter_WaitForState0EAndResume	contrived	contrived	1	the restart body needs one loaded before zero (as in STATE_COMMAND_RESTART)
+src/npc/story_character/message_actor_08612344.c	SceneCharacter_SetWalkTargetToCurrentPosition	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	SceneCharacter_StartTimedState14	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	SceneCharacter_WaitForTimedState15	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	SceneCharacter_WaitForTimedState16	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	SceneCharacter_StartTimedState17	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	SceneCharacter_StartTimedState18	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	SceneCharacter_StartTimedState19	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	SceneCharacter_StartTimedState1A	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	SceneCharacter_WaitForState1B	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	SceneCharacter_WaitForState1C	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	SceneCharacter_WaitForState1D	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	SceneCharacter_StartState1F	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	SceneCharacter_WaitForState20	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	SceneCharacter_WaitForState21	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	SceneCharacter_WaitForState22AndResume	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	SceneCharacter_WaitForState23	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	SceneCharacter_WaitForState24AndResume	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	SceneCharacter_WaitForState25	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	SceneCharacter_WaitForState26	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_OnState27ReturnToIdle	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_OnState28AdvanceMessage	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_OnState29WaitForCompletion	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_OnState2AAdvanceAndWait	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_OnState2BAdvanceMessage	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_OnState2CReturnToIdle	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_OnState2DWaitForCompletion	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_OnState2EWaitForCompletion	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_OnState2FWaitForCompletion	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_OnState30WaitForCompletion	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_OnState31WaitForCompletion	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_OnState32WaitForCompletion	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_OnState33WaitForCompletion	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_OnState34WaitForCompletion	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_OnState35WaitForCompletion	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_OnState36WaitForCompletion	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_OnState37WaitForCompletion	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_OnState38WaitForCompletion	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_OnState39AdvanceMessage	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_OnState3AWaitForCompletion	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_WaitForState3B	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_RepeatState3CInto3D	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_RepeatState3CInto3E	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_WaitForState3C	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_WaitForState3D	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_WaitForState3E	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_WaitForState3F	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_WaitForState40	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_WaitForState41	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_WaitForState42	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_StartState43	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_WaitForState44	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_StartState45	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_WaitForState46	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_StartState47	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_WaitForState48	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_WaitForState4A	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_StartState4B	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_WaitForState4C	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_WaitForState4D	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_WaitForState4E	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_StartState4F	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_WaitForState50	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_WaitForState51	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_WaitForState52	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_WaitForState53	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_WaitForState54	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_WaitForState55	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_WaitForState56	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_WaitForState57	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_WaitForState58	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_WaitForState59	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_WaitForState5A	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_WaitForState5B	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_WaitForState5C	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_WaitForState5D	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_WaitForState5E	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_StartState5F	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	MessageActor_StartState0F	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	SceneCharacter_SelectCommandState10	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	SceneCharacter_SelectCommandState11	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	SceneCharacter_SelectCommandState12	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	SceneCharacter_SelectCommandState13	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	SceneCharacter_DispatchCommandState	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	SceneCharacter_UpdateCommands	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	SceneCharacter_OnCommandUpdate	natural	natural	0	
+src/npc/story_character/message_actor_08612344.c	SceneCharacter_RegisterMessageReceiver	contrived	contrived	1	unused buf[4] reserves the stack frame the ROM has
+src/npc/story_character/StoryCharacter_UpdateTargetTurn.c	StoryCharacter_UpdateTargetTurn	contrived	contrived	3	status-flag and display-flag helpers materialize the mask before the load; plain operators differ
+src/npc/story_character/SceneNpc_DispatchCutsceneCommands.c	SceneNpc_DispatchCutsceneCommands	contrived	minor	9	guarded do-while (a for loop moves the dispatch-state reload registers); body and effects pointer temps
+src/npc/story_character/SceneCharacter_UpdatePaletteFade.c	SceneCharacter_UpdatePaletteFade	contrived	contrived	6	s16 zero kept in a register across the interpolation call; bank index locals order the base load
+src/npc/story_character/sub_081CDEF8.c	sub_081CDEF8	contrived	minor	4	effects view of unknown20; ContactPosition view of the display position
+src/npc/story_character/SceneCharacter_UpdateDisplay.c	SceneCharacter_UpdateDisplay	contrived	natural	1	
+src/npc/story_character/SceneCharacter_OnDestroy.c	SceneCharacter_OnDestroy	contrived	natural	1	falls off the end without a return value, as before
+src/npc/story_character/SceneNpc_UpdateCommands.c	SceneNpc_UpdateCommands	natural	natural	0	
+src/npc/story_character/SceneCharacter_GetModelId.c	SceneCharacter_GetModelId	minor	minor	0	external table copied to a stack array with memcpy (a local const array would move the data)
+src/npc/story_character/SceneCharacter_GetPaletteIndex.c	SceneCharacter_GetPaletteIndex	minor	minor	0	external table copied to a stack array with memcpy (a local const array would move the data)
+src/npc/story_character/SceneCharacter_GetResourceVariant.c	SceneCharacter_GetResourceVariant	minor	minor	0	external table copied to a stack array with memcpy (a local const array would move the data)
+src/npc/story_character/SceneNpc_SetKindMotionVector.c	SceneNpc_SetKindMotionVector	minor	minor	3	body pointer temp for the three offset stores
+src/npc/story_character/SceneCharacter_PlaceFromScript.c	SceneCharacter_PlaceFromScript	contrived	contrived	6	parked k2/one locals, the updates[2] callback array, keyframes and body pointer blocks all change allocation when removed
+src/npc/story_character/SceneCharacter_CommandFromScript.c	SceneCharacter_CommandFromScript	contrived	contrived	0	same shapes as PlaceFromScript: one local, updates[2] callback array, body pointer blocks; case 2 falls into case 4
+src/npc/otenko/Otenko_UpdateAnimation14.c	Otenko_UpdateAnimation14	contrived	natural	1	
+src/npc/otenko/Otenko_UpdateAnimation18.c	Otenko_UpdateAnimation18	contrived	natural	1	
+src/npc/otenko/Otenko_UpdateAnimation15.c	Otenko_UpdateAnimation15	natural	natural	0	
+src/npc/otenko/Otenko_EnterTriggeredMode.c	Otenko_EnterTriggeredMode	natural	natural	0	
+src/npc/otenko/Otenko_UpdateAnimation17.c	Otenko_UpdateAnimation17	natural	natural	0	
+src/npc/otenko/Otenko_UpdateAnimation3AtCurrentPosition.c	Otenko_UpdateAnimation3AtCurrentPosition	natural	natural	0	
+src/npc/otenko/Otenko_UpdateAnimation19.c	Otenko_UpdateAnimation19	natural	natural	0	
+src/npc/otenko/Otenko_UpdateAnimation20.c	Otenko_UpdateAnimation20	natural	natural	0	
+src/npc/otenko/Otenko_UpdateAnimation21.c	Otenko_UpdateAnimation21	natural	natural	0	
+src/npc/otenko/Otenko_UpdateAnimation22.c	Otenko_UpdateAnimation22	natural	natural	0	
+src/npc/otenko/Otenko_UpdateAnimation23.c	Otenko_UpdateAnimation23	natural	natural	0	
+src/npc/otenko/Otenko_UpdateAnimation24.c	Otenko_UpdateAnimation24	natural	natural	0	
+src/npc/otenko/Otenko_UpdateAnimation25.c	Otenko_UpdateAnimation25	natural	natural	0	
+src/npc/otenko/Otenko_UpdateAnimation26.c	Otenko_UpdateAnimation26	natural	natural	0	
+src/npc/otenko/Otenko_UpdateAnimation27.c	Otenko_UpdateAnimation27	natural	natural	0	
+src/npc/otenko/Otenko_UpdateAnimation28.c	Otenko_UpdateAnimation28	natural	natural	0	
+src/npc/otenko/Otenko_EnterState29.c	Otenko_EnterState29	natural	natural	0	
+src/npc/otenko/Otenko_EnterState30.c	Otenko_EnterState30	natural	natural	0	
+src/npc/otenko/Otenko_UpdateState31.c	Otenko_UpdateState31	natural	natural	0	
+src/npc/otenko/Otenko_UpdateState32.c	Otenko_UpdateState32	natural	natural	0	
+src/npc/otenko/Otenko_UpdateState33.c	Otenko_UpdateState33	natural	natural	0	
+src/npc/otenko/Otenko_DispatchModeHandler.c	Otenko_DispatchModeHandler	contrived	natural	2	
+src/npc/otenko/Otenko_UpdateMode.c	Otenko_UpdateMode	natural	natural	0	
+src/npc/otenko/Otenko_ApplyDeceleratingBlink.c	Otenko_ApplyDeceleratingBlink	contrived	minor	1	u32 mask parked before the display flag OR
+src/npc/otenko/Otenko_UpdateAnimationEight.c	Otenko_UpdateAnimationEight	contrived	natural	2	
+src/npc/otenko/Otenko_UpdateBlinkOut.c	Otenko_UpdateBlinkOut	contrived	minor	3	existing orr helper materializes the mask before the load
+src/npc/otenko/sub_081CEE50.c	sub_081CEE50	contrived	contrived	7	parked one/zero/two/three/mask locals and the callback local: each changes allocation when written as a constant
+src/npc/otenko/Otenko_UpdateStopped.c	Otenko_UpdateStopped	contrived	minor	2	two/m mask locals and the callback local
+src/npc/otenko/Otenko_FollowSceneTarget.c	Otenko_FollowSceneTarget	contrived	minor	6	snapDistance/snapPosition locals and block-local offset/target pointers; u32 mask parked before the display flag ORs
+src/npc/otenko/Otenko_UpdateBlinkPhase.c	Otenko_UpdateBlinkPhase	minor	minor	0	u32 mask parked before the display flag OR
+src/npc/otenko/Otenko_UpdateBlinkWithCallback.c	Otenko_UpdateBlinkWithCallback	minor	minor	0	u32 mask parked before the display flag OR
+src/npc/otenko/Otenko_PlayAnimation12.c	Otenko_PlayAnimation12	contrived	minor	1	u32 mask parked before the display flag OR
+src/npc/otenko/Otenko_UpdateRisingToTerrain.c	Otenko_UpdateRisingToTerrain	contrived	minor	1	u32 mask parked before the display flag OR
+src/npc/otenko/Otenko_UpdateDescendingDash.c	Otenko_UpdateDescendingDash	minor	minor	1	u32 mask parked before the display flag OR
+src/npc/otenko/Otenko_UpdateParticleDisappearance.c	Otenko_UpdateParticleDisappearance	contrived	contrived	5	u32 masks parked before the display flag ORs; callback local; graphics pointer for the palette override
+src/npc/otenko/sub_081CFB04.c	sub_081CFB04	natural	natural	0	
+src/npc/otenko/sub_081CFD3C.c	sub_081CFD3C	natural	natural	0	
+src/npc/otenko/sub_081CFD6C.c	sub_081CFD6C	natural	natural	0	
+src/npc/otenko/sub_081CFD84.c	sub_081CFD84	natural	natural	0	
+src/npc/otenko/Otenko_UpdateTurnInPlace.c	Otenko_UpdateTurnInPlace	contrived	natural	1	
+src/npc/otenko/Otenko_UpdateProjectedVisible.c	Otenko_UpdateProjectedVisible	contrived	minor	1	u32 mask parked before the display flag OR
+src/npc/otenko/Otenko_UpdateProjectedIdle.c	Otenko_UpdateProjectedIdle	minor	natural	1	
+src/npc/otenko/Otenko_OnStateChange.c	Otenko_OnStateChange	contrived	minor	1	callback local loaded before the prevState store; result variable
+src/npc/otenko/sub_081CFCF8.c	sub_081CFCF8	minor	minor	1	local toward-zero shift writes its result variable; the shared helper allocates differently
+src/npc/otenko/Otenko_UpdateProjectedMove.c	Otenko_UpdateProjectedMove	contrived	natural	3	
+src/npc/otenko/Otenko_PlayAttachmentEffect.c	Otenko_PlayAttachmentEffect	minor	minor	0	local descriptor view of the actor body and attachment field
+src/npc/otenko/Otenko_OnModeUpdate.c	Otenko_OnModeUpdate	natural	natural	0	
+src/npc/otenko/Otenko_OnStateUpdate.c	Otenko_OnStateUpdate	natural	natural	0	
+src/npc/otenko/Otenko_OnDestroy.c	Otenko_OnDestroy	contrived	natural	2	falls off the end without a return value, as before
+src/npc/otenko/sub_081D010C.c	sub_081D010C	contrived	contrived	3	parked k/zero, callback local and the do-while around stageEntered order the state stores
+src/npc/otenko/Otenko_EnterProjectedIdle.c	Otenko_EnterProjectedIdle	contrived	contrived	1	do-while around the state change and parked state value order the stores
+src/npc/otenko/sub_081D0864.c	sub_081D0864	contrived	contrived	0	union reuse of one register for flags and counter plus parked masks; not attempted beyond reading
+src/npc/otenko/Otenko_OnStateEffectUpdate.c	Otenko_OnStateEffectUpdate	contrived	contrived	0	sample-origin wrapper struct, reused context register and pointer temps; not attempted beyond reading
+src/npc/otenko/Otenko_CreateFromScript.c	Otenko_CreateFromScript	contrived	contrived	1	parked one/mode/update locals per state change, body pointer block and box helper
+src/npc/otenko/Otenko_CommandFromScript.c	Otenko_CommandFromScript	contrived	minor	2	mode and update locals for the state change; position pointer for the player angle
+src/npc/otenko/Otenko_UpdateTransitionFade.c	Otenko_UpdateTransitionFade	contrived	minor	5	origin pointer, graphics pointer and parked 0x300 masks (mask loaded before the flags)
+src/npc/otenko/sub_081CF398.c	sub_081CF398	contrived	minor	1	graphics pointer locals
+src/npc/otenko/Otenko_UpdateDashSlide.c	Otenko_UpdateDashSlide	contrived	natural	6	
+src/npc/otenko/Otenko_DispatchCommands.c	Otenko_DispatchCommands	contrived	contrived	22	s16 message view with byte casts, parked mode bit and copy word, flag-mask helpers, SetFlaggedFacing and guarded do-while: each plain form moves cross-jump tails or register choice
+src/npc/otenko/Otenko_SetBehaviorTwoFromScript.c	Otenko_SetBehaviorTwoFromScript	contrived	minor	2	state and callback locals: agbcc materializes the state before the stage stores and loads the callback before prevState
+src/npc/otenko/Otenko_SetBehaviorFourFromScript.c	Otenko_SetBehaviorFourFromScript	contrived	minor	2	state and callback locals: agbcc materializes the state before the stage stores and loads the callback before prevState
+src/npc/otenko/Otenko_RequestRigAction.c	Otenko_RequestRigAction	contrived	natural	2	
+src/npc/otenko/Otenko_StopFromScript.c	Otenko_StopFromScript	minor	minor	1	mode and callback locals: agbcc materializes the state before the stage stores
+src/npc/otenko/Otenko_SpawnTransitionParticle.c	Otenko_SpawnTransitionParticle	contrived	contrived	57	split halfword table pointer, shared sample helper with explicit mask and per-axis random/value temporaries: plain RANDOM_NEXT loads the table late and folds the offset after the random value
+src/npc/otenko/Otenko_UpdateTransitionParticles.c	Otenko_UpdateTransitionParticles	contrived	natural	9	
+src/npc/otenko/Otenko_UpdateTransitionEffect.c	Otenko_UpdateTransitionEffect	contrived	natural	5	table pointer local: the ROM forms the table address before the cursor
+src/npc/otenko/Otenko_OnTransitionEffectDestroy.c	Otenko_OnTransitionEffectDestroy	minor	natural	1	
+src/npc/otenko/SceneEffect_InitParticleRing.c	SceneEffect_InitParticleRing	contrived	natural	2	
+src/npc/otenko/Otenko_IsTransitionEffectFinished.c	Otenko_IsTransitionEffectFinished	minor	natural	1	
+src/npc/otenko/Otenko_CreateTransitionEffect.c	Otenko_CreateTransitionEffect	minor	natural	1	
+src/npc/otenko/Otenko_DestroyTransitionEffect.c	Otenko_DestroyTransitionEffect	natural	natural	1	
+src/npc/kuro/Kuro_UpdateMode21.c	Kuro_UpdateMode21	contrived	natural	1	
+src/npc/kuro/Kuro_UpdateMode26.c	Kuro_UpdateMode26	contrived	natural	1	
+src/npc/kuro/Kuro_UpdateMode18.c	Kuro_UpdateMode18	contrived	natural	1	
+src/npc/kuro/Kuro_UpdateMode19.c	Kuro_UpdateMode19	contrived	natural	1	
+src/npc/kuro/Kuro_UpdateMode16.c	Kuro_UpdateMode16	contrived	natural	1	
+src/npc/kuro/Kuro_UpdateMode20.c	Kuro_UpdateMode20	minor	natural	1	
+src/npc/kuro/Kuro_UpdateMode22.c	Kuro_UpdateMode22	contrived	natural	1	
+src/npc/kuro/Kuro_UpdateMode23.c	Kuro_UpdateMode23	minor	natural	1	
+src/npc/kuro/Kuro_UpdateMode24.c	Kuro_UpdateMode24	minor	natural	1	
+src/npc/kuro/Kuro_UpdateMode25.c	Kuro_UpdateMode25	contrived	natural	1	
+src/npc/kuro/Kuro_SetTargetToCurrentPosition.c	Kuro_SetTargetToCurrentPosition	natural	natural	0	
+src/npc/kuro/Kuro_DispatchMode.c	Kuro_DispatchMode	contrived	natural	1	
+src/npc/kuro/Kuro_BlendPalette.c	Kuro_BlendPalette	contrived	contrived	6	parked 31/mask locals and shift spelling: plain u16 channel extraction changes constant sharing and shift widths
+src/npc/kuro/Kuro_UpdateBehavior.c	Kuro_UpdateBehavior	natural	natural	0	
+src/npc/kuro/Kuro_OnBehaviorUpdate.c	Kuro_OnBehaviorUpdate	natural	natural	0	
+src/npc/kuro/Kuro_UpdateAnimationSequence.c	Kuro_UpdateAnimationSequence	contrived	minor	2	per-case tag pointer locals; animation passed through the targetPosition field that overlaps it
+src/npc/kuro/Kuro_TurnTowardAngle.c	Kuro_TurnTowardAngle	contrived	natural	5	
+src/npc/kuro/Kuro_EnterIdleFacing.c	Kuro_EnterIdleFacing	contrived	natural	1	
+src/npc/kuro/sub_081D1A8C.c	sub_081D1A8C	contrived	minor	3	facing/position pointer copies and speed local: the plain form changes register allocation
+src/npc/kuro/sub_081D1C38.c	sub_081D1C38	contrived	minor	1	facing/position pointer copies and speed local, as in sub_081D1A8C
+src/npc/kuro/Kuro_UpdateState15Animation.c	Kuro_UpdateState15Animation	contrived	natural	1	
+src/npc/kuro/Kuro_UpdateState16Animation.c	Kuro_UpdateState16Animation	contrived	natural	1	
+src/npc/kuro/Kuro_UpdateState17Animation.c	Kuro_UpdateState17Animation	contrived	natural	1	
+src/npc/kuro/Kuro_UpdateState17AnimationA.c	Kuro_UpdateState17AnimationA	contrived	minor	2	tag overlay cast over the actor's unnamed 0x20 block
+src/npc/kuro/Kuro_UpdateState17AnimationB.c	Kuro_UpdateState17AnimationB	contrived	minor	1	tag overlay cast over the actor's unnamed 0x20 block
+src/npc/kuro/Kuro_PlayTaggedAnimation.c	Kuro_PlayTaggedAnimation	minor	minor	0	one-field local view of the tag's animation set
+src/npc/kuro/Kuro_UpdateJumpToTarget.c	Kuro_UpdateJumpToTarget	contrived	contrived	5	per-case jump-tag pointers and a second copy for the landing stores: agbcc recomputes the tag address per case; cast overlay of the actor's 0x20 block
+src/npc/kuro/Kuro_UpdateArcMove.c	Kuro_UpdateArcMove	contrived	minor	8	landing tag copy and shared phase value: both fix register choice for the final stores; cast overlay of the actor's 0x20 block
+src/npc/kuro/Kuro_OscillatePaletteBlend.c	Kuro_OscillatePaletteBlend	natural	natural	0	
+src/npc/kuro/Kuro_TickStateAndPalette.c	Kuro_TickStateAndPalette	natural	natural	0	
+src/npc/kuro/Kuro_EnterRequestedState.c	Kuro_EnterRequestedState	minor	natural	1	
+src/npc/kuro/Kuro_UpdateTargetFacing.c	Kuro_UpdateTargetFacing	minor	minor	3	parked 0x1000 mask and near flag: the plain forms change load order and branch layout; local actor/context layouts
+src/npc/kuro/Kuro_DispatchCutsceneCommands.c	Kuro_DispatchCutsceneCommands	contrived	contrived	3	guarded do-while and controller pointer (plain for or direct read moves the jump table code), s16 message view with byte reads, local actor layouts
+src/npc/kuro/Kuro_OnFrameUpdate.c	Kuro_OnFrameUpdate	contrived	natural	1	
+src/npc/kuro/Kuro_DispatchReceiverCallback.c	Kuro_DispatchReceiverCallback	minor	natural	1	
+src/npc/kuro/Kuro_OnVisibilityUpdate.c	Kuro_OnVisibilityUpdate	natural	natural	0	
+src/npc/kuro/Kuro_Create.c	Kuro_Create	contrived	contrived	1	local actor layouts, parked zero/mode/update locals in the state setups, id in one local
+src/npc/kuro/Kuro_CreateTagZeroFromScript.c	Kuro_CreateTagZeroFromScript	natural	natural	0	
+src/npc/kuro/Kuro_CreateTagOneFromScript.c	Kuro_CreateTagOneFromScript	natural	natural	0	
+src/script/demo_manager.c	SceneMessages_FindReceiver	natural	natural	0	
+src/script/demo_manager.c	SceneMessages_LinkReceiver	natural	natural	0	
+src/script/demo_manager.c	SceneMessages_UnlinkReceiver	natural	natural	0	
+src/script/demo_manager.c	SceneMessages_SwapBuffers	natural	natural	0	
+src/script/demo_manager.c	SceneMessages_SetDelay	natural	natural	0	
+src/script/demo_manager.c	SceneMessages_SetSignal	natural	natural	0	
+src/script/demo_manager.c	SceneMessages_Update	natural	natural	0	
+src/script/demo_manager.c	SceneMessages_Destroy	natural	natural	0	
+src/script/demo_manager.c	SceneMessages_Initialize	natural	natural	0	
+src/script/demo_manager.c	SceneMessages_Create	natural	natural	0	
+src/script/demo_manager.c	SceneMessages_RegisterReceiver	natural	natural	0	
+src/script/demo_manager.c	SceneMessages_UnregisterReceiver	natural	natural	0	
+src/script/demo_manager.c	SceneMessages_RequestAdvance	natural	natural	0	
+src/script/demo_manager.c	Trigger_ConsumePending	natural	natural	0	
+src/script/demo_manager.c	SceneMessages_Send	natural	natural	0	
+src/script/demo_manager.c	SceneMessages_Stop	natural	natural	0	
+src/script/demo_manager.c	SceneMessages_ConsumeSignal	natural	natural	0	
+src/script/demo_manager.c	SceneMessages_IsActive	natural	natural	0	
+src/script/demo_manager.c	SceneMessages_Enqueue	natural	natural	0	
+src/script/demo_manager.c	SceneMessages_RunScript	contrived	contrived	22	nested do-while(0) in the argument copy: for-loop and indexed forms change the loop's base pointer or register order
+src/script/demo_manager.c	SceneMessages_FindScript	contrived	natural	3	
+src/script/demo_manager.c	SceneMessages_Dispatch	minor	minor	3	guarded do-while and dispatch-state local: a plain for loop moves the first state load
+src/script/demo_manager.c	SceneMessages_ScriptStart	minor	minor	3	self and script-count pointer locals: removing either changes which address is kept in a register
+src/script/script_selector.c	ScriptSelector_InitializeTask	natural	natural	0	
+src/script/script_selector.c	ScriptSelector_CreateTask	natural	natural	0	
+src/script/script_selector.c	SceneActorRegistry_IgnoreEntry1B77	natural	natural	0	
+src/script/script_selector.c	SceneActorRegistry_IgnoreScriptEntry	natural	natural	0	
+src/script/script_selector.c	SceneActorRegistry_IgnoreEntry3D0C	natural	natural	0	
+src/script/script_selector.c	ScriptSelector_MoveSelection	minor	natural	2	
+src/script/script_selector.c	ScriptSelector_UpdateTask	minor	natural	4	
+src/script/demo_manager.c	SceneMessages_SetPendingTrigger	natural	natural	0	
+src/script/script_keyframe_pool.c	ScriptKeyframe_TickManager	contrived	natural	1	
+src/script/script_keyframe_pool.c	ScriptKeyframe_DestroyManager	contrived	natural	1	
+src/script/script_keyframe_pool.c	ScriptKeyframe_FindFromScript	contrived	contrived	3	goto search with hand-stepped tag pointer: a for loop with return puts the found block elsewhere
+src/script/script_keyframe_pool.c	ScriptKeyframe_SetMirrorFromScript	natural	natural	0	
+src/script/script_keyframe_pool.c	ScriptKeyframe_HideFromScript	natural	natural	0	
+src/script/script_keyframe_pool.c	ScriptKeyframe_ShowFromScript	natural	natural	0	
+src/script/script_keyframe_pool.c	ScriptKeyframe_SetPriorityFromScript	natural	natural	0	
+src/script/script_keyframe_pool.c	ScriptKeyframe_SetTargetFromScript	natural	natural	0	
+src/script/script_keyframe_pool.c	ScriptKeyframe_UpdateEntry	natural	natural	0	
+src/script/script_keyframe_pool.c	ScriptKeyframe_InitManager	natural	natural	0	
+src/script/script_keyframe_pool.c	ScriptKeyframe_CreateManagerFromScript	natural	natural	0	
+src/script/script_keyframe_pool.c	ScriptKeyframe_AddFromScript	contrived	minor	4	mirror block, resource id block and position pointer: plain forms change register allocation
+src/script/script_keyframe_pool.c	ScriptKeyframe_SetFrameFromScript	minor	natural	1	
+src/script/script_utility.c	ScriptUtility_ReadIndexed	contrived	natural	8	
+src/script/script_utility.c	ScriptUtility_SetPauseLatch	contrived	natural	5	non-void with no return in the matching build (r0 is left untouched)
+src/script/script_utility.c	ScriptUtility_CallRepeatedFromScript	contrived	natural	18	
+src/script/script_utility.c	ScriptUtility_GetRandom	contrived	natural	6	
+src/script/script_utility.c	ScriptUtility_WriteValuesToReference	natural	natural	0	
+src/script/script_utility.c	ScriptUtility_SetControlFlag	natural	natural	0	
+src/script/script_utility.c	ScriptUtility_SetControlFlagFromScript	natural	natural	0	
+src/script/script_utility.c	ScriptUtility_ClearControlFlagFromScript	natural	natural	0	
+src/script/script_utility.c	ScriptUtility_IsControlFlagSet	natural	natural	0	
+src/script/script_utility.c	ScriptUtility_WritePauseLatchToReference	natural	natural	0	
+src/script/script_utility.c	ScriptUtility_ClearControlFlag	contrived	natural	10	parked u32 mask = ~8: the ROM loads the mask before the pause flags; &=, reversed operands and casts load the flags first
+src/script/script_utility.c	ScriptUtility_GetKeys	contrived	natural	11	
+src/script/script_options.c	GameState_SetChallengeCompletionFlag	minor	natural	2	
+src/script/script_options.c	StateFlags_TestIndexedFlag	contrived	natural	8	
+src/script/script_options.c	GameState_SetChallengeCompletionFlagFromScript	natural	natural	0	
+src/script/script_options.c	GameState_ClearChallengeCompletionFlags	natural	natural	0	
+src/script/script_options.c	MotionTween_Advance	natural	natural	0	
+src/script/script_options.c	ClockDisplay_DrawBaseTime	natural	natural	0	
+src/script/script_options.c	ModifierMenu_DrawClockAndValue	natural	natural	0	
+src/script/script_options.c	Video_DrawClockAndValueOnBackground	natural	natural	0	
+src/script/script_options.c	StateFlags_SetCategoryBit	natural	natural	0	
+src/script/script_options.c	GameFlag_SetFromScript	natural	natural	0	
+src/script/script_options.c	StateFlags_GetCategoryBit	natural	natural	0	
+src/script/script_options.c	GameFlag_FindFirstSetIndex	natural	natural	0	
+src/script/script_options.c	GameFlag_TestFromScript	natural	natural	0	
+src/script/script_options.c	Modifier_GetTableTask	natural	natural	0	
+src/script/script_options.c	Modifier_OnTableTaskUpdate	natural	natural	0	
+src/script/script_options.c	Modifier_OnTableTaskDestroy	natural	natural	0	
+src/script/script_options.c	ScriptOptions_LoadEntries	natural	natural	0	
+src/script/script_options.c	ScriptOptions_LoadTargets	natural	natural	0	
+src/script/script_options.c	ScriptOptions_LoadWideRecords	natural	natural	0	
+src/script/script_options.c	ScriptOptions_LoadShortRecords	natural	natural	0	
+src/script/script_options.c	ScriptRecord_ReadEntries	natural	natural	0	
+src/script/script_options.c	Modifier_LoadTablesFromScript	natural	natural	0	
+src/script/script_options.c	Modifier_InitTableTask	natural	natural	0	
+src/script/script_options.c	Modifier_CreateTableTask	natural	natural	0	
+src/script/script_record.c	ModifierStats_ApplyKind0	contrived	natural	1	
+src/script/script_record.c	ModifierStats_ApplyKind12	contrived	natural	1	
+src/script/script_record.c	ModifierStats_ApplyKind15	contrived	natural	1	
+src/script/script_record.c	ModifierStats_ApplyKind7	contrived	natural	1	
+src/script/script_record.c	ModifierStats_ApplyKind11	contrived	natural	1	
+src/script/script_record.c	ModifierStats_ApplyKinds4And14	contrived	natural	1	
+src/script/script_record.c	ModifierStats_ApplyKinds2And5	contrived	natural	1	
+src/script/script_record.c	ModifierStats_ApplyKind1	contrived	natural	1	
+src/script/script_record.c	ModifierStats_ApplyKind3	contrived	natural	1	
+src/script/script_record.c	CallbackList_RunMatchingState	contrived	natural	1	
+src/script/script_record.c	Actor_RecomputeScriptedValue	minor	natural	1	
+src/script/script_record.c	CallbackList_ResetDispatch	minor	natural	3	
+src/script/script_record.c	ScriptRecord_GetTargetOption	minor	natural	1	
+src/script/script_record.c	ScriptRecord_GetWideOption	minor	natural	1	
+src/script/script_record.c	ScriptRecord_GetShortOption	minor	natural	1	
+src/script/script_record.c	ScriptRecord_FindModifierRecord	minor	minor	5	cursor copy of the table pointer: using table alone swaps registers
+src/script/script_record.c	ScriptRecord_FindModifier	minor	minor	0	cursor copy of the table pointer, as in ScriptRecord_FindModifierRecord
+src/script/script_record.c	ScriptRecord_FindExtendedModifier	minor	minor	0	cursor copy of the table pointer, as in ScriptRecord_FindModifierRecord
+src/script/script_record.c	ScriptRecord_FindAttributeModifier	minor	minor	0	cursor copy of the table pointer, as in ScriptRecord_FindModifierRecord
+src/script/script_record.c	ScriptRecord_FindByteModifier	minor	minor	0	cursor copy of the table pointer, as in ScriptRecord_FindModifierRecord
+src/script/script_record.c	Modifier_StartDrainIfAboveThreshold	minor	minor	1	drain pointer local: plain member stores add address instructions
+src/script/script_record.c	ScriptRecord_GetEntryOption	natural	natural	0	
+src/script/script_record.c	ScriptRecord_GetByteOption	natural	natural	0	
+src/script/script_record.c	Modifier_ScaleDefaultStat	natural	natural	0	
+src/script/script_record.c	Modifier_ScaleKindEightToTenStat	natural	natural	0	
+src/script/script_record.c	Modifier_ScaleKindFourStat	natural	natural	0	
+src/script/script_record.c	Modifier_ScaleKindSevenStat	natural	natural	0	
+src/script/script_record.c	Modifier_AddKindSixStat	natural	natural	0	
+src/script/script_record.c	Modifier_AddKindThreeStat	natural	natural	0	
+src/script/script_record.c	StatModifier_ScaleForGlobalMode	natural	natural	0	
+src/script/script_record.c	StatModifier_AddForGlobalMode	natural	natural	0	
+src/script/script_record.c	StatModifier_AddForOwnerMode	natural	natural	0	
+src/script/script_record.c	StatModifier_ScaleAtOwnerThreshold	natural	natural	0	
+src/script/script_record.c	StatModifier_InitializeCallbacks	natural	natural	0	
+src/script/script_record.c	CallbackList_RunStateEight	natural	natural	0	
+src/script/script_record.c	Modifier_UpdateIdleDrain	natural	natural	0	
+src/script/script_record.c	ActorDrain_Update	natural	natural	0	
+src/script/script_record.c	Modifier_InitDrainState	natural	natural	0	
+src/script/script_virtual_machine.c	Script_LookupArchive	contrived	natural	3	
+src/script/script_virtual_machine.c	Script_GetStackArgument	contrived	natural	4	
+src/script/script_virtual_machine.c	Script_SetStackArgument	contrived	natural	4	
+src/script/script_virtual_machine.c	Script_ReadVector32	minor	natural	1	
+src/script/script_virtual_machine.c	Script_ReadVector16	minor	natural	1	
+src/script/script_virtual_machine.c	Text_LookupString	contrived	natural	2	
+src/script/script_virtual_machine.c	sub_0821AD98	contrived	natural	1	
+src/script/script_virtual_machine.c	Script_ReadProcTable	contrived	natural	6	cursor copy q of the table pointer: advancing the parameter swaps registers
+src/script/script_virtual_machine.c	Script_BackupVariableOperand	contrived	minor	8	reference index read as *(u16 *)(bytes + 6): ref.index moves the stack load relative to index = 0
+src/script/script_virtual_machine.c	Script_ReadBackupVariableOperand	contrived	minor	10	reference index read as *(u16 *)(bytes + 6): ref.index moves the stack load relative to index = 0
+src/script/script_virtual_machine.c	Script_EvalExpression	contrived	natural	8	a copy of the slot pointer and the opcode category local around the assignment
+src/script/script_virtual_machine.c	Script_LoadScript	contrived	minor	14	(u32) cast on the block base: pointer-typed sums swap the add operands
+src/script/script_virtual_machine.c	ScriptProc_Start	minor	minor	3	u16 saved_context and the u32 third copy feed Script_LookupResource; direct arguments change one register (3 compiles)
+src/script/script_virtual_machine.c	Script_ExecuteBlock	minor	minor	3	goto stop/done around the shared RestoreArgumentStack exit: early return and break forms move branches
+src/script/script_virtual_machine.c	Script_SelectConditionalBlock	contrived	contrived	1	two goto labels re-enter the condition chain; nested for loops add branches
+src/script/script_virtual_machine.c	sub_0821AAF4	contrived	contrived	2	pc pointer and store of the zero type: plain gScriptVm.pc = 0 reloads the address after the loop
+src/script/script_virtual_machine.c	Script_ConvertTextToShiftJis	minor	minor	1	src/dest copies of the parameters keep their registers
+src/script/script_virtual_machine.c	Script_ReadTypedVariable	minor	minor	2	one-element array view struct: ((s16 *)p)[index] swaps the add operands
+src/script/script_virtual_machine.c	Script_WriteTypedVariable	minor	minor	2	array view structs and q pointer: plain casts change operand order and registers
+src/script/script_virtual_machine.c	Script_FindResourceKey	natural	natural	0	
+src/script/script_virtual_machine.c	Script_LookupResource	natural	natural	0	
+src/script/script_virtual_machine.c	Script_DecodePacket	natural	natural	0	
+src/script/script_virtual_machine.c	Script_DecodeCommandOffset	natural	natural	0	
+src/script/script_virtual_machine.c	Script_DecodeOperand	natural	natural	0	
+src/script/script_virtual_machine.c	Script_ResetArgumentStack	natural	natural	0	
+src/script/script_virtual_machine.c	Script_PushArgumentFrame	natural	natural	0	
+src/script/script_virtual_machine.c	Script_RestoreArgumentStack	natural	natural	0	
+src/script/script_virtual_machine.c	Script_GetCallArgument	natural	natural	0	
+src/script/script_virtual_machine.c	Script_ResetKeywordStack	natural	natural	0	
+src/script/script_virtual_machine.c	Script_PushCtrlNextKeyword	natural	natural	0	
+src/script/script_virtual_machine.c	Script_PopCtrlNextKeyword	natural	natural	0	
+src/script/script_virtual_machine.c	Script_SetPc	natural	natural	0	
+src/script/script_virtual_machine.c	Script_SeekToKeyword	natural	natural	0	
+src/script/script_virtual_machine.c	Script_ReadNextKeyword	natural	natural	0	
+src/script/script_virtual_machine.c	Script_ReadValue	natural	natural	0	
+src/script/script_virtual_machine.c	Script_ReadValueSafe	natural	natural	0	
+src/script/script_virtual_machine.c	Script_ReadString	natural	natural	0	
+src/script/script_virtual_machine.c	Script_ParseStringRef	natural	natural	0	
+src/script/script_virtual_machine.c	Script_ReadReference	natural	natural	0	
+src/script/script_virtual_machine.c	Script_GetPc	natural	natural	0	
+src/script/script_virtual_machine.c	Script_GetValue	natural	natural	0	
+src/script/script_virtual_machine.c	Script_GetVector32	natural	natural	0	
+src/script/script_virtual_machine.c	Script_GetVector	natural	natural	0	
+src/script/script_virtual_machine.c	sub_0821AB78	natural	natural	0	
+src/script/script_virtual_machine.c	Script_GetValueSafe	natural	natural	0	
+src/script/script_virtual_machine.c	Script_GetStringRef	natural	natural	0	
+src/script/script_virtual_machine.c	Script_GetKeywordValue	natural	natural	0	
+src/script/script_virtual_machine.c	Script_ResetStacks	natural	natural	0	
+src/script/script_virtual_machine.c	Script_ClearCommandTables	natural	natural	0	
+src/script/script_virtual_machine.c	Script_RegisterCommandTable	natural	natural	0	
+src/script/script_virtual_machine.c	sub_0821ABF8	natural	natural	0	
+src/script/script_virtual_machine.c	Script_FindCommand	natural	natural	0	
+src/script/script_virtual_machine.c	Script_ExecuteNativeCommand	natural	natural	0	
+src/script/script_virtual_machine.c	Script_GetProcedure	natural	natural	0	
+src/script/script_virtual_machine.c	Script_Call	natural	natural	0	
+src/script/script_virtual_machine.c	Script_CallInlineProcedure	natural	natural	0	
+src/script/script_virtual_machine.c	Script_GetSectionThreeData	natural	natural	0	
+src/script/script_virtual_machine.c	Script_SaveContext	minor	minor	0	block struct casts copy the context tables (arrays cannot be assigned)
+src/script/script_virtual_machine.c	Script_RestoreContext	minor	minor	0	block struct casts copy the context tables (arrays cannot be assigned)
+src/script/script_virtual_machine.c	Script_RunBlock	natural	natural	0	
+src/script/script_virtual_machine.c	Script_RunProcedureBlock	natural	natural	0	
+src/script/script_virtual_machine.c	Script_RunMainBlock	natural	natural	0	
+src/script/script_virtual_machine.c	Script_DiscardValueIfZero	natural	natural	0	
+src/script/script_virtual_machine.c	Script_SetEntryProcedure	natural	natural	0	
+src/script/script_virtual_machine.c	Script_InitRuntime	natural	natural	0	
+src/script/script_virtual_machine.c	Script_ResetLocalVariables	natural	natural	0	
+src/script/script_virtual_machine.c	GameState_SelectRamBase	natural	natural	0	
+src/script/script_virtual_machine.c	GameState_ClearActiveRegions	natural	natural	0	
+src/script/script_virtual_machine.c	GameState_ResetActiveRegions	natural	natural	0	
+src/script/script_virtual_machine.c	GameState_BackupActiveRegions	natural	natural	0	
+src/script/script_virtual_machine.c	GameState_RestoreActiveRegions	natural	natural	0	
+src/script/script_virtual_machine.c	GameState_BackupRegionRange	natural	natural	0	
+src/script/script_virtual_machine.c	GameState_GetBackupRegionPointer	natural	natural	0	
+src/script/script_virtual_machine.c	Script_ClearLocalVariables	natural	natural	0	
+src/script/script_virtual_machine.c	Script_DecodeVariableValue	natural	natural	0	
+src/script/script_virtual_machine.c	Script_AssignVariableOperand	natural	natural	0	
+src/script/script_virtual_machine.c	Script_DecodeVariableReference	natural	natural	0	
+src/script/script_virtual_machine.c	Script_WriteReferenceValue	natural	natural	0	
+src/script/script_virtual_machine.c	Script_ReadReferenceValue	natural	natural	0	
+src/script/script_virtual_machine.c	GameState_GetBackupStateBase	natural	natural	0	
+src/script/script_virtual_machine.c	GameState_GetBackupVariableBase	natural	natural	0	
+src/script/script_virtual_machine.c	Script_ExecuteIf	natural	natural	0	
+src/script/script_virtual_machine.c	Script_ExecuteSwitch	natural	natural	0	
+src/script/script_virtual_machine.c	Script_SetResultFromOperand	natural	natural	0	
+src/script/script_virtual_machine.c	Script_ExecuteReturn	natural	natural	0	
+src/script/script_virtual_machine.c	Script_ExecutePrint	natural	natural	0	
+src/script/script_virtual_machine.c	Script_CallFromOperands	natural	natural	0	
+src/script/script_virtual_machine.c	Script_RegisterBuiltinCommands	natural	natural	0	
+src/script/script_virtual_machine.c	Script_ApplyOperator	natural	natural	0	
+src/script/runtime/SceneLifecycle_LoadFromScript.c	SceneLifecycle_LoadFromScript	contrived	natural	1	
+src/script/runtime/Script_CreateActorFromRegistry.c	Script_CreateActorFromRegistry	minor	natural	2	
+src/script/runtime/Script_RestartScene.c	Script_RestartScene	minor	natural	1	
+src/script/runtime/Trap_CreateFromScript.c	Trap_CreateFromScript	contrived	minor	16	trap.flags |= 0 reproduces the original reload and store
+src/script/runtime/Script_InitActorRegistry.c	Script_InitActorRegistry	contrived	minor	3	volatile u16 at a literal RAM address (no symbol): a plain u16 hoists the count out of the loop
+src/script/runtime/Script_SendMessage.c	Script_SendMessage	contrived	contrived	10	u16 increment written as a shift pair: count++ makes a separate add
+src/script/runtime/GameState_LoadSessionOrInitDefaults.c	GameState_LoadSessionOrInitDefaults	contrived	contrived	7	parked u32 value stores: plain literal stores reorder the constant and pointer loads
+src/script/key_trigger/KeyTrigger_Create.c	KeyTrigger_Create	contrived	natural	2	
+src/script/key_trigger/KeyTrigger_Init.c	KeyTrigger_Init	natural	natural	0	
+src/script/key_trigger/KeyTrigger_Update.c	KeyTrigger_Update	natural	natural	0	
+src/script/key_trigger/KeyTrigger_Destroy.c	KeyTrigger_Destroy	natural	natural	0	
+src/script/runtime/Script_SaveVariables.c	Script_SaveVariables	natural	natural	0	
+src/script/runtime/Script_GetSavedVariable.c	Script_GetSavedVariable	natural	natural	0	
+src/script/runtime/GameState_ResetSessionCounters.c	GameState_ResetSessionCounters	natural	natural	0	
+src/script/runtime/sub_08225504.c	sub_08225504	natural	natural	0	
+src/script/runtime/Script_InvokeRegistryCommand.c	Script_InvokeRegistryCommand	natural	natural	0	
+src/script/runtime/Script_HandleMapCommand.c	Script_HandleMapCommand	natural	natural	0	
+src/script/runtime/Script_InitEngineCommandHook.c	Script_InitEngineCommandHook	natural	natural	0	
+src/script/runtime/Script_RegisterEngineCommands.c	Script_RegisterEngineCommands	natural	natural	0	
+src/script/runtime/Script_ClearActorRegistry.c	Script_ClearActorRegistry	natural	natural	0	
+src/script/runtime/Script_ShutdownActorRegistryStub.c	Script_ShutdownActorRegistryStub	natural	natural	0	
+src/script/runtime/Script_SearchActorRegistry.c	Script_SearchActorRegistry	natural	natural	0	
+src/script/runtime/GameState_ClearSessionFlags.c	GameState_ClearSessionFlags	minor	minor	0	untyped gSessionState cast per store
+src/script/runtime/Script_GetActorFactory.c	Script_GetActorFactory	minor	minor	0	literal RAM address and u32 casts (no symbol or prototype header)
+src/script/runtime/sub_082254C8.c	sub_082254C8	minor	minor	1	id tested twice: if/else merges the branches differently; raw scene offset (no struct)
+src/minigames/result_game/ResultMenu_SetPhase.c	ResultMenu_SetPhase	contrived	natural	1	
+src/minigames/result_game/ResultMenu_IsPhaseStart.c	ResultMenu_IsPhaseStart	contrived	natural	2	
+src/minigames/result_game/TransformMarker_SetTypeFromTable.c	TransformMarker_SetTypeFromTable	minor	natural	1	
+src/minigames/result_game/TransformMarker_ClearVector.c	TransformMarker_ClearVector	minor	natural	1	
+src/minigames/result_game/TransformMarker_CopyVector.c	TransformMarker_CopyVector	contrived	natural	1	
+src/minigames/result_game/sub_0801B600.c	sub_0801B600	contrived	natural	8	
+src/minigames/result_game/sub_0801B700.c	sub_0801B700	contrived	natural	2	
+src/minigames/result_game/ResultMenu_ConfigureLayers.c	ResultMenu_ConfigureLayers	minor	minor	0	
+src/minigames/result_game/ResultMenu_InitializeLayer.c	ResultMenu_InitializeLayer	natural	natural	0	
+src/minigames/result_game/Transformation_ReportResult.c	Transformation_ReportResult	contrived	natural	1	
+src/minigames/result_game/Transformation_Finish.c	Transformation_Finish	contrived	natural	1	
+src/minigames/result_game/Transformation_Charge.c	Transformation_Charge	contrived	minor	9	positionActor copy of the player and an out pointer for the position: direct member updates change addressing
+src/minigames/result_game/Transformation_Reveal.c	Transformation_Reveal	contrived	minor	6	out and origin pointers for the dropped item position
+src/minigames/result_game/ResultMenu_CreateGraphics.c	ResultMenu_CreateGraphics	natural	natural	0	
+src/minigames/result_game/ResultMenu_SendCommand.c	ResultMenu_SendCommand	contrived	minor	16	counted do/while copy with src and count locals: a for loop adds a second count test
+src/minigames/result_game/ResultMenu_EnqueueMarker.c	ResultMenu_EnqueueMarker	contrived	natural	2	
+src/minigames/result_game/ResultGame_ShowPressMarker.c	ResultGame_ShowPressMarker	contrived	natural	3	
+src/minigames/result_game/ResultGame_HidePressMarker.c	ResultGame_HidePressMarker	contrived	natural	3	
+src/minigames/result_game/ResultGame_ShowTargetMarker.c	ResultGame_ShowTargetMarker	contrived	natural	3	
+src/minigames/result_game/ResultGame_HideTargetMarker.c	ResultGame_HideTargetMarker	contrived	natural	3	
+src/minigames/result_game/ResultGame_SetTrackingVisibility.c	ResultGame_SetTrackingVisibility	contrived	natural	3	reused sprite pointer: two helper calls swap registers
+src/minigames/result_game/ResultGame_SetPressVisibility.c	ResultGame_SetPressVisibility	contrived	natural	3	reused sprite pointer: two helper calls add address instructions
+src/minigames/result_game/ResultMenu_DestroyGraphics.c	ResultMenu_DestroyGraphics	contrived	natural	1	no return value, as in the original
+src/minigames/result_game/ResultMenu_Countdown.c	ResultMenu_Countdown	contrived	natural	1	
+src/minigames/result_game/ResultMenu_UpdateMarkers.c	ResultMenu_UpdateMarkers	natural	natural	0	
+src/minigames/result_game/ResultMenu_UpdateIntro.c	ResultMenu_UpdateIntro	natural	natural	0	
+src/minigames/result_game/ResultGame_SetUpdateCallback.c	ResultGame_SetUpdateCallback	natural	natural	0	
+src/minigames/result_game/ResultGame_InitializeDisplay.c	ResultGame_InitializeDisplay	contrived	minor	6	half-width table pointer local (load order); palette expressed relative to meterPalette
+src/minigames/result_game/sub_0801C24C.c	sub_0801C24C	contrived	minor	18	range pointer with position/left locals (load order before the sprite pointer); level compared unsigned; unused time division kept as in ROM
+src/minigames/result_game/ResultGame_Update.c	ResultGame_Update	contrived	natural	2	
+src/minigames/result_game/ResultGame_UpdatePlayerMarker.c	ResultGame_UpdatePlayerMarker	contrived	natural	1	
+src/minigames/result_game/ResultGame_ScoreAlignment.c	ResultGame_ScoreAlignment	contrived	natural	2	score kept in an int local and clamped in each branch
+src/minigames/result_game/ResultGame_HandlePress.c	ResultGame_HandlePress	contrived	natural	2	
+src/minigames/result_game/ResultGame_TrackTarget.c	ResultGame_TrackTarget	natural	natural	0	
+src/minigames/result_game/ResultGame_ScorePress.c	ResultGame_ScorePress	natural	natural	0	
+src/minigames/result_game/ResultGame_TimedPress.c	ResultGame_TimedPress	natural	natural	0	
+src/minigames/result_game/ResultGame_Finish.c	ResultGame_Finish	contrived	natural	1	
+src/minigames/result_game/ResultMenu_Update.c	ResultMenu_Update	contrived	natural	1	
+src/minigames/result_game/ResultMenu_ReadScript.c	ResultMenu_ReadScript	contrived	natural	8	camera pointer taken before the initial-position copy
+src/minigames/result_game/ResultMenu_Initialize.c	ResultMenu_Initialize	contrived	natural	3	
+src/minigames/result_game/ResultMenu_Open.c	ResultMenu_Open	minor	natural	2	
+src/minigames/result_game/ResultMenu_OnTaskExit.c	ResultMenu_OnTaskExit	natural	natural	0	
+src/minigames/result_game/result_tutorial.c	ResultTutorial_BlinkPlayer	contrived	natural	8	
+src/minigames/result_game/result_tutorial.c	ResultTutorial_BlinkTarget	contrived	natural	8	
+src/minigames/result_game/result_tutorial.c	ResultTutorial_BlinkPressMarker	contrived	natural	8	
+src/minigames/result_game/result_tutorial.c	ResultTutorial_BlinkTimer	contrived	natural	8	
+src/minigames/result_game/result_tutorial.c	ResultTutorial_BlinkLevel	contrived	natural	8	
+src/minigames/result_game/result_tutorial.c	ResultTutorial_BlinkScore	contrived	minor	8	flags pointer to the first marker
+src/minigames/result_game/result_tutorial.c	ResultTutorial_FadeIn	minor	natural	2	
+src/minigames/result_game/result_tutorial.c	ResultTutorial_ShowPrompt	contrived	natural	1	
+src/minigames/result_game/result_tutorial.c	ResultTutorial_Open	contrived	natural	1	
+src/minigames/result_game/result_tutorial.c	ResultTutorial_HidePrompt	contrived	natural	1	
+src/minigames/result_game/result_tutorial.c	ResultTutorial_MovePlayer	contrived	minor	2	non-void with no return value, as before
+src/minigames/result_game/result_tutorial.c	ResultTutorial_Press	minor	natural	1	
+src/minigames/result_game/result_tutorial.c	ResultTutorial_DemonstrateAccuratePress	contrived	natural	1	
+src/minigames/result_game/result_tutorial.c	ResultTutorial_ReadScript	minor	natural	1	
+src/minigames/result_game/result_tutorial.c	ResultTutorial_Close	contrived	natural	4	
+src/minigames/result_game/result_tutorial.c	ResultTutorial_FadeOut	minor	natural	2	
+src/minigames/result_game/result_tutorial.c	ResultTutorial_CreateTask	minor	natural	1	
+src/minigames/result_game/result_tutorial.c	ResultTutorial_DemonstrateMovement	natural	natural	0	
+src/minigames/result_game/result_tutorial.c	ResultTutorial_RaiseMarker	natural	natural	0	
+src/minigames/result_game/result_tutorial.c	ResultTutorial_LowerMarker	natural	natural	0	
+src/minigames/result_game/result_tutorial.c	ResultTutorial_DemonstrateTracking	natural	natural	0	
+src/minigames/result_game/result_tutorial.c	ResultTutorial_SlideMarkerIn	natural	natural	0	
+src/minigames/result_game/result_tutorial.c	ResultTutorial_SlideMarkerOut	natural	natural	0	
+src/minigames/result_game/result_tutorial.c	ResultTutorial_InitializePressDemo	natural	natural	0	
+src/minigames/result_game/result_tutorial.c	ResultTutorial_DemonstrateEarlyPress	natural	natural	0	
+src/minigames/result_game/result_tutorial.c	ResultTutorial_DemonstrateLatePress	natural	natural	0	
+src/minigames/result_game/result_tutorial.c	ResultTutorial_AnimateLevel	natural	natural	0	
+src/minigames/result_game/result_tutorial.c	ResultTutorial_UpdateSequence	natural	natural	0	
+src/minigames/result_game/result_tutorial.c	ResultTutorial_Finish	natural	natural	0	
+src/minigames/result_game/result_tutorial.c	ResultTutorial_Initialize	natural	natural	0	
+src/minigames/coffin_bike/actor_recoil.c	CoffinBike_ReceiveBodyContact	contrived	minor	6	bool-returning damage helpers kept: they force the materialized compare and the cached flag address
+src/minigames/coffin_bike/actor_recoil.c	CoffinBike_ApplyDirectionalImpulse	contrived	minor	9	Recoil_IsIgnored and CoffinBike_SetPolarVelocity inlines kept; callback cast at registration
+src/minigames/coffin_bike/actor_recoil.c	ScenePool_CanAcceptControl	minor	minor	6	single-use flag test inlines kept: plain && swaps the ands operand registers
+src/minigames/coffin_bike/actor_recoil.c	CoffinBike_ReturnZero	natural	natural	0	
+src/minigames/coffin_bike/actor_recoil.c	CoffinBike_InitCollisionVolumes	natural	natural	0	
+src/minigames/coffin_bike/actor_recoil.c	CoffinBike_UpdateMotion	natural	natural	0	
+src/minigames/coffin_bike/MotionActor_UpdateMovementAudio.c	MotionActor_UpdateMovementAudio	natural	natural	0	
+src/minigames/coffin_bike/MotionActor_ParsePosition.c	MotionActor_ParsePosition	contrived	minor	6	zero local kept: the ROM materializes the cleared motion.x before loading the position

@@ -4,6 +4,8 @@
 #include "engine/video/display_sequence_inline.h"
 #include "player/cutscene/player_cue_sequence.h"
 #include "player/player_slot_status.h"
+#include "scene/collision/packed_contact_vector.h"
+#include "engine/math/monster_particle_random.h"
 
 void ScaledShadow_Destroy(void *);
 s32 sub_0822D490(s32, s32);
@@ -110,15 +112,12 @@ static inline u8 sameRegion(struct Trigger *p)
     return 0;
 }
 
-s32 Trigger_RunScript(struct Trigger *p, u32 scriptInput, s32 event)
+s32 Trigger_RunScript(struct Trigger *p, u16 script, s32 event)
 {
-    u16 script = scriptInput;
     s32 values[10];
     struct TriggerScriptArgs args;
-    s32 actor, i;
-    u32 busy;
-    if (!script || p->actor == -1 ||
-        (busy = PlayerSlot_ReadStatus(p->actor, 12), actor = p->actor, busy))
+    s32 i;
+    if (!script || p->actor == -1 || PlayerSlot_ReadStatus(p->actor, 12))
         return -1;
     if (p->type == 1) {
         values[0] = p->position->x;
@@ -133,7 +132,7 @@ s32 Trigger_RunScript(struct Trigger *p, u32 scriptInput, s32 event)
     values[4] = p->kind;
     for (i = 0; i < 3; i++)
         values[5 + i] = p->arguments[i];
-    values[8] = actor;
+    values[8] = p->actor;
     values[9] = event;
     args.count = 10;
     args.values = values;
@@ -142,28 +141,23 @@ s32 Trigger_RunScript(struct Trigger *p, u32 scriptInput, s32 event)
 
 u32 TriggerManager_InsertTrigger(struct Trigger *p)
 {
-    struct Trigger *t;
     p->previous = 0;
     p->next = gTriggerManager->head;
-    t = p->next;
-    if (t) {
-        t->previous = p;
-    }
+    if (p->next)
+        p->next->previous = p;
     gTriggerManager->head = p;
     return 0;
 }
 u32 TriggerManager_RemoveTrigger(struct Trigger *p)
 {
-    struct Trigger *a = p->previous;
-    struct Trigger *b = p->next;
-    if (a) {
-        a->next = b;
-    } else {
-        gTriggerManager->head = b;
-    }
-    if (b) {
-        b->previous = a;
-    }
+    struct Trigger *previous = p->previous;
+    struct Trigger *next = p->next;
+    if (previous)
+        previous->next = next;
+    else
+        gTriggerManager->head = next;
+    if (next)
+        next->previous = previous;
     return 0;
 }
 u32 Trigger_Destroy(struct Trigger *s)
@@ -193,22 +187,8 @@ void Trigger_UpdateShake(struct Trigger *p)
             p->position->x = p->baseX;
             p->position->z = p->baseZ;
         } else {
-            const u16 *table = gRandomTable;
-            unsigned short random;
-            gRandomIndex = (gRandomIndex + 1) & 1023;
-            random = table[gRandomIndex];
-            {
-                struct SceneVec *position = p->position;
-                random &= 15;
-                position->x = random + p->baseX - 4;
-            }
-            gRandomIndex = (gRandomIndex + 1) & 1023;
-            random = table[gRandomIndex];
-            {
-                struct SceneVec *position = p->position;
-                random &= 7;
-                position->z = random + (u16)p->baseZ - 4;
-            }
+            p->position->x = (ParticleRandom_ReadDirectSample(gRandomTable) & 15) + p->baseX - 4;
+            p->position->z = (ParticleRandom_ReadDirectSample(gRandomTable) & 7) + p->baseZ - 4;
         }
     }
 }
@@ -247,18 +227,15 @@ s32 Trigger_UpdateProximity(struct TriggerManager *manager, struct Trigger *p)
     for (i = 0; i < 4; i++) {
         struct Player *actor = manager->actors[i];
         struct SceneVec *proj, *v;
-        s32 dy, near;
+        s32 dy;
         s16 *o = box;
-        if (!actor)
-            continue;
-        if (PlayerSlot_ReadStatus(i, 12))
+        if (!actor || PlayerSlot_ReadStatus(i, 12))
             continue;
         v = p->position;
         proj = (struct SceneVec *)(i * 8 + (u32)manager);
         proj = (struct SceneVec *)((u8 *)proj + 60);
         dy = o[1] - proj->y;
-        near = inBox(v, proj, o, actor, dy);
-        if (!near)
+        if (!inBox(v, proj, o, actor, dy))
             continue;
         pos = *p->position;
         pos.y += 128;
@@ -305,7 +282,7 @@ s32 Trigger_TryOpenNearby(struct TriggerOpener *actor)
     index = actor->index;
     for (p = manager->head; p;) {
         struct Player *state;
-        if ((p->flags & 1) || *(u16 *)&p->actor != 511)
+        if ((p->flags & 1) || p->actor != -1 || p->type != 1)
             goto next;
         {
             struct SceneVec *point = &actor->position;
@@ -335,7 +312,7 @@ s32 Trigger_TryOpenNearby(struct TriggerOpener *actor)
                     event = 1;
                 else
                     event = sub_0822D490(p->id, p->kind) == 1;
-                Trigger_RunScript(p, *(u16 *)&p->startScript, event);
+                Trigger_RunScript(p, p->startScript, event);
             }
             return 1;
         }
@@ -347,11 +324,7 @@ void Trigger_UpdateFalling(struct TriggerManager *manager, struct Trigger *p)
 {
     s32 y = p->position->y, height = groundHeight(p->position), difference = y - height;
     if (difference > 0) {
-        struct SceneVec *position = p->position;
-        s32 step = difference;
-        if (step > 32)
-            step = 32;
-        position->y -= step;
+        p->position->y -= difference > 32 ? 32 : difference;
         Trigger_UpdateProximity(manager, p);
         p->timer++;
     } else {
@@ -413,13 +386,13 @@ void Trigger_UpdateGrounded(struct TriggerManager *manager, struct Trigger *p)
     }
 }
 
-void Trigger_UpdateDropTimer(struct TriggerManager *a, struct Trigger *b)
+void Trigger_UpdateDropTimer(struct TriggerManager *manager, struct Trigger *p)
 {
-    if (Sprite_BlinkUntilExpired(b->sprite, b->timer, 0x2d, 0x5a))
-        b->flags |= 1;
+    if (Sprite_BlinkUntilExpired(p->sprite, p->timer, 45, 90))
+        p->flags |= 1;
     else
-        Trigger_UpdateProximity(a, b);
-    b->timer++;
+        Trigger_UpdateProximity(manager, p);
+    p->timer++;
 }
 
 void Trigger_UpdateIdleAnimation(struct TriggerManager *manager, struct Trigger *p)
@@ -461,11 +434,9 @@ void Trigger_UpdateActivation(struct TriggerManager *manager, struct Trigger *p)
     if (p->flip)
         p->object->flags |= 4;
     if (p->timer == 8) {
-        u16 script;
         if (!(gEngineFlags & 2048))
             Sound_PlaySongChecked(272);
-        script = *(u16 *)&p->script;
-        Trigger_RunScript(p, script, sub_0822D490(p->id, p->kind) == 1);
+        Trigger_RunScript(p, p->script, sub_0822D490(p->id, p->kind) == 1);
     } else if (p->timer > 8) {
         if (Sprite_BlinkUntilExpired(p->object, p->timer, 30, 90))
             p->flags |= 1;
@@ -501,12 +472,10 @@ void Trigger_UpdateLockedRecovery(struct TriggerManager *manager, struct Trigger
         p->timer++;
 }
 
-s32 TriggerManager_Update(struct TriggerManager *input)
+s32 TriggerManager_Update(struct TriggerManager *p)
 {
-    struct TriggerManager *p = input;
     s32 i;
     struct Trigger *trigger, *next;
-    u8 *delay;
     for (i = 0; i < 4; i++) {
         struct Player *actor;
         actor = gPlayers[i];
@@ -528,9 +497,7 @@ s32 TriggerManager_Update(struct TriggerManager *input)
             out->z = horizontal + height;
         }
     }
-    trigger = p->head;
-    delay = &p->soundDelay;
-    for (; trigger; trigger = next) {
+    for (trigger = p->head; trigger; trigger = next) {
         next = trigger->next;
         if (trigger->flags & 1)
             Trigger_Destroy(trigger);
@@ -539,40 +506,30 @@ s32 TriggerManager_Update(struct TriggerManager *input)
                 if (trigger->sprite)
                     trigger->sprite->flags &= ~1;
                 {
-                    struct TriggerObject *object;
-                    struct TriggerObject *candidate = trigger->object;
-                    object = candidate;
-                    if (candidate) {
-                        if (!trigger->started)
-                            goto showObject;
-                        else if (gWeatherCollisionTimer > 0) {
-                            candidate->flags &= ~1;
-                            trigger->flash = 0;
-                            trigger->tick = 0;
-                            trigger->visible = 1;
-                        } else {
-                            s32 available;
-                            if (gEngineFlags & 2048)
-                                available = stateMode();
-                            else {
-                                if (gPlayers[0]) {
-                                    if (Player_ReadStatusBits(&gPlayers[0]->actionFlags, 16))
-                                        goto available;
-                                }
-                                available = globalMode();
-                            }
-                            if (available) {
-                            available:
-                                if (trigger->visible)
-                                    trigger->flash = 31;
-                                {
-                                    u32 ticks = trigger->flash;
-                                    u8 saved = ticks;
-                                    if (saved) {
-                                        ticks--;
-                                        trigger->flash = ticks;
-                                        ticks &= 15;
-                                        if (ticks > 7)
+                    struct TriggerObject *shown = trigger->object;
+                    struct TriggerObject *object = shown;
+                    if (shown) {
+                        if (trigger->started) {
+                            if (gWeatherCollisionTimer > 0) {
+                                shown->flags &= ~1;
+                                trigger->flash = 0;
+                                trigger->tick = 0;
+                                trigger->visible = 1;
+                            } else {
+                                s32 available;
+                                if (gEngineFlags & 2048)
+                                    available = stateMode();
+                                else if (gPlayers[0] &&
+                                         Player_ReadStatusBits(&gPlayers[0]->actionFlags, 16))
+                                    available = 1;
+                                else
+                                    available = globalMode();
+                                if (available) {
+                                    if (trigger->visible)
+                                        trigger->flash = 31;
+                                    if (trigger->flash) {
+                                        trigger->flash--;
+                                        if ((trigger->flash & 15) > 7)
                                             object->flags &= ~1;
                                         else
                                             object->flags |= 1;
@@ -582,35 +539,28 @@ s32 TriggerManager_Update(struct TriggerManager *input)
                                         else if (trigger->tick <= 71)
                                             object->flags |= 1;
                                         else
-                                            trigger->tick = saved;
+                                            trigger->tick = 0;
                                         trigger->tick++;
                                     }
-                                }
-                                trigger->visible = 0;
-                            } else {
-                                if (!trigger->visible)
-                                    trigger->flash = 47;
-                                {
-                                    u32 ticks = trigger->flash;
-                                    if (ticks) {
-                                        ticks--;
-                                        trigger->flash = ticks;
-                                        if ((ticks & 15) > 7)
+                                    trigger->visible = 0;
+                                } else {
+                                    if (!trigger->visible)
+                                        trigger->flash = 47;
+                                    if (trigger->flash) {
+                                        trigger->flash--;
+                                        if ((trigger->flash & 15) > 7)
                                             object->flags |= 1;
                                         else
                                             object->flags &= ~1;
                                         trigger->tick = 0;
                                     } else
                                         object->flags |= 1;
+                                    trigger->visible = 1;
                                 }
-                                trigger->visible = 1;
                             }
-                        }
+                        } else
+                            shown->flags &= ~1;
                     }
-                    goto updatedVisibility;
-                showObject:
-                    candidate->flags &= ~1;
-                updatedVisibility:;
                 }
             } else {
                 if (trigger->sprite)
@@ -621,12 +571,8 @@ s32 TriggerManager_Update(struct TriggerManager *input)
             sub_08249240(p, trigger, trigger->update);
         }
     }
-    {
-        u8 *timer = delay;
-        u32 ticks = *timer;
-        if (ticks)
-            *timer = ticks - 1;
-    }
+    if (p->soundDelay)
+        p->soundDelay--;
     return 0;
 }
 
@@ -675,7 +621,7 @@ s32 TriggerManager_Initialize(struct TriggerManager *p, void *unused)
 
 void *TriggerManager_InitManager(void *a, void *b)
 {
-    void *p = Task_Create(9, 0x5c);
+    void *p = Task_Create(9, sizeof(struct TriggerManager));
     if (p != 0) {
         Task_SetCallbacks(p, TriggerManager_Update, TriggerManager_DestroyManager);
         if (TriggerManager_Initialize(p, a) < 0) {
@@ -700,13 +646,12 @@ s32 Trigger_CreateDrop(struct SceneVec *position, s32 id, s32 kind, u32 script, 
     struct TriggerManager *manager = TriggerManager_GetOrCreate();
     struct Trigger *p;
     s32 i;
-    u32 *in, *out;
     if (!manager)
         return -1;
-    p = Heap_Alloc(188);
+    p = Heap_Alloc(sizeof(*p));
     if (!p)
         return -1;
-    Memory_Clear(p, 188);
+    Memory_Clear(p, sizeof(*p));
     p->id = id;
     p->kind = kind;
     p->actor = -1;
@@ -722,33 +667,23 @@ s32 Trigger_CreateDrop(struct SceneVec *position, s32 id, s32 kind, u32 script, 
     p->tick = 0;
     p->option = option;
     p->script = script;
-    in = arguments;
-    out = p->arguments;
-    i = 2;
-    do {
-        *out++ = *in++;
-    } while (--i >= 0);
-    p->sprite = Heap_Alloc(40);
+    for (i = 0; i < 3; i++)
+        p->arguments[i] = arguments[i];
+    p->sprite = Heap_Alloc(sizeof(*p->sprite));
     if (!p->sprite) {
         Heap_Free(p);
         return -1;
     }
-    Memory_Clear(p->sprite, 40);
+    Memory_Clear(p->sprite, sizeof(*p->sprite));
     ParticleSprite_Initialize(p->sprite, manager->graphics, 0);
     Effect_SetOrigin(p->sprite, -8, -10);
     if (Terrain_HasHigherCorner(position, 128)) {
-        {
-            struct TriggerSprite *sprite = p->sprite;
-            struct TriggerGraphics *graphics = manager->graphics;
-            sprite->tile = ((sprite->width >> 3) * (sprite->height >> 3)) * 35 + graphics->base;
-        }
+        p->sprite->tile =
+            manager->graphics->base + (p->sprite->width >> 3) * (p->sprite->height >> 3) * 35;
         p->sprite->mode = 1;
     } else {
-        {
-            struct TriggerSprite *sprite = p->sprite;
-            struct TriggerGraphics *graphics = manager->graphics;
-            sprite->tile = ((sprite->width >> 3) * (sprite->height >> 3)) * 32 + graphics->base;
-        }
+        p->sprite->tile =
+            manager->graphics->base + (p->sprite->width >> 3) * (p->sprite->height >> 3) * 32;
         p->sprite->mode = 2;
     }
     p->sprite->position = *position;
@@ -769,7 +704,7 @@ s32 Trigger_CreateDropFromScript(void)
     s32 arguments[3];
     struct SceneVec position;
     s32 script, id, kind, mode, persistent, option;
-    s32 *out, count;
+    s32 i;
     if (Script_SeekToKeyword('s')) {
         position.x = Script_GetValue();
         position.y = Script_GetValue();
@@ -790,15 +725,11 @@ s32 Trigger_CreateDropFromScript(void)
     mode = Script_GetKeywordValue('M', 0);
     persistent = Script_GetKeywordValue('i', 0);
     option = Script_GetKeywordValue('O', 0);
-    for (count = 0; count < 3; count++)
-        arguments[count] = 0;
+    for (i = 0; i < 3; i++)
+        arguments[i] = 0;
     if (Script_SeekToKeyword('a')) {
-        count = 0;
-        out = arguments;
-        while (Script_GetPc() && count < 3) {
-            *out++ = Script_GetValue();
-            count++;
-        }
+        for (i = 0; Script_GetPc() && i < 3; i++)
+            arguments[i] = Script_GetValue();
     }
     return Trigger_CreateDrop(&position, id, kind, script, arguments, mode, persistent, option);
 }
@@ -810,13 +741,12 @@ s32 Trigger_CreateContainer(struct SceneVec *position, s32 id, s32 kind, s32 fli
     struct TriggerManager *manager = TriggerManager_GetOrCreate();
     struct Trigger *p;
     s32 i;
-    u32 *in, *out;
     if (!manager)
         return -1;
-    p = Heap_Alloc(188);
+    p = Heap_Alloc(sizeof(*p));
     if (!p)
         return -1;
-    Memory_Clear(p, 188);
+    Memory_Clear(p, sizeof(*p));
     p->id = id;
     p->kind = kind;
     p->actor = -1;
@@ -836,27 +766,23 @@ s32 Trigger_CreateContainer(struct SceneVec *position, s32 id, s32 kind, s32 fli
         p->update = Trigger_UpdateIdleAnimation;
     p->startScript = startScript;
     p->script = script;
-    in = arguments;
-    out = p->arguments;
-    i = 2;
-    do {
-        *out++ = *in++;
-    } while (--i >= 0);
-    p->object = Heap_Alloc(44);
+    for (i = 0; i < 3; i++)
+        p->arguments[i] = arguments[i];
+    p->object = Heap_Alloc(sizeof(*p->object));
     if (!p->object) {
         Heap_Free(p);
         return -1;
     }
-    Memory_Clear(p->object, 44);
-    p->other = Heap_Alloc(28);
+    Memory_Clear(p->object, sizeof(*p->object));
+    p->other = Heap_Alloc(sizeof(*p->other));
     if (!p->other) {
         if (p->object)
             Heap_Free(p->object);
         Heap_Free(p);
         return -1;
     }
-    Memory_Clear(p->other, 28);
-    p->animation = Heap_Alloc(16);
+    Memory_Clear(p->other, sizeof(*p->other));
+    p->animation = Heap_Alloc(sizeof(*p->animation));
     if (!p->animation) {
         if (p->object)
             Heap_Free(p->object);
@@ -865,7 +791,7 @@ s32 Trigger_CreateContainer(struct SceneVec *position, s32 id, s32 kind, s32 fli
         Heap_Free(p);
         return -1;
     }
-    Memory_Clear(p->animation, 16);
+    Memory_Clear(p->animation, sizeof(*p->animation));
     if (!AnimData_Load(p->other, manager->kind)) {
         if (p->object)
             Heap_Free(p->object);
@@ -878,42 +804,34 @@ s32 Trigger_CreateContainer(struct SceneVec *position, s32 id, s32 kind, s32 fli
     }
     Sprite_Init(p->object, p->other, 0);
     p->object->position = *position;
-    p->object->position.y = groundHeight((struct SceneVec *)&p->object->position);
+    p->object->position.y = groundHeight(&p->object->position);
     if (p->flip)
         p->object->flags |= 4;
     p->position = &p->object->position;
     p->started = hidden;
     p->condition = condition;
-    if ((u8)condition == 0)
+    if (p->condition == 0)
         AnimData_SelectPaletteBank(p->other, 772);
-    else if ((u8)condition == 1)
+    else if (p->condition == 1)
         AnimData_SelectPaletteBank(p->other, 775);
     else
         AnimData_SelectPaletteBank(p->other, 776);
     if (p->started) {
         s32 available;
         p->object->flags |= 1;
-        if (gEngineFlags & 2048) {
+        if (gEngineFlags & 2048)
             available = stateMode();
-        } else {
-            if (gWeatherCollisionTimer > 0)
-                goto reveal;
-            if (gPlayers[0]) {
-                if (Player_ReadStatusBits(&gPlayers[0]->actionFlags, 16))
-                    goto reveal;
-            }
+        else if (gWeatherCollisionTimer > 0 ||
+                 (gPlayers[0] && Player_ReadStatusBits(&gPlayers[0]->actionFlags, 16)))
+            available = 1;
+        else
             available = globalMode();
-        }
-        if (!available)
-            goto conceal;
-    reveal:
-        p->visible = 0;
-        goto visibilityDone;
-    conceal:
-        p->visible = 1;
+        if (available)
+            p->visible = 0;
+        else
+            p->visible = 1;
     } else
         p->visible = 0;
-visibilityDone:
     Anim_SetSequence(p->animation, manager->resource, 0, 0, 0);
     if (sound)
         p->sound = Region_FindContaining(&p->object->position);
@@ -930,7 +848,7 @@ s32 Trigger_CreateContainerFromScript(void)
     s32 arguments[3];
     struct SceneVec position;
     s32 flip, id, kind, startScript, script, bob, sound, hidden, condition;
-    s32 *out, count;
+    s32 i;
     if (Script_SeekToKeyword('s')) {
         position.x = Script_GetValue();
         position.y = Script_GetValue();
@@ -954,15 +872,11 @@ s32 Trigger_CreateContainerFromScript(void)
     sound = Script_GetKeywordValue('M', 0);
     hidden = Script_GetKeywordValue('S', 0);
     condition = Script_GetKeywordValue('c', 0);
-    for (count = 0; count < 3; count++)
-        arguments[count] = 0;
+    for (i = 0; i < 3; i++)
+        arguments[i] = 0;
     if (Script_SeekToKeyword('a')) {
-        count = 0;
-        out = arguments;
-        while (Script_GetPc() && count < 3) {
-            *out++ = Script_GetValue();
-            count++;
-        }
+        for (i = 0; Script_GetPc() && i < 3; i++)
+            arguments[i] = Script_GetValue();
     }
     return Trigger_CreateContainer(&position, id, kind, flip, bob, startScript, script, arguments,
                                    sound, hidden, condition);
@@ -971,15 +885,13 @@ s32 Trigger_CreateContainerFromScript(void)
 s32 TriggerManager_DestroyAllOfType(u32 type)
 {
     struct TriggerManager *s = TriggerManager_GetOrCreate();
-    struct Trigger *n;
+    struct Trigger *n, *next;
     if (s == 0)
         return -1;
-    n = s->head;
-    while (n != 0) {
-        struct Trigger *next = n->next;
+    for (n = s->head; n; n = next) {
+        next = n->next;
         if (n->type == type)
             Trigger_Destroy(n);
-        n = next;
     }
 }
 u32 TriggerManager_DestroyAllOfTypeFromScript(void)
@@ -1003,17 +915,13 @@ s32 Trigger_MoveDropsByItem(struct SceneVec *position, s32 id, s32 kind)
 
 u32 Trigger_MoveDropsByItemFromScript(void)
 {
-    struct {
-        u32 a : 16;
-        u32 b : 16;
-        u32 c : 16;
-    } bf;
-    u32 x = Script_GetKeywordValue(0x6b, 0);
-    u32 y = Script_GetKeywordValue(0x69, 0);
-    if (Script_SeekToKeyword(0x70)) {
-        bf.a = Script_GetValue();
-        bf.b = Script_GetValue();
-        bf.c = Script_GetValue();
+    struct PackedContactVector position;
+    u32 kind = Script_GetKeywordValue('k', 0);
+    u32 id = Script_GetKeywordValue('i', 0);
+    if (Script_SeekToKeyword('p')) {
+        position.x = Script_GetValue();
+        position.y = Script_GetValue();
+        position.z = Script_GetValue();
     }
-    return Trigger_MoveDropsByItem((struct SceneVec *)&bf, x, y);
+    return Trigger_MoveDropsByItem((struct SceneVec *)&position, kind, id);
 }

@@ -1,15 +1,14 @@
-#include "global.h"
+#include "scene/actor/modifier_list.h"
 
-void ModifierMenu_ReleaseTextResources(u8 *);
-void Bg_ClearTilemap(u32);
-void ModifierMenu_HideDisplayObjects(u8 *);
+void ModifierMenu_ReleaseTextResources(struct ModifierMenu *);
+void ModifierMenu_HideDisplayObjects(struct ModifierMenu *);
 
-void ModifierMenu_ClearDisplay(u8 *p)
+void ModifierMenu_ClearDisplay(struct ModifierMenu *menu)
 {
-    ModifierMenu_ReleaseTextResources(p);
+    ModifierMenu_ReleaseTextResources(menu);
     Bg_ClearTilemap(0);
     Bg_ClearTilemap(1);
     Bg_ClearTilemap(2);
     Bg_ClearTilemap(3);
-    ModifierMenu_HideDisplayObjects(p);
+    ModifierMenu_HideDisplayObjects(menu);
 }

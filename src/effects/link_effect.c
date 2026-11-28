@@ -58,7 +58,7 @@ void SceneEffect_CreateLinkedEntry(struct LinkEffect *effect)
         RisingActorManager_BeginRaise(entry);
         effect->orb = entry;
     }
-    effect->phase |= -1;
+    effect->phase = 255;
 }
 
 s32 Mod(s32, s32);
@@ -96,11 +96,13 @@ void LinkEffect_UpdateProjectileBurst(struct LinkEffect *effect)
             break;
         case 1:
             if (effect->emitted <= 5 && Mod(effect->timer, 15) == 0) {
-                u32 random;
+                struct OrbitEffectPosition *spawn;
+                u32 angle;
+
                 Projectile_InitParameters(&projectile);
                 gRandomIndex = (gRandomIndex + 1) & 1023;
-                random = *(u8 *)(RANDOM_TABLE_ADDR + gRandomIndex * 2);
-                Projectile_SetLaunchParameters(&projectile, 0, 180, random, 8);
+                angle = *(u8 *)(RANDOM_TABLE_ADDR + gRandomIndex * 2);
+                Projectile_SetLaunchParameters(&projectile, 0, 180, angle, 8);
                 Projectile_SetHomingParameters(
                     &projectile, 120,
                     (u32)SunOrb_GetPositionFromManager(effect->manager, effect->orb), 4);
@@ -108,12 +110,10 @@ void LinkEffect_UpdateProjectileBurst(struct LinkEffect *effect)
                 Projectile_SetScriptProcedure(&projectile, 0x3F72, 2);
                 Projectile_SetCollisionParameters(&projectile, 0, 0, effect->collision, 15, 30);
                 Projectile_SetBehaviorMode(&projectile, 2);
-                {
-                    struct OrbitEffectPosition *v = &position;
-                    *v = *effect->target;
-                    v->y += 128;
-                    Projectile_SpawnAtPosition(&projectile, v);
-                }
+                spawn = &position;
+                *spawn = *effect->target;
+                spawn->y += 128;
+                Projectile_SpawnAtPosition(&projectile, spawn);
                 effect->emitted++;
             }
             if (Mod(effect->timer, 300) == 180)
@@ -162,14 +162,11 @@ void LinkEffect_UpdateSecondOrb(struct LinkEffect *effect)
     }
 }
 
-void SceneBurstEmitter_SetState(struct LinkEffect *effect, u32 v)
+void SceneBurstEmitter_SetState(struct LinkEffect *effect, u32 state)
 {
-    u32 z;
-    u8 *q = &effect->state;
-    z = 0;
-    *q = v;
-    effect->phase = z;
-    effect->timer = z;
+    effect->state = state;
+    effect->phase = 0;
+    effect->timer = 0;
 }
 
 void SceneBurstEmitter_TransitionIfComplete(struct LinkEffect *effect, u32 v)
@@ -213,16 +210,14 @@ u32 SunOrb_GetOrCreateManager(u32);
 
 s32 SceneBurstEmitter_Init(struct LinkEffect *effect)
 {
-    u32 r = SceneProjectile_CreatePool(effect);
-    effect->projectileManager = (void *)r;
-    if (r != 0) {
-        r = SunOrb_GetOrCreateManager(r);
-        effect->manager = (struct OrbitEffectManager *)r;
-        if (r != 0) {
-            return 0;
-        }
-    }
-    return -1;
+    effect->projectileManager = (void *)SceneProjectile_CreatePool(effect);
+    if (effect->projectileManager == 0)
+        return -1;
+    effect->manager = (struct OrbitEffectManager *)SunOrb_GetOrCreateManager(
+        (u32)effect->projectileManager);
+    if (effect->manager == 0)
+        return -1;
+    return 0;
 }
 
 struct LinkEffect *SceneEffect_CreateEntryTask(u32 resourceId,
@@ -383,9 +378,8 @@ void SpriteComponent_Init(void *);
 
 s32 SceneOrbitHazard_Init(struct SceneOrbitHazard *hazard)
 {
-    struct LinkSpriteComponent *q = &hazard->effect;
-    SpriteComponent_Init(q);
-    SpriteComponent_Suspend(q);
+    SpriteComponent_Init(&hazard->effect);
+    SpriteComponent_Suspend(&hazard->effect);
     SceneOrbitHazard_SetState(hazard, 0);
     return 0;
 }

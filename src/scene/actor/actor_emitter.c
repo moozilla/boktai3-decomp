@@ -92,8 +92,8 @@ struct ActorEmitter {
 
 u8 Modifier_IsFirstSourceReady();
 
-s32 ProjectileEffect_CreateFromProfile(struct EmitterVector *, s32, struct EmitterVector *, void *, s32,
-                                   s32, s32, s32);
+s32 ProjectileEffect_CreateFromProfile(struct EmitterVector *, s32, struct EmitterVector *, void *,
+                                       s32, s32, s32, s32);
 
 void CallbackList_SubtractClampedValue();
 
@@ -105,25 +105,24 @@ s32 ActorEmitter_TryEmit(struct ActorEmitter *emitter)
     struct EmitterVector velocity;
     s32 height;
     if (!Modifier_IsFirstSourceReady(emitter))
-        goto fail;
+        return 0;
     owner = emitter->owner;
     actor = &owner->actor;
     cost = CallbackList_RunMatchingState(actor, emitter->id, 9);
     if (owner->actor.energy < cost)
-        goto fail;
+        return 0;
     velocity.x = owner->velocity;
     velocity.y = 0;
     velocity.z = 0;
     height = actor->height - 0x16000;
-    if (ProjectileEffect_CreateFromProfile(&owner->actor.position, height, &velocity, owner->actor.profile.data,
-                                       owner->kind + 1, 0, 1, 0) >= 0)
-        goto success;
-fail:
+    if (ProjectileEffect_CreateFromProfile(&owner->actor.position, height, &velocity,
+                                           owner->actor.profile.data, owner->kind + 1, 0, 1,
+                                           0) >= 0) {
+        CallbackList_SubtractClampedValue(actor, emitter, cost);
+        emitter->timer = emitter->duration;
+        return 1;
+    }
     return 0;
-success:
-    CallbackList_SubtractClampedValue(actor, emitter, cost);
-    emitter->timer = emitter->duration;
-    return 1;
 }
 
 u8 Modifier_IsFirstSourceReady();
@@ -138,26 +137,25 @@ s32 ActorEmitter_TryEmitLow(struct ActorEmitter *emitter)
     struct EmitterVector velocity;
     s32 height;
     if (!Modifier_IsFirstSourceReady(emitter))
-        goto fail;
+        return 0;
     owner = emitter->owner;
     actor = &owner->actor;
     cost = CallbackList_RunMatchingState(actor, emitter->id, 9);
     if (owner->actor.energy < cost)
-        goto fail;
+        return 0;
     velocity.x = owner->velocity;
     velocity.y = 0;
     velocity.z = 0;
     height = actor->height - 0x12000;
-    if (ProjectileEffect_CreateFromProfile(&owner->actor.position, height, &velocity, owner->actor.profile.data,
-                                       owner->kind + 1, 0, 1, 0) >= 0)
-        goto success;
-fail:
+    if (ProjectileEffect_CreateFromProfile(&owner->actor.position, height, &velocity,
+                                           owner->actor.profile.data, owner->kind + 1, 0, 1,
+                                           0) >= 0) {
+        CallbackList_SubtractClampedValue(actor, emitter, cost);
+        owner->actor.profile.low.emissionTimer = 0;
+        emitter->timer = emitter->duration;
+        return 1;
+    }
     return 0;
-success:
-    CallbackList_SubtractClampedValue(actor, emitter, cost);
-    owner->actor.profile.low.emissionTimer = 0;
-    emitter->timer = emitter->duration;
-    return 1;
 }
 
 u8 Modifier_IsFirstSourceReady();
@@ -172,29 +170,29 @@ u8 LinkParticipant_IsLocallySelected(void *);
 
 void Sound_PlaySong(u32);
 
-void Character_GetHeightAdjustedPosition(void *, s16 *);
+void Character_GetHeightAdjustedPosition(void *, void *);
 
 void SpatialIndex_SetPosition(void *, s32, s32, s32);
 
 void SpatialIndex_InsertEntry(void *);
+
+struct EmitterPosition {
+    s16 x, y, z;
+};
 
 s32 ActorEmitter_UpdateAnimation(struct ActorEmitter *emitter)
 {
     struct EmitterOwner *owner;
     struct EmitterActor *actor;
     s32 cost;
-    s16 position[3];
-    s16 *pos;
+    struct EmitterPosition position;
     if (!Modifier_IsFirstSourceReady(emitter))
-        goto fail;
+        return 0;
     owner = emitter->owner;
     actor = &owner->actor;
     cost = CallbackList_RunMatchingState(actor, emitter->id, 9);
-    if (owner->actor.energy >= cost)
-        goto active;
-fail:
-    return 0;
-active:
+    if (owner->actor.energy < cost)
+        return 0;
     if (emitter->entered) {
         Anim_SetKeyframes((u8 *)owner + 0x670, (u8 *)owner + 0x7F0, emitter->animation, 1, 0);
         if (LinkParticipant_IsLocallySelected(owner))
@@ -203,11 +201,9 @@ active:
     }
     CallbackList_SubtractClampedValue(actor, emitter, cost);
     Anim_Step((u8 *)owner + 0x670, (u8 *)owner + 0x7F0);
-    pos = position;
-    Character_GetHeightAdjustedPosition(actor, pos);
-    emitter = (struct ActorEmitter *)emitter->collision;
-    SpatialIndex_SetPosition(emitter, position[0], pos[1], pos[2]);
-    SpatialIndex_InsertEntry(emitter);
+    Character_GetHeightAdjustedPosition(actor, &position);
+    SpatialIndex_SetPosition(emitter->collision, position.x, position.y, position.z);
+    SpatialIndex_InsertEntry(emitter->collision);
     return 1;
 }
 
@@ -222,12 +218,12 @@ s32 ActorEmitter_TryEmitPair(struct ActorEmitter *emitter)
     s32 cost, height;
     struct EmitterVector velocity;
     if (!Modifier_IsFirstSourceReady(emitter))
-        goto fail;
+        return 0;
     owner = emitter->owner;
     actor = &owner->actor;
     cost = CallbackList_RunMatchingState(actor, emitter->id, 9);
     if (owner->actor.energy < cost)
-        goto fail;
+        return 0;
     velocity.x = owner->velocity;
     velocity.y = 0;
     velocity.z = 0;
@@ -236,16 +232,14 @@ s32 ActorEmitter_TryEmitPair(struct ActorEmitter *emitter)
     else
         height = actor->height - 0x16000;
     if (ProjectileEffect_CreateFromProfile(&actor->position, height, &velocity, actor->profile.data,
-                                       owner->kind + 1, 1, 2, 0) >= 0)
-        goto success;
-fail:
+                                           owner->kind + 1, 1, 2, 0) >= 0) {
+        ProjectileEffect_CreateFromProfile(&actor->position, height, &velocity, actor->profile.data,
+                                           owner->kind + 1, 0, 1, 1);
+        CallbackList_SubtractClampedValue(actor, emitter, cost);
+        emitter->timer = emitter->duration;
+        return 1;
+    }
     return 0;
-success:
-    ProjectileEffect_CreateFromProfile(&actor->position, height, &velocity, actor->profile.data,
-                                   owner->kind + 1, 0, 1, 1);
-    CallbackList_SubtractClampedValue(actor, emitter, cost);
-    emitter->timer = emitter->duration;
-    return 1;
 }
 
 u8 Modifier_IsFirstSourceReady();
@@ -259,28 +253,27 @@ s32 ActorEmitter_TryEmitAnimatedPair(struct ActorEmitter *emitter)
     s32 height, cost;
     struct EmitterVector velocity;
     if (!Modifier_IsFirstSourceReady(emitter))
-        goto fail;
+        return 0;
     owner = emitter->owner;
     actor = &owner->actor;
     cost = CallbackList_RunMatchingState(actor, emitter->id, 9);
     if (owner->actor.energy < cost)
-        goto fail;
+        return 0;
     velocity.x = owner->velocity;
     velocity.y = 0;
     velocity.z = 0;
     height = actor->height - 0x8000;
-    if (ProjectileEffect_CreateFromProfile(&owner->actor.position, height, &velocity, owner->actor.profile.data,
-                                       owner->kind + 1, 1, 2, 0) >= 0)
-        goto success;
-fail:
+    if (ProjectileEffect_CreateFromProfile(&owner->actor.position, height, &velocity,
+                                           owner->actor.profile.data, owner->kind + 1, 1, 2,
+                                           0) >= 0) {
+        ProjectileEffect_CreateFromProfile(&owner->actor.position, height, &velocity,
+                                           owner->actor.profile.data, owner->kind + 1, 0, 1, 1);
+        Anim_SetKeyframes((u8 *)owner + 0x670, (u8 *)owner + 0x7F0, emitter->animation, 2, 0);
+        CallbackList_SubtractClampedValue(actor, emitter, cost);
+        emitter->timer = emitter->duration;
+        return 1;
+    }
     return 0;
-success:
-    ProjectileEffect_CreateFromProfile(&owner->actor.position, height, &velocity, owner->actor.profile.data,
-                                   owner->kind + 1, 0, 1, 1);
-    Anim_SetKeyframes((u8 *)owner + 0x670, (u8 *)owner + 0x7F0, emitter->animation, 2, 0);
-    CallbackList_SubtractClampedValue(actor, emitter, cost);
-    emitter->timer = emitter->duration;
-    return 1;
 }
 
 // Tentative descriptive names; inferred from static field accesses and callees.
@@ -334,9 +327,9 @@ struct ActorAction {
 };
 
 struct ActorActionHost {
-    u8 unknown0[0x55];
-    u8 kind;
-    u8 unknown56[0x2b0 - 0x56];
+    u8 unknown0[0x48];
+    u8 modifierSources[0x10];
+    u8 unknown58[0x2b0 - 0x58];
     struct ActorAction action;
 };
 
@@ -349,15 +342,13 @@ s32 ActorEmitter_TryEmit(), ActorEmitter_TryEmitPair(), ActorEmitter_TryEmitLow(
 
 void ActorAction_InitializeMode(struct ActorActionHost *host, void *owner)
 {
-    u8 *source = (u8 *)host + 0x48;
+    u8 *source = host->modifierSources;
     struct ActorAction *action = &host->action;
-    u16 *params;
-    action->callback = 0;
+    action->callback = NULL;
     host->action.active = 0;
     action->owner = owner;
-    params = (u16 *)((u8 *)host + 0x2b4);
-    Memory_Clear(params, 16);
-    ScriptRecord_FindExtendedModifier(params, source[13]);
+    Memory_Clear(&action->unknown4, 16);
+    ScriptRecord_FindExtendedModifier(&action->unknown4, source[13]);
     switch (action->mode) {
         case 0:
             action->callback = ActorEmitter_TryEmit;
