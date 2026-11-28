@@ -677,3 +677,5 @@ src/player/movement/Player_BeginTerrainFacingAction.c	Player_BeginTerrainFacingA
 src/player/movement/Player_RequestNearbyEffectTarget.c	Player_RequestNearbyEffectTarget	contrived	natural	1	-
 src/player/movement/Player_BeginTerrainCellRecovery.c	Player_BeginTerrainCellRecovery	minor	minor	7	direction local set to 3 before the and (README fact 33); tx/tz temps order the target reads
 src/player/movement/Player_IsTurnTerrainBlocked.c	Player_IsTurnTerrainBlocked	minor	natural	6	-
+src/player/movement/Player_SelectLockedTurnDirection.c	Player_SelectLockedTurnDirection	natural	natural	0	-
+src/player/movement/Player_UpdateLockedMovement.c	Player_UpdateLockedMovement	contrived	natural	6	-
