@@ -516,3 +516,4 @@ src/objects/markers/saved_position/SavedPositionMarker_TickDormant.c	SavedPositi
 src/objects/markers/saved_position/SavedPositionMarker_Tick.c	SavedPositionMarker_Tick	natural	natural	0	
 src/objects/markers/saved_position/SavedPositionMarker_Destroy.c	SavedPositionMarker_Destroy	natural	natural	0	
 src/objects/markers/saved_position/SavedPositionMarker_TickIdle.c	SavedPositionMarker_TickIdle	minor	minor	1	button and blocked mask locals: constant loaded before the word
+src/objects/markers/saved_position/SavedPositionMarker_TickInteraction.c	SavedPositionMarker_TickInteraction	natural	natural	0	
