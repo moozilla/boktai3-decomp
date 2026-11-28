@@ -768,3 +768,18 @@ src/ui/widgets/menu_cursor.c	MenuCursor_ProcessInput	contrived	minor	40	u32 mask
 src/ui/widgets/menu_cursor.c	MenuCursor_FindEntryAtPosition	contrived	minor	30	u32 mask = 1 in the loop: a literal moves the movs after the flag load
 src/ui/widgets/menu_cursor.c	MenuCursor_TickShake	minor	natural	2	
 src/ui/widgets/menu_cursor.c	MenuCursor_CopyEntries	minor	natural	1	
+src/ui/widgets/menu_cursor.c	MenuCursor_SetUpdate	natural	natural	0	
+src/ui/widgets/menu_cursor.c	MenuCursor_SetPositionFromSelection	natural	natural	0	
+src/ui/widgets/menu_cursor.c	MenuCursor_SelectNearestEnabledEntry	minor	minor	1	u16 one = 1 for the disabled test: a literal moves the loop-invariant load
+src/ui/widgets/menu_cursor.c	MenuCursor_OnSelectionFlag	natural	natural	0	
+src/ui/widgets/menu_cursor.c	MenuCursor_OnHidden	minor	minor	1	u32 m = 1: a literal moves the movs after the address
+src/ui/widgets/menu_cursor.c	MenuCursor_UpdateInput	minor	minor	2	u32 m = 2: a literal moves the movs after the flag load
+src/ui/widgets/menu_cursor.c	MenuCursor_UpdateState	contrived	contrived	13	one/mask/clear locals and state pointer: the ROM materializes each constant before the flag load
+src/ui/widgets/menu_cursor.c	MenuCursor_OnDestroy	natural	natural	0	
+src/ui/widgets/menu_cursor.c	MenuCursor_Initialize	natural	natural	0	
+src/ui/widgets/menu_cursor.c	MenuCursor_Destroy	natural	natural	0	
+src/ui/widgets/menu_cursor.c	MenuCursor_SetSelection	natural	natural	0	
+src/ui/widgets/menu_cursor.c	MenuCursor_Hide	natural	natural	0	
+src/ui/widgets/menu_cursor.c	MenuCursor_EnableInput	natural	natural	0	
+src/ui/widgets/menu_cursor.c	MenuCursor_SetSelectionFlag	natural	natural	0	
+src/ui/widgets/menu_cursor.c	MenuCursor_GetEntry	natural	natural	0	
