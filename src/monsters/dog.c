@@ -2620,8 +2620,7 @@ static inline void Dog_QueueEntryRecoveryState(struct ChaseActor *actor)
 void Dog_UpdateEntryRecovery(struct ChaseActor *actor)
 {
     if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
-        void *control = actor->base.onEntry;
-        SceneActorChase_SetControl(actor, control, 2);
+        SceneActorChase_SetControl(actor, actor->base.onEntry, 2);
     }
     if (Dog_IsActionTimerExpired(actor)) {
         if ((u8)Callback_InvokeActor(actor, actor->base.contactQuery.opaque))
