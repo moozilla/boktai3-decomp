@@ -693,3 +693,5 @@ src/scene/camera/Camera_Initialize.c	Camera_Initialize	minor	minor	0	game state 
 src/scene/camera/Camera_Create.c	Camera_Create	natural	natural	0	
 src/scene/camera/CameraTracking_UpdatePosition.c	CameraTracking_UpdatePosition	minor	minor	1	borrowed shift and flag helpers stay
 src/scene/camera/Camera_CalculateDistanceScale.c	Camera_CalculateDistanceScale	contrived	natural	1	
+src/scene/camera/CameraFollow_ConvertDistanceScale.c	CameraFollow_ConvertDistanceScale	natural	natural	0	
+src/scene/camera/CameraFollow_Initialize.c	CameraFollow_Initialize	contrived	natural	2	
