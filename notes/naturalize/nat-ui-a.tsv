@@ -829,3 +829,5 @@ src/ui/pause/menu_sequences/MenuSequence_UpdateAccountIntro.c	MenuSequence_Updat
 src/ui/pause/menu_sequences/MenuSequence_UpdateRamp64.c	MenuSequence_UpdateRamp64	contrived	natural	1	-
 src/ui/pause/menu_sequences/SelectionMenu_UpdateConfirmInput.c	SelectionMenu_UpdateConfirmInput	minor	natural	1	-
 src/ui/pause/menu_sequences/MenuSequence_SlideAnimationLeft.c	MenuSequence_SlideAnimationLeft	fudged	natural	1	-
+src/ui/pause/menu_sequences/MenuSequence_UpdateRampDown64.c	MenuSequence_UpdateRampDown64	natural	natural	0	-
+src/ui/pause/menu_sequences/SelectionMenu_ApplyConfirmedReward.c	SelectionMenu_ApplyConfirmedReward	fudged	minor	1	balance pointer block: direct member += reloads the game state pointer
