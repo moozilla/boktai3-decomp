@@ -1020,3 +1020,14 @@ src/effects/scene/scene_effect.c	SceneEffectRing_Update	contrived	contrived	1	st
 src/effects/scene/scene_effect_queue.c	SceneEffectQueue_QueueTypeZeroEffect	contrived	natural	1	
 src/effects/scene/scene_effect_queue.c	SceneEffectQueue_QueueTypeOneEffect	contrived	natural	1	
 src/effects/scene/scene_effect_queue.c	SceneEffectQueue_QueueTypeTwoEffect	contrived	natural	1	
+src/effects/scene/scene_effect.c	SceneEffect_LoadRingAnimation	natural	natural	0	
+src/effects/scene/scene_effect.c	SceneEffect_DestroyRing	natural	natural	0	
+src/effects/scene/scene_effect.c	SceneEffect_InitializeRing	minor	minor	3	stays: facing and callback pointer locals (plain stores change allocation)
+src/effects/scene/scene_effect.c	SceneEntryPool_CreateEntry	natural	natural	0	
+src/effects/scene/scene_effect_queue.c	SceneEffectQueue_UpdateEffects	natural	natural	0	
+src/effects/scene/scene_effect_queue.c	CallbackPool_Destroy	contrived	contrived	4	stays: byte-address arithmetic for the one-actor and four-ring loops; indexed and pointer forms differ in the address registers
+src/effects/scene/scene_effect_queue.c	SceneEffect_InitializeEmitterOptions	contrived	contrived	2	stays: countdown pointer loops with a shared zero local and stride (indexed and counting loops differ)
+src/effects/scene/scene_effect_queue.c	SceneEffectQueue_Create	natural	natural	0	
+src/effects/scene/scene_effect_queue.c	SceneEffectQueue_PostTypeZeroMessage	natural	natural	0	
+src/effects/scene/scene_effect_queue.c	SceneEffectQueue_PostTypeOneMessage	natural	natural	0	
+src/effects/scene/scene_effect_queue.c	SceneEffectQueue_PostTypeThreeMessage	natural	natural	0	
