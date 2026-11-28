@@ -257,14 +257,13 @@ s32 Bat_Init(void *object)
             s32 groundHeight =
                 MonsterInit_TerrainHeight(actor->base.terrainCell, &bat->initialPosition);
             s32 offset;
-            u16 *ground = &actor->base.groundHeight;
-            *ground = groundHeight;
+            actor->base.groundHeight = groundHeight;
             offset = (u16)actor->base.body.position.y - groundHeight;
             actor->base.heightOffset = offset;
             bat->height = offset;
-            actor->base.body.position.y = *ground;
-            bat->field3DE = *ground;
-            bat->field3EA = *ground;
+            actor->base.body.position.y = actor->base.groundHeight;
+            bat->field3DE = actor->base.groundHeight;
+            bat->field3EA = actor->base.groundHeight;
         }
     }
     MonsterInit_ReadBatPalette(actor, 0x2D2, 0x192);
