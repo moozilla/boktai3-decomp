@@ -733,3 +733,5 @@ src/player/state/Player_AdvanceTetherPhase.c	Player_AdvanceTetherPhase	minor	nat
 src/player/state/Player_SpawnMovementModifierEffects.c	Player_SpawnMovementModifierEffects	contrived	minor	7	table, cursor pointer and u16 index locals: they order the random table and cursor loads around one cursor store
 src/player/state/Player_ClearScriptToggle.c	Player_ClearScriptToggle	contrived	natural	1	-
 src/player/state/Player_SetScriptToggle.c	Player_SetScriptToggle	contrived	natural	1	-
+src/player/state/Player_GetCollisionData.c	Player_GetCollisionData	natural	natural	0	-
+src/player/state/Player_GetCurrentAttribute.c	Player_GetCurrentAttribute	contrived	minor	6	*((s16 *)array + i) signed reads: casting the element value adds the member offset before the index
