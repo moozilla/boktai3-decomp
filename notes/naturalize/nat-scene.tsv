@@ -957,3 +957,8 @@ src/scene/terrain/path/Route_Start.c	Route_Start	contrived	contrived	8	record un
 src/scene/terrain/path/Route_AdvancePoint.c	Route_AdvancePoint	contrived	contrived	0	private layouts stay: the shared header declares a void parameter and a typed local copy adds a register
 src/scene/terrain/path/path.c	Route_GetNextPoint	minor	minor	0	two step increment stays: the one line sum differs
 src/scene/terrain/path/path.c	Route_GetMovementTowardCurrentPoint	contrived	minor	2	probe temporary for the target stays
+src/scene/terrain/path/path.c	Path_GetDefinition	natural	natural	0	
+src/scene/terrain/path/path.c	Path_GetPointData	natural	natural	0	
+src/scene/terrain/path/path.c	Path_GetPointPosition	natural	natural	0	
+src/scene/terrain/path/path.c	Path_GetPointFacing	natural	natural	0	
+src/scene/terrain/path/path.c	Path_GetPointNodeId	minor	natural	1	
