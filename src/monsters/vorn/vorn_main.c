@@ -1909,7 +1909,6 @@ void SceneActor_TrySoloAction(struct Vorn *p)
     struct Vorn *q = p;
     u8 zero;
     s32 t1;
-    u32 timer;
     if (SceneActor_ActionsBlocked((struct ChaseActor *)p))
         return;
     {
@@ -1926,9 +1925,8 @@ void SceneActor_TrySoloAction(struct Vorn *p)
         return;
     if (SceneActorRegistry_CountLiving() > 1)
         return;
-    timer = q->timer68D;
-    if ((zero = timer) != 0)
-        q->timer68D = timer - 1;
+    if ((zero = q->timer68D) != 0)
+        q->timer68D--;
     else {
         q->timer68D = 0xF0;
         if (RandomByte_TrySoloAction() <= 0x9F)
