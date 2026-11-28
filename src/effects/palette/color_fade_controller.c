@@ -224,7 +224,7 @@ s32 ColorFade_Init(struct ColorFadeController *s)
 
 void *ColorFade_Create(void)
 {
-    void *p = Task_Create(0xb, 0x15c);
+    void *p = Task_Create(0xb, sizeof(struct ColorFadeController));
     if (p != 0) {
         Task_SetCallbacks(p, ColorFade_OnUpdate, ColorFade_OnDestroy);
         if (ColorFade_Init(p) < 0) {
