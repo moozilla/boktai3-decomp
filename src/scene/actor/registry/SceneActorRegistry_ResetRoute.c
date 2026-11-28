@@ -26,13 +26,10 @@ static inline void SceneActorRegistry_ResetRouteState(struct ChaseActor *actor)
     else
         ((struct SceneActorRegistryTileDrawable *)actor->base.drawable)->position =
             actor->base.body.position;
+    actor->base.heightOffset = 0;
+    Memory_Clear(&actor->base.secondaryMotion, sizeof(actor->base.secondaryMotion));
+    Memory_Clear(&actor->base.body.motion, 8);
     {
-        u16 *address = &actor->base.heightOffset;
-        u32 zero;
-        zero = 0;
-        *address = zero;
-        Memory_Clear(&actor->base.secondaryMotion, sizeof(actor->base.secondaryMotion));
-        Memory_Clear(&actor->base.body.motion, 8);
         control = &group->control;
         {
             u32 mask = 0x200000;
@@ -73,9 +70,11 @@ static inline void SceneActorRegistry_ResetRouteState(struct ChaseActor *actor)
     {
         u32 mode = 2;
         if (!actor->base.drawableKind)
-            ((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sprite.priority = mode;
+            ((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sprite.priority =
+                mode;
         else
-            ((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile.attribute1A = mode;
+            ((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile.attribute1A =
+                mode;
     }
 }
 
