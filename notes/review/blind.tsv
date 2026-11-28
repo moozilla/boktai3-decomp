@@ -2847,6 +2847,43 @@ src/engine/iwram_code.c	sub_08000E90	minor	magic-numbers	`mask = ((gSceneEffectP
 src/engine/iwram_code.c	sub_08001038	minor	magic-numbers	`mask = ((gSceneEffectPalettePhase & 1) ? 0x200 : 0x400) + 1;` and `o->flags & 0x40` use bare flag masks (harsher of natural and minor).	72abab2bbbd3	98f22bff27
 src/engine/iwram_code.c	sub_08001120	minor	magic-numbers	`if (!(o->flags & 0x1000)) continue;` and the repeated `0x200 : 0x400` mask use bare flag constants (harsher of natural and minor).	aa2aba831747	98f22bff27
 src/engine/iwram_code.c	sub_080012E0	minor	magic-numbers	`if (!(o->flags & 0x2000)) continue;` and the repeated `0x200 : 0x400` mask use bare flag constants (harsher of natural and minor).	5c1ad4468a6e	98f22bff27
+src/engine/math/Math_GetTargetAngleAndDistance.c	Math_GetTargetAngleAndDistance	natural			97619170bc1f	98f22bff27
+src/engine/math/Math_SetMotionPosition.c	Math_SetMotionPosition	contrived	cast-noise,decl-order	Raw byte pointer with `*(u32 *)(a + 0x20) = x;` and `u32 y = b[1]; u32 x = b[0];` read in swapped order only to order loads.	ad34dd011569	98f22bff27
+src/engine/math/ScalarApproach_ApplyAngleProfile.c	ScalarApproach_ApplyAngleProfile	natural			d6ef9ba86036	98f22bff27
+src/engine/math/ScalarApproach_ApplyClampedProfileArray.c	ScalarApproach_ApplyClampedProfileArray	contrived	control-flow	`do { ++values; } while (0);` wraps a plain increment for no reader purpose.	9789e1dd40ef	98f22bff27
+src/engine/math/ScalarApproach_ApplyProfile.c	ScalarApproach_ApplyProfile	natural			56fed39c4e21	98f22bff27
+src/engine/math/ScalarApproach_ApplyWrappedProfileArray.c	ScalarApproach_ApplyWrappedProfileArray	minor	pointer-temp	`s16 *value; ... value = values;` copies the parameter into a second pointer for no reason.	e8e980898a79	98f22bff27
+src/engine/math/ScalarApproach_ClampAngle.c	ScalarApproach_ClampAngle	contrived	control-flow	`if (value < bound || (bound = center + radius, value > bound))` uses a comma operator to assign inside the condition (harsher of minor/contrived).	cec5576e1dd9	98f22bff27
+src/engine/math/ScalarApproach_ClampCentered.c	ScalarApproach_ClampCentered	contrived	control-flow	`if (value < bound || (bound = center + radius, value > bound))` uses a comma operator to assign inside the condition (harsher of minor/contrived).	f58d06971319	98f22bff27
+src/engine/math/ScalarApproach_DivideAngleStep.c	ScalarApproach_DivideAngleStep	minor	magic-numbers	`(u32)(step - 1) <= 62` and the hand-expanded `-(-step >> 6)` rounding read as bare tricks.	d00ffb74a9ef	98f22bff27
+src/engine/math/ScalarApproach_EighthAngle.c	ScalarApproach_EighthAngle	natural			8b366e022736	98f22bff27
+src/engine/math/ScalarApproach_EighthAngleArray.c	ScalarApproach_EighthAngleArray	minor	pointer-temp	`s16 *value = values; const s16 *target = targets;` duplicate the parameters.	7aa65ac576a4	98f22bff27
+src/engine/math/ScalarApproach_EighthArray.c	ScalarApproach_EighthArray	natural			61f9bf45df9d	98f22bff27
+src/engine/math/ScalarApproach_HalfAngle.c	ScalarApproach_HalfAngle	natural			f091bfb131b2	98f22bff27
+src/engine/math/ScalarApproach_HalfAngleArray.c	ScalarApproach_HalfAngleArray	minor	pointer-temp	`s16 *value = values; const s16 *target = targets;` duplicate the parameters.	b5e922e40852	98f22bff27
+src/engine/math/ScalarApproach_QuarterAngle.c	ScalarApproach_QuarterAngle	natural			4f6ed9158be6	98f22bff27
+src/engine/math/ScalarApproach_QuarterAngleArray.c	ScalarApproach_QuarterAngleArray	minor	pointer-temp	`s16 *value = values; const s16 *target = targets;` duplicate the parameters.	026a674b7cef	98f22bff27
+src/engine/math/ScalarApproach_QuarterArray.c	ScalarApproach_QuarterArray	natural			69f5e6c6f6d3	98f22bff27
+src/engine/math/ScalarApproach_SixteenthAngle.c	ScalarApproach_SixteenthAngle	natural			4fac29c2d1e6	98f22bff27
+src/engine/math/ScalarApproach_SixteenthAngleArray.c	ScalarApproach_SixteenthAngleArray	minor	pointer-temp	`s16 *value = values; const s16 *target = targets;` duplicate the parameters.	d3274798472a	98f22bff27
+src/engine/math/ScalarApproach_SixteenthArray.c	ScalarApproach_SixteenthArray	natural			13ccdd8f2c07	98f22bff27
+src/engine/math/ScalarApproach_Snap16Array.c	ScalarApproach_Snap16Array	minor	pointer-temp	`s16 *value = values; const s16 *target = targets;` plus hand-expanded `-(-delta >> 4)` rounding.	4c7d6661b8e9	98f22bff27
+src/engine/math/ScalarApproach_Snap2Array.c	ScalarApproach_Snap2Array	minor	pointer-temp	`s16 *value = values; const s16 *target = targets;` plus hand-expanded `-(-delta >> 1)` rounding.	b1eaa3190a47	98f22bff27
+src/engine/math/ScalarApproach_Snap4Array.c	ScalarApproach_Snap4Array	minor	pointer-temp	`s16 *value = values; const s16 *target = targets;` plus hand-expanded `-(-delta >> 2)` rounding.	1c3e94eacd4f	98f22bff27
+src/engine/math/ScalarApproach_Snap8Array.c	ScalarApproach_Snap8Array	minor	pointer-temp	`s16 *value = values; const s16 *target = targets;` plus hand-expanded `-(-delta >> 3)` rounding.	41d2819efe79	98f22bff27
+src/engine/math/ScalarApproach_StepEighth.c	ScalarApproach_StepEighth	natural			f3444c4f72d7	98f22bff27
+src/engine/math/ScalarApproach_StepHalf.c	ScalarApproach_StepHalf	natural			7934ccd90488	98f22bff27
+src/engine/math/ScalarApproach_StepHalfArray.c	ScalarApproach_StepHalfArray	minor	pointer-temp	`s16 *value = values; const s16 *target = targets;` duplicate the parameters.	d33defe65c94	98f22bff27
+src/engine/math/ScalarApproach_StepQuarter.c	ScalarApproach_StepQuarter	natural			afc6d8c5fb34	98f22bff27
+src/engine/math/ScalarApproach_StepSixteenth.c	ScalarApproach_StepSixteenth	natural			aa0581647808	98f22bff27
+src/engine/math/ScalarApproach_UnwrapAngle.c	ScalarApproach_UnwrapAngle	natural			c0dc2fe4a6b2	98f22bff27
+src/engine/math/ScalarApproach_UnwrapAngleArray.c	ScalarApproach_UnwrapAngleArray	natural			62da887ab347	98f22bff27
+src/engine/math/sub_082218A8.c	sub_082218A8	natural			9f632f00ed71	98f22bff27
+src/engine/math/sub_08221AB8.c	sub_08221AB8	natural			fffbbb9f6320	98f22bff27
+src/engine/math/sub_08221CC8.c	sub_08221CC8	minor	pointer-temp	`s16 *value = values; const s16 *center = centers; const s16 *range = ranges;` plus a hand-split clamp with `result`/`bound` reuse.	bb8caf6f8b73	98f22bff27
+src/engine/math/sub_08221D04.c	sub_08221D04	minor	pointer-temp	`s16 *value = values; const s16 *target = targets;` duplicate the parameters.	eb7e722d49c1	98f22bff27
+src/engine/math/sub_08221F54.c	sub_08221F54	minor	pointer-temp,magic-numbers	`s16 *value = values;` copies plus `(u32)(step - 1) <= 62` and `-(-step >> 6)` open-coded.	0aca5cf1556e	98f22bff27
+src/engine/math/sub_08221FEC.c	sub_08221FEC	minor	pointer-temp	`s16 *value = values; const s16 *target = targets;` duplicate the parameters.	b3dbd424eebe	98f22bff27
 src/engine/message_queue.c	MessageQueue_GetBuffers	natural			a8944f6b2c19	98f22bff27
 src/engine/message_queue.c	MessageQueue_GetMessagesById	minor	control-flow	`if (i < buffer->count && p->id == id) { do { ... } while (i < buffer->count && p->id == id); }` repeats the loop condition in a guard around a do-while instead of one loop.	29ce40ac71d1	98f22bff27
 src/engine/message_queue.c	MessageQueue_InitBuffers	natural			4e729025292e	98f22bff27
@@ -2864,6 +2901,61 @@ src/engine/runtime_input.c	Random_Next15	natural			247c81ffa401	98f22bff27
 src/engine/runtime_input.c	String_Hash	natural			605633463ac9	98f22bff27
 src/engine/runtime_input.c	TaskSystem_Initialize	natural			e91ff1506b9a	98f22bff27
 src/engine/runtime_input.c	TaskSystem_UpdateRoot	natural			a19c9733a386	98f22bff27
+src/engine/sound/MusicSlots_StopAllAndRetainResumable.c	MusicSlots_StopAllAndRetainResumable	minor	magic-numbers	Bare slot numbers `i == 10`, `i != 12 && i != 29 && i != 30` and `status & 0xffff`.	2a59139da574	98f22bff27
+src/engine/sound/Sound_FadeInChannel10.c	Sound_FadeInChannel10	natural			00ba4221ec80	98f22bff27
+src/engine/sound/Sound_FadeInChannel10FromScript.c	Sound_FadeInChannel10FromScript	natural			1b9ef3efc234	98f22bff27
+src/engine/sound/Sound_FadeInChannel12.c	Sound_FadeInChannel12	natural			d855a52307fd	98f22bff27
+src/engine/sound/Sound_FadeInChannel12FromScript.c	Sound_FadeInChannel12FromScript	natural			e55789754e17	98f22bff27
+src/engine/sound/Sound_FadeOutChannel10.c	Sound_FadeOutChannel10	natural			c255089fa060	98f22bff27
+src/engine/sound/Sound_FadeOutChannel10FromScript.c	Sound_FadeOutChannel10FromScript	natural			73e988bba738	98f22bff27
+src/engine/sound/Sound_FadeOutChannel12.c	Sound_FadeOutChannel12	natural			26074f25b8dd	98f22bff27
+src/engine/sound/Sound_FadeOutChannel12FromScript.c	Sound_FadeOutChannel12FromScript	natural			dad08aec1ad6	98f22bff27
+src/engine/sound/Sound_IsSongPlaying.c	Sound_IsSongPlaying	natural			296882169255	98f22bff27
+src/engine/sound/Sound_PauseChannel10.c	Sound_PauseChannel10	natural			ec7b0451064b	98f22bff27
+src/engine/sound/Sound_PauseChannel10FromScript.c	Sound_PauseChannel10FromScript	natural			52b12ed115bc	98f22bff27
+src/engine/sound/Sound_PauseChannel12.c	Sound_PauseChannel12	natural			9f5a17fb7945	98f22bff27
+src/engine/sound/Sound_PauseChannel12FromScript.c	Sound_PauseChannel12FromScript	natural			eb962c96d4de	98f22bff27
+src/engine/sound/Sound_PlayChannel12Song.c	Sound_PlayChannel12Song	contrived	decl-order	`m4aMPlayVolumeControl(gMPlayTable[player = gSongTable[song].ms].info, 0xffff, 256);` assigns the local inside an index expression (harsher of minor/contrived).	b02cb4048cec	98f22bff27
+src/engine/sound/Sound_PlaySong.c	Sound_PlaySong	natural			f501c4934f0e	98f22bff27
+src/engine/sound/Sound_PlaySongChecked.c	Sound_PlaySongChecked	natural			94d3e90f33fb	98f22bff27
+src/engine/sound/Sound_PlayTrackedSong.c	Sound_PlayTrackedSong	minor	pointer-temp	`players = gMPlayTable; ... players[player].info` copies the global table pointer into a local.	d364b3d0ff8c	98f22bff27
+src/engine/sound/Sound_PlayTrackedSongFromScript.c	Sound_PlayTrackedSongFromScript	natural			ca6ca63cd380	98f22bff27
+src/engine/sound/Sound_PlayTrackedSongFromScriptAlternate.c	Sound_PlayTrackedSongFromScriptAlternate	natural			9c05b0342498	98f22bff27
+src/engine/sound/Sound_RestartPlayer29And30Songs.c	Sound_RestartPlayer29And30Songs	natural			1fec0d68698d	98f22bff27
+src/engine/sound/Sound_RestartPlayer30Song.c	Sound_RestartPlayer30Song	natural			5319b966f5a8	98f22bff27
+src/engine/sound/Sound_ResumePersistentSongs.c	Sound_ResumePersistentSongs	natural			80956ff3cb98	98f22bff27
+src/engine/sound/Sound_ResumePersistentSongsFromScript.c	Sound_ResumePersistentSongsFromScript	natural			6564d2e1dcfc	98f22bff27
+src/engine/sound/Sound_SetChannel10Tempo.c	Sound_SetChannel10Tempo	natural			dc151bc576d2	98f22bff27
+src/engine/sound/Sound_SetChannel10TempoFromScript.c	Sound_SetChannel10TempoFromScript	natural			71b1c6b3f5df	98f22bff27
+src/engine/sound/Sound_SetPlayer10VolumeFromScript.c	Sound_SetPlayer10VolumeFromScript	contrived	decl-order,pointer-temp	A bare block holding `u16 *active = gMusicSlotSongs; u32 song = active[10];` exists only to scope temporaries (harsher of minor/contrived).	eb3c70bac904	98f22bff27
+src/engine/sound/Sound_StartSongDirect.c	Sound_StartSongDirect	natural			e3d317bfb01f	98f22bff27
+src/engine/sound/Sound_StartSongDirectFromScript.c	Sound_StartSongDirectFromScript	natural			2e7233b67db3	98f22bff27
+src/engine/sound/Sound_StopAllTrackedSongs.c	Sound_StopAllTrackedSongs	natural			91fd196f5c94	98f22bff27
+src/engine/sound/Sound_StopPlayer30Song.c	Sound_StopPlayer30Song	natural			59d26240b685	98f22bff27
+src/engine/sound/Sound_StopSong.c	Sound_StopSong	minor	pointer-temp	`u16 *slots = gMusicSlotSongs; u16 *playing = &slots[gSongTable[song].ms];` two pointer locals where an index would do.	349f57d41fb0	98f22bff27
+src/engine/sound/Sound_StopSongFromScript.c	Sound_StopSongFromScript	natural			f5554f5e35e6	98f22bff27
+src/engine/sound/Sound_StopTrackedSong.c	Sound_StopTrackedSong	minor	pointer-temp	`u16 *slots = gMusicSlotSongs; u16 *slot = &slots[gSongTable[song].ms];` two pointer locals where an index would do.	cb31f0034662	98f22bff27
+src/engine/sound/Sound_StopTrackedSongFromScript.c	Sound_StopTrackedSongFromScript	natural			d3c3916b3b76	98f22bff27
+src/engine/sound/Sound_SuspendPlayer29And30Songs.c	Sound_SuspendPlayer29And30Songs	natural			c11c2160f74c	98f22bff27
+src/engine/sound/Sound_SuspendPlayer30Song.c	Sound_SuspendPlayer30Song	natural			589f554b5142	98f22bff27
+src/engine/sound/scene_audio_events.c	SceneAudioEvent_Create	natural			dd6e26ac2756	98f22bff27
+src/engine/sound/scene_audio_events.c	SceneAudioEvent_Destroy	natural			48a3993e3bd2	98f22bff27
+src/engine/sound/scene_audio_events.c	SceneAudioEvent_DispatchPending	minor	cast-noise,magic-numbers	`switch ((u32)command->kind)` with bare case numbers 0-9, and an s32 function that falls off the end with only a comment.	09577951ecee	98f22bff27
+src/engine/sound/scene_audio_events.c	SceneAudioEvent_FadeInChannel10	natural			3074c5d9eabd	98f22bff27
+src/engine/sound/scene_audio_events.c	SceneAudioEvent_FadeInChannel12	natural			9b1164a3679c	98f22bff27
+src/engine/sound/scene_audio_events.c	SceneAudioEvent_FadeOutChannel10	natural			aadff8bd3be7	98f22bff27
+src/engine/sound/scene_audio_events.c	SceneAudioEvent_FadeOutChannel12	natural			068f390078c5	98f22bff27
+src/engine/sound/scene_audio_events.c	SceneAudioEvent_PauseChannel10	natural			f78daddfed00	98f22bff27
+src/engine/sound/scene_audio_events.c	SceneAudioEvent_PauseChannel12	natural			ff417dfcdeb3	98f22bff27
+src/engine/sound/scene_audio_events.c	SceneAudioEvent_PlaySong	natural			16b67908b6e3	98f22bff27
+src/engine/sound/scene_audio_events.c	SceneAudioEvent_Register	natural			9d81cdba902c	98f22bff27
+src/engine/sound/scene_audio_events.c	SceneAudioEvent_StartChannel12	natural			2cf6908db9dc	98f22bff27
+src/engine/sound/scene_audio_events.c	SceneAudioEvent_StartSongDirect	natural			b3f67835bf6a	98f22bff27
+src/engine/sound/scene_audio_events.c	SceneAudioEvent_StartTrackedSong	natural			c75cb5bd332b	98f22bff27
+src/engine/sound/scene_audio_events.c	SceneAudioEvent_Tick	natural			78b034ee7941	98f22bff27
+src/engine/sound/sub_0822B4B8.c	sub_0822B4B8	natural			17c33423ac34	98f22bff27
+src/engine/sound/sub_0822B578.c	sub_0822B578	natural			23b9cee9f0da	98f22bff27
+src/engine/sound/sub_0822B584.c	sub_0822B584	natural			c35b9531c85c	98f22bff27
 src/engine/task_scheduler.c	TaskSystem_InitLists	natural			fa7b70367779	98f22bff27
 src/engine/task_scheduler.c	TaskSystem_KillBelowPersistenceLevel	natural			6ab8eefccd5f	98f22bff27
 src/engine/task_scheduler.c	TaskSystem_RunFrame	natural			f9b99917186b	98f22bff27
@@ -2876,3 +2968,83 @@ src/engine/task_scheduler.c	Task_LinkToPriorityList	natural			39a2789f8219	98f22
 src/engine/task_scheduler.c	Task_SetCallbacks	natural			3a60ef5f1785	98f22bff27
 src/engine/task_scheduler.c	Task_TryDestroy	natural			6374789a9877	98f22bff27
 src/engine/task_scheduler.c	Task_UnlinkFromPriorityList	natural			b6abc8adfbe4	98f22bff27
+src/engine/video/anim_sprite.c	AnimSprite_InitAtPosition	natural	magic-numbers		e9d67ca9ad30	98f22bff27
+src/engine/video/anim_sprite.c	AnimSprite_InitCleared	natural			926090235eef	98f22bff27
+src/engine/video/anim_sprite.c	AnimSprite_InitLinked	minor	cast-noise,magic-numbers	Selects the list with `(u32) - (flags & 0x80) >> 31`, an obfuscated negate-and-shift that a person would write as a plain bit test.	8d9d0a73a066	98f22bff27
+src/engine/video/anim_sprite.c	AnimSprite_SelectGlyph	minor	magic-numbers	Tests `if (entry == 0)` after computing `resource->glyphs + index`, which can never be null, and uses bare `0x40` scales.	bdc691e346d5	98f22bff27
+src/engine/video/anim_sprite.c	Anim_FindGlyphEntryById	natural			7ec06ab84b7d	98f22bff27
+src/engine/video/anim_sprite.c	Anim_LoadKeyframe	natural			352aded183d9	98f22bff27
+src/engine/video/anim_sprite.c	Anim_Remove	natural			3e200a80d8d2	98f22bff27
+src/engine/video/anim_sprite.c	Anim_RemoveAllInCurrentList	natural			535286b8b6cc	98f22bff27
+src/engine/video/anim_sprite.c	Anim_ResetDefaultFlags	natural			a33d2cc6eea1	98f22bff27
+src/engine/video/anim_sprite.c	Anim_SelectPaletteBank	minor	decl-order	Stores `animation->paletteBank = index;` then re-reads it into `selected` before shifting, instead of using index directly.	391a4f33df17	98f22bff27
+src/engine/video/anim_sprite.c	Blend_Disable	natural			53580ac73f6b	98f22bff27
+src/engine/video/anim_sprite.c	Blend_SetAlpha	natural			fa13e01e8de7	98f22bff27
+src/engine/video/anim_sprite.c	ResourceHeader_Relocate	minor	magic-numbers	Relocates `dst->words[3]` through `dst->words[7]` by raw index instead of named header fields.	9b0327a397b7	98f22bff27
+src/engine/video/anim_sprite.c	Sprite_OnRenderPhase	natural			68c3b1ca04ff	98f22bff27
+src/engine/video/anim_sprite.c	Widget_CopyMasked	natural	magic-numbers		026ecf8edcc9	98f22bff27
+src/engine/video/background_layers.c	BgGfx_FindEntryById	natural			24dc3099d3d8	98f22bff27
+src/engine/video/background_layers.c	Bg_ClearAllTilemaps	natural			4d221b974c11	98f22bff27
+src/engine/video/background_layers.c	Bg_ClearTilemap	natural			9ecdde0b1d9c	98f22bff27
+src/engine/video/background_layers.c	Bg_CopyTilemapRectangle	natural			99961f69aa0e	98f22bff27
+src/engine/video/background_layers.c	Bg_CopyTiles	minor	cast-noise	Relocates with `hdr.entries += (u32)res;` and reads tiles via `(u8 *)hdr.tiles + (*p << 5)`, with casts a typed header would not need.	4f141debc2e1	98f22bff27
+src/engine/video/background_layers.c	Bg_FillTilemapRectangle	natural			31c3a1d4a101	98f22bff27
+src/engine/video/background_layers.c	Bg_GetMapRow	minor	cast-noise	Copies a 64-byte header with `memcpy(&h, base, 64)` then relocates four unused fields and casts `(u8 *)h.mapRows + h.rowWidth * i * 2`.	a4f44a8d7cb8	98f22bff27
+src/engine/video/background_layers.c	Bg_Initialize	minor	parked-constant	Ends with a bare block `s32 mask = ~0xE00; gDispCntShadow &= mask;` right after the shadow was set to 0.	8576b43c34fb	98f22bff27
+src/engine/video/background_layers.c	Bg_ResetDisplay	natural	magic-numbers		d48145a937af	98f22bff27
+src/engine/video/background_layers.c	Bg_ResetScale	natural			e06eefb50ec1	98f22bff27
+src/engine/video/background_layers.c	Bg_SetAffineTransform	minor	odd-helper	Wraps every product in `FixedMultiply(..., FixedDivide(256, gBgAffineScaleX))` with s16-narrowing inline helpers that exist only to reproduce rounding.	ffda9330ddc5	98f22bff27
+src/engine/video/background_layers.c	Bg_SetCharacterBase	natural			16f10b846d50	98f22bff27
+src/engine/video/background_layers.c	Bg_SetLayerMap	minor	decl-order	Uses `layer->width = width = entry.width;` with otherwise unused `u16 width, height` locals and relocates unused hdr fields.	3d014dc36b6f	98f22bff27
+src/engine/video/background_layers.c	Bg_SetPriority	minor	pointer-temp,magic-numbers	Picks a `vu16 *r` through a switch of raw addresses like `(vu16 *)0x0400000A`, then goes through temp `t` with `(0xFFFC & *r) | (v)`.	9ccc33ab646c	98f22bff27
+src/engine/video/background_layers.c	Bg_SetTileUpload	minor	naming	Parameters are `u32 a, u32 b, u32 c` and are stored crosswise (`ParamA = c`, `ParamB = b`).	25ec952a7fdd	98f22bff27
+src/engine/video/background_layers.c	Bg_SetTilemapEntry	minor	naming	Takes `u32 a, u32 b, u32 c` and writes `a | (b << 10) | (c << 12)` with no field names.	0adf33741a1a	98f22bff27
+src/engine/video/background_layers.c	Bg_SetupLayer	minor	parked-constant,magic-numbers	Declares `tileOffset = 0;` before a switch that sets it in every case and takes an unused `s32 unused` parameter.	f204cd824356	98f22bff27
+src/engine/video/background_layers.c	Bg_SetupLayers	minor	decl-order,value-reuse	Writes `layer->width = width = entry.width;` and `originX = (s16)x >> 4;` through extra locals only to feed fields; unsure vs contrived, harsher kept at minor because the switch reads as human.	49da927a1267	98f22bff27
+src/engine/video/background_layers.c	Bg_UpdateScrollShadow	natural			ba977efeb4b5	98f22bff27
+src/engine/video/background_layers.c	Bg_UploadMapsAndTiles	natural	magic-numbers		45833e589450	98f22bff27
+src/engine/video/background_layers.c	Bg_UploadTileEntries	minor	decl-order	Computes `off`, then copies it with `dst = off;` and builds `u32 src`/`u32 vram` temporaries inside the loop before DmaCopy32.	fc79138ac8fd	98f22bff27
+src/engine/video/background_layers.c	Text_DrawNumber	contrived	control-flow,parked-constant	Unrolls eight copies of a `DIGIT(10000000)` macro using `while (value > (t) - 1) { d++; value -= (t); }` with `n = 0; // concession-ok(literal-local)`, where a person would write a digit loop.	5db23671b0b7	98f22bff27
+src/engine/video/background_layers.c	Video_GetBackgroundMap	natural			60ba648515c2	98f22bff27
+src/engine/video/background_tilemap.c	BgGfx_LoadTilemap	contrived	control-flow,decl-order,value-reuse,magic-numbers	"Reuses a parameter as a scratch row (`screenX = tileY + rowOffset;` under the comment ""Reuse it for the exposed row""), repeats near-identical blocks, and hides stores in `WRITE_METATILE_COLUMN`."	b4de53b1f6f3	98f22bff27
+src/engine/video/background_tilemap.c	BgGfx_LoadTilemapAtPosition	natural	magic-numbers		7084685c192d	98f22bff27
+src/engine/video/background_tilemap.c	BgGfx_LoadTilemapSimple	natural			7197ce057f46	98f22bff27
+src/engine/video/display_animation.c	DisplayAnimation_ClearFlags	natural			44c628c34e6a	98f22bff27
+src/engine/video/display_animation.c	DisplayAnimation_Destroy	natural			2d6880f4dd46	98f22bff27
+src/engine/video/display_animation.c	DisplayAnimation_GetFrameBoundary	natural			1f9560470868	98f22bff27
+src/engine/video/display_animation.c	DisplayAnimation_GetTileIndex	natural			2b4cf41e04cb	98f22bff27
+src/engine/video/display_animation.c	DisplayAnimation_InitializeKeyframes	contrived	control-flow,value-reuse	Uses `goto failed;` / `goto setup;` and passes `inactive` (the saved zero kind) as an argument: `AnimSprite_InitLinked(..., 1, inactive, 60, position)`.	1f5329a363d1	98f22bff27
+src/engine/video/display_animation.c	DisplayAnimation_InitializeSequence	minor	cast-noise	Copies position with `*(struct DisplayPosition *)&sequence->sprite.position = *position;` and a cast on the stored pointer.	829889847cf2	98f22bff27
+src/engine/video/display_animation.c	DisplayAnimation_SelectPaletteBank	natural			eb4290d738a2	98f22bff27
+src/engine/video/display_animation.c	DisplayAnimation_SetEntry	minor	cast-noise	Takes `body = &display->resource;` and then still addresses `display->resource.sequence.playback` alongside `body->sequence.sequence`, mixing two views of one field.	fe8bf6567565	98f22bff27
+src/engine/video/display_animation.c	DisplayAnimation_SetFlags	natural			527bed071439	98f22bff27
+src/engine/video/display_animation.c	DisplayAnimation_SetPalette	minor	naming	Named SetPalette but takes `scaleX, scaleY, angle` and stores them into `palette`, `paletteVariant` and `attribute`.	a4447774df3c	98f22bff27
+src/engine/video/display_animation.c	DisplayAnimation_SetPosition	minor	control-flow	"The s32 function ends after the copy with only the comment ""No return on success: the ROM leaves the incoming display pointer in r0""."	8a378b786ce6	98f22bff27
+src/engine/video/display_animation.c	DisplayAnimation_SetPriority	natural			4bb40f740014	98f22bff27
+src/engine/video/display_animation.c	DisplayAnimation_SetTileSource	minor	naming,cast-noise	Named SetTileSource but takes `paletteAddress` and writes `(void *)paletteAddress` into a palette field, with a `u32 mode = display->kind` local.	c1cef0f4b371	98f22bff27
+src/engine/video/display_animation.c	DisplayAnimation_TestFinished	natural			a15e2183a30a	98f22bff27
+src/engine/video/display_animation.c	DisplayAnimation_TestFlags	natural			eb221a48bb26	98f22bff27
+src/engine/video/display_animation.c	DisplayAnimation_UpdatePlayback	minor	cast-noise	Passes `(void *)&display->resource.sequence.sprite` and `display->kind` as an argument to `PlayerCue_StepSequenceEndedWithFirstFlipMask`.	51e21bbdd48f	98f22bff27
+src/engine/video/fill_tilemap_rectangle.c	SceneTilemap_FillRectangle	natural			1b25cc585d79	98f22bff27
+src/engine/video/interrupts_video.c	InterruptsAndVideo_InitRuntime	minor	decl-order	Sets `interrupts = INTR_FLAG_GAMEPAK; REG_IE = interrupts;` then ORs flags one at a time, with a stray `(void)REG_IE;`.	496cb4eb20e9	98f22bff27
+src/engine/video/interrupts_video.c	InterruptsAndVideo_Initialize	natural	magic-numbers		50f5de8c8308	98f22bff27
+src/engine/video/interrupts_video.c	InterruptsAndVideo_OnGraphicsUpdateTask	natural			067ea6839da9	98f22bff27
+src/engine/video/interrupts_video.c	InterruptsAndVideo_OnUnusedInterrupt	natural			27cfdd9f1c67	98f22bff27
+src/engine/video/interrupts_video.c	InterruptsAndVideo_OnVBlank	natural			e7e0d5c8df2d	98f22bff27
+src/engine/video/interrupts_video.c	InterruptsAndVideo_OnVCount	contrived	pointer-temp,parked-constant	Declares `vu16 *horizontalScroll = &REG_BG0HOFS; u8 *dialogueScroll = &gDialogueScrollLatched; u32 statusMask = 0xff;` just to perform three simple register accesses.	14ef10b4fd4b	98f22bff27
+src/engine/video/interrupts_video.c	InterruptsAndVideo_OnVideoUploadTask	natural			30f81a40a997	98f22bff27
+src/engine/video/interrupts_video.c	InterruptsAndVideo_RunFrameHook	natural			be803e8bbd27	98f22bff27
+src/engine/video/interrupts_video.c	InterruptsAndVideo_RunIdleHook	natural			c65461838d4b	98f22bff27
+src/engine/video/interrupts_video.c	InterruptsAndVideo_WaitForVBlank	natural			0386055e3db0	98f22bff27
+src/engine/video/interrupts_video.c	InterruptsAndVideo_WaitFrames	natural			3ec7dffe8c96	98f22bff27
+src/engine/video/scanline_effect.c	Mosaic_Initialize	natural			84074f1c4d02	98f22bff27
+src/engine/video/scanline_effect.c	Mosaic_ResetParameters	natural			62945de75ac5	98f22bff27
+src/engine/video/scanline_effect.c	Mosaic_SetParameters	natural			18f4d469561a	98f22bff27
+src/engine/video/scanline_effect.c	Mosaic_UploadRegisters	minor	cast-noise	Writes `REG_MOSAIC = *(u8 *)&gMosaicParam;` in one branch and `REG_MOSAIC = gMosaicParam;` in the other.	5432d3e897f7	98f22bff27
+src/engine/video/scanline_effect.c	ScanlineEffect_GetBuffer	natural			d5ec3866a1af	98f22bff27
+src/engine/video/scanline_effect.c	ScanlineEffect_GetHorizontalScrollRegister	natural			01694aac95c0	98f22bff27
+src/engine/video/scanline_effect.c	ScanlineEffect_GetVerticalScrollRegister	natural			62d49ae460b3	98f22bff27
+src/engine/video/scanline_effect.c	ScanlineEffect_Initialize	natural			3f632b8f4b0f	98f22bff27
+src/engine/video/scanline_effect.c	ScanlineEffect_SetSource	natural			3ed037056523	98f22bff27
+src/engine/video/scanline_effect.c	ScanlineEffect_StageTransfer	natural			504602a6d421	98f22bff27
+src/engine/video/scanline_effect.c	TextWindow_LoadFramePalette	natural			ee7b19c58c4f	98f22bff27
