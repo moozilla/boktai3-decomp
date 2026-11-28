@@ -391,3 +391,15 @@ src/link/serial/sub_082227D8.c	sub_082227D8	contrived	natural	1
 src/link/serial/Serial_ResetMultiplayer.c	Serial_ResetMultiplayer	contrived	natural	1	
 src/link/serial/Serial_ProbeConnection.c	Serial_ProbeConnection	minor	natural	1	send register pointer stays
 src/link/serial/Serial_InitMultiplayer.c	Serial_InitMultiplayer	contrived	natural	1	
+src/link/serial/Serial_RunIdleHook.c	Serial_RunIdleHook	natural	natural	0	
+src/link/serial/sub_08222A04.c	sub_08222A04	natural	natural	0	
+src/link/serial/sub_08222AA4.c	sub_08222AA4	natural	natural	0	
+src/link/serial/sub_08222AC4.c	sub_08222AC4	natural	natural	0	
+src/link/serial/sub_08222B64.c	sub_08222B64	natural	natural	0	
+src/link/serial/sub_08222BE4.c	sub_08222BE4	natural	natural	0	
+src/link/serial/sub_08222BF8.c	sub_08222BF8	natural	natural	0	
+src/link/serial/sub_08222C24.c	sub_08222C24	natural	natural	0	
+src/link/serial/sub_08222C44.c	sub_08222C44	natural	natural	0	
+src/link/serial/sub_08222C64.c	sub_08222C64	natural	natural	0	
+src/link/serial/sub_08222C70.c	sub_08222C70	natural	natural	0	
+src/link/serial/Serial_GetRole.c	Serial_GetRole	contrived	natural	1	
