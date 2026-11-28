@@ -2471,25 +2471,20 @@ void Nidhoggr_UpdateFirstPartPhase(struct Nidhoggr *t)
 
 void Nidhoggr_UpdateSecondPhaseTransition(struct Nidhoggr *t)
 {
-    u8 *state = &t->state;
-    switch (*state) {
+    switch (t->state) {
         case 0: {
-            s32 *vel = &t->posOffsetXVelocity;
-            s32 saved = *vel;
+            s32 saved = t->posOffsetXVelocity;
             Nidhoggr_InitRelativeMotion(t, 0x200, 0x980);
-            *vel = saved;
-            *state = 1;
+            t->posOffsetXVelocity = saved;
+            t->state = 1;
             Sound_PlaySongChecked(0x408);
         }
         case 1: {
-            s32 *pos, *vel;
             Nidhoggr_UpdateAnchoredSway(t, 0x200, 0x980);
-            pos = &t->posOffsetX;
-            vel = &t->posOffsetXVelocity;
-            *pos += *vel;
-            if (*pos < -0x20000) {
-                *pos = -0x20000;
-                *vel = 0;
+            t->posOffsetX += t->posOffsetXVelocity;
+            if (t->posOffsetX < -0x20000) {
+                t->posOffsetX = -0x20000;
+                t->posOffsetXVelocity = 0;
             }
             if (t->posOffsetZVelocity > 0) {
                 Nidhoggr_SetBehavior(t, 4);
