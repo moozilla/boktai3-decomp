@@ -412,3 +412,4 @@ src/bosses/hresvelgr/HresvelgrMotion_SetEnabled.c	HresvelgrMotion_SetEnabled	con
 src/bosses/hresvelgr/DamageNumberDisplay_ShowWithDefaultScale.c	DamageNumberDisplay_ShowWithDefaultScale	minor	minor	1	local vector setter stays: member stores build the vector as words
 src/bosses/hresvelgr/HresvelgrDebug_NudgeScreenPositionWithA.c	HresvelgrDebug_NudgeScreenPositionWithA	contrived	natural	1	
 src/bosses/hresvelgr/HresvelgrDebug_NudgeScreenPositionWithB.c	HresvelgrDebug_NudgeScreenPositionWithB	contrived	natural	1	
+src/bosses/hresvelgr/Debug_NudgeWorldPositionWithA.c	Debug_NudgeWorldPositionWithA	contrived	minor	20	second screen pointer, shift helper and split locals stay for register allocation
