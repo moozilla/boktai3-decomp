@@ -150,12 +150,11 @@ void Ivy_ApplyHeldTargetDamage(struct ChaseActor *actor, s32 frame)
 void SceneActor_EndReactionAnimation(struct ChaseActor *actor)
 {
     if (SceneActorReaction_TakePrepared(actor)) {
-        u16 *destination = &actor->base.colliderA.flags;
-        u32 flags = *destination;
+        u32 flags = actor->base.colliderA.flags;
         u32 mask = 4;
         mask |= flags;
         mask &= 0xFFF7;
-        *destination = mask;
+        actor->base.colliderA.flags = mask;
         {
             u32 mask = 0x800;
             mask |= actor->base.placementFlags;
