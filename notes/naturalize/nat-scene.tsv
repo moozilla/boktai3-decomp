@@ -515,3 +515,4 @@ src/scene/actor/registry/SceneActorRegistry_EnsureActorSubsystems.c	SceneActorRe
 src/scene/actor/registry/SceneActorRegistry_SetMovementMode.c	SceneActorRegistry_SetMovementMode	contrived	contrived	0	mask blocks and saved flag pointer stay: plain operators load the field first
 src/scene/actor/registry/SceneActorRegistry_CountLiving.c	SceneActorRegistry_CountLiving	contrived	natural	11	-
 src/scene/actor/registry/SceneActorRegistry_CountLivingByCategory.c	SceneActorRegistry_CountLivingByCategory	contrived	natural	1	-
+src/scene/actor/registry/SceneActorRegistry_FindLiving.c	SceneActorRegistry_FindLiving	contrived	natural	1	-
