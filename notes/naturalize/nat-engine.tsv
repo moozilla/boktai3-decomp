@@ -881,3 +881,16 @@ src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_FindFree
 src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_SpawnAtPosition	contrived	contrived	1	
 src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_SpawnAtPosition	contrived	contrived	9	drawable block with palette local, sequence sprite cast block, random table index read
 src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_AdjustHeading	contrived	minor	6	sign-extension locals and step local; parked flag
+src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_InitParameters	natural	natural	0	
+src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_SetLaunchParameters	natural	natural	0	
+src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_SetTurnParameters	natural	natural	0	
+src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_SetHomingParameters	natural	natural	0	
+src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_SetCollisionParameters	natural	natural	0	
+src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_SetCollisionExtents	natural	natural	0	
+src/effects/projectiles/projectile/scene_projectile_config.c	ProjectileConfig_SetLaunchOffset	natural	natural	0	
+src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_SetSpriteParameters	natural	natural	0	
+src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_SetBehaviorCallback	natural	natural	0	
+src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_SetScriptProcedure	natural	natural	0	
+src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_SetBehaviorMode	natural	natural	0	
+src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_SetTrackingTarget	natural	natural	0	
+src/effects/projectiles/projectile_pool/ProjectileConfig_SetMovement.c	ProjectileConfig_SetMovement	contrived	natural	1	
