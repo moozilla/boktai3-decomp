@@ -608,3 +608,4 @@ src/objects/pile_driver/PileDriver_SelectTimePalette.c	PileDriver_SelectTimePale
 src/objects/pile_driver/PileDriver_IsSpriteVisible.c	PileDriver_IsSpriteVisible	natural	natural	0	
 src/objects/pile_driver/PileDriver_AdvancePaletteFrame.c	PileDriver_AdvancePaletteFrame	natural	natural	0	
 src/objects/pile_driver/PileDriver_InitTimePalette.c	PileDriver_InitTimePalette	contrived	minor	14	graphics pointer and bank/frame locals: palette bank sum order
+src/objects/pile_driver/PileDriver_UpdateTimePalette.c	PileDriver_UpdateTimePalette	contrived	minor	40	sprite bank offset locals and graphics/frame locals: bank sum order and shared base load
