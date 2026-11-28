@@ -2,37 +2,7 @@
 #include "engine/engine.h"
 #include "engine/video/anim_sprite.h"
 #include "scene/terrain/terrain_sampling.h"
-struct Action {
-    u8 state, substate, step, pad3;
-    u32 frame, substateFrame, stepFrame;
-};
-struct Hresvelgr {
-    u8 pad0[0x51];
-    u8 heading;
-    u8 pad52[2];
-    struct ContactPosition position, velocity;
-    u8 pad64[0x38];
-    u32 flags;
-    u8 padA0[8];
-    u8 direction4, direction8;
-    u8 padAA[5];
-    u8 finished, padB0, pending, pulse;
-    u8 padB3[0x19];
-    u8 targetHeading;
-    u8 padCD[0xa7];
-    struct AnimSpriteResource animationData;
-    struct AnimSprite animation;
-    u8 pad1F4[0xfc];
-    struct Action action;
-    u8 pad300[0x1c];
-    s16 motionX, motionY, motionZ, motionW;
-    u8 pad324[7];
-    u8 side;
-    u8 pad32C[0x70];
-    struct ContactPosition target, delta;
-};
-void ActionState_Reset(void *);
-void ActionState_AdvanceState(void *);
+#include "bosses/hresvelgr/hresvelgr_travel.h"
 s32 Player_IsSlotInActionTwelveOrThirtyEight(s32);
 void Hresvelgr_SetAnimation(void *, void *, void *, u32, u32, u32);
 void SceneActors_RunFirstEventScript(void *, void *);
@@ -48,43 +18,38 @@ s32 sub_08249498(u32, u32);
 s32 ScalarApproach_StepQuarter(s32, s32);
 void Sound_PlaySong(u32);
 
-static inline void AddVector(struct ContactPosition *out, struct ContactPosition *a,
-                             struct ContactPosition *b)
+static inline void AddVector(struct SceneVec *out, struct SceneVec *a, struct SceneVec *b)
 {
     out->x = a->x + b->x;
     out->y = a->y + b->y;
     out->z = a->z + b->z;
 }
-static inline void SetMotion(struct Hresvelgr *actor, s16 x, s16 y, s16 z, s16 w)
+static inline void SetMotion(struct HresvelgrTravelActor *actor, s16 x, s16 y, s16 z, s16 w)
 {
     actor->motionX = x;
     actor->motionY = y;
     actor->motionZ = z;
     actor->motionW = w;
 }
-static inline void EnableFlags(struct Hresvelgr *actor, u32 mask)
-{
-    actor->flags |= mask;
-}
 static inline s32 RandomValue(const u16 *table)
 {
     gRandomIndex = (gRandomIndex + 1) & 1023;
     return table[gRandomIndex];
 }
-static inline void SetVector(struct ContactPosition *p, s32 x, s32 y, s32 z)
+static inline void SetVector(struct SceneVec *p, s32 x, s32 y, s32 z)
 {
     p->x = x;
     p->y = y;
     p->z = z;
 }
-void sub_081A14FC(struct Hresvelgr *saved, u32 tick)
+void sub_081A14FC(struct HresvelgrTravelActor *saved, u32 tick)
 {
     s32 height;
     s32 i;
-    struct Hresvelgr *actor = saved;
-    struct Action *action = &actor->action;
-    if (actor->pending) {
-        actor->pending = 0;
+    struct HresvelgrTravelActor *actor = saved;
+    struct BossActionState *action = &actor->action;
+    if (actor->changed) {
+        actor->changed = 0;
         ActionState_Reset(action);
     }
     switch (action->state) {
@@ -93,7 +58,7 @@ void sub_081A14FC(struct Hresvelgr *saved, u32 tick)
                 Hresvelgr_SetAnimation(actor, &actor->animation, &actor->animationData, 15, 1, 0);
                 action->frame++;
                 Sound_PlaySong(0x4cf);
-            } else if (saved->padA0[3] > 8) {
+            } else if (saved->animationCompletions > 8) {
                 if (!Player_IsSlotInActionTwelveOrThirtyEight(0)) {
                     SceneActors_RunFirstEventScript(saved, &actor->animation.position);
                     Hresvelgr_SetAnimation(actor, &actor->animation, &actor->animationData, 20, 1,
@@ -129,12 +94,12 @@ void sub_081A14FC(struct Hresvelgr *saved, u32 tick)
                     if (actor->delta.y > 0)
                         actor->delta.y--;
                     if (step == 7)
-                        EnableFlags(saved, 0x800000);
+                        Hresvelgr_SetFlags(saved, 0x800000);
                 }
                 {
                     s32 period = (step + 1) * 4;
                     if (!sub_08249498(action->frame, period)) {
-                        struct ContactPosition delta, position;
+                        struct SceneVec delta, position;
                         const u16 *table = gRandomTable;
                         s32 ox, px, oy, py, oz, pz;
                         s32 sampleX, sampleZ;
@@ -166,7 +131,7 @@ void sub_081A14FC(struct Hresvelgr *saved, u32 tick)
                         pz = actor->animation.position.z;
                         SetVector(&position, px + ox - 128, py + oy, pz + oz - 128);
                         HresvelgrMotion_CreateWithDelta(&position, &delta,
-                                                    (RandomValue(table) >> 3) % 4, 64);
+                                                        (RandomValue(table) >> 3) % 4, 64);
                     }
                 }
             sprayDone:
@@ -187,7 +152,7 @@ void sub_081A14FC(struct Hresvelgr *saved, u32 tick)
             if (saved->position.y < height) {
                 Sound_PlaySong(0x3df);
                 for (i = 0; i < 2; i++) {
-                    struct ContactPosition position;
+                    struct SceneVec position;
                     union RandomTableView table = {gRandomTable};
                     SetVector(&position, (RandomValue(table.samples) >> 3) % 1024 - 512, 0,
                               -((RandomValue(table.samples) >> 3) % 256));
@@ -227,5 +192,5 @@ void sub_081A14FC(struct Hresvelgr *saved, u32 tick)
             break;
     }
     SetMotion(actor, 0, 0, 0, 0);
-    EnableFlags(saved, 14);
+    Hresvelgr_SetFlags(saved, 14);
 }
