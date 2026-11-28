@@ -623,6 +623,7 @@ int SelectionMenu_NavigateGrid(struct SelectionMenu *p)
     int direction = 0;
     int pressedUp = gPadState[1] & 0x40;
     u16 *held = gPadState;
+    u32 keys;
     if (pressedUp)
         direction = 1;
     else if (gPadState[1] & 0x80)
@@ -637,17 +638,14 @@ int SelectionMenu_NavigateGrid(struct SelectionMenu *p)
                 direction = 1;
             else if (*held & 0x80)
                 direction = 2;
-            /* Read held input again for horizontal navigation. */
-            {
-                u32 keys = *held;
-                if (keys & 0x20)
-                    direction |= 4;
-                else {
-                    int left = 0x10;
-                    left &= keys;
-                    if (left)
-                        direction |= 8;
-                }
+            keys = *held;
+            if (keys & 0x20)
+                direction |= 4;
+            else {
+                int left = 0x10;
+                left &= keys;
+                if (left)
+                    direction |= 8;
             }
         } else if (gPadState[0] & 0xf0)
             p->repeatTicks++;
@@ -659,9 +657,8 @@ int SelectionMenu_NavigateGrid(struct SelectionMenu *p)
             index -= 4;
         p->repeatTicks = 0;
     } else if (direction & 2) {
-        int row = index >> 2;
-        if (row == 3)
-            index &= row;
+        if ((index >> 2) == 3)
+            index &= 3;
         else
             index += 4;
         p->repeatTicks = 0;

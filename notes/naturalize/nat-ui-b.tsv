@@ -668,3 +668,4 @@ src/ui/widgets/selection_menu.c	SelectionMenu_OpenActorPage	natural	natural	0
 src/ui/widgets/selection_menu.c	SelectionMenu_RefreshActorPage	natural	natural	0	
 src/ui/widgets/selection_menu.c	SelectionMenu_RefreshItemPage	natural	natural	0	
 src/ui/widgets/selection_menu.c	SelectionMenu_ReviewChoice	minor	natural	18	
+src/ui/widgets/selection_menu.c	SelectionMenu_NavigateGrid	contrived	contrived	40	pressed-up local, held pad pointer and left = 0x10 mask local: cse reuses the pad read (no ip reload) and ands operands swap otherwise
