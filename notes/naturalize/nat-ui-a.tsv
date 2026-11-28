@@ -766,3 +766,4 @@ src/ui/pause/menu/SceneHud_RefreshWidgetVisibility.c	SceneHud_RefreshWidgetVisib
 src/ui/pause/menu/PauseMenu_GetEquipmentRowY.c	PauseMenu_GetEquipmentRowY	minor	natural	5	
 src/ui/pause/menu/SceneHud_UpdateSecondaryWidgets.c	SceneHud_UpdateSecondaryWidgets	fudged	natural	1	
 src/ui/pause/menu/sub_08168850.c	sub_08168850	contrived	partial	220	game state is still read through a (struct GameState **) constant address and per-loop base pointers, slot via byte arithmetic, option counts via an i = 0xf4d index store: gGameState and indexed forms share the pointer across loops and reorder the loop setup
+src/ui/pause/menu/SceneHud_RebuildTertiaryOptions.c	SceneHud_RebuildTertiaryOptions	contrived	natural	20	

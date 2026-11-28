@@ -6,25 +6,15 @@ void SceneHud_RebuildTertiaryOptions(struct SceneHudState *p)
 {
     s32 count = 0;
     s32 i;
-    struct SceneHudTertiaryOption *option;
-    struct GameState **state;
     p->tertiarySelection = -1;
-    i = 0;
-    state = &gGameState;
-    option = p->tertiaryOptions;
-    for (; i <= 7; i++) {
-        u8 *q = (u8 *)*state;
-        s16 *slot;
-        slot = (s16 *)(i * 2 + (u32)q);
-        slot += 0x48;
-        if (*slot >= 0) {
-            s32 icon = SolarFruit_GetInventorySlot(*slot);
+    for (i = 0; i < 8; i++) {
+        if ((gGameState->slots88 + 4)[i] >= 0) {
+            s32 icon = SolarFruit_GetInventorySlot((gGameState->slots88 + 4)[i]);
             if (icon != -1) {
-                if (i == (*state)->actionAuxiliarySlot)
-                    p->tertiarySelection = (*state)->actionAuxiliarySlot;
-                option->icon = icon;
-                option->slot = i;
-                option++;
+                if (i == gGameState->actionAuxiliarySlot)
+                    p->tertiarySelection = gGameState->actionAuxiliarySlot;
+                p->tertiaryOptions[count].icon = icon;
+                p->tertiaryOptions[count].slot = i;
                 count++;
             }
         }
