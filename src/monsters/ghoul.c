@@ -718,7 +718,6 @@ void Ghoul_SelectRetreatRoutePoint(struct ChaseActor *actor)
     s32 pointIndex;
     u8 found;
     u8 *cursor;
-    void *mesh;
     target = (void *)actor->base.tracking.target;
     angle = Math_Atan2(target->position.x - actor->base.body.position.x,
                        target->position.z - actor->base.body.position.z);
@@ -751,8 +750,8 @@ void Ghoul_SelectRetreatRoutePoint(struct ChaseActor *actor)
         cursor = (u8 *)&group->homeRoute;
     }
     Ghoul_SnapToRoutePoint(group->destination, (void *)cursor);
-    mesh = group->route;
-    if (!SceneActorChase_TryRoute(actor, mesh, &actor->base.body.position, group->destination)) {
+    if (!SceneActorChase_TryRoute(actor, group->route, &actor->base.body.position,
+                                  group->destination)) {
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0);
         SceneActorChase_SetState(actor, 3, 0, 0);
     } else {
