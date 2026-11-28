@@ -928,7 +928,7 @@ void Nidhoggr_UnregisterTerrainCells(struct Nidhoggr *p)
 void Nidhoggr_SetTerrainCellFlag40(struct Nidhoggr *p)
 {
     p->terrainCells[0].flags |= 0x40;
-    p->terrainCells[1].flags = 0x40 | p->terrainCells[1].flags;
+    p->terrainCells[1].flags |= 0x40;
 }
 
 extern const u8 gUnk_0824F488[];
