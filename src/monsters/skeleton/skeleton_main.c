@@ -2115,7 +2115,6 @@ void Skeleton_UpdateHopToOpenCell(struct ChaseActor *actor)
         s32 direction =
             SceneActorTerrain_FindOpenNeighborDirection(actor, actor->base.reactionDirection);
         if (direction < 0) {
-            struct Skeleton *context;
             SceneActorAnimation_SelectDirectionalEntry(&actor->base, 15);
             SceneActorChase_SetFlagComponent(Skeleton_GateFlags(actor), 4);
             Skeleton_EnableMotionFlags(actor, 0x80);
@@ -2124,8 +2123,7 @@ void Skeleton_UpdateHopToOpenCell(struct ChaseActor *actor)
             SceneActorChase_ResetStateEntry(actor);
             SceneActorChase_SetTypedControl(actor, group->common.gate.control, 0x1A);
             Skeleton_UpdateArrival(actor);
-            context = actor->base.context;
-            Skeleton_SetContextFlags(context, 0x80);
+            Skeleton_SetContextFlags(actor->base.context, 0x80);
             return;
         }
         Skeleton_StartHop(actor, direction, speed);
