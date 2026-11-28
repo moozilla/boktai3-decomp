@@ -1031,3 +1031,4 @@ src/effects/scene/scene_effect_queue.c	SceneEffectQueue_Create	natural	natural	0
 src/effects/scene/scene_effect_queue.c	SceneEffectQueue_PostTypeZeroMessage	natural	natural	0	
 src/effects/scene/scene_effect_queue.c	SceneEffectQueue_PostTypeOneMessage	natural	natural	0	
 src/effects/scene/scene_effect_queue.c	SceneEffectQueue_PostTypeThreeMessage	natural	natural	0	
+src/effects/scene/actor_effects/EffectGroup_FadeFirstActive.c	EffectGroup_FadeFirstActive	contrived	natural	1	
