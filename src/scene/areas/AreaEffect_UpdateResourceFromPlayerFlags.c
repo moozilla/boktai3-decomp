@@ -7,9 +7,10 @@ void AreaEffect_UpdateResourceFromPlayerFlags(struct AreaEffectManager *manager)
     u32 mode;
     if (flags & mask) {
         mode = 2;
+    } else if (flags & 16) {
+        mode = 1;
     } else {
-        u32 negative = 0 - (flags & 16);
-        mode = negative >> 31;
+        mode = 0;
     }
     AreaEffect_AccumulatePlayerResource(manager, mode);
 }
