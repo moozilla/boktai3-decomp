@@ -1,13 +1,11 @@
+#include "scene/camera/scene_camera_vector_layout.h"
 #include "global.h"
-struct V {
-    u32 x : 16, y : 16, z : 16, w : 16;
-};
 s32 Script_SeekToKeyword(s32);
 s32 Script_GetValue(void);
 void Camera_SetCenteredBounds(void *, void *);
 void Camera_SetCenteredBoundsFromScript(void)
 {
-    struct V a, b;
+    struct SceneCameraVector a, b;
     if (Script_SeekToKeyword(0x49)) {
         a.x = Script_GetValue();
         a.y = Script_GetValue();
