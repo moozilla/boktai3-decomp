@@ -1207,16 +1207,13 @@ void Bee_FollowAnchorRoute(struct ChaseActor *actor)
             Bee_AddPosition(&target, &actor->base.body.position);
             Bee_BuildMovementCurve(actor, &target);
             Bee_SubVector(actor, &actor->base.body.position, &target);
-            {
-                u32 duration = route->duration << 5;
-                route->remaining = duration;
-            }
+            route->remaining = route->duration << 5;
             route->index = 0;
             actor->base.counter2AC = 0;
             return;
         }
-        actor->base.body.position.x = Bee_GetPreviousX(route, route->index - 1);
-        actor->base.body.position.z = Bee_GetPreviousZ(route, route->index - 1);
+        actor->base.body.position.x = (route->points[(route->index - 1)].x);
+        actor->base.body.position.z = (route->points[(route->index - 1)].z);
     }
     if ((s32)actor->base.counter2AC <= 19)
         actor->base.counter2AC++;
