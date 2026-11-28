@@ -7,7 +7,7 @@ struct ContactCollider {
     struct ContactCollider *next; /* intrusive collider-manager list link */
     u16 collisionId;
     u16 flags;
-    u8 unknown8[2];
+    u16 unknown8;
     u16 contactFlags; /* 0xA: bit four enables player cost processing */
     struct ContactPosition position;
     struct ContactPosition offset, bounds;
