@@ -584,3 +584,4 @@ src/bosses/vanargand/VanargandHead_UpdateMotionPhase.c	VanargandHead_UpdateMotio
 src/bosses/vanargand/VanargandHead_DispatchPhaseCallback.c	VanargandHead_DispatchPhaseCallback	contrived	natural	2	
 src/bosses/vanargand/VanargandHead_DispatchPrimaryModeCallback.c	VanargandHead_DispatchPrimaryModeCallback	contrived	natural	2	
 src/bosses/vanargand/VanargandHead_DispatchSecondaryModeCallback.c	VanargandHead_DispatchSecondaryModeCallback	contrived	natural	2	
+src/bosses/vanargand/VanargandHead_DispatchUpdateCallback.c	VanargandHead_DispatchUpdateCallback	contrived	natural	2	
