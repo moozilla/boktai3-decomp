@@ -1554,6 +1554,41 @@ src/effects/floating_item_effect.c	FloatingItemEffect_Spawn	contrived	control-fl
 src/effects/floating_item_effect.c	FloatingItemEffect_UpdateFlight	minor	cast-noise	Casts with `FloatingEffect_ProjectVec(&to, (void *)&target->position);` and `(s16)(sprite->position.x - 8)`, plus a `u32 targetIndex` temp for `effect->index`.	48d640e8d3f6	98f22bff27
 src/effects/floating_item_effect.c	LinkedWidgetSet_Init	minor	value-reuse	Declares `struct ContactPosition zero;` filled with `ZeroFill8(&zero)` and passed as `&zero` to AnimSprite_InitLinked.	7367371d1774	98f22bff27
 src/effects/floating_item_effect.c	ScanlineWave_Reset	natural			7775d0988707	98f22bff27
+src/effects/healing/FlickerParticle_StartSecondaryBurst.c	FlickerParticle_StartSecondaryBurst	contrived	union-or-alias,cast-noise,parked-constant,decl-order	FLICKER_CAPTURE_LOOKUP(randomMask, 1023) wraps constants in do-while macros, a `union { s32 sample; u16 phaseMask; s16 amplitude; } polar` is reused for three values, and the particle is reached by `(struct FlickerParticle *)(base + offset)` byte arithmetic beside `cursor->particles[0]`.	790708237a3e	98f22bff27
+src/effects/healing/FlickerParticle_UpdateMotion.c	FlickerParticle_UpdateMotion	natural			b3b9e512be17	98f22bff27
+src/effects/healing/FlickerParticle_UpdatePool.c	FlickerParticle_UpdatePool	natural			7014b941f3bd	98f22bff27
+src/effects/healing/FlickerParticle_UpdateSecondaryMotion.c	FlickerParticle_UpdateSecondaryMotion	natural			ddfb10e31f73	98f22bff27
+src/effects/healing/FlickerParticle_UpdateStationary.c	FlickerParticle_UpdateStationary	natural			f03b9d875bc8	98f22bff27
+src/effects/healing/FlickerParticle_UpdateVerticalMotion.c	FlickerParticle_UpdateVerticalMotion	natural			55cc24e73ed0	98f22bff27
+src/effects/healing/HealthBurstEffect_Create.c	HealthBurstEffect_Create	minor	cast-noise	"The initializer is redeclared with a u32 mode while its definition takes u16 (""this caller passes the word through""), a prototype mismatch kept as written."	07232832b95f	98f22bff27
+src/effects/healing/HealthBurstEffect_InitParticlePool.c	HealthBurstEffect_InitParticlePool	minor	pointer-temp	It declares `particle = &effect->particles[i]` but still writes `effect->particles[i].resource`, `.age` and `.active` through the long path.	8a1e9b2bfefc	98f22bff27
+src/effects/healing/HealthBurstEffect_InitSprites.c	HealthBurstEffect_InitSprites	minor	cast-noise	`effect->sprites[i].position = *(struct ContactPosition *)&effect->owner->position;` needs a cast to copy a position.	aad0e9adebdd	98f22bff27
+src/effects/healing/HealthBurstEffect_OnUpdate.c	HealthBurstEffect_OnUpdate	natural			1e4729276f7c	98f22bff27
+src/effects/healing/HealthBurstEffect_StartBurst.c	HealthBurstEffect_StartBurst	contrived	cast-noise,pointer-temp,decl-order	`properties` is a u8 * cast through `(u8 *)&((struct TerrainCellOverride *)properties)->cell` and `((struct TerrainCell *)properties)->flags`, and `ringX` is copied to `x` for no reason.	58ea226f45ae	98f22bff27
+src/effects/healing/HealthBurstEffect_UpdateBurstSprites.c	HealthBurstEffect_UpdateBurstSprites	natural			932b1e618c68	98f22bff27
+src/effects/healing/HealthBurstEffect_UpdateBursts.c	HealthBurstEffect_UpdateBursts	natural	magic-numbers		3a28631f6fce	98f22bff27
+src/effects/healing/HealthBurstEffect_UpdateFadeOut.c	HealthBurstEffect_UpdateFadeOut	natural			c942eaf20bc5	98f22bff27
+src/effects/healing/HealthRestoreEffect_Create.c	HealthRestoreEffect_Create	natural			2edccbbdc4fe	98f22bff27
+src/effects/healing/HealthRestoreEffect_Init.c	HealthRestoreEffect_Init	contrived	parked-constant,value-reuse,decl-order,cast-noise	`u32 zero; ... zero = 0; ... effect->timer = zero;` parks a zero mid-expression, and DamageNumber_ProjectPosition is written out by hand through `screen`, `world`, `scaledSum` and `sum` temporaries.	f005586e43b1	98f22bff27
+src/effects/healing/HealthRestoreEffect_InitAnimation.c	HealthRestoreEffect_InitAnimation	natural			00c2b8343d37	98f22bff27
+src/effects/healing/HealthRestoreEffect_InitParticlePool.c	HealthRestoreEffect_InitParticlePool	minor	pointer-temp	It declares `particle = &effect->particles[i]` but still writes `effect->particles[i].resource`, `.age` and `.active` through the long path.	34763fbfb074	98f22bff27
+src/effects/healing/HealthRestoreEffect_InitRisingParticle.c	HealthRestoreEffect_InitRisingParticle	natural			23558f17826d	98f22bff27
+src/effects/healing/HealthRestoreEffect_InitSparkle.c	HealthRestoreEffect_InitSparkle	natural			02c607d07793	98f22bff27
+src/effects/healing/HealthRestoreEffect_OnDestroy.c	HealthRestoreEffect_OnDestroy	natural			b402826beec0	98f22bff27
+src/effects/healing/HealthRestoreEffect_OnUpdate.c	HealthRestoreEffect_OnUpdate	natural			938b54676a8f	98f22bff27
+src/effects/healing/HealthRestoreEffect_StartParticleBurst.c	HealthRestoreEffect_StartParticleBurst	contrived	cast-noise,parked-constant,union-or-alias,decl-order	It walks `(u8 *)effect->particles + offset` and `(u8 *)motion + sizeof(...)` cursors, rebuilds the table address through `union ParticleRandomTableSource source`, and re-assigns `byteMask = 255` inside the loop.	24f33c2d7db3	98f22bff27
+src/effects/healing/HealthRestoreEffect_UpdateCompletion.c	HealthRestoreEffect_UpdateCompletion	natural			4434fa41d05c	98f22bff27
+src/effects/healing/HealthRestoreEffect_UpdateParticles.c	HealthRestoreEffect_UpdateParticles	natural			ac9423bcee71	98f22bff27
+src/effects/healing/HealthRestoreEffect_UpdateRestoration.c	HealthRestoreEffect_UpdateRestoration	natural			c0f442775766	98f22bff27
+src/effects/healing/HealthRestoreEffect_UpdateShake.c	HealthRestoreEffect_UpdateShake	natural			f76bc9619067	98f22bff27
+src/effects/healing/SceneEffectGroup_Remove.c	SceneEffectGroup_Remove	natural			622c0d5751ac	98f22bff27
+src/effects/healing/sub_08234DC8.c	sub_08234DC8	natural	naming,magic-numbers		520ab4c536d3	98f22bff27
+src/effects/healing/sub_082356E4.c	sub_082356E4	natural	naming		034a60adbc4f	98f22bff27
+src/effects/healing/sub_08235794.c	sub_08235794	natural	naming		40a49e591e1f	98f22bff27
+src/effects/healing/sub_082358C0.c	sub_082358C0	natural	naming		c0567dbbe57f	98f22bff27
+src/effects/healing/sub_082359CC.c	sub_082359CC	minor	magic-numbers	`kind = effect->mode == 0 ? 47 : 48;` then `kind + 104` passes an offset-adjusted bare number.	0440ad624bf2	98f22bff27
+src/effects/healing/sub_08235B34.c	sub_08235B34	minor	parked-constant	`attackFlags = 0x1000;` is assigned identically in both branches and held in a local only to pass to Collider_SetAttackProperties.	0bb4cef6101d	98f22bff27
+src/effects/healing/sub_08235C30.c	sub_08235C30	natural	naming		69e00736f93b	98f22bff27
 src/effects/link_effect.c	DirectionalActor_GetForwardPosition	natural			2d0319088651	98f22bff27
 src/effects/link_effect.c	LinkEffect_UpdateEndpoints	natural			8ed7f05d1034	98f22bff27
 src/effects/link_effect.c	LinkEffect_UpdateProjectileBurst	minor	pointer-temp,cast-noise	Uses `spawn = &position; *spawn = *effect->target;` and `(u32)SunOrb_GetPositionFromManager(effect->manager, effect->orb)`.	c925752d84ec	98f22bff27
@@ -1575,6 +1610,59 @@ src/effects/link_effect.c	SceneOrbitHazard_SetState	natural			598643f949a3	98f22
 src/effects/link_effect.c	SceneOrbitHazard_TransitionIfComplete	natural			1ea90a4d585a	98f22bff27
 src/effects/link_effect.c	SceneOrbitHazard_UpdateOrbit	natural			eceda7e9224f	98f22bff27
 src/effects/link_effect.c	SceneOrbitHazard_UpdateTravel	natural			b0b1ba781b82	98f22bff27
+src/effects/orbits/converging_effects.c	ConvergingEffects_EmitFarParticle	minor	pointer-temp,cast-noise	`struct ConvergingParticle *draw = e;` aliases the same particle, and the table is read via `gRandomTable` and `(const u16 *)RANDOM_TABLE_ADDR` in one function.	205eb29e482d	98f22bff27
+src/effects/orbits/converging_effects.c	ConvergingEffects_EmitNearParticle	minor	pointer-temp,cast-noise	`struct ConvergingParticle *draw = e;` aliases the same particle, and the random table is read as `gRandomTable` once and `(const u16 *)RANDOM_TABLE_ADDR` later in the same function.	f6216adceed3	98f22bff27
+src/effects/orbits/converging_effects.c	ConvergingEffects_InitSprites	natural			23b4ad46f042	98f22bff27
+src/effects/orbits/converging_effects.c	ConvergingEffects_RemoveSprites	natural			e3fb625aeaaa	98f22bff27
+src/effects/orbits/converging_effects.c	ConvergingEffects_UpdateParticles	minor	pointer-temp,cast-noise	`struct ConvergingParticle *draw = e;` aliases the same particle under two names, with `(u16)e->offsetX` casts on position adds.	85a3971088c5	98f22bff27
+src/effects/orbits/homing_effect.c	EffectManager_ClearGlobal	natural			9ef0a7801454	98f22bff27
+src/effects/orbits/homing_effect.c	EffectManager_ConvertHomingToDrift	natural			f370cbcbd636	98f22bff27
+src/effects/orbits/homing_effect.c	EffectManager_RemoveActiveEffects	natural			a7cea1e6ed93	98f22bff27
+src/effects/orbits/homing_effect.c	EffectManager_RemoveEffect	natural			c5e8f6b5ba0a	98f22bff27
+src/effects/orbits/homing_effect.c	EffectManager_SpawnParticles	contrived	control-flow,decl-order,cast-noise,pointer-temp	"The animation-frame stepping is pasted inline with `a`/`entry` temporaries, and `table = gRandomTable;` at loop end is explicitly ""Dead, but it sets table in a second block""."	4dab86eabc2e	98f22bff27
+src/effects/orbits/homing_effect.c	EffectManager_SpawnParticlesAt	contrived	control-flow,decl-order,cast-noise,pointer-temp	Same inline animation stepping plus the dead `table = gRandomTable;` at loop end commented as kept for the compiler.	87f71e79489e	98f22bff27
+src/effects/orbits/homing_effect.c	EffectManager_UpdateAll	contrived	parked-constant,cast-noise,pointer-temp	`u32 paused = 0x200; ... paused &= flags;` parks a mask, `effect = slot;` aliases the loop cursor, and `((struct EffectVec *)&actorWorld)->x` is cast repeatedly.	d4fd0b4fa61e	98f22bff27
+src/effects/orbits/homing_effect.c	EffectManager_UpdateParticles	natural			694c1777573b	98f22bff27
+src/effects/orbits/homing_effect.c	EffectParticle_UpdateDissipating	contrived	decl-order,pointer-temp,control-flow,cast-noise	It uses `u8 *angle = &p->angle`, an `o` alias, bare `{ u32 next; ... }` blocks, and duplicated `entry = a->data + a->frame;` in both branches of the pasted stepper.	7fbeda752a69	98f22bff27
+src/effects/orbits/homing_effect.c	EffectParticle_UpdateDriftAroundActor	contrived	decl-order,pointer-temp,control-flow,cast-noise	It uses `u8 *angle = &p->angle`, a second alias `o = &p->sprite`, bare blocks declaring `u32 next` in duplicated branches, and a pasted animation stepper.	280340b0af39	98f22bff27
+src/effects/orbits/homing_effect.c	EffectParticle_UpdateDriftBeforeHoming	contrived	decl-order,pointer-temp,control-flow,cast-noise	Same `u8 *angle = &p->angle` and `o = &p->sprite` aliases, bare `{ u32 next; ... }` blocks and pasted animation stepper.	462a939a8f94	98f22bff27
+src/effects/orbits/homing_effect.c	EffectParticle_UpdateFinish	contrived	pointer-temp,control-flow,decl-order	`o = sprite;` aliases the sprite and the animation stepper is pasted with a `done` flag set separately in every branch.	3c7061d844d4	98f22bff27
+src/effects/orbits/homing_effect.c	EffectParticle_UpdateHoming	contrived	decl-order,pointer-temp,control-flow	It carries `sprite`/`o` aliases of one sprite, a bare block wrapping the proximity test and the pasted animation stepper.	296f6a24b2a6	98f22bff27
+src/effects/orbits/homing_effect.c	EffectParticle_UpdateHomingWide	contrived	decl-order,pointer-temp,control-flow	It carries `sprite`/`o` aliases of one sprite, a bare block wrapping the proximity test, a pausedMode() wrapper, and the pasted animation stepper.	9b360a8e903a	98f22bff27
+src/effects/orbits/homing_effect.c	EffectParticle_UpdateNone	natural			159d8ee52efa	98f22bff27
+src/effects/orbits/homing_effect.c	GunDelHell_Create	natural			1c124039c100	98f22bff27
+src/effects/orbits/homing_effect.c	sub_0800B2F4	natural	naming		c2f9fb5c2ce5	98f22bff27
+src/effects/orbits/orbit_effect/OrbitEffect_AdjustHeading.c	OrbitEffect_AdjustHeading	contrived	parked-constant,decl-order,pointer-temp	`{ u32 flag = 1; effect->flags |= flag; }` parks a literal in a bare block, and `params` is declared yet `effect->params.targetSource` is also used (chosen harsher).	cc17c826f6a3	98f22bff27
+src/effects/orbits/orbit_effect/OrbitEffect_DestroyManager.c	OrbitEffect_DestroyManager	minor	cast-noise	`return (u32)(gSlotController = 0);` smuggles the global clear into the return expression.	8bb4aac4409f	98f22bff27
+src/effects/orbits/orbit_effect/OrbitEffect_FireProjectileOnContact.c	OrbitEffect_FireProjectileOnContact	contrived	pointer-temp	`originPtr = &origin; *originPtr = *source;` and `targetPtr = &target; *targetPtr = *source;` route plain struct copies through extra pointer locals reused through the function.	b52641124408	98f22bff27
+src/effects/orbits/orbit_effect/OrbitEffect_FireVolley.c	OrbitEffect_FireVolley	contrived	pointer-temp,parked-constant,cast-noise	`origin = &spawn; *origin = *center;` goes through a pointer temp, `s16 halfSpread = 96;` is a parked literal, and `*(struct PackedContactVector *)&effect->sprite.position` is cast.	a6512e777993	98f22bff27
+src/effects/orbits/orbit_effect/OrbitEffect_HideTrailSprites.c	OrbitEffect_HideTrailSprites	natural			66ef9c1469c4	98f22bff27
+src/effects/orbits/orbit_effect/OrbitEffect_InitSlot.c	OrbitEffect_InitSlot	minor	odd-helper,parked-constant	ClearOrbitPosition(void *) does `u32 zero = 0; CpuSet(&zero, destination, 0x05000002);` to clear a vector with a raw control word.	4b297391e69f	98f22bff27
+src/effects/orbits/orbit_effect/OrbitEffect_InitTrailSprites.c	OrbitEffect_InitTrailSprites	minor	control-flow,cast-noise	Both branches call `Effect_SetPalette(sprite, 1)` identically and `(struct SpriteDrawable *)&effect->trails[i]` is cast.	694f3be01116	98f22bff27
+src/effects/orbits/orbit_effect/OrbitEffect_RemoveSlot.c	OrbitEffect_RemoveSlot	natural			09916b7a234a	98f22bff27
+src/effects/orbits/orbit_effect/OrbitEffect_RemoveTrailSprites.c	OrbitEffect_RemoveTrailSprites	natural			730bbb5db193	98f22bff27
+src/effects/orbits/orbit_effect/OrbitEffect_SpawnHomingTrail.c	OrbitEffect_SpawnHomingTrail	natural			237b0dc08912	98f22bff27
+src/effects/orbits/orbit_effect/OrbitEffect_SpawnInwardParticle.c	OrbitEffect_SpawnInwardParticle	minor	pointer-temp	`struct OrbitEffectPosition *spark = &position;` aliases a local struct for a plain copy and adds.	2c734c77f174	98f22bff27
+src/effects/orbits/orbit_effect/OrbitEffect_SpawnOrbitTrail.c	OrbitEffect_SpawnOrbitTrail	natural			5fc2060318a9	98f22bff27
+src/effects/orbits/orbit_effect/OrbitEffect_UpdateContraction.c	OrbitEffect_UpdateContraction	natural			1220934c73d7	98f22bff27
+src/effects/orbits/orbit_effect/OrbitEffect_UpdateExpansion.c	OrbitEffect_UpdateExpansion	natural			215a61387b35	98f22bff27
+src/effects/orbits/orbit_effect/OrbitEffect_UpdateHomingTrail.c	OrbitEffect_UpdateHomingTrail	natural	magic-numbers		685b32fa4e60	98f22bff27
+src/effects/orbits/orbit_effect/OrbitEffect_UpdateManager.c	OrbitEffect_UpdateManager	contrived	parked-constant,odd-helper,control-flow,flag-accessor	`{ u32 pause = 4; if (gUnk_02000560 & pause) continue; }` parks a mask, two near-identical 12-trail loops differ only in callee, and ReadScale(effect) is called four times for the same value.	5ac060912aef	98f22bff27
+src/effects/orbits/orbit_effect/OrbitEffect_UpdateNarrowRadius.c	OrbitEffect_UpdateNarrowRadius	natural			d4c37dc1af73	98f22bff27
+src/effects/orbits/orbit_effect/OrbitEffect_UpdateTrailSprite.c	OrbitEffect_UpdateTrailSprite	contrived	value-reuse,cast-noise	`s32 radius = 0;` is later stored as `trail->active = radius;` in place of 0, with `(u16)age` compare on a u32 copy (chosen harsher).	cd9a430c3867	98f22bff27
+src/effects/orbits/orbit_effect/OrbitEffect_UpdateWideRadius.c	OrbitEffect_UpdateWideRadius	natural			abc3c4a3efd6	98f22bff27
+src/effects/orbits/orbit_effect/RisingActor_AdvanceHeight.c	RisingActor_AdvanceHeight	contrived	union-or-alias,value-reuse,pointer-temp,cast-noise	`union { s32 value; s16 halves[2]; } zero` is filled with two zero halves and stored as `((struct OrbitVolleyState *)state)->lowered = zero.value;`, with `void *state` reused for the collider.	c05ea3f21669	98f22bff27
+src/effects/orbits/orbit_effect/RisingActor_LowerHeight.c	RisingActor_LowerHeight	natural			9164dc577bf6	98f22bff27
+src/effects/orbits/orbit_effect/sub_081FDBC4.c	sub_081FDBC4	natural	naming		1ad494b06198	98f22bff27
+src/effects/orbits/orbiting_particles.c	OrbitingParticles_Advance	natural			88d3304e4134	98f22bff27
+src/effects/orbits/orbiting_particles.c	OrbitingParticles_Create	natural			ff45d353e5ae	98f22bff27
+src/effects/orbits/orbiting_particles.c	OrbitingParticles_CreateFromScript	natural			e9173f9b3f9d	98f22bff27
+src/effects/orbits/orbiting_particles.c	OrbitingParticles_Destroy	natural			c71f80a41fc9	98f22bff27
+src/effects/orbits/orbiting_particles.c	OrbitingParticles_HasActiveOrb	natural			5bbd266fdd1e	98f22bff27
+src/effects/orbits/orbiting_particles.c	OrbitingParticles_Initialize	contrived	control-flow,cast-noise,pointer-temp	Every `case` in the switch repeats `particles->resource = AnimData_FindEntry(0x1C1E);` (chosen harsher), and `(struct ContactPosition *)&particles->position` and `angle`/`orbRadius` copy temps add noise.	ad85454a5ee6	98f22bff27
+src/effects/orbits/orbiting_particles.c	OrbitingParticles_SpawnOrb	natural			193a1b11e614	98f22bff27
+src/effects/orbits/orbiting_particles.c	OrbitingParticles_Stop	natural			94ae816dd403	98f22bff27
+src/effects/orbits/orbiting_particles.c	OrbitingParticles_Update	contrived	control-flow,pointer-temp,cast-noise	`if (i < m->count) { ... do { ... } while (i < m->count); }` runs three parallel cursors (`position`, `p`, `orb = &m->orbs[i]`) with `position = (void *)((u8 *)position + sizeof(struct OrbitingParticle))`.	9132e6c05e52	98f22bff27
 src/effects/orbits/screen_orbit_effect/EffectQuad_StartRemoteEntry.c	EffectQuad_StartRemoteEntry	contrived	value-reuse,decl-order,cast-noise	A bare block holds `u32 entered = 1;` stored as `slot->state = entered;` and `slot->entered = entered;`, and gEffectQuad is cast twice.	cad7c3a0caa9	98f22bff27
 src/effects/orbits/screen_orbit_effect/EffectQuad_UpdateEntries.c	EffectQuad_UpdateEntries	natural			f19791a16f25	98f22bff27
 src/effects/orbits/screen_orbit_effect/ExplosionEffect_Create.c	ExplosionEffect_Create	minor	magic-numbers	Bare `0x240004, 60` passed to ExplosionEffect_Init.	94b94a4c35e5	98f22bff27
