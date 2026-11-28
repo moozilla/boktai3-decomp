@@ -1085,3 +1085,12 @@ src/effects/scene/repeated_effect/RepeatedEffect_InitCollider.c	RepeatedEffect_I
 src/effects/scene/repeated_effect/RepeatedEffect_InitSprite.c	RepeatedEffect_InitSprite	minor	natural	1	
 src/effects/scene/repeated_effect/RepeatedEffect_TickNeutral.c	RepeatedEffect_TickNeutral	minor	natural	1	
 src/effects/scene/repeated_effect/RepeatedEffect_InitParameters.c	RepeatedEffect_InitParameters	minor	natural	1	
+src/effects/scene/repeated_effect/RepeatedEffect_ResetManager.c	RepeatedEffect_ResetManager	natural	natural	0	
+src/effects/scene/repeated_effect/RepeatedEffect_SetState.c	RepeatedEffect_SetState	natural	natural	0	
+src/effects/scene/repeated_effect/RepeatedEffect_TickUpperState.c	RepeatedEffect_TickUpperState	natural	natural	0	
+src/effects/scene/repeated_effect/RepeatedEffect_TickUpperTransition.c	RepeatedEffect_TickUpperTransition	natural	natural	0	
+src/effects/scene/repeated_effect/RepeatedEffect_InitEntry.c	RepeatedEffect_InitEntry	natural	natural	0	
+src/effects/scene/repeated_effect/RepeatedEffect_InitManager.c	RepeatedEffect_InitManager	natural	natural	0	
+src/effects/scene/repeated_effect/RepeatedEffect_CreateManager.c	RepeatedEffect_CreateManager	natural	natural	0	
+src/effects/scene/repeated_effect/RepeatedEffect_AddFromScript.c	RepeatedEffect_AddFromScript	natural	natural	0	
+src/effects/scene/repeated_effect/RepeatedEffect_GetStateFromScript.c	RepeatedEffect_GetStateFromScript	contrived	contrived	3	stays: goto search with parallel byte pointers (indexed loop forms keep a different register set)
