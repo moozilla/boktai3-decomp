@@ -1,4 +1,5 @@
 #include "global.h"
+#include "ui/pause/scene_hud_display.h"
 void PauseMenu_CloseTextWindows(void *);
 void Hud_SetupBackgroundLayer(void *, u32, int, int, u32);
 void PauseMenu_HideAllSprites(void *);
@@ -17,10 +18,10 @@ void MenuDisplay_SetPaletteOverrides(void *, int, int, int, int);
 void ScrollingDialogue_HideImmediately(void);
 void MenuDisplay_SnapshotValues(void *);
 void InventoryPanel_UpdateSelectedUnlock(void *, int, int, int, int);
-void PauseInventory_InitEquipmentSelectionPage(u8 *p)
+void PauseInventory_InitEquipmentSelectionPage(struct SceneHudState *p)
 {
     PauseMenu_CloseTextWindows(p);
-    Hud_SetupBackgroundLayer(p, *(u32 *)(p + 0x18), 0, 7, *(u32 *)(p + 0x2c));
+    Hud_SetupBackgroundLayer(p, p->panelResource, 0, 7, p->panelConfig);
     PauseMenu_HideAllSprites(p);
     PauseMenu_LoadSpriteKeyframe(p, 0, 0x54);
     PauseMenu_ClearSpriteFlags(p, 0x4d, 1);
@@ -32,7 +33,7 @@ void PauseInventory_InitEquipmentSelectionPage(u8 *p)
     SceneHud_RefreshEquippedActionIcons(p);
     PauseMenu_SetPromptIconPositions(p, 0, 0);
     {
-        u32 v = p[0x4387];
+        u32 v = p->actionCursor;
         int b = 1;
         if (v <= 7)
             b = 0;

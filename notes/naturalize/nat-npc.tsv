@@ -893,3 +893,4 @@ src/ui/pause/inventory/PauseInventory_GetItemCursorPosition.c	PauseInventory_Get
 src/ui/pause/display/SceneHud_TickEquipmentSwap.c	SceneHud_TickEquipmentSwap	contrived	natural	3	
 src/ui/pause/display/SceneHud_InitEquipmentTransfer.c	SceneHud_InitEquipmentTransfer	contrived	natural	1	
 src/ui/pause/display/SceneHud_TickEquipmentToggle.c	SceneHud_TickEquipmentToggle	contrived	natural	4	
+src/ui/pause/inventory/PauseInventory_InitEquipmentSelectionPage.c	PauseInventory_InitEquipmentSelectionPage	contrived	minor	3	block computing the prompt flag: a comparison or ternary argument compiles differently
