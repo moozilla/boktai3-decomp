@@ -237,10 +237,6 @@ void PauseMenu_InitConfigChoice(struct SceneHudState *menu)
 
 void Hud_InitConfigMenu(struct SceneHudState *menu)
 {
-    s32 *firstLabel;
-    s32 *secondLabel;
-    s32 *thirdLabel;
-    u32 first;
     PauseMenu_CloseTextWindows(menu);
     MessageWindow_Clear();
     ScrollingDialogue_ClearScript();
@@ -252,22 +248,18 @@ void Hud_InitConfigMenu(struct SceneHudState *menu)
     PauseMenu_HideAllSprites(menu);
     PauseMenu_LoadSpriteKeyframe(menu, 0, 0x58);
     PauseMenu_InitConfigChoice(menu);
-    firstLabel = &menu->settingsWindows[0][0];
-    TextWindow_SetScript(*firstLabel, menu->optionUpperEScript);
-    TextWindow_Refresh(*firstLabel, 0x19);
-    first = *firstLabel;
-    TextWindow_SetBounds(first, 2, 3, 10, 2);
-    TextWindow_StartPlayback(*firstLabel);
-    secondLabel = &menu->settingsWindows[1][0];
-    TextWindow_SetScript(*secondLabel, menu->optionUpperEScript);
-    TextWindow_Refresh(*secondLabel, 0x1A);
-    TextWindow_SetBounds(*secondLabel, 2, 5, 0x15, 2);
-    TextWindow_StartPlayback(*secondLabel);
-    thirdLabel = &menu->settingsWindows[2][0];
-    TextWindow_SetScript(*thirdLabel, menu->optionUpperEScript);
-    TextWindow_Refresh(*thirdLabel, 0x1B);
-    TextWindow_SetBounds(*thirdLabel, 2, 7, 11, 2);
-    TextWindow_StartPlayback(*thirdLabel);
+    TextWindow_SetScript(menu->settingsWindows[0][0], menu->optionUpperEScript);
+    TextWindow_Refresh(menu->settingsWindows[0][0], 0x19);
+    TextWindow_SetBounds(menu->settingsWindows[0][0], 2, 3, 10, 2);
+    TextWindow_StartPlayback(menu->settingsWindows[0][0]);
+    TextWindow_SetScript(menu->settingsWindows[1][0], menu->optionUpperEScript);
+    TextWindow_Refresh(menu->settingsWindows[1][0], 0x1A);
+    TextWindow_SetBounds(menu->settingsWindows[1][0], 2, 5, 0x15, 2);
+    TextWindow_StartPlayback(menu->settingsWindows[1][0]);
+    TextWindow_SetScript(menu->settingsWindows[2][0], menu->optionUpperEScript);
+    TextWindow_Refresh(menu->settingsWindows[2][0], 0x1B);
+    TextWindow_SetBounds(menu->settingsWindows[2][0], 2, 7, 11, 2);
+    TextWindow_StartPlayback(menu->settingsWindows[2][0]);
     MenuSelection_RefreshAllOptionText(menu);
     MessageWindow_SetMessageTable(menu->optionUpperEScript);
     MessageWindow_SetPalette(0xEFDA);
