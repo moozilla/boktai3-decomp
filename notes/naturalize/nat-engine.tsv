@@ -923,3 +923,4 @@ src/effects/projectiles/sprite_projectile/SpriteProjectile_DestroyPool.c	SpriteP
 src/effects/projectiles/sprite_projectile/SpriteProjectile_InitPool.c	SpriteProjectile_InitPool	minor	natural	1	
 src/effects/projectiles/sprite_projectile/SpriteProjectile_EnsurePool.c	SpriteProjectile_EnsurePool	minor	natural	1	
 src/effects/projectiles/sprite_projectile/sub_081274F4.c	sub_081274F4	contrived	natural	1	
+src/effects/projectiles/sprite_projectile/SpriteProjectile_UpdateExpiry.c	SpriteProjectile_UpdateExpiry	contrived	minor	1	sprite alias of the projectile: the original keeps both registers
