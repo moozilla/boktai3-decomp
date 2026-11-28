@@ -1,6 +1,7 @@
 #include "global.h"
 #include "engine/engine.h"
 #include "engine/ram.h"
+#include "engine/math/math_shift.h"
 #include "engine/word_flags.h"
 
 #include "objects/sun_orb/sun_orb_effect.h"
@@ -16,19 +17,13 @@ void OrbitEffect_SpawnHomingTrail(struct OrbitEffect *, struct OrbitEffectPositi
 void Collider_SetPosition(void *, void *, u32);
 void OrbitEffect_HideTrailSprites(struct OrbitEffect *);
 
-static inline s32 Truncate(s32 value)
-{
-    if (value >= 0)
-        return value >> 12;
-    return -((-value) >> 12);
-}
 static inline void Polar(struct OrbitEffectPosition *out, struct OrbitEffectParams *params)
 {
     s32 angle = params->angle;
     s32 speed = params->speed;
-    out->x = Truncate(speed * gUnk_086149C4[(angle + 64) & 255]);
+    out->x = Math_ShiftTowardZero(speed * gUnk_086149C4[(angle + 64) & 255], 12);
     out->y = 0;
-    out->z = Truncate(speed * gUnk_086149C4[angle & 255]);
+    out->z = Math_ShiftTowardZero(speed * gUnk_086149C4[angle & 255], 12);
 }
 static inline void AddPosition(struct OrbitEffectPosition *out, struct OrbitEffectPosition *in)
 {

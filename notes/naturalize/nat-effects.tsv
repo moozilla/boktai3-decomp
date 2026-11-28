@@ -313,3 +313,4 @@ src/effects/orbits/orbit_effect/OrbitEffect_RemoveSlot.c	OrbitEffect_RemoveSlot	
 src/effects/orbits/orbit_effect/OrbitEffect_DestroyManager.c	OrbitEffect_DestroyManager	contrived	minor	6	assignment in the return value
 src/effects/orbits/orbit_effect/OrbitEffect_UpdateExpansion.c	OrbitEffect_UpdateExpansion	natural	natural	0	
 src/effects/orbits/orbit_effect/OrbitEffect_InitSlot.c	OrbitEffect_InitSlot	contrived	minor	8	local clear helper (CpuFill32 orders the store before the destination); collider pointer local
+src/effects/orbits/orbit_effect/OrbitEffect_UpdateManager.c	OrbitEffect_UpdateManager	contrived	contrived	12	local projection/add/scale helpers, flag helpers and pause mask local: each plain form moves registers across the 900-byte loop
