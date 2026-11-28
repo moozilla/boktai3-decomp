@@ -423,9 +423,9 @@ s32 Path_SnapToRandomPointInBox(struct Pos16 *out, struct Pos16 *lo, struct Pos1
     }
     data = Path_GetPointData(def);
     if (!data) {
-        out->x = data;
-        out->y = data;
-        out->z = data;
+        out->x = 0;
+        out->y = 0;
+        out->z = 0;
         return best;
     }
     {
