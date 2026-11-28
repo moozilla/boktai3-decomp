@@ -52,8 +52,7 @@ static inline u16 VanargandProjectile_GetResetValue(void)
 
 static inline void VanargandProjectile_FillPosition(u32 fill, struct ContactPosition *pos)
 {
-    u32 zero = fill;
-    CpuSet((const void *)&zero, pos, 0x05000002);
+    CpuSet((const void *)&fill, pos, 0x05000002);
 }
 
 // confidence=low: initializes the six trail sprites and two projectile colliders.
