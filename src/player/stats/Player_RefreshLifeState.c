@@ -1,11 +1,10 @@
 #include "global.h"
 #include "player/player.h"
 
-void Player_ApplyPeriodicStatChanges(u8 *);
+void Player_ApplyPeriodicStatChanges(struct Player *);
 
 void Player_RefreshLifeState(void)
 {
-    if ((*(u8 **)gPlayers) != 0) {
-        Player_ApplyPeriodicStatChanges((*(u8 **)gPlayers));
-    }
+    if (gPlayers[0] != 0)
+        Player_ApplyPeriodicStatChanges(gPlayers[0]);
 }
