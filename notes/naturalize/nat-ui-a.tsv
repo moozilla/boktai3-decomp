@@ -817,3 +817,8 @@ src/ui/pause/menu_prompt.c	MenuPrompt_FinishDelayedChoice	natural	natural	0	-
 src/ui/pause/menu_prompt.c	MenuPrompt_UpdatePageExit	contrived	natural	1	-
 src/ui/pause/menu_prompt.c	MenuPrompt_WaitForChildPhase	natural	natural	0	-
 src/ui/pause/menu_prompt.c	Hud_UpdateFirstPostScriptWait	fudged	natural	2	-
+src/ui/pause/menu_prompt.c	MenuPrompt_PulseDisplay	natural	natural	0	-
+src/ui/pause/menu_prompt.c	Hud_GetScaledRetryCount	natural	natural	0	-
+src/ui/pause/menu_prompt.c	MenuPrompt_ResumeChild	natural	natural	0	-
+src/ui/pause/menu_prompt.c	MenuPrompt_UpdateSelectionSprites	natural	natural	0	-
+src/ui/pause/menu_prompt.c	Hud_InitRetryPanel	contrived	natural	1	-

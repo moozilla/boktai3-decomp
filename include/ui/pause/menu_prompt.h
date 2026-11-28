@@ -16,7 +16,7 @@ void MenuPrompt_PulseDisplay(struct SceneHudState *hud);
 s32 Hud_GetScaledRetryCount(void);
 void MenuPrompt_ResumeChild(struct SceneHudState *hud);
 void MenuPrompt_UpdateSelectionSprites(struct SceneHudState *hud);
-void Hud_InitRetryPanel(u8 *hud);
+void Hud_InitRetryPanel(struct SceneHudState *hud);
 void MenuPrompt_BeginAccountMenu(struct SceneHudState *hud);
 
 #endif

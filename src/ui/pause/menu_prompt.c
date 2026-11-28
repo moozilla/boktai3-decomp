@@ -224,36 +224,24 @@ void MenuPrompt_UpdateSelectionSprites(struct SceneHudState *p)
 
 void MenuSequence_UpdateAccountIntro(void);
 
-void Hud_InitRetryPanel(u8 *s)
+void Hud_InitRetryPanel(struct SceneHudState *p)
 {
-    u32 zero;
-    u16 *p;
-    u8 *a, *b, *initial;
-
     MessageWindow_Clear();
     ScrollingDialogue_ClearScript();
     ScrollingDialogue_RequestHide();
     MessageWindow_SetBounds(1, 1, 28, 6);
-    MessageWindow_SetMessageTable(*(u32 *)(s + 0x58));
+    MessageWindow_SetMessageTable(p->optionLScript);
     MessageWindow_SetDisplayMode(1);
-    Hud_SetupBackgroundLayer(s, *(u32 *)(s + 0x18), 0, 2, *(u32 *)(s + 0x2C));
-    PauseMenu_HideAllSprites(s);
-    *(u32 *)(s + 0x3BE8) &= ~1;
-    p = (u16 *)(s + 0x3C00);
-    zero = 0;
-    {
-        u32 v = 0xFFA8;
-        *p = v;
-    }
-    *(u16 *)(s + 0x3C02) = 0x20;
-    initial = s + 0x3BE0;
-    b = s + 0xC4;
-    Anim_SetKeyframes(initial, b, 4, 2, zero);
-    a = s + 0x3D00;
-    Anim_LoadKeyframe(a, b, 0x1D, 1);
-    Anim_SetKeyframes(a, b, 10, 1, zero);
+    Hud_SetupBackgroundLayer(p, p->panelResource, 0, 2, p->panelConfig);
+    PauseMenu_HideAllSprites(p);
+    p->accountAnimation.flags &= ~1;
+    p->accountAnimation.position.x = -88;
+    p->accountAnimation.position.y = 32;
+    Anim_SetKeyframes(&p->accountAnimation, &p->accountResource, 4, 2, 0);
+    Anim_LoadKeyframe(&p->accountCursor, &p->accountResource, 0x1D, 1);
+    Anim_SetKeyframes(&p->accountCursor, &p->accountResource, 10, 1, 0);
     MessageWindow_ShowMessage(0);
-    Hud_SetUpdateCallback(s, MenuSequence_UpdateAccountIntro);
+    Hud_SetUpdateCallback(p, MenuSequence_UpdateAccountIntro);
 }
 
 s32 MessageWindow_SetBounds(s32, s32, s32, s32);
