@@ -336,8 +336,7 @@ void Spider_SelectRecoveryRoute(struct ChaseActor *a, s32 frame)
         Chase_SetCtl(a, SceneActorReaction_RestoreAlternateAfterDelay, 14);
         Chase_SetState(a, 3, 1, 0);
     } else {
-        u32 choice = (Random() >> 3) & 3;
-        if (choice == 0) {
+        if (((Random() >> 3) & 3) == 0) {
             SceneActorDelay_Prepare((void *)&group->saved, a->base.onAlternateEntry, 7, 60);
             Chase_SetCtl(a, SceneActorReaction_RestoreAlternateAfterDelay, 14);
             Chase_SetState(a, 3, 1, 0);
