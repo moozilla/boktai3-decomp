@@ -33,15 +33,15 @@ void VanargandHead_UpdatePaletteDispersal(struct DepartureActor *input)
             {
                 u8 *left = gPaletteBankData + 0x60;
                 u8 *right = gPaletteBankData + 0x3EC0;
-                u16 *dst = actor->foregroundPalette;
-                Palette_InterpolateBanks(dst, left, right, actor->fadeFrame, actor->fadeShift);
+                Palette_InterpolateBanks(actor->foregroundPalette, left, right, actor->fadeFrame,
+                                         actor->fadeShift);
             }
             actor->foregroundGraphics.paletteData = actor->foregroundPalette;
             {
                 u8 *left = gPaletteBankData + 0x40;
                 u8 *right = gPaletteBankData + 0x3EA0;
-                u16 *dst = actor->accentPalette;
-                Palette_InterpolateBanks(dst, left, right, actor->fadeFrame, actor->fadeShift);
+                Palette_InterpolateBanks(actor->accentPalette, left, right, actor->fadeFrame,
+                                         actor->fadeShift);
             }
             actor->accentGraphics.paletteData = actor->accentPalette;
             i = 0;
