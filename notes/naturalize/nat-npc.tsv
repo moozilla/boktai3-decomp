@@ -932,3 +932,4 @@ src/ui/pause/inventory/PauseInventory_ReturnToConsumableActions.c	PauseInventory
 src/ui/pause/inventory/PauseInventory_BeginConsumableDiscardSelection.c	PauseInventory_BeginConsumableDiscardSelection	contrived	natural	1	
 src/ui/pause/inventory/PauseInventory_BeginConsumableSwapSelection.c	PauseInventory_BeginConsumableSwapSelection	contrived	natural	1	
 src/ui/pause/inventory/PauseInventory_BeginConsumableSortConfirmation.c	PauseInventory_BeginConsumableSortConfirmation	contrived	natural	1	
+src/ui/pause/inventory/PauseInventory_InitConsumableCursors.c	PauseInventory_InitConsumableCursors	contrived	natural	1	
