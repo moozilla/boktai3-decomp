@@ -154,8 +154,7 @@ void PairedSceneActor_UpdatePlayerCapture(struct VanargandAttackPair *owner,
         }
         case 1:
             if ((++half->actionCounters[1]) > 120) {
-                void *resource = (void *)owner->effectResource;
-                SetCaptureAnimation(half, resource, 9, 0);
+                SetCaptureAnimation(half, (void *)owner->effectResource, 9, 0);
                 Pair_StepSequence(half);
                 PairedSceneHalf_BeginActionPhase(half, 2);
             }
@@ -163,10 +162,7 @@ void PairedSceneActor_UpdatePlayerCapture(struct VanargandAttackPair *owner,
 
         case 2:
             Player_ApplyPositionRequest(gPlayers[0], &half->sprite.position, 80, 32, 128, 0, 0, 0);
-            {
-                void *resource = (void *)owner->effectResource;
-                SetCaptureAnimation(half, resource, 9, 0);
-            }
+            SetCaptureAnimation(half, (void *)owner->effectResource, 9, 0);
             Pair_StepSequence(half);
             PairedSceneHalf_BeginActionPhase(half, 3);
             break;
