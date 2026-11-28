@@ -42,10 +42,6 @@ void ColorFade_ClearMode(struct ColorFadeChannel *p)
     p->mode = 0;
 }
 
-void ColorFade_StepFadeIn(struct ColorFadeChannel *);
-
-void ColorFade_StepFadeOut(struct ColorFadeChannel *);
-
 void ColorFade_UpdateChannel(struct ColorFadeChannel *p)
 {
     switch (p->mode) {
@@ -59,8 +55,6 @@ void ColorFade_UpdateChannel(struct ColorFadeChannel *p)
             break;
     }
 }
-
-void ColorFade_ClearMode(struct ColorFadeChannel *);
 
 void ColorFade_SetImmediate(u32 a, u32 b, u32 c)
 {
@@ -117,8 +111,6 @@ s32 ColorFade_SetMode(struct ColorFadeChannel *c, s32 x)
     return 0;
 }
 
-s32 ColorFade_SetMode(struct ColorFadeChannel *, s32);
-
 void ColorFade_ApplyCommand(struct ColorFadeController *p, s32 type, s32 *args)
 {
     u32 flags = args[0];
@@ -155,8 +147,6 @@ void ColorFade_ApplyCommand(struct ColorFadeController *p, s32 type, s32 *args)
     }
 }
 
-void ColorFade_ApplyCommand(struct ColorFadeController *, s32, s32 *);
-
 void ColorFade_ApplyCommands(struct ColorFadeController *p)
 {
     u32 i;
@@ -183,12 +173,6 @@ void ColorFade_ApplyCommands(struct ColorFadeController *p)
     p->count = 0;
 }
 
-void ColorFade_ApplyCommands(struct ColorFadeController *);
-
-void ColorFade_UpdateChannel(struct ColorFadeChannel *);
-
-void ColorFade_PublishOutputs(struct ColorFadeController *);
-
 u32 ColorFade_OnUpdate(struct ColorFadeController *p)
 {
     ColorFade_ApplyCommands(p);
@@ -202,8 +186,6 @@ void ColorFade_OnDestroy(void)
 {
     gColorFadeController = 0;
 }
-
-void ColorFade_InitChannel(struct ColorFadeChannel *);
 
 s32 ColorFade_Init(struct ColorFadeController *s)
 {
@@ -247,8 +229,6 @@ s32 ColorFade_QueueCommand(u32 id, s32 cnt, u32 *src)
     s->count++;
     return 0;
 }
-
-s32 ColorFade_QueueCommand(u32, s32, u32 *);
 
 u32 ColorFade_FromScript(void)
 {
