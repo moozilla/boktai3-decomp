@@ -1160,3 +1160,4 @@ src/effects/screen/magic_cannon_departure.c	MagicCannonDeparture_StartSoundPhase
 src/effects/screen/magic_cannon_departure.c	MagicCannonDeparture_StartFadeOut	natural	natural	0	
 src/effects/screen/magic_cannon_departure.c	MagicCannonDeparture_UpdateDisplayHold	natural	natural	0	
 src/effects/screen/magic_cannon_departure.c	MagicCannonDeparture_UpdateFadeOut	natural	natural	0	
+src/effects/screen/background_flash/BackgroundFlash_TakeEntryFlag.c	BackgroundFlash_TakeEntryFlag	minor	natural	1	
