@@ -1,13 +1,12 @@
 #include "effects/particles/scene_particle_pool.h"
-void SceneParticle_ReleaseSlot(struct SceneParticlePool *p, struct SceneParticleSlot *slot)
+void SceneParticle_ReleaseSlot(struct SceneParticlePool *pool, struct SceneParticleSlot *slot)
 {
-    Effect_Remove((u8 *)p + (slot->index * 0x28 + 0x20));
+    s32 index;
+
+    Effect_Remove(&pool->effects[slot->index]);
     slot->state = 0;
-    {
-        s32 index = slot->index;
-        u32 *used = &p->used;
-        *used &= ~(1U << index);
-    }
+    index = slot->index;
+    pool->used &= ~(1 << index);
     Memory_Clear(slot, sizeof(*slot));
     slot->index = -1;
 }

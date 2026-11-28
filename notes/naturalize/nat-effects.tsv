@@ -517,3 +517,4 @@ src/effects/particles/hit_effects/SceneParticleBurst_NoOp.c	SceneParticleBurst_N
 src/effects/particles/hit_effects/SceneParticleBurst_CreateWithPause.c	SceneParticleBurst_CreateWithPause	natural	natural	0	-
 src/effects/particles/hit_effects/SceneParticleBurst_CreateWhilePaused.c	SceneParticleBurst_CreateWhilePaused	natural	natural	0	-
 src/effects/particles/hit_effects/SceneParticle_UpdateSlot.c	SceneParticle_UpdateSlot	minor	natural	4	-
+src/effects/particles/hit_effects/SceneParticle_ReleaseSlot.c	SceneParticle_ReleaseSlot	contrived	natural	5	index local so it loads before the mask address
