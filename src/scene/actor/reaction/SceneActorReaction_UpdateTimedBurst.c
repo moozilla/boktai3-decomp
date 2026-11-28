@@ -22,7 +22,8 @@ static inline u8 Reaction_HasFlags(u32 bits)
 static inline void Reaction_Palette(struct ChaseActor *actor, u32 bank)
 {
     if (!actor->base.drawableKind)
-        AnimData_SelectPaletteBank(&((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->graphics, bank);
+        AnimData_SelectPaletteBank(
+            &((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->graphics, bank);
     else
         ((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile.palette =
             (u16 *)(gPaletteBankData + bank * 32);
@@ -91,7 +92,7 @@ void SceneActorReaction_UpdateTimedBurst(struct ChaseActor *actor)
         bit = 0x200000;
         flags = &actor->base.behaviorFlags;
         if (Reaction_HasFlags(*flags & bit)) {
-            Reaction_ClearWord(word, ~0x1000000);
+            *word &= ~0x1000000;
             HalfwordFlags_And(motion, ~0x200);
             control->mode = 0;
             control->counter = 0;
