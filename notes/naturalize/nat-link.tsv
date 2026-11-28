@@ -610,3 +610,4 @@ src/link/wireless/battle/sub_0803CEE8.c	sub_0803CEE8	contrived	contrived	30	same
 src/link/wireless/battle/ScenePool_DestroyActorSlot.c	ScenePool_DestroyActorSlot	contrived	natural	1	
 src/link/wireless/battle/ScenePool_ReadActorBounds.c	ScenePool_ReadActorBounds	minor	natural	1	
 src/link/wireless/battle/ScenePool_IsEntryInSpawnBand.c	ScenePool_IsEntryInSpawnBand	minor	natural	1	
+src/link/wireless/battle/ScenePool_DestroyManager.c	ScenePool_DestroyManager	contrived	natural	3	
