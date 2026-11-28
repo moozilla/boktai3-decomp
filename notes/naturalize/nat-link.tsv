@@ -618,3 +618,4 @@ src/link/wireless/battle/ScenePool_FindFreeEntry.c	ScenePool_FindFreeEntry	contr
 src/link/wireless/battle/ScenePool_CreateEntryFromScript.c	ScenePool_CreateEntryFromScript	natural	natural	0	
 src/link/wireless/battle/ScenePool_SelectInitialDirection.c	ScenePool_SelectInitialDirection	contrived	minor	14	goto pair shares the state entry blocks; the local clear helper keeps the history pointer argument order
 src/link/wireless/battle/ScenePool_SelectRepeatOrExit.c	ScenePool_SelectRepeatOrExit	contrived	natural	2	
+src/link/wireless/battle/ScenePool_SelectRepeatedDirection.c	ScenePool_SelectRepeatedDirection	contrived	minor	14	goto pair shares the state entry blocks; the local clear helper keeps the history pointer argument order
