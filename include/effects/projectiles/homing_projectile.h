@@ -61,11 +61,20 @@ struct HomingSlot {
     s16 flashTimer, blinkTimer;
 };
 
+struct HomingManager {
+    u8 task[0x18];
+    u32 activeMask;
+    struct HomingSlot slots[3];
+    s32 count;
+    u16 palettes[2][16];
+};
+
 s32 HomingProjectile_UpdateDefaultState(struct HomingSlot *, s32);
 s32 HomingProjectile_UpdateDefaultBehavior(struct HomingSlot *, s32);
 void HomingProjectile_SetBehaviorCallback(struct HomingParams *, HomingBehavior);
 void HomingProjectile_InitParams(struct HomingParams *);
 
+typedef char HomingManagerSizeCheck[sizeof(struct HomingManager) == 0x480 ? 1 : -1];
 typedef char HomingParamsSizeCheck[sizeof(struct HomingParams) == 0x20 ? 1 : -1];
 typedef char HomingSlotSizeCheck[sizeof(struct HomingSlot) == 0x160 ? 1 : -1];
 

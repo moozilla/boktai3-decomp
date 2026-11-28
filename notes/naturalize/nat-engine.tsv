@@ -779,3 +779,9 @@ src/effects/projectiles/scene_projectile.c	SceneProjectile_UpdatePulse	minor	min
 src/effects/projectiles/scene_projectile.c	SceneProjectile_EmitPeriodicParticle	contrived	minor	6	parked flag mask: constant-before-load order
 src/effects/projectiles/scene_projectile.c	SceneProjectile_UpdateHomingRotation	minor	minor	2	parked flag mask: constant-before-load order
 src/effects/projectiles/scene_projectile.c	SceneProjectile_UpdatePool	contrived	contrived	30	several sprite aliases, terrain position and collider pointers, flag mask blocks and the split random draw each change register allocation
+src/effects/projectiles/scene_projectile.c	SceneProjectile_UpdateSpriteRotation	minor	minor	2	redundant clear-and-set of the sprite flag is in the ROM
+src/effects/projectiles/scene_projectile.c	SceneProjectile_RespondToContact	minor	minor	0	cast of the pool pointer and player byte view
+src/effects/projectiles/scene_projectile.c	SlotActor_ResetOnFlags	natural	natural	0	
+src/effects/projectiles/scene_projectile.c	SceneProjectile_InitSlot	minor	minor	3	zeroing helper with a local source word; direct collider addresses allocate differently
+src/effects/projectiles/scene_projectile.c	SceneProjectile_CreatePool	natural	natural	0	
+src/effects/projectiles/homing_projectile/HomingProjectile_GetActiveCount.c	HomingProjectile_GetActiveCount	contrived	natural	1	
