@@ -837,3 +837,4 @@ src/effects/projectiles/projectile/Projectile_UpdateSecondaryExpiry.c	Projectile
 src/effects/projectiles/projectile/TimedEffect_UpdateDeceleration.c	TimedEffect_UpdateDeceleration	natural	natural	0	
 src/effects/projectiles/projectile/TimedEffect_UpdateHoming.c	TimedEffect_UpdateHoming	contrived	contrived	2	union shares one register for the collider manager and the contact position; per-exit lifetime tails with gotos
 src/effects/projectiles/projectile/ProjectileTask_StartImpactAnimation.c	ProjectileTask_StartImpactAnimation	contrived	natural	1	
+src/effects/projectiles/projectile/Boss_FinalExplosions.c	Boss_FinalExplosions	contrived	minor	1	spawn and origin pointer locals: the original keeps both addresses in registers
