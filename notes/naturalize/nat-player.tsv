@@ -685,3 +685,4 @@ src/player/movement/Player_EmitPeriodicEffect.c	Player_EmitPeriodicEffect	contri
 src/player/movement/Player_AccumulateAction.c	Player_AccumulateAction	minor	minor	1	Player_IsInModeSeven u8 result: double test
 src/player/movement/Player_CanUseSceneFeature.c	Player_CanUseSceneFeature	natural	natural	0	-
 src/player/movement/Player_UpdateTimedScriptEvent.c	Player_UpdateTimedScriptEvent	contrived	minor	5	*(counters + slot) spelling: plain indexing adds the member offset before the index
+src/player/movement/Player_TickModeParticles.c	Player_TickModeParticles	minor	natural	2	-
