@@ -4401,4 +4401,164 @@ src/monsters/dog.c	SceneActor_ConfigureSecondaryProfileEntry	contrived	parked-co
 src/monsters/dog.c	SceneActor_RefreshLivingCountAndProfile	natural			977dd4a9053f	98f22bff27
 src/monsters/dog.c	SceneActor_StartFlaggedAnimationPhase	minor	cast-noise,parked-constant	`u16 mask = 1; struct ChaseFlags40 *flags = (void *)&context->collider.reactionFlags; flags->bits |= mask;`.	e5cd04516626	98f22bff27
 src/monsters/dog.c	SceneActor_UpdateAlternateEntryPhase	natural			64b6419425ee	98f22bff27
+src/monsters/ghost.c	ActorContact_TickAuxiliaryTimers	contrived	control-flow,cast-noise	`loop: { ... } if (--i >= 0) goto loop;` with `lifeOffset = (u32) & ((struct Ghost *)0)->visuals[0].sequence.life;`.	e1e0172db949	98f22bff27
+src/monsters/ghost.c	ActorContact_UpdateColliderPositions	contrived	control-flow,decl-order,cast-noise	`goto done; goto secondary; goto primary;` with `near = (u32)... << 24` and `position = (void *)actor;` re-derived twice.	7788ac39fa36	98f22bff27
+src/monsters/ghost.c	ActorTick_DecrementCounterAA	minor	cast-noise	`s16 *p = (s16 *)&actor->base.attachmentTimer; s32 v = *p;` cast pointer for a simple decrement.	fc3fae1f43de	98f22bff27
+src/monsters/ghost.c	ActorVisibility_TickRevealDelay	minor	cast-noise	`*(u32 *)actor->base.drawable &= ~1;` untyped drawable write.	737e2b237248	98f22bff27
+src/monsters/ghost.c	Ghost_AdvanceApproachRoute	contrived	flag-accessor,odd-helper	`Ghost_TestRouteFlags(route, 4)` three times, `Ghost_ClearFlags(route, 4)`, `ContactCollider_SetFlags(&actor->base.colliderB, 4)`, `Ghost_SetState(actor, 0, 0)`.	5b186de9f430	98f22bff27
+src/monsters/ghost.c	Ghost_AdvanceMovementCurve	natural			b90850806509	98f22bff27
+src/monsters/ghost.c	Ghost_ApproachPlayer	natural			401cf96d108a	98f22bff27
+src/monsters/ghost.c	Ghost_BeginContactReaction	contrived	parked-constant,decl-order,flag-accessor	`three = 3; player->movementSpeedReduction += 3; ... p->revealTicks = three;` parks a literal, plus an unused `linked` result and Ghost_SetFlags(p, 0x80).	3bc8998d8a19	98f22bff27
+src/monsters/ghost.c	Ghost_BuildMovementCurve	contrived	cast-noise,pointer-temp	`(struct ContactPosition *)(i * sizeof(route->points[0]) + (u32)route); out = ((struct Ghost *)out)->points;` byte math to index points[i].	3466894857cb	98f22bff27
+src/monsters/ghost.c	Ghost_ChooseMovementDestination	contrived	pointer-temp,decl-order	`target = &destination; ... endpoint = target;` two aliases of one struct, bare blocks, `target = &destination;` reassigned.	59b9f8e00f2e	98f22bff27
+src/monsters/ghost.c	Ghost_ChooseRouteDestination	contrived	pointer-temp,decl-order	`target = &destination; ... endpoint = target;` two aliases of one struct and bare blocks.	da51e834cdae	98f22bff27
+src/monsters/ghost.c	Ghost_ClearActionFlags	contrived	parked-constant,pointer-temp	`trackingMask = ~8; tracking->flags = tracking->flags & trackingMask; ... actionMask = ~0x10;` masks parked in locals with split pointer temps.	96c1f71c0a85	98f22bff27
+src/monsters/ghost.c	Ghost_Create	natural			69ebab8f82ee	98f22bff27
+src/monsters/ghost.c	Ghost_DecelerateMovement	minor	flag-accessor,magic-numbers	`SceneActor_MaskedHalfword(0x100, &actor->base.motionFlags)` stored in a u16 local before the test.	47e1a29f10eb	98f22bff27
+src/monsters/ghost.c	Ghost_Destroy	natural			32c1d76c1f48	98f22bff27
+src/monsters/ghost.c	Ghost_EmitAfterimage	contrived	cast-noise,pointer-temp	`struct ContactPosition *position = (void *)((u8 *)base + offset);` byte-offset addressing of visuals[visualIndex].sprite.x.	ee66fa19a197	98f22bff27
+src/monsters/ghost.c	Ghost_EndPlayerSlowdown	minor	parked-constant,pointer-temp	`u32 *f = ...; u32 m = ~0x80; *f = *f & m;` mask and pointer temps for a single clear.	2cb4a11fb15e	98f22bff27
+src/monsters/ghost.c	Ghost_FollowDrainedPlayer	contrived	parked-constant,decl-order	`u32 scale = 64; actor->base.paletteTimer = scale;` in a bare block and an unused `flags` threaded through Ghost_UpdateAnimationScale.	86272f7e0112	98f22bff27
+src/monsters/ghost.c	Ghost_FollowPlayerLoop	contrived	cast-noise,odd-helper	`origin = (u32)gRandomTable + (PARTICLE_RANDOM_SAMPLE_ORIGIN - RANDOM_TABLE_ADDR);` with `(*(struct SceneActorChasePlayer **)gPlayers)->target.position` and nested random helpers.	e2b131c84ca1	98f22bff27
+src/monsters/ghost.c	Ghost_FollowRoute	contrived	control-flow,parked-constant,pointer-temp	`goto done;` plus `u32 mask = 15; mask &= attr;` and `p = &target;`.	55c4db375eb1	98f22bff27
+src/monsters/ghost.c	Ghost_GetBehaviorCode	natural			444814d2dd21	98f22bff27
+src/monsters/ghost.c	Ghost_GetControlStatus	natural			d0c43b642c29	98f22bff27
+src/monsters/ghost.c	Ghost_GetDirectionalFrame	natural			21880a414d7f	98f22bff27
+src/monsters/ghost.c	Ghost_Init	minor	pointer-temp,decl-order	`struct ChaseActor *a = object; struct Ghost *arg0 = object;` two views of one object and `{ u8 category = MONSTER_CATEGORY_GHOST; a->base.category = category; }`.	0ae6dedf27f3	98f22bff27
+src/monsters/ghost.c	Ghost_InitActionTable	natural			5f6d9659fce0	98f22bff27
+src/monsters/ghost.c	Ghost_InitActorProfile	natural			749386a9e802	98f22bff27
+src/monsters/ghost.c	Ghost_InitEffectTable	natural			32246262f877	98f22bff27
+src/monsters/ghost.c	Ghost_InitMotionPreset	natural			a5c0f521c836	98f22bff27
+src/monsters/ghost.c	Ghost_InitReactionTable	natural			28e7d203d022	98f22bff27
 src/monsters/ghost.c	Ghost_NoOp	natural			3852ee661f79	98f22bff27
+src/monsters/ghost.c	Ghost_OnActorUpdate	natural			f2a4ec0db6db	98f22bff27
+src/monsters/ghost.c	Ghost_OnBehaviorUpdate	natural			d9c6d59c9cad	98f22bff27
+src/monsters/ghost.c	Ghost_OnControlCleanup	natural			b2eb68a143f7	98f22bff27
+src/monsters/ghost.c	Ghost_PursuePlayerLoop	contrived	cast-noise,odd-helper	Near copy of the loop above: `origin = (u32)gRandomTable + (PARTICLE_RANDOM_SAMPLE_ORIGIN - RANDOM_TABLE_ADDR);` and `(*(struct SceneActorChasePlayer **)gPlayers)` casts.	9dfe1198d636	98f22bff27
+src/monsters/ghost.c	Ghost_ReactToPlayerMovement	contrived	pointer-temp,parked-constant,decl-order	`u8 **players = &(*(u8 **)gPlayers); u8 **slots; slots = players;` dead temps, `u32 mask = ~2;` and out-param Ghost_GetReactionFlags(state, 0x10, &savedFlags).	b39418e5b053	98f22bff27
+src/monsters/ghost.c	Ghost_RecoilTowardEndpoint	minor	cast-noise	`angle = *(u8 *)&((const u16 *)RANDOM_TABLE_ADDR)[n];` and `gRandomIndex = n = ...` chained assignment.	7a4d98725b20	98f22bff27
+src/monsters/ghost.c	Ghost_RemoveAuxiliarySprites	minor	control-flow	`s32 remaining = 3; do { ... remaining--; } while (remaining >= 0);` parallel counter instead of a for loop.	e4ecac240714	98f22bff27
+src/monsters/ghost.c	Ghost_RequestVisibility	contrived	parked-constant,pointer-temp,control-flow,decl-order	`u32 mask = 0x20; u32 *flags; u32 *savedFlags; ... active = SceneActorControl_TestFlags(active, ~0);` duplicated near-identical branches with nested mask blocks.	8e15cb206c6c	98f22bff27
+src/monsters/ghost.c	Ghost_ResetMovementState	minor	cast-noise	`context->previousPlayer = *(struct ContactPosition *)&gPlayers[0]->position;` cast to reinterpret the position.	45734785bcc8	98f22bff27
+src/monsters/ghost.c	Ghost_SelectRandomRouteEntry	minor	pointer-temp	`struct SceneActorRouteCursor *result = cursor;` a second name for the same pointer.	d5db66454dcf	98f22bff27
+src/monsters/ghost.c	Ghost_SetAfterimagePaletteWord	natural			3fd9953d5ce1	98f22bff27
+src/monsters/ghost.c	Ghost_SetMovementEndpoints	natural			88d314e87ecc	98f22bff27
+src/monsters/ghost.c	Ghost_StartMovementToPosition	minor	decl-order,cast-noise	`struct ContactPosition *target = (void *)destination;` with `s16 *destination` and a bare block around the calls.	3e0ef7f2e5c6	98f22bff27
+src/monsters/ghost.c	Ghost_TickVisibilityTransition	contrived	parked-constant,value-reuse,pointer-temp	`counter = (u32)state->visibilityTimer << 16; value = counter >> 16;` and `if ((u8)(counter >> 18) & 1)` plus unused `ignored`.	86eb5fbdba84	98f22bff27
+src/monsters/ghost.c	Ghost_TurnTowardHeading	contrived	parked-constant,pointer-temp,cast-noise	`s32 k1 = 4;` parked literal and `scale = &actor->base.field2C2;` assigned in both branches with `u16 value` temp.	05cc72ca78fa	98f22bff27
+src/monsters/ghost.c	Ghost_UpdateCurveSway	minor	cast-noise	`*(u16 *)&context->curve += context->curveDirection * 12;` cast to write the field.	13c8f34cc65a	98f22bff27
+src/monsters/ghost.c	Ghost_UpdateDefeat	contrived	parked-constant,odd-helper,cast-noise,flag-accessor	`u32 mask = 0x4000; ... Ghost_SetScriptValue(actor->base.body.position.x, &values[0]);` and raw `*((u16 *)(0x0203B400 + (index * 2)))`.	ddac0a7fbabb	98f22bff27
+src/monsters/ghost.c	Ghost_UpdateDirectionalPose	natural			a8a44395f0e3	98f22bff27
+src/monsters/ghost.c	Ghost_UpdateDirectionalPoseB	natural			727576ab4003	98f22bff27
+src/monsters/ghost.c	Ghost_UpdateEnergyDrainAnimation	contrived	cast-noise	`((struct ChaseActor *)actor)->base.paletteOffset` and `((u8 **)gPlayers)[0]` casts repeated throughout.	935b92e73b27	98f22bff27
+src/monsters/ghost.c	Ghost_UpdateFacingTrigger	contrived	control-flow,parked-constant,cast-noise	`if (!(gPadState[1] & A_BUTTON)) goto wait;` plus `u32 mask = 0x800;` and `((u8 **)gPlayers)[0]` (chose harsher).	5ffc24b7ba25	98f22bff27
+src/monsters/ghost.c	Ghost_UpdateHitStagger	contrived	parked-constant,union-or-alias,pointer-temp	`u32 value = 0x20; value |= *f;` and `struct GhostSignedFlags16 *flags = (void *)f; s32 m = ~0x28;` second view of the flags.	c8ab1a7f7ffc	98f22bff27
+src/monsters/ghost.c	Ghost_UpdateRandomDestination	contrived	value-reuse,parked-constant,pointer-temp	`u8 ready = ...; if (!ready) { state->delay = ready; }` and `u32 mask = 15; mask &= attr;` with `p = &target;`.	2c30dc4f346e	98f22bff27
+src/monsters/ghost.c	Ghost_UpdateRecoilAnimation	natural			ec2f58b00e1d	98f22bff27
+src/monsters/ghost.c	Ghost_UpdateTriggerControl	natural			b99992d7676d	98f22bff27
+src/monsters/ghost.c	Ghost_UpdateVisibility	contrived	control-flow,pointer-temp,cast-noise	`goto hide;` three times into an else label, `goto finish;`, and `s8 mask = ~0x20;` via `((struct Ghost *)saved)->flags`.	8ece6c9d6739	98f22bff27
+src/monsters/ghost.c	Ghost_UpdateWaitingAnimation	natural			394298802bdb	98f22bff27
+src/monsters/ghost.c	SceneActorBehavior_OnContactForward	minor	odd-helper,magic-numbers	`SceneActor_MaskedHalfword(0x800, &source->flags)` wraps a plain mask test on a field.	5fd213ae28c2	98f22bff27
+src/monsters/ghost.c	SceneActor_BeginLinkedIdleReaction	minor	flag-accessor,magic-numbers	`Ghost_TestFlags(actor->base.context, 0x80)` and `colliderA.flags &= 0xFFFB;` mixed idioms.	9bb5a2cf8e7d	98f22bff27
+src/monsters/ghost.c	SceneActor_EasePlayerHeight	minor	value-reuse	`s32 special = 0; if (active && gPlayerInteractionMode == 5) special = 1;` flag local for one condition.	942adf3520b4	98f22bff27
+src/monsters/ghost.c	SceneActor_EndLinkedReaction	contrived	parked-constant,decl-order,pointer-temp	`u32 mask = 0x80; ... u32 *flags = &state->flags; u32 mask = ~0x80; *flags &= mask;` nested shadowed masks in bare blocks.	d8682ee729de	98f22bff27
+src/monsters/ghost.c	SceneActor_InitLinkedReactionColliders	contrived	union-or-alias,parked-constant	`size.packed.x = 16; ... size.position.x = 24;` same union written through two views and `u32 flags = 0x2003;`.	6325a8246220	98f22bff27
+src/monsters/ghost.c	SceneActor_InitLinkedSprites	contrived	pointer-temp,cast-noise	`animation = (void *)((u8 *)animation + sizeof(struct GhostVisual));` hand-advanced byte cursors beside indexed `state->visuals[i]`.	7e514a805590	98f22bff27
+src/monsters/ghoul.c	Bat_LookupAnimationEntry	minor	pointer-temp	`struct DisplaySequenceState *currentSequence = sequence;` is a second alias of the same pointer and is used once.	5cdc3f633364	98f22bff27
+src/monsters/ghoul.c	Bat_TickDelayedScript	natural			4f068cf1a0d7	98f22bff27
+src/monsters/ghoul.c	Ghoul_BeginAlternateRoute	contrived	flag-accessor,control-flow	`Ghoul_SetDiscFlags(context, 1); Ghoul_ClearDiscFlags(context, 2); ... Ghoul_ClearDiscFlags(context, 2);` clears the same flag twice through accessors.	1cb5b685c02f	98f22bff27
+src/monsters/ghoul.c	Ghoul_BindProfile	natural			d33fd3969f2a	98f22bff27
+src/monsters/ghoul.c	Ghoul_Create	natural			4a02a6777a3c	98f22bff27
+src/monsters/ghoul.c	Ghoul_Destroy	natural			60d193c81187	98f22bff27
+src/monsters/ghoul.c	Ghoul_EnterIdleControl	natural			87dc9b9b35a8	98f22bff27
+src/monsters/ghoul.c	Ghoul_Init	contrived	value-reuse,control-flow,cast-noise	`flag = 0; if (...) { ...; flag = 1; } if (flag != 1)` instead of if/else, `heap[7] = 1` on a raw u8 pointer, and install helpers like `GhoulInit_InstallRouteDefaults`.	e4d46ff91b74	98f22bff27
+src/monsters/ghoul.c	Ghoul_InitCollision	contrived	cast-noise,union-or-alias	`*(u32 *)&offset = 0x800000; ((u32 *)&offset)[1] &= 0xFFFF0000;` and `((struct ContactPosition *)&bounds)->x = 0x40;` second struct view.	4d68b0a65e9e	98f22bff27
+src/monsters/ghoul.c	Ghoul_OnLifecycleEvent	natural			96e94b2c038a	98f22bff27
+src/monsters/ghoul.c	Ghoul_OnMessage	natural			6cdba8ac55fe	98f22bff27
+src/monsters/ghoul.c	Ghoul_ReactToContact	contrived	flag-accessor,magic-numbers	`SceneActorChase_ClearMotionFlags(actor, 0x2020); SceneActorChase_SetActorFlags(actor, 0x10); SceneActorChase_ClearBits(&context->discFlags, 1); SceneActorChase_GroupSetFlags(group, 4);` many flag accessors with bare masks, and `Div(64, 3)` for a constant.	58eaeea2c588	98f22bff27
+src/monsters/ghoul.c	Ghoul_ReadDelayedScript	natural			655da698e4fc	98f22bff27
+src/monsters/ghoul.c	Ghoul_RefreshMotionRoute	contrived	parked-constant,pointer-temp,decl-order	`u32 mask = 4; u32 value = *flags; mask |= value; *flags = mask;` repeated for three flag words.	cbf063dfc077	98f22bff27
+src/monsters/ghoul.c	Ghoul_ResetRouteState	natural			89530483e41d	98f22bff27
+src/monsters/ghoul.c	Ghoul_ResumeContactRoute	minor	odd-helper,parked-constant	Helpers `Ghoul_PrepareReturnAction` copy params into `u32 duration = time; void *target = callback;` locals, and `return;` ends the function.	6722b4badb0c	98f22bff27
+src/monsters/ghoul.c	Ghoul_ResumeDelayedChase	minor	control-flow	`if ((s32)actor->base.counter2AC <= 60) goto waiting;` goto over the main body.	761ff1937a41	98f22bff27
+src/monsters/ghoul.c	Ghoul_ResumePendingRoute	contrived	parked-constant,pointer-temp,flag-accessor	`u32 mask = ~4; *p = mask & (*p);` and `u32 mask = ~1; *pending = mask & (*pending);` with `Ghoul_TestPendingRoute(context, 1, &pending)` returning a pointer through an out parameter.	756367d64e5c	98f22bff27
+src/monsters/ghoul.c	Ghoul_SelectRandomRoutePoint	minor	pointer-temp,cast-noise	`struct SceneActorRouteCursor *selectedRoute = route;` aliases the same pointer, plus `(void *)&actor->group.homeRoute` and `(void *)Path_GetPointData((void *)...)` casts.	6b07cc94ece1	98f22bff27
+src/monsters/ghoul.c	Ghoul_SelectRetreatRoutePoint	contrived	cast-noise,pointer-temp,control-flow,decl-order	`cursor = (u8 *)&group->homeRoute;` assigned in both branches then re-cast through `(struct SceneActorChaseRouteSelection *)&group->homeRoute` and `(void *)cursor`, with `found`/`selected` flags and a `continue` inside the scan.	2a9d57d1c377	98f22bff27
+src/monsters/ghoul.c	Ghoul_SetActionHandlers	natural			7b0befc0991d	98f22bff27
+src/monsters/ghoul.c	Ghoul_SetBehaviorHandlers	natural			3ecd7aa25222	98f22bff27
+src/monsters/ghoul.c	Ghoul_SetBehaviorTable	natural			90c6c9381162	98f22bff27
+src/monsters/ghoul.c	Ghoul_SetSpecialHandlers	natural			52a435b2ea26	98f22bff27
+src/monsters/ghoul.c	Ghoul_TickCooldown	natural			296373240571	98f22bff27
+src/monsters/ghoul.c	Ghoul_Update	natural			2313f16cc424	98f22bff27
+src/monsters/ghoul.c	Ghoul_UpdateAimedDiscControl	natural			7d01a24fe188	98f22bff27
+src/monsters/ghoul.c	Ghoul_UpdateAnimationElevenControl	natural			e65b07d77e93	98f22bff27
+src/monsters/ghoul.c	Ghoul_UpdateAttackControl	natural			f3a359e4b814	98f22bff27
+src/monsters/ghoul.c	Ghoul_UpdateCooldown	natural			24bedc65d200	98f22bff27
+src/monsters/ghoul.c	Ghoul_UpdateDiscThrow	minor	pointer-temp	`switch (delta = Ghoul_QuarterDirection(actor->base.body.direction + 32) & 3)` assigns delta inside the switch and u32 locals copy attack fields.	b0935562fb3c	98f22bff27
+src/monsters/ghoul.c	Ghoul_UpdateDisplacementRecovery	minor	decl-order,pointer-temp	`{ s32 difference = ...; x = &actor->base.reactionEnd.x; dx = ...; }` bare blocks and saved s16 pointers.	8ae272fcf87e	98f22bff27
+src/monsters/ghoul.c	Ghoul_UpdateProbeApproach	minor	magic-numbers	`actor->base.field2C2 = Div(0x40, 6);` a call for a constant.	2b452ad18200	98f22bff27
+src/monsters/ghoul.c	Ghoul_UpdateScriptedAction	contrived	parked-constant,pointer-temp,decl-order	`u32 flag = 4; flag |= *h; *h = flag;` repeated three times in bare blocks.	01bccbbfb61b	98f22bff27
+src/monsters/ghoul.c	Ghoul_UpdateSpecialActionControl	natural			59caa7b69db8	98f22bff27
+src/monsters/ghoul.c	Ghoul_WaitForRouteResult	natural			c165acaecd85	98f22bff27
+src/monsters/ghoul.c	SceneActorControl_RestartOrAdvance	natural			cc7bf37e8e65	98f22bff27
+src/monsters/ghoul_states.c	Ghoul_OnAttackCollision	minor	parked-constant,pointer-temp	`mask = 0xFEFFFFFF; *flags &= mask;` with `flags = &actor->base.statusFlags` instead of one direct statement.	98b159dfe9f0	98f22bff27
+src/monsters/ghoul_states.c	Ghoul_OnBodyCollision	natural			66da38f9ff4e	98f22bff27
+src/monsters/ghoul_states.c	Ghoul_TurnTowardRoute	contrived	pointer-temp,control-flow,flag-accessor,magic-numbers	`u16 *motionFlags = &actor->base.motionFlags` passed to `SceneActorTurn_Flags(motionFlags, 0x4480)`, duplicated animation branches, and `if (delta < 0) delta = -delta; if (delta <= 0)`.	201d3aef79d0	98f22bff27
+src/monsters/ghoul_states.c	Ghoul_UpdateAimedDiscThrow	minor	magic-numbers,decl-order	`switch (delta = Ghoul_QuarterDirection(...) & 3)` assigns an unused variable inside the switch head, plus a bare block with `struct ContactPosition *position`.	f45d13c2e24e	98f22bff27
+src/monsters/ghoul_states.c	Ghoul_UpdateDeathAnimation	minor	flag-accessor	`SceneActorChase_ClearMotionFlagComponent(actor, 1)` and `SceneActorChase_SetReactionFlags(actor, 0x10)` wrap single operators.	52dd092068bf	98f22bff27
+src/monsters/ghoul_states.c	Ghoul_UpdateDyingState	contrived	parked-constant	`mask = 0x80; mask <<= 5;` and `test = 2; value = ...; test &= value; if (test == 0) { test = 1; test |= value; ...}` build constants and flags in temporaries.	09ad8a9a1b4a	98f22bff27
+src/monsters/ghoul_states.c	Ghoul_UpdateHiddenRecovery	minor	value-reuse	`actor->base.restart = queued;` stores the known-zero `queued` instead of 0.	14f24d522743	98f22bff27
+src/monsters/ghoul_states.c	Ghoul_UpdateIdleState	natural			dc96c591d030	98f22bff27
+src/monsters/ghoul_states.c	Ghoul_UpdateStandingState	natural			a47871ba9a19	98f22bff27
+src/monsters/lun.c	ActorBehavior_TickParticipantProgress	contrived	value-reuse,cast-noise,parked-constant	`PlayerContact_ApplySyntheticContact((*(u8 **)gPlayers), first, second, 0, value, last)` passes the zero `value`, and `u32 mask = 0x20; mask |= a->base.reactionFlags;`.	742aa134114e	98f22bff27
+src/monsters/lun.c	ActorContact_InitializeBodyAndSecondary	minor	parked-constant	`{ u32 flags = 0x2003; Collider_Init(..., flags, ...); }` parks a literal in a local inside a bare block.	7a8123db8b84	98f22bff27
+src/monsters/lun.c	Lun_ApproachMovementTarget	contrived	cast-noise,decl-order,flag-accessor,parked-constant	`SetFlag(32, (struct SceneActorReactionMotionFlags *)&a->base.motionFlags)`, bare blocks with `struct ContactCollider *c`, `u16 liftFlag = 8;`, and `a->base.body.direction = a->base.tracking.heading;` repeated twice.	e370f4566e7d	98f22bff27
+src/monsters/lun.c	Lun_BeginLinkedIdleReaction	minor	parked-constant	`LinkedFlag` parks `u32 mask = 0x2;` before testing it.	af7fe9597f0d	98f22bff27
+src/monsters/lun.c	Lun_BeginMoveToPosition	natural			b98ea4484416	98f22bff27
+src/monsters/lun.c	Lun_ChooseDelayedDestination	contrived	pointer-temp,decl-order	`target = &destination; ... endpoint = target; ... target = &destination;` with mixed `target->x` and `endpoint->y` accesses on one struct.	71e1ca1630c6	98f22bff27
+src/monsters/lun.c	Lun_ChooseMovementDestination	contrived	pointer-temp,decl-order	`target = &destination; ... endpoint = target;` then `target = &destination;` again, with `endpoint->y -= position->y` mixing two aliases of one struct.	e6d3cbaa5cdb	98f22bff27
+src/monsters/lun.c	Lun_Create	natural			c8dd80484a52	98f22bff27
+src/monsters/lun.c	Lun_DecayRouteMotion	natural			18a84c6e4697	98f22bff27
+src/monsters/lun.c	Lun_Destroy	minor	cast-noise	`SceneBody_Unregister((u8 *)&actor->base.body);` and `u8 *drawable` with `(struct SceneActorAnimationTileDrawable *)drawable` cast back.	1a04fcaf5bdf	98f22bff27
+src/monsters/lun.c	Lun_EnterIdleOrCopyCell	contrived	value-reuse,parked-constant	`u16 zero_2 = ...; u16 zero = zero_2 & mask; if (zero)` names a flag test result `zero`, with `mask = 0x100` and `bit = 8` parked.	2e6cc60474fc	98f22bff27
+src/monsters/lun.c	Lun_FollowParticipantDisplacement	minor	cast-noise	`ctx->curveStart = *(struct ContactPosition *)&gPlayers[0]->position;` casts a field to its own type.	17743906ef97	98f22bff27
+src/monsters/lun.c	Lun_FollowRoute	contrived	cast-noise,pointer-temp,magic-numbers	`p = &target;` ... `height -= ((u8 *)p)[4];` reads struct bytes through raw u8 indexing, plus `u32 mask = 15; mask &= attr; height = mask << 8;` and an out-pointer `saved`.	fab2b118255d	98f22bff27
+src/monsters/lun.c	Lun_GetDirectionalFrame	natural			74f9ec39b021	98f22bff27
+src/monsters/lun.c	Lun_GetRouteProgressRate	natural			8464c68b27a7	98f22bff27
+src/monsters/lun.c	Lun_HandlePlayerContact	contrived	control-flow,flag-accessor,value-reuse	`while (Lun_CapturePalette(actor, &palette) == 0) { LUN_READ_CONTACT_FLAG(phase, actor, phase); ... return; }` is an if in disguise with a macro writing an unused `phase`.	56a9e7e0c152	98f22bff27
+src/monsters/lun.c	Lun_Init	contrived	value-reuse,cast-noise,control-flow	`flag = 0; ... flag = 1; if (flag != 1)` instead of if/else, and `Anim_Step(actor->base.drawable + 0x20, ...)`, `AnimSprite_InitLinked(heap + 0x20, ...)` raw offsets.	cfb8f4fab336	98f22bff27
+src/monsters/lun.c	Lun_InitMotionPreset	minor	cast-noise	`*(u8 **)(p + 0x284) = gUnk_08605E34;` raw offset store on a `u8 *`.	5eb13bf57f33	98f22bff27
+src/monsters/lun.c	Lun_InitProfile	minor	cast-noise	`*(u32 *)(p + 0x308) = SceneActorProfiles_FindOrAdd(0x11, 0);` raw offset on `u8 *p`.	14c6dfa31abc	98f22bff27
+src/monsters/lun.c	Lun_InitReactionTable	minor	cast-noise	`*(u8 **)(p + 0x288) = gUnk_08605E70;` raw offset store.	7a033f605c8d	98f22bff27
+src/monsters/lun.c	Lun_InitSecondaryActionTable	minor	cast-noise	`*(u8 **)(p + 0x28c) = gUnk_08605E68;` raw offset store.	fbb5dbfd0f55	98f22bff27
+src/monsters/lun.c	Lun_OnBodyContact	natural			cb23aff744c9	98f22bff27
+src/monsters/lun.c	Lun_OnPlayerTargetInit	contrived	cast-noise	`*(u8 **)(p + 0xdc) = (*(u8 **)gPlayers) + 0x24;` raw offsets on both the actor and the player.	cee3f8a486cd	98f22bff27
+src/monsters/lun.c	Lun_OnSpecialAnimation	minor	cast-noise	`TakeFlag(p + 0x2B2)` works on a raw `u8 *p` with a byte offset instead of a typed actor.	a2eb67e33b05	98f22bff27
+src/monsters/lun.c	Lun_OnTargetCheck	contrived	control-flow	`goto zero; ... goto one; zero: return 0; one: {` uses gotos and labels with a trailing block instead of plain returns.	364fd2aef5d8	98f22bff27
+src/monsters/lun.c	Lun_OnUpdate	contrived	cast-noise,naming	`i = p[0x2a8]; t = *(u32 **)(p + 0x27c); Callback_InvokeActor(p, t[i]);` raw byte offsets instead of the typed actor fields.	945ddae71599	98f22bff27
+src/monsters/lun.c	Lun_PlayResponseAndResetState	minor	flag-accessor,magic-numbers	`{ SceneActorChase_SetControl(...); ... SceneActorPlacement_ClearFlags(&s->reactionFlags, 0xFFFFF636); }` bare block around ordinary statements and a bare 0xFFFFF636 mask.	b6dcc9142b0c	98f22bff27
+src/monsters/lun.c	Lun_RenewPlayerRoute	contrived	cast-noise	`Chase_Delta(&delta, &actor->base.body.position, (void *)(((u8 **)gPlayers)[0] + 0x30));` reaches the player position by raw offset while `&gPlayers[0]->position` is used elsewhere in the same file.	18f39676833c	98f22bff27
+src/monsters/lun.c	Lun_ResetMovementState	natural			91412e8056db	98f22bff27
+src/monsters/lun.c	Lun_ResumeAfterLiftPenalty	minor	flag-accessor,magic-numbers	`SceneActorChase_OrReactionFlags(actor, 0x10); MonsterInit_SetStatusFlags(actor, 0x100000);` flag accessors with bare masks.	e9e44964fbdd	98f22bff27
+src/monsters/lun.c	Lun_SelectRandomRouteEntry	minor	pointer-temp	`struct SceneActorRouteCursor *q = p;` aliases the parameter and is then used alongside `p`.	a410c030fb9f	98f22bff27
+src/monsters/lun.c	Lun_SetMovementEndpoints	natural			aad2fd1fe27b	98f22bff27
+src/monsters/lun.c	Lun_StepCurveMotion	natural			f40c988a6a9b	98f22bff27
+src/monsters/lun.c	Lun_TurnTowardSavedDirection	contrived	parked-constant,pointer-temp,magic-numbers	`s32 k1 = 4; if (((u8)((current - target) & 7)) <= k1)` after `target -= 8`, and a `u16 *scale` pointer set in both branches.	780a5e183d66	98f22bff27
+src/monsters/lun.c	Lun_UpdateDefeat	contrived	decl-order,flag-accessor,pointer-temp	`{ struct ContactCollider *c = &actor->base.colliderB; c->flags |= 4; }` bare blocks and `{ SceneActorChase_ClearWordFlags(...); }` wrapped in braces for no reason (harsher of minor/contrived).	70b82e851da8	98f22bff27
+src/monsters/lun.c	Lun_UpdateDirectionalPose	natural			313652897e80	98f22bff27
+src/monsters/lun.c	Lun_UpdateDirectionalPoseNoSelect	natural			05a0d4c31353	98f22bff27
+src/monsters/lun.c	Lun_UpdateHoverHeight	contrived	parked-constant,value-reuse,magic-numbers	`u32 mask = 1; if (SceneActorPlacement_TestValue(state->flags3D4, mask))` and a hand-inlined `passageActive = 0; if (mode != 0 && ...) passageActive = 1;` duplicating Lun_IsPlayerFast (harsher of minor/contrived).	d0d0eec4828f	98f22bff27
+src/monsters/lun.c	Lun_UpdateLaunchedReaction	minor	parked-constant,pointer-temp	`flags = ClearFlags(&actor->base.statusFlags, ~0x100000);` re-seeds the `flags` pointer and `u32 mask = 0x10; if (*flags & mask)` parks a mask.	d1740550d648	98f22bff27
+src/monsters/lun.c	Lun_UpdateMovement	minor	cast-noise	`u32 Lun_UpdateMovement(u8 *p)` takes a raw byte pointer and passes it as an actor.	1fb314cc13bc	98f22bff27
+src/monsters/lun.c	Lun_UpdateSway	natural			39aaeb6ca51a	98f22bff27
+src/monsters/lun.c	Lun_UpdateTerrainBounce	natural			d790ffd59915	98f22bff27
+src/monsters/lun.c	Lun_UpdateTimedRecovery	contrived	cast-noise,parked-constant	`u8 *state = actor->base.context; *(u32 *)(state + 0x3D4) |= 1;` raw offset into the context, and `u32 mask = ~0x800; mask &= *flags; *flags = mask;`.	f6ebee80be0b	98f22bff27
+src/monsters/lun.c	Lun_UpdateWaitingAnimation	minor	flag-accessor	`if (frame <= 29) Flag(actor, 32);` uses a flag-setting helper where `actor->reactionFlags |= 32` would do.	407ebd12c7e9	98f22bff27
+src/monsters/lun.c	RouteActor_ReflectAtRaisedTerrain	contrived	value-reuse,pointer-temp	`s32 zero; ... zero = 0; ... actor->base.body.motion.z = zero;` and `s16 *x = &actor->base.secondaryMotion.x; s32 value = -*x;`.	47af80e622e1	98f22bff27
+src/monsters/lun.c	RouteActor_UpdatePlayerDestinationPhase	minor	flag-accessor	`SetFlag_UpdatePlayerDestinationPhase(actor, 0x100);` wraps a single `|=` on motionFlags.	4c587b864958	98f22bff27
+src/monsters/lun.c	RouteActor_UpdateRandomDestination	contrived	cast-noise,pointer-temp,parked-constant	`p = &target; ... height -= ((u8 *)p)[4];` raw byte indexing of the position struct and `u32 mask = 15; mask &= attr; height = mask << 8;`.	480e11c0317b	98f22bff27
+src/monsters/lun.c	SceneActorControl_ConsumeLiftFlagPenalty	minor	parked-constant,pointer-temp	`u32 *flags = &((struct Lun *)input->base.context)->flags3D4; u32 clearMask = ~2; *flags &= clearMask;` re-reads the context through a cast though `state` is in scope.	c377cfc6205d	98f22bff27
+src/monsters/lun.c	SceneActorControl_ResetCollisionFlags	contrived	parked-constant,decl-order	`u32 mask = 0x100000; actor->base.statusFlags |= mask;` and nested blocks reusing `mask = ~4` across two colliders and `mask = 0xFFFFF7FF`.	08fdaff1641e	98f22bff27
+src/monsters/lun.c	SceneActorControl_ResetTargetFlags	contrived	parked-constant,value-reuse	`u16 zero; ... zero = 0; ... q->routeDelay = zero;` with `hm = 0xFFFFFEFF`, `bm = ~8` and split `hv` temporaries.	bdd71da5e0c5	98f22bff27
+src/monsters/mimic.c	Mimic_InitBehaviorTable	minor	cast-noise	`actor->base.callbacks284 = (void **)gUnk_08606264;` needs a cast to a differently typed table.	7665d67e007f	98f22bff27
+src/monsters/mimic.c	Mimic_UpdateHitRecovery	contrived	parked-constant,pointer-temp,decl-order	`{ u32 mask = ~0x380; mask &= *flags; *flags = mask; }` repeated bare blocks, `u16 *h = &...counter; *h = 0;` and `u16 mask = 1; ... mode->bits |= mask;`.	b74d757324af	98f22bff27
