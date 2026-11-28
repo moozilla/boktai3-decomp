@@ -1,12 +1,10 @@
 #include "objects/markers/interaction_marker.h"
 void InteractionMarker_TickIdle(struct InteractionMarker *marker)
 {
-    u32 nearby;
     if ((!(gEngineFlags & 0x200)) && (marker->inputCooldown <= 9)) {
         marker->inputCooldown++;
     }
-    nearby = InteractionMarker_IsPlayerNearby(marker);
-    if (nearby) {
+    if (InteractionMarker_IsPlayerNearby(marker)) {
         if (marker->nearby != 1) {
             Sound_PlaySong(0x198);
             marker->nearby = 1;
@@ -37,7 +35,7 @@ void InteractionMarker_TickIdle(struct InteractionMarker *marker)
     } else {
         if (marker->nearby != 0) {
             Sound_PlaySong(0x199);
-            marker->nearby = nearby;
+            marker->nearby = 0;
         }
         if (marker->activationFrame != 0) {
             marker->activationFrame--;
@@ -45,7 +43,7 @@ void InteractionMarker_TickIdle(struct InteractionMarker *marker)
         if (marker->height > 2) {
             marker->height -= 2;
         } else {
-            marker->height = nearby;
+            marker->height = 0;
         }
     }
     if (marker->height == 0) {

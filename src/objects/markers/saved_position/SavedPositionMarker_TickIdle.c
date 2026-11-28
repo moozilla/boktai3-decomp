@@ -1,12 +1,10 @@
 #include "objects/markers/saved_position_marker.h"
 void SavedPositionMarker_TickIdle(struct SavedPositionMarker *marker)
 {
-    u32 nearby;
     if ((!(gEngineFlags & 0x200)) && (marker->inputCooldown <= 9)) {
         marker->inputCooldown++;
     }
-    nearby = SavedPositionMarker_IsStoredPositionNearby(marker);
-    if (nearby) {
+    if (SavedPositionMarker_IsStoredPositionNearby(marker)) {
         if (marker->nearby != 1) {
             Sound_PlaySong(0x198);
             marker->nearby = 1;
@@ -37,7 +35,7 @@ void SavedPositionMarker_TickIdle(struct SavedPositionMarker *marker)
     } else {
         if (marker->nearby != 0) {
             Sound_PlaySong(0x199);
-            marker->nearby = nearby;
+            marker->nearby = 0;
         }
         if (marker->activationFrame != 0) {
             marker->activationFrame--;
@@ -45,7 +43,7 @@ void SavedPositionMarker_TickIdle(struct SavedPositionMarker *marker)
         if (marker->height > 2) {
             marker->height -= 2;
         } else {
-            marker->height = nearby;
+            marker->height = 0;
         }
     }
     if (marker->height == 0) {
