@@ -878,3 +878,4 @@ src/ui/pause/map/MapMenu_ResetMarkers.c	MapMenu_ResetMarkers	fudged	minor	1	same
 src/ui/pause/map/MapMenu_InitializeDisplay.c	MapMenu_InitializeDisplay	fudged	minor	4	resource1C is a u32 holding the map pointer; zero word passed by address
 src/ui/pause/map/GameState_SetWorldMapFlagFromScript.c	GameState_SetWorldMapFlagFromScript	fudged	natural	1	-
 src/ui/pause/map/GameState_GetWorldMapFlag.c	GameState_GetWorldMapFlag	fudged	natural	1	-
+src/ui/pause/map/MapMenu_DrawLocationIcons.c	MapMenu_DrawLocationIcons	contrived	minor	2	k counter and nested block for the tile cycle
