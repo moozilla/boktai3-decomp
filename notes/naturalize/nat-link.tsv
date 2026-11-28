@@ -530,3 +530,8 @@ src/link/wireless/exit.c	WirelessExit_Init	natural	natural	0
 src/link/wireless/exit.c	WirelessExit_Create	natural	natural	0	
 src/link/wireless/link_indicator.c	WirelessLinkIndicator_Get	natural	natural	0	
 src/link/wireless/link_indicator.c	WirelessLinkIndicator_SelectStrengthFrame	contrived	natural	4	
+src/link/wireless/link_indicator.c	WirelessLinkIndicator_UpdateChildStatus	natural	natural	0	
+src/link/wireless/link_indicator.c	WirelessLinkIndicator_UpdateLinkStatus	natural	natural	0	
+src/link/wireless/link_indicator.c	WirelessLinkIndicator_Update	natural	natural	0	
+src/link/wireless/link_indicator.c	WirelessLinkIndicator_Destroy	natural	natural	0	
+src/link/wireless/link_indicator.c	WirelessLinkIndicator_Initialize	minor	natural	1	
