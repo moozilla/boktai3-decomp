@@ -829,16 +829,14 @@ void SceneActorCollision_FireSecondaryAttack(struct ChaseActor *actor)
 {
     if (SceneActor_ActionsBlocked(actor))
         return;
-    {
-        if (SceneActorChase_QueryMotionFlagComponent(actor, 0x100)) {
-            struct ContactCollider *collider = &actor->base.colliderB;
-            u16 field3C = actor->base.attacks.first[1];
-            u16 field40 = actor->base.attacks.second[1];
-            u32 reactionFlags = actor->base.attacks.flags[1];
-            u16 field44 = actor->base.attacks.parameter[1];
-            Collider_SetAttackProperties(collider, field3C, field40, 0, reactionFlags, field44);
-            return;
-        }
+    if (SceneActorChase_QueryMotionFlagComponent(actor, 0x100)) {
+        struct ContactCollider *collider = &actor->base.colliderB;
+        u16 field3C = actor->base.attacks.first[1];
+        u16 field40 = actor->base.attacks.second[1];
+        u32 reactionFlags = actor->base.attacks.flags[1];
+        u16 field44 = actor->base.attacks.parameter[1];
+        Collider_SetAttackProperties(collider, field3C, field40, 0, reactionFlags, field44);
+        return;
     }
     {
         struct ContactCollider *collider = &actor->base.colliderB;
