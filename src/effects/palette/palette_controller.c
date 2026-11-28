@@ -138,14 +138,12 @@ void Palette_BrightnessIdle(struct PaletteTransition *t)
 
 void Palette_BrightnessFadeIn(struct PaletteTransition *t)
 {
-    s32 current;
-    current = t->brightness;
-    if (current < Palette_GetBrightnessThreshold()) {
+    if (t->brightness < Palette_GetBrightnessThreshold()) {
         t->brightness += 4;
-        return;
+    } else {
+        t->brightness = Palette_GetBrightnessThreshold();
+        t->mode = 2;
     }
-    t->brightness = Palette_GetBrightnessThreshold();
-    t->mode = 2;
 }
 
 void Palette_BrightnessHold(struct PaletteTransition *t)

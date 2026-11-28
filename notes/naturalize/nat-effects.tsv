@@ -419,3 +419,9 @@ src/effects/palette/palette_effect.c	PaletteEffect_StartAnimationWhiteFlash	natu
 src/effects/palette/palette_effect.c	PaletteEffect_StartSpriteWhiteFlash	natural	natural	0	
 src/effects/palette/palette_controller.c	Palette_BlendRange	contrived	minor	60	increments at the loop end; dest advanced after the target pointer for the copy
 src/effects/palette/palette_controller.c	Palette_ScaleRange	contrived	minor	400	mask locals, count guard and copy of count into i: loop.c hoists the two red-blue constants before the counter copy and the green ones after; source advanced before the copy
+src/effects/palette/palette_controller.c	Palette_SetPendingFlags	natural	natural	0	
+src/effects/palette/palette_controller.c	Palette_ClearPendingFlags	natural	natural	0	
+src/effects/palette/palette_controller.c	Palette_TestPendingFlags	natural	natural	0	
+src/effects/palette/palette_controller.c	Palette_GetColorSet	natural	natural	0	
+src/effects/palette/palette_controller.c	Palette_ClearActiveController	natural	natural	0	
+src/effects/palette/palette_controller.c	Palette_BrightnessFadeIn	minor	natural	1	
