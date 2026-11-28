@@ -924,3 +924,4 @@ src/ui/pause/inventory/MotionSequence_ResolveSelection.c	MotionSequence_ResolveS
 src/ui/pause/inventory/SceneHud_TickStatTransfer.c	SceneHud_TickStatTransfer	natural	natural	0	
 src/ui/pause/inventory/SceneHud_UpdateActionSwapSelection.c	SceneHud_UpdateActionSwapSelection	contrived	natural	2	
 src/ui/pause/inventory/SceneHud_PrepareActionTransferToSlot.c	SceneHud_PrepareActionTransferToSlot	contrived	natural	2	
+src/ui/pause/inventory/SceneHud_PrepareActionTransfer.c	SceneHud_PrepareActionTransfer	contrived	natural	2	
