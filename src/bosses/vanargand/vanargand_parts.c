@@ -1369,11 +1369,7 @@ void Vanargand_UpdatePartFadeOut(struct VanargandAttackPair *boss, struct Paired
         PairedSceneHalf_BeginActionPhase(p, 0);
     }
     {
-        u32 *statePtr;
-        u32 value;
-        statePtr = &p->actionCounters[0];
-        value = *statePtr;
-        switch (value) {
+        switch (p->actionCounters[0]) {
             case 0:
                 Palette_InterpolateBanks(p->graphics.palette, p->palettes[0], p->palettes[1], frame,
                                          6);
@@ -1382,10 +1378,7 @@ void Vanargand_UpdatePartFadeOut(struct VanargandAttackPair *boss, struct Paired
                 }
                 break;
             case 1: {
-                {
-                    u8 *ptr = &p->finished;
-                    *ptr = 1;
-                }
+                p->finished = 1;
                 VanargandCombat_Deactivate(boss, p);
             } break;
         }
