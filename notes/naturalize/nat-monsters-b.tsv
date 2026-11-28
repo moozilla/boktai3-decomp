@@ -386,3 +386,4 @@ src/monsters/vorn/vorn_main.c	Vorn_UpdateRecoveryCooldown	TBD	TBD	8	TBD
 src/monsters/vorn/vorn_main.c	Vorn_UpdateActionTimers	TBD	TBD	8	TBD
 src/monsters/vorn/vorn_main.c	SceneActorPhase_BeginTimedMotion	TBD	TBD	8	TBD
 src/monsters/bat.c	Bat_Init	TBD	TBD	10	TBD
+src/monsters/bee.c	Bee_ApplyContactReaction	TBD	TBD	10	TBD
