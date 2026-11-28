@@ -3,6 +3,7 @@
 
 #include "scene/scene_animation.h"
 #include "objects/scene_object_slot.h"
+#include "engine/message_queue.h"
 
 struct SceneObjPool {
     struct Task task;
@@ -12,7 +13,7 @@ struct SceneObjPool {
     u16 selection;
     s32 capacity;
     s32 separatePalettes;
-    u8 *messages;
+    struct QueueMessage *messages;
     struct SceneAnimation animationData[7][5];
     struct SceneAnimation *paletteAnimationData[7];
     struct SceneObjSlot *slots;

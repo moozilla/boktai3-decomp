@@ -888,3 +888,21 @@ src/objects/sliding_doors/SlidingDoors_UpdateRaising.c	SlidingDoors_UpdateRaisin
 src/objects/sliding_doors/SlidingDoors_UpdateRaised.c	SlidingDoors_UpdateRaised	minor	natural	1	-
 src/objects/sliding_doors/SlidingDoors_BeginDeactivation.c	SlidingDoors_BeginDeactivation	minor	natural	1	-
 src/objects/sliding_doors/SlidingDoors_UpdateLowering.c	SlidingDoors_UpdateLowering	minor	natural	3	two identical burst calls: merging the branches changes the call layout
+src/objects/sliding_doors/SlidingDoors_ScriptLower.c	SlidingDoors_ScriptLower	minor	minor	2	callback local: address loaded before the resource lookup; byte read of loweredPose
+src/objects/sliding_doors/SlidingDoors_ClearSelection.c	SlidingDoors_ClearSelection	natural	natural	0	
+src/objects/sliding_doors/SlidingDoors_ScriptSetSelection.c	SlidingDoors_ScriptSetSelection	natural	natural	0	
+src/objects/sliding_doors/SlidingDoors_ScriptRaise.c	SlidingDoors_ScriptRaise	natural	natural	0	
+src/objects/sliding_doors/SlidingDoors_ScriptPromote.c	SlidingDoors_ScriptPromote	natural	natural	0	
+src/objects/sliding_doors/SlidingDoors_BeginActivation.c	SlidingDoors_BeginActivation	natural	natural	0	
+src/objects/sliding_doors/SlidingDoors_SetActive.c	SlidingDoors_SetActive	natural	natural	0	
+src/objects/sliding_doors/SlidingDoors_SetInactive.c	SlidingDoors_SetInactive	natural	natural	0	
+src/objects/sliding_doors/SlidingDoors_UpdateInactiveIdle.c	SlidingDoors_UpdateInactiveIdle	natural	natural	0	
+src/objects/sliding_doors/SlidingDoors_UpdateActiveIdle.c	SlidingDoors_UpdateActiveIdle	natural	natural	0	
+src/objects/sliding_doors/SlidingDoors_BeginRaising.c	SlidingDoors_BeginRaising	natural	natural	0	
+src/objects/sliding_doors/SlidingDoors_BeginLowering.c	SlidingDoors_BeginLowering	natural	natural	0	
+src/objects/sliding_doors/SlidingDoors_UpdateLowered.c	SlidingDoors_UpdateLowered	natural	natural	0	
+src/objects/sliding_doors/SlidingDoors_UpdateIdleA.c	SlidingDoors_UpdateIdleA	natural	natural	0	
+src/objects/sliding_doors/SlidingDoors_UpdateIdleB.c	SlidingDoors_UpdateIdleB	natural	natural	0	
+src/objects/sliding_doors/SlidingDoors_Destroy.c	SlidingDoors_Destroy	natural	natural	0	
+src/objects/sliding_doors/SlidingDoors_CreateController.c	SlidingDoors_CreateController	natural	natural	0	
+src/objects/sliding_doors/SlidingDoors_UpdateController.c	SlidingDoors_UpdateController	minor	minor	6	repeated range checks per door type kept inline; msg word read as u16
