@@ -860,3 +860,4 @@ src/link/wireless/battle/ScenePool_UpdateManager.c	ScenePool_UpdateManager	contr
 src/link/wireless/battle/ScenePool_DestroyManager.c	ScenePool_DestroyManager	contrived	natural	1	-
 src/link/wireless/battle/ScenePool_InitializeManager.c	ScenePool_InitializeManager	contrived	natural	3	-
 src/link/wireless/battle/ScenePool_CreateManager.c	ScenePool_CreateManager	minor	natural	1	-
+src/link/wireless/battle/ScenePool_FindFreeEntry.c	ScenePool_FindFreeEntry	minor	natural	1	-

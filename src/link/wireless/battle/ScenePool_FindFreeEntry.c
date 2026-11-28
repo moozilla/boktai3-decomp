@@ -1,23 +1,14 @@
-#include "global.h"
+#include "link/wireless/scene_pool.h"
 
-struct S {
-    u8 pad[0x18];
-    u32 count;
-    u8 pad2[4];
-    u8 *items;
-};
-
-u8 *ScenePool_FindFreeEntry(struct S *s, u32 *idx)
+struct ScenePoolEntry *ScenePool_FindFreeEntry(struct ScenePoolManager *manager, u32 *index)
 {
+    struct ScenePoolEntry *entry = manager->entries;
     u32 i;
-    u8 *e = s->items;
-    for (i = 0; i < s->count;) {
-        if (e[0x24] == 0) {
-            *idx = i;
-            return e;
+    for (i = 0; i < manager->capacity; i++, entry++) {
+        if (!entry->active) {
+            *index = i;
+            return entry;
         }
-        i++;
-        e += 0x17c;
     }
     return 0;
 }
