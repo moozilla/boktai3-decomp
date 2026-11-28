@@ -917,3 +917,5 @@ src/effects/projectiles/projectile_pool/ProjectilePool_Update.c	ProjectilePool_U
 src/effects/projectiles/projectile_pool/TimedSpriteEffect_InitSlot.c	TimedSpriteEffect_InitSlot	contrived	minor	2	void pointer locals for graphics and collider
 src/effects/projectiles/projectile_pool/ProjectilePool_FindFreeSlot.c	ProjectilePool_FindFreeSlot	natural	natural	0	
 src/effects/projectiles/projectile_pool/ProximitySequence_EmitBurst.c	ProximitySequence_EmitBurst	minor	minor	6	position copy helper and random table helper keep the load order
+src/effects/projectiles/projectile_pool/ProximitySequence_TestPlayerDistance.c	ProximitySequence_TestPlayerDistance	minor	minor	0	position pointer alias
+src/effects/projectiles/sprite_projectile/PooledSprite_UpdateRemoval.c	PooledSprite_UpdateRemoval	contrived	natural	1	
