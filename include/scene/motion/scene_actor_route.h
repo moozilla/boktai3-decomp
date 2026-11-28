@@ -17,7 +17,7 @@ struct SceneActorRouteCursor {
     struct SceneActorRouteDefinition *definition;
     struct SceneActorRoutePoint *point;
 };
-u32 Route_AdvancePoint(void *);
+u32 Route_AdvancePoint(struct SceneActorRouteCursor *);
 u32 SceneActorRoute_IsOutsidePointBounds(struct SceneActorRouteCursor *,
                                          const struct ContactPosition *, u32, u32);
 /* Tentative destination object referenced by the actor's word at 0xDC. */
