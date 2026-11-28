@@ -713,7 +713,6 @@ void Spider_UpdateProbeNavigation(struct ChaseActor *actor)
     s32 speed;
     u32 *flags;
     u16 *scale;
-    u32 probe;
     if (actor->base.field2B1)
         actor->base.field2B1 = 0;
     if ((u8)Callback_InvokeActor(actor, actor->base.contactQuery.opaque))
@@ -726,8 +725,7 @@ void Spider_UpdateProbeNavigation(struct ChaseActor *actor)
         Anim_SetFrameDurationScale((u8 *)actor->base.drawable + 0x20, *scale);
     if (!GetFlags(actor, 0x4000, &flags) && !HasFlag(actor->base.context, 4))
         Spider_UpdateWanderGoal(actor);
-    probe = NavMesh_ConsumeProbeEvent(group->route);
-    if (!probe) {
+    if (!NavMesh_ConsumeProbeEvent(group->route)) {
         void *descriptor = group->route;
         if (SceneActorBehavior_AccelerateTowardDescriptor(actor, descriptor, 32, 32, speed)) {
             Chase_SetBehavior(actor, 5);
