@@ -432,3 +432,4 @@ src/effects/weather/Weather_ActiveStorm.c	Weather_ActiveStorm	contrived	minor	9	
 src/effects/weather/Weather_StormEnd.c	Weather_StormEnd	contrived	minor	8	flag-clear helper (mask loaded before the flags); random draw open coded as *(index + table)
 src/effects/weather/Weather_ActiveStorm.c	Weather_ActiveStorm	minor	minor	8	supersedes the earlier row (that commit did not match): particle count is draw % 4 + 4; light accumulation stays in a nested block
 src/effects/weather/Weather_Update.c	Weather_Update	contrived	minor	10	unk87A written through a local s16 pointer: a plain member store of 0x7FFF is coalesced into one register
+src/effects/weather/Weather_Destroy.c	Weather_Destroy	minor	natural	1	
