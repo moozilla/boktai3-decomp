@@ -127,7 +127,7 @@ int WirelessGameItems_Update(struct WirelessGameItems *owner);
 int WirelessGameItems_Destroy(struct WirelessGameItems *owner);
 int WirelessGameItems_Init(struct WirelessGameItems *owner);
 void *WirelessGameItems_Create(int unused0, int unused1);
-int WirelessGameItems_QueueIncomingItem(int indexArg, int amountArg, int pendingArg);
+int WirelessGameItems_QueueIncomingItem(int index, int amount, int pendingFlag);
 void WirelessGameItems_StartOutgoingItems(void);
 void WirelessGameDisplay_UpdateHidden(struct WirelessGameDisplay *p);
 void WirelessGameDisplay_UpdateStaticNotice(struct WirelessGameDisplay *p);

@@ -926,3 +926,4 @@ src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameItems_Des
 src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameItems_Init	minor	natural	3	-
 src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameItems_Create	contrived	natural	1	-
 src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameItems_QueueLocalItem	contrived	minor	22	clamp blocks keep the zero/slot locals (the zero is shared across the entry-state stores); projection include from fragment_burst.h
+src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameItems_QueueIncomingItem	contrived	minor	12	int value copy of amount and a/b count locals (load order); clear/itemCount block; separate total += lines

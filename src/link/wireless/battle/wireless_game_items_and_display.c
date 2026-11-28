@@ -813,54 +813,46 @@ int WirelessGameItems_QueueLocalItem(struct ContactPosition *position, int index
     return 0;
 }
 
-int WirelessGameItems_QueueIncomingItem(int indexArg, int amountArg, int pendingArg)
+int WirelessGameItems_QueueIncomingItem(int index, int amount, int pendingFlag)
 {
-    int index = indexArg;
-    int amount = amountArg;
-    int pendingFlag = pendingArg;
     struct WirelessGameItems *owner = gWirelessGameItems;
     struct WirelessGameItem *target;
     if (!owner)
         return -1;
     if (amount <= 0)
         return 0;
-    {
-        target = &owner->items[index + 12];
-        if (target->count) {
-            struct WirelessGameItem *current = &owner->items[index + 8];
-            if (target->pendingFlag) {
-                int total = owner->pending[index];
-                total += target->count;
-                if (total > 255)
-                    total = 255;
-                owner->pending[index] = total;
-            } else {
-                int total = owner->current[index];
-                total += target->count;
-                if (total > 255)
-                    total = 255;
-                owner->current[index] = total;
-            }
+    target = &owner->items[index + 12];
+    if (target->count) {
+        struct WirelessGameItem *current = &owner->items[index + 8];
+        if (target->pendingFlag) {
+            int total = owner->pending[index];
+            total += target->count;
+            if (total > 255)
+                total = 255;
+            owner->pending[index] = total;
+        } else {
+            int total = owner->current[index];
+            total += target->count;
+            if (total > 255)
+                total = 255;
+            owner->current[index] = total;
+        }
+        {
+            int a = owner->current[index];
+            int b = owner->pending[index];
+            WirelessGameItem_EnterState(current, WIRELESS_GAME_ITEM_STEADY);
             {
-                int a;
-                int b;
-                a = owner->current[index];
-                b = owner->pending[index];
-                WirelessGameItem_EnterState(current, WIRELESS_GAME_ITEM_STEADY);
-                {
-                    int value = a + b;
-                    int clear;
-                    u8 *itemCount;
-                    if (value > 10)
-                        value = 10;
-                    /* What is left for the queued slot: nothing, as the sum is never negative. */
-                    clear = 0;
-                    if (value < 0)
-                        clear = value;
-                    current->count = value;
-                    current->pendingFlag = 0;
-                    target->count = clear;
-                }
+                int value = a + b;
+                int clear;
+                if (value > 10)
+                    value = 10;
+                /* What is left for the queued slot: nothing, as the sum is never negative. */
+                clear = 0;
+                if (value < 0)
+                    clear = value;
+                current->count = value;
+                current->pendingFlag = 0;
+                target->count = clear;
             }
         }
     }
@@ -871,11 +863,8 @@ int WirelessGameItems_QueueIncomingItem(int indexArg, int amountArg, int pending
         else if (value < 0)
             value = 0;
         target->count = value;
-        value = pendingFlag;
-        target->pendingFlag = value;
-        target->state = 5;
-        target->entered = 1;
-        target->timer = 0;
+        target->pendingFlag = pendingFlag;
+        WirelessGameItem_EnterState(target, WIRELESS_GAME_ITEM_INCOMING);
         return 0;
     }
 }
