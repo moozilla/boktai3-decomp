@@ -8,7 +8,7 @@ s32 TerrainEdgeMarker_UpdateVisibility(struct TerrainMarkerManager *manager)
             visible = 1;
         manager->blinkFrame++;
         if (manager->blinkFrame > 71)
-            manager->blinkFrame = mode;
+            manager->blinkFrame = 0;
     } else
         manager->blinkFrame = visible;
     if (visible) {
