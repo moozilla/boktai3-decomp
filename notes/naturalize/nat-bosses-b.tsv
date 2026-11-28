@@ -617,3 +617,7 @@ src/bosses/vanargand/SpriteGroup_UpdateSlots.c	SpriteGroup_UpdateSlots	contrived
 src/bosses/vanargand/VanargandHead_DestroyEffectPool.c	VanargandHead_DestroyEffectPool	contrived	natural	2	
 src/bosses/vanargand/sub_081F25A4.c	sub_081F25A4	contrived	partial	6	local flags pointer and mask stay for the entry flag clear
 src/bosses/vanargand/SpriteGroup_UpdateExpiringSlot.c	SpriteGroup_UpdateExpiringSlot	contrived	partial	2	collider pointer and local mask stay for the entry flag set
+src/bosses/vanargand/SpriteTrail_BeginImpact.c	SpriteTrail_BeginImpact	unchanged	unchanged	3	screen out pointer, y/z locals and the mask local stay: plain projection and flag writes allocate differently
+src/bosses/vanargand/SpriteTrail_CreateFixedEffect.c	SpriteTrail_CreateFixedEffect	unchanged	unchanged	25	single-pass saved-position loop and register locals stay: counted loops over the trail sprites come within 4 instructions (the gcse copy of the position address lands after the history pointer)
+src/bosses/vanargand/SpriteTrail_CreateMotionEffect.c	SpriteTrail_CreateMotionEffect	unchanged	unchanged	25	single-pass saved-position loop and register locals stay: counted loops over the trail sprites come within 4 instructions (the gcse copy of the position address lands after the history pointer)
+src/bosses/vanargand/VanargandHead_InitEffectPool.c	VanargandHead_InitEffectPool	contrived	natural	1	
