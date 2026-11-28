@@ -175,13 +175,6 @@ void WirelessPeerMenu_UpdateDismissibleNotice(struct WirelessPeerMenu *menu)
     menu->timer++;
 }
 
-static inline struct AnimSprite *WirelessPeerPanel_GetDigit(struct WirelessPeerPanel *panel,
-                                                            int index)
-{
-    u8 *row = (u8 *)panel + index * sizeof(panel->digits[0]);
-    return (void *)(row + offsetof(struct WirelessPeerPanel, digits));
-}
-
 void WirelessPeerMenu_UpdatePeerConfirmation(struct WirelessPeerMenu *menu)
 {
     u8 connected = Wireless_GetConnectedSlotMask();
@@ -267,7 +260,7 @@ void WirelessPeerMenu_UpdatePeerUnavailable(struct WirelessPeerMenu *menu)
         remote = &menu->panels[1];
         TextWindow_Refresh(menu->windows[2], 6);
         for (i = 0; i < 5; i++) {
-            WirelessPeerPanel_GetDigit(remote, i)->flags |= 1;
+            (remote->digits + i)->flags |= 1;
         }
     }
     menu->timer++;
