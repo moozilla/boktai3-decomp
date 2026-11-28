@@ -927,3 +927,4 @@ src/objects/solar_roots/SolarRoot_PlayImpactEffect.c	SolarRoot_PlayImpactEffect	
 src/objects/solar_roots/AnimatedMarker_BeginReveal.c	AnimatedMarker_BeginReveal	minor	minor	4	collider pointer local: store order
 src/objects/solar_roots/AnimatedMarker_BeginActive.c	AnimatedMarker_BeginActive	minor	minor	3	collider pointer local: store order
 src/objects/solar_roots/AnimatedMarker_TickActive.c	AnimatedMarker_TickActive	minor	natural	1	-
+src/objects/solar_roots/SolarRoot_RevealWhenCellVacant.c	SolarRoot_RevealWhenCellVacant	minor	minor	3	collider pointer local
