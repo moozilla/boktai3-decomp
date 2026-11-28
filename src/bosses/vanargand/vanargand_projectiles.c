@@ -495,7 +495,6 @@ initializeSprite:
 
 // confidence=low: the extra source position is retained for the approach-launch state.
 
-
 s32 VanargandProjectile_CreateWithSource(struct VanargandProjectilePool *pool,
                                          struct ContactPosition *position,
                                          struct ContactPosition *target,
@@ -510,19 +509,17 @@ s32 VanargandProjectile_CreateWithSource(struct VanargandProjectilePool *pool,
     struct ContactPosition *pos;
     if (!projectile)
         return -1;
-    {
-        projectile->state = 0;
-        projectile->entered = 1;
-        projectile->timer = 0;
-        projectile->direction = direction;
-        projectile->targetAngle = direction << 8;
-        projectile->angle = direction << 8;
-        projectile->speed = speed;
-        projectile->type = type;
-        projectile->steeringTimer = 64;
-        projectile->trailIndex = 0;
-        projectile->target = target;
-    }
+    projectile->state = 0;
+    projectile->entered = 1;
+    projectile->timer = 0;
+    projectile->direction = direction;
+    projectile->targetAngle = direction << 8;
+    projectile->angle = direction << 8;
+    projectile->speed = speed;
+    projectile->type = type;
+    projectile->steeringTimer = 64;
+    projectile->trailIndex = 0;
+    projectile->target = target;
     projectile->position = *position;
     projectile->targetSource = source;
     sprite = projectile->sprites;
