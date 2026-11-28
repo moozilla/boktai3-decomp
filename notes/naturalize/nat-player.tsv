@@ -841,3 +841,4 @@ src/link/wireless/battle/ScenePool_ReleaseActorSlot.c	ScenePool_ReleaseActorSlot
 src/link/wireless/battle/ScenePool_UpdateProximityCooldown.c	ScenePool_UpdateProximityCooldown	minor	minor	1	collider pointer: ROM forms the member address first
 src/link/wireless/battle/ScenePool_UpdateProximityCollider.c	ScenePool_UpdateProximityCollider	contrived	natural	1	-
 src/link/wireless/battle/ScenePool_IsNearPrimaryPlayer.c	ScenePool_IsNearPrimaryPlayer	minor	natural	1	-
+src/link/wireless/battle/ScenePool_UpdateOccupiedActor.c	ScenePool_UpdateOccupiedActor	contrived	contrived	40	bit test/clear/flag helpers (mask before load; u8 result), view copy of the actor, pointer temps for steering, impulse, speeds and heading, fieldOffset address forming, mask locals
