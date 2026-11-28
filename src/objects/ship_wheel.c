@@ -287,7 +287,7 @@ s32 SceneFade_Initialize(struct SceneFade *fade)
 
 void *MoveSequence_Create(void)
 {
-    void *fade = Task_Create(0xb, 0x40);
+    struct SceneFade *fade = Task_Create(0xb, sizeof(*fade));
     if (fade != 0) {
         Task_SetCallbacks(fade, MoveSequence_Update, MoveSequence_Destroy);
         if (SceneFade_Initialize(fade) < 0) {

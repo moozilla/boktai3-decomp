@@ -833,3 +833,4 @@ src/objects/ship_wheel.c	SceneFade_BeginFinalMove	contrived	natural	2	ContactPos
 src/objects/ship_wheel.c	ShipWheel_ProcessMessages	contrived	minor	3	receiver alias and globals local: removing them reorders address computation
 src/objects/ship_wheel.c	ShipWheel_Initialize	minor	minor	3	sprite alias: member form moves the sprite address computation
 src/objects/ship_wheel.c	ShipWheel_Create	minor	natural	2	callback casts
+src/objects/ship_wheel.c	MoveSequence_Create	minor	natural	1	-
