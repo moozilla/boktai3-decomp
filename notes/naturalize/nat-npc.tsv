@@ -773,3 +773,4 @@ src/minigames/coffin_bike/Terrain_SetColumnDefinitions.c	Terrain_SetColumnDefini
 src/minigames/coffin_bike/Terrain_SetColumnLayout.c	Terrain_SetColumnLayout	natural	natural	0	
 src/minigames/coffin_bike/sub_0811AC54.c	sub_0811AC54	natural	natural	0	
 src/minigames/coffin_bike/CoffinBike_UpdateStopping.c	CoffinBike_UpdateStopping	contrived	contrived	40	motion-step pointer temps, binding structs and flag/model wrappers: removing them moves register allocation across the whole function; greedy removal of each one fails
+src/minigames/coffin_bike/Terrain_ResolveActorMotion.c	Terrain_ResolveActorMotion	contrived	minor	14	Offset helper kept: it forces the order of the clearance subtraction
