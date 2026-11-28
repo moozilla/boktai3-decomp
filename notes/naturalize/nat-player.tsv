@@ -865,3 +865,4 @@ src/link/wireless/battle/ScenePool_CreateEntryFromScript.c	ScenePool_CreateEntry
 src/link/wireless/battle/ScenePool_SelectInitialDirection.c	ScenePool_SelectInitialDirection	contrived	natural	1	-
 src/link/wireless/battle/ScenePool_SelectRepeatOrExit.c	ScenePool_SelectRepeatOrExit	contrived	natural	1	-
 src/link/wireless/battle/ScenePool_SelectRepeatedDirection.c	ScenePool_SelectRepeatedDirection	contrived	natural	1	-
+src/link/wireless/battle/ScenePool_SelectDirectionOrRepeat.c	ScenePool_SelectDirectionOrRepeat	contrived	natural	2	-
