@@ -742,3 +742,8 @@ src/objects/pile_driver/PileDriverSubject_TickAppearing.c	PileDriverSubject_Tick
 src/objects/pile_driver/PileDriverSubject_KeepPlayerOutside.c	PileDriverSubject_KeepPlayerOutside	natural	natural	0	
 src/objects/pile_driver/PileDriverSubject_TickInactive.c	PileDriverSubject_TickInactive	natural	natural	0	
 src/objects/pile_driver/PileDriverSubject_TickActivating.c	PileDriverSubject_TickActivating	contrived	natural	7	
+src/objects/pile_driver/PileDriverSubject_TickIdle.c	PileDriverSubject_TickIdle	natural	natural	0	
+src/objects/pile_driver/PileDriverSubject_TickActive.c	PileDriverSubject_TickActive	natural	natural	0	
+src/objects/pile_driver/PileDriverSubject_TickDeparting.c	PileDriverSubject_TickDeparting	natural	natural	0	
+src/objects/pile_driver/PileDriverSubject_TickResetDelay.c	PileDriverSubject_TickResetDelay	natural	natural	0	
+src/objects/pile_driver/PileDriverSubject_Update.c	PileDriverSubject_Update	contrived	natural	2	
