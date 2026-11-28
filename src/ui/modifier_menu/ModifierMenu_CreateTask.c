@@ -7,14 +7,13 @@ void ModifierMenu_UpdateTask(void);
 void ModifierMenu_DestroyTask(void);
 void *ModifierMenu_CreateTask(void)
 {
-    void *p = Task_Create(4, 0x1088);
-    if (p) {
-        Task_SetCallbacks(p, ModifierMenu_UpdateTask, ModifierMenu_DestroyTask);
-        if (ModifierMenu_Initialize(p) >= 0)
-            goto ok;
-        Task_Kill(p);
-        return 0;
+    void *task = Task_Create(4, 0x1088);
+    if (task) {
+        Task_SetCallbacks(task, ModifierMenu_UpdateTask, ModifierMenu_DestroyTask);
+        if (ModifierMenu_Initialize(task) < 0) {
+            Task_Kill(task);
+            return 0;
+        }
     }
-ok:
-    return p;
+    return task;
 }
