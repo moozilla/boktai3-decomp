@@ -839,3 +839,4 @@ src/monsters/sword/ActorPhase_BeginLunge.c	ActorPhase_BeginLunge	minor	natural	1
 src/monsters/sword/Sword_BeginRestOrbit.c	Sword_BeginRestOrbit	minor	natural	8	-
 src/monsters/sword/Sword_BeginTargetOrbit.c	Sword_BeginTargetOrbit	minor	minor	40	angle block orders the subtraction before the target angle store
 src/monsters/sword/Sword_UpdateHorizontalWaveFlight.c	Sword_UpdateHorizontalWaveFlight	minor	natural	2	-
+src/monsters/sword/Sword_UpdateDepthWaveFlight.c	Sword_UpdateDepthWaveFlight	minor	natural	2	-
