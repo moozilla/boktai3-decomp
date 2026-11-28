@@ -494,3 +494,14 @@ src/link/wireless/character_table.c	WirelessText_FindCharacterIndex	contrived	na
 src/link/wireless/character_table.c	WirelessText_DecodeString	natural	natural	0	
 src/link/wireless/character_table.c	WirelessText_EncodeString	contrived	natural	2	
 src/link/wireless/character_table.c	WirelessText_InitCharacterTableFromScript	contrived	contrived	8	entry pointer arithmetic, progress struct, capacity local and guarded do loop stay: loop shape
+src/link/wireless/status_menu.c	WirelessStatusMenu_Get	natural	natural	0	
+src/link/wireless/status_menu.c	WirelessStatusMenu_InitDisplay	minor	minor	3	display mask local stays: a compound u16 and truncates the constant
+src/link/wireless/status_menu.c	WirelessStatusMenu_LoadPrimaryBackground	natural	natural	0	
+src/link/wireless/status_menu.c	WirelessStatusMenu_LoadStatusBackground	natural	natural	0	
+src/link/wireless/status_menu.c	WirelessStatusMenu_UpdateIdleState	natural	natural	0	
+src/link/wireless/status_menu.c	WirelessStatusMenu_UpdateDisconnectState	natural	natural	0	
+src/link/wireless/status_menu.c	WirelessStatusMenu_UpdateDismissibleMessageState	natural	natural	0	
+src/link/wireless/status_menu.c	WirelessStatusMenu_UpdateExitState	natural	natural	0	
+src/link/wireless/status_menu.c	WirelessStatusMenu_Update	natural	natural	0	
+src/link/wireless/status_menu.c	WirelessStatusMenu_Destroy	natural	natural	0	
+src/link/wireless/status_menu.c	WirelessStatusMenu_InitFromScript	minor	natural	1	
