@@ -795,3 +795,7 @@ src/effects/projectiles/homing_projectile/HomingProjectile_BeginImpact.c	HomingP
 src/effects/projectiles/homing_projectile/HomingProjectile_ReleaseSlot.c	HomingProjectile_ReleaseSlot	contrived	minor	3	collider pointer local: the flag write goes through the collider address
 src/effects/projectiles/homing_projectile/HomingProjectile_InitializeSlot.c	HomingProjectile_InitializeSlot	contrived	natural	8	
 src/effects/projectiles/homing_projectile/HomingProjectile_CreateManager.c	HomingProjectile_CreateManager	minor	minor	2	falls off the end when allocation fails
+src/effects/projectiles/homing_projectile/HomingProjectile_OnSecondaryCollision.c	HomingProjectile_OnSecondaryCollision	natural	natural	0	
+src/effects/projectiles/homing_projectile/HomingProjectile_UpdateDefaultBehavior.c	HomingProjectile_UpdateDefaultBehavior	natural	natural	0	
+src/effects/projectiles/homing_projectile/HomingProjectile_SetBehaviorCallback.c	HomingProjectile_SetBehaviorCallback	natural	natural	0	
+src/effects/projectiles/homing_projectile/HomingProjectile_InitParams.c	HomingProjectile_InitParams	minor	natural	3	
