@@ -315,3 +315,4 @@ src/bosses/hresvelgr/Hresvelgr_EmitRandomMotionBurst.c	Hresvelgr_EmitRandomMotio
 src/bosses/hresvelgr/Hresvelgr_UpdateOscillatingMotionBurst.c	Hresvelgr_UpdateOscillatingMotionBurst	contrived	minor	14	single-field random table union and mixed shared random helpers stay (direct read in three draws, randomValue in the fourth)
 src/bosses/hresvelgr/Hresvelgr_UpdateBoundaryBarrage.c	Hresvelgr_UpdateBoundaryBarrage	contrived	minor	14	SetHeading sector helpers with parked masks, RandomValue split division, parked palette bank (reused in the facing test) and two vector helpers stay
 src/bosses/hresvelgr/Hresvelgr_OnActionTwentyEight.c	Hresvelgr_OnActionTwentyEight	contrived	natural	1	
+src/bosses/hresvelgr/Hresvelgr_UpdateRandomAnimation.c	Hresvelgr_UpdateRandomAnimation	contrived	contrived	40	pointer-to-pointer actor reference and open-coded random read stay: removing either changes allocation
