@@ -1,11 +1,6 @@
 #include "effects/projectiles/homing_projectile.h"
-#include "scene/collision/packed_contact_halfwords.h"
 #include "scene/collision/packed_contact_vector.h"
 
-struct ProjectileCollider {
-    u8 unknown[6];
-    u16 flags;
-};
 static inline void ClearPosition(void *position)
 {
     u32 zero = 0;
@@ -24,14 +19,13 @@ void HomingProjectile_InitializeSlot(void *manager, struct HomingSlot *p, u32 sl
 {
     struct HomingParams *params = &p->params;
     struct PackedContactVector size, offset;
-    u8 *collider;
-    u16 *sizeComponents, *offsetComponents;
+    struct HomingCollider *collider;
     HomingProjectile_InitParams(params);
     p->lifetime = 0;
     ClearPosition(&p->velocity);
     Sprite_InitUnlinked(&p->sprite, &p->graphics, 1);
     p->slotIndex = slotIndex;
-    collider = (u8 *)&p->primaryCollider;
+    collider = &p->primaryCollider;
     size.x = 40;
     size.y = 128;
     size.z = 40;
@@ -42,16 +36,14 @@ void HomingProjectile_InitializeSlot(void *manager, struct HomingSlot *p, u32 sl
     Collider_SetCallback(collider, HomingProjectile_BeginImpact, p);
     Collider_SetBodyProperties(collider, params->body, 0x402, 1);
     Collider_Refresh(collider);
-    ((struct ProjectileCollider *)collider)->flags |= 4;
-    collider -= 0x54;
-    sizeComponents = (u16 *)&size;
-    offsetComponents = (u16 *)&offset;
-    sizeComponents[0] = 64;
-    sizeComponents[1] = 128;
-    sizeComponents[2] = 64;
-    offsetComponents[0] = 0;
-    offsetComponents[1] = 128;
-    offsetComponents[2] = 0;
+    collider->flags |= 4;
+    collider = &p->secondaryCollider;
+    size.x = 64;
+    size.y = 128;
+    size.z = 64;
+    offset.x = 0;
+    offset.y = 128;
+    offset.z = 0;
     Collider_Init(collider, 0, 0x2001, 0, 16, &size, &offset);
     Collider_SetCallback(collider, HomingProjectile_OnSecondaryCollision, p);
     Collider_SetAttackProperties(collider, params->attack, params->element, 0, 0,
