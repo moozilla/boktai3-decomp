@@ -390,15 +390,11 @@ int ResultTutorial_BlinkPressMarker(struct ResultMenu *tutorial)
 
 void ResultTutorial_Press(struct ResultMenu *tutorial, int pressed)
 {
-    int state = (s8)tutorial->pressState;
-    if (state == 0 && pressed) {
+    if ((s8)tutorial->pressState == 0 && pressed) {
         tutorial->pressState = 1;
         tutorial->pressed = 1;
         ResultGame_ScorePress(tutorial);
-        {
-            u32 v = tutorial->lastPressScore;
-            tutorial->pressScore = v;
-        }
+        tutorial->pressScore = tutorial->lastPressScore;
         ResultGame_ShowPressMarker(tutorial);
     }
 }
