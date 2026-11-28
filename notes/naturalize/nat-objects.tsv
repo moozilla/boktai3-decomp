@@ -879,3 +879,4 @@ src/objects/sliding_doors/SlidingDoors_ScriptActivate.c	SlidingDoors_ScriptActiv
 src/objects/sliding_doors/SlidingDoors_ScriptDeactivate.c	SlidingDoors_ScriptDeactivate	contrived	natural	1	-
 src/objects/sliding_doors/SlidingDoors_ScriptReadPosition.c	SlidingDoors_ScriptReadPosition	contrived	natural	5	-
 src/objects/sliding_doors/SlidingDoors_HasTypeTwoResource.c	SlidingDoors_HasTypeTwoResource	contrived	natural	4	-
+src/objects/sliding_doors/SlidingDoors_InitPlacement.c	SlidingDoors_InitPlacement	contrived	natural	20	sprite pointer local; flags set with two ors as in the ROM
