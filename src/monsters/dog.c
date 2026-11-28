@@ -488,14 +488,12 @@ void Dog_UpdateCollisionBounds(struct ChaseActor *a)
         return;
     position.position = a->base.body.position;
     heading = Math_ShiftTowardZero((a->base.body.direction + 32) & 255, 6) << 6;
-    {
-        if (TestContext(context, 2, &flags)) {
-            position.packed.x += Math_ShiftTowardZero(gUnk_086149C4[(heading + 64) & 255] << 9, 12);
-            position.packed.z += Math_ShiftTowardZero(gUnk_086149C4[heading & 255] << 9, 12);
-        } else {
-            position.packed.x += Math_ShiftTowardZero(gUnk_086149C4[(heading + 64) & 255] << 7, 12);
-            position.packed.z += Math_ShiftTowardZero(gUnk_086149C4[heading & 255] << 7, 12);
-        }
+    if (TestContext(context, 2, &flags)) {
+        position.packed.x += Math_ShiftTowardZero(gUnk_086149C4[(heading + 64) & 255] << 9, 12);
+        position.packed.z += Math_ShiftTowardZero(gUnk_086149C4[heading & 255] << 9, 12);
+    } else {
+        position.packed.x += Math_ShiftTowardZero(gUnk_086149C4[(heading + 64) & 255] << 7, 12);
+        position.packed.z += Math_ShiftTowardZero(gUnk_086149C4[heading & 255] << 7, 12);
     }
     Collider_SetPosition(&context->collider, &position, 0);
     context->collider.direction = heading;

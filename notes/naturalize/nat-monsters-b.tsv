@@ -666,3 +666,4 @@ src/monsters/ghost.c	Ghost_InitEffectTable	natural	natural	0	-
 src/monsters/ghost.c	Ghost_OnBehaviorUpdate	natural	natural	0	-
 src/monsters/ghost.c	Ghost_OnActorUpdate	minor	minor	0	struct pointer casts
 src/monsters/ghost.c	Ghost_Create	natural	natural	0	-
+src/monsters/dog.c	Dog_UpdateCollisionBounds	TBD	TBD	10	TBD
