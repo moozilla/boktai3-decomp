@@ -425,3 +425,6 @@ src/bosses/vanargand/SceneAnimation_SelectSequence.c	SceneAnimation_SelectSequen
 src/bosses/vanargand/Vanargand_UpdateTransientEffect.c	Vanargand_UpdateTransientEffect	contrived	natural	3	
 src/bosses/vanargand/Vanargand_DestroyTransientEffect.c	Vanargand_DestroyTransientEffect	contrived	natural	1	
 src/bosses/vanargand/Vanargand_InitTransientEffect.c	Vanargand_InitTransientEffect	natural	natural	1	
+src/bosses/vanargand/Vanargand_CreateTransientEffect.c	Vanargand_CreateTransientEffect	natural	natural	0	
+src/bosses/vanargand/sub_081AF738.c	sub_081AF738	natural	natural	0	
+src/bosses/vanargand/Vanargand_EmitPartTrail.c	Vanargand_EmitPartTrail	contrived	natural	1	
