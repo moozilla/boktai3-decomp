@@ -490,12 +490,8 @@ s32 SceneProjectile_InitPool(struct SceneProjectilePool *pool)
     gSceneProjectilePool = pool;
     pool->used = 0;
     projectile = pool->slots;
-    i = 0;
-    do {
+    for (i = 0; i < 10; i++, projectile++)
         SceneProjectile_InitSlot(pool, projectile, i);
-        i++;
-        projectile++;
-    } while (i <= 9);
     return 0;
 }
 
