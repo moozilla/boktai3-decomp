@@ -301,3 +301,4 @@ src/effects/orbits/orbit_effect/RisingActor_AdvanceHeight.c	RisingActor_AdvanceH
 src/effects/orbits/orbit_effect/RisingActor_LowerHeight.c	RisingActor_LowerHeight	minor	natural	1	
 src/effects/orbits/orbit_effect/OrbitEffect_HideTrailSprites.c	OrbitEffect_HideTrailSprites	contrived	natural	3	
 src/effects/orbits/orbit_effect/sub_081FDBC4.c	sub_081FDBC4	contrived	natural	3	
+src/effects/orbits/orbit_effect/OrbitEffect_UpdateTrailSprite.c	OrbitEffect_UpdateTrailSprite	contrived	minor	40	age local so the radius zero lands between the increment and its store
