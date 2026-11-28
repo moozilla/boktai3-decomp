@@ -753,3 +753,6 @@ src/player/stats/Player_IncrementActionSpeedBonus.c	Player_IncrementActionSpeedB
 src/player/stats/Player_SetPositionAndSave.c	Player_SetPositionAndSave	contrived	minor	2	u16 casts on the saved position stores: struct member stores do not reload the game state pointer
 src/player/stats/Player_TestAttachmentFlags.c	Player_TestAttachmentFlags	contrived	natural	1	-
 src/player/stats/Player_GetAttachmentId.c	Player_GetAttachmentId	contrived	natural	1	-
+src/player/stats/Player_AddAttachmentFlags.c	Player_AddAttachmentFlags	natural	natural	0	-
+src/player/stats/Player_ClearAttachmentFlags.c	Player_ClearAttachmentFlags	natural	natural	0	-
+src/player/stats/Player_SetPendingObject.c	Player_SetPendingObject	contrived	natural	1	-

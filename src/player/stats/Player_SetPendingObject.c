@@ -1,6 +1,8 @@
 #include "global.h"
-void Player_SetPendingObject(u8 *p, u32 v)
+#include "player/player.h"
+
+void Player_SetPendingObject(struct Player *p, struct SceneVec *target)
 {
-    *(u32 *)(p + 0x47c) = v;
-    p[0x478] = 1;
+    p->terrainTarget = target;
+    p->terrainClampApplied = 1;
 }
