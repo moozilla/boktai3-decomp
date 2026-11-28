@@ -301,11 +301,10 @@ void VanargandProjectile_UpdateApproachLaunch(void *owner, struct VanargandProje
     }
     {
         struct ContactPosition *position = &effect->position;
-        const struct ContactPosition *read = &delta;
         const struct ContactPosition *first = &delta;
         effect->position.x += first->x;
-        position->y += read->y;
-        position->z += read->z;
+        position->y += delta.y;
+        position->z += delta.z;
         Collider_SetPosition(&effect->collider, position, 0);
         Collider_SetPosition(&effect->healthCollider, position, 0);
     }
