@@ -675,7 +675,6 @@ u8 Mimic_TryPursuitRoute(struct ChaseActor *actor)
 void Mimic_BeginTargetResponse(struct ChaseActor *actor)
 {
     u16 *h;
-    u16 value;
     s32 off;
     s32 mask;
     u16 *p;
@@ -694,8 +693,7 @@ void Mimic_BeginTargetResponse(struct ChaseActor *actor)
         flag |= *flags;
         *flags = flag;
     }
-    value = actor->group.common.gate.duration;
-    actor->group.common.gate.counter = value;
+    actor->group.common.gate.counter = actor->group.common.gate.duration;
     p = &((struct Mimic *)actor->base.context)->reactionFlags;
     mask = -2;
     mask &= *p;

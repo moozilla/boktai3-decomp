@@ -878,3 +878,4 @@ src/monsters/mimic.c	SceneActor_WaitForCategoryAttachment	TBD	TBD	10	TBD
 src/monsters/mimic.c	Mimic_UpdateDefeatBlink	TBD	TBD	10	TBD
 src/monsters/mimic.c	Mimic_ConvergeAndTurn	TBD	TBD	10	TBD
 src/monsters/mimic.c	SceneActor_FindNearbyActivePlayer	TBD	TBD	10	TBD
+src/monsters/mimic.c	Mimic_BeginTargetResponse	TBD	TBD	10	TBD
