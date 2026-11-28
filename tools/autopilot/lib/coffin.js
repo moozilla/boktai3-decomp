@@ -1,4 +1,5 @@
 // The shared escort setup (proc 845) installs proc 841 on the tether actor.
+exports.dragHazards = new Map();  // scene -> cells where dragging cost life
 exports.coffinAvailable = () => $.gTetherActor?.interactionScriptId === 841;
 
 // Player_TestNearbyInteraction checks the range and the two actors' terrain.
@@ -33,10 +34,21 @@ exports.carryCoffin = function* (door, opts) {
   const keys = g.keys;
   let reading = false;
   const lostGrip = () => !reading && !attached() && !g.fn.ScriptUtility_IsControlFlagSet();
+  // Axe armors, strike traps and patrols all knock the coffin loose. Where
+  // life drops, remember the cell for this room: later routes go round it.
+  const scene = exports.where().scene;
+  if (!exports.dragHazards.has(scene)) exports.dragHazards.set(scene, new Set());
+  const hazards = exports.dragHazards.get(scene);
+  let life = player.currentStatA;
+  const hurt = () => {
+    if (player.currentStatA < life) hazards.add(exports.cellOf(player.position.x, player.position.z).join(','));
+    life = player.currentStatA;
+    return false;
+  };
   g.keys = keys | g.keyMask('a');
   try {
-    const route = yield* exports.navigate(door, { ...opts,
-      stopIf: () => lostGrip() || Boolean(opts.stopIf?.()),
+    const route = yield* exports.navigate(door, { ...opts, avoidEnemies: true,
+      stopIf: () => hurt() || lostGrip() || Boolean(opts.stopIf?.()),
       beforeText: () => { reading = true; g.keys = keys; } });
     if (!route.reached && lostGrip()) return { grabbed: true, ...route, reason: 'lost grip' };
     return { grabbed: true, ...route };
