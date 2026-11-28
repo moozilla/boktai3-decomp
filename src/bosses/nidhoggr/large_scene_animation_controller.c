@@ -1931,42 +1931,28 @@ void Nidhoggr_InitRelativeMotion(struct Nidhoggr *p, s32 x, s32 y)
 void Nidhoggr_UpdateAnchoredSway(struct Nidhoggr *t, s32 cx, s32 cz)
 {
     s32 x, z;
-    {
-        s32 *pos = &t->swayX;
-        s32 *vel = &t->swayXVelocity;
-        s32 v = *pos + *vel;
-        *pos = v;
-        if (*vel < 0) {
-            if (v < -0x1000) {
-                *pos = -0x1000;
-                *vel = 0x88;
-            }
-        } else if (v > 0x1000) {
-            *pos = 0x1000;
-            *vel = -0x88;
+    t->swayX += t->swayXVelocity;
+    if (t->swayXVelocity < 0) {
+        if (t->swayX < -0x1000) {
+            t->swayX = -0x1000;
+            t->swayXVelocity = 0x88;
         }
+    } else if (t->swayX > 0x1000) {
+        t->swayX = 0x1000;
+        t->swayXVelocity = -0x88;
     }
-    {
-        s32 *pos = &t->posOffsetZ;
-        s32 *vel = &t->posOffsetZVelocity;
-        s32 v = *pos + *vel;
-        *pos = v;
-        if (*vel < 0) {
-            if (v < -0x18000)
-                *vel = 0x400;
-        } else if (v > 0x18000)
-            *vel = -0x400;
-    }
+    t->posOffsetZ += t->posOffsetZVelocity;
+    if (t->posOffsetZVelocity < 0) {
+        if (t->posOffsetZ < -0x18000)
+            t->posOffsetZVelocity = 0x400;
+    } else if (t->posOffsetZ > 0x18000)
+        t->posOffsetZVelocity = -0x400;
     x = t->posOffsetX + t->swayX;
     z = t->posOffsetZ;
     if (x > 0)
         x = 0;
-    {
-        s16 v = cx + (x >> 8);
-        t->pos.x = v;
-        v = cz + (z >> 8);
-        t->pos.z = v;
-    }
+    t->pos.x = cx + (x >> 8);
+    t->pos.z = cz + (z >> 8);
 }
 
 void Nidhoggr_UpdateHorizontalSway(struct Nidhoggr *p)
