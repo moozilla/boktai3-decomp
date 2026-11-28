@@ -7,9 +7,8 @@ extern const struct FadeFrames gUnk_0824F798;
 void ActorEffect_UpdateFadeFrame(struct VanargandEffect *effect)
 {
     struct VanargandEffectSprite *sprite = &effect->sprite;
-    s32 mode = effect->variant;
     s32 elapsed;
-    switch (mode) {
+    switch (effect->variant) {
         case 0:
             elapsed = 30 - effect->lifetime;
             if (elapsed <= 14) {
