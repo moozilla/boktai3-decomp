@@ -455,3 +455,4 @@ src/bosses/vanargand/Vanargand_SetPartAnimationParameter.c	Vanargand_SetPartAnim
 src/bosses/vanargand/Vanargand_SetPairedMotionParameter.c	Vanargand_SetPairedMotionParameter	contrived	natural	1	
 src/bosses/vanargand/Vanargand_SetPairedEffectParameter.c	Vanargand_SetPairedEffectParameter	contrived	natural	1	
 src/bosses/vanargand/Vanargand_IsEitherComponentFlag40Set.c	Vanargand_IsEitherComponentFlag40Set	contrived	partial	2	mask local stays: a literal mask loads after the field address
+src/bosses/vanargand/Vanargand_GetComponentWithFlag10.c	Vanargand_GetComponentWithFlag10	contrived	partial	2	mask local stays: a literal mask loads after the field address
