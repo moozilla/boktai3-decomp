@@ -100,14 +100,6 @@ static inline void MakeVelocity(struct SceneVec *out, s32 angle, s32 speed)
     out->z = 0;
 }
 
-/* Apply the current frame and flips, then advance the stored playback state.
- * The duration calculation uses the newly selected command's low four bits. */
-
-static inline void HideSprite(struct ContactSwarmSprite *sprite)
-{
-    sprite->flags |= 1;
-}
-
 void SceneArc_UpdateSlot(struct SceneArcManager *manager, struct SceneArcSlot *slot, u32 index)
 {
     void *collider = slot->collider;
