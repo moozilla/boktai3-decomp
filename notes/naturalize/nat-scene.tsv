@@ -942,3 +942,4 @@ src/scene/terrain/path/sub_0821DE0C.c	sub_0821DE0C	contrived	natural	1
 src/scene/terrain/path/Trap_UpdateProbeContacts.c	Trap_UpdateProbeContacts	contrived	minor	9	pressed bit trick helper stays: a plain comparison differs
 src/scene/terrain/path/Trap_DispatchEvent.c	Trap_DispatchEvent	minor	minor	0	command read between the loops stays: reading at the call differs
 src/scene/terrain/path/sub_0821E0D0.c	sub_0821E0D0	contrived	natural	3	
+src/scene/terrain/path/Terrain_FindBoxesById.c	Terrain_FindBoxesById	contrived	minor	1	void map field needs the box list cast
