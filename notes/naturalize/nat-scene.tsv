@@ -692,3 +692,4 @@ src/scene/camera/Camera_Destroy.c	Camera_Destroy	natural	natural	0
 src/scene/camera/Camera_Initialize.c	Camera_Initialize	minor	minor	0	game state pointer and projection helpers stay
 src/scene/camera/Camera_Create.c	Camera_Create	natural	natural	0	
 src/scene/camera/CameraTracking_UpdatePosition.c	CameraTracking_UpdatePosition	minor	minor	1	borrowed shift and flag helpers stay
+src/scene/camera/Camera_CalculateDistanceScale.c	Camera_CalculateDistanceScale	contrived	natural	1	
