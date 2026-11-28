@@ -620,3 +620,6 @@ src/link/wireless/battle/ScenePool_SelectInitialDirection.c	ScenePool_SelectInit
 src/link/wireless/battle/ScenePool_SelectRepeatOrExit.c	ScenePool_SelectRepeatOrExit	contrived	natural	2	
 src/link/wireless/battle/ScenePool_SelectRepeatedDirection.c	ScenePool_SelectRepeatedDirection	contrived	minor	14	goto pair shares the state entry blocks; the local clear helper keeps the history pointer argument order
 src/link/wireless/battle/ScenePool_SelectDirectionOrRepeat.c	ScenePool_SelectDirectionOrRepeat	contrived	minor	4	random index advance is written out; the sample helpers load a halfword
+src/link/wireless/battle/ScenePool_ResumeAfterIdle.c	ScenePool_ResumeAfterIdle	natural	natural	0	
+src/link/wireless/battle/ScenePool_ApplyMotionControls.c	ScenePool_ApplyMotionControls	contrived	contrived	8	pointer indirection on the actor argument fixes the register-copy order
+src/link/wireless/battle/ScenePool_SelectStateAtPositionLimit.c	ScenePool_SelectStateAtPositionLimit	contrived	natural	1	
