@@ -2,6 +2,7 @@
 #include "engine/engine.h"
 #include "engine/ram.h"
 #include "ui/hud/scene_indicator.h"
+#include "engine/math/scene_vec_polar.h"
 // confidence=low: updates render shake and cached bearings/distances to tracked positions.
 struct Sprite {
     u8 pad0[12];
@@ -26,7 +27,6 @@ struct Hresvelgr {
     u8 pad312[0x6a];
     u16 targetCount;
 };
-extern const s16 gUnk_086149C4[];
 void Hresvelgr_DispatchSceneMessages(void *);
 void Obj_StepPosition(void *);
 void SceneActors_UpdateAnimation(void *, void *, void *);
@@ -37,11 +37,10 @@ static inline u32 TestFlags(struct Hresvelgr *p, u32 mask)
     return p->flags & mask;
 }
 
-void Hresvelgr_UpdateAnimationAndTargets(struct Hresvelgr *p)
+void Hresvelgr_UpdateAnimationAndTargets(struct Hresvelgr *actor)
 {
-    struct Hresvelgr *actor = p;
-    struct Hresvelgr *owner = p;
-    struct Sprite *sprite = &p->sprite;
+    struct Hresvelgr *owner = actor;
+    struct Sprite *sprite = &actor->sprite;
     s32 i;
     Hresvelgr_DispatchSceneMessages(actor);
     Obj_StepPosition(sprite);
@@ -56,32 +55,20 @@ void Hresvelgr_UpdateAnimationAndTargets(struct Hresvelgr *p)
         gRandomIndex = (gRandomIndex + 1) & 1023;
         angle = *(u16 *)(RANDOM_TABLE_ADDR + (gRandomIndex << 1));
         product = gUnk_086149C4[(angle + 64) & 255] * (actor->shake << 2);
-        if (product >= 0)
-            x = product >> 12;
-        else
-            x = -(-product >> 12);
-        actor->renderPosition.x += x;
+        actor->renderPosition.x += SceneVec_TruncateComponent(product);
         product = gUnk_086149C4[angle & 255] * (actor->shake << 2);
-        if (product >= 0)
-            z = product >> 12;
-        else
-            z = -(-product >> 12);
-        actor->renderPosition.z += z;
+        actor->renderPosition.z += SceneVec_TruncateComponent(product);
         actor->shake--;
     }
     SceneActors_UpdateTargetMetrics(owner);
-    i = 0;
-    if (i < actor->targetCount) {
+    for (i = 0; i < actor->targetCount; i++) {
         struct Sprite *base = &owner->sprite;
-        do {
-            struct Vec *target = owner->targets[i];
-            if (target) {
-                s32 x = target->x - base->position.x;
-                s32 z = target->z - base->position.z;
-                owner->bearings[i] = Math_Atan2(x, z);
-                owner->distances[i] = x * x + z * z;
-            }
-            i++;
-        } while (i < actor->targetCount);
+        struct Vec *target = owner->targets[i];
+        if (target) {
+            s32 x = target->x - base->position.x;
+            s32 z = target->z - base->position.z;
+            owner->bearings[i] = Math_Atan2(x, z);
+            owner->distances[i] = x * x + z * z;
+        }
     }
 }
