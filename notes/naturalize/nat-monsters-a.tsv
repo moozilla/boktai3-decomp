@@ -744,3 +744,49 @@ src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlot
 src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation1	contrived	natural	0	row state read as the member; pointer and byte locals gone
 src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation13	contrived	natural	0	row state read as the member; pointer and byte locals gone
 src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation14	contrived	natural	0	row state read as the member; pointer and byte locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation12	natural	natural	0	plain animation row update
+src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation3	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation15	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation16	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation17	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation18	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation19	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation20	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation21	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation22	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation23	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation45	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation46	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateLoopAnimation29	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateLoopAnimation2B	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateLoopAnimation2A	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateLoopAnimation2C	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateOneShotAnimation2F	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateOneShotAnimation30	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateOneShotAnimation31	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateOneShotAnimation32	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateOneShotAnimation33	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateOneShotAnimation34	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateOneShotAnimation35	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateOneShotAnimation36	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateOneShotAnimation37	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateOneShotAnimation15	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateOneShotAnimation39	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateOneShotAnimation3A	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateOneShotAnimation18	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateOneShotAnimation19	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateOneShotAnimation1A	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateOneShotAnimation1B	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdatePartAnimation1C	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdatePartAnimation1D	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdatePartAnimation1E	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdatePartAnimation1F	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdatePartAnimation20	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdatePartAnimation21	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdatePartAnimation22	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdatePartAnimation23	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdatePartAnimation24	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdatePartAnimation25	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdatePartAnimation26	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdatePartAnimation28	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdatePartAnimation27	contrived	natural	0	row state read as the member; byte pointer and flag locals gone
