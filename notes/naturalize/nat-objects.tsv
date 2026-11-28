@@ -615,3 +615,4 @@ src/objects/pile_driver/PileDriver_SetState.c	PileDriver_SetState	natural	natura
 src/objects/pile_driver/PileDriver_SetChannelTwo.c	PileDriver_SetChannelTwo	natural	natural	0	
 src/objects/pile_driver/PileDriver_SetChannelFive.c	PileDriver_SetChannelFive	natural	natural	0	
 src/objects/pile_driver/PileDriver_LoadModePalette.c	PileDriver_LoadModePalette	contrived	natural	2	
+src/objects/pile_driver/PileDriver_InitBackground.c	PileDriver_InitBackground	contrived	natural	6	
