@@ -482,9 +482,8 @@ void Slime_UpdateShake(struct ChaseActor *actor, s32 elapsed)
     st->elapsed = 5;
     if (Mod(elapsed, 4) == 0) {
         u32 mask = 0x20;
-        u16 *flags = &actor->base.reactionFlags;
-        mask |= *flags;
-        *flags = mask;
+        mask |= actor->base.reactionFlags;
+        actor->base.reactionFlags = mask;
     }
     if (elapsed > 30)
         SceneActorChase_SetControl(actor, Slime_UpdateLaunch, 0x2B);
