@@ -1,94 +1,34 @@
 #include "global.h"
-#include "engine/engine.h"
-#include "scene/collision/contact_position.h"
+#include "bosses/hresvelgr/hresvelgr_falling_actor.h"
 #include "scene/terrain/terrain_sampling.h"
-struct HresvelgrMotionFlags {
-    u8 unknown0[6];
-    u16 flags;
-};
-struct HresvelgrSprite {
-    u32 flags;
-    u8 unknown4[0x18];
-    struct ContactPosition position;
-    u8 unknown24[0x24];
-};
-struct HresvelgrMotion {
-    u8 unknown0[0x18];
-    struct HresvelgrSprite sprite;
-    struct HresvelgrMotionFlags motion;
-    u8 unknown68[0x4c];
-    struct ContactPosition origin;
-    struct ContactPosition velocity;
-    struct ContactPosition offset;
-    u8 unknownCC[0x6c];
-    u16 state, stateFrame;
-};
-static inline void add(struct ContactPosition *d, struct ContactPosition *a,
-                       struct ContactPosition *b)
+
+static inline void SetState(struct HresvelgrFallingActor *actor, u32 state)
 {
-    d->x = b->x + a->x;
-    d->y = b->y + a->y;
-    d->z = b->z + a->z;
-}
-static inline void setFlags(struct HresvelgrMotionFlags *p, u32 mask)
-{
-    p->flags = mask | p->flags;
-}
-static inline void setState(struct HresvelgrMotion *p, u32 state)
-{
-    p->state = state;
-    p->stateFrame = 0;
-}
-struct HresvelgrTerrain {
-    u32 unknown0;
-    u8 *cells;
-    u8 unknown8[0x1c];
-    u16 rows[1];
-};
-u8 *TerrainModifiers_FindCellOverride(s32, s32);
-static inline s32 groundHeight(struct ContactPosition *position)
-{
-    s32 index = Terrain_GetCellIndex(position), height;
-    u8 *cell = TerrainModifiers_FindCellOverride(index, 1);
-    u32 kind;
-    if (cell)
-        cell += 4;
-    else
-        cell = gTerrainMap->cells + 12 + index * 4;
-    kind = *cell >> 4;
-    height = (*cell & 15) << 8;
-    switch (kind) {
-        case 1:
-            height -= (u8)position->z;
-            break;
-        case 2:
-            height -= (u8)position->x;
-            break;
-    }
-    return height;
+    actor->state = state;
+    actor->stateFrame = 0;
 }
 
-static inline void advance(struct ContactPosition *d, struct ContactPosition *v)
+void Hresvelgr_UpdateFallingMotion(struct HresvelgrFallingActor *actor)
 {
-    d->x += v->x;
-    d->y += v->y;
-    d->z += v->z;
-}
-void Hresvelgr_UpdateFallingMotion(struct HresvelgrMotion *p)
-{
-    struct HresvelgrSprite *sprite = &p->sprite;
+    struct FragmentEffectSprite *sprite = &actor->sprite;
+    struct ContactPosition *position, *velocity;
     s32 height;
-    if (!p->stateFrame) {
-        setFlags(&p->motion, 4);
-        p->sprite.flags &= ~1;
-        ZeroFill8(&p->offset);
-        ++p->stateFrame;
+
+    if (!actor->stateFrame) {
+        ContactCollider_SetFlags(&actor->collider, 4);
+        actor->sprite.flags &= ~1;
+        ZeroFill8(&actor->offset);
+        actor->stateFrame++;
     }
-    advance(&p->sprite.position, &p->velocity);
-    --p->velocity.y;
-    height = groundHeight(&p->sprite.position);
+    position = &actor->sprite.position;
+    velocity = &actor->velocity;
+    position->x += velocity->x;
+    position->y += velocity->y;
+    position->z += velocity->z;
+    actor->velocity.y--;
+    height = Terrain_SampleHeight(&actor->sprite.position);
     if (sprite->position.y <= height) {
         sprite->position.y = height;
-        setState(p, 2);
+        SetState(actor, 2);
     }
 }
