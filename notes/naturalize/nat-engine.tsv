@@ -855,3 +855,8 @@ src/effects/projectiles/projectile/timed_effect.c	ProjectileTask_GetOrCreate	nat
 src/effects/projectiles/projectile/timed_effect.c	TimedEffect_GetOrCreateManager	natural	natural	0	
 src/effects/projectiles/projectile/timed_effect.c	TimedEffect_FindFreeEntry	natural	natural	0	
 src/effects/projectiles/projectile/timed_effect.c	TimedEffect_OnContact	minor	natural	1	
+src/effects/projectiles/projectile/timed_effect.c	TimedEffect_InitEntry	natural	natural	0	
+src/effects/projectiles/projectile/projectile_config.c	Projectile_Spawn	natural	natural	0	
+src/effects/projectiles/projectile/projectile_config.c	Projectile_CreateForOwner	natural	natural	0	
+src/effects/projectiles/projectile/projectile_config.c	Projectile_InitializeParams	natural	natural	0	
+src/effects/projectiles/projectile/projectile_config.c	TimedEffect_SpawnProjectile	contrived	contrived	8	saved collider alias, 'special' flag local, heading block

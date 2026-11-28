@@ -1,17 +1,9 @@
 #include "effects/projectiles/projectile_config.h"
+#include "engine/math/scene_vec_polar.h"
 
 // confidence=low: allocates a timed-effect entry for the projectile configuration.
 
 extern void (*const gUnk_086136A8[])(void);
-
-extern const s16 gUnk_086149C4[];
-
-static inline s32 Scale(s32 value)
-{
-    if (value >= 0)
-        return value >> 12;
-    return -((-value) >> 12);
-}
 
 s32 TimedEffect_SpawnProjectile(struct TimedEffectManager *manager, struct Task4E01Params *config,
                                 const struct ContactPosition *position)
@@ -19,12 +11,9 @@ s32 TimedEffect_SpawnProjectile(struct TimedEffectManager *manager, struct Task4
     s32 index;
     struct ContactPosition size, offset;
     struct Task4E01Projectile *entry;
-    struct ContactPosition *velocity;
     struct ContactCollider *collider;
     struct ContactCollider *saved;
-    struct ContactSwarmGraphics *graphics;
     struct ContactSwarmSprite *sprite;
-    s32 direction, speed;
     u32 special;
     entry = TimedEffect_FindFreeEntry(manager, &index);
     if (!entry)
@@ -45,12 +34,7 @@ s32 TimedEffect_SpawnProjectile(struct TimedEffectManager *manager, struct Task4
     Memory_Copy(&entry->params, config, 0x58);
     entry->frame = 0;
     entry->runtime.restarted = 0;
-    velocity = &entry->velocity;
-    direction = config->direction;
-    speed = config->speed;
-    velocity->x = Scale(gUnk_086149C4[(direction + 64) & 255] * speed);
-    velocity->y = 0;
-    velocity->z = Scale(gUnk_086149C4[direction & 255] * speed);
+    SceneVec_SetPolarXZ(&entry->velocity, config->direction, config->speed);
     collider = &entry->colliders[0];
     special = (u16)(config->flags & 0x8000);
     saved = collider;
@@ -86,20 +70,15 @@ s32 TimedEffect_SpawnProjectile(struct TimedEffectManager *manager, struct Task4
     }
     entry->sprite.position = *position;
     entry->runtime.previousPosition = *position;
-    graphics = &entry->graphics;
-    AnimData_Load(graphics, config->sprite[0]);
+    AnimData_Load(&entry->graphics, config->sprite[0]);
     sprite = &entry->sprite;
     sprite->frame = config->sprite[1];
     if ((s32)config->sprite[2] >= 0)
-        AnimData_SelectPaletteBank(graphics, config->sprite[2]);
+        AnimData_SelectPaletteBank(&entry->graphics, config->sprite[2]);
     sprite->flags &= ~1;
     Sprite_LinkToList(sprite, 0);
-    {
-        u8 *priority = &entry->sprite.priority;
-        u32 one = 1;
-        *priority = one;
-        manager->activeMask |= 1U << index;
-    }
+    entry->sprite.priority = 1;
+    manager->activeMask |= 1U << index;
     if (!config->callback)
         return -1;
     sub_08249240(entry, (void *)index, config->callback);
