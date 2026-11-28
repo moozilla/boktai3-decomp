@@ -524,7 +524,7 @@ void DarkGenerator_InitializeValueWidgets(struct ControlPanel *panel)
 
 void DarkGenerator_InitializeMultiplierIcons(struct ControlPanel *panel)
 {
-    struct SceneInputPackedPosition dimensions;
+    struct ContactPosition dimensions;
     int i;
 
     dimensions.x = 0x84;
@@ -539,7 +539,7 @@ void DarkGenerator_InitializeMultiplierIcons(struct ControlPanel *panel)
             panel->markers[i].frame = i + 3;
         else
             panel->markers[i].frame = i + 5;
-        *(struct SceneInputPackedPosition *)&panel->markers[i].position = dimensions;
+        panel->markers[i].position = dimensions;
         panel->markers[i].priority = 1;
         dimensions.x += 8;
     }
