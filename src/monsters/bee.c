@@ -543,19 +543,17 @@ void Bee_ResetRoute(struct ChaseActor *actor)
         actor->base.terrainCell = index;
         cellIndex = actor->base.terrainCell;
     }
-    {
-        bytes = (void *)&context->initialPosition;
-        c = Bee_GetTerrainProperties(cellIndex);
-        slope = *c >> 4;
-        height = (*c & 15) << 8;
-        switch (slope) {
-            case 1:
-                height -= bytes[4];
-                break;
-            case 2:
-                height -= bytes[0];
-                break;
-        }
+    bytes = (void *)&context->initialPosition;
+    c = Bee_GetTerrainProperties(cellIndex);
+    slope = *c >> 4;
+    height = (*c & 15) << 8;
+    switch (slope) {
+        case 1:
+            height -= bytes[4];
+            break;
+        case 2:
+            height -= bytes[0];
+            break;
     }
     actor->base.groundHeight = height;
     actor->base.heightOffset = actor->base.body.position.y - height;
