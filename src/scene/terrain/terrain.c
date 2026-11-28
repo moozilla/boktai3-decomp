@@ -520,22 +520,8 @@ void Terrain_SampleSurface(struct SurfaceTrack *t, struct Pos16 *out, struct Pos
             t->height = props[0] & 0xf;
             t->flags = ((struct TerrainCell *)props)->flags;
         }
-        *(struct Pos16 *)out = *in;
-        {
-            u32 c2 = cellIndexAt(in);
-            u8 *p2 = cellProps(c2);
-            u32 type = *p2 >> 4;
-            u32 h = (*p2 & 0xf) << 8;
-            switch (type) {
-                case 1:
-                    h -= (u8)in->z;
-                    break;
-                case 2:
-                    h -= (u8)in->x;
-                    break;
-            }
-            out->y = h;
-        }
+        *out = *in;
+        out->y = Terrain_SampleHeight((struct ContactPosition *)in);
     }
 }
 

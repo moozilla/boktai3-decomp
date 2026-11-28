@@ -861,3 +861,4 @@ src/scene/terrain/terrain.c	Terrain_BuildRowOffsets	minor	natural	1	-
 src/scene/terrain/terrain.c	CellObject_Init	contrived	minor	4	separate grid base pointer stays (the ROM reads the cells pointer once)
 src/scene/terrain/terrain.c	Terrain_GetHeightAt	contrived	natural	1	-
 src/scene/terrain/terrain.c	Terrain_GetCellFlagsAt	contrived	minor	6	index-first pointer sum for the cell: grid->cells[index] swaps the address add operands
+src/scene/terrain/terrain.c	Terrain_SampleSurface	contrived	minor	2	props byte pointer with a cell cast stays from the shared cell probe helpers
