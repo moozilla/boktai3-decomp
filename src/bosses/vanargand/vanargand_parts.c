@@ -132,9 +132,8 @@ void Vanargand_UpdatePartPairedStrike(struct VanargandAttackPair *boss, struct P
                 } else {
                     Sound_PlaySong(0x3d9);
                     {
-                        struct ContactPosition *position = &p->sprite.position;
-                        s16 heading = (s16)p->fieldB0;
-                        ImpactBurst_EmitBurst(position, heading, 0, 64, 4, 4, 4, 4);
+                        ImpactBurst_EmitBurst(&p->sprite.position, (s16)p->fieldB0, 0, 64, 4, 4, 4,
+                                              4);
                     }
                     PairedSceneHalf_BeginActionPhase(p, 6);
                     p->finished = 1;
@@ -148,10 +147,7 @@ void Vanargand_UpdatePartPairedStrike(struct VanargandAttackPair *boss, struct P
             if (Vanargand_ReadEntryFlag(&p->actionEntered, &enter)) {
                 *enter = 0;
                 Vanargand_SetFlags(p, 8);
-                {
-                    u16 saved = p->active;
-                    p->bodyCollider.unknown3C = saved;
-                }
+                p->bodyCollider.unknown3C = p->active;
                 p->shake = 16;
             }
             if ((p->actionCounters[1] <= 44) && (!(p->actionCounters[1] & 15))) {
