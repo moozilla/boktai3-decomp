@@ -13,10 +13,6 @@ static inline u32 SceneActorReaction_ReadFlags(struct ChaseActor *a, u32 mask, u
     *out = f;
     return bits;
 }
-static inline void SceneActorReaction_SetBits(u16 *p, u32 mask)
-{
-    *p |= mask;
-}
 // confidence=low: begins a contact reaction after filtering actor and contact flags.
 u8 SceneActorReaction_BeginContactResponse(struct ChaseActor *a)
 {
@@ -76,6 +72,6 @@ success: {
     a->base.field2B1 = 1;
     SceneActorChase_AndWordFlags(flags, ~0x10);
     reactionMask = 0x800;
-    SceneActorReaction_SetBits(&a->base.reactionFlags, reactionMask);
+    a->base.reactionFlags |= reactionMask;
     return 1;
 }
