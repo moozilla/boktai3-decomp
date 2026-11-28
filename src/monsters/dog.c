@@ -2889,9 +2889,8 @@ s32 Dog_Init(void *object)
             context->retreatRangeSquared = 0xFFFF;
             context->chaseRangeSquared = *speed;
         } else {
-            u32 *primary = &context->nearRangeSquared;
-            *primary = 0x40000;
-            speed = primary;
+            context->nearRangeSquared = 0x40000;
+            speed = &context->nearRangeSquared;
             context->farRangeSquared = 0x38400;
             context->retreatRangeSquared = 0xFFFF;
             context->chaseRangeSquared = *speed;
