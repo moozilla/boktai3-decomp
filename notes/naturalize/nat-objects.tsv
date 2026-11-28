@@ -883,3 +883,4 @@ src/objects/sliding_doors/SlidingDoors_InitPlacement.c	SlidingDoors_InitPlacemen
 src/objects/sliding_doors/SlidingDoors_InitSlotPlacement.c	SlidingDoors_InitSlotPlacement	contrived	minor	20	sprite pointer local; shared palette bank goto
 src/objects/sliding_doors/SlidingDoors_InitLiftPlacement.c	SlidingDoors_InitLiftPlacement	contrived	natural	15	sprite pointer local
 src/objects/sliding_doors/SlidingDoors_AnimateInactive.c	SlidingDoors_AnimateInactive	contrived	natural	1	-
+src/objects/sliding_doors/SlidingDoors_AnimateActive.c	SlidingDoors_AnimateActive	contrived	natural	1	-
