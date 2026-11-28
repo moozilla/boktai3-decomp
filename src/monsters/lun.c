@@ -1310,7 +1310,6 @@ static inline s32 Height(s32 cell, struct ContactPosition *p)
 
 void RouteActor_ReflectAtRaisedTerrain(struct ChaseActor *actor)
 {
-    s16 *x_2;
     struct ContactPosition target;
     if (TestFlag_ReflectAtRaisedTerrain(actor, 0x2000)) {
         struct ContactPosition *p = &target;
@@ -1328,9 +1327,8 @@ void RouteActor_ReflectAtRaisedTerrain(struct ChaseActor *actor)
             s32 value = -*x;
             zero = 0;
             *x = value;
-            x_2 = &actor->base.secondaryMotion.z;
-            value = -(*x_2);
-            *x_2 = value;
+            value = -actor->base.secondaryMotion.z;
+            actor->base.secondaryMotion.z = value;
             actor->base.body.motion.x = 0;
             actor->base.body.motion.z = zero;
         }
