@@ -1774,9 +1774,9 @@ void Nidhoggr_SelectRandomPart23AlternateAnimation(struct Nidhoggr *p)
     Nidhoggr_ChangeCompletedPartState(p, 0x17, *c + 0x2a);
 }
 
-void Nidhoggr_SetPart23SpecialAnimation(u32 a)
+void Nidhoggr_SetPart23SpecialAnimation(struct Nidhoggr *p)
 {
-    Nidhoggr_ChangeCompletedPartState(a, 0x17, 0x32);
+    Nidhoggr_ChangeCompletedPartState(p, 0x17, 0x32);
 }
 
 void Sound_PlaySongChecked(u32);
@@ -1852,7 +1852,7 @@ void Nidhoggr_UpdateDamageFlashAndPartAnimations(struct Nidhoggr *t)
         Nidhoggr_RestoreSecondPartRanges(t);
     }
     if (t->flags[2] & 0x10) {
-        Nidhoggr_SetPart23SpecialAnimation((u32)t);
+        Nidhoggr_SetPart23SpecialAnimation(t);
     } else if (t->flags[2] & 1) {
         Nidhoggr_SelectRandomPart22AlternateAnimation(t);
         t->flags[2] &= ~1;
