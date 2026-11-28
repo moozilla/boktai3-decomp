@@ -1,7 +1,6 @@
 #include "scene/collision/contact_position.h"
 #include "global.h"
 #include "player/pile_trap/scene_marker.h"
-#define TerrainOverlay_RegisterBody TerrainOverlay_QueueAddActor
 void PileTrap_OnCollision(void);
 void Collider_Init(void *, u16, u32, u32, u32, void *, void *);
 void Collider_SetCallback(void *, void *, void *);
@@ -37,7 +36,7 @@ s32 SceneMarker_InitSprites(struct SceneMarker *p, u32 source)
     AnimData_SelectPaletteBank(&p->secondaryData, 100);
     p->source = source;
     SceneBody_Init(&p->body, source, &p->primary.position, 0, 7, p);
-    TerrainOverlay_RegisterBody(&p->body);
+    TerrainOverlay_QueueAddActor(&p->body);
     p->body.flags |= 2;
     p->state = 0;
     p->colliderState = 0;

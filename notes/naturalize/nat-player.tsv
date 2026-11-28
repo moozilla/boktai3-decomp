@@ -707,3 +707,6 @@ src/player/movement/Player_UpdateResourceDash.c	Player_UpdateResourceDash	contri
 src/player/movement/Player_IsWithinCoordinateBand.c	Player_IsWithinCoordinateBand	minor	minor	1	low local set to 0xFF before the and (README fact 33)
 src/player/pile_trap/PileTrap_DecrementDuration.c	PileTrap_DecrementDuration	natural	natural	0	-
 src/player/pile_trap/PileTrap_Update.c	PileTrap_Update	contrived	minor	9	placed branch keeps a 0x14C offset local: the ROM holds that constant in a register for the later reset
+src/player/pile_trap/PileTrap_Destroy.c	PileTrap_Destroy	natural	natural	0	-
+src/player/pile_trap/PileTrap_OnCollision.c	PileTrap_OnCollision	natural	natural	0	-
+src/player/pile_trap/SceneMarker_InitSprites.c	SceneMarker_InitSprites	minor	minor	2	collider pointer local: passing the member address recomputes it per call
