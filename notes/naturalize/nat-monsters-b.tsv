@@ -511,14 +511,14 @@ src/monsters/ghost.c	SceneActor_EasePlayerHeight	contrived	contrived	10	local in
 src/monsters/ghost.c	SceneActor_InitLinkedReactionColliders	contrived	contrived	10	union view
 src/monsters/ghost.c	Ghost_UpdateRandomDestination	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); local inline helpers kept from the match
 src/monsters/ghost.c	Ghost_EmitAfterimage	contrived	contrived	10	struct pointer casts; void pointer casts for shared prototypes
-src/monsters/dog.c	Dog_UpdateTargetGate	TBD	TBD	10	TBD
+src/monsters/dog.c	Dog_UpdateTargetGate	contrived	contrived	10	field pointer locals (register allocation); struct pointer casts; local inline helpers kept from the match
 src/monsters/ghost.c	Ghost_TickVisibilityTransition	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); struct pointer casts; local inline helpers kept from the match
 src/monsters/bat.c	Bat_Create	natural	natural	0	-
-src/monsters/dog.c	Dog_RestoreRoute	TBD	TBD	10	TBD
+src/monsters/dog.c	Dog_RestoreRoute	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); void pointer casts for shared prototypes
 src/monsters/ghost.c	Ghost_EndPlayerSlowdown	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); struct pointer casts; local inline helpers kept from the match
-src/monsters/dog.c	Dog_SelectTargetAction	TBD	TBD	10	TBD
+src/monsters/dog.c	Dog_SelectTargetAction	contrived	contrived	10	struct pointer casts; goto layout; local inline helpers kept from the match
 src/monsters/ghost.c	Ghost_UpdateVisibility	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); struct pointer casts; void pointer casts for shared prototypes; goto layout; parameter alias copy; local inline helpers kept from the match
-src/monsters/dog.c	Dog_RequestHeadingTurn	TBD	TBD	10	TBD
+src/monsters/dog.c	Dog_RequestHeadingTurn	contrived	contrived	10	local inline helpers kept from the match
 src/monsters/mummy/mummy_entry.c	SceneActorAnimation_UpdateDirectionalEntry	natural	natural	0	-
 src/monsters/mummy/mummy_entry.c	Mummy_UpdateDying	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation)
 src/monsters/mummy/mummy_entry.c	Mummy_UpdateDeath	natural	natural	0	-
@@ -555,9 +555,9 @@ src/monsters/mummy/mummy_entry.c	Mummy_OnReleaseResources	natural	natural	0	-
 src/monsters/mummy/mummy_entry.c	Mummy_Create	natural	natural	0	-
 src/monsters/mummy/Mummy_ResumeSavedRouteAfterAnimation.c	Mummy_ResumeSavedRouteAfterAnimation	contrived	contrived	0	struct pointer casts; void pointer casts for shared prototypes
 src/monsters/ghost.c	ActorContact_UpdateColliderPositions	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); struct pointer casts; void pointer casts for shared prototypes; goto layout
-src/monsters/dog.c	Dog_ResetActionState	TBD	TBD	10	TBD
+src/monsters/dog.c	Dog_ResetActionState	minor	minor	10	void pointer casts for shared prototypes
 src/monsters/ghost.c	Ghost_Init	contrived	contrived	10	struct pointer casts; void pointer casts for shared prototypes; local inline helpers kept from the match
-src/monsters/dog.c	Dog_UpdateItemDrop	TBD	TBD	10	TBD
+src/monsters/dog.c	Dog_UpdateItemDrop	contrived	contrived	10	field pointer locals (register allocation); struct pointer casts; union view; local inline helpers kept from the match
 src/monsters/bat_restore.c	Bat_UpdateAnimationRequest	contrived	contrived	0	struct pointer casts; local inline helpers kept from the match
 src/monsters/bat_restore.c	Bat_UpdateRecoilRecovery	contrived	contrived	0	struct pointer casts; local inline helpers kept from the match
 src/monsters/bat_restore.c	Bat_UpdateProbeReaction	contrived	contrived	0	local inline helpers kept from the match
@@ -666,31 +666,31 @@ src/monsters/ghost.c	Ghost_InitEffectTable	natural	natural	0	-
 src/monsters/ghost.c	Ghost_OnBehaviorUpdate	natural	natural	0	-
 src/monsters/ghost.c	Ghost_OnActorUpdate	minor	minor	0	struct pointer casts
 src/monsters/ghost.c	Ghost_Create	natural	natural	0	-
-src/monsters/dog.c	Dog_UpdateCollisionBounds	TBD	TBD	10	TBD
-src/monsters/dog.c	SceneActorControl_CallContextScript	TBD	TBD	10	TBD
-src/monsters/ghoul.c	Ghoul_UpdateDisplacementRecovery	TBD	TBD	10	TBD
-src/monsters/ghoul.c	Ghoul_UpdateDiscThrow	TBD	TBD	10	TBD
-src/monsters/dog.c	Dog_SelectRetreatOrChase	TBD	TBD	10	TBD
-src/monsters/ghoul.c	Ghoul_UpdateScriptedAction	TBD	TBD	10	TBD
-src/monsters/dog.c	SceneActorAnimation_SpawnTrailAtPosition	TBD	TBD	10	TBD
-src/monsters/ghoul.c	Ghoul_UpdateProbeApproach	TBD	TBD	10	TBD
-src/monsters/dog.c	Dog_OnAttackContact	TBD	TBD	10	TBD
-src/monsters/dog.c	Dog_UpdateCardinalTurn	TBD	TBD	10	TBD
-src/monsters/ghoul.c	Ghoul_RefreshMotionRoute	TBD	TBD	10	TBD
-src/monsters/dog.c	Dog_UpdateArrivalAnimation	TBD	TBD	10	TBD
-src/monsters/ghoul.c	Ghoul_ResumeContactRoute	TBD	TBD	10	TBD
-src/monsters/dog.c	Dog_ResumeAfterReaction	TBD	TBD	10	TBD
-src/monsters/ghoul.c	Ghoul_TickCooldown	TBD	TBD	10	TBD
-src/monsters/dog.c	Dog_UpdateContactRecovery	TBD	TBD	10	TBD
-src/monsters/ghoul.c	Ghoul_SelectRetreatRoutePoint	TBD	TBD	10	TBD
-src/monsters/ghoul.c	Ghoul_ResumePendingRoute	TBD	TBD	10	TBD
-src/monsters/ghoul.c	Ghoul_Init	TBD	TBD	10	TBD
-src/monsters/dog.c	Dog_ChooseReactionBehavior	TBD	TBD	10	TBD
+src/monsters/dog.c	Dog_UpdateCollisionBounds	contrived	contrived	10	field pointer locals (register allocation); struct pointer casts; union view; local inline helpers kept from the match
+src/monsters/dog.c	SceneActorControl_CallContextScript	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order)
+src/monsters/ghoul.c	Ghoul_UpdateDisplacementRecovery	contrived	contrived	10	struct pointer casts; void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/ghoul.c	Ghoul_UpdateDiscThrow	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); struct pointer casts; void pointer casts for shared prototypes
+src/monsters/dog.c	Dog_SelectRetreatOrChase	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation)
+src/monsters/ghoul.c	Ghoul_UpdateScriptedAction	contrived	contrived	10	field pointer locals (register allocation)
+src/monsters/dog.c	SceneActorAnimation_SpawnTrailAtPosition	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order)
+src/monsters/ghoul.c	Ghoul_UpdateProbeApproach	contrived	contrived	10	field pointer locals (register allocation); struct pointer casts; local inline helpers kept from the match
+src/monsters/dog.c	Dog_OnAttackContact	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); struct pointer casts; union view; parameter alias copy; hex complement masks
+src/monsters/dog.c	Dog_UpdateCardinalTurn	contrived	contrived	10	field pointer locals (register allocation); struct pointer casts; void pointer casts for shared prototypes
+src/monsters/ghoul.c	Ghoul_RefreshMotionRoute	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); void pointer casts for shared prototypes
+src/monsters/dog.c	Dog_UpdateArrivalAnimation	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation)
+src/monsters/ghoul.c	Ghoul_ResumeContactRoute	contrived	contrived	10	field pointer locals (register allocation); struct pointer casts; void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/dog.c	Dog_ResumeAfterReaction	minor	minor	10	struct pointer casts
+src/monsters/ghoul.c	Ghoul_TickCooldown	minor	natural	10	-
+src/monsters/dog.c	Dog_UpdateContactRecovery	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); struct pointer casts; goto layout; local inline helpers kept from the match
+src/monsters/ghoul.c	Ghoul_SelectRetreatRoutePoint	contrived	contrived	10	field pointer locals (register allocation); struct pointer casts; void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/ghoul.c	Ghoul_ResumePendingRoute	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/ghoul.c	Ghoul_Init	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); struct pointer casts; void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/dog.c	Dog_ChooseReactionBehavior	contrived	contrived	10	void pointer casts for shared prototypes; local inline helpers kept from the match
 src/monsters/octopus.c	Octopus_UpdateHold	TBD	TBD	10	TBD
-src/monsters/dog.c	Dog_UpdateProbeApproach	TBD	TBD	10	TBD
-src/monsters/dog.c	Dog_Init	TBD	TBD	10	TBD
+src/monsters/dog.c	Dog_UpdateProbeApproach	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation)
+src/monsters/dog.c	Dog_Init	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); void pointer casts for shared prototypes; local inline helpers kept from the match
 src/monsters/octopus.c	Octopus_ReturnToRoutePoint	TBD	TBD	10	TBD
-src/monsters/dog.c	Dog_UpdateShadowlessApproach	TBD	TBD	10	TBD
+src/monsters/dog.c	Dog_UpdateShadowlessApproach	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); struct pointer casts; local inline helpers kept from the match
 src/monsters/octopus.c	Octopus_SetAnimationRefreshFlag	TBD	TBD	10	TBD
 src/monsters/octopus.c	SceneActorReaction_WaitHiddenForAdjacentTarget	TBD	TBD	10	TBD
 src/monsters/octopus.c	SceneActorReaction_BeginHiddenCollisionless	TBD	TBD	10	TBD
@@ -704,3 +704,83 @@ src/monsters/ghoul_states.c	Ghoul_UpdateStandingState	TBD	TBD	10	TBD
 src/monsters/ghoul_states.c	Ghoul_TurnTowardRoute	TBD	TBD	10	TBD
 src/monsters/ghoul_states.c	Ghoul_UpdateDyingState	TBD	TBD	10	TBD
 src/monsters/bat_restore.c	Bat_UpdateLandingRecovery	contrived	contrived	6	arrive helper keeps the shared fallback goto
+src/monsters/dog.c	Actor_InitLaunchVelocity	natural	natural	0	-
+src/monsters/dog.c	SceneActor_RefreshLivingCountAndProfile	natural	natural	0	-
+src/monsters/dog.c	Dog_OnClearActivityFlag	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation)
+src/monsters/dog.c	SceneActor_ConfigureSecondaryProfileEntry	minor	minor	0	field pointer locals (register allocation); void pointer casts for shared prototypes
+src/monsters/dog.c	SceneActorCollision_InitGateColliders	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order)
+src/monsters/dog.c	Dog_UpdateActionTimers	natural	natural	0	-
+src/monsters/dog.c	Dog_UpdateActionCooldown	natural	natural	0	-
+src/monsters/dog.c	SceneActorControl_TickActionCooldown	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); local inline helpers kept from the match
+src/monsters/dog.c	Dog_SelectRetreatDirection	contrived	contrived	0	local inline helpers kept from the match
+src/monsters/dog.c	Dog_IsActionTimerExpired	natural	natural	0	-
+src/monsters/dog.c	Dog_ResolvePendingObject	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); struct pointer casts; void pointer casts for shared prototypes; parameter alias copy; local inline helpers kept from the match
+src/monsters/dog.c	Dog_TickCooldown	natural	natural	0	-
+src/monsters/dog.c	Dog_OnItemContact	contrived	contrived	0	struct pointer casts; local inline helpers kept from the match
+src/monsters/dog.c	Dog_OnSensorContact	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); hex complement masks
+src/monsters/dog.c	Dog_OnBodyCollision	natural	natural	0	-
+src/monsters/dog.c	Dog_SelectAnimationOne	natural	natural	0	-
+src/monsters/dog.c	Dog_SelectAnimationZero	natural	natural	0	-
+src/monsters/dog.c	Dog_OnReactionCleanup	natural	natural	0	-
+src/monsters/dog.c	Dog_UpdateDefeatDelay	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation)
+src/monsters/dog.c	Dog_UpdateDefeatFinish	natural	natural	0	-
+src/monsters/dog.c	SceneActorAnimation_EmitDirectionalTrail	contrived	contrived	0	struct pointer casts; union view
+src/monsters/dog.c	SceneActorAnimation_RefreshTimedAttackCollider	natural	natural	0	-
+src/monsters/dog.c	Dog_UpdateLeapWindup	natural	natural	0	-
+src/monsters/dog.c	Dog_LeapTowardTarget	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/dog.c	Dog_UpdateAnimationSixteenReaction	natural	natural	0	-
+src/monsters/dog.c	Dog_UpdateAnimationFourteenReaction	natural	natural	0	-
+src/monsters/dog.c	Dog_UpdateTurnSequence	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/dog.c	Dog_OnSecondaryReactionCleanup	natural	natural	0	-
+src/monsters/dog.c	SceneActorMotion_TestTargetTransition	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation)
+src/monsters/dog.c	SceneActorMotion_UpdateTargetTransition	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); local inline helpers kept from the match
+src/monsters/dog.c	SceneActorControl_BeginHiddenDefeat	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); void pointer casts for shared prototypes
+src/monsters/dog.c	SceneActorControl_CompleteBlinkOut	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); void pointer casts for shared prototypes
+src/monsters/dog.c	Dog_UpdateScriptedAction	minor	minor	0	field pointer locals (register allocation)
+src/monsters/dog.c	Dog_UpdateDelayedPursuit	contrived	contrived	0	void pointer casts for shared prototypes; goto layout
+src/monsters/dog.c	Dog_SetPrimaryBehaviorPreset	natural	natural	0	-
+src/monsters/dog.c	Dog_PrepareFrame	natural	natural	0	-
+src/monsters/dog.c	Dog_FinishFrame	natural	natural	0	-
+src/monsters/dog.c	Dog_UpdateLeapAttack	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); local inline helpers kept from the match
+src/monsters/dog.c	Dog_UpdateTrailAttack	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); local inline helpers kept from the match
+src/monsters/dog.c	Dog_SetSecondaryBehaviorPreset	natural	natural	0	-
+src/monsters/dog.c	Dog_ChasePlayer	contrived	contrived	0	field pointer locals (register allocation); struct pointer casts
+src/monsters/dog.c	Dog_ResumeRoute	contrived	contrived	0	local inline helpers kept from the match
+src/monsters/dog.c	Dog_BeginDelayedRouteRecovery	contrived	contrived	0	struct pointer casts; void pointer casts for shared prototypes; goto layout; local inline helpers kept from the match
+src/monsters/dog.c	Dog_UpdateActionPhase	natural	natural	0	-
+src/monsters/dog.c	Dog_UpdateEntryRecovery	contrived	contrived	0	void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/dog.c	Dog_SetControlPreset	natural	natural	0	-
+src/monsters/dog.c	Dog_Update	contrived	contrived	0	parameter alias copy
+src/monsters/dog.c	Dog_OnAuxiliaryUpdate	natural	natural	0	-
+src/monsters/dog.c	Dog_ReleaseResources	natural	natural	0	-
+src/monsters/dog.c	Dog_Create	natural	natural	0	-
+src/monsters/dog.c	Dog_ResetIdleControl	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); local inline helpers kept from the match
+src/monsters/dog.c	SceneActor_UpdateAlternateEntryPhase	natural	natural	0	-
+src/monsters/dog.c	SceneActor_StartFlaggedAnimationPhase	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); void pointer casts for shared prototypes
+src/monsters/dog.c	Dog_UpdateLeapControl	natural	natural	0	-
+src/monsters/ghoul.c	Ghoul_ResumeDelayedChase	contrived	contrived	0	void pointer casts for shared prototypes; goto layout
+src/monsters/ghoul.c	Ghoul_SetBehaviorHandlers	natural	natural	0	-
+src/monsters/ghoul.c	SceneActorControl_RestartOrAdvance	contrived	contrived	0	local inline helpers kept from the match
+src/monsters/ghoul.c	Ghoul_WaitForRouteResult	natural	natural	0	-
+src/monsters/ghoul.c	Ghoul_SetActionHandlers	natural	natural	0	-
+src/monsters/ghoul.c	Ghoul_UpdateAimedDiscControl	contrived	contrived	0	void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/ghoul.c	Ghoul_SetSpecialHandlers	natural	natural	0	-
+src/monsters/ghoul.c	Ghoul_EnterIdleControl	natural	natural	0	-
+src/monsters/ghoul.c	Ghoul_InitCollision	contrived	contrived	0	struct pointer casts; hex complement masks
+src/monsters/ghoul.c	Ghoul_ResetRouteState	minor	minor	0	void pointer casts for shared prototypes
+src/monsters/ghoul.c	Ghoul_OnLifecycleEvent	natural	natural	0	-
+src/monsters/ghoul.c	Ghoul_BindProfile	natural	natural	0	-
+src/monsters/ghoul.c	Bat_LookupAnimationEntry	minor	minor	0	struct pointer casts
+src/monsters/ghoul.c	Ghoul_SelectRandomRoutePoint	contrived	contrived	0	void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/ghoul.c	Ghoul_BeginAlternateRoute	contrived	contrived	0	local inline helpers kept from the match
+src/monsters/ghoul.c	Ghoul_ReadDelayedScript	minor	minor	0	struct pointer casts
+src/monsters/ghoul.c	Bat_TickDelayedScript	natural	natural	0	-
+src/monsters/ghoul.c	Ghoul_ReactToContact	natural	natural	0	-
+src/monsters/ghoul.c	Ghoul_UpdateCooldown	natural	natural	0	-
+src/monsters/ghoul.c	Ghoul_UpdateSpecialActionControl	natural	natural	0	-
+src/monsters/ghoul.c	Ghoul_UpdateAnimationElevenControl	natural	natural	0	-
+src/monsters/ghoul.c	Ghoul_UpdateAttackControl	natural	natural	0	-
+src/monsters/ghoul.c	Ghoul_SetBehaviorTable	natural	natural	0	-
+src/monsters/ghoul.c	Ghoul_Update	natural	natural	0	-
+src/monsters/ghoul.c	Ghoul_OnMessage	natural	natural	0	-
+src/monsters/ghoul.c	Ghoul_Create	minor	minor	0	void pointer casts for shared prototypes
