@@ -925,3 +925,4 @@ src/scene/terrain/edge_marker/TerrainEdgeMarker_AddFromScript.c	TerrainEdgeMarke
 src/scene/terrain/edge_marker/TerrainEdgeMarker_FindTerrainDirection.c	TerrainEdgeMarker_FindTerrainDirection	minor	minor	5	flag helper stays: the plain test differs; repeated four-side switch stays
 src/scene/terrain/edge_marker/TerrainEdgeMarker_AddRegionFromScript.c	TerrainEdgeMarker_AddRegionFromScript	contrived	natural	3	
 src/scene/terrain/edge_marker/TerrainEdgeMarker_UpdateVisibility.c	TerrainEdgeMarker_UpdateVisibility	minor	minor	3	else branch still assigns the zero visible flag: a literal reorders the load
+src/scene/terrain/edge_marker/TerrainEdgeMarker_DestroyManager.c	TerrainEdgeMarker_DestroyManager	contrived	natural	2	
