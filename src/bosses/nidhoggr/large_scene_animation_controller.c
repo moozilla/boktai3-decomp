@@ -2249,17 +2249,11 @@ void Nidhoggr_ShufflePartOrder(struct Nidhoggr *p)
 
 s32 Nidhoggr_GetNextShuffledPart(struct Nidhoggr *p)
 {
-    u8 *q = &p->shuffleCursor;
-    u8 *t;
-    u8 v;
     u8 r;
-    if (*q > 8) {
+    if (p->shuffleCursor > 8)
         Nidhoggr_ShufflePartOrder(p);
-    }
-    v = *q;
-    t = p->shuffleOrder;
-    r = t[v];
-    *q = v + 1;
+    r = p->shuffleOrder[p->shuffleCursor];
+    p->shuffleCursor++;
     return r;
 }
 
