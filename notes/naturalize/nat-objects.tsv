@@ -653,3 +653,4 @@ src/objects/pile_driver/PileDriver_InitScheduledAction.c	PileDriver_InitSchedule
 src/objects/pile_driver/PileDriver_DrawOverlay.c	PileDriver_DrawOverlay	minor	minor	0	signed shift-toward-zero helper and statement macros: not a plain division
 src/objects/pile_driver/PileDriverRig_HideSprites.c	PileDriverRig_HideSprites	contrived	natural	1	
 src/objects/pile_driver/PileDriverRig_ShowSprites.c	PileDriverRig_ShowSprites	contrived	natural	1	
+src/objects/pile_driver/PileDriverRig_SetState.c	PileDriverRig_SetState	minor	natural	1	
