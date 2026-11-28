@@ -524,17 +524,17 @@ u32 Terrain_AdjustBlockedMovement(struct SurfaceTrack *, struct ContactPosition 
 
 void Terrain_SampleSurface(struct SurfaceTrack *, struct Pos16 *, struct Pos16 *);
 
-void Terrain_MovePoint(struct SurfaceTrack *out, u16 *pos, u16 *delta, u32 unused, u32 unused2,
-                       u8 flag)
+void Terrain_MovePoint(struct SurfaceTrack *track, struct ContactPosition *position,
+                       struct ContactPosition *delta, u32 unused, u32 unused2, u8 kind)
 {
-    struct TerrainProbe probe;
-    probe.x = pos[0] + delta[0];
-    probe.y = pos[1] + delta[1];
-    probe.z = pos[2] + delta[2];
-    probe.w = 0x10;
+    struct ContactPosition target;
+    target.x = position->x + delta->x;
+    target.y = position->y + delta->y;
+    target.z = position->z + delta->z;
+    target.pad = 0x10;
 
-    out->blocked = Terrain_AdjustBlockedMovement(out, pos, &probe, flag);
-    Terrain_SampleSurface(out, pos, &probe);
+    track->blocked = Terrain_AdjustBlockedMovement(track, position, &target, kind);
+    Terrain_SampleSurface(track, (struct Pos16 *)position, (struct Pos16 *)&target);
 }
 
 u32 Terrain_AreCellsConnected(struct ContactPosition *, struct ContactPosition *, u8);
