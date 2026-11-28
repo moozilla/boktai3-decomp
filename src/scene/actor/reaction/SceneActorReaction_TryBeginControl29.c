@@ -24,16 +24,14 @@ static inline u32 Mask(u16 *flags, u32 maskInput)
 u32 SceneActorReaction_TryBeginControl29(struct ChaseActor *actor)
 {
     u32 mask = 0x8000000;
-    u32 *flags2D0 = &actor->base.statusFlags;
-    if (*flags2D0 & mask) {
+    if (actor->base.statusFlags & mask) {
         u32 blocked = 0x8006;
         u16 *flags2D4;
         u32 flags;
         {
-            u16 *address = &actor->base.motionFlags;
-            flags = *address;
+            flags = actor->base.motionFlags;
             blocked &= flags;
-            flags2D4 = address;
+            flags2D4 = &actor->base.motionFlags;
         }
         if (!blocked && (flags & 0x2000) && actor->base.hitLockTimer) {
             struct ContactCollider *collider;
@@ -48,7 +46,7 @@ u32 SceneActorReaction_TryBeginControl29(struct ChaseActor *actor)
             }
             {
                 u32 clear = ~2;
-                *flags2D0 &= clear;
+                actor->base.statusFlags &= clear;
             }
             {
                 u16 *flags2D6 = &actor->base.reactionFlags;
