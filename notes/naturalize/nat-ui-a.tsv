@@ -674,3 +674,210 @@ src/ui/modifier_menu/ModifierMenu_StopListTextPlayback.c	ModifierMenu_StopListTe
 src/ui/modifier_menu/ModifierMenu_DecodeItemCursor.c	ModifierMenu_DecodeItemCursor	fudged	natural	1	
 src/ui/modifier_menu/ModifierMenu_InitSavedCursors.c	ModifierMenu_InitSavedCursors	fudged	natural	3	
 src/ui/modifier_menu/ModifierMenu_DrawSelectedLabels.c	ModifierMenu_DrawSelectedLabels	fudged	partial	105	one-pass for loop in case 2 (the ROM has a counted-down loop of one iteration); window/y walked in the first loop but re-indexed in the second
+src/ui/modifier_menu/ModifierMenu_DrawAvailableLabels.c	ModifierMenu_DrawAvailableLabels	fudged	partial	22	existing row helper keeps its do-while, offset bit local and source pointers (11 loop forms all differ in giv order)
+src/ui/modifier_menu/ModifierMenu_HandleOverviewInput.c	ModifierMenu_HandleOverviewInput	fudged	partial	4	repeat-pair period local and MarkDirty mask helper stay: a literal changes when the constant is loaded
+src/ui/modifier_menu/ModifierMenu_HandleSelectionInput.c	ModifierMenu_HandleSelectionInput	fudged	partial	4	repeat-pair period local and MarkDirty mask helper stay: a literal changes when the constant is loaded
+src/ui/modifier_menu/ModifierMenu_HandleChangedInput.c	ModifierMenu_HandleChangedInput	natural	natural	0	
+src/ui/modifier_menu/ModifierMenu_IgnoreUpdate.c	ModifierMenu_IgnoreUpdate	natural	natural	0	
+src/ui/modifier_menu/ModifierMenu_ClampSourceId.c	ModifierMenu_ClampSourceId	minor	natural	1	
+src/ui/modifier_menu/ModifierMenu_ValidateSavedSelection.c	ModifierMenu_ValidateSavedSelection	fudged	partial	4	SAVED_GAME_STATE reload cast stays: plain gGameState keeps the pointer across the stores
+src/ui/modifier_menu/ModifierMenu_LoadSavedSelection.c	ModifierMenu_LoadSavedSelection	natural	natural	0	
+src/ui/modifier_menu/ModifierMenu_UpdateCapacityFlash.c	ModifierMenu_UpdateCapacityFlash	minor	natural	2	
+src/ui/modifier_menu/ModifierMenu_UpdatePreviewAppearance.c	ModifierMenu_UpdatePreviewAppearance	fudged	natural	11	
+src/ui/modifier_menu/ModifierMenu_ReadTextSource.c	ModifierMenu_ReadTextSource	natural	natural	0	
+src/ui/modifier_menu/ModifierMenu_LoadTextSources.c	ModifierMenu_LoadTextSources	natural	natural	0	
+src/ui/modifier_menu/ModifierMenu_UpdateTask.c	ModifierMenu_UpdateTask	fudged	partial	3	0/1 inactive predicate helper stays: a plain compound test changes the branch layout
+src/ui/modifier_menu/ModifierMenu_Initialize.c	ModifierMenu_Initialize	fudged	natural	1	
+src/ui/modifier_menu/ModifierMenu_CreateTask.c	ModifierMenu_CreateTask	fudged	natural	2	
+src/ui/pause/menu/pause_menu.c	PauseMenu_ReadDirectionRepeat	minor	natural	1	
+src/ui/pause/menu/pause_menu.c	PauseMenu_SetConfirmationIndicator	natural	natural	0	
+src/ui/pause/menu/pause_menu.c	PauseMenu_UpdateBinaryChoice	minor	natural	3	
+src/ui/pause/menu/pause_menu.c	PauseMenu_HideAllSprites	fudged	natural	8	indexes past categoryWidgets through the following sprite arrays
+src/ui/pause/menu/pause_menu.c	PauseMenu_LoadSpriteKeyframe	fudged	fudged	7	index*size added to the object pointer: array indexing adds the member offset first
+src/ui/pause/menu/pause_menu.c	PauseMenu_SetSpritePosition	fudged	fudged	6	same sprite address order as LoadSpriteKeyframe
+src/ui/pause/menu/pause_menu.c	PauseMenu_AddSpriteFlags	fudged	fudged	7	same sprite address order as LoadSpriteKeyframe
+src/ui/pause/menu/pause_menu.c	PauseMenu_ClearSpriteFlags	fudged	fudged	7	same sprite address order as LoadSpriteKeyframe
+src/ui/pause/menu/pause_menu.c	PauseMenu_ClearTileRect	natural	natural	0	
+src/ui/pause/menu/pause_menu.c	PauseMenu_SetSpritePalette	natural	natural	0	
+src/ui/pause/menu/pause_menu.c	PauseMenu_SmoothPoint	fudged	fudged	3	divisor assigned inside the first argument list: operand load order
+src/ui/pause/menu/pause_menu.c	PauseMenu_GetPlayerStatusValue	fudged	natural	3	
+src/ui/pause/menu/pause_menu.c	PauseMenu_StartPaletteTransition	fudged	natural	2	
+src/ui/pause/menu/pause_menu.c	PauseMenu_TickPaletteBlend	fudged	partial	48	channel mask local for the red extractions; ((u32)(c << 16) >> 21) shift pair for green and blue; destination pointer in the final copy
+src/ui/pause/menu/pause_menu.c	PauseMenu_BeginSpriteMotion	minor	natural	3	
+src/ui/pause/menu/pause_menu.c	PauseMenu_CloseTextWindows	fudged	natural	2	
+src/ui/pause/menu/pause_menu.c	PauseMenu_UpdateSpriteMotion	minor	minor	0	word test of both bend fields kept
+src/ui/pause/menu/pause_menu.c	PauseMenu_OpenPrompt	natural	natural	0	
+src/ui/pause/menu/pause_menu.c	PauseMenu_SetPromptIconPositions	natural	natural	0	
+src/ui/pause/menu/pause_menu.c	PauseMenu_GetPromptIconKeyframe	natural	natural	0	
+src/ui/pause/menu/pause_menu.c	PauseMenu_SetPairedIcons	natural	natural	0	
+src/ui/pause/menu/pause_menu.c	PauseMenu_HidePromptIcons	natural	natural	0	
+src/ui/pause/menu/pause_menu.c	PauseMenu_ShowPromptSprite	natural	natural	0	
+src/ui/pause/menu/pause_menu.c	PauseMenu_LoadCategoryIconFrame	natural	natural	0	
+src/ui/pause/menu/pause_menu.c	PauseMenu_LoadEquipmentIconFrame	natural	natural	0	
+src/ui/pause/menu/pause_menu.c	PauseMenu_LoadAttributeIconFrame	natural	natural	0	
+src/ui/pause/menu/pause_menu.c	PauseMenu_LoadStatusIconFrame	natural	natural	0	
+src/ui/pause/menu/pause_menu.c	PauseMenu_LoadEmptySlotFrame	natural	natural	0	
+src/ui/pause/menu/pause_menu.c	PauseMenu_LoadFixedIconKeyframe	natural	natural	0	
+src/ui/pause/menu/pause_menu.c	PauseMenu_LoadIndexedIconKeyframe	natural	natural	0	
+src/ui/pause/menu_display.c	MenuDisplay_SetPaletteOverrides	natural	natural	0	
+src/ui/pause/menu_display.c	MenuDisplay_UpdateHighlightPalette	natural	natural	0	
+src/ui/pause/menu_display.c	MenuDisplay_LoadAdjustedDigits	minor	natural	2	
+src/ui/pause/menu_display.c	MenuDisplay_DrawStatComparison	fudged	fudged	25	row pointer cast and mask-pointer Show helper: the ROM computes the row base once and keeps the mask register
+src/ui/pause/menu_display.c	MenuDisplay_FindEntryIndex	natural	natural	0	
+src/ui/pause/menu_display.c	MenuDisplay_InterpolateActivePairPositions	natural	natural	0	
+src/ui/pause/menu_display.c	MenuDisplay_BeginActionTransfer	minor	natural	1	
+src/ui/pause/menu_display.c	MenuDisplay_IsCategoryEntryEmpty	fudged	partial	10	index-first GameState address casts: array indexing adds the member offset first
+src/ui/pause/menu_display.c	MenuDisplay_CanSwapCategoryEntries	natural	natural	0	
+src/ui/pause/menu_display.c	MenuDisplay_GetCategoryEntryValue	natural	natural	0	
+src/ui/pause/menu_display.c	MenuDisplay_CountAvailableEntries	natural	natural	0	
+src/ui/pause/menu_display.c	MenuDisplay_UpdateActionPrompt	minor	minor	0	void setter called through an s32 pointer type: the caller forwards the leftover register
+src/ui/pause/menu_display.c	MenuDisplay_SnapshotValues	natural	natural	0	
+src/ui/pause/menu_display.c	MenuDisplay_LoadDecimalDigits	natural	natural	0	
+src/ui/pause/inventory_panel.c	InventoryPanel_SetEntryRow	fudged	natural	1	-
+src/ui/pause/inventory_panel.c	InventoryPanel_CreateEntry	fudged	natural	3	-
+src/ui/pause/inventory_panel.c	InventoryPanel_UpdateSelectedUnlock	fudged	natural	2	
+src/ui/pause/inventory_panel.c	InventoryPanel_UpdateSelectedEquipment	fudged	natural	2	
+src/ui/pause/inventory_panel.c	InventoryPanel_DrawStatComparison	fudged	natural	6	the identical active/selected blocks stay: merging them does not match
+src/ui/pause/inventory_panel.c	InventoryPanel_ShowStatusIcons	fudged	partial	35	PlaceStatusIcon offset helpers stay: plain categoryWidgets indexing adds the offset before the member base, the ROM adds it after
+src/ui/pause/inventory_panel.c	MenuParticle_UpdateMotion	natural	natural	0	
+src/ui/pause/inventory_panel.c	InventoryPanel_UpdateCallbackGroups	fudged	natural	2	
+src/ui/pause/inventory_panel.c	InventoryPanel_StartCallbackBurst	fudged	natural	3	
+src/ui/pause/inventory_panel.c	PlayerPanel_RemoveEffects	fudged	natural	2	
+src/ui/pause/inventory_panel.c	InventoryPanel_InitCallbackGroups	natural	natural	0	
+src/ui/pause/inventory_panel.c	InventoryPanel_StartCallbackBurst	natural	natural	2	second pass on the same function
+src/ui/pause/menu/PauseMenu_InitHeaderTilemap.c	PauseMenu_InitHeaderTilemap	contrived	natural	1	
+src/ui/pause/menu/PlayerPanel_ClearNoticeTiles.c	PlayerPanel_ClearNoticeTiles	contrived	natural	1	
+src/ui/pause/menu/SelectionPanel_UpdateBlink.c	SelectionPanel_UpdateBlink	contrived	natural	1	unk42 is read through an s16 cast: game_state.h is shared
+src/ui/pause/menu/Hud_RefreshActivePanel.c	Hud_RefreshActivePanel	contrived	natural	1	
+src/ui/pause/menu/PauseMenu_RemoveHeaderAnimation.c	PauseMenu_RemoveHeaderAnimation	fudged	natural	1	
+src/ui/pause/menu/PauseMenu_RemoveEquipmentSlotAnimations.c	PauseMenu_RemoveEquipmentSlotAnimations	fudged	natural	1	
+src/ui/pause/menu/Hud_InitializePanelTransition.c	Hud_InitializePanelTransition	contrived	natural	1	
+src/ui/pause/menu/Hud_InitializeThreeIcons.c	Hud_InitializeThreeIcons	contrived	natural	1	
+src/ui/pause/menu/PauseMenu_UpdateSelectedEquipmentIcons.c	PauseMenu_UpdateSelectedEquipmentIcons	fudged	partial	26	icon pointer is still (s8 *)p + selection * 4 + 0xC79: primaryOptions indexing adds the member base before the offset; show/hide helpers keep the sprite pointer formed before the flags offset
+src/ui/pause/menu/Hud_UpdateEquipmentPrompt.c	Hud_UpdateEquipmentPrompt	fudged	partial	45	velocity pointer, zero and effect id locals stay: without them the vector is built in registers and constants load in a different order
+src/ui/pause/menu/sub_08167FC0.c	sub_08167FC0	contrived	natural	2	
+src/ui/pause/menu/PauseMenu_IsEquipmentSelectionEnabled.c	PauseMenu_IsEquipmentSelectionEnabled	contrived	natural	3	
+src/ui/pause/menu/Hud_LoadConditionalPaletteRows.c	Hud_LoadConditionalPaletteRows	contrived	natural	2	
+src/ui/pause/menu/PauseMenu_GetSelectedListEntryType.c	PauseMenu_GetSelectedListEntryType	fudged	natural	2	
+src/ui/pause/menu/SelectionPanel_ClearTileColumns.c	SelectionPanel_ClearTileColumns	contrived	natural	1	
+src/ui/pause/menu/sub_08168214.c	sub_08168214	fudged	partial	45	hidden-mask local set in the for header (same constant local as before, now named), row view pointer and third walking pointer: they fix the order the loop initializes them
+src/ui/pause/menu/Hud_SetElementGroupFlags.c	Hud_SetElementGroupFlags	contrived	partial	6	per-slot row view for the second and third group: indexing them adds the member offset in another order
+src/ui/pause/menu/SceneHud_RefreshWidgetVisibility.c	SceneHud_RefreshWidgetVisibility	contrived	partial	7	per-slot row view in the second loop
+src/ui/pause/menu/PauseMenu_GetEquipmentRowY.c	PauseMenu_GetEquipmentRowY	minor	natural	5	
+src/ui/pause/menu/SceneHud_UpdateSecondaryWidgets.c	SceneHud_UpdateSecondaryWidgets	fudged	natural	1	
+src/ui/pause/menu/sub_08168850.c	sub_08168850	contrived	partial	220	game state is still read through a (struct GameState **) constant address and per-loop base pointers, slot via byte arithmetic, option counts via an i = 0xf4d index store: gGameState and indexed forms share the pointer across loops and reorder the loop setup
+src/ui/pause/menu/SceneHud_RebuildTertiaryOptions.c	SceneHud_RebuildTertiaryOptions	contrived	natural	20	
+src/ui/pause/menu/PauseMenu_ApplySelectedEquipment.c	PauseMenu_ApplySelectedEquipment	contrived	natural	1	
+src/ui/pause/menu/PauseMenu_ApplySelectedVariant.c	PauseMenu_ApplySelectedVariant	contrived	natural	1	
+src/ui/pause/menu/PauseMenu_BeginEquipmentSelection.c	PauseMenu_BeginEquipmentSelection	natural	natural	0	
+src/ui/pause/menu/SceneHud_RebuildPrimaryOptions.c	SceneHud_RebuildPrimaryOptions	minor	natural	14	empty countdown loop stays (compiled-out body); one option pointer in the variant branch
+src/ui/pause/menu/SceneHud_CanOpenSecondarySelection.c	SceneHud_CanOpenSecondarySelection	natural	natural	0	
+src/ui/pause/menu/PauseMenu_TryBeginEquipmentSelection.c	PauseMenu_TryBeginEquipmentSelection	natural	natural	0	
+src/ui/pause/menu/PauseMenu_FinishEquipmentSelection.c	PauseMenu_FinishEquipmentSelection	minor	natural	1	
+src/ui/pause/menu/SceneHud_TickWidgetSlides.c	SceneHud_TickWidgetSlides	minor	natural	1	
+src/ui/pause/menu/SelectionPanel_RefreshVisibleEntries.c	SelectionPanel_RefreshVisibleEntries	contrived	natural	1	
+src/ui/pause/menu/SceneHud_RefreshSecondaryOptions.c	SceneHud_RefreshSecondaryOptions	contrived	natural	2	
+src/ui/pause/menu/SelectionPanel_RefreshSecondaryEntries.c	SelectionPanel_RefreshSecondaryEntries	contrived	natural	1	
+src/ui/pause/menu/PauseMenu_UpdateEquipmentSelection.c	PauseMenu_UpdateEquipmentSelection	fudged	fudged	0	inactive-predicate helpers with gotos and two pointer locals for the selection outputs: left from the earlier pass
+src/ui/pause/menu/SceneHud_ApplySecondarySelection.c	SceneHud_ApplySecondarySelection	fudged	minor	9	selected action id stored through an s16 view of unk50: plain member store forms the destination address after the load
+src/ui/pause/menu/SceneHud_UpdateTertiaryWidgets.c	SceneHud_UpdateTertiaryWidgets	contrived	natural	1	-
+src/ui/pause/menu/PauseMenu_RefreshEquipmentSlotIcons.c	PauseMenu_RefreshEquipmentSlotIcons	contrived	natural	8	per-row option and sprite locals; option pointer declared first fixes the strength-reduced pointer order
+src/ui/pause/menu/PauseMenu_CreateSelectionWidgets.c	PauseMenu_CreateSelectionWidgets	contrived	natural	4	-
+src/ui/pause/menu/SceneHud_RemoveAnimations.c	SceneHud_RemoveAnimations	contrived	natural	1	-
+src/ui/pause/menu/SelectionPanel_RefreshAttachedPanel.c	SelectionPanel_RefreshAttachedPanel	minor	natural	1	-
+src/ui/pause/menu/PauseMenu_RefreshEquipmentPanel.c	PauseMenu_RefreshEquipmentPanel	minor	natural	1	-
+src/ui/pause/menu/SelectionPanel_ResetSecondarySelection.c	SelectionPanel_ResetSecondarySelection	fudged	natural	1	-
+src/ui/pause/menu/SceneHud_CyclePrimarySecondaryOptions.c	SceneHud_CyclePrimarySecondaryOptions	fudged	minor	1	selected action id stored through an s16 view of unk50, as in ApplySecondarySelection
+src/ui/pause/menu/SelectionPanel_RefreshPrimaryIfReady.c	SelectionPanel_RefreshPrimaryIfReady	fudged	natural	1	-
+src/ui/pause/menu/SceneHud_UpdateOptionControls.c	SceneHud_UpdateOptionControls	minor	natural	1	-
+src/ui/pause/status/StatusPanel_DrawDecimalValue.c	StatusPanel_DrawDecimalValue	minor	natural	3	-
+src/ui/pause/status/StatusPanel_DrawFirstValue.c	StatusPanel_DrawFirstValue	minor	natural	1	-
+src/ui/pause/status/StatusPanel_DrawSecondValue.c	StatusPanel_DrawSecondValue	minor	natural	1	-
+src/ui/pause/status/StatusPanel_ClearLowerRows.c	StatusPanel_ClearLowerRows	natural	natural	0	-
+src/ui/pause/status/PauseMenu_RefreshStatusPanel.c	PauseMenu_RefreshStatusPanel	natural	natural	0	-
+src/ui/pause/status/Hud_OnUnpausedRefresh.c	Hud_OnUnpausedRefresh	natural	natural	0	-
+src/ui/pause/status/SceneHud_EnterOptionControls.c	SceneHud_EnterOptionControls	minor	minor	1	single-use controlAnimation pointer kept: direct member access recomputes the address for the keyframe call
+src/ui/pause/status/StatusPanel_BeginRefresh.c	StatusPanel_BeginRefresh	fudged	minor	2	single-use controlAnimation pointer: plain member |= loads through a different address form
+src/ui/pause/status/StatusPanel_ResetSelectionAnimations.c	StatusPanel_ResetSelectionAnimations	contrived	natural	1	-
+src/ui/pause/status/PauseMenu_RefreshPriceDigits.c	PauseMenu_RefreshPriceDigits	fudged	minor	14	one widget-table view (indices 113..121) stays: typed account digit members add the member offset first
+src/ui/pause/status/sub_0816A0D0.c	sub_0816A0D0	minor	minor	5	categoryWidgets[62+i]/motionWidgets[2+i] alias stays: ROM addresses the row both ways
+src/ui/pause/status/StatusPanel_UpdateGaugePosition.c	StatusPanel_UpdateGaugePosition	fudged	natural	1	-
+src/ui/pause/status/StatusPanel_GetDirectionAxis.c	StatusPanel_GetDirectionAxis	natural	natural	0	-
+src/ui/pause/status/PauseMenu_UpdateQuantityInput.c	PauseMenu_UpdateQuantityInput	minor	minor	1	bank/frame locals shared by the branches; accountCursor palette object still addressed as p+0xC54 (no member there)
+src/ui/pause/status/StatusPanel_BeginSelection.c	StatusPanel_BeginSelection	natural	natural	0	-
+src/ui/pause/status/sub_0816A578.c	sub_0816A578	fudged	natural	1	-
+src/ui/pause/status/StatusPanel_BeginDetail.c	StatusPanel_BeginDetail	natural	natural	0	-
+src/ui/pause/status/StatusPanel_BeginAnimatedTransition.c	StatusPanel_BeginAnimatedTransition	minor	natural	1	-
+src/ui/pause/menu_prompt.c	MenuPrompt_BeginPulseDisplay	contrived	natural	1	-
+src/ui/pause/menu_prompt.c	MenuPrompt_RampDisplay	natural	natural	0	-
+src/ui/pause/menu_prompt.c	MenuPrompt_UpdateChoice	natural	natural	0	-
+src/ui/pause/menu_prompt.c	MenuPrompt_FadeChoice	natural	natural	0	-
+src/ui/pause/menu_prompt.c	MenuPrompt_UpdateDetail	minor	minor	9	balance pointer block: direct menuRewardBalance += reloads the game state pointer differently
+src/ui/pause/menu_prompt.c	MenuPrompt_FinishDelayedChoice	natural	natural	0	-
+src/ui/pause/menu_prompt.c	MenuPrompt_UpdatePageExit	contrived	natural	1	-
+src/ui/pause/menu_prompt.c	MenuPrompt_WaitForChildPhase	natural	natural	0	-
+src/ui/pause/menu_prompt.c	Hud_UpdateFirstPostScriptWait	fudged	natural	2	-
+src/ui/pause/menu_prompt.c	MenuPrompt_PulseDisplay	natural	natural	0	-
+src/ui/pause/menu_prompt.c	Hud_GetScaledRetryCount	natural	natural	0	-
+src/ui/pause/menu_prompt.c	MenuPrompt_ResumeChild	natural	natural	0	-
+src/ui/pause/menu_prompt.c	MenuPrompt_UpdateSelectionSprites	natural	natural	0	-
+src/ui/pause/menu_prompt.c	Hud_InitRetryPanel	contrived	natural	1	-
+src/ui/pause/menu_prompt.c	MenuPrompt_BeginAccountMenu	contrived	natural	1	-
+src/ui/pause/menu_sequences/MenuSequence_BeginAccountExit.c	MenuSequence_BeginAccountExit	contrived	natural	1	-
+src/ui/pause/menu_sequences/MenuSequence_BeginAnimation6.c	MenuSequence_BeginAnimation6	contrived	natural	1	-
+src/ui/pause/menu_sequences/MenuSequence_UpdateAccountIntro.c	MenuSequence_UpdateAccountIntro	minor	natural	1	-
+src/ui/pause/menu_sequences/MenuSequence_UpdateRamp64.c	MenuSequence_UpdateRamp64	contrived	natural	1	-
+src/ui/pause/menu_sequences/SelectionMenu_UpdateConfirmInput.c	SelectionMenu_UpdateConfirmInput	minor	natural	1	-
+src/ui/pause/menu_sequences/MenuSequence_SlideAnimationLeft.c	MenuSequence_SlideAnimationLeft	fudged	natural	1	-
+src/ui/pause/menu_sequences/MenuSequence_UpdateRampDown64.c	MenuSequence_UpdateRampDown64	natural	natural	0	-
+src/ui/pause/menu_sequences/SelectionMenu_ApplyConfirmedReward.c	SelectionMenu_ApplyConfirmedReward	fudged	minor	1	balance pointer block: direct member += reloads the game state pointer
+src/ui/pause/menu_sequences/MenuSequence_CallCompletionScript.c	MenuSequence_CallCompletionScript	fudged	natural	1	-
+src/ui/pause/menu_sequences/Hud_UpdateSecondPostScriptWait.c	Hud_UpdateSecondPostScriptWait	fudged	natural	2	-
+src/ui/pause/menu_sequences/Hud_BeginRetryPanel.c	Hud_BeginRetryPanel	contrived	natural	6	-
+src/ui/pause/menu_sequences/Hud_GetGridSelection.c	Hud_GetGridSelection	fudged	natural	1	-
+src/ui/pause/menu_sequences/SceneInput_ReadRepeatingDirections.c	SceneInput_ReadRepeatingDirections	natural	natural	0	-
+src/ui/pause/menu_sequences/Hud_MoveGridUp.c	Hud_MoveGridUp	fudged	natural	2	-
+src/ui/pause/menu_sequences/Hud_MoveGridDown.c	Hud_MoveGridDown	fudged	natural	2	-
+src/ui/pause/menu_sequences/Hud_MoveGridLeft.c	Hud_MoveGridLeft	natural	natural	0	-
+src/ui/pause/menu_sequences/Hud_MoveGridRight.c	Hud_MoveGridRight	natural	natural	0	-
+src/ui/pause/menu_sequences/SceneInput_NavigateGridKeys.c	SceneInput_NavigateGridKeys	minor	natural	1	-
+src/ui/pause/menu_sequences/Hud_SaveGridSelection.c	Hud_SaveGridSelection	fudged	natural	1	-
+src/ui/pause/menu_sequences/Hud_RestoreGridSelection.c	Hud_RestoreGridSelection	fudged	natural	1	-
+src/ui/pause/menu_sequences/Hud_SaveSecondaryGridSelection.c	Hud_SaveSecondaryGridSelection	minor	minor	0	bytes 7..9 form a second saved cursor that the shared widgets grid header names flags/repeat; byte indices kept rather than misleading members
+src/ui/pause/menu_sequences/Hud_RestoreSecondaryGridSelection.c	Hud_RestoreSecondaryGridSelection	minor	minor	0	same second saved cursor bytes as the save function
+src/ui/pause/menu_sequences/Hud_SetGridPosition.c	Hud_SetGridPosition	contrived	natural	1	-
+src/ui/pause/menu_sequences/MenuSequence_SelectEntryMessage.c	MenuSequence_SelectEntryMessage	fudged	natural	1	-
+src/ui/pause/menu_sequences/MenuSequence_GetSelectedMessage.c	MenuSequence_GetSelectedMessage	fudged	natural	2	-
+src/ui/pause/map/GameState_SetAreaFromScript.c	GameState_SetAreaFromScript	fudged	natural	1	-
+src/ui/pause/map/GameState_SetFloorFromScript.c	GameState_SetFloorFromScript	fudged	natural	1	-
+src/ui/pause/map/GameState_SetReturnAreaFromScript.c	GameState_SetReturnAreaFromScript	fudged	natural	1	-
+src/ui/pause/map/GameState_SetReturnFloorFromScript.c	GameState_SetReturnFloorFromScript	fudged	natural	1	-
+src/ui/pause/map/GameState_SetMapRevealFlagFromScript.c	GameState_SetMapRevealFlagFromScript	fudged	natural	1	-
+src/ui/pause/map/GameState_GetMapRevealFlag.c	GameState_GetMapRevealFlag	fudged	natural	1	-
+src/ui/pause/map/Script_GetSelectedStateSlot.c	Script_GetSelectedStateSlot	contrived	minor	4	unk5C0 is a byte array in the shared game state header, so the word view is cast at the site
+src/ui/pause/map/GameState_ClearAreaFlagsFromScript.c	GameState_ClearAreaFlagsFromScript	fudged	minor	2	word view cast of the byte array unk5C0
+src/ui/pause/map/GameState_SetAreaFlagFromScript.c	GameState_SetAreaFlagFromScript	natural	natural	0	-
+src/ui/pause/map/GameState_ClearAreaFlagFromScript.c	GameState_ClearAreaFlagFromScript	fudged	minor	1	word view cast of the byte array unk5C0
+src/ui/pause/map/MapScreen_SuppressSpecialMarkers.c	MapScreen_SuppressSpecialMarkers	fudged	natural	1	-
+src/ui/pause/map/MapScreen_GetMarkerType.c	MapScreen_GetMarkerType	natural	natural	0	-
+src/ui/pause/map/MapScreen_GetMarkerFlipFlags.c	MapScreen_GetMarkerFlipFlags	natural	natural	0	-
+src/ui/pause/map/MapMenu_DrawActiveMarkers.c	MapMenu_DrawActiveMarkers	minor	minor	1	normal/flipped s16 locals and a one-use attribute helper: the plain conditional constant changes where the two palette words are materialized
+src/ui/pause/map/MapMenu_InitializePageBounds.c	MapMenu_InitializePageBounds	natural	natural	0	-
+src/ui/pause/map/MapScreen_HideDirectionalIndicators.c	MapScreen_HideDirectionalIndicators	fudged	natural	1	-
+src/ui/pause/map/MapMenu_ClampScrollAndUpdateArrows.c	MapMenu_ClampScrollAndUpdateArrows	fudged	fudged	1	stand-in struct stays: typed indicator sprites form each flags address from the member offset instead of the flags word
+src/ui/pause/map/MapScreen_StepDirectionalIndicators.c	MapScreen_StepDirectionalIndicators	contrived	natural	1	-
+src/ui/pause/map/MapMenu_RefreshNavigationArrows.c	MapMenu_RefreshNavigationArrows	natural	natural	0	-
+src/ui/pause/map/MapScreen_ClearMapLayer.c	MapScreen_ClearMapLayer	natural	natural	0	-
+src/ui/pause/map/MapScreen_RefreshAreaDisplay.c	MapScreen_RefreshAreaDisplay	fudged	natural	1	-
+src/ui/pause/map/MapMenu_SelectDirection.c	MapMenu_SelectDirection	fudged	natural	1	-
+src/ui/pause/map/MapMenu_UpdateInput.c	MapMenu_UpdateInput	natural	natural	0	-
+src/ui/pause/map/MapMenu_PositionMarkers.c	MapMenu_PositionMarkers	fudged	natural	1	-
+src/ui/pause/map/MapScreen_GetPositionMarkerKeyframe.c	MapScreen_GetPositionMarkerKeyframe	natural	natural	0	-
+src/ui/pause/map/MapMenu_RefreshMarkers.c	MapMenu_RefreshMarkers	fudged	minor	1	four neighbor link bytes are tested at once through an s32 view of navigationDestinations
+src/ui/pause/map/MapMenu_ResetMarkers.c	MapMenu_ResetMarkers	fudged	minor	1	same s32 view of navigationDestinations
+src/ui/pause/map/MapMenu_InitializeDisplay.c	MapMenu_InitializeDisplay	fudged	minor	4	resource1C is a u32 holding the map pointer; zero word passed by address
+src/ui/pause/map/GameState_SetWorldMapFlagFromScript.c	GameState_SetWorldMapFlagFromScript	fudged	natural	1	-
+src/ui/pause/map/GameState_GetWorldMapFlag.c	GameState_GetWorldMapFlag	fudged	natural	1	-
+src/ui/pause/map/MapMenu_DrawLocationIcons.c	MapMenu_DrawLocationIcons	contrived	minor	2	k counter and nested block for the tile cycle
+src/ui/pause/map/sub_0816CB50.c	sub_0816CB50	contrived	minor	5	row mask spelled 0xFFFFFFFE: ~1 materializes the constant in another register
+src/ui/pause/map/MapScreen_InitAreaView.c	MapScreen_InitAreaView	contrived	minor	2	single-use control sprite pointer: member access folds the flags offset into the address

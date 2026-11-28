@@ -1,13 +1,10 @@
+#include "global.h"
 #include "ui/pause/menu_prompt.h"
 #include "engine/video/render.h"
-#include "system/game_state/game_state.h"
-void Hud_BeginRetryPanel(u8 *s)
+
+void Hud_BeginRetryPanel(struct SceneHudState *p)
 {
-    s[0x48E6] = Hud_GetScaledRetryCount();
-    {
-        u16 *p = &gDispCntShadow;
-        u32 mask = ~0x200;
-        *p &= mask;
-    }
-    Hud_InitRetryPanel(s);
+    p->selectedQuantity = Hud_GetScaledRetryCount();
+    Bg_DisableDisplay(0x200);
+    Hud_InitRetryPanel(p);
 }

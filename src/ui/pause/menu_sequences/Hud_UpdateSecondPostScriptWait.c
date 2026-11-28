@@ -1,11 +1,12 @@
 #include "global.h"
-void Anim_Step(void *, void *);
-void SceneHud_FadeOutPage(void);
-void Hud_SetUpdateCallback(void *, void (*)(void));
-void Hud_UpdateSecondPostScriptWait(u8 *s)
+#include "ui/pause/scene_hud_display.h"
+
+void SceneHud_FadeOutPage(struct SceneHudState *);
+void Hud_SetUpdateCallback(struct SceneHudState *, void (*)(struct SceneHudState *));
+
+void Hud_UpdateSecondPostScriptWait(struct SceneHudState *p)
 {
-    Anim_Step(s + 0x3BE0, s + 0xC4);
-    (*(u16 *)(s + 0xA4C))++;
-    if (*(u16 *)(s + 0xA4C) > 0x95)
-        Hud_SetUpdateCallback(s, SceneHud_FadeOutPage);
+    Anim_Step(&p->accountAnimation, &p->accountResource);
+    if (++p->pageFadeTimer > 149)
+        Hud_SetUpdateCallback(p, SceneHud_FadeOutPage);
 }

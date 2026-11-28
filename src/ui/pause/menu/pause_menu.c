@@ -12,7 +12,7 @@ u32 PauseMenu_ReadDirectionRepeat(struct SceneHudState *hud)
     }
     if (gPadState[0] & 0xf0) {
         if (++hud->directionRepeatTimer > 9) {
-            hud->directionRepeatTimer = pressed;
+            hud->directionRepeatTimer = 0;
             return gPadState[0];
         }
     }
@@ -45,8 +45,8 @@ s32 PauseMenu_UpdateBinaryChoice(struct SceneHudState *hud)
     }
     changed = 0;
     if (hud->binaryChoice) {
-        u16 pressed = gPadState[1] & 0x10;
-        changed = pressed != 0;
+        if (gPadState[1] & 0x10)
+            changed = 1;
     } else {
         if (gPadState[1] & 0x20)
             changed = 1;
@@ -61,19 +61,15 @@ s32 PauseMenu_UpdateBinaryChoice(struct SceneHudState *hud)
 
 void PauseMenu_HideAllSprites(struct SceneHudState *hud)
 {
-    u32 hidden = 1;
+    struct AnimSprite *sprite;
     s32 i;
-    u32 *flags = &hud->categoryWidgets[0].flags;
-    struct AnimSprite *animSprite;
-    for (i = 0x7b; i >= 0; i--) {
-        *flags |= hidden;
-        flags += sizeof(struct AnimSprite) / sizeof(*flags);
-    }
+    for (i = 0; i < 0x7c; i++)
+        hud->categoryWidgets[i].flags |= 1;
     hud->selectorFlags |= 1;
-    animSprite = &hud->comparisonUnlockWidget;
-    animSprite->flags |= 1;
-    animSprite = &hud->comparisonActionWidget;
-    animSprite->flags |= 1;
+    sprite = &hud->comparisonUnlockWidget;
+    sprite->flags |= 1;
+    sprite = &hud->comparisonActionWidget;
+    sprite->flags |= 1;
     hud->promptSprite.flags |= 1;
 }
 
@@ -141,39 +137,28 @@ void PauseMenu_SmoothPoint(s16 *position, s16 *target, s32 weight)
 
 u32 PauseMenu_GetPlayerStatusValue(struct SceneHudState *hud)
 {
-    s32 statusIndex;
-    s32 remainingTicks;
-    u32 eventSlot;
+    s32 status;
     if (hud->actionOwner->scriptStatus[0]) {
-        statusIndex = 2;
+        status = 2;
     } else {
-        eventSlot = hud->actionOwner->timedEventSlot;
-        remainingTicks =
-            ((struct GameState *)(eventSlot * sizeof(s32) + (u32)gGameState))->counters628[0];
-        statusIndex = 0;
-        if (remainingTicks > 0)
-            statusIndex = 6;
+        s32 ticks = *(gGameState->counters628 + hud->actionOwner->timedEventSlot);
+        status = 0;
+        if (ticks > 0)
+            status = 6;
     }
-    return hud->actionOwner->menuStatusValues[statusIndex];
+    return hud->actionOwner->menuStatusValues[status];
 }
 
 void PauseMenu_StartPaletteTransition(struct SceneHudState *hud, u16 sourceBank, u16 targetBank,
                                       s32 duration)
 {
     u16 *source;
-    u16 *destination;
     s32 i;
     hud->blendSourceBank = sourceBank;
     hud->blendTargetBank = targetBank;
     source = (u16 *)((u8 *)gPaletteBankData + (hud->blendSourceBank << 5));
-    destination = hud->blendedPalette;
-    i = 15;
-    do {
-        *destination = *source;
-        source++;
-        destination++;
-        i--;
-    } while (i >= 0);
+    for (i = 0; i < 16; i++)
+        hud->blendedPalette[i] = source[i];
     hud->blendDuration = duration;
     hud->blendFrame = 0;
     hud->blendActive = 1;
@@ -183,65 +168,35 @@ s32 PauseMenu_TickPaletteBlend(struct SceneHudState *hud)
 {
     u16 *fromPalette;
     u16 *toPalette;
-    s32 colorIndex;
-    s32 remainingFrames;
-    u8 *framep;
-    u8 *durp;
+    s32 i;
+    s32 remaining;
     u32 channelMask = 31;
     if (!hud->blendActive)
         return 1;
-    fromPalette = (u16 *)(((u8 *)gPaletteBankData) + (hud->blendSourceBank << 5));
-    toPalette = (u16 *)(((u8 *)gPaletteBankData) + (hud->blendTargetBank << 5));
-    framep = &hud->blendFrame;
-    ++*framep;
-    durp = &hud->blendDuration;
-    if (*framep >= *durp) {
-        u16 *dst = hud->blendedPalette;
-        colorIndex = 15;
-        do {
-            *dst = *toPalette;
-            toPalette++;
-            dst++;
-            colorIndex--;
-        } while (colorIndex >= 0);
+    fromPalette = (u16 *)((u8 *)gPaletteBankData + (hud->blendSourceBank << 5));
+    toPalette = (u16 *)((u8 *)gPaletteBankData + (hud->blendTargetBank << 5));
+    if (++hud->blendFrame >= hud->blendDuration) {
+        u16 *destination = hud->blendedPalette;
+        for (i = 0; i < 16; i++)
+            *destination++ = *toPalette++;
         hud->blendActive = 0;
         return 1;
     }
-    remainingFrames = (*durp) - (*framep);
-    {
-        for (colorIndex = 0; colorIndex <= 15; colorIndex++) {
-            u8 *framep = &hud->blendFrame;
-            u8 *durp = &hud->blendDuration;
-            {
-                if (colorIndex != 5 && colorIndex != 13) {
-                    u32 fromColor = *fromPalette;
-                    u32 fromRed;
-                    u32 fromGreen;
-                    u32 fromBlue;
-                    u32 toColor;
-                    u32 toRed;
-                    u32 toGreen;
-                    u32 toBlue;
-                    s32 red;
-                    s32 green;
-                    s32 blue;
-                    fromRed = channelMask;
-                    fromRed &= fromColor;
-                    fromGreen = (fromColor << 16) >> 21;
-                    fromGreen &= channelMask;
-                    fromBlue = ((fromColor << 16) >> 26) & channelMask;
-                    toColor = *toPalette;
-                    toRed = toColor & 31;
-                    toGreen = ((toColor << 16) >> 21) & channelMask;
-                    toBlue = ((toColor << 16) >> 26) & channelMask;
-                    red = Div((fromRed * remainingFrames) + (toRed * (*framep)), *durp);
-                    green = Div((fromGreen * remainingFrames) + (toGreen * (*framep)), *durp);
-                    blue = Div((fromBlue * remainingFrames) + (toBlue * (*framep)), *durp);
-                    hud->blendedPalette[colorIndex] = ((blue << 10) | (green << 5)) | red;
-                }
-            }
-            fromPalette++;
-            toPalette++;
+    remaining = hud->blendDuration - hud->blendFrame;
+    for (i = 0; i < 16; fromPalette++, toPalette++, i++) {
+        if (i != 5 && i != 13) {
+            u16 from = *fromPalette;
+            u32 fromRed = channelMask & from;
+            u32 fromGreen = ((u32)(from << 16) >> 21) & 31;
+            u32 fromBlue = ((u32)(from << 16) >> 26) & 31;
+            u16 to = *toPalette;
+            u32 toRed = channelMask & to;
+            u32 toGreen = ((u32)(to << 16) >> 21) & 31;
+            u32 toBlue = ((u32)(to << 16) >> 26) & 31;
+            s32 red = Div(fromRed * remaining + toRed * hud->blendFrame, hud->blendDuration);
+            s32 green = Div(fromGreen * remaining + toGreen * hud->blendFrame, hud->blendDuration);
+            s32 blue = Div(fromBlue * remaining + toBlue * hud->blendFrame, hud->blendDuration);
+            hud->blendedPalette[i] = (blue << 10) | (green << 5) | red;
         }
     }
     return 0;
@@ -261,10 +216,7 @@ static inline s32 BendCosine(s32 angle, s32 bend)
 
 static inline s32 BendSine(s32 angle, s32 bend)
 {
-    const s16 *tbl = gUnk_086149C4;
-    s32 wrapped = 255;
-    wrapped &= angle;
-    return ScaleBend(tbl[wrapped] * bend);
+    return ScaleBend(gUnk_086149C4[angle & 255] * bend);
 }
 
 void PauseMenu_BeginSpriteMotion(struct SceneHudState *hud, u32 index, u32 keyframe, u32 palette,
@@ -276,8 +228,7 @@ void PauseMenu_BeginSpriteMotion(struct SceneHudState *hud, u32 index, u32 keyfr
     motion->to = *to;
     if (bend != 0) {
         s32 angle = Math_Atan2(to->x - from->x, to->y - from->y);
-        angle += 64;
-        angle &= 255;
+        angle = (angle + 64) & 255;
         motion->bendX = BendCosine(angle, bend);
         motion->bendY = BendSine(angle, bend);
     } else {
@@ -373,11 +324,9 @@ void PauseMenu_HidePromptIcons(struct SceneHudState *hud)
 void PauseMenu_CloseTextWindows(struct SceneHudState *hud)
 {
     s32 *window = &hud->primaryTextWindow;
-    s32 i = 7;
-    do {
+    s32 i;
+    for (i = 0; i < 8; i++)
         TextWindow_Clear(*window++);
-        i--;
-    } while (i >= 0);
 }
 
 void PauseMenu_ShowPromptSprite(struct SceneHudState *hud, s16 x, s16 y)

@@ -1,6 +1,3 @@
-#define SceneHud_TestOwnerModeGate PauseMenu_IsEquipmentSelectionEnabled
-#define SceneHud_LoadTertiaryIcon  PauseMenu_LoadStatusIconFrame
-#define SceneHud_GetCarouselY      PauseMenu_GetEquipmentRowY
 #include "global.h"
 #include "ui/pause/scene_hud_display.h"
 s32 PauseMenu_IsEquipmentSelectionEnabled(struct SceneHudState *);
@@ -13,7 +10,7 @@ void SceneHud_UpdateTertiaryWidgets(struct SceneHudState *p)
         for (i = 0; i < 3; i++)
             p->tertiaryWidgets[i].flags |= 1;
     }
-    for (i = 0; i <= 2; i++) {
+    for (i = 0; i < 3; i++) {
         PauseMenu_LoadStatusIconFrame(p, &p->tertiaryWidgets[i],
                                       p->tertiaryOptions[p->tertiarySelection].icon);
         p->tertiaryWidgets[i].position.y =

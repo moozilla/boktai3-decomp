@@ -1,35 +1,18 @@
 #include "global.h"
+#include "ui/pause/scene_hud_display.h"
 
-void Anim_Remove(void *);
-
-void SceneHud_RemoveAnimations(u8 *hud)
+void SceneHud_RemoveAnimations(struct SceneHudState *p)
 {
-    u8 *c = hud + 0xF70;
-    u8 *b = hud + 0xE28;
-    u8 *a = hud + 0xC88;
-    u8 *c2;
     s32 i;
-    i = 2;
-    do {
-        Anim_Remove(a);
-        Anim_Remove(b);
-        Anim_Remove(c);
-        c += 0x60;
-        b += 0x60;
-        a += 0x60;
-        i--;
-    } while (i >= 0);
-    c2 = hud + 0x12D0;
-    b = hud + 0x11B0;
-    a = hud + 0x1090;
-    i = 2;
-    do {
-        Anim_Remove(a);
-        Anim_Remove(b);
-        Anim_Remove(c2);
-        c2 += 0x60;
-        b += 0x60;
-        a += 0x60;
-        i--;
-    } while (i >= 0);
+
+    for (i = 0; i < 3; i++) {
+        Anim_Remove(&p->primaryWidgets[i]);
+        Anim_Remove(&p->secondaryWidgets[i]);
+        Anim_Remove(&p->tertiaryWidgets[i]);
+    }
+    for (i = 0; i < 3; i++) {
+        Anim_Remove(&p->extraWidgetsA[i]);
+        Anim_Remove(&p->extraWidgetsB[i]);
+        Anim_Remove(&p->extraWidgetsC[i]);
+    }
 }

@@ -1,29 +1,22 @@
-/* Provisional names and object interpretation; offsets follow static accesses. */
 #include "global.h"
+#include "ui/pause/scene_hud_display.h"
 #include "system/game_state/game_state.h"
-struct MapMarkerLocation {
-    u8 map, x, y, pad;
-};
-struct MapMenu {
-    u8 pad[0x48fc];
-    struct MapMarkerLocation *locations;
-    u8 pad4900[0x1c];
-    u16 map, x, y, otherMap, otherX, otherY;
-};
-void MapMenu_PositionMarkers(struct MapMenu *s)
+
+void MapMenu_PositionMarkers(struct SceneHudState *p)
 {
-    struct GameState *g = gGameState;
-    s->map = s->locations[(s16)g->savedY].map;
-    s->x = s->locations[(s16)g->savedY].x * 4;
-    s->y = s->locations[(s16)g->savedY].y * 4;
-    if ((s16)g->savedX == (s16)g->savedZ && g->unk5AA >= 0) {
-        s->otherMap = s->locations[(s16)g->unk5B2].map;
-        s->otherX = s->locations[(s16)g->unk5B2].x * 4;
-        s->otherY = s->locations[(s16)g->unk5B2].y * 4;
-        if ((s16)g->savedY == (s16)g->unk5B2) {
-            s->x -= 4;
-            s->otherX += 4;
+    struct GameState *state = gGameState;
+
+    p->currentMapPage = p->floorLocations[(s16)state->savedY].page;
+    p->mapPositionX = p->floorLocations[(s16)state->savedY].x * 4;
+    p->mapPositionY = p->floorLocations[(s16)state->savedY].y * 4;
+    if ((s16)state->savedX == (s16)state->savedZ && state->unk5AA >= 0) {
+        p->otherMapPage = p->floorLocations[(s16)state->unk5B2].page;
+        p->otherMapX = p->floorLocations[(s16)state->unk5B2].x * 4;
+        p->otherMapY = p->floorLocations[(s16)state->unk5B2].y * 4;
+        if ((s16)state->savedY == (s16)state->unk5B2) {
+            p->mapPositionX -= 4;
+            p->otherMapX += 4;
         }
     } else
-        s->otherMap = 255;
+        p->otherMapPage = 255;
 }

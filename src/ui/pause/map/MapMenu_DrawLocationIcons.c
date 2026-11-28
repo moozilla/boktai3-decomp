@@ -13,14 +13,11 @@ void MapMenu_DrawLocationIcons(void *menu, s32 left, s32 top)
     s32 right = left + 32;
     s32 bottom = top + 32;
     for (i = 0; i <= 9; i++) {
-        const struct MapIconEntry *tbl = gUnk_08611B80;
-        const struct MapIconEntry *e;
-        e = (const struct MapIconEntry *)((i << 2) + (u32)tbl);
-        if (GameState_GetWorldMapFlag(e->flag)) {
-            s32 x = e->x;
-            s32 y = e->y;
+        if (GameState_GetWorldMapFlag(gUnk_08611B80[i].flag)) {
+            s32 x = gUnk_08611B80[i].x;
+            s32 y = gUnk_08611B80[i].y;
             s32 x1;
-            base = e->big ? 12 : 8;
+            base = gUnk_08611B80[i].big ? 12 : 8;
             if (x >= left && x < right && y >= top && y < bottom) {
                 d = Hud_GetTilemapCell(1, x, y);
                 *d = base | 0xE000;

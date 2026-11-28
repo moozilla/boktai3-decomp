@@ -1,26 +1,20 @@
-#define SelectionMenu_SetPhase Hud_SetUpdateCallback
 #include "global.h"
+#include "ui/pause/scene_hud_display.h"
 #include "system/game_state/game_state.h"
-struct SelectionMenu {
-    u8 unknown0[0xC4];
-    u8 animationData[0x3B1C];
-    u8 primaryAnimation[0xC94];
-    u8 confirmed;
-    u8 resultMode;
-    u8 unknown4876[0x70];
-    u8 count;
-};
+
 s32 Anim_Step(void *, void *);
 void Sound_PlaySong(u32);
 s32 MessageWindow_ShowMessage(s32);
-s32 PauseMenu_UpdateBinaryChoice(struct SelectionMenu *);
-void Hud_SetUpdateCallback(struct SelectionMenu *, void (*)(struct SelectionMenu *));
-void SelectionMenu_UpdateConfirmInput(struct SelectionMenu *);
-void MenuSequence_BeginAccountExit(struct SelectionMenu *);
-void SelectionMenu_ApplyConfirmedReward(struct SelectionMenu *p)
+s32 PauseMenu_UpdateBinaryChoice(struct SceneHudState *);
+void Hud_SetUpdateCallback(struct SceneHudState *, void (*)(struct SceneHudState *));
+void SelectionMenu_UpdateConfirmInput(struct SceneHudState *);
+void MenuSequence_BeginAccountExit(struct SceneHudState *);
+
+void SelectionMenu_ApplyConfirmedReward(struct SceneHudState *p)
 {
     s32 result;
-    Anim_Step(p->primaryAnimation, p->animationData);
+
+    Anim_Step(&p->accountAnimation, &p->accountResource);
     result = PauseMenu_UpdateBinaryChoice(p);
     if (result == 0) {
         Sound_PlaySong(0xDE);
@@ -30,12 +24,12 @@ void SelectionMenu_ApplyConfirmedReward(struct SelectionMenu *p)
         Sound_PlaySong(0xDD);
         {
             s32 *balance = &gGameState->menuRewardBalance;
-            *balance += (p->count - 1) * 50;
+            *balance += (p->selectedQuantity - 1) * 50;
             if (*balance > 9999)
                 gGameState->menuRewardBalance = 9999;
         }
-        p->confirmed = result;
-        p->resultMode = 2;
+        p->primaryEffectRequested = result;
+        p->primaryEffectMode = 2;
         MenuSequence_BeginAccountExit(p);
     }
 }

@@ -13,13 +13,10 @@ struct SceneHudWidgetTable {
 void PauseMenu_RefreshPriceDigits(struct SceneHudState *p)
 {
     s32 digits[4];
-    s32 value, remaining, i;
-    s32 *digit, *quantityDigit;
-    void *data;
+    s32 value, i;
 
     value = p->valueRate;
     if (value == 0) {
-        data = &p->accountResource;
         for (i = 0; i < 4; i++)
             digits[i] = 0;
     } else {
@@ -29,12 +26,10 @@ void PauseMenu_RefreshPriceDigits(struct SceneHudState *p)
         value -= digits[1] * 100;
         digits[2] = Div(value, 10);
         digits[3] = value - digits[2] * 10;
-        data = &p->accountResource;
     }
-    digit = digits;
     for (i = 0; i <= 3; i++) {
         WIDGET(p, i + 113).flags &= ~1;
-        Anim_LoadKeyframe(&WIDGET(p, i + 113), data, (u16)(*digit++ + 10), 1);
+        Anim_LoadKeyframe(&WIDGET(p, i + 113), &p->accountResource, (u16)(digits[i] + 10), 1);
     }
     WIDGET(p, 117).flags &= ~1;
     value = p->valueRate * p->selectedQuantity;
@@ -49,9 +44,8 @@ void PauseMenu_RefreshPriceDigits(struct SceneHudState *p)
         digits[2] = Div(value, 10);
         digits[3] = value - digits[2] * 10;
     }
-    quantityDigit = digits;
     for (i = 0; i <= 3; i++) {
         WIDGET(p, i + 118).flags &= ~1;
-        Anim_LoadKeyframe(&WIDGET(p, i + 118), data, (u16)(*quantityDigit++ + 10), 1);
+        Anim_LoadKeyframe(&WIDGET(p, i + 118), &p->accountResource, (u16)(digits[i] + 10), 1);
     }
 }

@@ -57,12 +57,12 @@ void MenuDisplay_LoadAdjustedDigits(s32 value, s32 adjustment, void *data, void 
     tens = Div(value, 10);
     value -= tens * 10;
     ones = value;
-    bank = 10;
-    if (adjustment <= 0) {
+    if (adjustment > 0)
+        bank = 10;
+    else if (adjustment < 0)
+        bank = 20;
+    else
         bank = 0;
-        if (adjustment < 0)
-            bank = 20;
-    }
     Anim_LoadKeyframe(hundredsAnim, data, (u16)(bank + hundreds), 1);
     Anim_LoadKeyframe(tensAnim, data, (u16)(bank + tens), 1);
     Anim_LoadKeyframe(onesAnim, data, (u16)(bank + ones), 1);
@@ -198,13 +198,13 @@ void MenuDisplay_BeginActionTransfer(struct MenuDisplay *hud, s32 mode)
     } else if (mode == 1) {
         if ((hud->activePairIndices[0] =
                  MenuDisplay_FindEntryIndex(hud, hud->hud.actionSelection - 8, 1)) >= 0) {
-            hud->hud.categoryWidgets[hud->activePairIndices[0] + 0x26].flags |= mode;
+            hud->hud.categoryWidgets[hud->activePairIndices[0] + 0x26].flags |= 1;
             SceneHud_SetActionCursorPosition(&hud->hud.transferWidgets[0].position,
                                              hud->hud.actionSelection);
         }
         if ((hud->activePairIndices[1] =
                  MenuDisplay_FindEntryIndex(hud, hud->hud.actionCursor - 8, 1)) >= 0) {
-            hud->hud.categoryWidgets[hud->activePairIndices[1] + 0x26].flags |= mode;
+            hud->hud.categoryWidgets[hud->activePairIndices[1] + 0x26].flags |= 1;
             SceneHud_SetActionCursorPosition(&hud->hud.transferWidgets[1].position,
                                              hud->hud.actionCursor);
         }
@@ -223,37 +223,29 @@ s32 ItemRecord_MeetsLevelRequirement(u32);
 
 u32 MenuDisplay_IsCategoryEntryEmpty(struct MenuDisplay *menu, u32 entry, u32 category)
 {
-    u32 empty;
-    s32 value;
     switch (category) {
         case 0:
-            if (((struct GameState *)(entry * sizeof(s16) + (u32)gGameState))->unk828[0] != -1)
-                goto no;
-        yes:
-            empty = 1;
-            goto end;
+            if (((struct GameState *)(entry * sizeof(s16) + (u32)gGameState))->unk828[0] == -1)
+                return 1;
+            break;
         case 1:
-            if (((struct GameState *)(entry * sizeof(s16) + (u32)gGameState))->table160[424] != 0)
-                goto no;
-            goto yes;
+            if (((struct GameState *)(entry * sizeof(s16) + (u32)gGameState))->table160[424] == 0)
+                return 1;
+            break;
         case 2:
-            if (Inventory_GetEquipmentId(entry) != 0xff)
-                goto no;
-            goto yes;
+            if (Inventory_GetEquipmentId(entry) == 0xff)
+                return 1;
+            break;
         case 3:
-            value = ((struct GameState *)(entry * sizeof(s16) + (u32)gGameState))->table160[0];
-            goto chk;
+            if (((struct GameState *)(entry * sizeof(s16) + (u32)gGameState))->table160[0] < 0)
+                return 1;
+            break;
         case 4:
-            value = Inventory_GetQuantityByStorage(menu->hud.actionCategory, entry);
-        chk:
-            if (value < 0)
-                goto yes;
-        default:
-        no:
-            empty = 0;
+            if (Inventory_GetQuantityByStorage(menu->hud.actionCategory, entry) < 0)
+                return 1;
+            break;
     }
-end:
-    return empty;
+    return 0;
 }
 
 u32 MenuDisplay_CanSwapCategoryEntries(void *hud, u32 first, u32 second, u32 category)

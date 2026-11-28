@@ -1,11 +1,12 @@
 #include "global.h"
+#include "ui/pause/scene_hud_display.h"
 
-void sub_08168850(void *);
-void SceneHud_UpdateSecondaryWidgets(void *);
-void SceneHud_RefreshWidgetVisibility(void *);
-void SceneHud_ApplySecondarySelection(void *);
+void sub_08168850(struct SceneHudState *);
+void SceneHud_UpdateSecondaryWidgets(struct SceneHudState *);
+void SceneHud_RefreshWidgetVisibility(struct SceneHudState *);
+void SceneHud_ApplySecondarySelection(struct SceneHudState *);
 
-void PauseMenu_RefreshEquipmentPanel(void *p)
+void PauseMenu_RefreshEquipmentPanel(struct SceneHudState *p)
 {
     sub_08168850(p);
     SceneHud_UpdateSecondaryWidgets(p);

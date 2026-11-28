@@ -28,9 +28,8 @@ static inline void ModifierMenu_MarkDirty(struct ModifierMenu *menu, u32 mask)
 {
     menu->dirtyFlags |= mask;
 }
-void ModifierMenu_HandleSelectionInput(struct ModifierMenu *menuArg)
+void ModifierMenu_HandleSelectionInput(struct ModifierMenu *menu)
 {
-    struct ModifierMenu *menu = menuArg;
     s32 change = ModifierMenu_ReadRepeatPair(&menu->categoryRepeat, 0x200, 0x100);
     if (!change)
         change = ModifierMenu_ReadRepeatPair(&menu->modeRepeat, 0x20, 0x10);
@@ -66,7 +65,7 @@ void ModifierMenu_HandleSelectionInput(struct ModifierMenu *menuArg)
             if (menu->state == 1 && menu->mode == 1) {
                 s32 category = menu->choice.cursor.category;
                 s32 index = menu->choice.cursor.index;
-                if (StateFlags_GetCategoryBit(4, category * 3 * 2 + index))
+                if (StateFlags_GetCategoryBit(4, category * 6 + index))
                     menu->errorFlash = 0x40;
             }
         }
