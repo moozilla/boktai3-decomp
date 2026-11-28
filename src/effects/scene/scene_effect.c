@@ -85,7 +85,7 @@ void ShadowActor_UpdateThreeStageAction(struct SceneEffectActor *actor)
     struct ContactCollider *region;
     const struct ContactPosition *vector;
     u8 *counter;
-    switch ((s32)actor->entered) {
+    switch (actor->entered) {
         case 1:
         case 2:
             region = &actor->collider;
@@ -94,7 +94,7 @@ void ShadowActor_UpdateThreeStageAction(struct SceneEffectActor *actor)
             Anim_SetKeyframes(&actor->animation, actor->animationData, 1, 2, 0);
             region = &actor->collider;
             {
-                s32 mask = -5;
+                s32 mask = ~4;
                 region->flags &= mask;
             }
         configure:
@@ -110,16 +110,12 @@ void ShadowActor_UpdateThreeStageAction(struct SceneEffectActor *actor)
             SetRegionFlag(region2, 4);
             if (!actor->animationEnded)
                 return;
-            {
-                u32 next = actor->phase;
-                if (next > 4) {
-                    next = 2;
-                    ChangeState(actor, next);
-                    return;
-                }
-                actor->entered = 0;
-                counter = &actor->phase;
+            if (actor->phase > 4) {
+                ChangeState(actor, 2);
+                return;
             }
+            actor->entered = 0;
+            counter = &actor->phase;
         } break;
     }
     (*counter)++;
