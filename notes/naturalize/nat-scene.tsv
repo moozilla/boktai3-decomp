@@ -975,3 +975,4 @@ src/scene/terrain/path/path.c	SceneActorRoute_IsOutsidePointBounds	contrived	con
 src/scene/terrain/path/path.c	Path_PickRandomPoint	contrived	natural	4	
 src/scene/terrain/path/path.c	Path_SnapToNearestPoint	contrived	natural	1	
 src/scene/terrain/path/path.c	Path_SnapToFarthestPoint	contrived	natural	1	
+src/scene/terrain/path/path.c	Path_FindNearestDistantPoint	contrived	natural	4	
