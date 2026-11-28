@@ -3325,9 +3325,7 @@ s32 Nidhoggr_DestroyCutscene(struct Nidhoggr *t)
 
 void Nidhoggr_ReadOptions(struct Nidhoggr *p)
 {
-    u32 value;
-    p->maxLife = value = Script_GetKeywordValue('l', 4000);
-    p->life = value;
+    p->life = p->maxLife = Script_GetKeywordValue('l', 4000);
     p->maxHp = Script_GetKeywordValue('g', 100);
     p->optionY = Script_GetKeywordValue('Y', 1000);
     p->script = Script_GetKeywordValue('e', 0);
