@@ -931,3 +931,4 @@ src/effects/projectiles/sprite_projectile/SpriteProjectilePool_AllocateSlot.c	Sp
 src/effects/projectiles/sprite_projectile/SpriteProjectile_OnContact.c	SpriteProjectile_OnContact	natural	natural	0	
 src/effects/projectiles/sprite_projectile/SpriteProjectile_ResetPool.c	SpriteProjectile_ResetPool	natural	natural	0	
 src/effects/projectiles/sprite_projectile/SpriteProjectile_Create.c	SpriteProjectile_Create	contrived	contrived	6	union of sequence pointer and constant one; attribute word block; sprite alias; particle random origin macros
+src/effects/projectiles/timed_sprite/TimedSprite_InitCollider.c	TimedSprite_InitCollider	contrived	natural	1	

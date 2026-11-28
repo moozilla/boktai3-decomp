@@ -1,25 +1,24 @@
-#include "global.h"
+#include "effects/projectiles/timed_sprite.h"
 #include "scene/collision/packed_contact_halfwords.h"
 #include "scene/collision/packed_contact_vector.h"
-void Collider_Init(u8 *, u32, u32, u32, u32, struct PackedContactVector *,
+void Collider_Init(void *, u32, u32, u32, u32, struct PackedContactVector *,
                    struct PackedContactVector *);
-void Collider_SetAttackProperties(u8 *, u32, u32, u32, u32, u32);
-void Collider_SetCallback(u8 *, void (*)(void), u8 *);
-void Collider_SetPosition(u8 *, u8 *, u32);
-extern u8 sub_08127994[]; // Thumb address of a `bx lr` stub at 0x0812CE90
-void TimedSprite_InitCollider(u8 *p, u32 a, u32 b, u32 c, u32 d)
+void Collider_SetAttackProperties(void *, u32, u32, u32, u32, u32);
+void Collider_SetCallback(void *, void *, void *);
+void Collider_SetPosition(void *, void *, u32);
+void sub_08127994(void);
+
+void TimedSprite_InitCollider(struct TimedSprite *sprite, u32 a, u32 b, u32 c, u32 d)
 {
-    struct PackedContactVector s1, s2;
-    u8 *q;
-    s1.x = 0x20;
-    s1.y = 0x40;
-    s1.z = 0x20;
-    s2.x = 0;
-    s2.y = 0;
-    s2.z = 0;
-    q = p + 0x44;
-    Collider_Init(q, 0, 0x2001, 0, 0x10, &s1, &s2);
-    Collider_SetAttackProperties(q, a, b, 0, c, d);
-    Collider_SetCallback(q, (void (*)(void))sub_08127994, p);
-    Collider_SetPosition(q, p + 0x1c, 0);
+    struct PackedContactVector size, offset;
+    size.x = 0x20;
+    size.y = 0x40;
+    size.z = 0x20;
+    offset.x = 0;
+    offset.y = 0;
+    offset.z = 0;
+    Collider_Init(&sprite->collider, 0, 0x2001, 0, 0x10, &size, &offset);
+    Collider_SetAttackProperties(&sprite->collider, a, b, 0, c, d);
+    Collider_SetCallback(&sprite->collider, sub_08127994, sprite);
+    Collider_SetPosition(&sprite->collider, &sprite->sprite.position, 0);
 }
