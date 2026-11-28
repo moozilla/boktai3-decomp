@@ -858,14 +858,15 @@ u8 *TerrainModifiers_FindCellOverride(s32 index, s32 mask)
 
 void TerrainModifiers_InitCell(struct TerrainCellOverride *, u32, u32, u32, u32, u32);
 
-u32 TerrainModifiers_RegisterCell(struct TerrainCellOverride *n, u32 a, u32 b, u32 c, u32 d, u32 e)
+u32 TerrainModifiers_RegisterCell(struct TerrainCellOverride *override, u32 index, u32 shape,
+                                  u32 height, u32 attribute, u32 flags)
 {
-    TerrainModifiers_InitCell(n, a, b, c, d, e);
-    n->previous = 0;
-    n->next = gTerrainMap->boxList;
-    if (n->next)
-        n->next->previous = n;
-    gTerrainMap->boxList = n;
+    TerrainModifiers_InitCell(override, index, shape, height, attribute, flags);
+    override->previous = 0;
+    override->next = gTerrainMap->boxList;
+    if (override->next)
+        override->next->previous = override;
+    gTerrainMap->boxList = override;
     return 0;
 }
 
