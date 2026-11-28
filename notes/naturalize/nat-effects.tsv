@@ -634,3 +634,4 @@ src/effects/particles/spark_explosions/SparkExplosion_DestroyPool.c	SparkExplosi
 src/effects/particles/spark_explosions/SparkExplosion_DestroyPool.c	SparkExplosion_CreatePool	natural	natural	0	-
 src/effects/particles/spark_explosions/SparkExplosion_DestroyPool.c	SparkExplosion_ClearPool	natural	natural	0	-
 src/effects/particles/spark_particles/SparkParticle_UpdatePool.c	SparkParticle_UpdatePool	contrived	minor	6	hand-expanded sequence step: no existing helper writes a tile and returns the ended flag
+src/effects/particles/spark_particles/SparkParticle_InitPool.c	SparkParticle_InitPool	contrived	natural	4	-
