@@ -4383,17 +4383,185 @@ src/monsters/armor/actor_palette.c	Armor_StartPaletteTransition	minor	pointer-te
 src/monsters/armor/actor_palette.c	Armor_StartSlowWhiteFade	natural			4abd4003b5c2	98f22bff27
 src/monsters/armor/actor_palette.c	Armor_UpdatePaletteRestoreDelay	natural			749435ca4196	98f22bff27
 src/monsters/armor/actor_palette.c	Palette_UpdatePulseFade	minor	control-flow	Both branches repeat the same unpacked red/green/blue scale for banks 1 and 2, differing only in `(32 - controller->timer)` versus `(controller->timer - 32)`.	d0b82ad79163	98f22bff27
+src/monsters/armor/armor_actions.c	Armor_FinalizeDefeat	contrived	parked-constant,flag-accessor,cast-noise	Parks `u32 mask = 0x400;` and calls `Armor_TestDefeatBlocked()` (which holds `u32 mask = 4;`), and writes gGameState fields through the `H(gGameState, 0x87c)` raw-offset macro.	b8da234ecbae	98f22bff27
 src/monsters/armor/armor_actions.c	Armor_SpawnPairedProjectiles	contrived	cast-noise,pointer-temp,magic-numbers	`u16 *out = pos;` alias and a redundant `(const struct ...ProjectileOffset *)gUnk_0824EFDC` cast on a typed array, plus `owner + 0x30`.	8530276c1658	98f22bff27
 src/monsters/armor/armor_actions.c	Armor_StartAction14	minor	naming	`struct E` placeholder with `p->a == 0` and `p->a = 0xff`.	c4801dd4cd19	98f22bff27
+src/monsters/armor/armor_actions.c	Armor_StartAction4	natural			d28fc3af4089	98f22bff27
 src/monsters/armor/armor_actions.c	Armor_StartAction7	minor	naming	`struct E { u8 f0[0xB3D]; u8 a; ...}` placeholder struct with `p->a == 0`.	2eaa027ca3e3	98f22bff27
 src/monsters/armor/armor_actions.c	Armor_UpdateAction13Transition	minor	naming	Uses placeholder struct fields `p->b3d`, `p->b40` for the state machine.	357b13e87113	98f22bff27
+src/monsters/armor/armor_actions.c	Armor_UpdateAction15	natural			c31a52180e91	98f22bff27
+src/monsters/armor/armor_actions.c	Armor_UpdateAction16Transition	natural			800b379b97a6	98f22bff27
+src/monsters/armor/armor_actions.c	Armor_UpdateAction17	natural			0830573b9b44	98f22bff27
+src/monsters/armor/armor_actions.c	Armor_UpdateAction4	natural			c279000afeca	98f22bff27
+src/monsters/armor/armor_actions.c	Armor_UpdateAction5	natural			a43afd04c66e	98f22bff27
 src/monsters/armor/armor_actions.c	Armor_UpdateAction8	natural			ed785ee887f6	98f22bff27
+src/monsters/armor/armor_actions.c	Armor_UpdateDeathSequence	natural			08d7f2d26527	98f22bff27
 src/monsters/armor/armor_actions.c	Armor_UpdateDelayedAction12	minor	cast-noise,naming	`SpriteColliderGroup_ActivateParts((u8 *)p + 0xB58, 0x64);` raw offset cast with placeholder `p->b3e`.	45b9f6f413c3	98f22bff27
 src/monsters/armor/armor_actions.c	Armor_UpdateFacingAction29	contrived	union-or-alias,cast-noise,naming	`struct P v; v.x = *(u16 *)(gGameState + 0x30);` bitfield struct used to read raw offsets, then `(s16)v.z`.	28171a902ebc	98f22bff27
 src/monsters/armor/armor_actions.c	Armor_UpdateFacingAction6	minor	naming,magic-numbers	Placeholder fields `p->b3d`, `p->a48` and `struct ArmorPlayerPosition *g = gGameState` assigned from a `u8 *`.	4f880585d456	98f22bff27
 src/monsters/armor/armor_actions.c	Armor_UpdateFacingAction9	contrived	union-or-alias,cast-noise,naming	`struct P v; v.x = *(u16 *)(gGameState + 0x30);` bitfield struct used to read raw offsets, then `(s16)v.x`.	4f095ac02f9e	98f22bff27
 src/monsters/armor/armor_actions.c	Armor_UpdatePairedProjectileAttack	minor	value-reuse,naming	`u8 s = p->b3d; ... p->b3e = s;` stores the switch value (0) instead of the constant.	798b508bf216	98f22bff27
 src/monsters/armor/armor_actions.c	Armor_UpdateScriptedAttack	natural	magic-numbers		13c53584708b	98f22bff27
+src/monsters/armor/armor_actions.c	Armor_UpdateTargetFacing	minor	cast-noise	Reads the target with raw offsets, `pos.x = *(u16 *)(target + 0x30);`, off a `u8 *target = gGameState`.	2211d2f62c16	98f22bff27
+src/monsters/armor/armor_behavior.c	Armor_DispatchBehaviorUpdate	natural			46fa07a0e5bc	98f22bff27
+src/monsters/armor/armor_behavior.c	Armor_IsNearSavedPosition	natural			dc9f5f1e7664	98f22bff27
+src/monsters/armor/armor_behavior.c	Armor_SaveCurrentPosition	natural			ec0477dd4489	98f22bff27
+src/monsters/armor/armor_behavior.c	Armor_StartAction47	natural			d36825d48644	98f22bff27
+src/monsters/armor/armor_behavior.c	Armor_UpdateAction10Sequence	minor	value-reuse	Stores `p->phaseTimer = phase;` (known zero in case 0) instead of the constant 0.	bd035e3df9f3	98f22bff27
+src/monsters/armor/armor_behavior.c	Armor_UpdateAction48Completion	natural			ca330cbf023f	98f22bff27
+src/monsters/armor/armor_behavior.c	Armor_UpdateAxisChase	minor	control-flow	Re-dispatches the state machine with `goto loop;` after case 0 chooses a phase.	67367226d85a	98f22bff27
+src/monsters/armor/armor_behavior.c	Armor_UpdateFacingActionSequence	natural			ea4b6b8868b2	98f22bff27
+src/monsters/armor/armor_behavior.c	Armor_UpdatePlayerAlignmentAction25	natural			107844b6b87e	98f22bff27
+src/monsters/armor/armor_behavior.c	Armor_UpdatePlayerAlignmentAction45	natural			6206043f275a	98f22bff27
+src/monsters/armor/armor_behavior.c	Armor_UpdateRandomFlankAction42	minor	cast-noise	Random table read as `*(const u16 *)((gRandomIndex * 2) + (u32)gRandomTable)` with a pointer cast to u32.	2178028256a3	98f22bff27
+src/monsters/armor/armor_behavior.c	Armor_UpdateTurnTriggerCompletion	minor	cast-noise	Raw pointer arithmetic `Trigger_ConsumePending((u8 *)p + 0xB40 - 0x64, 1);`.	8888c79770fd	98f22bff27
+src/monsters/armor/armor_behavior.c	Armor_UpdateWhiteFadeSequence	natural			780079b2914e	98f22bff27
+src/monsters/armor/armor_behavior.c	DirectionalActor_UpdateVisibilityDelay	minor	cast-noise	Casts `((struct DirectionalActorDisplay *)((u8 *)p + 0xB4))->flags |= 1` although the struct already has a `display` member at that offset.	f084b4095648	98f22bff27
+src/monsters/armor/armor_motion.c	ActorController_SetAnimation	contrived	decl-order,magic-numbers	A bare block `{ u32 facing = s->flags & 1; side = 1; if (facing) side = 0; }` exists only to order evaluation; chosen harsher.	f42f19a73edd	98f22bff27
+src/monsters/armor/armor_motion.c	Armor_EnterFacingAnimation	minor	cast-noise	Passes `(u32)p` and `(u32)&gUnk_0824EB84[...]` as integers and casts `(struct SceneCombatActor *)p`.	17b6a2c2b09f	98f22bff27
+src/monsters/armor/armor_motion.c	Armor_SetAnimationFromStart	minor	cast-noise	Takes `u32 a, u32 b` and forwards pointers as integers to `ActorController_SetAnimation(a, b, 0)`.	f4943616b1f6	98f22bff27
+src/monsters/armor/armor_motion.c	Armor_SpawnScatterEffect	minor	cast-noise	`*(const u16 *)((gRandomIndex << 1) + (u32)gRandomTable)` casts the table to u32.	bc30a618e9fe	98f22bff27
+src/monsters/armor/armor_motion.c	Armor_UpdateNegativeTurn	contrived	pointer-temp,value-reuse,cast-noise	`u8 *s = &p->turnState; u8 state = *s;` then `p->turnComplete = state;` reuses the known-zero state instead of 0, with `(u32)p` casts.	0746b2dcce0d	98f22bff27
+src/monsters/armor/armor_motion.c	Armor_UpdateNegativeTurnFast	natural			e675969cd8ba	98f22bff27
+src/monsters/armor/armor_motion.c	Armor_UpdateNegativeTurnFaster	natural			6369a1526049	98f22bff27
+src/monsters/armor/armor_motion.c	Armor_UpdateNegativeTurnNormal	natural			bd1a16f52701	98f22bff27
+src/monsters/armor/armor_motion.c	Armor_UpdatePositiveTurn	contrived	pointer-temp,value-reuse,cast-noise	`u8 *s = &p->turnState; u8 state = *s;` then `p->turnComplete = state;` reuses the known-zero state instead of 0, with `(u32)p` casts.	463e8bd033cb	98f22bff27
+src/monsters/armor/armor_motion.c	Armor_UpdatePositiveTurnFast	natural			cb34065be47b	98f22bff27
+src/monsters/armor/armor_motion.c	Armor_UpdatePositiveTurnFaster	natural			8499284a7514	98f22bff27
+src/monsters/armor/armor_motion.c	Armor_UpdatePositiveTurnNormal	natural			3e6dabad3fc1	98f22bff27
+src/monsters/armor/armor_motion.c	Armor_UpdatePositiveTurnSlow	natural			964da17596c5	98f22bff27
+src/monsters/armor/armor_motion.c	Armor_UpdateRun	natural			87e374dc31e3	98f22bff27
+src/monsters/armor/armor_motion.c	Armor_UpdateRunMotion	minor	cast-noise	Casts `(struct ArmorMotionVector *)&p->motionX` and passes `(u32)p, (u32)&gUnk_0824EBA4[...]` as integers.	98bd4f26efff	98f22bff27
+src/monsters/armor/armor_motion.c	Armor_UpdateRunWithScatterEffect	natural			469f41499ccb	98f22bff27
+src/monsters/armor/armor_motion.c	Armor_UpdateRunWithTrailEffect	natural			8412bd8120bc	98f22bff27
+src/monsters/armor/armor_motion.c	Armor_UpdateStrafeFast	natural			57ac024cda84	98f22bff27
+src/monsters/armor/armor_motion.c	Armor_UpdateStrafeFaster	natural			c373c7a3d0a9	98f22bff27
+src/monsters/armor/armor_motion.c	Armor_UpdateStrafeMotion	minor	cast-noise	Calls `ActorController_SetAnimation((u32)p, (u32)&gUnk_0824EBB4[direction], mode)` and casts `(struct ArmorMotionVector *)&p->motionX`.	385123556309	98f22bff27
+src/monsters/armor/armor_motion.c	Armor_UpdateStrafeNormal	natural			e1cdbfb5b21c	98f22bff27
+src/monsters/armor/armor_motion.c	Armor_UpdateStrafeNormalWithScatterEffect	natural			cb81b6893684	98f22bff27
+src/monsters/armor/armor_motion.c	Armor_UpdateWalk	contrived	pointer-temp,cast-noise	`u8 *s = &p->walkState; ... (*s)++;` plus `(struct ArmorMotionVector *)&p->motionX` and `(u32)p` casts.	7af79ffb1c6c	98f22bff27
+src/monsters/armor/armor_motion.c	Armor_UpdateWalkFast	natural			ca53dc1f15fe	98f22bff27
+src/monsters/armor/armor_motion.c	Armor_UpdateWalkFastWithTrailEffect	natural			f046f4dfcbcd	98f22bff27
+src/monsters/armor/armor_motion.c	Armor_UpdateWalkFaster	natural			6276e81acb66	98f22bff27
+src/monsters/armor/armor_motion.c	Armor_UpdateWalkHeavy	natural			3a02200eed09	98f22bff27
+src/monsters/armor/armor_motion.c	Armor_UpdateWalkNormal	natural			cf061698eb24	98f22bff27
+src/monsters/armor/armor_motion.c	Armor_UpdateWalkNormalWithScatterEffect	natural			af56f24a65b6	98f22bff27
+src/monsters/armor/armor_motion.c	SceneActor_SpawnSpriteEffect	natural			c4be3519980d	98f22bff27
+src/monsters/armor/armor_tracking.c	Armor_StopAndFinishBehavior	natural			9de68960a5f8	98f22bff27
+src/monsters/armor/armor_tracking.c	Armor_UpdateAction30	natural			295c4aaf2cd8	98f22bff27
+src/monsters/armor/armor_tracking.c	Armor_UpdateAction36Completion	natural			0011ad2c848d	98f22bff27
+src/monsters/armor/armor_tracking.c	Armor_UpdateAlternateDeathSequence	natural			1ea2edf15197	98f22bff27
+src/monsters/armor/armor_tracking.c	Armor_UpdateDelayedTrackingAction31	natural			208cf117ea60	98f22bff27
+src/monsters/armor/armor_tracking.c	Armor_UpdateDelayedTrackingModeThree	natural			683fc24cda70	98f22bff27
+src/monsters/armor/armor_tracking.c	Armor_UpdateDelayedTrackingModeTwo	natural			85acd6dbc73f	98f22bff27
+src/monsters/armor/armor_tracking.c	Armor_UpdateDelayedTrackingModeZero	natural			ef3fd9052090	98f22bff27
+src/monsters/armor/armor_tracking.c	Armor_UpdateFacingAction	minor	cast-noise	Reads the target via `*(s16 *)(gGameState + 0x30) - p->x` raw offsets.	709d274fabf6	98f22bff27
+src/monsters/armor/armor_tracking.c	Armor_UpdateFacingAction25	natural			7df7772a5bfd	98f22bff27
+src/monsters/armor/armor_tracking.c	Armor_UpdateFacingAction32	natural			db3f9e0030aa	98f22bff27
+src/monsters/armor/armor_tracking.c	Armor_UpdateOffsetTracking	contrived	cast-noise,control-flow	Repeats `((struct ArmorTrackingTarget *)gGameState)->x` casts about thirty times and duplicates a near-identical eight-way sector ladder in both branches.	082eab9b34d8	98f22bff27
+src/monsters/armor/armor_tracking.c	Armor_UpdateTrackingAction31	natural			938de5c8e816	98f22bff27
+src/monsters/armor/armor_tracking.c	Armor_UpdateTrackingAction44	natural			f3a5bad30753	98f22bff27
+src/monsters/armor/scene_combat_actor.c	ActorMarker_InitBouncingParticles	minor	odd-helper	`SetParticleFrame(&actor->fragments[i].sprite, frame);` wraps a single field assignment.	4b99fdb30eab	98f22bff27
+src/monsters/armor/scene_combat_actor.c	ActorMarker_InitFacingSprite	natural			4274d29060a0	98f22bff27
+src/monsters/armor/scene_combat_actor.c	ActorOverlay_InitSprite	natural			acd0e0135c4b	98f22bff27
+src/monsters/armor/scene_combat_actor.c	ArmorEffect_Stop	natural			8baa0987e6e2	98f22bff27
+src/monsters/armor/scene_combat_actor.c	BouncingEffect_RemoveSprite	natural			f173b12d1daa	98f22bff27
+src/monsters/armor/scene_combat_actor.c	SceneCombatActor_InitBouncingParticle	natural			c8b9188df3b2	98f22bff27
+src/monsters/armor/scene_combat_actor.c	SceneCombatActor_ResetAttackMode	contrived	parked-constant,decl-order,flag-accessor	Copies `struct SceneCombatState saved = actor->state;`, uses a bare block `{ u32 mask = ~0x200004; ... }` and `SetAttackCategories` with `u32 mask = ~4; u32 mask2 = ~8;`.	872ef02eea7b	98f22bff27
+src/monsters/armor/scene_combat_actor.c	SceneCombatActor_ResetDefenseMode	contrived	parked-constant,decl-order,flag-accessor	Bare block `{ u32 mask = ~0x400008; ... }` and `SetDefenseCategories` with `u32 mask = ~8; u32 mask2 = ~4;` park literals in locals.	ffc62d33e634	98f22bff27
+src/monsters/armor/scene_combat_actor.c	SceneCombatActor_SpawnBouncingEffect	minor	value-reuse	Sets `velocity.packed.y = 0;` and then `velocity.packed.y = 30;` redundantly.	7b0517e93c4d	98f22bff27
+src/monsters/armor/scene_combat_actor.c	SceneCombatActor_SpawnBouncingParticle	minor	value-reuse	Sets `velocity.packed.y = 0;` and then `velocity.packed.y = 30;` redundantly.	9e5560099529	98f22bff27
+src/monsters/armor/scene_combat_actor.c	SceneParticle_UpdateBounce	natural			185ba70883b4	98f22bff27
+src/monsters/armor/spinning_approach.c	SpinningApproach_InitMotion	natural			5e8891f99b69	98f22bff27
+src/monsters/armor/spinning_approach.c	SpinningApproach_UpdateApproach	natural			45ef084b0efd	98f22bff27
+src/monsters/armor/spinning_approach.c	SpinningApproach_UpdateOwnerRelativeSegment	minor	value-reuse	`finished = motion->done = 1;` then stores `finished` into `byte11E`, `byte11F` and `flags119 |= finished` instead of the constant.	103f3c84c0f0	98f22bff27
+src/monsters/armor/spinning_approach.c	SpinningApproach_UpdateSpinRamp	natural			e6039c2f7bde	98f22bff27
+src/monsters/armor/sub_081879A8.c	sub_081879A8	contrived	control-flow,flag-accessor,cast-noise,naming	Uses labels and jumps such as `goto setCollision;`, `goto alignHighZ;`, `goto attack;` into the middle of switch arms, `ContactCollider_SetFlags(&actor->collision, 4)` and a do/while(0) ARMOR_PLAYER_DELTAS macro.	f7dc2680004f	98f22bff27
+src/monsters/armor/sub_08187F44.c	sub_08187F44	contrived	control-flow,flag-accessor,odd-helper,naming	Uses `goto setCollision;`, `goto alignHighZ;`, `goto attack;` jumping into switch arms, a do/while(0) ARMOR_PLAYER_DELTAS macro, and the `Armor_FacingValue` getter wrapper.	68fd97b99c5b	98f22bff27
+src/monsters/armor/sub_081885BC.c	sub_081885BC	contrived	control-flow,naming	Branches with `goto waitAttack;` and `goto beginAttack;` across switch cases and splits `ax`/`az` abs values by hand.	b598219f29e4	98f22bff27
+src/monsters/armor/sub_08188B7C.c	sub_08188B7C	contrived	control-flow,naming	Branches with `goto waitAttack;` and `goto beginAttack;` across switch cases and splits `ax`/`az` abs values by hand.	96b29a00e6fe	98f22bff27
+src/monsters/armor/sub_0818911C.c	sub_0818911C	contrived	control-flow,decl-order,cast-noise,naming	Takes `void *arg0`, passes assignments as macro arguments in `ARMOR_GET_RELATIVE_GRID(... targetX = ((struct ArmorTarget *)gGameState)->x, ...)`, and duplicates the whole decision switch for both flag states.	02bb2b808ce7	98f22bff27
+src/monsters/armor/sub_0818A820.c	sub_0818A820	contrived	flag-accessor,parked-constant,odd-helper	`Armor_SetCollisionControl` parks `u32 mask = 1;`, `Armor_MovementProbe(&actor->body)` wraps a field read, and callbacks are invoked inconsistently by inline `if (...callback != NULL)` and `Armor_InvokeSlot`.	829d2431dab1	98f22bff27
+src/monsters/axe/actor_phase.c	ActorPhase_UpdateAcceleratingTrail	minor	decl-order,magic-numbers	A bare block holds `s32 angle = axe->trailAngle; s32 next = angle - axe->trailSpinRate;` and the test is written `1 & frame`.	0811aaed7e5d	98f22bff27
+src/monsters/axe/actor_phase.c	ActorPhase_UpdateReverseFlicker	natural			0f16de1c0963	98f22bff27
+src/monsters/axe/actor_phase.c	ActorPhase_UpdateReverseFlickerExit	natural			3c97185907b4	98f22bff27
+src/monsters/axe/actor_phase.c	ActorPhase_UpdateSpriteCollapse	contrived	flag-accessor,magic-numbers	Several flag helpers (`Axe_SetEffectFlags(4, axe)`, `Axe_SetEffectFlags(0x40, axe)`, `SceneActorPlacement_SetFlags(0x1800, &actor->base)`) plus repeated `ActorPhase_GetDrawable(actor)` and `(s8)` casts.	3743ca1d0320	98f22bff27
+src/monsters/axe/actor_phase.c	ActorPhase_UpdateSpriteRestore	contrived	flag-accessor,odd-helper	`ContactCollider_ClearFlags(&actor->base.colliderB, 4)`, `clearFlags(&axe->flagsE4C, 0x44)` and `clearFlags16(..., 0x1800)` are accessors for one operator, and `(flags | 2) & ~1` is written as one expression.	dda879668f41	98f22bff27
+src/monsters/axe/actor_phase.c	ActorPhase_WaitBeforeRelocation	contrived	pointer-temp,decl-order	Two bare blocks, `struct ContactCollider *collision = &actor->base.colliderB; collision->flags |= 4;`, exist only to hold pointer temporaries.	250cf1c07383	98f22bff27
+src/monsters/axe/axe.c	ActorCollision_InitThreeAuxiliaryAttacks	natural			1b7cd1102fb9	98f22bff27
+src/monsters/axe/axe.c	ActorGroup_ReadScriptOptions	natural			258681156d24	98f22bff27
+src/monsters/axe/axe.c	ActorPhase_EmitTrailSprite	contrived	cast-noise,odd-helper,decl-order	`struct Axe *row = (void *)((u8 *)context + context->nextTrail * sizeof(struct AxeTrailSlot)); Axe_CopyTrailScaleX(source, row);` treats a slot as an Axe, with repeated bare blocks.	bf50151f2f91	98f22bff27
+src/monsters/axe/axe.c	ActorPhase_SelectDistantWaypoint	contrived	cast-noise,decl-order,naming	`delta.x = point.entry[0] - (*((u16 *)(&delta)));` and `*(((u32 *)(&delta)) + 1) = ((*(((u32 *)(&delta)) + 1)) & 0xffff0000) | z;` poke at a bitfield struct through casts, plus `unsigned long long wide`.	c5836d6ff12f	98f22bff27
+src/monsters/axe/axe.c	ActorPhase_UpdateFlicker	natural			ca144a34e30e	98f22bff27
+src/monsters/axe/axe.c	ActorPhase_UpdateReverseFlickerTimer	natural			02e7dcf0296b	98f22bff27
+src/monsters/axe/axe.c	Axe_BeginMoveToPosition	contrived	cast-noise,odd-helper	`u32 stack[3]; delta = (struct ContactPosition *)(stack + 1);` and `Fill_BeginMoveToPosition(context->clearF14, stack, 0)` use a stack array as a vector and a fill temp.	6da6b6c639d7	98f22bff27
+src/monsters/axe/axe.c	Axe_BeginPaletteTransition	contrived	decl-order,pointer-temp	`transition->deltaRed[i] = ((*destination & 31) - (red = color & 31)) << 8;` assigns inside the expression, and `u16 **bankPointer = &gPaletteBankData;` is a pointer temp.	d6d9daee6338	98f22bff27
+src/monsters/axe/axe.c	Axe_BeginProfileEntry	natural			ae5b0af40425	98f22bff27
+src/monsters/axe/axe.c	Axe_ClearForcedMovement	contrived	parked-constant,pointer-temp	`u16 *hp; u32 hm = 0xFFFFFEFF; u32 bm = ~8; u32 m = ~0x10; u16 zero;` are parked temporaries for simple flag clears.	f00424df9249	98f22bff27
+src/monsters/axe/axe.c	Axe_ConvergeRecoveryMotion	contrived	union-or-alias,cast-noise,decl-order	A local `struct SignedFlag { s32 bits : 16; }` is cast over `motionFlags`, with `s32 m = ~0x20; m &= (u16)f->bits;`, plus bare blocks and `s16 *priorX`.	0a819adbf8c1	98f22bff27
+src/monsters/axe/axe.c	Axe_CopyAuxiliaryVector	natural			23a18e71e6bf	98f22bff27
+src/monsters/axe/axe.c	Axe_EmitMotionTrail	contrived	cast-noise,magic-numbers,decl-order	`*((struct ContactPosition *)(slot + 0x724)) = ...`, `*((u16 *)(slot + 0x764)) = 8;` and `u8 *context = (void *)trail` use raw offsets, with CopyAngle/CopyScaleX/CopyScaleY helpers writing `dest + 0x70E`.	31f192644728	98f22bff27
+src/monsters/axe/axe.c	Axe_FireAttack	contrived	control-flow,decl-order	The last two branches both run `Axe_ApplyAttack(..., 0)` three times, `Axe_ApplyAttack` is a do/while macro, and the `power`/`force` branch repeats three bare blocks with `Axe_TestMaskedFlags(value)`.	0ae2ab3a5e9e	98f22bff27
+src/monsters/axe/axe.c	Axe_GetActorCategory	natural			91ef3fdaa90d	98f22bff27
+src/monsters/axe/axe.c	Axe_GetDirectionalFrame	natural			2b960f1c311c	98f22bff27
+src/monsters/axe/axe.c	Axe_InitAttackCooldowns	contrived	control-flow,value-reuse	`for (i = 3;; --i) { if (i < 0) { ... break; } state->attackCooldowns[i] = zero; }` with a `s32 zero` local and the health read inside the loop exit.	344f4ad72419	98f22bff27
+src/monsters/axe/axe.c	Axe_InitAttackTrail	minor	pointer-temp,naming	`u16 first = s->base.attacks.first[0]; u16 second = ...; Collider_SetAttackProperties(c, first, second, 0, flags, parameter);` copies fields into locals, with `void *c`.	e2ee3464d9cd	98f22bff27
+src/monsters/axe/axe.c	Axe_InitColliders	contrived	parked-constant,value-reuse	`u16 f = 0x2401;` and `k = 0x24010000; ... k >> 16` pass the same constant two ways, with the `Collider_Init(c, ..., 0x4001, ...)` calls repeated.	a42127fe22f6	98f22bff27
+src/monsters/axe/axe.c	Axe_InitEffectPalettes	contrived	control-flow,parked-constant	`loop: { ... } if (++i < 16) goto loop;` with `u32 zero = 0; u32 full = 0x7fff;` and `color = 0x1f;` temps.	960f3cb1a31f	98f22bff27
+src/monsters/axe/axe.c	Axe_InitMotionTable	natural			2f9056877161	98f22bff27
+src/monsters/axe/axe.c	Axe_InitProfile	natural			bdde309f5d22	98f22bff27
+src/monsters/axe/axe.c	Axe_InitRoutePointHistory	minor	magic-numbers	`q->recentRoutePoints[i] |= 0xff;` uses |= where a plain fill is expected.	11fafe1f844f	98f22bff27
+src/monsters/axe/axe.c	Axe_IsRoutePointRecent	natural			02d0f8941483	98f22bff27
+src/monsters/axe/axe.c	Axe_OnAnimationReset	natural			bedc62d8401b	98f22bff27
+src/monsters/axe/axe.c	Axe_OnReaction	natural			81f37444b159	98f22bff27
+src/monsters/axe/axe.c	Axe_PickAttack	natural			0ded0d28adb1	98f22bff27
+src/monsters/axe/axe.c	Axe_RecordRoutePoint	natural			bb0a43e7911f	98f22bff27
+src/monsters/axe/axe.c	Axe_ReleaseAndIdle	natural			f34813ab1366	98f22bff27
+src/monsters/axe/axe.c	Axe_ReleaseAuxiliarySprite	natural			b62f5b514e72	98f22bff27
+src/monsters/axe/axe.c	Axe_RemoveAuxiliarySprites	natural			a0e6c9b02f5f	98f22bff27
+src/monsters/axe/axe.c	Axe_RemoveSecondaryColliders	natural			fca41c81ea2a	98f22bff27
+src/monsters/axe/axe.c	Axe_ResetMovementFlags	contrived	parked-constant,pointer-temp	`u32 m = 0x100000; u32 *p2; u32 m2; p2 = &context->flagsE4C; m2 = ~0x11; *p2 = *p2 & m2;`.	54f0854a73af	98f22bff27
+src/monsters/axe/axe.c	Axe_SelectRandomRoutePoint	natural			9ebf3d86090c	98f22bff27
+src/monsters/axe/axe.c	Axe_SetAuxiliarySpriteParameters	minor	cast-noise	`struct ChaseActor *actor = object; ... axe->auxiliaryGraphics.palette = (void *)palette;` takes `void *` and casts the palette.	0c4e8cdde283	98f22bff27
+src/monsters/axe/axe.c	Axe_SetAuxiliarySpriteRenderState	natural			34bcfae931a4	98f22bff27
+src/monsters/axe/axe.c	Axe_SetAuxiliarySpriteResource	natural			4ed998376171	98f22bff27
+src/monsters/axe/axe.c	Axe_SetMovementEndpoints	natural			aac3062399fb	98f22bff27
+src/monsters/axe/axe.c	Axe_SpawnHeadingBurst	minor	cast-noise	`Burst080FC094_Scale` is a single-use scale inline and the rotated offset is hand-expanded with `x`, `z`, `x2`, `z2` temporaries.	8168e5846cda	98f22bff27
+src/monsters/axe/axe.c	Axe_SpawnSparks	contrived	value-reuse,decl-order,cast-noise	`struct { u32 zero; u32 values[0]; } buf; MonsterInit_ClearPosition(&buf.zero, &offset);` and the last scale is hand-inlined (`z = offset.z * ...; if (z >= 0) z >>= 12; else z = -(-z >> 12);`) while the other three use the helper.	e1c671222df5	98f22bff27
+src/monsters/axe/axe.c	Axe_StepCurveMotion	minor	cast-noise	`&((struct AxeMoveNode *)actor->group.route)->position` reaches a field through a cast.	9caffd2a781e	98f22bff27
+src/monsters/axe/axe.c	Axe_TickAuxiliarySpriteTimers	natural			42e5f30d8f0b	98f22bff27
+src/monsters/axe/axe.c	Axe_TickCooldowns	natural			fe9ad14b40e3	98f22bff27
+src/monsters/axe/axe.c	Axe_UpdateAttackColliderPositions	natural			f73d1b5c732f	98f22bff27
+src/monsters/axe/axe.c	Axe_UpdateAttackFlashFade	contrived	parked-constant,pointer-temp,cast-noise	`u32 bit = 0x80; state->flags |= bit;` and `u32 clr = ~0x100; *flags &= clr;` in bare blocks, with repeated `((struct AxeFlashDrawable *)actor->base.drawable)` casts.	b5cacd98d44f	98f22bff27
+src/monsters/axe/axe.c	Axe_UpdateBodyColliders	contrived	control-flow,decl-order	`for (index = 0; index < 3; index++) { if (...) { ...; break; } ... }` re-tests the same disable condition on every iteration and `struct { u32 zero; u32 values[0]; } buf;` is a zero source.	f4945ea9edaf	98f22bff27
+src/monsters/axe/axe.c	Axe_UpdateCollapsePhase	contrived	cast-noise,parked-constant	`struct AxeFlags16 *flags = (void *)&actor->base.placementFlags; u32 mask = ~0x1800; flags->bits &= mask;` and `u32 flag = 0x1800; flag |= ...`.	9a513819e70c	98f22bff27
+src/monsters/axe/axe.c	Axe_UpdateDamageSpin	contrived	pointer-temp,parked-constant,control-flow	`u32 *field = &actor->base.behaviorFlags; u32 mask = ~0x141C0; *field &= mask;` plus a second `state`/`context` pointer to the same context and a duplicate of the trail start code.	c842088a7f4b	98f22bff27
+src/monsters/axe/axe.c	Axe_UpdateDefeat	contrived	pointer-temp,parked-constant,decl-order	Bare blocks with `struct ContactCollider *c = &actor->base.colliderB; c->flags |= 4;` and `u32 mask = 0x800; ... = mask | ...placementFlags;`, with the scale spelled through a single-use inline.	741a25487ddb	98f22bff27
+src/monsters/axe/axe.c	Axe_UpdateFadeOut	minor	cast-noise	It re-casts `((struct AxeFadeSprite *)actor->base.drawable)->field6` although `sprite` holds the same pointer.	06c0012c98bd	98f22bff27
+src/monsters/axe/axe.c	Axe_UpdateHealthPacedMotion	minor	control-flow	The three health branches repeat the same `SceneActorTerrain_EnterState(actor, 0, 0, 4); return;` blocks with bare numbers.	fa4aa9e3b642	98f22bff27
+src/monsters/axe/axe.c	Axe_UpdatePaletteFade	contrived	cast-noise,naming	`a->drawable->unk0 + 0x2C`, `(u8 *)ctx + 0x908`, and `u16 *palette = &a->unk1E0; u16 *offset = &a->unk1E6;` reach fields by raw offset through placeholder structs.	dda907729c82	98f22bff27
+src/monsters/axe/axe.c	Axe_UpdatePaletteTransition	contrived	odd-helper,pointer-temp,cast-noise	Helpers `Axe_UpdateRedSlot(&red, &deltaRed, i)`, `Axe_GetPaletteUpdateHandles(&deltaRed, &actorFlags, &red, ...)` and `Axe_ReadBindingFlags(&actorFlags, ...)` pass pointers to pointers to shuffle simple field access.	5ca072cfa7c7	98f22bff27
+src/monsters/axe/axe.c	Axe_UpdatePursuit	contrived	cast-noise,value-reuse,decl-order	`*(u32 *)actor->base.drawable |= 2;` and `s32 result = Eighth(magnitude); step = result; if (result <= 0) result = 2; step = result;` assigns step twice.	021374269ed7	98f22bff27
+src/monsters/axe/axe.c	Axe_UpdateReturningTrail	contrived	cast-noise,control-flow	`((struct RotatingDrawable *)p->base.drawable)->angle` is cast on every use, and the two branches duplicate their `delta`/`difference` locals.	014f0c2e56fc	98f22bff27
+src/monsters/axe/axe.c	Axe_UpdateRouteWander	contrived	cast-noise,control-flow,magic-numbers	`Flag_UpdateRouteWander(actor, 0x100, 0x2D4)` reads a field by raw offset with an `off == 0x2D4` width switch, and CellHeight uses goto slopeZ/slopeX/done.	ed0bef5e0d85	98f22bff27
+src/monsters/axe/axe.c	Axe_UpdateScreenShake	minor	parked-constant	`u32 m = 0x40; if (!(actor->base.motionFlags & m))` parks the mask in a local.	a03a17600872	98f22bff27
+src/monsters/axe/axe.c	Axe_UpdateTargetLunge	contrived	pointer-temp,parked-constant,odd-helper	`u32 *flags = &a->base.statusFlags;` plus `entryFlags`, `u32 mask = ~0x100000;`, `u16 k1 = 0x800; state->flagsE4C &= ~k1;` and `Axe_DeltaFromPlayer(&gPlayers, ...)`.	1ed6ffa1840d	98f22bff27
+src/monsters/axe/axe.c	Axe_UpdateTargetWindup	minor	cast-noise	`state->target = *(struct ContactPosition *)&gPlayers[0]->position;` casts a struct view, and `magnitude = angle; if (magnitude < 0)` is open-coded.	49efac053a68	98f22bff27
+src/monsters/axe/axe.c	Axe_UpdateTrailColliders	minor	value-reuse,decl-order	`u32 fill; MonsterInit_ClearPosition(&fill, &offset);` uses a throwaway local as a zero source and the indexed `idx = 3 / nextTrail - 1` wrap is open-coded.	3973fe348ab8	98f22bff27
+src/monsters/axe/axe.c	Axe_UpdateTrailFadeIn	minor	pointer-temp,decl-order	`struct AxeTrailSprite *sprite = actor->base.drawable;` is re-declared in three separate blocks.	44cb572fc224	98f22bff27
+src/monsters/axe/axe.c	Axe_UpdateTurnAnimation	contrived	parked-constant,pointer-temp,cast-noise	`s32 k1 = 4;`, `u32 mask = ~0x10000;`, `u16 *scale` pointing at `actor->field2C2`, and `(u8)((current - target) & 7)` with `u8 *direction = (u8 *)&actor->body` and `direction[9]`.	7d85cfe5ae68	98f22bff27
+src/monsters/axe/axe.c	Axe_UpdateWaitingAnimation	minor	flag-accessor	`Flag(actor, 32)` wraps `*p = mask | *p` on reactionFlags instead of `actor->reactionFlags |= 32`.	36836d0bc6d4	98f22bff27
+src/monsters/axe/axe.c	SceneActorControl_ApplyDampedMotion	natural			c8bbe2dadfea	98f22bff27
+src/monsters/axe/axe.c	SceneActorControl_CanAdvanceHover	contrived	control-flow,cast-noise,magic-numbers	Actor_IsInactive uses `off = 0xB5; off <<= 2; ... goto one; goto zero;` with raw offsets, and this function uses `goto one`.	dbce3b783e38	98f22bff27
+src/monsters/axe/axe.c	SceneActorControl_FinishRotation	contrived	cast-noise,parked-constant,odd-helper	`state[0xEB1] = 40` is a raw offset, `ClearRotationFlag(&actor->base.placementFlags, ~0x1000)` returns a mask, and `u32 mask = 32; mask |= ...` is a parked constant.	57896565fe83	98f22bff27
+src/monsters/axe/axe.c	SceneActorControl_InitializeHoverState	minor	parked-constant,cast-noise	`u32 zero;` is passed to `MonsterInit_ClearPosition(&zero, ...)` and `*(struct ContactPosition *)&gPlayers[0]->position` is cast.	288fec497633	98f22bff27
+src/monsters/axe/axe.c	SceneActorControl_RecoverRotation	contrived	decl-order,flag-accessor	`u32 step = state->acceleration; step = step + drawable->angle; drawable->angle = step;` and `state->flagsE4C = RotationPhase_Mask(&state->flagsE4C, ~0x200);`.	6f42f6e85e74	98f22bff27
+src/monsters/axe/axe.c	SceneActorControl_ResetRotation	minor	pointer-temp	`u8 *timer = &axe->unknownEAF;` is assigned in both branches and used as `*timer`, with `--*timer` (harsher of minor/contrived).	f11c9ceb93f8	98f22bff27
+src/monsters/axe/axe.c	SceneActorControl_SettleRotation	minor	cast-noise	It already has `drawable` but still writes `((struct RotatingDrawable *)actor->drawable)->angle`, and `magnitude = angle; if (magnitude < 0)` is spelled out by hand.	8954b1f81c30	98f22bff27
+src/monsters/axe/axe.c	SceneActorControl_TiltRotation	minor	magic-numbers	`magnitude = angle; if (magnitude < 0) magnitude = -magnitude;` is open-coded and `FoldAngle(32 - axe->savedAngle)` uses bare numbers (harsher of natural/minor).	ed4baa58f279	98f22bff27
+src/monsters/axe/axe.c	SceneActorControl_UpdateHoverHeight	natural			2f66acbe887d	98f22bff27
+src/monsters/axe/axe.c	SceneActorControl_UpdatePausePhase	natural			5a9b9a656101	98f22bff27
+src/monsters/axe/axe.c	SpriteGroup_InitAnimatedSprites	contrived	cast-noise,pointer-temp	`sharedField = (void *)((u8 *)sharedField + offset);` and `*(const void **)((u8 *)resourceField + offset) = resource;` walk fields with a byte offset next to `slot++`.	70be94028c5a	98f22bff27
 src/monsters/bat.c	Bat_Create	natural			b67e507264cf	98f22bff27
 src/monsters/bat.c	Bat_Init	contrived	flag-accessor,odd-helper,cast-noise,control-flow	`MonsterInit_SetStatusFlags(actor, 0x02100408); MonsterInit_SetMotionFlags(actor, 0x60);` use flag accessors throughout, `flag = 0; ... flag = 1; if (flag != 1)` is a parked flag, and `*(u8 **)(actor->base.drawable + 0x68)` plus `heap[7] = 1` are raw offsets.	874683713f59	98f22bff27
 src/monsters/bat_restore.c	Bat_RestoreSavedState	minor	odd-helper,cast-noise	`Bat_IsRevivalReady(actor)` wraps a single field read, and the bare block `&((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sequence` is a cast to reach a field.	b3d5b3bbc9f5	98f22bff27
