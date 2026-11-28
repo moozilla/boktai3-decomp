@@ -1225,3 +1225,4 @@ src/effects/screen/presentation/Presentation_ConfigureLayout.c	Presentation_Conf
 src/effects/screen/presentation/Presentation_Initialize.c	Presentation_Initialize	contrived	natural	1	
 src/effects/screen/presentation/Presentation_Create.c	Presentation_Create	natural	natural	0	
 src/effects/screen/presentation/Actor_ClearSingletonInstance.c	Actor_ClearSingletonInstance	natural	natural	0	
+src/effects/shadows/terrain_shadow.c	ShadowList_Insert	minor	natural	1	
