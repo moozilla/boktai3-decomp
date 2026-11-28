@@ -1,48 +1,26 @@
 #include "global.h"
-#include "scene/areas/area_effect_link.h"
-extern struct Manager *gEffectQuad;
-void SpriteDrawable_SelectTileFrame(void *, u32, s32);
+#include "engine/video/sprite_drawable_api.h"
+#include "effects/orbits/screen_orbit_effect.h"
+#include "engine/ram.h"
+#include "scene/collision/scene_actor_damage_visibility.h"
 
-struct Pair {
-    u32 a, b;
-};
-struct Entry {
-    u8 state;
-    u8 unk1;
-    u8 unk2;
-    u8 unk3;
-    u32 unk4;
-    u8 drawable[0x28];
-    struct Pair pos;
-};
-struct Manager {
-    u8 pad[0x20];
-    struct Entry entries[4];
-    u8 pad2[0x100 - 0x20 - 4 * 56];
-    u32 resource;
-};
-
-static inline s32 GetCurrent(void)
+void sub_08232FD0(s32 player, const struct ContactPosition *position)
 {
-    if (((u8 *)gLinkSession) == NULL)
-        return -1;
-    return *(s16 *)(((u8 *)gLinkSession) + 0x18);
-}
+    struct ScreenOrbitSlot *slot;
 
-void sub_08232FD0(s32 index, struct Pair *pos)
-{
-    struct Entry *e;
-    if (gEffectQuad == NULL)
+    if (!gEffectQuad)
         return;
-    if (GetCurrent() == index)
+    if (SceneActorDamage_LocalPlayer() == player)
         return;
-    e = &gEffectQuad->entries[index];
-    e->pos = *pos;
-    SpriteDrawable_SelectTileFrame(e->drawable, gEffectQuad->resource, 53);
+    slot = &((struct ScreenOrbitEffect *)gEffectQuad)->slots[player];
+    slot->world = *position;
+    SpriteDrawable_SelectTileFrame(&slot->sprite,
+                                   ((struct ScreenOrbitEffect *)gEffectQuad)->resource, 53);
     {
-        u8 st = 2;
-        e->state = st;
-        e->unk4 = 0;
-        e->unk2 = 1;
+        u8 state = 2;
+
+        slot->state = state;
+        slot->age = 0;
+        slot->entered = 1;
     }
 }
