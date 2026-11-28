@@ -701,3 +701,4 @@ src/ui/pause/menu/pause_menu.c	PauseMenu_ClearTileRect	natural	natural	0
 src/ui/pause/menu/pause_menu.c	PauseMenu_SetSpritePalette	natural	natural	0	
 src/ui/pause/menu/pause_menu.c	PauseMenu_SmoothPoint	fudged	fudged	3	divisor assigned inside the first argument list: operand load order
 src/ui/pause/menu/pause_menu.c	PauseMenu_GetPlayerStatusValue	fudged	natural	3	
+src/ui/pause/menu/pause_menu.c	PauseMenu_StartPaletteTransition	fudged	natural	2	

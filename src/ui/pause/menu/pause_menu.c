@@ -153,19 +153,12 @@ void PauseMenu_StartPaletteTransition(struct SceneHudState *hud, u16 sourceBank,
                                       s32 duration)
 {
     u16 *source;
-    u16 *destination;
     s32 i;
     hud->blendSourceBank = sourceBank;
     hud->blendTargetBank = targetBank;
     source = (u16 *)((u8 *)gPaletteBankData + (hud->blendSourceBank << 5));
-    destination = hud->blendedPalette;
-    i = 15;
-    do {
-        *destination = *source;
-        source++;
-        destination++;
-        i--;
-    } while (i >= 0);
+    for (i = 0; i < 16; i++)
+        hud->blendedPalette[i] = source[i];
     hud->blendDuration = duration;
     hud->blendFrame = 0;
     hud->blendActive = 1;
