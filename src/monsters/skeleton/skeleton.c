@@ -327,27 +327,25 @@ s32 Skeleton_Init(void *object)
 
     SkeletonInit_ResetFlags(instance);
     SceneActorRegistry_SetObjectContext(actor, actor, 1, 1);
-    {
-        MonsterInit_SetCategory(actor, Script_GetKeywordValue(0x6B, MONSTER_CATEGORY_SKELETON));
-        if (MonsterInit_GetCategory(actor) == 7)
-            WordFlags_Set(0x40, &instance->actionFlags);
-    }
+    MonsterInit_SetCategory(actor, Script_GetKeywordValue(0x6B, MONSTER_CATEGORY_SKELETON));
+    if (MonsterInit_GetCategory(actor) == 7)
+        WordFlags_Set(0x40, &instance->actionFlags);
     SceneActor_UpdateProfileForCategory(actor);
 
     if (MonsterInit_GetDrawableKind(actor) == 0) {
         struct SceneActorAnimationSequenceDrawable *drawable;
         actor->base.drawable = Heap_Alloc(sizeof(*drawable));
         Memory_Clear(actor->base.drawable, sizeof(*drawable));
-        drawable = (void *)MonsterInit_Drawable(actor);
+        drawable = (void *)(actor->base.drawable);
         MonsterInit_InitializeSprite((u8 *)drawable, 0xAE52, 0);
-        if (MonsterInit_GetCategory(actor) == 0x11 || MonsterInit_GetCategory(actor) == 0x17)
+        if (actor->base.category == 0x11 || MonsterInit_GetCategory(actor) == 0x17)
             drawable->sprite.priority = 1;
         actor->base.body.direction = 0;
     } else {
         u8 *heap;
         actor->base.drawable = Heap_Alloc(sizeof(struct SceneActorAnimationTileDrawable));
         Memory_Clear(actor->base.drawable, sizeof(struct SceneActorAnimationTileDrawable));
-        heap = MonsterInit_Drawable(actor);
+        heap = (actor->base.drawable);
         MonsterInit_ClearPosition(&zero, &tmp);
         MonsterInit_InitializeWidget(heap, 0xCB05, 0xAE52, &tmp);
         actor->base.animationIndex = 0xFF;
@@ -433,7 +431,7 @@ s32 Skeleton_Init(void *object)
             actor->base.terrainCell =
                 MonsterInit_CellIndex(MonsterInit_BodyPosition(&actor->base.body));
             actor->base.groundHeight = MonsterInit_TerrainHeight(
-                MonsterInit_GetTerrainCell(actor), MonsterInit_BodyPosition(&actor->base.body));
+                (actor->base.terrainCell), MonsterInit_BodyPosition(&actor->base.body));
             actor->base.heightOffset = actor->base.body.position.y - actor->base.groundHeight;
             actor->base.body.position.y = actor->base.groundHeight;
         }

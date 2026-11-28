@@ -278,3 +278,4 @@ src/monsters/skeleton/skeleton.c	Skeleton_UpdateProbeApproach	contrived	contrive
 src/monsters/skeleton/skeleton.c	Skeleton_UpdateEntryPhase	minor	natural	1	-
 src/monsters/skeleton/skeleton.c	Skeleton_UpdateEntryRecoveryPhase	contrived	minor	6	state/phase locals stay: shared constant registers across the stores
 src/monsters/skeleton/skeleton.c	Skeleton_UpdateBehaviorCallbacks	contrived	contrived	12	sameRegion/test/dispatch/pending helpers stay: each plain form changes the compare/load order
+src/monsters/skeleton/skeleton.c	Skeleton_Init	contrived	contrived	71	accessor wrappers stay: agbcc evaluation order of the actor pointer at each site
