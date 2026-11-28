@@ -835,3 +835,5 @@ src/scene/lifecycle/SceneLifecycle_OnTransitionCleanup.c	SceneLifecycle_OnTransi
 src/scene/lifecycle/SceneLifecycle_ReleaseSceneResources.c	SceneLifecycle_ReleaseSceneResources	natural	natural	0	
 src/scene/lifecycle/SceneLifecycle_ResetSceneRegistries.c	SceneLifecycle_ResetSceneRegistries	natural	natural	0	
 src/scene/lifecycle/SceneLifecycle_UpdateTask.c	SceneLifecycle_UpdateTask	contrived	contrived	7	procedure gotos and parked masks, pointers and flags stay: structured forms drop the reload and retest
+src/scene/lifecycle/SceneLifecycle_DestroyTask.c	SceneLifecycle_DestroyTask	natural	natural	0	
+src/scene/lifecycle/SceneLifecycle_InitManager.c	SceneLifecycle_InitManager	minor	minor	0	value local stays: a literal store materializes the constant after the pointer load
