@@ -318,15 +318,10 @@ void Palette_SetVariantsFromSource(struct PaletteController *p)
 
 void Palette_SetVariantsFromPalettes(struct PaletteController *p)
 {
-    s32 i = 3;
-    u16 *v = p->palettes[3];
-    u16 **t = &p->colorSets[PALETTE_SET_VARIANT][3];
-    do {
-        *t = v;
-        v -= 256;
-        t--;
-        i--;
-    } while (i >= 0);
+    s32 i;
+
+    for (i = 0; i < 4; i++)
+        p->colorSets[PALETTE_SET_VARIANT][i] = p->palettes[i];
     Palette_PickTransitionColors(p, &p->transition);
 }
 
