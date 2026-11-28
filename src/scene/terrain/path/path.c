@@ -123,7 +123,7 @@ u32 Route_GetCurrentPointFacing(struct SceneActorRouteCursor *cursor)
 
 u32 Route_GetCurrentPointNodeId(struct SceneActorRouteCursor *cursor)
 {
-    return *(u8 *)&cursor->point->nodeAndFacing;
+    return cursor->point->nodeAndFacing & 0xff;
 }
 
 s32 Path_GetPointPositionById(struct Pos16 *a, u32 b, u32 c)

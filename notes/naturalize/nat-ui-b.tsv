@@ -903,3 +903,4 @@ src/scene/terrain/path/Terrain_IsPositionInBox.c	Terrain_IsPositionInBox	natural
 src/scene/terrain/path/Route_Start.c	Route_Start	contrived	contrived	4	union record reused for the definition, count and point pointer: separate locals change register allocation
 src/scene/terrain/path/Terrain_ExportBoxBoundsFromScript.c	Terrain_ExportBoxBoundsFromScript	contrived	natural	3	-
 src/scene/terrain/path/path.c	Path_GetPointNodeId	minor	natural	1	-
+src/scene/terrain/path/path.c	Route_GetCurrentPointNodeId	minor	natural	1	-
