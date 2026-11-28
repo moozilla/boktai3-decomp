@@ -251,8 +251,7 @@ void Ghost_UpdateEnergyDrainAnimation(struct RoomActor *actor)
     {
         s32 start = body->drainStart, now = gPlayers[0]->facingChangeEffects;
         if (now < start) {
-            s32 wrapped = Ghost_UnwrapProgressCounter(start);
-            delta = now - wrapped;
+            delta = now - (Ghost_UnwrapProgressCounter(start));
         } else
             delta = now - start;
     }
