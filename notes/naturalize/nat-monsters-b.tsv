@@ -236,3 +236,4 @@ src/monsters/sword/ActorPhase_BeginLunge.c	ActorPhase_BeginLunge	contrived	minor
 src/monsters/sword/Sword_BeginTargetOrbit.c	Sword_BeginTargetOrbit	contrived	minor	6	raw random-table read
 src/monsters/sword/Sword_InitSpinningLunge.c	Sword_InitSpinningLunge	contrived	natural	3	
 src/monsters/sword/Sword_InitWaveAttack.c	Sword_InitWaveAttack	contrived	natural	2	
+src/monsters/sword/Sword_SetTrajectoryFromCurrentPosition.c	Sword_SetTrajectoryFromCurrentPosition	contrived	natural	1	
