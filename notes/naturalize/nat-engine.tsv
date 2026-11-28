@@ -1035,3 +1035,8 @@ src/effects/scene/actor_effects/EffectGroup_FadeFirstActive.c	EffectGroup_FadeFi
 src/effects/scene/actor_effects/EffectGroup_SpawnPart.c	EffectGroup_SpawnPart	contrived	natural	1	
 src/effects/scene/actor_effects/EffectGroup_Reset.c	EffectGroup_Reset	contrived	natural	1	
 src/effects/scene/actor_effects/SceneActorEffects_FinishSlot.c	SceneActorEffects_FinishSlot	contrived	natural	1	
+src/effects/scene/actor_effects/ActiveList_PrependNode.c	ActiveList_PrependNode	natural	natural	0	
+src/effects/scene/actor_effects/EffectGroup_Unlink.c	EffectGroup_Unlink	natural	natural	0	
+src/effects/scene/actor_effects/EffectGroup_Spawn.c	EffectGroup_Spawn	minor	minor	1	stays: vector pointer aliases in the screen projection and the part pointer loop for flag 0x200 (indexed forms lose the strength reduction)
+src/effects/scene/actor_effects/SceneActorEffects_OnPrimarySequenceIdle.c	SceneActorEffects_OnPrimarySequenceIdle	natural	natural	0	
+src/effects/scene/actor_effects/SceneActorEffects_InitManager.c	SceneActorEffects_InitManager	contrived	natural	1	
