@@ -413,3 +413,4 @@ src/link/serial/Serial_ReinitializeMultiplayerLines.c	Serial_ReinitializeMultipl
 src/link/serial/Serial_CheckMultiplayerReady.c	Serial_CheckMultiplayerReady	minor	natural	1	
 src/link/serial/sub_08223180.c	sub_08223180	natural	natural	0	
 src/link/serial/Serial_DetectRoleAndEnableInterrupt.c	Serial_DetectRoleAndEnableInterrupt	contrived	natural	1	
+src/link/serial/Serial_StopCommunication.c	Serial_StopCommunication	contrived	minor	1	both branches reset the hardware as in the original
