@@ -738,3 +738,4 @@ src/ui/pause/inventory_panel.c	InventoryPanel_CreateEntry	fudged	natural	3	-
 src/ui/pause/inventory_panel.c	InventoryPanel_UpdateSelectedUnlock	fudged	natural	2	
 src/ui/pause/inventory_panel.c	InventoryPanel_UpdateSelectedEquipment	fudged	natural	2	
 src/ui/pause/inventory_panel.c	InventoryPanel_DrawStatComparison	fudged	natural	6	the identical active/selected blocks stay: merging them does not match
+src/ui/pause/inventory_panel.c	InventoryPanel_ShowStatusIcons	fudged	partial	35	PlaceStatusIcon offset helpers stay: plain categoryWidgets indexing adds the offset before the member base, the ROM adds it after

@@ -235,8 +235,7 @@ void InventoryPanel_ShowStatusIcons(struct SceneHudState *p)
     pos.x = 0;
     pos.y = 0;
     pos.z = 0;
-    if (((struct GameState *)(p->actionOwner->timedEventSlot * 4 + (u32)gGameState))
-            ->counters628[0] > 0) {
+    if (*(gGameState->counters628 + p->actionOwner->timedEventSlot) > 0) {
         Anim_LoadKeyframe(&p->statusIcons[n], p->widgetResource, 0x5e, 1);
         p->statusIcons[n].flags &= ~1;
         *(struct SceneInputPackedPosition *)&p->statusIcons[n].position = pos;
