@@ -1,21 +1,13 @@
 #include "bosses/vanargand/sprite_trail.h"
-struct SpriteTrail *MotionEffectPool_FindFreeEntry(struct SpriteTrailPool *p, s32 *out)
+
+struct SpriteTrail *MotionEffectPool_FindFreeEntry(struct SpriteTrailPool *pool, s32 *index)
 {
-    s32 i = 0;
-    u32 one = 1;
-    u32 f = p->activeMask;
-    struct SpriteTrail *q = p->entries;
-    struct SpriteTrail *r;
-    do {
-        if (!((one << i) & f)) {
-            *out = i;
-            r = q;
-            goto end;
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        if (!(pool->activeMask & (1 << i))) {
+            *index = i;
+            return &pool->entries[i];
         }
-        q++;
-        i++;
-    } while (i <= 3);
-    r = 0;
-end:
-    return r;
+    }
+    return 0;
 }
