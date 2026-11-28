@@ -790,3 +790,6 @@ src/scene/collision/body/SceneBody_SetKeyframeDisplay.c	SceneBody_SetKeyframeDis
 src/scene/collision/body/SceneBody_SetPositionOffset.c	SceneBody_SetPositionOffset	minor	minor	0	parked flag: a plain set loads the flags before the constant
 src/scene/collision/body/SceneBody_StartRoute.c	SceneBody_StartRoute	contrived	natural	1	
 src/scene/collision/body/Obj_StepPosition.c	Obj_StepPosition	contrived	minor	1	word copies of the position into the sprite and keyframe display stay: those layouts have no position field here
+src/scene/collision/body/Terrain_LoadHP.c	Terrain_LoadHP	natural	natural	0	
+src/scene/collision/body/Terrain_LoadFromScript.c	Terrain_LoadFromScript	natural	natural	0	
+src/scene/collision/body/Terrain_SetRenderModeFromScript.c	Terrain_SetRenderModeFromScript	minor	natural	1	
