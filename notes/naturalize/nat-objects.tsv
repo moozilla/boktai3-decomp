@@ -876,3 +876,4 @@ src/objects/sliding_doors/SlidingDoors_HasSecondaryId.c	SlidingDoors_HasSecondar
 src/objects/sliding_doors/SlidingDoors_AddPrimaryId.c	SlidingDoors_AddPrimaryId	contrived	natural	1	second parameter is passed by the controller and unused
 src/objects/sliding_doors/SlidingDoors_CheckActorCompatibility.c	SlidingDoors_CheckActorCompatibility	contrived	natural	6	int i initialized before the player read
 src/objects/sliding_doors/SlidingDoors_ScriptActivate.c	SlidingDoors_ScriptActivate	contrived	natural	1	-
+src/objects/sliding_doors/SlidingDoors_ScriptDeactivate.c	SlidingDoors_ScriptDeactivate	contrived	natural	1	-
