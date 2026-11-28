@@ -565,3 +565,4 @@ src/objects/moving_platforms/MovingPlatform_MoveAttachedTether.c	MovingPlatform_
 src/objects/moving_platforms/MovingPlatform_SnapTetherToPlatform.c	MovingPlatform_SnapTetherToPlatform	minor	natural	1	
 src/objects/moving_platforms/MovingPlatform_InitManager.c	MovingPlatform_InitManager	natural	natural	0	
 src/objects/moving_platforms/MovingPlatform_CreateManager.c	MovingPlatform_CreateManager	contrived	natural	1	
+src/objects/moving_platforms/MovingPlatform_UpdatePool.c	MovingPlatform_UpdatePool	contrived	minor	6	used-mask pointer in the loop, slot pointer base
