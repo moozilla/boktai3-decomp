@@ -737,3 +737,4 @@ src/ui/pause/inventory_panel.c	InventoryPanel_SetEntryRow	fudged	natural	1	-
 src/ui/pause/inventory_panel.c	InventoryPanel_CreateEntry	fudged	natural	3	-
 src/ui/pause/inventory_panel.c	InventoryPanel_UpdateSelectedUnlock	fudged	natural	2	
 src/ui/pause/inventory_panel.c	InventoryPanel_UpdateSelectedEquipment	fudged	natural	2	
+src/ui/pause/inventory_panel.c	InventoryPanel_DrawStatComparison	fudged	natural	6	the identical active/selected blocks stay: merging them does not match

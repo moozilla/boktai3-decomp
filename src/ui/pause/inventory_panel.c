@@ -76,15 +76,15 @@ s32 InventoryPanel_CreateEntry(void **, s32, s32, s32, s32);
 
 void InventoryPanel_SetEntryRow(struct MenuDisplay *, s32, s32, s32, s32, s32);
 
-static inline void HideSelected(struct InventoryPanel *p, s32 x, s32 y)
+static inline void HideSelected(struct MenuDisplay *p, s32 x, s32 y)
 {
     s32 i;
     for (i = 0; i < 3; i++)
-        p->selected[i].flags |= 1;
+        p->hud.categoryWidgets[0x47 + i].flags |= 1;
     Hud_FillDigitCells(3, x, y, 0);
 }
 
-s32 InventoryPanel_UpdateSelectedUnlock(struct InventoryPanel *p, s32 x, s32 y, s32 query,
+s32 InventoryPanel_UpdateSelectedUnlock(struct MenuDisplay *p, s32 x, s32 y, s32 query,
                                         s32 position)
 {
     void *value;
@@ -98,7 +98,7 @@ s32 InventoryPanel_UpdateSelectedUnlock(struct InventoryPanel *p, s32 x, s32 y, 
             return -1;
         }
         if ((s32)value > 0)
-            InventoryPanel_SetEntryRow((struct MenuDisplay *)p, x, y, (s32)value, query, 0x47);
+            InventoryPanel_SetEntryRow(p, x, y, (s32)value, query, 0x47);
         else
             HideSelected(p, x, y);
     }
@@ -107,7 +107,7 @@ s32 InventoryPanel_UpdateSelectedUnlock(struct InventoryPanel *p, s32 x, s32 y, 
 
 /* Tentative inventory display family, inferred from slot and item consumers. */
 
-s32 InventoryPanel_UpdateSelectedEquipment(struct InventoryPanel *p, s32 x, s32 y, s32 query,
+s32 InventoryPanel_UpdateSelectedEquipment(struct MenuDisplay *p, s32 x, s32 y, s32 query,
                                            s32 position)
 {
     void *value;
@@ -121,39 +121,38 @@ s32 InventoryPanel_UpdateSelectedEquipment(struct InventoryPanel *p, s32 x, s32 
             return -1;
         }
         if ((s32)value > 0)
-            InventoryPanel_SetEntryRow((struct MenuDisplay *)p, x, y, (s32)value, kind, 0x47);
+            InventoryPanel_SetEntryRow(p, x, y, (s32)value, 0, 0x47);
         else
             HideSelected(p, x, y);
     }
     return (s32)value;
 }
 
-s32 InventoryPanel_UpdateSelectedUnlock(struct InventoryPanel *, s32, s32, s32, s32);
+s32 InventoryPanel_UpdateSelectedUnlock(struct MenuDisplay *, s32, s32, s32, s32);
 
-s32 InventoryPanel_UpdateSelectedEquipment(struct InventoryPanel *, s32, s32, s32, s32);
+s32 InventoryPanel_UpdateSelectedEquipment(struct MenuDisplay *, s32, s32, s32, s32);
 
-static inline void DrawComparison(void *p, s32 x, s32 y, s32 value, s32 delta, s32 old)
+static inline void DrawComparison(struct MenuDisplay *p, s32 x, s32 y, s32 value, s32 delta,
+                                  s32 old)
 {
     if (delta > 0)
-        InventoryPanel_SetEntryRow((struct MenuDisplay *)p, x, y, value, 10, 0x47);
+        InventoryPanel_SetEntryRow(p, x, y, value, 10, 0x47);
     else if (delta < 0)
-        InventoryPanel_SetEntryRow((struct MenuDisplay *)p, x, y, value, 20, 0x47);
+        InventoryPanel_SetEntryRow(p, x, y, value, 20, 0x47);
     else
-        InventoryPanel_SetEntryRow((struct MenuDisplay *)p, x, y, old, 0, 0x47);
+        InventoryPanel_SetEntryRow(p, x, y, old, 0, 0x47);
 }
 
-void InventoryPanel_DrawStatComparison(u8 *p, s32 unlock, s32 equipment, s32 selected, s32 active,
-                                       s32 position)
+void InventoryPanel_DrawStatComparison(struct MenuDisplay *p, s32 unlock, s32 equipment,
+                                       s32 selected, s32 active, s32 position)
 {
     s32 value, old, delta, item, kind;
     if (active) {
         if ((s16)gGameState->unk50 <= 7) {
-            item =
-                ((struct GameState *)((s16)gGameState->unk50 * 2 + (u32)gGameState))->inventory[0];
+            item = *(gGameState->inventory + (s16)gGameState->unk50);
             kind = 0;
         } else {
-            item =
-                ((struct GameState *)((s16)gGameState->unk50 * 2 + (u32)gGameState))->inventory[0];
+            item = *(gGameState->inventory + (s16)gGameState->unk50);
             kind = 4;
         }
         if (InventoryPanel_CreateEntry(&value, position, item, 0, kind) < 0) {
@@ -172,12 +171,10 @@ void InventoryPanel_DrawStatComparison(u8 *p, s32 unlock, s32 equipment, s32 sel
         }
     } else if (selected) {
         if ((s16)gGameState->unk50 <= 7) {
-            item =
-                ((struct GameState *)((s16)gGameState->unk50 * 2 + (u32)gGameState))->inventory[0];
+            item = *(gGameState->inventory + (s16)gGameState->unk50);
             kind = 0;
         } else {
-            item =
-                ((struct GameState *)((s16)gGameState->unk50 * 2 + (u32)gGameState))->inventory[0];
+            item = *(gGameState->inventory + (s16)gGameState->unk50);
             kind = 4;
         }
         if (InventoryPanel_CreateEntry(&value, position, item, 0, kind) < 0) {
@@ -195,7 +192,7 @@ void InventoryPanel_DrawStatComparison(u8 *p, s32 unlock, s32 equipment, s32 sel
             DrawComparison(p, 8, 3, value, delta, old);
         }
     } else if (equipment) {
-        if (InventoryPanel_CreateEntry(&value, position, p[0x4387], 0, 0) < 0) {
+        if (InventoryPanel_CreateEntry(&value, position, p->hud.actionCursor, 0, 0) < 0) {
             InventoryPanel_UpdateSelectedUnlock(p, 8, 3, 0, 0);
             InventoryPanel_UpdateSelectedEquipment(p, 8, 4, 0, 0);
         } else {
@@ -205,7 +202,7 @@ void InventoryPanel_DrawStatComparison(u8 *p, s32 unlock, s32 equipment, s32 sel
             DrawComparison(p, 8, 4, value, delta, old);
         }
     } else if (unlock) {
-        if (InventoryPanel_CreateEntry(&value, 0, p[0x4387] - 8, 0, 4) < 0)
+        if (InventoryPanel_CreateEntry(&value, 0, p->hud.actionCursor - 8, 0, 4) < 0)
             InventoryPanel_UpdateSelectedUnlock(p, 3, 14, 0, 0);
         else {
             old = InventoryPanel_UpdateSelectedUnlock(p, 0, 0, 1, 0);
