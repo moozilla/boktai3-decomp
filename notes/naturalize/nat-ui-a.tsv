@@ -806,3 +806,5 @@ src/ui/pause/status/StatusPanel_GetDirectionAxis.c	StatusPanel_GetDirectionAxis	
 src/ui/pause/status/PauseMenu_UpdateQuantityInput.c	PauseMenu_UpdateQuantityInput	minor	minor	1	bank/frame locals shared by the branches; accountCursor palette object still addressed as p+0xC54 (no member there)
 src/ui/pause/status/StatusPanel_BeginSelection.c	StatusPanel_BeginSelection	natural	natural	0	-
 src/ui/pause/status/sub_0816A578.c	sub_0816A578	fudged	natural	1	-
+src/ui/pause/status/StatusPanel_BeginDetail.c	StatusPanel_BeginDetail	natural	natural	0	-
+src/ui/pause/status/StatusPanel_BeginAnimatedTransition.c	StatusPanel_BeginAnimatedTransition	minor	natural	1	-
