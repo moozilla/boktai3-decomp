@@ -938,3 +938,7 @@ src/ui/pause/inventory/PauseInventory_RefreshConsumableDescription.c	PauseInvent
 src/ui/pause/inventory/PauseInventory_AccumulateConsumableEffects.c	PauseInventory_AccumulateConsumableEffects	minor	natural	1	
 src/ui/pause/inventory/SceneHud_OpenStatComparison.c	SceneHud_OpenStatComparison	contrived	contrived	4	pointer countdown clear with a zero local: indexed clears change the register set
 src/ui/pause/inventory/PauseInventory_RefreshConsumableIcons.c	PauseInventory_RefreshConsumableIcons	contrived	minor	11	manual do/while with the slot counter, extra zeroing of i, and a byte-offset read of the party array
+src/ui/pause/inventory/PauseInventory_GetConsumableCursorPosition.c	PauseInventory_GetConsumableCursorPosition	minor	minor	0	zero local in the position helper keeps the branch tails from cross-jumping (as in the item version)
+src/ui/pause/inventory/SceneInput_BuildActionGrid.c	SceneInput_BuildActionGrid	contrived	contrived	0	same shape as PauseInventory_InitializeActionCells: mask local and per-slot pointers
+src/ui/pause/inventory/SceneHud_DrawComparisonBars.c	SceneHud_DrawComparisonBars	contrived	contrived	5	local panel views, a show helper taking the mask by pointer, and a computed panel base: plain flag clears reorder the three address computations
+src/ui/pause/inventory/PauseMenu_ResetItemCursor.c	PauseMenu_ResetItemCursor	contrived	natural	2	
