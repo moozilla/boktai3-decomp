@@ -1,22 +1,18 @@
 #include "global.h"
-u8 *ScriptedParticle_AllocateSlot(u8 *s)
+#include "engine/ram.h"
+#include "effects/particles/scripted_particle.h"
+
+struct ScriptedParticle *ScriptedParticle_AllocateSlot(struct ScriptedParticlePool *pool)
 {
-    s32 i = 0;
-    u8 *a = s + 0x88;
-    u8 *b = s + 0x1c;
-    u8 *r;
-    do {
-        if (*(s8 *)a >= 0) {
-            a += 0x70;
-            b += 0x70;
-            i++;
-        } else {
-            *a = i;
-            r = b;
-            goto end;
+    s32 i;
+
+    for (i = 0; i < 48; i++) {
+        struct ScriptedParticle *particle = &pool->particles[i];
+
+        if (particle->index < 0) {
+            particle->index = i;
+            return particle;
         }
-    } while (i <= 0x2f);
-    r = 0;
-end:
-    return r;
+    }
+    return NULL;
 }

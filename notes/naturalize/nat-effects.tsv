@@ -664,3 +664,5 @@ src/effects/particles/tether_rings/TetherRing_CreateFromScript.c	TetherRing_Crea
 src/effects/particles/tether_rings/TetherRing_IsTetherNearby.c	TetherRing_IsTetherNearby	contrived	minor	40	shared goto exit for no tether and outside the box; falls off the end outside the circle (UBFIX added)
 src/effects/particles/tether_rings/TetherRing_EmitParticle.c	TetherRing_EmitParticle	contrived	natural	40	-
 src/effects/particles/tether_rings/TetherRing_InitializeFromScript.c	TetherRing_InitializeFromScript	contrived	natural	40	-
+src/effects/particles/trap_and_spell_effects/SceneMovingParticle_NoopHook.c	SceneMovingParticle_NoopHook	natural	natural	0	-
+src/effects/particles/trap_and_spell_effects/ScriptedParticle_AllocateSlot.c	ScriptedParticle_AllocateSlot	contrived	natural	4	-
