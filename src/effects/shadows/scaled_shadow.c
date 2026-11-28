@@ -2,23 +2,15 @@
 
 s32 ScaledShadowManager_AddShadow(struct ScaledShadowManager *manager, struct ScaledShadow *shadow)
 {
-    u32 active = shadow->active;
-    struct ScaledShadow *first;
-    s32 result;
-    if (active != 0) {
-        result = -1;
-    } else {
-        shadow->previous = (void *)active;
-        first = manager->head;
-        shadow->next = first;
-        if (first) {
-            first->previous = shadow;
-        }
-        manager->head = shadow;
-        shadow->active = 1;
-        result = 0;
-    }
-    return result;
+    if (shadow->active != 0)
+        return -1;
+    shadow->previous = NULL;
+    shadow->next = manager->head;
+    if (shadow->next)
+        shadow->next->previous = shadow;
+    manager->head = shadow;
+    shadow->active = 1;
+    return 0;
 }
 
 s32 ScaledShadowManager_RemoveShadow(struct ScaledShadowManager *manager,

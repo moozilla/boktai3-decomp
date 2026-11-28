@@ -1228,3 +1228,4 @@ src/effects/screen/presentation/Actor_ClearSingletonInstance.c	Actor_ClearSingle
 src/effects/shadows/terrain_shadow.c	ShadowList_Insert	minor	natural	1	
 src/effects/shadows/terrain_shadow.c	ShadowTask_Update	minor	natural	1	
 src/effects/shadows/terrain_shadow.c	Shadow_Initialize	contrived	minor	1	stays: casts on the untyped manager global
+src/effects/shadows/scaled_shadow.c	ScaledShadowManager_AddShadow	minor	natural	1	
