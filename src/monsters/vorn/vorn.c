@@ -502,35 +502,34 @@ static inline u8 Pending(u8 *context, u16 **out)
 
 void Vorn_UpdatePursuitWait(struct ChaseActor *input)
 {
-    struct ChaseActor *a = input;
-    struct Vorn *context = a->base.context;
+    struct Vorn *context = input->base.context;
     u16 *flags;
-    if (SceneActorControl_TakeFlag(&a->base.field2B2)) {
+    if (SceneActorControl_TakeFlag(&input->base.field2B2)) {
         context->pursuitWaitTimer = 0;
     } else if (Pending((u8 *)context, &flags)) {
-        if (a->base.tracking.distance <= 0x18FFF) {
-            Vorn_SelectRouteAwayFromTarget(a);
+        if (input->base.tracking.distance <= 0x18FFF) {
+            Vorn_SelectRouteAwayFromTarget(input);
             {
                 s32 mask = ~2;
                 ((struct ChaseFlags40 *)flags)->bits &= mask;
             }
-            Chase_SetState(a, 0, 0, 15);
+            Chase_SetState(input, 0, 0, 15);
         } else {
-            a->base.body.direction = a->base.tracking.heading;
-            SceneActorAnimation_SelectDirectionalEntry((void *)a, 0);
+            input->base.body.direction = input->base.tracking.heading;
+            SceneActorAnimation_SelectDirectionalEntry((void *)input, 0);
             ++context->pursuitWaitTimer;
             if (context->pursuitWaitTimer > 120) {
-                Vorn_SelectRouteAwayFromTarget(a);
+                Vorn_SelectRouteAwayFromTarget(input);
                 {
                     s32 mask = ~2;
                     ((struct ChaseFlags40 *)flags)->bits &= mask;
                 }
-                Chase_SetState(a, 0, 0, 15);
+                Chase_SetState(input, 0, 0, 15);
                 context->pursuitWaitTimer = 0;
             }
         }
     } else
-        SceneActorAnimation_SelectDirectionalEntry((void *)a, 1);
+        SceneActorAnimation_SelectDirectionalEntry((void *)input, 1);
 }
 
 // confidence=low: tentative Vorn behavior inferred from context and neighboring callbacks.

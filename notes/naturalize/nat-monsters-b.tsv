@@ -361,3 +361,4 @@ src/monsters/skeleton/skeleton_main.c	Skeleton_ResetRouteReaction	contrived	cont
 src/monsters/vorn/vorn.c	Vorn_OnCollisionResponse	TBD	TBD	4	TBD
 src/monsters/vorn/vorn.c	Vorn_BeginIdle	TBD	TBD	4	TBD
 src/monsters/vorn/vorn.c	Vorn_RestoreSavedState	TBD	TBD	4	TBD
+src/monsters/vorn/vorn.c	Vorn_UpdatePursuitWait	TBD	TBD	4	TBD
