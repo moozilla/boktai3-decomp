@@ -1041,3 +1041,4 @@ src/effects/scene/actor_effects/EffectGroup_Spawn.c	EffectGroup_Spawn	minor	mino
 src/effects/scene/actor_effects/SceneActorEffects_OnPrimarySequenceIdle.c	SceneActorEffects_OnPrimarySequenceIdle	natural	natural	0	
 src/effects/scene/actor_effects/SceneActorEffects_InitManager.c	SceneActorEffects_InitManager	contrived	natural	1	
 src/effects/scene/actor_effects/SceneActorEffects_UpdateManager.c	SceneActorEffects_UpdateManager	contrived	minor	1	stays: group callback and link read at raw offsets (no shared layout reaches them)
+src/effects/scene/actor_effects/SceneActorEffects_DestroyGroup.c	SceneActorEffects_DestroyGroup	contrived	natural	1	

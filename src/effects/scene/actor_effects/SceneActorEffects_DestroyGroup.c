@@ -1,17 +1,18 @@
 #include "global.h"
 #include "engine/ram.h"
+#include "effects/scene/effect_group_entry_layout.h"
+struct EffectGroup {
+    u8 unknown0[0xc];
+    struct EffectGroupEntry entries[4];
+};
 void Effect_Remove(void *);
 void EffectGroup_Unlink(void *, void *);
-u32 SceneActorEffects_DestroyGroup(u8 *s)
+u32 SceneActorEffects_DestroyGroup(struct EffectGroup *group)
 {
-    u8 *p = s + 0x1c;
-    s32 i = 3;
-    do {
-        Effect_Remove(p);
-        p += 0x48;
-        i--;
-    } while (i >= 0);
+    s32 i;
+    for (i = 0; i < 4; i++)
+        Effect_Remove(&group->entries[i].flags);
     if (gSceneActorEffectsManager)
-        EffectGroup_Unlink(gSceneActorEffectsManager, s);
+        EffectGroup_Unlink(gSceneActorEffectsManager, group);
     return 0;
 }
