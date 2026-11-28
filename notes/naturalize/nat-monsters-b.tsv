@@ -223,3 +223,4 @@ src/monsters/statue/Statue_UpdateDamageState.c	Statue_UpdateDamageState	contrive
 src/monsters/sword/ActorPhase_AccelerateTurn.c	ActorPhase_AccelerateTurn	contrived	minor	1	
 src/monsters/sword/ActorPhase_DampMovement.c	ActorPhase_DampMovement	contrived	minor	1	
 src/monsters/sword/ActorPhase_OrbitParent.c	ActorPhase_OrbitParent	contrived	minor	1	
+src/monsters/sword/Sword_DampTargetReturn.c	Sword_DampTargetReturn	contrived	minor	1	
