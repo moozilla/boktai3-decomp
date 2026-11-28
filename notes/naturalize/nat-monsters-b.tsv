@@ -265,3 +265,4 @@ src/monsters/sword/Sword_UpdateDamage.c	Sword_UpdateDamage	contrived	minor	12	th
 src/monsters/spider.c	Spider_Destroy	contrived	minor	1	shadow+0x40 offset: second shadow object inside RoomActor.shadow
 src/monsters/ghoul.c	Ghoul_Destroy	natural	natural	0	
 src/monsters/skeleton/scene_actor_approach.c	SceneActorApproach_RunCategoryAction	minor	natural	2	-
+src/monsters/skeleton/scene_actor_approach.c	Skeleton_UpdateTargetApproach	contrived	contrived	30	mask blocks (gate flags, behaviorFlags, reactionFlags, actionFlags) and Subtract pointer temps stay: agbcc loads the mask or argument pointers before the field address only through a local
