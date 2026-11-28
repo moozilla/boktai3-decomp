@@ -442,3 +442,4 @@ src/link/session/LinkSession_SetMenuRequest.c	LinkSession_SetMenuRequest	contriv
 src/link/session/LinkSession_NotifyMenuClosed.c	LinkSession_NotifyMenuClosed	contrived	natural	1	
 src/link/session/sub_081093DC.c	sub_081093DC	contrived	natural	1	
 src/link/session/LinkSession_GetSessionState.c	LinkSession_GetSessionState	contrived	natural	1	
+src/link/session/LinkSession_SetSelectionResponse.c	LinkSession_SetSelectionResponse	contrived	natural	5	if/return TRUE predicate stays: a direct comparison drops the materialized flag

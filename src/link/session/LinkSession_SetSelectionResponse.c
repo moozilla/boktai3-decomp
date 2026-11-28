@@ -1,27 +1,19 @@
 #include "global.h"
 #include "scene/areas/area_effect_link.h"
-
-struct P {
-    u8 f[0x1c];
-    u8 a;
-    u8 g[7];
-    u8 b;
-};
 void Sound_FadeOutChannel10(s32);
 
-static inline u8 chk(struct P *p)
+static inline u8 LinkSession_IsIdle(struct AreaEffectLinkState *p)
 {
-    if (p->a == 0)
+    if (p->unknown1C == 0)
         return TRUE;
     return FALSE;
 }
-
-void LinkSession_SetSelectionResponse(u32 v)
+void LinkSession_SetSelectionResponse(u32 response)
 {
-    if (gLinkSession != 0) {
-        struct P *p = gLinkSession;
-        if (!chk(p)) {
-            p->b = v;
+    if (gLinkSession) {
+        struct AreaEffectLinkState *p = gLinkSession;
+        if (!LinkSession_IsIdle(p)) {
+            p->menuChoice = response;
             Sound_FadeOutChannel10(1);
         }
     }
