@@ -60,11 +60,14 @@ void DarkGenerator_ResetPlayerForInteractionPrompt(struct ControlPanel *panel)
     }
 }
 
+static inline void DarkGenerator_SetSegmentFrame(struct ContactSwarmSprite *sprite, u16 frame)
+{
+    sprite->frame = frame;
+}
+
 void DarkGenerator_UpdateAmbientIndicator(struct ControlPanel *panel)
 {
-    u32 frame = panel->display[1].phase >> 3;
-    struct ContactSwarmSprite *sprite = &panel->display[1].sprite;
-    sprite->frame = frame;
+    DarkGenerator_SetSegmentFrame(&panel->display[1].sprite, panel->display[1].phase >> 3);
     panel->display[1].phase += panel->display[1].phaseStep;
     if (panel->display[1].phase > 23)
         panel->display[1].phase = 0;
@@ -214,11 +217,6 @@ void DarkGenerator_HideMultiplierSprites(struct ControlPanel *panel)
     s32 i;
     for (i = 0; i < 6; i++)
         panel->markers[i].flags |= 1;
-}
-
-static inline void DarkGenerator_SetSegmentFrame(struct ContactSwarmSprite *sprite, u16 frame)
-{
-    sprite->frame = frame;
 }
 
 void DarkGenerator_UpdatePlayerSegments(struct ControlPanel *panel)

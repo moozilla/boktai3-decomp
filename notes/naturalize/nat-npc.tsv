@@ -795,3 +795,4 @@ src/minigames/dark_generator.c	DarkGenerator_ShowRewardBalanceDigits	contrived	n
 src/minigames/dark_generator.c	DarkGenerator_TickMultiplierTimer	contrived	natural	1	
 src/minigames/dark_generator.c	DarkGenerator_ClearPlayerInputHistory	contrived	natural	3	
 src/minigames/dark_generator.c	DarkGenerator_ApplyMultiplierMode	contrived	minor	5	per-branch marker pointer: indexing panel->markers[1] folds the field offset
+src/minigames/dark_generator.c	DarkGenerator_UpdateAmbientIndicator	minor	natural	2	
