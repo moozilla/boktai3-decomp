@@ -860,3 +860,4 @@ src/monsters/skeleton/skeleton_main.c	SceneActorReaction_ParseOptions	minor	mino
 src/monsters/skeleton/skeleton_main.c	SceneActorScript_TriggerCallOnCount	minor	minor	50	still present: helpers or locals
 src/monsters/skeleton/skeleton_main.c	SceneActorControl_SelectBehaviorByTargetAngle	contrived	contrived	242	still present: pointer temporaries
 src/monsters/skeleton/skeleton_main.c	SceneActorReaction_TickForwardBurst	contrived	contrived	531	still present: pointer temporaries, parked constants, bare blocks
+src/monsters/skeleton/skeleton_main.c	SceneActorReaction_TickHiddenResponse	contrived	contrived	756	still present: pointer temporaries, parked constants, bare blocks, struct casts

@@ -1753,16 +1753,12 @@ s32 SceneActorReaction_TickHiddenResponse(struct ChaseActor *actor)
 {
     struct ChaseActor *saved = actor;
     u32 mask = 0x4000;
-    u16 *field;
-    field = &actor->base.motionFlags;
-    if (*field & mask) {
+    if (actor->base.motionFlags & mask) {
         u32 mask = 0x10000;
-        u32 *actionFlags;
         u32 *flags;
         u32 enabled;
-        actionFlags = &((struct Skeleton *)actor)->actionFlags;
-        enabled = *actionFlags & mask;
-        flags = actionFlags;
+        enabled = ((struct Skeleton *)actor)->actionFlags & mask;
+        flags = (&((struct Skeleton *)actor)->actionFlags);
         if (SceneActorControl_TestFlags(enabled, ~0)) {
             ActorStatus_SetDrawableFlags(saved, 1);
             {
