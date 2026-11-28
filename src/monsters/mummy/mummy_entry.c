@@ -1152,8 +1152,8 @@ u32 Mummy_TryStimulusRoute(struct ChaseActor *a)
                                         group->common.control.counter))
         goto success;
     SceneActorChase_SnapToRoute(group->destination, &group->homeRoute);
-    (group->destination)->y = a->base.body.position.y;
-    (group->destination)->pad = 0;
+    group->destination->y = a->base.body.position.y;
+    group->destination->pad = 0;
     SceneGrid_SnapPositionToCellCenter(&group->common.control.targetPosition,
                                        group->common.control.counter);
     if (!Mummy_TryRoute_defeat(motionFlags, 0x200, group->route, &a->base.body.position,
