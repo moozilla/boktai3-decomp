@@ -1,4 +1,6 @@
 #include "effects/particles/sparkle_emitter.h"
+#include "engine/math/math_shift.h"
+#include "engine/math/monster_particle_random.h"
 
 static inline s32 Sparkle_ProjectScale(s32 value)
 {
@@ -68,38 +70,10 @@ struct SparkleParticle *ParticlePool_FindFreeEntry(struct SparkleEmitter *emitte
     return NULL;
 }
 
-extern const s16 gUnk_086149C4[];
-
-static inline s32 random(void)
-{
-    const u16 *table = gRandomTable;
-    u32 *indexPtr = &gRandomIndex;
-    u32 index = *indexPtr + 1;
-    index &= 1023;
-    *indexPtr = index;
-    return table[index];
-}
-
-static inline s32 randomCircle(void)
-{
-    /* The shared random table resides in work RAM. */
-    return ((const u16 *)0x0203B400)[gRandomIndex = (gRandomIndex + 1) & 1023];
-}
-
-static inline s32 scale12(s32 x)
-{
-    return x >= 0 ? x >> 12 : -((-x) >> 12);
-}
-
-static inline s32 half(s32 x)
-{
-    return x >= 0 ? x >> 1 : -((-x) >> 1);
-}
-
 static inline void circle(s32 angle, struct ContactPosition *p, s32 radius)
 {
-    p->x = scale12(gUnk_086149C4[(angle + 64) & 255] * radius);
-    p->y = scale12(gUnk_086149C4[angle] * radius);
+    p->x = Math_ShiftTowardZero(gUnk_086149C4[(angle + 64) & 255] * radius, 12);
+    p->y = Math_ShiftTowardZero(gUnk_086149C4[angle] * radius, 12);
     p->z = 0;
 }
 
@@ -107,25 +81,25 @@ static inline void unproject(struct ContactPosition *p, struct ContactPosition *
 {
     s32 x = screen->x + ((s16 *)gCameraOrigin)[0] - 120;
     s32 y = screen->y + ((s16 *)gCameraOrigin)[1] - 80;
-    p->x = half(((x + y) << 5) / 3 + 1024);
+    p->x = Math_ShiftTowardZero(((x + y) << 5) / 3 + 1024, 1);
     p->y = 1024;
-    p->z = half(((y - x) << 5) / 3 + 1024);
+    p->z = Math_ShiftTowardZero(((y - x) << 5) / 3 + 1024, 1);
 }
 
 static inline void polar(struct ContactPosition *p, s32 angle, s32 speed)
 {
-    p->x = scale12(gUnk_086149C4[(angle + 64) & 255] * speed);
+    p->x = Math_ShiftTowardZero(gUnk_086149C4[(angle + 64) & 255] * speed, 12);
     p->y = 0;
-    p->z = scale12(gUnk_086149C4[angle & 255] * speed);
+    p->z = Math_ShiftTowardZero(gUnk_086149C4[angle & 255] * speed, 12);
 }
 
-void CutsceneSparkle_EmitParticle(struct SparkleEmitter *input)
+void CutsceneSparkle_EmitParticle(struct SparkleEmitter *emitter)
 {
-    struct SparkleEmitter *emitter = input;
     struct SparkleParticle *particle;
     struct ContactPosition screen;
     s32 angle;
-    s32 baseAngle;
+    s32 base;
+
     if (emitter->speed <= 1)
         return;
     particle = ParticlePool_FindFreeEntry(emitter);
@@ -133,15 +107,16 @@ void CutsceneSparkle_EmitParticle(struct SparkleEmitter *input)
         return;
     emitter->count++;
     particle->sprite.flags &= ~1;
-    angle = randomCircle();
-    baseAngle = emitter->angle;
-    angle = ((angle >> 4) & 63) + baseAngle;
+    angle = (s32)ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR);
+    base = emitter->angle;
+    angle = ((angle >> 4) & 63) + base;
     circle((angle + 128) & 255, &screen, 150);
     screen.x += 120;
     screen.y += 80;
     unproject(&particle->sprite.position, &screen);
-    polar(&particle->velocity, (emitter->angle + ((random() >> 4) & 15)) - 8,
-          emitter->speed + ((random() >> 4) & 3));
+    polar(&particle->velocity,
+          (emitter->angle + (((s32)ParticleRandom_ReadDirectSample(gRandomTable) >> 4) & 15)) - 8,
+          emitter->speed + (((s32)ParticleRandom_ReadDirectSample(gRandomTable) >> 4) & 3));
     particle->age = 0;
 }
 
