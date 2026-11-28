@@ -832,17 +832,15 @@ void SceneActor_PrepareStationaryReaction(struct ChaseActor *actor)
 
 u8 SceneActor_IsCollisionTargetUnavailable(struct ChaseActor *actor)
 {
-    struct SceneActorChaseTarget *target = actor->base.tracking.target;
-    if (target) {
-        if (target->playerIndex <= 3) {
-            struct Player *player = gPlayers[target->playerIndex];
+    if (actor->base.tracking.target) {
+        if (actor->base.tracking.target->playerIndex <= 3) {
+            struct Player *player = gPlayers[actor->base.tracking.target->playerIndex];
             u32 mask = 0x20000;
             if (player->statusFlags & mask)
                 return 1;
             {
                 u32 mask8 = 8;
-                u32 flags = gPlayerSlotStatus[target->playerIndex];
-                if (flags & mask8)
+                if (gPlayerSlotStatus[actor->base.tracking.target->playerIndex] & mask8)
                     return 1;
             }
         }

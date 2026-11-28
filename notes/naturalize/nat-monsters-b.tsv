@@ -881,3 +881,4 @@ src/monsters/mimic.c	SceneActor_FindNearbyActivePlayer	TBD	TBD	10	TBD
 src/monsters/mimic.c	Mimic_BeginTargetResponse	TBD	TBD	10	TBD
 src/monsters/mimic.c	SceneActor_AcquireCollisionTarget	TBD	TBD	10	TBD
 src/monsters/mimic.c	SceneActor_PrepareStationaryReaction	TBD	TBD	10	TBD
+src/monsters/mimic.c	SceneActor_IsCollisionTargetUnavailable	TBD	TBD	10	TBD
