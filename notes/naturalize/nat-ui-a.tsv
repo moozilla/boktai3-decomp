@@ -864,3 +864,5 @@ src/ui/pause/map/MapScreen_GetMarkerFlipFlags.c	MapScreen_GetMarkerFlipFlags	nat
 src/ui/pause/map/MapMenu_DrawActiveMarkers.c	MapMenu_DrawActiveMarkers	minor	minor	1	normal/flipped s16 locals and a one-use attribute helper: the plain conditional constant changes where the two palette words are materialized
 src/ui/pause/map/MapMenu_InitializePageBounds.c	MapMenu_InitializePageBounds	natural	natural	0	-
 src/ui/pause/map/MapScreen_HideDirectionalIndicators.c	MapScreen_HideDirectionalIndicators	fudged	natural	1	-
+src/ui/pause/map/MapMenu_ClampScrollAndUpdateArrows.c	MapMenu_ClampScrollAndUpdateArrows	fudged	fudged	1	stand-in struct stays: typed indicator sprites form each flags address from the member offset instead of the flags word
+src/ui/pause/map/MapScreen_StepDirectionalIndicators.c	MapScreen_StepDirectionalIndicators	contrived	natural	1	-
