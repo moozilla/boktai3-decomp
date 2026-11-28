@@ -930,3 +930,4 @@ src/ui/pause/inventory/SceneHud_UpdateStatComparison.c	SceneHud_UpdateStatCompar
 src/ui/pause/display/SolarFruit_ToggleEquipSlot.c	SolarFruit_ToggleEquipSlot	contrived	natural	1	
 src/ui/pause/inventory/PauseInventory_ReturnToConsumableActions.c	PauseInventory_ReturnToConsumableActions	contrived	natural	1	
 src/ui/pause/inventory/PauseInventory_BeginConsumableDiscardSelection.c	PauseInventory_BeginConsumableDiscardSelection	contrived	natural	1	
+src/ui/pause/inventory/PauseInventory_BeginConsumableSwapSelection.c	PauseInventory_BeginConsumableSwapSelection	contrived	natural	1	
