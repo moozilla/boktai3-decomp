@@ -347,10 +347,9 @@ void Lun_TurnTowardSavedDirection(struct ChaseActor *actor)
     struct DisplaySequenceState *sequence;
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
         s32 current = ((((s32)actor->base.body.direction) + 0x70) >> 5) & 7;
-        u8 desired = actor->base.nextDirection;
-        s32 target = ((((s32)desired) + 0x70) >> 5) & 7;
+        s32 target = ((((s32)actor->base.nextDirection) + 0x70) >> 5) & 7;
         if (current == target) {
-            actor->base.body.direction = desired;
+            actor->base.body.direction = actor->base.nextDirection;
             SceneActorChase_SetControl(actor, actor->base.onStanding, 0);
             actor->base.stepDone = 1;
             return;
@@ -372,9 +371,8 @@ void Lun_TurnTowardSavedDirection(struct ChaseActor *actor)
             actor->base.field2C2 = 64;
             scale = &actor->base.field2C2;
         } else {
-            u16 *p = &actor->base.field2C2;
-            u16 value = *p;
-            scale = p;
+            u16 value = actor->base.field2C2;
+            scale = &actor->base.field2C2;
             if (!value)
                 *scale = 64;
         }
@@ -389,7 +387,6 @@ void Lun_TurnTowardSavedDirection(struct ChaseActor *actor)
     if (actor->base.frameCounter & 4) {
         u32 variant;
         u32 flags;
-        u32 selection;
         struct SceneActorProfileEntry *entry = (void *)SceneActorProfiles_GetEntryAddress(
             actor->base.profileId, actor->base.profileMode, 1);
         SceneActorChase_SetControl(actor, actor->base.onEntry, 2);
@@ -399,8 +396,7 @@ void Lun_TurnTowardSavedDirection(struct ChaseActor *actor)
             motion->direction -= 32;
         Lun_GetDirectionalFrame(motion->direction, &variant, &flags);
         sequence->frameCount = 0;
-        selection = entry->value;
-        Lun_SelectDirectionalAnimation((void *)actor, selection, variant, flags);
+        Lun_SelectDirectionalAnimation((void *)actor, entry->value, variant, flags);
     }
 }
 
