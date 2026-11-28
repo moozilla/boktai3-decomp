@@ -841,3 +841,4 @@ src/ui/pause/menu_sequences/Hud_MoveGridDown.c	Hud_MoveGridDown	fudged	natural	2
 src/ui/pause/menu_sequences/Hud_MoveGridLeft.c	Hud_MoveGridLeft	natural	natural	0	-
 src/ui/pause/menu_sequences/Hud_MoveGridRight.c	Hud_MoveGridRight	natural	natural	0	-
 src/ui/pause/menu_sequences/SceneInput_NavigateGridKeys.c	SceneInput_NavigateGridKeys	minor	natural	1	-
+src/ui/pause/menu_sequences/Hud_SaveGridSelection.c	Hud_SaveGridSelection	fudged	natural	1	-
