@@ -6301,6 +6301,8 @@ src/objects/coffin/tether_actor.c	TetherActor_ClearInstance	natural			949cf88765
 src/objects/coffin/tether_actor.c	TetherActor_CopyPosition	natural			c0611554f127	98f22bff27
 src/objects/coffin/tether_actor.c	TetherActor_CopySampledPosition	natural			fae5b85090dd	98f22bff27
 src/objects/coffin/tether_actor.c	TetherActor_CreateAuxiliarySprite	natural			878532d5ba35	98f22bff27
+src/objects/coffin/tether_actor.c	TetherActor_CreateFromScript	natural			43b7ab002232	98f22bff27
+src/objects/coffin/tether_actor.c	TetherActor_Destroy	natural			e624ec2824cd	98f22bff27
 src/objects/coffin/tether_actor.c	TetherActor_EmitDirectionalEffect	natural			088fefd4b279	98f22bff27
 src/objects/coffin/tether_actor.c	TetherActor_EmitPointEffect	natural			3f85b4ee3037	98f22bff27
 src/objects/coffin/tether_actor.c	TetherActor_EmitRandomEffect	minor	cast-noise	position.x = actor->position.x + (u16)velocity.x * 4; truncates a velocity to u16 for position scaling.	1e9e53add342	98f22bff27
@@ -6321,6 +6323,7 @@ src/objects/coffin/tether_actor.c	TetherActor_InitInteractionFromScript	contrive
 src/objects/coffin/tether_actor.c	TetherActor_InitKindFromScript	contrived	pointer-temp,control-flow	Both branches declare `s16 *selectedKind = &gGameState->unk5AA; *selectedKind = kind; actor->kind = gGameState->unk5AA;` duplicated with a pointer to a single field.	bc3aeb49f09b	98f22bff27
 src/objects/coffin/tether_actor.c	TetherActor_InitSecondaryCollider	natural	magic-numbers		e928f287ad74	98f22bff27
 src/objects/coffin/tether_actor.c	TetherActor_InitStateParameters	natural	magic-numbers,naming		86ae82ffb0bf	98f22bff27
+src/objects/coffin/tether_actor.c	TetherActor_InitializeFromScript	natural			c76e35c53949	98f22bff27
 src/objects/coffin/tether_actor.c	TetherActor_InitializeSegments	natural			64320b4e947a	98f22bff27
 src/objects/coffin/tether_actor.c	TetherActor_IsState	natural			01d6a9a33f9e	98f22bff27
 src/objects/coffin/tether_actor.c	TetherActor_IsStateOne	natural			066f269ce340	98f22bff27
@@ -6355,27 +6358,124 @@ src/objects/coffin/tether_actor.c	TetherActor_TestStatusFlags	natural			82fadebc
 src/objects/coffin/tether_actor.c	TetherActor_TestStepDelta	minor	cast-noise	`TetherActor_TestStepPosition((void *)origin, (void *)&candidate, mask)` repeated void-pointer casts.	29c73066022c	98f22bff27
 src/objects/coffin/tether_actor.c	TetherActor_TestStepPosition	natural	magic-numbers		82b690742dd7	98f22bff27
 src/objects/coffin/tether_actor.c	TetherActor_TestTerrainTransition	minor	cast-noise	`((u16 *)SceneActorTerrain_GetCell(...))[1]` raw cast to read cell attributes.	666feb6d0b2f	98f22bff27
+src/objects/coffin/tether_actor.c	TetherActor_Tick	natural			3cc58abb5974	98f22bff27
+src/objects/coffin/tether_actor.c	TetherActor_UpdateAuxiliaryTransition	contrived	control-flow,parked-constant,value-reuse	`goto show;` jumps into the middle of `if (visible)`, and `mask = 15; mask &= frameBits;` parks a constant, with `frameBits`/`frame` copies of stateFrame.	4641a7e95e89	98f22bff27
+src/objects/coffin/tether_actor.c	TetherActor_UpdateBounceReturn	minor	cast-noise	`(const u16 *)(RANDOM_TABLE_ADDR + (actor->stateFrame >> 16))` adds a meaningless shift to an address.	33869eaa4d7e	98f22bff27
 src/objects/coffin/tether_actor.c	TetherActor_UpdateChargeAndCooldown	natural	magic-numbers		0f970b0a595c	98f22bff27
 src/objects/coffin/tether_actor.c	TetherActor_UpdateChargeDecay	natural	magic-numbers		6450f20f5945	98f22bff27
+src/objects/coffin/tether_actor.c	TetherActor_UpdateDescendingState	natural			50080541f3be	98f22bff27
+src/objects/coffin/tether_actor.c	TetherActor_UpdateDirectedEntryTransition	natural			09766c5bf0f8	98f22bff27
+src/objects/coffin/tether_actor.c	TetherActor_UpdateDirectedMovement	natural			a328209e3669	98f22bff27
+src/objects/coffin/tether_actor.c	TetherActor_UpdateDirectedState	natural			e698895afbad	98f22bff27
+src/objects/coffin/tether_actor.c	TetherActor_UpdateDisplayDeparture	minor	flag-accessor,pointer-temp	`DisplayAnimation_SetFlags(display, 2);` and a `display` pointer local wrap a single field.	3f7ea2c15cb1	98f22bff27
+src/objects/coffin/tether_actor.c	TetherActor_UpdateDisplayReturn	minor	flag-accessor,pointer-temp	`DisplayAnimation_ClearFlags(display, 1); DisplayAnimation_SetFlags(display, 2);` use flag accessors several times with a `display` pointer local.	3816ee965ebe	98f22bff27
 src/objects/coffin/tether_actor.c	TetherActor_UpdateEffects	natural			7c05471ff71f	98f22bff27
 src/objects/coffin/tether_actor.c	TetherActor_UpdateFollowingState	minor	value-reuse	`differenceZ = absolute_0804BB30(x - actor->interactionTarget.z)` compares the x coordinate against z with a comment that the original does so.	9e9396396079	98f22bff27
 src/objects/coffin/tether_actor.c	TetherActor_UpdateGlow	minor	decl-order	level = 128; level -= frame; s32 frame = actor->glowFrame; spells 128 - glowFrame in three statements.	121494cf1614	98f22bff27
 src/objects/coffin/tether_actor.c	TetherActor_UpdateIdleState	natural			f2c63f9b1942	98f22bff27
 src/objects/coffin/tether_actor.c	TetherActor_UpdateInteractionCooldown	natural			26a0684c1333	98f22bff27
 src/objects/coffin/tether_actor.c	TetherActor_UpdateInteractionValue	natural			6a6a06af1bdd	98f22bff27
+src/objects/coffin/tether_actor.c	TetherActor_UpdateKindNineRecoil	natural			b0789c75d7b8	98f22bff27
 src/objects/coffin/tether_actor.c	TetherActor_UpdateLockedShake	minor	decl-order	`PARTICLE_RANDOM_SAVE_ORIGIN(randomTable, gRandomTable);` macro-captured table pointer.	2af9575d0295	98f22bff27
 src/objects/coffin/tether_actor.c	TetherActor_UpdateMovingEffects	natural			18ddb4ddb700	98f22bff27
 src/objects/coffin/tether_actor.c	TetherActor_UpdatePalette	natural			0f7a72a80e27	98f22bff27
+src/objects/coffin/tether_actor.c	TetherActor_UpdatePassiveState	natural			5f541eb9cad1	98f22bff27
 src/objects/coffin/tether_actor.c	TetherActor_UpdatePendingEffect	natural			d0fe92acb9de	98f22bff27
+src/objects/coffin/tether_actor.c	TetherActor_UpdateRapidDescendingState	natural			8e10cb209925	98f22bff27
+src/objects/coffin/tether_actor.c	TetherActor_UpdateRecoveryState	contrived	pointer-temp,cast-noise	`work = &actor->recoveryTimer;` is used through `*work`, then `work = gRandomTable;` reuses the same u16 pointer for the random table, alongside a separate `table` local (harsher verdict chosen).	aa8f0633b862	98f22bff27
+src/objects/coffin/tether_actor.c	TetherActor_UpdateReverseDirectedMovement	minor	cast-noise	`actor->heading = ((u8)actor->directedHeading + 4) & 7;` has a cast that differs from the other branch's `(heading + 4) & 7`.	f874eaf2a50a	98f22bff27
+src/objects/coffin/tether_actor.c	TetherActor_UpdateReverseDirectedState	minor	value-reuse	`actor->position = actor->targetPosition;` is followed by testing `absolute_0804D270(actor->position.x - actor->targetPosition.x) > 2`, which is always zero.	a918902231cc	98f22bff27
 src/objects/coffin/tether_actor.c	TetherActor_UpdateRoamingState	minor	parked-constant,cast-noise	`u32 mask = 7; mask &= sector; actor->heading = mask;` and `(struct ContactPackedVector *)&actor->position` cast.	15e5a1d29ce9	98f22bff27
 src/objects/coffin/tether_actor.c	TetherActor_UpdateSampledPosition	natural			3e67cec03aea	98f22bff27
 src/objects/coffin/tether_actor.c	TetherActor_UpdateSecondaryColliderValues	natural			da24d7f528c3	98f22bff27
 src/objects/coffin/tether_actor.c	TetherActor_UpdateSecondaryLock	natural			2b12b84c30d1	98f22bff27
 src/objects/coffin/tether_actor.c	TetherActor_UpdateSegments	natural	magic-numbers		3f26075deef0	98f22bff27
 src/objects/coffin/tether_actor.c	TetherActor_UpdateShake	natural			246d6da606bc	98f22bff27
+src/objects/coffin/tether_actor.c	TetherActor_UpdateSpecialEntryState	natural			36a240c4da60	98f22bff27
+src/objects/coffin/tether_actor.c	TetherActor_UpdateSpecialEntryTransition	natural	magic-numbers		a359584ac356	98f22bff27
 src/objects/coffin/tether_actor.c	TetherActor_UpdateWanderingState	minor	cast-noise	`(struct ContactPackedVector *)&actor->position` cast and `(const u16 *)RANDOM_TABLE_ADDR` raw address casts.	262bb4056519	98f22bff27
 src/objects/coffin/tether_actor.c	TetherActor_UpdateWorldPosition	contrived	cast-noise,pointer-temp	Repeated `((struct ContactPosition *)actor->display.animation.position)->y = ...` casts and a `position` pointer reused across blocks (harsher pick).	078b86bc7a49	98f22bff27
 src/objects/coffin/tether_actor.c	TetherActor_WriteTransformToScript	natural			7c5ebb5f364b	98f22bff27
+src/objects/coffin/tether_presentation.c	DirectionMarker_GetAnimation	natural			9e9980b56053	98f22bff27
+src/objects/coffin/tether_presentation.c	DirectionMarker_Update	natural			fdb04a27e63a	98f22bff27
+src/objects/coffin/tether_presentation.c	PaletteScreen_LoadResources	natural			e6adfd945dd7	98f22bff27
+src/objects/coffin/tether_presentation.c	ScenePaletteFade_BeginBlend	natural			daead300ce04	98f22bff27
+src/objects/coffin/tether_presentation.c	ScenePaletteFade_BeginDelay	natural			202212f151ad	98f22bff27
+src/objects/coffin/tether_presentation.c	ScenePaletteFade_BeginHold	natural			7c63225aee24	98f22bff27
+src/objects/coffin/tether_presentation.c	ScenePaletteFade_BlendPaletteBanks	natural			6de3a647463c	98f22bff27
+src/objects/coffin/tether_presentation.c	ScenePaletteFade_Create	natural			6ef6664a9d5f	98f22bff27
+src/objects/coffin/tether_presentation.c	ScenePaletteFade_Destroy	natural			2bcb9534b002	98f22bff27
+src/objects/coffin/tether_presentation.c	ScenePaletteFade_InitFromScript	natural			0b226b2d4ebd	98f22bff27
+src/objects/coffin/tether_presentation.c	ScenePaletteFade_SetBackgroundOffsets	natural			35e5b31c09a6	98f22bff27
+src/objects/coffin/tether_presentation.c	ScenePaletteFade_SetState	natural			3f76ff9d509c	98f22bff27
+src/objects/coffin/tether_presentation.c	ScenePaletteFade_Update	natural			10c08c1108b0	98f22bff27
+src/objects/coffin/tether_presentation.c	ScenePaletteFade_UpdateBlend	natural			37646afe5f26	98f22bff27
+src/objects/coffin/tether_presentation.c	ScenePaletteFade_UpdateDelay	natural			82fe325f4236	98f22bff27
+src/objects/coffin/tether_presentation.c	ScenePaletteFade_UpdateHold	natural			7251bc7e9cd6	98f22bff27
+src/objects/coffin/tether_presentation.c	TetherActor_CreateRequestIndicator	natural			f72f639b2ce9	98f22bff27
+src/objects/coffin/tether_presentation.c	TetherActor_DestroyRequestIndicator	natural			d33a7f8b4f13	98f22bff27
+src/objects/coffin/tether_presentation.c	TetherActor_InitRequestIndicator	natural			06be10d56983	98f22bff27
+src/objects/coffin/tether_presentation.c	TetherActor_IsNearRequestTerrain	minor	pointer-temp,value-reuse	`struct ContactPosition *position = &probe; position->y = 0; ... position->y += center->y;` uses a pointer alias and zero-then-add.	490a8340d551	98f22bff27
+src/objects/coffin/tether_presentation.c	TetherActor_PositionRequestIndicator	minor	parked-constant	`actorBlocked` helper holds `u32 mask = 2; return actor->actionFlags & mask;`.	d6c3f367f581	98f22bff27
+src/objects/coffin/tether_presentation.c	TetherActor_UpdateRequestIndicator	natural			066e2ae36e14	98f22bff27
+src/objects/deck_cannons/BackgroundAnimation_Destroy.c	BackgroundAnimation_Destroy	natural			863753145ff6	98f22bff27
+src/objects/deck_cannons/CallbackSlot_BeginPaletteTransition.c	CallbackSlot_BeginPaletteTransition	minor	parked-constant,decl-order	`{ u32 state = 2; slot->state = state; ... }` is a bare block parking a constant.	08f1b8e0600b	98f22bff27
+src/objects/deck_cannons/CallbackSlot_RestorePosition.c	CallbackSlot_RestorePosition	natural			d885637ea43d	98f22bff27
+src/objects/deck_cannons/CallbackSlot_StartWhenTimerReady.c	CallbackSlot_StartWhenTimerReady	natural			7b1605a74b23	98f22bff27
+src/objects/deck_cannons/DeckCannon_Create.c	DeckCannon_Create	natural			0f135b873c24	98f22bff27
+src/objects/deck_cannons/DeckCannon_CreateCannon.c	DeckCannon_CreateCannon	natural			9f56c39e1798	98f22bff27
+src/objects/deck_cannons/DeckCannon_DestroyCannon.c	DeckCannon_DestroyCannon	natural			7863738d4143	98f22bff27
+src/objects/deck_cannons/DeckCannon_DestroyMuzzleFlash.c	DeckCannon_DestroyMuzzleFlash	natural			886c7fd6dfc1	98f22bff27
+src/objects/deck_cannons/DeckCannon_DestroyProjectile.c	DeckCannon_DestroyProjectile	natural			0c3f2887800f	98f22bff27
+src/objects/deck_cannons/DeckCannon_InitCannon.c	DeckCannon_InitCannon	contrived	decl-order,cast-noise,pointer-temp	`{ u32 update = (u32)DeckCannon_UpdateCannon; ... p->update = update; }` is a bare block with u32 casts of function pointers, plus a `sprite` pointer mixed with `p->sprite.mode`.	d71b3b88c55f	98f22bff27
+src/objects/deck_cannons/DeckCannon_InitMuzzleFlash.c	DeckCannon_InitMuzzleFlash	contrived	control-flow,decl-order	`if (horizontal)` is tested twice in a row with split branches, and a bare block holds `void (*update)(...) = DeckCannon_UpdateMuzzleFlash;` locals.	5331a5bf135a	98f22bff27
+src/objects/deck_cannons/DeckCannon_InitProjectile.c	DeckCannon_InitProjectile	contrived	parked-constant,decl-order,control-flow	`{ u32 direction = 0x80; shot->collider.direction = direction; }` and the update/destroy block park constants in bare blocks.	8c3d7d5014ff	98f22bff27
+src/objects/deck_cannons/DeckCannon_LoadAnimation.c	DeckCannon_LoadAnimation	natural			33fe0391dcf0	98f22bff27
+src/objects/deck_cannons/DeckCannon_OnProjectileCollision.c	DeckCannon_OnProjectileCollision	natural			a81f59f3098a	98f22bff27
+src/objects/deck_cannons/DeckCannon_ReadOptions.c	DeckCannon_ReadOptions	natural			99411bbdd9c4	98f22bff27
+src/objects/deck_cannons/DeckCannon_SpawnMuzzleFlash.c	DeckCannon_SpawnMuzzleFlash	natural			78c2dc09699f	98f22bff27
+src/objects/deck_cannons/DeckCannon_SpawnProjectile.c	DeckCannon_SpawnProjectile	natural			9769f50ca3d3	98f22bff27
+src/objects/deck_cannons/DeckCannon_Update.c	DeckCannon_Update	natural			279bae7858a4	98f22bff27
+src/objects/deck_cannons/DeckCannon_UpdateCannon.c	DeckCannon_UpdateCannon	natural			0bb50e7ccc5c	98f22bff27
+src/objects/deck_cannons/DeckCannon_UpdateMuzzleFlash.c	DeckCannon_UpdateMuzzleFlash	natural			32a4978a9000	98f22bff27
+src/objects/deck_cannons/DeckCannon_UpdateProjectile.c	DeckCannon_UpdateProjectile	natural			21600844dd15	98f22bff27
+src/objects/deck_cannons/PaletteCycleBackground_Create.c	PaletteCycleBackground_Create	natural			ddce30772f1e	98f22bff27
+src/objects/deck_cannons/PaletteCycleBackground_Init.c	PaletteCycleBackground_Init	natural			6f9299e52057	98f22bff27
+src/objects/deck_cannons/SceneEffect_UpdatePulsePalette.c	SceneEffect_UpdatePulsePalette	natural			acc3cb92c23a	98f22bff27
+src/objects/deck_cannons/ScriptValues_LoadRotatedArray.c	ScriptValues_LoadRotatedArray	natural			113de31b5c4b	98f22bff27
+src/objects/deck_cannons/ScriptValues_TickRotation.c	ScriptValues_TickRotation	natural			0c17c82b96b6	98f22bff27
+src/objects/deck_cannons/sub_08199BD8.c	sub_08199BD8	minor	parked-constant,decl-order	`{ u8 state = 3; p->state = state; ... }` parks a constant in a local inside the if body.	5263eeff500d	98f22bff27
+src/objects/deck_cannons/sub_0819A414.c	sub_0819A414	contrived	cast-noise,decl-order,control-flow	`offset *= sizeof(*slot); offset += (u32)p; offset += 0x28; slot = (void *)offset;` builds the slot address with integer arithmetic, duplicated in two loops over two struct types.	64186b644aa5	98f22bff27
+src/objects/dungeon_prop/scenery.c	DungeonProp_Destroy	natural			714aa17eab0b	98f22bff27
+src/objects/dungeon_prop/scenery.c	DungeonScenery_ApplyHitFlash	minor	pointer-temp,naming	`struct SceneScriptObject *prop = object;` aliases the parameter and `u8 scratch[4];` is an unused frame filler.	0f59ac97cfd4	98f22bff27
+src/objects/dungeon_prop/scenery.c	DungeonScenery_InitHitCollider	natural			791ac571d333	98f22bff27
+src/objects/dungeon_prop/scenery.c	DungeonScenery_Initialize	minor	parked-constant,decl-order	`object->resource.paletteIndex = PaletteIndex(...)` is computed twice, the second inside a bare block with `u32 mode = 0x04000008;`.	0dc3cce6771a	98f22bff27
+src/objects/dungeon_prop/scenery.c	DungeonScenery_RunPendingScript	natural			09f6ced6e1dd	98f22bff27
+src/objects/dungeon_prop/scenery.c	DungeonScenery_Update	natural			35a7987a7886	98f22bff27
+src/objects/dungeon_prop/scenery.c	DungeonScenery_UpdateBurst	contrived	pointer-temp,parked-constant,cast-noise,decl-order	`statePtr = &object->state; parameterPtr = &object->parameter; mask = 0x3ff; v = &velocity;` are pointer and constant temps hoisted ahead of a do-while, with a hex table literal `0x0203B400`.	acbc7fea244d	98f22bff27
+src/objects/dungeon_prop/scenery.c	DungeonScenery_UpdateFade	contrived	flag-accessor,pointer-temp,parked-constant,decl-order	`ClearFlags(w, -5)` beside `w->flags = 4 | w->flags;` with a duplicated `widget = w` alias, plus `s32 m = 0x7f; m &= phase;` and `s32 bank = 0x271`.	67edbb66e112	98f22bff27
+src/objects/dungeon_prop/scenery_motion.c	DungeonProp_CreateFromScript	natural			a2a2454f64bb	98f22bff27
+src/objects/dungeon_prop/scenery_motion.c	SceneryMotion_CalculateArcCenter	natural			418438c189e0	98f22bff27
+src/objects/dungeon_prop/scenery_motion.c	SceneryMotion_InterpolatePosition	natural			d6ce93007951	98f22bff27
+src/objects/dungeon_prop/scenery_motion.c	SceneryMotion_SteerXY	contrived	pointer-temp,decl-order,value-reuse	Same shape as SteerXZ: `currentDestination`, `savedVelocity = velocity;` and a shadowed `destination` inside bare blocks.	156b6b17c1a4	98f22bff27
+src/objects/dungeon_prop/scenery_motion.c	SceneryMotion_SteerXZ	contrived	pointer-temp,decl-order,value-reuse	Nested bare blocks with `struct OrbitVector *currentDestination = motion->position;` and `savedVelocity = velocity;` re-fetch the same fields through aliases, then shadow `destination`.	2d48d7b1dc38	98f22bff27
+src/objects/dungeon_prop/scenery_motion.c	SceneryMotion_UpdateAbsoluteSines	natural			300fefc8697e	98f22bff27
+src/objects/dungeon_prop/scenery_motion.c	SceneryMotion_UpdateAngle	natural			28a94ad7fd67	98f22bff27
+src/objects/dungeon_prop/scenery_motion.c	SceneryMotion_UpdateCrossedSines	minor	pointer-temp,cast-noise	The inline `ProjectCrossedPair` uses `s16 *destinationX = &v->x; *destinationX = projectedX;` and `(s16)screenX` for no reader benefit.	570b1457d70c	98f22bff27
+src/objects/dungeon_prop/scenery_motion.c	SceneryMotion_UpdateFoldedOrbit	natural			745c22afa53e	98f22bff27
+src/objects/floor_switch/FloorSwitch_AllocateSlot.c	FloorSwitch_AllocateSlot	minor	odd-helper,decl-order	A one-operator helper `Tst(&manager->used, i)` replaces `manager->used & (1 << i)` and `floorSwitch` is declared in an inner block.	53b77b7c53d0	98f22bff27
+src/objects/floor_switch/FloorSwitch_Create.c	FloorSwitch_Create	contrived	control-flow,pointer-temp,decl-order,cast-noise	Uses `goto scan; goto skip; found:` labels inside a bare block, an alias `p = e`, `s16 *deltaX = &d->x` in its own block and `(struct Vec16 *)&e->x` casts.	c2ce5ac2ebaf	98f22bff27
+src/objects/floor_switch/FloorSwitch_GetOrCreateManager.c	FloorSwitch_GetOrCreateManager	natural			cb8543916b59	98f22bff27
+src/objects/floor_switch/FloorSwitch_InitHooks.c	FloorSwitch_InitHooks	natural			55c6961bd751	98f22bff27
+src/objects/floor_switch/FloorSwitch_InitManager.c	FloorSwitch_InitManager	natural			ab02377ed921	98f22bff27
+src/objects/floor_switch/FloorSwitch_OnManagerDestroy.c	FloorSwitch_OnManagerDestroy	minor	odd-helper	`Tst(&manager->used, i)` is a helper that only wraps a bit test on a u32 pointer.	a03eba880ad1	98f22bff27
+src/objects/floor_switch/FloorSwitch_Release.c	FloorSwitch_Release	natural	magic-numbers		a8a521efa63a	98f22bff27
+src/objects/floor_switch/FloorSwitch_ResetManager.c	FloorSwitch_ResetManager	natural			042c9d6d6089	98f22bff27
+src/objects/floor_switch/FloorSwitch_RunStateScript.c	FloorSwitch_RunStateScript	minor	control-flow	The two branches repeat `fill(p, values); args.count = 10; args.values = values;` for r[0] and r[1] instead of choosing the script first.	b65f8a10006e	98f22bff27
+src/objects/floor_switch/FloorSwitch_SetOccupant.c	FloorSwitch_SetOccupant	natural	magic-numbers		b6820e3fd8de	98f22bff27
+src/objects/floor_switch/FloorSwitch_UpdateOccupancy.c	FloorSwitch_UpdateOccupancy	contrived	parked-constant,control-flow,cast-noise	`s32 found; found = 0;` is never set yet is tested by `if (!found)`, and `if (p->field8A) p->field8A = 0;` plus the `(struct ContactPosition *)&p->x` cast are steering; chose the harsher verdict.	3f761a30c5f6	98f22bff27
+src/objects/floor_switch/FloorSwitch_UpdateRegionVisibility.c	FloorSwitch_UpdateRegionVisibility	minor	odd-helper,pointer-temp	`Eq(gGameState->region, region)` is a helper wrapping `==` and `region` is a local copy of one field.	464af0b483ba	98f22bff27
+src/objects/floor_switch/SpriteSlots_UpdateActive.c	SpriteSlots_UpdateActive	minor	odd-helper,cast-noise	`SpriteSlots_IsActive(&manager->used, i)` wraps a bit test and the call result is cast `(u8)FloorSwitch_UpdateRegionVisibility(floorSwitch)`.	056e660f22a6	98f22bff27
 src/objects/floor_traps.c	FloorTrapPool_Allocate	natural			dded566722e4	98f22bff27
 src/objects/floor_traps.c	FloorTrapPool_Create	natural			3ad28af67683	98f22bff27
 src/objects/floor_traps.c	FloorTrapPool_EnterStateThree	natural			d183b351982a	98f22bff27
@@ -6401,6 +6501,85 @@ src/objects/floor_traps.c	FloorTrap_TickManager	minor	parked-constant	`u32 mask 
 src/objects/floor_traps.c	ScriptTriggerActor_DispatchPendingScripts	natural	magic-numbers		6441d04e4d90	98f22bff27
 src/objects/floor_traps.c	TilePool_Destroy	natural			90c24df738b4	98f22bff27
 src/objects/floor_traps.c	Tile_SetEnabledFromScript	minor	value-reuse	`tile->sprite.flags |= enabled;` stores the known-1 variable instead of the constant 1.	00f485b7d3fb	98f22bff27
+src/objects/hazards/animated_hazard.c	AnimatedHazardManager_Create	natural			6b52553946a7	98f22bff27
+src/objects/hazards/animated_hazard.c	AnimatedHazardManager_Destroy	natural			edb0a08f3900	98f22bff27
+src/objects/hazards/animated_hazard.c	AnimatedHazardManager_GetFreeSlot	natural			c47197030ffe	98f22bff27
+src/objects/hazards/animated_hazard.c	AnimatedHazardManager_Initialize	natural			a0f1959c3787	98f22bff27
+src/objects/hazards/animated_hazard.c	AnimatedHazardManager_RetractAll	natural			6b1585b06054	98f22bff27
+src/objects/hazards/animated_hazard.c	AnimatedHazardManager_Update	natural			fdab8d169539	98f22bff27
+src/objects/hazards/animated_hazard.c	AnimatedHazard_AnimateAttack	natural			313564772082	98f22bff27
+src/objects/hazards/animated_hazard.c	AnimatedHazard_AnimateHold	natural			5467f5a84375	98f22bff27
+src/objects/hazards/animated_hazard.c	AnimatedHazard_AnimateRetraction	natural			514c812ddeb7	98f22bff27
+src/objects/hazards/animated_hazard.c	AnimatedHazard_ConsumeEntered	natural			19235faeac1a	98f22bff27
+src/objects/hazards/animated_hazard.c	AnimatedHazard_Create	minor	pointer-temp	`position = &p->sprite.position;` and `effect = &p->collider;` are pointer locals, and `p->timer = 0;` repeats what SetState already did.	e595bac15970	98f22bff27
+src/objects/hazards/animated_hazard.c	AnimatedHazard_CreateProximity	contrived	decl-order,pointer-temp,control-flow	A bare block recomputes the terrain index inline (`int x = ground->x >> 8, z = ...; pos = ground;`) instead of reusing the cell-index helper used by the sibling function.	5ad58f0d50cb	98f22bff27
+src/objects/hazards/animated_hazard.c	AnimatedHazard_Deactivate	natural			496d7aeb6852	98f22bff27
+src/objects/hazards/animated_hazard.c	AnimatedHazard_EmitWarning	natural	magic-numbers		5ff2f2b86d49	98f22bff27
+src/objects/hazards/animated_hazard.c	AnimatedHazard_GetManager	natural			6d89240f7810	98f22bff27
+src/objects/hazards/animated_hazard.c	AnimatedHazard_Initialize	minor	pointer-temp	`struct DisplaySequenceSprite *sprite = &p->sprite;` and `effect = &p->collider;` are pointer locals for single fields.	344ee9dccc9f	98f22bff27
+src/objects/hazards/animated_hazard.c	AnimatedHazard_Noop	natural			cd2f967ff58b	98f22bff27
+src/objects/hazards/animated_hazard.c	AnimatedHazard_RemoveSprite	natural			14c4fa5514b6	98f22bff27
+src/objects/hazards/animated_hazard.c	AnimatedHazard_SetState	natural			d65e5e74a7f8	98f22bff27
+src/objects/hazards/animated_hazard.c	AnimatedHazard_Update	natural			e36dbe80f4d3	98f22bff27
+src/objects/hazards/animated_hazard.c	AnimatedHazard_WaitForPlayer	natural	magic-numbers		422f564e32a2	98f22bff27
+src/objects/hazards/damage_controller.c	DamageController_AccumulateHit	natural			0630bdfbf7f8	98f22bff27
+src/objects/hazards/damage_controller.c	DamageController_Create	natural			9348a3e0e94e	98f22bff27
+src/objects/hazards/damage_controller.c	DamageController_Destroy	natural			e4a9a912b5bf	98f22bff27
+src/objects/hazards/damage_controller.c	DamageController_Initialize	natural			0c1398b53d84	98f22bff27
+src/objects/hazards/damage_controller.c	DamageController_Update	contrived	union-or-alias,cast-noise	The `struct { s32 values[3], deathArgs[2], hitArgs[2]; } call` is filled through `call.values` but `Script_Call` is given the never-written `call.deathArgs` and `call.hitArgs`.	c2c84a6682fd	98f22bff27
+src/objects/hazards/directional_force/DirectionalForce_ConfigureFixed.c	DirectionalForce_ConfigureFixed	natural			e15c0b821f4a	98f22bff27
+src/objects/hazards/directional_force/DirectionalForce_ConfigureFixedFromScript.c	DirectionalForce_ConfigureFixedFromScript	natural			0f370e74857a	98f22bff27
+src/objects/hazards/directional_force/DirectionalForce_ConfigureRandom.c	DirectionalForce_ConfigureRandom	natural			e88e7fe87831	98f22bff27
+src/objects/hazards/directional_force/DirectionalForce_ConfigureRandomFromScript.c	DirectionalForce_ConfigureRandomFromScript	natural			01e1676c187b	98f22bff27
+src/objects/hazards/directional_force/DirectionalForce_CreateFromScript.c	DirectionalForce_CreateFromScript	natural			74c9ed5bbc9e	98f22bff27
+src/objects/hazards/directional_force/DirectionalForce_Destroy.c	DirectionalForce_Destroy	natural			dff3772ee3a9	98f22bff27
+src/objects/hazards/directional_force/DirectionalForce_InitializeFromScript.c	DirectionalForce_InitializeFromScript	contrived	decl-order,value-reuse,control-flow	Bare blocks with `u32 mode;`, `u32 found = Script_SeekToKeyword('H'); ... gPlayerDirectionLatch = found;` and a `ReadRanges` helper that stores `magnitude = 3; force->baseMagnitude = magnitude;` only to steer register use.	7502dfcc1fa8	98f22bff27
+src/objects/hazards/directional_force/DirectionalForce_SetThreshold.c	DirectionalForce_SetThreshold	natural			28a318efe1bc	98f22bff27
+src/objects/hazards/directional_force/DirectionalForce_SetThresholdFromScript.c	DirectionalForce_SetThresholdFromScript	natural			438f44d77293	98f22bff27
+src/objects/hazards/directional_force/DirectionalForce_Stop.c	DirectionalForce_Stop	natural			29d1341304f1	98f22bff27
+src/objects/hazards/directional_force/DirectionalForce_StopFromScript.c	DirectionalForce_StopFromScript	natural			39c01d9c187c	98f22bff27
+src/objects/hazards/directional_force/DirectionalForce_Tick.c	DirectionalForce_Tick	contrived	odd-helper,decl-order,control-flow	The `Random_NextKeepTable(&table)` helper returns a sample while leaving the table in an out-parameter, and the angle code computes `difference = current - FULL_TURN; difference = target - difference;` in a bare block.	26c22a4f13ad	98f22bff27
+src/objects/hazards/falling_object_effects/FadingParticleGroup_Spawn.c	FadingParticleGroup_Spawn	contrived	union-or-alias,pointer-temp,control-flow	A local `union { group; random; } input` aliases the group, and parallel `anim`/`sprite`/`p` pointers are advanced by `sizeof(struct FadingParticle)` in a do-while guarded by `if (j < input.group->count)`.	a346ab37e634	98f22bff27
+src/objects/hazards/falling_object_effects/FadingParticleGroup_Update.c	FadingParticleGroup_Update	contrived	pointer-temp,union-or-alias,control-flow,cast-noise	Parallel `life`, `anim`, `speed` and `p` pointers are advanced with `(u8 *)anim + sizeof(struct FadingParticle)` and duplicated `union DisplaySequenceControl control; bit = 1/2` blocks.	9966f9b7053d	98f22bff27
+src/objects/hazards/falling_object_effects/FadingParticleManager_Create.c	FadingParticleManager_Create	natural			e710b092434b	98f22bff27
+src/objects/hazards/falling_object_effects/FadingParticleManager_Destroy.c	FadingParticleManager_Destroy	natural			b4fe0ab64723	98f22bff27
+src/objects/hazards/falling_object_effects/FadingParticleManager_Initialize.c	FadingParticleManager_Initialize	natural			f9478ea89593	98f22bff27
+src/objects/hazards/falling_object_effects/FadingParticleManager_Update.c	FadingParticleManager_Update	natural			4433aa205637	98f22bff27
+src/objects/hazards/falling_object_effects/PaletteLevels_ClearController.c	PaletteLevels_ClearController	natural			e5ff546b9da0	98f22bff27
+src/objects/hazards/falling_objects.c	FallingObjectManager_AddObject	natural			28c06b831e90	98f22bff27
+src/objects/hazards/falling_objects.c	FallingObjectManager_ClearGlobal	natural			fdcda0ad2b1b	98f22bff27
+src/objects/hazards/falling_objects.c	FallingObjectManager_Create	natural			2e769094ec0b	98f22bff27
+src/objects/hazards/falling_objects.c	FallingObjectManager_Destroy	natural			54ec8d11bb40	98f22bff27
+src/objects/hazards/falling_objects.c	FallingObjectManager_Initialize	natural			9a3f89c667d8	98f22bff27
+src/objects/hazards/falling_objects.c	FallingObjectManager_RemoveObject	natural			99f9036b6f5d	98f22bff27
+src/objects/hazards/falling_objects.c	FallingObjectManager_Update	natural			efd429f9cd72	98f22bff27
+src/objects/hazards/falling_objects.c	FallingObject_ClearEffect	natural			c077f0f0f489	98f22bff27
+src/objects/hazards/falling_objects.c	FallingObject_Create	minor	pointer-temp,cast-noise	`ground = (struct ContactPosition *)&p->position;` and `resource = p->resource;` are single-use locals and casts.	be3cc13ffd88	98f22bff27
+src/objects/hazards/falling_objects.c	FallingObject_CreateFromScript	natural	cast-noise		52fd85ee7dc3	98f22bff27
+src/objects/hazards/falling_objects.c	FallingObject_Destroy	minor		A `u32` function ends after `Heap_Free(s);` with no return statement.	5889d13d299f	98f22bff27
+src/objects/hazards/falling_objects.c	FallingObject_ReceiveAttackHit	natural			fc601ef8741a	98f22bff27
+src/objects/hazards/falling_objects.c	FallingObject_ReceiveHit	minor	pointer-temp,value-reuse	`struct FallingObject *target = object;` aliases the parameter and the function mixes `object->health` and `target->health`.	f8730ae7beb2	98f22bff27
+src/objects/hazards/falling_objects.c	FallingObject_SpawnFinishParticles	natural			867190328d7a	98f22bff27
+src/objects/hazards/falling_objects.c	FallingObject_UpdateBounceAway	natural			6b7a36447151	98f22bff27
+src/objects/hazards/falling_objects.c	FallingObject_UpdateFalling	natural			464bd6eb29b7	98f22bff27
+src/objects/hazards/falling_objects.c	FallingObject_UpdateFinish	contrived	cast-noise,parked-constant	`u32 flags = ((u16 *)object->collider)[3]; result = 4; result |= flags; ((u16 *)object->collider)[3] = result;` uses a raw u16 index and a parked constant instead of `collider->flags |= 4`.	5d88fd0abd8a	98f22bff27
+src/objects/hazards/falling_objects.c	FallingObject_UpdateLanding	natural			30a637bbaefa	98f22bff27
+src/objects/hazards/falling_objects.c	FallingObject_UpdateShatter	natural			e827bd465686	98f22bff27
+src/objects/hazards/falling_objects.c	FallingObject_UpdateWaiting	natural			19d55dded677	98f22bff27
+src/objects/hazards/timed_hazard/ColliderObject_Update.c	ColliderObject_Update	natural			069fc8f5c113	98f22bff27
+src/objects/hazards/timed_hazard/ColliderSpritePool_Create.c	ColliderSpritePool_Create	natural			db27850fad6c	98f22bff27
+src/objects/hazards/timed_hazard/ColliderSpritePool_Update.c	ColliderSpritePool_Update	natural			620eee6e7b16	98f22bff27
+src/objects/hazards/timed_hazard/ColliderSprite_Destroy.c	ColliderSprite_Destroy	natural			d0efe465d145	98f22bff27
+src/objects/hazards/timed_hazard/ScriptSpriteManager_Destroy.c	ScriptSpriteManager_Destroy	natural			c94fff64537d	98f22bff27
+src/objects/hazards/timed_hazard/ScriptSpriteManager_Init.c	ScriptSpriteManager_Init	natural			53721bc531cc	98f22bff27
+src/objects/hazards/timed_hazard/TimedHazard_LinkInstance.c	TimedHazard_LinkInstance	natural			3048d22d5a54	98f22bff27
+src/objects/hazards/timed_hazard/TimedHazard_OnAttackContact.c	TimedHazard_OnAttackContact	natural			6f8dac292b01	98f22bff27
+src/objects/hazards/timed_hazard/TimedHazard_OnDamageContact.c	TimedHazard_OnDamageContact	minor	parked-constant	`u32 mask = 8; if (attack->flags & mask)` parks a flag literal in a local.	544178868f9e	98f22bff27
+src/objects/hazards/timed_hazard/TimedHazard_ResetManager.c	TimedHazard_ResetManager	natural			933e4838ff66	98f22bff27
+src/objects/hazards/timed_hazard/TimedHazard_UnlinkInstance.c	TimedHazard_UnlinkInstance	natural			7e3f74d9e9e4	98f22bff27
+src/objects/hazards/timed_hazard/TimedHazard_UpdateActivationDelay.c	TimedHazard_UpdateActivationDelay	minor	parked-constant,value-reuse	`u32 active = 1; hazard->state = active; ... hazard->entered = active;` stores a parked literal in a local instead of writing 1.	c059a6ccc37a	98f22bff27
+src/objects/hazards/timed_hazard/sub_08232420.c	sub_08232420	contrived	control-flow,naming	`if (p->delay == 0) { p->state = 1; ... } else { p->state = 0; ... }` duplicates the whole branch and the `if (p->flags & 1)` condition is tested twice for collider and attack; chose the harsher verdict.	ba43fdcec5b8	98f22bff27
+src/objects/hazards/timed_hazard/sub_08232420.c	sub_0823269C	natural	naming		6287c29ba03e	98f22bff27
 src/objects/hit_switch.c	HitSwitch_AddFromScript	contrived	cast-noise	Calls `((s32(*)(struct HitSwitchManager *))HitSwitch_InitEntryFromScript)(manager)` through a cast function pointer just to get a return value.	083020877f89	98f22bff27
 src/objects/hit_switch.c	HitSwitch_AnimateBobbingCompletion	natural			c15be910f1e0	98f22bff27
 src/objects/hit_switch.c	HitSwitch_AnimateStaticCompletion	natural			f6f4db2964d6	98f22bff27
