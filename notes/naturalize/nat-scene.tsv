@@ -772,3 +772,4 @@ src/scene/collision/body/sub_08225C08.c	sub_08225C08	contrived	contrived	0	heap-
 src/scene/collision/body/SceneActorRegistry_ClearObjectContext.c	SceneActorRegistry_ClearObjectContext	contrived	natural	1	
 src/scene/collision/body/SceneBody_AppendToRegistry.c	SceneBody_AppendToRegistry	contrived	natural	2	
 src/scene/collision/body/SceneBody_FindById.c	SceneBody_FindById	contrived	natural	1	
+src/scene/collision/body/SceneBody_FindByPointer.c	SceneBody_FindByPointer	contrived	natural	1	

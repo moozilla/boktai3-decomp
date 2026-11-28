@@ -1,19 +1,15 @@
 #include "global.h"
+#include "scene/actor/scene_actor_components.h"
+#include "scene/collision/scene_body_registry.h"
 
-u8 *SceneBody_FindByPointer(u8 *m)
+struct SceneActorBody *SceneBody_FindByPointer(struct SceneActorBody *target)
 {
-    u8 *s = *(u8 **)0x030025F8;
-    if (s == 0)
-        return 0;
-    {
-        u8 *n = *(u8 **)(s + 0x18);
-        if (n != 0) {
-            do {
-                if (n == m)
-                    return n;
-                n = *(u8 **)(n + 0x44);
-            } while (n != 0);
-        }
+    struct SceneActorBody *body;
+    if (!gSceneBodyRegistry)
+        return NULL;
+    for (body = gSceneBodyRegistry->first; body; body = body->next) {
+        if (body == target)
+            return body;
     }
-    return 0;
+    return NULL;
 }
