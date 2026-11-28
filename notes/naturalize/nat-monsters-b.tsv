@@ -556,3 +556,4 @@ src/monsters/mummy/mummy_entry.c	Mummy_Create	natural	natural	0	-
 src/monsters/mummy/Mummy_ResumeSavedRouteAfterAnimation.c	Mummy_ResumeSavedRouteAfterAnimation	contrived	contrived	0	struct pointer casts; void pointer casts for shared prototypes
 src/monsters/ghost.c	ActorContact_UpdateColliderPositions	TBD	TBD	10	TBD
 src/monsters/dog.c	Dog_ResetActionState	TBD	TBD	10	TBD
+src/monsters/ghost.c	Ghost_Init	TBD	TBD	10	TBD

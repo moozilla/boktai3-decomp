@@ -2577,13 +2577,10 @@ s32 Ghost_Init(void *object)
     Ghost_InitializeScriptFields(a);
     route = (struct SceneActorRegistryRoute *)&arg0->route;
     if (Ghost_ReadRoute(a, route)) {
-        {
-            struct ContactPosition *dest = &a->base.body.position;
-            struct SceneActorRegistryRoute *link = route;
-            dest->x = MonsterInit_RoutePointXRaw(link);
-            dest->z = MonsterInit_RoutePointZRaw(link);
-            dest->y = MonsterInit_TerrainHeight(MonsterInit_CellIndex(dest), dest);
-        }
+        struct ContactPosition *dest = &a->base.body.position;
+        dest->x = MonsterInit_RoutePointXRaw(route);
+        dest->z = MonsterInit_RoutePointZRaw(route);
+        dest->y = MonsterInit_TerrainHeight(MonsterInit_CellIndex(dest), dest);
         MonsterInit_DrawablePosition(a);
         a->base.body.direction = Route_GetCurrentPointFacing(route);
     }
@@ -2593,7 +2590,7 @@ s32 Ghost_Init(void *object)
         a->base.body.position.z = MonsterInit_ReadHalfword(0);
         a->base.terrainCell = MonsterInit_CellIndex(&a->base.body.position);
         a->base.groundHeight =
-            MonsterInit_TerrainHeight(MonsterInit_GetTerrainCell(a), &a->base.body.position);
+            MonsterInit_TerrainHeight((a->base.terrainCell), &a->base.body.position);
         arg0->baseHeight = a->base.groundHeight;
         MonsterInit_DrawablePosition(a);
     } else
