@@ -844,7 +844,6 @@ void Vanargand_UpdatePartImpact(struct VanargandAttackPair *boss, struct PairedS
 {
     u8 *enter;
     u32 entering;
-    u32 savedFrame = frame;
     Vanargand_SetFlags(p, 0x20);
     if (p->entered) {
         p->entered = 0;
@@ -915,11 +914,10 @@ void Vanargand_UpdatePartImpact(struct VanargandAttackPair *boss, struct PairedS
                     Vanargand_FinishImpact(p, enter);
                 } else {
                     Sound_PlaySong(0x3d9);
-                    ImpactBurst_EmitBurst(&p->sprite.position, (s16)p->fieldB0, 0, 64, 4, 4,
-                                                4, 4);
+                    ImpactBurst_EmitBurst(&p->sprite.position, (s16)p->fieldB0, 0, 64, 4, 4, 4, 4);
                     Vanargand_FinishImpact(p, enter);
                 }
-            } else if (!(savedFrame & 1))
+            } else if (!(frame & 1))
                 Vanargand_EmitPartTrail(p);
             break;
 
