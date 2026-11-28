@@ -907,3 +907,4 @@ src/objects/sliding_doors/SlidingDoors_Destroy.c	SlidingDoors_Destroy	natural	na
 src/objects/sliding_doors/SlidingDoors_CreateController.c	SlidingDoors_CreateController	natural	natural	0	
 src/objects/sliding_doors/SlidingDoors_UpdateController.c	SlidingDoors_UpdateController	minor	minor	6	repeated range checks per door type kept inline; msg word read as u16
 src/objects/sliding_doors/SlidingDoors_Init.c	SlidingDoors_Init	contrived	natural	3	-
+src/objects/sliding_doors/SlidingDoors_ScriptAppend.c	SlidingDoors_ScriptAppend	contrived	minor	3	zero position stored from the failed seek result
