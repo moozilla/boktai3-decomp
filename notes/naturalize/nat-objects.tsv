@@ -671,3 +671,4 @@ src/objects/pile_driver/PileDriverRig_TickRise.c	PileDriverRig_TickRise	contrive
 src/objects/pile_driver/PileDriverRig_TickHidden.c	PileDriverRig_TickHidden	natural	natural	0	
 src/objects/pile_driver/PileDriverRig_TickReturn.c	PileDriverRig_TickReturn	natural	natural	0	
 src/objects/pile_driver/PileDriverRig_TickSubjectAction.c	PileDriverRig_TickSubjectAction	contrived	natural	2	
+src/objects/pile_driver/PileDriverRig_TickKnockback.c	PileDriverRig_TickKnockback	contrived	natural	6	
