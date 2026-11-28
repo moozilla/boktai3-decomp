@@ -864,3 +864,4 @@ src/scene/terrain/terrain.c	Terrain_GetCellFlagsAt	contrived	minor	6	index-first
 src/scene/terrain/terrain.c	Terrain_SampleSurface	contrived	minor	2	props byte pointer with a cell cast stays from the shared cell probe helpers
 src/scene/terrain/terrain.c	Terrain_IsSegmentBelowHeightLimit	minor	minor	1	cellHeightAt helper stays (its cell argument differs from Terrain_SampleHeight)
 src/scene/terrain/terrain.c	Terrain_AreCellsConnected	contrived	contrived	14	goto blocked/success/lookupNeighbor and the previous-row pointer helper stay: returns and a plain subtraction change block layout and registers
+src/scene/terrain/terrain.c	Terrain_AdjustBlockedMovement	contrived	contrived	6	AcceptPosition helper, goto copy, the to/kind aliases and parenthesized width tests stay: plain forms move the shared tails

@@ -299,12 +299,6 @@ s32 Div(s32, s32);
 
 u32 Terrain_AreCellsConnected(struct ContactPosition *from, struct ContactPosition *to, u8 kind);
 
-#define WIDTH (grid->width)
-
-#define LO(v) (((v) << 8) + 1)
-
-#define HI(v) ((((v) + 1) << 8) - 1)
-
 static inline u32 AcceptPosition(struct ContactPosition *destination,
                                  const struct ContactPosition *candidate)
 {
@@ -324,15 +318,7 @@ u32 Terrain_AdjustBlockedMovement(struct SurfaceTrack *t, struct ContactPosition
     if (gTerrainMap->cells == 0)
         return 0;
     grid = (struct TerrainGrid *)gTerrainMap->cells;
-    {
-        s32 x = to->x >> 8, z = to->z >> 8;
-        s32 index;
-        if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
-            index = 0;
-        else
-            index = gTerrainMap->rows[z] + x;
-        idx = index;
-    }
+    idx = Terrain_GetCellIndex(to);
     if ((t->cell == idx) || Terrain_AreCellsConnected(from, to, kind))
         return 0;
     diff = idx - t->cell;
