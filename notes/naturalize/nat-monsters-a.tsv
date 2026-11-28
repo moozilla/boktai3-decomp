@@ -702,3 +702,22 @@ src/bosses/nidhoggr/SceneAnimation_UpdateSlotSequenceFourReveal.c	SceneAnimation
 src/bosses/nidhoggr/SceneAnimation_UpdateSlotSequenceSixReveal.c	SceneAnimation_UpdateSlotSequenceSixReveal	contrived	minor	0	boss struct members; collider enable keeps an address expression and u32 mask local: base added before the 0x66D8 offset and the mask derived from the stride register (ContactCollider_ClearFlags matches but moves the constant into an argument)
 src/bosses/nidhoggr/SceneAnimation_UpdateSlotSequenceEightReveal.c	SceneAnimation_UpdateSlotSequenceEightReveal	contrived	minor	0	boss struct members; collider enable keeps an address expression and u32 mask local: base added before the 0x66D8 offset and the mask derived from the stride register (ContactCollider_ClearFlags matches but moves the constant into an argument)
 src/bosses/nidhoggr/Nidhoggr_HidePartWithExplosion.c	Nidhoggr_HidePartWithExplosion	natural	natural	0	
+src/bosses/nidhoggr/EffectPool_CreateTimedEffect.c	EffectPool_CreateTimedEffect	contrived	minor	0	pool effect struct members; local callback pointers stay: both function addresses load before either store
+src/bosses/nidhoggr/Nidhoggr_CreateFallingAttackTrail.c	Nidhoggr_CreateFallingAttackTrail	contrived	minor	0	pool effect struct members; local callback pointers stay: both function addresses load before either store
+src/bosses/nidhoggr/Nidhoggr_CreateFallingAttackGroundBurst.c	Nidhoggr_CreateFallingAttackGroundBurst	contrived	minor	0	pool effect struct members; local callback pointers stay: both function addresses load before either store
+src/bosses/nidhoggr/Nidhoggr_DestroySpriteEffect.c	Nidhoggr_DestroySpriteEffect	contrived	natural	0	typed pool effect argument
+src/bosses/nidhoggr/Nidhoggr_CreateTimedPositionEffect.c	Nidhoggr_CreateTimedPositionEffect	contrived	natural	0	attackPower member instead of 0x726E
+src/bosses/nidhoggr/Nidhoggr_CreateThreePointBurst.c	Nidhoggr_CreateThreePointBurst	minor	natural	0	for loop; output pointer kept inside the body
+src/bosses/nidhoggr/Nidhoggr_CreateLowerSweepBurst.c	Nidhoggr_CreateLowerSweepBurst	minor	natural	0	for loop; output pointer kept inside the body
+src/bosses/nidhoggr/Nidhoggr_CreateUpperSweepBurst.c	Nidhoggr_CreateUpperSweepBurst	minor	natural	0	for loop; output pointer kept inside the body
+src/bosses/nidhoggr/Nidhoggr_CreateBurstEffects.c	Nidhoggr_CreateBurstEffects	minor	minor	0	callback locals and position pointers stay: address load order
+src/bosses/nidhoggr/EffectPool_AllocateSlot.c	EffectPool_AllocateSlot	natural	natural	0	
+src/bosses/nidhoggr/NidhoggrEffect_TickSpriteLifetime.c	NidhoggrEffect_TickSpriteLifetime	natural	natural	0	
+src/bosses/nidhoggr/Nidhoggr_StepMovingSpriteEffect.c	Nidhoggr_StepMovingSpriteEffect	natural	natural	0	
+src/bosses/nidhoggr/SceneEffect_ResetState.c	SceneEffect_ResetState	natural	natural	0	
+src/bosses/nidhoggr/SceneEffectPool_AllocateSlot.c	SceneEffectPool_AllocateSlot	minor	minor	0	mask local and word pointer kept
+src/bosses/nidhoggr/effect_pool.c	NidhoggrEffect_UpdateTask	natural	natural	0	
+src/bosses/nidhoggr/effect_pool.c	NidhoggrEffect_DestroyTask	natural	natural	0	
+src/bosses/nidhoggr/effect_pool.c	NidhoggrEffect_Create	natural	natural	0	
+src/bosses/nidhoggr/effect_pool.c	NidhoggrEffect_OnContact	natural	natural	0	
+src/bosses/nidhoggr/effect_pool.c	NidhoggrEffect_CreatePositionEffect	natural	natural	0	
