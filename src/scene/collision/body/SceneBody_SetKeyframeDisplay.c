@@ -1,7 +1,8 @@
 #include "global.h"
+#include "scene/actor/scene_actor_components.h"
 
-u32 SceneBody_SetKeyframeDisplay(u8 *p, u32 v)
+u32 SceneBody_SetKeyframeDisplay(struct SceneActorBody *body, struct DisplayKeyframeState *display)
 {
-    *(u32 *)(p + 0x30) = v;
+    body->keyframeDisplay = display;
     return 1;
 }
