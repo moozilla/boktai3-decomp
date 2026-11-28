@@ -260,3 +260,4 @@ src/monsters/sword/Sword_UpdateComponents.c	Sword_UpdateComponents	natural	natur
 src/monsters/sword/Sword_HandleUnusedComponentState.c	Sword_HandleUnusedComponentState	natural	natural	0	
 src/monsters/sword/Sword_InitTask.c	Sword_InitTask	contrived	contrived	40	pasted child step inline and its setters; segment pointer rebuilt from an offset; parked collider masks; paired script argument reads through a byte offset
 src/monsters/sword/TargetMotion_UpdateFlashingExit.c	TargetMotion_UpdateFlashingExit	contrived	minor	3	Take helper; set-flag helper for the exit phase
+src/monsters/sword/Sword_InitAttackComponents.c	Sword_InitAttackComponents	contrived	minor	4	graphics and sprite pointer temps in the child loop; raw clears of the child flags
