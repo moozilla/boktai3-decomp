@@ -646,3 +646,4 @@ src/bosses/vanargand/VanargandParticle_SetMotionParams.c	VanargandParticle_SetMo
 src/bosses/vanargand/VanargandParticle_SetSpriteResource.c	VanargandParticle_SetSpriteResource	contrived	natural	1	
 src/bosses/vanargand/VanargandParticle_SetUpdateCallback.c	VanargandParticle_SetUpdateCallback	contrived	natural	1	
 src/bosses/vanargand/VanargandParticle_SetAnimationTrack.c	VanargandParticle_SetAnimationTrack	contrived	natural	1	
+src/bosses/vanargand/VanargandParticle_SetPlanarVelocity.c	VanargandParticle_SetPlanarVelocity	contrived	natural	1	
