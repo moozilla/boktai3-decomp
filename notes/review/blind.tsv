@@ -7995,3 +7995,85 @@ src/player/movement/Player_UpdateLockedMovement.c	Player_UpdateLockedMovement	na
 src/player/movement/Player_UpdateMovement.c	Player_UpdateMovement	contrived	flag-accessor,odd-helper	`HasFlag0`, `HasFlag1`, `HasFlag2` each wrap one `Player_ReadStatusBits(&p->actionFlags, 0x100/0x200/0x400)`, and `Player_GetMovementRateScale(speed);` is called with its result discarded.	66fe1dcbc84a	98f22bff27
 src/player/movement/Player_UpdateResourceDash.c	Player_UpdateResourceDash	minor	odd-helper	`HasDashFlag(p)` wraps one status-bit read with a null check and is called twice.	0174bd29b1c5	98f22bff27
 src/player/movement/Player_UpdateTimedScriptEvent.c	Player_UpdateTimedScriptEvent	natural			692aebaea32b	98f22bff27
+src/player/pile_trap/PileTrap_BeginRecovery.c	PileTrap_BeginRecovery	natural			25a95892a384	98f22bff27
+src/player/pile_trap/PileTrap_Create.c	PileTrap_Create	natural			01f91eab5ac1	98f22bff27
+src/player/pile_trap/PileTrap_DecrementDuration.c	PileTrap_DecrementDuration	natural			5439d9cb8806	98f22bff27
+src/player/pile_trap/PileTrap_Destroy.c	PileTrap_Destroy	natural			debf14e0c36f	98f22bff27
+src/player/pile_trap/PileTrap_Hide.c	PileTrap_Hide	natural			168c214b7074	98f22bff27
+src/player/pile_trap/PileTrap_IsActive.c	PileTrap_IsActive	natural			0fca466320d8	98f22bff27
+src/player/pile_trap/PileTrap_OnCollision.c	PileTrap_OnCollision	natural			1fcb9befb99b	98f22bff27
+src/player/pile_trap/PileTrap_TryActivate.c	PileTrap_TryActivate	natural			46d84d8394b0	98f22bff27
+src/player/pile_trap/PileTrap_TryPlace.c	PileTrap_TryPlace	contrived	pointer-temp,decl-order,cast-noise	Stages x/y/z locals and `position = &drawPosition;` then `x += 0x16; z += 0x16;` before copying field by field, plus `(struct Pos16 *)source` casts.	1be236d96f6f	98f22bff27
+src/player/pile_trap/PileTrap_Update.c	PileTrap_Update	contrived	parked-constant,cast-noise	Uses `u32 off = 0x14C;` and `*(u32 *)((u8 *)b + off)` to reach a counter instead of a struct field.	822901a77b24	98f22bff27
+src/player/pile_trap/SceneMarker_InitSprites.c	SceneMarker_InitSprites	natural			ca12073a3a4c	98f22bff27
+src/player/state/Player_AdvanceTetherPhase.c	Player_AdvanceTetherPhase	natural			a1f303103f6f	98f22bff27
+src/player/state/Player_ApplyForcedFacing.c	Player_ApplyForcedFacing	minor	flag-accessor	`Player_SetStatusBits(&p->statusFlags, 0x40000);` is a mask-taking accessor where `p->statusFlags |= 0x40000` would do.	7da1e3ae890d	98f22bff27
+src/player/state/Player_ApplyInterpolatedMovement.c	Player_ApplyInterpolatedMovement	natural			8a5814ba0697	98f22bff27
+src/player/state/Player_ApplyPositionRequest.c	Player_ApplyPositionRequest	natural			2d44bfb8e788	98f22bff27
+src/player/state/Player_BeginInterpolatedMovement.c	Player_BeginInterpolatedMovement	minor	flag-accessor	`Player_ReadStatusBits(&p->statusFlags, 0x40000)` is a mask-taking accessor for one field.	f8cf95ba7d23	98f22bff27
+src/player/state/Player_BeginPositionRequest.c	Player_BeginPositionRequest	minor	flag-accessor,cast-noise	`Player_ReadStatusBits(&p->statusFlags, 0x40000)` and `*(struct ContactPosition *)&p->position`.	5b06f87135c6	98f22bff27
+src/player/state/Player_ClearScriptToggle.c	Player_ClearScriptToggle	natural			bb617b64b139	98f22bff27
+src/player/state/Player_EndState25.c	Player_EndState25	natural			797b9640e916	98f22bff27
+src/player/state/Player_GetCandidateAttribute.c	Player_GetCandidateAttribute	minor	cast-noise	`*((s16 *)gGameState->baseStats + i)` casts the stat arrays to s16 at each use.	862127228b28	98f22bff27
+src/player/state/Player_GetCollisionData.c	Player_GetCollisionData	minor	cast-noise	`return (u32)(gPaletteBankData + 0x540);` casts a pointer to u32 with a raw offset.	5e4f6cf2d95e	98f22bff27
+src/player/state/Player_GetCurrentAttribute.c	Player_GetCurrentAttribute	minor	cast-noise	`*((s16 *)gGameState->baseStats + i)` casts the stat arrays to s16 at each use.	fce62cc8acb7	98f22bff27
+src/player/state/Player_InitState25.c	Player_InitState25	minor	flag-accessor	`Player_SetStatusBits(&p->statusFlags, 0x1000);` mask-taking accessor for one field.	1a571c966672	98f22bff27
+src/player/state/Player_RequestTimedReset.c	Player_RequestTimedReset	natural			06c835315134	98f22bff27
+src/player/state/Player_ResetModePosition.c	Player_ResetModePosition	natural			5e8184a022b4	98f22bff27
+src/player/state/Player_ResetPositionState.c	Player_ResetPositionState	minor	flag-accessor	`Player_ReadStatusBits(&p->statusFlags, 0x40000)` mask-taking accessor for one field.	22a0f02a9b3e	98f22bff27
+src/player/state/Player_SetScriptToggle.c	Player_SetScriptToggle	natural			92c9527caf05	98f22bff27
+src/player/state/Player_SpawnMovementModifierEffects.c	Player_SpawnMovementModifierEffects	contrived	pointer-temp,union-or-alias,decl-order	Defines `struct SpawnOffset { u32 x : 16; u32 y : 16; u32 z : 16; }` bitfields and caches `table = gRandomTable; indexPtr = &gRandomIndex;` in locals.	4dba7efdfef6	98f22bff27
+src/player/state/Player_StartForcedStun.c	Player_StartForcedStun	natural			4250dba3f74f	98f22bff27
+src/player/state/Player_TryStartStun.c	Player_TryStartStun	natural			c29d469e45a9	98f22bff27
+src/player/state/sub_0815A104.c	sub_0815A104	natural			b05be3579148	98f22bff27
+src/player/stats/PlayerAction_BeginMode24.c	PlayerAction_BeginMode24	minor	flag-accessor	`Player_SetStatusBits(&p->statusFlags, 0x1000);` mask-taking accessor for one field.	dadcd42ec1cc	98f22bff27
+src/player/stats/PlayerAction_RefreshModifiers.c	PlayerAction_RefreshModifiers	natural			58bab5fa3ff7	98f22bff27
+src/player/stats/PlayerContact_GetOffsetPosition.c	PlayerContact_GetOffsetPosition	contrived	control-flow,odd-helper	`if (p->side) { pos.x += Scale(x); ... } else { pos.x += Scale(x); ... }` has identical branches, and a SetPosition inline sets pad.	42622f1db514	98f22bff27
+src/player/stats/PlayerStats_AddContactHundredths.c	PlayerStats_AddContactHundredths	natural			820b1750d4ae	98f22bff27
+src/player/stats/PlayerStats_AddHundredths.c	PlayerStats_AddHundredths	contrived	odd-helper,flag-accessor,cast-noise,pointer-temp,decl-order	HasFlag computes `offset = (u32) & ((struct Player *)0)->actionFlags; flags = (void *)((u8 *)p + offset);` then a bare block with `bits = mask`.	e42ec4fae287	98f22bff27
+src/player/stats/Player_AddAttachmentFlags.c	Player_AddAttachmentFlags	natural			20bbfcfd5310	98f22bff27
+src/player/stats/Player_AddEnergy.c	Player_AddEnergy	natural			7f97f8bd17c5	98f22bff27
+src/player/stats/Player_AddExperience.c	Player_AddExperience	contrived	odd-helper,pointer-temp,decl-order	Bonus/Both inlines use `field = &p->statBonusFlags; bits = mask;` and a bare block with `s32 *reward = &gGameState->rewardTotal;`.	cd763757c200	98f22bff27
+src/player/stats/Player_AddResistance.c	Player_AddResistance	natural			e3824b394d5a	98f22bff27
+src/player/stats/Player_ClearAttachmentFlags.c	Player_ClearAttachmentFlags	natural			f32e20274229	98f22bff27
+src/player/stats/Player_ClearSlotTimer.c	Player_ClearSlotTimer	natural			20402b438d36	98f22bff27
+src/player/stats/Player_ConsumeEnergyWithModifier.c	Player_ConsumeEnergyWithModifier	minor	flag-accessor	`Player_ReadStatusBits(&p->statBonusFlags, 0x1000)` mask-taking accessor for one field.	5f16e283c632	98f22bff27
+src/player/stats/Player_EnterStateEleven.c	Player_EnterStateEleven	natural			3232ba3acd03	98f22bff27
+src/player/stats/Player_EnterStateTen.c	Player_EnterStateTen	natural			6fdff698bc04	98f22bff27
+src/player/stats/Player_EvaluateItemStatA.c	Player_EvaluateItemStatA	minor	control-flow	`index = reference->index;` dereferences reference before the later `if (reference)` null check.	cdc20cdc13cb	98f22bff27
+src/player/stats/Player_GetAttachmentId.c	Player_GetAttachmentId	natural			93fe7d1269bf	98f22bff27
+src/player/stats/Player_GetEquipmentLevelBonus.c	Player_GetEquipmentLevelBonus	natural			37f5b8e2de81	98f22bff27
+src/player/stats/Player_GetEquipmentValue.c	Player_GetEquipmentValue	natural			549ad59b0b71	98f22bff27
+src/player/stats/Player_IncreaseLifeTowardLimit.c	Player_IncreaseLifeTowardLimit	natural			6cb0a1b48c83	98f22bff27
+src/player/stats/Player_IncrementActionSpeedBonus.c	Player_IncrementActionSpeedBonus	natural			6f31f412c76a	98f22bff27
+src/player/stats/Player_IsActiveInLocomotionState.c	Player_IsActiveInLocomotionState	natural			50978043f507	98f22bff27
+src/player/stats/Player_IsInActionTwelveOrThirtyEight.c	Player_IsInActionTwelveOrThirtyEight	natural			af259f8c9acb	98f22bff27
+src/player/stats/Player_IsSlotInActionTwelveOrThirtyEight.c	Player_IsSlotInActionTwelveOrThirtyEight	natural			6676b51e9764	98f22bff27
+src/player/stats/Player_RefreshLifeState.c	Player_RefreshLifeState	natural			635598a5479d	98f22bff27
+src/player/stats/Player_RestoreEnergyWithModifier.c	Player_RestoreEnergyWithModifier	minor	flag-accessor	`Player_ReadStatusBits(&p->statBonusFlags, 0x1000)` mask-taking accessor for one field.	01db38c26202	98f22bff27
+src/player/stats/Player_RestoreLifeWithModifier.c	Player_RestoreLifeWithModifier	minor	flag-accessor	`Player_ReadStatusBits(&p->statBonusFlags, 0x1000)` mask-taking accessor for one field.	3570cce4ce86	98f22bff27
+src/player/stats/Player_SetPendingObject.c	Player_SetPendingObject	natural			d5b737f4de54	98f22bff27
+src/player/stats/Player_SetPositionAndSave.c	Player_SetPositionAndSave	contrived	cast-noise,pointer-temp	`*(struct ContactPosition *)&saved` and three `*(u16 *)&gGameState->positionX = position->x;` casts through a `saved` copy.	f03689a44acc	98f22bff27
+src/player/stats/Player_SetResistance.c	Player_SetResistance	natural			c89cc0788392	98f22bff27
+src/player/stats/Player_SetTransitionMode.c	Player_SetTransitionMode	natural			607bd49ac65f	98f22bff27
+src/player/stats/Player_SubtractActionGauge.c	Player_SubtractActionGauge	natural			0b734a6a6632	98f22bff27
+src/player/stats/Player_SubtractEnergy.c	Player_SubtractEnergy	natural			0546a15053f9	98f22bff27
+src/player/stats/Player_SubtractLifeNonlethal.c	Player_SubtractLifeNonlethal	natural			ba999063f06f	98f22bff27
+src/player/stats/Player_SubtractResistance.c	Player_SubtractResistance	natural			6d80c5118ef4	98f22bff27
+src/player/stats/Player_TestAttachmentFlags.c	Player_TestAttachmentFlags	natural			62dc056608b3	98f22bff27
+src/player/stats/sub_0815910C.c	sub_0815910C	minor	parked-constant	`bonus = 0; if (item == NULL) return (bonus + gGameState->level) >> 1;` carries a zero local into the expression.	83818edaf9ea	98f22bff27
+src/player/stats/sub_08159814.c	sub_08159814	natural			06841ca5b7a1	98f22bff27
+src/player/target_registry/SceneLink_RemoveNode.c	SceneLink_RemoveNode	natural			73fb309896ad	98f22bff27
+src/player/target_registry/TargetRegistry_Create.c	TargetRegistry_Create	natural			487bbfb9bb84	98f22bff27
+src/player/target_registry/TargetRegistry_Destroy.c	TargetRegistry_Destroy	natural			272ebee85b36	98f22bff27
+src/player/target_registry/TargetRegistry_FindById.c	TargetRegistry_FindById	contrived	control-flow	"`while (entry) {` never advances entry and duplicates `if (flags & 1) return NULL; return entry;` in both branches (comment admits ""repeats this entry"")."	9d71495b9ed1	98f22bff27
+src/player/target_registry/TargetRegistry_FindNearestInCone.c	TargetRegistry_FindNearestInCone	natural			2fb980c82f93	98f22bff27
+src/player/target_registry/TargetRegistry_Init.c	TargetRegistry_Init	natural			24b17345e42f	98f22bff27
+src/player/target_registry/TargetRegistry_RegisterActor.c	TargetRegistry_RegisterActor	minor	flag-accessor,odd-helper	`andm(&entry->flags, ~MOTION_TARGET_COLLIDER);` wraps one operator on a u32 pointer, and it re-redeclares `gSceneLinkList` as volatile.	817e200df42e	98f22bff27
+src/player/target_registry/TargetRegistry_RegisterSceneActor.c	TargetRegistry_RegisterSceneActor	minor	flag-accessor,odd-helper	`orm(&entry->flags, MOTION_TARGET_COLLIDER);` wraps one operator on a u32 pointer, and it re-redeclares `gSceneLinkList` as volatile.	8fe7a4abf4d2	98f22bff27
+src/player/target_registry/TargetRegistry_Update.c	TargetRegistry_Update	natural			293d5a33a0eb	98f22bff27
+src/scene/range_watch.c	SceneRangeWatch_CheckRange	minor	decl-order	A bare block holds `s32 values[3]; struct ScriptUtilityArguments args;` after a split `inside = 1; if (watch->inside == 1) return;` / else mirror.	c26ca68ed2a7	98f22bff27
+src/scene/range_watch.c	SceneRangeWatch_CreateFromScript	minor	cast-noise	`(void (*)(void *))SceneRangeWatch_Tick` casts both callbacks to a different signature.	4fdae599f760	98f22bff27
+src/scene/range_watch.c	SceneRangeWatch_Destroy	natural			87bd16da2f87	98f22bff27
+src/scene/range_watch.c	SceneRangeWatch_Initialize	minor	odd-helper	Two tiny helpers `SceneRangeWatch_ReadOptionalValue(0)` and `for (i = 0; i < 2; i++) watch->arguments[i] = 0;` in the else branch; chose harsher.	9e0c8f6a4361	98f22bff27
+src/scene/range_watch.c	SceneRangeWatch_Tick	minor	control-flow	`if (watch->interval == 0) SceneRangeWatch_CheckRange(watch); else if (Mod(...) == 0) SceneRangeWatch_CheckRange(watch);` duplicates the call.	cde5821671d2	98f22bff27
