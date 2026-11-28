@@ -1133,12 +1133,12 @@ void WirelessGameDisplay_UpdateChimeAnimation(struct WirelessGameDisplay *p)
         p->timer++;
 }
 
-extern void *gUnk_086057FC[];
+extern void (*gUnk_086057FC[])(struct WirelessGameDisplay *);
 
 int WirelessGameDisplay_Update(struct WirelessGameDisplay *p)
 {
     if (!Wireless_GetStatus())
-        Callback_InvokeActor(p, gUnk_086057FC[p->state]);
+        gUnk_086057FC[p->state](p);
     return 0;
 }
 
