@@ -614,12 +614,9 @@ void SceneActorControl_CallContextScript(struct RoomActor *actor)
     s32 values[12];
     struct ScriptUtilityArguments arguments;
     struct Dog *context;
-    {
-        u32 mask = 0x80000;
-        u32 *field = &actor->statusFlags;
-        if (*field & mask)
-            return;
-    }
+    u32 mask = 0x80000;
+    if (actor->statusFlags & mask)
+        return;
     context = actor->context;
     if (!actor->script1F4)
         return;
