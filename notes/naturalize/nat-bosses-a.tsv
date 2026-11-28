@@ -401,3 +401,4 @@ src/bosses/hresvelgr/Hresvelgr_UpdateFacingActionPhase.c	Hresvelgr_UpdateFacingA
 src/bosses/hresvelgr/Hresvelgr_ResetMotionState.c	Hresvelgr_ResetMotionState	contrived	minor	30	local SetState and position/origin/offset pointers stay: direct member sums allocate the actor differently
 src/bosses/hresvelgr/Hresvelgr_UpdateFallingMotion.c	Hresvelgr_UpdateFallingMotion	contrived	minor	60	local SetState and sprite/vector pointers stay for register allocation
 src/bosses/hresvelgr/TimedEffect_UpdateShutdown.c	TimedEffect_UpdateShutdown	contrived	natural	3	
+src/bosses/hresvelgr/Hresvelgr_UpdateMovingProjectile.c	Hresvelgr_UpdateMovingProjectile	minor	natural	1	
