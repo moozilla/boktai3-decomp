@@ -674,3 +674,5 @@ src/objects/pile_driver/PileDriverRig_TickSubjectAction.c	PileDriverRig_TickSubj
 src/objects/pile_driver/PileDriverRig_TickKnockback.c	PileDriverRig_TickKnockback	contrived	natural	6	
 src/objects/pile_driver/PileDriverRig_TickContactPause.c	PileDriverRig_TickContactPause	contrived	natural	1	
 src/objects/pile_driver/PileDriverRig_TickHideBurst.c	PileDriverRig_TickHideBurst	contrived	natural	2	
+src/objects/pile_driver/PileDriverRig_CheckContactTransition.c	PileDriverRig_CheckContactTransition	natural	natural	0	
+src/objects/pile_driver/PileDriverRig_TickSprites.c	PileDriverRig_TickSprites	contrived	natural	3	
