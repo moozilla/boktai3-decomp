@@ -853,3 +853,4 @@ src/monsters/lun.c	Lun_OnTargetCheck	TBD	TBD	10	TBD
 src/monsters/lun.c	Lun_EnterIdleOrCopyCell	TBD	TBD	10	TBD
 src/monsters/lun.c	SceneActorControl_ConsumeLiftFlagPenalty	TBD	TBD	10	TBD
 src/monsters/lun.c	Lun_PlayResponseAndResetState	TBD	TBD	10	TBD
+src/monsters/lun.c	Lun_OnUpdate	TBD	TBD	10	TBD
