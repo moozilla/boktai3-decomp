@@ -1099,3 +1099,4 @@ src/effects/screen/background_controller.c	Background_Create	natural	natural	1
 src/effects/screen/background_controller.c	Background_LoadMapsFromScript	contrived	natural	1	
 src/effects/screen/background_controller.c	Background_QueueCommandFromScript	minor	natural	1	
 src/effects/screen/background_controller.c	ScrollingBackground_Update	minor	natural	1	
+src/effects/screen/background_controller.c	ScrollingBackground_Destroy	contrived	natural	1	

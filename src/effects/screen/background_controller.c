@@ -672,10 +672,7 @@ s32 ScrollingBackground_Update(struct ScrollingBackground *p)
 
 u32 ScrollingBackground_Destroy(struct ScrollingBackground *p)
 {
-    /* The slot table is pointer-sized; a u32 view keeps the original access shape. */
-    u32 *q = (u32 *)gScrollingBackgrounds;
-    u32 i = p->layer;
-    q[i] = 0;
+    gScrollingBackgrounds[p->layer] = 0;
 }
 
 s32 ScrollingBackground_Initialize(struct ScrollingBackground *p, u16 id,
