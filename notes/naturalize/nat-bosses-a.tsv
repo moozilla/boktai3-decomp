@@ -272,3 +272,7 @@ src/bosses/hresvelgr/ActorAction_FinishRecoveryAnimation.c	ActorAction_FinishRec
 src/bosses/hresvelgr/HresvelgrState_Hold35.c	HresvelgrState_Hold35	minor	minor	3	second actor pointer stays
 src/bosses/hresvelgr/HresvelgrState_Restart.c	HresvelgrState_Restart	minor	minor	3	second actor pointer stays
 src/bosses/hresvelgr/Hresvelgr_BeginLinkedAnimation.c	Hresvelgr_BeginLinkedAnimation	minor	minor	3	second actor pointer stays
+src/bosses/hresvelgr/Hresvelgr_SelectNextBehavior.c	Hresvelgr_SelectNextBehavior	minor	minor	2	actor alias and shadowed next local stay
+src/bosses/hresvelgr/Hresvelgr_UpdatePrimaryBehavior.c	Hresvelgr_UpdatePrimaryBehavior	natural	natural	0	
+src/bosses/hresvelgr/Hresvelgr_UpdateSecondaryBehavior.c	Hresvelgr_UpdateSecondaryBehavior	natural	natural	0	
+src/bosses/hresvelgr/Hresvelgr_UpdateTriggerBehavior.c	Hresvelgr_UpdateTriggerBehavior	minor	natural	1	
