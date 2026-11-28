@@ -126,3 +126,19 @@ story 57 in 3219 at frame 307,497 and matched the ROM, with 4,311 of 11,384
 functions executed.
 The previous one stopped at story 54 and matched the ROM with 4,158 of
 11,384 functions executed.
+
+### Coffin escort toward story 58 (in progress, port only)
+
+The escort takes the Count's coffin from 3254 toward the Pile Driver in 6201. Story 58 plays only if
+the player enters 3124's CD22 while dragging (tether mode 6). Two rooms on
+the way drop the coffin. In 3177, a stationary ghoul at (1664,1664) blocks
+the corridor and revives after defeat. In 3219, a strike trap and an axe armor
+cover cells (4,6), (4,7) and (5,5), where the coffin falls. The planner now:
+clears patrols with healing and no frame cap after a lost grip; avoids
+doors that failed a drag twice; counts axe armors as fight targets;
+treats live enemies and learned hazard cells as path costs; and tries
+drag timings from 0 to 144 frames when the coffin lies by a hazard. No
+timing got past 3219's trap. The next step is to read the strike trap slots
+(`struct CollisionManager` slots: timer, delay, range) and pick a route or
+moment from their live state, or to fight past the 3177 ghoul inside its
+revival window.
