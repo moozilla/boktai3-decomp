@@ -752,3 +752,4 @@ src/player/stats/PlayerContact_GetOffsetPosition.c	PlayerContact_GetOffsetPositi
 src/player/stats/Player_IncrementActionSpeedBonus.c	Player_IncrementActionSpeedBonus	contrived	natural	1	-
 src/player/stats/Player_SetPositionAndSave.c	Player_SetPositionAndSave	contrived	minor	2	u16 casts on the saved position stores: struct member stores do not reload the game state pointer
 src/player/stats/Player_TestAttachmentFlags.c	Player_TestAttachmentFlags	contrived	natural	1	-
+src/player/stats/Player_GetAttachmentId.c	Player_GetAttachmentId	contrived	natural	1	-
