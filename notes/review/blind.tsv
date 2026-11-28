@@ -10868,9 +10868,169 @@ src/ui/title/date_menu.c	DateMenu_SetParametersFromScript	natural			2e7565d74378
 src/ui/title/date_menu.c	DateMenu_Update	natural			a3ef4553b13a	98f22bff27
 src/ui/title/date_menu.c	DateMenu_UpdateCursor	natural			e24c2f524787	98f22bff27
 src/ui/title/date_menu.c	DateMenu_UpdateDigits	natural			9a25ff7da322	98f22bff27
+src/ui/title/game_start.c	GameStart_Create	natural			3a64a1a361ca	98f22bff27
+src/ui/title/game_start.c	GameStart_Destroy	minor	parked-constant	`s32 m = 4; *r = *r & -m;` parks the mask in a local and negates it instead of writing `&= ~4`.	b917df80c389	98f22bff27
 src/ui/title/game_start.c	GameStart_DrawSaveInfo	contrived	decl-order,value-reuse,control-flow	Inside `for (i = 0; i <= 11; i++)` it assigns `hourOnes = &p->timeDigits[1]; minuteOnes = ...` every iteration, and `u16 selected = portrait < 1 ? portrait : SAVE_PORTRAIT_SOLAR;` collapses to a constant selection.	d862b6e50465	98f22bff27
+src/ui/title/game_start.c	GameStart_Init	contrived	control-flow,parked-constant	`if (gListMenuParameters.b == 0) { ... if (gListMenuParameters.b == 0) { ... goto check; } }` re-tests the same condition and jumps to a `check:` label, with `layers = 4;` parked.	b4aafa903563	98f22bff27
 src/ui/title/game_start.c	GameStart_LoadAvailableSave	minor	pointer-temp	`{ s16 flag = gGameState->flag86E; if (flag) GameState_BackupActiveRegions(flag); }` re-reads the flag in a bare block with an s16 local.	c103ba095ea1	98f22bff27
 src/ui/title/game_start.c	GameStart_RunInitHook	natural			63d17e61fe48	98f22bff27
+src/ui/title/game_start.c	GameStart_SetParametersFromScript	natural			fa1bf53c4c52	98f22bff27
+src/ui/title/game_start.c	GameStart_Update	minor	value-reuse	`p->pulseTimer = state;` stores the switch variable (known 0) instead of the constant 0.	631e625c807b	98f22bff27
+src/ui/title/game_start.c	GameStart_UpdateSelectionPalette	contrived	parked-constant,value-reuse,control-flow	`s32 base = 10;` is a parked constant and `if (p->pulseTimer < base) *color = 31; else if (p->pulseTimer < base + 10) *color = 31;` repeats the same value through duplicated branches, with `first`/`second` locals behind a `color` pointer.	27b0438047a9	98f22bff27
+src/ui/title/mode_menu.c	ModeMenu_Create	natural			5ad25eb9f346	98f22bff27
+src/ui/title/mode_menu.c	ModeMenu_Destroy	natural			a3b3591d6806	98f22bff27
+src/ui/title/mode_menu.c	ModeMenu_Initialize	minor	decl-order,cast-noise	`{ const void *e = gScreenTextParameters.text; s32 base = p->selection; ... }` is a bare block with single-use temporaries and `((struct SessionSave *)gSessionState)->magic` is cast.	92736059d91b	98f22bff27
+src/ui/title/mode_menu.c	ModeMenu_LoadAvailableSave	minor	value-reuse	`flag = gGameState->flag86E; if (flag) { flag = gGameState->flag86E; GameState_BackupActiveRegions(flag); }` re-reads the same field into the same local.	a6f95eda9260	98f22bff27
+src/ui/title/mode_menu.c	ModeMenu_SetParametersFromScript	natural			2dbe1c36f27f	98f22bff27
+src/ui/title/mode_menu.c	ModeMenu_ShowDescription	contrived	union-or-alias	`union { struct ModeMenu *menu; s32 index; } value; value.menu = menu; ... value.index = value.menu->selection;` aliases the pointer and index in one union.	96e2cce7a139	98f22bff27
+src/ui/title/mode_menu.c	ModeMenu_Update	contrived	control-flow,parked-constant,cast-noise	`s32 magic = 0x369F; do { loop: if (i == 15) {...} } while (0); ... goto loop;` uses a label inside a do-while(0) and a parked magic local plus `((struct SessionSave *)gSessionState)->magic`.	84dd4ab61414	98f22bff27
+src/ui/title/mode_menu.c	ResultScreen_Create	natural			cdabe9e98165	98f22bff27
+src/ui/title/mode_menu.c	ResultScreen_Destroy	natural			d94d911d42c0	98f22bff27
+src/ui/title/mode_menu.c	ResultScreen_Initialize	natural			b64e242ccad6	98f22bff27
+src/ui/title/mode_menu.c	ResultScreen_SetParametersFromScript	natural			76f1409ef6e2	98f22bff27
+src/ui/title/mode_menu.c	ResultScreen_Update	natural			7ab1397dcfa7	98f22bff27
+src/ui/title/name_entry.c	NameEntryParams_SetFromScript	contrived	cast-noise	`(*(struct ScreenParams328 *)gNamePlaceholderScript).hBlock = Script_GetPc();` repeats a cast of the global to a locally declared struct for every field.	cb93d0214b0a	98f22bff27
+src/ui/title/name_entry.c	NameEntry_AppendChar	natural			8e5ecedd678c	98f22bff27
+src/ui/title/name_entry.c	NameEntry_CopyNameBuffer	natural			3163cd2b1191	98f22bff27
+src/ui/title/name_entry.c	NameEntry_Create	minor	magic-numbers	`Task_Create(0xb, 0x3e4)` uses a raw size instead of sizeof(struct NameEntryTask).	a6d863f19978	98f22bff27
+src/ui/title/name_entry.c	NameEntry_Destroy	minor	parked-constant	`m = ~3; *q = m & *q;` parks the mask in a local with a pointer temp for gDispCntShadow.	d38fcc242907	98f22bff27
+src/ui/title/name_entry.c	NameEntry_EraseCharacter	minor	control-flow	`result = 1; goto draw; ... draw:` jumps over the erase for the empty case where an if/else would do.	052e856c6435	98f22bff27
+src/ui/title/name_entry.c	NameEntry_Initialize	minor	cast-noise	`CpuSet((u8 *)ScriptProc_Start(0x92B3, 0x204) + 0x14, gBgPaletteBuffer, 0x100)` uses a raw +0x14 offset cast where the palette struct is used elsewhere.	e9746ca0a6cb	98f22bff27
+src/ui/title/name_entry.c	NameEntry_MoveCursorDown	natural	magic-numbers		15c07e2a73af	98f22bff27
+src/ui/title/name_entry.c	NameEntry_MoveCursorLeft	natural	magic-numbers		2389e95279eb	98f22bff27
+src/ui/title/name_entry.c	NameEntry_MoveCursorRight	natural	magic-numbers		c9388a6e664a	98f22bff27
+src/ui/title/name_entry.c	NameEntry_MoveCursorUp	natural	magic-numbers		1dad865b0e72	98f22bff27
+src/ui/title/name_entry.c	NameEntry_ToggleCharacterPage	natural			105b031a9d00	98f22bff27
+src/ui/title/name_entry.c	NameEntry_Update	contrived	pointer-temp,cast-noise,magic-numbers	`u16 *slot; slot = &gGameState->values08[0]; *slot = v; slot = &gGameState->values08[1]; *slot = v; ...` uses a pointer temp per store, plus `Menu_StartFadeOut(p->fadeShift = 3)` and `(const void *)gNamePlaceholderScript[0]` casts.	ec9cebd20198	98f22bff27
+src/ui/title/name_entry.c	NameEntry_UpdateCursor	natural			491b5ee999bc	98f22bff27
+src/ui/title/name_entry.c	TextEntry_CopyInitialName	natural			2e7478de2e62	98f22bff27
+src/ui/title/name_entry.c	TextEntry_DrawName	minor	cast-noise	`Script_ParseStringRef((*(const void **)gNamePlaceholderScript))` reaches a field through a cast of the global.	601e7318d6dc	98f22bff27
+src/ui/title/options.c	Options_Create	minor	cast-noise	`Task_SetCallbacks(r, (void (*)(void *))Options_UpdateScreen, (void (*)(void *))Options_Destroy)` casts both callbacks instead of typing them.	afcbf3491093	98f22bff27
+src/ui/title/options.c	Options_Destroy	natural			4b7b8777d508	98f22bff27
+src/ui/title/options.c	Options_GetSecondaryChoice	natural			e0e02b58b586	98f22bff27
+src/ui/title/options.c	Options_InitScreen	natural			348ed55487f0	98f22bff27
+src/ui/title/options.c	Options_SetParametersFromScript	natural			934d920d8035	98f22bff27
+src/ui/title/options.c	Options_UpdateScreen	natural			0bd8494091fe	98f22bff27
+src/ui/title/password.c	GlyphTable_FindPair	natural			53ca45c91de8	98f22bff27
+src/ui/title/password.c	NameEntry_DecodeAndValidate	natural			32fe33a69ca1	98f22bff27
+src/ui/title/password.c	Password_ApplyDecoded	contrived	pointer-temp	`u16 *field; field = &gGameState->values08[0]; *field = 1; field = &gGameState->values08[1]; *field = decoded->sessionValue;` reassigns a pointer temp for each store.	6e19907549b8	98f22bff27
+src/ui/title/password.c	Password_DecodeEntry	contrived	control-flow	`if (e) goto initialize; return -1; invalidLength: result = -1; goto release; initialize:` plus `PASSWORD_REQUIRE(..., goto invalidLength)` weaves labels instead of structured returns.	56796f4eab0f	98f22bff27
+src/ui/title/password.c	Password_DecodeWordList	minor	control-flow	`PASSWORD_REQUIRE(Script_SeekToKeyword('c'), return);` hides early returns in a macro followed by a do-while over 0x1e49 entries.	5af4b5837bfa	98f22bff27
+src/ui/title/password.c	Password_EncodeSymbols	minor	parked-constant	`s32 k = 2; for (...; i++, in += k)` parks the stride in a local.	85d2f362ffe0	98f22bff27
+src/ui/title/password.c	Password_ValidateNameGlyphs	natural			9d2a90800647	98f22bff27
+src/ui/title/password.c	Text_CopyWithoutTags	minor	decl-order	`u8 ascii = c;` re-narrows the byte to a second local alongside `*dst++ = *src;`.	23886a5fb2e3	98f22bff27
+src/ui/title/password_menu.c	PasswordDisplay_Create	natural			3298836ee174	98f22bff27
+src/ui/title/password_menu.c	PasswordDisplay_Destroy	natural			e950849327ff	98f22bff27
+src/ui/title/password_menu.c	PasswordDisplay_Initialize	minor	pointer-temp	`w = &p->windows[0]; if ((*w = TextWindow_Create(2, 5, 28, 2)) < 0)` goes through a repointed `w` rather than indexing the array.	470ca63de90b	98f22bff27
+src/ui/title/password_menu.c	PasswordDisplay_SetParametersFromScript	natural			250f019af2db	98f22bff27
+src/ui/title/password_menu.c	PasswordDisplay_Update	minor	magic-numbers	`Sound_PlaySong(628)`, `Sound_PlaySong(221)` and `(gPadState[1] & 8)` use bare decimal song ids and a raw button mask, and the u32-returning function returns nothing.	d238283f443d	98f22bff27
+src/ui/title/password_menu.c	PasswordMenu_AppendSelection	natural			3a2bbca66fd0	98f22bff27
+src/ui/title/password_menu.c	PasswordMenu_BuildLabels	natural			98063860064a	98f22bff27
+src/ui/title/password_menu.c	PasswordMenu_Create	natural			129f6f61d4fb	98f22bff27
+src/ui/title/password_menu.c	PasswordMenu_Destroy	minor	parked-constant	`m = ~3; *q = m & *q;` parks the mask in a local with a pointer temp for gDispCntShadow.	ed15ceec035e	98f22bff27
+src/ui/title/password_menu.c	PasswordMenu_EraseSelection	natural			b1b86f22b969	98f22bff27
+src/ui/title/password_menu.c	PasswordMenu_Initialize	natural			aec147a7d3cd	98f22bff27
+src/ui/title/password_menu.c	PasswordMenu_JoinTextRows	natural			fd315541f7f5	98f22bff27
+src/ui/title/password_menu.c	PasswordMenu_LoadSelections	natural			96f63a64db18	98f22bff27
+src/ui/title/password_menu.c	PasswordMenu_MoveCursorDown	natural			9ec7908e0a0c	98f22bff27
+src/ui/title/password_menu.c	PasswordMenu_MoveCursorLeft	natural			d97e3806d7fd	98f22bff27
+src/ui/title/password_menu.c	PasswordMenu_MoveCursorRight	natural			71a1b73cee53	98f22bff27
+src/ui/title/password_menu.c	PasswordMenu_MoveCursorUp	natural			042b4d4944cb	98f22bff27
+src/ui/title/password_menu.c	PasswordMenu_RedrawSelection	natural			511930896b56	98f22bff27
+src/ui/title/password_menu.c	PasswordMenu_ResetSelections	natural			04f7306dbc89	98f22bff27
+src/ui/title/password_menu.c	PasswordMenu_SaveSelections	natural			99a895c5c3f4	98f22bff27
+src/ui/title/password_menu.c	PasswordMenu_SetParametersFromScript	natural			8c3066eb7e05	98f22bff27
+src/ui/title/password_menu.c	PasswordMenu_Update	minor	decl-order	`{ u8 *name = PlayerName_GetBuffer(); s32 i; ... }` is a bare block that shadows the outer `name`, which is already assigned the same value.	2a264c7e0b80	98f22bff27
+src/ui/title/password_menu.c	PasswordMenu_UpdateEntryCursor	natural			2c019275a679	98f22bff27
+src/ui/title/password_menu.c	PasswordMenu_UpdateKeyboardCursor	natural			1268cbc3c006	98f22bff27
+src/ui/title/sound_test.c	SoundTest_ConfigureFromScript	natural			2f0aeb3df0c3	98f22bff27
+src/ui/title/sound_test.c	SoundTest_CountEntries	natural			8373fe36f60d	98f22bff27
+src/ui/title/sound_test.c	SoundTest_Create	natural			e5a14fc13a1f	98f22bff27
+src/ui/title/sound_test.c	SoundTest_Destroy	minor	parked-constant	`{ s32 mask = 3; gDispCntShadow = ~mask & gDispCntShadow; }` parks the mask in a bare block.	122d1876d915	98f22bff27
+src/ui/title/sound_test.c	SoundTest_DrawSecondCategoryIndex	natural			7bc8c0a28c78	98f22bff27
+src/ui/title/sound_test.c	SoundTest_DrawThirdCategoryIndex	natural			9bdf92bd7cda	98f22bff27
+src/ui/title/sound_test.c	SoundTest_DrawTrackName	natural			e07dda1cd9a0	98f22bff27
+src/ui/title/sound_test.c	SoundTest_Initialize	contrived	parked-constant,odd-helper	`u32 zero; ClearPosition(&zero, &pos);` calls a helper that stores 0 and does `CpuSet(value, dest, 0x05000002)` through a parked local.	00e97972db49	98f22bff27
+src/ui/title/sound_test.c	SoundTest_MoveCategoryCursor	minor	odd-helper	`MoveCategoryCursor(&p->cursor, p->selection);` wraps one `s->position.y = (selection + 1) * 32` store in a helper.	13c1a5c45022	98f22bff27
+src/ui/title/sound_test.c	SoundTest_PlaySelection	natural			a1085ae7d344	98f22bff27
+src/ui/title/sound_test.c	SoundTest_SelectNext	natural			d99314dba49e	98f22bff27
+src/ui/title/sound_test.c	SoundTest_SelectPrevious	natural			a8dfa2ded414	98f22bff27
+src/ui/title/sound_test.c	SoundTest_ShowCategory	natural			a3ccf1acc5ea	98f22bff27
+src/ui/title/sound_test.c	SoundTest_StopSelection	natural			b206326f0969	98f22bff27
+src/ui/title/sound_test.c	SoundTest_Update	natural			767b722190c6	98f22bff27
+src/ui/title/sound_test.c	SoundTest_UpdatePlaybackIndicators	minor	control-flow	`switch (i) { case 0: table = gUnk_086136F0; index = p->lastFirstIndex; ... default: return; }` inside a for loop over i instead of indexing parallel tables.	ff62f55e9d86	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenkoPalette_BeginFade	natural			31a00c693607	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenkoPalette_BeginReverseFade	natural			47b7872c2f01	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenkoPalette_UpdateFade	minor	decl-order	`c.r = Div(...) + a.r; c.g = a.g + Div(...); c.b = Div(...) + a.b;` flips operand order for one channel and uses a local bitfield struct of s32:8 members.	7f7d8bb534c7	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenkoPalette_UpdateFadeAndNotify	minor	decl-order	`c.g = a.g + Div((b.g - a.g) * p->step, p->duration);` flips operand order for one channel and uses a local bitfield struct, duplicating the sibling loop.	ab77ec7d32bd	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenkoPalette_UpdateReverseFade	minor	decl-order	`c.g = a.g + Div(...)` flips operand order for one channel with a local bitfield struct, and the interpolation loop is a third copy.	05f0a252b929	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_ArmRestIdleTransition	minor	magic-numbers	`gSunClock[14] == 5 || gSunClock[14] == 0 || gSunClock[14] == 4` and `p->delay = 1800` use raw indices and time-of-day numbers.	6fd69bf72bdc	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginAnimationPhaseEight	minor	cast-noise	`(struct ActorAnimController *)gScriptedActorController` cast with copy-pasted lookup boilerplate and a SetState helper hiding `u8 one = 1`.	8258dc3116c7	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginAnimationPhaseEleven	minor	cast-noise	`(struct ActorAnimController *)gScriptedActorController` cast with copy-pasted lookup boilerplate and a SetState helper hiding `u8 one = 1`.	0d9f4e973843	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginAnimationPhaseFive	minor	cast-noise	`(struct ActorAnimController *)gScriptedActorController` cast with copy-pasted lookup boilerplate and a SetState helper hiding `u8 one = 1`.	4d2dc40a7469	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginAnimationPhaseFour	minor	cast-noise	`(struct ActorAnimController *)gScriptedActorController` cast with copy-pasted lookup boilerplate and a SetState helper hiding `u8 one = 1`.	007f6ab0bceb	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginAnimationPhaseOne	minor	cast-noise	`(struct ActorAnimController *)gScriptedActorController` is cast at every use and the lookup boilerplate is repeated per phase, with SetState hiding an `u8 one = 1` local.	3580bc6117cf	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginAnimationPhaseSeven	minor	cast-noise	`(struct ActorAnimController *)gScriptedActorController` cast with copy-pasted lookup boilerplate and a SetState helper hiding `u8 one = 1`.	9994f91e4bda	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginAnimationPhaseSix	minor	cast-noise	`(struct ActorAnimController *)gScriptedActorController` cast with copy-pasted lookup boilerplate and a SetState helper hiding `u8 one = 1`.	5cadd8e752c5	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginAnimationPhaseTen	minor	cast-noise	`(struct ActorAnimController *)gScriptedActorController` cast with copy-pasted lookup boilerplate and a SetState helper hiding `u8 one = 1`.	41750e67e3f1	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginAnimationPhaseThree	minor	cast-noise	`(struct ActorAnimController *)gScriptedActorController` cast with copy-pasted lookup boilerplate and a SetState helper hiding `u8 one = 1`.	4269bf153841	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginAnimationPhaseTwo	minor	cast-noise	`(struct ActorAnimController *)gScriptedActorController` cast with copy-pasted lookup boilerplate and a SetState helper hiding `u8 one = 1`.	c138a590743b	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginCompletionAnimation	minor	cast-noise	`(struct ActorAnimController *)gScriptedActorController` cast with copy-pasted lookup boilerplate and a SetState helper hiding `u8 one = 1`.	e581f1eebaaf	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginCurveToPosition	minor	cast-noise	`g->handle = (void *)Script_GetKeywordValue(0x70, 0);` casts an int keyword value into a pointer, and the controller global is cast.	f61bca72144d	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginCurveToRest	minor	cast-noise	`g->handle = (void *)Script_GetKeywordValue(0x70, 0);` casts an int keyword value into a pointer, and the controller global is cast.	7f757a07cc0d	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginFadeAnimation	minor	cast-noise	`g->completionHandle = (void *)Script_GetKeywordValue(0x70, 0);` casts an int into a pointer with a cast controller global.	272cf60cef2b	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginHide	minor	cast-noise	`(struct ActorAnimController *)gScriptedActorController` cast with copy-pasted lookup boilerplate and a SetState helper hiding `u8 one = 1`.	da7231d7750e	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginInteractionSoundSequence	natural			6bb28df1ba99	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginPositionedEffect	minor	cast-noise	`(struct ActorAnimController *)gScriptedActorController` cast with copy-pasted lookup boilerplate and a SetState helper hiding `u8 one = 1`.	e44ac1b33ae8	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginRadialBurst	contrived	parked-constant,decl-order	`u32 mode = 2; g->oldMode = g->mode; g->mode = mode; ... { u8 one = 1; g->flags |= one; }` open-codes the SetState inline with parked locals.	3fd0c6f1fb02	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginReverseFadeAnimation	minor	cast-noise	`g->completionHandle = (void *)Script_GetKeywordValue(0x70, 0);` casts an int into a pointer with a cast controller global.	08cdfaa94084	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginScriptedAnimationPhaseNine	minor	cast-noise	`(struct ActorAnimController *)gScriptedActorController` is cast and SetState hides an `u8 one = 1` local.	0a5940031d63	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginScriptedCurve	minor	cast-noise	`g->handle = (void *)Script_GetKeywordValue(0x70, 0);` and `g->targetY = 0; g->targetX = 0;` in the else branch with a cast controller global.	19617add59a0	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_GetFacingDirection	minor	cast-noise	`(struct ActorAnimController *)gScriptedActorController` is cast and the lookup boilerplate is copy-pasted.	0d78113ee00f	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_HideAndResetChildren	contrived	cast-noise,pointer-temp,parked-constant	`(struct ActorChildCallbackView *)&p->children[i].fn;` with `void (*fn)(void *, void *) = (void (*)(void *, void *))TutorialOtenko_OnInteractionChildUpdate; u8 one = 1; child->fn = fn;`.	06b3a0e12fad	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_InitInteractionSoundDelay	natural			e0ba0240daaf	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_InitPaletteEffectPose	natural			1c9a558d6e66	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_MoveAlongCurveToRest	contrived	decl-order,cast-noise	`{ s32 delta = p->targetX - p->startX; ... } { s32 delta ...; s32 y = (u16)p->startY + ...; s32 bend = p->bend; }` uses bare blocks and a `(u16)` cast to order evaluation.	0a9b8f829719	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_MoveAlongScriptedCurve	contrived	decl-order,value-reuse	`s32 product = bend * 30; product *= sine; sine = product >= 0 ? product >> 12 : -((-product) >> 12);` reuses `sine` and `product` inside a bare block.	51b551f195d0	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_MoveTowardTarget	contrived	decl-order,parked-constant,odd-helper	`{ s32 facing = SetApproachDirection(...); facing -= 4; facing &= 7; }` and `s8 row; u32 flip = 0; row = (u8)(8 - row);` plus a FinishApproach helper with `u8 set = 1; p->flags = set | p->flags`.	fdbf6a53e33f	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_OnAnimationNoOp	natural			0107e2d29f8a	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_OnControllerIdle	natural			b752e5e022b0	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_OnEffectChildPaletteInit	natural			3ce8b440c2c2	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_OnInteractionChildDelay	minor	pointer-temp	`struct ActorAnimController *p = input;` aliases the parameter and `--p->timer == -1` is an odd countdown test.	f56ef8994043	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_OnInteractionChildRelease	contrived	pointer-temp,parked-constant	`struct ActorAnimController *p = input;` plus `void (*fn)(void *, void *) = TutorialOtenko_OnInteractionChildUpdate; c->fn = fn;` and `{ u8 one = 1; c->control |= one; }`.	29aa0695de8d	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_OnInteractionChildUpdate	minor	pointer-temp	`struct ActorAnimController *p = input;` aliases the parameter to a second pointer for no purpose.	08f4cb51bdf2	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_ProjectAndClampToScreen	minor	cast-noise	`screen(&pos, (struct Vec *)&p->obj.position.x);` casts a member address to a local Vec view.	7b86c39050e1	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_RestoreSavedAnimationPlayback	natural			49490fe1c822	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_SelectNearestInteraction	contrived	cast-noise,pointer-temp,parked-constant	`s32 offset = p->group * 0xdc; u8 *base = (u8 *)p + 0xf0; if (q->distance < *(s32 *)(base + offset))` reads the field through raw offsets and `s8 a, b, c` locals.	9520753a37ad	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_SetAnimationPhase	minor	cast-noise,magic-numbers	`(struct ActorAnimController *)gScriptedActorController` cast, `phase == 12` / `phase == 14` bare numbers, and `(u16)phase`.	0a1425e7105c	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_SetFacingAndIdle	minor	parked-constant	`u32 flip = 0; ... flip = 1;` and the nested block for `direction` hold values only to be stored into g->flip.	7fd30294ba46	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_SetInteractionControlFlag	natural			14eef5ee692e	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_SetPreviousAnimationStateFromScript	minor	cast-noise	`(struct ActorAnimController *)gScriptedActorController` is cast and the lookup boilerplate is copy-pasted.	3d049ed5638c	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_SetSpritePriorityFromScript	minor	cast-noise	`(struct ActorAnimController *)gScriptedActorController` is cast and the lookup boilerplate is copy-pasted.	cc1886839cb3	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_TryInteraction	contrived	parked-constant,pointer-temp,cast-noise	`s8 a, b, c; ... a = b = c = -1;` plus `void (*fn)(...) = TutorialOtenko_OnInteractionChildRelease; q->fn = fn;` and `{ u8 one = 1; q->flags |= one; }` are shaped for register allocation.	2c7b35c02a3e	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateAppearanceAnimation	minor	parked-constant	`{ u8 one = 1; p->flags |= one; }` and `void *h = p->handle;` temps, with three separate `p->obj.flags &= ~...` lines.	c3c7256c0a28	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateBlinkBurstDisappearance	contrived	cast-noise,parked-constant,pointer-temp	`--(*(u16 *)&p->blinkInterval)`, `s32 duration = 10;` threaded through eight unrolled SpawnRadial calls, and the child loop with `(struct ActorChildCallbackView *)` and `void (*fn)(void *, void *)` temps.	9c2d96ccc4bf	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateCompactEntryAnimation	minor	magic-numbers	`p->targetX = 25; p->targetY = 102;` and `p->obj.flags |= 48;` use bare numbers, with a `void *handle` temp.	e33383ab3208	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateFadeAnimation	natural			b7607524ee4b	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateIdlePhaseRestoration	minor	cast-noise	`if (*(s32 *)gPadState)` reads the pad array through a cast.	2f143370a2da	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateIdleWait	minor	cast-noise,parked-constant	`if (*(s32 *)gPadState)` casts the pad array and `{ u8 one = 1; p->flags |= one; }` parks the flag value.	ca953f34dec2	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateInteractionSoundDelay	natural			a13ff8b1c503	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateLargeRestAnimation	minor	parked-constant	`{ u8 one = 1; p->flags |= one; }` and a `void *handle` temp, with `paletteVariant = 127; palette = 127`.	acf73db6c4ad	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateNotifyingAnimation	minor	control-flow	`if (p->done) { ... if (p->done) p->anim.index = 1; }` repeats the same test inside itself.	e858a918d29c	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateProjectedEntryAnimation	minor	parked-constant	`{ u8 one = 1; p->flags |= one; }` after SetPhase, plus bare coordinates 25/102.	b2d8af092463	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateReverseFadeAnimation	natural			4a071e231a47	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation	minor	pointer-temp,odd-helper	`o = &p->obj; a = &p->anim; done = DisplaySequence_StepSprite(o, a); p->done = done;` goes through three locals and `take(p)`/`rotate(p)` wrappers.	96bad999a800	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation2	minor	odd-helper	`take(p); ... rotate(p);` call wrapper inlines whose names hide a flag test and a one-line forward to ApplyBob.	7383f9b4b72a	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation3	minor	odd-helper	`take(p); ... rotate(p);` call wrapper inlines whose names hide a flag test and a one-line forward to ApplyBob.	15a9d178ceee	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation4	minor	odd-helper	`take(p); ... rotate(p);` call wrapper inlines whose names hide a flag test and a one-line forward to ApplyBob.	f2fee7dc0359	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation5	minor	odd-helper	`take(p); ... rotate(p);` call wrapper inlines whose names hide a flag test and a one-line forward to ApplyBob.	f9a47a8d9e5c	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation6	minor	cast-noise	`(*(u16 *)&p->obj.position.y) += p->delta;` in rotate_v2 reaches a signed position through a u16 cast.	df6c70e22d18	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation7	minor	odd-helper	`take(p); ... rotate(p);` call wrapper inlines whose names hide a flag test and a one-line forward to ApplyBob.	497edcb95d59	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation8	minor	odd-helper	`take(p); ... rotate(p);` call wrapper inlines whose names hide a flag test and a one-line forward to ApplyBob.	8aefd41c6610	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation9	minor	odd-helper	`take(p); ... rotate(p);` call wrapper inlines whose names hide a flag test and a one-line forward to ApplyBob.	0afd03aa9e3d	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateScaleGrowth	minor	naming	`(s8)p->obj.palette` and `p->obj.paletteVariant = scaleY` store scale in fields named palette.	a387f9ce230f	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateShadowedRestAnimation	minor	parked-constant	`{ u8 one = 1; p->flags |= one; }` and a `void *handle` temp, with three separate flag-clear lines.	515e2fcc7f12	98f22bff27
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateSilentProjectedEntryAnimation	minor	parked-constant	`{ u8 one = 1; p->flags |= one; }` after SetPhase, plus bare coordinates 25/102.	55af48ec7327	98f22bff27
 src/ui/world_map.c	PositionMotion_InitTimedInterpolation	natural			1cfc29d134ca	98f22bff27
 src/ui/world_map.c	WorldMap_ApplyPalettePhase	minor	cast-noise,magic-numbers	`(u8 *)gBgPaletteBuffer + 0x40` casts and bare offsets like `base + 0xc0` and `0x04000018` appear in every case.	d6264395e8fc	98f22bff27
 src/ui/world_map.c	WorldMap_BeginFadeIn	natural			7be3f1450a53	98f22bff27
