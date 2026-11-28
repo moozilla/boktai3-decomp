@@ -70,7 +70,7 @@ int Weather_ActiveStorm(struct WeatherState *weather)
         gStormTimer--;
     }
     gRandomIndex = (gRandomIndex + 1) & 0x3FF;
-    Weather_SpawnTerrainParticles(weather, (*(gRandomIndex + gRandomTable) & 3) + 4, 1, 0);
+    Weather_SpawnTerrainParticles(weather, *(gRandomIndex + gRandomTable) % 4 + 4, 1, 0);
     weather->tilemapLayer = 1 - weather->tilemapLayer;
     weather->phaseTimer++;
     return 0;

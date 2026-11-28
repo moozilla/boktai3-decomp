@@ -430,3 +430,4 @@ src/effects/weather/Weather_WaitForStorm.c	Weather_WaitForStorm	minor	natural	1
 src/effects/weather/Weather_StormOnset.c	Weather_StormOnset	contrived	natural	3	
 src/effects/weather/Weather_ActiveStorm.c	Weather_ActiveStorm	contrived	minor	9	random draws open coded as *(index + table); accumulated light goes through a named local: += reads it with the wrong width/order
 src/effects/weather/Weather_StormEnd.c	Weather_StormEnd	contrived	minor	8	flag-clear helper (mask loaded before the flags); random draw open coded as *(index + table)
+src/effects/weather/Weather_ActiveStorm.c	Weather_ActiveStorm	minor	minor	8	supersedes the earlier row (that commit did not match): particle count is draw % 4 + 4; light accumulation stays in a nested block
