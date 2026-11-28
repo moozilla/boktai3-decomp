@@ -96,17 +96,12 @@ int WirelessPeerPanel_ClearName(struct WirelessPeerMenu *owner, struct WirelessP
 int WirelessPeerMenu_GetFirstConnectedPlayer(const u8 *handshake)
 {
     int slots = Wireless_GetConnectedSlotMask();
-    int i = 0;
-    int result;
-    do {
-        if ((slots >> i) & 1) {
-            result = i + 1;
-            goto done;
-        }
-    } while (++i <= 3);
-    result = 0;
-done:
-    return result;
+    int i;
+    for (i = 0; i < 4; i++) {
+        if ((slots >> i) & 1)
+            return i + 1;
+    }
+    return 0;
 }
 
 void WirelessPeerPanel_Update(struct WirelessPeerMenu *menu, struct WirelessPeerPanel *panel,
