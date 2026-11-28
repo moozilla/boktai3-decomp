@@ -332,7 +332,6 @@ void Hud_DrawStatusDayNightIndicators(struct SceneHudState *s)
 
 void Hud_InitStatusMenu(struct SceneHudState *s)
 {
-    struct Player *p;
     PauseMenu_CloseTextWindows(s);
     MessageWindow_Clear();
     ScrollingDialogue_ClearScript();
@@ -344,8 +343,8 @@ void Hud_InitStatusMenu(struct SceneHudState *s)
     Presentation_InitListValues(s);
     MenuSelection_DrawNumericSummary(s);
     Hud_DrawDefaultHealthMeter(s, 1, 8, 8);
-    p = s->actionOwner;
-    Hud_DrawDefaultEnergyMeter(s, 1, 8, 10, p->currentStatB, p->maximumStatB);
+    Hud_DrawDefaultEnergyMeter(s, 1, 8, 10, s->actionOwner->currentStatB,
+                               s->actionOwner->maximumStatB);
     Hud_DrawHeaderCounter();
     Hud_DrawCounter7B0(25, 9);
     Hud_DrawCounter50C(25, 10);
@@ -371,23 +370,15 @@ void Hud_InitStatusMenu(struct SceneHudState *s)
         Hud_SetInteractionCallback(s, InventoryGrid_UpdateModifierPreview, 0);
         MenuDisplay_SetPaletteOverrides(s, 0, 0, 0, 0);
     } else {
-        struct AnimSprite *obj = &s->comparisonIndicators[0];
-        u32 n;
-        obj->flags &= ~1;
+        AnimSprite_Show(&s->comparisonIndicators[0]);
         s->comparisonIndicators[0].position.x = 0;
         s->comparisonIndicators[0].position.y = 8;
-        n = s->rowIndex + 20;
-        s->allocationDescription = n;
+        s->allocationDescription = s->rowIndex + 20;
         StatusOptions_SetDescription(s, (s8)s->allocationDescription);
         Hud_SetInteractionCallback(s, Presentation_UpdateAllocationSelection, 0);
         MenuDisplay_SetPaletteOverrides(s, 1, 0, 0, 0);
     }
-    {
-        u16 *reg = &gDispCntShadow;
-        s32 mask = ~0x200;
-        mask &= *reg;
-        *reg = mask;
-    }
+    Bg_DisableDisplay(0x200);
 }
 
 void StatusOptions_SelectDescription(s32 selection)

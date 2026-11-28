@@ -843,3 +843,13 @@ src/ui/pause/play_stats.c	PlayStats_LoadResources	natural	natural	0
 src/ui/pause/play_stats.c	PlayStats_Create	natural	natural	0	
 src/ui/pause/menu_sequences/StatGauge_Draw.c	StatGauge_Draw	minor	natural	9	
 src/ui/pause/status/status_options.c	MenuSelection_ProcessConfirmation	contrived	natural	3	
+src/ui/pause/status/status_options.c	StatusOptions_SaveOptions	contrived	contrived	9	scoped pointers to the two game state option fields: direct stores schedule the address load differently
+src/ui/pause/status/status_options.c	StatusOptions_GetLevelScaledValue	minor	minor	7	pointer advanced by the level: indexing swaps the add operands
+src/ui/pause/status/status_options.c	StatusOptions_SetDescription	natural	natural	0	
+src/ui/pause/status/status_options.c	StatusOptions_SetSelection	natural	natural	0	
+src/ui/pause/status/status_options.c	Hud_DrawStatusDayNightIndicators	natural	natural	0	
+src/ui/pause/status/status_options.c	StatusOptions_SelectDescription	natural	natural	0	
+src/ui/pause/status/status_options.c	StatusOptions_GetMappedState	natural	natural	0	
+src/ui/pause/status/status_options.c	StatusOptions_MapSelectionMask	natural	natural	0	
+src/ui/pause/status/status_options.c	SelectionPanel_CaptureSettings	natural	natural	0	
+src/ui/pause/status/status_options.c	Hud_InitStatusMenu	contrived	natural	6	
