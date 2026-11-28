@@ -866,23 +866,23 @@ src/monsters/spider.c	SceneActorPlacement_BeginContactRoute	TBD	TBD	10	TBD
 src/monsters/spider.c	SceneActorPlacement_SelectPlayerApproach	TBD	TBD	10	TBD
 src/monsters/spider.c	SceneActorPlacement_BeginNearbyPlayerContact	TBD	TBD	10	TBD
 src/monsters/spider.c	Spider_SelectRouteEntryAwayFromTarget	TBD	TBD	10	TBD
-src/monsters/mimic.c	Mimic_UpdateHitRecovery	TBD	TBD	10	TBD
+src/monsters/mimic.c	Mimic_UpdateHitRecovery	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); void pointer casts for shared prototypes; local inline helpers kept from the match
 src/monsters/spider.c	Spider_OnUpdate	TBD	TBD	10	TBD
-src/monsters/mimic.c	SceneActor_EnterFlaggedEntryPhase	TBD	TBD	10	TBD
+src/monsters/mimic.c	SceneActor_EnterFlaggedEntryPhase	minor	minor	10	struct pointer casts
 src/monsters/spider.c	Spider_Init	TBD	TBD	10	TBD
-src/monsters/mimic.c	SceneActor_LeapTowardTarget	TBD	TBD	10	TBD
-src/monsters/mimic.c	SceneActor_EnterShadowlessPhase	TBD	TBD	10	TBD
-src/monsters/mimic.c	SceneActor_RestoreSavedTargetOnCompletion	TBD	TBD	10	TBD
-src/monsters/mimic.c	Mimic_OnAnimationStateChanged	TBD	TBD	10	TBD
-src/monsters/mimic.c	SceneActor_WaitForCategoryAttachment	TBD	TBD	10	TBD
-src/monsters/mimic.c	Mimic_UpdateDefeatBlink	TBD	TBD	10	TBD
-src/monsters/mimic.c	Mimic_ConvergeAndTurn	TBD	TBD	10	TBD
-src/monsters/mimic.c	SceneActor_FindNearbyActivePlayer	TBD	TBD	10	TBD
-src/monsters/mimic.c	Mimic_BeginTargetResponse	TBD	TBD	10	TBD
-src/monsters/mimic.c	SceneActor_AcquireCollisionTarget	TBD	TBD	10	TBD
-src/monsters/mimic.c	SceneActor_PrepareStationaryReaction	TBD	TBD	10	TBD
-src/monsters/mimic.c	SceneActor_IsCollisionTargetUnavailable	TBD	TBD	10	TBD
-src/monsters/mimic.c	Mimic_Init	TBD	TBD	10	TBD
+src/monsters/mimic.c	SceneActor_LeapTowardTarget	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/mimic.c	SceneActor_EnterShadowlessPhase	minor	minor	10	struct pointer casts
+src/monsters/mimic.c	SceneActor_RestoreSavedTargetOnCompletion	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order)
+src/monsters/mimic.c	Mimic_OnAnimationStateChanged	minor	natural	10	-
+src/monsters/mimic.c	SceneActor_WaitForCategoryAttachment	minor	natural	10	-
+src/monsters/mimic.c	Mimic_UpdateDefeatBlink	contrived	contrived	10	struct pointer casts; void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/mimic.c	Mimic_ConvergeAndTurn	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); struct pointer casts; void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/mimic.c	SceneActor_FindNearbyActivePlayer	contrived	contrived	10	struct pointer casts; local inline helpers kept from the match
+src/monsters/mimic.c	Mimic_BeginTargetResponse	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); struct pointer casts
+src/monsters/mimic.c	SceneActor_AcquireCollisionTarget	contrived	contrived	10	goto layout; local inline helpers kept from the match
+src/monsters/mimic.c	SceneActor_PrepareStationaryReaction	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); local inline helpers kept from the match
+src/monsters/mimic.c	SceneActor_IsCollisionTargetUnavailable	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order)
+src/monsters/mimic.c	Mimic_Init	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); struct pointer casts; local inline helpers kept from the match
 src/monsters/lun.c	Lun_OnBodyContact	natural	natural	0	-
 src/monsters/lun.c	Lun_UpdateDirectionalPoseNoSelect	contrived	contrived	0	void pointer casts for shared prototypes; local inline helpers kept from the match
 src/monsters/lun.c	Lun_OnSpecialAnimation	contrived	contrived	0	local inline helpers kept from the match
@@ -918,3 +918,24 @@ src/monsters/lun.c	Lun_ChooseDelayedDestination	natural	natural	0	-
 src/monsters/lun.c	Lun_InitReactionTable	natural	natural	0	-
 src/monsters/lun.c	Lun_OnPlayerTargetInit	natural	natural	0	-
 src/monsters/lun.c	Lun_Create	natural	natural	0	-
+src/monsters/mimic.c	Mimic_InitBehaviorTable	natural	natural	0	-
+src/monsters/mimic.c	Mimic_UpdateReactionState	natural	natural	0	-
+src/monsters/mimic.c	Mimic_ResetPursuitDrawable	minor	minor	0	void pointer casts for shared prototypes
+src/monsters/mimic.c	Mimic_OnAttackContact	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); hex complement masks
+src/monsters/mimic.c	Mimic_OnBodyContact	natural	natural	0	-
+src/monsters/mimic.c	Mimic_InitProfile	natural	natural	0	-
+src/monsters/mimic.c	Mimic_ResetExpiredTarget	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation)
+src/monsters/mimic.c	SceneActor_InitializeReactionColliders	natural	natural	0	-
+src/monsters/mimic.c	Mimic_TryTargetRoute	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); goto layout
+src/monsters/mimic.c	Mimic_TryPursuitRoute	minor	minor	0	struct pointer casts
+src/monsters/mimic.c	SceneActor_GetDirectionFlags	natural	natural	0	-
+src/monsters/mimic.c	Mimic_UpdateIdleState	natural	natural	0	-
+src/monsters/mimic.c	Mimic_OnBehaviorComplete	natural	natural	0	-
+src/monsters/mimic.c	SceneActor_ResetCollisionReaction	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); local inline helpers kept from the match
+src/monsters/mimic.c	Mimic_StartHitReaction	contrived	contrived	0	struct pointer casts; local inline helpers kept from the match
+src/monsters/mimic.c	Mimic_BeginActionResponse	natural	natural	0	-
+src/monsters/mimic.c	Mimic_InitActionTable	natural	natural	0	-
+src/monsters/mimic.c	Mimic_UpdateBehavior	natural	natural	0	-
+src/monsters/mimic.c	Mimic_OnUpdate	natural	natural	0	-
+src/monsters/mimic.c	Mimic_ReleaseResources	natural	natural	0	-
+src/monsters/mimic.c	Mimic_Create	minor	minor	0	field pointer locals (register allocation)
