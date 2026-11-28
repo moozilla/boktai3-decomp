@@ -935,7 +935,7 @@ struct PileDriver *PileDriver_Create(u32 actorId)
         Task_SetCallbacks(panel, (void (*)(void *))PileDriver_TickLifecycle,
                           (void (*)(void *))PileDriver_DestroyLifecycle);
         panel->actorId = actorId;
-        if (PileDriver_InitializeLifecycle((void *)panel) < 0) {
+        if (PileDriver_InitializeLifecycle(panel) < 0) {
             Task_Kill(panel);
             return NULL;
         }
