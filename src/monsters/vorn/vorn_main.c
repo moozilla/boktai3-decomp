@@ -2603,7 +2603,7 @@ void Vorn_RestoreControlAfterItemLaunch(struct ChaseActor *s)
 {
     struct Vorn *context = s->base.context;
     if (SceneActorControl_TakeFlag(&s->base.field2B1)) {
-        SceneActor_TryLaunchItem13((void *)context);
+        SceneActor_TryLaunchItem13(context);
         context->response = 0xFFFF;
         Trigger_ConsumePending(s->base.receiver, 1);
         Chase_SetCtl(s, s->base.onStanding, 0);
