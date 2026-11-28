@@ -2227,15 +2227,6 @@ static inline s32 Skeleton_TruncateFixed12(s32 x)
     return -((-x) >> 12);
 }
 
-static inline u16 Skeleton_RandomSample_ShedBones(void)
-{
-    const u16 *samples = (const u16 *)RANDOM_TABLE_ADDR;
-    u32 index = (gRandomIndex + 1) & 1023;
-    gRandomIndex = index;
-    index *= 2;
-    return *(const u16 *)((u32)samples + index);
-}
-
 static inline void Skeleton_SetPolarMotion_ShedBones(struct ContactPosition *v, s32 direction,
                                                      s32 radius)
 {
@@ -2279,7 +2270,7 @@ void Skeleton_ShedBones(struct ChaseActor *actor)
         SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0x16);
         direction = Skeleton_TruncateFixed6((s32)((actor->base.body.direction + 0x10) & 0xFF)) << 6;
         Skeleton_SetPolarMotion_ShedBones(&headingMotion, direction, 20);
-        direction = Skeleton_RandomSample_ShedBones();
+        direction = ParticleRandom_ReadSample((const u16 *)RANDOM_TABLE_ADDR);
         direction &= 255;
         Skeleton_SetPolarMotion_ShedBones(&velocity, direction, 10);
         velocity.y = 30;
@@ -2287,7 +2278,7 @@ void Skeleton_ShedBones(struct ChaseActor *actor)
         position.y += 0x104;
         Skeleton_AddPosition(&position, &position, &velocity);
         Skeleton_EmitBone(&position, &velocity, 2);
-        direction = Skeleton_RandomSample_ShedBones();
+        direction = ParticleRandom_ReadSample((const u16 *)RANDOM_TABLE_ADDR);
         direction &= 255;
         Skeleton_SetPolarMotion_ShedBones(&velocity, direction, 10);
         velocity.y = 30;
