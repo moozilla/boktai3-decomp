@@ -855,3 +855,4 @@ src/link/wireless/battle/sub_0803CEE8.c	sub_0803CEE8	contrived	contrived	4	point
 src/link/wireless/battle/ScenePool_DestroyActorSlot.c	ScenePool_DestroyActorSlot	contrived	natural	1	-
 src/link/wireless/battle/ScenePool_ReadActorBounds.c	ScenePool_ReadActorBounds	natural	natural	0	-
 src/link/wireless/battle/ScenePool_IsEntryInSpawnBand.c	ScenePool_IsEntryInSpawnBand	contrived	natural	1	-
+src/link/wireless/battle/ScenePool_SpawnEntriesNearPlayers.c	ScenePool_SpawnEntriesNearPlayers	contrived	minor	18	region and bucket count pointers (one address register order); idx locals before the Mod calls
