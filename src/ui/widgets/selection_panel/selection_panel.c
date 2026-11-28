@@ -5,6 +5,7 @@
 #include "ui/dialogue/scrolling_dialogue.h"
 #include "engine/runtime.h"
 #include "script/script_utility.h"
+#include "engine/math/monster_particle_random.h"
 
 void TextWindow_StartPlayback(s32);
 
@@ -354,14 +355,8 @@ void SelectionPanel_CommitSelection(struct SelectionPanel *panel)
     struct AreaEffectLinkState *context = gLinkSession;
     if (context && context->unavailable == 1) {
         if (&context->exchangeValue) {
-            s8 *column;
-            column = &panel->column;
-            if (*column > 4) {
-                u32 offset;
-                gRandomIndex = (gRandomIndex + 1) & 1023;
-                offset = gRandomIndex * 2;
-                *column = Mod(*(const u16 *)(offset + (u32)((const u16 *)0x0203B400)), 5);
-            }
+            if (panel->column > 4)
+                panel->column = Mod(ParticleRandom_ReadSample((const u16 *)RANDOM_TABLE_ADDR), 5);
             /* This protocol writes only the low byte of the shared exchange word. */
             *(u8 *)&context->exchangeValue = SelectionPanel_GetSelection(panel);
         }

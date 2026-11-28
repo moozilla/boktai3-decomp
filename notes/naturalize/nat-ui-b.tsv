@@ -710,3 +710,8 @@ src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_PositionWidgets	
 src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_HideDisplayObjects	natural	natural	0	
 src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_RemoveWidgets	contrived	natural	1	
 src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_HandleInput	minor	natural	2	
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_InitializeTextState	natural	natural	0	
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_UpdateDescription	natural	natural	0	
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_GetSelection	natural	natural	0	
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_Close	natural	natural	0	
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_CommitSelection	contrived	natural	3	
