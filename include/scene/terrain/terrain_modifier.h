@@ -35,7 +35,7 @@ u32 TerrainModifiers_Destroy(struct TerrainModifier *);
 s32 TerrainModifiers_DestroyAll(void);
 s32 TerrainModifiers_DestroyById(u16 id);
 s32 TerrainModifiers_Deactivate(u16 id);
-s32 TerrainModifiers_Activate(u32 id);
+s32 TerrainModifiers_Activate(u16 id);
 s32 TerrainModifiers_Change(s32 id, s32 shape, s32 kind, s32 flags, s32 cell, s32 height);
 u32 TerrainModifierManager_Update(void);
 u32 TerrainModifierManager_Destroy(void);
