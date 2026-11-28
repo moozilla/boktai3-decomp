@@ -46,21 +46,17 @@ u8 Skeleton_RerouteToTarget(void *obj)
 {
     struct ContactPosition target;
     struct ChaseActor *actor = obj;
-    struct ChaseActor *alt = obj;
     struct SceneActorChaseGroup *group = &actor->group;
     struct SceneActorChaseTarget **slot = &actor->base.tracking.target;
     s32 cell;
     SceneActorChase_SnapToRoute(actor->group.destination, &actor->group.homeRoute);
-    {
-        struct SceneActorChaseTarget *t = *slot;
-        cell = Chase_CellIndex(t->position.x >> 8, t->position.z >> 8);
-    }
+    cell = Chase_CellIndex((*slot)->position.x >> 8, (*slot)->position.z >> 8);
     if (cell == actor->base.terrainCell || Chase_Bits32(&gPlayers[0]->statusFlags, 0x20000)) {
         SceneActor_DispatchContextAction(actor->base.context, 0);
         goto done;
     }
     SceneActorTerrain_GetCenter(cell, &target);
-    if (Chase_TryRoute(alt, group->route, &actor->base.body.position, &target))
+    if (Chase_TryRoute(obj, group->route, &actor->base.body.position, &target))
         return 1;
     Callback_InvokeActor(actor, group->fallback);
 done:
@@ -97,7 +93,6 @@ void SceneActorControl_RestartBehavior57(struct ChaseActor *actor)
     mode = 1;
     SceneActorPlacement_ResetActorState(actor, &mode);
 }
-
 
 static inline u8 Chase(struct ChaseActor *actor, struct SceneActorChaseGroup *group, u32 bits)
 {
@@ -307,7 +302,7 @@ void Skeleton_UpdateVisibilityFlicker(struct ChaseActor *actor)
     if (unavailable)
         return;
     {
-            u32 mask;
+        u32 mask;
         u32 active;
         state = actor->base.context;
         mask = 0xC000;
@@ -368,8 +363,7 @@ void Skeleton_UpdateVisibilityFlicker(struct ChaseActor *actor)
 
 void Skeleton_UpdateHopToOpenCell(struct ChaseActor *actor);
 
-void SceneActorControl_BeginTimedBehavior56(struct ChaseActor *s,
-                                            struct Skeleton *other)
+void SceneActorControl_BeginTimedBehavior56(struct ChaseActor *s, struct Skeleton *other)
 {
     switch (s->base.category) {
         case MONSTER_CATEGORY_SKELETON_GUARD:
@@ -392,8 +386,6 @@ void SceneActorControl_BeginTimedBehavior56(struct ChaseActor *s,
         }
     }
 }
-
-
 
 u8 SceneActorControl_CanTurnTowardTarget(struct ChaseActor *s)
 {
@@ -447,13 +439,11 @@ void SceneActorReaction_ResetResponseState(void *, const void *, u32);
 
 void SceneActorMovement_ResolveRoutePosition(void *);
 
-
 static inline void clearRouteFlag(u32 *flags)
 {
     u32 mask = ~0x1000000;
     *flags &= mask;
 }
-
 
 static inline void clearBits16(u16 *field, u32 bits)
 {
@@ -495,8 +485,9 @@ void Skeleton_ResetRouteReaction(struct ChaseActor *actor)
     actor->group.turn.turnsRemaining = 255;
     SceneActorMovement_ResolveRoutePosition(actor);
     SceneActorAnimation_SelectDirectionalEntry(actor, 0);
-    if ((u8)SceneActorRoute_IsOutsidePointBounds((struct SceneActorRouteCursor *)&actor->group.homeRoute, &actor->base.body.position,
-                                             32, 32))
+    if ((u8)SceneActorRoute_IsOutsidePointBounds(
+            (struct SceneActorRouteCursor *)&actor->group.homeRoute, &actor->base.body.position, 32,
+            32))
         Chase_SetBehavior(actor, 2);
     else
         Chase_SetBehavior(actor, 0);
@@ -539,9 +530,8 @@ void SceneActorControl_InitBehaviorColliders(struct ChaseActor *actor)
     bodyOffset.z = 0;
     {
         u32 flags = 0x410B;
-        SceneActorCollision_InitExternalBody(actor, &context->bodyCollider, &bodySize,
-                                             &bodyOffset, SceneActorReaction_TryStartContact, actor,
-                                             flags);
+        SceneActorCollision_InitExternalBody(actor, &context->bodyCollider, &bodySize, &bodyOffset,
+                                             SceneActorReaction_TryStartContact, actor, flags);
     }
     innerSize.x = 0x80;
     innerSize.y = 0x80;
@@ -622,7 +612,8 @@ void Skeleton_UpdateFacingColliders(struct ChaseActor *p)
     }
     pos.position = p->base.body.position;
     Collider_SetPosition(&context->bodyCollider, &pos, 0);
-    pos.packed.x += VanargandProjectile_Scale(gUnk_086149C4[(p->base.body.direction + 64) & 255] * 128);
+    pos.packed.x +=
+        VanargandProjectile_Scale(gUnk_086149C4[(p->base.body.direction + 64) & 255] * 128);
     pos.packed.z += VanargandProjectile_Scale(gUnk_086149C4[p->base.body.direction] * 128);
     switch (((p->base.body.direction + 16) & 255) >> 6) {
         case 0:
@@ -664,13 +655,16 @@ void SceneActor_UpdateProfileForCategory(struct ChaseActor *actor)
             actor->base.profileId = SceneActorProfiles_FindOrAdd(MONSTER_CATEGORY_SKELETON, count);
             break;
         case MONSTER_CATEGORY_SKELETON_GUARD:
-            actor->base.profileId = SceneActorProfiles_FindOrAdd(MONSTER_CATEGORY_SKELETON_GUARD, count);
+            actor->base.profileId =
+                SceneActorProfiles_FindOrAdd(MONSTER_CATEGORY_SKELETON_GUARD, count);
             break;
         case MONSTER_CATEGORY_SKELETON_ARMED:
-            actor->base.profileId = SceneActorProfiles_FindOrAdd(MONSTER_CATEGORY_SKELETON_ARMED, count);
+            actor->base.profileId =
+                SceneActorProfiles_FindOrAdd(MONSTER_CATEGORY_SKELETON_ARMED, count);
             break;
         case MONSTER_CATEGORY_SKELETON_SCRIPTED:
-            actor->base.profileId = SceneActorProfiles_FindOrAdd(MONSTER_CATEGORY_SKELETON_SCRIPTED, count);
+            actor->base.profileId =
+                SceneActorProfiles_FindOrAdd(MONSTER_CATEGORY_SKELETON_SCRIPTED, count);
             break;
     }
 }
@@ -678,7 +672,6 @@ void SceneActor_UpdateProfileForCategory(struct ChaseActor *actor)
 void SceneActorControl_OnIdle(u8 *);
 
 // confidence=low: distance band uses context bounds at 0x708 and 0x70C.
-
 
 u32 Skeleton_TryEnterIdleRange(struct ChaseActor *s)
 {
@@ -704,8 +697,7 @@ static inline u8 IsFlag512Set(struct Skeleton *context)
     return 0;
 }
 
-u8 SceneActorControl_TryBeginNearbyBehavior16(struct ChaseActor *s,
-                                              struct Skeleton *context,
+u8 SceneActorControl_TryBeginNearbyBehavior16(struct ChaseActor *s, struct Skeleton *context,
                                               s32 angle)
 {
     if (!SceneActorReaction_IsRangeReady(s)) {
@@ -730,11 +722,9 @@ static inline u8 TestBits(struct Skeleton *context, u32 mask)
     return 0;
 }
 
-
 // confidence=low: category-six attack gate selects close, ranged or health-gated guard behavior
 
-u8 Skeleton_TryBeginGuardedAttack(struct ChaseActor *actor, struct Skeleton *context,
-                                  s32 angle)
+u8 Skeleton_TryBeginGuardedAttack(struct ChaseActor *actor, struct Skeleton *context, s32 angle)
 {
     if (!SceneActorReaction_IsRangeReady(actor)) {
         if (TestBits(context, 0x200))
@@ -776,13 +766,13 @@ u8 Skeleton_TryBeginGuardedAttack(struct ChaseActor *actor, struct Skeleton *con
 
 // confidence=low: category-seven angle/range gate chooses close or ranged behavior
 
-u8 Skeleton_TryBeginArmedAttack(struct ChaseActor *actor, struct Skeleton *context,
-                                s32 angle)
+u8 Skeleton_TryBeginArmedAttack(struct ChaseActor *actor, struct Skeleton *context, s32 angle)
 {
     if (actor->base.tracking.distance < context->nearDistance) {
         if (actor->base.health < context->healthThreshold || TestBits(context, 0x80)) {
             if (angle <= 24) {
-                if (actor->base.tracking.distance < context->distanceThresholds[0] && context->pursuitTimer <= 0) {
+                if (actor->base.tracking.distance < context->distanceThresholds[0] &&
+                    context->pursuitTimer <= 0) {
                     SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
                     SceneActorTerrain_EnterState(actor, 0, 2, 0);
                     context->attempts = 0;
@@ -808,7 +798,8 @@ u8 Skeleton_TryBeginArmedAttack(struct ChaseActor *actor, struct Skeleton *conte
         return 1;
     }
     if (angle <= 20) {
-        if ((actor->base.tracking.distance < context->distanceThresholds[1] && context->timer6F2 <= 0) ||
+        if ((actor->base.tracking.distance < context->distanceThresholds[1] &&
+             context->timer6F2 <= 0) ||
             context->attempts) {
             SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
             SceneActorTerrain_EnterState(actor, 0, 2, 3);
@@ -821,8 +812,7 @@ u8 Skeleton_TryBeginArmedAttack(struct ChaseActor *actor, struct Skeleton *conte
 
 s32 Math_Atan2(s32, s32);
 
-u8 SceneActorControl_TryBeginNearbyBehavior16(struct ChaseActor *,
-                                              struct Skeleton *, s32);
+u8 SceneActorControl_TryBeginNearbyBehavior16(struct ChaseActor *, struct Skeleton *, s32);
 
 u8 Skeleton_TryBeginGuardedAttack(struct ChaseActor *, struct Skeleton *, s32);
 
@@ -839,8 +829,7 @@ void SceneActorControl_SelectBehaviorByTargetAngle(struct ChaseActor *s)
         if (s->base.tracking.distance < s->base.tracking.range) {
             struct ContactPosition *difference = &delta;
             struct ContactPosition *from = &s->base.body.position;
-            struct ContactPosition *to =
-                &s->base.tracking.target->position;
+            struct ContactPosition *to = &s->base.tracking.target->position;
             SceneActorTerrain_Subtract(difference, to, from);
             angle = RotationPhase_HeadingDistance(Math_Atan2(delta.x, difference->z),
                                                   s->base.body.direction);
@@ -916,7 +905,8 @@ void SceneActorReaction_UpdateGate(struct ChaseActor *p)
         v |= *f;
         *f = v;
         p->group.common.gate.counter = p->group.common.gate.duration;
-        if (SceneActorTurn_Flags(f, 0x100) || !SceneActorReaction_IsRangeReady(p) || context->collisionDelay) {
+        if (SceneActorTurn_Flags(f, 0x100) || !SceneActorReaction_IsRangeReady(p) ||
+            context->collisionDelay) {
             if (!ContextBlocked(context))
                 Skeleton_SelectDistanceReaction(p);
         } else {
@@ -966,8 +956,8 @@ done:
     return height;
 }
 
-static inline u8 Chase_RestorePursuitRoute(struct ChaseActor *actor, struct SceneActorChaseGroup *group,
-                                           u32 bits)
+static inline u8 Chase_RestorePursuitRoute(struct ChaseActor *actor,
+                                           struct SceneActorChaseGroup *group, u32 bits)
 {
     struct SceneActorChaseTarget *target = actor->base.tracking.target;
     void *route = group->route;
@@ -1054,7 +1044,6 @@ extern const u16 gUnk_08606078[2][8];
 
 extern const u16 gUnk_08606058[2][8];
 
-
 u16 SceneActorReaction_SelectTileParameter(struct ChaseActor *actor)
 {
     struct SceneActorAnimationTileDrawable *drawable = actor->base.drawable;
@@ -1088,7 +1077,8 @@ s32 SceneActorTerrain_FindOpenNeighborDirection(struct ChaseActor *actor, s32 an
     } while (0);
     for (; i <= 3; i++) {
         if (direction != opposite) {
-            if (SceneActorTerrain_GetNeighborCell((struct SceneActorTerrainView *)&actor->base, direction) >= 0)
+            if (SceneActorTerrain_GetNeighborCell((struct SceneActorTerrainView *)&actor->base,
+                                                  direction) >= 0)
                 return direction;
         }
         direction = (direction + 1) & mask;
@@ -1699,7 +1689,6 @@ void Skeleton_SelectDistanceReaction(struct Skeleton *actor)
 
 /* Skeleton_SelectRandomBehavior: Selects a different random eight-byte behavior entry and resets its cursor; behavior interpretation is tentative */
 
-
 u8 *Path_GetPointData(u8 *);
 
 void Skeleton_SelectRandomBehavior(struct ChaseActor *actor)
@@ -1712,7 +1701,8 @@ void Skeleton_SelectRandomBehavior(struct ChaseActor *actor)
         n = Mod(n + 1, p->definition->pointCount);
     p->pointIndex = n;
     p->unknown3 = 0;
-    p->point = (struct SceneActorRoutePoint *)Path_GetPointData((void *)p->definition) + p->pointIndex;
+    p->point =
+        (struct SceneActorRoutePoint *)Path_GetPointData((void *)p->definition) + p->pointIndex;
 }
 
 void SceneActorScript_ReadCallScriptConfig(struct ChaseActor *actor)
@@ -2005,8 +1995,7 @@ void SceneActor_TryForward(void *a, void *b, struct ChaseActor *actor)
 
 /* Tentative reaction name, based on the observed fields and calls. */
 
-void SceneActorControl_BeginTimedBehavior56(struct ChaseActor *s,
-                                            struct Skeleton *other);
+void SceneActorControl_BeginTimedBehavior56(struct ChaseActor *s, struct Skeleton *other);
 
 u8 SceneActorControl_CanTurnTowardTarget(struct ChaseActor *);
 
@@ -2078,8 +2067,7 @@ static inline void Skeleton_EnableMotionFlags(struct ChaseActor *actor, u16 bits
                                      bits);
 }
 
-static inline void Skeleton_SetContextFlags(struct Skeleton *context,
-                                            u32 bits)
+static inline void Skeleton_SetContextFlags(struct Skeleton *context, u32 bits)
 {
     context->actionFlags |= bits;
 }
@@ -2117,8 +2105,7 @@ static inline void Skeleton_UpdateArrival(void *obj)
         player = 0;
     }
     if (cell != actor->base.terrainCell &&
-        !SceneActorChase_Bits32(&gPlayers[player]->statusFlags,
-                                0x20000))
+        !SceneActorChase_Bits32(&gPlayers[player]->statusFlags, 0x20000))
         goto reroute;
     if (SceneActorChase_MotionFlags(actor, 0x400))
         return;
@@ -2312,7 +2299,7 @@ static inline u16 Skeleton_RandomSample_ShedBones(void)
 }
 
 static inline void Skeleton_SetPolarMotion_ShedBones(struct ContactPosition *v, s32 direction,
-                                                    s32 radius)
+                                                     s32 radius)
 {
     v->x = Skeleton_TruncateFixed12(gUnk_086149C4[(direction + 64) & 255] * radius);
     v->y = 0;
@@ -2868,7 +2855,6 @@ static inline void Polar(struct ContactPosition *out, u8 angle, s32 speed)
     out->z = Scale12(product);
 }
 
-
 void Skeleton_BeginKnockedFlight(struct ChaseActor *actor)
 {
     struct Skeleton *context = actor->base.context;
@@ -2886,7 +2872,8 @@ void Skeleton_BeginKnockedFlight(struct ChaseActor *actor)
         random = ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR) & 0xF;
         Polar(&actor->base.secondaryMotion, angle, random + 0x1C);
         actor->base.secondaryMotion.y =
-            (ParticleRandom_ReadRelativeSample(origin, (const u16 *)RANDOM_TABLE_ADDR) & 0x1F) + 0x18;
+            (ParticleRandom_ReadRelativeSample(origin, (const u16 *)RANDOM_TABLE_ADDR) & 0x1F) +
+            0x18;
         SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0x11);
         ActorShadow_Enable(actor->base.shadow);
     } else {
@@ -2988,7 +2975,8 @@ void Actor_RestoreSnapshot(struct ChaseActor *s)
         u32 mask = ~0x800;
         *f &= mask;
     }
-    angle = s->base.body.direction; /* read as an int first: puts the flags pointer in r6 as in the ROM */
+    angle = s->base.body
+                .direction; /* read as an int first: puts the flags pointer in r6 as in the ROM */
     saved = angle;
     keep = (s->base.motionFlags & 0x4000) ? 0x4000 : 0;
     s->base.behaviorFlags = s->base.saved.behaviorFlags;
@@ -3064,7 +3052,6 @@ static inline u8 IsActive(u32 value)
     return 0;
 }
 
-
 void SceneActorReaction_ReturnToRouteEntry(struct ChaseActor *actor, s32 frame)
 {
     struct Skeleton *context = actor->base.context;
@@ -3095,10 +3082,9 @@ void SceneActorReaction_ReturnToRouteEntry(struct ChaseActor *actor, s32 frame)
         blocked = SceneActorContact_MotionFlags(actor, 128);
         if (blocked) {
             void *target;
-            SceneActor_SetPositionXZ(
-                &actor->base.body.id,
-                ((struct ChaseRouteProbe *)group->route)->destination.x,
-                ((struct ChaseRouteProbe *)group->route)->destination.z);
+            SceneActor_SetPositionXZ(&actor->base.body.id,
+                                     ((struct ChaseRouteProbe *)group->route)->destination.x,
+                                     ((struct ChaseRouteProbe *)group->route)->destination.z);
             SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
             target = group->common.gate.control;
             SceneActorChase_SetControl(actor, target, 26);
@@ -3111,10 +3097,9 @@ void SceneActorReaction_ReturnToRouteEntry(struct ChaseActor *actor, s32 frame)
             actor->base.field2C2 = 32;
         } else {
             void *target;
-            SceneActor_SetPositionXZ(
-                &actor->base.body.id,
-                ((struct ChaseRouteProbe *)group->route)->destination.x,
-                ((struct ChaseRouteProbe *)group->route)->destination.z);
+            SceneActor_SetPositionXZ(&actor->base.body.id,
+                                     ((struct ChaseRouteProbe *)group->route)->destination.x,
+                                     ((struct ChaseRouteProbe *)group->route)->destination.z);
             SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
             target = actor->base.onAlternateEntry;
             SceneActorChase_SetControl(actor, target, 1);
@@ -3182,8 +3167,7 @@ static inline u8 Skeleton_ArriveAfterRecovery(void *obj)
         player = 0;
     }
     if (cell != actor->base.terrainCell &&
-        !SceneActorChase_Bits32(&gPlayers[player]->statusFlags,
-                                0x20000))
+        !SceneActorChase_Bits32(&gPlayers[player]->statusFlags, 0x20000))
         goto reroute;
     if (SceneActorChase_MotionFlags(actor, 0x400))
         return 0;
@@ -3311,7 +3295,6 @@ void Skeleton_ConvergeDisplacedPosition(struct ChaseActor *actor)
 }
 
 s32 Callback_InvokeActor(void *, void *);
-
 
 static inline u8 TryMove(struct ChaseActor *actor, struct SceneActorChaseGroup *group)
 {

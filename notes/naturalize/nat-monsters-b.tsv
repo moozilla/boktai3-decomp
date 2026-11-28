@@ -287,3 +287,4 @@ src/monsters/skeleton/skeleton.c	Skeleton_Create	natural	natural	0	-
 src/monsters/skeleton/skeleton.c	Actor_StepTowardTargetAxis	natural	natural	0	-
 src/monsters/skeleton/skeleton.c	SceneActorTerrain_CompareNeighborHeight	natural	natural	0	-
 src/monsters/skeleton/skeleton.c	Skeleton_StepPosition	natural	natural	0	-
+src/monsters/skeleton/skeleton_main.c	Skeleton_RerouteToTarget	minor	minor	14	remaining flag/pointer locals and mask constants stay: stripping them changes agbcc load order
