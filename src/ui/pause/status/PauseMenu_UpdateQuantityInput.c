@@ -12,7 +12,6 @@ void AnimData_SelectPaletteBank(void *, int);
 
 void PauseMenu_UpdateQuantityInput(struct SceneHudState *p)
 {
-    u8 *timer;
     s32 bank, frame, i;
 
     if ((gPadState[0] & 0x20) &&
@@ -24,11 +23,10 @@ void PauseMenu_UpdateQuantityInput(struct SceneHudState *p)
         sub_0816A0D0(p);
         PauseMenu_RefreshPriceDigits(p);
         p->quantityArrowFrame = 0x13;
-        timer = &p->quantityArrowTimer;
-        bank = StatusPanel_GetDirectionAxis(*timer);
+        bank = StatusPanel_GetDirectionAxis(p->quantityArrowTimer);
         frame = p->quantityArrowFrame + bank;
-        if (++*timer >= 16)
-            *timer = 0;
+        if (++p->quantityArrowTimer >= 16)
+            p->quantityArrowTimer = 0;
     } else if ((gPadState[0] & 0x10) && p->valueRate) {
         p->valueRate--;
         Sound_PlaySong(0x37D);
@@ -36,13 +34,12 @@ void PauseMenu_UpdateQuantityInput(struct SceneHudState *p)
         sub_0816A0D0(p);
         PauseMenu_RefreshPriceDigits(p);
         p->quantityArrowFrame = 0x16;
-        timer = &p->quantityArrowTimer;
-        bank = StatusPanel_GetDirectionAxis(*timer);
+        bank = StatusPanel_GetDirectionAxis(p->quantityArrowTimer);
         frame = p->quantityArrowFrame + bank;
         if (p->balanceLimitTimer)
             p->balanceLimitTimer = 1;
-        if (++*timer >= 16)
-            *timer = 0;
+        if (++p->quantityArrowTimer >= 16)
+            p->quantityArrowTimer = 0;
     } else if (p->quantityArrowTimer) {
         bank = StatusPanel_GetDirectionAxis(p->quantityArrowTimer);
         frame = p->quantityArrowFrame + bank;
@@ -62,7 +59,7 @@ void PauseMenu_UpdateQuantityInput(struct SceneHudState *p)
             p->balanceLimitShown = 0;
         } else {
             p->accountRateIcon.flags |= 1;
-            for (i = 0; i <= 3; i++) {
+            for (i = 0; i < 4; i++) {
                 p->accountValueDigits[i].flags |= 1;
                 p->accountTotalDigits[i].flags |= 1;
             }

@@ -802,3 +802,5 @@ src/ui/pause/status/StatusPanel_ResetSelectionAnimations.c	StatusPanel_ResetSele
 src/ui/pause/status/PauseMenu_RefreshPriceDigits.c	PauseMenu_RefreshPriceDigits	fudged	minor	14	one widget-table view (indices 113..121) stays: typed account digit members add the member offset first
 src/ui/pause/status/sub_0816A0D0.c	sub_0816A0D0	minor	minor	5	categoryWidgets[62+i]/motionWidgets[2+i] alias stays: ROM addresses the row both ways
 src/ui/pause/status/StatusPanel_UpdateGaugePosition.c	StatusPanel_UpdateGaugePosition	fudged	natural	1	-
+src/ui/pause/status/StatusPanel_GetDirectionAxis.c	StatusPanel_GetDirectionAxis	natural	natural	0	-
+src/ui/pause/status/PauseMenu_UpdateQuantityInput.c	PauseMenu_UpdateQuantityInput	minor	minor	1	bank/frame locals shared by the branches; accountCursor palette object still addressed as p+0xC54 (no member there)
