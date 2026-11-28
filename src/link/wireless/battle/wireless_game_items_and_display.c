@@ -2,6 +2,7 @@
 #include "link/wireless/wireless_game_items_and_display.h"
 #include "engine/video/render.h"
 #include "effects/bat_flock.h"
+#include "effects/bursts/fragment_burst.h"
 
 void WirelessGame_AddItem(void *position, int index)
 {
@@ -767,11 +768,9 @@ int WirelessGameItems_QueueLocalItem(struct ContactPosition *position, int index
         target = &owner->items[index + 4];
         if (target->count) {
             struct WirelessGameItem *current = &owner->items[index];
-            int count;
-            if (current->state == 4)
-                count = target->count;
-            else
-                count = current->count + target->count;
+            int count = current->state == WIRELESS_GAME_ITEM_OUTGOING
+                            ? target->count
+                            : current->count + target->count;
             WirelessGameItem_EnterState(current, WIRELESS_GAME_ITEM_STEADY);
             {
                 int value = count;
@@ -809,35 +808,7 @@ int WirelessGameItems_QueueLocalItem(struct ContactPosition *position, int index
             target->entered = 1;
             target->timer = zero;
         }
-        {
-            struct ContactPosition *start = &target->start;
-            int x = position->x;
-            int z = position->z;
-            int v = (x - z) * 3;
-            int y, height;
-            if (v >= 0)
-                v >>= 5;
-            else
-                v = -((-v) >> 5);
-            start->x = v;
-            v = (x + z) * 3;
-            if (v >= 0)
-                v >>= 5;
-            else
-                v = -((-v) >> 5);
-            y = v;
-            v = position->y * 3;
-            if (v >= 0)
-                v >>= 5;
-            else
-                v = -((-v) >> 5);
-            height = v;
-            start->y = y - height;
-            start->z = y + height;
-            start->x = start->x - (*(const struct ContactPosition *)gCameraOrigin).x + 120;
-            start->y = (y - height) - (*(const struct ContactPosition *)gCameraOrigin).y + 80;
-            start->z = (y + height) - (*(const struct ContactPosition *)gCameraOrigin).z;
-        }
+        FragmentBurst_ProjectToScreen(&target->start, position);
     }
     return 0;
 }
