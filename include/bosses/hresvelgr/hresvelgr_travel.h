@@ -57,7 +57,8 @@ struct HresvelgrTravelActor {
     s16 turn; /* 0x334: signed heading change of the turning charge, chosen on contact. */
     u16 burstCount;
     struct SceneVec shotOffsets[4];
-    u8 pad358[0x372 - 0x358];
+    u8 pad358[0x370 - 0x358];
+    s16 releaseHeight; /* 0x370: height passed to the released player's position request. */
     u16 backgroundState;
     u8 pad374[0x382 - 0x374];
     u8 cameraState;
@@ -68,7 +69,7 @@ struct HresvelgrTravelActor {
     struct ContactPosition bodyOffset; /* 0x38C */
     struct SceneVec bodyRotation; /* 0x394 */
     struct SceneVec target, delta;
-    u8 pad3AC[8];
+    struct SceneVec savedPosition; /* 0x3AC */
     u8 scaledShadow[0x6C];
     void *hazards; /* 0x420: growth hazard list visited by Hresvelgr_UpdateHazardVisit. */
     u16 normalPalette[16][16]; /* 0x424: copied from bank 0x2F0 at initialization. */

@@ -299,3 +299,4 @@ src/bosses/hresvelgr/Hresvelgr_UpdateAlternatingVolley.c	Hresvelgr_UpdateAlterna
 src/bosses/hresvelgr/Hresvelgr_UpdateMotionPhase.c	Hresvelgr_UpdateMotionPhase	contrived	contrived	8	two pointer aliases including *(&actor) stay: plain parameter use changes argument register order
 src/bosses/hresvelgr/Hresvelgr_UpdateTurningCharge.c	Hresvelgr_UpdateTurningCharge	contrived	contrived	2	not finished: usage limit; port to the travel actor differs in 10 hunks
 src/bosses/hresvelgr/Hresvelgr_UpdateTurningCharge.c	Hresvelgr_UpdateTurningCharge	contrived	minor	40	per-case actor alias p, u8 bool inlines, parked-mask PlayerCanMove and local RandomValue stay: all 31 removal combinations change allocation
+src/bosses/hresvelgr/Hresvelgr_UpdatePlayerRelease.c	Hresvelgr_UpdatePlayerRelease	contrived	minor	45	saved actor alias, bool player-flag inlines, parked flag mask and local terrain property and polar helpers stay: each removal changes allocation
