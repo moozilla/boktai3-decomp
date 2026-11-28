@@ -130,14 +130,11 @@ void SelectionMenu_SetCallback(struct SelectionMenu *p, void (*v)(struct Selecti
 
 u32 SelectionMenu_ConsumeCallbackFlag(struct SelectionMenu *p)
 {
-    u32 r;
-    if (p->callbackPending == 0) {
-        r = 0;
-    } else {
+    if (p->callbackPending) {
         p->callbackPending = 0;
-        r = 1;
+        return 1;
     }
-    return r;
+    return 0;
 }
 
 void Presentation_UpdateActorGraphic(struct SelectionMenu *p, u32 fallback)

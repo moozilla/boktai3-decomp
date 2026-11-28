@@ -629,3 +629,9 @@ src/ui/town/storage/Storage_BeginModeSelection.c	Storage_BeginModeSelection	natu
 src/ui/town/storage/Storage_UpdateBrowse.c	Storage_UpdateBrowse	natural	natural	0	
 src/ui/town/storage/Storage_Create.c	Storage_Create	natural	natural	0	
 src/ui/widgets/selection_menu.c	SelectionMenu_InitPanel	contrived	natural	1	
+src/ui/widgets/selection_menu.c	SelectionMenu_GetIconPalette	natural	natural	0	
+src/ui/widgets/selection_menu.c	Presentation_SetActorIconFrame	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_SetActorIcon	natural	natural	0	
+src/ui/widgets/selection_menu.c	Presentation_SetItemGraphic	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_SetCallback	natural	natural	0	
+src/ui/widgets/selection_menu.c	SelectionMenu_ConsumeCallbackFlag	minor	natural	2	
