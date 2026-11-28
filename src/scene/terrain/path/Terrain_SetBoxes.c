@@ -1,12 +1,8 @@
 #include "global.h"
 #include "engine/runtime.h"
-#include "engine/engine_globals.h"
-struct A {
-    u8 p[0xc];
-    void *fc;
-};
+#include "engine/engine.h"
 void Terrain_SetBoxes(void *v)
 {
-    ((struct A *)gTerrainMap)->fc = v;
+    gTerrainMap->boxes = v;
     gTrapDispatchStarted = 0;
 }
