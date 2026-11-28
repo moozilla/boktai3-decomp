@@ -831,3 +831,9 @@ src/effects/projectiles/projectile/ProjectileTask_UpdateGrowingImpact.c	Projecti
 src/effects/projectiles/projectile/Projectile_InitAlternatingExpiry.c	Projectile_InitAlternatingExpiry	contrived	minor	1	sprite pointer local: the frame store goes through the sprite address
 src/effects/projectiles/projectile/Projectile_InitSecondaryExpiry.c	Projectile_InitSecondaryExpiry	contrived	minor	1	sprite pointer local: the frame store goes through the sprite address
 src/effects/projectiles/projectile/Projectile_InitArcFlight.c	Projectile_InitArcFlight	minor	minor	1	parked flag mask; sprite pointer local
+src/effects/projectiles/projectile/TimedEffect_BeginPhase26.c	TimedEffect_BeginPhase26	minor	minor	1	phase id local in a block: the store order against the target clear needs it
+src/effects/projectiles/projectile/TimedEffect_TestDuration.c	TimedEffect_TestDuration	minor	minor	0	parked flag mask: constant-before-load order
+src/effects/projectiles/projectile/Projectile_UpdateSecondaryExpiry.c	Projectile_UpdateSecondaryExpiry	minor	minor	0	parked flag mask: constant-before-load order
+src/effects/projectiles/projectile/TimedEffect_UpdateDeceleration.c	TimedEffect_UpdateDeceleration	natural	natural	0	
+src/effects/projectiles/projectile/TimedEffect_UpdateHoming.c	TimedEffect_UpdateHoming	contrived	contrived	2	union shares one register for the collider manager and the contact position; per-exit lifetime tails with gotos
+src/effects/projectiles/projectile/ProjectileTask_StartImpactAnimation.c	ProjectileTask_StartImpactAnimation	contrived	natural	1	
