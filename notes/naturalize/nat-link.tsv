@@ -376,3 +376,4 @@ src/link/selection/SceneMenu_WaitForAcknowledgements.c	SceneMenu_WaitForAcknowle
 src/link/serial/HashTable_Init.c	HashTable_Init	contrived	natural	1	
 src/link/serial/HashTable_Destroy.c	HashTable_Destroy	minor	natural	1	
 src/link/serial/HashNode_Init.c	HashNode_Init	minor	natural	1	
+src/link/serial/HashTable_InsertNode.c	HashTable_InsertNode	contrived	natural	1	
