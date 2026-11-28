@@ -533,3 +533,6 @@ src/objects/moving_platforms/MovingPlatform_StepTowardTarget.c	MovingPlatform_St
 src/objects/moving_platforms/MovingPlatform_FindByName.c	MovingPlatform_FindByName	contrived	natural	1	
 src/objects/moving_platforms/MovingPlatform_GetFollowTarget.c	MovingPlatform_GetFollowTarget	contrived	natural	1	
 src/objects/moving_platforms/sub_081012EC.c	sub_081012EC	contrived	minor	3	(s16) speed reads for the three step bounds
+src/objects/moving_platforms/MovingPlatformActor_InitMovementHooks.c	MovingPlatformActor_InitMovementHooks	natural	natural	0	
+src/objects/moving_platforms/sub_08101500.c	sub_08101500	natural	natural	0	
+src/objects/moving_platforms/MovingPlatform_ApplyVerticalImpulseAndJitter.c	MovingPlatform_ApplyVerticalImpulseAndJitter	contrived	natural	28	
