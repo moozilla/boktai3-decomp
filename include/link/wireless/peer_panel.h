@@ -58,7 +58,7 @@ void WirelessPeerPanel_Destroy(void *owner, struct WirelessPeerPanel *p);
 u32 WirelessPeerPanel_SetAvailable(void *owner, struct WirelessPeerPanel *p);
 u32 WirelessPeerPanel_SetUnavailable(void *owner, struct WirelessPeerPanel *p);
 int WirelessPeerPanel_SetNameFromPacket(void *ownerArg, struct WirelessPeerPanel *panel,
-                                        int peerArg, int playerArg, const u8 *packetArg);
+                                        int peer, int player, const u8 *packet);
 int WirelessPeerPanel_ClearName(struct WirelessPeerMenu *owner, struct WirelessPeerPanel *p,
                                 int peer);
 int WirelessPeerMenu_GetFirstConnectedPlayer(const u8 *handshake);

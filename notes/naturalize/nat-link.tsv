@@ -509,3 +509,6 @@ src/link/wireless/status_menu.c	WirelessStatusMenu_Create	natural	natural	0
 src/link/wireless/peer_panel.c	WirelessPeerMenu_InitBackground	natural	natural	0	
 src/link/wireless/peer_panel.c	WirelessPeerPanel_Init	contrived	natural	6	
 src/link/wireless/peer_panel.c	WirelessPeerPanel_Destroy	contrived	natural	1	
+src/link/wireless/peer_panel.c	WirelessPeerPanel_SetAvailable	natural	natural	0	falls off the end
+src/link/wireless/peer_panel.c	WirelessPeerPanel_SetUnavailable	natural	natural	0	falls off the end
+src/link/wireless/peer_panel.c	WirelessPeerPanel_SetNameFromPacket	contrived	natural	1	
