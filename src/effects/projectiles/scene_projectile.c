@@ -90,18 +90,15 @@ s32 SceneProjectile_EmitPeriodicParticle(struct SceneProjectile *projectile)
 
 u32 SceneProjectile_UpdateHomingRotation(struct SceneProjectile *projectile)
 {
-    u32 r;
-    if (projectile->age <= projectile->params.lifetime) {
-        Projectile_AdjustHeading(projectile);
-        {
-            u32 m = 2;
-            projectile->flags = m | projectile->flags;
-        }
-        SceneProjectile_UpdateSpriteRotation(projectile);
-        r = 0;
-    } else
-        r = 1;
-    return r;
+    if (projectile->age > projectile->params.lifetime)
+        return 1;
+    Projectile_AdjustHeading(projectile);
+    {
+        u32 mask = 2;
+        projectile->flags = mask | projectile->flags;
+    }
+    SceneProjectile_UpdateSpriteRotation(projectile);
+    return 0;
 }
 
 s32 Player_StartForcedStun(u8 *, s32);
