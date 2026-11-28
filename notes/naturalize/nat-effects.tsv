@@ -411,3 +411,9 @@ src/effects/palette/palette_effect.c	PaletteEffect_Destroy	natural	natural	0
 src/effects/palette/palette_effect.c	PaletteEffect_UpdateSharedOverride	minor	minor	7	resource pointer read before the clear value; colors local so the address is built before the second resource load
 src/effects/palette/palette_effect.c	PaletteEffect_StartAnimationOverride	minor	minor	8	index and colors locals: both constants are materialized before the resource load
 src/effects/palette/palette_effect.c	PaletteEffect_StartSpriteOverride	contrived	minor	40	index local: the palette number is materialized before the address and stored after it
+src/effects/palette/palette_effect.c	PaletteEffect_UpdateRedPulse	natural	natural	0	
+src/effects/palette/palette_effect.c	PaletteEffect_StartAnimationRedPulse	natural	natural	0	
+src/effects/palette/palette_effect.c	PaletteEffect_StartSpriteRedPulse	natural	natural	0	
+src/effects/palette/palette_effect.c	PaletteEffect_UpdateWhiteFlash	natural	natural	0	
+src/effects/palette/palette_effect.c	PaletteEffect_StartAnimationWhiteFlash	natural	natural	0	
+src/effects/palette/palette_effect.c	PaletteEffect_StartSpriteWhiteFlash	natural	natural	0	
