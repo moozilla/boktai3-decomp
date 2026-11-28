@@ -639,3 +639,4 @@ src/bosses/vanargand/VanargandParticle_UpdateManager.c	VanargandParticle_UpdateM
 src/bosses/vanargand/VanargandParticle_DestroyManager.c	VanargandParticle_DestroyManager	contrived	natural	1	
 src/bosses/vanargand/sub_081FEFFC.c	sub_081FEFFC	contrived	natural	1	
 src/bosses/vanargand/VanargandParticle_CreateManager.c	VanargandParticle_CreateManager	contrived	natural	1	
+src/bosses/vanargand/VanargandParticle_FindFreeSlot.c	VanargandParticle_FindFreeSlot	contrived	natural	1	
