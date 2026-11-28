@@ -13,7 +13,6 @@ void SlidingDoors_Unlock(u8 *, u16);
 int SlidingDoors_HasPrimaryId(u8 *, u16);
 int SlidingDoors_HasSecondaryId(u8 *, u16);
 void SlidingDoors_AddPrimaryId(u8 *, u8 *);
-void SlidingDoors_UpdatePoseA(u8 *);
 void SlidingDoors_UpdatePoseB(u8 *);
 void SlidingDoors_UpdatePoseC(u8 *);
 u32 TetherActor_CopyPosition(void *);
@@ -98,7 +97,7 @@ s32 SlidingDoors_UpdateController(struct SceneObjPool *self)
                 struct ContactPosition tether;
                 if (o->activationFlags & 1)
                     break;
-                SlidingDoors_UpdatePoseA((u8 *)o);
+                SlidingDoors_UpdatePoseA(o);
                 delta = *(struct ContactPosition *)&o->pos;
                 delta.x -= gGameState->positionX;
                 delta.y -= gGameState->positionY;
@@ -180,7 +179,7 @@ s32 SlidingDoors_UpdateController(struct SceneObjPool *self)
                 struct ContactPosition tether;
                 if (o->activationFlags & 1)
                     break;
-                SlidingDoors_UpdatePoseA((u8 *)o);
+                SlidingDoors_UpdatePoseA(o);
                 delta = *(struct ContactPosition *)&o->pos;
                 delta.x -= gGameState->positionX;
                 delta.y -= gGameState->positionY;
@@ -211,7 +210,7 @@ s32 SlidingDoors_UpdateController(struct SceneObjPool *self)
                 struct ContactPosition tether;
                 if (o->activationFlags & 1)
                     break;
-                SlidingDoors_UpdatePoseA((u8 *)o);
+                SlidingDoors_UpdatePoseA(o);
                 delta = *(struct ContactPosition *)&o->pos;
                 delta.x -= gGameState->positionX;
                 delta.y -= gGameState->positionY;
@@ -242,7 +241,7 @@ s32 SlidingDoors_UpdateController(struct SceneObjPool *self)
                 struct ContactPosition tether;
                 if (o->activationFlags & 1)
                     break;
-                SlidingDoors_UpdatePoseA((u8 *)o);
+                SlidingDoors_UpdatePoseA(o);
                 delta = *(struct ContactPosition *)&o->pos;
                 delta.x -= gGameState->positionX;
                 delta.y -= gGameState->positionY;
@@ -270,11 +269,11 @@ s32 SlidingDoors_UpdateController(struct SceneObjPool *self)
             case 3:
             case 7:
                 if (!(o->activationFlags & 1))
-                    SlidingDoors_UpdatePoseA((u8 *)o);
+                    SlidingDoors_UpdatePoseA(o);
                 break;
             case 15: {
                 struct ContactPosition delta;
-                SlidingDoors_UpdatePoseA((u8 *)o);
+                SlidingDoors_UpdatePoseA(o);
                 if (gGameState->unk876 <= 2)
                     break;
                 delta = *(struct ContactPosition *)&o->pos;
