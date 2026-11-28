@@ -828,3 +828,4 @@ src/ui/pause/menu_sequences/MenuSequence_BeginAnimation6.c	MenuSequence_BeginAni
 src/ui/pause/menu_sequences/MenuSequence_UpdateAccountIntro.c	MenuSequence_UpdateAccountIntro	minor	natural	1	-
 src/ui/pause/menu_sequences/MenuSequence_UpdateRamp64.c	MenuSequence_UpdateRamp64	contrived	natural	1	-
 src/ui/pause/menu_sequences/SelectionMenu_UpdateConfirmInput.c	SelectionMenu_UpdateConfirmInput	minor	natural	1	-
+src/ui/pause/menu_sequences/MenuSequence_SlideAnimationLeft.c	MenuSequence_SlideAnimationLeft	fudged	natural	1	-

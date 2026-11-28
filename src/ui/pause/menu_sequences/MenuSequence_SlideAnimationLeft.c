@@ -1,21 +1,16 @@
-#define MenuSequence_SetPhase Hud_SetUpdateCallback
 #include "global.h"
-struct SceneSequence {
-    u8 unknown0[0xC4];
-    u8 animationData[0xA4C - 0xC4];
-    u16 phaseTimer;
-    u8 unknownA4E[0x3BE0 - 0xA4E];
-    u8 animation[0x20];
-    s16 animationX;
-};
+#include "ui/pause/scene_hud_display.h"
+#include "player/player.h"
+
 s32 Anim_Step(void *, void *);
-void Hud_SetUpdateCallback(void *, void (*)(void));
-void SceneHud_FadeOutPage(void);
-void MenuSequence_SlideAnimationLeft(struct SceneSequence *s)
+void Hud_SetUpdateCallback(struct SceneHudState *, void (*)(struct SceneHudState *));
+void SceneHud_FadeOutPage(struct SceneHudState *);
+
+void MenuSequence_SlideAnimationLeft(struct SceneHudState *p)
 {
-    Anim_Step(s->animation, s->animationData);
-    if (s->animationX > -88)
-        s->animationX -= 5;
-    if (++s->phaseTimer > 149)
-        Hud_SetUpdateCallback(s, SceneHud_FadeOutPage);
+    Anim_Step(&p->accountAnimation, &p->accountResource);
+    if (p->accountAnimation.position.x > -88)
+        p->accountAnimation.position.x -= 5;
+    if (++p->pageFadeTimer > 149)
+        Hud_SetUpdateCallback(p, SceneHud_FadeOutPage);
 }
