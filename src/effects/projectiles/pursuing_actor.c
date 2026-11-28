@@ -336,29 +336,16 @@ static inline u8 Used(struct PursuingActorManager *pool, u32 bit)
     return 0;
 }
 
-s32 PursuingActor_UpdateManager(struct PursuingActorManager *input)
+s32 PursuingActor_UpdateManager(struct PursuingActorManager *pool)
 {
-    struct PursuingActorManager *pool = input;
-    struct PursuingActor *base = pool->actors;
+    struct PursuingActor *actors = pool->actors;
     s32 i;
     if (pool->activeSlots) {
-        void **table;
-        u8 *state;
-        struct PursuingActor *slot;
-        i = 0;
-        table = gUnk_086107D8;
-        state = &pool->actors[0].active;
-        slot = base;
-        do {
-            if (Used(pool, 1U << i))
-                sub_08249240(pool, slot, table[*state]);
-            {
-                u32 stride = sizeof(*slot);
-                state = (void *)((u32)state + stride);
-                slot++;
-            }
-            i++;
-        } while (i < 8);
+        for (i = 0; i < 8; i++) {
+            struct PursuingActor *actor = &actors[i];
+            if (Used(pool, 1 << i))
+                sub_08249240(pool, actor, gUnk_086107D8[actor->active]);
+        }
     }
     return 0;
 }
