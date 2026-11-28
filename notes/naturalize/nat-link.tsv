@@ -378,3 +378,4 @@ src/link/serial/HashTable_Destroy.c	HashTable_Destroy	minor	natural	1
 src/link/serial/HashNode_Init.c	HashNode_Init	minor	natural	1	
 src/link/serial/HashTable_InsertNode.c	HashTable_InsertNode	contrived	natural	1	
 src/link/serial/HashTable_RemoveKey.c	HashTable_RemoveKey	contrived	minor	3	HashNode_HasKey inline stays (moved to the header)
+src/link/serial/HashTable_FindNode.c	HashTable_FindNode	contrived	minor	3	uses the shared HashNode_HasKey test
