@@ -863,3 +863,4 @@ src/monsters/spider.c	Spider_UpdateProbeNavigation	TBD	TBD	10	TBD
 src/monsters/spider.c	SceneActor_IsWithinTetherRange	TBD	TBD	10	TBD
 src/monsters/spider.c	Spider_UpdateWanderGoal	TBD	TBD	10	TBD
 src/monsters/spider.c	SceneActorPlacement_BeginContactRoute	TBD	TBD	10	TBD
+src/monsters/spider.c	SceneActorPlacement_SelectPlayerApproach	TBD	TBD	10	TBD
