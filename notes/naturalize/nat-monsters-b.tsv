@@ -359,3 +359,4 @@ src/monsters/skeleton/skeleton_main.c	SceneActorReaction_TryStartContact	minor	m
 src/monsters/skeleton/skeleton_main.c	SceneActorControl_CanTurnTowardTarget	contrived	contrived	0	reused x for squares and abs value
 src/monsters/skeleton/skeleton_main.c	Skeleton_ResetRouteReaction	contrived	contrived	0	flag clearing helpers and parked mask
 src/monsters/vorn/vorn.c	Vorn_OnCollisionResponse	TBD	TBD	4	TBD
+src/monsters/vorn/vorn.c	Vorn_BeginIdle	TBD	TBD	4	TBD
