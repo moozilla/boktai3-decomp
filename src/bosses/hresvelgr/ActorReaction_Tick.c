@@ -1,9 +1,6 @@
 #include "global.h"
 #include "engine/video/render.h"
 #include "engine/ram.h"
-#define ActorReaction_CommitRequestedState  Hresvelgr_ApplyRequestedAction
-#define ActorReaction_ResetFlagsAndDispatch Hresvelgr_UpdateBehaviorMode
-#define gActorUpdatePaused                  gEnginePauseFlags
 struct ActorReaction {
     u8 unknown0[0xAB];
     u8 state;
@@ -20,14 +17,14 @@ void Hresvelgr_UpdateCollisionPresentation(struct ActorReaction *);
 void Hresvelgr_CopyUpdateTable(struct ActorReaction *);
 u32 ActorReaction_Tick(struct ActorReaction *actor)
 {
-    if (gActorUpdatePaused) {
+    if (gEnginePauseFlags) {
         gPlayerBackgroundState = 0;
         if (actor->state == 13)
             actor->callbackBlocked = 1;
     } else {
         Hresvelgr_UpdateAnimationAndTargets(actor);
-        ActorReaction_ResetFlagsAndDispatch(actor);
-        ActorReaction_CommitRequestedState(actor);
+        Hresvelgr_UpdateBehaviorMode(actor);
+        Hresvelgr_ApplyRequestedAction(actor);
         ActorReaction_UpdateCallbackGate(actor);
         Hresvelgr_UpdateCollisionPresentation(actor);
         Hresvelgr_CopyUpdateTable(actor);
