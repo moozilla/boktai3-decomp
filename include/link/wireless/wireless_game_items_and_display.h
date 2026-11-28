@@ -84,8 +84,8 @@ extern struct WirelessGameItems *gWirelessGameItems;
 int WirelessGameItems_QueueLocalItem(struct ContactPosition *, int, int);
 int WirelessGameDisplay_Init(struct WirelessGameDisplay *);
 
-void WirelessGame_AddItem(void *p, int index);
-int WirelessGame_TryAddCyclingItem(void *owner);
+void WirelessGame_AddItem(void *position, int index);
+int WirelessGame_TryAddCyclingItem(void *position);
 void WirelessGame_NotifyPlayerDefeated(void);
 void WirelessGame_NotifyOpponentDefeated(void);
 u32 WirelessGame_ConsumePendingEvent(void);

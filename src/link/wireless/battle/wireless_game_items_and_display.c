@@ -3,18 +3,18 @@
 #include "engine/video/render.h"
 #include "effects/bat_flock.h"
 
-void WirelessGame_AddItem(void *p, int index)
+void WirelessGame_AddItem(void *position, int index)
 {
-    struct WirelessGameExchange *q = WirelessExchange_Get();
-    if (q) {
-        u8 *counts = q->local.counts;
+    struct WirelessGameExchange *exchange = WirelessExchange_Get();
+    if (exchange) {
+        u8 *counts = exchange->local.counts;
         if (counts[index] <= 4) {
-            int total = 0, i = 0;
-            do {
+            int total = 0;
+            int i;
+            for (i = 0; i < 4; i++)
                 total += counts[i];
-            } while (++i <= 3);
             if (total <= 9) {
-                WirelessGameItems_QueueLocalItem(p, index, 1);
+                WirelessGameItems_QueueLocalItem(position, index, 1);
                 counts[index]++;
                 WirelessGame_AddWeightedScore(2, 1);
                 Sound_PlaySong(885);
@@ -81,7 +81,6 @@ void WirelessGame_NotifyOpponentDefeated(void)
 }
 
 /* WirelessGame_ConsumePendingEvent: Returns and clears the pending event flag at offset 0x30 */
-
 
 u32 WirelessGame_ConsumePendingEvent(void)
 {
@@ -157,7 +156,6 @@ u32 WirelessGame_GetRoundCount(void)
 
 /* WirelessGame_SuppressPlayerReset: Sets global flag 0x1000 which suppresses a player reset call; interpretation tentative */
 
-
 void WirelessGame_SuppressPlayerReset(void)
 {
     gEngineFlags |= 0x1000;
@@ -178,7 +176,6 @@ void WirelessGame_AddWeightedScore(int index, int amount)
 }
 
 /* WirelessGame_IsRoundActive: Tests whether the controller is in gameplay state 7 */
-
 
 u32 WirelessGame_IsRoundActive(void)
 {
@@ -386,7 +383,8 @@ static inline void Item_Place(struct WirelessGameItem *p, struct WirelessGameSpr
     *(struct WirelessGamePair *)&sprite->x = drawing->position.words;
 }
 
-void WirelessGameItems_UpdateSteadyItem(struct WirelessGameItems *owner, struct WirelessGameItem *p, int index)
+void WirelessGameItems_UpdateSteadyItem(struct WirelessGameItems *owner, struct WirelessGameItem *p,
+                                        int index)
 {
     if (p->entered) {
         p->entered = 0;
@@ -720,7 +718,8 @@ static inline void WirelessGameItem_SetDrift(struct ContactPosition *drift, int 
     drift->z = 0;
 }
 
-void WirelessGameItems_UpdateScatteredItem(struct WirelessGameItems *owner, struct WirelessGameItem *p, int index)
+void WirelessGameItems_UpdateScatteredItem(struct WirelessGameItems *owner,
+                                           struct WirelessGameItem *p, int index)
 {
     struct WirelessGameDrawing *drawing = &p->drawing;
     struct WirelessGameSprite *sprite = &p->sprite;
@@ -834,7 +833,8 @@ void WirelessGameItems_InitItem(struct WirelessGameItems *owner, struct Wireless
         choice = index & 3;
     {
         int animation = gUnk_0824DE7C[choice];
-        AnimSprite_InitLinked(&p->drawing, &owner->resource, animation, 17, 0, 0, 60, gUnk_0824DE94);
+        AnimSprite_InitLinked(&p->drawing, &owner->resource, animation, 17, 0, 0, 60,
+                              gUnk_0824DE94);
     }
     p->drawing.changed = 1;
     p->state = state;
@@ -1364,7 +1364,8 @@ int WirelessGameDisplay_Init(struct WirelessGameDisplay *p)
         }
         position.y = 24;
         position.z = 0;
-        AnimSprite_InitLinked(&p->extra[i], &p->extraResource, animation, 0x10010, 0, 0, 60, &position);
+        AnimSprite_InitLinked(&p->extra[i], &p->extraResource, animation, 0x10010, 0, 0, 60,
+                              &position);
     }
     p->state = 0;
     p->entered = 1;
