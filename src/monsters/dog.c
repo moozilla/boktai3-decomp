@@ -3056,8 +3056,7 @@ void Dog_UpdateShadowlessApproach(struct ChaseActor *actor)
     }
     if (actor->base.stepDone) {
         u16 *flags;
-        u32 active = Dog_TestApproachFlag(context, 1, &flags);
-        if (active) {
+        if (Dog_TestApproachFlag(context, 1, &flags)) {
             if (context->terrainCell == actor->base.terrainCell) {
                 u32 bit = 1;
 

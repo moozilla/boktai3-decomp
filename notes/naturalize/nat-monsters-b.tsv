@@ -690,3 +690,4 @@ src/monsters/octopus.c	Octopus_UpdateHold	TBD	TBD	10	TBD
 src/monsters/dog.c	Dog_UpdateProbeApproach	TBD	TBD	10	TBD
 src/monsters/dog.c	Dog_Init	TBD	TBD	10	TBD
 src/monsters/octopus.c	Octopus_ReturnToRoutePoint	TBD	TBD	10	TBD
+src/monsters/dog.c	Dog_UpdateShadowlessApproach	TBD	TBD	10	TBD
