@@ -905,3 +905,5 @@ src/scene/terrain/terrain.c	Terrain_GetHigherNeighborMask	minor	minor	1	ContactP
 src/scene/terrain/nav_mesh.c	NavMesh_LoadResource	minor	minor	0	if and else stay: the direct assignment differs
 src/scene/terrain/nav_mesh.c	Terrain_SetNavMeshes	natural	natural	0	
 src/scene/terrain/nav_mesh.c	NavMesh_IsPointInsideRegion	minor	natural	1	
+src/scene/terrain/nav_mesh.c	PairTable_Lookup	natural	natural	0	
+src/scene/terrain/nav_mesh.c	Nav_IsPositionInMesh	contrived	minor	3	GetMesh byte offset helper stays: plain indexing differs here
