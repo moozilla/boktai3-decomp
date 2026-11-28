@@ -1290,3 +1290,4 @@ src/effects/sprites/staged_effect.c	StagedEffect_PlayShakeSequence	contrived	nat
 src/effects/screen/magic_cannon_departure.c	SceneTransition_SpawnParticleBurst	contrived	minor	1	stays: position stored through a pointer; table pointer reloaded at the loop end
 src/effects/screen/magic_cannon_departure.c	SceneTransition_SpawnFlyingParticle	contrived	minor	1	stays: position stored through a pointer
 src/effects/projectiles/pursuing_actor.c	PursuingActor_UpdateRecoil	minor	natural	1	
+src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_SpawnAtPosition	contrived	contrived	1	stays: drawable block with palette local, sequence sprite cast block

@@ -1,3 +1,4 @@
+#include "engine/math/monster_particle_random.h"
 #include "effects/projectiles/scene_projectile_config.h"
 #include "player/cutscene/player_cue_sequence.h"
 #include "engine/math/scene_vec_polar.h"
@@ -91,10 +92,7 @@ s32 Projectile_SpawnAtPosition(struct SceneProjectileParams *params,
             u32 var = (((u16)projectile->params.direction + 0x70) >> 5) & 7;
             Anim_SetSequence(&projectile->sequence, proc, (u16)projectile->params.sequence, var, 0);
         } else {
-            u32 var;
-            gRandomIndex = (gRandomIndex + 1) & 1023;
-            var = ((const u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];
-            var &= 3;
+            u32 var = ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR) & 3;
             Anim_SetSequence(&projectile->sequence, proc, (u16)projectile->params.sequence, var, 0);
         }
         {
