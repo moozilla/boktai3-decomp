@@ -1,4 +1,3 @@
-#define gDirectionSineTable gUnk_086149C4
 #include "global.h"
 #include "player/player.h"
 extern const s16 gUnk_086149C4[];
@@ -26,8 +25,8 @@ void PlayerContact_GetOffsetPosition(s32 slot, struct SceneVec *out)
     else
         SetPosition(&pos, p->position.x, p->position.y + 230, p->position.z);
     angle = ((p->facing + 5) & 7) * 32;
-    x = gDirectionSineTable[(angle + 64) & 255];
-    z = gDirectionSineTable[angle & 255];
+    x = gUnk_086149C4[(angle + 64) & 255];
+    z = gUnk_086149C4[angle & 255];
     if (p->side) {
         pos.x += Scale(x);
         pos.z += Scale(z);
