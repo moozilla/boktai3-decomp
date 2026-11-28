@@ -1543,10 +1543,9 @@ void Nidhoggr_UpdateSuspendedObject(struct Nidhoggr *t)
 {
     struct DisplaySequenceSprite *sp;
     switch (t->suspendedState) {
-        case 0: {
-            struct DisplaySequenceSprite *sp = &t->suspendedSprite;
-            sp->flags |= 1;
-        } break;
+        case 0:
+            t->suspendedSprite.flags |= 1;
+            break;
         case 1:
             sp = &t->suspendedSprite;
             sp->flags &= ~1;
@@ -1581,14 +1580,13 @@ void Nidhoggr_UpdateSuspendedObject(struct Nidhoggr *t)
             t->suspendedState++;
             break;
         case 6: {
-            u16 *tm = &t->suspendedTimer;
-            u32 i = *tm & 7;
+            u32 i = t->suspendedTimer & 7;
             const struct ContactPosition *tab = gUnk_0824F504;
             const struct ContactPosition *e;
             e = tab + i;
             t->suspendedSprite.position.x = 0xdc0 + e->x;
             t->suspendedSprite.position.z = 0xa80 + e->z;
-            (*tm)++;
+            t->suspendedTimer++;
             break;
         }
         case 7: {
@@ -1600,10 +1598,7 @@ void Nidhoggr_UpdateSuspendedObject(struct Nidhoggr *t)
         case 8:
             t->suspendedSprite.position.y -= 0x33;
             if (t->suspendedSprite.position.y < -0x340) {
-                {
-                    struct DisplaySequenceSprite *sp = &t->suspendedSprite;
-                    sp->flags |= 1;
-                }
+                t->suspendedSprite.flags |= 1;
                 t->suspendedSprite.position.y = 0xfcc0;
                 t->suspendedState = 0;
                 Nidhoggr_CreateThreePointBurst(gUnk_0824F4FC);
