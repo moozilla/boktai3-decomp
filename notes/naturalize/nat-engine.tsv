@@ -1314,3 +1314,4 @@ src/effects/sprites/staged_effect.c	StagedEffect_WaitBetweenShakes	natural	natur
 src/effects/sprites/staged_effect.c	StagedEffect_ReleaseScript	natural	natural	0	
 src/effects/sprites/staged_effect.c	StagedEffect_Tick	minor	natural	1	
 src/effects/sprites/staged_effect.c	StagedEffect_Destroy	minor	natural	1	
+src/effects/sprites/staged_effect.c	StagedEffect_Initialize	contrived	contrived	1	stays: pointer temporaries for the palette index and travel distance

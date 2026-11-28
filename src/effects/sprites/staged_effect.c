@@ -293,11 +293,10 @@ s32 StagedEffect_Initialize(struct StagedEffect *effect, u32 script)
     s16 *travel;
     u16 *savedPaletteIndex;
     s16 *savedTravel;
-    u32 hasScript = Script_SeekToKeyword(0x4F);
-    if (hasScript)
+    if (Script_SeekToKeyword(0x4F))
         effect->hasScript = Script_GetValue();
     else
-        effect->hasScript = hasScript;
+        effect->hasScript = 0;
     if (effect->hasScript) {
         SceneMessages_RegisterReceiver(&effect->receiver, script, 10);
         StagedEffect_SetState(effect, STAGED_EFFECT_WAIT_FOR_SCRIPT);
@@ -344,16 +343,11 @@ s32 StagedEffect_Initialize(struct StagedEffect *effect, u32 script)
         }
     }
     AnimData_Load(&effect->graphics, 0x2499);
-    i = 0;
-    do {
+    for (i = 0; i < 5; i++) {
         struct DisplaySequenceSprite *sprite = &effect->sprites[i];
-        u32 xy, z;
         Sprite_Init(sprite, &effect->graphics, 2);
         sprite->frame = *savedPaletteIndex * 7;
-        xy = effect->position.words[0];
-        z = effect->position.words[1];
-        *(u32 *)&sprite->position.x = xy;
-        *(u32 *)&sprite->position.z = z;
+        sprite->position = *(struct ContactPosition *)&effect->position;
         if (i == 0) {
             sprite->position.y += *savedTravel;
             sprite->flags |= 1;
@@ -361,8 +355,7 @@ s32 StagedEffect_Initialize(struct StagedEffect *effect, u32 script)
             sprite->flags |= 0x200 | hide;
         }
         sprite->priority = 1;
-        i++;
-    } while (i <= 4);
+    }
     CpuSet((u16 *)gPaletteBankData + 0x28D0, effect->blendedPalette, 0x4000008);
     effect->activePalette = effect->blendedPalette;
     effect->graphics.palette = effect->blendedPalette;
