@@ -780,3 +780,13 @@ src/objects/puzzle_blocks.c	PuzzleBlock_UpdateObjectStep	minor	minor	2	register-
 src/objects/puzzle_blocks.c	PuzzleBlock_TryPushNeighborByIndex	natural	natural	0	
 src/objects/puzzle_blocks.c	PuzzleBlock_Update	minor	minor	4	owner check helper and disable goto: region compare and shared tail
 src/objects/puzzle_blocks.c	PuzzleBlock_CreateObject	minor	minor	12	callback slot pointer, inline cell index and random sample: allocation
+src/objects/puzzle_blocks.c	PuzzleBlock_UpdateFallingObject	minor	minor	1	register-hinted callback local: callback address allocation
+src/objects/puzzle_blocks.c	PuzzleBlock_UpdateObjectFlash	minor	minor	1	register-hinted callback local: callback address allocation
+src/objects/puzzle_blocks.c	PuzzleBlock_UpdateObjectDisappearance	natural	natural	0	
+src/objects/puzzle_blocks.c	PuzzleBlock_DestroyTask	natural	natural	0	
+src/objects/puzzle_blocks.c	PuzzleBlock_InitPool	natural	natural	0	
+src/objects/puzzle_blocks.c	PuzzleBlock_CreateTask	natural	natural	0	
+src/objects/puzzle_blocks.c	PuzzleBlock_FindFreeSlot	natural	natural	0	
+src/objects/puzzle_blocks.c	PuzzleBlock_FindByScriptId	natural	natural	0	
+src/objects/puzzle_blocks.c	PuzzleBlock_CreateFromScript	natural	natural	0	
+src/objects/puzzle_blocks.c	PuzzleBlock_SwitchPaletteFromScript	natural	natural	0	
