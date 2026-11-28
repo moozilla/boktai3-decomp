@@ -386,47 +386,47 @@ src/monsters/vorn/vorn_main.c	Vorn_UpdateRecoveryCooldown	minor	natural	8	-
 src/monsters/vorn/vorn_main.c	Vorn_UpdateActionTimers	contrived	contrived	8	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation)
 src/monsters/vorn/vorn_main.c	SceneActorPhase_BeginTimedMotion	contrived	contrived	8	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); local inline helpers kept from the match
 src/monsters/bat.c	Bat_Init	contrived	contrived	10	field pointer locals (register allocation); struct pointer casts; local inline helpers kept from the match
-src/monsters/bee.c	Bee_ApplyContactReaction	TBD	TBD	10	TBD
-src/monsters/bee.c	Bee_StartMoveToBody	TBD	TBD	10	TBD
-src/monsters/bee.c	Bee_ResetRoute	TBD	TBD	10	TBD
-src/monsters/bee.c	Bee_UpdateFlightHeight	TBD	TBD	10	TBD
-src/monsters/bee.c	Bee_GetMovementAnimationCode	TBD	TBD	10	TBD
-src/monsters/bee.c	Bee_BeginMoveToPosition	TBD	TBD	10	TBD
-src/monsters/bee.c	Bee_TickBehaviorCooldown	TBD	TBD	10	TBD
-src/monsters/bee.c	SceneActorCollision_FireSecondaryAttack	TBD	TBD	10	TBD
-src/monsters/bee.c	Bee_OnDetectionCheck	TBD	TBD	10	TBD
-src/monsters/bee.c	Bee_Init	TBD	TBD	10	TBD
+src/monsters/bee.c	Bee_ApplyContactReaction	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); void pointer casts for shared prototypes
+src/monsters/bee.c	Bee_StartMoveToBody	contrived	contrived	10	void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/bee.c	Bee_ResetRoute	contrived	contrived	10	field pointer locals (register allocation); void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/bee.c	Bee_UpdateFlightHeight	contrived	contrived	10	local inline helpers kept from the match
+src/monsters/bee.c	Bee_GetMovementAnimationCode	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); local inline helpers kept from the match
+src/monsters/bee.c	Bee_BeginMoveToPosition	contrived	contrived	10	local inline helpers kept from the match
+src/monsters/bee.c	Bee_TickBehaviorCooldown	minor	natural	10	-
+src/monsters/bee.c	SceneActorCollision_FireSecondaryAttack	minor	natural	10	-
+src/monsters/bee.c	Bee_OnDetectionCheck	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); struct pointer casts; goto layout
+src/monsters/bee.c	Bee_Init	contrived	contrived	10	field pointer locals (register allocation); struct pointer casts; void pointer casts for shared prototypes; local inline helpers kept from the match
 src/monsters/vorn/Vorn_UpdateDefeat.c	Vorn_UpdateDefeat	contrived	contrived	14	spark table address assembled through a union (as in Bat and Ivy defeat) so agbcc keeps it in a register; idle-control and route-clear local inlines
-src/monsters/crow.c	Crow_OnBodyContact	TBD	TBD	10	TBD
-src/monsters/crow.c	Crow_UpdateDirectionalPose	TBD	TBD	10	TBD
+src/monsters/crow.c	Crow_OnBodyContact	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); void pointer casts for shared prototypes
+src/monsters/crow.c	Crow_UpdateDirectionalPose	contrived	contrived	10	struct pointer casts; void pointer casts for shared prototypes; local inline helpers kept from the match
 src/monsters/vorn/vorn_main.c	Vorn_RunPendingScript	contrived	minor	4	u8 pointer parameter kept to match the shared prototype
-src/monsters/crow.c	Crow_UpdateWanderTimer	TBD	TBD	10	TBD
-src/monsters/crow.c	Crow_ReadSpawnScript	TBD	TBD	10	TBD
-src/monsters/crow.c	Crow_Init	TBD	TBD	10	TBD
-src/monsters/bat_restore.c	Bat_RestoreSavedState	TBD	TBD	10	TBD
-src/monsters/bat_restore.c	Bat_ResumeSavedTarget	TBD	TBD	10	TBD
-src/monsters/bat_restore.c	Bat_UpdateLandingRecovery	TBD	TBD	10	TBD
-src/monsters/bat_restore.c	Bat_UpdateDefeat	TBD	TBD	10	TBD
-src/monsters/bee.c	Bee_UpdateTurnAnimation	TBD	TBD	10	TBD
-src/monsters/bee.c	Bee_UpdateFacingAnimation	TBD	TBD	10	TBD
-src/monsters/bee.c	Bee_UpdateMovementStop	TBD	TBD	10	TBD
-src/monsters/bee.c	Bee_UpdateDefeat	TBD	TBD	10	TBD
-src/monsters/bee.c	Bee_ReturnToPlayerWhenStopped	TBD	TBD	10	TBD
-src/monsters/bee.c	Bee_FollowWanderRoute	TBD	TBD	10	TBD
-src/monsters/bee.c	Bee_ApproachSavedPlayerPosition	TBD	TBD	10	TBD
-src/monsters/bee.c	Bee_FollowAnchorRoute	TBD	TBD	10	TBD
-src/monsters/crow.c	Crow_UpdatePeriodicAnimation	TBD	TBD	10	TBD
-src/monsters/crow.c	Crow_RecoverFromDisplacement	TBD	TBD	10	TBD
-src/monsters/crow.c	Crow_UpdateDefeat	TBD	TBD	10	TBD
-src/monsters/crow.c	Crow_SteerAroundPlayer	TBD	TBD	10	TBD
-src/monsters/crow.c	Crow_UpdateGroundHeight	TBD	TBD	10	TBD
-src/monsters/bat_restore.c	Bat_UpdateLandingRecovery	TBD	TBD	10	TBD
-src/monsters/bat_restore.c	Bat_UpdateDefeat	TBD	TBD	10	TBD
-src/monsters/ghost.c	Ghost_BeginContactReaction	TBD	TBD	10	TBD
-src/monsters/ghost.c	Ghost_UpdateEnergyDrainAnimation	TBD	TBD	10	TBD
+src/monsters/crow.c	Crow_UpdateWanderTimer	contrived	contrived	10	local inline helpers kept from the match
+src/monsters/crow.c	Crow_ReadSpawnScript	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); struct pointer casts; parameter alias copy; local inline helpers kept from the match
+src/monsters/crow.c	Crow_Init	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); struct pointer casts; void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/bat_restore.c	Bat_RestoreSavedState	contrived	contrived	10	struct pointer casts; void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/bat_restore.c	Bat_ResumeSavedTarget	contrived	contrived	10	struct pointer casts; void pointer casts for shared prototypes
+src/monsters/bat_restore.c	Bat_UpdateLandingRecovery	contrived	contrived	10	field pointer locals (register allocation); void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/bat_restore.c	Bat_UpdateDefeat	contrived	contrived	10	field pointer locals (register allocation); struct pointer casts; void pointer casts for shared prototypes; union view; local inline helpers kept from the match
+src/monsters/bee.c	Bee_UpdateTurnAnimation	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); struct pointer casts; void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/bee.c	Bee_UpdateFacingAnimation	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); struct pointer casts; void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/bee.c	Bee_UpdateMovementStop	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/bee.c	Bee_UpdateDefeat	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); void pointer casts for shared prototypes
+src/monsters/bee.c	Bee_ReturnToPlayerWhenStopped	contrived	contrived	10	struct pointer casts; local inline helpers kept from the match
+src/monsters/bee.c	Bee_FollowWanderRoute	contrived	contrived	10	local inline helpers kept from the match
+src/monsters/bee.c	Bee_ApproachSavedPlayerPosition	contrived	contrived	10	struct pointer casts; local inline helpers kept from the match
+src/monsters/bee.c	Bee_FollowAnchorRoute	contrived	contrived	10	local inline helpers kept from the match
+src/monsters/crow.c	Crow_UpdatePeriodicAnimation	contrived	contrived	10	void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/crow.c	Crow_RecoverFromDisplacement	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); struct pointer casts; void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/crow.c	Crow_UpdateDefeat	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); void pointer casts for shared prototypes
+src/monsters/crow.c	Crow_SteerAroundPlayer	contrived	contrived	10	field pointer locals (register allocation); struct pointer casts; void pointer casts for shared prototypes; goto layout; local inline helpers kept from the match
+src/monsters/crow.c	Crow_UpdateGroundHeight	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); goto layout; local inline helpers kept from the match
+src/monsters/bat_restore.c	Bat_UpdateLandingRecovery	contrived	contrived	10	field pointer locals (register allocation); void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/bat_restore.c	Bat_UpdateDefeat	contrived	contrived	10	field pointer locals (register allocation); struct pointer casts; void pointer casts for shared prototypes; union view; local inline helpers kept from the match
+src/monsters/ghost.c	Ghost_BeginContactReaction	contrived	contrived	10	local inline helpers kept from the match
+src/monsters/ghost.c	Ghost_UpdateEnergyDrainAnimation	contrived	contrived	10	field pointer locals (register allocation); struct pointer casts; void pointer casts for shared prototypes; local inline helpers kept from the match
 src/monsters/vorn/vorn_main.c	Vorn_ResetRecoveryMode	contrived	minor	2	u8 pointer parameter kept to match the shared prototype
-src/monsters/ghost.c	Ghost_UpdateHitStagger	TBD	TBD	10	TBD
-src/monsters/ghost.c	Ghost_UpdateDefeat	TBD	TBD	10	TBD
+src/monsters/ghost.c	Ghost_UpdateHitStagger	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/ghost.c	Ghost_UpdateDefeat	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); raw offset access; void pointer casts for shared prototypes; local inline helpers kept from the match
 src/monsters/vorn/vorn.c	Vorn_OnContactEvent	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); hex complement masks
 src/monsters/vorn/vorn.c	Vorn_OnScriptActionRequest	minor	minor	0	naming and magic numbers
 src/monsters/vorn/vorn.c	SceneActor_UpdateTargetedAttack	minor	minor	0	void pointer casts for shared prototypes
@@ -505,19 +505,19 @@ src/monsters/vorn/vorn_main.c	Vorn_Create	natural	natural	0	-
 src/monsters/vorn/vorn_main.c	Vorn_HasActiveResponse	minor	minor	0	local inline helpers kept from the match
 src/monsters/vorn/SceneActor_AimArcAtPlayer.c	SceneActor_AimArcAtPlayer	contrived	contrived	0	local inline helpers kept from the match
 src/monsters/vorn/Centipede_SetSegmentPosition.c	Centipede_SetSegmentPosition	natural	natural	0	-
-src/monsters/ghost.c	Ghost_RecoilTowardEndpoint	TBD	TBD	10	TBD
-src/monsters/ghost.c	Ghost_RequestVisibility	TBD	TBD	10	TBD
-src/monsters/ghost.c	SceneActor_EasePlayerHeight	TBD	TBD	10	TBD
-src/monsters/ghost.c	SceneActor_InitLinkedReactionColliders	TBD	TBD	10	TBD
-src/monsters/ghost.c	Ghost_UpdateRandomDestination	TBD	TBD	10	TBD
-src/monsters/ghost.c	Ghost_EmitAfterimage	TBD	TBD	10	TBD
+src/monsters/ghost.c	Ghost_RecoilTowardEndpoint	contrived	contrived	10	local inline helpers kept from the match
+src/monsters/ghost.c	Ghost_RequestVisibility	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation)
+src/monsters/ghost.c	SceneActor_EasePlayerHeight	contrived	contrived	10	local inline helpers kept from the match
+src/monsters/ghost.c	SceneActor_InitLinkedReactionColliders	contrived	contrived	10	union view
+src/monsters/ghost.c	Ghost_UpdateRandomDestination	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); local inline helpers kept from the match
+src/monsters/ghost.c	Ghost_EmitAfterimage	contrived	contrived	10	struct pointer casts; void pointer casts for shared prototypes
 src/monsters/dog.c	Dog_UpdateTargetGate	TBD	TBD	10	TBD
-src/monsters/ghost.c	Ghost_TickVisibilityTransition	TBD	TBD	10	TBD
+src/monsters/ghost.c	Ghost_TickVisibilityTransition	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); struct pointer casts; local inline helpers kept from the match
 src/monsters/bat.c	Bat_Create	natural	natural	0	-
 src/monsters/dog.c	Dog_RestoreRoute	TBD	TBD	10	TBD
-src/monsters/ghost.c	Ghost_EndPlayerSlowdown	TBD	TBD	10	TBD
+src/monsters/ghost.c	Ghost_EndPlayerSlowdown	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); struct pointer casts; local inline helpers kept from the match
 src/monsters/dog.c	Dog_SelectTargetAction	TBD	TBD	10	TBD
-src/monsters/ghost.c	Ghost_UpdateVisibility	TBD	TBD	10	TBD
+src/monsters/ghost.c	Ghost_UpdateVisibility	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); struct pointer casts; void pointer casts for shared prototypes; goto layout; parameter alias copy; local inline helpers kept from the match
 src/monsters/dog.c	Dog_RequestHeadingTurn	TBD	TBD	10	TBD
 src/monsters/mummy/mummy_entry.c	SceneActorAnimation_UpdateDirectionalEntry	natural	natural	0	-
 src/monsters/mummy/mummy_entry.c	Mummy_UpdateDying	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation)
@@ -554,7 +554,115 @@ src/monsters/mummy/mummy_entry.c	Mummy_OnInteractionUpdate	natural	natural	0	-
 src/monsters/mummy/mummy_entry.c	Mummy_OnReleaseResources	natural	natural	0	-
 src/monsters/mummy/mummy_entry.c	Mummy_Create	natural	natural	0	-
 src/monsters/mummy/Mummy_ResumeSavedRouteAfterAnimation.c	Mummy_ResumeSavedRouteAfterAnimation	contrived	contrived	0	struct pointer casts; void pointer casts for shared prototypes
-src/monsters/ghost.c	ActorContact_UpdateColliderPositions	TBD	TBD	10	TBD
+src/monsters/ghost.c	ActorContact_UpdateColliderPositions	contrived	contrived	10	mask or value locals (plain operators change agbcc operand load order); struct pointer casts; void pointer casts for shared prototypes; goto layout
 src/monsters/dog.c	Dog_ResetActionState	TBD	TBD	10	TBD
-src/monsters/ghost.c	Ghost_Init	TBD	TBD	10	TBD
+src/monsters/ghost.c	Ghost_Init	contrived	contrived	10	struct pointer casts; void pointer casts for shared prototypes; local inline helpers kept from the match
 src/monsters/dog.c	Dog_UpdateItemDrop	TBD	TBD	10	TBD
+src/monsters/bat_restore.c	Bat_UpdateAnimationRequest	contrived	contrived	0	struct pointer casts; local inline helpers kept from the match
+src/monsters/bat_restore.c	Bat_UpdateRecoilRecovery	contrived	contrived	0	struct pointer casts; local inline helpers kept from the match
+src/monsters/bat_restore.c	Bat_UpdateProbeReaction	contrived	contrived	0	local inline helpers kept from the match
+src/monsters/bee.c	Bee_OnAttackCollision	natural	natural	0	-
+src/monsters/bee.c	Bee_ResetIdleAnimation	minor	minor	0	void pointer casts for shared prototypes
+src/monsters/bee.c	Bee_ResetReactionAnimation	minor	minor	0	void pointer casts for shared prototypes
+src/monsters/bee.c	Bee_UpdateRecoveryAnimation	contrived	contrived	0	void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/bee.c	Bee_InitActionPreset	natural	natural	0	-
+src/monsters/bee.c	Bee_AddTargetOffset	natural	natural	0	-
+src/monsters/bee.c	Bee_InitColliders	minor	minor	0	hex complement masks
+src/monsters/bee.c	Bee_SetMovementEndpoints	natural	natural	0	-
+src/monsters/bee.c	Bee_AdvanceMovementCurve	natural	natural	0	-
+src/monsters/bee.c	Bee_InitProfile	natural	natural	0	-
+src/monsters/bee.c	Bee_DisableMovement	natural	natural	0	-
+src/monsters/bee.c	Bee_GetDirectionalFrameAndFlip	natural	natural	0	-
+src/monsters/bee.c	Bee_BuildMovementCurve	contrived	contrived	0	struct pointer casts; void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/bee.c	Bee_SubVector	natural	natural	0	-
+src/monsters/bee.c	Bee_SetTrackingReactionFlag	natural	natural	0	-
+src/monsters/bee.c	Bee_GetMovementVariant	natural	natural	0	-
+src/monsters/bee.c	Bee_TickActionCooldown	minor	minor	0	field pointer locals (register allocation)
+src/monsters/bee.c	Bee_UpdateGroundHeight	natural	natural	0	-
+src/monsters/bee.c	Bee_UpdateTimersAndContacts	natural	natural	0	-
+src/monsters/bee.c	SceneActorControl_TickPendingTarget	contrived	contrived	0	local inline helpers kept from the match
+src/monsters/bee.c	Bee_UpdateReactionPhase	natural	natural	0	-
+src/monsters/bee.c	Bee_UpdateWanderPause	contrived	contrived	0	field pointer locals (register allocation); local inline helpers kept from the match
+src/monsters/bee.c	Bee_InitBehaviorHandlers	natural	natural	0	-
+src/monsters/bee.c	Bee_InitReactionHandlers	natural	natural	0	-
+src/monsters/bee.c	Bee_OnUpdate	natural	natural	0	-
+src/monsters/bee.c	Bee_OnPlayerInteraction	minor	minor	0	struct pointer casts; void pointer casts for shared prototypes
+src/monsters/bee.c	Bee_Create	natural	natural	0	-
+src/monsters/crow.c	Crow_OnAttackContact	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); hex complement masks
+src/monsters/crow.c	Crow_OnIdleAnimation	natural	natural	0	-
+src/monsters/crow.c	Crow_UpdateAnimationSequence	minor	minor	0	void pointer casts for shared prototypes
+src/monsters/crow.c	Crow_PlayEntry2	minor	minor	0	void pointer casts for shared prototypes
+src/monsters/crow.c	Crow_OnSpecialAnimation	natural	natural	0	-
+src/monsters/crow.c	Crow_HopWithinHomeCell	contrived	contrived	0	field pointer locals (register allocation); local inline helpers kept from the match
+src/monsters/crow.c	Crow_UpdateReturnAnimation	natural	natural	0	-
+src/monsters/crow.c	Crow_ApproachPlayer	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); struct pointer casts; local inline helpers kept from the match
+src/monsters/crow.c	Crow_InitActionTable	natural	natural	0	-
+src/monsters/crow.c	Crow_BeginScriptedAction	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order)
+src/monsters/crow.c	Crow_ResetGroundState	minor	minor	0	void pointer casts for shared prototypes
+src/monsters/crow.c	Crow_InitColliders	minor	minor	0	hex complement masks
+src/monsters/crow.c	Crow_GetTimedAction	natural	natural	0	-
+src/monsters/crow.c	Crow_InitProfile	natural	natural	0	-
+src/monsters/crow.c	Crow_DisableAttackCollision	natural	natural	0	-
+src/monsters/crow.c	Crow_GetDirectionalFrameAndFlip	natural	natural	0	-
+src/monsters/crow.c	Crow_StopAtRaisedTerrain	contrived	contrived	0	local inline helpers kept from the match
+src/monsters/crow.c	Crow_PlayAnimationCue	minor	minor	0	struct pointer casts
+src/monsters/crow.c	Crow_TryActivatePlayerProximityResponse	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); goto layout
+src/monsters/crow.c	Crow_BeginReaction	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); local inline helpers kept from the match
+src/monsters/crow.c	Crow_GetGroundHeight	contrived	contrived	0	struct pointer casts; void pointer casts for shared prototypes; goto layout
+src/monsters/crow.c	Crow_UpdatePreAction	natural	natural	0	-
+src/monsters/crow.c	Crow_UpdatePostAction	natural	natural	0	-
+src/monsters/crow.c	Crow_UpdateKnockback	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); struct pointer casts
+src/monsters/crow.c	Crow_ApproachPlayerThenRecoil	contrived	contrived	0	struct pointer casts; void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/crow.c	Crow_ReturnToGround	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); struct pointer casts
+src/monsters/crow.c	Crow_SetBehaviorTable	natural	natural	0	-
+src/monsters/crow.c	Crow_Update	natural	natural	0	-
+src/monsters/crow.c	Crow_InitPlayerTarget	minor	minor	0	struct pointer casts
+src/monsters/crow.c	Crow_Create	natural	natural	0	-
+src/monsters/ghost.c	Ghost_NoOp	natural	natural	0	-
+src/monsters/ghost.c	SceneActorBehavior_OnContactForward	natural	natural	0	-
+src/monsters/ghost.c	Ghost_UpdateDirectionalPose	contrived	contrived	0	void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/ghost.c	Ghost_UpdateDirectionalPoseB	contrived	contrived	0	struct pointer casts; void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/ghost.c	Ghost_TurnTowardHeading	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); struct pointer casts; void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/ghost.c	Ghost_UpdateWaitingAnimation	contrived	contrived	0	void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/ghost.c	Ghost_UpdateRecoilAnimation	minor	minor	0	void pointer casts for shared prototypes
+src/monsters/ghost.c	Ghost_FollowRoute	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); void pointer casts for shared prototypes; goto layout; local inline helpers kept from the match
+src/monsters/ghost.c	Ghost_DecelerateMovement	natural	natural	0	-
+src/monsters/ghost.c	Ghost_ChooseRouteDestination	natural	natural	0	-
+src/monsters/ghost.c	Ghost_AdvanceApproachRoute	contrived	contrived	0	local inline helpers kept from the match
+src/monsters/ghost.c	Ghost_InitMotionPreset	natural	natural	0	-
+src/monsters/ghost.c	SceneActor_BeginLinkedIdleReaction	contrived	contrived	0	local inline helpers kept from the match
+src/monsters/ghost.c	Ghost_UpdateCurveSway	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation)
+src/monsters/ghost.c	Ghost_SelectRandomRouteEntry	minor	minor	0	void pointer casts for shared prototypes
+src/monsters/ghost.c	Ghost_GetBehaviorCode	natural	natural	0	-
+src/monsters/ghost.c	Ghost_SetMovementEndpoints	natural	natural	0	-
+src/monsters/ghost.c	Ghost_AdvanceMovementCurve	natural	natural	0	-
+src/monsters/ghost.c	Ghost_InitActorProfile	natural	natural	0	-
+src/monsters/ghost.c	Ghost_ResetMovementState	minor	minor	0	struct pointer casts; void pointer casts for shared prototypes
+src/monsters/ghost.c	SceneActor_EndLinkedReaction	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation)
+src/monsters/ghost.c	Ghost_GetDirectionalFrame	natural	natural	0	-
+src/monsters/ghost.c	Ghost_StartMovementToPosition	minor	minor	0	void pointer casts for shared prototypes
+src/monsters/ghost.c	Ghost_ClearActionFlags	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); struct pointer casts
+src/monsters/ghost.c	Ghost_ReactToPlayerMovement	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); field pointer locals (register allocation); struct pointer casts; void pointer casts for shared prototypes; local inline helpers kept from the match
+src/monsters/ghost.c	Ghost_GetControlStatus	natural	natural	0	-
+src/monsters/ghost.c	Ghost_OnControlCleanup	natural	natural	0	-
+src/monsters/ghost.c	Ghost_SetAfterimagePaletteWord	natural	natural	0	-
+src/monsters/ghost.c	SceneActor_InitLinkedSprites	minor	minor	0	void pointer casts for shared prototypes
+src/monsters/ghost.c	Ghost_StepAfterimage	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); union view; local inline helpers kept from the match
+src/monsters/ghost.c	ActorContact_TickAuxiliaryTimers	contrived	contrived	0	field pointer locals (register allocation); struct pointer casts; void pointer casts for shared prototypes
+src/monsters/ghost.c	Ghost_RemoveAuxiliarySprites	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order)
+src/monsters/ghost.c	Ghost_BuildMovementCurve	contrived	contrived	0	struct pointer casts; local inline helpers kept from the match
+src/monsters/ghost.c	ActorVisibility_TickRevealDelay	natural	natural	0	-
+src/monsters/ghost.c	ActorTick_DecrementCounterAA	minor	minor	0	field pointer locals (register allocation)
+src/monsters/ghost.c	Ghost_FollowDrainedPlayer	contrived	contrived	0	field pointer locals (register allocation); struct pointer casts; local inline helpers kept from the match
+src/monsters/ghost.c	Ghost_FollowPlayerLoop	contrived	contrived	0	local inline helpers kept from the match
+src/monsters/ghost.c	Ghost_PursuePlayerLoop	contrived	contrived	0	local inline helpers kept from the match
+src/monsters/ghost.c	Ghost_InitActionTable	natural	natural	0	-
+src/monsters/ghost.c	Ghost_ApproachPlayer	natural	natural	0	-
+src/monsters/ghost.c	Ghost_ChooseMovementDestination	natural	natural	0	-
+src/monsters/ghost.c	Ghost_InitReactionTable	natural	natural	0	-
+src/monsters/ghost.c	Ghost_UpdateFacingTrigger	contrived	contrived	0	mask or value locals (plain operators change agbcc operand load order); goto layout
+src/monsters/ghost.c	Ghost_UpdateTriggerControl	natural	natural	0	-
+src/monsters/ghost.c	Ghost_InitEffectTable	natural	natural	0	-
+src/monsters/ghost.c	Ghost_OnBehaviorUpdate	natural	natural	0	-
+src/monsters/ghost.c	Ghost_OnActorUpdate	minor	minor	0	struct pointer casts
+src/monsters/ghost.c	Ghost_Create	natural	natural	0	-
