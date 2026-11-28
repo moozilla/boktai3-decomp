@@ -1,7 +1,7 @@
-#include "ui/pause/scene_hud_display.h"
-#define SelectionPanel_RefreshPrimaryEntries PauseMenu_RefreshEquipmentSlotIcons
 #include "global.h"
 #include "engine/engine.h"
+#include "ui/pause/scene_hud_display.h"
+
 void PauseMenu_CreateSelectionWidgets(struct SceneHudState *);
 void sub_08168850(struct SceneHudState *);
 void SceneHud_RebuildPrimaryOptions(struct SceneHudState *);
@@ -11,6 +11,7 @@ void PauseMenu_RefreshEquipmentSlotIcons(struct SceneHudState *);
 void SceneHud_UpdateTertiaryWidgets(struct SceneHudState *);
 void Hud_SetElementGroupFlags(struct SceneHudState *);
 void SceneHud_RefreshWidgetVisibility(struct SceneHudState *);
+
 void SelectionPanel_RefreshAttachedPanel(struct SceneHudState *p)
 {
     PauseMenu_CreateSelectionWidgets(p);
