@@ -314,21 +314,6 @@ s32 Path_SnapToFarthestPoint(struct Pos16 *out, struct Pos16 *ref, u32 pathId, s
     return best;
 }
 
-static inline s32 Height(struct ContactPosition *p)
-{
-    u8 *data = cellProps(Terrain_GetCellIndex(p));
-    s32 shape = *data >> 4, h = (*data & 15) << 8;
-    switch (shape) {
-        case 1:
-            h -= (u8)p->z;
-            break;
-        case 2:
-            h -= (u8)p->x;
-            break;
-    }
-    return h;
-}
-
 // confidence=low: selects the nearest path point outside the minimum squared distance.
 
 s32 Path_FindNearestDistantPoint(struct ContactPosition *out, struct ContactPosition *from, u32 id,
@@ -372,7 +357,7 @@ s32 Path_FindNearestDistantPoint(struct ContactPosition *out, struct ContactPosi
             out->z = point.z;
         }
     }
-    out->y = Height(out);
+    out->y = Terrain_SampleHeight(out);
     return chosen;
 }
 
