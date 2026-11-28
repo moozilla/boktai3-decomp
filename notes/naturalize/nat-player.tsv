@@ -826,3 +826,8 @@ src/link/wireless/status_menu.c	WirelessStatusMenu_UpdateExitState	natural	natur
 src/link/wireless/status_menu.c	WirelessStatusMenu_Update	natural	natural	0	-
 src/link/wireless/status_menu.c	WirelessStatusMenu_Destroy	natural	natural	0	-
 src/link/wireless/status_menu.c	WirelessStatusMenu_InitFromScript	minor	natural	1	-
+src/link/wireless/status_menu.c	WirelessStatusMenu_Create	natural	natural	0	-
+src/link/wireless/exit.c	WirelessExit_Update	natural	natural	0	-
+src/link/wireless/exit.c	WirelessExit_OnDestroy	natural	natural	0	-
+src/link/wireless/exit.c	WirelessExit_Init	natural	natural	0	-
+src/link/wireless/exit.c	WirelessExit_Create	natural	natural	0	-
