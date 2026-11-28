@@ -159,12 +159,10 @@ void VanargandProjectile_UpdateRadialTrail(struct VanargandProjectile *effect)
     s32 index = effect->trailIndex - 1;
     s32 i;
     struct ContactPosition delta;
-    struct ContactPosition *position;
     struct ContactSwarmSprite *sprite;
     if (index < 0)
         index = 5;
     for (i = 0, sprite = effect->sprites; i <= 5; i++, sprite++) {
-        position = &sprite->position;
         if (i * 2 > effect->timer) {
             sprite->position = effect->history[index];
             index--;
@@ -172,7 +170,7 @@ void VanargandProjectile_UpdateRadialTrail(struct VanargandProjectile *effect)
                 index = 5;
         } else {
             MakeOffset(&delta, effect->angles[i], effect->radii[i]);
-            AddOffset(position, &delta);
+            AddOffset(&sprite->position, &delta);
         }
     }
     if (!(effect->timer & 1)) {
