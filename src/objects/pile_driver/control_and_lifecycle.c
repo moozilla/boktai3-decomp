@@ -293,14 +293,13 @@ void PileDriver_WaitRigRelease(struct PileDriver *panel)
     }
 }
 
-void PileDriver_WaitRigIdle(struct PileDriver *input)
+void PileDriver_WaitRigIdle(struct PileDriver *panel)
 {
-    struct PileDriver *panel = (void *)input;
     if (panel->rig.state == 0) {
         Sound_PlaySong(491);
         TetherActor_BeginDirectedState(&panel->center);
-        PileDriver_SetEffectState(input, 12);
-        PileDriver_CallPendingScript(input, 5);
+        PileDriver_SetEffectState(panel, 12);
+        PileDriver_CallPendingScript(panel, 5);
     }
 }
 
