@@ -386,3 +386,6 @@ src/effects/palette/palette_level_transitions.c	PaletteLevels_Initialize	natural
 src/effects/palette/palette_level_transitions.c	PaletteLevels_Create	minor	natural	1	
 src/effects/palette/palette_level_transitions.c	PaletteLevels_Configure	minor	natural	4	
 src/effects/palette/palette_level_transitions.c	PaletteLevels_ConfigureFromScript	contrived	contrived	14	target/period alias pointers and fill-cursor locals: plain array names move the address setup
+src/effects/palette/palette_level_transitions.c	PaletteLevels_Reset	natural	natural	0	
+src/effects/palette/palette_level_transitions.c	FloatingEffectManager_ClearActive	natural	natural	0	
+src/effects/palette/palette_fade.c	ScanlineScroll_AdvancePhases	minor	natural	5	

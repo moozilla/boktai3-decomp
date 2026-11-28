@@ -21,21 +21,17 @@ void ScanlineScroll_AdvancePhases(struct PaletteFade *fade)
 {
     s32 i;
     s32 speed;
-    u16 topPhase;
-    u16 bottomPhase;
     if (IsPlayerScrollBlocked())
         return;
     for (i = 0; i < fade->scanline.wave.split; i++) {
         speed = fade->scanline.wave.speedTop;
-        topPhase = (fade->phases[i] + speed) & 0xFFF;
-        fade->phases[i] = topPhase;
+        fade->phases[i] = (fade->phases[i] + speed) & 0xFFF;
         fade->offsets[i] = fade->phases[i] >> 7;
     }
 
     for (; i < 160; i++) {
         speed = fade->scanline.wave.speedBottom;
-        bottomPhase = (fade->phases[i] + speed) & 0xFFF;
-        fade->phases[i] = bottomPhase;
+        fade->phases[i] = (fade->phases[i] + speed) & 0xFFF;
         fade->offsets[i] = fade->phases[i] >> 7;
     }
 }
