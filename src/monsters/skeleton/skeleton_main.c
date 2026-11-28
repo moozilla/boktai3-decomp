@@ -40,6 +40,8 @@
 #include "objects/hazards/falling_objects.h"
 #include "scene/actor/scene_actor_part_burst.h"
 
+int abs(int);
+
 u8 SceneActor_DispatchContextAction(void *, u32);
 
 u8 Skeleton_RerouteToTarget(void *obj)
@@ -352,7 +354,7 @@ void SceneActorControl_BeginTimedBehavior56(struct ChaseActor *s, struct Skeleto
 u8 SceneActorControl_CanTurnTowardTarget(struct ChaseActor *s)
 {
     struct Skeleton *context = s->base.context;
-    s32 x, y, z, angle;
+    s32 angle;
     if (!s->base.tracking.target)
         return 0;
     if (context->actionCooldown)
@@ -361,13 +363,8 @@ u8 SceneActorControl_CanTurnTowardTarget(struct ChaseActor *s)
         return 0;
     {
         struct ContactPosition *v = &s->base.secondaryMotion;
-        s32 sum;
-        x = v->x;
-        sum = x * x;
-        x = v->y;
-        sum += x * x;
-        x = v->z;
-        if (sum + x * x != 0)
+
+        if (v->x * v->x + v->y * v->y + v->z * v->z != 0)
             return 0;
     }
     if (s->base.tracking.distance > 0x24000)
@@ -378,10 +375,7 @@ u8 SceneActorControl_CanTurnTowardTarget(struct ChaseActor *s)
         angle -= 256;
     else if (angle < -128)
         angle += 256;
-    x = angle;
-    if (x < 0)
-        x = -x;
-    if (x > 63 && !context->collisionDelay)
+    if (abs(angle) > 63 && !context->collisionDelay)
         return 1;
     return 0;
 }
