@@ -1,4 +1,6 @@
 #include "scene/motion/route_sprite_playback.h"
+#include "engine/math/monster_particle_random.h"
+#include "scene/motion/route_sprite_playback.h"
 static inline s32 Truncate12(s32 value)
 {
     return value >= 0 ? value >> 12 : -((-value) >> 12);
@@ -7,12 +9,11 @@ void RouteSpriteActor_TickPausing(struct RouteSpritePool *pool, struct RouteSpri
 {
     struct ContactSwarmSprite *sprite = &actor->sprite;
     struct DisplaySequenceState *sequence = &actor->sequence;
-    u8 *entered = &actor->entered;
     u32 ended;
-    if (*entered) {
+    if (actor->entered) {
         Anim_SetSequence(sequence, pool->sequenceResource, 0xE, 0, 0);
         actor->frames = 0;
-        *entered = 0;
+        actor->entered = 0;
         actor->angle = 0;
     }
     ended = PlayerCue_StepSequenceEnded(sprite, sequence);
