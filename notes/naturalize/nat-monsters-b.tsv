@@ -844,3 +844,4 @@ src/monsters/lun.c	Lun_ApproachMovementTarget	TBD	TBD	10	TBD
 src/monsters/slime.c	Slime_EmitDeathDebris	TBD	TBD	10	TBD
 src/monsters/lun.c	Lun_UpdateDefeat	TBD	TBD	10	TBD
 src/monsters/slime.c	SceneActorMotion_RefreshGroundHeight	TBD	TBD	10	TBD
+src/monsters/lun.c	Lun_DecayRouteMotion	TBD	TBD	10	TBD

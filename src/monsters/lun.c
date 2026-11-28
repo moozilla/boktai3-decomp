@@ -786,8 +786,7 @@ void Lun_DecayRouteMotion(struct ChaseActor *a)
         ctx->routeMotion.z >>= 1;
     }
     if (a->base.stepDone) {
-        u16 flags = SceneActorChase_QueryMotionFlagComponent(a, 0x100);
-        if (flags)
+        if (SceneActorChase_QueryMotionFlagComponent(a, 0x100))
             SceneActorChase_SetPhase(a, 2, 1);
         else
             SceneActorChase_SetBehavior(a, 2);
