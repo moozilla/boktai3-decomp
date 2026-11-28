@@ -551,12 +551,6 @@ void WirelessGameItems_UpdateIncomingItem(struct WirelessGameItems *owner,
 extern const s16 gUnk_086149C4[];
 s32 Math_Atan2(s32, s32);
 
-static inline u32 WirelessGame_Random(void)
-{
-    gRandomIndex = (gRandomIndex + 1) & 1023;
-    return ((const u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];
-}
-
 static inline void WirelessGameItem_SetDrift(struct ContactPosition *drift, int angle)
 {
     int k = 8;
@@ -566,73 +560,56 @@ static inline void WirelessGameItem_SetDrift(struct ContactPosition *drift, int 
 }
 
 void WirelessGameItems_UpdateScatteredItem(struct WirelessGameItems *owner,
-                                           struct WirelessGameItem *p, int index)
+                                           struct WirelessGameItem *item, int index)
 {
-    struct WirelessGameDrawing *drawing = &p->drawing;
-    struct WirelessGameSprite *sprite = &p->sprite;
-    if (p->entered) {
+    struct WirelessGameDrawing *drawing = &item->drawing;
+    struct WirelessGameSprite *sprite = &item->sprite;
+    if (item->entered) {
         struct ContactPosition *start;
         struct ContactPosition *end;
         const u16 *entry;
-        int choice;
         s8 angle;
-        p->entered = 0;
-        sprite->value = p->count;
-        p->sprite.flags &= ~1;
-        {
-            struct WirelessGameDrawing *d = drawing;
-            struct AnimSpriteResource *res = &owner->resource;
-            if (index > 7)
-                choice = (index & 3) + 4;
-            else
-                choice = index & 3;
-            Anim_LoadKeyframe(d, res, gUnk_0824DE7C[choice], 0);
-        }
-        p->drawing.flags &= ~1;
-        start = &p->start;
+        item->entered = 0;
+        Item_LoadFrame(owner, item, index);
+        start = &item->start;
         {
             const u16 *table = gUnk_0824DE8C;
             entry = &table[index & 3];
         }
-        p->start.x = 272 + *entry;
+        item->start.x = 272 + *entry;
         start->y = 32;
         start->z = 0;
-        end = &p->end;
+        end = &item->end;
         {
-            int y = 128;
-            if (index > 7)
-                y = 144;
-            p->end.x = *entry + 80;
+            int y = index > 7 ? 144 : 128;
+            item->end.x = *entry + 80;
             end->y = y;
             end->z = 0;
         }
-        WirelessGameItem_SetRandomArcVelocity(p, 32, 15);
-        angle = Math_Atan2(p->start.x - p->end.x, start->y - end->y);
+        WirelessGameItem_SetRandomArcVelocity(item, 32, 15);
+        angle = Math_Atan2(item->start.x - item->end.x, start->y - end->y);
         {
-            u32 r = WirelessGame_Random();
+            u32 r = ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR);
             s32 t = angle - 16;
             t += r & 31;
-            WirelessGameItem_SetDrift(&p->drift, (s8)t);
+            WirelessGameItem_SetDrift(&item->drift, (s8)t);
         }
     }
-    if (p->timer <= 27) {
-        void *position = &drawing->position.words.x;
-        Vec16_Lerp(position, &p->start, &p->end, p->timer, 5);
-        WirelessGameItems_ApplyMotionWave(position, p->timer, p->arcVelocity);
+    if (item->timer <= 27) {
+        Vec16_Lerp(&drawing->position.coords, &item->start, &item->end, item->timer, 5);
+        WirelessGameItems_ApplyMotionWave(&drawing->position.coords, item->timer,
+                                          item->arcVelocity);
     } else {
         struct WirelessGamePosition *pos = &drawing->position.coords;
-        struct ContactPosition *drift = &p->drift;
+        struct ContactPosition *drift = &item->drift;
         pos->x += drift->x;
         pos->y += drift->y;
         pos->z += drift->z;
     }
-    *(struct WirelessGamePair *)&sprite->x = *(struct WirelessGamePair *)&drawing->position.words.x;
-    if (p->timer > 43) {
-        p->state = 0;
-        p->entered = 1;
-        p->timer = 0;
-    }
-    p->timer++;
+    *(struct WirelessGamePair *)&sprite->x = drawing->position.words;
+    if (item->timer > 43)
+        WirelessGameItem_EnterState(item, WIRELESS_GAME_ITEM_HIDDEN);
+    item->timer++;
 }
 
 void WirelessGameItems_UpdateTemporaryItem(struct WirelessGameItems *p, struct WirelessGameItem *q,
