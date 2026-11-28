@@ -7632,20 +7632,35 @@ src/player/cutscene/player_cue_actions.c	Player_UpdateTransitionAnimation	natura
 src/player/cutscene/player_cue_actions.c	Player_UpdateTriggerAnimation	contrived	control-flow,cast-noise	Jumps into switch labels with `goto dispatch;` and `goto reset;` with a fallthrough into `case 1`, switches on `(s32)player->tetherPhase`, and case 3 repeats the same Player_SetAnimation call in both branches.	49384bdea773	98f22bff27
 src/player/cutscene/player_cue_actions.c	ScriptActor_CallCompletionScript	minor	pointer-temp	`u32 *slot = &player->cueParameter; u32 script = *slot;` pointer local to a single field.	2a22e172e41e	98f22bff27
 src/player/cutscene/player_cue_actions.c	ScriptActor_EnableCompletionScript	natural			9c27c6c8cfb9	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_Aim	natural			a41d628649a0	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_AimDraw	natural			f2cce22e21bf	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_AimDrawVariant2	natural			324a93e7d15d	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_AimEnd	natural			9c2f37991b96	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_AimHold	natural			612ccfb3bbd0	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_AimSteady	natural			3c9fc0e6c34d	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_AimSteadyVariant2	natural			73907bb16a72	98f22bff27
 src/player/cutscene/player_cue_commands.c	PlayerCue_BeginMode27	natural			1b8f202ef628	98f22bff27
 src/player/cutscene/player_cue_commands.c	PlayerCue_BeginMode28	natural			343f7574c9c9	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_BeginModeSeven	minor	value-reuse	Mode 3 stores the mode variable as a facing, `player->targetFacing = mode;`, where the constant 3 would be written, and it ends with a bare `} else return;`.	be6a8f75e28d	98f22bff27
 src/player/cutscene/player_cue_commands.c	PlayerCue_BeginOddDirection	natural	magic-numbers		bd7686552f61	98f22bff27
 src/player/cutscene/player_cue_commands.c	PlayerCue_Face	natural			6b1f405925ec	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_FaceSide	minor	odd-helper	It reuses a wind-named helper for a side-facing cue, `PlayerCue_SetWindFacing(player, backSide);`.	fadd998feeb5	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_FormMotion	natural			347e59a0541a	98f22bff27
 src/player/cutscene/player_cue_commands.c	PlayerCue_GetUp	natural			5cdd008a145a	98f22bff27
 src/player/cutscene/player_cue_commands.c	PlayerCue_Hide	natural			ea3730e4c253	98f22bff27
 src/player/cutscene/player_cue_commands.c	PlayerCue_Idle	natural			62c2dbe546e3	98f22bff27
 src/player/cutscene/player_cue_commands.c	PlayerCue_Kneel	minor	control-flow	`Player_EnterKindTwo(player);` is called at the top and again before `ActorSequence_Begin(player, 0x15, 0);`.	a02ca3a2c2d7	98f22bff27
 src/player/cutscene/player_cue_commands.c	PlayerCue_KneelDown	minor	control-flow	`Player_EnterKindTwo(player);` is called twice around `Player_UpdateFacingSide(player);`.	db29e76ef5d4	98f22bff27
 src/player/cutscene/player_cue_commands.c	PlayerCue_KneelGasp	minor	control-flow	`Player_EnterKindTwo(player);` is called twice with a sound call between.	0d8cfdfdc8af	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_Motion10	natural			98149a8ff661	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_Motion11	natural			f7bc58e814cd	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_Motion17	natural			9f8a5011c0e2	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_Motion17Variant2	natural			47ab2a05098a	98f22bff27
 src/player/cutscene/player_cue_commands.c	PlayerCue_Motion29	natural			1c7f6332d144	98f22bff27
 src/player/cutscene/player_cue_commands.c	PlayerCue_Motion29B	natural			abf4bde11b16	98f22bff27
 src/player/cutscene/player_cue_commands.c	PlayerCue_Motion30	natural			1ebf87f48d29	98f22bff27
 src/player/cutscene/player_cue_commands.c	PlayerCue_Motion30End	natural	magic-numbers		115edcf2ebda	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_Motion38To	natural			2cb0c7b929cc	98f22bff27
 src/player/cutscene/player_cue_commands.c	PlayerCue_Motion7	natural			d8af4e1ac33d	98f22bff27
 src/player/cutscene/player_cue_commands.c	PlayerCue_Motion7End	natural			95959bb97111	98f22bff27
 src/player/cutscene/player_cue_commands.c	PlayerCue_Motion7Front	natural			8f371f6d4d07	98f22bff27
@@ -7656,12 +7671,77 @@ src/player/cutscene/player_cue_commands.c	PlayerCue_MoveTo	minor	cast-noise	`*(s
 src/player/cutscene/player_cue_commands.c	PlayerCue_OverlayOff	natural			610150feaac7	98f22bff27
 src/player/cutscene/player_cue_commands.c	PlayerCue_OverlayOn	natural			b11b409dcffd	98f22bff27
 src/player/cutscene/player_cue_commands.c	PlayerCue_OverlaySet	natural			cc7b21ebb869	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_Refresh	natural			4e62a282b211	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_ReleaseControl	minor	control-flow	It tests before clearing a field, `if (player->kindTwoEntered != 0) player->kindTwoEntered = 0;`.	257aab39c1da	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_Run	natural			becc4cc1583c	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_RunTo	minor	cast-noise	The destination copy goes through a cast, `*(struct ContactPosition *)&player->cueDestination = *destination;`.	2e7fd12be5f6	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_SetAimPose	natural			06e803e63822	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_SetFiringPose	natural			294e1481d34c	98f22bff27
 src/player/cutscene/player_cue_commands.c	PlayerCue_SetPosition	minor	cast-noise	`*(struct ContactPosition *)&player->position = *position;` casts the destination to another struct.	aa66a0e9a954	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_ShakeEffect	minor	control-flow,magic-numbers	Two branches play the same song, `else if (player->movementModifierKind == 2) Sound_PlaySong(0x133); else if (player->movementModifierKind == 3) Sound_PlaySong(0x133);`, and the sound ids are bare numbers.	dd01004a1460	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_Shoot	natural			972f2dc9e516	98f22bff27
 src/player/cutscene/player_cue_commands.c	PlayerCue_Stand	natural			5d531260849f	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_StandDiagonal	natural			75d5b6d2de1c	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_StandDiagonalB	natural			ce25fb8ce8e9	98f22bff27
 src/player/cutscene/player_cue_commands.c	PlayerCue_StandVariant2	natural			28402161b234	98f22bff27
 src/player/cutscene/player_cue_commands.c	PlayerCue_StandVariant3	contrived	pointer-temp,odd-helper	Uses `u8 *heading = &player->heading; u8 *side = &player->side; *heading = IsFrontQuadrant(quadrant); *side = IsBackQuadrant(quadrant);` with two tiny helpers that wrap one comparison each.	58ddb666d985	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_StateMotion	natural			951b99eb6da7	98f22bff27
 src/player/cutscene/player_cue_commands.c	PlayerCue_WalkTo	minor	cast-noise,control-flow	`*(struct ContactPosition *)&player->cueDestination = *destination;` and the `actionMode == 5` branch sets the same callback as the final `else`.	ffd86922b1d3	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_Windblown	natural			d53fbdea5cf2	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_WindblownVariant2	natural			3e42c8d6b4d8	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_WindblownVariant3	natural			435ef86562aa	98f22bff27
+src/player/cutscene/player_cue_commands.c	PlayerCue_WindblownVariant4	natural			6f808aac6f38	98f22bff27
+src/player/cutscene/player_cue_commands.c	Player_ConfigureAttachmentEffect	minor	magic-numbers,cast-noise	Nine cases repeat the same call with bare numbers such as `127, 0, 0, 0, 80` and `(s16)arg, 150, 230`; unsure between minor and contrived, so this takes the harsher reading of minor only because it is a plain table-like switch.	192da461ad30	98f22bff27
 src/player/cutscene/player_cue_commands.c	Player_EnableStatGaugeAndHistoryFromScript	natural			5344bc92aba8	98f22bff27
 src/player/cutscene/player_cue_commands.c	Player_EnableStatGaugeFromScript	natural			25c0cd7181a7	98f22bff27
 src/player/cutscene/player_cue_commands.c	Player_EnterKindTwo	contrived	cast-noise,control-flow	Repeats `((struct PlayerPendingNotification *)gPlayerPendingActor)->callback(...)` casts on every access, and both arms of `if (... & 0x10) ... else ...` call the identical callback.	30ad5f85df30	98f22bff27
 src/player/cutscene/player_cue_commands.c	Player_RestrictActionRequestsFromScript	natural			328f2fd45bcf	98f22bff27
+src/player/cutscene/player_cue_dispatch.c	PlayerCue_ApplyColliderScale	contrived	flag-accessor,odd-helper,magic-numbers	Every flag test goes through `PlayerCue_TestFlags(player, 0x80000)`, which wraps `ReadMaskedFlags(mask, &player->actionFlags)` just to apply `&`.	c7c4f0deea9f	98f22bff27
+src/player/cutscene/player_cue_dispatch.c	PlayerCue_Dispatch	contrived	control-flow,magic-numbers,cast-noise	The loop is `index = 0; if (index < receiver->count[...]) do { ... } while (index < ...)`, case 22 comes before 21, and every case is a bare number with the same acknowledgement boilerplate.	2a499ba387f7	98f22bff27
+src/player/cutscene/player_cue_dispatch.c	PlayerCue_InitAttackCollider	minor	decl-order,magic-numbers	`sum` is reused for the collider damage and then for the facing, `sum = (player->facing + 1) & 7; ... direction = sum << 5;`, with bonus and level temporaries added only to order the sum.	c22ca2834fa6	98f22bff27
+src/player/cutscene/player_cue_dispatch.c	PlayerCue_InitCollider	minor	magic-numbers	It builds the mask as `(0x10000u << player->movementRequestBlocked) >> 16` with bare 0x2001 and 40.	caf8179645aa	98f22bff27
+src/player/cutscene/player_cue_dispatch.c	Player_OnStateOneEvent	natural			a76b6189571c	98f22bff27
+src/player/cutscene/player_cue_dispatch.c	Player_RegisterSceneMessageReceiver	minor	cast-noise	It reads a field through a cast, `(*(u32 *)&player->positionalEffectGroup)`, and casts the receiver.	9b342f60cf37	98f22bff27
+src/player/cutscene/player_cue_dispatch.c	Player_ScaleLevelValue	natural			59682c1bc16b	98f22bff27
+src/player/cutscene/player_cue_dispatch.c	Player_SendSceneMessage	minor	cast-noise	It uses casts to reach the packet and a field, `(struct PlayerCuePacket *)player->unkB0C` and `(*(u32 *)&player->positionalEffectGroup)`.	fe5b31aff68f	98f22bff27
+src/player/cutscene/player_cue_dispatch.c	Player_UnregisterSceneMessageReceiver	minor	cast-noise	It casts the receiver, `(struct SceneMessageReceiver *)&player->cueReceiver`, to a type the field does not have.	0fa03a3b48d8	98f22bff27
+src/player/cutscene/player_cue_dispatch.c	Player_UpdateColliderRefreshCountdown	natural			ca31df13da59	98f22bff27
+src/player/cutscene/player_script_actions.c	ScriptActor_AllowActionRequestsFromScript	natural			c721f74e8723	98f22bff27
+src/player/cutscene/player_script_actions.c	ScriptActor_BlockActionAccumulatorFromScript	natural			1ff27d439269	98f22bff27
+src/player/cutscene/player_script_actions.c	ScriptActor_BlockActionRequestsFromScript	natural			b5eafdba579b	98f22bff27
+src/player/cutscene/player_script_actions.c	ScriptActor_EnterKindFourFromScript	natural			e8c5570eac69	98f22bff27
+src/player/cutscene/player_script_actions.c	ScriptActor_HasEnergyOverrideFromScript	natural			16a71b40f989	98f22bff27
+src/player/cutscene/player_script_actions.c	ScriptActor_PlayKindFourSequenceFromScript	minor	pointer-temp	It keeps two names for one pointer, `struct Player *player = actor;`, and uses both.	228f7afefec6	98f22bff27
+src/player/cutscene/player_script_actions.c	ScriptActor_SetField4A2FromScript	natural			da39b75e7b15	98f22bff27
+src/player/cutscene/player_script_actions.c	ScriptActor_TestFacingPointFromScript	contrived	value-reuse,control-flow,cast-noise	It aliases the pointer, `player = actor;`, then sets `actor = NULL;` for no reason and tests `(u32)((angle - direction) & 255) - 33 > 190` through a packed point with `(s16)` casts.	2726c02fc08a	98f22bff27
+src/player/cutscene/player_script_actions.c	ScriptActor_TestFlagBit20FromScript	minor	flag-accessor,odd-helper	The flag test goes through `PlayerScript_TestFlags(&player->statusFlags, 0x100000)`, a helper that only applies `&` to a pointer.	3f03522d2761	98f22bff27
+src/player/cutscene/player_script_cues.c	ScriptActor_BeginOddDirectionMotion	natural			a7cb4cea6dc9	98f22bff27
+src/player/cutscene/player_script_cues.c	ScriptActor_DisableOverlayFromScript	natural			f9b6a30cd5a6	98f22bff27
+src/player/cutscene/player_script_cues.c	ScriptActor_EndMotion30FromScript	natural			4a4d9e1a094b	98f22bff27
+src/player/cutscene/player_script_cues.c	ScriptActor_EndMotion7FromScript	natural			7d72afdec2b7	98f22bff27
+src/player/cutscene/player_script_cues.c	ScriptActor_EnterStateFourFromScript	natural			4f28444414f5	98f22bff27
+src/player/cutscene/player_script_cues.c	ScriptActor_FaceFromScript	natural			caecac2d0c26	98f22bff27
+src/player/cutscene/player_script_cues.c	ScriptActor_GetCueOptionFromScript	natural			261abb4d5bf4	98f22bff27
+src/player/cutscene/player_script_cues.c	ScriptActor_GetDirectionFromScript	natural			f494c681869b	98f22bff27
+src/player/cutscene/player_script_cues.c	ScriptActor_GetUpFromScript	natural			047b4346c78f	98f22bff27
+src/player/cutscene/player_script_cues.c	ScriptActor_HideFromScript	natural			55a8c1c0ea26	98f22bff27
+src/player/cutscene/player_script_cues.c	ScriptActor_IdleFromScript	natural			f27e9c20f14b	98f22bff27
+src/player/cutscene/player_script_cues.c	ScriptActor_KneelDownFromScript	natural			d423fa056257	98f22bff27
+src/player/cutscene/player_script_cues.c	ScriptActor_KneelFromScript	natural			f0401fb8cad8	98f22bff27
+src/player/cutscene/player_script_cues.c	ScriptActor_KneelGaspFromScript	natural			80e3481fdf22	98f22bff27
+src/player/cutscene/player_script_cues.c	ScriptActor_MoveToFromScript	natural			6b420b0f8664	98f22bff27
+src/player/cutscene/player_script_cues.c	ScriptActor_PlayMotion29FromScript	natural			74939d3b4ed1	98f22bff27
+src/player/cutscene/player_script_cues.c	ScriptActor_PlayMotion30FromScript	natural			c9b69bad7d11	98f22bff27
+src/player/cutscene/player_script_cues.c	ScriptActor_RequestFromScript	natural			921bd6316ea3	98f22bff27
+src/player/cutscene/player_script_cues.c	ScriptActor_RunToFromScript	natural			6f0fa87ff038	98f22bff27
+src/player/cutscene/player_script_cues.c	ScriptActor_SetAnimationFromScript	natural			50376f69d765	98f22bff27
+src/player/cutscene/player_script_cues.c	ScriptActor_SetFacingFromScript	natural			37e8dc8dc994	98f22bff27
+src/player/cutscene/player_script_cues.c	ScriptActor_StandDiagonalBFromScript	natural			383cfac076c1	98f22bff27
+src/player/cutscene/player_script_cues.c	ScriptActor_StandFromScript	natural			fba1d7ca9ba9	98f22bff27
+src/player/cutscene/player_script_cues.c	ScriptActor_StandVariant2FromScript	natural			868680413632	98f22bff27
+src/player/cutscene/player_script_cues.c	ScriptActor_StartActionFromScript	natural			3e13df2d744c	98f22bff27
+src/player/cutscene/player_script_cues.c	ScriptActor_StartAimSequenceFromScript	natural			80e5393da792	98f22bff27
+src/player/cutscene/player_script_cues.c	ScriptActor_StartMotion29BFromScript	natural			6667ad24bc97	98f22bff27
+src/player/cutscene/player_script_cues.c	ScriptActor_StartMotion7Variant3FromScript	natural			ab942bb83752	98f22bff27
+src/player/cutscene/player_script_cues.c	ScriptActor_TurnFromScript	natural			0e75f32f998c	98f22bff27
+src/player/cutscene/player_script_cues.c	ScriptActor_TurnMotion7FromScript	natural			2d334862a90e	98f22bff27
