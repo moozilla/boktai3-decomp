@@ -384,3 +384,241 @@ src/bosses/hresvelgr/OffsetActor_StepTowardTarget.c	OffsetActor_StepTowardTarget
 src/bosses/hresvelgr/OffsetActor_UpdateAnimationSequence.c	OffsetActor_UpdateAnimationSequence	minor	pointer-temp	`struct HresvelgrTravelActor *self = actor;` is used interchangeably with `actor`.	556279670a67	84de5e7e15
 src/bosses/hresvelgr/OffsetActor_UpdateExtendedAnimationSequence.c	OffsetActor_UpdateExtendedAnimationSequence	minor	pointer-temp	`struct HresvelgrTravelActor *self = actor;` is used interchangeably with `actor`.	37cdafc19b0e	84de5e7e15
 src/bosses/hresvelgr/OffsetActor_UpdateFacingWait.c	OffsetActor_UpdateFacingWait	minor	pointer-temp,control-flow	`self = actor` is used interchangeably with `actor`, and `action->state = 1;` bypasses `ActionState_SetState` used elsewhere in the same function.	bfd6eb6651e3	84de5e7e15
+src/bosses/hresvelgr/OffsetActor_UpdateRepeatedAnimation.c	OffsetActor_UpdateRepeatedAnimation	minor	pointer-temp,magic-numbers	`struct HresvelgrTravelActor *self = actor;` duplicates the parameter and the body mixes `self` and `actor`; bare animation ids like 24 and 25.	7536d56af803	84de5e7e15
+src/bosses/hresvelgr/ScalarApproach_ApplyAngleProfileArray.c	ScalarApproach_ApplyAngleProfileArray	minor	pointer-temp	`current = values; target = targets;` copy the parameters into locals only to step them, and `profile` is reassigned to a different meaning.	6350612d5792	84de5e7e15
+src/bosses/hresvelgr/ScalarApproach_ApplyProfileArray.c	ScalarApproach_ApplyProfileArray	minor	pointer-temp	`current = values; target = targets;` copy the parameters into locals and `profile = gUnk_08611D24[profile];` reuses the parameter for the looked-up coefficient.	e8cecba1cb6b	84de5e7e15
+src/bosses/hresvelgr/ScalarApproach_HalfArray.c	ScalarApproach_HalfArray	natural			bd02ff407e62	84de5e7e15
+src/bosses/hresvelgr/SceneMover_IsNearTarget.c	SceneMover_IsNearTarget	minor	pointer-temp,magic-numbers	Squared distance is spread over `x`, `xSquare`, `z`, `zSquare`, `distance` temporaries after a vector-subtract helper, with a bare `threshold * 144`.	48fc6c9f9f92	84de5e7e15
+src/bosses/hresvelgr/SceneMover_SetSideTarget.c	SceneMover_SetSideTarget	minor	pointer-temp,magic-numbers	`struct ContactPosition *other = anchor;` is a pointless alias of `anchor` used in one branch, plus bare 1024 and 832.	088d11bc9c76	84de5e7e15
+src/bosses/hresvelgr/TimedEffect_UpdateShutdown.c	TimedEffect_UpdateShutdown	minor	flag-accessor,magic-numbers	`ContactCollider_ClearFlags(&actor->collider, 4)` is a mask-taking accessor next to a direct `actor->sprite.flags |= 0x200`, with bare 0x7f and 0x60.	e4964b7996cd	84de5e7e15
+src/bosses/hresvelgr/sub_0819AE84.c	sub_0819AE84	natural			026b62fea8ac	84de5e7e15
+src/bosses/hresvelgr/sub_0819AEA0.c	sub_0819AEA0	natural			1b314d2b0e18	84de5e7e15
+src/bosses/hresvelgr/sub_0819AEA8.c	sub_0819AEA8	natural			812c73631c60	84de5e7e15
+src/bosses/hresvelgr/sub_0819AEBC.c	sub_0819AEBC	natural			b5e7d907b64e	84de5e7e15
+src/bosses/hresvelgr/sub_0819AEE0.c	sub_0819AEE0	natural			63a878928746	84de5e7e15
+src/bosses/hresvelgr/sub_0819B410.c	sub_0819B410	contrived	control-flow,naming	`goto set;` jumping into `if (res > lim) set: res = lim;` and `const s16 *r = centers; /* the ROM ignores ranges and reads centers twice */` leaving a parameter unused.	a6cd59535bd0	84de5e7e15
+src/bosses/hresvelgr/sub_0819B69C.c	sub_0819B69C	contrived	control-flow,magic-numbers	`if ((u32)(d - 1) <= 62) d = 64; else if (d < 0 && d > -64) d = -64;` with hand-rolled `-((-d) >> 6)` and `res = near;` reuse; unsure between minor and contrived so harsher.	2f65ced9b9c0	84de5e7e15
+src/bosses/hresvelgr/sub_0819B734.c	sub_0819B734	natural			e70cfec384dc	84de5e7e15
+src/bosses/hresvelgr/sub_0819D190.c	sub_0819D190	minor	magic-numbers	`gPadState[1] & 0x100` and `% 39` are bare button and animation-count constants.	d61e40221507	84de5e7e15
+src/bosses/hresvelgr/sub_0819E7B0.c	sub_0819E7B0	natural			06e664d2dee0	84de5e7e15
+src/bosses/hresvelgr/sub_0819EB84.c	sub_0819EB84	natural			06e95e13ca33	84de5e7e15
+src/bosses/hresvelgr/sub_0819EBD0.c	sub_0819EBD0	natural			5296e8d679e0	84de5e7e15
+src/bosses/hresvelgr/sub_0819F49C.c	sub_0819F49C	natural			e972edcec04b	84de5e7e15
+src/bosses/hresvelgr/sub_0819F4D8.c	sub_0819F4D8	minor	pointer-temp,magic-numbers	`s16 *coordinate = &position.z; if (direction) coordinate = &position.x;` then `*coordinate -= spacing`, plus `for (i = 2, angle = 80; ...)` with a parallel `angle -= 16`.	00d7a7377d10	84de5e7e15
+src/bosses/hresvelgr/sub_081A14FC.c	sub_081A14FC	contrived	control-flow,decl-order,union-or-alias,cast-noise,magic-numbers	`/* Allocation-only: preserve the table and raw-sample lifetimes. */ if (rawY < 0) table++;` and `if ((s32)side < 0) { ... goto sprayDone; }` exist only to steer the compiler, plus `union RandomTableView table = {gRandomTable};` and `saved`/`actor` aliases.	e0cdcd8f170c	84de5e7e15
+src/bosses/hresvelgr/sub_081A2C80.c	sub_081A2C80	contrived	pointer-temp,odd-helper,cast-noise,naming	`struct HresvelgrTravelActor *state = actor;` mixed with `actor`, `(&state->player)[i]` and `(&state->origin)[i]` array-by-field-address indexing, one-line `SetCallback`/`SetRequestCallback` helpers, and `(void *)Script_GetKeywordValue(0x45, 0)`; harsher verdict chosen.	db7c66ad73e2	84de5e7e15
+src/bosses/hresvelgr/sub_081A36FC.c	sub_081A36FC	natural			90dea060c0df	84de5e7e15
+src/bosses/hresvelgr/sub_081A398C.c	sub_081A398C	contrived	cast-noise,magic-numbers	`*(s16 *)(p + 0x1c)`, `*(u16 *)(p + 0x7c)` and `p[0x163]` are raw offsets on a `u8 *` instead of a typed struct, with a `bool32 r` temp.	07fa228ed834	84de5e7e15
+src/bosses/hresvelgr/sub_081A3F70.c	sub_081A3F70	natural			474b1000e542	84de5e7e15
+src/bosses/hresvelgr/sub_081A47D0.c	sub_081A47D0	natural			4f0c83c75f8a	84de5e7e15
+src/bosses/hresvelgr/sub_081A4ED8.c	sub_081A4ED8	natural			30d97b99c5b8	84de5e7e15
+src/bosses/nidhoggr/BossAttack_ActivateCollider.c	BossAttack_ActivateCollider	natural			32e11ebcb13a	84de5e7e15
+src/bosses/nidhoggr/EffectPool_AllocateSlot.c	EffectPool_AllocateSlot	natural			f7c207bb404c	84de5e7e15
+src/bosses/nidhoggr/EffectPool_CreateTimedEffect.c	EffectPool_CreateTimedEffect	minor	decl-order	Function pointers are parked in locals (`update = NidhoggrEffect_TickSpriteLifetime; effect->update = update;`) instead of assigned directly.	e6e44bbd1534	84de5e7e15
+src/bosses/nidhoggr/NidhoggrEffect_InitPool.c	NidhoggrEffect_InitPool	minor	cast-noise	The loop `for (i = 0; (u32)i < 2; i++)` carries a needless unsigned cast on a signed counter for a 2-element clear.	444ff8068b2a	84de5e7e15
+src/bosses/nidhoggr/NidhoggrEffect_TickSpriteLifetime.c	NidhoggrEffect_TickSpriteLifetime	minor	pointer-temp,odd-helper	`struct NidhoggrAnimatedSlot *owner = ownerArg;` copies the parameter and a one-use `StepSequence(owner)` inline wraps a single call.	4ebf5b373f21	84de5e7e15
+src/bosses/nidhoggr/NidhoggrEffect_UpdatePool.c	NidhoggrEffect_UpdatePool	contrived	cast-noise,pointer-temp,odd-helper,decl-order	Walks slots with `u32 stride = sizeof(*large)` and byte casts like `large = (struct PanelCollisionSlot *)((u8 *)large + stride);` plus an `UpdatePosition` helper whose two branches both return `&large->position`.	c0f6307330c5	84de5e7e15
+src/bosses/nidhoggr/Nidhoggr_ChangeCompletedPartState.c	Nidhoggr_ChangeCompletedPartState	natural			3a23beff551e	84de5e7e15
+src/bosses/nidhoggr/Nidhoggr_ClearEffectPools.c	Nidhoggr_ClearEffectPools	minor	naming	Slot structs are named `struct E` and `struct F` with fields `a` and `b`, which hides what the loop clears.	7beda2955c62	84de5e7e15
+src/bosses/nidhoggr/Nidhoggr_CreateAttachedAttackEffect.c	Nidhoggr_CreateAttachedAttackEffect	minor	decl-order,pointer-temp	A bare block holds `void (*update)(void *) = ...; effect->update = update;` and `position = &effect->sprite.position` is a pointer temp.	3b0b586f09ab	84de5e7e15
+src/bosses/nidhoggr/Nidhoggr_CreateBurstEffects.c	Nidhoggr_CreateBurstEffects	minor	decl-order,pointer-temp	A bare block parks `update` and `complete` function pointers in locals, and `output`/`motion` pointers alias single fields.	9d4a102aaa1d	84de5e7e15
+src/bosses/nidhoggr/Nidhoggr_CreateDistanceLimitedEffect.c	Nidhoggr_CreateDistanceLimitedEffect	contrived	parked-constant,value-reuse,decl-order	`u8 zero = 0; sprite->frame = 0; effect->state = zero; effect->age = zero;` inside nested bare blocks that also park function pointers and `random`.	060bdd2e4657	84de5e7e15
+src/bosses/nidhoggr/Nidhoggr_CreateFallingAttackEffect.c	Nidhoggr_CreateFallingAttackEffect	contrived	parked-constant,decl-order,pointer-temp	Nested bare blocks hold `u32 attackFlag = 4;` and `u32 bodyFlags = 0x1008;` locals used as `attack->flags |= attackFlag;`, plus parked function pointers.	ca095f725a8c	84de5e7e15
+src/bosses/nidhoggr/Nidhoggr_CreateFallingAttackGroundBurst.c	Nidhoggr_CreateFallingAttackGroundBurst	minor	decl-order	Function pointers are stored in locals (`update = Nidhoggr_StepPoolAnimation; effect->update = update;`) before assignment.	76d1f4195ce0	84de5e7e15
+src/bosses/nidhoggr/Nidhoggr_CreateFallingAttackTrail.c	Nidhoggr_CreateFallingAttackTrail	minor	decl-order	Function pointers are stored in locals (`onComplete = Nidhoggr_DestroySpriteEffect; effect->onComplete = onComplete;`) before assignment.	d87a664bdeff	84de5e7e15
+src/bosses/nidhoggr/Nidhoggr_CreateLowerSweepBurst.c	Nidhoggr_CreateLowerSweepBurst	minor	pointer-temp,naming	`struct V *q = &v;` aliases a local struct inside the loop, and types are named `T` and `V` with fields a/b/c.	6776cbdae19a	84de5e7e15
+src/bosses/nidhoggr/Nidhoggr_CreateSeekingAttackEffect.c	Nidhoggr_CreateSeekingAttackEffect	contrived	parked-constant,decl-order,pointer-temp	Nested bare blocks with `u32 attackFlag = 4;` and `u32 bodyFlags = 0x1008;` locals applied via `attack->flags |= attackFlag;`, plus parked function pointers.	4c9011c84e14	84de5e7e15
+src/bosses/nidhoggr/Nidhoggr_CreateThreePointBurst.c	Nidhoggr_CreateThreePointBurst	minor	pointer-temp,naming	`struct V *q = &v;` aliases a local struct inside the loop, and types are named `T` and `V` with fields a/b/c.	36327e542ecb	84de5e7e15
+src/bosses/nidhoggr/Nidhoggr_CreateTimedPositionEffect.c	Nidhoggr_CreateTimedPositionEffect	minor	cast-noise	The position is passed as `u32 position` into `ExplosionEffect_Create(u32, ...)`, hiding that it is a pointer.	90c90fba4408	84de5e7e15
+src/bosses/nidhoggr/Nidhoggr_CreateUpperSweepBurst.c	Nidhoggr_CreateUpperSweepBurst	minor	pointer-temp,naming	`struct V *q = &v;` aliases a local struct inside the loop, and types are named `T` and `V` with fields a/b/c.	baf748179967	84de5e7e15
+src/bosses/nidhoggr/Nidhoggr_DestroyCollidableEffect.c	Nidhoggr_DestroyCollidableEffect	natural			5db684b1d9de	84de5e7e15
+src/bosses/nidhoggr/Nidhoggr_DestroyShadowedEffect.c	Nidhoggr_DestroyShadowedEffect	natural			88d093b52061	84de5e7e15
+src/bosses/nidhoggr/Nidhoggr_DestroySpriteEffect.c	Nidhoggr_DestroySpriteEffect	natural			e44a126f044f	84de5e7e15
+src/bosses/nidhoggr/Nidhoggr_HidePartWithExplosion.c	Nidhoggr_HidePartWithExplosion	minor	value-reuse	`u8 phase = boss->rowInitFlag[index]; if (phase == 0)` is later reused as the constant argument in `ExplosionEffect_Create(&effect, 0x10, 0, 0, phase);`.	a02fdea2d2d4	84de5e7e15
+src/bosses/nidhoggr/Nidhoggr_OnEffectCollision.c	Nidhoggr_OnEffectCollision	natural			cc02f0ded6c1	84de5e7e15
+src/bosses/nidhoggr/Nidhoggr_StepMovingSpriteEffect.c	Nidhoggr_StepMovingSpriteEffect	contrived	cast-noise,pointer-temp,odd-helper	Copies `owner = ownerArg`, mixes `motion->x` with `owner->motion.y`, and calls `AddMotion(motion, (struct NidhoggrEffectMotion *)&delta)` casting an EffectDelta to the motion type.	db7e8ebb539c	84de5e7e15
+src/bosses/nidhoggr/Nidhoggr_StepPoolAnimation.c	Nidhoggr_StepPoolAnimation	natural			655aa6d3f2cc	84de5e7e15
+src/bosses/nidhoggr/Nidhoggr_UpdateDetachedAttackEffect.c	Nidhoggr_UpdateDetachedAttackEffect	minor	parked-constant,pointer-temp	`u32 mask; ... mask = ~4; collider->flags &= mask;` parks the constant in a local and the collider pointer is a temp.	e3f127308111	84de5e7e15
+src/bosses/nidhoggr/Nidhoggr_UpdateDistanceLimitedEffect.c	Nidhoggr_UpdateDistanceLimitedEffect	natural			ec9d32f9f74b	84de5e7e15
+src/bosses/nidhoggr/Nidhoggr_UpdateFallingAttackEffect.c	Nidhoggr_UpdateFallingAttackEffect	contrived	parked-constant,cast-noise,pointer-temp,decl-order	Uses `s32 mask = ~4; collider->flags &= mask;` in a bare block, `saved = position` aliasing, and repeated `(struct Nidhoggr *)effect->owner` casts inside case blocks.	70c67d0f91f0	84de5e7e15
+src/bosses/nidhoggr/Nidhoggr_UpdateSeekingAttackEffect.c	Nidhoggr_UpdateSeekingAttackEffect	contrived	cast-noise,control-flow	Casts an `EffectDelta` to ContactPosition (`AddPosition((struct ContactPosition *)&impact, ...)`, `owner->motion = *(struct ContactPosition *)&delta;`) and duplicates the whole delta computation in both branches of the random test.	d08b9a62cf77	84de5e7e15
+src/bosses/nidhoggr/SceneAnimation_InitTimedCollider.c	SceneAnimation_InitTimedCollider	natural			e492b83d5a93	84de5e7e15
+src/bosses/nidhoggr/SceneAnimation_OnEffectContact.c	SceneAnimation_OnEffectContact	natural			ade4936eac25	84de5e7e15
+src/bosses/nidhoggr/SceneAnimation_SetSlotFrameThirteen.c	SceneAnimation_SetSlotFrameThirteen	natural			fb5a80ea3a3a	84de5e7e15
+src/bosses/nidhoggr/SceneAnimation_SetSlotFrameThirtyOne.c	SceneAnimation_SetSlotFrameThirtyOne	natural			b82ae3f4e3ab	84de5e7e15
+src/bosses/nidhoggr/SceneAnimation_SetSlotFrameTwenty.c	SceneAnimation_SetSlotFrameTwenty	natural			d11a0f16cd52	84de5e7e15
+src/bosses/nidhoggr/SceneAnimation_SetSlotState.c	SceneAnimation_SetSlotState	natural			7d590ad4d6de	84de5e7e15
+src/bosses/nidhoggr/SceneAnimation_UpdateSlotSequenceEightHide.c	SceneAnimation_UpdateSlotSequenceEightHide	minor	cast-noise	`(boss->partExtra + i)->flags |= 1;` uses pointer arithmetic where `boss->partExtra[i].flags` would be written.	3ccbc37882c1	84de5e7e15
+src/bosses/nidhoggr/SceneAnimation_UpdateSlotSequenceEightReveal.c	SceneAnimation_UpdateSlotSequenceEightReveal	contrived	cast-noise,parked-constant,magic-numbers	Reaches the collider through `(struct ContactCollider *)(i * sizeof(struct ContactCollider) + (u32)boss + 0x66d8)` and a parked `u32 mask = ~4;`.	c01b2544631a	84de5e7e15
+src/bosses/nidhoggr/SceneAnimation_UpdateSlotSequenceFiveEffect.c	SceneAnimation_UpdateSlotSequenceFiveEffect	natural			fcba9c984f43	84de5e7e15
+src/bosses/nidhoggr/SceneAnimation_UpdateSlotSequenceFourHide.c	SceneAnimation_UpdateSlotSequenceFourHide	minor	cast-noise	`(boss->partExtra + i)->flags |= 1;` uses pointer arithmetic where `boss->partExtra[i].flags` would be written.	765baa8c77c4	84de5e7e15
+src/bosses/nidhoggr/SceneAnimation_UpdateSlotSequenceFourReveal.c	SceneAnimation_UpdateSlotSequenceFourReveal	contrived	cast-noise,parked-constant,magic-numbers	Reaches the collider through `(struct ContactCollider *)(i * sizeof(struct ContactCollider) + (u32)boss + 0x66d8)` and a parked `u32 mask = ~4;`.	d5bd6a3f10ed	84de5e7e15
+src/bosses/nidhoggr/SceneAnimation_UpdateSlotSequenceNineEffect.c	SceneAnimation_UpdateSlotSequenceNineEffect	natural			453cd3ccecb0	84de5e7e15
+src/bosses/nidhoggr/SceneAnimation_UpdateSlotSequenceSevenEffect.c	SceneAnimation_UpdateSlotSequenceSevenEffect	natural			483ba88f2407	84de5e7e15
+src/bosses/nidhoggr/SceneAnimation_UpdateSlotSequenceSixHide.c	SceneAnimation_UpdateSlotSequenceSixHide	minor	cast-noise	`(boss->partExtra + i)->flags |= 1;` uses pointer arithmetic where `boss->partExtra[i].flags` would be written.	be671bbd6084	84de5e7e15
+src/bosses/nidhoggr/SceneAnimation_UpdateSlotSequenceSixReveal.c	SceneAnimation_UpdateSlotSequenceSixReveal	contrived	cast-noise,parked-constant,magic-numbers	Reaches the collider through `(struct ContactCollider *)(i * sizeof(struct ContactCollider) + (u32)boss + 0x66d8)` and a parked `u32 mask = ~4;`.	d216581665b3	84de5e7e15
+src/bosses/nidhoggr/SceneEffectPool_AllocateSlot.c	SceneEffectPool_AllocateSlot	minor	parked-constant	`u32 mask = 31; ... u32 shift = index & mask;` parks a literal in a local and splits the word/bit math into several temps.	1bdd92e4b964	84de5e7e15
+src/bosses/nidhoggr/SceneEffect_ResetState.c	SceneEffect_ResetState	natural			bd51d5e0b3a2	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_ApplyPendingDamage	contrived	pointer-temp,value-reuse,decl-order	Nested bare blocks with `u8 *specialPtr`, `int *accum`, `int *threshold` and `value = react; *accum = value;` storing a known zero through a temp.	27aa42d36908	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_ApplyRequestedState	minor	decl-order,cast-noise	A bare block holds `u32 v = gUnk_08604FA8[p->requested];` and `p->callback = (void (*)(void *))v;` goes through a u32 cast.	ee263a375c71	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_Create	natural			1c67bfc52cd7	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_Destroy	natural			8a0c8bca59b4	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_DispatchNormalAction	natural			106cb5c669e2	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_DispatchReactionAction	natural			ce852638e1dd	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_DispatchSpecialAnimation	natural			fec775fd99cd	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_EmitSpriteParticles	contrived	pointer-temp,value-reuse,cast-noise	Uses `indexPtr = &gRandomIndex; value = (u32)gRandomTable;` then reassigns `value = 3;` as the particle type argument, with sizes re-set every loop iteration.	6a749e3d3042	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_GetGridPosition	minor	cast-noise,decl-order	Takes `s16 *p` and casts to `struct SceneVec *`, and wraps `position->y = 256;` in a pointless bare block.	8d7c6fb40b7a	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_InitBodyCollider	natural			402824c0ddd3	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_InitDamageCollider	natural			60af2b050499	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_Initialize	contrived	pointer-temp,control-flow,cast-noise,magic-numbers	Locals `locked`, `tryUpdate`, `reset`, `position` are pointer temps to single fields, and the palette copies use `do { ... } while (--i >= 0)` and an `off` counter beside plain for loops.	06cd5353b9f4	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_NotifyLinkedActorLatePhase	natural			819cdbeb6619	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_OnBodyCollision	natural			ae3ed9857f4f	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_OnDamage	contrived	pointer-temp,value-reuse,flag-accessor	"Comment says ""Keep the transform base live: direct actor fields change register allocation"", with `struct SceneActorBody *position = &p->transform;` and `NidhoggrDuel_StartActionMode(p, 1, 0, 0)` / `NidhoggrDuel_AddFlags(p, 2)` helpers."	5197df1aa06d	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_OnDamageCollision	minor	pointer-temp,decl-order	`struct GridAttackActor *base = p;` aliases the parameter and a bare block copies `u32 value = source->statRewardFlags; base->contactSource = value;`.	43c4bb657584	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_ProcessMessages	contrived	pointer-temp,cast-noise,odd-helper,control-flow,magic-numbers	`NidhoggrDuel_SetMessageX(p, ((u16 *)command)[4])` uses single-field setter helpers and raw u16 offsets, the loop is `if (i < ...) do { } while`, and `base` aliases p.	a04d37205249	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_RemoveSprite	natural			8bd878bebb21	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_RequestLinkedActorState	natural			35c4fa3410ee	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_ResetAttackAnimationHistory	natural			511e4d94323d	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_RunStateIfUnpaused	natural			188f02990a1b	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_SelectAttackAnimation	contrived	cast-noise,decl-order	Nested bare blocks compute `u32 offset = gRandomIndex * 2; int value = *(u16 *)((u8 *)gRandomTable + offset);` instead of indexing the table.	a579b0adba88	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_SelectNextAction	minor	pointer-temp,control-flow	`struct GridAttackActor *base = p;` is used only in the last branch (`NidhoggrDuel_SelectAction(base, 3)`) while the others use p.	b007eeb61e9f	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_SetAnimation	natural			73bb64dc5ac7	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_SpawnGridContact	natural			13aa908638a7	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_SpawnGridPattern	natural			dd808ffb815c	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_SpawnTargetedProjectile	contrived	cast-noise,pointer-temp,value-reuse,decl-order	Uses `s16 *pos = (s16 *)&position;`, `*(struct ContactPosition *)&position = *point;`, a volatile-coordinate helper, and copies `original` into `target` via `dest`.	e723fff1a4ee	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_TryStartDamageReaction	minor	flag-accessor,decl-order	A pointless bare block mixes `NidhoggrDuel_TestFlags(p, 2)` with `p->flags & 1` for the same field.	41b3a7e38b29	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_Update	natural			4f97951cc594	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateActionController	natural			2e66c57cd18a	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateActionTwo	minor	pointer-temp	`base` alias of p is used only for `NidhoggrDuel_BeginIdleWait(base, 60)`.	d7e6b9b1d4ba	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateAlternateIdleState	minor	decl-order,flag-accessor	Bare block around `s->damage = 0; s->special = 0;` and `NidhoggrDuel_AddFlags(s, 12)`.	017852c850df	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateAnimationAndTargets	contrived	pointer-temp,flag-accessor	`struct GridAttackActor *actor = p; struct GridAttackActor *owner = p;` are two aliases of one pointer used interchangeably, plus `struct SceneActorBody *base = &owner->transform;` shadowing in the loop.	66c343d16f3e	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateAnimationElevenState	minor	decl-order,flag-accessor	Bare block around `s->damage = 0; s->special = 0;` and `NidhoggrDuel_AddFlags(s, 12)`.	597acd64bd55	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateAnimationFifteen	natural			4f144be3be2a	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateAnimationFive	natural			3a0c8075e78c	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateAnimationFourteen	natural			66d8b51282ec	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateAnimationNineState	minor	pointer-temp,flag-accessor	`struct SceneActorBody *position = &p->transform;` exists only to steer allocation (its own comment says so), plus `NidhoggrDuel_AddFlags(p, 12)`.	96a259aae9c7	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateAnimationSeventeen	natural			7b93eeee2c93	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateAnimationSixteen	natural			387e9cd57846	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateAnimationThreeState	minor	flag-accessor	Otherwise plain, but `NidhoggrDuel_AddFlags(p, 12);` is a flag accessor.	962ca944cbf6	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateAttackAction	minor	pointer-temp	`base` alias plus `int value = p->attackRange;` temp before `if (value < 64)`.	2e39383383f2	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateCollidersAndPalette	contrived	pointer-temp,value-reuse,flag-accessor,magic-numbers	`struct GridAttackActor *base = p;` mixes with p throughout, `s32 zero = 0;` is stored later as `*amount = zero;`, and `s8 *amount = &base->effectVariant;` pointer temps repeat.	e7108a793307	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateDamageAction	minor	pointer-temp,decl-order,flag-accessor	`base` alias, a bare block, and `NidhoggrDuel_TestFlags(p, 1)` through a helper.	a21ad72813df	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateDamageHold	minor	flag-accessor	`NidhoggrDuel_AddFlags(p, 12); NidhoggrDuel_AddFlags(p, 64);` are two consecutive helper calls on one flags field (harsher of minor/contrived).	436730a7d377	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateDamageRecovery	minor	flag-accessor	`NidhoggrDuel_AddFlags(p, 12);` applies a bare mask through a helper.	71124ddc67fc	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateDeathAction	minor	pointer-temp	`base` alias of p is used only for `NidhoggrDuel_BeginIdleWait(base, 60)`.	6b41da95cce4	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateDeathState	minor	pointer-temp,flag-accessor,magic-numbers	`struct GridAttackActor *base = p;` is used for some fields while others use p, and `NidhoggrDuel_AddFlags(p, 13)` is a flag accessor.	92a9c2dbf8c0	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateElevatedGridAttack	minor	pointer-temp,flag-accessor,magic-numbers	`struct GridAttackActor *base = p;` is used once (`base->finished = 1;`) and `NidhoggrDuel_AddFlags(p, 12);` applies a bare mask via helper.	ea686eebe282	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateFastAnimationThreeState	minor	flag-accessor	Otherwise plain, but `NidhoggrDuel_AddFlags(p, 12);` is a flag accessor.	a4922c59caac	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateGridAttack	minor	flag-accessor,magic-numbers	`NidhoggrDuel_AddFlags(p, 64);` and `Sound_PlaySongChecked(1355)` use a mask helper and bare numbers.	b4146dc81eca	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateHiddenState	minor	flag-accessor,magic-numbers	`NidhoggrDuel_AddFlags(p, 28);` applies one operator to a field through a helper with a bare mask.	f1172f80c556	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateIdle	minor	flag-accessor	`NidhoggrDuel_AddFlags(p, 64);` applies one flag through a helper with a bare mask.	94837f4cf2a6	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateIdleAction	contrived	pointer-temp,odd-helper,control-flow	`NidhoggrDuel_TakeActionEntryViaPointer` walks `u8 *q = &p->entered; ... q--; *q = 0;` and the caller tests `if (r == 1) { p->requested = r; ...`.	c9d502b5b312	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateIdleState	minor	decl-order,flag-accessor	A bare block `{ s->damage = 0; s->special = 0; }` serves no purpose, plus `NidhoggrDuel_AddFlags(s, 12)`.	849b27481b37	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateNormalActions	natural			9c6b98b81003	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdatePassiveAction	natural			f2e6c7e90607	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateRandomAnimationState	minor	flag-accessor	Otherwise plain, but `NidhoggrDuel_AddFlags(p, 12);` is a flag accessor.	4f0b1493a65a	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateReactionActions	natural			a22b1669fb62	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateRecoveryAction	minor	pointer-temp	`base` alias of p is used only for `NidhoggrDuel_BeginIdleWait(base, 30)`.	9879beaf5517	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateSpecialActions	natural			90db57cedddf	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateStaggerState	minor	flag-accessor,cast-noise	`NidhoggrDuel_AddFlags(p, 12);` next to a direct `p->flags |= 1;` and `NidhoggrDuel_SetState((void *)p, ...)` with a needless cast.	e7a4bb09361f	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateStateElevenAction	natural			7a717c1bd19d	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateStateNineAction	natural			dca7e48ebe4e	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateStateThirteenAction	natural			2a10a1c86c69	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateStateTwelveAction	natural			bb2f38504d77	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateTargetedAttack	minor	pointer-temp,cast-noise,flag-accessor	`struct GridAttackActor *base = p;` is mixed with `p` in the same call and `(struct ContactPosition *)p->targetPositions[0]` casts a SceneVec pointer.	1ea6db33388c	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateTimedHideState	contrived	pointer-temp,control-flow,flag-accessor	`if (Sprite_BlinkUntilExpired(...)) { AddFlags(p, 16); } else if (done) { AddFlags(p, 16); }` duplicates a branch, with `base` and `position` aliases and three AddFlags calls.	d31f1d7e64cd	84de5e7e15
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateWaitAction	minor	pointer-temp	`struct GridAttackActor *base = p;` alternates with p (`base->requested = 1`, `p->actionDuration`).	ab0a949a7846	84de5e7e15
+src/bosses/nidhoggr/duel_bursts.c	NidhoggrDuelBurst_Create	natural			354c7f80355c	84de5e7e15
+src/bosses/nidhoggr/duel_bursts.c	NidhoggrDuelBurst_Destroy	natural			38430a87e900	84de5e7e15
+src/bosses/nidhoggr/duel_bursts.c	NidhoggrDuelBurst_GetEnabled	natural			ff42705c932a	84de5e7e15
+src/bosses/nidhoggr/duel_bursts.c	NidhoggrDuelBurst_Initialize	minor	control-flow,pointer-temp	`status = -1; goto done;` and `done: return status;` where a plain return would do.	b10fd901d8aa	84de5e7e15
+src/bosses/nidhoggr/duel_bursts.c	NidhoggrDuelBurst_OnContact	contrived	parked-constant,control-flow,pointer-temp	`do { effect->contactTimer = 18; } while (0);` and `u32 mask = 256;` parked in a bare block, with aliases `other` and `effect`.	2a7655afa671	84de5e7e15
+src/bosses/nidhoggr/duel_bursts.c	NidhoggrDuelBurst_RandomParticleFrame	natural			d99b07a46df4	84de5e7e15
+src/bosses/nidhoggr/duel_bursts.c	NidhoggrDuelBurst_SetEnabled	natural			602ff99e5fb9	84de5e7e15
+src/bosses/nidhoggr/duel_bursts.c	NidhoggrDuelBurst_Update	contrived	parked-constant,pointer-temp,magic-numbers	`s32 mask = ~4; collider->flags &= mask;`, repeated `struct ContactCollider *collider` locals in each branch, and `u32 *randomState = &gRandomIndex;` through a macro.	14745b0d4976	84de5e7e15
+src/bosses/nidhoggr/duel_bursts.c	NidhoggrDuelBurst_UpdateContactAnimation	contrived	pointer-temp,control-flow	Both branches repeat `struct TransientEffectSprite *sprite = &effect->sprite; sprite->frame = ...` with `u8 *contactFrame = &effect->contactFrame;` as a pointer temp.	77394cb32444	84de5e7e15
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinionPool_BeginAllDeaths	natural			bf6f9c510891	84de5e7e15
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinionPool_Create	natural			cb8564966a42	84de5e7e15
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinionPool_Destroy	natural			faa66aae1181	84de5e7e15
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinionPool_FindInactiveActor	contrived	control-flow	Uses `goto done;` with a `result` variable inside a `do { ... } while (index <= 7);` instead of a plain loop returning the actor.	58d21b89b6fe	84de5e7e15
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinionPool_GetActiveCount	natural			d4c57f299700	84de5e7e15
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinionPool_Initialize	natural			6b531220a84c	84de5e7e15
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinionPool_SpawnActor	contrived	decl-order,pointer-temp,control-flow	Aliases `owner = pool;`, `savedPosition = actorPosition;`, caches `healthCollider`/`resourceCollider` pointers, and wraps `Anim_SetSequence` in a bare block with `struct DisplaySequenceState *state = &actor->sequence;`.	898beaaf0376	84de5e7e15
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinionPool_Update	minor	pointer-temp,decl-order	A bare block with `u8 *first, *second; first = bank + 0x2C00; second = bank + 0x2CA0;` temps for two arguments.	f2344aa960f2	84de5e7e15
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinion_ApplyHealthContact	minor	pointer-temp	`struct ContactSequenceActor *saved; saved = actor;` is an alias used once for `position = &saved->position`.	0e8a6fed74ce	84de5e7e15
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinion_ClearFlags	minor	flag-accessor	`actor->flags &= ~mask;` wrapped in a helper that a person writes at the site.	a5ddaa710443	84de5e7e15
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinion_Deactivate	minor	pointer-temp,decl-order	A bare block with `struct ContactCollider *collider = &actor->healthCollider; collider->flags |= 4;` for one field.	0ce8c414575a	84de5e7e15
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinion_Destroy	natural			3078cbe93ee6	84de5e7e15
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinion_GetFlags	minor	flag-accessor	`return actor->flags & mask;` wrapped in a helper that a person writes at the site.	ab65f5350f24	84de5e7e15
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinion_Initialize	natural			76b446af6e0f	84de5e7e15
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinion_SetFlags	minor	flag-accessor	`actor->flags |= flags;` wrapped in a helper that a person writes at the site.	440d584b5499	84de5e7e15
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinion_SetState	natural			f197f0b4402a	84de5e7e15
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinion_TakeEntryFlag	natural			d4710ca92044	84de5e7e15
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinion_Update	contrived	parked-constant,pointer-temp,control-flow,decl-order	`mask = 255;`, `s32 mask = -5; collider->flags &= mask;`, `offset = &jitter;` and a `destination`/`source`/`first` triple of aliases for one copy, in duplicated collider branches.	6fe18605f219	84de5e7e15
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinion_UpdateActive	natural			01d36d1ce496	84de5e7e15
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinion_UpdateAppearing	minor	flag-accessor,naming	`NidhoggrDuelMinion_SetFlags(owner, 1);` flag accessor, and the parameters are named `parent` and `owner` the wrong way round.	5bf919daae84	84de5e7e15
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinion_UpdateDying	contrived	pointer-temp,cast-noise,control-flow,decl-order,magic-numbers	`scatterPosition = &scatter; scatterPosition->y += (position = &actor->position)->y;` assigns inside an expression, with a bare-block `u32 sx = (u16)(...), sy, sz;` rewrite of the same math and a stray bare block around the script call.	4c147c913389	84de5e7e15
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinion_UpdateInactive	natural			249b563ec4f6	84de5e7e15
+src/bosses/nidhoggr/duel_orbs.c	NidhoggrDuelOrb_BeginExpansion	minor	parked-constant	`u32 one = 1; actor->state = one; actor->stateFlag = one;` parks a literal in a local.	04ce927cfbed	84de5e7e15
+src/bosses/nidhoggr/duel_orbs.c	NidhoggrDuelOrb_Create	natural			e3f8f6736d1d	84de5e7e15
+src/bosses/nidhoggr/duel_orbs.c	NidhoggrDuelOrb_Destroy	natural			45772d49c3e9	84de5e7e15
+src/bosses/nidhoggr/duel_orbs.c	NidhoggrDuelOrb_Initialize	natural			dfad8854ffc4	84de5e7e15
+src/bosses/nidhoggr/duel_orbs.c	NidhoggrDuelOrb_Update	contrived	pointer-temp,decl-order	A bare block re-aliases `destination = &sprite->position` and `center = &actor->center` while still writing `sprite->position.x += actor->center.x;` beside `destination->y += center->y;`.	e231c4a0b5fb	84de5e7e15
+src/bosses/nidhoggr/duel_orbs.c	NidhoggrDuelOrb_UpdateContracting	natural			7f2902c2bef8	84de5e7e15
+src/bosses/nidhoggr/duel_orbs.c	NidhoggrDuelOrb_UpdateExpanding	natural			592fb030bb6b	84de5e7e15
+src/bosses/nidhoggr/duel_orbs.c	NidhoggrDuelOrb_UpdateInactive	natural			e424c4068e93	84de5e7e15
+src/bosses/nidhoggr/effect_pool.c	NidhoggrEffect_Create	natural			28b92d73358e	84de5e7e15
+src/bosses/nidhoggr/effect_pool.c	NidhoggrEffect_CreatePositionEffect	minor	cast-noise	Passes `(u32)position` into `ExplosionEffect_Create`, casting a pointer to u32.	676590106a64	84de5e7e15
+src/bosses/nidhoggr/effect_pool.c	NidhoggrEffect_DestroyTask	natural			e5e7ecc1982f	84de5e7e15
+src/bosses/nidhoggr/effect_pool.c	NidhoggrEffect_OnContact	natural			1e6badb60d32	84de5e7e15
+src/bosses/nidhoggr/effect_pool.c	NidhoggrEffect_UpdateTask	natural			564f5214ba02	84de5e7e15
+src/bosses/nidhoggr/effect_pool.c	Nidhoggr_CreateOwnedSeekingEffect	contrived	parked-constant,decl-order	Wraps code in bare blocks with `u32 attackFlag = 4;`, `u32 bodyFlags = 0x1008;` and `void (*update)(void *) = Nidhoggr_UpdateOwnedSeekingEffect;` locals only to hold constants and function pointers.	815dd82d8467	84de5e7e15
+src/bosses/nidhoggr/effect_pool.c	Nidhoggr_UpdateOwnedSeekingEffect	contrived	cast-noise,control-flow	Uses a separate `struct NidhoggrEffectDelta` cast via `(struct ContactPosition *)&impact` and `*(struct ContactPosition *)&delta`, with the two impact blocks and the `>> 10` / `>> 9` branches duplicated.	a98fd5d17b4d	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateLoopAnimation29	natural			d5198892d398	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateLoopAnimation2A	natural			5e39a229d6f1	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateLoopAnimation2B	natural			ac114e9dc87b	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateLoopAnimation2C	natural			3219c0355047	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateOneShotAnimation15	natural			27892b82437e	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateOneShotAnimation18	natural			c2d316d3f79d	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateOneShotAnimation19	natural			51d8f6c1da4b	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateOneShotAnimation1A	natural			75a3d1bc58ed	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateOneShotAnimation1B	natural			1441255874a9	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateOneShotAnimation2F	natural			a8c13956fef4	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateOneShotAnimation30	natural			4af28cf0d852	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateOneShotAnimation31	natural			f6fde8a0629c	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateOneShotAnimation32	natural			b62729a65ba3	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateOneShotAnimation33	natural			944b888b6f0e	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateOneShotAnimation34	natural			a20ff1bc5599	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateOneShotAnimation35	natural			effc1c081b7a	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateOneShotAnimation36	natural			75b4c2d21031	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateOneShotAnimation37	natural			981fd10f7b4d	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateOneShotAnimation39	natural			1f0d44cbb7fe	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateOneShotAnimation3A	natural			ba74e94d53e6	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdatePartAnimation1C	natural			a2b77e2cf845	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdatePartAnimation1D	natural			e671debf2004	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdatePartAnimation1E	natural			7113eb37b84b	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdatePartAnimation1F	natural			fb4e19bf7522	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdatePartAnimation20	natural			8d2e545de5bb	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdatePartAnimation21	natural			5414ec053d0b	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdatePartAnimation22	natural			7fe5f2e333f8	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdatePartAnimation23	natural			804144331c50	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation0	natural			80abf6759059	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation1	natural			f5b73a1eb4b4	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation10	natural			a5ca21da2630	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation11	natural			581b734f3b06	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation12	natural			56d1a16d32f5	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation13	natural			72f973fe9cb6	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation14	natural			b06564a77fc9	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation15	natural			8c27251b59c1	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation16	natural			e8b0e7f0a6ff	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation17	natural			5a0f1ee567dc	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation18	natural			a60863954819	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation19	natural			560f37c77dc4	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation2	natural			372f3a1dee3b	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation20	natural			c6593a1f6a39	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation21	natural			a085bc677c73	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation22	natural			6bbfe19499f4	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation23	natural			59a5c376bdcd	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation3	natural			32bc2e7b54f8	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation45	natural			b463b5640b34	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation46	natural			d9f701739d74	84de5e7e15
