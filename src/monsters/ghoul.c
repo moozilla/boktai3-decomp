@@ -35,7 +35,6 @@
 
 // confidence=low: animation-three state eases stored displacement into motion until animation completion.
 
-
 static inline u32 Ghoul_RandomEffectVariant(void)
 {
     u32 index = (gRandomIndex + 1) & 1023;
@@ -90,17 +89,13 @@ void Ghoul_UpdateDisplacementRecovery(struct ChaseActor *actor, s32 frame)
                             actor->base.body.direction + 128, 10, 6, 2, 2);
     }
     {
-        s32 current = actor->base.reactionStart.x;
-        s16 *field = &actor->base.reactionEnd.x;
-        s32 difference = current - *field;
-        x = field;
+        s32 difference = actor->base.reactionStart.x - actor->base.reactionEnd.x;
+        x = &actor->base.reactionEnd.x;
         dx = Ghoul_QuarterDisplacement(difference);
     }
     {
-        s32 current = actor->base.reactionStart.z;
-        s16 *field = &actor->base.reactionEnd.z;
-        s32 difference = current - *field;
-        z = field;
+        s32 difference = actor->base.reactionStart.z - actor->base.reactionEnd.z;
+        z = &actor->base.reactionEnd.z;
         dz = Ghoul_QuarterDisplacement(difference);
     }
     if (dx > 200)
