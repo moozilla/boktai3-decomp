@@ -766,3 +766,8 @@ src/effects/projectiles/pursuing_actor.c	PursuingActor_UpdateRecoil	contrived	mi
 src/effects/projectiles/pursuing_actor.c	SlashEffect_GetOrCreateManager	minor	natural	1	
 src/effects/projectiles/pursuing_actor.c	PursuingActor_UpdateRetirement	contrived	natural	4	
 src/effects/projectiles/pursuing_actor.c	PursuingActor_UpdateManager	contrived	natural	4	
+src/effects/projectiles/pursuing_actor.c	PursuingActor_CreateHomingSlash	minor	minor	6	sprite alias of the new actor: the three sprite writes need their own base register
+src/effects/projectiles/pursuing_actor.c	PursuingActor_NoOp	natural	natural	0	
+src/effects/projectiles/pursuing_actor.c	PursuingActors_ReleaseAll	minor	minor	0	u8 predicate inline IsActive and a returned cleared pointer
+src/effects/projectiles/pursuing_actor.c	SlashEffect_InitManager	natural	natural	0	
+src/effects/projectiles/pursuing_actor.c	SlashEffect_ResetManagerReference	natural	natural	0	
