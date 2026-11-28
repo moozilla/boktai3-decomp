@@ -264,32 +264,26 @@ void Bee_UpdateMovementStop(struct ChaseActor *actor)
     s32 x, z;
     s16 *priorX, *priorZ;
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
-        u16 *flags;
         {
             u32 value = 0x20;
-            flags = &actor->base.motionFlags;
-            value |= *flags;
-            *flags = value;
+            value |= actor->base.motionFlags;
+            actor->base.motionFlags = value;
         }
         SceneActorAnimation_SelectDirectionalEntry((void *)actor, 3);
         {
             u32 mask = ~0x100;
-            *flags = mask & *flags;
+            actor->base.motionFlags = mask & actor->base.motionFlags;
         }
     }
     MonsterInit_SetStatusFlags(actor, 0x100000);
     {
-        s32 current = actor->base.reactionStart.x;
-        s16 *field = &actor->base.reactionEnd.x;
-        s32 difference = current - *field;
-        priorX = field;
+        s32 difference = actor->base.reactionStart.x - actor->base.reactionEnd.x;
+        priorX = &actor->base.reactionEnd.x;
         x = SceneActorDisplacement_Quarter(difference);
     }
     {
-        s32 current = actor->base.reactionStart.z;
-        s16 *field = &actor->base.reactionEnd.z;
-        s32 difference = current - *field;
-        priorZ = field;
+        s32 difference = actor->base.reactionStart.z - actor->base.reactionEnd.z;
+        priorZ = &actor->base.reactionEnd.z;
         z = SceneActorDisplacement_Quarter(difference);
     }
     x = Bee_ClampMotion(x);
@@ -307,9 +301,7 @@ void Bee_UpdateMovementStop(struct ChaseActor *actor)
             m &= (u16)f->bits;
             f->bits = m;
         }
-        {
-            SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags, 0x80);
-        }
+        SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags, 0x80);
         Bee_DisableMovement(actor);
         SceneActorTerrain_EnterState(actor, 0, 2, 0);
         Bee_SetRouteFlags(body, 8);
