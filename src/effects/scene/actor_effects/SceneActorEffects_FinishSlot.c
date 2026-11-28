@@ -1,15 +1,10 @@
 #include "global.h"
-struct S {
-    u8 b0;
-    u8 b1;
-    u16 h2;
-    u8 p[0xc];
-    u32 w;
-};
-void SceneActorEffects_FinishSlot(struct S *s)
+#include "effects/scene/effect_part.h"
+
+void SceneActorEffects_FinishSlot(struct EffectPart *part)
 {
-    s->b0 = 0;
-    s->h2 = 0;
-    s->b1 = 10;
-    s->w |= 1;
+    part->state = 0;
+    part->timer = 0;
+    part->phase = 10;
+    part->sprite.flags |= 1;
 }
