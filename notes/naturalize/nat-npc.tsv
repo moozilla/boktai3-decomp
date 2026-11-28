@@ -755,3 +755,4 @@ src/minigames/coffin_bike/CoffinBike_CreateFromScript.c	CoffinBike_CreateFromScr
 src/minigames/coffin_bike/CoffinBike_CreateStageIconFromScript.c	CoffinBike_CreateStageIconFromScript	minor	natural	1	
 src/minigames/coffin_bike/MotionActor_Destroy.c	MotionActor_Destroy	contrived	natural	1	
 src/minigames/coffin_bike/CoffinBike_GetHorizontalBounds.c	CoffinBike_GetHorizontalBounds	contrived	natural	8	
+src/minigames/coffin_bike/Terrain_GetCellClearance.c	Terrain_GetCellClearance	contrived	natural	22	
