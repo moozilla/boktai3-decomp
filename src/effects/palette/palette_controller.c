@@ -148,37 +148,17 @@ void Palette_BrightnessFadeIn(struct PaletteTransition *t)
 
 void Palette_BrightnessHold(struct PaletteTransition *t)
 {
-    s32 d;
-    s32 a;
-    u32 v;
-    u32 *q;
-    u32 u;
-    s32 f1 = Palette_GetBrightnessThreshold();
-    u = t->brightness;
-    d = u - f1;
-    if (d < 0)
-        d = -d;
-    if ((s32)u < Palette_GetBrightnessThreshold()) {
-        a = d;
-        if (a > 8)
-            a = 8;
-        v = t->brightness + a;
-    } else {
-        u = t->brightness;
-        if ((s32)u > Palette_GetBrightnessThreshold()) {
-            a = d;
-            if (a > 8)
-                a = 8;
-            v = t->brightness - a;
-        } else {
-            v = Palette_GetBrightnessThreshold();
-        }
-    }
-    t->brightness = v;
-    q = &t->callback;
-    if (*q != 0) {
-        Script_Call(*q, 0);
-        *q = 0;
+    s32 distance = abs(t->brightness - Palette_GetBrightnessThreshold());
+
+    if (t->brightness < Palette_GetBrightnessThreshold())
+        t->brightness += distance > 8 ? 8 : distance;
+    else if (t->brightness > Palette_GetBrightnessThreshold())
+        t->brightness -= distance > 8 ? 8 : distance;
+    else
+        t->brightness = Palette_GetBrightnessThreshold();
+    if (t->callback != 0) {
+        Script_Call(t->callback, 0);
+        t->callback = 0;
     }
 }
 
