@@ -17,9 +17,8 @@ s32 PileDriver_IsWithinHorizontalRadius(const struct ContactPosition *first,
         return 1;
 }
 
-s32 PileDriver_CanAcquireTether(struct PileDriver *input)
+s32 PileDriver_CanAcquireTether(struct PileDriver *panel)
 {
-    struct PileDriver *panel = (void *)input;
     struct TetherActor *tether = gTetherActor;
     if (tether) {
         struct PileDriverInteractionPlayer *player = PILE_DRIVER_PLAYER;
@@ -432,7 +431,6 @@ void PileDriver_AdvanceTetherReturn(struct PileDriver *input)
 }
 
 /* PileDriver_HoldInteraction: Empty callback for interaction state 14 that leaves the panel state unchanged */
-
 
 void PileDriver_HoldInteraction(struct PileDriver *input)
 {
@@ -879,7 +877,6 @@ void PileDriver_RegisterReceiver(struct PileDriver *panel)
 }
 
 /* PileDriver_ClearGlobal: Clears the global panel pointer used by PileDriver_IsPresent */
-
 
 void PileDriver_ClearGlobal(void)
 {

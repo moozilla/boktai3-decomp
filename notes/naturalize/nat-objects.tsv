@@ -682,3 +682,9 @@ src/objects/pile_driver/PileDriver_TickRig.c	PileDriver_TickRig	minor	minor	6	co
 src/objects/pile_driver/PileDriverRig_RemoveSprites.c	PileDriverRig_RemoveSprites	contrived	natural	1	
 src/objects/pile_driver/PileDriverRig_InitPrimarySprites.c	PileDriverRig_InitPrimarySprites	contrived	minor	14	animated alias and graphics/table union: allocation order
 src/objects/pile_driver/PileDriver_InitRig.c	PileDriver_InitRig	contrived	natural	40	
+src/objects/pile_driver/PileDriverRig_InitSecondarySprites.c	PileDriverRig_InitSecondarySprites	minor	minor	10	local random helper and sprite alias: shared helpers change code
+src/objects/pile_driver/PileDriverRig_InitCollider.c	PileDriverRig_InitCollider	natural	natural	0	
+src/objects/pile_driver/PileDriverRig_InitMainSprite.c	PileDriverRig_InitMainSprite	natural	natural	0	
+src/objects/pile_driver/PileDriverRig_InitSprites.c	PileDriverRig_InitSprites	natural	natural	0	
+src/objects/pile_driver/PileDriverRig_InitPayloadVectors.c	PileDriverRig_InitPayloadVectors	natural	natural	0	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_CanAcquireTether	minor	natural	1	
