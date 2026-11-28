@@ -369,7 +369,7 @@ void SceneMessageSprite_UpdateHiddenState(struct FallingSceneSprite *actor)
 
 void SceneMessageSprite_UpdateLandingAnimation(struct FallingSceneSprite *actor)
 {
-    Anim_Step((u8 *)&actor->animation, (u8 *)&actor->resource);
+    Anim_Step(&actor->animation, &actor->resource);
     actor->timer++;
     if (actor->timer > 0x3b)
         SceneMessageSprite_StartVisibilityFlicker(actor);
