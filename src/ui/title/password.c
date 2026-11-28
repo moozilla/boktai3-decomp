@@ -5,9 +5,8 @@ int Text_CopyWithoutTags(u8 *dst, u8 *src, int limit)
     int tag = 0, count = 0;
     u32 c;
     while ((c = *src) != 0) {
-        s8 first = c;
-        if (first >= 0) {
-            u8 ascii = first;
+        if ((s8)c >= 0) {
+            u8 ascii = c;
             if (ascii == '<') {
                 tag = 1;
             } else if (tag == 1 && ascii == '>') {
@@ -41,13 +40,10 @@ int Text_CopyWithoutTags(u8 *dst, u8 *src, int limit)
 
 s32 GlyphTable_FindPair(u8 *p, u32 a, u32 b)
 {
-    s32 i = 0;
-    while (i <= 0x3F) {
-        if (p[0] == a && p[1] == b) {
+    s32 i;
+    for (i = 0; i < 64; i++, p += 2) {
+        if (p[0] == a && p[1] == b)
             return i;
-        }
-        i++;
-        p += 2;
     }
     return -1;
 }
@@ -162,9 +158,11 @@ initialize:
     PASSWORD_REQUIRE(Text_CopyWithoutTags(e->text, src, sizeof(e->text)) == sizeof(e->text),
                      goto invalidLength);
     result = Password_EncodeSymbols(e);
-    PASSWORD_REQUIRE(result >= 0, goto release);
+    if (result < 0)
+        goto release;
     result = NameEntry_DecodeAndValidate(e);
-    PASSWORD_REQUIRE(result >= 0, goto release);
+    if (result < 0)
+        goto release;
     Password_ApplyDecoded(e, output);
 release:
     Heap_Free(e);
