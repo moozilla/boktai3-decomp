@@ -935,3 +935,4 @@ src/ui/pause/inventory/PauseInventory_BeginConsumableSortConfirmation.c	PauseInv
 src/ui/pause/inventory/PauseInventory_InitConsumableCursors.c	PauseInventory_InitConsumableCursors	contrived	natural	1	
 src/ui/pause/inventory/SceneHud_LayoutAlternateActionGrid.c	SceneHud_LayoutAlternateActionGrid	contrived	minor	1	position built through a block with u16 locals; the fourth action panel widget is addressed by offset
 src/ui/pause/inventory/PauseInventory_RefreshConsumableDescription.c	PauseInventory_RefreshConsumableDescription	contrived	natural	3	
+src/ui/pause/inventory/PauseInventory_AccumulateConsumableEffects.c	PauseInventory_AccumulateConsumableEffects	minor	natural	1	
