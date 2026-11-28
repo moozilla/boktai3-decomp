@@ -2320,9 +2320,8 @@ u8 SceneActor_DispatchContextAction(struct Vorn *q, u32 reset)
     }
     {
         u32 mask = 4;
-        u16 *ptr = &q->flags6D4;
-        first = *ptr & mask;
-        flags = ptr;
+        first = q->flags6D4 & mask;
+        flags = &q->flags6D4;
         first = TestValue(first);
     }
     if (first) {
