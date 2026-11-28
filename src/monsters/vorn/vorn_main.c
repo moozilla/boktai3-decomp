@@ -2109,9 +2109,8 @@ u8 SceneActor_IsFacingNearbyTarget(struct Vorn *p)
 void Vorn_UpdateRecoveryCooldown(struct ChaseActor *p)
 {
     struct Vorn *context = p->base.context;
-    u16 *v = &context->field6E8;
-    if (*v != 0)
-        *v = *v - 1;
+    if (context->field6E8 != 0)
+        context->field6E8 = context->field6E8 - 1;
 }
 
 void Vorn_ResetRecoveryMode(u8 *p)
