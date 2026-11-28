@@ -325,3 +325,4 @@ src/effects/orbits/screen_orbit_effect/ScreenOrbitEffect_Init.c	ScreenOrbitEffec
 src/effects/orbits/screen_orbit_effect/ScreenOrbitEffect_EnsureSingleton.c	ScreenOrbitEffect_EnsureSingleton	minor	minor	2	u32 singleton cast
 src/effects/orbits/screen_orbit_effect/EffectQuad_StartRemoteEntry.c	EffectQuad_StartRemoteEntry	minor	minor	10	u32 singleton cast; literal local shared by state and flag
 src/effects/orbits/screen_orbit_effect/sub_08232FD0.c	sub_08232FD0	contrived	minor	10	u32 singleton cast; u8 state local
+src/effects/orbits/screen_orbit_effect/ScreenOrbitEffect_UpdateTrackingSlot.c	ScreenOrbitEffect_UpdateTrackingSlot	contrived	minor	45	center and screen pointer locals; sum copied to depth

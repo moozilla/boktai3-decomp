@@ -1,75 +1,29 @@
 #include "global.h"
-#include "engine/video/render.h"
-#include "effects/orbits/orbit_vec_layout.h"
-#include "effects/orbits/orbit_slot_layout.h"
-#include "effects/orbits/orbit_owner_layout.h"
-// confidence=low: projects the source and positions a timed icon around the screen center.
-extern const s16 gUnk_086149C4[];
+#include "effects/orbits/screen_orbit_effect.h"
+
 s32 Math_Atan2(s32, s32);
-static inline s32 Scale32(s32 n)
-{
-    return n >= 0 ? n >> 5 : -(-n >> 5);
-}
-static inline s32 Scale4096(s32 n)
-{
-    return n >= 0 ? n >> 12 : -(-n >> 12);
-}
-static inline void Place(struct OrbitSlot *p)
-{
-    p->flags &= ~1;
-    p->position.x = Scale4096(gUnk_086149C4[(p->angle + 64) & 255] * 50) + 120;
-    p->position.y = Scale4096(gUnk_086149C4[p->angle] * 50) + 80;
-    p->position.z = 0;
-    p->priority = 160 - p->angle;
-}
-static inline void Project(struct OrbitVec *out, struct OrbitVec *world)
-{
-    s32 sum;
-    s32 height;
-    s32 low;
-    s32 x = world->x;
-    s32 z = world->z;
-    out->x = Scale32((x - z) * 3);
-    sum = Scale32((x + z) * 3);
-    height = Scale32(world->y * 3);
-    low = sum - height;
-    sum += height;
-    out->x = out->x - (*(struct OrbitVec *)gCameraOrigin).x + 120;
-    out->y = low - (*(struct OrbitVec *)gCameraOrigin).y + 80;
-    /* The translated depth is stored as a halfword. */
-    sum -= (u16)(*(struct OrbitVec *)gCameraOrigin).z;
-    out->z = sum;
-}
 
-static inline u32 DistanceSquared(struct OrbitVec *p, struct OrbitOwner *owner_)
+void ScreenOrbitEffect_UpdateTrackingSlot(struct ScreenOrbitEffect *effect,
+                                          struct ScreenOrbitSlot *slot)
 {
-    struct OrbitVec *center = &owner_->center;
-    s32 dx = p->x - center->x;
-    s32 dz = p->z - center->z;
-    return (dx * dx) + (dz * dz);
-}
+    struct ContactPosition projected;
+    struct ContactPosition *center;
+    struct ContactPosition *screen;
 
-void ScreenOrbitEffect_UpdateTrackingSlot(struct OrbitOwner *owner, struct OrbitSlot *input)
-{
-    struct OrbitVec projected;
-    struct OrbitVec *center;
-    struct OrbitVec *screen;
-    if (input->enter)
-        input->enter = 0;
-    Project(&projected, &input->world);
-    center = &owner->center;
+    if (slot->entered)
+        slot->entered = 0;
+    Project(&projected, &slot->world);
+    center = &effect->center;
     screen = &projected;
-    input->angle = Math_Atan2(projected.x - owner->center.x, screen->z - center->z);
-    {
-        if ((DistanceSquared(&projected, owner) <= 4095) || ((input->age & 31) > 16))
-            input->flags |= 1;
-        else
-            Place(input);
+    slot->angle = Math_Atan2(projected.x - effect->center.x, screen->z - center->z);
+    if (DistanceSquared(&projected, &effect->center) <= 4095 || (slot->age & 31) > 16)
+        slot->sprite.flags |= 1;
+    else
+        PlaceOnRing(slot);
+    if (slot->age > 179) {
+        slot->state = 0;
+        slot->age = 0;
+        slot->entered = 1;
     }
-    if (input->age > 179) {
-        input->state = 0;
-        input->age = 0;
-        input->enter = 1;
-    }
-    input->age++;
+    slot->age++;
 }
