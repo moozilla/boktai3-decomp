@@ -792,3 +792,4 @@ src/ui/pause/menu/SelectionPanel_RefreshPrimaryIfReady.c	SelectionPanel_RefreshP
 src/ui/pause/menu/SceneHud_UpdateOptionControls.c	SceneHud_UpdateOptionControls	minor	natural	1	-
 src/ui/pause/status/StatusPanel_DrawDecimalValue.c	StatusPanel_DrawDecimalValue	minor	natural	3	-
 src/ui/pause/status/StatusPanel_DrawFirstValue.c	StatusPanel_DrawFirstValue	minor	natural	1	-
+src/ui/pause/status/StatusPanel_DrawSecondValue.c	StatusPanel_DrawSecondValue	minor	natural	1	-
