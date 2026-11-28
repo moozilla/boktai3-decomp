@@ -106,10 +106,9 @@ void SpatialIndex_SetPosition(struct SpatialEntry *entry, s32 x, s32 y, s32 z)
 
 void Collider_SetFixedPositionWithYOffset(struct SpatialEntry *entry, u32 position, u32 yOffset)
 {
-    s16 coordinates[3];
-    s16 *positionValues = coordinates;
-    Position_GetHeightAdjustedCoordinates(position, yOffset, positionValues);
-    SpatialIndex_SetPosition(entry, coordinates[0], positionValues[1], positionValues[2]);
+    struct ContactPosition coordinates;
+    Position_GetHeightAdjustedCoordinates(position, yOffset, (s16 *)&coordinates);
+    SpatialIndex_SetPosition(entry, coordinates.x, coordinates.y, coordinates.z);
 }
 
 void Collider_SetOffset(struct SpatialEntry *entry, const struct ContactPosition *offset)

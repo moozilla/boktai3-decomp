@@ -701,3 +701,4 @@ src/scene/camera/PlayerName_GetBuffer.c	PlayerName_GetBuffer	contrived	natural	1
 src/scene/camera/PlayerName_SetFromScript.c	PlayerName_SetFromScript	contrived	natural	1	
 src/scene/collision/spatial_index.c	Collider_ScheduleUpdates	minor	minor	14	empty do-while around the delay computation stays: without it delay and quota swap registers
 src/scene/collision/spatial_index.c	SpatialIndex_SetPosition	contrived	minor	3	one reinsert predicate helper stays: writing the condition in place changes the branch layout
+src/scene/collision/spatial_index.c	Collider_SetFixedPositionWithYOffset	minor	natural	2	
