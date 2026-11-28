@@ -654,3 +654,4 @@ src/objects/pile_driver/PileDriver_DrawOverlay.c	PileDriver_DrawOverlay	minor	mi
 src/objects/pile_driver/PileDriverRig_HideSprites.c	PileDriverRig_HideSprites	contrived	natural	1	
 src/objects/pile_driver/PileDriverRig_ShowSprites.c	PileDriverRig_ShowSprites	contrived	natural	1	
 src/objects/pile_driver/PileDriverRig_SetState.c	PileDriverRig_SetState	minor	natural	1	
+src/objects/pile_driver/PileDriverRig_SelectActiveSubject.c	PileDriverRig_SelectActiveSubject	contrived	minor	5	random sample read through table address
