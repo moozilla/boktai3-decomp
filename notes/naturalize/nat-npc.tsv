@@ -208,17 +208,12 @@ src/npc/story_character/sub_081CB5B0.c	sub_081CB5B0	contrived	minor	5	u32 mask p
 src/npc/story_character/SceneCharacter_UpdatePalettePulse.c	SceneCharacter_UpdatePalettePulse	minor	natural	2	from/to locals (inline arguments reorder the address computations)
 src/npc/story_character/SceneCharacter_UpdateAlternatePalettePulse.c	SceneCharacter_UpdateAlternatePalettePulse	minor	natural	2	from/to locals (inline arguments reorder the address computations)
 src/npc/story_character/sub_081CBB1C.c	sub_081CBB1C	contrived	minor	22	pointer copies (facing, velocity, from, to) and the first velocity product: register allocation across Math_Atan2
-src/npc/story_character/StoryCharacter_StartAnimStep.c	StoryCharacter_StartAnimStep	contrived	natural	1	
+src/npc/story_character/StoryCharacter_StartAnimStep.c	StoryCharacter_StartAnimStep	contrived	natural	3	
 src/npc/story_character/SceneCharacter_StartAnimationThree.c	SceneCharacter_StartAnimationThree	contrived	natural	1	
-src/npc/story_character/StoryCharacter_SimpleStep.c	StoryCharacter_SimpleStep	contrived	natural	1	
-src/npc/story_character/SceneCharacter_UpdateSlowingBlink.c	SceneCharacter_UpdateSlowingBlink	contrived	minor	1	
-src/npc/story_character/SceneCharacter_UpdateAcceleratingBlink.c	SceneCharacter_UpdateAcceleratingBlink	contrived	natural	1	
-src/npc/story_character/SceneCharacter_UpdateContinuousBlink.c	SceneCharacter_UpdateContinuousBlink	contrived	natural	1	
-src/npc/story_character/StoryCharacter_SimpleStep.c	StoryCharacter_SimpleStep	natural	natural	1	
-src/npc/story_character/SceneCharacter_UpdateSlowingBlink.c	SceneCharacter_UpdateSlowingBlink	minor	minor	1	
-src/npc/story_character/SceneCharacter_UpdateAcceleratingBlink.c	SceneCharacter_UpdateAcceleratingBlink	natural	natural	1	
-src/npc/story_character/SceneCharacter_UpdateContinuousBlink.c	SceneCharacter_UpdateContinuousBlink	natural	natural	1	
-src/npc/story_character/StoryCharacter_StartAnimStep.c	StoryCharacter_StartAnimStep	natural	natural	2	
+src/npc/story_character/StoryCharacter_SimpleStep.c	StoryCharacter_SimpleStep	contrived	natural	2	
+src/npc/story_character/SceneCharacter_UpdateSlowingBlink.c	SceneCharacter_UpdateSlowingBlink	contrived	minor	2	
+src/npc/story_character/SceneCharacter_UpdateAcceleratingBlink.c	SceneCharacter_UpdateAcceleratingBlink	contrived	natural	2	
+src/npc/story_character/SceneCharacter_UpdateContinuousBlink.c	SceneCharacter_UpdateContinuousBlink	contrived	natural	2	
 src/npc/story_character/SceneCharacter_UpdateAnimationTen.c	SceneCharacter_UpdateAnimationTen	natural	natural	0	
 src/npc/story_character/SceneCharacter_FaceSceneTarget.c	SceneCharacter_FaceSceneTarget	natural	natural	0	
 src/npc/story_character/SceneCharacter_UpdateParticleDissolve.c	SceneCharacter_UpdateParticleDissolve	contrived	minor	1	the copied orb position is a ContactPosition view of effects.unknown8
@@ -388,9 +383,8 @@ src/npc/otenko/Otenko_SetBehaviorTwoFromScript.c	Otenko_SetBehaviorTwoFromScript
 src/npc/otenko/Otenko_SetBehaviorFourFromScript.c	Otenko_SetBehaviorFourFromScript	contrived	minor	2	state and callback locals: agbcc materializes the state before the stage stores and loads the callback before prevState
 src/npc/otenko/Otenko_RequestRigAction.c	Otenko_RequestRigAction	contrived	natural	2	
 src/npc/otenko/Otenko_StopFromScript.c	Otenko_StopFromScript	minor	minor	1	mode and callback locals: agbcc materializes the state before the stage stores
-src/npc/otenko/Otenko_SpawnTransitionParticle.c	Otenko_SpawnTransitionParticle	contrived	contrived	25	manual motion stride and do-while (a for loop moves the induction-variable step after the particle step), split halfword table pointer and per-axis random temporaries (plain RANDOM_NEXT changes register order)
+src/npc/otenko/Otenko_SpawnTransitionParticle.c	Otenko_SpawnTransitionParticle	contrived	contrived	57	split halfword table pointer, shared sample helper with explicit mask and per-axis random/value temporaries: plain RANDOM_NEXT loads the table late and folds the offset after the random value
 src/npc/otenko/Otenko_UpdateTransitionParticles.c	Otenko_UpdateTransitionParticles	contrived	natural	9	
-src/npc/otenko/Otenko_SpawnTransitionParticle.c	Otenko_SpawnTransitionParticle	contrived	contrived	32	split halfword table pointer, shared sample helper with explicit mask and per-axis random/value temporaries: plain RANDOM_NEXT loads the table late and folds the offset after the random value
 src/npc/otenko/Otenko_UpdateTransitionEffect.c	Otenko_UpdateTransitionEffect	contrived	natural	5	table pointer local: the ROM forms the table address before the cursor
 src/npc/otenko/Otenko_OnTransitionEffectDestroy.c	Otenko_OnTransitionEffectDestroy	minor	natural	1	
 src/npc/otenko/SceneEffect_InitParticleRing.c	SceneEffect_InitParticleRing	contrived	natural	2	
@@ -490,7 +484,7 @@ src/script/script_utility.c	ScriptUtility_SetControlFlagFromScript	natural	natur
 src/script/script_utility.c	ScriptUtility_ClearControlFlagFromScript	natural	natural	0	
 src/script/script_utility.c	ScriptUtility_IsControlFlagSet	natural	natural	0	
 src/script/script_utility.c	ScriptUtility_WritePauseLatchToReference	natural	natural	0	
-src/script/script_utility.c	ScriptUtility_ClearControlFlag	contrived	contrived	8	parked u32 mask = ~8: the ROM loads the mask before the pause flags; &=, reversed operands and casts load the flags first
+src/script/script_utility.c	ScriptUtility_ClearControlFlag	contrived	natural	10	parked u32 mask = ~8: the ROM loads the mask before the pause flags; &=, reversed operands and casts load the flags first
 src/script/script_utility.c	ScriptUtility_GetKeys	contrived	natural	11	
 src/script/script_options.c	GameState_SetChallengeCompletionFlag	minor	natural	2	
 src/script/script_options.c	StateFlags_TestIndexedFlag	contrived	natural	8	
@@ -740,7 +734,6 @@ src/minigames/result_game/result_tutorial.c	ResultTutorial_AnimateLevel	natural	
 src/minigames/result_game/result_tutorial.c	ResultTutorial_UpdateSequence	natural	natural	0	
 src/minigames/result_game/result_tutorial.c	ResultTutorial_Finish	natural	natural	0	
 src/minigames/result_game/result_tutorial.c	ResultTutorial_Initialize	natural	natural	0	
-src/script/script_utility.c	ScriptUtility_ClearControlFlag	contrived	natural	2	
 src/minigames/coffin_bike/actor_recoil.c	CoffinBike_ReceiveBodyContact	contrived	minor	6	bool-returning damage helpers kept: they force the materialized compare and the cached flag address
 src/minigames/coffin_bike/actor_recoil.c	CoffinBike_ApplyDirectionalImpulse	contrived	minor	9	Recoil_IsIgnored and CoffinBike_SetPolarVelocity inlines kept; callback cast at registration
 src/minigames/coffin_bike/actor_recoil.c	ScenePool_CanAcceptControl	minor	minor	6	single-use flag test inlines kept: plain && swaps the ands operand registers
