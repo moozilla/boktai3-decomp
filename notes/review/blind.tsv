@@ -577,18 +577,18 @@ src/bosses/nidhoggr/effect_pool.c	Nidhoggr_UpdateOwnedSeekingEffect	contrived	ca
 src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_ActivateRandomPart	minor	control-flow	`for (;;) { ... goto found; ... } found: t->dead[i] = 1;` uses goto out of nested ifs for a search loop.	e932ab88407f	84de5e7e15
 src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_ActivateRandomParts2	natural	magic-numbers		928f4ed31844	84de5e7e15
 src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_ApplyPartDamage	contrived	control-flow,parked-constant,pointer-temp	The stage update uses `if (*(stage = GetGroupStages(p) + part) != 0) { next = 0; goto setStage; }` with `goto stageDone` and labels in a five-way chain, plus `part = 0; slotState = 0;` parked up front.	c956f3ad8c37	84de5e7e15
-src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_ApproachCameraTarget	natural			3ef2dc1917ee	84de5e7e15
-src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_CheckActivationTriggers	minor	control-flow	`if (n > 0) { do { ... } while (n > 0); }` is a guarded do-while a person would write as a plain for/while loop.	fe30c86566cf	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_ApproachCameraTarget	natural			3ef2dc1917ee	98f22bff27
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_CheckActivationTriggers	minor	control-flow	`if (n > 0) { do { ... } while (n > 0); }` repeats the loop condition with no purpose for the reader.	fe30c86566cf	98f22bff27
 src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_ClearTargetValues	natural			6cc2ece4dc3d	84de5e7e15
-src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_Create	natural			9387136c6f35	84de5e7e15
-src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_CreateCutscene	contrived	value-reuse	`t->cameraPos.x = t->targetSourceX; t->cameraPos.x = t->targetSourceY; t->cameraPos.x = t->targetSourceZ;` writes the same field three times with a comment admitting it is not what a person would write.	39ec830747ce	84de5e7e15
-src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_Destroy	natural			868f71b42b7c	84de5e7e15
-src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_DestroyCutscene	natural			d9b1e1a2c726	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_Create	natural			9387136c6f35	98f22bff27
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_CreateCutscene	minor	value-reuse	`t->cameraPos.x = t->targetSourceX; t->cameraPos.x = t->targetSourceY; t->cameraPos.x = t->targetSourceZ;` writes the same field three times.	39ec830747ce	98f22bff27
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_Destroy	natural			868f71b42b7c	98f22bff27
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_DestroyCutscene	natural			d9b1e1a2c726	98f22bff27
 src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_DestroyParts	natural			78276d8c0959	84de5e7e15
 src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_DestroySuspendedObjectSprite	natural			dac42ac66455	84de5e7e15
 src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_EmitSparks	minor	cast-noise	`SparkParticle_Spawn((u32)pos, 1, ...)` casts a struct pointer to u32 only to match an untyped prototype.	f539f01aced9	84de5e7e15
 src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_GetNextShuffledPart	natural			891d7983d7d0	84de5e7e15
-src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_Init	contrived	pointer-temp,odd-helper,decl-order,magic-numbers	A bare block with `s32 *maximum = &gGameState->unk61C; *maximum = (s16)t->maxLife;`, `Fill32(&t->cameraPos, &tmp, 8)` via a scratch `u32 tmp`, and nine unrolled `t->flags[k] = 0;` stores.	1522f50a8573	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_Init	contrived	odd-helper,pointer-temp	`Fill32(&t->cameraPos, &tmp, 8)` threads a scratch `tmp` through a helper and `s32 *maximum = &gGameState->unk61C;` sits in a bare block.	1522f50a8573	98f22bff27
 src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_InitBackgrounds	minor	flag-accessor,magic-numbers	`Or16(0xc00, &gDispCntShadow);` wraps one operator in a helper where `gDispCntShadow |= 0xc00` would be written, and `index` is a parked scratch local for an address.	2b28c9fda37b	84de5e7e15
 src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_InitBobbingMotion	natural	magic-numbers		b6a294f0f20b	84de5e7e15
 src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_InitFirstPhaseParts	minor	control-flow	`for (; i <= 7; i++) {...} t->hp[i] = t->maxHp; t->dead[i] = 0;` relies on i being 8 after the loops rather than a plain index.	2d4a29d79a21	84de5e7e15
@@ -600,7 +600,7 @@ src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_InitWaitingPose	
 src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_IsSuspendedObjectHidden	natural			2d60bfed07c3	84de5e7e15
 src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_IsSuspendedObjectReady	natural			a042dd1eb613	84de5e7e15
 src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_PlayNearbyRandomSound	natural	magic-numbers		7334550d7835	84de5e7e15
-src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_ReadOptions	natural			fa10b0a1c9d7	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_ReadOptions	natural			fa10b0a1c9d7	98f22bff27
 src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_ReceivePartContact	contrived	parked-constant,value-reuse,control-flow,cast-noise	`u32 slot = 0; u32 slotState = 0;` are parked and `t->groupHp[slot] = slotState;` stores one as zero, `t = input;` is a pointless alias, and every stage update is `if (GetGroupStages(t)[slot] != 1) GetGroupStages(t)[slot] = 1; return;` repeated.	7b22a2292797	84de5e7e15
 src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_RegisterTerrainCells	natural	magic-numbers		a836243f92d8	84de5e7e15
 src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_ResetAllPartHealth	natural			37fc8f25d8a9	84de5e7e15
@@ -625,11 +625,11 @@ src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_StartSuspendedOb
 src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_StartSuspendedObjectShake	natural	magic-numbers		12801bcf7a20	84de5e7e15
 src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_TrackPlayerDepth	minor	pointer-temp	`speed = &t->speed; ... *speed += 4;` uses a pointer temp to one field where `t->speed` would be written.	d49cfcae5a06	84de5e7e15
 src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UnregisterTerrainCells	natural			d5ff8b68e51c	84de5e7e15
-src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_Update	natural			54f021d1fa6f	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_Update	natural			54f021d1fa6f	98f22bff27
 src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateAnchoredSway	natural	magic-numbers		67a10bf40697	84de5e7e15
-src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateArrival	natural	magic-numbers		6baaf33bf781	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateArrival	natural			6baaf33bf781	98f22bff27
 src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateBackgroundScroll	natural			205166694a2a	84de5e7e15
-src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateCutscene	minor	pointer-temp,magic-numbers	The `count()` inline builds `u8 *bank = &gSceneEventDispatchState->phase;` and the loop re-fetches `g` for `g->phase`, where the field would be read directly (harsher of natural/minor).	3b97e70ab901	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateCutscene	minor	pointer-temp	`struct SceneEventDispatchState *g = gSceneEventDispatchState;` is a temp for one field and `count(queue)` reads the phase through a `u8 *bank` local.	3b97e70ab901	98f22bff27
 src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateDamageFlashAndPartAnimations	contrived	control-flow,pointer-temp,flag-accessor,magic-numbers	`goto reset23;` jumps into a switch case label, and `{ u16 *g = &gDispCntShadow; u32 m = ~0x200; *g = *g & m; }` is repeated in bare blocks instead of `gDispCntShadow &= ~0x200` with `Or16` for the other direction.	94f5841cea76	84de5e7e15
 src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateDepartureTransition	minor	control-flow,magic-numbers	`t->pos.z = 0x80; t->pos.z = gGameState->positionZ + 0x80;` stores a dead value immediately overwritten.	4d8f6210d100	84de5e7e15
 src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateDescendingExit	natural	magic-numbers		71ccebf3f081	84de5e7e15
@@ -680,7 +680,7 @@ src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateRightwardP
 src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateSecondPartPhase	natural	magic-numbers		90333691b435	84de5e7e15
 src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateSecondPhaseTransition	natural	magic-numbers		114bc32f801e	84de5e7e15
 src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateSlowReturn	minor	control-flow	`if (t->posOffsetX < 0) t->posOffsetXVelocity = 0x90; else if (t->posOffsetX > 0) t->posOffsetXVelocity = 0x90;` duplicates a branch, and `t->pos.x = 0x1e0;` is stored inside `if (... t->pos.x == 0x1e0)` and re-tested.	c732d13928e5	84de5e7e15
-src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateState	natural			0e483a6156c0	84de5e7e15
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateState	natural			0e483a6156c0	98f22bff27
 src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateSuspendedObject	contrived	decl-order,pointer-temp,magic-numbers	Bare blocks `case 3: { struct DisplaySequenceSprite *sp2 = &t->suspendedSprite; sp2->frame = 0; }` and `sp3` for a single field, `sp` in case 1 only for two stores, and `const struct ContactPosition *tab = gUnk_0824F504; e = tab + i;` (harsher verdict chosen).	d1492adc2fd0	84de5e7e15
 src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateTimedAttackSequence	minor	odd-helper,magic-numbers	`Tst32(4, &gUnk_02000560)` is a helper that only wraps one `&` on a bare pointer, and the `Track` helper is single-purpose.	7658f935c543	84de5e7e15
 src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateWideSway	natural	magic-numbers		55dcb34cefe4	84de5e7e15
@@ -774,3 +774,151 @@ src/bosses/ratatosk/Ratatosk_SpawnAnimatedParticle.c	Ratatosk_SpawnAnimatedParti
 src/bosses/ratatosk/Ratatosk_UpdateAnimatedParticlePool.c	Ratatosk_UpdateAnimatedParticlePool	contrived	control-flow,pointer-temp,decl-order,odd-helper	A `do { ... i++; e++; last = i; } while (last <= 31)` loop with a `last` temp, `s32 magnitude = ~e->fallSpeed; magnitude++;` for negation, a `velocity` pointer duplicating `&e->velocity`, and `ClearFlags(~1, e)` helper.	9b04d7b47164	84de5e7e15
 src/bosses/ratatosk/Ratatosk_UpdateAnimatedPosition.c	Ratatosk_UpdateAnimatedPosition	minor	pointer-temp,cast-noise	`struct Ratatosk *actor = p;` is used for most accesses while `p` is used for others, and `(s32)actor->animation` is a needless cast.	69ce97a7b248	84de5e7e15
 src/bosses/ratatosk/Ratatosk_UpdateArenaCheckedSequence.c	Ratatosk_UpdateArenaCheckedSequence	minor	pointer-temp,magic-numbers	`struct Ratatosk *q = p;` alias mixed with `p` throughout, with bare animation and phase numbers like `Ratatosk_SetAnimation(q, 12)`.	f90e79cdcb39	84de5e7e15
+src/bosses/ratatosk/Ratatosk_UpdateAttackSelection.c	Ratatosk_UpdateAttackSelection	contrived	pointer-temp,decl-order,odd-helper,magic-numbers	`struct Ratatosk *q = p;` aliases p, `choices = gUnk_0824FDF8; choose(p, q, &choices)` copies a table into a local, and `*(savedState = &p->savedState)` is assigned inside a condition.	bc76db8f02b6	98f22bff27
+src/bosses/ratatosk/Ratatosk_UpdateBehavior.c	Ratatosk_UpdateBehavior	natural			3636ca19bfda	98f22bff27
+src/bosses/ratatosk/Ratatosk_UpdateCloneAttack.c	Ratatosk_UpdateCloneAttack	contrived	decl-order,control-flow,parked-constant	`p->sequence = 1;` in the else branch is immediately overwritten by `p->sequence = 0;` and `{ s32 x = 1060; x += RandomModulo(2230); ... }` sits in bare blocks with a `q = p` alias.	7dd58ebb3534	98f22bff27
+src/bosses/ratatosk/Ratatosk_UpdateCollidersAndPalette.c	Ratatosk_UpdateCollidersAndPalette	contrived	value-reuse,flag-accessor,pointer-temp,cast-noise	`zero = 0;` is later stored as `p->blendReturning = zero;`, with many `Ratatosk_SetFlags(actor, 4)` / `clearColliderFlags(collider, 4)` calls, a `collider` pointer reassigned per field and `((struct AnimSprite *)p->animationData)` casts.	f18aaff4f54d	98f22bff27
+src/bosses/ratatosk/Ratatosk_UpdateCombatMode.c	Ratatosk_UpdateCombatMode	natural			a0fe00fcdaa5	98f22bff27
+src/bosses/ratatosk/Ratatosk_UpdateDecayingShake.c	Ratatosk_UpdateDecayingShake	minor	flag-accessor,magic-numbers	`Ratatosk_SetFlags(p, 16);` and `Ratatosk_SetFlags(p, 0x0200000C);` apply a mask through a helper with bare literals.	25ba7d7076c1	98f22bff27
+src/bosses/ratatosk/Ratatosk_UpdateDefeatSequence.c	Ratatosk_UpdateDefeatSequence	contrived	cast-noise,pointer-temp,decl-order,control-flow,magic-numbers	`increment((u16 *)(gGameState + 0x87c));` uses raw offsets and casts, `p2 = p` aliases, `struct ContactPosition *spawnAt = &spawn;` duplicates `position`, and `value = Ratatosk_AddFlags(p, 15); p->flags = value & ~16;` replaces a plain flag update.	c5f0a34dc8b9	98f22bff27
+src/bosses/ratatosk/Ratatosk_UpdateDirectionalAnimation.c	Ratatosk_UpdateDirectionalAnimation	contrived	flag-accessor,decl-order	`struct Ratatosk *actor = self;` aliases self and three `Ratatosk_SetFlags(self, ...)` calls plus `(u8)Callback_InvokeActor(...)` appear in one small function.	af98c436fffb	98f22bff27
+src/bosses/ratatosk/Ratatosk_UpdateDirectionalRecovery.c	Ratatosk_UpdateDirectionalRecovery	minor	flag-accessor	`Ratatosk_SetFlags(p, 12);` applies a bare mask through a helper and the call result is cast `(u8)`.	4035a8ae2dbc	98f22bff27
+src/bosses/ratatosk/Ratatosk_UpdateDirectionalTrigger.c	Ratatosk_UpdateDirectionalTrigger	minor	decl-order	`struct Ratatosk *q = p;` aliases p and the body alternates between `p->` and `q->` for no reason.	bc9f4ce8882e	98f22bff27
+src/bosses/ratatosk/Ratatosk_UpdateEightDirectionAnimation.c	Ratatosk_UpdateEightDirectionAnimation	contrived	flag-accessor,decl-order	`struct Ratatosk *q = p;` aliases p and `Ratatosk_SetFlags(p, 0x100000);` and `Ratatosk_SetFlags(p, 0x40);` apply masks through a helper (unsure, took the harsher verdict).	28a754e76def	98f22bff27
+src/bosses/ratatosk/Ratatosk_UpdateFadeIn.c	Ratatosk_UpdateFadeIn	contrived	decl-order,pointer-temp,flag-accessor	`struct RatatoskAnimation *a` is declared in two separate bare blocks to touch `a->flags`, with `Ratatosk_SetFlags(p, 0x8000c);` (unsure, took the harsher verdict).	f2978e1d510b	98f22bff27
+src/bosses/ratatosk/Ratatosk_UpdateFlagWaitState18.c	Ratatosk_UpdateFlagWaitState18	minor	cast-noise,flag-accessor	`struct Ratatosk *p = (struct Ratatosk *)actor;` casts the same object and `SceneActorState_TestFlags(actor, 1)` tests a mask through a helper.	3ce9ac28c809	98f22bff27
+src/bosses/ratatosk/Ratatosk_UpdateHomingShot.c	Ratatosk_UpdateHomingShot	contrived	cast-noise,decl-order,magic-numbers	`sum(&spawn, (struct ContactPosition *)&offset, &p2->anchor);` casts a PackedContactVector, `p2 = p` aliases, and `u8 params[0x58]` is a raw buffer with two switches over `p->facing`.	d2113578936f	98f22bff27
+src/bosses/ratatosk/Ratatosk_UpdateInactiveMode.c	Ratatosk_UpdateInactiveMode	natural			22fc5e63d99a	98f22bff27
+src/bosses/ratatosk/Ratatosk_UpdateInactiveState.c	Ratatosk_UpdateInactiveState	natural			6425905bdf40	98f22bff27
+src/bosses/ratatosk/Ratatosk_UpdateKnockbackRecovery.c	Ratatosk_UpdateKnockbackRecovery	contrived	control-flow,decl-order,pointer-temp,cast-noise	`u16 old = p2->scaleX; s32 current = (s16)p2->scaleX; scaleX = &p2->scaleX;` in bare blocks and `if (variant < 0) variant = -((-variant) << 12);` on a value the comment admits is never negative.	5c7bded5ef2c	98f22bff27
+src/bosses/ratatosk/Ratatosk_UpdateLongTimedPose.c	Ratatosk_UpdateLongTimedPose	natural			26366654ca7b	98f22bff27
+src/bosses/ratatosk/Ratatosk_UpdateOrbitingParticlePose.c	Ratatosk_UpdateOrbitingParticlePose	minor	flag-accessor,magic-numbers	`Ratatosk_SetFlags(p, 0x800000);` sets a bare mask through a helper and `u8 params[0x18]` is a raw buffer.	9165998784e4	98f22bff27
+src/bosses/ratatosk/Ratatosk_UpdateParticleFallAndWander.c	Ratatosk_UpdateParticleFallAndWander	contrived	parked-constant,decl-order,pointer-temp	`{ u32 one = 1; particle->motionFlags |= one; }` parks a literal in a bare block, with `struct RatatoskParticleConfig *params` aliasing `particle->config` (unsure, took the harsher verdict).	83cb311dd9a3	98f22bff27
+src/bosses/ratatosk/Ratatosk_UpdateParticlePool.c	Ratatosk_UpdateParticlePool	contrived	control-flow,decl-order,cast-noise,odd-helper	`do { ... i++; e++; last = i; } while (last <= 23);` copies the counter into `last`, with `s16 *v = &e->velocity.x; pos->y += v[1];` in bare blocks and `ClearFlags(~1, e)`.	85eb78184251	98f22bff27
+src/bosses/ratatosk/Ratatosk_UpdatePlayerOrbitAttack.c	Ratatosk_UpdatePlayerOrbitAttack	contrived	control-flow,odd-helper,cast-noise,decl-order	`if (p->ended) goto finish;` jumps into a label before the case-end block, and `ClearVector(&deltaVector, &scratch.zero)` threads a scratch zero through a CpuSet helper.	717425cbcd82	98f22bff27
+src/bosses/ratatosk/Ratatosk_UpdatePointDistancesToPlayer.c	Ratatosk_UpdatePointDistancesToPlayer	natural			12155ffb03ed	98f22bff27
+src/bosses/ratatosk/Ratatosk_UpdatePointEffectAnimation.c	Ratatosk_UpdatePointEffectAnimation	minor	flag-accessor	`Ratatosk_SetFlags(p, 0x100000);` applies a bare mask through a helper.	ba2a777c9d37	98f22bff27
+src/bosses/ratatosk/Ratatosk_UpdateProjectileVolley.c	Ratatosk_UpdateProjectileVolley	contrived	parked-constant,decl-order	`int angleStep;` is declared at the top and set with `angleStep = 16;` inside case 3, and `p2 = p` aliases p with mixed `p->`/`p2->` use (unsure, took the harsher verdict).	437eea3634b9	98f22bff27
+src/bosses/ratatosk/Ratatosk_UpdateRadialSummonAttack.c	Ratatosk_UpdateRadialSummonAttack	contrived	odd-helper,pointer-temp,cast-noise,decl-order	`ClampProjectileSpawn` goes through `ClampSpawnX` and `ReadPositionZ` helpers beside a duplicate `clampSpawn`, with `struct ContactPosition *deltaPtr = &positions[0]; ... spawnPtr = deltaPtr + 1;` and `Ratatosk_CopyPositionWords` casts.	27939dc58603	98f22bff27
+src/bosses/ratatosk/Ratatosk_UpdateReactionAnimation.c	Ratatosk_UpdateReactionAnimation	contrived	control-flow,decl-order	`else goto other;` jumps into the `else` block's label `other:` of a later if/else, with a `q = p` alias.	7528d4a58089	98f22bff27
+src/bosses/ratatosk/Ratatosk_UpdateRepeatedRetreat.c	Ratatosk_UpdateRepeatedRetreat	contrived	control-flow,pointer-temp,decl-order	Two near-identical `for (i = -1; i <= 1; i += 2)` loops each rebuild `struct ContactPosition *v = &candidate; struct ContactPosition *self = &p->anchor;` and the function uses an `actor = p` alias.	3b831bac3621	98f22bff27
+src/bosses/ratatosk/Ratatosk_UpdateRestartState17.c	Ratatosk_UpdateRestartState17	natural			cd885bf9b43b	98f22bff27
+src/bosses/ratatosk/Ratatosk_UpdateRetreatSequence.c	Ratatosk_UpdateRetreatSequence	contrived	control-flow,pointer-temp,decl-order	Two near-identical `for (i = -1; i <= 1; i += 2)` loops each rebuild `struct ContactPosition *v = &candidate; struct ContactPosition *self = &p->anchor;` and the function uses an `actor = p` alias.	916d510cf17f	98f22bff27
+src/bosses/ratatosk/Ratatosk_UpdateScriptedMode.c	Ratatosk_UpdateScriptedMode	natural			dbab00498cfc	98f22bff27
+src/bosses/ratatosk/Ratatosk_UpdateScriptedState.c	Ratatosk_UpdateScriptedState	minor	cast-noise,naming	`struct S { u8 pad[0xAE]; u8 b; }` reaches the field by a raw offset through a local placeholder struct instead of the Ratatosk type.	f72e85c6e908	98f22bff27
+src/bosses/ratatosk/Ratatosk_UpdateShrinkingAnimation.c	Ratatosk_UpdateShrinkingAnimation	contrived	decl-order,pointer-temp,flag-accessor	`struct ActorAnimationChannel *animation = &p->animationData;` is a bare-block temp for one `flags |= 2`, with `Ratatosk_SetFlags(p, 0x8000c);` and `Ratatosk_SetFlags(p, 16);` (unsure, took the harsher verdict).	ee5da7f8e8ba	98f22bff27
+src/bosses/ratatosk/Ratatosk_UpdateSunOrbPlacement.c	Ratatosk_UpdateSunOrbPlacement	contrived	decl-order,cast-noise,control-flow,magic-numbers	The whole switch sits in a bare `{ }` block, `p->orbParameter = sample;` is followed by `if (p->orbParameter > 128) p->orbParameter = 1; else ... = 0;`, and `(struct OrbitEffectPosition *)&p->orbPoints[point].position` is cast.	85b71df57a2a	98f22bff27
+src/bosses/ratatosk/Ratatosk_UpdateSunOrbPlayerTransfer.c	Ratatosk_UpdateSunOrbPlayerTransfer	contrived	control-flow,flag-accessor	`!(player = gPlayers[0])->positionResetRequested` assigns inside a long condition and `playerFlags(player, 0x40000)` is a mask helper (unsure, took the harsher verdict).	486555c52bba	98f22bff27
+src/bosses/ratatosk/Ratatosk_UpdateSunOrbRelocation.c	Ratatosk_UpdateSunOrbRelocation	contrived	control-flow,cast-noise	The slot lookup, `SunOrb_IsFadingOut` check and `p->destination = *(struct ContactPosition *)SunOrb_GetPosition(slot);` block is pasted identically in the entry path and in `case 0`.	de547557e12f	98f22bff27
+src/bosses/ratatosk/Ratatosk_UpdateSunOrbSummon.c	Ratatosk_UpdateSunOrbSummon	contrived	decl-order,cast-noise	`struct Ratatosk *alias = p;` is used interchangeably with `p` throughout and `(struct OrbitEffectPosition *)&alias->orbPoints[index].position` is cast (unsure, took the harsher verdict).	20529b770da7	98f22bff27
+src/bosses/ratatosk/Ratatosk_UpdateTimedAttack.c	Ratatosk_UpdateTimedAttack	minor	flag-accessor,magic-numbers	`Ratatosk_SetFlags(p, 0x20000);` applies a bare mask through a helper.	2d3a1f687cd0	98f22bff27
+src/bosses/ratatosk/Ratatosk_UpdateTimedPose.c	Ratatosk_UpdateTimedPose	minor	decl-order	`struct Ratatosk *p2 = p;` aliases p only for the final `timer >= p2->interval` test.	bc6104b7eed3	98f22bff27
+src/bosses/ratatosk/Ratatosk_UpdateTimedPoseVariant.c	Ratatosk_UpdateTimedPoseVariant	minor	decl-order	`struct Ratatosk *p2 = p;` aliases p only for the final `timer >= p2->interval` test.	d4fd4b15e334	98f22bff27
+src/bosses/ratatosk/Ratatosk_UpdateTimedState16.c	Ratatosk_UpdateTimedState16	natural			e55b4073b121	98f22bff27
+src/bosses/ratatosk/Ratatosk_UpdateTriggerState35.c	Ratatosk_UpdateTriggerState35	natural			57b7112ad3d1	98f22bff27
+src/bosses/ratatosk/Ratatosk_UpdateTriggerState36.c	Ratatosk_UpdateTriggerState36	natural			d4efe42e2350	98f22bff27
+src/bosses/ratatosk/Ratatosk_UpdateWaitTimer.c	Ratatosk_UpdateWaitTimer	natural			1aee0d0eab3f	98f22bff27
+src/bosses/ratatosk/SceneActorAnimation_UpdateDiveApproach.c	SceneActorAnimation_UpdateDiveApproach	contrived	flag-accessor,pointer-temp,decl-order	`Ratatosk_SetFlags(p, 8);`, `Ratatosk_SetFlags(p, 0x40000);` and `Ratatosk_SetFlags(p, 0x40);` plus a `p2 = p` alias and a `body` pointer used once.	4f0ef9a1af07	98f22bff27
+src/bosses/ratatosk/SceneActorAnimation_UpdateSwoopApproach.c	SceneActorAnimation_UpdateSwoopApproach	contrived	flag-accessor,pointer-temp,decl-order	`Ratatosk_SetFlags(p, 0x40000); p->flags |= 8; p->flags |= 4;` mixes the helper with direct flag writes, with a `p2 = p` alias and a `body` pointer used once.	9aced30940b1	98f22bff27
+src/bosses/ratatosk/SceneActorAnimation_UpdateSwoopMotion.c	SceneActorAnimation_UpdateSwoopMotion	minor	decl-order,flag-accessor,magic-numbers	`struct Ratatosk *q = p;` aliases p and mixes `q->` and `p->` with `Ratatosk_SetFlags(p, 0x40);` and bare scale constants like `q->scaleZ * 0x3a >> 6`.	cd7cf82b4870	98f22bff27
+src/bosses/ratatosk/SceneActor_BeginConditionalAnimation8.c	SceneActor_BeginConditionalAnimation8	contrived	parked-constant,control-flow	`SceneActors_StartDirectionalAnimation(..., 8, 1, 3, 4);` is called before the `if` and again inside the true branch, and `setTimedMode` does `u32 value = 32; p->blendStep = value;` shadowing its parameter.	dfe1ff25bf88	98f22bff27
+src/bosses/ratatosk/SceneActor_BeginTimedAnimation.c	SceneActor_BeginTimedAnimation	minor	decl-order,flag-accessor	`struct Ratatosk *self = p;` aliases p for one use and `Ratatosk_SetFlags(p, 0x40000);` applies a bare mask through a helper.	207513786520	98f22bff27
+src/bosses/ratatosk/SceneActor_UpdateAnimation0Timer.c	SceneActor_UpdateAnimation0Timer	contrived	decl-order,flag-accessor	`struct Ratatosk *self = p;` aliases p, mixing `self->scaleX` with `p->` and two `Ratatosk_SetFlags` calls plus a `(u8)` cast (unsure, took the harsher verdict).	951ce3e2ce41	98f22bff27
+src/bosses/ratatosk/SceneActor_UpdateAnimation15Cycle.c	SceneActor_UpdateAnimation15Cycle	minor	cast-noise	`switch ((s32)p->actionCounter)` casts the switch operand for no reader benefit.	129c7ac490c3	98f22bff27
+src/bosses/ratatosk/SceneActor_UpdateAnimation33Timer.c	SceneActor_UpdateAnimation33Timer	natural			91e27fbdba41	98f22bff27
+src/bosses/ratatosk/SceneActor_UpdateAnimation7Timer.c	SceneActor_UpdateAnimation7Timer	natural			6ccdb613c421	98f22bff27
+src/bosses/ratatosk/SceneActor_UpdateAnimationDTimer.c	SceneActor_UpdateAnimationDTimer	natural			d9fa1da78611	98f22bff27
+src/bosses/ratatosk/SceneActor_UpdateDirectionalTrigger.c	SceneActor_UpdateDirectionalTrigger	minor	decl-order	`struct Ratatosk *q = p;` aliases p and the body alternates between `p->` and `q->` for no reason.	d980b51ce844	98f22bff27
+src/bosses/ratatosk/SceneActor_UpdateState13Then29Command.c	SceneActor_UpdateState13Then29Command	natural			e9b8eb533846	98f22bff27
+src/bosses/ratatosk/SceneActor_UpdateState14AndReturnCommand.c	SceneActor_UpdateState14AndReturnCommand	natural			7fc3d4b3b6b9	98f22bff27
+src/bosses/ratatosk/SceneActor_UpdateState15Command.c	SceneActor_UpdateState15Command	natural			7a27cb3e478a	98f22bff27
+src/bosses/ratatosk/SceneActor_UpdateState18Command.c	SceneActor_UpdateState18Command	natural			863278478a2f	98f22bff27
+src/bosses/ratatosk/SceneActor_UpdateState1Command.c	SceneActor_UpdateState1Command	natural			f4d307ec9319	98f22bff27
+src/bosses/ratatosk/SceneActor_UpdateState21Command.c	SceneActor_UpdateState21Command	natural			b1d497b86daa	98f22bff27
+src/bosses/ratatosk/SceneActor_UpdateState22Command.c	SceneActor_UpdateState22Command	natural			5dd892778ffc	98f22bff27
+src/bosses/ratatosk/SceneActor_UpdateState24AndConditionalReturnCommand.c	SceneActor_UpdateState24AndConditionalReturnCommand	minor	cast-noise	`struct Ratatosk *p = (struct Ratatosk *)actor;` casts the same object to read one field.	ad2c573cafd4	98f22bff27
+src/bosses/ratatosk/SceneActor_UpdateState26Command.c	SceneActor_UpdateState26Command	natural			5daf725184ad	98f22bff27
+src/bosses/ratatosk/SceneActor_UpdateState27Command.c	SceneActor_UpdateState27Command	natural			d0fc11d1c0ef	98f22bff27
+src/bosses/ratatosk/SceneActor_UpdateState28AndReturnCommand.c	SceneActor_UpdateState28AndReturnCommand	natural			a239a6ad32dc	98f22bff27
+src/bosses/ratatosk/SceneActor_UpdateState28Command.c	SceneActor_UpdateState28Command	natural			c00fcb5fc9bc	98f22bff27
+src/bosses/ratatosk/SceneActor_UpdateState29Command.c	SceneActor_UpdateState29Command	natural			f63a22cec709	98f22bff27
+src/bosses/ratatosk/SceneActor_UpdateState2Command.c	SceneActor_UpdateState2Command	natural			9af50613d03b	98f22bff27
+src/bosses/ratatosk/SceneActor_UpdateState30AndRestartCommand.c	SceneActor_UpdateState30AndRestartCommand	natural			45d550b96138	98f22bff27
+src/bosses/ratatosk/SceneActor_UpdateState31AndRestartCommand.c	SceneActor_UpdateState31AndRestartCommand	natural			add529ca6347	98f22bff27
+src/bosses/ratatosk/SceneActor_UpdateState32Command.c	SceneActor_UpdateState32Command	natural			0b4f1e8b8257	98f22bff27
+src/bosses/ratatosk/SceneActor_UpdateState33Command.c	SceneActor_UpdateState33Command	natural			9977877aafd3	98f22bff27
+src/bosses/ratatosk/SceneActor_UpdateState34Command.c	SceneActor_UpdateState34Command	natural			51822fcfda76	98f22bff27
+src/bosses/ratatosk/SceneActor_UpdateState3Command.c	SceneActor_UpdateState3Command	natural			370626cbf6d2	98f22bff27
+src/bosses/ratatosk/SceneActors_FireTrackingProjectileSpread.c	SceneActors_FireTrackingProjectileSpread	contrived	parked-constant,pointer-temp	Parks a literal in `u16 step; step = 16;`, adds `spawnPtr = &spawn;` and `target = &p->shotTarget;` pointer locals (then passes `(u32)&p->shotTarget` anyway); chose the harsher verdict.	6f641bc9dff3	98f22bff27
+src/bosses/ratatosk/SceneActors_UpdateOrbitingParticleAnimation.c	SceneActors_UpdateOrbitingParticleAnimation	natural	magic-numbers		e8130504ae01	98f22bff27
+src/bosses/ratatosk/SceneActors_UpdateSpawnShake.c	SceneActors_UpdateSpawnShake	minor	decl-order	A bare block `{ int dir = tick & 3; polar(&body->motion, dir << 6, tick << 3); }` exists only to scope a temporary.	5dc9421821f8	98f22bff27
+src/bosses/ratatosk/SceneActors_UpdateTimedAnimationReset.c	SceneActors_UpdateTimedAnimationReset	natural	magic-numbers		0d272bec8409	98f22bff27
+src/bosses/ratatosk/SceneActors_UpdateTimedDirectionalAnimation.c	SceneActors_UpdateTimedDirectionalAnimation	natural	magic-numbers		416100651402	98f22bff27
+src/bosses/ratatosk/SceneDistance_ClearLinkedEntry.c	SceneDistance_ClearLinkedEntry	natural			ec793b4fdca0	98f22bff27
+src/bosses/ratatosk/SceneDistance_UpdateActor.c	SceneDistance_UpdateActor	natural			ea573a82f2d9	98f22bff27
+src/bosses/ratatosk/SceneDistance_UpdateLinkedDistances.c	SceneDistance_UpdateLinkedDistances	natural			3838b0c35c96	98f22bff27
+src/bosses/ratatosk/SceneDistance_UpdateLinkedTargetDistances.c	SceneDistance_UpdateLinkedTargetDistances	natural			577d8f1070e2	98f22bff27
+src/bosses/ratatosk/SceneEffect_EnterAndRestart.c	SceneEffect_EnterAndRestart	natural			f8c255c165fb	98f22bff27
+src/bosses/ratatosk/SceneParticles_SpawnAtPosition.c	SceneParticles_SpawnAtPosition	contrived	parked-constant,value-reuse,decl-order,pointer-temp	Uses `s32 zero = 0; vel[1] = zero;`, `zero2 = 0;` carried out of a nested block and reused as `u32 zero = zero2;` for the animation argument, plus `s16 *vel = &e->velocity.x;` indexed writes.	8df0ec9566fc	98f22bff27
+src/bosses/ratatosk/SceneResource_InitializeHiddenSprite.c	SceneResource_InitializeHiddenSprite	natural	magic-numbers		dd98e2206be4	98f22bff27
+src/bosses/ratatosk/SceneSong_EnterAndWait.c	SceneSong_EnterAndWait	minor	pointer-temp	Aliases the argument with `struct Ratatosk *actor = p;` and then uses both `actor->` and `p->` in the same function.	2af1a794a082	98f22bff27
+src/bosses/ratatosk/SlotMotion_Initialize.c	SlotMotion_Initialize	natural			0265158b2d26	98f22bff27
+src/bosses/ratatosk/sub_081F2F90.c	sub_081F2F90	natural	naming		f2cb386d4402	98f22bff27
+src/bosses/ratatosk/sub_081F2F90.c	sub_081F2FBC	natural	naming		91ab206ffcac	98f22bff27
+src/bosses/ratatosk/sub_081F2F90.c	sub_081F2FE8	natural	naming		168a6404a503	98f22bff27
+src/bosses/ratatosk/sub_081F2F90.c	sub_081F3018	natural	naming		497c84e6a612	98f22bff27
+src/bosses/ratatosk/sub_081F336C.c	sub_081F336C	natural	naming		531700d1e651	98f22bff27
+src/bosses/ratatosk/sub_081F339C.c	sub_081F339C	natural	naming		2760bc2eaf78	98f22bff27
+src/bosses/ratatosk/sub_081F33CC.c	sub_081F33CC	natural	naming		b46fb1014ef8	98f22bff27
+src/bosses/ratatosk/sub_081F348C.c	sub_081F348C	minor	odd-helper	Wraps a plain struct copy in `static inline void ContactPosition_Copy(d, s) { *d = *s; }` where `*out = self->orbPoints[index].position;` would do.	8a9d8fe59593	98f22bff27
+src/bosses/ratatosk/sub_081F62A8.c	sub_081F62A8	minor	pointer-temp	Keeps `struct Ratatosk *p2 = p;` and mixes `p2->` with `p->` (`p->scaleX = 0`), and wraps a macro in `SetFacing`; negation by `int ad = d; if (ad < 0) ad = -ad;`.	a353b3895c04	98f22bff27
+src/bosses/ratatosk/sub_081FB7D8.c	sub_081FB7D8	contrived	odd-helper	Computes `r = v - Sub256(x)` through a helper `Sub256` that only does `x - 256`, with an `r` temporary; chose the harsher verdict.	be491968bedd	98f22bff27
+src/bosses/ratatosk/sub_081FB808.c	sub_081FB808	natural	naming		b97e9c85f5ed	98f22bff27
+src/bosses/ratatosk/sub_081FB80C.c	sub_081FB80C	minor	parked-constant	Writes `bit = 1; e->motionFlags |= bit;` instead of `e->motionFlags |= 1;`.	6308e0e1e53d	98f22bff27
+src/bosses/ratatosk/sub_081FB828.c	sub_081FB828	natural	naming		44b1c2fbead3	98f22bff27
+src/bosses/sabata/ActorAnimation_UpdateDirectional.c	ActorAnimation_UpdateDirectional	natural	magic-numbers		1971af96b07c	98f22bff27
+src/bosses/sabata/ActorAttachment_PlayEffect.c	ActorAttachment_PlayEffect	natural	magic-numbers		16a9bef953bb	98f22bff27
+src/bosses/sabata/ActorEffect_SpawnAtAngle.c	ActorEffect_SpawnAtAngle	natural	magic-numbers		189dc3233074	98f22bff27
+src/bosses/sabata/ActorEffect_UpdateIdleScript.c	ActorEffect_UpdateIdleScript	contrived	parked-constant,value-reuse,pointer-temp,magic-numbers	Parks literals in `u32 animation = 14; actor->state = animation;` and `u32 mask = 4;`, aliases `scriptsActor = actor`, and stores `scriptsActor->scripts[...] = busy;` (known zero) instead of 0.	ad473d998f27	98f22bff27
+src/bosses/sabata/SabataPosition_FindTrackedPointInBounds.c	SabataPosition_FindTrackedPointInBounds	contrived	cast-noise,odd-helper,control-flow	Reads `(u32 *)address` computed from `bytes + 0x110` and `i * 4` through the `ReadPositionReference` helper, then sets an `inside` flag and tests it instead of returning directly.	758b70949925	98f22bff27
+src/bosses/sabata/Sabata_AdvanceStepFromScript.c	Sabata_AdvanceStepFromScript	minor	odd-helper,parked-constant	Calls `BossTask_SetStep(p, 1)` to set one field and uses `u8 cleared = 0; actor->locked = cleared;` in a bare block.	04526c2f0677	98f22bff27
+src/bosses/sabata/Sabata_ApplyPendingDamage.c	Sabata_ApplyPendingDamage	contrived	pointer-temp,value-reuse,parked-constant,decl-order,cast-noise	Uses `s16 clearedHealth[1]; clearedHealth[0] = 0; *health = clearedHealth[0];`, `int zero` stored to `reactionPhase`, `u32 callback`/`int state` locals, `u16 *hitstun`, and a raw `*(s16 *)(gGameState + 0x876)`.	2bba8516266d	98f22bff27
+src/bosses/sabata/Sabata_CanStartAttack.c	Sabata_CanStartAttack	natural	magic-numbers		2860eaa4e484	98f22bff27
+src/bosses/sabata/Sabata_ConfigureAttackCollider.c	Sabata_ConfigureAttackCollider	minor	parked-constant	Writes `u32 mask = 0x100; collider->flags |= mask;` instead of the literal at the site.	7599e6ed0b94	98f22bff27
+src/bosses/sabata/Sabata_CreateFromScript.c	Sabata_CreateFromScript	natural	magic-numbers		7c76c941c2ca	98f22bff27
+src/bosses/sabata/Sabata_FindNearbyAttackPosition.c	Sabata_FindNearbyAttackPosition	natural			a3a73e218269	98f22bff27
+src/bosses/sabata/Sabata_GetAttackActivity.c	Sabata_GetAttackActivity	contrived	control-flow,parked-constant	Jumps into a label placed inside an earlier branch (`active: return 1;` reached via `goto active`) and parks `u32 mask = 1;` in a bare block.	fc1ba2c0f151	98f22bff27
+src/bosses/sabata/Sabata_InitStateDispatch.c	Sabata_InitStateDispatch	natural	naming,magic-numbers		d58c69787174	98f22bff27
+src/bosses/sabata/Sabata_ResetAndRunPhaseCallback.c	Sabata_ResetAndRunPhaseCallback	natural	naming		5096258e5cf3	98f22bff27
+src/bosses/sabata/Sabata_ResetAttackSequence.c	Sabata_ResetAttackSequence	natural	magic-numbers		e42738a33dfd	98f22bff27
+src/bosses/sabata/Sabata_RunGuardedPhaseCallback.c	Sabata_RunGuardedPhaseCallback	natural			356f371326b3	98f22bff27
+src/bosses/sabata/Sabata_RunPhaseEntryCallback.c	Sabata_RunPhaseEntryCallback	minor	cast-noise	Indexes the actor as raw bytes with `p[0xad]` on a `u8 *` instead of a typed field.	ed64efb89540	98f22bff27
+src/bosses/sabata/Sabata_RunPhaseExitCallback.c	Sabata_RunPhaseExitCallback	minor	cast-noise	Indexes the actor as raw bytes with `p[0xad]` on a `u8 *` instead of a typed field.	bfa5bf6d679f	98f22bff27
+src/bosses/sabata/Sabata_RunUnpausedStateCallback.c	Sabata_RunUnpausedStateCallback	natural			96e8600f5ee5	98f22bff27
+src/bosses/sabata/Sabata_RunVariantCallback.c	Sabata_RunVariantCallback	minor	cast-noise	Indexes the actor as raw bytes with `p[0xae]` on a `u8 *` instead of a typed field.	8b652bcf36f4	98f22bff27
+src/bosses/sabata/Sabata_SelectCombatAction.c	Sabata_SelectCombatAction	contrived	control-flow,value-reuse,parked-constant,pointer-temp	Jumps with `goto callback;` and `goto random_fallback;` into the middle of other branches, passes known-zero `index`/`result` as `SelectAction(p, index, 4)`, uses `u32 zero = 0;`, and aliases `q = p` while reading through `*IndexAddress(q)`.	d74e24e36af8	98f22bff27
+src/bosses/sabata/Sabata_SpawnBobbingFormation.c	Sabata_SpawnBobbingFormation	contrived	pointer-temp,parked-constant,decl-order	Aliases `q = p`, parks `mask = 255` and `vector = &position`/`origin = &p->position`, and runs a counter named `remaining` upward from 0 beside a separate `offset` accumulator.	f697c93abaf0	98f22bff27
+src/bosses/sabata/Sabata_SpawnDestructionParticles.c	Sabata_SpawnDestructionParticles	natural	magic-numbers		131725d93869	98f22bff27
+src/bosses/sabata/Sabata_TakeReachedTarget.c	Sabata_TakeReachedTarget	natural			d9d565cd6db9	98f22bff27
+src/bosses/sabata/Sabata_TestPlayerInAttackArea.c	Sabata_TestPlayerInAttackArea	natural			c30008f74632	98f22bff27
+src/bosses/sabata/Sabata_UpdateFlaggedRecovery.c	Sabata_UpdateFlaggedRecovery	natural	magic-numbers		078994fac1c9	98f22bff27
+src/bosses/sabata/Sabata_UpdateFrame.c	Sabata_UpdateFrame	contrived	pointer-temp,control-flow	Aliases `owner = p`, writes `i = 0; if (i < p->targetCount) { ... do { ... } while (i < p->targetCount); }` instead of a for loop, and re-takes `struct Sprite *base = &owner->sprite` beside `sprite`.	231816207f1f	98f22bff27
+src/bosses/sabata/Sabata_UpdatePresentation.c	Sabata_UpdatePresentation	contrived	pointer-temp,control-flow,decl-order	Aliases `q = p` throughout, keeps `u8 *grounded` pointer, and writes identical branches `if (val) { ActorShadow_Enable(...); CameraTracking_ClearRequests(...); } else { ActorShadow_Enable(...); CameraTracking_ClearRequests(...); }`.	82bdbe96a581	98f22bff27
+src/bosses/sabata/Sabata_UpdateSequencePalette.c	Sabata_UpdateSequencePalette	natural	magic-numbers		8ed64c877b04	98f22bff27
+src/bosses/sabata/SceneActorState_WaitForFlagClear.c	SceneActorState_WaitForFlagClear	natural	magic-numbers		b785b059801d	98f22bff27
+src/bosses/sabata/SceneActor_DestroyComponents.c	SceneActor_DestroyComponents	natural			01849517ee93	98f22bff27
+src/bosses/sabata/SceneActor_UpdateUnlessPaused.c	SceneActor_UpdateUnlessPaused	natural			5efbab9cdf15	98f22bff27
+src/bosses/sabata/SceneActors_ConsumePendingSignal.c	SceneActors_ConsumePendingSignal	minor	cast-noise,pointer-temp	Reaches the flag through `u8 *q = p + 0x476;` and `*q` on a raw byte pointer.	4ff18063a36f	98f22bff27
+src/bosses/sabata/SceneActors_DispatchSubtypeHandler.c	SceneActors_DispatchSubtypeHandler	minor	cast-noise	Indexes the actor as raw bytes with `p[0xae]` on a `u8 *`.	95e56c3d1dba	98f22bff27
+src/bosses/sabata/SceneActors_GetDefaultRadius.c	SceneActors_GetDefaultRadius	natural			84c003b2038b	98f22bff27
+src/bosses/sabata/SceneActors_SetParticleControlMode.c	SceneActors_SetParticleControlMode	minor	cast-noise	Writes a field through a raw offset `p[0x51f] = v;` on a `u8 *`.	66ba17348b55	98f22bff27
+src/bosses/sabata/SceneActors_UpdateTransitionToState14.c	SceneActors_UpdateTransitionToState14	minor	parked-constant	Writes `u32 state = 0xe; actor->state = state;` instead of the literal.	d366874ca296	98f22bff27
+src/bosses/sabata/SceneActors_UpdateTransitionToState15.c	SceneActors_UpdateTransitionToState15	minor	parked-constant	Writes `u32 state = 0xF; actor->state = state;` instead of the literal.	659bc7315310	98f22bff27
+src/bosses/sabata/SceneActors_UpdateTransitionToState16.c	SceneActors_UpdateTransitionToState16	minor	parked-constant	Writes `u32 state = 0x10; actor->state = state;` instead of the literal.	732316007208	98f22bff27
+src/bosses/sabata/attacks.c	ActorEffect_InitializeOffset	contrived	pointer-temp,cast-noise,value-reuse	Aliases `volume = actor`, builds the origin through `SetProjectileOrigin((s16 *)&pos, ...)` with `s32 zero; ... pos[3] = zero;` and recomputes `ProjectileDirection(volume)` twice.	e1d261596c33	98f22bff27
+src/bosses/sabata/attacks.c	ActorEffect_UpdateTimedSequence	contrived	value-reuse,control-flow	Passes `actor->phase` into `UpdateSequence(actor, u32 complete)` as a flag then writes `actor->timer = complete;` and tests `if (complete == 0)` around the whole body.	09c7d004a897	98f22bff27
+src/bosses/sabata/attacks.c	Sabata_UpdateImpactSlide	contrived	value-reuse,pointer-temp	Has `else { actor->speed = 0; ... }` inside `if (actor->speed)` and mixes `actor->speed` with `volume->speed` aliases; chose the harsher verdict.	d9f4ff815ccf	98f22bff27
+src/bosses/sabata/attacks.c	Sabata_UpdateKnockbackLanding	contrived	parked-constant,value-reuse,pointer-temp	Uses `u32 phase = 3; actor->phase = phase;`, a `volume = actor` alias mixed with `actor->`, and `s32 zero = 0; velocity[1] = zero;` in SetVelocity.	fd6f15663b00	98f22bff27
+src/bosses/sabata/attacks.c	Sabata_UpdatePursuitSpin	contrived	control-flow,value-reuse,pointer-temp	Duplicates `ProximityVolume_TranslateBounds(...)` in both movementMode branches, stores `volume->movementMode = result;` (known zero), and mixes `actor`/`volume` aliases.	cb2a3e2b1677	98f22bff27
+src/bosses/sabata/attacks.c	Sabata_UpdateRepeatedShot	contrived	control-flow,value-reuse,parked-constant,pointer-temp	Uses `goto increment;` into the else branch, `u32 phase = 2, zero = 0;`, `actor->timer = result;` (known zero), and alternates `actor->`/`volume->` aliases.	cf39fd967884	98f22bff27
+src/bosses/sabata/combat_commands.c	Sabata_BeginCombatPhase	natural			c31b3d0c45f7	98f22bff27
