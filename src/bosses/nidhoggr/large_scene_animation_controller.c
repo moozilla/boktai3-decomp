@@ -1709,9 +1709,9 @@ void Nidhoggr_ResetPart22Animation(struct Nidhoggr *p)
     Nidhoggr_ChangeCompletedPartState(p, 0x16, 0);
 }
 
-void Nidhoggr_ResetPart23Animation(u32 a)
+void Nidhoggr_ResetPart23Animation(struct Nidhoggr *p)
 {
-    Nidhoggr_ChangeCompletedPartState(a, 0x17, 0);
+    Nidhoggr_ChangeCompletedPartState(p, 0x17, 0);
 }
 
 extern const u16 gUnk_086141BC[];
@@ -1888,13 +1888,13 @@ void Nidhoggr_UpdateDamageFlashAndPartAnimations(struct Nidhoggr *t)
         switch (t->flags[4]) {
             case 0:
             reset23:
-                Nidhoggr_ResetPart23Animation((u32)t);
+                Nidhoggr_ResetPart23Animation(t);
                 break;
             case 1:
             case 2:
             case 3:
                 if (t->flags[6]) {
-                    Nidhoggr_ResetPart23Animation((u32)t);
+                    Nidhoggr_ResetPart23Animation(t);
                     t->flags[6]--;
                 } else {
                     Nidhoggr_SelectRandomPart23Animation(t);
@@ -1903,7 +1903,7 @@ void Nidhoggr_UpdateDamageFlashAndPartAnimations(struct Nidhoggr *t)
                 }
                 break;
             case 4:
-                Nidhoggr_ResetPart23Animation((u32)t);
+                Nidhoggr_ResetPart23Animation(t);
                 break;
         }
     }
