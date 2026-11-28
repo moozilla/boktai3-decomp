@@ -722,3 +722,7 @@ src/scene/collision/collision_manager.c	ScriptObjectPool_SetFlags	natural	natura
 src/scene/collision/collision_manager.c	ScriptObjectPool_ClearFlags	natural	natural	0	
 src/scene/collision/collision_manager.c	ScriptObjectPool_OnObjectComplete	natural	natural	0	
 src/scene/collision/collision_manager.c	ScriptObjectPool_QueueActiveObjects	minor	natural	1	
+src/scene/collision/collision_manager.c	ScriptObjectPool_OnManagerDestroy	natural	natural	0	
+src/scene/collision/collision_manager.c	ScriptObjectPool_InitManager	natural	natural	0	
+src/scene/collision/collision_manager.c	ScriptObjectPool_CreateManager	natural	natural	0	
+src/scene/collision/collision_manager.c	ScriptObjectPool_FindFreeObject	contrived	natural	3	

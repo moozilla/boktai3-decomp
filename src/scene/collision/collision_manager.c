@@ -188,21 +188,12 @@ struct RegistryE7BCManager *ScriptObjectPool_CreateManager(void)
 
 struct RegistryE7BCObject *ScriptObjectPool_FindFreeObject(struct RegistryE7BCManager *manager)
 {
-    s32 index = 0;
-    struct RegistryE7BCObject *object = manager->objects;
-    struct RegistryE7BCObject *result;
-    do {
-        if (object->active == 1) {
-            object++;
-            index++;
-        } else {
-            result = object;
-            goto end;
-        }
-    } while (index <= 11);
-    result = 0;
-end:
-    return result;
+    s32 index;
+    for (index = 0; index < 12; index++) {
+        if (manager->objects[index].active != 1)
+            return &manager->objects[index];
+    }
+    return NULL;
 }
 
 static inline s32 ScriptObjectPool_ReadOptionalValue(void)
