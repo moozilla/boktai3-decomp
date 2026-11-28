@@ -72,27 +72,23 @@ void Hud_SetConfigThirdValueBounds(struct SceneHudState *menu)
 
 void MenuSelection_RefreshOptionText(struct SceneHudState *menu)
 {
-    u8 *row = &menu->settingsRow;
-    if (*row == 0) {
-        s32 *id = &menu->settingsWindows[0][1];
-        TextWindow_SetScript(*id, menu->optionUpperEScript);
-        TextWindow_Refresh(*id, menu->savedSettings[0] + 28);
+    if (menu->settingsRow == 0) {
+        TextWindow_SetScript(menu->settingsWindows[0][1], menu->optionUpperEScript);
+        TextWindow_Refresh(menu->settingsWindows[0][1], menu->savedSettings[0] + 28);
         Hud_SetConfigFirstValueBounds(menu);
-        TextWindow_StartPlayback(*id);
+        TextWindow_StartPlayback(menu->settingsWindows[0][1]);
     }
-    if (*row == 1) {
-        s32 *id = &menu->settingsWindows[1][1];
-        TextWindow_SetScript(*id, menu->optionUpperEScript);
-        TextWindow_Refresh(*id, menu->savedSettings[1] + 31);
+    if (menu->settingsRow == 1) {
+        TextWindow_SetScript(menu->settingsWindows[1][1], menu->optionUpperEScript);
+        TextWindow_Refresh(menu->settingsWindows[1][1], menu->savedSettings[1] + 31);
         Hud_SetConfigSecondValueBounds(menu);
-        TextWindow_StartPlayback(*id);
+        TextWindow_StartPlayback(menu->settingsWindows[1][1]);
     }
-    if (*row == 2) {
-        s32 *id = &menu->settingsWindows[2][1];
-        TextWindow_SetScript(*id, menu->optionUpperEScript);
-        TextWindow_Refresh(*id, 35 - menu->savedSettings[2]);
+    if (menu->settingsRow == 2) {
+        TextWindow_SetScript(menu->settingsWindows[2][1], menu->optionUpperEScript);
+        TextWindow_Refresh(menu->settingsWindows[2][1], 35 - menu->savedSettings[2]);
         Hud_SetConfigThirdValueBounds(menu);
-        TextWindow_StartPlayback(*id);
+        TextWindow_StartPlayback(menu->settingsWindows[2][1]);
     }
 }
 
