@@ -436,3 +436,4 @@ src/effects/weather/Weather_Destroy.c	Weather_Destroy	minor	natural	1
 src/effects/weather/Weather_Initialize.c	Weather_Initialize	contrived	minor	12	offset-walk block adding unk876>>2 to counters628[2] stays: with plain member access cse keeps 0x876 in r7 for the later read
 src/effects/weather/Weather_Create.c	Weather_Create	contrived	natural	1	
 src/effects/weather/Weather_ConfigureCooldown.c	Weather_ConfigureCooldown	contrived	minor	1	random draw open coded as *(index + table); unused result kept
+src/effects/weather/Weather_Start.c	Weather_Start	contrived	minor	1	falls off the end of an int function, as the ROM does
