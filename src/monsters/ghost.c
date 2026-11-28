@@ -356,13 +356,12 @@ void Ghost_TurnTowardHeading(struct ChaseActor *actor)
 void Ghost_UpdateWaitingAnimation(struct RoomActor *actor, s32 frame)
 {
     struct SceneActorProfileEntry *entry;
-    u32 variant, flags, selection;
+    u32 variant, flags;
     if (actor->field2B2)
         actor->field2B2 = 0;
     Ghost_GetDirectionalFrame(actor->body.direction, &variant, &flags);
     entry = (void *)SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 11);
-    selection = entry->value;
-    Ghost_SelectDirectionalAnimation(actor, selection, variant, flags);
+    Ghost_SelectDirectionalAnimation(actor, entry->value, variant, flags);
     if (frame <= 29)
         SceneActorChase_SetReactionFlags(actor, 32);
     if (frame > 59)
