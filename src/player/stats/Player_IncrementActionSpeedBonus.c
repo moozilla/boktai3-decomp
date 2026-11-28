@@ -1,8 +1,8 @@
 #include "global.h"
+#include "player/player.h"
 
-void Player_IncrementActionSpeedBonus(u8 *p, s32 a)
+void Player_IncrementActionSpeedBonus(struct Player *p, s32 value)
 {
-    if (a == 0) {
-        p[0x4F6]++;
-    }
+    if (value == 0)
+        p->movementSpeedReduction++;
 }
