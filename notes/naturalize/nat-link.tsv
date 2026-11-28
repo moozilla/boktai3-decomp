@@ -654,3 +654,4 @@ src/link/wireless/connection/WirelessController_ConsumeAdvanceRequest.c	Wireless
 src/link/wireless/connection/WirelessController_RebuildAvailablePeerList.c	WirelessController_RebuildAvailablePeerList	contrived	natural	8	empty row loops hold DEBUG_PRINT
 src/link/wireless/connection/WirelessController_BuildPeerRosterPacket.c	WirelessController_BuildPeerRosterPacket	contrived	natural	1	falls off the end
 src/link/wireless/connection/WirelessController_UpdatePeerRosterSend.c	WirelessController_UpdatePeerRosterSend	contrived	natural	1	
+src/link/wireless/connection/WirelessController_PollPeerRosterSend.c	WirelessController_PollPeerRosterSend	minor	natural	1	
