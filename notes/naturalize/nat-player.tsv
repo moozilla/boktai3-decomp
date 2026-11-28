@@ -742,3 +742,4 @@ src/player/stats/Player_SetTransitionMode.c	Player_SetTransitionMode	contrived	n
 src/player/stats/Player_EvaluateItemStatA.c	Player_EvaluateItemStatA	contrived	natural	2	-
 src/player/stats/Player_GetEquipmentValue.c	Player_GetEquipmentValue	natural	natural	0	-
 src/player/stats/Player_GetEquipmentLevelBonus.c	Player_GetEquipmentLevelBonus	minor	natural	1	-
+src/player/stats/sub_0815910C.c	sub_0815910C	contrived	minor	1	item bytes read by index: item layout unknown
