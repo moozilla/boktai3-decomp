@@ -629,3 +629,4 @@ src/bosses/vanargand/VanargandHead_SetMotionModeFromScript.c	VanargandHead_SetMo
 src/bosses/vanargand/sub_081F2B70.c	sub_081F2B70	contrived	natural	1	
 src/bosses/vanargand/sub_081F2BB0.c	sub_081F2BB0	contrived	natural	1	
 src/bosses/vanargand/VanargandHead_DestroyImpactSprite.c	VanargandHead_DestroyImpactSprite	contrived	natural	1	
+src/bosses/vanargand/VanargandHead_InitImpactSprite.c	VanargandHead_InitImpactSprite	contrived	natural	1	
