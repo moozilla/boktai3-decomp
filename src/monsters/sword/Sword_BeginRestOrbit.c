@@ -15,7 +15,6 @@ void Sword_BeginRestOrbit(struct SwordComponent *component)
 {
     if (SwordComponent_TakeEntry(component)) {
         struct SwordTask *parent = component->parent;
-        s32 choice;
 
         component->field10A = parent->fieldD14;
         component->orbitAngle = parent->angle + Div(256, parent->count) * component->index;
@@ -29,14 +28,8 @@ void Sword_BeginRestOrbit(struct SwordComponent *component)
         component->sprite.attribute = 128;
         component->sprite.palette = 127;
         component->sprite.paletteVariant = 1;
-        gRandomIndex = (gRandomIndex + 1) & 1023;
-        {
-            u32 offset = gRandomIndex * 2;
-            const u16 *table = (const u16 *)RANDOM_TABLE_ADDR;
-            choice = *(const u16 *)(offset + (u32)table);
-        }
-        choice &= 1;
-        component->orbitDirection = Sword_OrbitDirection(choice);
+        component->orbitDirection =
+            Sword_OrbitDirection(ParticleRandom_ReadSample((const u16 *)RANDOM_TABLE_ADDR) & 1);
         component->target = &parent->sprite.position;
         component->body.flags &= ~4;
         component->attack.flags &= ~4;
