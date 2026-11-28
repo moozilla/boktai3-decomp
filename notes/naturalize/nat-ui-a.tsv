@@ -793,3 +793,8 @@ src/ui/pause/menu/SceneHud_UpdateOptionControls.c	SceneHud_UpdateOptionControls	
 src/ui/pause/status/StatusPanel_DrawDecimalValue.c	StatusPanel_DrawDecimalValue	minor	natural	3	-
 src/ui/pause/status/StatusPanel_DrawFirstValue.c	StatusPanel_DrawFirstValue	minor	natural	1	-
 src/ui/pause/status/StatusPanel_DrawSecondValue.c	StatusPanel_DrawSecondValue	minor	natural	1	-
+src/ui/pause/status/StatusPanel_ClearLowerRows.c	StatusPanel_ClearLowerRows	natural	natural	0	-
+src/ui/pause/status/PauseMenu_RefreshStatusPanel.c	PauseMenu_RefreshStatusPanel	natural	natural	0	-
+src/ui/pause/status/Hud_OnUnpausedRefresh.c	Hud_OnUnpausedRefresh	natural	natural	0	-
+src/ui/pause/status/SceneHud_EnterOptionControls.c	SceneHud_EnterOptionControls	minor	minor	1	single-use controlAnimation pointer kept: direct member access recomputes the address for the keyframe call
+src/ui/pause/status/StatusPanel_BeginRefresh.c	StatusPanel_BeginRefresh	fudged	minor	2	single-use controlAnimation pointer: plain member |= loads through a different address form
