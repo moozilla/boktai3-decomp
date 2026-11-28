@@ -170,13 +170,11 @@ void SceneHud_UpdateActionTransferSelection(struct SceneHudState *p)
                 return;
             }
             Sound_PlaySong(0x38a);
-            {
-                if (SolarFruit_GetInventorySlot(p->actionSelection) != -1)
-                    SceneHud_LoadActionMotion(p, 0, p->actionSelection, p->actionCursor, 0);
-                if (SolarFruit_GetInventorySlot(p->actionCursor) != -1)
-                    SceneHud_LoadActionMotion(p, 1, p->actionCursor, p->actionSelection, 0);
-                MenuDisplay_BeginActionTransfer(p, 0);
-            }
+            if (SolarFruit_GetInventorySlot(p->actionSelection) != -1)
+                SceneHud_LoadActionMotion(p, 0, p->actionSelection, p->actionCursor, 0);
+            if (SolarFruit_GetInventorySlot(p->actionCursor) != -1)
+                SceneHud_LoadActionMotion(p, 1, p->actionCursor, p->actionSelection, 0);
+            MenuDisplay_BeginActionTransfer(p, 0);
         } else {
             current = p->actionCursor;
             if (!MenuDisplay_CanSwapCategoryEntries(p, current, p->actionSelection, 1)) {
