@@ -5,12 +5,6 @@ static inline void MenuCursor_ClearRequests(struct MenuCursor *cursor)
     cursor->stateFlags = 0;
 }
 
-static inline void ClearCursorVector(void *dest, u32 *zero, u32 control)
-{
-    *zero = 0;
-    CpuSet(zero, dest, control);
-}
-
 /* Keep the owner-relative index calculation before adding the entry-table field. */
 static inline struct MenuCursorEntry *EntryForIndex(struct MenuCursor *cursor, s32 index)
 {
@@ -275,7 +269,6 @@ struct MenuCursor *MenuCursor_Create(u32 palette, s32 selection, s32 count,
                                      struct MenuCursorEntry *entries)
 {
     struct MenuCursor *cursor = Task_Create(8, sizeof(*cursor));
-    u32 zero;
 
     if (cursor == NULL)
         return NULL;
@@ -283,8 +276,8 @@ struct MenuCursor *MenuCursor_Create(u32 palette, s32 selection, s32 count,
                       (void (*)(void *))MenuCursor_OnDestroy);
     MenuCursor_Initialize(cursor, palette);
     MenuCursor_CopyEntries(cursor, count, entries);
-    ClearCursorVector(&cursor->sprite.position, &zero, 0x05000002);
-    ClearCursorVector(&cursor->position, &zero, 0x05000002);
+    ZeroFill8(&cursor->sprite.position);
+    ZeroFill8(&cursor->position);
     if (selection >= 0 && selection < count)
         cursor->selectedIndex = selection;
     else

@@ -763,3 +763,4 @@ src/ui/widgets/selection_panel/scene_dialog.c	SceneDialog_FindNextEnabledEntry	n
 src/ui/widgets/selection_panel/scene_dialog.c	SceneDialog_FindPreviousEnabledEntry	natural	natural	0	
 src/ui/widgets/selection_panel/scene_dialog.c	SceneDialog_UpdateEntryFade	natural	natural	0	
 src/ui/widgets/selection_panel/scene_dialog.c	Hud_UpdateBlendRamp	natural	natural	0	
+src/ui/widgets/menu_cursor.c	MenuCursor_Create	contrived	natural	2	
