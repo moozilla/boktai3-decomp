@@ -246,19 +246,10 @@ s32 TerrainOverlay_Update(struct TerrainOverlay *p)
 s32 TerrainOverlay_DestroyDrawables(struct TerrainOverlay *p)
 {
     s32 i;
-    i = 0;
-    goto test;
-loop: {
-    struct DisplaySequenceSprite *base = p->drawables;
-    struct DisplaySequenceSprite *d =
-        (struct DisplaySequenceSprite *)(sizeof(*base) * i + (u32)base);
-    if (d->unknown4[0])
-        Sprite_Remove(d);
-}
-    i++;
-test:
-    if (i < p->drawableCount)
-        goto loop;
+    for (i = 0; i < p->drawableCount; i++) {
+        if (p->drawables[i].unknown4[0])
+            Sprite_Remove(&p->drawables[i]);
+    }
     return 0;
 }
 
