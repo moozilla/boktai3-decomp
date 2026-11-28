@@ -682,3 +682,4 @@ src/player/movement/Player_UpdateLockedMovement.c	Player_UpdateLockedMovement	co
 src/player/movement/Player_GetForceDirection.c	Player_GetForceDirection	contrived	contrived	28	double do-while and goto fail: they weight the direction pseudo so it keeps r4 (AGBCC_PRI on d)
 src/player/movement/Player_ApplyDirectionalForce.c	Player_ApplyDirectionalForce	minor	natural	2	-
 src/player/movement/Player_EmitPeriodicEffect.c	Player_EmitPeriodicEffect	contrived	natural	1	-
+src/player/movement/Player_AccumulateAction.c	Player_AccumulateAction	minor	minor	1	Player_IsInModeSeven u8 result: double test
