@@ -668,3 +668,4 @@ src/effects/particles/trap_and_spell_effects/SceneMovingParticle_NoopHook.c	Scen
 src/effects/particles/trap_and_spell_effects/ScriptedParticle_AllocateSlot.c	ScriptedParticle_AllocateSlot	contrived	natural	4	-
 src/effects/particles/trap_and_spell_effects/ScriptedParticle_ReleaseSlot.c	ScriptedParticle_ReleaseSlot	contrived	natural	4	-
 src/effects/particles/trap_and_spell_effects/ScriptedParticle_UpdatePool.c	ScriptedParticle_UpdatePool	contrived	natural	4	-
+src/effects/particles/trap_and_spell_effects/ScriptedParticle_DestroyPool.c	ScriptedParticle_DestroyPool	contrived	natural	4	-
