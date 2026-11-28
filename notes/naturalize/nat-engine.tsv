@@ -1291,3 +1291,4 @@ src/effects/screen/magic_cannon_departure.c	SceneTransition_SpawnParticleBurst	c
 src/effects/screen/magic_cannon_departure.c	SceneTransition_SpawnFlyingParticle	contrived	minor	1	stays: position stored through a pointer
 src/effects/projectiles/pursuing_actor.c	PursuingActor_UpdateRecoil	minor	natural	1	
 src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_SpawnAtPosition	contrived	contrived	1	stays: drawable block with palette local, sequence sprite cast block
+src/effects/projectiles/projectile/ProjectileTask_SpawnTrailSprite.c	ProjectileTask_SpawnTrailSprite	minor	minor	1	stays: parked angle bias and halfword radius temporary
