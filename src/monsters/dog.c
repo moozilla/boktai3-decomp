@@ -1915,13 +1915,7 @@ void SceneActorControl_BeginHiddenDefeat(struct ChaseActor *actor)
             control->field14 = 0;
             control->timer = 0;
         }
-        {
-            u32 mask;
-            u32 value = actor->base.colliderA.flags;
-            mask = 4;
-            mask |= value;
-            actor->base.colliderA.flags = mask;
-        }
+        actor->base.colliderA.flags |= 4;
     }
     SceneActorTerrain_ClearCollisionTimers((void *)actor);
     SceneActorMovement_UpdateAirborne(actor);
