@@ -433,3 +433,4 @@ src/bosses/vanargand/Vanargand_ResetState.c	Vanargand_ResetState	unchanged	uncha
 src/bosses/vanargand/sub_081AF7F4.c	sub_081AF7F4	contrived	partial	12	SetFlags, EnterState mask local, damageCollider pointer local and vector pointer block stay: each plain form changes register allocation or size
 src/bosses/vanargand/VanargandCombat_BeginTimedState.c	VanargandCombat_BeginTimedState	contrived	partial	40	masked() helper for the flag clear, mask local and state/phase locals stay: plain forms order the constant loads after the field address
 src/bosses/vanargand/VanargandCombat_InitializeContact.c	VanargandCombat_InitializeContact	contrived	partial	7	value local for reactionFlags and the ContactCollider_TestFlags accessor stay (load order, ands operand order); open-coded signed shift stays
+src/bosses/vanargand/VanargandCombat_InitializeCollider.c	VanargandCombat_InitializeCollider	contrived	natural	3	
