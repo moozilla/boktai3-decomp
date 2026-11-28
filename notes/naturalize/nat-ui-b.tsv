@@ -720,3 +720,5 @@ src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_RunCancelScript	
 src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_OnCloseRequested	minor	natural	1	
 src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_UpdateConfirmTransition	minor	natural	1	
 src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_UpdateCancelTransition	minor	natural	1	
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_OnTransitionIdle	natural	natural	0	
+src/ui/widgets/selection_panel/selection_panel.c	SelectionPanel_InitPreview	contrived	natural	10	

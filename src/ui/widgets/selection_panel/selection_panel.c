@@ -168,11 +168,9 @@ void SelectionPanel_PositionWidgets(struct SelectionPanel *panel)
 void SelectionPanel_InitPreview(struct SelectionPanel *panel)
 {
     struct SceneInputPackedPosition pos;
-    u8 *base, *sprite;
+    struct CharacterPreviewActor *preview;
     u32 frame;
-
-    u32 flags = SelectionPanel_GetLinkModeFlag();
-    if (flags) {
+    if (SelectionPanel_GetLinkModeFlag()) {
         struct AreaEffectLinkState *source = gLinkSession;
         u8 *values;
         if (!source || source->unavailable != 1)
@@ -180,29 +178,28 @@ void SelectionPanel_InitPreview(struct SelectionPanel *panel)
         values = source->outgoingPayload;
         if (!values)
             return;
-        base = ((u8 *)&panel->preview);
-        panel->preview.kind = values[0];
-        panel->preview.form = values[2];
-        panel->preview.variant = values[1];
-        panel->preview.extra = values[4];
-        panel->preview.palette = values[3];
+        preview = &panel->preview;
+        preview->kind = values[0];
+        preview->form = values[2];
+        preview->variant = values[1];
+        preview->extra = values[4];
+        preview->palette = values[3];
         frame = values[3];
-        panel->preview.model.playerIndex = 0;
+        preview->model.playerIndex = 0;
     } else {
-        base = ((u8 *)&panel->preview);
-        SceneActorStyle_InitializeFromGameState(&panel->preview.kind);
-        frame = panel->preview.palette;
-        panel->preview.model.playerIndex = flags;
+        preview = &panel->preview;
+        SceneActorStyle_InitializeFromGameState(&preview->kind);
+        frame = preview->palette;
+        preview->model.playerIndex = 0;
     }
     pos.x = 0x30;
     pos.y = 0x50;
     pos.z = 0;
-    sprite = (u8 *)&((struct CharacterPreviewActor *)base)->model;
-    ActorSprite_InitPartDrawings(base, sprite, 0x3d99);
-    CharacterPreview_PositionParts(base, sprite, &pos, 0);
-    CharacterModel_SetAnimationFlags(sprite, 0);
-    CharacterModel_SetComponentRenderMode(sprite, 0);
-    CharacterModel_InitPalettes(sprite, frame);
+    ActorSprite_InitPartDrawings(preview, &preview->model, 0x3d99);
+    CharacterPreview_PositionParts(preview, &preview->model, &pos, 0);
+    CharacterModel_SetAnimationFlags(&preview->model, 0);
+    CharacterModel_SetComponentRenderMode(&preview->model, 0);
+    CharacterModel_InitPalettes(&preview->model, frame);
 }
 
 void SelectionPanel_HideDisplayObjects(struct SelectionPanel *panel)
