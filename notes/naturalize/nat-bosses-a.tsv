@@ -374,3 +374,5 @@ src/bosses/hresvelgr/HresvelgrMotion_UpdateTimedFallingSprite.c	HresvelgrMotion_
 src/bosses/hresvelgr/Hresvelgr_UpdateMotionEntry.c	Hresvelgr_UpdateMotionEntry	contrived	natural	1	
 src/bosses/hresvelgr/Hresvelgr_DestroyEffectPool.c	Hresvelgr_DestroyEffectPool	contrived	minor	1	private pool view stays
 src/bosses/hresvelgr/EffectSpritePool_InitializeEntries.c	EffectSpritePool_InitializeEntries	contrived	natural	1	
+src/bosses/hresvelgr/EffectSpritePool_Initialize.c	EffectSpritePool_Initialize	natural	natural	0	
+src/bosses/hresvelgr/Hresvelgr_SetFallingAttackState.c	Hresvelgr_SetFallingAttackState	minor	natural	1	

@@ -1,13 +1,10 @@
 #include "global.h"
-struct P {
-    u8 f[0xdc];
-    u32 v;
-    u16 a;
-    u16 b;
-};
-void Hresvelgr_SetFallingAttackState(struct P *p, u32 v)
+#include "bosses/hresvelgr/hresvelgr_projectile.h"
+
+void Hresvelgr_SetFallingAttackState(struct HresvelgrProjectile *projectile,
+                                     void (*state)(struct HresvelgrProjectile *))
 {
-    p->v = v;
-    p->a = 0;
-    p->b = 0;
+    projectile->state = state;
+    projectile->timer = 0;
+    projectile->phase = 0;
 }
