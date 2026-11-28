@@ -834,3 +834,6 @@ src/link/wireless/exit.c	WirelessExit_Create	natural	natural	0	-
 src/link/wireless/battle/ScenePool_FindFreeActorSlot.c	ScenePool_FindFreeActorSlot	natural	natural	0	-
 src/link/wireless/battle/ScenePool_FindFreeActorSlot.c	ScenePool_UpdateActorDrawablePosition	natural	natural	0	-
 src/link/wireless/battle/ScenePool_InitActorAppearance.c	ScenePool_InitActorAppearance	contrived	natural	1	-
+src/link/wireless/battle/ScenePool_FindFreeActorSlot.c	ScenePool_ResetProximityContact	minor	minor	1	collider pointer: ROM forms the member address once
+src/link/wireless/battle/ScenePool_InitActorBounds.c	ScenePool_InitActorBounds	minor	minor	0	local block views of the speed bounds; identical mode arms kept (ROM keeps the test)
+src/link/wireless/battle/sub_0803BC88.c	sub_0803BC88	contrived	contrived	37	pointer temps for steering, impulse, previous position, heading and collider; zero/duration block, mask, bit and lim locals: each decides a register or a literal load (1 to 60 insns differ without)
