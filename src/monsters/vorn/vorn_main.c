@@ -454,9 +454,8 @@ static inline u8 PhaseComplete(struct ChaseActor *p)
 
 void SceneActorPhase_BeginTimedMotion(struct ChaseActor *p)
 {
-    if (SceneActorControl_TakeFlag(&p->base.field2B1)) {
+    if (SceneActorControl_TakeFlag(&p->base.field2B1))
         Chase_SetCtl(p, p->base.onEntry, 2);
-    }
     if (SceneActor_IsFacingNearbyTarget(p)) {
         if ((u8)Callback_InvokeActor(p, p->base.contactQuery.opaque))
             return;
