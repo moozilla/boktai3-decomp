@@ -690,3 +690,4 @@ src/ui/widgets/input_grid/SceneInput_DestroyMarkerPair.c	SceneInput_DestroyMarke
 src/ui/widgets/input_grid/SceneInput_TickPairTransition.c	SceneInput_TickPairTransition	contrived	natural	2	
 src/ui/widgets/input_grid/SceneInput_GetGridSelection.c	SceneInput_GetGridSelection	minor	natural	1	
 src/ui/widgets/input_grid/SceneInput_BeginPairTransition.c	SceneInput_BeginPairTransition	contrived	natural	12	one cast between SceneInputPosition and ContactPosition for the position copy
+src/ui/widgets/input_grid/SceneInput_RebuildGrid.c	SceneInput_RebuildGrid	contrived	natural	4	
