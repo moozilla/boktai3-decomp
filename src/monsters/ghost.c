@@ -794,11 +794,8 @@ void Ghost_RecoilTowardEndpoint(struct ChaseActor *actor)
         ZeroFill8(&actor->base.secondaryMotion);
         MonsterInit_SetState(actor, 0, 0, 2);
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
-        {
-            struct GhostRouteCursor *path = &context->route;
-            Ghost_SelectRandomRouteEntry(&path->cursor);
-            Ghost_GetRouteEndpoint(path, &pos);
-        }
+        Ghost_SelectRandomRouteEntry(&context->route.cursor);
+        Ghost_GetRouteEndpoint(&context->route, &pos);
         Ghost_StartMovementToPosition(actor, &pos);
     } else
         ++actor->base.counter2AC;
