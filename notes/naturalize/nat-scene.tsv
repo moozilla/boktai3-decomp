@@ -592,3 +592,7 @@ src/scene/actor/steering_actor/SceneSteeringActor_DestroyPool.c	SceneSteeringAct
 src/scene/actor/steering_actor/SceneSteeringActor_CreateTravelActor.c	SceneSteeringActor_CreateTravelActor	minor	minor	0	second pointer to the slot stays: writing priority and flags through slot changes registers
 src/scene/actor/steering_actor/SceneSteeringActor_CreateBobbingActor.c	SceneSteeringActor_CreateBobbingActor	minor	minor	0	second pointer to the slot stays: writing priority and flags through slot changes registers
 src/scene/actor/steering_actor/SceneSteeringActor_CreateFixedTravelActor.c	SceneSteeringActor_CreateFixedTravelActor	contrived	natural	3	-
+src/scene/actor/steering_actor/SceneSteeringActor_InitializePool.c	SceneSteeringActor_InitializePool	natural	natural	0	-
+src/scene/actor/steering_actor/SceneSteeringActor_EnsurePool.c	SceneSteeringActor_EnsurePool	natural	natural	0	-
+src/scene/actor/steering_actor/SceneSteeringActor_ResetPool.c	SceneSteeringActor_ResetPool	natural	natural	0	-
+src/scene/actor/steering_actor/SceneSteeringActor_FinishSettledAll.c	SceneSteeringActor_FinishSettledAll	natural	natural	0	-
