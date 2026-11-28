@@ -868,3 +868,4 @@ src/link/wireless/battle/ScenePool_SelectRepeatedDirection.c	ScenePool_SelectRep
 src/link/wireless/battle/ScenePool_SelectDirectionOrRepeat.c	ScenePool_SelectDirectionOrRepeat	contrived	natural	2	-
 src/link/wireless/battle/ScenePool_ResumeAfterIdle.c	ScenePool_ResumeAfterIdle	natural	natural	0	-
 src/link/wireless/battle/ScenePool_ApplyMotionControls.c	ScenePool_ApplyMotionControls	contrived	minor	8	actor alias before the inlined control helper (parameter copy order); blocked flag form
+src/link/wireless/battle/ScenePool_SelectStateAtPositionLimit.c	ScenePool_SelectStateAtPositionLimit	contrived	natural	1	-
