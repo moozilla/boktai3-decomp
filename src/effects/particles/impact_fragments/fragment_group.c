@@ -33,14 +33,12 @@ void ImpactFragmentGroup_Update(struct FragmentManager *manager, struct Fragment
 
 u32 ImpactFragmentManager_Update(struct FragmentManager *manager)
 {
-    struct FragmentGroup *group = manager->groups;
-    s32 i = 3;
-    do {
-        if (group->active != 0)
-            ImpactFragmentGroup_Update(manager, group);
-        group++;
-        i--;
-    } while (i >= 0);
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        if (manager->groups[i].active)
+            ImpactFragmentGroup_Update(manager, &manager->groups[i]);
+    }
     manager->frame++;
     return 0;
 }
@@ -90,7 +88,8 @@ struct FragmentManager *ImpactFragmentManager_Create(void *argument, u32 unused)
 {
     struct FragmentManager *manager = Task_Create(10, sizeof(*manager));
     if (manager != 0) {
-        Task_SetCallbacks(manager, (void *)ImpactFragmentManager_Update, (void *)ImpactFragmentManager_Destroy);
+        Task_SetCallbacks(manager, (void *)ImpactFragmentManager_Update,
+                          (void *)ImpactFragmentManager_Destroy);
         if (ImpactFragmentManager_Initialize(manager, argument) < 0) {
             Task_Kill(manager);
             return 0;

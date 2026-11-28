@@ -551,3 +551,6 @@ src/effects/particles/impact_fragments/ImpactParticleManager_Kill.c	ImpactPartic
 src/effects/particles/impact_fragments/ImpactParticleManager_Initialize.c	ImpactParticleManager_Initialize	contrived	natural	5	-
 src/effects/particles/impact_fragments/ImpactParticleManager_Create.c	ImpactParticleManager_Create	minor	natural	1	-
 src/effects/particles/impact_fragments/ImpactParticleManager_ClearActiveGroups.c	ImpactParticleManager_ClearActiveGroups	contrived	natural	2	-
+src/effects/particles/impact_fragments/sub_08014C98.c	sub_08014C98	natural	natural	0	-
+src/effects/particles/impact_fragments/fragment_group.c	ImpactFragmentGroup_Update	natural	natural	0	-
+src/effects/particles/impact_fragments/fragment_group.c	ImpactFragmentManager_Update	contrived	natural	1	-
