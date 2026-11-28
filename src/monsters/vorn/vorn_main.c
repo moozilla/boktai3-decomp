@@ -2534,8 +2534,7 @@ u32 Vorn_UpdateActionTimers(struct Vorn *vorn)
         case 41:
         case 42: {
             u32 m = 4;
-            u32 *x = &actor->base.statusFlags;
-            *x = *x | m;
+            actor->base.statusFlags = actor->base.statusFlags | m;
         } break;
     }
     r = &vorn->field69E;
