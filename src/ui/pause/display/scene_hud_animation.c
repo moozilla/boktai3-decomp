@@ -33,32 +33,28 @@ void SceneHud_UpdateActionGridInput(struct SceneHudState *p)
     u32 initialGroup = p->actionGridGroup;
     s32 unlockGroup = 1;
     s32 moved;
-    void *grid;
-    u8 *cursor;
     if (initialGroup <= 1)
         unlockGroup = 0;
-    grid = p->actionInput;
-    moved = SceneInput_NavigateGridKeys(grid, 0xF0);
+    moved = SceneInput_NavigateGridKeys(p->actionInput, 0xF0);
     if (moved) {
-        SceneHud_SetActionCursorPosition(&p->categoryWidgets[5].position,
-                                         *(cursor = &p->actionCursor));
+        SceneHud_SetActionCursorPosition(&p->categoryWidgets[5].position, p->actionCursor);
         SceneHud_ShowSelectionDescription(p);
-        Hud_SaveGridSelection(grid);
+        Hud_SaveGridSelection(p->actionInput);
         {
-            u32 selected = *cursor;
+            u32 selected = p->actionCursor;
             s32 group = 1;
             if (selected <= 7)
                 group = 0;
             MenuDisplay_UpdateActionPrompt(p, group);
         }
-        if (*cursor > 7)
+        if (p->actionCursor > 7)
             InventoryPanel_DrawStatComparison(p, 1, 0, 0, 0, 0);
         else
             InventoryPanel_UpdateSelectedUnlock(p, 3, 14, 0, 0);
     } else if (gPadState[1] & 1) {
         if (!unlockGroup)
-            SolarFruit_ToggleEquipSlot(grid);
-        else if (GameState_ToggleUnlockEquipSlot(grid)) {
+            SolarFruit_ToggleEquipSlot(p->actionInput);
+        else if (GameState_ToggleUnlockEquipSlot(p->actionInput)) {
             u32 result = InventoryPanel_UpdateSelectedUnlock(p, 0, 0, 1, moved);
             InventoryPanel_SetEntryRow(p, 3, 14, result, moved, 0x47);
         }
