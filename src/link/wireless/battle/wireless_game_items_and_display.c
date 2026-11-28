@@ -521,18 +521,7 @@ void WirelessGameItems_UpdateOutgoingItem(struct WirelessGameItems *owner,
         end->z = 0;
         WirelessGameItem_SetRandomNegativeArcVelocity(p, 32, 15);
     }
-    p->sprite.value = p->count;
-    p->sprite.flags &= ~1;
-    {
-        void *draw = &p->drawing;
-        void *resource = &owner->resource;
-        if (index > 7)
-            choice = (index & 3) + 4;
-        else
-            choice = index & 3;
-        Anim_LoadKeyframe(draw, resource, gUnk_0824DE7C[choice], 0);
-    }
-    p->drawing.flags &= ~1;
+    Item_LoadFrame(owner, p, index);
     {
         void *position = &drawing->position.words.x;
         Vec16_Lerp(position, &p->start, &p->end, p->timer, 5);
