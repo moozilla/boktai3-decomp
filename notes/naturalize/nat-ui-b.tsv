@@ -678,3 +678,5 @@ src/ui/widgets/selection_menu.c	SelectionMenu_Update	natural	natural	0
 src/ui/widgets/selection_menu.c	SelectionMenu_Destroy	natural	natural	0	
 src/ui/widgets/selection_menu.c	SelectionMenu_Initialize	contrived	contrived	5	goto fail/configure: plain or combined early returns place the shared return -1 block at another address
 src/ui/widgets/selection_menu.c	SelectionMenu_Create	natural	natural	0	
+src/ui/widgets/input_grid/SceneInput_BeginChoice.c	SceneInput_BeginChoice	natural	natural	0	
+src/ui/widgets/input_grid/SceneInput_TickChoice.c	SceneInput_TickChoice	minor	natural	1	
