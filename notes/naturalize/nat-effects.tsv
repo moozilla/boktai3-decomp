@@ -615,3 +615,6 @@ src/effects/particles/scene_debris.c	SceneDebris_UpdateBouncingMotion	contrived	
 src/effects/particles/scene_debris.c	SceneDebris_UpdateAnimatedMotion	contrived	minor	8	mask local loads the constant before the flags word; halfword view of the packed screen position
 src/effects/particles/scene_debris.c	SceneDebrisPool_Update	contrived	natural	7	-
 src/effects/particles/scene_debris.c	SceneDebrisPool_Destroy	contrived	natural	1	-
+src/effects/particles/scene_debris.c	SceneDebrisPool_Initialize	natural	natural	0	-
+src/effects/particles/scene_debris.c	SceneDebrisPool_EnsureSingleton	natural	natural	0	-
+src/effects/particles/scene_debris.c	SceneDebris_Create	natural	natural	0	-
