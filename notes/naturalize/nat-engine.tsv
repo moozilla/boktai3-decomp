@@ -915,3 +915,5 @@ src/effects/projectiles/projectile_pool/ProjectilePool_Create.c	ProjectilePool_C
 src/effects/projectiles/projectile_pool/Projectile_SpawnFromConfig.c	Projectile_SpawnFromConfig	contrived	minor	10	drawable block, variant locals, sequence sprite cast
 src/effects/projectiles/projectile_pool/ProjectilePool_Update.c	ProjectilePool_Update	contrived	contrived	6	open-coded sequence step with alias pointers; goto release and alive; terrain index and sequence inlines do not match
 src/effects/projectiles/projectile_pool/TimedSpriteEffect_InitSlot.c	TimedSpriteEffect_InitSlot	contrived	minor	2	void pointer locals for graphics and collider
+src/effects/projectiles/projectile_pool/ProjectilePool_FindFreeSlot.c	ProjectilePool_FindFreeSlot	natural	natural	0	
+src/effects/projectiles/projectile_pool/ProximitySequence_EmitBurst.c	ProximitySequence_EmitBurst	minor	minor	6	position copy helper and random table helper keep the load order
