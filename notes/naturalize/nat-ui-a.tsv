@@ -786,3 +786,4 @@ src/ui/pause/menu/PauseMenu_CreateSelectionWidgets.c	PauseMenu_CreateSelectionWi
 src/ui/pause/menu/SceneHud_RemoveAnimations.c	SceneHud_RemoveAnimations	contrived	natural	1	-
 src/ui/pause/menu/SelectionPanel_RefreshAttachedPanel.c	SelectionPanel_RefreshAttachedPanel	minor	natural	1	-
 src/ui/pause/menu/PauseMenu_RefreshEquipmentPanel.c	PauseMenu_RefreshEquipmentPanel	minor	natural	1	-
+src/ui/pause/menu/SelectionPanel_ResetSecondarySelection.c	SelectionPanel_ResetSecondarySelection	fudged	natural	1	-
