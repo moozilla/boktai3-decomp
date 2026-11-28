@@ -85,13 +85,9 @@ void Shadow_UpdateTerrain(struct TerrainShadow *shadow)
 
 u32 ShadowTask_Update(struct TerrainShadowManager *manager)
 {
-    struct TerrainShadow *shadow = manager->head;
-    if (shadow) {
-        do {
-            shadow->update(shadow);
-            shadow = shadow->next;
-        } while (shadow);
-    }
+    struct TerrainShadow *shadow;
+    for (shadow = manager->head; shadow; shadow = shadow->next)
+        shadow->update(shadow);
     return 0;
 }
 
