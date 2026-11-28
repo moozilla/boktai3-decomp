@@ -413,3 +413,4 @@ src/bosses/hresvelgr/DamageNumberDisplay_ShowWithDefaultScale.c	DamageNumberDisp
 src/bosses/hresvelgr/HresvelgrDebug_NudgeScreenPositionWithA.c	HresvelgrDebug_NudgeScreenPositionWithA	contrived	natural	1	
 src/bosses/hresvelgr/HresvelgrDebug_NudgeScreenPositionWithB.c	HresvelgrDebug_NudgeScreenPositionWithB	contrived	natural	1	
 src/bosses/hresvelgr/Debug_NudgeWorldPositionWithA.c	Debug_NudgeWorldPositionWithA	contrived	minor	20	second screen pointer, shift helper and split locals stay for register allocation
+src/bosses/hresvelgr/Debug_NudgeWorldPositionWithB.c	Debug_NudgeWorldPositionWithB	contrived	minor	2	second screen pointer, shift helper and split locals stay for register allocation
