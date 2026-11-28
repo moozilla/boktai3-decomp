@@ -628,3 +628,4 @@ src/scene/areas/AreaEffect_IsLinkPlayerCovered.c	AreaEffect_IsLinkPlayerCovered	
 src/scene/areas/AreaEffect_UpdateLinkPlayerResources.c	AreaEffect_UpdateLinkPlayerResources	minor	minor	1	parked mask and mode and link value helpers stay
 src/scene/areas/AreaEffect_KeepLinkVisibility.c	AreaEffect_KeepLinkVisibility	natural	natural	0	
 src/scene/areas/AreaEffect_UpdateLinkVisibility.c	AreaEffect_UpdateLinkVisibility	minor	natural	1	
+src/scene/areas/AreaEffect_TickLink.c	AreaEffect_TickLink	contrived	natural	1	
