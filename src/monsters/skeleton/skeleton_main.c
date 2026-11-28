@@ -74,10 +74,8 @@ void SceneActorControl_RestartBehavior57(struct ChaseActor *actor)
     u16 mode;
     if (SceneActor_ActionsBlocked(actor))
         return;
-    {
-        if (SceneActorContact_MotionFlags(actor, 0x800))
-            return;
-    }
+    if (SceneActorContact_MotionFlags(actor, 0x800))
+        return;
     if (actor->base.controlKind != 0x39)
         return;
     {
@@ -89,7 +87,7 @@ void SceneActorControl_RestartBehavior57(struct ChaseActor *actor)
         u32 mask = ~3;
         *flags &= mask;
     }
-    SceneActorRegistry_ResetRoute((void *)actor);
+    SceneActorRegistry_ResetRoute(actor);
     mode = 1;
     SceneActorPlacement_ResetActorState(actor, &mode);
 }
