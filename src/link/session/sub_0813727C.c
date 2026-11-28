@@ -5,9 +5,8 @@
 #include "scene/motion/scene_actor_terrain.h"
 #include "scene/actor/scene_actor_reset.h"
 #include "scene/motion/scene_actor_chase_shared.h"
+#include "player/player_slot_status.h"
 
-#define gPlayerSlotFlags gUnk_02000560
-extern u32 gUnk_02000560;
 s32 Callback_InvokeActor(void *, void *);
 void SceneActorAttachment_ReplaceResponseSlot(void *, u32, u32, u32);
 void SceneActorReaction_RestoreAfterDelay(void *);
@@ -24,12 +23,6 @@ static inline u8 IsUnavailable(struct ChaseActor *actor)
                   actor->base.health <= 0))
         return 1;
     return 0;
-}
-
-static inline u32 TestSlot(s32 i)
-{
-    u32 mask = 8;
-    return gPlayerSlotStatus[i] & mask;
 }
 
 struct FlagHalfword {
@@ -142,7 +135,7 @@ u32 sub_0813727C(struct ChaseActor *actor)
     slot = SceneActorChase_PlayerSlot(target);
     if (slot < 0)
         return 0;
-    if (!TestSlot(slot))
+    if (!PlayerSlot_ReadStatus(slot, 8))
         return 0;
     {
         u32 busy = 0xA027;
