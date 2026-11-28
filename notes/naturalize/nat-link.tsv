@@ -459,3 +459,4 @@ src/link/session/sub_08137180.c	sub_08137180	contrived	natural	1
 src/link/session/sub_08137240.c	sub_08137240	natural	natural	0	
 src/link/session/sub_08136F58.c	sub_08136F58	contrived	contrived	10	do-while mask used as both the destination offset and the flag, behavior mask local, u16 clear: register allocation
 src/link/session/SceneActorTarget_CanReplaceByDistance.c	SceneActorTarget_CanReplaceByDistance	contrived	minor	5	identity view cast stays: the counter member compares with a different load
+src/link/session/sub_081376B4.c	sub_081376B4	contrived	natural	1	
