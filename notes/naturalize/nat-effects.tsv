@@ -341,3 +341,9 @@ src/effects/orbits/screen_orbit_effect/ExplosionEffect_Init.c	ExplosionEffect_In
 src/effects/orbits/screen_orbit_effect/ExplosionEffect_Create.c	ExplosionEffect_Create	minor	natural	1	
 src/effects/orbits/screen_orbit_effect/ExplosionEffect_CreateDelayed.c	ExplosionEffect_CreateDelayed	minor	natural	1	
 src/effects/orbits/screen_orbit_effect/ExplosionEffect_CreateConfigured.c	ExplosionEffect_CreateConfigured	minor	natural	1	
+src/effects/palette/StatusScreen_ClearActive.c	StatusScreen_ClearActive	natural	natural	0	
+src/effects/palette/actor_palette_fade.c	PalFade_Start	contrived	contrived	0	left: row-pointer locals, next counter and walking part pointer; a plain indexed rewrite stays 80+ shape away (channel base pointers spill order)
+src/effects/palette/actor_palette_fade.c	PalFade_Update	minor	minor	0	row base formed as offset plus struct address (add operand order); ternary shift helper
+src/effects/palette/palette_cycle.c	PaletteCycle_RefreshBasePalette	natural	natural	0	
+src/effects/palette/palette_cycle.c	PaletteCycle_UpdateEntry	natural	natural	0	
+src/effects/palette/palette_cycle.c	PaletteCycle_Update	contrived	natural	2	
