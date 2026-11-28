@@ -253,9 +253,8 @@ void Crow_RecoverFromDisplacement(struct ChaseActor *actor, s32 elapsed)
         actor->base.reactionFlags = m;
     }
     if (Crow_EaseReactionMotion(actor) && elapsed > 30) {
-        u16 v = actor->base.colliderA.responseValue + 10;
 
-        actor->base.colliderA.responseValue = v;
+        actor->base.colliderA.responseValue = actor->base.colliderA.responseValue + 10;
         actor->base.stepDone = 1;
         {
             u16 *field = &actor->base.motionFlags;
@@ -263,9 +262,7 @@ void Crow_RecoverFromDisplacement(struct ChaseActor *actor, s32 elapsed)
             mask = ~0x20;
             ((struct CrowSignedFlags *)field)->bits &= mask;
         }
-        {
-            SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags, 0x80);
-        }
+        SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags, 0x80);
         state->bobPhase = 0;
         Crow_DisableAttackCollision(actor);
         actor->base.body.direction = actor->base.tracking.heading;

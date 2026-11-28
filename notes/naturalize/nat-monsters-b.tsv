@@ -416,3 +416,4 @@ src/monsters/bee.c	Bee_FollowWanderRoute	TBD	TBD	10	TBD
 src/monsters/bee.c	Bee_ApproachSavedPlayerPosition	TBD	TBD	10	TBD
 src/monsters/bee.c	Bee_FollowAnchorRoute	TBD	TBD	10	TBD
 src/monsters/crow.c	Crow_UpdatePeriodicAnimation	TBD	TBD	10	TBD
+src/monsters/crow.c	Crow_RecoverFromDisplacement	TBD	TBD	10	TBD
