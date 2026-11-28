@@ -7715,12 +7715,14 @@ src/player/cutscene/player_script_actions.c	ScriptActor_PlayKindFourSequenceFrom
 src/player/cutscene/player_script_actions.c	ScriptActor_SetField4A2FromScript	natural			da39b75e7b15	98f22bff27
 src/player/cutscene/player_script_actions.c	ScriptActor_TestFacingPointFromScript	contrived	value-reuse,control-flow,cast-noise	It aliases the pointer, `player = actor;`, then sets `actor = NULL;` for no reason and tests `(u32)((angle - direction) & 255) - 33 > 190` through a packed point with `(s16)` casts.	2726c02fc08a	98f22bff27
 src/player/cutscene/player_script_actions.c	ScriptActor_TestFlagBit20FromScript	minor	flag-accessor,odd-helper	The flag test goes through `PlayerScript_TestFlags(&player->statusFlags, 0x100000)`, a helper that only applies `&` to a pointer.	3f03522d2761	98f22bff27
+src/player/cutscene/player_script_cues.c	ScriptActor_AimFromScript	natural			b51d4e49eff7	98f22bff27
 src/player/cutscene/player_script_cues.c	ScriptActor_BeginOddDirectionMotion	natural			a7cb4cea6dc9	98f22bff27
 src/player/cutscene/player_script_cues.c	ScriptActor_DisableOverlayFromScript	natural			f9b6a30cd5a6	98f22bff27
 src/player/cutscene/player_script_cues.c	ScriptActor_EndMotion30FromScript	natural			4a4d9e1a094b	98f22bff27
 src/player/cutscene/player_script_cues.c	ScriptActor_EndMotion7FromScript	natural			7d72afdec2b7	98f22bff27
 src/player/cutscene/player_script_cues.c	ScriptActor_EnterStateFourFromScript	natural			4f28444414f5	98f22bff27
 src/player/cutscene/player_script_cues.c	ScriptActor_FaceFromScript	natural			caecac2d0c26	98f22bff27
+src/player/cutscene/player_script_cues.c	ScriptActor_FaceSideFromScript	minor	magic-numbers	`Script_SeekToKeyword(0x72)` is a hex char code where neighbors write 'r'.	03a6c250af45	98f22bff27
 src/player/cutscene/player_script_cues.c	ScriptActor_GetCueOptionFromScript	natural			261abb4d5bf4	98f22bff27
 src/player/cutscene/player_script_cues.c	ScriptActor_GetDirectionFromScript	natural			f494c681869b	98f22bff27
 src/player/cutscene/player_script_cues.c	ScriptActor_GetUpFromScript	natural			047b4346c78f	98f22bff27
@@ -7733,15 +7735,105 @@ src/player/cutscene/player_script_cues.c	ScriptActor_MoveToFromScript	natural			
 src/player/cutscene/player_script_cues.c	ScriptActor_PlayMotion29FromScript	natural			74939d3b4ed1	98f22bff27
 src/player/cutscene/player_script_cues.c	ScriptActor_PlayMotion30FromScript	natural			c9b69bad7d11	98f22bff27
 src/player/cutscene/player_script_cues.c	ScriptActor_RequestFromScript	natural			921bd6316ea3	98f22bff27
+src/player/cutscene/player_script_cues.c	ScriptActor_ResetActionStateFromScript	natural			d4972e2025cc	98f22bff27
 src/player/cutscene/player_script_cues.c	ScriptActor_RunToFromScript	natural			6f0fa87ff038	98f22bff27
 src/player/cutscene/player_script_cues.c	ScriptActor_SetAnimationFromScript	natural			50376f69d765	98f22bff27
 src/player/cutscene/player_script_cues.c	ScriptActor_SetFacingFromScript	natural			37e8dc8dc994	98f22bff27
+src/player/cutscene/player_script_cues.c	ScriptActor_SetModeFromScript	minor	cast-noise,magic-numbers	`if ((u32)(mode - 4) <= 1)` is an unsigned range-check trick with bare 120 defaults; else branch assigns `amplitudeOption = 0; countOption = 0;` in reverse order.	817ee53e3e86	98f22bff27
+src/player/cutscene/player_script_cues.c	ScriptActor_ShootFromScript	minor	magic-numbers	Bare `Script_SeekToKeyword(0x6c)` and `direction = 0x20` use unnamed values.	7153da66c5a2	98f22bff27
 src/player/cutscene/player_script_cues.c	ScriptActor_StandDiagonalBFromScript	natural			383cfac076c1	98f22bff27
+src/player/cutscene/player_script_cues.c	ScriptActor_StandDiagonalFromScript	natural			8dba16b3bf0a	98f22bff27
 src/player/cutscene/player_script_cues.c	ScriptActor_StandFromScript	natural			fba1d7ca9ba9	98f22bff27
 src/player/cutscene/player_script_cues.c	ScriptActor_StandVariant2FromScript	natural			868680413632	98f22bff27
 src/player/cutscene/player_script_cues.c	ScriptActor_StartActionFromScript	natural			3e13df2d744c	98f22bff27
+src/player/cutscene/player_script_cues.c	ScriptActor_StartAimHoldAFromScript	natural			6dcd4516b699	98f22bff27
+src/player/cutscene/player_script_cues.c	ScriptActor_StartAimHoldAVariant2FromScript	natural			9d952abafc2d	98f22bff27
+src/player/cutscene/player_script_cues.c	ScriptActor_StartAimHoldBFromScript	natural			9fe4eeeaf73b	98f22bff27
+src/player/cutscene/player_script_cues.c	ScriptActor_StartAimHoldBVariant2FromScript	natural			9c31ccb70d6b	98f22bff27
 src/player/cutscene/player_script_cues.c	ScriptActor_StartAimSequenceFromScript	natural			80e5393da792	98f22bff27
+src/player/cutscene/player_script_cues.c	ScriptActor_StartAimSequenceVariant2FromScript	natural			0e95cdd94c16	98f22bff27
+src/player/cutscene/player_script_cues.c	ScriptActor_StartFormMotionFromScript	natural			389af8f0455d	98f22bff27
 src/player/cutscene/player_script_cues.c	ScriptActor_StartMotion29BFromScript	natural			6667ad24bc97	98f22bff27
 src/player/cutscene/player_script_cues.c	ScriptActor_StartMotion7Variant3FromScript	natural			ab942bb83752	98f22bff27
+src/player/cutscene/player_script_cues.c	ScriptActor_StartTimedChargeFromScript	minor	magic-numbers	Bare `600`, `720`, `ActorSequence_Begin(actor, 7, 0)` and `actionMode == 6` carry no names.	ca4685e6b076	98f22bff27
 src/player/cutscene/player_script_cues.c	ScriptActor_TurnFromScript	natural			0e75f32f998c	98f22bff27
 src/player/cutscene/player_script_cues.c	ScriptActor_TurnMotion7FromScript	natural			2d334862a90e	98f22bff27
+src/player/cutscene/player_script_cues.c	ScriptActor_WindblownFromScript	natural			ed851a998b67	98f22bff27
+src/player/cutscene/player_script_cues.c	ScriptActor_WindblownVariant2FromScript	natural			7cb1df319710	98f22bff27
+src/player/cutscene/player_script_cues.c	ScriptActor_WindblownVariant3FromScript	natural			6ab6b5f52661	98f22bff27
+src/player/cutscene/player_script_cues.c	ScriptActor_WindblownVariant4FromScript	natural			62cbfa768de1	98f22bff27
+src/player/cutscene/player_script_stats.c	PlayerCue_IsStateFour	natural			cabd16ac265c	98f22bff27
+src/player/cutscene/player_script_stats.c	Player_AddExpFromScript	minor	magic-numbers	`Script_SeekToKeyword(0x65)` uses hex char code instead of 'e'.	c0bbf2f70b89	98f22bff27
+src/player/cutscene/player_script_stats.c	Player_InitField42C	natural			3311b3898e27	98f22bff27
+src/player/cutscene/player_script_stats.c	Player_SetSlotValueFromScript	natural			9aff7c4288cc	98f22bff27
+src/player/cutscene/player_script_stats.c	Player_SetStatScaleFromScript	natural			161af3b9f2e0	98f22bff27
+src/player/cutscene/player_script_stats.c	Player_TestScriptStatus	contrived	control-flow	`goto fail;` with a `fail:` label placed inside the `if (index > 1) { fail: return 0; }` body.	dc09492faaff	98f22bff27
+src/player/cutscene/player_script_stats.c	ScriptActor_ApplyItemFromScript	minor	magic-numbers	`actionKind == 5`, `actionEighteenParameter = 0x16E` and `Div(..., 100)` are bare numbers and the 0x16E/48 pair is duplicated.	7962b843c21d	98f22bff27
+src/player/cutscene/player_script_stats.c	ScriptActor_ClearSceneModeAndActivity	natural			05a19c17b7f8	98f22bff27
+src/player/cutscene/player_script_stats.c	ScriptActor_ClearSlotFromScript	natural			3016459f9ee6	98f22bff27
+src/player/cutscene/player_script_stats.c	ScriptActor_ClearSlotsFromScript	natural			b28d8e7e7caa	98f22bff27
+src/player/cutscene/player_script_stats.c	ScriptActor_ClearTimedEventCounter	minor	cast-noise	`*(gGameState->counters628 + player->timedEventSlot) = 0;` uses pointer arithmetic instead of indexing.	bde873cf149b	98f22bff27
+src/player/cutscene/player_script_stats.c	ScriptActor_EmitEffectsFromScript	natural			ba158f0b89c9	98f22bff27
+src/player/cutscene/player_script_stats.c	ScriptActor_GetActiveSceneMode	minor	pointer-temp	`actor = player;` is a second name for the same pointer used only after the null check.	b4c926cd7761	98f22bff27
+src/player/cutscene/player_script_stats.c	ScriptActor_GetFacingFromScript	minor	pointer-temp	`struct Player *player = actor;` duplicates `actor` only to be used in one return.	281f06dc1bc8	98f22bff27
+src/player/cutscene/player_script_stats.c	ScriptActor_IsLocomotionActiveFromScript	natural			026c9ced86d5	98f22bff27
+src/player/cutscene/player_script_stats.c	ScriptActor_SetActionFlagsFromScript	minor	pointer-temp,magic-numbers	`struct Player *player = actor;` aliases actor for one later store, and `Player_GetEventFlags(actor, 0x3ffe)` is a bare mask.	615e46e827a1	98f22bff27
+src/player/cutscene/player_script_stats.c	ScriptActor_SetEnergyMaxFromScript	minor	magic-numbers	`Script_GetKeywordValue(0x65, ...)` uses hex char code instead of 'e'.	518fdf0bb128	98f22bff27
+src/player/cutscene/player_script_stats.c	ScriptActor_SetLevelFromScript	natural			86b2e5d1c938	98f22bff27
+src/player/cutscene/player_script_stats.c	ScriptActor_SetLifeEnergyFromScript	contrived	cast-noise	`*(u16 *)&gGameState->life = ...` and `*(s16 *)&gGameState->unk2c`, `*(u16 *)gGameState->unk2E` are four cast stores to fields that should have proper types.	9d780aa6ab41	98f22bff27
+src/player/cutscene/player_script_stats.c	ScriptActor_SetPositionFromScript	minor	cast-noise	`Script_ReadPositionOption((s16 *)&player->position)` casts a position struct to s16 pointer.	9c2058590ccd	98f22bff27
+src/player/cutscene/player_script_stats.c	ScriptActor_TestFlagFromScript	minor	pointer-temp,cast-noise	`flagActor = actor;` then `ScriptActor_TestFlag((struct Player *)flagActor, flag)` is a redundant alias with a no-op cast.	62168226ca05	98f22bff27
+src/player/cutscene/player_script_stats.c	ScriptActor_TestTimedEventCounter	minor	cast-noise	`*(gGameState->counters628 + player->timedEventSlot)` is pointer arithmetic plus deref instead of indexing.	18051ff8c7e4	98f22bff27
+src/player/cutscene/player_script_stats.c	Script_GetActorIndex	natural			3d563915d127	98f22bff27
+src/player/cutscene/player_script_stats.c	Script_ReadPositionOption	natural			42fabd1933f3	98f22bff27
+src/player/effects/action_flash/ActionFlashBurst_Create.c	ActionFlashBurst_Create	natural			a96dc9c21714	98f22bff27
+src/player/effects/action_flash/ActionFlashBurst_RemoveGlowSprite.c	ActionFlashBurst_RemoveGlowSprite	natural			9eeb2144fd06	98f22bff27
+src/player/effects/action_flash/ActionFlashBurst_RemovePrimarySprites.c	ActionFlashBurst_RemovePrimarySprites	natural			48ef31c19a4e	98f22bff27
+src/player/effects/action_flash/ActionFlash_Destroy.c	ActionFlash_Destroy	minor	naming	Declared `u32 ActionFlash_Destroy` never returns a value and takes a placeholder `struct ParticleEffect` with `pad1C[0x94]`.	47a2432ab6ac	98f22bff27
+src/player/effects/action_flash/ActionFlash_Initialize.c	ActionFlash_Initialize	natural			d9a950b5ec43	98f22bff27
+src/player/effects/action_flash/ActionFlash_Update.c	ActionFlash_Update	minor	naming	Declared `u32 ActionFlash_Update` falls off the end and relies on padded `active12C`/`activeB0`/`active13A` fields.	2ec2f470e710	98f22bff27
+src/player/effects/action_flash/OrbitEffect_Initialize.c	OrbitEffect_Initialize	contrived	parked-constant,pointer-temp	`one = 1;` is a parked literal used in `g->a.flags |= one;` and `s2->flags |= one;`, and `s2 = &g->b;` is a one-use pointer temp.	65e82bde6abe	98f22bff27
+src/player/effects/action_flash/PlayerEffect_UpdatePhaseCallback.c	PlayerEffect_UpdatePhaseCallback	minor	control-flow,pointer-temp	`if (!effect->active) { ... if (!effect->active) return; }` re-tests the flag and `void **callback = &effect->callback;` wraps a single field in a block.	a0a6eaec0c02	98f22bff27
+src/player/effects/action_flash/TimedSprite_UpdateFrames.c	TimedSprite_UpdateFrames	minor	pointer-temp	`sprite = &effect->sprite; sprite->frame = frame;` then `effect->sprite.flags |= 1;` mixes both forms.	f25e6712e96b	98f22bff27
+src/player/effects/action_flash/sub_082366A8.c	sub_082366A8	contrived	pointer-temp,parked-constant,decl-order	Locals `start`, `lo`, `c`, `flag`, `fill = 0x3DEF` feed a hand-rolled `do { *c = fill; c--; } while ((s32)c >= (s32)lo);` fill loop.	a1f3dd585fde	98f22bff27
+src/player/effects/action_flash/sub_08236790.c	sub_08236790	minor	naming	Placeholder fields `f90`, `f91`, `f92..f95` and bare `0x2F`, `0x1FFF`, `0x165` make it hard to read though control flow is plain.	d496dbf5db41	98f22bff27
+src/player/effects/attack/PlayerAttackEffect_AllocateParticle.c	PlayerAttackEffect_AllocateParticle	minor	pointer-temp,control-flow	`slot->angle = angle + 64;` / `angle - 64;` then `slot->angle &= 255;` plus parallel `slot++`, `state++`, `i++` and `(effect->sprites + i)->flags` mix indexing styles.	8d8b0c01bf5e	98f22bff27
+src/player/effects/attack/PlayerAttackEffect_Create.c	PlayerAttackEffect_Create	natural			4669f59a669d	98f22bff27
+src/player/effects/attack/PlayerAttackEffect_Destroy.c	PlayerAttackEffect_Destroy	natural			5c8fad3b4b9e	98f22bff27
+src/player/effects/attack/PlayerAttackEffect_EmitPaletteBaseTrail.c	PlayerAttackEffect_EmitPaletteBaseTrail	contrived	control-flow,decl-order,odd-helper	`goto done;` jumps, duplicated `if (*p->side)` branches with `s32 k = -256;` / `k = 256;` parked constants, `a64 = temporary;` temps, and both `shift12` and `shift_distance` helpers doing the same thing.	03d54c0d10b4	98f22bff27
+src/player/effects/attack/PlayerAttackEffect_EmitPaletteFiveTrail.c	PlayerAttackEffect_EmitPaletteFiveTrail	minor	control-flow,odd-helper	`if (p->frame > 4) goto done;` and the duplicate `shift12`/`shift_distance`/unused-style `mask8` helpers.	925e8c68c0c8	98f22bff27
+src/player/effects/attack/PlayerAttackEffect_EmitPaletteFourTrail.c	PlayerAttackEffect_EmitPaletteFourTrail	minor	control-flow,odd-helper	Three separate `goto done;` exits and duplicate `shift12`/`shift_distance` helpers, with a comment about steering the compiler's reload.	8491841cca39	98f22bff27
+src/player/effects/attack/PlayerAttackEffect_EmitPaletteThreeTrail.c	PlayerAttackEffect_EmitPaletteThreeTrail	minor	control-flow,odd-helper	Three separate `goto done;` exits and duplicate `shift12`/`shift_distance` helpers, with a comment about steering the compiler's reload.	80e85ff08175	98f22bff27
+src/player/effects/attack/PlayerAttackEffect_EmitPaletteTwoTrail.c	PlayerAttackEffect_EmitPaletteTwoTrail	minor	control-flow,odd-helper	Three separate `goto done;` exits and duplicate `shift12`/`shift_distance` helpers, with a comment about steering the compiler's reload.	fefebe9c5bbc	98f22bff27
+src/player/effects/attack/PlayerAttackEffect_EmitPaletteZeroTrail.c	PlayerAttackEffect_EmitPaletteZeroTrail	minor	control-flow,odd-helper	Three separate `goto done;` exits and duplicate `shift12`/`shift_distance` helpers, with a comment about steering the compiler's reload.	71c453dcc4c4	98f22bff27
+src/player/effects/attack/PlayerAttackEffect_Initialize.c	PlayerAttackEffect_Initialize	natural			e7a7f350035e	98f22bff27
+src/player/effects/attack/PlayerAttackEffect_SetDefaultPaletteSource.c	PlayerAttackEffect_SetDefaultPaletteSource	natural			a0e7b9161d38	98f22bff27
+src/player/effects/attack/PlayerAttackEffect_SetElementMode.c	PlayerAttackEffect_SetElementMode	minor	cast-noise	`((struct AttackParticleEffect *)gPlayerAttackEffect)->element = element;` casts the global at the use site.	37b51e11393f	98f22bff27
+src/player/effects/attack/PlayerAttackEffect_SetEmissionState.c	PlayerAttackEffect_SetEmissionState	minor	cast-noise	Three repeated `((struct AttackParticleEffect *)gPlayerAttackEffect)->` casts instead of one typed local.	22f4ccec4a78	98f22bff27
+src/player/effects/attack/PlayerAttackEffect_UpdateParticles.c	PlayerAttackEffect_UpdateParticles	contrived	odd-helper,parked-constant,pointer-temp	`StepParticles(SpriteRef_FromSprite(sprite).sprite, &p->sequences[i], one)` with `one = 1;`, `motion = &delta;`, `AddParticleFrame(base, frame)` and a SpriteRef wrapper that only returns its argument.	d09080d76b28	98f22bff27
+src/player/effects/attack/PlayerEffect_SetPaletteSource.c	PlayerEffect_SetPaletteSource	natural			00357d9e4948	98f22bff27
+src/player/effects/burst/ActorDebris_Create.c	ActorDebris_Create	natural			b244f6d852e8	98f22bff27
+src/player/effects/burst/ActorDebris_Destroy.c	ActorDebris_Destroy	natural			46aceb535cd5	98f22bff27
+src/player/effects/burst/ActorDebris_Hide.c	ActorDebris_Hide	natural			5687548782ac	98f22bff27
+src/player/effects/burst/ActorDebris_Init.c	ActorDebris_Init	natural			3a0b53bf9960	98f22bff27
+src/player/effects/burst/ActorDebris_Show.c	ActorDebris_Show	minor	parked-constant	`u32 mask = ~1;` is a local holding a literal used for two `&=` statements.	6e59433d9701	98f22bff27
+src/player/effects/burst/ActorDebris_Update.c	ActorDebris_Update	natural			985baa964550	98f22bff27
+src/player/effects/burst/FrameDisplay_GetCompactFrameIndex.c	FrameDisplay_GetCompactFrameIndex	minor	magic-numbers,control-flow	A run of `if (frame == 0xff) frame = 0xfe;` ... followed by `if (frame > 0x101) frame--;` repeats remapping that is redundant, with bare hex frame ids.	c31891c0d9bf	98f22bff27
+src/player/effects/burst/FrameDisplay_UpdateSprite.c	FrameDisplay_UpdateSprite	minor	odd-helper	`static inline void SetFrame(struct ContactSwarmSprite *sprite, s32 frame) { sprite->frame = frame; }` wraps one assignment.	aa55d5a561d1	98f22bff27
+src/player/effects/burst/PlayerBurst_Create.c	PlayerBurst_Create	natural			38218b0c3fe9	98f22bff27
+src/player/effects/burst/PlayerBurst_Destroy.c	PlayerBurst_Destroy	natural			f6199c3898d1	98f22bff27
+src/player/effects/burst/PlayerBurst_InitializeParticles.c	PlayerBurst_InitializeParticles	contrived	pointer-temp,decl-order,cast-noise,union-or-alias	Locals `sheet = &p->sheet`, `randomTable = table`, `data` advanced by `(struct BurstData *)((u8 *)data + sizeof(*particle))`, `cosineTable`/`sineTable` reassigned at loop end, and a bitfield `RandomCursorBits` to wrap the index.	19e46db58a66	98f22bff27
+src/player/effects/burst/PlayerBurst_Update.c	PlayerBurst_Update	natural			70c9c1b19158	98f22bff27
+src/player/effects/burst/PlayerBurst_UpdateShutdown.c	PlayerBurst_UpdateShutdown	minor	odd-helper	`andm(&gEnginePauseFlags, ~4);` wraps a single `&=` in a helper while the next line writes `gEngineFlags &= ~1;` directly.	7564d2c222d9	98f22bff27
+src/player/effects/burst/PlayerStatEffect_Initialize.c	PlayerStatEffect_Initialize	minor	naming	`#define PlayerStatEffect_SetPhase PlayerBurst_SetStateCallback` is an unused alias macro left in the file.	c1bd3351d39a	98f22bff27
+src/player/effects/burst/PlayerTransition_InitCollider.c	PlayerTransition_InitCollider	minor	cast-noise	`(u16)(0x10000 << p->owner->movementRequestBlocked >> 16)` and `void *collider = &p->collider;` use casts and an untyped pointer.	e7eb0ef6ce88	98f22bff27
+src/player/effects/burst/PlayerTransition_LoadAnimation.c	PlayerTransition_LoadAnimation	natural			7f1fdaed1191	98f22bff27
+src/player/effects/burst/PlayerTransition_StepReveal.c	PlayerTransition_StepReveal	natural			dd53cd0d76d7	98f22bff27
+src/player/effects/burst/VariantSprite_SelectAnimation.c	VariantSprite_SelectAnimation	natural			aa3c057f299d	98f22bff27
+src/player/effects/orbit_effect.c	PlayerBurst_SetStateCallback	natural			b3de5857a786	98f22bff27
+src/player/effects/orbit_effect.c	PlayerBurst_UpdateParticle	natural			a1da4a5149f9	98f22bff27
+src/player/effects/orbit_effect.c	PlayerOrbitEffect_SpawnParticle	contrived	decl-order	Nested bare blocks `{ const u16 *randomTable; u32 index; ... { u32 random = ...` exist only to scope temporaries and order the random reads.	7aaf193178d5	98f22bff27
+src/player/effects/orbit_effect.c	PlayerOrbitEffect_UpdateIntro	natural			61a90c29f71b	98f22bff27
+src/player/effects/orbit_effect.c	PlayerOrbitEffect_UpdateParticle	natural			ffbfcf29d654	98f22bff27
+src/player/effects/orbit_effect.c	PlayerOrbitEffect_UpdateParticles	contrived	cast-noise,pointer-temp	`motion = (struct PlayerOrbitParticleMotion *)((u8 *)motion + sizeof(*particle));` advances a second pointer by cast alongside `particle++` and `index`.	a3439ab7e90e	98f22bff27
+src/player/effects/orbit_effect.c	PlayerOrbitEffect_UpdateStatTransfer	contrived	decl-order,pointer-temp	Repeated bare blocks `{ struct CameraPosition *origin = &gCamera.position; s32 offset = effect->phaseFrame << 5; offset -= 768; ... }` split one expression into temporaries.	67780023fd0d	98f22bff27
