@@ -699,27 +699,23 @@ void Crow_ResetGroundState(struct ChaseActor *actor)
 void Crow_UpdateGroundHeight(struct ChaseActor *actor)
 {
     struct Crow *state = actor->base.context;
-    u32 kind;
     if (SceneActor_ActionsBlocked(actor))
         return;
-    kind = actor->base.controlKind;
-    if (kind == 0 || kind == 0x25 || kind == 0x26) {
+    if (actor->base.controlKind == 0 || actor->base.controlKind == 0x25 ||
+        actor->base.controlKind == 0x26) {
         actor->base.body.position.y = actor->base.heightOffset;
         return;
     }
-    {
-        if (Flags_MaskedWord(0x100000, &actor->base.statusFlags)) {
-            if (kind != 0x23)
-                goto adjust;
-            {
-                s32 cell = SceneActorTerrain_GetCellIndex(&actor->base.body.position);
-                s32 height = (*SceneActorTerrain_GetCell(cell) & 15) << 8;
-                if ((s16)actor->base.heightOffset < height + 0x118) {
-                    actor->base.heightOffset +=
-                        Crow_ScaleFixed12(gUnk_086149C4[state->bobPhase] * 8);
-                    if (state->bobPhase <= 0x3F)
-                        state->bobPhase++;
-                }
+    if (Flags_MaskedWord(0x100000, &actor->base.statusFlags)) {
+        if (actor->base.controlKind != 0x23)
+            goto adjust;
+        {
+            s32 cell = SceneActorTerrain_GetCellIndex(&actor->base.body.position);
+            s32 height = (*SceneActorTerrain_GetCell(cell) & 15) << 8;
+            if ((s16)actor->base.heightOffset < height + 0x118) {
+                actor->base.heightOffset += Crow_ScaleFixed12(gUnk_086149C4[state->bobPhase] * 8);
+                if (state->bobPhase <= 0x3F)
+                    state->bobPhase++;
             }
         }
     }
@@ -728,11 +724,9 @@ void Crow_UpdateGroundHeight(struct ChaseActor *actor)
 adjust: {
     s32 diff;
     s32 magnitude;
-    u32 ground;
     s32 bias;
-    ground = actor->base.groundHeight;
     bias = -0x118;
-    diff = ground - (actor->base.body.position.y + bias);
+    diff = actor->base.groundHeight - (actor->base.body.position.y + bias);
     magnitude = diff;
     if (magnitude < 0)
         magnitude = -magnitude;
