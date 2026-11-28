@@ -534,3 +534,12 @@ src/bosses/vanargand/VanargandHead_UpdatePastEdgeDeparture.c	sub_081EE12C	natura
 src/bosses/vanargand/VanargandHead_UpdateUnusedState.c	VanargandHead_UpdateUnusedState	natural	natural	0	
 src/bosses/vanargand/VanargandHead_UpdateLeftDeparture.c	VanargandHead_UpdateLeftDeparture	contrived	natural	1	
 src/bosses/vanargand/VanargandHead_UpdatePlayerFollowingDisplay.c	VanargandHead_UpdatePlayerFollowingDisplay	contrived	partial	3	projection pointer locals and a scoped y stay for the address order; input and actor are the two copies the ROM keeps
+src/bosses/vanargand/VanargandHead_UpdateHitSensitiveDeparture.c	VanargandHead_UpdateHitSensitiveDeparture	natural	natural	0	
+src/bosses/vanargand/VanargandHead_InitResources.c	VanargandHead_InitResources	natural	natural	0	
+src/bosses/vanargand/VanargandHead_IsReady.c	VanargandHead_IsReady	natural	natural	0	
+src/bosses/vanargand/ActorEffect_SpawnRandomizedBurst.c	ActorEffect_SpawnRandomizedBurst	natural	natural	0	
+src/bosses/vanargand/ActorEffect_SpawnBurstAtAnchor.c	ActorEffect_SpawnBurstAtAnchor	natural	natural	0	
+src/bosses/vanargand/sub_081EC5F8.c	sub_081EC5F8	natural	natural	0	
+src/bosses/vanargand/ScreenLayers_ShowPair.c	ScreenLayers_ShowPair	unchanged	unchanged	2	u16 mask local stays: a literal makes agbcc load it after the gDispCntShadow address
+src/bosses/vanargand/ScreenLayers_HidePair.c	ScreenLayers_HidePair	unchanged	unchanged	2	u16 mask local stays: a literal makes agbcc load it after the gDispCntShadow address
+src/bosses/vanargand/ActorDisplay_UpdateScreenAnchor.c	ActorDisplay_UpdateScreenAnchor	contrived	partial	7	position/screen pointers and a scoped y stay for the projection order; x/origin locals stay in both layer branches
