@@ -1,15 +1,13 @@
 #include "global.h"
 #include "engine/ram.h"
-struct Camera {
-    u8 pad0[0x1e];
-    u16 tracking;
-};
+#include "scene/camera/scene_camera_controller.h"
+
 void Camera_PanTo(s32, void *);
 void sub_08226380(s32 speed, void *target)
 {
-    struct Camera *camera = gActiveCamera;
+    struct SceneCameraController *camera = (struct SceneCameraController *)gActiveCamera;
     if (camera != NULL) {
-        camera->tracking = 0;
+        camera->completionMode = 0;
         Camera_PanTo(speed, target);
     }
 }
