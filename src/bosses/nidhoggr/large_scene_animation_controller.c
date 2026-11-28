@@ -2365,14 +2365,12 @@ void Nidhoggr_SetBehavior(struct Nidhoggr *p, s32 v)
 
 void Nidhoggr_InitWaitingPose(struct Nidhoggr *p)
 {
-    u8 *q = &p->state;
-    u32 z = *q;
-    if (z == 0) {
+    if (p->state == 0) {
         Nidhoggr_SetBackgroundMode(p, 0);
         p->pos.x = 0x260;
-        p->pos.y = z;
+        p->pos.y = 0;
         p->pos.z = 0x500;
-        (*q)++;
+        p->state++;
     }
 }
 
