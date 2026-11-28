@@ -55,8 +55,7 @@ void PositionMotion_InitTimedInterpolation(struct PositionMotion *motion,
     motion->active = 1;
 }
 
-void WorldMap_SetUpdate(struct WorldMapMenu *menu,
-                                 void (*update)(struct WorldMapMenu *))
+void WorldMap_SetUpdate(struct WorldMapMenu *menu, void (*update)(struct WorldMapMenu *))
 {
     menu->update = update;
     menu->timer = 0;
@@ -162,8 +161,7 @@ void WorldMap_UpdateIndicators(struct WorldMapMenu *menu)
     }
 }
 
-void WorldMap_BlendPaletteBanks(u8 *output, u8 *from, u8 *to, int amount, int shift,
-                                         int bankCount)
+void WorldMap_BlendPaletteBanks(u8 *output, u8 *from, u8 *to, int amount, int shift, int bankCount)
 {
     u16(*outputBank)[16] = (u16(*)[16])output;
     u16(*firstBank)[16] = (u16(*)[16])from;
@@ -186,32 +184,29 @@ void WorldMap_ApplyPalettePhase(struct WorldMapMenu *menu, u32 phase)
         extra = 0;
     switch (phase) {
         case 0:
-            WorldMap_BlendPaletteBanks(((u8 *)gBgPaletteBuffer), base, base + 0xc0, 0x30,
-                                                6, 3);
+            WorldMap_BlendPaletteBanks(((u8 *)gBgPaletteBuffer), base, base + 0xc0, 0x30, 6, 3);
             if (extra)
-                WorldMap_BlendPaletteBanks(((u8 *)gBgPaletteBuffer) + 0x40, base + 0x40,
-                                                    extra, 0x30, 6, 1);
+                WorldMap_BlendPaletteBanks(((u8 *)gBgPaletteBuffer) + 0x40, base + 0x40, extra,
+                                           0x30, 6, 1);
             break;
         case 1:
-            WorldMap_BlendPaletteBanks(((u8 *)gBgPaletteBuffer), base, base + 0xc0, 0x10,
-                                                6, 3);
+            WorldMap_BlendPaletteBanks(((u8 *)gBgPaletteBuffer), base, base + 0xc0, 0x10, 6, 3);
             if (extra)
-                WorldMap_BlendPaletteBanks(((u8 *)gBgPaletteBuffer) + 0x40, base + 0x40,
-                                                    extra, 0x10, 6, 1);
+                WorldMap_BlendPaletteBanks(((u8 *)gBgPaletteBuffer) + 0x40, base + 0x40, extra,
+                                           0x10, 6, 1);
             break;
         case 2:
             CpuSet(base, ((u8 *)gBgPaletteBuffer), 0x04000018);
             break;
         case 3:
-            WorldMap_BlendPaletteBanks(((u8 *)gBgPaletteBuffer), base, base + 0x60, 0x10,
-                                                6, 3);
+            WorldMap_BlendPaletteBanks(((u8 *)gBgPaletteBuffer), base, base + 0x60, 0x10, 6, 3);
             break;
         case 4:
-            WorldMap_BlendPaletteBanks(((u8 *)gBgPaletteBuffer), base + 0x60, base + 0xc0,
-                                                0x30, 6, 3);
+            WorldMap_BlendPaletteBanks(((u8 *)gBgPaletteBuffer), base + 0x60, base + 0xc0, 0x30, 6,
+                                       3);
             if (extra)
-                WorldMap_BlendPaletteBanks(((u8 *)gBgPaletteBuffer) + 0x40, base + 0xa0,
-                                                    extra, 0x30, 6, 1);
+                WorldMap_BlendPaletteBanks(((u8 *)gBgPaletteBuffer) + 0x40, base + 0xa0, extra,
+                                           0x30, 6, 1);
             break;
         case 5:
             CpuSet(base + 0xc0, ((u8 *)gBgPaletteBuffer), 0x04000018);
@@ -236,18 +231,18 @@ void WorldMap_BlendTimedPalettes(struct WorldMapMenu *menu)
             if (!extra)
                 extra = base + 0x100;
             WorldMap_BlendPaletteBanks(((u8 *)gBgPaletteBuffer), base + 0x60, base + 0xc0,
-                                                menu->elapsed, menu->shift, 2);
+                                       menu->elapsed, menu->shift, 2);
             WorldMap_BlendPaletteBanks(((u8 *)gBgPaletteBuffer) + 0x40, base + 0xa0, extra,
-                                                menu->elapsed, menu->shift, 1);
+                                       menu->elapsed, menu->shift, 1);
             break;
         case 1:
         case 3:
             if (!extra)
                 extra = base + 0x100;
-            WorldMap_BlendPaletteBanks(((u8 *)gBgPaletteBuffer), base + 0xc0, base,
-                                                menu->elapsed, menu->shift, 2);
+            WorldMap_BlendPaletteBanks(((u8 *)gBgPaletteBuffer), base + 0xc0, base, menu->elapsed,
+                                       menu->shift, 2);
             WorldMap_BlendPaletteBanks(((u8 *)gBgPaletteBuffer) + 0x40, extra, base + 0x40,
-                                                menu->elapsed, menu->shift, 1);
+                                       menu->elapsed, menu->shift, 1);
             break;
     }
 }
@@ -355,14 +350,13 @@ void WorldMap_BeginSelection(struct WorldMapMenu *menu)
 
 void WorldMap_StartTimedEffect(struct WorldMapMenu *menu, s32 shift, s32 mode)
 {
-    u32 one;
     if (shift > 0)
         menu->shift = shift;
     else
         menu->shift = 7;
     menu->elapsed = 0;
     menu->mode = mode;
-    menu->inputDisabled = one = 1;
+    menu->inputDisabled = 1;
     MenuCursor_Hide(menu->selectionCursor);
     AnimSprite_Hide(&menu->animations[11]);
     AnimSprite_Hide(&menu->animations[12]);

@@ -783,3 +783,4 @@ src/ui/widgets/menu_cursor.c	MenuCursor_Hide	natural	natural	0
 src/ui/widgets/menu_cursor.c	MenuCursor_EnableInput	natural	natural	0	
 src/ui/widgets/menu_cursor.c	MenuCursor_SetSelectionFlag	natural	natural	0	
 src/ui/widgets/menu_cursor.c	MenuCursor_GetEntry	natural	natural	0	
+src/ui/world_map.c	WorldMap_StartTimedEffect	contrived	natural	1	-
