@@ -332,3 +332,4 @@ src/bosses/hresvelgr/Hresvelgr_DispatchSceneMessages.c	Hresvelgr_DispatchSceneMe
 src/bosses/hresvelgr/Hresvelgr_ApplyContactDamage.c	Hresvelgr_ApplyContactDamage	contrived	contrived	9	parked table reset, goto exits, second actor alias and local setter helpers stay: all nine removals change allocation or tail layout
 src/bosses/hresvelgr/Hresvelgr_UpdateCollisionPresentation.c	Hresvelgr_UpdateCollisionPresentation	contrived	contrived	19	parked flag masks, flags pointer, test inline, second actor alias, reset pointers and (s16) collider cast stay: each removal changes allocation
 src/bosses/hresvelgr/Hresvelgr_UpdateShots.c	Hresvelgr_UpdateShots	contrived	natural	4	private pool view; falls off the end as before
+src/bosses/hresvelgr/Hresvelgr_DestroyShotPool.c	Hresvelgr_DestroyShotPool	contrived	minor	4	private pool view and one byte offset stay
