@@ -5,13 +5,6 @@
 #include "engine/ram.h"
 #include "effects/projectiles/homing_projectile.h"
 #include "engine/engine_pause.h"
-struct HomingManager {
-    u8 task[0x18];
-    u32 activeMask;
-    struct HomingSlot slots[3];
-    u8 unknown43C[4];
-    u16 palettes[2][16];
-};
 extern u32 gUnk_02000560;
 extern const s16 gUnk_086149C4[];
 void HomingProjectile_ReleaseSlot(struct HomingManager *, struct HomingSlot *, s32);

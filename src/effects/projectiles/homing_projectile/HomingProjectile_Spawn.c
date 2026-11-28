@@ -1,13 +1,6 @@
 #include "effects/projectiles/homing_projectile.h"
 #include "engine/ram.h"
 #include "player/cutscene/player_cue_sequence.h"
-struct HomingManager {
-    u8 task[0x18];
-    u32 activeMask;
-    struct HomingSlot slots[3];
-    s32 count;
-    u16 palettes[2][16];
-};
 extern const HomingBehavior gUnk_08613FA8[];
 extern const s16 gUnk_086149C4[];
 void HomingProjectile_CreateManager(void);
