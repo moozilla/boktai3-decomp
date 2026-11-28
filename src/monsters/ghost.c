@@ -1269,7 +1269,6 @@ void Ghost_UpdateRandomDestination(struct ChaseActor *actor)
             struct ContactPosition target;
             struct ContactPosition *p;
             struct SceneActorRouteCursor *route = &state->route.cursor;
-            s32 cell;
             u16 attr;
             u32 kind;
             s32 height;
@@ -1277,8 +1276,7 @@ void Ghost_UpdateRandomDestination(struct ChaseActor *actor)
             p = &target;
             p->x = route->point->x;
             p->z = route->point->z;
-            cell = SceneActorTerrain_GetCellIndex(p);
-            attr = *SceneActorTerrain_GetCell(cell);
+            attr = *SceneActorTerrain_GetCell((SceneActorTerrain_GetCellIndex(p)));
             kind = attr >> 4;
             {
                 u32 mask = 15;
