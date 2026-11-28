@@ -340,8 +340,7 @@ void SceneMessageSprite_EnterHiddenState(struct FallingSceneSprite *actor)
 
 void SceneMessageSprite_StartVisibilityFlicker(struct FallingSceneSprite *actor)
 {
-    void (*f)(struct FallingSceneSprite *) = SceneMessageSprite_UpdateFlickerState;
-    actor->update = f;
+    SetFallingSpriteUpdate(SceneMessageSprite_UpdateFlickerState, &actor->update);
     actor->timer = 0;
 }
 

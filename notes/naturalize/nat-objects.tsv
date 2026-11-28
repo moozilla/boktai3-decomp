@@ -835,3 +835,4 @@ src/objects/ship_wheel.c	ShipWheel_Initialize	minor	minor	3	sprite alias: member
 src/objects/ship_wheel.c	ShipWheel_Create	minor	natural	2	callback casts
 src/objects/ship_wheel.c	MoveSequence_Create	minor	natural	1	-
 src/objects/ship_wheel.c	SceneMessageSprite_EnterHiddenState	minor	natural	2	existing callback setter helper
+src/objects/ship_wheel.c	SceneMessageSprite_StartVisibilityFlicker	minor	natural	2	existing callback setter helper
