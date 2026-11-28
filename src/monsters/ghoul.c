@@ -428,20 +428,15 @@ void Ghoul_EnterIdleControl(struct ChaseActor *actor)
 
 void Ghoul_RefreshMotionRoute(struct ChaseActor *actor)
 {
-    u32 active = SceneActorChase_TrackingFlags(&actor->base.tracking, 8);
-    if (active) {
-        {
-            u16 *flags = &actor->group.common.gate.flags;
-            u32 mask = 4;
-            u32 value = *flags;
-            mask |= value;
-            *flags = mask;
-        }
+    if (SceneActorChase_TrackingFlags(&actor->base.tracking, 8)) {
+        u16 *flags = &actor->group.common.gate.flags;
+        u32 mask = 4;
+        mask |= *flags;
+        *flags = mask;
         {
             u32 mask = 128;
             u16 *flags = &actor->base.motionFlags;
-            u32 value = *flags;
-            mask |= value;
+            mask |= *flags;
             *flags = mask;
         }
         actor->group.common.gate.counter = actor->group.common.gate.duration;
@@ -455,8 +450,7 @@ void Ghoul_RefreshMotionRoute(struct ChaseActor *actor)
     {
         struct SceneActorReactionMotion *motion = (void *)&actor->base.tracking.target;
         u32 mask = 8;
-        u32 value = motion->flags;
-        mask |= value;
+        mask |= motion->flags;
         motion->flags = mask;
     }
 }
