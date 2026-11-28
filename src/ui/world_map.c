@@ -411,36 +411,29 @@ void WorldMap_CreateSelectionCursor(struct WorldMapMenu *menu, s32 selection)
 {
     struct MenuCursorEntry entries[9];
     s32 i;
-    s32 available;
-    struct MenuCursorEntry *entry8, *entry6, *entry7;
     memcpy(entries, gUnk_0824F7E8, sizeof(entries));
-    i = 0;
-    entry8 = &entries[8];
-    entry6 = &entries[6];
-    entry7 = &entries[7];
-    available = menu->availableEntries;
-    for (; i < 9; i++) {
-        if ((available >> i) & 1)
+    for (i = 0; i < 9; i++) {
+        if (menu->availableEntries & (1 << i))
             entries[i].bounds.flags = 0;
-        else if ((u32)(i - 6) <= 2)
+        else if (i >= 6 && i <= 8)
             entries[i].bounds.flags |= 3;
         else
             entries[i].bounds.flags |= 2;
     }
-    if (!Entry_TestFlags(entry8, 1)) {
+    if (!Entry_TestFlags(&entries[8], 1)) {
         entries[1].bounds.previous = 8;
         entries[5].bounds.next = 8;
     }
-    if (!Entry_TestFlags(entry6, 1)) {
+    if (!Entry_TestFlags(&entries[6], 1)) {
         entries[2].bounds.next = 6;
-        if (!Entry_TestFlags(entry7, 1))
+        if (!Entry_TestFlags(&entries[7], 1))
             entries[6].bounds.next = 7;
         else
             entries[3].bounds.previous = 6;
     }
-    if (!Entry_TestFlags(entry7, 1)) {
+    if (!Entry_TestFlags(&entries[7], 1)) {
         entries[3].bounds.previous = 7;
-        if (!Entry_TestFlags(entry6, 1))
+        if (!Entry_TestFlags(&entries[6], 1))
             entries[7].bounds.previous = 6;
         else
             entries[2].bounds.next = 7;
