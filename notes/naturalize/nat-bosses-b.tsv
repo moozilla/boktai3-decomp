@@ -554,3 +554,4 @@ src/bosses/vanargand/VanargandHead_DestroyTask.c	VanargandHead_DestroyTask	natur
 src/bosses/vanargand/sub_081EEE30.c	sub_081EEE30	natural	natural	0	
 src/bosses/vanargand/sub_081EEEBC.c	sub_081EEEBC	natural	natural	0	
 src/bosses/vanargand/VanargandHead_UpdateCoordinateAdvance.c	VanargandHead_UpdateCoordinateAdvance	contrived	natural	1	
+src/bosses/vanargand/SceneMover_InterpolateScreenX.c	SceneMover_InterpolateScreenX	contrived	partial	4	second actor pointer stays for the final duration compare; targetMode doubles as a signed duration here
