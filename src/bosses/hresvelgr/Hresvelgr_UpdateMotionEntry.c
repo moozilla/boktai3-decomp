@@ -1,15 +1,16 @@
 #include "scene/motion/scene_steering_actor.h"
 #include "player/cutscene/player_cue_sequence.h"
-void HresvelgrMotion_UpdatePosition(void *);
-void Hresvelgr_ReleaseEffect(void *);
-void Hresvelgr_UpdateMotionEntry(struct SceneSteeringActor *p)
+#include "bosses/hresvelgr/motion_entry_layout.h"
+
+void HresvelgrMotion_UpdatePosition(struct MotionEntry *);
+void Hresvelgr_ReleaseEffect(struct MotionEntry *);
+
+void Hresvelgr_UpdateMotionEntry(struct MotionEntry *entry)
 {
-    u16 *counter;
-    HresvelgrMotion_UpdatePosition(p);
-    if (((u8 *)p)[0x58] != 3)
-        PlayerCue_StepSequence((struct ContactSwarmSprite *)p,
-                               (struct DisplaySequenceState *)&p->sequence);
-    counter = (u16 *)((u8 *)p + 0x50);
-    if (--*counter == 0)
-        Hresvelgr_ReleaseEffect(p);
+    HresvelgrMotion_UpdatePosition(entry);
+    if (entry->type != 3)
+        PlayerCue_StepSequence((struct ContactSwarmSprite *)entry,
+                               (struct DisplaySequenceState *)&entry->animation);
+    if (--entry->lifetime == 0)
+        Hresvelgr_ReleaseEffect(entry);
 }

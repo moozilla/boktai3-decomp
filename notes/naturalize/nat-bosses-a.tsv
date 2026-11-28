@@ -371,3 +371,4 @@ src/bosses/hresvelgr/HresvelgrMotion_Create.c	HresvelgrMotion_Create	minor	minor
 src/bosses/hresvelgr/Hresvelgr_UpdateEffects.c	Hresvelgr_UpdateEffects	contrived	natural	3	
 src/bosses/hresvelgr/HresvelgrMotion_UpdateFalling.c	HresvelgrMotion_UpdateFalling	minor	natural	1	
 src/bosses/hresvelgr/HresvelgrMotion_UpdateTimedFallingSprite.c	HresvelgrMotion_UpdateTimedFallingSprite	minor	natural	1	
+src/bosses/hresvelgr/Hresvelgr_UpdateMotionEntry.c	Hresvelgr_UpdateMotionEntry	contrived	natural	1	
