@@ -28,7 +28,7 @@ struct SceneActorBody {
     struct DisplayKeyframeState *keyframeDisplay;
     struct ContactPosition positionOffset;
     void *owner;
-    u8 unknown40[8];
+    struct SceneActorBody *prev, *next; /* 0x40: body registry links */
 };
 
 /* Body flags (bit 2: the body follows its position target). */
