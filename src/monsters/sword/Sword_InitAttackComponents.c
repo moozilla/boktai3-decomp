@@ -80,7 +80,7 @@ void Sword_InitAttackComponents(struct SwordTask *p)
         child->entryFlags |= 1;
         child->parent = p;
         child->field180 = 20;
-        child->field184 = 0;
+        child->timer = 0;
         collider = &child->attack;
         Collider_Init(collider, 0, 0x2001, 0, 16, &size, &offset);
         Collider_SetCallback(collider, Ivy_OnChildDestroy, child);
