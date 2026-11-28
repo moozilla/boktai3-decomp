@@ -776,3 +776,11 @@ src/scene/collision/body/SceneBody_FindByPointer.c	SceneBody_FindByPointer	contr
 src/scene/collision/body/SceneBody_Unregister.c	SceneBody_Unregister	minor	natural	1	
 src/scene/collision/body/SceneBody_GetById.c	SceneBody_GetById	natural	natural	0	
 src/scene/collision/body/SceneBody_ReadPositionFromScript.c	SceneBody_ReadPositionFromScript	minor	natural	1	
+src/scene/collision/body/SceneBody_UpdateRegistryTask.c	SceneBody_UpdateRegistryTask	natural	natural	0	
+src/scene/collision/body/SceneBody_DestroyRegistryTask.c	SceneBody_DestroyRegistryTask	natural	natural	0	
+src/scene/collision/body/SceneBody_InitRegistry.c	SceneBody_InitRegistry	natural	natural	0	
+src/scene/collision/body/SceneBody_CreateRegistryTask.c	SceneBody_CreateRegistryTask	natural	natural	0	
+src/scene/collision/body/SceneBody_GetRegistry.c	SceneBody_GetRegistry	natural	natural	0	
+src/scene/collision/body/SceneBody_Init.c	SceneBody_Init	natural	natural	0	
+src/scene/collision/body/SceneBody_SetMovementProbe.c	SceneBody_SetMovementProbe	natural	natural	0	
+src/scene/collision/body/SceneBody_ClearMovementProbe.c	SceneBody_ClearMovementProbe	contrived	natural	1	
