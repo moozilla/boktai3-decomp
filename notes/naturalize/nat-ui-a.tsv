@@ -671,3 +671,4 @@ src/ui/modifier_menu/ModifierMenu_RefreshTextLabels.c	ModifierMenu_RefreshTextLa
 src/ui/modifier_menu/ModifierMenu_CreateTextWindows.c	ModifierMenu_CreateTextWindows	fudged	partial	23	window pointer walk with a 2..7 counter beside it (loop strength order)
 src/ui/modifier_menu/ModifierMenu_DestroyTextWindows.c	ModifierMenu_DestroyTextWindows	fudged	natural	2	
 src/ui/modifier_menu/ModifierMenu_StopListTextPlayback.c	ModifierMenu_StopListTextPlayback	fudged	natural	1	
+src/ui/modifier_menu/ModifierMenu_DecodeItemCursor.c	ModifierMenu_DecodeItemCursor	fudged	natural	1	

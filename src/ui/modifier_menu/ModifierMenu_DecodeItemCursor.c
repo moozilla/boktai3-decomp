@@ -1,10 +1,10 @@
-#include "global.h"
+#include "scene/actor/modifier_list.h"
 
 s32 Div(s32, s32);
 s32 Mod(s32, s32);
 
-void ModifierMenu_DecodeItemCursor(u8 *p, u32 n)
+void ModifierMenu_DecodeItemCursor(struct ModifierCursor *cursor, u32 item)
 {
-    p[0] = Div(n, 6);
-    p[1] = Mod(n, 6);
+    cursor->category = Div(item, 6);
+    cursor->index = Mod(item, 6);
 }
