@@ -387,9 +387,8 @@ void Vorn_UpdateProbeApproach(struct ChaseActor *actor)
         Chase_SetCtl(actor, SceneActorPhase_SelectLinkedAnimation, 0x27);
         {
             u32 bit = 0x20;
-            u16 *flags = &control->flags6D4;
-            bit |= *flags;
-            *flags = bit;
+            bit |= control->flags6D4;
+            control->flags6D4 = bit;
         }
     }
     if (SceneActor_IsFacingNearbyTarget(actor)) {
