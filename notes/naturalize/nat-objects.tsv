@@ -842,3 +842,4 @@ src/objects/ship_wheel.c	SceneMessageSprite_UpdateHiddenState	minor	natural	2	ex
 src/objects/ship_wheel.c	SceneMessageSprite_UpdateLandingAnimation	minor	natural	1	-
 src/objects/ship_wheel.c	SceneMessageSprite_UpdateFlickerState	contrived	natural	2	-
 src/objects/ship_wheel.c	SceneMessageSprite_UpdateFalling	contrived	natural	4	position pointer local
+src/objects/ship_wheel.c	FallingSceneSprite_ProcessMessages	contrived	minor	3	globals local: removing it reorders address computation

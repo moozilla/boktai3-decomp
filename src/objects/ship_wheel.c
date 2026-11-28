@@ -408,18 +408,15 @@ void SceneMessageSprite_UpdateFalling(struct FallingSceneSprite *actor)
 void FallingSceneSprite_ProcessMessages(struct FallingSceneSprite *actor)
 {
     struct SceneEventReceiver *receiver = &actor->receiver;
-    s32 i = 0;
-    if (i < actor->receiver.count[gSceneEventDispatchState->phase]) {
-        do {
-            struct SceneEventDispatchState *globals = gSceneEventDispatchState;
-            struct SceneEventCommand *command = receiver->pending[globals->phase][i];
-            SceneMessages_SetPendingTrigger(receiver, command);
-            if (command->kind == 8) {
-                SceneMessageSprite_StartFalling(actor);
-                Trigger_ConsumePending(&actor->receiver, 1);
-            }
-            i++;
-        } while (i < receiver->count[gSceneEventDispatchState->phase]);
+    s32 i;
+    for (i = 0; i < receiver->count[gSceneEventDispatchState->phase]; i++) {
+        struct SceneEventDispatchState *globals = gSceneEventDispatchState;
+        struct SceneEventCommand *command = receiver->pending[globals->phase][i];
+        SceneMessages_SetPendingTrigger(receiver, command);
+        if (command->kind == 8) {
+            SceneMessageSprite_StartFalling(actor);
+            Trigger_ConsumePending(&actor->receiver, 1);
+        }
     }
 }
 
