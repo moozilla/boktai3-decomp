@@ -114,17 +114,10 @@ void Collider_SetSegment(struct ContactCollider *collider, struct ContactPositio
     collider->unknown8 = value;
 }
 
-struct AttackCollider {
-    u8 p[0x3c];
-    u16 f3c;
-    u16 pa;
-    u16 f40;
-};
-
-void Collider_SetAttackPowerAndForce(struct AttackCollider *o, u16 a, u16 b)
+void Collider_SetAttackPowerAndForce(struct ContactCollider *collider, u16 power, u16 force)
 {
-    o->f3c = a;
-    o->f40 = b;
+    collider->unknown3C = power;
+    collider->responseParameter = force;
 }
 
 void Collider_SetAttackProperties(struct ContactCollider *collider, s32 power, s32 knockbackPower,
