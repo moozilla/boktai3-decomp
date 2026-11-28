@@ -913,3 +913,6 @@ src/scene/terrain/nav_mesh.c	NavMesh_ClearProbeFlags	natural	natural	0
 src/scene/terrain/nav_mesh.c	NavMesh_ConsumeProbeEvent	contrived	natural	2	
 src/scene/terrain/nav_mesh.c	NavMesh_UpdateContainingRegion	contrived	minor	4	void parameters with typed locals stay for the callers; j = 6 exit stays: break differs
 src/scene/terrain/nav_mesh.c	NavMesh_StepTowardTarget	contrived	minor	3	void parameters with typed locals stay
+src/scene/terrain/nav_mesh.c	NavMesh_UpdateProbe	natural	natural	0	
+src/scene/terrain/nav_mesh.c	Actor_MoveAlongAngle	minor	minor	0	offset pointer temporary stays: adding through the struct alone reorders the stack stores
+src/scene/terrain/nav_mesh.c	NavMesh_SteerCardinal	minor	natural	3	blocked flag macro stays

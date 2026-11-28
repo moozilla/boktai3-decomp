@@ -451,8 +451,7 @@ s32 NavMesh_SteerCardinal(struct NavSteeringProbe *probe, struct NavSteeringPosi
     a = Math_Atan2(d.x, d.z);
     diff = (a - angle) & 0xFF;
     if ((u32)(diff - 0x30) <= 0xA0) {
-        ret = a + 0x20;
-        ret &= 0xC0;
+        ret = (a + 0x20) & 0xC0;
         probe->flags |= 2;
         return ret;
     }
