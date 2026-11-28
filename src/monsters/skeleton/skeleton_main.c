@@ -2696,7 +2696,7 @@ void Skeleton_TurnTowardRouteFacing(struct ChaseActor *a)
         if (delta == 0) {
             a->base.stepDone = 1;
             *facing = (a->base.nextDirection + 5) << 5;
-            SceneActorAnimation_SelectDirectionalEntry((void *)a, 0);
+            SceneActorAnimation_SelectDirectionalEntry(&a->base, 0);
             if (SceneActorTurn_Flags(motionFlags, 0x400)) {
                 SceneActorChase_SetState(a, 3, 1, 0);
                 SceneActorChase_SetControl(a, group->turnControl, 0x1B);
