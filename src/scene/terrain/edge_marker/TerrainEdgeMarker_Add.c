@@ -1,4 +1,5 @@
 #include "scene/terrain/terrain_edge_marker.h"
+#include "scene/terrain/terrain_sampling.h"
 void ParticleSprite_Initialize(struct TerrainMarkerSprite *, void *, u32);
 void SpriteDrawable_SelectTileFrame(struct TerrainMarkerSprite *, void *, u32);
 void Effect_SetOrigin(struct TerrainMarkerSprite *, s32, s32);
@@ -17,26 +18,14 @@ void TerrainEdgeMarker_Add(union TerrainMarkerPosition *position, s32 direction,
         Effect_SetOrigin(marker, -8, -8);
         marker->position = *position;
         if (!preserveHeight) {
-            s32 x = position->world.x >> 8;
-            s32 z = position->world.z >> 8;
-            u8 *cell;
-            if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
-                x = 0;
-            else {
-                s32 addend = x;
-                u32 row = gTerrainMap->rows[z];
-                x = row + addend;
-            }
-            {
-                u8 *cells = gTerrainMap->cells;
-                if (!cells)
-                    cell = 0;
-                else {
-                    u32 offset = x * 4 + 12;
-                    cell = cells + offset;
-                }
-            }
-            marker->position.world.y = (*cell & 15) * 256 + 128;
+            s32 index = Terrain_GetCellIndex((struct ContactPosition *)position);
+            struct TerrainGrid *grid = (struct TerrainGrid *)gTerrainMap->cells;
+            struct TerrainCell *cell;
+            if (!grid)
+                cell = 0;
+            else
+                cell = &grid->cells[index];
+            marker->position.world.y = (cell->shapeAndHeight & 15) * 256 + 128;
         }
         marker->renderMode = 1;
         if (direction) {
