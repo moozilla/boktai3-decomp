@@ -463,3 +463,4 @@ src/bosses/vanargand/PairedSceneActor_AreSelectedHalvesFinished.c	PairedSceneAct
 src/bosses/vanargand/PairedSceneActor_GetActiveMask.c	PairedSceneActor_GetActiveMask	natural	natural	0	
 src/bosses/vanargand/ScenePair_CountPositiveCounters.c	ScenePair_CountPositiveCounters	natural	natural	0	
 src/bosses/vanargand/VanargandEffect_Initialize.c	VanargandEffect_Initialize	contrived	partial	30	goto into a shared InitializeParameters tail and the origin pointer block stay: removing them changes size or allocation
+src/bosses/vanargand/VanargandEffect_UpdateLifetime.c	VanargandEffect_UpdateLifetime	contrived	natural	1	
