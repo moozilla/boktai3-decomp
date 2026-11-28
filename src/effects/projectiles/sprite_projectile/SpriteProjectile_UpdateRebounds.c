@@ -81,37 +81,22 @@ void SpriteProjectile_UpdateRebounds(void *unused, struct Projectile *input)
         velocity->y = -Div((s16)velocity->y * 4, 10);
         velocity->z = Div((s16)velocity->z * 5, 10);
         if (p->sprite.flags & 2) {
-            s8 *spin = &p->spin;
-            s32 value = *spin;
-            *spin = -value;
+            s32 value = p->spin;
+            p->spin = -value;
         }
         {
             u8 *source = &p->soundDelay;
             u32 value = *source;
             delay = source;
             if (!value) {
-                u32 *resource;
-                u32 *address = &p->resourceId;
-                u32 firstResource = *address;
-                {
-                    u32 key = 0xB96C;
-                    resource = address;
-                    if (firstResource == key && p->sequence.sequenceId == 6)
-                        Sound_PlaySong(0x3C4);
-                    else if (*resource == 0xD45E && p->sequence.sequenceId == 6)
-                        Sound_PlaySong(0x3B0);
-                    {
-                        *delay = 10;
-                    }
-                }
+                if (p->resourceId == 0xB96C && p->sequence.sequenceId == 6)
+                    Sound_PlaySong(0x3C4);
+                else if (p->resourceId == 0xD45E && p->sequence.sequenceId == 6)
+                    Sound_PlaySong(0x3B0);
+                *delay = 10;
             }
         }
-        {
-            u16 value = floor;
-            struct ContactPosition *dst;
-            dst = position;
-            dst->y = value;
-        }
+        position->y = floor;
         if ((s16)velocity->x * (s16)velocity->x + (s16)velocity->y * (s16)velocity->y +
                 (s16)velocity->z * (s16)velocity->z ==
             0) {
@@ -124,10 +109,7 @@ void SpriteProjectile_UpdateRebounds(void *unused, struct Projectile *input)
             goto stepped;
         }
     } else {
-        {
-            struct ContactPosition *dst = position;
-            dst->y = next.y;
-        }
+        position->y = next.y;
         delay = &p->soundDelay;
     }
     nextCell = Terrain_GetCellIndex(&next);
@@ -141,43 +123,20 @@ void SpriteProjectile_UpdateRebounds(void *unused, struct Projectile *input)
         Release(p);
         lifetime = &p->lifetime;
     } else {
-        position->x = position->x + velocity->x;
-        position->z = position->z + velocity->z;
+        position->x += velocity->x;
+        position->z += velocity->z;
     stepped:
         lifetime = &p->lifetime;
     }
-    {
-        u32 flags;
-        {
-            struct Projectile *src = sprite;
-            flags = src->sprite.flags;
-        }
-        if (flags & 2) {
-            s32 amount = p->spinScale * p->spin;
-            u32 angle;
-            {
-                struct Projectile *src = sprite;
-                angle = src->sprite.attribute;
-            }
-            amount += angle;
-            {
-                struct Projectile *dst = sprite;
-                dst->sprite.attribute = amount;
-            }
-        }
-    }
+    if (sprite->sprite.flags & 2)
+        sprite->sprite.attribute += p->spinScale * p->spin;
     DisplaySequence_StepSprite(&sprite->sprite, &p->sequence);
     if (p->colliderFlags & 1) {
         Collider_SetPosition(p->collider, &p->sprite.position, 0);
         Collider_Refresh(p->collider);
     }
-    {
-        u8 *dst = delay;
-        u32 value;
-        value = *dst;
-        if (value)
-            *dst = value - 1;
-    }
+    if (*delay)
+        (*delay)--;
     if (*lifetime)
         (*lifetime)--;
     else {
