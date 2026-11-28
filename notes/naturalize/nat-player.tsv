@@ -675,3 +675,4 @@ src/player/movement/Player_BeginTerrainRecovery.c	Player_BeginTerrainRecovery	mi
 src/player/movement/Player_ClampAlternateTerrainPosition.c	Player_ClampAlternateTerrainPosition	minor	natural	1	-
 src/player/movement/Player_BeginTerrainFacingAction.c	Player_BeginTerrainFacingAction	minor	minor	8	mask local set to 3 before the and (README fact 33)
 src/player/movement/Player_RequestNearbyEffectTarget.c	Player_RequestNearbyEffectTarget	contrived	natural	1	-
+src/player/movement/Player_BeginTerrainCellRecovery.c	Player_BeginTerrainCellRecovery	minor	minor	7	direction local set to 3 before the and (README fact 33); tx/tz temps order the target reads
