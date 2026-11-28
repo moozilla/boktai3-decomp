@@ -11,22 +11,21 @@ s32 MessageWindow_ShowMessage(s32);
 void Hud_InitSelectionBounds(s32, s32);
 s32 Anim_Step(void *, void *);
 void SceneHud_FadeOutPage(void *);
-void Hud_SetupBackgroundLayer(void *, u32, s32, s32, u32);
+void Hud_SetupBackgroundLayer(void *, void *, s32, s32, u32);
 s32 Anim_LoadKeyframe(void *, void *, u32, u32);
 
 void PauseMenu_HideAllSprites(void *);
 
-void MenuPrompt_BeginPulseDisplay(u8 *hud)
+void MenuPrompt_BeginPulseDisplay(struct SceneHudState *p)
 {
-    u16 zero;
-    PauseMenu_HideAllSprites(hud);
-    Hud_SetupBackgroundLayer(hud, *(u32 *)(hud + 0x24), 0, 5, *(u32 *)(hud + 0x34));
-    *(u32 *)(hud + 0x3be8) &= ~1;
-    *(u16 *)(hud + 0x3c00) = zero = 0;
-    *(u16 *)(hud + 0x3c02) = zero;
-    Anim_SetKeyframes(hud + 0x3be0, hud + 0xc4, 6, 2, zero);
+    PauseMenu_HideAllSprites(p);
+    Hud_SetupBackgroundLayer(p, p->accountLayerMap, 0, 5, p->config34);
+    p->accountAnimation.flags &= ~1;
+    p->accountAnimation.position.x = 0;
+    p->accountAnimation.position.y = 0;
+    Anim_SetKeyframes(&p->accountAnimation, &p->accountResource, 6, 2, 0);
     MessageWindow_ShowMessage(13);
-    Hud_SetUpdateCallback(hud, MenuPrompt_PulseDisplay);
+    Hud_SetUpdateCallback(p, MenuPrompt_PulseDisplay);
 }
 
 void MenuPrompt_RampDisplay(struct SceneHudState *p)

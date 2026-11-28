@@ -808,3 +808,4 @@ src/ui/pause/status/StatusPanel_BeginSelection.c	StatusPanel_BeginSelection	natu
 src/ui/pause/status/sub_0816A578.c	sub_0816A578	fudged	natural	1	-
 src/ui/pause/status/StatusPanel_BeginDetail.c	StatusPanel_BeginDetail	natural	natural	0	-
 src/ui/pause/status/StatusPanel_BeginAnimatedTransition.c	StatusPanel_BeginAnimatedTransition	minor	natural	1	-
+src/ui/pause/menu_prompt.c	MenuPrompt_BeginPulseDisplay	contrived	natural	1	-

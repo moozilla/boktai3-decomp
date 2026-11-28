@@ -3,7 +3,7 @@
 
 #include "ui/pause/scene_hud_display.h"
 
-void MenuPrompt_BeginPulseDisplay(u8 *hud);
+void MenuPrompt_BeginPulseDisplay(struct SceneHudState *hud);
 void MenuPrompt_RampDisplay(struct SceneHudState *hud);
 void MenuPrompt_UpdateChoice(struct SceneHudState *hud);
 void MenuPrompt_FadeChoice(struct SceneHudState *hud);
