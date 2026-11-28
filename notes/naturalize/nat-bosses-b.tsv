@@ -579,3 +579,4 @@ src/bosses/vanargand/VanargandHead_UpdateSecondaryTransitionWait.c	VanargandHead
 src/bosses/vanargand/VanargandHead_UpdateTransitionDisplay.c	VanargandHead_UpdateTransitionDisplay	contrived	natural	1	head actor viewed as its transition struct by cast
 src/bosses/vanargand/VanargandHead_AdvanceToHorizontalTween.c	VanargandHead_AdvanceToHorizontalTween	contrived	natural	1	head actor viewed as its transition struct by cast
 src/bosses/vanargand/VanargandHead_UpdateEndingTransition.c	VanargandHead_UpdateEndingTransition	contrived	partial	3	head actor viewed as both structs; health read goes through the transition pointer, whose register the ROM uses
+src/bosses/vanargand/VanargandHead_UpdateEndingScene.c	VanargandHead_UpdateEndingScene	contrived	partial	9	head actor viewed as its transition struct by cast; one foreground pointer local stays in the entry block
