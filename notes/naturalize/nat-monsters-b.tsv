@@ -312,3 +312,4 @@ src/monsters/skeleton/skeleton_main.c	Skeleton_UpdateHomingBurst	contrived	contr
 src/monsters/skeleton/skeleton_main.c	Skeleton_TurnTowardRouteFacing	contrived	contrived	44	remaining flag/pointer locals and mask constants stay: stripping them changes agbcc load order
 src/monsters/skeleton/skeleton_main.c	Skeleton_BeginKnockedFlight	contrived	contrived	21	remaining flag/pointer locals and mask constants stay: stripping them changes agbcc load order
 src/monsters/skeleton/skeleton_main.c	Skeleton_UpdateReactionTransition	minor	minor	5	remaining flag/pointer locals and mask constants stay: stripping them changes agbcc load order
+src/monsters/skeleton/skeleton_main.c	Actor_RestoreSnapshot	contrived	contrived	25	remaining flag/pointer locals and mask constants stay: stripping them changes agbcc load order
