@@ -1,20 +1,15 @@
-#include "global.h"
-struct S {
-    u32 w0;
-    u32 w4;
-    u8 p[0x2a - 8];
-    u16 h2a;
-};
-void sub_08202F48(void *);
-u32 TimedSpriteEffect_UpdateDefault(struct S *p)
-{
+#include "effects/projectiles/projectile_pool.h"
 
+void sub_08202F48(struct ProjectileSlot *);
+
+s32 TimedSpriteEffect_UpdateDefault(struct ProjectileSlot *slot, s32 index)
+{
     {
-        u32 m = 2;
-        p->w4 = p->w4 | m;
+        u32 mask = 2;
+        slot->flags = slot->flags | mask;
     }
-    sub_08202F48(p);
-    if (p->w0 > p->h2a)
+    sub_08202F48(slot);
+    if (slot->timer > slot->params.duration)
         return 1;
     return 0;
 }

@@ -1,14 +1,8 @@
 #include "effects/scene/repeated_effect.h"
-s32 RepeatedEffect_TickManager(struct RepeatedEffectManager *p)
+s32 RepeatedEffect_TickManager(struct RepeatedEffectManager *manager)
 {
-    s32 i = 0;
-    if (i < p->count) {
-        struct RepeatedEffect *q = p->entries;
-        do {
-            RepeatedEffect_TickEntry(q);
-            q++;
-            i++;
-        } while (i < p->count);
-    }
+    s32 i;
+    for (i = 0; i < manager->count; i++)
+        RepeatedEffect_TickEntry(&manager->entries[i]);
     return 0;
 }

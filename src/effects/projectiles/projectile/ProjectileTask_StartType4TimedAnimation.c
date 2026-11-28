@@ -1,10 +1,11 @@
-#include "global.h"
-#include "effects/projectiles/projectile_event_query_layout.h"
-void Projectile_SetUpdateCallback(void *, void *);
+#include "effects/projectiles/projectile_task.h"
 void Projectile_UpdateTimedRemoval(void);
-s32 ProjectileTask_StartType4TimedAnimation(struct ProjectileEventQuery *p)
+
+s32 ProjectileTask_StartType4TimedAnimation(struct Task4E01Projectile *projectile)
 {
-    Projectile_SetUpdateCallback((u8 *)p + 0x18, Projectile_UpdateTimedRemoval);
-    (p + 5)->v = 0x19;
+    struct ContactSwarmSprite *sprite;
+    Projectile_SetUpdateCallback(&projectile->params, Projectile_UpdateTimedRemoval);
+    sprite = &projectile->sprite;
+    sprite->frame = 0x19;
     return 0;
 }

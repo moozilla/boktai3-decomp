@@ -751,3 +751,328 @@ src/system/solar/Solar_StopMeasurement.c	Solar_StopMeasurement	natural	natural	0
 src/system/solar/Solar_IsEnabled.c	Solar_IsEnabled	natural	natural	0	
 src/system/solar/Solar_GetMeasurementPhase.c	Solar_GetMeasurementPhase	natural	natural	0	
 src/system/solar/Solar_GetInterruptCounter.c	Solar_GetInterruptCounter	natural	natural	0	
+src/effects/projectiles/pursuing_actor.c	TimedEffect_UpdateVisibility	minor	natural	1	
+src/effects/projectiles/pursuing_actor.c	SwooshProjectile_RemoveTrailSprites	contrived	natural	1	
+src/effects/projectiles/pursuing_actor.c	PursuingActor_InitColliders	minor	natural	1	
+src/effects/projectiles/pursuing_actor.c	SlashEffect_UpdateColliders	minor	natural	1	
+src/effects/projectiles/pursuing_actor.c	TwinSpriteEffect_InitGraphics	minor	natural	1	
+src/effects/projectiles/pursuing_actor.c	SwooshProjectile_OnPrimaryColliderContact	contrived	natural	1	
+src/effects/projectiles/pursuing_actor.c	SlashEffect_OnSecondaryColliderContact	contrived	natural	1	
+src/effects/projectiles/pursuing_actor.c	PursuingActor_TurnTowardPlayer	contrived	minor	5	pointer-based vector subtraction (an unshared inline subtract in the original): direct member math keeps delta in registers
+src/effects/projectiles/pursuing_actor.c	SlashEffect_AllocateSlot	minor	minor	2	u8 predicate inline Tst: a plain mask test lets jump.c skip the 0/1 flag the ROM keeps
+src/effects/projectiles/pursuing_actor.c	TwinSpriteEffect_EmitTrail	minor	minor	0	casts between the trail sprite, sequence and the shared sprite views of other headers
+src/effects/projectiles/pursuing_actor.c	PursuingActor_AdvanceChase	contrived	natural	5	
+src/effects/projectiles/pursuing_actor.c	PursuingActor_UpdateRecoil	contrived	minor	30	random table read through RANDOM_TABLE_ADDR with a named index (register choice), angle masked in its own statement
+src/effects/projectiles/pursuing_actor.c	SlashEffect_GetOrCreateManager	minor	natural	1	
+src/effects/projectiles/pursuing_actor.c	PursuingActor_UpdateRetirement	contrived	natural	4	
+src/effects/projectiles/pursuing_actor.c	PursuingActor_UpdateManager	contrived	natural	4	
+src/effects/projectiles/pursuing_actor.c	PursuingActor_CreateHomingSlash	minor	minor	6	sprite alias of the new actor: the three sprite writes need their own base register
+src/effects/projectiles/pursuing_actor.c	PursuingActor_NoOp	natural	natural	0	
+src/effects/projectiles/pursuing_actor.c	PursuingActors_ReleaseAll	minor	minor	0	u8 predicate inline IsActive and a returned cleared pointer
+src/effects/projectiles/pursuing_actor.c	SlashEffect_InitManager	natural	natural	0	
+src/effects/projectiles/pursuing_actor.c	SlashEffect_ResetManagerReference	natural	natural	0	
+src/effects/projectiles/scene_projectile.c	SceneProjectile_ReleaseSlot	contrived	natural	1	
+src/effects/projectiles/scene_projectile.c	SceneProjectile_OnPoolDestroy	minor	natural	1	
+src/effects/projectiles/scene_projectile.c	SceneProjectile_InitPool	minor	natural	1	
+src/effects/projectiles/scene_projectile.c	SceneProjectile_ConsumeHitEvent	minor	natural	3	
+src/effects/projectiles/scene_projectile.c	SceneProjectile_UpdatePulse	minor	minor	6	parked flag mask: constant-before-load order
+src/effects/projectiles/scene_projectile.c	SceneProjectile_EmitPeriodicParticle	contrived	minor	6	parked flag mask: constant-before-load order
+src/effects/projectiles/scene_projectile.c	SceneProjectile_UpdateHomingRotation	minor	minor	2	parked flag mask: constant-before-load order
+src/effects/projectiles/scene_projectile.c	SceneProjectile_UpdatePool	contrived	contrived	30	several sprite aliases, terrain position and collider pointers, flag mask blocks and the split random draw each change register allocation
+src/effects/projectiles/scene_projectile.c	SceneProjectile_UpdateSpriteRotation	minor	minor	2	redundant clear-and-set of the sprite flag is in the ROM
+src/effects/projectiles/scene_projectile.c	SceneProjectile_RespondToContact	minor	minor	0	cast of the pool pointer and player byte view
+src/effects/projectiles/scene_projectile.c	SlotActor_ResetOnFlags	natural	natural	0	
+src/effects/projectiles/scene_projectile.c	SceneProjectile_InitSlot	minor	minor	3	zeroing helper with a local source word; direct collider addresses allocate differently
+src/effects/projectiles/scene_projectile.c	SceneProjectile_CreatePool	natural	natural	0	
+src/effects/projectiles/homing_projectile/HomingProjectile_GetActiveCount.c	HomingProjectile_GetActiveCount	contrived	natural	1	
+src/effects/projectiles/homing_projectile/HomingProjectile_DestroyManager.c	HomingProjectile_DestroyManager	contrived	natural	1	
+src/effects/projectiles/homing_projectile/HomingProjectile_InitManager.c	HomingProjectile_InitManager	contrived	natural	1	
+src/effects/projectiles/homing_projectile/HomingProjectile_FindFreeSlot.c	HomingProjectile_FindFreeSlot	contrived	natural	1	
+src/effects/projectiles/homing_projectile/HomingProjectile_SetMotionParams.c	HomingProjectile_SetMotionParams	contrived	natural	1	
+src/effects/projectiles/homing_projectile/HomingProjectile_SetPrimaryColliderParams.c	HomingProjectile_SetPrimaryColliderParams	contrived	natural	1	
+src/effects/projectiles/homing_projectile/HomingProjectile_SetSecondaryColliderParams.c	HomingProjectile_SetSecondaryColliderParams	contrived	natural	1	
+src/effects/projectiles/homing_projectile/HomingProjectile_BeginImpact.c	HomingProjectile_BeginImpact	contrived	contrived	8	pointer-based flip flags: direct array stores change the frame setup
+src/effects/projectiles/homing_projectile/HomingProjectile_ReleaseSlot.c	HomingProjectile_ReleaseSlot	contrived	minor	3	collider pointer local: the flag write goes through the collider address
+src/effects/projectiles/homing_projectile/HomingProjectile_InitializeSlot.c	HomingProjectile_InitializeSlot	contrived	natural	8	
+src/effects/projectiles/homing_projectile/HomingProjectile_CreateManager.c	HomingProjectile_CreateManager	minor	minor	2	falls off the end when allocation fails
+src/effects/projectiles/homing_projectile/HomingProjectile_OnSecondaryCollision.c	HomingProjectile_OnSecondaryCollision	natural	natural	0	
+src/effects/projectiles/homing_projectile/HomingProjectile_UpdateDefaultBehavior.c	HomingProjectile_UpdateDefaultBehavior	natural	natural	0	
+src/effects/projectiles/homing_projectile/HomingProjectile_SetBehaviorCallback.c	HomingProjectile_SetBehaviorCallback	natural	natural	0	
+src/effects/projectiles/homing_projectile/HomingProjectile_InitParams.c	HomingProjectile_InitParams	minor	natural	3	
+src/effects/projectiles/homing_projectile/HomingProjectile_UpdateDefaultState.c	HomingProjectile_UpdateDefaultState	contrived	contrived	24	shared void component pointer, pointer-based flip flags repeated four times, pointer vector locals and Aim/SpawnTrail inlines: each changes register allocation
+src/effects/projectiles/homing_projectile/HomingProjectile_UpdateManager.c	HomingProjectile_UpdateManager	contrived	contrived	20	parked flip mask, BeginMotion/ClearFlags out-parameter inlines, velocity/position pointers and inlined sequence step: each changes register allocation
+src/effects/projectiles/homing_projectile/HomingProjectile_Spawn.c	HomingProjectile_Spawn	contrived	contrived	4	collider walk with a parked mask and pointer-based flip flags: plain member accesses change register allocation
+src/effects/projectiles/projectile/SpriteGroup_InitFourSprites.c	SpriteGroup_InitFourSprites	contrived	natural	1	
+src/effects/projectiles/projectile/ProjectileTask_SetTrailSpriteResources.c	ProjectileTask_SetTrailSpriteResources	contrived	natural	1	
+src/effects/projectiles/projectile/ProjectileTask_UpdateTrailSprites.c	ProjectileTask_UpdateTrailSprites	contrived	natural	8	
+src/effects/projectiles/projectile/ProjectileTask_SpawnTrailSprite.c	ProjectileTask_SpawnTrailSprite	contrived	minor	12	parked angle bias, table pointer with two random draws through Rand2 and a halfword radius temporary: each changes register allocation
+src/effects/projectiles/projectile/ProjectileTask_ClearTrailSprites.c	ProjectileTask_ClearTrailSprites	natural	natural	0	
+src/effects/projectiles/projectile/ProjectileTask_StartDefaultTimedAnimation.c	ProjectileTask_StartDefaultTimedAnimation	minor	minor	1	sprite pointer local: the frame store goes through the sprite address
+src/effects/projectiles/projectile/ProjectileTask_StartAlternateTimedAnimation.c	ProjectileTask_StartAlternateTimedAnimation	minor	minor	1	sprite pointer local: the frame store goes through the sprite address
+src/effects/projectiles/projectile/ProjectileTask_OnDefaultDirectionalAnimation.c	ProjectileTask_OnDefaultDirectionalAnimation	contrived	minor	12	parked facing mask: the sprite address is formed between the mask load and the and
+src/effects/projectiles/projectile/ProjectileTask_OnDefaultTimedAnimation.c	ProjectileTask_OnDefaultTimedAnimation	minor	minor	2	parked flag mask: constant-before-load order
+src/effects/projectiles/projectile/ProjectileTask_OnAlternateTimedAnimation.c	ProjectileTask_OnAlternateTimedAnimation	minor	minor	2	parked flag mask: constant-before-load order
+src/effects/projectiles/projectile/ProjectileTask_StartTerminalAnimation.c	ProjectileTask_StartTerminalAnimation	minor	minor	6	per-case sprite temporaries and parked flag mask keep the cases from merging
+src/effects/projectiles/projectile/ProjectileTask_BeginImpactAnimation.c	ProjectileTask_BeginImpactAnimation	contrived	minor	8	parked flag byte: constant-before-load order
+src/effects/projectiles/projectile/ProjectileTask_ResolveTerrainDirection.c	ProjectileTask_ResolveTerrainDirection	contrived	minor	8	dimensions struct copy and a second open-coded cell index through a width pointer: pointer caching; direction reused for the neighbor cell
+src/effects/projectiles/projectile/ProjectileTask_SelectTerrainTurn.c	ProjectileTask_SelectTerrainTurn	contrived	contrived	12	u16 coordinate views of the center and positions, s16 direction: the tail layout depends on the zero-extending loads
+src/effects/projectiles/projectile/ProjectileTask_OnType7DirectionalAnimation.c	ProjectileTask_OnType7DirectionalAnimation	contrived	minor	1	parked facing mask: the sprite address is formed between the mask load and the and
+src/effects/projectiles/projectile/ProjectileTask_OnType8DirectionalAnimation.c	ProjectileTask_OnType8DirectionalAnimation	contrived	minor	1	parked facing mask: the sprite address is formed between the mask load and the and
+src/effects/projectiles/projectile/ProjectileTask_StartDirectionalAnimation.c	ProjectileTask_StartDirectionalAnimation	contrived	natural	1	
+src/effects/projectiles/projectile/ProjectileTask_StartType4TimedAnimation.c	ProjectileTask_StartType4TimedAnimation	minor	minor	1	sprite pointer local: the frame store goes through the sprite address
+src/effects/projectiles/projectile/ProjectileTask_StartTimedImpact.c	ProjectileTask_StartTimedImpact	contrived	minor	1	collider pointer temp: the bounds copy goes through the collider address
+src/effects/projectiles/projectile/ProjectileTask_UpdateTimedSprite.c	ProjectileTask_UpdateTimedSprite	minor	minor	1	s32 trail frame local forces the signed load; parked flag mask for constant-before-load order
+src/effects/projectiles/projectile/ProjectileTask_UpdateTrailImpact.c	ProjectileTask_UpdateTrailImpact	contrived	minor	1	s32 locals force the signed loads; parked flag mask
+src/effects/projectiles/projectile/SpriteSequence_BeginStageAnimation.c	SpriteSequence_BeginStageAnimation	minor	minor	1	sprite pointer local: the frame store goes through the sprite address
+src/effects/projectiles/projectile/ProjectileTask_OnType4Animation.c	ProjectileTask_OnType4Animation	natural	natural	0	
+src/effects/projectiles/projectile/ProjectileTask_StepTimedSequence.c	ProjectileTask_StepTimedSequence	minor	minor	0	parked flag mask: constant-before-load order
+src/effects/projectiles/projectile/Projectile_UpdateTimedRemoval.c	Projectile_UpdateTimedRemoval	minor	minor	0	parked flag mask: constant-before-load order
+src/effects/projectiles/projectile/ProjectileTask_UpdateGrowingImpact.c	ProjectileTask_UpdateGrowingImpact	minor	minor	2	collider pointer temp; parked flag value reused as the return value
+src/effects/projectiles/projectile/Projectile_InitAlternatingExpiry.c	Projectile_InitAlternatingExpiry	contrived	minor	1	sprite pointer local: the frame store goes through the sprite address
+src/effects/projectiles/projectile/Projectile_InitSecondaryExpiry.c	Projectile_InitSecondaryExpiry	contrived	minor	1	sprite pointer local: the frame store goes through the sprite address
+src/effects/projectiles/projectile/Projectile_InitArcFlight.c	Projectile_InitArcFlight	minor	minor	1	parked flag mask; sprite pointer local
+src/effects/projectiles/projectile/TimedEffect_BeginPhase26.c	TimedEffect_BeginPhase26	minor	minor	1	phase id local in a block: the store order against the target clear needs it
+src/effects/projectiles/projectile/TimedEffect_TestDuration.c	TimedEffect_TestDuration	minor	minor	0	parked flag mask: constant-before-load order
+src/effects/projectiles/projectile/Projectile_UpdateSecondaryExpiry.c	Projectile_UpdateSecondaryExpiry	minor	minor	0	parked flag mask: constant-before-load order
+src/effects/projectiles/projectile/TimedEffect_UpdateDeceleration.c	TimedEffect_UpdateDeceleration	natural	natural	0	
+src/effects/projectiles/projectile/TimedEffect_UpdateHoming.c	TimedEffect_UpdateHoming	contrived	contrived	2	union shares one register for the collider manager and the contact position; per-exit lifetime tails with gotos
+src/effects/projectiles/projectile/ProjectileTask_StartImpactAnimation.c	ProjectileTask_StartImpactAnimation	contrived	natural	1	
+src/effects/projectiles/projectile/Boss_FinalExplosions.c	Boss_FinalExplosions	contrived	minor	1	spawn and origin pointer locals: the original keeps both addresses in registers
+src/effects/projectiles/projectile/ProjectileTask_UpdateExpandingImpact.c	ProjectileTask_UpdateExpandingImpact	minor	minor	0	collider pointer temp; parked flag masks; sequence state pointer
+src/effects/projectiles/projectile/ProjectileTask_SpawnImpactChildren.c	ProjectileTask_SpawnImpactChildren	contrived	contrived	1	random cursor, table and params aliases assigned at the loop top; RANDOM_NEXT form changes the frame
+src/effects/projectiles/projectile/projectile_impact.c	Projectile_UpdateAnimation	minor	minor	0	sprite and parent count pointer locals
+src/effects/projectiles/projectile/projectile_impact.c	Projectile_UpdateAnimationTail	natural	natural	0	
+src/effects/projectiles/projectile/projectile_impact.c	Projectile_InitResetDelay	minor	minor	0	sprite pointer local
+src/effects/projectiles/projectile/projectile_impact.c	Projectile_UpdateResetDelay	minor	minor	0	parked flag mask: constant-before-load order
+src/effects/projectiles/projectile/projectile_impact.c	Projectile_SpawnImpactPair	contrived	contrived	1	random cursor, table and mask aliases and position helpers; the plain random macro form is 132 instructions off
+src/effects/projectiles/projectile/projectile_impact.c	Projectile_InitFromType	natural	natural	0	
+src/effects/projectiles/projectile/timed_effect.c	TimedEffect_UpdateTerrainTurn	contrived	minor	3	s16/u16 sector locals force the extensions
+src/effects/projectiles/projectile/timed_effect.c	TimedEffect_UpdateManager	contrived	contrived	1	parallel cursor and tail pointers, goto, always-true zero test
+src/effects/projectiles/projectile/timed_effect.c	TimedEffect_RemoveFromManager	minor	natural	1	
+src/effects/projectiles/projectile/timed_effect.c	TimedEffect_InitManager	minor	natural	1	
+src/effects/projectiles/projectile/timed_effect.c	TimedEffect_DestroyManager	natural	natural	0	
+src/effects/projectiles/projectile/timed_effect.c	ProjectileTask_GetOrCreate	natural	natural	0	
+src/effects/projectiles/projectile/timed_effect.c	TimedEffect_GetOrCreateManager	natural	natural	0	
+src/effects/projectiles/projectile/timed_effect.c	TimedEffect_FindFreeEntry	natural	natural	0	
+src/effects/projectiles/projectile/timed_effect.c	TimedEffect_OnContact	minor	natural	1	
+src/effects/projectiles/projectile/timed_effect.c	TimedEffect_InitEntry	natural	natural	0	
+src/effects/projectiles/projectile/projectile_config.c	Projectile_Spawn	natural	natural	0	
+src/effects/projectiles/projectile/projectile_config.c	Projectile_CreateForOwner	natural	natural	0	
+src/effects/projectiles/projectile/projectile_config.c	Projectile_InitializeParams	natural	natural	0	
+src/effects/projectiles/projectile/projectile_config.c	TimedEffect_SpawnProjectile	contrived	contrived	8	saved collider alias, 'special' flag local, heading block
+src/effects/projectiles/projectile/projectile_config.c	Projectile_SetEntryDirection	contrived	minor	3	flags and lifetime locals before the direction cast
+src/effects/projectiles/projectile/projectile_config.c	SceneEntry_SetPosition	contrived	natural	5	
+src/effects/projectiles/projectile/projectile_config.c	ProjectileTask_Destroy	minor	natural	1	
+src/effects/projectiles/projectile/projectile_config.c	Projectile_SetFlightParams	natural	natural	0	
+src/effects/projectiles/projectile/projectile_config.c	Projectile_SetVerticalMotion	natural	natural	0	
+src/effects/projectiles/projectile/projectile_config.c	Projectile_SetDamageParams	natural	natural	0	
+src/effects/projectiles/projectile/projectile_config.c	Projectile_SetCollisionSize	natural	natural	0	
+src/effects/projectiles/projectile/projectile_config.c	Projectile_SetUniformCollisionSize	natural	natural	0	
+src/effects/projectiles/projectile/projectile_config.c	Projectile_SetCollisionOffset	natural	natural	0	
+src/effects/projectiles/projectile/projectile_config.c	Projectile_SetCollisionMask	natural	natural	0	
+src/effects/projectiles/projectile/projectile_config.c	Projectile_SetSpriteParams	natural	natural	0	
+src/effects/projectiles/projectile/projectile_config.c	Projectile_SetUpdateCallback	natural	natural	0	
+src/effects/projectiles/projectile/projectile_config.c	Projectile_SetTypeAndElement	natural	natural	0	
+src/effects/projectiles/projectile/projectile_config.c	Projectile_SetVariant	natural	natural	0	
+src/effects/projectiles/projectile/projectile_config.c	ProjectileTask_RemoveEntry	natural	natural	0	
+src/effects/projectiles/projectile/projectile_config.c	ProjectileTask_GetEntryPosition	natural	natural	0	
+src/effects/projectiles/projectile/projectile_config.c	ProjectileTask_GetKind7Value	natural	natural	0	
+src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_FindFreeSlot	contrived	natural	1	
+src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_SpawnAtPosition	contrived	contrived	1	
+src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_SpawnAtPosition	contrived	contrived	9	drawable block with palette local, sequence sprite cast block, random table index read
+src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_AdjustHeading	contrived	minor	6	sign-extension locals and step local; parked flag
+src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_InitParameters	natural	natural	0	
+src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_SetLaunchParameters	natural	natural	0	
+src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_SetTurnParameters	natural	natural	0	
+src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_SetHomingParameters	natural	natural	0	
+src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_SetCollisionParameters	natural	natural	0	
+src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_SetCollisionExtents	natural	natural	0	
+src/effects/projectiles/projectile/scene_projectile_config.c	ProjectileConfig_SetLaunchOffset	natural	natural	0	
+src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_SetSpriteParameters	natural	natural	0	
+src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_SetBehaviorCallback	natural	natural	0	
+src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_SetScriptProcedure	natural	natural	0	
+src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_SetBehaviorMode	natural	natural	0	
+src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_SetTrackingTarget	natural	natural	0	
+src/effects/projectiles/projectile_pool/ProjectileConfig_SetMovement.c	ProjectileConfig_SetMovement	contrived	natural	1	
+src/effects/projectiles/projectile_pool/ProjectileConfig_SetHoming.c	ProjectileConfig_SetHoming	contrived	natural	1	
+src/effects/projectiles/projectile_pool/ProjectileConfig_SetCollision.c	ProjectileConfig_SetCollision	contrived	natural	1	
+src/effects/projectiles/projectile_pool/ProjectileConfig_SetCollisionExtents.c	ProjectileConfig_SetCollisionExtents	contrived	natural	1	
+src/effects/projectiles/projectile_pool/ProjectileConfig_SetCollisionOffset.c	ProjectileConfig_SetCollisionOffset	contrived	natural	1	
+src/effects/projectiles/projectile_pool/ProjectileConfig_SetAppearance.c	ProjectileConfig_SetAppearance	contrived	natural	1	
+src/effects/projectiles/projectile_pool/ProjectileConfig_SetVerticalMotion.c	ProjectileConfig_SetVerticalMotion	contrived	natural	1	
+src/effects/projectiles/projectile_pool/ProjectileConfig_SetAnimation.c	ProjectileConfig_SetAnimation	contrived	natural	1	
+src/effects/projectiles/projectile_pool/ProjectileConfig_SetUpdateCallback.c	ProjectileConfig_SetUpdateCallback	minor	natural	1	
+src/effects/projectiles/projectile_pool/ProjectileConfig_EnableOptionalSpriteFlag.c	ProjectileConfig_EnableOptionalSpriteFlag	contrived	natural	1	
+src/effects/projectiles/projectile_pool/ProjectileConfig_EnableOption58.c	ProjectileConfig_EnableOption58	contrived	natural	1	
+src/effects/projectiles/projectile_pool/TimedSpriteEffect_OnColliderContact.c	TimedSpriteEffect_OnColliderContact	contrived	natural	1	
+src/effects/projectiles/projectile_pool/TimedSpriteEffect_UpdateDefault.c	TimedSpriteEffect_UpdateDefault	contrived	minor	1	parked flag mask
+src/effects/projectiles/projectile_pool/sub_08202F48.c	sub_08202F48	contrived	minor	1	sign-extension locals; parked flag
+src/effects/projectiles/projectile_pool/ProjectilePool_ReleaseSlot.c	ProjectilePool_ReleaseSlot	contrived	natural	1	
+src/effects/projectiles/projectile_pool/ProjectilePool_Destroy.c	ProjectilePool_Destroy	minor	natural	1	
+src/effects/projectiles/projectile_pool/ProjectilePool_Init.c	ProjectilePool_Init	minor	natural	1	
+src/effects/projectiles/projectile_pool/ProjectileConfig_Init.c	ProjectileConfig_Init	minor	natural	1	
+src/effects/projectiles/projectile_pool/ProjectilePool_Create.c	ProjectilePool_Create	minor	natural	1	
+src/effects/projectiles/projectile_pool/Projectile_SpawnFromConfig.c	Projectile_SpawnFromConfig	contrived	minor	10	drawable block, variant locals, sequence sprite cast
+src/effects/projectiles/projectile_pool/ProjectilePool_Update.c	ProjectilePool_Update	contrived	contrived	6	open-coded sequence step with alias pointers; goto release and alive; terrain index and sequence inlines do not match
+src/effects/projectiles/projectile_pool/TimedSpriteEffect_InitSlot.c	TimedSpriteEffect_InitSlot	contrived	minor	2	void pointer locals for graphics and collider
+src/effects/projectiles/projectile_pool/ProjectilePool_FindFreeSlot.c	ProjectilePool_FindFreeSlot	natural	natural	0	
+src/effects/projectiles/projectile_pool/ProximitySequence_EmitBurst.c	ProximitySequence_EmitBurst	minor	minor	6	position copy helper and random table helper keep the load order
+src/effects/projectiles/projectile_pool/ProximitySequence_TestPlayerDistance.c	ProximitySequence_TestPlayerDistance	minor	minor	0	position pointer alias
+src/effects/projectiles/sprite_projectile/PooledSprite_UpdateRemoval.c	PooledSprite_UpdateRemoval	contrived	natural	1	
+src/effects/projectiles/sprite_projectile/SpriteProjectile_DestroyPool.c	SpriteProjectile_DestroyPool	contrived	natural	1	mask test predicate
+src/effects/projectiles/sprite_projectile/SpriteProjectile_InitPool.c	SpriteProjectile_InitPool	minor	natural	1	
+src/effects/projectiles/sprite_projectile/SpriteProjectile_EnsurePool.c	SpriteProjectile_EnsurePool	minor	natural	1	
+src/effects/projectiles/sprite_projectile/sub_081274F4.c	sub_081274F4	contrived	natural	1	
+src/effects/projectiles/sprite_projectile/SpriteProjectile_UpdateExpiry.c	SpriteProjectile_UpdateExpiry	contrived	minor	1	sprite alias of the projectile: the original keeps both registers
+src/effects/projectiles/sprite_projectile/SpriteProjectile_UpdateRebounds.c	SpriteProjectile_UpdateRebounds	contrived	minor	14	sprite alias, delay and lifetime pointer locals, goto stepped, signed vector casts
+src/effects/projectiles/sprite_projectile/StateSlotPool_Update.c	StateSlotPool_Update	contrived	contrived	5	used mask pointer computed from the entry array through a u16 offset; plain member forms spill differently
+src/effects/projectiles/sprite_projectile/BurstSpark_RunIdleHook.c	BurstSpark_RunIdleHook	natural	natural	0	
+src/effects/projectiles/sprite_projectile/SpriteProjectilePool_AllocateSlot.c	SpriteProjectilePool_AllocateSlot	natural	natural	0	
+src/effects/projectiles/sprite_projectile/SpriteProjectile_OnContact.c	SpriteProjectile_OnContact	natural	natural	0	
+src/effects/projectiles/sprite_projectile/SpriteProjectile_ResetPool.c	SpriteProjectile_ResetPool	natural	natural	0	
+src/effects/projectiles/sprite_projectile/SpriteProjectile_Create.c	SpriteProjectile_Create	contrived	contrived	6	union of sequence pointer and constant one; attribute word block; sprite alias; particle random origin macros
+src/effects/projectiles/timed_sprite/TimedSprite_InitCollider.c	TimedSprite_InitCollider	contrived	natural	1	
+src/effects/projectiles/timed_sprite/DirectionalProjectile_AllocateSlot.c	DirectionalProjectile_AllocateSlot	contrived	minor	1	mask test predicate
+src/effects/projectiles/timed_sprite/DirectionalProjectile_AllocateSprite.c	DirectionalProjectile_AllocateSprite	contrived	minor	1	the member address keeps the null test
+src/effects/projectiles/timed_sprite/DirectionalProjectile_InitPool.c	DirectionalProjectile_InitPool	contrived	natural	1	
+src/effects/projectiles/timed_sprite/DirectionalProjectile_EnsurePool.c	DirectionalProjectile_EnsurePool	minor	natural	1	
+src/effects/projectiles/timed_sprite/TimedSpritePool_UpdateActive.c	TimedSpritePool_UpdateActive	contrived	minor	1	mask test predicate
+src/effects/projectiles/timed_sprite/MovingSprite_Create.c	MovingSprite_Create	contrived	minor	1	direction quadrant helper
+src/effects/projectiles/timed_sprite/TimedSprite_UpdateBlinkAnimation.c	TimedSprite_UpdateBlinkAnimation	contrived	minor	1	sprite and incoming aliases; flip returned by pointer
+src/effects/projectiles/timed_sprite/TimedSprite_BlinkAndRemove.c	TimedSprite_BlinkAndRemove	minor	minor	2	sprite alias: the original keeps the pointer twice
+src/effects/projectiles/timed_sprite/sub_08127994.c	sub_08127994	natural	natural	0	
+src/effects/projectiles/timed_sprite/DirectionalProjectile_NoOpState.c	DirectionalProjectile_NoOpState	natural	natural	0	
+src/effects/projectiles/timed_sprite/DirectionalProjectile_DestroyPool.c	DirectionalProjectile_DestroyPool	natural	natural	0	
+src/effects/projectiles/timed_sprite/DirectionalProjectile_ResetPool.c	DirectionalProjectile_ResetPool	natural	natural	0	
+src/effects/projectiles/timed_sprite/TimedSprite_UpdateBallisticFlight.c	TimedSprite_UpdateBallisticFlight	contrived	minor	1	sprite alias; cell lookup helper that stores the position pointer
+src/effects/scene/scene_arc.c	SceneArc_ReleaseSlot	minor	natural	1	
+src/effects/scene/scene_arc.c	SceneArc_UpdateManager	minor	natural	1	
+src/effects/scene/scene_arc.c	SceneArc_DestroyManager	minor	natural	1	
+src/effects/scene/scene_arc.c	SceneArc_InitializeManager	minor	natural	1	
+src/effects/scene/scene_arc.c	SceneArc_FindFreeSlot	minor	natural	1	
+src/effects/scene/scene_arc.c	SceneArc_UpdateSlot	minor	minor	1	stays: explicit __divsi3 calls (the / operator lets cse reuse the flightDuration load), screen height locals and position alias assigned per branch, collider pointer local
+src/effects/scene/scene_arc.c	SceneArc_Create	contrived	minor	1	stays: y read into a local before the screen sum (operand load order), sprite pointer and position/screen pointers
+src/effects/scene/scene_arc.c	SceneArc_HandleCollision	natural	natural	0	
+src/effects/scene/scene_arc.c	SceneArc_InitializeSlot	natural	natural	0	
+src/effects/scene/scene_arc.c	SceneArc_DestroySlot	natural	natural	0	
+src/effects/scene/scene_arc.c	SceneArc_CreateManager	natural	natural	0	
+src/effects/scene/ground_effect.c	GroundEffect_Link	minor	minor	1	stays: the known-zero active value is stored as the null prev link
+src/effects/scene/ground_effect.c	GroundEffect_Unlink	natural	natural	0	
+src/effects/scene/ground_effect.c	GroundEffect_EnableProjection	natural	natural	0	
+src/effects/scene/ground_effect.c	GroundEffect_DisableProjection	natural	natural	0	
+src/effects/scene/ground_effect.c	GroundEffect_IgnoreUpdate	natural	natural	0	
+src/effects/scene/ground_effect.c	GroundEffect_UpdateProjection	natural	natural	0	
+src/effects/scene/ground_effect.c	GroundEffect_UpdateManager	natural	natural	0	
+src/effects/scene/ground_effect.c	GroundEffect_DestroyManager	natural	natural	0	
+src/effects/scene/ground_effect.c	GroundEffect_InitializeManager	natural	natural	0	
+src/effects/scene/ground_effect.c	GroundEffect_Link	minor	natural	1	
+src/effects/scene/scene_effect_schedule.c	SceneEffectSchedule_FindById	contrived	natural	1	
+src/effects/scene/scene_effect_schedule.c	SceneEffectSchedule_Tick	contrived	minor	1	stays: player status mask local, countdown loop over an entry pointer formed before the guards (register order)
+src/effects/scene/scene_effect_schedule.c	SceneEffectSchedule_AddFromScript	minor	natural	1	
+src/effects/scene/scene_effect_schedule.c	SceneEffectSchedule_RemoveFromScript	minor	natural	1	
+src/effects/scene/scene_effect_schedule.c	SceneEffectSchedule_Tick	minor	minor	1	stays: countdown loop over an entry pointer formed before the guards (register order)
+src/effects/scene/ground_effect.c	GroundEffect_CreateManager	natural	natural	0	
+src/effects/scene/ground_effect.c	GroundEffect_Destroy	natural	natural	0	
+src/effects/scene/scene_effect_schedule.c	SceneEffectSchedule_Allocate	natural	natural	0	
+src/effects/scene/scene_effect_schedule.c	SceneEffectSchedule_Destroy	natural	natural	0	
+src/effects/scene/scene_effect_schedule.c	SceneEffectSchedule_Initialize	natural	natural	0	
+src/effects/scene/scene_effect_schedule.c	SceneEffectSchedule_Create	natural	natural	0	
+src/effects/scene/scene_effect_schedule.c	SceneEffectSchedule_Reset	natural	natural	0	
+src/effects/scene/scene_scheduled_effect.c	AnimatedBodyPool_Destroy	contrived	natural	1	
+src/effects/scene/scene_scheduled_effect.c	StateSpritePool_Tick	contrived	natural	1	
+src/effects/scene/scene_scheduled_effect.c	StateSpritePool_Tick	natural	natural	1	
+src/effects/scene/scene_scheduled_effect.c	SceneScheduledEffect_Create	minor	natural	1	stays: (s32) casts on the unsigned type switch (signed case dispatch)
+src/effects/scene/scene_scheduled_effect.c	SceneScheduledEffect_EnsureSingleton	minor	natural	1	
+src/effects/scene/scene_scheduled_effect.c	SceneScheduledEffect_UpdateEntry	natural	natural	0	
+src/effects/scene/scene_scheduled_effect.c	SceneScheduledEffect_FinalizeEntry	natural	natural	0	
+src/effects/scene/scene_scheduled_effect.c	SceneScheduledEffect_Allocate	natural	natural	0	
+src/effects/scene/scene_scheduled_effect.c	SceneScheduledEffect_OnColliderContact	natural	natural	0	
+src/effects/scene/scene_scheduled_effect.c	StateSprite_InitCollider	natural	natural	0	
+src/effects/scene/scene_scheduled_effect.c	StateSprite_InitAnimation	natural	natural	0	
+src/effects/scene/scene_scheduled_effect.c	SceneScheduledEffect_LoadResource	natural	natural	0	
+src/effects/scene/scene_scheduled_effect.c	SceneScheduledEffect_InitializeManager	natural	natural	0	
+src/effects/scene/scene_scheduled_effect.c	SceneScheduledEffect_ResetSingleton	natural	natural	0	
+src/effects/scene/sprite_notice.c	SceneScheduledEffect_Shutdown	natural	natural	0	
+src/effects/scene/sprite_notice.c	SequencedSprite_StepAnimation	minor	minor	1	stays: notice alias of the parameter, sprite data local before the step call
+src/effects/scene/sprite_notice.c	SpriteNotice_TickManager	contrived	natural	1	
+src/effects/scene/sprite_notice.c	SceneAnimatedEffect_OnTaskDestroy	minor	natural	1	
+src/effects/scene/sprite_notice.c	SceneAnimatedEffect_ReleaseEntry	minor	minor	3	stays: byte pointer to the signed slot index, read signed then reset through it
+src/effects/scene/sprite_notice.c	SpriteNotice_AllocateSlot	natural	natural	0	
+src/effects/scene/sprite_notice.c	SpriteNotice_Create	minor	minor	1	stays: one zero local shared by two Anim_SetSequence arguments (single constant register)
+src/effects/scene/sprite_notice.c	SceneAnimatedEffect_LoadResources	natural	natural	0	
+src/effects/scene/sprite_notice.c	SceneTrailEffect_InitPool	natural	natural	0	
+src/effects/scene/sprite_notice.c	SceneTrailEffect_EnsurePool	natural	natural	0	
+src/effects/scene/sprite_notice.c	SceneTrailEffect_ResetPool	natural	natural	0	
+src/effects/scene/ground_effect.c	GroundEffect_Initialize	minor	minor	0	stays: flags field address passed as the particle sprite (shared header layout), resource block
+src/effects/scene/scene_effect.c	ShadowActor_UpdateTransition	contrived	natural	1	
+src/effects/scene/scene_effect.c	SceneEffect_UpdateFinishAnimation	minor	natural	1	
+src/effects/scene/scene_effect.c	ShadowActor_UpdateThreeStageAction	contrived	contrived	1	stays: goto into case 0 (collider pointer formed in each case ahead of the shared copy), parked clear mask, counter pointer shared tail, SetRegionFlag
+src/effects/scene/scene_effect.c	SceneEffect_SetScreenEdgePosition	contrived	natural	1	
+src/effects/scene/scene_effect.c	SceneEffect_UpdateArrival	minor	natural	1	
+src/effects/scene/scene_effect.c	SceneEffect_UpdateRecoil	contrived	minor	1	stays: typed next-state and next-phase locals and the timer accessor (cross-jumped state change tails), flag mask local, per-arm collider pointer blocks
+src/effects/scene/scene_effect.c	SceneEffect_InitActor	contrived	minor	1	stays: collider pointer per case, facing locals, callback locals
+src/effects/scene/scene_effect.c	SceneEffect_AllocateActor	minor	natural	1	
+src/effects/scene/scene_effect.c	SceneActor_SetSavedPositionOffset	natural	natural	0	
+src/effects/scene/scene_effect.c	SceneEffect_UpdateRingSpawn	natural	natural	0	
+src/effects/scene/scene_effect.c	SceneEffect_UpdateActor	natural	natural	0	
+src/effects/scene/scene_effect.c	SceneEffect_DestroyActor	natural	natural	0	
+src/effects/scene/scene_effect.c	SceneEffectRing_Update	contrived	contrived	1	stays: open-coded projection with a zero local set mid-way, world position and collider pointers
+src/effects/scene/scene_effect_queue.c	SceneEffectQueue_QueueTypeZeroEffect	contrived	natural	1	
+src/effects/scene/scene_effect_queue.c	SceneEffectQueue_QueueTypeOneEffect	contrived	natural	1	
+src/effects/scene/scene_effect_queue.c	SceneEffectQueue_QueueTypeTwoEffect	contrived	natural	1	
+src/effects/scene/scene_effect.c	SceneEffect_LoadRingAnimation	natural	natural	0	
+src/effects/scene/scene_effect.c	SceneEffect_DestroyRing	natural	natural	0	
+src/effects/scene/scene_effect.c	SceneEffect_InitializeRing	minor	minor	3	stays: facing and callback pointer locals (plain stores change allocation)
+src/effects/scene/scene_effect.c	SceneEntryPool_CreateEntry	natural	natural	0	
+src/effects/scene/scene_effect_queue.c	SceneEffectQueue_UpdateEffects	natural	natural	0	
+src/effects/scene/scene_effect_queue.c	CallbackPool_Destroy	contrived	contrived	4	stays: byte-address arithmetic for the one-actor and four-ring loops; indexed and pointer forms differ in the address registers
+src/effects/scene/scene_effect_queue.c	SceneEffect_InitializeEmitterOptions	contrived	contrived	2	stays: countdown pointer loops with a shared zero local and stride (indexed and counting loops differ)
+src/effects/scene/scene_effect_queue.c	SceneEffectQueue_Create	natural	natural	0	
+src/effects/scene/scene_effect_queue.c	SceneEffectQueue_PostTypeZeroMessage	natural	natural	0	
+src/effects/scene/scene_effect_queue.c	SceneEffectQueue_PostTypeOneMessage	natural	natural	0	
+src/effects/scene/scene_effect_queue.c	SceneEffectQueue_PostTypeThreeMessage	natural	natural	0	
+src/effects/scene/actor_effects/EffectGroup_FadeFirstActive.c	EffectGroup_FadeFirstActive	contrived	natural	1	
+src/effects/scene/actor_effects/EffectGroup_SpawnPart.c	EffectGroup_SpawnPart	contrived	natural	1	
+src/effects/scene/actor_effects/EffectGroup_Reset.c	EffectGroup_Reset	contrived	natural	1	
+src/effects/scene/actor_effects/SceneActorEffects_FinishSlot.c	SceneActorEffects_FinishSlot	contrived	natural	1	
+src/effects/scene/actor_effects/ActiveList_PrependNode.c	ActiveList_PrependNode	natural	natural	0	
+src/effects/scene/actor_effects/EffectGroup_Unlink.c	EffectGroup_Unlink	natural	natural	0	
+src/effects/scene/actor_effects/EffectGroup_Spawn.c	EffectGroup_Spawn	minor	minor	1	stays: vector pointer aliases in the screen projection and the part pointer loop for flag 0x200 (indexed forms lose the strength reduction)
+src/effects/scene/actor_effects/SceneActorEffects_OnPrimarySequenceIdle.c	SceneActorEffects_OnPrimarySequenceIdle	natural	natural	0	
+src/effects/scene/actor_effects/SceneActorEffects_InitManager.c	SceneActorEffects_InitManager	contrived	natural	1	
+src/effects/scene/actor_effects/SceneActorEffects_UpdateManager.c	SceneActorEffects_UpdateManager	contrived	minor	1	stays: group callback and link read at raw offsets (no shared layout reaches them)
+src/effects/scene/actor_effects/SceneActorEffects_DestroyGroup.c	SceneActorEffects_DestroyGroup	contrived	natural	1	
+src/effects/scene/actor_effects/sub_08231EF8.c	sub_08231EF8	contrived	minor	1	stays: u16 view of the screen point, coordinate pointer, table and point locals
+src/effects/scene/actor_effects/sub_08231FDC.c	sub_08231FDC	contrived	minor	1	stays: u16 view of the screen point, coordinate pointer, table and point locals
+src/effects/scene/actor_effects/sub_082320C0.c	sub_082320C0	contrived	minor	1	stays: u16 view of the screen point, coordinate pointer, table and point locals
+src/effects/scene/actor_effects/EffectPart_UpdateAnimation.c	EffectPart_UpdateAnimation	natural	natural	0	
+src/effects/scene/actor_effects/EffectPart_UpdateAnimation2.c	EffectPart_UpdateAnimation2	natural	natural	0	
+src/effects/scene/actor_effects/EffectPart_UpdateBlink.c	EffectPart_UpdateBlink	natural	natural	0	
+src/effects/scene/actor_effects/EffectPart_UpdateBlink2.c	EffectPart_UpdateBlink2	natural	natural	0	
+src/effects/scene/actor_effects/EffectPart_UpdateFinish.c	EffectPart_UpdateFinish	natural	natural	0	
+src/effects/scene/actor_effects/SceneActorEffects_CreateManager.c	SceneActorEffects_CreateManager	natural	natural	0	
+src/effects/scene/actor_effects/SceneActorEffects_DestroyManager.c	SceneActorEffects_DestroyManager	natural	natural	0	
+src/effects/scene/actor_effects/SceneActorEffects_OnSecondarySequenceIdle.c	SceneActorEffects_OnSecondarySequenceIdle	natural	natural	0	
+src/effects/scene/actor_effects/SceneActorEffects_OnTertiarySequenceIdle.c	SceneActorEffects_OnTertiarySequenceIdle	natural	natural	0	
+src/effects/scene/actor_effects/sub_08232264.c	sub_08232264	natural	natural	0	
+src/effects/scene/actor_effects/EffectPart_UpdateLoopAnimation.c	EffectPart_UpdateLoopAnimation	minor	natural	1	
+src/effects/scene/collider_effect/SceneColliderEffect_UpdateCollider.c	SceneColliderEffect_UpdateCollider	contrived	natural	1	
+src/effects/scene/collider_effect/SceneColliderEffect_DestroyPool.c	SceneColliderEffect_DestroyPool	contrived	natural	1	
+src/effects/scene/collider_effect/sub_08121504.c	sub_08121504	minor	minor	1	stays: sprite alias of the effect, flag byte local and position pointer (reordering them differs)
+src/effects/scene/collider_effect/SceneColliderEffect_OnCollision.c	SceneColliderEffect_OnCollision	natural	natural	0	
+src/effects/scene/collider_effect/ActorCollider_Init.c	ActorCollider_Init	natural	natural	0	
+src/effects/scene/collider_effect/SceneColliderEffect_ResetState.c	SceneColliderEffect_ResetState	natural	natural	0	
+src/effects/scene/collider_effect/SceneEffect_UpdateBlink.c	SceneEffect_UpdateBlink	minor	minor	1	stays: parameter alias for the flag accesses (removing it changes the register assignment)
+src/effects/scene/collider_effect/sub_08121848.c	sub_08121848	natural	natural	0	
+src/effects/scene/collider_effect/SceneColliderEffect_AllocateSprite.c	SceneColliderEffect_AllocateSprite	natural	natural	0	
+src/effects/scene/collider_effect/Direction_IsMiddleQuadrants.c	Direction_IsMiddleQuadrants	natural	natural	0	
+src/effects/scene/collider_effect/SceneColliderEffect_SpawnAimedSprite.c	SceneColliderEffect_SpawnAimedSprite	minor	minor	4	stays: loaded pool copy, sprite alias, delta and position pointers (plain forms change the registers)
+src/effects/scene/collider_effect/SceneColliderEffect_InitPool.c	SceneColliderEffect_InitPool	natural	natural	0	
+src/effects/scene/collider_effect/SceneColliderEffect_EnsurePool.c	SceneColliderEffect_EnsurePool	natural	natural	0	
+src/effects/scene/collider_effect/SceneColliderEffect_ClearPool.c	SceneColliderEffect_ClearPool	natural	natural	0	
+src/effects/scene/collider_effect/ActionGroup_RunSelectedCallbacks.c	ActionGroup_RunSelectedCallbacks	contrived	contrived	3	stays: integer-add address form for the entry (every array form swaps the add operands)
+src/effects/scene/repeated_effect/RepeatedEffect_TickLowerState.c	RepeatedEffect_TickLowerState	minor	natural	1	
+src/effects/scene/repeated_effect/RepeatedEffect_TickLowerTransition.c	RepeatedEffect_TickLowerTransition	minor	natural	1	
+src/effects/scene/repeated_effect/RepeatedEffect_TickLowerRecovery.c	RepeatedEffect_TickLowerRecovery	minor	natural	1	
+src/effects/scene/repeated_effect/RepeatedEffect_TickUpperRecovery.c	RepeatedEffect_TickUpperRecovery	minor	natural	1	
+src/effects/scene/repeated_effect/RepeatedEffect_TickManager.c	RepeatedEffect_TickManager	minor	natural	1	

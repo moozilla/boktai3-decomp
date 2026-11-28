@@ -1,16 +1,11 @@
-#include "global.h"
+#include "effects/projectiles/timed_sprite.h"
 
-struct Unk08127EFC {
-    u32 unk0;
-};
+struct TimedSprite *DirectionalProjectile_AllocateSlot(struct TimedSpritePool *);
 
-struct Unk08127EFC *DirectionalProjectile_AllocateSlot(void *);
-
-// &p->unk0 == p, but agbcc keeps the null test for the address expression
-u32 *DirectionalProjectile_AllocateSprite(void *pool)
+struct DisplaySequenceSprite *DirectionalProjectile_AllocateSprite(struct TimedSpritePool *pool)
 {
-    struct Unk08127EFC *p = DirectionalProjectile_AllocateSlot(pool);
-    if (!p)
+    struct TimedSprite *sprite = DirectionalProjectile_AllocateSlot(pool);
+    if (!sprite)
         return NULL;
-    return &p->unk0;
+    return &sprite->sprite;
 }

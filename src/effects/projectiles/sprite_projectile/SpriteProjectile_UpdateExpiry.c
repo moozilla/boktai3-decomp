@@ -1,51 +1,8 @@
-#include "global.h"
+#include "effects/projectiles/sprite_projectile.h"
 #include "engine/ram.h"
-#include "engine/engine_globals.h"
 #include "player/cutscene/player_cue_sequence.h"
-#include "effects/particles/particle_emission_vector_layout.h"
-#include "engine/video/display_sequence.h"
-struct Projectile {
-    u32 flags;
-    u8 unknown4[2], angle, unknown7[9];
-    u16 frame;
-    u8 unknown12[10];
-    struct ParticleEmissionVector position;
-    u8 unknown24[8];
-    struct DisplaySequenceState sequence;
-    u8 unknown3C[0x1C];
-    u8 collider[0x58];
-    struct ParticleEmissionVector velocity;
-    u8 unknownB8;
-    s8 spin;
-    u8 spinScale, colliderFlags;
-    u16 timer, state;
-    u8 active;
-    s8 slot;
-    u8 unknownC2[2];
-    u32 resourceId;
-    u8 enter, soundDelay;
-    u16 lifetime, cell;
-};
-struct ProjectilePool {
-    u8 unknown0[0x860];
-    u32 allocated;
-};
-struct TerrainMap {
-    u32 unknown0;
-    u8 *cells;
-    u8 unknown8[0x1C];
-    u16 rows[1];
-};
-void *TerrainModifiers_FindCellOverride(u32, u32);
-s32 Math_Atan2(s32, s32);
-s32 Div(s32, s32);
-static inline s32 Cell(struct ParticleEmissionVector *p)
-{
-    s32 x = (s16)p->x >> 8, z = (s16)p->z >> 8;
-    if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
-        return 0;
-    return ((struct TerrainMap *)gTerrainMap)->rows[z] + x;
-}
+#include "scene/terrain/terrain_sampling.h"
+
 static inline void Release(struct Projectile *p)
 {
     struct ProjectilePool *pool = gPooledSpriteManager;
@@ -64,16 +21,14 @@ void SpriteProjectile_UpdateExpiry(void *unused, struct Projectile *input)
     struct Projectile *sprite = input;
     u32 ended;
     if (p->enter) {
-        p->flags &= ~1;
+        p->sprite.flags &= ~1;
         p->enter = 0;
     }
-    p->cell = Cell(&p->position);
-    ended = PlayerCue_StepSequenceEnded((struct ContactSwarmSprite *)sprite,
-                                        (struct DisplaySequenceState *)&p->sequence);
+    p->cell = Terrain_GetCellIndex(&p->sprite.position);
+    ended = PlayerCue_StepSequenceEnded((struct ContactSwarmSprite *)sprite, &p->sequence);
     if (p->colliderFlags & 1) {
-        void *collider = p->collider;
-        Collider_SetPosition(collider, &p->position, 0);
-        Collider_Refresh(collider);
+        Collider_SetPosition(p->collider, &p->sprite.position, 0);
+        Collider_Refresh(p->collider);
     }
     if (!p->lifetime || ended) {
         Release(p);

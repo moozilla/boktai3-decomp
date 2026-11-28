@@ -7,90 +7,60 @@ void Collider_SetAttackProperties(void *, s32, s32, s32, s32, s32);
 void ProjectileTask_UpdateTrailSprites(void *, void *);
 void ProjectileTask_UpdateTimedSprite(void);
 
-struct ImpactConfig {
-    u8 pad0[6];
-    s8 direction;
-    u8 pad7[9];
-    void *callback;
-    u32 f14, f18, f1c, f20, f24, f28, f2c;
-    u8 pad30[0xA];
-    s16 f3a;
-};
-struct Pos8 {
-    u32 a, b;
-};
-struct TrailImpact {
-    struct Task4E01Projectile projectile;
-    s16 timer;
-};
-s32 ProjectileTask_UpdateTrailImpact(struct TrailImpact *impact)
+s32 ProjectileTask_UpdateTrailImpact(struct Task4E01Projectile *p)
 {
-    u8 *p = (u8 *)impact;
-    struct ImpactConfig *config = (struct ImpactConfig *)&impact->projectile.params;
+    struct Task4E01Params *params = &p->params;
     void *group;
-    u32 mask;
     group = ResourceRegistry_GetResource(0x4E01);
     if (!group)
         return -1;
-    if ((*(u32 *)p & 0x1f) == 0x1f) {
-        s16 *timer = (s16 *)(p + 0x1a4);
-        *timer += 1;
-        if (*timer > 3) {
-            *timer = 3;
+    if ((p->frame & 0x1f) == 0x1f) {
+        p->runtime.trailFrame++;
+        if (p->runtime.trailFrame > 3) {
+            p->runtime.trailFrame = 3;
             ProjectileTask_ClearTrailSprites(group);
         }
     }
     {
-        struct ContactSwarmSprite *sprite = (struct ContactSwarmSprite *)(p + 0x8c);
-        u32 t;
-        s32 v;
+        struct ContactSwarmSprite *sprite = &p->sprite;
         sprite->flags &= ~1;
-        t = *(u32 *)p & 7;
-        if (t == 0) {
-            v = *(s16 *)(p + 0x1a4);
-            sprite->frame = v + 0x19;
-        } else if (t == 3) {
-            if (*(s16 *)(p + 0x1a4) == 0) {
+        if ((p->frame & 7) == 0) {
+            s32 trailFrame = p->runtime.trailFrame;
+            sprite->frame = trailFrame + 0x19;
+        } else if ((p->frame & 7) == 3) {
+            if (p->runtime.trailFrame == 0) {
                 sprite->flags |= 1;
             } else {
-                v = *(s16 *)(p + 0x1a4);
-                sprite->frame = v + 0x18;
+                s32 trailFrame = p->runtime.trailFrame;
+                sprite->frame = trailFrame + 0x18;
             }
         }
     }
-    if ((*(u32 *)p & 1) && *(s16 *)(p + 0x1a4) <= 2)
+    if ((p->frame & 1) && p->runtime.trailFrame <= 2)
         ProjectileTask_SpawnTrailSprite(group, p);
     {
-        u32 clr = ~2;
-        u32 f = *(u32 *)(p + 4);
-        *(u32 *)(p + 4) = f & clr;
+        u32 mask = ~2;
+        p->flags = mask & p->flags;
     }
-    mask = gPadState[0] & 2;
-    if (mask == 0) {
-        s16 *timer = (s16 *)(p + 0x1a4);
-        u8 *collider;
+    if (!(gPadState[0] & 2)) {
+        struct ContactCollider *collider;
+        s32 width = p->runtime.trailFrame * 4 + 8;
+        Projectile_SetCollisionSize(params, width, 0x50, width);
+        collider = &p->colliders[0];
+        collider->bounds = params->bounds;
         {
-            s32 width = *timer * 4 + 8;
-            Projectile_SetCollisionSize(config, width, 0x50, width);
+            s32 direction = params->direction;
+            collider->direction = direction;
         }
-        collider = p + 0xb8;
-        *(struct Pos8 *)(collider + 0x1c) = *(struct Pos8 *)&config->f28;
-        {
-            s32 d = config->direction;
-            p[0xfa] = d;
-        }
-        {
-            u32 v = ((u16)config->direction + 0x70) >> 5 & 7;
-            *(u16 *)(p + 0x17c) = v;
-        }
-        if (*timer > 0)
-            config->f1c = *timer * config->f1c;
-        Collider_SetAttackProperties(collider, config->f1c, config->f20, config->f14, config->f18,
-                                     config->f24);
-        config->callback = ProjectileTask_UpdateTimedSprite;
-        *(u32 *)p = mask;
+        p->runtime.turn = ((u16)params->direction + 0x70) >> 5 & 7;
+        if (p->runtime.trailFrame > 0)
+            params->damage[2] = p->runtime.trailFrame * params->damage[2];
+        Collider_SetAttackProperties(collider, params->damage[2], params->damage[3],
+                                     params->damage[0], params->damage[1], params->damage[4]);
+        params->callback = (void *)ProjectileTask_UpdateTimedSprite;
+        p->frame = 0;
         ProjectileTask_ClearTrailSprites(group);
-        if (config->f3a == 0)
+        if ((s16)params->unknown3A == 0)
             Sound_PlaySong(0xCD);
     }
     ProjectileTask_UpdateTrailSprites(group, p);

@@ -1,25 +1,23 @@
-#include "global.h"
+#include "effects/projectiles/timed_sprite.h"
 #include "engine/ram.h"
 
-u8 *Task_Create(u32, u32);
-void Task_SetCallbacks(u8 *, void (*)(void), void (*)(void));
-s32 DirectionalProjectile_InitPool(u8 *);
-void Task_Kill(u8 *);
-void TimedSpritePool_UpdateActive(void);
-void DirectionalProjectile_DestroyPool(void);
+s32 DirectionalProjectile_InitPool(struct TimedSpritePool *);
+s32 TimedSpritePool_UpdateActive(struct TimedSpritePool *);
+u32 DirectionalProjectile_DestroyPool(struct TimedSpritePool *);
 
-u8 *DirectionalProjectile_EnsurePool(void)
+struct TimedSpritePool *DirectionalProjectile_EnsurePool(void)
 {
-    u8 *p;
+    struct TimedSpritePool *pool;
     if (gMovingSpritePool != 0)
-        return gMovingSpritePool;
-    p = Task_Create(0xa, 0x7bc);
-    if (p != 0) {
-        Task_SetCallbacks(p, TimedSpritePool_UpdateActive, DirectionalProjectile_DestroyPool);
-        if (DirectionalProjectile_InitPool(p) < 0) {
-            Task_Kill(p);
+        return (struct TimedSpritePool *)gMovingSpritePool;
+    pool = Task_Create(0xa, sizeof(struct TimedSpritePool));
+    if (pool != 0) {
+        Task_SetCallbacks(pool, (void (*)(void *))TimedSpritePool_UpdateActive,
+                          (void (*)(void *))DirectionalProjectile_DestroyPool);
+        if (DirectionalProjectile_InitPool(pool) < 0) {
+            Task_Kill(pool);
             return 0;
         }
     }
-    return p;
+    return pool;
 }

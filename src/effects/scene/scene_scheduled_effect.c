@@ -5,6 +5,7 @@
 #include "player/player.h"
 #include "scene/collision/contact_actor.h"
 #include "engine/engine_pause.h"
+#include "player/player_slot_status.h"
 #include "scene/collision/contact_position.h"
 
 u8 SpriteEffectSet_UpdateAnimState(struct SceneScheduledEffect *);
@@ -37,30 +38,25 @@ u32 TerrainOverlay_QueueRemoveActor(u32 *);
 
 void SceneBody_Unregister(void *);
 
-static inline u8 HasSlot(u32 *occupied, u32 bit)
+static inline u8 Occupied(u32 *mask, s32 i)
 {
-    if (*occupied & bit)
-        return 1;
-    return 0;
+    if (*mask & (1 << i))
+        return TRUE;
+    return FALSE;
 }
 
 s32 AnimatedBodyPool_Destroy(struct SceneScheduledEffectPool *pool)
 {
-    s32 i = 0;
-    u32 *occupied = &pool->occupied;
-    struct SceneScheduledEffect *slot;
-    u16 *flags = &pool->slots[0].flags;
-    slot = pool->slots;
-    do {
-        struct SceneActorBody *bodies = &pool->slots[0].body;
-        if (HasSlot(occupied, 1 << i)) {
-            Anim_Remove(&slot[i]);
-            if (*(u16 *)((u8 *)flags + i * sizeof(*slot)) & 1)
-                TerrainOverlay_QueueRemoveActor((void *)((u32)bodies + i * sizeof(*slot)));
-            SceneBody_Unregister(&slot[i].body);
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        if (Occupied(&pool->occupied, i)) {
+            struct SceneScheduledEffect *slot = &pool->slots[i];
+            Anim_Remove(slot);
+            if (slot->flags & 1)
+                TerrainOverlay_QueueRemoveActor((u32 *)&slot->body);
+            SceneBody_Unregister(&slot->body);
         }
-        i++;
-    } while (i <= 3);
+    }
     gAnimatedBodyPool = 0;
     return 0;
 }
@@ -69,52 +65,15 @@ extern void *gUnk_08610704[];
 
 s32 Callback_InvokeActor(void *, void *);
 
-static inline u8 Occupied(u32 *mask, s32 i)
-{
-    if (*mask & (1 << i))
-        return TRUE;
-    return FALSE;
-}
-
-static inline u32 Paused(void)
-{
-    u32 mask = 0x400;
-    return (gEngineFlags | gScenePauseFlags) & mask;
-}
-
-static inline u32 Locked(void)
-{
-    u32 mask = 4;
-    return gPlayerSlotStatus[0] & mask;
-}
-
 s32 StateSpritePool_Tick(struct SceneScheduledEffectPool *pool)
 {
-    struct SceneScheduledEffect *start = pool->slots;
-    struct SceneScheduledEffect *slot;
-    u32 state;
+    struct SceneScheduledEffect *slots = pool->slots;
     s32 i;
-    u32 mask;
-    void **table;
-    if (pool->occupied) {
-        if (!Paused()) {
-            if (!Locked()) {
-                i = 0;
-                mask = (u32)start + sizeof(pool->slots);
-                table = gUnk_08610704;
-                state = (u32)&pool->slots[0].state;
-                slot = start;
-                for (; i < 4;) {
-                    if (Occupied((u32 *)mask, i))
-                        Callback_InvokeActor(slot, table[*(s16 *)state]);
-                    {
-                        u32 stride = sizeof(*slot);
-                        state += stride;
-                        slot = (void *)((u32)slot + stride);
-                    }
-                    i++;
-                }
-            }
+    if (pool->occupied && !Engine_PauseBits(0x400) && !PlayerSlot_ReadStatus(0, 4)) {
+        for (i = 0; i < 4; i++) {
+            struct SceneScheduledEffect *slot = &slots[i];
+            if (Occupied(&pool->occupied, i))
+                Callback_InvokeActor(slot, gUnk_08610704[slot->state]);
         }
     }
     return 0;
@@ -233,16 +192,10 @@ struct SceneScheduledEffect *SceneScheduledEffect_Create(const struct ContactPos
 {
     struct SceneScheduledEffect *effect;
     struct SceneActorBody *body;
-    struct ContactSwarmSprite *sprite;
-    {
-        if (Engine_PauseBits(0x400))
-            return 0;
-    }
-    {
-        u32 mask = 4;
-        if (gPlayerSlotStatus[0] & mask)
-            return 0;
-    }
+    if (Engine_PauseBits(0x400))
+        return 0;
+    if (PlayerSlot_ReadStatus(0, 4))
+        return 0;
     if (!gAnimatedBodyPool)
         return 0;
     effect = SceneScheduledEffect_Allocate(gAnimatedBodyPool);
@@ -255,9 +208,8 @@ struct SceneScheduledEffect *SceneScheduledEffect_Create(const struct ContactPos
     effect->state = 1;
     body = &effect->body;
     SceneBody_Init(body, id, &effect->position, 0, 7, effect);
-    sprite = &effect->sprite;
-    SceneBody_SetSprite(body, sprite);
-    sprite->flags &= ~1;
+    SceneBody_SetSprite(body, &effect->sprite);
+    effect->sprite.flags &= ~1;
     effect->flags = flags;
     if (flags & 1) {
         if (side == 0) {
@@ -317,7 +269,7 @@ void SceneScheduledEffect_EnsureSingleton(void)
 {
     struct SceneScheduledEffectPool *p;
     if (gAnimatedBodyPool == 0) {
-        p = Task_Create(10, 0x550);
+        p = Task_Create(10, sizeof(*p));
         if (p != 0) {
             Task_SetCallbacks(p, (void (*)(void *))StateSpritePool_Tick,
                               (void (*)(void *))AnimatedBodyPool_Destroy);

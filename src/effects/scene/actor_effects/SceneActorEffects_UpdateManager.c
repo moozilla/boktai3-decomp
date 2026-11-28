@@ -1,15 +1,13 @@
 #include "global.h"
-struct S {
-    u8 p[0x20];
-    u8 *head;
-};
+#include "effects/scene/active_list_layout.h"
+#include "effects/scene/effect_group_layout.h"
 void sub_08249240(void *, void *, u32);
-u32 SceneActorEffects_UpdateManager(struct S *s)
+u32 SceneActorEffects_UpdateManager(struct ActiveList *manager)
 {
-    u8 *q = s->head;
-    while (q) {
-        sub_08249240(s, q, *(u32 *)(q + 0x12c));
-        q = *(u8 **)(q + 0x134);
+    u8 *group = manager->head;
+    while (group) {
+        sub_08249240(manager, group, *(u32 *)(group + 0x12c));
+        group = *(u8 **)(group + 0x134);
     }
     return 0;
 }

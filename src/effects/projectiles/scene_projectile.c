@@ -2,18 +2,16 @@
 #include "player/player.h"
 #include "engine/video/display_sequence_inline.h"
 #include "scene/terrain/terrain_sampling.h"
+#include "link/wireless/random.h"
 
 u32 SceneProjectile_ConsumeHitEvent(void)
 {
-    struct SceneProjectilePool *g = gSceneProjectilePool;
-    u32 r;
-    if (g->hitEvent == 0)
-        r = 0;
-    else {
-        g->hitEvent = 0;
-        r = 1;
+    struct SceneProjectilePool *pool = gSceneProjectilePool;
+    if (pool->hitEvent != 0) {
+        pool->hitEvent = 0;
+        return 1;
     }
-    return r;
+    return 0;
 }
 
 void SceneProjectile_UpdateSpriteRotation(struct SceneProjectile *projectile)
@@ -37,16 +35,14 @@ s32 SceneProjectile_UpdatePulse(struct SceneProjectile *projectile)
     if (Mod(projectile->age, 2) == 0)
         Projectile_AdjustHeading(projectile);
     if (projectile->age == 1) {
-        s32 v = projectile->params.turnSpeed >> 2;
-        projectile->params.turnSpeed = v;
-        if (v <= 0)
+        projectile->params.turnSpeed >>= 2;
+        if (projectile->params.turnSpeed <= 0)
             projectile->params.turnSpeed = 1;
     } else if (projectile->age == 30) {
         projectile->params.turnSpeed <<= 2;
     } else if (projectile->age == 90 || projectile->age == 120) {
-        s32 v = projectile->params.turnSpeed >> 1;
-        projectile->params.turnSpeed = v;
-        if (v <= 0)
+        projectile->params.turnSpeed >>= 1;
+        if (projectile->params.turnSpeed <= 0)
             projectile->params.turnSpeed = 1;
     }
     if (projectile->age < 120) {
@@ -77,7 +73,6 @@ s32 SceneProjectile_EmitPeriodicParticle(struct SceneProjectile *projectile)
 {
     struct SceneParticleLaunchParams particle;
     u32 scale;
-    u32 offset;
     if (projectile->age > projectile->params.lifetime)
         return 1;
     {
@@ -85,11 +80,7 @@ s32 SceneProjectile_EmitPeriodicParticle(struct SceneProjectile *projectile)
         projectile->flags = mask | projectile->flags;
     }
     if (Mod(projectile->age, 8) == 0) {
-        gRandomIndex = (gRandomIndex + 1) & 1023;
-        offset = gRandomIndex * 2;
-        scale = *(const u16 *)(offset + (u32)gRandomTable);
-        scale &= 1;
-        scale += 1;
+        scale = RANDOM_NEXT() % 2 + 1;
         SlotMotion_Initialize(&particle);
         Ratatosk_ConfigureParticle(&particle, 40, 0, 0, 1, scale << 9);
         SceneParticles_SpawnAtPosition(&particle, &projectile->sprite.position);
@@ -99,18 +90,15 @@ s32 SceneProjectile_EmitPeriodicParticle(struct SceneProjectile *projectile)
 
 u32 SceneProjectile_UpdateHomingRotation(struct SceneProjectile *projectile)
 {
-    u32 r;
-    if (projectile->age <= projectile->params.lifetime) {
-        Projectile_AdjustHeading(projectile);
-        {
-            u32 m = 2;
-            projectile->flags = m | projectile->flags;
-        }
-        SceneProjectile_UpdateSpriteRotation(projectile);
-        r = 0;
-    } else
-        r = 1;
-    return r;
+    if (projectile->age > projectile->params.lifetime)
+        return 1;
+    Projectile_AdjustHeading(projectile);
+    {
+        u32 mask = 2;
+        projectile->flags = mask | projectile->flags;
+    }
+    SceneProjectile_UpdateSpriteRotation(projectile);
+    return 0;
 }
 
 s32 Player_StartForcedStun(u8 *, s32);
@@ -210,11 +198,11 @@ void Sprite_Remove(void *);
 void SceneProjectile_ReleaseSlot(struct SceneProjectilePool *pool,
                                  struct SceneProjectile *projectile, u32 index)
 {
-    u32 m;
     projectile->body.flags |= 4;
-    projectile->sprite.flags = (projectile->sprite.flags & ~2) | (m = 1);
+    projectile->sprite.flags &= ~2;
+    projectile->sprite.flags |= 1;
     Sprite_Remove(&projectile->sprite.flags);
-    pool->used &= ~(m << index);
+    pool->used &= ~(1 << index);
 }
 
 extern const s16 gUnk_086149C4[];
@@ -232,13 +220,6 @@ void RisingActorManager_BeginRaise(s32);
 s32 Math_Atan2(s32, s32);
 
 u8 *TerrainModifiers_FindCellOverride(s32, s32);
-
-static inline u16 AttackExtent(struct OrbitEffectSprite *sprite)
-{
-    return ((struct SceneProjectile *)((u8 *)sprite - (u32) &
-                                       ((struct SceneProjectile *)0)->sprite))
-        ->attack.contactFlags;
-}
 
 static inline void Shrink(struct SceneProjectileLaunch *launch, s16 *scale,
                           struct OrbitEffectSprite *sprite)
@@ -356,7 +337,7 @@ s32 SceneProjectile_UpdatePool(struct SceneProjectilePool *pool)
     struct ContactCollider *collider;
     struct OrbitEffectSprite *animationSprite;
     struct ContactPosition *terrainPosition;
-    for (projectile = pool->slots, i = 0; i <= 9; i++, projectile++) {
+    for (projectile = pool->slots, i = 0; i < 10; i++, projectile++) {
         struct OrbitEffectSprite *sprite = &projectile->sprite;
         struct SceneProjectileLaunch *launch = &projectile->launch;
         u32 active = pool->used & (1 << i);
@@ -387,7 +368,7 @@ s32 SceneProjectile_UpdatePool(struct SceneProjectilePool *pool)
                         Shrink(launch, &projectile->launch.scale, sprite);
                     }
                     if (control->contactTimer == Div(120, 2)) {
-                        if (AttackExtent(sprite) == 16)
+                        if (projectile->attack.contactFlags == 16)
                             projectile->age = control->lifetime;
                         else if ((targetIndex = Ratatosk_GetSelectedPointIndex()) >= 0) {
                             sprite->position = *SunOrb_GetPosition(targetIndex);
@@ -405,7 +386,7 @@ s32 SceneProjectile_UpdatePool(struct SceneProjectilePool *pool)
                     else if (control->contactTimer <= 29)
                         animationSprite->flags &= ~1;
                     if (control->contactTimer == 1) {
-                        if (AttackExtent(sprite) == 16) {
+                        if (projectile->attack.contactFlags == 16) {
                             struct ContactPosition *target = Player_GetEffectivePosition(0);
                             s32 direction = Math_Atan2(target->x - sprite->position.x,
                                                        target->z - sprite->position.z);
@@ -441,7 +422,7 @@ s32 SceneProjectile_UpdatePool(struct SceneProjectilePool *pool)
                 if (control->trackingEnabled) {
                     s32 dx = control->target->x - sprite->position.x,
                         dz = control->target->z - sprite->position.z;
-                    if (dx * dx + dz * dz <= 1023 ||
+                    if (dx * dx + dz * dz < 1024 ||
                         (u32)((*Cell(Terrain_GetCellIndex(terrainPosition)) & 15) << 8) >
                             (u32)sprite->position.y) {
                         SceneProjectile_ReleaseSlot(pool, projectile, i);
@@ -457,7 +438,7 @@ s32 SceneProjectile_UpdatePool(struct SceneProjectilePool *pool)
                         if (projectile->params.mode == 2) {
                             collider = &projectile->body;
                             Collider_SetPosition(collider, position, 0);
-                            collider->flags &= 0xFFFB;
+                            collider->flags &= ~4;
                         }
                     }
                 }
@@ -474,13 +455,11 @@ s32 SceneProjectile_UpdatePool(struct SceneProjectilePool *pool)
 u32 SceneProjectile_OnPoolDestroy(struct SceneProjectilePool *pool)
 {
     struct SceneProjectile *projectile = pool->slots;
-    s32 i = 0;
-    do {
+    s32 i;
+    for (i = 0; i < 10; i++, projectile++) {
         if (pool->used & (1 << i))
             SceneProjectile_ReleaseSlot(pool, projectile, i);
-        i++;
-        projectile++;
-    } while (i <= 9);
+    }
     return gSceneProjectilePool = 0;
 }
 
@@ -491,12 +470,8 @@ s32 SceneProjectile_InitPool(struct SceneProjectilePool *pool)
     gSceneProjectilePool = pool;
     pool->used = 0;
     projectile = pool->slots;
-    i = 0;
-    do {
+    for (i = 0; i < 10; i++, projectile++)
         SceneProjectile_InitSlot(pool, projectile, i);
-        i++;
-        projectile++;
-    } while (i <= 9);
     return 0;
 }
 

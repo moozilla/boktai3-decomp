@@ -1,5 +1,6 @@
 #include "global.h"
 #include "scene/motion/scene_actor_terrain.h"
+#include "scene/terrain/terrain_sampling.h"
 
 /* Adjacent map dimensions at the terrain-width global. */
 struct TerrainDimensions {
@@ -7,24 +8,16 @@ struct TerrainDimensions {
     u32 height;
 };
 
-static inline s32 CellIndex(u16 *a)
-{
-    s32 x = ((s16)a[0]) >> 8;
-    s32 z = ((s16)a[2]) >> 8;
-    if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
-        return 0;
-    return gTerrainMap->rows[z] + x;
-}
-static inline u32 AboveCell(u16 *a, s32 cell)
+static inline u32 AboveCell(struct ContactPosition *position, s32 cell)
 {
     u32 height = *SceneActorTerrain_GetCell(cell) & 15;
     u32 above = 0;
-    if ((s16)a[1] > (height << 8))
+    if (position->y > (height << 8))
         above = 1;
     return above;
 }
 // confidence=low: selects a cardinal direction from adjacent terrain heights for diagonal travel.
-s32 ProjectileTask_ResolveTerrainDirection(u16 *input, s32 direction)
+s32 ProjectileTask_ResolveTerrainDirection(struct ContactPosition *position, s32 direction)
 {
     u32 first;
     s32 cell;
@@ -32,9 +25,9 @@ s32 ProjectileTask_ResolveTerrainDirection(u16 *input, s32 direction)
     s32 width;
     s32 x, z;
     u32 *widthPtr;
-    TerrainModifiers_FindCellOverride(CellIndex(input), 1);
-    x = ((s16)input[0]) >> 8;
-    z = ((s16)input[2]) >> 8;
+    TerrainModifiers_FindCellOverride(Terrain_GetCellIndex(position), 1);
+    x = position->x >> 8;
+    z = position->z >> 8;
     widthPtr = &gTerrainWidth;
     if (x < 0 || z < 0 || (u32)x >= *widthPtr || (u32)z >= gTerrainHeight)
         cell = 0;
@@ -48,16 +41,13 @@ s32 ProjectileTask_ResolveTerrainDirection(u16 *input, s32 direction)
         {
             u32 height = *SceneActorTerrain_GetCell(direction) & 15;
             first = 0;
-            if ((s16)input[1] > (height << 8))
+            if (position->y > (height << 8))
                 first = 1;
         }
         direction = cell + width;
-        second = AboveCell(input, direction);
+        second = AboveCell(position, direction);
         if (first != second) {
-            direction = 2;
-            if (second) {
-                direction = 6;
-            }
+            direction = second ? 6 : 2;
         } else {
             direction = 4;
         }
@@ -67,11 +57,11 @@ s32 ProjectileTask_ResolveTerrainDirection(u16 *input, s32 direction)
         {
             u32 height = *SceneActorTerrain_GetCell(direction) & 15;
             first = 0;
-            if ((s16)input[1] > (height << 8))
+            if (position->y > (height << 8))
                 first = 1;
         }
         direction = cell + width;
-        second = AboveCell(input, direction);
+        second = AboveCell(position, direction);
         if (first != second) {
             direction = second ? 4 : 0;
         } else {
@@ -83,16 +73,13 @@ s32 ProjectileTask_ResolveTerrainDirection(u16 *input, s32 direction)
         {
             u32 height = *SceneActorTerrain_GetCell(direction) & 15;
             first = 0;
-            if ((s16)input[1] > (height << 8))
+            if (position->y > (height << 8))
                 first = 1;
         }
         direction = cell - width;
-        second = AboveCell(input, direction);
+        second = AboveCell(position, direction);
         if (first != second) {
-            direction = 6;
-            if (second) {
-                direction = 2;
-            }
+            direction = second ? 2 : 6;
         } else {
             direction = 0;
         }
@@ -102,11 +89,11 @@ s32 ProjectileTask_ResolveTerrainDirection(u16 *input, s32 direction)
         {
             u32 height = *SceneActorTerrain_GetCell(direction) & 15;
             first = 0;
-            if ((s16)input[1] > (height << 8))
+            if (position->y > (height << 8))
                 first = 1;
         }
         direction = cell - width;
-        second = AboveCell(input, direction);
+        second = AboveCell(position, direction);
         if (first != second) {
             direction = 4;
             if (second) {

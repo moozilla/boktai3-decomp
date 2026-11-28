@@ -1,8 +1,9 @@
-#include "global.h"
+#include "effects/projectiles/homing_projectile.h"
 
-void HomingProjectile_SetPrimaryColliderParams(u8 *p, u16 a, u16 b, u16 c)
+void HomingProjectile_SetPrimaryColliderParams(struct HomingParams *params, u16 attack, u16 element,
+                                               u16 attackFlags)
 {
-    *(u16 *)(p + 0x10) = a;
-    *(u16 *)(p + 0x12) = b;
-    *(u16 *)(p + 0x14) = c;
+    params->attack = attack;
+    params->element = element;
+    params->attackFlags = attackFlags;
 }

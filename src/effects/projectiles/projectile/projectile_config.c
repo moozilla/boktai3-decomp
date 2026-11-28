@@ -1,17 +1,9 @@
 #include "effects/projectiles/projectile_config.h"
+#include "engine/math/scene_vec_polar.h"
 
 // confidence=low: allocates a timed-effect entry for the projectile configuration.
 
 extern void (*const gUnk_086136A8[])(void);
-
-extern const s16 gUnk_086149C4[];
-
-static inline s32 Scale(s32 value)
-{
-    if (value >= 0)
-        return value >> 12;
-    return -((-value) >> 12);
-}
 
 s32 TimedEffect_SpawnProjectile(struct TimedEffectManager *manager, struct Task4E01Params *config,
                                 const struct ContactPosition *position)
@@ -19,12 +11,9 @@ s32 TimedEffect_SpawnProjectile(struct TimedEffectManager *manager, struct Task4
     s32 index;
     struct ContactPosition size, offset;
     struct Task4E01Projectile *entry;
-    struct ContactPosition *velocity;
     struct ContactCollider *collider;
     struct ContactCollider *saved;
-    struct ContactSwarmGraphics *graphics;
     struct ContactSwarmSprite *sprite;
-    s32 direction, speed;
     u32 special;
     entry = TimedEffect_FindFreeEntry(manager, &index);
     if (!entry)
@@ -45,12 +34,7 @@ s32 TimedEffect_SpawnProjectile(struct TimedEffectManager *manager, struct Task4
     Memory_Copy(&entry->params, config, 0x58);
     entry->frame = 0;
     entry->runtime.restarted = 0;
-    velocity = &entry->velocity;
-    direction = config->direction;
-    speed = config->speed;
-    velocity->x = Scale(gUnk_086149C4[(direction + 64) & 255] * speed);
-    velocity->y = 0;
-    velocity->z = Scale(gUnk_086149C4[direction & 255] * speed);
+    SceneVec_SetPolarXZ(&entry->velocity, config->direction, config->speed);
     collider = &entry->colliders[0];
     special = (u16)(config->flags & 0x8000);
     saved = collider;
@@ -86,20 +70,15 @@ s32 TimedEffect_SpawnProjectile(struct TimedEffectManager *manager, struct Task4
     }
     entry->sprite.position = *position;
     entry->runtime.previousPosition = *position;
-    graphics = &entry->graphics;
-    AnimData_Load(graphics, config->sprite[0]);
+    AnimData_Load(&entry->graphics, config->sprite[0]);
     sprite = &entry->sprite;
     sprite->frame = config->sprite[1];
     if ((s32)config->sprite[2] >= 0)
-        AnimData_SelectPaletteBank(graphics, config->sprite[2]);
+        AnimData_SelectPaletteBank(&entry->graphics, config->sprite[2]);
     sprite->flags &= ~1;
     Sprite_LinkToList(sprite, 0);
-    {
-        u8 *priority = &entry->sprite.priority;
-        u32 one = 1;
-        *priority = one;
-        manager->activeMask |= 1U << index;
-    }
+    entry->sprite.priority = 1;
+    manager->activeMask |= 1U << index;
     if (!config->callback)
         return -1;
     sub_08249240(entry, (void *)index, config->callback);
@@ -293,46 +272,25 @@ s32 ProjectileTask_RemoveEntry(s32 index)
     return 0;
 }
 
-static inline s32 scale(s32 value)
-{
-    if (value >= 0)
-        return value >> 12;
-    return -((-value) >> 12);
-}
-
 s32 Projectile_SetEntryDirection(u8 direction, s32 index)
 {
-    struct TimedEffectManager *task = ResourceRegistry_GetResource(0x4E01);
+    struct TimedEffectManager *manager = ResourceRegistry_GetResource(0x4E01);
     struct Task4E01Projectile *entry;
     struct Task4E01Params *params;
-    s32 dir;
-    s32 speed;
-    s16 *v;
-    s32 angle;
-    if (!task || index < 0 || index >= task->capacity)
+    s32 facing;
+    if (!manager || index < 0 || index >= manager->capacity)
         return 1;
-    entry = &task->entries[index];
+    entry = &manager->entries[index];
     params = &entry->params;
     {
-        u16 pa = entry->params.flags;
-        u16 pb = params->lifetime;
-        dir = (s8)direction;
-        Projectile_SetFlightParams(params, pa, pb, dir, params->speed);
+        u16 flags = params->flags;
+        u16 lifetime = params->lifetime;
+        facing = (s8)direction;
+        Projectile_SetFlightParams(params, flags, lifetime, facing, params->speed);
     }
-    entry->colliders[0].direction = dir;
-    entry->runtime.turn = ((u16)dir + 0x70 >> 5) & 7;
-    v = &entry->velocity.x;
-    angle = params->direction;
-    speed = params->speed;
-    {
-        s32 sv;
-        u32 zero;
-        sv = scale(gUnk_086149C4[(angle + 64) & 255] * speed);
-        zero = 0;
-        v[0] = sv;
-        v[1] = zero;
-    }
-    v[2] = scale(gUnk_086149C4[angle & 255] * speed);
+    entry->colliders[0].direction = facing;
+    entry->runtime.turn = (((u16)facing + 0x70) >> 5) & 7;
+    SceneVec_SetPolarXZ(&entry->velocity, params->direction, params->speed);
     return 0;
 }
 
@@ -362,23 +320,17 @@ s32 SceneEntry_SetPosition(s32 index, struct ContactPosition *position)
     if (!manager || index < 0 || index >= manager->capacity)
         return -1;
     {
-        struct Task4E01Projectile **slot = &manager->entries;
-        u32 offset = index * sizeof(struct Task4E01Projectile);
-        u8 *base = (u8 *)*slot;
-        *(struct ContactPosition *)(base + offset + (u32) &
-                                    ((struct Task4E01Projectile *)0)->sprite.position) = *position;
+        struct Task4E01Projectile *entry = &manager->entries[index];
+        entry->sprite.position = *position;
     }
     return 0;
 }
 
 s32 ProjectileTask_Destroy(void)
 {
-    s32 r;
     struct TimedEffectManager *manager = ResourceRegistry_GetResource(0x4E01);
-    if (manager) {
-        Task_Kill(manager);
-        r = 0;
-    } else
-        r = -1;
-    return r;
+    if (!manager)
+        return -1;
+    Task_Kill(manager);
+    return 0;
 }

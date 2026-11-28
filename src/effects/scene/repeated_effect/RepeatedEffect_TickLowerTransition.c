@@ -1,20 +1,17 @@
 #include "effects/scene/repeated_effect.h"
 void Sound_PlaySong(s32);
 
-void RepeatedEffect_TickLowerTransition(struct RepeatedEffect *p)
+void RepeatedEffect_TickLowerTransition(struct RepeatedEffect *effect)
 {
-    u16 *c = &p->stateFrame;
-    u32 v;
-    if (*c == 0)
+    if (!effect->stateFrame)
         Sound_PlaySong(0x19f);
-    v = *c + 1;
-    *c = v;
-    if ((u16)v <= 7) {
-        p->sprite.frame = 3;
-    } else if ((u16)v <= 0xf) {
-        p->sprite.frame = 4;
+    effect->stateFrame++;
+    if (effect->stateFrame <= 7) {
+        effect->sprite.frame = 3;
+    } else if (effect->stateFrame <= 15) {
+        effect->sprite.frame = 4;
     } else {
-        p->sprite.frame = 5;
-        RepeatedEffect_SetState(p, 1, RepeatedEffect_TickLowerState);
+        effect->sprite.frame = 5;
+        RepeatedEffect_SetState(effect, 1, RepeatedEffect_TickLowerState);
     }
 }
