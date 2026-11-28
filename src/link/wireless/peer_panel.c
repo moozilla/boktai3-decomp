@@ -75,11 +75,9 @@ int WirelessPeerPanel_SetNameFromPacket(void *ownerArg, struct WirelessPeerPanel
 
 static inline void WirelessPeerPanel_FillName(struct WirelessPeerPanel *panel, u8 value)
 {
-    int i = sizeof(panel->name) - 1;
-    u8 *panelBytes = (u8 *)panel;
-    do {
-        panelBytes[offsetof(struct WirelessPeerPanel, name) + i] = value;
-    } while (--i >= 0);
+    int i;
+    for (i = 0; i < (int)sizeof(panel->name); i++)
+        panel->name[i] = value;
 }
 
 int WirelessPeerPanel_ClearName(struct WirelessPeerMenu *owner, struct WirelessPeerPanel *panel,
