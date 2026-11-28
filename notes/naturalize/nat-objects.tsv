@@ -538,3 +538,4 @@ src/objects/moving_platforms/sub_08101500.c	sub_08101500	natural	natural	0
 src/objects/moving_platforms/MovingPlatform_ApplyVerticalImpulseAndJitter.c	MovingPlatform_ApplyVerticalImpulseAndJitter	contrived	natural	28	
 src/objects/moving_platforms/MovingPlatform_ReleaseMember.c	MovingPlatform_ReleaseMember	minor	natural	1	
 src/objects/moving_platforms/MovingPlatform_UpdateRouteFollower.c	MovingPlatform_UpdateRouteFollower	contrived	minor	40	managerSlot pointer: the global address is loaded before the follow-state call
+src/objects/moving_platforms/MovingPlatform_UpdateContactTrigger.c	MovingPlatform_UpdateContactTrigger	contrived	minor	1	separate manager locals
