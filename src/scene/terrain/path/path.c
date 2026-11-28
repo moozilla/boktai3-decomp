@@ -92,7 +92,7 @@ u32 Path_GetPointFacing(struct SceneActorRoutePoint *points, u32 index)
 
 u32 Path_GetPointNodeId(struct SceneActorRoutePoint *points, u32 index)
 {
-    return *(u8 *)&points[index].nodeAndFacing;
+    return points[index].nodeAndFacing & 0xff;
 }
 
 /* Path_GetPointHeightOffset: Extracts the point's low attribute nibble as a fixed-point height offset tentatively */

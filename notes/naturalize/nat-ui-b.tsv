@@ -902,3 +902,4 @@ src/scene/terrain/path/Trap_Init.c	Trap_Init	natural	natural	0	-
 src/scene/terrain/path/Terrain_IsPositionInBox.c	Terrain_IsPositionInBox	natural	natural	0	-
 src/scene/terrain/path/Route_Start.c	Route_Start	contrived	contrived	4	union record reused for the definition, count and point pointer: separate locals change register allocation
 src/scene/terrain/path/Terrain_ExportBoxBoundsFromScript.c	Terrain_ExportBoxBoundsFromScript	contrived	natural	3	-
+src/scene/terrain/path/path.c	Path_GetPointNodeId	minor	natural	1	-
