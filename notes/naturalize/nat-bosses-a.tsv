@@ -427,3 +427,4 @@ src/effects/weather/WeatherParticles_Update.c	WeatherParticles_Update	contrived	
 src/effects/weather/sub_08017684.c	sub_08017684	contrived	natural	3	
 src/effects/weather/Weather_UpdateStormTrigger.c	Weather_UpdateStormTrigger	contrived	minor	14	goto beginStorm/done: the storm-start block sits between the countdown branch and the exit; cooldown address and flag-clear accessors stay (the ROM recomputes 0x630 and loads the mask before the flags)
 src/effects/weather/Weather_WaitForStorm.c	Weather_WaitForStorm	minor	natural	1	
+src/effects/weather/Weather_StormOnset.c	Weather_StormOnset	contrived	natural	3	
