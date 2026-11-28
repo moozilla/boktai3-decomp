@@ -762,3 +762,13 @@ src/minigames/coffin_bike/sub_0811ACCC.c	sub_0811AD2C	contrived	natural	1
 src/minigames/coffin_bike/sub_0811ABD8.c	sub_0811ABD8	contrived	natural	1	
 src/minigames/coffin_bike/Terrain_GetHeightAtPosition.c	Terrain_GetHeightAtPosition	contrived	natural	1	
 src/minigames/coffin_bike/Terrain_GetHeightAtFixedPosition.c	Terrain_GetHeightAtFixedPosition	minor	natural	3	
+src/minigames/coffin_bike/CoffinBike_BeginStopping.c	CoffinBike_BeginStopping	contrived	contrived	1	state change stores keep parked callback, field pointer and constant locals; plain stores load them in another order
+src/minigames/coffin_bike/CoffinBike_StartFromScript.c	CoffinBike_StartFromScript	contrived	contrived	3	state change stores keep parked callback, field pointer and constant locals; plain stores load them in another order
+src/minigames/coffin_bike/CoffinBike_StopFromScript.c	CoffinBike_StopFromScript	contrived	contrived	1	state change stores keep parked callback, field pointer and constant locals; plain stores load them in another order; mask-first flag clear helper
+src/minigames/coffin_bike/CoffinBike_StopWithMessage.c	CoffinBike_StopWithMessage	contrived	contrived	0	state change stores keep parked callback, field pointer and constant locals; plain stores load them in another order; same shape as the script stop
+src/minigames/coffin_bike/CoffinBike_RegisterMessageReceiver.c	CoffinBike_RegisterMessageReceiver	natural	natural	0	
+src/minigames/coffin_bike/CoffinBike_SetAnimationKeyframes.c	CoffinBike_SetAnimationKeyframes	natural	natural	0	
+src/minigames/coffin_bike/CoffinBike_UpdateTask.c	CoffinBike_UpdateTask	natural	natural	0	
+src/minigames/coffin_bike/Terrain_SetColumnDefinitions.c	Terrain_SetColumnDefinitions	natural	natural	0	
+src/minigames/coffin_bike/Terrain_SetColumnLayout.c	Terrain_SetColumnLayout	natural	natural	0	
+src/minigames/coffin_bike/sub_0811AC54.c	sub_0811AC54	natural	natural	0	
