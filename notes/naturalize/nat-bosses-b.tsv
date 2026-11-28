@@ -603,3 +603,4 @@ src/bosses/vanargand/VanargandHead_InitDisplaySprites.c	VanargandHead_InitDispla
 src/bosses/vanargand/VanargandHead_UpdatePresentation.c	VanargandHead_UpdatePresentation	unchanged	unchanged	5	local mask flag writes, the palette macros and the u8 mode pointer stay: plain operators change allocation in this large frame
 src/bosses/vanargand/VanargandHead_Update.c	VanargandHead_Update	contrived	partial	5	second actor pointer, callback getter, player-flag inline, two-entry scroll buffer and local mask flag write stay
 src/bosses/vanargand/VanargandHead_OnDestroy.c	VanargandHead_OnDestroy	contrived	natural	1	
+src/bosses/vanargand/VanargandHead_InitFromScript.c	VanargandHead_InitFromScript	contrived	partial	20	constant locals, the response setter, mode pointers and the flags pointer derived from them stay: each removal changes register allocation
