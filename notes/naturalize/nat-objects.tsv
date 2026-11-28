@@ -501,3 +501,4 @@ src/objects/loot_deposits/LootDepositCallbackPool_UpdateEntries.c	LootDepositCal
 src/objects/loot_deposits/LootDepositCallbackPool_DestroyEntries.c	LootDepositCallbackPool_DestroyEntries	minor	minor	1	shared slot test moved to the header
 src/objects/markers/interaction/InteractionMarker_InitializeFromScript.c	InteractionMarker_InitializeFromScript	contrived	minor	40	terrain lookup with a point alias and draw-part pointers set in both branches: shared helpers and field access change 4-98 insns
 src/objects/markers/interaction/InteractionMarker_TickIdle.c	InteractionMarker_TickIdle	minor	minor	7	button and blocked mask locals: constant loaded before the word
+src/objects/markers/interaction/InteractionMarker_CreateFromScript.c	InteractionMarker_CreateFromScript	minor	natural	1	
