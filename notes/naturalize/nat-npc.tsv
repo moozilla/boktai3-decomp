@@ -826,3 +826,4 @@ src/minigames/dark_generator.c	DarkGenerator_InitializeSegments	contrived	natura
 src/minigames/dark_generator.c	DarkGenerator_InitializeMultiplierIcons	minor	natural	1	
 src/minigames/dark_generator.c	DarkGenerator_InitializeValueWidgets	minor	minor	3	zero local kept for the first widget argument: a literal zero is materialized later
 src/minigames/dark_generator.c	DarkGenerator_InitializeFromScript	contrived	natural	11	
+src/minigames/dark_generator.c	DarkGenerator_UpdateInteraction	contrived	natural	11	

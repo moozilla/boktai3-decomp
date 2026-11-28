@@ -377,30 +377,21 @@ void DarkGenerator_BeginIdle(struct ControlPanel *panel, u32 flag)
 void DarkGenerator_UpdateInteraction(struct ControlPanel *panel)
 {
     struct Player *player = gPlayers[0];
-    u8 *phase = &player->tetherPhase;
-    u32 phaseValue = *phase;
 
-    if (phaseValue == 0) {
+    if (player->tetherPhase == 0) {
         s32 reachedEnd;
         s32 cost;
         s32 total;
-        struct Player *movingPlayer;
 
         panel->ticks++;
         DarkGenerator_UpdateGaugeIndicator(panel);
         reachedEnd = 0;
-        movingPlayer = gPlayers[0];
-        movingPlayer->position.x -= movingPlayer->displaySegmentCount - 3;
-        {
-            struct Player *currentPlayer = gPlayers[0];
-            s16 x = currentPlayer->position.x;
-            movingPlayer = currentPlayer;
-            if (x < 0x380) {
-                movingPlayer->position.x = 0x380;
-            } else if (x > 0x3FF) {
-                movingPlayer->position.x = 0x3FF;
-                reachedEnd = 1;
-            }
+        gPlayers[0]->position.x -= gPlayers[0]->displaySegmentCount - 3;
+        if (gPlayers[0]->position.x < 0x380) {
+            gPlayers[0]->position.x = 0x380;
+        } else if (gPlayers[0]->position.x > 0x3FF) {
+            gPlayers[0]->position.x = 0x3FF;
+            reachedEnd = 1;
         }
         if (reachedEnd) {
             gPlayers[0]->tetherPhase = 1;
@@ -419,7 +410,7 @@ void DarkGenerator_UpdateInteraction(struct ControlPanel *panel)
             cost = DarkGenerator_AccumulateInput(panel);
             total = panel->total += cost;
             if (gGameState->menuRewardBalance < cost) {
-                gGameState->menuRewardBalance = reachedEnd;
+                gGameState->menuRewardBalance = 0;
                 if (panel->cooldown == 0)
                     DarkGenerator_BeginIdle(panel, 0);
             } else if (panel->ticks >= panel->tickLimit && total >= panel->totalLimit) {
@@ -432,9 +423,9 @@ void DarkGenerator_UpdateInteraction(struct ControlPanel *panel)
         DarkGenerator_ShowRewardBalanceDigits(panel);
         if (panel->multiplier > 1)
             Camera_RequestShake(panel->multiplier * 4);
-    } else if ((*(u32 *)phase & 0xFFFF00FF) == 0x10002) {
+    } else if (player->tetherPhase == 2 && player->tetherFrame == 1) {
         ScreenTransition_SendCommand(1, 5, 4, 4, 4, 0x1FFF, 0);
-    } else if (phaseValue == 3) {
+    } else if (player->tetherPhase == 3) {
         if (player->tetherFrame > 0x1F) {
             player->tetherPhase = 4;
             gPlayers[0]->tetherFrame = 0;
@@ -445,7 +436,7 @@ void DarkGenerator_UpdateInteraction(struct ControlPanel *panel)
             gPlayers[0]->side = 1;
             ScreenTransition_SendCommand(0, 5, 4, 4, 4, 0x1FFF, 0);
         }
-    } else if (phaseValue == 4) {
+    } else if (player->tetherPhase == 4) {
         if (player->tetherFrame > 0x1F) {
             player->tetherPhase = 0;
             gPlayers[0]->tetherFrame = 0;
