@@ -916,3 +916,4 @@ src/scene/terrain/nav_mesh.c	NavMesh_StepTowardTarget	contrived	minor	3	void par
 src/scene/terrain/nav_mesh.c	NavMesh_UpdateProbe	natural	natural	0	
 src/scene/terrain/nav_mesh.c	Actor_MoveAlongAngle	minor	minor	0	offset pointer temporary stays: adding through the struct alone reorders the stack stores
 src/scene/terrain/nav_mesh.c	NavMesh_SteerCardinal	minor	natural	3	blocked flag macro stays
+src/scene/terrain/nav_mesh.c	NavMesh_SteerOctant	minor	natural	3	blocked flag macro stays

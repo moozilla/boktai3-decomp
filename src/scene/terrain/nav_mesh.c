@@ -481,8 +481,7 @@ s32 NavMesh_SteerOctant(struct NavSteeringProbe *probe, struct NavSteeringPositi
     a = Math_Atan2(d.x, d.z);
     diff = (a - angle) & 0xFF;
     if ((u32)(diff - 0x18) <= 0xD0) {
-        ret = a + 0x10;
-        ret &= 0xE0;
+        ret = (a + 0x10) & 0xE0;
         probe->flags |= 2;
         return ret;
     }
