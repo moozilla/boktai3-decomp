@@ -521,19 +521,21 @@ void Palette_SetBlendFromScript(void)
     Palette_SetBlend(Script_GetKeywordValue('r', 0));
 }
 
-void Palette_ReplaceResource(u32 bank, u32 index, u32 resource, u32 flags)
+void Palette_ReplaceResource(u32 set, u32 slot, u32 resource, u32 flags)
 {
     struct PaletteController *p = gPaletteController;
+
     if (p) {
-        u8 *colors;
         u16 id = resource;
-        colors = ScriptProc_Start(0x92B3, id) + 20;
-        p->colorSets[bank][index] = (u16 *)colors;
+        u16 *colors = ((struct PaletteResource *)ScriptProc_Start(0x92B3, id))->banks[0];
+
+        p->colorSets[set][slot] = colors;
         if (flags & 1) {
             if (p->flags & 1) {
-                u16 first, second;
-                Palette_GetStateBlendIndices(&first, &second);
-                if (first == 2)
+                u16 from, to;
+
+                Palette_GetStateBlendIndices(&from, &to);
+                if (from == 2)
                     Palette_BuildOverlayColors(p, &p->transition);
                 Palette_ResetTransition(p);
             }

@@ -436,3 +436,15 @@ src/effects/palette/palette_controller.c	Palette_SetVariantsFromPalettes	contriv
 src/effects/palette/palette_controller.c	Palette_StartSlide	minor	natural	1	
 src/effects/palette/palette_controller.c	Palette_PickTransitionColors	contrived	natural	4	
 src/effects/palette/palette_controller.c	Palette_GetBrightnessThreshold	minor	natural	4	
+src/effects/palette/palette_controller.c	Palette_BrightnessIdle	natural	natural	0	
+src/effects/palette/palette_controller.c	Palette_BrightnessFadeOut	natural	natural	0	
+src/effects/palette/palette_controller.c	Palette_AdvanceTransitionBlend	natural	natural	0	
+src/effects/palette/palette_controller.c	Palette_ApplyOverlayBlend	natural	natural	0	
+src/effects/palette/palette_controller.c	Palette_ResetTransition	natural	natural	0	
+src/effects/palette/palette_controller.c	Palette_NoOpCallback	natural	natural	0	
+src/effects/palette/palette_controller.c	Palette_UpdateOscillation	natural	natural	0	
+src/effects/palette/palette_controller.c	Palette_InitBlendSlide	natural	natural	0	
+src/effects/palette/palette_controller.c	Palette_ApplyFrame	natural	natural	0	
+src/effects/palette/palette_controller.c	Palette_Update	minor	minor	0	non-void task callbacks without a return value: a void return type changes the epilogue register
+src/effects/palette/palette_controller.c	Palette_Destroy	minor	minor	0	non-void task callbacks without a return value: a void return type changes the epilogue register
+src/effects/palette/palette_controller.c	Palette_ReplaceResource	minor	natural	4	u16 copy of the resource id (truncating cast placement)
