@@ -825,3 +825,4 @@ src/ui/pause/menu_prompt.c	Hud_InitRetryPanel	contrived	natural	1	-
 src/ui/pause/menu_prompt.c	MenuPrompt_BeginAccountMenu	contrived	natural	1	-
 src/ui/pause/menu_sequences/MenuSequence_BeginAccountExit.c	MenuSequence_BeginAccountExit	contrived	natural	1	-
 src/ui/pause/menu_sequences/MenuSequence_BeginAnimation6.c	MenuSequence_BeginAnimation6	contrived	natural	1	-
+src/ui/pause/menu_sequences/MenuSequence_UpdateAccountIntro.c	MenuSequence_UpdateAccountIntro	minor	natural	1	-
