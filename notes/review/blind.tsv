@@ -9795,6 +9795,139 @@ src/ui/books/monster_book/monster_book.c	MonsterBook_UpdateSelectionCursor	natur
 src/ui/books/monster_book/sub_081D3750.c	sub_081D3750	contrived	control-flow,cast-noise	`if (p) { current = p->angle; diff = heading - current; } else { current = p->angle; diff = heading - current; }` has identical branches, plus `*angle = current; *angle = (*angle) + actor[0x1e];` and raw `actor[0x1e]`.	3e7bf973d365	98f22bff27
 src/ui/books/monster_book/sub_081D3C90.c	sub_081D3C90	contrived	pointer-temp,decl-order	In the loop `s32 x = p->x; s32 dx = gUnk_086126CC[i * 2]; ... x += dx; position->x = x;` stages every coordinate through temps (harsher of minor/contrived).	951108f788d5	98f22bff27
 src/ui/books/monster_book/sub_081D4CE0.c	sub_081D4CE0	contrived	odd-helper,parked-constant,control-flow	`p->entry = 0; ... if ((u32)p->entry > 0x52) p->entry = 0;` is dead, and `u32 fill = 0; CpuSetArgs(p->origin, 0x05000002, &fill);` goes through a local wrapper that only reorders CpuSet arguments.	8f61ff898911	98f22bff27
+src/ui/dialogue/TriggerManager_Reset.c	TriggerManager_Reset	natural			c490c714c295	98f22bff27
+src/ui/dialogue/choice_menu.c	ChoiceMenu_Create	natural			a4248a80c9b1	98f22bff27
+src/ui/dialogue/choice_menu.c	ChoiceMenu_CreateFromScript	minor	naming,magic-numbers	Parameters are packed into an untyped `s32 options[7]` filled out of order (`options[1] = ...'l'` before `options[0]`) instead of named fields.	1b87dff7a7fc	98f22bff27
+src/ui/dialogue/choice_menu.c	ChoiceMenu_Destroy	natural			6ad37bd014a3	98f22bff27
+src/ui/dialogue/choice_menu.c	ChoiceMenu_DispatchSelection	natural			4b377fd6fe5f	98f22bff27
+src/ui/dialogue/choice_menu.c	ChoiceMenu_FindSelectableRow	natural			22fa339ab265	98f22bff27
+src/ui/dialogue/choice_menu.c	ChoiceMenu_HandleInput	minor	control-flow,magic-numbers	The up and down cases duplicate a block and use the inverted `} else if (!(gPadState[0] & 0x80)) { return 0; } else {` with bare masks like `0x40`.	e65fb32fffdb	98f22bff27
+src/ui/dialogue/choice_menu.c	ChoiceMenu_Initialize	minor	control-flow,magic-numbers	`if (options[1]) { p->selected = -1; initial = options[0]; } else { initial = options[0]; ...` duplicates the assignment in both branches and reads an untyped `options[]` array.	d76ab4e14cb8	98f22bff27
+src/ui/dialogue/choice_menu.c	ChoiceMenu_LayoutText	contrived	control-flow	Uses `goto doubleCharacter;` jumping into a label at the loop tail, with `continue` and `break` interleaved, instead of a plain branch.	1da0cfd8069a	98f22bff27
+src/ui/dialogue/choice_menu.c	ChoiceMenu_ParseTag	minor	control-flow,naming	Tag parsing is hidden in a multi-statement macro `CHOICE_READ_TAG_VALUE(p, cursor, p->explicitWidth);` that captures locals and declares `found`/`length`, plus duplicated `text = Text_FindChar(text, '>'); return text;` exits.	f1be51a6ebab	98f22bff27
+src/ui/dialogue/choice_menu.c	ChoiceMenu_PrintText	minor	cast-noise	`MessageWindow_SetMessageTable((u32)s->window);` casts a pointer to u32 for a mis-declared prototype.	ad9bbc6a7fb8	98f22bff27
+src/ui/dialogue/choice_menu.c	ChoiceMenu_ReloadFromScript	natural			30a65a4f0750	98f22bff27
+src/ui/dialogue/choice_menu.c	ChoiceMenu_Select	minor	magic-numbers,control-flow	The cursor positioning is duplicated in both branches and uses bare `p->leftCursor.flags &= ~512;` and `Sound_PlaySong(220)`.	92b00a6c14fc	98f22bff27
+src/ui/dialogue/choice_menu.c	ChoiceMenu_Update	natural			59e89343eebc	98f22bff27
+src/ui/dialogue/dialogue_transition.c	DialogueTransition_ApplyEntryBounds	natural			ff73036713cc	98f22bff27
+src/ui/dialogue/dialogue_transition.c	DialogueTransition_ConsumeStateEntry	natural			710bc6fa5151	98f22bff27
+src/ui/dialogue/dialogue_transition.c	DialogueTransition_CreateFromScript	minor	cast-noise	Repeated `(void *)gTransition` and `(void (*)(void *))DialogueTransition_OnTaskUpdate` casts.	612d64655ec4	98f22bff27
+src/ui/dialogue/dialogue_transition.c	DialogueTransition_Initialize	minor	decl-order,cast-noise	A bare block `{ int displayControl = previous & ~(...); ... }` sits inside the if only to hold a temporary, and `gTransition = (void *)transition;` casts.	6cd01a53ef07	98f22bff27
+src/ui/dialogue/dialogue_transition.c	DialogueTransition_LoadFromScript	minor	cast-noise	`transition->entries = (void *)sub_08227E9C();` and `Script_SetPc(transition->entries)` use an untyped cast.	e51e3264fcda	98f22bff27
+src/ui/dialogue/dialogue_transition.c	DialogueTransition_OnTaskDestroy	natural			25157e82cb3d	98f22bff27
+src/ui/dialogue/dialogue_transition.c	DialogueTransition_OnTaskUpdate	natural			6229b852afef	98f22bff27
+src/ui/dialogue/dialogue_transition.c	DialogueTransition_SetState	natural			7a5bda01dec8	98f22bff27
+src/ui/dialogue/dialogue_transition.c	DialogueTransition_UpdateFadeIn	natural			643ec7965f3f	98f22bff27
+src/ui/dialogue/dialogue_transition.c	DialogueTransition_UpdateFadeOut	natural			5a2b4e6b5dd5	98f22bff27
+src/ui/dialogue/dialogue_transition.c	DialogueTransition_UpdateHold	minor	cast-noise	`transition->ticks >= (u32)transition->delays[transition->index]` has a lone sign cast.	70a76d47cfc1	98f22bff27
+src/ui/dialogue/dialogue_transition.c	DialogueTransition_UpdateSkipFadeOut	natural			dcf9de174759	98f22bff27
+src/ui/dialogue/message_menu.c	MessageMenu_CreateTextWindows	contrived	pointer-temp	`int *handle = &m->mainText; ... handle = &m->footerText; ... handle = &m->choiceText;` reuses one pointer local to reach three different fields.	aa79d367a190	98f22bff27
+src/ui/dialogue/message_menu.c	MessageMenu_Destroy	minor	cast-noise	`TextWindow_Destroy((&m->mainText)[i]);` indexes past a field as if it were an array.	bf77ffb66280	98f22bff27
+src/ui/dialogue/message_menu.c	MessageMenu_Initialize	natural			d95bb3b61242	98f22bff27
+src/ui/dialogue/message_menu.c	MessageMenu_InitializeTransition	minor	parked-constant	`struct Position zero; zero.x = 0; zero.y = 0; zero.z = 0;` is a local bitfield struct defined mid-file that only holds zeros.	27fbcb1cd6be	98f22bff27
+src/ui/dialogue/message_menu.c	MessageMenu_LoadBackground	natural			12453c5c05c6	98f22bff27
+src/ui/dialogue/message_menu.c	MessageMenu_Update	natural			238709f22cb1	98f22bff27
+src/ui/dialogue/message_menu.c	Password_Create	natural			339c70720373	98f22bff27
+src/ui/dialogue/message_window/MessageWindow_Create.c	MessageWindow_Create	natural			39f2d48edcb7	98f22bff27
+src/ui/dialogue/message_window/MessageWindow_GetNumberWidth.c	MessageWindow_GetNumberWidth	natural			aadcbee71a39	98f22bff27
+src/ui/dialogue/message_window/MessageWindow_GetRemainingTextWidth.c	MessageWindow_GetRemainingTextWidth	natural			b50a880d7f9e	98f22bff27
+src/ui/dialogue/message_window/MessageWindow_GetSoundMode.c	MessageWindow_GetSoundMode	natural			6d9a30bb8a02	98f22bff27
+src/ui/dialogue/message_window/MessageWindow_GetStringWidth.c	MessageWindow_GetStringWidth	natural			42dc289a27b0	98f22bff27
+src/ui/dialogue/message_window/MessageWindow_GetTextBounds.c	MessageWindow_GetTextBounds	natural			4b5c7353726f	98f22bff27
+src/ui/dialogue/message_window/MessageWindow_GetTextCompletionState.c	MessageWindow_GetTextCompletionState	natural			78507a655533	98f22bff27
+src/ui/dialogue/message_window/message_window.c	MessageWindow_ApplyPalette	natural			c7ec553e2882	98f22bff27
+src/ui/dialogue/message_window/message_window.c	MessageWindow_CheckExists	natural			fa27a2393083	98f22bff27
+src/ui/dialogue/message_window/message_window.c	MessageWindow_Clear	contrived	decl-order,magic-numbers	A bare block `{ struct MessagePlaybackState *state = &window->state; state->speaker = -1; }` wraps one store, and `window->queuedMessage = 65535;` is a bare magic value (harsher pick).	1049131212ba	98f22bff27
+src/ui/dialogue/message_window/message_window.c	MessageWindow_ClearFromScript	minor	naming	`MessageWindow_ClearFromScript(u8 *window)` takes an unused parameter and returns another function's void result.	b453638ef1f7	98f22bff27
+src/ui/dialogue/message_window/message_window.c	MessageWindow_ClearTextCompletion	minor	pointer-temp	`struct MessagePlaybackState *state = &window->state; state->complete = 0;` uses a pointer local for a single field.	9173b7b0acd5	98f22bff27
+src/ui/dialogue/message_window/message_window.c	MessageWindow_GetStringAtOffset	natural			9bb07a5b6652	98f22bff27
+src/ui/dialogue/message_window/message_window.c	MessageWindow_IsCreated	natural			61c641c0a348	98f22bff27
+src/ui/dialogue/message_window/message_window.c	MessageWindow_LoadPalette	natural			908643c87cea	98f22bff27
+src/ui/dialogue/message_window/message_window.c	MessageWindow_OnDestroy	natural			49521eec8b32	98f22bff27
+src/ui/dialogue/message_window/message_window.c	MessageWindow_OpenFromScript	natural			c1ed4092a36e	98f22bff27
+src/ui/dialogue/message_window/message_window.c	MessageWindow_SetArgumentFromScript	natural			37fb561eb111	98f22bff27
+src/ui/dialogue/message_window/message_window.c	MessageWindow_SetAutoAdvance	natural			6e4b806dcbe5	98f22bff27
+src/ui/dialogue/message_window/message_window.c	MessageWindow_SetAutoAdvanceFromScript	natural			a922f6f12a86	98f22bff27
+src/ui/dialogue/message_window/message_window.c	MessageWindow_SetBounds	contrived	cast-noise	`return ((s32(*)(void *, u32, u32, u32, u32))TextState_SetBounds)(&window->state, ...)` casts a function to a different signature to forward a return value.	54c2e094dcdc	98f22bff27
+src/ui/dialogue/message_window/message_window.c	MessageWindow_SetBoundsFromScript	natural			63db89e706a3	98f22bff27
+src/ui/dialogue/message_window/message_window.c	MessageWindow_SetChoicesFromScript	natural			533fe71993a6	98f22bff27
+src/ui/dialogue/message_window/message_window.c	MessageWindow_SetDisplayMode	contrived	decl-order,cast-noise	A bare block `{ struct MessagePlaybackState *state; window->state.complete = 0; state = &window->state; state->speaker = -1; }` exists only to order a temporary, plus `if (!(u8)mode)` (harsher pick).	12c4ea32af67	98f22bff27
+src/ui/dialogue/message_window/message_window.c	MessageWindow_SetDisplayModeFromScript	natural			8222775b0529	98f22bff27
+src/ui/dialogue/message_window/message_window.c	MessageWindow_SetMessageTable	natural			2a262916bb5c	98f22bff27
+src/ui/dialogue/message_window/message_window.c	MessageWindow_SetMessageTableFromScript	contrived	cast-noise,control-flow	`u32 v; if (...) v = (u32)Script_GetPc(); else v = (u32)Script_GetTextSourcePc(); return MessageWindow_SetMessageTable((void *)v);` launders a pointer through u32 (harsher pick).	8832f9ae42c6	98f22bff27
+src/ui/dialogue/message_window/message_window.c	MessageWindow_SetNumberArgument	natural			d5590a5f2bb2	98f22bff27
+src/ui/dialogue/message_window/message_window.c	MessageWindow_SetNumberArgumentFromScript	natural			9937beb533ed	98f22bff27
+src/ui/dialogue/message_window/message_window.c	MessageWindow_SetPageAdvanceDelay	natural			014a34a57bd6	98f22bff27
+src/ui/dialogue/message_window/message_window.c	MessageWindow_SetPageAdvanceDelayFromScript	natural			82e77f051bdf	98f22bff27
+src/ui/dialogue/message_window/message_window.c	MessageWindow_SetPalette	natural			2b5f12cbcbf3	98f22bff27
+src/ui/dialogue/message_window/message_window.c	MessageWindow_SetPaletteFromScript	natural			9fea55b19215	98f22bff27
+src/ui/dialogue/message_window/message_window.c	MessageWindow_SetStringArgument	natural			43e19d4f8729	98f22bff27
+src/ui/dialogue/message_window/message_window.c	MessageWindow_SetStringArgumentFromScript	natural			775e43b3303b	98f22bff27
+src/ui/dialogue/message_window/message_window.c	MessageWindow_SetStringFromPc	natural			10cc52de758b	98f22bff27
+src/ui/dialogue/message_window/message_window.c	MessageWindow_SetStringReferenceFromScript	natural			c544b8a2f77e	98f22bff27
+src/ui/dialogue/message_window/message_window.c	MessageWindow_SetTextCursor	natural			ebf03edb9862	98f22bff27
+src/ui/dialogue/message_window/message_window.c	MessageWindow_SetTimedMessageTable	natural			4128a43ccd19	98f22bff27
+src/ui/dialogue/message_window/message_window.c	MessageWindow_SetWaitFromScript	natural			9dabf5e1abf9	98f22bff27
+src/ui/dialogue/message_window/message_window.c	MessageWindow_ShowMessage	natural			ba4cc2c1803e	98f22bff27
+src/ui/dialogue/message_window/message_window.c	MessageWindow_Update	minor	control-flow	Both arms of `if (window->y + window->height <= 9)` repeat the same `animSprite.position.x/z = 0` and `portrait.position.x = 4; portrait.position.y = 0x40;` stores.	7e89e4cd5971	98f22bff27
+src/ui/dialogue/message_window/message_window.c	MessageWindow_UpdateFastPlayback	natural			172bda7e559e	98f22bff27
+src/ui/dialogue/message_window/message_window.c	MessageWindow_UpdateIdle	natural			80f15cf5c224	98f22bff27
+src/ui/dialogue/message_window/message_window.c	MessageWindow_UpdateImmediatePlayback	natural			1d731deb7947	98f22bff27
+src/ui/dialogue/message_window/message_window.c	MessageWindow_UpdateNormalPlayback	natural			f47a84114cd2	98f22bff27
+src/ui/dialogue/message_window/message_window.c	MessageWindow_UpdatePageAdvance	natural			c7943adbc3d0	98f22bff27
+src/ui/dialogue/message_window/message_window.c	MessageWindow_UpdateSpeakerPortrait	contrived	control-flow,magic-numbers,cast-noise	`switch ((s8)(state->speaker - 4))` lists twenty-odd empty fall-through cases into `default:` that does the same thing as the rest, and the function ends without a return despite returning int.	32ce38621453	98f22bff27
+src/ui/dialogue/message_window/sub_0803198C.c	sub_0803198C	contrived	control-flow,union-or-alias,cast-noise,pointer-temp	`switch (window->displayMode) { case 0: resource = ScriptProc_Start(0xCB05, 0x530D); ... default: <same call> }` plus `field = &window->queuedMessage; ((struct QueuedMessageView *)field)->value = 0xFFFF; field = MessageWindow_ClearTextCompletion;` reuse a void* temp through a second struct view.	a7b4aa1a5f9b	98f22bff27
+src/ui/dialogue/screen_message.c	ScreenMessage_Create	natural			679126e921a3	98f22bff27
+src/ui/dialogue/screen_message.c	ScreenMessage_Destroy	natural			d6f5e9e1dded	98f22bff27
+src/ui/dialogue/screen_message.c	ScreenMessage_Initialize	minor	parked-constant	`u32 size; ... size = 3; Bg_SetupLayers(2, 0, resource, 0, 0, 1, &size);` parks a literal in a local to take its address.	d0530559ed8b	98f22bff27
+src/ui/dialogue/screen_message.c	ScreenMessage_SetParametersFromScript	natural			3c8f0d7f9e42	98f22bff27
+src/ui/dialogue/screen_message.c	ScreenMessage_Update	minor	control-flow,magic-numbers	The confirm and alternate cases duplicate the whole block (`Sound_PlaySong(0xDD)` vs `0xDE`, `TextWindow_Destroy`, flag sets) in both branches of the A-button handling.	0fb1e1e03725	98f22bff27
+src/ui/dialogue/screen_message.c	ScreenMessage_UpdateChoiceHighlight	natural			1f239343e87e	98f22bff27
+src/ui/dialogue/script_option_menu.c	OptionMenu_Create	minor	cast-noise	`Task_SetCallbacks(p, (void (*)(void *))OptionMenu_Update, (void (*)(void *))OptionMenu_OnDestroy);` uses function pointer casts.	74fd6e55d88f	98f22bff27
+src/ui/dialogue/script_option_menu.c	OptionMenu_Initialize	natural			0cf97deb3902	98f22bff27
+src/ui/dialogue/script_option_menu.c	OptionMenu_OnDestroy	natural			8fc5f1c36f46	98f22bff27
+src/ui/dialogue/script_option_menu.c	OptionMenu_SetScriptsFromScript	natural			9046faaabf7b	98f22bff27
+src/ui/dialogue/script_option_menu.c	OptionMenu_Update	natural			097610718d66	98f22bff27
+src/ui/dialogue/script_prompt.c	ScriptPrompt_Create	natural			c7077abedc47	98f22bff27
+src/ui/dialogue/script_prompt.c	ScriptPrompt_Destroy	natural			8d319c8097aa	98f22bff27
+src/ui/dialogue/script_prompt.c	ScriptPrompt_DrawFooterText	natural			1ab67b3b9acf	98f22bff27
+src/ui/dialogue/script_prompt.c	ScriptPrompt_Initialize	minor	parked-constant	`u32 size; ... size = 5; Bg_SetupLayers(2, 0, background, 0, 0, 1, &size);` parks a literal in a local for its address.	47d5a15cbcd4	98f22bff27
+src/ui/dialogue/script_prompt.c	ScriptPrompt_ResetDisplay	natural			7e59e83a5f94	98f22bff27
+src/ui/dialogue/script_prompt.c	ScriptPrompt_SetFromScript	natural			56fde804a5bc	98f22bff27
+src/ui/dialogue/script_prompt.c	ScriptPrompt_Update	natural			1f0ea6fab8de	98f22bff27
+src/ui/dialogue/script_prompt.c	ScriptPrompt_UpdateSelection	natural			98d97530fb53	98f22bff27
+src/ui/dialogue/scrolling_dialogue/TextWindowManager_IsCreated.c	TextWindowManager_IsCreated	natural			cd4f61dbd7be	98f22bff27
+src/ui/dialogue/scrolling_dialogue/TextWindowManager_ResetInstance.c	TextWindowManager_ResetInstance	natural			986c440a69a3	98f22bff27
+src/ui/dialogue/scrolling_dialogue/scrolling_dialogue.c	ScrollingDialogue_ClearScript	natural			25ad3c35284f	98f22bff27
+src/ui/dialogue/scrolling_dialogue/scrolling_dialogue.c	ScrollingDialogue_ClearTextArea	natural			0e1924dfc8e7	98f22bff27
+src/ui/dialogue/scrolling_dialogue/scrolling_dialogue.c	ScrollingDialogue_Create	minor	cast-noise	`(void (*)(void *))ScrollingDialogue_OnTaskUpdate` and `return (void *)gScrollingDialogue;` casts.	0a540bc5ca96	98f22bff27
+src/ui/dialogue/scrolling_dialogue/scrolling_dialogue.c	ScrollingDialogue_Hide	natural			d9116428ccbc	98f22bff27
+src/ui/dialogue/scrolling_dialogue/scrolling_dialogue.c	ScrollingDialogue_HideImmediately	natural			b70224331983	98f22bff27
+src/ui/dialogue/scrolling_dialogue/scrolling_dialogue.c	ScrollingDialogue_Init	minor	cast-noise	`gScrollingDialogue = (void *)dialogue;` casts the task pointer.	145d931236b5	98f22bff27
+src/ui/dialogue/scrolling_dialogue/scrolling_dialogue.c	ScrollingDialogue_OnTaskDestroy	minor	control-flow	`if (dialogue->active) dialogue->active = 0;` is a redundant guard around a plain store.	28c27cb48041	98f22bff27
+src/ui/dialogue/scrolling_dialogue/scrolling_dialogue.c	ScrollingDialogue_OnTaskUpdate	natural			69b1580c7e29	98f22bff27
+src/ui/dialogue/scrolling_dialogue/scrolling_dialogue.c	ScrollingDialogue_RequestHide	natural			1e7fefaff17a	98f22bff27
+src/ui/dialogue/scrolling_dialogue/scrolling_dialogue.c	ScrollingDialogue_RequestShow	natural			9974b905dff5	98f22bff27
+src/ui/dialogue/scrolling_dialogue/scrolling_dialogue.c	ScrollingDialogue_ResetPlayback	natural			691e77d42195	98f22bff27
+src/ui/dialogue/scrolling_dialogue/scrolling_dialogue.c	ScrollingDialogue_SetChoicesFromScript	natural			f6e68eab43d3	98f22bff27
+src/ui/dialogue/scrolling_dialogue/scrolling_dialogue.c	ScrollingDialogue_SetNumberArgument	natural			456d963797af	98f22bff27
+src/ui/dialogue/scrolling_dialogue/scrolling_dialogue.c	ScrollingDialogue_SetNumberArgumentFromScript	natural			b74b40bd1a3d	98f22bff27
+src/ui/dialogue/scrolling_dialogue/scrolling_dialogue.c	ScrollingDialogue_SetScript	natural			d39ec3554e23	98f22bff27
+src/ui/dialogue/scrolling_dialogue/scrolling_dialogue.c	ScrollingDialogue_SetStringArgument	natural			f9111d5ccddd	98f22bff27
+src/ui/dialogue/scrolling_dialogue/scrolling_dialogue.c	ScrollingDialogue_SetStringFromScript	natural			91b5a9a6464b	98f22bff27
+src/ui/dialogue/scrolling_dialogue/scrolling_dialogue.c	ScrollingDialogue_SetStringReferenceFromScript	natural			a2a35020634d	98f22bff27
+src/ui/dialogue/scrolling_dialogue/scrolling_dialogue.c	ScrollingDialogue_Show	natural			5ee567b4eec5	98f22bff27
+src/ui/dialogue/scrolling_dialogue/scrolling_dialogue.c	ScrollingDialogue_UpdatePlayback	minor	control-flow,magic-numbers	`while (1) { if (*cursor == '<') { ... continue; } break; }` and the unconditional tail `if (!dialogue->scrolling) ScrollingDialogue_UpdatePlayback(dialogue);` recursion read oddly, with bare masks like `(dialogue->ticks & 15) == 8`.	174ebddc3af4	98f22bff27
+src/ui/dialogue/text_sequence.c	TextSequence_CreateFromScript	minor	cast-noise	`TextSequence_InitializeFromScript(p, (u32)a)` and `(void (*)(void *))TextSequence_Update` casts.	2bb6760f9ac0	98f22bff27
+src/ui/dialogue/text_sequence.c	TextSequence_InitializeFromScript	natural			700003c01803	98f22bff27
+src/ui/dialogue/text_sequence.c	TextSequence_OnDestroy	natural			f8c7df2edd97	98f22bff27
+src/ui/dialogue/text_sequence.c	TextSequence_ReturnZero	natural			c4ea8bd9ca33	98f22bff27
+src/ui/dialogue/text_sequence.c	TextSequence_SetState	natural			9d706c2b9a6a	98f22bff27
+src/ui/dialogue/text_sequence.c	TextSequence_Update	minor	naming	`struct TextSequenceCallbacks callbacks = gUnk_0824FCA4;` copies a global table onto the stack just to index it.	151b48364950	98f22bff27
+src/ui/dialogue/text_sequence.c	TextSequence_UpdateFadeIn	minor	decl-order	`s32 level = Div(p->timer << 6, e->fadeInFrames); gObjFadeLevel = level;` uses a temporary only to split the store.	81f7dd1a2699	98f22bff27
+src/ui/dialogue/text_sequence.c	TextSequence_UpdateFadeOut	natural			31444424423b	98f22bff27
+src/ui/dialogue/text_sequence.c	TextSequence_UpdateHiddenWait	natural			fbd8444ab241	98f22bff27
+src/ui/dialogue/text_sequence.c	TextSequence_UpdateHold	natural			806acf7caff9	98f22bff27
 src/ui/world_map.c	PositionMotion_InitTimedInterpolation	natural			1cfc29d134ca	98f22bff27
 src/ui/world_map.c	WorldMap_ApplyPalettePhase	minor	cast-noise,magic-numbers	`(u8 *)gBgPaletteBuffer + 0x40` casts and bare offsets like `base + 0xc0` and `0x04000018` appear in every case.	d6264395e8fc	98f22bff27
 src/ui/world_map.c	WorldMap_BeginFadeIn	natural			7be3f1450a53	98f22bff27
