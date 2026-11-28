@@ -404,31 +404,25 @@ s32 Palette_InitializeFromScript(struct PaletteController *p)
     gBgFadeBankMask = 0;
     p->flags = Script_GetKeywordValue('f', 0);
     if (Script_SeekToKeyword('p')) {
-        u16 **out;
-        i = 0;
-        out = p->colorSets[PALETTE_SET_SOURCE];
-        for (; Script_GetPc() && i < 4; i++) {
-            s32 value = Script_GetValue();
-            if (value != 0x30) {
-                *out = ((struct PaletteResource *)ScriptProc_Start(0x92B3, value))->banks[0];
-            } else {
-                *out = 0;
-            }
-            out++;
+        for (i = 0; Script_GetPc() && i < 4; i++) {
+            s32 resource = Script_GetValue();
+
+            if (resource != 0x30)
+                p->colorSets[PALETTE_SET_SOURCE][i] =
+                    ((struct PaletteResource *)ScriptProc_Start(0x92B3, resource))->banks[0];
+            else
+                p->colorSets[PALETTE_SET_SOURCE][i] = 0;
         }
     }
     if (Script_SeekToKeyword('d')) {
-        u16 **out;
-        i = 0;
-        out = p->colorSets[PALETTE_SET_DESTINATION];
-        for (; Script_GetPc() && i < 4; i++) {
-            s32 value = Script_GetValue();
-            if (value != 0x30) {
-                *out = ((struct PaletteResource *)ScriptProc_Start(0x92B3, value))->banks[0];
-            } else {
-                *out = 0;
-            }
-            out++;
+        for (i = 0; Script_GetPc() && i < 4; i++) {
+            s32 resource = Script_GetValue();
+
+            if (resource != 0x30)
+                p->colorSets[PALETTE_SET_DESTINATION][i] =
+                    ((struct PaletteResource *)ScriptProc_Start(0x92B3, resource))->banks[0];
+            else
+                p->colorSets[PALETTE_SET_DESTINATION][i] = 0;
         }
     }
     if (p->flags & 8) {
