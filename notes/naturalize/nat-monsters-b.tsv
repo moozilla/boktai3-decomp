@@ -214,3 +214,4 @@ src/monsters/statue/Statue_InitCollider.c	Statue_InitCollider	contrived	natural	
 src/monsters/statue/Statue_RecordDefeat.c	Statue_RecordDefeat	contrived	minor	1	counter casts for fields missing from game_state.h
 src/monsters/statue/Statue_SpawnProjectile.c	Statue_SpawnProjectile	contrived	minor	20	pointer temps around the vector add: direct member adds allocate differently
 src/monsters/statue/Statue_UpdateDeath.c	Statue_UpdateDeath	minor	minor	12	raised pointer temp and byte read of the random table (accessor loads a halfword)
+src/monsters/statue/sub_08203CA0.c	sub_08203CA0	contrived	natural	2	
