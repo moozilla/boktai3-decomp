@@ -968,3 +968,6 @@ src/ui/pause/display/SceneHud_DispatchSelectedAction.c	SceneHud_DispatchSelected
 src/ui/pause/display/PauseMenu_UpdateItemActions.c	PauseMenu_UpdateItemActions	contrived	natural	1	
 src/ui/pause/menu_transition/MenuTransition_UpdateWidgetFlicker.c	MenuTransition_UpdateWidgetFlicker	contrived	natural	1	
 src/ui/pause/menu_transition/MenuTransition_AnimateMetersToTarget.c	MenuTransition_AnimateMetersToTarget	contrived	natural	1	
+src/ui/pause/menu_transition/SceneMenuPanel_FinishResultMotion.c	SceneMenuPanel_FinishResultMotion	natural	natural	0	
+src/ui/pause/menu_transition/SceneMenuPanel_ShowTimedResult.c	SceneMenuPanel_ShowTimedResult	natural	natural	0	
+src/ui/pause/menu_transition/MenuTransition_FinishSelectionMessage.c	MenuTransition_FinishSelectionMessage	contrived	natural	1	
