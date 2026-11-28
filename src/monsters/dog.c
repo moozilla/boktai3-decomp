@@ -2075,10 +2075,8 @@ s32 Dog_ChooseReactionBehavior(struct ChaseActor *a)
             return 1;
         SceneActorChase_SetControl(a, SceneActorControl_OnIdle, 16);
         SceneActorChase_SetBehavior(a, 18);
-        {
-            s32 angle = Math_ShiftTowardZero((a->base.tracking.heading + 0xA0) & 255, 5);
-            a->base.nextDirection = (angle + 3) & 7;
-        }
+        a->base.nextDirection =
+            ((Math_ShiftTowardZero((a->base.tracking.heading + 0xA0) & 255, 5)) + 3) & 7;
         {
             s32 direction = a->base.body.direction;
             a->base.body.direction = (((direction + 0xA0) & 255) >> 6) << 6;
