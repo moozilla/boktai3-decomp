@@ -1,18 +1,15 @@
 #include "global.h"
-struct S {
-    u8 p[0x3a4];
-    s32 pos;
-    s32 vel;
-};
-void OrbitEffect_UpdateNarrowRadius(struct S *p)
+#include "objects/sun_orb/sun_orb_effect.h"
+
+void OrbitEffect_UpdateNarrowRadius(struct OrbitEffect *effect)
 {
-    p->pos += p->vel;
-    if (p->pos > 0x30000) {
-        p->pos = 0x30000;
-        p->vel = -p->vel;
+    effect->scale += effect->unk_3A8;
+    if (effect->scale > 0x30000) {
+        effect->scale = 0x30000;
+        effect->unk_3A8 = -effect->unk_3A8;
     }
-    if (p->pos <= 0x17fff) {
-        p->pos = 0x18000;
-        p->vel = -p->vel;
+    if (effect->scale < 0x18000) {
+        effect->scale = 0x18000;
+        effect->unk_3A8 = -effect->unk_3A8;
     }
 }
