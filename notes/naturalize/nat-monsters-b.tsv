@@ -699,3 +699,4 @@ src/monsters/octopus.c	SceneActorTarget_FindNearbyPlayer	TBD	TBD	10	TBD
 src/monsters/octopus.c	SceneActorReaction_FindAdjacentTarget	TBD	TBD	10	TBD
 src/monsters/octopus.c	Octopus_Init	TBD	TBD	10	TBD
 src/monsters/ghoul_states.c	Ghoul_OnAttackCollision	TBD	TBD	10	TBD
+src/monsters/ghoul_states.c	Ghoul_UpdateAimedDiscThrow	TBD	TBD	10	TBD
