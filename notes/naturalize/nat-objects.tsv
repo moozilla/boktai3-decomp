@@ -932,3 +932,4 @@ src/objects/solar_roots/GrowthManager_Destroy.c	GrowthManager_Destroy	minor	natu
 src/objects/solar_roots/GrowthEffect_InitCollider.c	GrowthEffect_InitCollider	contrived	minor	7	collider pointer local
 src/objects/solar_roots/SolarRoot_UpdateManager.c	SolarRoot_UpdateManager	contrived	natural	1	-
 src/objects/solar_roots/SolarRoot_InitManager.c	SolarRoot_InitManager	contrived	natural	1	-
+src/objects/solar_roots/SolarRoot_CreateManager.c	SolarRoot_CreateManager	minor	natural	1	-
