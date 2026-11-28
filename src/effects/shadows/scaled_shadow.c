@@ -133,11 +133,8 @@ s32 ScaledShadow_Initialize(struct ScaledShadow *shadow, struct SceneVec *source
     struct ScaledShadowManager *manager = (void *)gScaledShadowManager;
     struct ShadowAnimationResource *resource;
     struct ScaledShadowSprite *sprite;
-    if (!manager) {
-        manager = ScaledShadowManager_Create(0, 0);
-        if (!manager)
-            return -1;
-    }
+    if (!manager && !(manager = ScaledShadowManager_Create(0, 0)))
+        return -1;
     shadow->active = 0;
     shadow->source = source;
     shadow->flags = 0;
