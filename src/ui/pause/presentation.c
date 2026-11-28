@@ -247,8 +247,7 @@ void SceneHud_RefreshEquipmentValues(struct SceneHudState *p)
                 for (j = 0; j < 3;
                      display += sizeof(*animSprite) / sizeof(*display), animSprite++, j++) {
                     *display &= ~1;
-                    ((struct AnimSprite *)((u8 *)display - (u32) &
-                                                 ((struct AnimSprite *)0)->flags))
+                    ((struct AnimSprite *)((u8 *)display - (u32) & ((struct AnimSprite *)0)->flags))
                         ->position = position;
                     Anim_LoadKeyframe(animSprite, resource, (u16)(*digit++ + frameBase), 1);
                     position.x += 8;
@@ -299,42 +298,29 @@ s32 Inventory_GetEquipmentValueStub(s32);
 void SceneHud_RefreshEquipmentAvailability(struct SceneHudState *owner)
 {
     s32 i;
-    u32 *flags;
-    u32 mask;
 
     if (owner->actionOwner->actionMode == 6) {
-        struct AnimSprite *animSprite;
         owner->categoryWidgets[10].flags &= ~1;
-        animSprite = &owner->categoryWidgets[10];
-        Anim_LoadKeyframe(animSprite, owner->motionResource, 0x2F, 1);
-        PauseMenu_SetSpritePalette(animSprite, 0x373);
-        mask = 1;
-        flags = &owner->categoryWidgets[11].flags;
-        i = 14;
-        do {
-            *flags |= mask;
-            flags += sizeof(*animSprite) / sizeof(*flags);
-        } while (--i >= 0);
+        Anim_LoadKeyframe(&owner->categoryWidgets[10], owner->motionResource, 0x2F, 1);
+        PauseMenu_SetSpritePalette(&owner->categoryWidgets[10], 0x373);
+        for (i = 1; i < 16; i++)
+            owner->categoryWidgets[i + 10].flags |= 1;
     } else {
-        struct AnimSprite *animSprite;
-        i = 0;
-        animSprite = &owner->categoryWidgets[10];
-        do {
+        for (i = 0; i < 16; i++) {
             s32 id = Inventory_GetEquipmentId(i);
             if (id == 255) {
                 owner->categoryWidgets[i + 10].flags |= 1;
             } else {
                 owner->categoryWidgets[i + 10].flags &= ~1;
-                Anim_LoadKeyframe(animSprite, owner->motionResource, (u16)id, 1);
-                PauseMenu_SetSpritePalette(animSprite, 0x373);
+                Anim_LoadKeyframe(&owner->categoryWidgets[i + 10], owner->motionResource, (u16)id,
+                                  1);
+                PauseMenu_SetSpritePalette(&owner->categoryWidgets[i + 10], 0x373);
                 if (gGameState->level >= gUnk_08E6092C[id].requiredLevel)
-                    PauseMenu_SetSpritePalette(animSprite, 0x373);
+                    PauseMenu_SetSpritePalette(&owner->categoryWidgets[i + 10], 0x373);
                 else
-                    PauseMenu_SetSpritePalette(animSprite, 0x374);
+                    PauseMenu_SetSpritePalette(&owner->categoryWidgets[i + 10], 0x374);
             }
-            animSprite++;
-            i++;
-        } while (i <= 15);
+        }
     }
 }
 

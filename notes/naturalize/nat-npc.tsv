@@ -857,3 +857,4 @@ src/ui/pause/status/status_options.c	InventoryGrid_UpdateModifierPreview	minor	n
 src/ui/pause/status/status_options.c	StatusOptions_ResetTextWindow	minor	natural	1	
 src/ui/pause/status/status_options.c	MenuSelection_DrawNumericSummary	contrived	natural	3	
 src/ui/pause/status/status_options.c	Presentation_UpdateAllocationSelection	contrived	natural	6	
+src/ui/pause/presentation.c	SceneHud_RefreshEquipmentAvailability	contrived	natural	3	
