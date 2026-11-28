@@ -1074,14 +1074,6 @@ static inline u8 ownerIsCurrent(u32 owner)
     return 0;
 }
 
-static inline void disableCollision(u16 *flags)
-{
-    u32 value = *flags;
-    u32 state = 4;
-    state |= value;
-    *flags = state;
-}
-
 s32 PuzzleBlock_Update(struct SceneObjectManager *manager)
 {
     struct SceneObject *p = manager->objects;
@@ -1135,7 +1127,7 @@ s32 PuzzleBlock_Update(struct SceneObjectManager *manager)
             Collider_SetPosition(&p->collider, &p->body.position, 0);
         } else {
         disable:
-            disableCollision(&p->collider.state);
+            p->collider.state |= 4;
         }
         if (p->animationTimer && !--p->animationTimer)
             AnimData_SelectPaletteBank(&p->animationData, p->basePalette);

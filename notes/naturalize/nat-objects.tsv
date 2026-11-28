@@ -775,3 +775,7 @@ src/objects/puzzle_blocks.c	PuzzleBlock_SpawnDirectionalDust	contrived	contrived
 src/objects/puzzle_blocks.c	PuzzleBlock_PlayObjectImpactEffect	natural	natural	0	
 src/objects/puzzle_blocks.c	PuzzleBlock_TryStepDown	contrived	minor	4	callback locals and saved index: cell computed before sum
 src/objects/puzzle_blocks.c	PuzzleBlock_TryPushNeighbor	minor	minor	5	getCell helper for origin: return block order
+src/objects/puzzle_blocks.c	PuzzleBlock_UpdateObjectIdle	minor	minor	2	callback and type locals: constant reuse
+src/objects/puzzle_blocks.c	PuzzleBlock_UpdateObjectStep	minor	minor	2	register-hinted callback locals: callback address allocation
+src/objects/puzzle_blocks.c	PuzzleBlock_TryPushNeighborByIndex	natural	natural	0	
+src/objects/puzzle_blocks.c	PuzzleBlock_Update	minor	minor	4	owner check helper and disable goto: region compare and shared tail
