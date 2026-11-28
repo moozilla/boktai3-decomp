@@ -599,3 +599,4 @@ src/link/wireless/battle/ScenePool_UpdateOccupiedActor.c	ScenePool_UpdateOccupie
 src/link/wireless/battle/sub_0803BC88.c	sub_0803BC88	contrived	contrived	45	pointer temps, mask local, frame and heading locals and the timer zero stay: removing any changes register allocation
 src/link/wireless/battle/ScenePool_RegisterEntry.c	ScenePool_RegisterEntry	contrived	natural	1	
 src/link/wireless/battle/ScenePool_IsEntryOutsidePlayerBounds.c	ScenePool_IsEntryOutsidePlayerBounds	contrived	minor	12	flag mask local keeps the constant loaded before the entry flags
+src/link/wireless/battle/ScenePool_UpdateOccupiedActorSlots.c	ScenePool_UpdateOccupiedActorSlots	contrived	natural	3	release callee still receives the unused slot index
