@@ -902,3 +902,4 @@ src/effects/projectiles/projectile_pool/ProjectileConfig_SetAppearance.c	Project
 src/effects/projectiles/projectile_pool/ProjectileConfig_SetVerticalMotion.c	ProjectileConfig_SetVerticalMotion	contrived	natural	1	
 src/effects/projectiles/projectile_pool/ProjectileConfig_SetAnimation.c	ProjectileConfig_SetAnimation	contrived	natural	1	
 src/effects/projectiles/projectile_pool/ProjectileConfig_SetUpdateCallback.c	ProjectileConfig_SetUpdateCallback	minor	natural	1	
+src/effects/projectiles/projectile_pool/ProjectileConfig_EnableOptionalSpriteFlag.c	ProjectileConfig_EnableOptionalSpriteFlag	contrived	natural	1	
