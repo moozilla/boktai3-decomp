@@ -40,17 +40,15 @@ int ResultTutorial_FadeIn(struct ResultMenu *tutorial)
 
 int ResultTutorial_FadeOut(struct ResultMenu *tutorial)
 {
-    int result;
-    if (tutorial->alpha != 8) {
-        int fade = tutorial->timer >> 1;
-        int alpha = 16 - fade;
-        Blend_SetAlpha(0, fade, alpha);
-        tutorial->alpha = alpha;
-        ++tutorial->timer;
-        result = 0;
-    } else
-        result = 1;
-    return result;
+    int fade, alpha;
+    if (tutorial->alpha == 8)
+        return 1;
+    fade = tutorial->timer >> 1;
+    alpha = 16 - fade;
+    Blend_SetAlpha(0, fade, alpha);
+    tutorial->alpha = alpha;
+    ++tutorial->timer;
+    return 0;
 }
 
 int ResultTutorial_ShowPrompt(struct ResultMenu *tutorial)
