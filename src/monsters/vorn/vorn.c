@@ -316,13 +316,11 @@ void SceneActorReaction_ResumeSavedTarget(struct ChaseActor *actor, s32 frame)
         actor->base.stepDone = 1;
         blocked = SceneActorContact_MotionFlags(actor, 128);
         if (!blocked) {
-            void *target;
             SceneActor_SetPositionXZ(&actor->base.body.id,
                                      ((struct ChaseRouteProbe *)group->route)->destination.x,
                                      ((struct ChaseRouteProbe *)group->route)->destination.z);
             SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
-            target = actor->base.onAlternateEntry;
-            SceneActorChase_SetControl(actor, target, 1);
+            SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
             Chase_SetBehavior(actor, 7);
             {
                 u32 mask = 16;
