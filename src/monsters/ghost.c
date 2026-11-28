@@ -1130,8 +1130,7 @@ void SceneActor_InitLinkedReactionColliders(struct ChaseActor *actor)
     offset.position.z = 0;
     {
         u32 flags = 0x2003;
-        struct ContactCollider *collider = &actor->base.colliderB;
-        Collider_Init(collider, actor->base.body.id, flags, 0, 16, &size, &offset);
+        Collider_Init(&actor->base.colliderB, actor->base.body.id, flags, 0, 16, &size, &offset);
         Collider_SetAttackProperties(&actor->base.colliderB, 0, 0, 0, 0, 0);
         Collider_SetPosition(&actor->base.colliderB, &actor->base.body.position, 0);
         Collider_SetCallback(&actor->base.colliderB, Ghost_BeginContactReaction, actor);
