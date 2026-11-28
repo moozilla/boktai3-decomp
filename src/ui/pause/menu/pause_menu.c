@@ -137,20 +137,16 @@ void PauseMenu_SmoothPoint(s16 *position, s16 *target, s32 weight)
 
 u32 PauseMenu_GetPlayerStatusValue(struct SceneHudState *hud)
 {
-    s32 statusIndex;
-    s32 remainingTicks;
-    u32 eventSlot;
+    s32 status;
     if (hud->actionOwner->scriptStatus[0]) {
-        statusIndex = 2;
+        status = 2;
     } else {
-        eventSlot = hud->actionOwner->timedEventSlot;
-        remainingTicks =
-            ((struct GameState *)(eventSlot * sizeof(s32) + (u32)gGameState))->counters628[0];
-        statusIndex = 0;
-        if (remainingTicks > 0)
-            statusIndex = 6;
+        s32 ticks = *(gGameState->counters628 + hud->actionOwner->timedEventSlot);
+        status = 0;
+        if (ticks > 0)
+            status = 6;
     }
-    return hud->actionOwner->menuStatusValues[statusIndex];
+    return hud->actionOwner->menuStatusValues[status];
 }
 
 void PauseMenu_StartPaletteTransition(struct SceneHudState *hud, u16 sourceBank, u16 targetBank,
