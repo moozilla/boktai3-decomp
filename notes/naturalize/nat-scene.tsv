@@ -682,3 +682,5 @@ src/scene/camera/Camera_NotifyMoveComplete.c	Camera_NotifyMoveComplete	minor	nat
 src/scene/camera/Camera_ClearSwayCounter.c	Camera_ClearSwayCounter	contrived	natural	1	
 src/scene/camera/Camera_SetCenteredBounds.c	Camera_SetCenteredBounds	natural	natural	0	
 src/scene/camera/Camera_SetCenteredBoundsFromScript.c	Camera_SetCenteredBoundsFromScript	minor	natural	1	
+src/scene/camera/Camera_SetBounds.c	Camera_SetBounds	natural	natural	0	
+src/scene/camera/Camera_SetBoundsFromScript.c	Camera_SetBoundsFromScript	minor	natural	1	
