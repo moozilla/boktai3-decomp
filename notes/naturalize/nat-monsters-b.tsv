@@ -228,3 +228,4 @@ src/monsters/sword/Sword_UpdateDepthWaveReturn.c	Sword_UpdateDepthWaveReturn	con
 src/monsters/sword/Sword_UpdateHorizontalWaveReturn.c	Sword_UpdateHorizontalWaveReturn	contrived	minor	1	
 src/monsters/sword/Sword_UpdateSpinningLunge.c	Sword_UpdateSpinningLunge	contrived	minor	1	
 src/monsters/sword/Sword_UpdateThrustExtension.c	Sword_UpdateThrustExtension	contrived	minor	1	
+src/monsters/sword/Sword_UpdateThrustRetraction.c	Sword_UpdateThrustRetraction	contrived	minor	1	
