@@ -1,18 +1,17 @@
 #include "effects/particles/enemy_particle.h"
 #include "engine/ram.h"
+
 void SceneOverlayEntry_Init(struct EnemyParticlePool *, struct EnemyParticle *, s32);
-u32 EnemyAttackParticle_InitPool(struct EnemyParticlePool *a)
+
+u32 EnemyAttackParticle_InitPool(struct EnemyParticlePool *pool)
 {
-    struct EnemyParticle *e;
+    struct EnemyParticle *particle;
     s32 i;
-    gEnemyParticlePool = a;
-    a->mask = 0;
-    e = a->slots;
-    i = 0;
-    do {
-        SceneOverlayEntry_Init(a, e, i);
-        i++;
-        e++;
-    } while (i <= 0xF);
+
+    gEnemyParticlePool = pool;
+    pool->mask = 0;
+    particle = pool->slots;
+    for (i = 0; i < 16; i++, particle++)
+        SceneOverlayEntry_Init(pool, particle, i);
     return 0;
 }
