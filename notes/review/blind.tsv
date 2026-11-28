@@ -6820,6 +6820,174 @@ src/objects/moving_platforms/sub_0810103C.c	sub_0810103C	minor	control-flow	`for
 src/objects/moving_platforms/sub_08101094.c	sub_08101094	natural			1c7c5dd88d47	98f22bff27
 src/objects/moving_platforms/sub_081012EC.c	sub_081012EC	natural			a726461739bb	98f22bff27
 src/objects/moving_platforms/sub_08101500.c	sub_08101500	natural			d419bd8f0dfd	98f22bff27
+src/objects/passage_barriers/PassageBarrier_ClampPlayerEdge.c	PassageBarrier_ClampPlayerEdge	natural			4be2d8971c91	98f22bff27
+src/objects/passage_barriers/PassageBarrier_CreateFromScript.c	PassageBarrier_CreateFromScript	natural			0422e191456b	98f22bff27
+src/objects/passage_barriers/PassageBarrier_Destroy.c	PassageBarrier_Destroy	natural			6fbbe0d4e0d4	98f22bff27
+src/objects/passage_barriers/PassageBarrier_InitializeFromScript.c	PassageBarrier_InitializeFromScript	minor	cast-noise	Reads position through `(const struct ContactPosition *)&position` of a differently typed ContactPackedVector.	6a1cde18fd34	98f22bff27
+src/objects/passage_barriers/PassageBarrier_TestForcedPassage.c	PassageBarrier_TestForcedPassage	natural			7bed77e41813	98f22bff27
+src/objects/passage_barriers/PassageBarrier_TestPassage.c	PassageBarrier_TestPassage	natural			3d78b878b95d	98f22bff27
+src/objects/passage_barriers/PassageBarrier_TestPlayerCell.c	PassageBarrier_TestPlayerCell	minor	cast-noise	Casts with `(const struct ContactPosition *)&gPlayers[0]->position` to reach the cell helper.	0f6d18393748	98f22bff27
+src/objects/passage_barriers/PassageBarrier_TestPlayerEdge.c	PassageBarrier_TestPlayerEdge	natural			404f758217e7	98f22bff27
+src/objects/passage_barriers/PassageBarrier_TestPlayerHeight.c	PassageBarrier_TestPlayerHeight	natural			95af60a1e911	98f22bff27
+src/objects/passage_barriers/PassageBarrier_TestTraversalMode.c	PassageBarrier_TestTraversalMode	natural			fcca59db3e1f	98f22bff27
+src/objects/passage_barriers/PassageBarrier_Tick.c	PassageBarrier_Tick	natural			4f32b0692b4d	98f22bff27
+src/objects/passage_barriers/PassageBarrier_UpdateConditionalBarrier.c	PassageBarrier_UpdateConditionalBarrier	natural	magic-numbers		03996e9c32fe	98f22bff27
+src/objects/passage_barriers/PassageBarrier_UpdateForcedDirection.c	PassageBarrier_UpdateForcedDirection	contrived	value-reuse,control-flow	Stores the zero-valued `result` as in `gate->playerInside = result;` and `gate->registered = result;`, with split `if (action == 3) return; if (action == 4) return;` and an unneeded else after return.	c82e81709a46	98f22bff27
+src/objects/passage_barriers/PassageBarrier_UpdatePassageBarrier.c	PassageBarrier_UpdatePassageBarrier	natural			c9e5c29acd78	98f22bff27
+src/objects/pile_driver/PileDriverRig_ApplyContact.c	PileDriverRig_ApplyContact	contrived	parked-constant,pointer-temp	Holds literals in locals via `u32 reactionMask = 0x7F;` and `mask = 1; ... if (flags & mask)` and aliases `struct PileDriverRig *rig = input;` (two oddities, harsher verdict chosen).	e26694100548	98f22bff27
+src/objects/pile_driver/PileDriverRig_CheckContactTransition.c	PileDriverRig_CheckContactTransition	minor	odd-helper,cast-noise	A one-use `PileDriverRig_ContactDepth` inline and a `(s32)PileDriverRig_GetParentMode(rig) > 0` cast for a single expression.	f0b29c77a538	98f22bff27
+src/objects/pile_driver/PileDriverRig_GetActiveCount.c	PileDriverRig_GetActiveCount	minor	cast-noise	Reads through `((struct SceneRigParentView *)rig->parent)->activeCount`.	b2b841b04175	98f22bff27
+src/objects/pile_driver/PileDriverRig_GetParentMode.c	PileDriverRig_GetParentMode	minor	cast-noise	Reads through `((struct SceneRigParentView *)rig->parent)->mode`.	1be3c937204c	98f22bff27
+src/objects/pile_driver/PileDriverRig_HideSprites.c	PileDriverRig_HideSprites	natural			d7fe609befc5	98f22bff27
+src/objects/pile_driver/PileDriverRig_InitCollider.c	PileDriverRig_InitCollider	contrived	cast-noise	Builds the offset with `*(u32 *)&offset = 0; ((u32 *)&offset)[1] &= 0xFFFF0000;` reading uninitialized memory through u32 casts, plus `void *collider = &rig->collider;`.	4dd821749fc2	98f22bff27
+src/objects/pile_driver/PileDriverRig_InitMainSprite.c	PileDriverRig_InitMainSprite	minor	cast-noise	Uses `struct SceneRigSprite *sprite = (void *)&rig->main;` and a one-use `resource` temp.	da846f94f983	98f22bff27
+src/objects/pile_driver/PileDriverRig_InitMovement.c	PileDriverRig_InitMovement	natural			e01dee2305c6	98f22bff27
+src/objects/pile_driver/PileDriverRig_InitPayloadVectors.c	PileDriverRig_InitPayloadVectors	minor	cast-noise,naming	Writes the rig through `struct SceneRigPayloadView *view = (void *)rig;` instead of real fields.	f1b1c946e994	98f22bff27
+src/objects/pile_driver/PileDriverRig_InitPrimarySprites.c	PileDriverRig_InitPrimarySprites	contrived	union-or-alias,pointer-temp	Uses `union { void *graphics; const u16 *table; } work;` reused for a table, and `struct SceneRigSprite *animated = sprite;` as a second name for the same pointer.	0b20b3acb563	98f22bff27
+src/objects/pile_driver/PileDriverRig_InitSecondarySprites.c	PileDriverRig_InitSecondarySprites	minor	pointer-temp,cast-noise	Aliases `struct SceneRigSprite *animated = sprite;` and hand-rolls `*(u16 *)(offset + (u32)gRandomTable)` in NextRandom.	f666c35b8a78	98f22bff27
+src/objects/pile_driver/PileDriverRig_InitSprites.c	PileDriverRig_InitSprites	natural			3a33426260ad	98f22bff27
+src/objects/pile_driver/PileDriverRig_IsSubjectState.c	PileDriverRig_IsSubjectState	minor	cast-noise	Reads via `((struct SceneRigParentView *)rig->parent)->subjects[index]->state`.	f19e40ecb929	98f22bff27
+src/objects/pile_driver/PileDriverRig_RandomizeMovement.c	PileDriverRig_RandomizeMovement	contrived	union-or-alias,decl-order,cast-noise	Builds the table via `union ParticleRandomTableSource source; source.halves[0] = (u16)RANDOM_TABLE_ADDR;` in a bare block with `seed = &gRandomIndex; mask = 0x3FF;` and macro-driven sample reads.	bf38add000b4	98f22bff27
+src/objects/pile_driver/PileDriverRig_RemoveSprites.c	PileDriverRig_RemoveSprites	natural			603b21a15412	98f22bff27
+src/objects/pile_driver/PileDriverRig_RequestSubject.c	PileDriverRig_RequestSubject	minor	cast-noise	Uses `((struct SceneRigParentView *)rig->parent)->subjects[index]->requested = 1;` with an unused `unusedState` parameter.	998f8a560e2d	98f22bff27
+src/objects/pile_driver/PileDriverRig_SelectActiveSubject.c	PileDriverRig_SelectActiveSubject	natural			6f02d3e1ce17	98f22bff27
+src/objects/pile_driver/PileDriverRig_SetState.c	PileDriverRig_SetState	natural			5b42e50a1a9e	98f22bff27
+src/objects/pile_driver/PileDriverRig_SetSubjectState.c	PileDriverRig_SetSubjectState	minor	cast-noise	Reaches subjects through `((struct SceneRigParentView *)rig->parent)->subjects[index]` cast.	a2bc5bad6dd5	98f22bff27
+src/objects/pile_driver/PileDriverRig_ShowSprites.c	PileDriverRig_ShowSprites	natural			ffcc54af59fe	98f22bff27
+src/objects/pile_driver/PileDriverRig_TickApproachSubject.c	PileDriverRig_TickApproachSubject	contrived	union-or-alias,decl-order,cast-noise	Shares a register via `union { s32 distance; const s16 *table; } work;` and reuses `address = (void *)(angle * 2 + (u32)work.table);` with a comment admitting it steers the allocation.	47d28c75a10c	98f22bff27
+src/objects/pile_driver/PileDriverRig_TickContactPause.c	PileDriverRig_TickContactPause	natural			3ddeb2a64408	98f22bff27
+src/objects/pile_driver/PileDriverRig_TickHidden.c	PileDriverRig_TickHidden	natural			14b24e9a7d25	98f22bff27
+src/objects/pile_driver/PileDriverRig_TickHideBurst.c	PileDriverRig_TickHideBurst	minor	decl-order	Wraps `u32 frame = rig->stateFrame;` in a bare block inside the if rather than a plain local.	2e4d71b76fba	98f22bff27
+src/objects/pile_driver/PileDriverRig_TickHoverSelection.c	PileDriverRig_TickHoverSelection	contrived	cast-noise,decl-order	Reads `u16 *originY = (u16 *)&rig->origin.y;` in a bare block and computes `origin = (u32)gRandomTable + (PARTICLE_RANDOM_SAMPLE_ORIGIN - RANDOM_TABLE_ADDR);` for sample reads.	e38ec0d643cc	98f22bff27
+src/objects/pile_driver/PileDriverRig_TickKnockback.c	PileDriverRig_TickKnockback	contrived	decl-order,magic-numbers	Declares `u32 force = rig->contactForce;` twice in separate bare blocks and writes `490000 - 1` (unsure, harsher verdict).	c8c18358dd4c	98f22bff27
+src/objects/pile_driver/PileDriverRig_TickPrimarySprites.c	PileDriverRig_TickPrimarySprites	minor	pointer-temp	Declares `struct SceneRigSprite *output = sprite;` as a second name for the same sprite.	97d91f05dfe8	98f22bff27
+src/objects/pile_driver/PileDriverRig_TickResourceDrain.c	PileDriverRig_TickResourceDrain	minor	value-reuse,cast-noise	Passes the zero-valued `stage` as the last argument in `ScreenTransition_SendCommand(0, 4, 31, 31, 31, 8191, stage);` and repeats the include.	7af574ce2074	98f22bff27
+src/objects/pile_driver/PileDriverRig_TickReturn.c	PileDriverRig_TickReturn	natural			dcacc435a5a2	98f22bff27
+src/objects/pile_driver/PileDriverRig_TickRise.c	PileDriverRig_TickRise	contrived	control-flow,pointer-temp	Wraps the tail in `do { ... return; } while (0);` and uses `counter = &rig->stateFrame; frame = *counter + 1;` as a pointer temp.	ca9147da8acd	98f22bff27
+src/objects/pile_driver/PileDriverRig_TickSecondarySprites.c	PileDriverRig_TickSecondarySprites	contrived	union-or-alias,pointer-temp	Declares three unions such as `union { s32 near; const s16 *table; } nearOrTable;` to share registers, plus `output = sprite`.	247ede07a332	98f22bff27
+src/objects/pile_driver/PileDriverRig_TickSprites.c	PileDriverRig_TickSprites	minor	cast-noise	Passes `(struct ContactSwarmSprite *)&rig->main` to PlayerCue_StepSequence.	13992a7d271d	98f22bff27
+src/objects/pile_driver/PileDriverRig_TickSubjectAction.c	PileDriverRig_TickSubjectAction	natural			850f0affa52a	98f22bff27
+src/objects/pile_driver/PileDriverRig_TickWandering.c	PileDriverRig_TickWandering	contrived	odd-helper,pointer-temp,control-flow	Defines a single-use `#define SCALE12(out, n) do { (out) = scale12(n); } while (0)`, an unused `readWord`, and reuses `u16 *timer = &rig->turnDuration;` then `&rig->verticalStep;`.	11870ff83029	98f22bff27
+src/objects/pile_driver/PileDriverSubject_ApplyContact.c	PileDriverSubject_ApplyContact	minor	parked-constant	Holds a literal in `u32 mask = 127;` then tests `contact->reactionFlags & mask`.	76b2a15292eb	98f22bff27
+src/objects/pile_driver/PileDriverSubject_Create.c	PileDriverSubject_Create	natural			d7e6e4fb0eee	98f22bff27
+src/objects/pile_driver/PileDriverSubject_Destroy.c	PileDriverSubject_Destroy	natural			cfee958dd654	98f22bff27
+src/objects/pile_driver/PileDriverSubject_InitCollider.c	PileDriverSubject_InitCollider	contrived	cast-noise	Builds the offset with `*(u32 *)&offset = 0xC80000; ((u32 *)&offset)[1] &= 0xFFFF0000;` reading uninitialized memory through u32 casts.	4997c45de390	98f22bff27
+src/objects/pile_driver/PileDriverSubject_Initialize.c	PileDriverSubject_Initialize	natural	magic-numbers		9e279f7ac532	98f22bff27
+src/objects/pile_driver/PileDriverSubject_KeepPlayerOutside.c	PileDriverSubject_KeepPlayerOutside	natural			108fc625f51d	98f22bff27
+src/objects/pile_driver/PileDriverSubject_ResetPosition.c	PileDriverSubject_ResetPosition	natural			297e65d5740c	98f22bff27
+src/objects/pile_driver/PileDriverSubject_SetState.c	PileDriverSubject_SetState	natural			ce566a6a4ac9	98f22bff27
+src/objects/pile_driver/PileDriverSubject_TickActivating.c	PileDriverSubject_TickActivating	natural			87bb0dda87cb	98f22bff27
+src/objects/pile_driver/PileDriverSubject_TickActive.c	PileDriverSubject_TickActive	natural			e73ce2861b32	98f22bff27
+src/objects/pile_driver/PileDriverSubject_TickAppearing.c	PileDriverSubject_TickAppearing	natural			c7903d275caa	98f22bff27
+src/objects/pile_driver/PileDriverSubject_TickDeparting.c	PileDriverSubject_TickDeparting	minor	cast-noise	Calls `PileDriverSubject_SetState((void *)owner, 6);` with a needless cast.	f9a8a8db1c3f	98f22bff27
+src/objects/pile_driver/PileDriverSubject_TickIdle.c	PileDriverSubject_TickIdle	natural			46fff7d17302	98f22bff27
+src/objects/pile_driver/PileDriverSubject_TickInactive.c	PileDriverSubject_TickInactive	natural			c9c6939fb0f9	98f22bff27
+src/objects/pile_driver/PileDriverSubject_TickResetDelay.c	PileDriverSubject_TickResetDelay	minor	cast-noise	Calls `PileDriverSubject_SetState((void *)owner, 2);` with a needless cast.	2e85b0c7222b	98f22bff27
+src/objects/pile_driver/PileDriverSubject_Update.c	PileDriverSubject_Update	minor	value-reuse	Stores a known zero via `subject->hold = mode;` after `u32 mode = gPileDriver->paletteMode;`.	0fdb04ef944e	98f22bff27
+src/objects/pile_driver/PileDriverSubject_UpdatePaletteBank.c	PileDriverSubject_UpdatePaletteBank	natural			ed37f54cff45	98f22bff27
+src/objects/pile_driver/PileDriverSubject_UpdateTimedEffect.c	PileDriverSubject_UpdateTimedEffect	minor	cast-noise	Calls `PileDriverSubject_SetState((void *)subject, 4);` with a needless cast.	2aa0d7aea356	98f22bff27
+src/objects/pile_driver/PileDriver_AddParticle.c	PileDriver_AddParticle	minor	cast-noise	Reaches particles through `struct PileDriverEffectsView *panel = (void *)input;` and `(void *)&panel->particleResource`.	044ea504face	98f22bff27
+src/objects/pile_driver/PileDriver_AdvancePaletteFrame.c	PileDriver_AdvancePaletteFrame	minor	pointer-temp	Uses `u16 *counter = &sprite->phaseCounter;` with `(*counter)++` where the field would be written directly.	358ededec8c3	98f22bff27
+src/objects/pile_driver/PileDriver_BeginBackgroundBurst.c	PileDriver_BeginBackgroundBurst	natural			08a8feb1368b	98f22bff27
+src/objects/pile_driver/PileDriver_BeginForwardSequence.c	PileDriver_BeginForwardSequence	natural			fae822dfb475	98f22bff27
+src/objects/pile_driver/PileDriver_BeginLongSequence.c	PileDriver_BeginLongSequence	natural			24d09ec1a888	98f22bff27
+src/objects/pile_driver/PileDriver_BeginPulseSequence.c	PileDriver_BeginPulseSequence	natural			23cc7e0f3203	98f22bff27
+src/objects/pile_driver/PileDriver_BeginReverseSequence.c	PileDriver_BeginReverseSequence	natural			399cf17dddaf	98f22bff27
+src/objects/pile_driver/PileDriver_CallPendingScript.c	PileDriver_CallPendingScript	minor	cast-noise	Takes `struct PileDriverEffectsView *panel = (void *)input;` and passes `(u32 *)&argument` through a copy local.	acac5ac6d93e	98f22bff27
+src/objects/pile_driver/PileDriver_CycleOverlayPalette.c	PileDriver_CycleOverlayPalette	natural			1e9642ed8182	98f22bff27
+src/objects/pile_driver/PileDriver_DestroyParticles.c	PileDriver_DestroyParticles	minor	cast-noise	Reads entries through `struct PileDriverEffectsView *panel = (void *)input;`.	a6068367a291	98f22bff27
+src/objects/pile_driver/PileDriver_DrawBackgroundLayers.c	PileDriver_DrawBackgroundLayers	minor	cast-noise	Reads camera origin as `((s16 *)gCameraOrigin)[0]` and `[1]`.	0fdbbecd2714	98f22bff27
+src/objects/pile_driver/PileDriver_DrawOverlay.c	PileDriver_DrawOverlay	minor	cast-noise,naming	Uses statement-expression macros `truncate5`/`truncate1` next to an equivalent inline, shadowed `dx`/`dy` locals and `(u32)` pointer arithmetic such as `(u16 *)((u32)entry.blocks + (u32)panel->overlayMap)`.	891a6e8e5cc9	98f22bff27
+src/objects/pile_driver/PileDriver_GetPaletteOffset.c	PileDriver_GetPaletteOffset	natural			d8df3b8d6721	98f22bff27
+src/objects/pile_driver/PileDriver_InitBackground.c	PileDriver_InitBackground	minor	pointer-temp,parked-constant	Uses `u16 *control = &gDispCntShadow; s32 mask = ~DISPCNT_BG1_ON; *control = mask & *control;` in a bare block.	6c8a0a22bdda	98f22bff27
+src/objects/pile_driver/PileDriver_InitOverlay.c	PileDriver_InitOverlay	contrived	decl-order,cast-noise	A function-local `struct OverlayResource`, bare blocks around `struct PaletteResource *palette` and `s32 i`, and `resource.pointers[0] += (u32)original;` are shaped to order locals and casts rather than read as plain code.	1486e828023a	98f22bff27
+src/objects/pile_driver/PileDriver_InitParticles.c	PileDriver_InitParticles	minor	cast-noise	`struct PileDriverEffectsView *panel = (void *)input;` and `(void *)&panel->particleResource` reach fields through casts instead of the right type.	ae227ddf17e5	98f22bff27
+src/objects/pile_driver/PileDriver_InitRig.c	PileDriver_InitRig	minor	cast-noise	`Mod(ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR), 600);` discards its result and is followed by a manual `gRandomIndex = (gRandomIndex + 1) & 1023;`.	680ded66d89a	98f22bff27
+src/objects/pile_driver/PileDriver_InitScheduledAction.c	PileDriver_InitScheduledAction	minor	cast-noise	`struct PileDriverScheduleView *panel = (void *)input;` views the same object through a second struct type.	a2f4fc81233c	98f22bff27
+src/objects/pile_driver/PileDriver_InitTimePalette.c	PileDriver_InitTimePalette	contrived	decl-order,cast-noise	`(void *)input` view, nested bare blocks, and `bank = panel->targetPalette * 4; paletteFrame = sprite->paletteFrame; paletteFrame += 0x203; bank += paletteFrame;` split one expression into temporaries.	8d40d2fe1b85	98f22bff27
+src/objects/pile_driver/PileDriver_IsSpriteVisible.c	PileDriver_IsSpriteVisible	natural			0e495eef245f	98f22bff27
+src/objects/pile_driver/PileDriver_LoadModePalette.c	PileDriver_LoadModePalette	natural			d763946c2a7f	98f22bff27
+src/objects/pile_driver/PileDriver_NoOpAction.c	PileDriver_NoOpAction	natural			f2fdd1cfd0a3	98f22bff27
+src/objects/pile_driver/PileDriver_RunScheduledAction.c	PileDriver_RunScheduledAction	minor	cast-noise	`struct PileDriverScheduleView *panel = (void *)input;` casts to a second view just to read `action`.	2abc4f5a2f1c	98f22bff27
+src/objects/pile_driver/PileDriver_SelectTimePalette.c	PileDriver_SelectTimePalette	minor	cast-noise	`(void *)input` view cast, and it switches on `panel->timePhase` while ignoring its `phase` parameter.	713af045f07f	98f22bff27
+src/objects/pile_driver/PileDriver_SetChannelFive.c	PileDriver_SetChannelFive	natural	magic-numbers		3b17f727eea9	98f22bff27
+src/objects/pile_driver/PileDriver_SetChannelTwo.c	PileDriver_SetChannelTwo	natural	magic-numbers		b69c11ab9a53	98f22bff27
+src/objects/pile_driver/PileDriver_SetChannelValue.c	PileDriver_SetChannelValue	natural			f38d8b45359c	98f22bff27
+src/objects/pile_driver/PileDriver_SetEffectState.c	PileDriver_SetEffectState	minor	cast-noise	`struct PileDriverEffectsView *panel = (void *)input;` views the panel through another struct for two field stores.	be3419a97aee	98f22bff27
+src/objects/pile_driver/PileDriver_SetPresentationMode.c	PileDriver_SetPresentationMode	minor	magic-numbers	`panel->mode = 0x30;` is a bare state number (unsure, chose harsher).	155679031dae	98f22bff27
+src/objects/pile_driver/PileDriver_SetState.c	PileDriver_SetState	natural			71f7d7b36ca0	98f22bff27
+src/objects/pile_driver/PileDriver_TickAngleBurst.c	PileDriver_TickAngleBurst	minor	cast-noise,pointer-temp	`(void *)input` view and `u16 *destination = &panel->angle; *destination = angle & 255;` use a pointer temp for one field.	682c6ead463f	98f22bff27
+src/objects/pile_driver/PileDriver_TickForwardFour.c	PileDriver_TickForwardFour	natural	magic-numbers		2582ebcd68fd	98f22bff27
+src/objects/pile_driver/PileDriver_TickForwardThree.c	PileDriver_TickForwardThree	natural	magic-numbers		4c2abef44988	98f22bff27
+src/objects/pile_driver/PileDriver_TickHandleActionA.c	PileDriver_TickHandleActionA	minor	cast-noise	`struct PileDriverScheduleView *panel = (void *)input;` second struct view of the panel.	186c3022da3e	98f22bff27
+src/objects/pile_driver/PileDriver_TickHandleActionB.c	PileDriver_TickHandleActionB	minor	cast-noise	`struct PileDriverScheduleView *panel = (void *)input;` second struct view of the panel.	377f74ab3ca8	98f22bff27
+src/objects/pile_driver/PileDriver_TickHandlePosition.c	PileDriver_TickHandlePosition	minor	cast-noise	`(void *)input` view and a bare `Math_Atan2(...)` call whose result is discarded.	26cfe0559e68	98f22bff27
+src/objects/pile_driver/PileDriver_TickHazardSpawner.c	PileDriver_TickHazardSpawner	minor	cast-noise	`struct PileDriverScheduleView *panel = (void *)input;` second struct view of the panel.	f290272ffd56	98f22bff27
+src/objects/pile_driver/PileDriver_TickLongEight.c	PileDriver_TickLongEight	natural	magic-numbers		05f3482680ba	98f22bff27
+src/objects/pile_driver/PileDriver_TickLongEleven.c	PileDriver_TickLongEleven	natural	magic-numbers		9058eae47bb4	98f22bff27
+src/objects/pile_driver/PileDriver_TickLongNine.c	PileDriver_TickLongNine	natural	magic-numbers		026908f428f3	98f22bff27
+src/objects/pile_driver/PileDriver_TickLongSeven.c	PileDriver_TickLongSeven	natural	magic-numbers		dec66ed624e2	98f22bff27
+src/objects/pile_driver/PileDriver_TickLongSix.c	PileDriver_TickLongSix	natural	magic-numbers		6acdbacb0d48	98f22bff27
+src/objects/pile_driver/PileDriver_TickLongTen.c	PileDriver_TickLongTen	natural	magic-numbers		eb2e5a459270	98f22bff27
+src/objects/pile_driver/PileDriver_TickPulseRest.c	PileDriver_TickPulseRest	natural	magic-numbers		e5cb9e7e3b76	98f22bff27
+src/objects/pile_driver/PileDriver_TickPulseThirteen.c	PileDriver_TickPulseThirteen	natural	magic-numbers		bff1f3847027	98f22bff27
+src/objects/pile_driver/PileDriver_TickPulseTwelve.c	PileDriver_TickPulseTwelve	natural	magic-numbers		2b20bbf4f8f1	98f22bff27
+src/objects/pile_driver/PileDriver_TickPulseTwo.c	PileDriver_TickPulseTwo	natural	magic-numbers		b6fa9b115d64	98f22bff27
+src/objects/pile_driver/PileDriver_TickReverseFour.c	PileDriver_TickReverseFour	natural	magic-numbers		c12e05398e87	98f22bff27
+src/objects/pile_driver/PileDriver_TickReverseThree.c	PileDriver_TickReverseThree	natural	magic-numbers		5d23f28bf827	98f22bff27
+src/objects/pile_driver/PileDriver_TickRig.c	PileDriver_TickRig	contrived	parked-constant,pointer-temp,cast-noise	`u16 *flags = &parent->rig.collider.flags; u32 value = *flags; u32 mask = 4; mask |= value; *flags = mask;` and `mask = 0xFFFB; mask &= value;` replace `flags |= 4` and `flags &= ~4`, plus a `(void *)parent` schedule view.	5d522f700f0f	98f22bff27
+src/objects/pile_driver/PileDriver_UpdateBackgroundEffect.c	PileDriver_UpdateBackgroundEffect	contrived	control-flow,decl-order,cast-noise	`goto hide;` to a trailing block, `u32 shifted = (u32)frame << 16; value = shifted >> 16;`, `u32 mask = 3; mask &= frame;` and `u32 mask = ~DISPCNT_BG1_ON; mask &= *shadow;` are compiler-shaped.	2ec745a9a042	98f22bff27
+src/objects/pile_driver/PileDriver_UpdatePaletteState.c	PileDriver_UpdatePaletteState	minor	cast-noise	`struct PileDriverEffectsView *panel = (void *)input;` view cast while still passing `input` to the state callback.	3dea1b73f89c	98f22bff27
+src/objects/pile_driver/PileDriver_UpdateParticles.c	PileDriver_UpdateParticles	minor	cast-noise	`struct PileDriverParticles *particles = (void *)&panel->particleResource;` casts a field address to another struct type.	f373ccf8ace4	98f22bff27
+src/objects/pile_driver/PileDriver_UpdateTimePalette.c	PileDriver_UpdateTimePalette	contrived	decl-order,pointer-temp	The same `bank = ... * 4; paletteFrame = ...; paletteFrame += 0x203; bank += paletteFrame;` split appears three times, with `u8 **banks = &gPaletteBankData;`, `u16 *out = &destination[i];` temps and bare blocks.	ec9f8b5fb22d	98f22bff27
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_AdvanceArrivalRamp	natural	magic-numbers		b521fda11981	98f22bff27
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_AdvancePlayerArrival	natural	magic-numbers		dd92551c9b6d	98f22bff27
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_AdvanceSubjectDeparture	minor	control-flow	`s32 i = 0; for (; i < panel->subjectCount; i++)` and `u32 frame = (u16)++panel->effectFrame;` read oddly.	735aecfe4543	98f22bff27
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_AdvanceTetherAcquisition	minor	value-reuse,magic-numbers	`u32 frame = (u16)++panel->effectFrame;` then separate `divisor`, `previousWeight`, `sourceX` temporaries and bare state numbers (unsure, chose harsher than natural).	53d1f6d9d3e5	98f22bff27
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_AdvanceTetherReturn	natural	magic-numbers		ca7484c384f0	98f22bff27
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_AreSubjectsIdle	natural			7e7bb7e5e954	98f22bff27
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_AreSubjectsSettled	natural	magic-numbers		2e83dfa2917b	98f22bff27
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_BeginArrivalRamp	natural			b5596d44b5be	98f22bff27
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_CanAcceptPlayer	minor	cast-noise,magic-numbers	`if ((u8)(player->actionMode - 3) <= 2) return 0;` is an unsigned-wrap range test and the code ends in a redundant `return 0;` after the nested `if`.	f99d9d55ba6b	98f22bff27
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_CanAcquireTether	natural	magic-numbers		35855966b9d3	98f22bff27
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_ClearGlobal	natural			ca371b5e3bd5	98f22bff27
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_ClearTransitionGate	natural	naming		87de6981a4b7	98f22bff27
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_CountActiveSubjects	natural	magic-numbers		b04070cc3190	98f22bff27
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_Create	natural			8e6823bfe07b	98f22bff27
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_CreateSubjects	natural	magic-numbers		9bf0517e0c69	98f22bff27
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_DestroyLifecycle	natural			2117422be001	98f22bff27
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_DispatchCommands	contrived	control-flow,decl-order	`s32 i = 0; if (i < receiver->count[...]) { do { ... i++; } while (i < receiver->count[...]); }` is a hand-unrolled for loop with duplicated condition.	4a61e1750d5f	98f22bff27
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_HoldInteraction	natural			8053981fca55	98f22bff27
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_InitAnchorPositions	natural	magic-numbers		ab0b496ff40b	98f22bff27
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_InitAuxiliarySprite	natural			ac12e712add3	98f22bff27
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_InitPaletteSprite	contrived	pointer-temp,decl-order	`positionSprite = sprite;` aliases the same pointer, `paletteCopy` is assigned inside a bare block, and `*destination++ = *source++` copies by hand with `for (i = 15; i >= 0; i--)`.	00719ab59006	98f22bff27
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_InitResourceConfiguration	minor	value-reuse,pointer-temp	`parent->resourceIndex = found;` stores a known zero, and `s32 *resource = &gGameState->unk618; *resource = 6000;` is a pointer temp for one field.	f79b9eb5dfda	98f22bff27
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_InitScriptProperty	minor	value-reuse	`parent->property = value;` stores the known-zero result of `Script_SeekToKeyword('p')` instead of 0.	99086ca1fd97	98f22bff27
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_InitializeInteraction	minor	value-reuse,pointer-temp	`gTetherActor->unknown1B = mode;` stores a known 1 via a variable and `u8 *tetherState = &gTetherActor->state; *tetherState = 12;` is a pointer temp.	4f3e3cc623d5	98f22bff27
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_InitializeLifecycle	minor	value-reuse,decl-order	`parent->skipMainSprite = found;` stores a known zero and `{ s32 mode = gGameState->unk876; parent->paletteMode = mode; }` uses a bare block with a temp for one store.	d918995e5aa9	98f22bff27
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_IsPresent	minor	cast-noise	`u32 present = (u32)gPileDriver; if (present != 0) present = 1;` casts the pointer instead of `return gPileDriver != NULL;`.	1a78c30502e1	98f22bff27
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_IsTetherDistant	natural			164a00ad1cb6	98f22bff27
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_IsWithinHorizontalRadius	minor	cast-noise	`(s32)((u32)x * x + (u32)z * z) > (s32)((u32)radius * radius)` casts through u32 and back for no reader benefit.	74b120a88277	98f22bff27
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_ReadInitialMode	natural			364aa302b72c	98f22bff27
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_RegisterReceiver	natural	magic-numbers		e24c79350ee2	98f22bff27
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_SelectMode	natural			f7a773baae72	98f22bff27
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_SetTransitionGate	natural	naming		79fb23e02f63	98f22bff27
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_SubmitPlayerMidpoint	minor	cast-noise	`position.x = ((u32)(player->position.x + panel->origin.x) << 15) >> 16;` shifts through u32 to average, an odd way to write a midpoint.	aa9e015baba7	98f22bff27
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_SuppressMainPresentation	natural			5454a6065c10	98f22bff27
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_TickLifecycle	minor	control-flow	The s32 function ends after `PileDriver_UpdateParticles(parent);` with no return, so it falls off the end (the comment calls it deliberate).	3b5cabac14b5	98f22bff27
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_UnregisterReceiver	natural			2f751735dfc5	98f22bff27
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_UpdateActiveSubjects	minor	control-flow	`s32 i = 0; for (; i < panel->subjectCount; i++)` splits the loop init out of the for statement.	0c4cd0ef4889	98f22bff27
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_UpdateApproachSprite	natural	magic-numbers		2a55960fbf3f	98f22bff27
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_WaitInitialTether	natural	magic-numbers		d84b69fef157	98f22bff27
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_WaitRigIdle	natural	magic-numbers		9fd9e4c6ae10	98f22bff27
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_WaitRigRelease	natural	magic-numbers		67ce392c26b8	98f22bff27
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_WaitSettledSubjects	natural	magic-numbers		ce148009df9f	98f22bff27
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_WaitTetherDirectedState	natural	magic-numbers		d54d5cb042ad	98f22bff27
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_WaitTetherOrActiveSubject	natural	magic-numbers		118ee9c9ec1f	98f22bff27
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_WaitTetherReturn	minor	cast-noise,control-flow	`struct PileDriver *panel = (void *)input;` is a pointless alias and `direction = (((u16)Math_Atan2(x, z) + 112) >> 5) & 7;` is duplicated in both branches.	a267840f86c9	98f22bff27
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_WaitTransitionGate	natural	naming		e46b2c31f5f2	98f22bff27
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_WriteFullScriptStatus	natural	magic-numbers		7bae539b2523	98f22bff27
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_WriteScriptStatus	natural	magic-numbers		c1758bb094a3	98f22bff27
 src/objects/puzzle_blocks.c	PuzzleBlock_ActivateTypeOneObjects	natural			cbf6b4ddd52d	98f22bff27
 src/objects/puzzle_blocks.c	PuzzleBlock_ApplyTerrainInteraction	contrived	control-flow,pointer-temp	Copies `actor = object` and jumps with `goto sound;` into the `else` block labeled `sound:` to share the song call.	992ed29702a8	98f22bff27
 src/objects/puzzle_blocks.c	PuzzleBlock_CanEnterNeighborCell	contrived	control-flow	Result is built from `goto fail;` / `goto success;` labels at the end instead of returning directly.	659cbdf80ae4	98f22bff27
