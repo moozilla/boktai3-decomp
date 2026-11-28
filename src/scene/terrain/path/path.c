@@ -150,12 +150,9 @@ s32 Path_GetPointFacingById(s32 path, s32 point)
 s32 Path_GetPointNodeIdById(s32 path, s32 point)
 {
     void *data = Path_GetPointData(Path_GetDefinition(path));
-    s32 result;
-    if (data != NULL)
-        result = Path_GetPointNodeId(data, point);
-    else
-        result = 0;
-    return result;
+    if (data == NULL)
+        return 0;
+    return Path_GetPointNodeId(data, point);
 }
 
 s32 Path_GetPointFromScript(void)
