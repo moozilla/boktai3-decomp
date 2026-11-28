@@ -1203,3 +1203,20 @@ src/effects/screen/orbit_background/OrbitBackground_UpdatePosition.c	OrbitBackgr
 src/effects/screen/orbit_background/OrbitBackground_Initialize.c	OrbitBackground_Initialize	minor	minor	1	stays: orbit scale helper borrowed from the Vanargand header
 src/effects/screen/presentation/Presentation_InitializeSprites.c	Presentation_InitializeSprites	contrived	natural	1	
 src/effects/screen/presentation/Presentation_InitializeBackground.c	Presentation_InitializeBackground	contrived	contrived	1	stays: parked id, palette, zero and one locals; display mask built through a pointer
+src/effects/screen/orbit_background/OrbitBackground_HoldCamera.c	OrbitBackground_HoldCamera	natural	natural	0	
+src/effects/screen/orbit_background/OrbitBackground_ReleaseCamera.c	OrbitBackground_ReleaseCamera	natural	natural	0	
+src/effects/screen/orbit_background/OrbitBackground_HoldCameraFromScript.c	OrbitBackground_HoldCameraFromScript	natural	natural	0	
+src/effects/screen/orbit_background/OrbitBackground_ReleaseCameraFromScript.c	OrbitBackground_ReleaseCameraFromScript	natural	natural	0	
+src/effects/screen/orbit_background/OrbitBackground_Enable.c	OrbitBackground_Enable	natural	natural	0	
+src/effects/screen/orbit_background/OrbitBackground_Disable.c	OrbitBackground_Disable	natural	natural	0	
+src/effects/screen/orbit_background/OrbitBackground_QueryEnabledFromScript.c	OrbitBackground_QueryEnabledFromScript	natural	natural	0	
+src/effects/screen/orbit_background/OrbitBackground_ResetOrbit.c	OrbitBackground_ResetOrbit	natural	natural	0	
+src/effects/screen/orbit_background/OrbitBackground_UpdateVisibility.c	OrbitBackground_UpdateVisibility	natural	natural	0	
+src/effects/screen/orbit_background/OrbitBackground_ClearSingleton.c	OrbitBackground_ClearSingleton	natural	natural	0	
+src/effects/screen/orbit_background/OrbitBackground_Create.c	OrbitBackground_Create	natural	natural	0	
+src/effects/screen/circle_window/CircleWindow_Create.c	CircleWindow_Create	natural	natural	0	
+src/effects/screen/presentation/timed_presentation.c	TimedPresentation_Update	natural	natural	0	
+src/effects/screen/presentation/timed_presentation.c	TimedPresentation_Destroy	minor	minor	1	stays: display mask through a pointer with a parked mask (compound clear differs)
+src/effects/screen/presentation/TimedPresentation_Create.c	TimedPresentation_Create	natural	natural	0	
+src/effects/screen/presentation/Presentation_ClearTilemap.c	Presentation_ClearTilemap	natural	natural	0	
+src/effects/screen/presentation/Presentation_UpdateDropShakeBlink.c	Presentation_UpdateDropShakeBlink	contrived	contrived	8	stays: union used as a halfword pointer and a flag mask (plain member stores and constants differ)
