@@ -636,3 +636,7 @@ src/effects/particles/spark_explosions/SparkExplosion_DestroyPool.c	SparkExplosi
 src/effects/particles/spark_particles/SparkParticle_UpdatePool.c	SparkParticle_UpdatePool	contrived	minor	6	hand-expanded sequence step: no existing helper writes a tile and returns the ended flag
 src/effects/particles/spark_particles/SparkParticle_InitPool.c	SparkParticle_InitPool	contrived	natural	4	-
 src/effects/particles/spark_particles/SparkParticle_CreateFromScript.c	SparkParticle_CreateFromScript	contrived	minor	2	ClearVector zero-fill helper
+src/effects/particles/spark_particles/SparkParticle_DestroyPool.c	SparkParticle_DestroyPool	natural	natural	0	-
+src/effects/particles/spark_particles/SparkParticle_DestroyPool.c	SparkParticle_CreatePool	natural	natural	0	-
+src/effects/particles/spark_particles/SparkParticle_DestroyPool.c	SparkParticle_ClearPool	natural	natural	0	-
+src/effects/particles/spark_particles/SparkParticle_Spawn.c	SparkParticle_Spawn	contrived	contrived	40	reused count argument and setup union, parallel cursors, parameter alias in SetVelocity: every removal changes allocation
