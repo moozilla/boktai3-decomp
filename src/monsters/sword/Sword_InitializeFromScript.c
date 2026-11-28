@@ -13,27 +13,25 @@ static inline u8 Sword_ClampKind(s32 kind)
     return value;
 }
 
-s32 Sword_InitializeFromScript(struct SwordTask *p)
+s32 Sword_InitializeFromScript(struct SwordTask *sword)
 {
     s32 i;
-    s32 *argument;
-    p->variant = Script_GetKeywordValue('t', 0);
-    p->variant = Sword_ClampKind(p->variant);
-    p->paletteBank = 701;
-    p->animation = 402;
+    sword->variant = Script_GetKeywordValue('t', 0);
+    sword->variant = Sword_ClampKind(sword->variant);
+    sword->paletteBank = 701;
+    sword->animation = 402;
     Script_SeekToKeyword('a');
     i = 0;
-    argument = p->arguments;
-    for (; (i < 2) && Script_GetPc(); i++)
-        *(argument++) = Script_GetValue();
+    for (; i < 2 && Script_GetPc(); i++)
+        sword->arguments[i] = Script_GetValue();
 
     if (Script_SeekToKeyword('e'))
-        p->valueD6C = Script_GetValue();
+        sword->valueD6C = Script_GetValue();
     if (Script_SeekToKeyword('X')) {
-        p->valueA4 = (Script_GetPc()) ? (Script_GetValue()) : (0);
-        p->field86 = (Script_GetPc()) ? (Script_GetValue()) : (0);
+        sword->valueA4 = Script_GetPc() ? Script_GetValue() : 0;
+        sword->field86 = Script_GetPc() ? Script_GetValue() : 0;
     }
-    Sword_InitAttackComponents(p);
-    Sword_InitTask(p);
-    return p->ticks = 0;
+    Sword_InitAttackComponents(sword);
+    Sword_InitTask(sword);
+    return sword->ticks = 0;
 }

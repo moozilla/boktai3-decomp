@@ -249,3 +249,4 @@ src/monsters/sword/Sword_UpdateWaveAttack.c	Sword_UpdateWaveAttack	minor	minor	2
 src/monsters/sword/Sword_UpdateComponentControl.c	Sword_UpdateComponentControl	contrived	minor	3	Flags helper: mask loaded before the field address
 src/monsters/sword/Sword_DestroyTask.c	Sword_DestroyTask	contrived	natural	2	
 src/monsters/sword/Sword_UpdateTask.c	Sword_UpdateTask	contrived	minor	4	status pointer and parked mask in both branches
+src/monsters/sword/Sword_InitializeFromScript.c	Sword_InitializeFromScript	minor	minor	2	Sword_ClampKind helper
