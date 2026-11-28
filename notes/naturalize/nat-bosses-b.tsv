@@ -525,3 +525,4 @@ src/bosses/vanargand/vanargand_parts.c	Vanargand_InitializePartController	minor	
 src/bosses/vanargand/vanargand_parts.c	Vanargand_CreatePartController	minor	unchanged	1	global pointer local stays: ROM loads its address before the allocation
 src/bosses/vanargand/ActorMotion_AdvanceTowardScreenTarget.c	ActorMotion_AdvanceTowardScreenTarget	contrived	partial	8	position/screen pointer locals and a scoped y stay: flat actor-> writes reload member addresses
 src/bosses/vanargand/SceneMover_ApproachScreenX.c	SceneMover_ApproachScreenX	contrived	partial	3	position/screen pointer locals and a scoped y stay for the projection address order
+src/bosses/vanargand/SceneMover_StepPastScreenX.c	SceneMover_StepPastScreenX	contrived	partial	7	parameter copy and file-local projection inline stay: expanded writes reload the position address
