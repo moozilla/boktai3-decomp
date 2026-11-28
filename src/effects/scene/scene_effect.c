@@ -511,10 +511,7 @@ void SceneEffectRing_Update(void *param)
     s16 *position = &ring->sprite.position.x;
     s32 x = position[0], z = position[2], a, c, y;
     u8 *mode;
-    void *destroy;
     struct ContactPosition *worldPosition;
-    struct ContactCollider *collider;
-    s16 *positionX, *positionZ;
     u32 zero;
     out[0] = RingProjectionScale(3 * (x - z));
     c = RingProjectionScale(3 * (x + z));
@@ -528,9 +525,8 @@ void SceneEffectRing_Update(void *param)
     out[2] = c;
     if ((u16)(screen[0] + 0x20) > 0x130) {
         ring->update = zero;
-        destroy = ring->destroy;
-        if (destroy != 0) {
-            Callback_InvokeActor(ring, destroy);
+        if (ring->destroy) {
+            Callback_InvokeActor(ring, ring->destroy);
             ring->destroy = zero;
         }
         return;
@@ -546,11 +542,9 @@ void SceneEffectRing_Update(void *param)
                 (*mode)++;
             }
         case 1:
-            positionX = &ring->sprite.position.x;
-            positionX[0] += 0x50;
-            positionZ = &ring->sprite.position.z;
-            positionZ[0] -= 0x50;
-            worldPosition = (struct ContactPosition *)positionX;
+            ring->sprite.position.x += 0x50;
+            ring->sprite.position.z -= 0x50;
+            worldPosition = &ring->sprite.position;
             break;
         case 0x10:
             if (ring->animationEnded != 0) {
@@ -558,16 +552,13 @@ void SceneEffectRing_Update(void *param)
                 (*mode)++;
             }
         case 0x11:
-            positionX = &ring->sprite.position.x;
-            positionX[0] -= 0x50;
-            positionZ = &ring->sprite.position.z;
-            positionZ[0] += 0x50;
-            worldPosition = (struct ContactPosition *)positionX;
+            ring->sprite.position.x -= 0x50;
+            ring->sprite.position.z += 0x50;
+            worldPosition = &ring->sprite.position;
             break;
     }
-    collider = &ring->collider;
-    Collider_Refresh(collider);
-    Collider_SetPosition(collider, worldPosition, 0);
+    Collider_Refresh(&ring->collider);
+    Collider_SetPosition(&ring->collider, worldPosition, 0);
 }
 
 void SceneEffect_DestroyRing(void *arg)
