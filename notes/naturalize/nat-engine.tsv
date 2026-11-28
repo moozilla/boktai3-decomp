@@ -764,3 +764,4 @@ src/effects/projectiles/pursuing_actor.c	TwinSpriteEffect_EmitTrail	minor	minor	
 src/effects/projectiles/pursuing_actor.c	PursuingActor_AdvanceChase	contrived	natural	5	
 src/effects/projectiles/pursuing_actor.c	PursuingActor_UpdateRecoil	contrived	minor	30	random table read through RANDOM_TABLE_ADDR with a named index (register choice), angle masked in its own statement
 src/effects/projectiles/pursuing_actor.c	SlashEffect_GetOrCreateManager	minor	natural	1	
+src/effects/projectiles/pursuing_actor.c	PursuingActor_UpdateRetirement	contrived	natural	4	

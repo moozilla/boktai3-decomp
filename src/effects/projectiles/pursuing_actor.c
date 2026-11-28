@@ -268,18 +268,13 @@ void PursuingActor_UpdateRecoil(struct PursuingActorManager *pool, struct Pursui
 void PursuingActor_UpdateRetirement(struct PursuingActorManager *manager,
                                     struct PursuingActor *actor)
 {
-    struct SceneVec *position, *velocity;
     if (actor->entered) {
         Disable(&actor->primary);
         Disable(&actor->secondary);
         actor->timer = 0;
         actor->entered = 0;
     }
-    position = &actor->position;
-    velocity = &actor->velocity;
-    actor->position.x = velocity->x + actor->position.x;
-    position->y = velocity->y + position->y;
-    position->z = velocity->z + position->z;
+    AddPosition(&actor->position, &actor->velocity, &actor->position);
     TimedEffect_UpdateVisibility(actor);
     actor->phase += 8;
     if (Sprite_BlinkUntilExpired(actor, actor->timer, 10, 30)) {
