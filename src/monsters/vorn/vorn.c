@@ -862,10 +862,8 @@ void SceneActorReaction_ResumeOrRunScript(struct ChaseActor *actor)
             *flags &= mask;
             Vorn_BeginResponsePursuit(actor, 1, gUnk_0824E20C, 0x367);
         } else {
-            {
-                u32 mask = 16;
-                actor->base.behaviorFlags |= mask;
-            }
+            u32 mask = 16;
+            actor->base.behaviorFlags |= mask;
             MonsterInit_SetState(actor, 3, 1, 0);
             {
                 void *control = *(void **)(group + 0x210);
