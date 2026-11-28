@@ -7345,19 +7345,117 @@ src/player/appearance/character_model.c	ScenePool_ClampForwardBias	natural			736
 src/player/appearance/character_model.c	ScenePool_ClampMotionSpeeds	natural			52280273ceb5	98f22bff27
 src/player/appearance/character_model.c	Video_DrawBackgroundRowMarkers	natural			3b6acd77b473	98f22bff27
 src/player/appearance/character_model.c	Video_GetWrappedBackgroundMapEntry	natural			70120d8f3a7d	98f22bff27
+src/player/appearance/player_visuals.c	ActorParameter_GetModeValue	natural			c61dbcfa73b4	98f22bff27
+src/player/appearance/player_visuals.c	PlayerAction_RefreshFlagState	contrived	flag-accessor,magic-numbers,control-flow	`SetEquipmentFlag(p, 50)` through dozens of cases with a bit-index accessor, and `if (!effect) { kind = item->effects[0].kind; ... } else { kind = item->effects[1].kind; ... }` duplicated branches.	6dc6b4be4619	98f22bff27
+src/player/appearance/player_visuals.c	Player_AdvanceEffectTick	minor	pointer-temp	`const u16 *q = p->inputKeys; if (q[1] & 0xF3)` goes through a pointer local instead of the field.	ce8cbfe6ac70	98f22bff27
+src/player/appearance/player_visuals.c	Player_ApplyPeriodicStatChanges	contrived	flag-accessor,control-flow,magic-numbers	`HasFlag(p, 4)`, `HasFlag(p, 8)`, `HasFlag(p, 16)`, `HasFlag(p, 32)` mask-taking accessor repeated four times with a copy-pasted amount block (harsher verdict chosen).	184b30a2d197	98f22bff27
+src/player/appearance/player_visuals.c	Player_BeginDescriptorAction	minor	cast-noise	`Player_GetEquipmentValue((const struct SceneInputItemDescriptor *)&descriptor)` casts a descriptor to an unrelated struct.	322cb4b9a5dd	98f22bff27
+src/player/appearance/player_visuals.c	Player_BeginIndexedAction	contrived	control-flow,flag-accessor	`if (p->actionMode != 6) descriptor = &gUnk_08E60F4C[index]; else descriptor = &gUnk_08E60F4C[index];` duplicated branches, plus `if (p) { ClearFlag(p, i) }` before dereferencing p.	816fdfe73d9b	98f22bff27
+src/player/appearance/player_visuals.c	Player_BuildActionModifiers	contrived	flag-accessor,magic-numbers,control-flow	`SetBonusFlag(p, 4)` ... `SetBonusFlag(p, 32)` and `ClearFlag(p, bit)` index accessors, plus `if (p)` guards repeated in every case of the switch.	c431e102d337	98f22bff27
+src/player/appearance/player_visuals.c	Player_CanAffordEnchantment	natural			b622da767661	98f22bff27
+src/player/appearance/player_visuals.c	Player_CanSpendSharedResource	natural			30e5dc1ec535	98f22bff27
+src/player/appearance/player_visuals.c	Player_ClearDirectionHistory	natural			6c36921a9472	98f22bff27
+src/player/appearance/player_visuals.c	Player_ClearStateTimer	natural			d697451e0b44	98f22bff27
+src/player/appearance/player_visuals.c	Player_ConfigureActionCollider	minor	pointer-temp,magic-numbers	`void *collider = &p->statModifierContext.attackCollider;` is a typeless pointer local used for every collider call.	9fff9d610d7d	98f22bff27
+src/player/appearance/player_visuals.c	Player_ConsumeActionCharge	minor	pointer-temp,flag-accessor	`hit = &p->statModifierContext.attackCollider; hit->cost = 0;` re-takes the collider pointer already held in `collider`, and `HasFlag(p, 0x400)` mask accessor.	40bd22480861	98f22bff27
+src/player/appearance/player_visuals.c	Player_DestroyEffects	natural			ca3dd940e902	98f22bff27
 src/player/appearance/player_visuals.c	Player_EmitQueuedEffects	minor	control-flow	`u8 count = ...; if (count) { s32 i = count; do ... while (--i); }` is a hand-rolled do-while a person would write as a for loop.	1502f519a02a	98f22bff27
 src/player/appearance/player_visuals.c	Player_FlushQueuedEffects	minor	control-flow	The same `s32 i = count; do SceneActor_StartRandomizedEffect(p); while (--i);` do-while with an outer `if (count)` guard.	da5592a59cce	98f22bff27
+src/player/appearance/player_visuals.c	Player_GetBlockedActionBonus	natural			e4bbbf44e80f	98f22bff27
+src/player/appearance/player_visuals.c	Player_GetEffectIntensity	natural			7fb5b735c0b6	98f22bff27
 src/player/appearance/player_visuals.c	Player_GetEffectTickDelta	natural			56eebed28225	98f22bff27
+src/player/appearance/player_visuals.c	Player_GetEnchantmentEnergyCost	minor	value-reuse,parked-constant	`pct = 100; if (...) pct = 50; if (pct <= 99) v = Div(v * pct, 100);` computes a percentage through a parked local.	3a4aea46efe1	98f22bff27
+src/player/appearance/player_visuals.c	Player_GetEnergyRatioModifier	natural			3da12f2db843	98f22bff27
+src/player/appearance/player_visuals.c	Player_GetLifeRatioModifier	natural			ba6faa8b86f7	98f22bff27
+src/player/appearance/player_visuals.c	Player_GetScaledTargetFlagBonus	minor	flag-accessor,magic-numbers	`PlayerModifier_TestTargetFlags(target, 0x80)` on the first branch only, then `(target->flags & 0x100)` on the rest.	197ca4a6f6fb	98f22bff27
+src/player/appearance/player_visuals.c	Player_GetSelectedAbility	natural			0d5654652a3a	98f22bff27
+src/player/appearance/player_visuals.c	Player_GetStatAModifierBonus	natural			1615290b4829	98f22bff27
+src/player/appearance/player_visuals.c	Player_GetStatBModifierBonus	natural			235578655f10	98f22bff27
+src/player/appearance/player_visuals.c	Player_GetStateModifierBonus	minor	cast-noise	`*(s32 *)(p->timedEventSlot * 4 + (u8 *)gGameState + 0x628)` uses a raw offset into gGameState.	22b6c16cb421	98f22bff27
+src/player/appearance/player_visuals.c	Player_GetTargetFlag10Bonus	minor	flag-accessor,magic-numbers	`if (PlayerModifier_TestTargetFlags(p, 0x400))` wraps a single `target->flags & mask`.	c48139704fc1	98f22bff27
+src/player/appearance/player_visuals.c	Player_GetTargetFlag11Bonus	minor	flag-accessor,magic-numbers	`if (PlayerModifier_TestTargetFlags(p, 0x800))` wraps a single `target->flags & mask`.	af2b8cd41268	98f22bff27
+src/player/appearance/player_visuals.c	Player_GetTargetFlag7Bonus	minor	flag-accessor,magic-numbers	`if (PlayerModifier_TestTargetFlags(p, 0x80))` wraps a single `target->flags & mask`.	e4845cbba976	98f22bff27
+src/player/appearance/player_visuals.c	Player_GetTargetFlag8Bonus	minor	flag-accessor,magic-numbers	`if (PlayerModifier_TestTargetFlags(p, 0x100))` wraps a single `target->flags & mask`.	c1ec6aa44bc6	98f22bff27
+src/player/appearance/player_visuals.c	Player_GetTargetFlag9Bonus	minor	flag-accessor,magic-numbers	`if (PlayerModifier_TestTargetFlags(p, 0x200))` wraps a single `target->flags & mask`.	66acab082e72	98f22bff27
+src/player/appearance/player_visuals.c	Player_GetUsableEnchantment	natural	magic-numbers		2af7e37751b2	98f22bff27
 src/player/appearance/player_visuals.c	Player_GetVisualEffectFlags	natural	magic-numbers		aa01d76cd1b8	98f22bff27
+src/player/appearance/player_visuals.c	Player_HasRequiredEnergy	natural			82ee5990bfab	98f22bff27
+src/player/appearance/player_visuals.c	Player_InitActionRequest	minor	cast-noise	`(struct PlayerActionRequest *)&p->thresholdMode` views a field as a different struct.	4944022c6be6	98f22bff27
+src/player/appearance/player_visuals.c	Player_InitEffects	contrived	cast-noise,odd-helper,parked-constant	`*(struct PlayerEffectPositionWords *)p->effectPosition = *(struct PlayerEffectPositionWords *)&p->animation.position;` and `if (p && PlayerEffects_IsSceneModeFive(p))` with a helper that copies `u16 active` into a local (harsher verdict chosen).	1317cf513ea7	98f22bff27
+src/player/appearance/player_visuals.c	Player_InitEquipmentHook	natural			dff11fe148cb	98f22bff27
+src/player/appearance/player_visuals.c	Player_InitEventProcedureFromScript	minor	value-reuse	`else { p->eventProcedure = v; }` stores the known-zero v instead of 0.	44f81bc130d3	98f22bff27
+src/player/appearance/player_visuals.c	Player_InitSlotFromScript	natural			626cc65988f7	98f22bff27
 src/player/appearance/player_visuals.c	Player_InitVisualResources	contrived	flag-accessor,parked-constant,magic-numbers	Calls `VisualBonusFlag(p, 0x40000000)` and `VisualActionFlag(p, 1)` many times, wrappers that take a mask only to test one field, and keeps `single = 1;` as a flag local.	95d682f4a9e0	98f22bff27
 src/player/appearance/player_visuals.c	Player_InitVisualState	natural			18a832b8441c	98f22bff27
+src/player/appearance/player_visuals.c	Player_IsEnchantmentAvailable	natural			64071d866194	98f22bff27
 src/player/appearance/player_visuals.c	Player_LoadVisualParameters	natural			81ab6995f49f	98f22bff27
+src/player/appearance/player_visuals.c	Player_ModifyValueByEquipmentLevel	natural			c31602ecb048	98f22bff27
+src/player/appearance/player_visuals.c	Player_ModifyValueByMissingLife	natural			6a5d2488ba76	98f22bff27
+src/player/appearance/player_visuals.c	Player_ModifyValueByRemainingLife	natural			433a18db44f8	98f22bff27
+src/player/appearance/player_visuals.c	Player_OnWeaponHitApplyCloud	natural			e580203ca863	98f22bff27
+src/player/appearance/player_visuals.c	Player_OnWeaponHitApplyEarth	natural			4a495dd64026	98f22bff27
+src/player/appearance/player_visuals.c	Player_OnWeaponHitApplyFlame	natural			4c66f14849bb	98f22bff27
+src/player/appearance/player_visuals.c	Player_OnWeaponHitApplyFrost	natural			fd41489a8464	98f22bff27
+src/player/appearance/player_visuals.c	Player_OnWeaponHitApplySol	natural			e7e432ff7255	98f22bff27
 src/player/appearance/player_visuals.c	Player_QueueStatusEffect	minor	decl-order	`const u16 *t = gRandomTable;` is redeclared in each of three branches.	1074ba3cabf8	98f22bff27
+src/player/appearance/player_visuals.c	Player_RefreshEquipment	natural			8387b3463056	98f22bff27
+src/player/appearance/player_visuals.c	Player_RefreshEquipmentWithOptions	minor	cast-noise	`PlayerAction_RefreshFlagState(p, (void *)p->actionFlagState, flag)` casts the field to void *.	2dd539eedd13	98f22bff27
+src/player/appearance/player_visuals.c	Player_RollFirstWeaponHitStatusHigh	natural	magic-numbers		290a67682f92	98f22bff27
+src/player/appearance/player_visuals.c	Player_RollFirstWeaponHitStatusLow	natural	magic-numbers		933bb48f8f2d	98f22bff27
+src/player/appearance/player_visuals.c	Player_RollModifierBonus	natural			62106263bc2f	98f22bff27
+src/player/appearance/player_visuals.c	Player_RollSecondWeaponHitStatusHigh	natural	magic-numbers		72edb0bd16d6	98f22bff27
+src/player/appearance/player_visuals.c	Player_RollSecondWeaponHitStatusLow	natural	magic-numbers		ec8dea0f5dcf	98f22bff27
+src/player/appearance/player_visuals.c	Player_RollWeaponHitElementEffect	natural	magic-numbers		24578b3cf75c	98f22bff27
+src/player/appearance/player_visuals.c	Player_SelectFlashingVisualMode	natural			bb2706dcc1f5	98f22bff27
+src/player/appearance/player_visuals.c	Player_SelectRequestedActionMode	minor	cast-noise	`(struct PlayerActionRequest *)&p->thresholdMode` views a field as a different struct.	3366e8e14b17	98f22bff27
 src/player/appearance/player_visuals.c	Player_SelectSpriteResource	natural	magic-numbers		930f0f52546d	98f22bff27
+src/player/appearance/player_visuals.c	Player_SelectTimedVisualMode	contrived	cast-noise,decl-order,control-flow,flag-accessor	`*(s32 *)(p->timedEventSlot * 4 + (u8 *)gGameState + 0x628) = 0;` followed by a bare block recomputing the same address into `resource`, and a `for (i = 0; i <= 1; i++) switch (i)` unrolled loop.	456510a7f1d1	98f22bff27
+src/player/appearance/player_visuals.c	Player_SetActionRequest	minor	cast-noise	`(struct PlayerActionRequest *)&p->thresholdMode` views a field as a different struct, and `ClearFlag(p, 68)` index accessor.	d984bddb5fd1	98f22bff27
+src/player/appearance/player_visuals.c	Player_SetWeaponInstance	natural			7e8a0455d479	98f22bff27
+src/player/appearance/player_visuals.c	Player_SetWeaponMode	natural			20a66db1bcc8	98f22bff27
+src/player/appearance/player_visuals.c	Player_SpendEnchantmentEnergy	natural			404cc419e808	98f22bff27
 src/player/appearance/player_visuals.c	Player_UpdateAlternateVisualPalette	contrived	control-flow,magic-numbers	The same `for (i = 0; i < 16; i++) { if (i == 5 || i == 6 || i == 13) p->workPalette[i] = p->basePalette[i]; ...` block is pasted three times in one function.	030a8cd11e41	98f22bff27
+src/player/appearance/player_visuals.c	Player_UpdateStatusVisuals	contrived	flag-accessor,decl-order,magic-numbers	`Player_SetVisualStatusBits(&p->statusFlags, 0x50000)` and `VisualActionFlag(p, 8)` accessors used several times where `p->statusFlags |= 0x50000` would be written (harsher verdict chosen).	dbb7dab61584	98f22bff27
 src/player/appearance/player_visuals.c	Player_UpdateVisualPalette	minor	control-flow,magic-numbers	The 16-color copy loop is duplicated inline and the inner `const u16 *source` shadows the outer `source` (unsure, harsher verdict).	fe9aa2c5e710	98f22bff27
+src/player/appearance/player_visuals.c	SceneActor_SelectEffectDisplayMode	natural			d30b788d403d	98f22bff27
 src/player/appearance/player_visuals.c	SceneActor_StartRandomizedEffect	minor	control-flow,pointer-temp	`if (p->movementModifierKind == 2) Sound_PlaySong(0x134); else if (p->movementModifierKind == 3) Sound_PlaySong(0x134);` duplicates a branch body, and `source = p->visualPosition` is a one-use pointer temp.	135a15fabb39	98f22bff27
+src/player/appearance/player_visuals.c	SceneActor_UpdateVisualEffects	minor	pointer-temp,decl-order	`{ void **callback = &p->directionalEffectCallback; void *context = p->directionalEffect; Callback_InvokeActor(context, *callback); }` in a bare block.	d6f5c915948d	98f22bff27
 src/player/appearance/player_visuals.c	sub_0813C9B4	contrived	control-flow,pointer-temp,naming,odd-helper	Has two near-duplicate blend loops, one as `for (; i <= 15; i++)` and one as `while (1) { ... if (++i > 15) break; }`, with `u16 **palette = &p->animation.palette`, `alternateBrightness` and a pointer-to-the-same-field `brightnessPtr`.	5ad4e3d8b508	98f22bff27
+src/player/appearance/player_visuals.c	sub_0813D834	contrived	control-flow,cast-noise,odd-helper,flag-accessor	`do { ... goto store; } while (0);` with `Player_StoreStatusTimer(p->scriptStatus, offset, duration)` writing through `(u8 *)timers + offset` and `Player_ReadStatusBonusBits(&p->statBonusFlags, 0x20000000)`.	b68804c813f0	98f22bff27
+src/player/attack/ActorFlags_GetResponseBits.c	ActorFlags_GetResponseBits	minor	control-flow	`for (;;) { ... if (++i > 2) return result; }` hand-rolled counted loop with a separately advanced `callback++`.	555a4b05aab9	98f22bff27
+src/player/attack/Player_AccumulateContactCost.c	Player_AccumulateContactCost	minor	pointer-temp,flag-accessor	`u32 *counter = &gGameState->unk600; (*counter)++;` pointer local to one field, and `Player_ReadStatusBits(&contact->reactionFlags, 0xF80)`.	4bafa6f44ce8	98f22bff27
+src/player/attack/Player_CalculateActionStat.c	Player_CalculateActionStat	minor	control-flow,magic-numbers	`switch (count + 1) { case 0: case 1: case 2: default: break; ...}` empty cases with a +1 bias on the selector.	2073dd14f009	98f22bff27
+src/player/attack/Player_CalculateBaseAttackPower.c	Player_CalculateBaseAttackPower	minor	cast-noise	`(struct EquipmentFlagState *)p->actionFlagState` casts a field to another struct.	f363a6939fe1	98f22bff27
+src/player/attack/Player_CalculatePreviewActionStat.c	Player_CalculatePreviewActionStat	minor	cast-noise	`(struct EquipmentFlagState *)p->actionFlagState` cast and an unused `u8 buffer[32]` filled by Inventory_GetEquipmentDescriptor.	35a218fa24d2	98f22bff27
+src/player/attack/Player_CalculateTotalAttackPower.c	Player_CalculateTotalAttackPower	minor	flag-accessor	`if (p != 0 && Player_ReadStatusBits(&p->statBonusFlags, 0x08000000))` mask accessor with a redundant null test.	bb9c0066e296	98f22bff27
+src/player/attack/Player_ComputeActionScale.c	Player_ComputeActionScale	contrived	cast-noise,flag-accessor,magic-numbers	`#define ActionFlag(p, mask) FlagAt(p, 0x448, mask)` reads fields through raw offsets 0x448 and 0x44C via a void* helper, plus `SignedActionFlags(p)` and `ReadBonus()` single-use wrappers.	8a9e1d053710	98f22bff27
+src/player/attack/Player_FindNearestVisibleTarget.c	Player_FindNearestVisibleTarget	minor	cast-noise	`world = (const struct TargetPosition *)&entry->target.collider->position;` casts positions to an s16 view, with duplicated collider/actor branches.	c9f696d9cf84	98f22bff27
+src/player/attack/Player_GetAttackAttributeFlags.c	Player_GetAttackAttributeFlags	natural	magic-numbers		de77d253fed2	98f22bff27
+src/player/attack/Player_GetAttackEffectType.c	Player_GetAttackEffectType	natural			eec6937914a6	98f22bff27
+src/player/attack/Player_GetAttackElementType.c	Player_GetAttackElementType	natural			2f9b36b18795	98f22bff27
+src/player/attack/Player_GetAttackPower.c	Player_GetAttackPower	minor	cast-noise	`s32 Player_GetAttackPower(u8 *p)` takes an untyped byte pointer for a Player.	63fa11a71621	98f22bff27
+src/player/attack/Player_GetSpecialAttackDescriptor.c	Player_GetSpecialAttackDescriptor	natural			8ea84e1affc3	98f22bff27
+src/player/attack/Player_GetSpecialAttackPower.c	Player_GetSpecialAttackPower	natural			e1b2fa607b95	98f22bff27
+src/player/attack/Player_HasWeaponComboEntry.c	Player_HasWeaponComboEntry	minor	magic-numbers	`offset = p->actionResetCounter * 12 + 0x10;` indexes a raw byte table with bare offsets.	f4f1471afa8c	98f22bff27
+src/player/attack/Player_InitializeActionContact.c	Player_InitializeActionContact	natural			cf046da48b5c	98f22bff27
+src/player/attack/Player_IsActionCueReady.c	Player_IsActionCueReady	natural	magic-numbers		ede983d3f2f7	98f22bff27
+src/player/attack/Player_OnGrabMotionExit.c	Player_OnGrabMotionExit	natural			f08bb20fb89b	98f22bff27
+src/player/attack/Player_OnTargetMotionExit.c	Player_OnTargetMotionExit	minor	cast-noise	`p->animation.position = *(struct ContactPosition *)&p->position;` casts position to another vector struct.	ccdf3451b705	98f22bff27
+src/player/attack/Player_SelectActionCue.c	Player_SelectActionCue	minor	pointer-temp,magic-numbers	`const u8 *type = &record[offset]; if (*type == 1)` pointer to one byte used for every comparison.	772ab299de13	98f22bff27
+src/player/attack/Player_SelectActionVariant.c	Player_SelectActionVariant	natural	magic-numbers		6058eeb7e5de	98f22bff27
+src/player/attack/Player_SelectNearestMotionTarget.c	Player_SelectNearestMotionTarget	minor	cast-noise	`world = (const struct TargetPosition *)&entry->target.collider->position;` casts positions to an s16 view, with duplicated collider/actor branches.	77d2f9a9eaed	98f22bff27
+src/player/attack/Player_SetFacingFromAngle.c	Player_SetFacingFromAngle	natural			6702190f047f	98f22bff27
+src/player/attack/Player_UpdateAttackColliderMotion.c	Player_UpdateAttackColliderMotion	minor	pointer-temp,decl-order,magic-numbers	`struct PlayerStatModifierContext *q = &p->statModifierContext;` is used alongside `p->statModifierContext.` in the same function, and `u8 *heading = &q->contactHeading;` in a block.	23704888fa04	98f22bff27
+src/player/attack/Player_UpdateAttackFacing.c	Player_UpdateAttackFacing	natural			516d96d8b45d	98f22bff27
+src/player/attack/Player_UpdateGrabMotion.c	Player_UpdateGrabMotion	contrived	cast-noise,control-flow,parked-constant	`(*(struct PlayerGrabTarget **)&gPlayerPendingActor)` repeated dozens of times, `if (t->flags & 0x10) PlayerGrab_Hit(t, 1, 0x3C); else PlayerGrab_Hit(t, 1, 0x3C);` identical branches, and `u32 clear = 0;`.	6784d8145446	98f22bff27
+src/player/attack/Player_UpdateSelectedSpinAttack.c	Player_UpdateSelectedSpinAttack	minor	magic-numbers,decl-order	`case 8: { struct ContactPosition offset, size; struct ContactPosition pos; ...` many bare state numbers and hand-set vectors, plus `u32 power;` in bare blocks.	23b9971bba4d	98f22bff27
+src/player/attack/Player_UpdateStatThreshold.c	Player_UpdateStatThreshold	minor	control-flow,value-reuse	`s32 satisfied = 0; if (... && current >= threshold) satisfied = 1; if (satisfied) {...}` flag local that could be one condition.	c8fe77d322ed	98f22bff27
+src/player/attack/Player_UpdateTargetMotion.c	Player_UpdateTargetMotion	contrived	cast-noise,union-or-alias,control-flow,decl-order,naming	`union PlayerMotionPosition`, `struct PlayerMotionCounter { u16 value : 16; }`, `#define TGT_POS() ((s16 *)MotionTarget_GetPosition(...))` and `PLAYER_START_ANIM_SHARED` macros, with `if (p->heading == 0) {...} else {...}` duplicated animation setup.	62c889c72659	98f22bff27
+src/player/attack/Player_UpdateWeaponCueCombo.c	Player_UpdateWeaponCueCombo	minor	pointer-temp,magic-numbers	`InvalidatePreviousAnimation` helper does `s16 *field = &...previousAnimation; s16 missing = -1; *field = missing;` and `s32 forced = 0` flag local.	88b8b68e490e	98f22bff27
+src/player/attack/sub_0814A4F8.c	sub_0814A4F8	minor	value-reuse,naming	`u8 index = p->statModifierContext.savedActionIndex; if (p->statModifierContext.savedActionIndex > 0)` reads the field twice, once through a local.	7f0538f42b45	98f22bff27
+src/player/attack/sub_0814A7CC.c	sub_0814A7CC	natural	naming		36f4e4990431	98f22bff27
+src/player/attack/sub_0814B02C.c	sub_0814B02C	natural	naming		8e6e7655a2a8	98f22bff27
+src/player/attack/sub_0814CF2C.c	sub_0814CF2C	natural	magic-numbers,naming		a0b0ef8df0b7	98f22bff27
 src/player/clone.c	PlayerClone_BeginActiveReactions	natural			f350269d3413	98f22bff27
 src/player/clone.c	PlayerClone_CreatePool	natural			fb41ff453b38	98f22bff27
 src/player/clone.c	PlayerClone_DestroyPool	natural			600ace989e4f	98f22bff27
