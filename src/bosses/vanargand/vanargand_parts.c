@@ -535,9 +535,7 @@ void Vanargand_UpdatePartSweepingStrike(struct VanargandAttackPair *boss, struct
                 {
                     void *data = boss->effectResource;
                     u32 flip = 4;
-                    struct DisplaySequenceState *seq;
-                    seq = &p->graphics.sequence;
-                    Anim_SetSequence(seq, data, 8, (u8)p->mode, flip);
+                    Anim_SetSequence(&p->graphics.sequence, data, 8, (u8)p->mode, flip);
                     Vanargand_StepSequenceEnded(p);
                 }
             }
@@ -577,8 +575,7 @@ void Vanargand_UpdatePartSweepingStrike(struct VanargandAttackPair *boss, struct
                 {
                     struct ContactPosition *player = Player_GetEffectivePosition(0);
                     u32 baseY = (u16)p->origin->y;
-                    u32 playerY = (u16)player->y;
-                    p->targetPosition.y = playerY - baseY;
+                    p->targetPosition.y = (u16)player->y - baseY;
                 }
                 OrbitMotion_BeginDistanceWave(&p->motion, &p->offset, &p->targetPosition,
                                               ((p->mode << 7) + 96) & 255, 16);
@@ -595,8 +592,7 @@ void Vanargand_UpdatePartSweepingStrike(struct VanargandAttackPair *boss, struct
             MotionTrack_Update(&p->motion);
             if (Vanargand_MotionEnded(p)) {
                 Sound_PlaySong(0x3d9);
-                ImpactBurst_EmitBurst(&p->sprite.position, (s16)p->fieldB0, 0, 64, 4, 4, 4,
-                                            4);
+                ImpactBurst_EmitBurst(&p->sprite.position, (s16)p->fieldB0, 0, 64, 4, 4, 4, 4);
                 PairedSceneHalf_BeginActionPhase(p, 4);
             } else if (!(tick & 1))
                 Vanargand_EmitPartTrail(p);
@@ -610,8 +606,7 @@ void Vanargand_UpdatePartSweepingStrike(struct VanargandAttackPair *boss, struct
             if (entering) {
                 *enter = 0;
                 {
-                    u16 saved = p->active;
-                    p->bodyCollider.unknown3C = saved;
+                    p->bodyCollider.unknown3C = p->active;
                 }
             }
             v = (struct ContactPosition *)&p->motion.target;
