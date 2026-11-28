@@ -254,16 +254,14 @@ void PileDriver_AdvanceArrivalRamp(struct PileDriver *panel)
     }
 }
 
-void PileDriver_WaitTransitionGate(struct PileDriver *input)
+void PileDriver_WaitTransitionGate(struct PileDriver *panel)
 {
-    struct PileDriver *panel = (void *)input;
-    u16 *frame = &panel->effectFrame;
-    if (*frame <= 29)
-        *frame += 1;
+    if (panel->effectFrame <= 29)
+        panel->effectFrame++;
     else if (!panel->gateC12) {
         Sound_PlaySong(490);
         gTetherActor->state = 14;
-        PileDriver_SetEffectState(input, 9);
+        PileDriver_SetEffectState(panel, 9);
     }
 }
 
