@@ -42,9 +42,7 @@ void PileDriverRig_TickApproachSubject(struct PileDriverRig *rig)
         work.distance = 400;
     }
     {
-        u16 *anglePointer = &rig->angle;
-        u32 current = *anglePointer;
-        s32 wrapped = current - 4096;
+        s32 wrapped = rig->angle - 4096;
         difference = (targetAngle - wrapped) & 4095;
         if (difference <= 2047) {
             if (difference <= 47)
@@ -58,22 +56,14 @@ void PileDriverRig_TickApproachSubject(struct PileDriverRig *rig)
                 rig->angle = (rig->angle + 4048) & 4095;
         }
     }
+    angle = rig->angle >> 4;
+    distanceDifference = work.distance - rig->distance;
+    rig->distance = (rig->distance * 7 + work.distance) >> 3;
     {
-        u32 current = rig->angle;
-        angle = current >> 4;
-    }
-    {
-        u16 *distance = &rig->distance;
-        s32 previous = *distance;
-        distanceDifference = work.distance - previous;
-        *distance = (previous * 7 + work.distance) >> 3;
-        {
-            s32 radius = *distance;
-            const s16 *lookup;
-            lookup = gUnk_086149C4;
-            value = lookup[(angle + 64) & 255] * radius;
-            work.table = lookup;
-        }
+        s32 radius = rig->distance;
+        const s16 *lookup = gUnk_086149C4;
+        value = lookup[(angle + 64) & 255] * radius;
+        work.table = lookup;
     }
     x = scale12(value);
     wave = work.table[(rig->motionFlag + 64) & 255];
@@ -101,13 +91,7 @@ void PileDriverRig_TickApproachSubject(struct PileDriverRig *rig)
     // table's register preference away from the sway result.
     address = (void *)(angle * 2 + (u32)work.table);
     value = (*(s16 *)address << 5) * sway;
-    {
-        s32 modulation = scale24(value);
-        u32 position;
-        position = (u16)rig->origin.z + z;
-        position += modulation;
-        rig->position.z = position;
-    }
+    rig->position.z = rig->origin.z + z + scale24(value);
     if (difference == 0) {
         s32 absolute = distanceDifference;
         if (absolute < 0)
