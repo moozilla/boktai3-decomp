@@ -1,19 +1,15 @@
 #include "global.h"
 #include "engine/input.h"
-static inline u32 tst(volatile u16 *a, u32 m)
-{
-    return *a & m;
-}
 void HresvelgrDebug_NudgeScreenPositionWithB(u16 *p)
 {
-    if ((*(u16 *)gPadState) & 2) {
-        if ((*(u16 *)gPadState) & 0x10)
+    if (gPadState[0] & 2) {
+        if (gPadState[0] & 0x10)
             p[0] += 2;
-        else if ((*(u16 *)gPadState) & 0x20)
+        else if (gPadState[0] & 0x20)
             p[0] -= 2;
-        if ((*(u16 *)gPadState) & 0x40)
+        if (gPadState[0] & 0x40)
             p[1] -= 2;
-        else if ((*(u16 *)gPadState) & 0x80)
+        else if (gPadState[0] & 0x80)
             p[1] += 2;
     }
 }
