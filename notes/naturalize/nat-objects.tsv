@@ -720,3 +720,4 @@ src/objects/pile_driver/control_and_lifecycle.c	PileDriver_SuppressMainPresentat
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_WriteFullScriptStatus	minor	natural	2	
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_WriteScriptStatus	minor	natural	2	
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_UpdateApproachSprite	contrived	natural	2	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_BeginArrivalRamp	minor	natural	2	

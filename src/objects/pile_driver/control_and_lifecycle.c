@@ -721,10 +721,9 @@ void PileDriver_WriteScriptStatus(void)
 
 void PileDriver_BeginArrivalRamp(void)
 {
-    struct PileDriver *panel = PILE_DRIVER_GLOBAL;
-    if (panel) {
-        panel->arrivalRampEnabled = 1;
-        PILE_DRIVER_GLOBAL->arrivalRampFrame = 0;
+    if (gPileDriver) {
+        gPileDriver->arrivalRampEnabled = 1;
+        gPileDriver->arrivalRampFrame = 0;
     }
 }
 
