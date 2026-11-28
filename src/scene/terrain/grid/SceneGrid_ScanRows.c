@@ -18,15 +18,13 @@ s32 SceneGrid_ScanRows(s32 column, s32 row, s32 blocked, s32 kind, s32 steps)
              count <= -steps && row - count >= 0 && gUnk_08605BC8[row - count][column] == kind;
              count++)
             ;
-        row++;
-        row -= count;
+        row -= count - 1;
     } else {
         for (count = 1;
              count <= steps && row + count <= 9 && gUnk_08605BC8[row + count][column] == kind;
              count++)
             ;
-        row--;
-        row += count;
+        row += count - 1;
     }
     gridRow = row + 8;
     width = SceneGrid_Width();
