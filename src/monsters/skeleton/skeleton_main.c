@@ -475,7 +475,8 @@ void SceneActor_TryForward(void *a, void *b, struct ChaseActor *actor);
 
 void Skeleton_OnAttackCollision(u8 *unused, u8 *obj, u8 *ctx);
 
-void Skeleton_OnContactEvent(u8 *unused, u8 *obj, u8 *ctx);
+void Skeleton_OnContactEvent(u8 *unused, struct ContactCollider *collider,
+                             struct ChaseActor *actor);
 
 void SceneActorControl_InitBehaviorColliders(struct ChaseActor *actor)
 {
@@ -1888,12 +1889,11 @@ zero:
     return 0;
 }
 
-void Skeleton_OnContactEvent(u8 *unused, u8 *obj, u8 *ctx)
+void Skeleton_OnContactEvent(u8 *unused, struct ContactCollider *collider, struct ChaseActor *actor)
 {
-    int mask;
-    u32 *flags;
-    u32 *state = *(u32 **)(ctx + 0x3D0);
-    if (blocked2048(ctx))
+    struct Skeleton *skeleton = actor->base.context;
+    u32 *state = (u32 *)skeleton;
+    if (blocked2048((u8 *)actor))
         return;
     {
         u32 bit = 0x10;
@@ -1905,10 +1905,12 @@ void Skeleton_OnContactEvent(u8 *unused, u8 *obj, u8 *ctx)
         if (Test(v, ~0))
             return;
     }
-    if ((blocked2048(ctx) == 0) && ((*((u16 *)(obj + 0xA))) & 0xF)) {
-        *((u32 *)(ctx + 0x304)) = *((u16 *)(obj + 4));
-        flags = (u32 *)(ctx + 0x2D0);
-        mask = 0xFEFFFFFF;
+    if ((blocked2048((u8 *)actor) == 0) && (collider->contactFlags & 0xF)) {
+        u32 *flags;
+        u32 mask;
+        actor->base.counter304 = collider->collisionId;
+        flags = &actor->base.statusFlags;
+        mask = ~0x1000000;
         *flags &= mask;
     }
     {

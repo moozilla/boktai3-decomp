@@ -324,3 +324,8 @@ src/monsters/skeleton/skeleton_main.c	Skeleton_UpdateIdleState	contrived	natural
 src/monsters/skeleton/skeleton_main.c	SceneActorTerrain_FindOpenNeighborDirection	contrived	contrived	6	plain forms change the code; existing steering stays
 src/monsters/skeleton/skeleton_main.c	Skeleton_UpdateRevivalState	contrived	natural	6	any local still present is forced by agbcc operand load order
 src/monsters/skeleton/skeleton_main.c	Skeleton_UpdateDownedState	contrived	natural	6	any local still present is forced by agbcc operand load order
+src/monsters/skeleton/skeleton_main.c	SceneActorReaction_TickHiddenTimeout	contrived	contrived	6	plain forms change the code; existing steering stays
+src/monsters/skeleton/skeleton_main.c	Skeleton_UpdateFacingColliders	contrived	contrived	6	plain forms change the code; existing steering stays
+src/monsters/skeleton/skeleton_main.c	SceneActorControl_SelectBehaviorByTargetAngle	contrived	contrived	6	plain forms change the code; existing steering stays
+src/monsters/skeleton/skeleton_main.c	SceneActorReaction_SelectTileParameter	contrived	contrived	6	plain forms change the code; existing steering stays
+src/monsters/skeleton/skeleton_main.c	Skeleton_OnContactEvent	contrived	contrived	14	blocked2048 local inline and the parked bit/state pointers: ROM copies collider and actor before the availability test and loads masks before addresses
