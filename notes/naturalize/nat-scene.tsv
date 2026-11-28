@@ -670,3 +670,4 @@ src/scene/camera/Camera_SetSway.c	Camera_SetSway	contrived	minor	1	repeated acti
 src/scene/camera/Camera_ReadMoveRate.c	Camera_ReadMoveRate	minor	natural	1	
 src/scene/camera/Camera_ResetFromScript.c	Camera_ResetFromScript	natural	natural	0	
 src/scene/camera/Camera_SnapToFromScript.c	Camera_SnapToFromScript	minor	natural	1	
+src/scene/camera/Camera_PanToFromScript.c	Camera_PanToFromScript	minor	natural	1	
