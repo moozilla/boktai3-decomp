@@ -1,26 +1,26 @@
-#define gSceneGameState          gGameState
-#define gSceneSequenceEntries    gUnk_08611BA8
-#define gSceneSequenceSelections gUnk_08611BC0
 #include "global.h"
+#include "ui/pause/scene_hud_display.h"
 #include "system/game_state/game_state.h"
-struct SceneSequenceEntry {
-    u8 unknown0[15];
-    u8 message;
-};
-struct SceneSequenceSelection {
-    u8 entry;
+
+/* Per-area, per-floor record naming the navigation page that floor shows. */
+struct MapFloorPage {
+    u8 page;
     u8 unknown1[3];
 };
-extern const struct SceneSequenceEntry *const gUnk_08611BA8[];
-extern const struct SceneSequenceSelection *const gUnk_08611BC0[];
+
+extern const struct SceneHudNavigationPage *const gUnk_08611BA8[];
+extern const struct MapFloorPage *const gUnk_08611BC0[];
+
 s32 MenuSequence_GetSelectedMessage(void)
 {
     struct GameState *state = gGameState;
     s32 result;
+
     if ((s16)state->savedX <= 5) {
-        const struct SceneSequenceEntry *entries = gUnk_08611BA8[(s16)state->savedX];
-        const struct SceneSequenceSelection *selection = gUnk_08611BC0[(s16)state->savedX];
-        result = entries[selection[(s16)state->savedY].entry].message;
+        const struct SceneHudNavigationPage *pages = gUnk_08611BA8[(s16)state->savedX];
+        const struct MapFloorPage *floors = gUnk_08611BC0[(s16)state->savedX];
+
+        result = pages[floors[(s16)state->savedY].page].message;
     } else {
         result = (s16)state->savedX + 56;
     }

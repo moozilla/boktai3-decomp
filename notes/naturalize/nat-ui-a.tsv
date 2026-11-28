@@ -847,3 +847,4 @@ src/ui/pause/menu_sequences/Hud_SaveSecondaryGridSelection.c	Hud_SaveSecondaryGr
 src/ui/pause/menu_sequences/Hud_RestoreSecondaryGridSelection.c	Hud_RestoreSecondaryGridSelection	minor	minor	0	same second saved cursor bytes as the save function
 src/ui/pause/menu_sequences/Hud_SetGridPosition.c	Hud_SetGridPosition	contrived	natural	1	-
 src/ui/pause/menu_sequences/MenuSequence_SelectEntryMessage.c	MenuSequence_SelectEntryMessage	fudged	natural	1	-
+src/ui/pause/menu_sequences/MenuSequence_GetSelectedMessage.c	MenuSequence_GetSelectedMessage	fudged	natural	2	-
