@@ -464,3 +464,6 @@ src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_UpdateDraining	minor	n
 src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_OnTaskDestroy	contrived	natural	1	
 src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_ReconfigureFromScript	contrived	natural	1	
 src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_CreateFromScript	minor	natural	1	
+src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_OnUpdateHook	natural	natural	0	
+src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_OnTaskUpdate	natural	natural	0	
+src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_UpdateParticles	contrived	natural	14	

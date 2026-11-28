@@ -29,16 +29,16 @@ static inline void CutsceneSparkle_RemoveParticle(struct SparkleEmitter *emitter
     emitter->count--;
 }
 
-void CutsceneSparkle_UpdateParticles(struct SparkleEmitter *arg0)
+void CutsceneSparkle_UpdateParticles(struct SparkleEmitter *emitter)
 {
-    struct SparkleEmitter *emitter = (struct SparkleEmitter *)arg0;
     struct SparkleParticle *particle = emitter->particles;
     s32 i;
-    i = 0;
-    do {
+
+    for (i = 0; i < 32; particle++, i++) {
         if (!(particle->sprite.flags & 1)) {
             struct ContactPosition screen;
             struct ContactPosition *position = &particle->sprite.position;
+
             position->x += particle->velocity.x;
             position->y += particle->velocity.y;
             position->z += particle->velocity.z;
@@ -50,9 +50,7 @@ void CutsceneSparkle_UpdateParticles(struct SparkleEmitter *arg0)
                 CutsceneSparkle_RemoveParticle(emitter);
             }
         }
-        particle++;
-        i++;
-    } while (i < 32);
+    }
 }
 
 /* Tentative particle pool: caller clears bit zero and increments the count. */
