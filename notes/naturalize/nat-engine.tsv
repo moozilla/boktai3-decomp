@@ -1198,3 +1198,4 @@ src/effects/screen/presentation/Presentation_Update.c	Presentation_Update	minor	
 src/effects/screen/orbit_background/OrbitBackground_IsEnabled.c	OrbitBackground_IsEnabled	contrived	natural	1	
 src/effects/screen/orbit_background/OrbitBackground_CreateFromScript.c	OrbitBackground_CreateFromScript	contrived	natural	1	
 src/effects/screen/orbit_background/OrbitBackground_LoadResource.c	OrbitBackground_LoadResource	minor	natural	1	
+src/effects/screen/orbit_background/OrbitBackground_Tick.c	OrbitBackground_Tick	contrived	minor	1	stays: projection helper borrowed from the Vanargand header (same math)
