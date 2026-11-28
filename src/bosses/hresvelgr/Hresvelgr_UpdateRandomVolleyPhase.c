@@ -31,18 +31,16 @@ void Hresvelgr_UpdateRandomVolleyPhase(struct HresvelgrTravelActor *actor, s32 f
         Sound_PlaySong(0x3E2);
     if (frame > 15) {
         if ((actor->phaseFrame & 3) == 0) {
-            s32 a;
-            s32 b;
-            const u16 *table;
-            frame = actor->phaseFrame >> 2;
+            s32 spacing;
+            s32 duration;
+            s32 index = actor->phaseFrame >> 2;
             AddReactionVector(&pos, &actor->position, &actor->shotOffsets[actor->side]);
             pos.y = actor->origin->y + 128;
-            table = gRandomTable;
 
-            a = ((s32)ParticleRandom_ReadSample(table) >> 3) % 32 + 64;
-            b = ((s32)ParticleRandom_ReadDirectSample(table) >> 3) % 64 + 96;
-            DirectionBurst_EmitOffset(&pos, frame, actor->side, a, frame + 12, b);
-            if (frame == 4)
+            spacing = ((s32)ParticleRandom_ReadSample(gRandomTable) >> 3) % 32 + 64;
+            duration = ((s32)ParticleRandom_ReadDirectSample(gRandomTable) >> 3) % 64 + 96;
+            DirectionBurst_EmitOffset(&pos, index, actor->side, spacing, index + 12, duration);
+            if (index == 4)
                 actor->finished = 1;
         }
         actor->phaseFrame++;

@@ -1,7 +1,8 @@
 #include "global.h"
 
-void ModifierMenu_PositionSelectionMarker(u8 *p, u32 n)
+#include "scene/actor/modifier_list.h"
+void ModifierMenu_PositionSelectionMarker(struct ModifierDisplayObject *object, u32 row)
 {
-    *(u16 *)(p + 0x20) = 0x58;
-    *(u16 *)(p + 0x22) = (n << 4) + 0x23;
+    object->x = 0x58;
+    object->y = (row << 4) + 0x23;
 }

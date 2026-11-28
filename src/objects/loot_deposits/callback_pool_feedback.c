@@ -4,15 +4,9 @@
 #include "engine/ram.h"
 #include "objects/scene_object.h"
 #include "engine/engine.h"
+#include "engine/math/monster_particle_random.h"
 
 s32 Mod(s32, s32);
-
-static inline u16 LootDepositCallbackPool_NextRandom(void)
-{
-    u16 *table = gRandomTable;
-    gRandomIndex = (gRandomIndex + 1) & 0x3ff;
-    return table[gRandomIndex];
-}
 
 void LootDepositCallbackPool_UpdateShake(struct CallbackPoolEntry *entry)
 {
@@ -20,9 +14,9 @@ void LootDepositCallbackPool_UpdateShake(struct CallbackPoolEntry *entry)
         entry->sprite.position = entry->savedPosition;
     } else {
         entry->sprite.position.x =
-            entry->savedPosition.x + Mod(LootDepositCallbackPool_NextRandom(), 20) - 10;
+            entry->savedPosition.x + Mod(ParticleRandom_ReadDirectSample(gRandomTable), 20) - 10;
         entry->sprite.position.z =
-            entry->savedPosition.z + Mod(LootDepositCallbackPool_NextRandom(), 20) - 10;
+            entry->savedPosition.z + Mod(ParticleRandom_ReadDirectSample(gRandomTable), 20) - 10;
         entry->shakeTimer--;
     }
 }
@@ -83,13 +77,6 @@ void LootDepositCallbackPool_ApplyDamage(struct ContactCollider *source,
 void ImpactParticleGroup_SpawnBouncing(u32, u32, struct SceneExtent *, struct SceneExtent *,
                                        struct SceneExtent *, u32, u32);
 
-static inline s32 NextRandom(void)
-{
-    const u16 *table = gRandomTable;
-    gRandomIndex = (gRandomIndex + 1) & 0x3ff;
-    return table[gRandomIndex];
-}
-
 // confidence=low: spawns a small burst of hit particles at the entry's position.
 
 void LootDepositCallbackPool_SpawnHitParticles(struct CallbackPoolEntry *entry)
@@ -99,16 +86,16 @@ void LootDepositCallbackPool_SpawnHitParticles(struct CallbackPoolEntry *entry)
     struct SceneExtent *velocity = (struct SceneExtent *)(stack + 1);
     ClearVector(velocity, stack);
     ((u16 *)velocity)[1] = 16;
-    spread.x = (NextRandom() & 3U) + 15U;
-    spread.y = (NextRandom() & 7U) + 15U;
-    spread.z = (NextRandom() & 3U) + 15U;
-    ImpactParticleGroup_SpawnBouncing((NextRandom() & 3) + 2, 17,
+    spread.x = (ParticleRandom_ReadDirectSample(gRandomTable) & 3U) + 15U;
+    spread.y = (ParticleRandom_ReadDirectSample(gRandomTable) & 7U) + 15U;
+    spread.z = (ParticleRandom_ReadDirectSample(gRandomTable) & 3U) + 15U;
+    ImpactParticleGroup_SpawnBouncing((ParticleRandom_ReadDirectSample(gRandomTable) & 3) + 2, 17,
                                       (struct SceneExtent *)&entry->sprite.position, velocity,
                                       &spread, 12, 15);
 }
 
 void LootDepositCallbackPool_ApplyDamage(struct ContactCollider *, struct ContactCollider *,
-                              struct CallbackPoolEntry *);
+                                         struct CallbackPoolEntry *);
 
 /* Initialize the collider and its occupancy state for the constructor. */
 
@@ -235,12 +222,11 @@ void LootDepositFeedback_SetState(struct CallbackPoolEntry *entry, s32 count)
 
 void LootDepositCallbackPool_RefreshHealthDisplay(struct CallbackPoolEntry *entry)
 {
-    u8 *level;
-    if (entry->spawnTarget > *(level = &entry->spawnIndex)) {
+    if (entry->spawnTarget > entry->spawnIndex) {
         s32 diff = entry->maxHealth - entry->health;
         if (!(u8)LootDepositPool_TestStatusFlags(entry, 1))
             LootDepositFeedback_SetState(entry, 2);
-        if (diff >= entry->damageThreshold * (*level - 1))
+        if (diff >= entry->damageThreshold * (entry->spawnIndex - 1))
             LootDepositFeedback_SetState(entry, 1);
     }
 }
@@ -261,7 +247,7 @@ void LootDepositFeedback_CheckPlayerRange(struct CallbackPoolEntry *actor)
     }
 }
 
-s32 LootDepositFeedback_IsPlayerInsideOriginRange(struct CallbackPoolEntry *actor)
+u8 LootDepositFeedback_IsPlayerInsideOriginRange(struct CallbackPoolEntry *actor)
 {
     struct ContactPosition delta;
     LootDepositCallbackPool_Subtract(&delta, &actor->savedPosition, &gPlayers[0]->position);

@@ -1,17 +1,17 @@
-#include "global.h"
+#include "scene/actor/modifier_list.h"
 
-void ModifierMenu_DrawOverview(u8 *);
-void ModifierMenu_DrawPendingChoice(u8 *);
+void ModifierMenu_DrawOverview(struct ModifierMenu *);
+void ModifierMenu_DrawPendingChoice(struct ModifierMenu *);
 
-void ModifierMenu_DrawStateContents(u8 *p)
+void ModifierMenu_DrawStateContents(struct ModifierMenu *menu)
 {
-    switch (*(s32 *)(p + 0x18)) {
+    switch (menu->state) {
         case 0:
         case 2:
-            ModifierMenu_DrawOverview(p);
+            ModifierMenu_DrawOverview(menu);
             break;
         case 1:
-            ModifierMenu_DrawPendingChoice(p);
+            ModifierMenu_DrawPendingChoice(menu);
             break;
     }
 }

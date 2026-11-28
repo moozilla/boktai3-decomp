@@ -100,9 +100,8 @@ void Mummy_ResumeSavedTarget(struct ChaseActor *actor, s32 frame)
         }
     } else if (anim->index == 2) {
         u16 frame = anim->elapsed;
-        u32 loop = anim->duration;
-        if (loop) {
-            if (frame == (loop - 1)) {
+        if (anim->duration) {
+            if (frame == (anim->duration - 1)) {
                 goto rewind;
             }
             return;
@@ -188,11 +187,9 @@ void Mummy_UpdateHiddenRecovery(struct ChaseActor *actor, s32 frame)
     if (queued) {
         ActorShadow_Disable(actor->base.shadow);
     } else if (frame > 0x1A) {
-        {
-            u8 directionVariant, mirror;
-            Mummy_GetDirectionVariant(actor, &directionVariant, &mirror);
-            Mummy_SelectAnimation(actor, 8, directionVariant, mirror | 4);
-        }
+        u8 directionVariant, mirror;
+        Mummy_GetDirectionVariant(actor, &directionVariant, &mirror);
+        Mummy_SelectAnimation(actor, 8, directionVariant, mirror | 4);
         SceneActorChase_SetControl(actor, Mummy_UpdateRevival, 13);
     } else
         actor->base.restart = queued;
@@ -220,39 +217,37 @@ void Mummy_UpdateRevival(void *object)
     }
     if (!peek_flag(actor))
         return;
-    {
-        Mummy_ResetRevivalMotion(actor);
-        actor->base.behaviorFlags = actor->base.saved.behaviorFlags;
-        actor->base.statusFlags = actor->base.saved.statusFlags;
-        actor->base.body.direction = actor->base.saved.direction;
-        actor->base.state2A8 = actor->base.saved.state;
-        actor->base.phase2A9 = actor->base.saved.phase;
-        actor->base.behavior2AA = actor->base.saved.behavior;
-        actor->base.target = (void *)actor->base.saved.control;
-        actor->base.controlKind = actor->base.saved.kind;
-        actor->base.placementFlags = actor->base.saved.motionFlags;
-        actor->base.heightOffset = actor->base.saved.heightOffset;
-        n = actor->base.defaultHealth;
-        if (n <= 0)
-            n = 0;
-        actor->base.health = n;
-        actor->base.reactionFlags = 0;
-        actor->base.motionFlags = 0;
-        actor->base.stepDone = 0;
-        actor->base.field2B1 = 1;
-        actor->base.field2B2 = 1;
-        actor->base.restart = 0;
-        actor->base.counter304 = 0;
-        actor->base.reactionDirection = 0;
-        actor->base.field2C2 = 64;
-        actor->base.hitAttributes = 0;
-        actor->base.hitReactionFlags = 0;
-        actor->base.hitOwners = 0;
-        actor->base.field2E6 = 0;
-        actor->base.field3CC = 0;
-        actor->base.tracking.target = 0;
-        SceneActorPalette_ClearCompletedTransitions();
-    }
+    Mummy_ResetRevivalMotion(actor);
+    actor->base.behaviorFlags = actor->base.saved.behaviorFlags;
+    actor->base.statusFlags = actor->base.saved.statusFlags;
+    actor->base.body.direction = actor->base.saved.direction;
+    actor->base.state2A8 = actor->base.saved.state;
+    actor->base.phase2A9 = actor->base.saved.phase;
+    actor->base.behavior2AA = actor->base.saved.behavior;
+    actor->base.target = actor->base.saved.control;
+    actor->base.controlKind = actor->base.saved.kind;
+    actor->base.placementFlags = actor->base.saved.motionFlags;
+    actor->base.heightOffset = actor->base.saved.heightOffset;
+    n = actor->base.defaultHealth;
+    if (n <= 0)
+        n = 0;
+    actor->base.health = n;
+    actor->base.reactionFlags = 0;
+    actor->base.motionFlags = 0;
+    actor->base.stepDone = 0;
+    actor->base.field2B1 = 1;
+    actor->base.field2B2 = 1;
+    actor->base.restart = 0;
+    actor->base.counter304 = 0;
+    actor->base.reactionDirection = 0;
+    actor->base.field2C2 = 64;
+    actor->base.hitAttributes = 0;
+    actor->base.hitReactionFlags = 0;
+    actor->base.hitOwners = 0;
+    actor->base.field2E6 = 0;
+    actor->base.field3CC = 0;
+    actor->base.tracking.target = 0;
+    SceneActorPalette_ClearCompletedTransitions();
 }
 
 s32 Mod(s32, s32);
@@ -362,15 +357,15 @@ void Mummy_ResumeRouteAfterRecovery(struct ChaseActor *actor, s32 frame)
             return;
         }
         if (SceneActorChase_QueryMotionFlags(actor, 0x80)) {
-            SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
+            SceneActorAnimation_SelectDirectionalEntry(actor, 0);
             SceneActorChase_SetBehavior(actor, 14);
             SceneActorChase_SetControl(actor, group->common.gate.control, 0x25);
             return;
         }
-        SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
+        SceneActorAnimation_SelectDirectionalEntry(actor, 0);
         SceneActorChase_SetState(actor, 3, 1, 0);
         SceneActorChase_SetControl(actor, (void *)SceneActorReaction_RestoreAfterDelay, 0xE);
-        SceneActorDelay_Prepare((void *)&group->saved, actor->base.onAlternateEntry, 7, 0x28);
+        SceneActorDelay_Prepare(&group->saved, actor->base.onAlternateEntry, 7, 0x28);
         SceneActorChase_SetActorFlags(actor, 0x10);
         Mummy_SnapToRoute(actor->group.destination, &actor->group.homeRoute);
         if (!SceneActorChase_TryRoute(actor, group->route, &actor->base.body.position,
@@ -812,9 +807,7 @@ void Mummy_UpdateDefeat(struct ChaseActor *actor, s32 frame)
         SceneActorPlacement_PlayCategoryEventSound(actor);
         if (Mummy_MotionFlags(actor, 8))
             Sound_PlaySong(0x12A);
-        {
-            collider->flags |= 4;
-        }
+        collider->flags |= 4;
     }
     if (Mod(frame, 12) == 0 && Mummy_MotionFlags(actor, 8)) {
         rangeA.x = 60;
@@ -881,16 +874,14 @@ void Mummy_UpdateDefeat(struct ChaseActor *actor, s32 frame)
         arguments.values = values;
         Script_Call(script, &arguments);
     }
-    {
-        if (!SceneActorChase_FlagComponentBits((void *)motionFlags, 0x4000) &&
-            (u32)(actor->base.category - 11) > 2)
-            Bestiary_UnlockEntry(
-                Bestiary_GetEntryForActor(actor->base.category, actor->base.paletteOffset));
-        actor->base.attachmentTimer = 0;
-        SceneActorChase_SetTypedControl(actor, SceneActorControl_OnIdle, 16);
-        SceneActorChase_SelectState(actor, 1, 0, 2);
-        SceneActorChase_ResetStateEntry(actor);
-    }
+    if (!SceneActorChase_FlagComponentBits(motionFlags, 0x4000) &&
+        (u32)(actor->base.category - 11) > 2)
+        Bestiary_UnlockEntry(
+            Bestiary_GetEntryForActor(actor->base.category, actor->base.paletteOffset));
+    actor->base.attachmentTimer = 0;
+    SceneActorChase_SetTypedControl(actor, SceneActorControl_OnIdle, 16);
+    SceneActorChase_SelectState(actor, 1, 0, 2);
+    SceneActorChase_ResetStateEntry(actor);
     ActorStatus_SetDrawableFlags(actor, 1);
     ActorShadow_Disable(actor->base.shadow);
 }
@@ -984,8 +975,7 @@ static inline u8 Arrive(void *obj)
         Chase_SetBehavior(actor, 5);
         Chase_SnapToRoute(group->destination, (u8 *)&group->homeRoute);
         (group->destination)->y =
-            Chase_HeightAt(Chase_CellAt(group->destination),
-                           group->destination);
+            Chase_HeightAt(Chase_CellAt(group->destination), group->destination);
         (group->destination)->pad = 0;
     }
     {
@@ -1042,12 +1032,10 @@ void Mummy_UpdatePlayerRoute(struct ChaseActor *actor)
     actor->base.field2C2 = 32;
     if (!body->savedTick) {
         SceneActorChase_TrackPlayer(actor);
-        {
-            SetHalf((u16 *)&group->common.gate.flags, 4);
-        }
+        SetHalf((u16 *)&group->common.gate.flags, 4);
         actor->base.statusFlags = ClearWordValue(&actor->base.statusFlags, 4);
         {
-            struct ChaseFlags40 *field = (void *)&body->flags6F2;
+            struct ChaseFlags40 *field = &body->flags6F2;
             s32 mask = ~0x1400;
             field->bits = mask & field->bits;
         }
@@ -1140,10 +1128,9 @@ u32 Mummy_TryStimulusRoute(struct ChaseActor *a)
     group->common.control.mode = 0;
     started = 0;
     body = a->base.context;
-    tag = SceneStimulus_FindOverlap(
-        a->base.body.position.x, a->base.body.position.z,
-        group->common.control.radius,
-        group->common.control.active, (u16)a->base.body.id);
+    tag = SceneStimulus_FindOverlap(a->base.body.position.x, a->base.body.position.z,
+                                    group->common.control.radius, group->common.control.active,
+                                    (u16)a->base.body.id);
     if (tag < 0)
         goto failed;
     if (!group->common.control.timer) {
@@ -1159,13 +1146,16 @@ u32 Mummy_TryStimulusRoute(struct ChaseActor *a)
     if (SceneActorStimulus_CaptureMotionFlags(a, 0x80, &motionFlags)) {
         SceneActorStimulus_ExtendGate(a);
     }
-    SceneActorPosition_ResolveTaggedPosition(&group->common.control, &a->base.body.id, group->route, tag);
-    if (SceneActor_TryTrackNearbyPlayer(a, &group->common.control.targetPosition, group->common.control.counter))
+    SceneActorPosition_ResolveTaggedPosition(&group->common.control, &a->base.body.id, group->route,
+                                             tag);
+    if (SceneActor_TryTrackNearbyPlayer(a, &group->common.control.targetPosition,
+                                        group->common.control.counter))
         goto success;
     SceneActorChase_SnapToRoute(group->destination, &group->homeRoute);
     (group->destination)->y = a->base.body.position.y;
     (group->destination)->pad = 0;
-    SceneGrid_SnapPositionToCellCenter(&group->common.control.targetPosition, group->common.control.counter);
+    SceneGrid_SnapPositionToCellCenter(&group->common.control.targetPosition,
+                                       group->common.control.counter);
     if (!Mummy_TryRoute_defeat(motionFlags, 0x200, group->route, &a->base.body.position,
                                &group->common.control.targetPosition)) {
         Callback_InvokeActor(a, group->fallback);
@@ -1176,7 +1166,7 @@ u32 Mummy_TryStimulusRoute(struct ChaseActor *a)
     a->base.field2C2 = Div(64, 3);
     SceneActorChase_ClearActorFlags(a, 0x800000);
     body->interactionFrames = 4;
-    SceneActorChase_SetFlagComponent((void *)motionFlags, 0x200);
+    SceneActorChase_SetFlagComponent(motionFlags, 0x200);
     {
         u32 mask = 0x1000000;
         a->base.statusFlags |= mask;
@@ -1259,7 +1249,7 @@ void Mummy_UpdateDelayedPursuit(struct ChaseActor *actor)
     SceneActorAttachment_ReplaceResponseSlot(actor, 0, 2, actor->base.category);
     SceneActorChase_SetState(actor, 3, 1, 0);
     SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
-    if (SceneActorChase_MotionFlags(actor, 0x80)) {
+    if ((SceneActorChase_ReadMotionFlags(actor)) & 0x80) {
         actor->base.behaviorFlags |= 0x80;
         if (!SceneActorChase_Arrive(actor)) {
             if (!SceneActorChase_TryRoute(actor, group->route, &actor->base.body.position,
@@ -1269,10 +1259,10 @@ void Mummy_UpdateDelayedPursuit(struct ChaseActor *actor)
             }
         }
         SceneActorChase_SetFlagComponent(&group->common.gate.flags, 4);
-        SceneActorDelay_Prepare((void *)&group->saved, group->common.gate.control, 12, 30);
+        SceneActorDelay_Prepare(&group->saved, group->common.gate.control, 12, 30);
     } else {
         SceneActorChase_SetActorFlags(actor, 0x10);
-        SceneActorDelay_Prepare((void *)&group->saved, actor->base.onAlternateEntry, 7, 30);
+        SceneActorDelay_Prepare(&group->saved, actor->base.onAlternateEntry, 7, 30);
         SceneActorChase_SnapToRoute(group->destination, &group->homeRoute);
         if (!SceneActorChase_TryRoute(actor, group->route, &actor->base.body.position,
                                       group->destination)) {
@@ -1369,8 +1359,7 @@ void Mummy_UpdateProbeNavigation(struct ChaseActor *actor)
     if (SceneActorControl_TakeStateEntry(actor)) {
         u16 *field = &body->flags6F2;
         u32 mask = ~0x1000;
-        u32 value = *field;
-        mask &= value;
+        mask &= *field;
         *field = mask;
     }
     if ((u8)Callback_InvokeActor(actor, actor->base.contactQuery.opaque))
@@ -1384,8 +1373,8 @@ void Mummy_UpdateProbeNavigation(struct ChaseActor *actor)
             if (SceneActorRoute_TryRecoveryDetour(actor))
                 return;
             if (SceneActorChase_TestField((u16 *)&group->common.gate.flags, 1)) {
-                u32 saved = ((actor->base.nextDirection + 5) & 7) << 5;
-                Mummy_BeginProbeTurn(actor, saved, randomSamples);
+                Mummy_BeginProbeTurn(actor, (((actor->base.nextDirection + 5) & 7) << 5),
+                                     randomSamples);
                 return;
             }
         }
@@ -1480,9 +1469,9 @@ void Mummy_ResumeDelayedRoute(struct ChaseActor *actor)
     if ((u8)Callback_InvokeActor(actor, actor->base.contactQuery.opaque))
         return;
     if ((s32)actor->base.counter2AC > 60) {
-        SceneActorChase_ClearFlagComponent((void *)&group->common.gate.flags, 6);
+        SceneActorChase_ClearFlagComponent(&group->common.gate.flags, 6);
         SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
-        SceneActorDelay_Prepare((void *)&group->saved, group->common.gate.control, 12, 30);
+        SceneActorDelay_Prepare(&group->saved, group->common.gate.control, 12, 30);
         SceneActorChase_SetState(actor, 3, 1, 0);
         if (body->pursuitDelay &&
             actor->base.terrainCell ==
@@ -1504,14 +1493,12 @@ void Mummy_UpdateDescriptorPursuit(struct ChaseActor *a)
 {
     struct SceneActorChaseGroup *group = &a->group;
     s32 motion;
-    s32 event;
     SceneActorControl_TakeStateEntry(a);
     if ((u8)Callback_InvokeActor(a, a->base.contactQuery.opaque))
         return;
     motion = Callback_InvokeActor(a, a->base.animationQuery.opaque);
     SceneActorTurn_ApplyActorDuration(a);
-    event = NavMesh_ConsumeProbeEvent(group->route);
-    if (!event) {
+    if (!NavMesh_ConsumeProbeEvent(group->route)) {
         if (SceneActorBehavior_AccelerateTowardDescriptor(a, group->route, 32, 32, motion)) {
             SceneActorChase_SetBehavior(a, 0x12);
             return;
@@ -1537,7 +1524,7 @@ void SceneActor_WaitForControlCompletion(struct ChaseActor *actor)
     busy = Callback_InvokeActor(actor, actor->base.contactQuery.opaque);
     if (!busy) {
         if (actor->base.stepDone) {
-            SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
+            SceneActorAnimation_SelectDirectionalEntry(actor, 0);
             SceneActorChase_SetBehavior(actor, 0x10);
             SceneActorChase_SetControl(actor, Mummy_UpdatePlayerRoute, 0x27);
         } else
@@ -1569,9 +1556,9 @@ s32 Div(s32, s32);
 
 struct BouncingObject;
 struct BouncingObject *BouncingBomb_Spawn(struct ContactPosition *source,
-                                           struct ContactPosition *delta,
-                                           struct ContactPosition *target, u32 shot,
-                                           u32 category, u32 strength, u32 id);
+                                          struct ContactPosition *delta,
+                                          struct ContactPosition *target, u32 shot, u32 category,
+                                          u32 strength, u32 id);
 
 extern const s16 gUnk_086149C4[];
 
@@ -1611,7 +1598,8 @@ void Mummy_FireAcceleratingVolley(struct ChaseActor *actor)
         divisor = 27;
     else
         divisor = 34;
-    MovementCurve_SubtractPositions(&delta, &actor->base.body.position, &actor->base.tracking.target->position);
+    MovementCurve_SubtractPositions(&delta, &actor->base.body.position,
+                                    &actor->base.tracking.target->position);
     {
         s32 x = delta.x, z;
         s32 ax = Abs(x), az;
@@ -1659,9 +1647,8 @@ void Mummy_FireAcceleratingVolley(struct ChaseActor *actor)
         {
             u32 shot = actor->base.attacks.first[2];
             u32 category = actor->base.attacks.second[2];
-            struct ContactPosition *target = &actor->base.tracking.target->position;
-            BouncingBomb_Spawn(&source, &delta, target, shot, category, strength,
-                                 actor->base.body.id);
+            BouncingBomb_Spawn(&source, &delta, &actor->base.tracking.target->position, shot,
+                               category, strength, actor->base.body.id);
         }
         strength = Div(strength << 3, 10);
         speed += Div(speed << 2, 10);
@@ -1791,12 +1778,14 @@ static inline u8 CanReach(s32 cell, s32 goal, s32 y, u32 kind, s32 total)
     if (cell < goal) {
         i = cell + 1;
         for (col = Mod(i, SceneActorTerrain_Width());
-             col < SceneActorTerrain_Width() && SceneActorTerrain_CanTraverseCell(cell, i, y, kind); i++, col++) {
+             col < SceneActorTerrain_Width() && SceneActorTerrain_CanTraverseCell(cell, i, y, kind);
+             i++, col++) {
             if (i == goal)
                 return 1;
         }
         for (i = cell + SceneActorTerrain_Width();
-             total > i && SceneActorTerrain_CanTraverseCell(cell, i, y, kind); i += SceneActorTerrain_Width()) {
+             total > i && SceneActorTerrain_CanTraverseCell(cell, i, y, kind);
+             i += SceneActorTerrain_Width()) {
             if (i == goal)
                 return 1;
         }
@@ -1807,7 +1796,8 @@ static inline u8 CanReach(s32 cell, s32 goal, s32 y, u32 kind, s32 total)
             if (i == goal)
                 return 1;
         }
-        for (i = cell - SceneActorTerrain_Width(); i >= 0 && SceneActorTerrain_CanTraverseCell(cell, i, y, kind);
+        for (i = cell - SceneActorTerrain_Width();
+             i >= 0 && SceneActorTerrain_CanTraverseCell(cell, i, y, kind);
              i -= SceneActorTerrain_Width()) {
             if (i == goal)
                 return 1;
@@ -1827,7 +1817,7 @@ static inline u8 FindPath_FaceAndCheckStraightPath(struct ChaseActor *actor, s32
 
 u8 SceneActorPath_FaceAndCheckStraightPath(struct ChaseActor *actor)
 {
-    struct SceneActorContactTarget *target = (void *)actor->base.tracking.target;
+    struct SceneActorContactTarget *target = actor->base.tracking.target;
     s32 goal = target->cell->index;
     u8 saved = actor->base.body.direction;
     struct ContactPosition delta;
@@ -1868,20 +1858,16 @@ u8 Mummy_RequestStraightRoute(struct ChaseActor *actor)
     struct Mummy *state = actor->base.context;
     struct SceneActorChaseGroup *nav = &actor->group;
     s32 dest;
-    s32 dir;
     struct ContactPosition pos;
-    u32 result;
 
     if (state->pursuitDelay)
         return 0;
-    dir = ((actor->base.body.direction + 0x20) >> 6) & 3;
-    dest = SceneActorTerrain_LastOpenCell(actor, dir);
+    dest = SceneActorTerrain_LastOpenCell(actor, (((actor->base.body.direction + 0x20) >> 6) & 3));
     if (dest == actor->base.terrainCell)
         return 0;
     SceneActorTerrain_GetCenter(dest, &pos);
     pos.y = actor->base.body.position.y;
-    result = SceneActorTerrain_RequestPath(actor, nav->route, &actor->base.body.position, &pos);
-    if (!result) {
+    if (!SceneActorTerrain_RequestPath(actor, nav->route, &actor->base.body.position, &pos)) {
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0);
         SceneActorChase_SetState(actor, 3, 0, 0);
         return 0;
@@ -1901,22 +1887,17 @@ s32 Mummy_CanPassMovementThreshold(struct ChaseActor *s)
 void SceneActor_EnterMotionPhase(struct ChaseActor *actor)
 {
     struct Mummy *parent;
-    u32 started;
     SceneActorChase_ClearWordFlags(&actor->base.statusFlags, 4);
     parent = actor->base.context;
-    SceneActorChase_ClearFlagComponent((void *)&parent->flags6F2, 0x1400);
-    started = SceneActorChase_TrackingFlags(&actor->base.tracking, 8);
-    if (started) {
+    SceneActorChase_ClearFlagComponent(&parent->flags6F2, 0x1400);
+    if (SceneActorChase_TrackingFlags(&actor->base.tracking, 8)) {
         u16 *motionFlags;
         SceneActorChase_GroupSetFlags(&actor->group, 4);
         {
             u32 mask = 0x80;
             motionFlags = &actor->base.motionFlags;
-            {
-                u32 value = *motionFlags;
-                mask |= value;
-                *motionFlags = mask;
-            }
+            mask |= *motionFlags;
+            *motionFlags = mask;
         }
         {
             u32 mask;
@@ -1933,11 +1914,8 @@ void SceneActor_EnterMotionPhase(struct ChaseActor *actor)
     {
         struct SceneActorChaseTracking *tracking = &actor->base.tracking;
         u32 mask = 8;
-        {
-            u32 value = tracking->flags;
-            mask |= value;
-            tracking->flags = mask;
-        }
+        mask |= tracking->flags;
+        tracking->flags = mask;
     }
 }
 
@@ -2068,7 +2046,7 @@ u8 Mummy_TryEngageTarget(struct ChaseActor *actor)
     target = Mummy_BeginContactTracking(&actor->base.tracking, 2);
     if (!actor->base.tracking.limit)
         goto restore;
-    contact = SceneActorContacts_SelectForActor((void *)actor, 2);
+    contact = SceneActorContacts_SelectForActor(actor, 2);
     if (!contact)
         goto restore;
     (*target) = contact->object;
@@ -2088,14 +2066,14 @@ u8 Mummy_TryEngageTarget(struct ChaseActor *actor)
         if (!((u8)Mummy_CanPassMovementThreshold(actor))) {
             if (Mummy_TestContext(context, 0x1400))
                 return 0;
-            Mummy_Arrive_path(actor, (void *)target);
+            Mummy_Arrive_path(actor, target);
             return 0;
         }
 
         if (!Mummy_TryDirectPursuit(actor))
             return 0;
-        if (SceneActorChase_TrackingFlags((void *)target, 8)) {
-            if ((actor->base.savedTargetCell) != cell) {
+        if (SceneActorChase_TrackingFlags(target, 8)) {
+            if (actor->base.savedTargetCell != cell) {
                 SceneActorChase_TryRoute(actor, group->route, &actor->base.body.position,
                                          &((*target))->position);
                 actor->base.savedTargetCell = cell;
@@ -2103,11 +2081,10 @@ u8 Mummy_TryEngageTarget(struct ChaseActor *actor)
         } else
             SceneActorTarget_ResetContactResponse(actor);
         SceneActorChase_SetReactionFlags(actor, 0x80);
-        Mummy_SetTrackingFlags((void *)target, 0x10);
+        Mummy_SetTrackingFlags(target, 0x10);
         return 1;
     }
-    if (SceneActorTurn_ActorFlags(actor, 0x80) &&
-        (!SceneActorContact_MotionFlags(actor, 0x400)))
+    if (SceneActorTurn_ActorFlags(actor, 0x80) && (!SceneActorContact_MotionFlags(actor, 0x400)))
         goto restore;
     if (Mummy_TestContext(context, 0x1400))
         goto restore;
@@ -2149,7 +2126,8 @@ void Mummy_InitCollision(struct ChaseActor *actor)
     attackOffset.x = 0;
     attackOffset.y = 0x80;
     attackOffset.z = 0;
-    SceneActorCollision_InitAttack(actor, &attackSize, &attackOffset, Mummy_OnAttackCollision, 0, actor);
+    SceneActorCollision_InitAttack(actor, &attackSize, &attackOffset, Mummy_OnAttackCollision, 0,
+                                   actor);
 }
 
 s32 SceneActorProfiles_FindOrAdd(u32, u32);
@@ -2305,20 +2283,20 @@ static inline s32 clamp(s32 v)
 #define KILL_KIND(flags)                                                                           \
     {                                                                                              \
         if ((flags) & 0x80)                                                                        \
-            STAT_ADD(reactionCounts[0]);                                                                       \
+            STAT_ADD(reactionCounts[0]);                                                           \
         else if ((flags) & 0x100)                                                                  \
-            STAT_ADD(reactionCounts[1]);                                                                       \
+            STAT_ADD(reactionCounts[1]);                                                           \
         else if ((flags) & 0x200)                                                                  \
-            STAT_ADD(reactionCounts[2]);                                                                       \
+            STAT_ADD(reactionCounts[2]);                                                           \
         else if ((flags) & 0x400)                                                                  \
-            STAT_ADD(reactionCounts[3]);                                                                       \
-        else if ((flags) & 0x800)                                                                 \
-            STAT_ADD(reactionCounts[4]);                                                                       \
+            STAT_ADD(reactionCounts[3]);                                                           \
+        else if ((flags) & 0x800)                                                                  \
+            STAT_ADD(reactionCounts[4]);                                                           \
     }
 
 #define CASE_BODY(n)                                                                               \
     {                                                                                              \
-        u32 flags = hit->reactionFlags;                                                          \
+        u32 flags = hit->reactionFlags;                                                            \
         STAT_INC(n);                                                                               \
         KILL_KIND(flags);                                                                          \
     }
@@ -2399,7 +2377,7 @@ static inline void Fill(u32 *zero, void *dst)
 
 void Mummy_UpdateBurnDamage(struct ChaseActor *actor)
 {
-    struct BurnState *burn = (void *)&actor->group.common;
+    struct BurnState *burn = &actor->group.common;
     u16 *flags2C0;
     u8 *category;
     struct ContactCollider *collider;
@@ -2412,11 +2390,9 @@ void Mummy_UpdateBurnDamage(struct ChaseActor *actor)
     if (!burn->timer)
         return;
     if (actor->base.controlKind == 0x15) {
-        {
-            u32 n = 0x20;
-            actor->base.paletteTimer = n;
-            actor->base.motionFlags &= n - 0x31;
-        }
+        u32 n = 0x20;
+        actor->base.paletteTimer = n;
+        actor->base.motionFlags &= n - 0x31;
         actor->base.field2C2 = 0x40;
         SceneActorAttachment_ReplaceResponseSlot(actor, 0, 127, 0);
         SceneActorAttachment_ReplaceResponseSlot(actor, 1, 127, 0);
@@ -2450,43 +2426,36 @@ void Mummy_UpdateBurnDamage(struct ChaseActor *actor)
     }
     burn->timer--;
     if (Mod(burn->timer, 40) == 0) {
+        struct ContactCollider *initial = &actor->base.colliderA;
+        u32 masked;
+        u32 cost = 1 << burn->intensity;
+        initial->cost = cost;
+        actor->base.reactionSoundVariant = cost;
         {
-            struct ContactCollider *initial = &actor->base.colliderA;
-            u32 *flags;
-            u32 masked;
-            {
-                u32 cost = 1 << burn->intensity;
-                initial->cost = cost;
-                actor->base.reactionSoundVariant = cost;
-            }
-            {
-                u32 amount = initial->cost;
-                u16 *health;
-                health = (void *)&actor->base.health;
-                *health -= amount;
-            }
-            flags = &actor->base.hitAttributes;
-            masked = *flags & 0x20000;
-            collider = initial;
-            damageFlags = flags;
-            if (!masked) {
-                SceneActorDamage_Flash(actor);
-                SceneActorChase_SetActorFlags(actor, 0x8000);
-                if (ShouldShowDamage(actor)) {
-                    // concession-ok(const-local): CpuSet reads this fixed word twice to clear the damage buffer.
-                    u32 zero;
-                    u32 buffer[2];
-                    s32 health = actor->base.health;
-                    u32 max = (u16)actor->base.defaultHealth;
-                    s32 type = (s16)actor->base.hudKind;
-                    s32 param = (s16)actor->base.hudLabel;
-                    SceneHud_SetTimedState(actor->base.body.id, health, max, type, 0, param);
-                    Fill(&zero, buffer);
-                    if (actor->base.reactionSoundVariant || !(*damageFlags & 0x20000))
-                        DamageNumberDisplay_Show(collider,
-                                                 actor->base.reactionSoundVariant, 0,
-                                                 &actor->base.body.position, buffer, 1);
-                }
+            u32 amount = initial->cost;
+            u16 *health;
+            health = &actor->base.health;
+            *health -= amount;
+        }
+        masked = actor->base.hitAttributes & 0x20000;
+        collider = initial;
+        damageFlags = &actor->base.hitAttributes;
+        if (!masked) {
+            SceneActorDamage_Flash(actor);
+            SceneActorChase_SetActorFlags(actor, 0x8000);
+            if (ShouldShowDamage(actor)) {
+                // concession-ok(const-local): CpuSet reads this fixed word twice to clear the damage buffer.
+                u32 zero;
+                u32 buffer[2];
+                s32 health = actor->base.health;
+                u32 max = (u16)actor->base.defaultHealth;
+                s32 type = (s16)actor->base.hudKind;
+                s32 param = (s16)actor->base.hudLabel;
+                SceneHud_SetTimedState(actor->base.body.id, health, max, type, 0, param);
+                Fill(&zero, buffer);
+                if (actor->base.reactionSoundVariant || !(*damageFlags & 0x20000))
+                    DamageNumberDisplay_Show(collider, actor->base.reactionSoundVariant, 0,
+                                             &actor->base.body.position, buffer, 1);
             }
         }
     }
@@ -2506,12 +2475,11 @@ void Mummy_UpdateBurnDamage(struct ChaseActor *actor)
         goto done;
     }
     {
-        u8 *address = &actor->base.category;
         u32 owner;
-        kind = *address;
+        kind = actor->base.category;
         owner = actor->base.hitOwners & 1;
         collider = &actor->base.colliderA;
-        category = address;
+        category = &actor->base.category;
         flags2C0 = &actor->base.placementFlags;
         if (!owner)
             goto record;
@@ -2522,78 +2490,76 @@ void Mummy_UpdateBurnDamage(struct ChaseActor *actor)
         if (blocked)
             goto record;
     }
-    {
-        if (kind != 5 && kind != 7 && kind != 6) {
-            STAT_INC(lifetimeTotal);
-            STAT_INC(total);
-            hit = &actor->base.colliderA;
-            {
-                u32 index = *category - 1; /* category 1..25 */
-                collider = hit;
-                switch (index) {
-                    case 3:
-                        CASE_BODY(category4);
-                        break;
-                    case 0:
-                        CASE_BODY(category1);
-                        break;
-                    case 1:
-                        CASE_BODY(category2);
-                        break;
-                    case 2:
-                        CASE_BODY(category3);
-                        break;
-                    case 13:
-                        CASE_BODY(category14);
-                        break;
-                    case 23:
-                        CASE_BODY(category24);
-                        break;
-                    case 9:
-                        CASE_BODY(category10);
-                        break;
-                    case 4:
-                    case 5:
-                    case 6:
-                        CASE_BODY(category5To7);
-                        break;
-                    case 20:
-                        CASE_BODY(category21);
-                        break;
-                    case 17:
-                        CASE_BODY(category18);
-                        break;
-                    case 18:
-                        CASE_BODY(category19);
-                        break;
-                    case 16:
-                        CASE_BODY(category17);
-                        break;
-                    case 21:
-                        CASE_BODY(category22);
-                        break;
-                    case 19:
-                        CASE_BODY(category20);
-                        break;
-                    case 8:
-                        CASE_BODY(category9);
-                        break;
-                    case 22:
-                        CASE_BODY(category23);
-                        break;
-                    case 11:
-                    case 12:
-                        CASE_BODY(category12And13);
-                        break;
-                    case 24:
-                        CASE_BODY(category25);
-                        break;
-                }
+    if (kind != 5 && kind != 7 && kind != 6) {
+        STAT_INC(lifetimeTotal);
+        STAT_INC(total);
+        hit = &actor->base.colliderA;
+        {
+            u32 index = *category - 1; /* category 1..25 */
+            collider = hit;
+            switch (index) {
+                case 3:
+                    CASE_BODY(category4);
+                    break;
+                case 0:
+                    CASE_BODY(category1);
+                    break;
+                case 1:
+                    CASE_BODY(category2);
+                    break;
+                case 2:
+                    CASE_BODY(category3);
+                    break;
+                case 13:
+                    CASE_BODY(category14);
+                    break;
+                case 23:
+                    CASE_BODY(category24);
+                    break;
+                case 9:
+                    CASE_BODY(category10);
+                    break;
+                case 4:
+                case 5:
+                case 6:
+                    CASE_BODY(category5To7);
+                    break;
+                case 20:
+                    CASE_BODY(category21);
+                    break;
+                case 17:
+                    CASE_BODY(category18);
+                    break;
+                case 18:
+                    CASE_BODY(category19);
+                    break;
+                case 16:
+                    CASE_BODY(category17);
+                    break;
+                case 21:
+                    CASE_BODY(category22);
+                    break;
+                case 19:
+                    CASE_BODY(category20);
+                    break;
+                case 8:
+                    CASE_BODY(category9);
+                    break;
+                case 22:
+                    CASE_BODY(category23);
+                    break;
+                case 11:
+                case 12:
+                    CASE_BODY(category12And13);
+                    break;
+                case 24:
+                    CASE_BODY(category25);
+                    break;
             }
         }
-        Player_AddExperience(actor->base.experience);
-        Player_RefreshLifeState(actor->base.hitAttributes, actor->base.fieldA1);
     }
+    Player_AddExperience(actor->base.experience);
+    Player_RefreshLifeState(actor->base.hitAttributes, actor->base.fieldA1);
 
 record:
     if (!Test(Mask(flags2C0, 0x80), ~0) && !Test(gEngineFlags, 0x4800) && !Flag2D0(actor, 0x800))
@@ -2691,7 +2657,6 @@ s32 SceneActor_StartAdjacentCellRoute(struct Mummy *actor)
     s32 cell = 0;
     s32 count = 0;
     void *route;
-    struct ContactPosition *position;
     s32 result;
     for (; count <= 3; count++) {
         cell = SceneActor_FindDirectionalCell(&actor->chase, direction);
@@ -2702,24 +2667,21 @@ s32 SceneActor_StartAdjacentCellRoute(struct Mummy *actor)
     SceneActorTerrain_GetCenter(cell, &target);
     target.y = actor->chase.base.body.position.y;
     route = group->route;
-    position = &actor->chase.base.body.position;
-    result = Nav_IsPositionInMesh(route, position, &target);
+    result = Nav_IsPositionInMesh(route, &actor->chase.base.body.position, &target);
     if (!result) {
         u16 *flags = &actor->chase.base.motionFlags;
         u32 mask = 0xFFFFFDFF;
-        u32 value = *flags;
-        mask &= value;
+        mask &= *flags;
         *flags = mask;
     } else {
-        result = Terrain_ApplyBlocked(route, position, &target);
+        result = Terrain_ApplyBlocked(route, &actor->chase.base.body.position, &target);
         if (result) {
             if (result != 2)
                 Memory_Clear(&actor->chase.base.body.motion, 8);
         } else {
             u16 *flags = &actor->chase.base.motionFlags;
             u32 mask = 0xFFFFFDFF;
-            u32 value = *flags;
-            mask &= value;
+            mask &= *flags;
             *flags = mask;
         }
     }
@@ -2733,9 +2695,8 @@ s32 BouncingBomb_GetNearbyHeading(const struct ContactPosition *);
 
 s32 SceneActor_StartAdjacentCellRoute(struct Mummy *actor);
 
-u8 BouncingObject_RefreshNearbyHeading(struct ChaseActor *arg)
+u8 BouncingObject_RefreshNearbyHeading(struct ChaseActor *actor)
 {
-    struct ChaseActor *actor = arg;
     struct Mummy *context = actor->base.context;
     if (context->flags6D4) {
         context->flags6D4--;
@@ -2772,10 +2733,6 @@ u8 SceneActor_TryTrackNearbyPlayer(struct ChaseActor *actor, struct ContactPosit
 {
     struct SceneActorChaseGroup *group = &actor->group;
     struct ContactPosition delta;
-    struct ContactPosition *deltaPointer;
-    struct ContactPosition *position;
-    u32 distance;
-    struct SceneActorChaseTracking *tracking;
     if (playerId != gTrackedPlayerId[0])
         goto fail;
     {
@@ -2784,15 +2741,9 @@ u8 SceneActor_TryTrackNearbyPlayer(struct ChaseActor *actor, struct ContactPosit
         if (!(player->statusFlags & mask))
             goto fail;
     }
-    deltaPointer = &delta;
-    Vanargand_Difference(deltaPointer, input, &actor->base.body.position);
-    distance = delta.x * delta.x + deltaPointer->z * deltaPointer->z;
-    {
-        u32 range = group->common.control.radiusSquared;
-        position = &actor->base.body.position;
-        if (distance >= range)
-            goto fail;
-    }
+    Vanargand_Difference(&delta, input, &actor->base.body.position);
+    if ((delta.x * delta.x + delta.z * delta.z) >= group->common.control.radiusSquared)
+        goto fail;
     if (!(u8)SceneActorPath_FaceAndCheckStraightPath(actor))
         goto fail;
     SceneActorChase_ClearActorFlags(actor, 0x80);
@@ -2800,28 +2751,24 @@ u8 SceneActor_TryTrackNearbyPlayer(struct ChaseActor *actor, struct ContactPosit
         struct Mummy *parent = actor->base.context;
         u32 mask = 0x800;
         u16 *flags = &parent->flags6F2;
-        u32 value = *flags;
-        mask |= value;
+        mask |= *flags;
         *flags = mask;
     }
-    tracking = &actor->base.tracking;
-    tracking->target = &((struct SceneActorChasePlayer *)gPlayers[0])->target;
+    actor->base.tracking.target = &((struct SceneActorChasePlayer *)gPlayers[0])->target;
     if (IsPlayerTracked(actor))
-        tracking->target = &((struct SceneActorChasePlayer *)gPlayers[0])->target;
-    else if (!tracking->target)
+        actor->base.tracking.target = &((struct SceneActorChasePlayer *)gPlayers[0])->target;
+    else if (!actor->base.tracking.target)
         goto ready;
     {
-        struct SceneActorChaseTarget *target = tracking->target;
-        s32 dx = target->position.x - position->x;
-        s32 dz = target->position.z - actor->base.body.position.z;
+        s32 dx = actor->base.tracking.target->position.x - actor->base.body.position.x;
+        s32 dz = actor->base.tracking.target->position.z - actor->base.body.position.z;
         actor->base.tracking.heading = Math_Atan2(dx, dz);
         actor->base.tracking.distance = dx * dx + dz * dz;
     }
 ready: {
     u32 mask = 0x80;
     u16 *flags = &actor->base.reactionFlags;
-    u32 value = *flags;
-    mask |= value;
+    mask |= *flags;
     *flags = mask;
 }
     return 1;
@@ -2869,7 +2816,6 @@ void Mummy_ResetResponseState(struct ChaseActor *actor)
     struct SceneActorChaseTracking *body = &actor->base.tracking;
     u32 mask = ~0x18;
     u32 *flags;
-    u16 *motion;
     struct SceneActorRegistryControl *response;
     body->flags &= mask;
     flags = &actor->base.statusFlags;
@@ -2877,18 +2823,17 @@ void Mummy_ResetResponseState(struct ChaseActor *actor)
     actor->base.field2C2 = 64;
     actor->group.common.gate.flags = 0;
     actor->group.common.gate.counter = 0;
-    motion = &actor->base.motionFlags;
-    ClearHalf(motion, 0xFFFFFC7F);
+    ClearHalf(&actor->base.motionFlags, 0xFFFFFC7F);
     body->flags &= mask;
     response = &actor->group.common.control;
     if (SceneActorTurn_ActorFlags(actor, 0x200000)) {
-        SceneActorChase_ClearWordFlags(flags, ROOM_ACTOR_STATUS_INTERACTING);
-        ClearHalf(motion, 0xFFFFFDFF);
+        *flags &= ~ROOM_ACTOR_STATUS_INTERACTING;
+        ClearHalf(&actor->base.motionFlags, 0xFFFFFDFF);
         response->mode = 0;
         response->counter = 0;
         response->timer = 0;
     }
-    ClearHalf(motion, 0xFFFFFBFF);
+    ClearHalf(&actor->base.motionFlags, 0xFFFFFBFF);
     actor->group.turn.turnsRemaining = -1;
 }
 
@@ -2925,9 +2870,8 @@ void Mummy_OnClearActivityFlag(struct ChaseActor *s)
 void Mummy_UpdateTemporaryFlagTimer(struct ChaseActor *actor)
 {
     struct Mummy *context = actor->base.context;
-    u8 *frames = &context->interactionFrames;
-    if (*frames)
-        --*frames;
+    if (context->interactionFrames)
+        --context->interactionFrames;
     else {
         u32 *flags = &actor->base.statusFlags;
         u32 m = 0xFEFFFFFF;
@@ -3109,9 +3053,7 @@ u8 Mummy_SelectMovementResponse(struct ChaseActor *actor)
         Sound_PlaySong(0x211);
     else
         Sound_PlaySong(0xFD);
-    {
-        SceneActorChase_ClearWordFlags(&actor->base.statusFlags, 4);
-    }
+    SceneActorChase_ClearWordFlags(&actor->base.statusFlags, 4);
     if (SceneActorChase_QueryMotionFlags(actor, 0x10)) {
         SceneActorChase_ChooseRoute(actor);
         SceneActorMovement_ResolveRoutePosition(actor);
@@ -3282,16 +3224,16 @@ void Mummy_ResumePlayerPursuit(struct ChaseActor *actor)
     struct SceneActorChaseGroup *group = &actor->group;
     struct Mummy *body = actor->base.context;
     if (SceneActorControl_TakeStateEntry(actor)) {
-        SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
+        SceneActorAnimation_SelectDirectionalEntry(actor, 0);
         SceneActorChase_SetControl(actor, SceneActor_UpdateDirectionalAnimation, 3);
     }
     if (actor->base.stepDone) {
         SceneActorChase_ClearFlagComponent(&body->flags6F2, 0x800);
         SceneActorChase_TrackPlayer(actor);
         if (Mummy_Arrive_ResumePlayerPursuit(actor)) {
-            SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
+            SceneActorAnimation_SelectDirectionalEntry(actor, 0);
             SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
-            SceneActorDelay_Prepare((void *)&group->saved, group->common.gate.control, 12, 30);
+            SceneActorDelay_Prepare(&group->saved, group->common.gate.control, 12, 30);
             SceneActorChase_SetState(actor, 3, 1, 0);
         }
     }
@@ -3311,15 +3253,15 @@ void Mummy_ResumeRouteAfterCheckpoint(struct ChaseActor *actor)
     struct SceneActorChaseGroup *group = &actor->group;
     struct Mummy *body = actor->base.context;
     if (Chase_TakeArrived(actor)) {
-        SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
+        SceneActorAnimation_SelectDirectionalEntry(actor, 0);
         SceneActorChase_SetControl(actor, SceneActor_UpdateAnimationCheckpoint, 0x26);
     }
     if (actor->base.stepDone) {
         s32 contextBits = 0x800;
         SceneActorChase_ClearMotionFlagComponent(actor, 0x100);
         body->flags6F2 &= ~contextBits;
-        SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
-        Mummy_ClearCheckpointFlags((void *)&group->common.gate.flags, ~6);
+        SceneActorAnimation_SelectDirectionalEntry(actor, 0);
+        Mummy_ClearCheckpointFlags(&group->common.gate.flags, ~6);
         {
             u32 mask = 0x1000;
             body->flags6F2 = mask | body->flags6F2;
@@ -3327,7 +3269,7 @@ void Mummy_ResumeRouteAfterCheckpoint(struct ChaseActor *actor)
         SceneActorChase_SetControl(actor, Mummy_UpdatePlayerRoute, 0x27);
         SceneActorChase_SetBehavior(actor, 0x10);
         if (!SceneActorChase_TryRoute(actor, group->route, &actor->base.body.position,
-                            &actor->base.body.position)) {
+                                      &actor->base.body.position)) {
             SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0);
             SceneActorChase_SetState(actor, 3, 0, 0);
         }
@@ -3498,7 +3440,8 @@ s32 Mummy_Init(void *object)
     if (MonsterInit_GetDrawableKind(&actor->chase) == 0) {
         u8 *heap;
         actor->chase.base.drawable = Heap_Alloc(sizeof(struct SceneActorAnimationSequenceDrawable));
-        Memory_Clear(actor->chase.base.drawable, sizeof(struct SceneActorAnimationSequenceDrawable));
+        Memory_Clear(actor->chase.base.drawable,
+                     sizeof(struct SceneActorAnimationSequenceDrawable));
         heap = MonsterInit_Drawable(&actor->chase);
         MonsterInit_InitializeSprite(heap, 0x48DE, 0xA4B2);
         if (MonsterInit_GetCategory(actor) == 0x11 || MonsterInit_GetCategory(actor) == 0x17)
@@ -3556,7 +3499,7 @@ s32 Mummy_Init(void *object)
     if (Script_GetKeywordValue(0x53, 0) != 0 || !MonsterInit_IsInCurrentRegion(&actor->chase))
         SceneActorPlacement_HideActor(actor, 0);
     SceneActorAnimation_SelectDirectionalEntry(&actor->chase.base, 0);
-    if (MonsterInit_GetDrawableKind(&actor->chase) == 0)
+    if (actor->chase.base.drawableKind == 0)
         DisplaySequence_Step(actor->chase.base.drawable);
     else {
         struct SceneActorAnimationTileDrawable *drawable = actor->chase.base.drawable;

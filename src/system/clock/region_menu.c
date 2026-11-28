@@ -5,6 +5,7 @@
 #include "engine/runtime.h"
 #include "engine/video/render.h"
 #include "engine/input.h"
+#include "system/clock/sun_clock.h"
 
 void Menu_EraseRect(s32, s32, s32, s32);
 
@@ -28,7 +29,7 @@ void Time_ShowRegionMenu(struct RegionMenu *menu)
     s32 first = 1;
     s32 row = 0;
     s32 i;
-    menu->skipped = row;
+    menu->skipped = 0;
     Menu_EraseRect(4, 7, 0x14, 10);
     for (i = 0; i < menu->count; i++) {
         if (menu->entries[i].group == menu->page) {
@@ -46,8 +47,6 @@ struct TimeState {
     u32 region;
 };
 
-extern u8 gSunClock[];
-
 void Time_CalculateSunriseSunset(s32 latitude, s32 longitude, s32 timezone);
 
 void Save_WriteHeader(void);
@@ -56,7 +55,7 @@ void Time_OnRegionListSelect(struct RegionMenu *menu)
 {
     Time_CalculateSunriseSunset(menu->entries[menu->selected].latitude,
                                 menu->entries[menu->selected].longitude, 0);
-    gSunClock[9] = 0;
+    gSunClock.pad9 = 0;
     {
         s32 sel = menu->selected;
         ((struct TimeState *)gSessionState)->region = sel;
@@ -94,6 +93,7 @@ void Time_HandleRegionKeypad(struct RegionMenu *menu)
     s32 value = 1;
     struct ScriptCallArgs args;
     struct Rect16 rect;
+    u8 old;
     args.count = 1;
     args.values = &value;
     value = 1;
@@ -115,7 +115,6 @@ void Time_HandleRegionKeypad(struct RegionMenu *menu)
                 menu->state = 1;
                 menu->confirmed = 0;
             } else {
-                u8 old;
                 if (gPadState[1] & 0x100) {
                     if (++menu->page > 13)
                         menu->page = 1;
@@ -208,7 +207,6 @@ s32 Time_LoadRegionList(struct RegionMenu *menu)
 {
     s32 n, k, count, group;
     u8 *pc;
-    u32 zero;
     void *res;
     void *tiles;
     u32 value;
@@ -219,16 +217,16 @@ s32 Time_LoadRegionList(struct RegionMenu *menu)
         menu->selected = ((struct TimeState *)gSessionState)->region;
     if (menu->selected == 0)
         menu->selected = 1;
-    menu->fadeSpeed = zero = 0;
+    menu->fadeSpeed = 0;
     Bg_ClearTilemap(0);
-    BgGfx_LoadTilemapSimple(0, 0, 0, 0, zero);
+    BgGfx_LoadTilemapSimple(0, 0, 0, 0, 0);
     Bg_ClearTilemap(2);
-    BgGfx_LoadTilemapSimple(2, 0, 0, 0, zero);
+    BgGfx_LoadTilemapSimple(2, 0, 0, 0, 0);
     Bg_ClearTilemap(3);
     tiles = ScriptProc_Start(0xC091, 0x3536);
     value = 3;
-    Bg_SetupLayers(2, 0, tiles, 0, zero, 1, &value);
-    BgGfx_LoadTilemapSimple(3, 0, 0, 0, zero);
+    Bg_SetupLayers(2, 0, tiles, 0, 0, 1, &value);
+    BgGfx_LoadTilemapSimple(3, 0, 0, 0, 0);
     CpuSet((u8 *)ScriptProc_Start(0x92B3, 0x204) + 0x14, gBgPaletteBuffer, 0x100);
     Script_SetPc((u8 *)gRegionMenuParameters.table);
     n = 0;
@@ -252,8 +250,8 @@ s32 Time_LoadRegionList(struct RegionMenu *menu)
     ResourceHeader_Relocate(menu->anims[0].resource, res);
     AnimSprite_InitLinked(&menu->anims[0], menu->anims[0].resource, 0x35, 0x10, 0, 0, 0, 0);
     ResourceHeader_Relocate(menu->anims[1].resource, res);
-    AnimSprite_InitLinked(&menu->anims[1], menu->anims[1].resource, (u16)(menu->page + 0x18), 0x10, 0,
-                      0, 0, 0);
+    AnimSprite_InitLinked(&menu->anims[1], menu->anims[1].resource, (u16)(menu->page + 0x18), 0x10,
+                          0, 0, 0, 0);
     res = ScriptProc_Start(0xCB05, 0x530D);
     ResourceHeader_Relocate(menu->anims[2].resource, res);
     AnimSprite_InitLinked(&menu->anims[2], menu->anims[2].resource, 0x8a, 0x10, 0, 0, 0, 0);
@@ -261,15 +259,9 @@ s32 Time_LoadRegionList(struct RegionMenu *menu)
     AnimSprite_InitLinked(&menu->anims[3], menu->anims[3].resource, 0x48, 0x10, 0, 0, 0, 0);
     menu->anims[3].flags |= 1;
     Time_ShowRegionMenu(menu);
-    {
-        void **saved = &menu->savedPalette;
-        void **pal = &menu->anims[3].palette;
-        u16 *copy;
-        *saved = *pal;
-        copy = menu->highlightPalette;
-        CpuSet(*saved, copy, 0x10);
-        *pal = copy;
-    }
+    menu->savedPalette = menu->anims[3].palette;
+    CpuSet(menu->savedPalette, menu->highlightPalette, 0x10);
+    menu->anims[3].palette = menu->highlightPalette;
     Time_ShowRegionMenu(menu);
     rect.x = 0;
     rect.y = (menu->selected - menu->skipped) * 16 + 0x38;
@@ -346,5 +338,5 @@ void Time_OnLoadSave(void)
         region = 6;
     }
     Time_CalculateSunriseSunset(entries[region].latitude, entries[region].longitude, 0);
-    gSunClock[9] = 0;
+    gSunClock.pad9 = 0;
 }

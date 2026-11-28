@@ -38,56 +38,40 @@ void ChallengeMenu_DrawOptions(struct ChallengeMenu *menu)
 {
     s32 base;
     s32 i;
-    s32 y;
     base = Script_ParseStringRef(menu->optionText);
     Menu_EraseRect(3, 6, 0x13, 2);
     Menu_DrawText(3, 6, Text_LookupString(base + 0xF));
-    i = 0;
-    y = 9;
-    do {
-        Menu_EraseRect(3, y, 0x13, 2);
+    for (i = 0; i < 3; i++) {
+        Menu_EraseRect(3, 9 + i * 2, 0x13, 2);
         if ((menu->enabledChoices >> i) & 1)
-            Menu_DrawText(3, y, Text_LookupString(base + i + menu->group * 3));
+            Menu_DrawText(3, 9 + i * 2, Text_LookupString(base + i + menu->group * 3));
         else
-            Menu_DrawText(3, y, Text_LookupString(base + 0x10));
-        y += 2;
-        i++;
-    } while (i <= 2);
+            Menu_DrawText(3, 9 + i * 2, Text_LookupString(base + 0x10));
+    }
 }
 
 void ChallengeMenu_UpdateDescription(struct ChallengeMenu *menu)
 {
-    if (menu->selection == 0)
-        goto close;
-    if (menu->selection > 3)
-        return;
-    if (!((menu->enabledChoices >> (menu->selection - 1)) & 1)) {
-    close:
+    if (menu->selection == 0 ||
+        (menu->selection <= 3 && !((menu->enabledChoices >> (menu->selection - 1)) & 1))) {
         ScrollingDialogue_ClearScript();
         ScrollingDialogue_HideImmediately();
-    } else {
+    } else if (menu->selection <= 3) {
+        s32 id;
         ScrollingDialogue_ClearScript();
-        {
-            s32 id = Script_ParseStringRef(menu->descriptionText) + menu->group * 3;
-            id--;
-            id += menu->selection;
-            ScrollingDialogue_SetScript(Text_LookupString(id));
-        }
+        id = Script_ParseStringRef(menu->descriptionText) + menu->group * 3 - 1;
+        ScrollingDialogue_SetScript(Text_LookupString(id + menu->selection));
         ScrollingDialogue_RequestShow();
     }
 }
 
 u8 ChallengeMenu_ConsumeStateEntry(struct ChallengeMenu *menu)
 {
-    u8 *q = &menu->stateEntered;
-    s32 r;
-    if (*q == 0) {
-        r = 0;
-    } else {
-        *q = 0;
-        r = 1;
+    if (menu->stateEntered) {
+        menu->stateEntered = 0;
+        return 1;
     }
-    return r;
+    return 0;
 }
 
 void ChallengeMenu_SetState(struct ChallengeMenu *menu, void (*v)(struct ChallengeMenu *))
@@ -215,20 +199,19 @@ void ChallengeMenu_UpdateSelection(struct ChallengeMenu *menu)
 
 s32 ChallengeMenu_UpdateWidgets(struct ChallengeMenu *menu)
 {
-    s32 *selection = &menu->selection;
     struct ContactPosition *position;
     s32 rank;
 
-    if (*selection == 0) {
+    if (menu->selection == 0) {
         Anim_LoadKeyframe(&menu->widgets[1], &menu->resources[1], 0x55, 0);
         position = &menu->widgets[1].position;
         position->x = 0;
         position->y = 0;
-    } else if (*selection <= 3) {
+    } else if (menu->selection <= 3) {
         Anim_LoadKeyframe(&menu->widgets[1], &menu->resources[1], 0x56, 0);
         position = &menu->widgets[1].position;
         position->x = 0;
-        position->y = (*selection - 1) << 4;
+        position->y = (menu->selection - 1) << 4;
     }
     Palette_UpdateHighlightPulse(menu->highlightPalette, &menu->highlightPhase);
     AnimSprite_Show(&menu->widgets[3]);
@@ -262,11 +245,8 @@ void ChallengeMenu_Update(struct ChallengeMenu *menu)
 void ChallengeMenu_Destroy(struct ChallengeMenu *menu)
 {
     s32 i;
-    struct AnimSprite *e = menu->widgets;
-    for (i = 3; i >= 0; i--) {
-        Anim_Remove(e);
-        e++;
-    }
+    for (i = 0; i < 4; i++)
+        Anim_Remove(&menu->widgets[i]);
     Anim_Remove(&menu->widgets[4]);
     Anim_Remove(&menu->widgets[5]);
     Bg_ClearTilemap(0);
@@ -278,7 +258,7 @@ void ChallengeMenu_Destroy(struct ChallengeMenu *menu)
 void ChallengeMenu_InitBackgrounds(struct ChallengeMenu *menu)
 {
     s32 value;
-    s32 i;
+    s32 row, column;
     void *res;
     Bg_DisableDisplay(DISPCNT_BG0_ON | DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_BG3_ON);
     Bg_ResetDisplay();
@@ -289,25 +269,18 @@ void ChallengeMenu_InitBackgrounds(struct ChallengeMenu *menu)
     Bg_SetupLayers(3, 0, res, 0, 0, 1, &value);
     Bg_SetupLayers(2, 0, res, 0, 0, 1, &value);
     ChallengeMenu_EnableBackground(menu);
-    i = 1;
-    do {
-        u16 *e = Video_GetWrappedBackgroundMapEntry(3, 1, i);
-        s32 next = i + 1;
-        s32 n = 4;
-        do {
-            *e++ = 0x2002;
-        } while (--n >= 0);
-        i = next;
-    } while (i <= 4);
+    for (row = 1; row <= 4; row++) {
+        u16 *entry = Video_GetWrappedBackgroundMapEntry(3, 1, row);
+        for (column = 0; column < 5; column++)
+            *entry++ = 0x2002;
+    }
 }
 
 void ChallengeMenu_LoadPalette(struct ChallengeMenu *menu)
 {
     struct ChallengeMenuPalette *resource = ScriptProc_Start(0x92B3, 0x204);
-    u16 **destination = &menu->paletteSource;
-    u16 *colors = resource->colors;
-    *destination = colors;
-    CpuSet(colors, gBgPaletteBuffer, 0x04000028);
+    menu->paletteSource = resource->colors;
+    CpuSet(menu->paletteSource, gBgPaletteBuffer, 0x04000028);
 }
 
 void ChallengeMenu_SetGroupIcon(struct ChallengeMenu *menu)
@@ -316,13 +289,9 @@ void ChallengeMenu_SetGroupIcon(struct ChallengeMenu *menu)
     struct ChallengeMenuPositions keyframes;
     memcpy(&positions, &gUnk_0824F9C8, sizeof(positions));
     keyframes = gUnk_0824F9DC;
-    menu->widgets[4].position.x = positions.entries[menu->group].x;
-    {
-        u32 entryOffset = menu->group << 2;
-        u16 *firstY = &positions.entries[0].y;
-        menu->widgets[4].position.y = *(u16 *)((u8 *)firstY + entryOffset);
-    }
-    Anim_LoadKeyframe(&menu->widgets[4], &menu->resources[2], keyframes.entries[menu->group].x, 0);
+    menu->widgets[4].position.x = positions.entries[menu->group][0];
+    menu->widgets[4].position.y = positions.entries[menu->group][1];
+    Anim_LoadKeyframe(&menu->widgets[4], &menu->resources[2], keyframes.entries[menu->group][0], 0);
     menu->widgets[4].attribute1A = 3;
 }
 
@@ -364,12 +333,10 @@ void ChallengeMenu_InitAnimations(struct ChallengeMenu *menu)
 
 s32 ChallengeMenu_ScriptOpen(struct ChallengeMenu *menu)
 {
+    s32 i;
     if (Script_SeekToKeyword('e')) {
-        u32 *out = menu->selectionScripts;
-        s32 i = 3;
-        do {
-            *out++ = Script_GetValue();
-        } while (--i >= 0);
+        for (i = 0; i < 4; i++)
+            menu->selectionScripts[i] = Script_GetValue();
     }
     menu->enabledChoices = Script_GetKeywordValue('o', 7);
     if (Script_SeekToKeyword('s')) {
@@ -387,11 +354,9 @@ s32 ChallengeMenu_ScriptOpen(struct ChallengeMenu *menu)
         menu->optionText = (const void *)Script_GetTextSourcePc();
     }
     if (Script_SeekToKeyword('A')) {
-        s32 i = 0;
-        s32 *base = &menu->group;
-        for (; i <= 2; i++) {
-            s32 value = Script_GetValue();
-            ChallengeMenu_SetStoredRank(*(s32 *)base, i, value);
+        for (i = 0; i < 3; i++) {
+            s32 rank = Script_GetValue();
+            ChallengeMenu_SetStoredRank(menu->group, i, rank);
         }
     }
     menu->stateCallback = 0;
@@ -399,7 +364,7 @@ s32 ChallengeMenu_ScriptOpen(struct ChallengeMenu *menu)
     ChallengeMenu_InitBackgrounds(menu);
     ChallengeMenu_LoadPalette(menu);
     ChallengeMenu_InitAnimations(menu);
-    ChallengeMenu_UpdateDescription((struct ChallengeMenu *)menu);
+    ChallengeMenu_UpdateDescription(menu);
     ChallengeMenu_DrawOptions(menu);
     ChallengeMenu_StartFadeIn(menu);
     menu->selection = 0;

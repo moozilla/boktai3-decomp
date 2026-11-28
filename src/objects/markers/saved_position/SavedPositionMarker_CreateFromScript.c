@@ -1,7 +1,7 @@
 #include "objects/markers/saved_position_marker.h"
 struct SavedPositionMarker *SavedPositionMarker_CreateFromScript(u32 a, u32 b)
 {
-    struct SavedPositionMarker *marker = Task_Create(9, 0xCC);
+    struct SavedPositionMarker *marker = Task_Create(9, sizeof(*marker));
     if (marker) {
         Task_SetCallbacks(marker, (void (*)(void *))SavedPositionMarker_Tick,
                           (void (*)(void *))SavedPositionMarker_Destroy);

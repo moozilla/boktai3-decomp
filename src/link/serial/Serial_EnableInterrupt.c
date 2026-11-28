@@ -1,15 +1,16 @@
 #include "global.h"
+#include "gba/io_reg.h"
 #include "engine/ram.h"
 extern void Serial_ServiceInterrupt(void);
 void Serial_EnableInterrupt(void)
 {
-    *(volatile u16 *)0x04000208 = 0;
-    *(volatile u16 *)0x04000200 &= 0xFF7F;
+    REG_IME = 0;
+    REG_IE &= 0xFF7F;
     gSerialInterruptState[1] = Serial_ServiceInterrupt;
-    *(volatile u16 *)0x04000208 = 1;
-    *(volatile u16 *)0x04000202 = 0x80;
-    *(volatile u16 *)0x04000128 |= 0x4000;
-    *(volatile u16 *)0x04000208 = 0;
-    *(volatile u16 *)0x04000200 |= 0x80;
-    *(volatile u16 *)0x04000208 = 1;
+    REG_IME = 1;
+    REG_IF = 0x80;
+    REG_SIOCNT |= 0x4000;
+    REG_IME = 0;
+    REG_IE |= 0x80;
+    REG_IME = 1;
 }

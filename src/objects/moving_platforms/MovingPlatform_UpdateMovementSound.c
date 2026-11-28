@@ -13,7 +13,6 @@ static inline void Stop(void)
     Sound_StopSong(0x28A);
     Sound_StopSong(0x289);
 }
-struct NamedObject *MovingPlatform_FindByName(u32);
 static inline void Play(struct NamedObject *o)
 {
     u32 song;

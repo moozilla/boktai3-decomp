@@ -1,11 +1,11 @@
 #include "global.h"
+#include "link/serial/hash_table.h"
+void Heap_Free(void *);
 
-void Heap_Free(u32);
-
-void HashTable_Destroy(u32 *p)
+void HashTable_Destroy(struct HashTable *table)
 {
-    if (p[1] != 0) {
-        Heap_Free(p[1]);
-        p[1] = 0;
+    if (table->buckets != NULL) {
+        Heap_Free(table->buckets);
+        table->buckets = NULL;
     }
 }

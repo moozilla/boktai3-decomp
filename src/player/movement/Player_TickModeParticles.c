@@ -1,25 +1,23 @@
-#define Player_IsParticleSuppressedMode Player_IsInActionTwelveOrThirtyEight
 #include "global.h"
 #include "player/player.h"
 #include "objects/scene_object.h"
-#include "objects/bat_curtain/breakable_barrier.h"
 s32 Player_IsInActionTwelveOrThirtyEight(struct Player *);
 void SparkParticle_Spawn(void *, s32, void *, s32, s32, s32, s32, s32);
 void Player_TickModeParticles(struct Player *p)
 {
     struct SceneExtent extent;
-    struct BarrierExtent position;
-    if (Player_IsParticleSuppressedMode(p))
+    struct SceneVec position;
+    if (Player_IsInActionTwelveOrThirtyEight(p))
         return;
     if (++p->particleIntervalCounter <= 14)
         return;
     if ((u8)(p->actionMode - 3) <= 1) {
-        position = *(struct BarrierExtent *)&p->colliderPosition;
+        position = p->colliderPosition;
         extent.x = 32;
         extent.y = 32;
         extent.z = 32;
     } else {
-        position = *(struct BarrierExtent *)&p->position;
+        position = p->position;
         position.y += 160;
         extent.x = 64;
         extent.y = 60;

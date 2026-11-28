@@ -1,8 +1,3 @@
-#define LinkMenu_ConsumeStateEntry     LinkSession_ConsumeStateEntry
-#define LinkMenu_SetState              LinkSession_SetState
-#define LinkMenu_CheckSession          LinkSession_CheckSessionReady
-#define LinkMenu_ResetSelection        LinkSession_BeginShutdown
-#define LinkMenu_ClearExchangeCounters LinkSession_ClearParticipantCounters
 #include "global.h"
 #include "scene/areas/area_effect_link.h"
 u8 LinkSession_ConsumeStateEntry(void *);
@@ -16,6 +11,12 @@ u8 LinkSession_ReceiveSelectionByte(void *, void *, s32, s32);
 void SceneActorStyle_InitializeFromGameState(void *);
 void ScriptPanel_OpenTextWindow(void);
 void LinkSelection_WaitForEmptySlots(void);
+/* The payload exchange's view of the session data. */
+struct LinkPayloadData {
+    u8 unknown0[0xC0];
+    u8 outgoing[0x24]; /* payload and its CRC */
+    u8 incoming[4][0x24];
+};
 static inline u8 IsPayloadMode(u16 value)
 {
     value &= 0x3c00;
@@ -25,40 +26,35 @@ static inline u8 IsPayloadMode(u16 value)
 }
 s32 LinkMenu_ExchangePayload(struct AreaEffectLinkState *p)
 {
-    u8 *session = p->sessionData;
+    struct LinkPayloadData *data = (struct LinkPayloadData *)p->sessionData;
     s32 count, i;
-    u8 *incoming;
+
     if (LinkSession_ConsumeStateEntry(p)) {
-        u8 *outgoing;
         LinkSession_ClearParticipantCounters(p);
-        outgoing = p->outgoingPayload;
-        SceneActorStyle_InitializeFromGameState(outgoing);
-        p->outgoingChecksum = Crc_ComputeCcitt16(outgoing, 0, 0x20);
+        SceneActorStyle_InitializeFromGameState(p->outgoingPayload);
+        p->outgoingChecksum = Crc_ComputeCcitt16(p->outgoingPayload, 0, 0x20);
     }
-    if (LinkSession_CheckSessionReady(p) < 0)
-        goto fail;
+    if (LinkSession_CheckSessionReady(p) < 0) {
+        LinkSession_BeginShutdown(p, ScriptPanel_OpenTextWindow);
+        return -1;
+    }
     if (IsPayloadMode(*p->selection)) {
         LinkSession_SetState(p, 14, LinkSelection_WaitForEmptySlots);
         return 0;
     }
-    ByteSequence_AdvanceEncodedValue(p, session + 0xc0, 0x24);
+    ByteSequence_AdvanceEncodedValue(p, data->outgoing, 0x24);
     count = 0;
-    i = 0;
-    if (i < p->participantCount) {
-        incoming = session + 0xe4;
-        do {
-            if (LinkSession_ReceiveSelectionByte(p, incoming, i, 0x24) == 1) {
-                Crc_ComputeCcitt16(incoming, 0, 0x20);
-                count++;
-            }
-            incoming += 0x24;
-        } while (++i < p->participantCount);
+    for (i = 0; i < p->participantCount; i++) {
+        if (LinkSession_ReceiveSelectionByte(p, data->incoming[i], i, 0x24) == 1) {
+            Crc_ComputeCcitt16(data->incoming[i], 0, 0x20);
+            count++;
+        }
     }
     if (count == p->participantCount && !p->exchangeBusy)
         p->requestedMode = 0x1800;
-    if (p->menuElapsed <= 3600)
-        return 0;
-fail:
-    LinkSession_BeginShutdown(p, ScriptPanel_OpenTextWindow);
-    return -1;
+    if (p->menuElapsed > 3600) {
+        LinkSession_BeginShutdown(p, ScriptPanel_OpenTextWindow);
+        return -1;
+    }
+    return 0;
 }

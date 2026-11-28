@@ -1,6 +1,7 @@
 #include "bosses/count/scene_graphics_actor.h"
 #include "scene/collision/contact_actor.h"
 #include "player/player.h"
+#include "scene/motion/scene_actor_charge_offset.h"
 #include "scene/collision/contact_swarm.h"
 #include "engine/video/display_sprite_playback.h"
 
@@ -18,13 +19,9 @@ void SparkParticle_Spawn(void *, u32, const void *, u32, u32, u32, u32, u32);
 
 extern const u8 gUnk_0824DE9C[];
 
-void ContactActor_ApplyHealthContact(struct ContactCollider *sourceInput,
-                                     struct ContactCollider *otherInput,
-                                     struct ContactActor *ownerInput)
+void ContactActor_ApplyHealthContact(struct ContactCollider *source, struct ContactCollider *other,
+                                     struct ContactActor *owner)
 {
-    struct ContactCollider *source = sourceInput;
-    struct ContactCollider *other = otherInput;
-    struct ContactActor *owner = ownerInput;
     struct ContactPackedVector size;
     u32 directionMask;
     struct ContactPosition *position;
@@ -68,12 +65,11 @@ void ContactActor_ApplyHealthContact(struct ContactCollider *sourceInput,
         Sound_PlaySongChecked(0x211);
     } else {
         Sound_PlaySong(0x108);
-        if (source->reactionFlags & mode) {
-            u32 index = (gRandomIndex + 1) & 1023;
+        if (source->reactionFlags & 1) {
             u32 angle;
-            gRandomIndex = index;
-            angle = ((const u8 *)RANDOM_TABLE_ADDR)[index * 2];
-            SparkParticle_Spawn(position, 1, gUnk_0824DE9C, angle, 3, 8, 2, 2);
+            gRandomIndex = (gRandomIndex + 1) & 1023;
+            angle = *(u8 *)(RANDOM_TABLE_ADDR + gRandomIndex * 2);
+            SparkParticle_Spawn(&owner->position, 1, gUnk_0824DE9C, angle, 3, 8, 2, 2);
         }
     }
 }
@@ -145,20 +141,19 @@ u32 ContactActor_InitializeSlot(struct ContactActorPool *pool, struct ContactAct
     offset.y = 120;
     offset.z = 0;
     Collider_Init(collider, 0, 0x4005, 0, 16, &bounds, &offset);
-    position = &slot->position;
-    Collider_SetPosition(collider, (void *)position, 0);
+    Collider_SetPosition(collider, &slot->position, 0);
     Collider_SetCallback(collider, ContactActor_ApplyHealthContact, slot);
     Collider_SetBodyProperties(collider, pool->healthColliderId, 0x82, 1);
     Collider_Refresh(collider);
     collider = &slot->resourceCollider;
-    ((struct ContactPosition *)(&bounds))->x = 32;
-    ((struct ContactPosition *)(&bounds))->y = 240;
-    ((struct ContactPosition *)(&bounds))->z = 32;
-    ((struct ContactPosition *)(&offset))->x = 0;
-    ((struct ContactPosition *)(&offset))->y = 120;
-    ((struct ContactPosition *)(&offset))->z = 0;
+    bounds.x = 32;
+    bounds.y = 240;
+    bounds.z = 32;
+    offset.x = 0;
+    offset.y = 120;
+    offset.z = 0;
     Collider_Init(collider, 0, 0x2001, 0, 16, &bounds, &offset);
-    Collider_SetPosition(collider, (void *)position, 0);
+    Collider_SetPosition(collider, &slot->position, 0);
     Collider_SetCallback(collider, ContactActor_ApplyResourceContact, slot);
     Collider_SetAttackProperties(collider, pool->resourceColliderId, 30, 0x208000, 0x20000, 30);
 }
@@ -178,9 +173,8 @@ u32 ContactActor_DestroySlot(struct ContactActorPool *unused, struct ContactActo
 s32 ContactActor_HideSlot(struct ContactActorPool *unused, struct ContactActor *slot,
                           s32 unusedIndex)
 {
-    u32 *flags = &slot->sprite.flags;
     struct ContactCollider *collider;
-    *flags |= 1;
+    slot->sprite.flags |= 1;
     collider = &slot->healthCollider;
     collider->flags |= 4;
     ActorShadow_Disable(slot->shadow);
@@ -194,12 +188,9 @@ void SceneActors_StartDisappearEffect(void *);
 void ContactActorPool_HideSlots(struct ContactActorPool *pool)
 {
     struct ContactActor *slot = pool->slots;
-    s32 i = 0;
-    do {
+    s32 i;
+    for (i = 0; i < 16; i++, slot++)
         ContactActor_HideSlot(pool, slot, i);
-        i++;
-        slot++;
-    } while (i <= 15);
     SceneActors_StartDisappearEffect(&pool->retreatCenter);
     pool->state = 0;
 }
@@ -228,9 +219,8 @@ void ContactActor_SetDirectionalSequence(struct ContactActorPool *pool, struct C
 
 void ContactActor_UpdateDisplay(struct ContactActor *owner)
 {
-    struct ContactSwarmSprite *sprite = (struct ContactSwarmSprite *)&owner->sprite;
+    struct ContactSwarmSprite *sprite = &owner->sprite;
     s32 diff;
-    s32 wave, offset;
     owner->sprite.position = owner->position;
     owner->finished = PlayerCue_StepSequenceEnded(sprite, &owner->sequence);
     diff = owner->position.y - owner->targetHeight;
@@ -240,29 +230,14 @@ void ContactActor_UpdateDisplay(struct ContactActor *owner)
         owner->position.y -= 4;
     else
         owner->position.y = owner->targetHeight;
-    wave = gUnk_086149C4[owner->bobPhase] * 32;
-    if (wave >= 0)
-        offset = wave >> 12;
-    else
-        offset = -((-wave) >> 12);
-    sprite->position.y += offset;
+    sprite->position.y += SceneActor_ChargeComponent(gUnk_086149C4[owner->bobPhase] * 32);
     owner->bobPhase += 4;
 }
 
 void ContactActor_SetDirectionalSequence(struct ContactActorPool *, struct ContactActor *, u32);
 
-static inline s32 truncateShift12(s32 value)
+void ContactActor_UpdateAdvance(struct ContactActorPool *pool, struct ContactActor *slot, s32 index)
 {
-    if (value >= 0)
-        return value >> 12;
-    return -((-value) >> 12);
-}
-
-void ContactActor_UpdateAdvance(struct ContactActorPool *pool, struct ContactActor *slotInput,
-                                s32 indexInput)
-{
-    struct ContactActor *slot = slotInput;
-    s32 index = indexInput;
     struct ContactPosition delta;
     struct ContactPosition *write;
     u32 rawSpeed;
@@ -274,19 +249,16 @@ void ContactActor_UpdateAdvance(struct ContactActorPool *pool, struct ContactAct
     write = &delta;
     direction = slot->direction;
     speed = rawSpeed * 2;
-    write->x = truncateShift12(gUnk_086149C4[(direction + 64) & 255] * speed);
+    write->x = SceneActor_ChargeComponent(gUnk_086149C4[(direction + 64) & 255] * speed);
     write->y = 0;
     {
         const s16 *entry = gUnk_086149C4 + direction;
-        write->z = truncateShift12(*entry * speed);
+        write->z = SceneActor_ChargeComponent(*entry * speed);
     }
     {
         struct ContactPosition *position = &slot->position;
         const struct ContactPosition *read = &delta;
-        {
-            const struct ContactPosition *first = &delta;
-            slot->position.x += first->x;
-        }
+        position->x += read->x;
         position->y += read->y;
         position->z += read->z;
         Collider_SetPosition(&slot->healthCollider, position, 0);

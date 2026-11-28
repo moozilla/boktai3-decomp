@@ -1,50 +1,30 @@
 #include "global.h"
+#include "link/serial/polar_interpolation.h"
 
-struct PT {
-    u32 a, b;
-};
-struct PolarInterp {
-    u8 pad0[4];
-    s32 cur;
-    s32 start;
-    s32 end;
-    s32 curDist;
-    s32 startDist;
-    s32 endDist;
-    u16 f1c;
-    u16 f1e;
-    u8 pad20[8];
-    struct PT target;
-};
+void Math_GetTargetAngleAndDistance(struct PolarInterp *, struct SceneVec *, u8 *, u16 *);
 
-void Math_GetTargetAngleAndDistance(struct PolarInterp *, struct PT *, u8 *, u16 *);
-
-void sub_082222BC(struct PolarInterp *p, struct PT *pt, s32 n)
+void sub_082222BC(struct PolarInterp *interp, struct SceneVec *target, s32 duration)
 {
-    u8 a;
-    u16 b;
-    s32 startv;
-    s32 diff;
-    s32 absd;
-    struct PT *t = &p->target;
-    *t = *pt;
-    Math_GetTargetAngleAndDistance(p, t, &a, &b);
-    startv = a << 8;
-    p->start = startv;
-    p->startDist = b << 8;
-    p->f1c = 0;
-    p->f1e = n;
-    diff = startv - p->cur;
-    absd = diff;
-    if (absd < 0)
-        absd = -absd;
-    if (absd > 0x8000) {
-        if (diff < 0)
-            diff += 0x10000;
+    u8 angle;
+    u16 distance;
+    s32 targetAngle;
+    s32 delta;
+    struct SceneVec *saved = &interp->target;
+    *saved = *target;
+    Math_GetTargetAngleAndDistance(interp, saved, &angle, &distance);
+    targetAngle = angle << 8;
+    interp->targetAngle = targetAngle;
+    interp->targetRadius = distance << 8;
+    interp->time = 0;
+    interp->duration = duration;
+    delta = targetAngle - interp->angle;
+    if ((delta < 0 ? -delta : delta) > 0x8000) {
+        if (delta < 0)
+            delta += 0x10000;
         else
-            diff += -0x10000;
-        p->start = p->cur + diff;
+            delta += -0x10000;
+        interp->targetAngle = interp->angle + delta;
     }
-    p->end = p->cur;
-    p->endDist = p->curDist;
+    interp->startAngle = interp->angle;
+    interp->startRadius = interp->radius;
 }

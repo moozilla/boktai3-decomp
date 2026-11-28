@@ -449,14 +449,12 @@ s32 Script_GetValue(void)
 
 /* Script_GetVector32: Reads a three component thirty two bit vector from the current script PC */
 
-
 s32 Script_GetVector32(void *p)
 {
     return Script_ReadVector32(Script_GetPc(), p);
 }
 
 /* Script_GetVector: Decodes three operands at the current script cursor into a signed 16-bit vector */
-
 
 s32 Script_GetVector(void *p)
 {
@@ -476,7 +474,6 @@ u32 Script_GetValueSafe(void)
 }
 
 /* Script_GetStringRef: Parses a string reference at the current script cursor and advances it */
-
 
 s32 Script_GetStringRef(void)
 {
@@ -562,16 +559,13 @@ u8 *Script_ExecuteNativeCommand(u8 *p)
 
 u32 *Script_ReadProcTable(u32 *p, u32 *n)
 {
-    s32 c;
-    u32 *q;
-    u32 *o = n;
-    c = 0;
-    q = p;
+    u32 count = 0;
+    u32 *q = p;
     while (*q != (u32)-1) {
         q++;
-        c++;
+        count++;
     }
-    *o = c;
+    *n = count;
     return q + 1;
 }
 
@@ -618,7 +612,6 @@ void *sub_0821AD98(void *table, u32 key, s32 count)
     struct ScriptArchiveEntry *tbl = table;
     s32 lo = 0, hi = count - 1;
     s32 mid;
-    struct ScriptArchiveEntry *e;
     while (lo < hi) {
         mid = (lo + hi) >> 1;
         if (tbl[mid].key < key)
@@ -626,23 +619,20 @@ void *sub_0821AD98(void *table, u32 key, s32 count)
         else
             hi = mid;
     }
-    e = (struct ScriptArchiveEntry *)((lo << 3) + (u32)tbl);
-    if (e->key == key)
-        return e;
+    if (tbl[lo].key == key)
+        return &tbl[lo];
     return 0;
-}
-
-u8 *Text_LookupString(s32 id)
-{
-    u8 **sections = gScriptSectionBases;
-    u8 *e = (u8 *)((id << 2) + (u32)sections[1]);
-    u32 v = (e[3] << 24) | (e[2] << 16) | (e[1] << 8) | e[0];
-    return sections[2] + (v & 0x7FFFFFFF);
 }
 
 static inline u32 read_word(u8 *p)
 {
     return (p[3] << 24) | (p[2] << 16) | (p[1] << 8) | p[0];
+}
+
+u8 *Text_LookupString(s32 id)
+{
+    u32 offset = read_word(gScriptSectionBases[1] + id * 4);
+    return gScriptSectionBases[2] + (offset & 0x7FFFFFFF);
 }
 
 s32 Script_LoadScript(u8 *p)
@@ -661,17 +651,11 @@ s32 Script_LoadScript(u8 *p)
     gScriptSectionBases[3] = base + read_word(base + 12);
     base += read_word(base);
     ctx->body = base + 4;
-    {
-        u32 size = read_word(base);
-        size += (u32)base;
-        size += 8;
-        ctx->mainBlock = (u8 *)size;
-    }
+    ctx->mainBlock = (u8 *)(read_word(base) + (u32)base) + 8;
     return 0;
 }
 
 /* Script_GetSectionThreeData: Returns data after the fourth resolved section pointer's header with section purpose tentative */
-
 
 u8 *Script_GetSectionThreeData(void)
 {
@@ -679,7 +663,6 @@ u8 *Script_GetSectionThreeData(void)
 }
 
 /* Script_SaveContext: Copies the loaded script context and section pointers into caller storage */
-
 
 struct Block0821AEDC {
     u32 w[4];
@@ -692,7 +675,6 @@ void Script_SaveContext(struct Block0821AEDC *dst)
 }
 
 /* Script_RestoreContext: Restores the loaded script context and section pointers from caller storage */
-
 
 struct Block0821AF04 {
     u32 w[4];
@@ -1043,21 +1025,22 @@ s32 Script_ReadReferenceValue(struct ScriptUtilityReference *ref, s32 index)
 u8 *Script_BackupVariableOperand(u8 *p)
 {
     struct ScriptUtilityReference ref;
-    u8 *r = (u8 *)&ref;
+    u8 *bytes = (u8 *)&ref;
     u8 *end, *base;
     s32 index = 0;
     s32 value;
     u32 descriptor;
     end = Script_DecodeVariableReference(p, &ref);
     value = Script_ReadReferenceValue(&ref, 0);
-    descriptor = (r[0] << 24) | (r[1] << 16) | (r[2] << 8) | r[3];
+    descriptor = (ref.descriptor[0] << 24) | (ref.descriptor[1] << 16) | (ref.descriptor[2] << 8) |
+                 ref.descriptor[3];
     if ((descriptor & 0xF00000) == 0x800000)
         base = gBackupGameState;
     else
         base = gBackupGameVariables;
     base += descriptor & 0xFFFF;
     if (((descriptor >> 24) & 0xF0) == 0x20)
-        index += *(u16 *)(r + 6);
+        index += *(u16 *)(bytes + 6);
     Script_WriteTypedVariable(base, descriptor, index, value);
     return end;
 }
@@ -1065,20 +1048,21 @@ u8 *Script_BackupVariableOperand(u8 *p)
 s32 Script_ReadBackupVariableOperand(u8 *p)
 {
     struct ScriptUtilityReference ref;
-    u8 *r = (u8 *)&ref;
+    u8 *bytes = (u8 *)&ref;
     s32 value;
     u8 *base;
     s32 index = 0;
     u32 descriptor;
     Script_DecodeVariableReference(p, &ref);
-    descriptor = (r[0] << 24) | (r[1] << 16) | (r[2] << 8) | r[3];
+    descriptor = (ref.descriptor[0] << 24) | (ref.descriptor[1] << 16) | (ref.descriptor[2] << 8) |
+                 ref.descriptor[3];
     if ((descriptor & 0xF00000) == 0x800000)
         base = gBackupGameState;
     else
         base = gBackupGameVariables;
     base += descriptor & 0xFFFF;
     if (((descriptor >> 24) & 0xF0) == 0x20)
-        index += *(u16 *)(r + 6);
+        index += *(u16 *)(bytes + 6);
     Script_ReadTypedVariable(base, descriptor, index, &value);
     return value;
 }
@@ -1317,41 +1301,38 @@ struct Frame {
 u32 Script_EvalExpression(u8 *p)
 {
     struct Frame frame;
-    struct Slot *slot = (struct Slot *)((u32)frame.stack - 8);
+    struct Slot *slot = frame.stack - 1;
     for (;;) {
         frame.type = *p;
         if ((frame.type & 0xE0) == 0xA0) {
             s32 op = frame.type & ~0xE0;
-            slot = (struct Slot *)((u32)slot - 8);
+            slot--;
             if (!op)
-                return ((struct Slot *)((u32)slot + 8))->value;
+                return slot[1].value;
             if (op == 0x16) {
-                struct Slot *saved;
                 u8 *reference = slot->reference;
                 u32 type = *reference;
                 u32 category = type & 0xF0;
-                saved = slot;
+                struct Slot *target = slot;
                 if (category == 0x90)
-                    Script_SetStackArgument(type & 15, ((struct Slot *)((u32)slot + 8))->value);
+                    Script_SetStackArgument(type & 15, slot[1].value);
                 else
-                    Script_AssignVariableOperand(reference,
-                                                 ((struct Slot *)((u32)slot + 8))->value);
-                saved->value = ((struct Slot *)((u32)slot + 8))->value;
+                    Script_AssignVariableOperand(reference, slot[1].value);
+                target->value = slot[1].value;
             } else {
-                slot->value =
-                    Script_ApplyOperator(op, slot->value, ((struct Slot *)((u32)slot + 8))->value);
+                slot->value = Script_ApplyOperator(op, slot->value, slot[1].value);
                 slot->reference = 0;
             }
             p++;
         } else {
-            ((struct Slot *)((u32)slot + 8))->reference = p;
+            slot[1].reference = p;
             p = Script_DecodeOperand(p, &frame.type, &frame.value);
             if (frame.type == 0x80) {
                 Script_ExecuteBlock((u8 *)frame.value, 0, 0);
-                ((struct Slot *)((u32)slot + 8))->value = gScriptVm.result;
+                slot[1].value = gScriptVm.result;
             } else
-                ((struct Slot *)((u32)slot + 8))->value = frame.value;
-            slot = (struct Slot *)((u32)slot + 8);
+                slot[1].value = frame.value;
+            slot++;
         }
     }
 }

@@ -1,13 +1,11 @@
-#include "global.h"
-struct P {
-    u8 f0[0xad];
-    u8 i;
-};
-extern const u32 gUnk_08611E08[];
-void Callback_InvokeActor(void *, u32);
-void Hresvelgr_SelectNextBehavior(void *);
-void Hresvelgr_UpdateSecondaryMode(struct P *p)
+#include "bosses/hresvelgr/hresvelgr_travel.h"
+
+extern void (*const gUnk_08611E08[])(struct HresvelgrTravelActor *);
+
+void Hresvelgr_SelectNextBehavior(struct HresvelgrTravelActor *);
+
+void Hresvelgr_UpdateSecondaryMode(struct HresvelgrTravelActor *actor)
 {
-    Callback_InvokeActor(p, gUnk_08611E08[p->i]);
-    Hresvelgr_SelectNextBehavior(p);
+    gUnk_08611E08[actor->actionIndex](actor);
+    Hresvelgr_SelectNextBehavior(actor);
 }

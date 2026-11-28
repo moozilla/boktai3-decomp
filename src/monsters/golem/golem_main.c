@@ -26,7 +26,6 @@
 #include "scene/collision/scene_actor_delayed_response.h"
 #include "scene/actor/scene_actor_init_actor.h"
 #include "scene/motion/scene_actor_chase_shared.h"
-#include "monsters/centipede/packed_centipede_halfwords_layout.h"
 
 void Golem_CenterPositionInCell(struct ContactPosition *position)
 {
@@ -72,7 +71,7 @@ s32 Golem_AlignChargeTarget(void *context)
         struct Unk080C47DCObject **goalTarget;
         if (Cell((*target)->position.x >> 8, (*target)->position.z >> 8) !=
             Cell(body->position.x >> 8, body->position.z >> 8)) {
-            if (((dx < 0) ? (-dx) : (dx)) < ((dz < 0) ? (-dz) : (dz)))
+            if ((dx < 0 ? -dx : dx) < (dz < 0 ? -dz : dz))
                 link->target->position.x = (body->position.x & (~0xFF)) + 0x80;
             else {
                 struct ContactPosition *position = &body->position;
@@ -93,10 +92,7 @@ s32 Golem_AlignChargeTarget(void *context)
             struct ContactPosition *from = (struct ContactPosition *)(owner + 0x5C);
             struct ContactPosition *goal = &(*goalTarget)->position;
             s32 quadrant;
-            {
-                struct ContactPosition *first = &delta;
-                first->x = ((u16)goal->x) - ((u16)from->x);
-            }
+            delta.x = ((u16)goal->x) - ((u16)from->x);
             out->y = ((u16)goal->y) - ((u16)from->y);
             out->z = ((u16)goal->z) - ((u16)from->z);
             quadrant = Math_Atan2(delta.x, out->z);
@@ -119,7 +115,8 @@ static inline void SceneActor_SetHalfFlags(u16 mask, u16 *flags)
     *flags |= mask;
 }
 
-static inline void SceneActorChase_SetTrackingFlags(struct SceneActorChaseTracking *tracking, u8 mask)
+static inline void SceneActorChase_SetTrackingFlags(struct SceneActorChaseTracking *tracking,
+                                                    u8 mask)
 {
     tracking->flags |= mask;
 }
@@ -156,10 +153,9 @@ void Golem_RestoreRoute(struct ChaseActor *actor)
         SceneActorChase_GroupSetFlags(&actor->group, 4);
         SceneActorDelay_Prepare((void *)&actor->group.saved, group->common.gate.control, 0xC, 0x1E);
         if (SceneActorTurn_Flags(flags, 0x80)) {
-            u16 *time = &actor->group.common.gate.counter;
-            *time += 0x12C;
-            if (*time > actor->group.common.gate.duration)
-                *time = actor->group.common.gate.duration;
+            actor->group.common.gate.counter += 0x12C;
+            if (actor->group.common.gate.counter > actor->group.common.gate.duration)
+                actor->group.common.gate.counter = actor->group.common.gate.duration;
         }
     } else {
         SceneActorChase_SetActorFlags(actor, 0x10);
@@ -180,8 +176,7 @@ void SceneActorRoute_CommitReachableDestination(struct ChaseActor *actor)
     struct SceneActorRouteContext *context = actor->base.context;
     struct SceneActorChaseGroup *group = &actor->group;
     struct SceneActorChaseTarget *target = actor->base.tracking.target;
-    s32 cell = SceneActorTerrain_GetCellIndex(&target->position);
-    u32 flags = SceneActor_CellAttributes(cell);
+    u32 flags = SceneActor_CellAttributes((SceneActorTerrain_GetCellIndex(&target->position)));
     if (!(flags & 0x43)) {
         if (Nav_IsPositionInMesh(group->route, &actor->base.body.position,
                                  &actor->base.tracking.target->position)) {
@@ -202,8 +197,7 @@ void SceneActorRoute_SetReachableDestination(struct ChaseActor *actor,
 {
     struct SceneActorRouteContext *context = actor->base.context;
     struct SceneActorChaseGroup *group = &actor->group;
-    s32 cell = SceneActorTerrain_GetCellIndex(destination);
-    u32 flags = SceneActor_CellAttributes(cell);
+    u32 flags = SceneActor_CellAttributes((SceneActorTerrain_GetCellIndex(destination)));
     if (!(flags & 0x43)) {
         if (Nav_IsPositionInMesh(group->route, &actor->base.body.position, destination)) {
             context->destination = *destination;
@@ -274,28 +268,28 @@ void SceneActorMovement_ResolveRoutePosition(void *);
 
 void Golem_ResetCombatState(struct ChaseActor *actor)
 {
-    struct Golem *in = actor->base.context;
-    in->responseCount = 0;
-    in->flags628 = 0;
-    in->field67C = 0;
-    in->pushSpeed = 0;
-    in->routeDelay = 0;
-    in->field684 = 0;
-    in->counter686 = 0;
-    in->charge688 = 0;
-    in->field68A = 0;
-    in->field68C = 0;
-    in->field68D = 0;
-    in->direction68E = 0;
-    in->unknown68F = 0;
-    in->savedDirection690 = 0;
-    in->direction691 = 0;
-    Memory_Clear(&in->home694, sizeof(in->home694));
-    Memory_Clear(&in->target69C, sizeof(in->target69C));
-    Memory_Clear(in->unknown6A4, sizeof(in->unknown6A4));
-    Memory_Clear(in->unknown674, sizeof(in->unknown674));
-    in->shakeStrength = 0;
-    in->shakeTimer = 0;
+    struct Golem *golem = actor->base.context;
+    golem->responseCount = 0;
+    golem->flags628 = 0;
+    golem->field67C = 0;
+    golem->pushSpeed = 0;
+    golem->routeDelay = 0;
+    golem->field684 = 0;
+    golem->counter686 = 0;
+    golem->charge688 = 0;
+    golem->field68A = 0;
+    golem->field68C = 0;
+    golem->field68D = 0;
+    golem->direction68E = 0;
+    golem->unknown68F = 0;
+    golem->savedDirection690 = 0;
+    golem->direction691 = 0;
+    Memory_Clear(&golem->home694, sizeof(golem->home694));
+    Memory_Clear(&golem->target69C, sizeof(golem->target69C));
+    Memory_Clear(golem->unknown6A4, sizeof(golem->unknown6A4));
+    Memory_Clear(golem->unknown674, sizeof(golem->unknown674));
+    golem->shakeStrength = 0;
+    golem->shakeTimer = 0;
     SceneActorMovement_ResolveRoutePosition(actor);
     SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
     {
@@ -406,16 +400,11 @@ void Skeleton_ClearPendingFlag(struct ChaseActor *actor)
     }
 }
 
+void SceneActorCollision_InitBody(u8 *, struct ContactPackedVector *, struct ContactPackedVector *,
+                                  void (*)(void), u8 *);
 
-
-struct Z {
-    struct PackedCentipedeHalfwords a;
-    struct PackedCentipedeHalfwords b;
-};
-
-void SceneActorCollision_InitBody(u8 *, struct Z *, struct Z *, void (*)(void), u8 *);
-
-void SceneActorCollision_InitAttack(u8 *, struct Z *, struct Z *, void (*)(void), u32, u8 *);
+void SceneActorCollision_InitAttack(u8 *, struct ContactPackedVector *,
+                                    struct ContactPackedVector *, void (*)(void), u32, u8 *);
 
 void Golem_OnBodyCollision(void *, void *, void *);
 
@@ -424,21 +413,21 @@ void Golem_OnAttackCollision(struct ContactCollider *self, struct ContactCollide
 
 void Golem_InitColliders(u8 *p)
 {
-    struct Z s1, s2, s3, s4;
-    s1.a.lo = 0x40;
-    s1.a.hi = 0x80;
-    s1.b.lo = 0x40;
-    s2.a.lo = 0;
-    s2.a.hi = 0x80;
-    s2.b.lo = 0;
-    SceneActorCollision_InitBody(p, &s1, &s2, Golem_OnBodyCollision, p);
-    s3.a.lo = 0x40;
-    s3.a.hi = 0x78;
-    s3.b.lo = 0x40;
-    s4.a.lo = 0;
-    s4.a.hi = 0x80;
-    s4.b.lo = 0;
-    SceneActorCollision_InitAttack(p, &s3, &s4, Golem_OnAttackCollision, 0, p);
+    struct ContactPackedVector bodySize, bodyOffset, attackSize, attackOffset;
+    bodySize.x = 64;
+    bodySize.y = 128;
+    bodySize.z = 64;
+    bodyOffset.x = 0;
+    bodyOffset.y = 128;
+    bodyOffset.z = 0;
+    SceneActorCollision_InitBody(p, &bodySize, &bodyOffset, Golem_OnBodyCollision, p);
+    attackSize.x = 64;
+    attackSize.y = 120;
+    attackSize.z = 64;
+    attackOffset.x = 0;
+    attackOffset.y = 128;
+    attackOffset.z = 0;
+    SceneActorCollision_InitAttack(p, &attackSize, &attackOffset, Golem_OnAttackCollision, 0, p);
 }
 
 void Collider_SetAttackProperties(void *, u32, u32, u32, u32, u32);
@@ -449,7 +438,6 @@ static inline u32 Flag(struct ChaseActor *a, u32 m, u32 off)
 {
     return off == 0x2D4 ? *(u16 *)((u8 *)a + off) & m : *(u32 *)((u8 *)a + off) & m;
 }
-
 
 static inline void Golem_MarkContactPlacement(struct SceneActorChasePlacement *placement, u32 flags)
 {
@@ -475,7 +463,7 @@ void Golem_UpdateAttackProperties(struct ChaseActor *a)
             u16 value = a->base.attacks.parameter[2];
             Collider_SetAttackProperties(c, power, response, 0, reaction, value);
         }
-        goto active;
+        SceneActorChase_SetReactionFlags(a, 0x4000);
     } else if (SceneActorChase_QueryMotionFlags(a, 0x100)) {
         s32 speed = state->charge.speed;
         s32 scale;
@@ -504,7 +492,6 @@ void Golem_UpdateAttackProperties(struct ChaseActor *a)
             Collider_SetAttackProperties(c, power, response, 0x400, reaction, value);
         }
         Golem_MarkContactPlacement(&group->placement, 1);
-    active:
         SceneActorChase_SetReactionFlags(a, 0x4000);
     } else {
         struct ContactCollider *c = &a->base.colliderB;
@@ -598,10 +585,7 @@ void Golem_OnAttackCollision(struct ContactCollider *self, struct ContactCollide
                 RecordContact(a, other);
                 AddImpact(state);
                 other->responseFlags |= 1;
-                {
-                    u16 id = other->collisionId;
-                    state->pendingEvent = id;
-                }
+                state->pendingEvent = other->collisionId;
             } else {
                 struct Player *player;
                 if (Coop()) {
@@ -638,18 +622,16 @@ void Golem_OnBodyCollision(void *source, void *destination, void *actor)
 
 void SceneActorAnimation_SelectDirectionalEntry(struct RoomActor *, s32);
 
-void Golem_UpdateIdleState(u8 *p)
+void Golem_UpdateIdleState(struct ChaseActor *actor)
 {
-    if (p[0x2b2] != 0)
-        p[0x2b2] = 0;
-    SceneActorAnimation_SelectDirectionalEntry(p, 1);
+    SceneActorControl_TakeFlag(&actor->base.field2B2);
+    SceneActorAnimation_SelectDirectionalEntry(&actor->base, 1);
 }
 
-void Golem_UpdateIdle(u8 *p)
+void Golem_UpdateIdle(struct ChaseActor *actor)
 {
-    if (p[0x2b2] != 0)
-        p[0x2b2] = 0;
-    SceneActorAnimation_SelectDirectionalEntry(p, 0);
+    SceneActorControl_TakeFlag(&actor->base.field2B2);
+    SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
 }
 
 u32 Route_GetCurrentPointFacing(void *);
@@ -842,39 +824,37 @@ void Golem_UpdateRevival(struct ChaseActor *actor)
     }
     if (!Golem_RevivalAnimationFinished(actor))
         return;
-    {
-        Golem_ResetCombatState(actor);
-        actor->base.behaviorFlags = actor->base.saved.behaviorFlags;
-        actor->base.statusFlags = actor->base.saved.statusFlags;
-        actor->base.body.direction = actor->base.saved.direction;
-        actor->base.state2A8 = actor->base.saved.state;
-        actor->base.phase2A9 = actor->base.saved.phase;
-        actor->base.behavior2AA = actor->base.saved.behavior;
-        actor->base.target = (void *)actor->base.saved.control;
-        actor->base.controlKind = actor->base.saved.kind;
-        actor->base.placementFlags = actor->base.saved.motionFlags;
-        actor->base.heightOffset = actor->base.saved.heightOffset;
-        n = actor->base.defaultHealth;
-        if (n <= 0)
-            n = 0;
-        actor->base.health = n;
-        actor->base.reactionFlags = 0;
-        actor->base.motionFlags = 0;
-        actor->base.stepDone = 0;
-        actor->base.field2B1 = 1;
-        actor->base.field2B2 = 1;
-        actor->base.restart = 0;
-        actor->base.counter304 = 0;
-        actor->base.reactionDirection = 0;
-        actor->base.field2C2 = 64;
-        actor->base.hitAttributes = 0;
-        actor->base.hitReactionFlags = 0;
-        actor->base.hitOwners = 0;
-        actor->base.field2E6 = 0;
-        actor->base.field3CC = 0;
-        actor->base.tracking.target = 0;
-        SceneActorPalette_ClearCompletedTransitions();
-    }
+    Golem_ResetCombatState(actor);
+    actor->base.behaviorFlags = actor->base.saved.behaviorFlags;
+    actor->base.statusFlags = actor->base.saved.statusFlags;
+    actor->base.body.direction = actor->base.saved.direction;
+    actor->base.state2A8 = actor->base.saved.state;
+    actor->base.phase2A9 = actor->base.saved.phase;
+    actor->base.behavior2AA = actor->base.saved.behavior;
+    actor->base.target = (void *)actor->base.saved.control;
+    actor->base.controlKind = actor->base.saved.kind;
+    actor->base.placementFlags = actor->base.saved.motionFlags;
+    actor->base.heightOffset = actor->base.saved.heightOffset;
+    n = actor->base.defaultHealth;
+    if (n <= 0)
+        n = 0;
+    actor->base.health = n;
+    actor->base.reactionFlags = 0;
+    actor->base.motionFlags = 0;
+    actor->base.stepDone = 0;
+    actor->base.field2B1 = 1;
+    actor->base.field2B2 = 1;
+    actor->base.restart = 0;
+    actor->base.counter304 = 0;
+    actor->base.reactionDirection = 0;
+    actor->base.field2C2 = 64;
+    actor->base.hitAttributes = 0;
+    actor->base.hitReactionFlags = 0;
+    actor->base.hitOwners = 0;
+    actor->base.field2E6 = 0;
+    actor->base.field3CC = 0;
+    actor->base.tracking.target = 0;
+    SceneActorPalette_ClearCompletedTransitions();
 }
 
 s32 Mod(s32, s32);
@@ -1062,13 +1042,10 @@ void Golem_UpdateChargeStop(struct ChaseActor *actor)
         actor->base.restart = 0;
     }
     if (actor->base.restart) {
-        {
-            u16 *field = &actor->base.motionFlags;
-            u32 mask = ~0x100;
-            u32 value = *field;
-            mask &= value;
-            *field = mask;
-        }
+        u16 *field = &actor->base.motionFlags;
+        u32 mask = ~0x100;
+        mask &= *field;
+        *field = mask;
         actor->base.stepDone = 1;
     }
 }
@@ -1097,20 +1074,20 @@ void Golem_UpdateChargeRecovery(struct ChaseActor *actor)
     Golem_GetDirectionVariant(actor, &directionVariant, &mirror);
     Golem_SelectAnimation(actor, 8, directionVariant, Golem_MirrorFlags(mirror));
     if (context->charge.phase == 0) {
-        s16 *speed = &context->charge.speed;
-        *speed -= 0x28;
-        if (*speed < 0) {
+        context->charge.speed -= 0x28;
+        if (context->charge.speed < 0) {
             context->charge.phase = 1;
-            *speed = 0;
+            context->charge.speed = 0;
             return;
         }
         {
             struct ContactPackedVector step;
             union SceneActorRegistryPackedPosition candidate;
             s32 cell;
-            step.x =
-                (*speed * gUnk_086149C4[(context->charge.motionDirection + 0x40) & 0xFF]) >> 16;
-            step.z = (*speed * gUnk_086149C4[context->charge.motionDirection]) >> 16;
+            step.x = (context->charge.speed *
+                      gUnk_086149C4[(context->charge.motionDirection + 0x40) & 0xFF]) >>
+                     16;
+            step.z = (context->charge.speed * gUnk_086149C4[context->charge.motionDirection]) >> 16;
             candidate.position = actor->base.body.position;
             candidate.packed.x += step.x;
             candidate.packed.z += step.z;
@@ -1184,7 +1161,6 @@ void Golem_UpdateChargeWindup(struct ChaseActor *actor, u32 frame)
     struct GolemChargeContext *context = actor->base.context;
     struct SceneActorBody *body = &actor->base.body;
     u8 directionVariant, mirror;
-    s16 *speed;
     if (SceneActorReaction_TakePrepared(actor)) {
         actor->base.restart = 0;
         context->pendingHits = 0;
@@ -1214,10 +1190,9 @@ void Golem_UpdateChargeWindup(struct ChaseActor *actor, u32 frame)
             2;
         SceneParticleBurst_CreateWithPause(&body->position, &velocity, &size, 2, count, 4);
     }
-    speed = &context->charge.speed;
-    if (*speed <= 383)
-        *speed += 16;
-    actor->base.field2C2 = 0x40 >> (*speed >> 7);
+    if (context->charge.speed <= 383)
+        context->charge.speed += 16;
+    actor->base.field2C2 = 0x40 >> (context->charge.speed >> 7);
     Golem_ApplyDuration(actor);
 }
 
@@ -1308,7 +1283,6 @@ void Golem_UpdateRecoil(struct ChaseActor *actor)
 {
     struct GolemChargeContext *context = actor->base.context;
     struct SceneActorBody *motion = &actor->base.body;
-    s16 *speed;
 
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
         actor->base.restart = 0;
@@ -1343,15 +1317,17 @@ void Golem_UpdateRecoil(struct ChaseActor *actor)
                 context->charge.speed -= 0x80;
                 break;
         }
-        speed = &context->charge.speed;
-        if (*speed < 0) {
+        if (context->charge.speed < 0) {
             context->charge.phase = 1;
-            *speed = 0;
+            context->charge.speed = 0;
             return;
         }
         actor->base.body.motion.x +=
-            (*speed * gUnk_086149C4[(context->charge.routeDirection + 0x40) & 0xFF]) >> 16;
-        actor->base.body.motion.z += (*speed * gUnk_086149C4[context->charge.routeDirection]) >> 16;
+            (context->charge.speed *
+             gUnk_086149C4[(context->charge.routeDirection + 0x40) & 0xFF]) >>
+            16;
+        actor->base.body.motion.z +=
+            (context->charge.speed * gUnk_086149C4[context->charge.routeDirection]) >> 16;
     } else if (context->charge.phase == 1) {
         struct ContactPosition delta;
         Chase_Delta(&delta, &motion->position, &context->charge.stopPosition);
@@ -1553,10 +1529,7 @@ void Golem_ResumeSavedTarget(struct ChaseActor *actor, s32 frame)
                                      ((struct ChaseRouteProbe *)group->route)->destination.x,
                                      ((struct ChaseRouteProbe *)group->route)->destination.z);
             SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
-            {
-                void *target = SceneActorControl_OnIdle;
-                SceneActorChase_SetTypedControl(actor, target, 0x10);
-            }
+            SceneActorChase_SetTypedControl(actor, SceneActorControl_OnIdle, 0x10);
             SceneActorChase_SelectState(actor, 0, 2, 0);
             SceneActorChase_ResetStateEntry(actor);
 
@@ -1914,47 +1887,44 @@ static inline u8 Golem_Drift(struct ChaseActor *actor)
 void Golem_ResumeBehaviorAfterDisplacement(struct ChaseActor *actor)
 {
     struct SceneActorChaseGroup *group = &actor->group;
-    if (!Golem_Drift(actor))
-        goto moving;
-    if (!actor->base.restart)
-        goto moving;
-    actor->base.stepDone = 1;
-    SceneActorChase_ClearMotionFlagComponent(actor, 0x20);
-    if (actor->base.hitReactionFlags & 0x80000) {
-        SceneActorChase_SetControl(actor, group->contactControl, 7);
-        SceneActorChase_SetState(actor, 3, 0, 0);
-        return;
-    }
-    if (SceneActorChase_MotionFlags(actor, 0x80)) {
-        actor->base.behaviorFlags |= 0x80;
-        SceneActorChase_SetFlagComponent((struct SceneActorChaseFlags16 *)&group->common.gate.flags,
-                                         4);
-        SceneActorChase_TrackPlayer(actor);
-        if (!Golem_Arrive(actor)) {
-            if (!SceneActorChase_TryRoute(actor, group->route, &actor->base.body.position,
-                                          &actor->base.tracking.target->position)) {
-                Callback_InvokeActor(actor, group->fallback);
-                return;
-            }
+    if (Golem_Drift(actor) && actor->base.restart) {
+        actor->base.stepDone = 1;
+        SceneActorChase_ClearMotionFlagComponent(actor, 0x20);
+        if (actor->base.hitReactionFlags & 0x80000) {
+            SceneActorChase_SetControl(actor, group->contactControl, 7);
+            SceneActorChase_SetState(actor, 3, 0, 0);
+            return;
         }
-        SceneActorChase_SetControl(actor, group->common.gate.control, 0x1A);
-        SceneActorChase_SetState(actor, 0, 0, 12);
+        if (SceneActorChase_MotionFlags(actor, 0x80)) {
+            actor->base.behaviorFlags |= 0x80;
+            SceneActorChase_SetFlagComponent(
+                (struct SceneActorChaseFlags16 *)&group->common.gate.flags, 4);
+            SceneActorChase_TrackPlayer(actor);
+            if (!Golem_Arrive(actor)) {
+                if (!SceneActorChase_TryRoute(actor, group->route, &actor->base.body.position,
+                                              &actor->base.tracking.target->position)) {
+                    Callback_InvokeActor(actor, group->fallback);
+                    return;
+                }
+            }
+            SceneActorChase_SetControl(actor, group->common.gate.control, 0x1A);
+            SceneActorChase_SetState(actor, 0, 0, 12);
+        } else {
+            SceneActorChase_TrackPlayer(actor);
+            SceneActorChase_SetActorFlags(actor, 0x90);
+            group->destination->pad = 0;
+            if (!Golem_Arrive(actor)) {
+                if (!SceneActorChase_TryRoute(actor, group->route, &actor->base.body.position,
+                                              &actor->base.tracking.target->position)) {
+                    Callback_InvokeActor(actor, group->fallback);
+                    return;
+                }
+            }
+            SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
+            SceneActorChase_SetState(actor, 0, 0, 7);
+            actor->base.field2C2 = 0x20;
+        }
     } else {
-        SceneActorChase_TrackPlayer(actor);
-        SceneActorChase_SetActorFlags(actor, 0x90);
-        group->destination->pad = 0;
-        if (!Golem_Arrive(actor)) {
-            if (!SceneActorChase_TryRoute(actor, group->route, &actor->base.body.position,
-                                          &actor->base.tracking.target->position)) {
-                Callback_InvokeActor(actor, group->fallback);
-                return;
-            }
-        }
-        SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
-        SceneActorChase_SetState(actor, 0, 0, 7);
-        actor->base.field2C2 = 0x20;
+        SceneActorChase_SetActorFlags(actor, 0x2000);
     }
-    return;
-moving:
-    SceneActorChase_SetActorFlags(actor, 0x2000);
 }

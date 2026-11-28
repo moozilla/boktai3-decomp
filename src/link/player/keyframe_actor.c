@@ -1,187 +1,133 @@
 #include "global.h"
+#include "player/player.h"
+#include "scene/terrain/terrain_sampling.h"
 #include "player/cutscene/player_cue_sequence.h"
 #include "engine/ram.h"
 #include "engine/engine.h"
 
-// 19 differing instruction runs; first diff at +0x4 (adds r6, r0, #0 vs adds r5, r0, #0)
-
-struct BlobAE {
+struct KeyframeResource {
     u32 words[8];
 };
 
-
-
-void AnimSprite_InitLinked(u8 *, struct BlobAE *, u32, u32, u32, u32, u32, void *);
-
+void AnimSprite_InitLinked(void *, void *, u32, u32, u32, u32, u32, void *);
 
 s32 Script_GetValue(void);
 
-void Player_UpdateActionFacingSide(u8 *);
+void Player_UpdateActionFacingSide(struct Player *);
 
-
-void KeyframeActor_InitKeyframeDisplay(u8 *p)
+void KeyframeActor_InitKeyframeDisplay(struct Player *p)
 {
-    struct BlobAE *data = ScriptProc_Start(0xcb05, 0xde23);
-    typeof(p[0x548]) t1;
+    struct KeyframeResource *data = ScriptProc_Start(0xcb05, 0xde23);
+
     if (data) {
-        struct BlobAE *copy;
-        u8 *object;
-        s32 found;
-        u32 zero;
-        *((struct BlobAE *)(p + 0x6c)) = *data;
-        copy = (struct BlobAE *)(p + 0x6c);
-        ResourceHeader_Relocate((struct BlobAE *)(p + 0x6c), data);
-        object = p + 0x8c;
-        AnimSprite_InitLinked(p + 0x8c, (struct BlobAE *)(p + 0x6c), 0, 0x9000, 2, 0, 60, p + 0x30);
-        found = Script_SeekToKeyword(0x64);
-        if (found)
-            p[0x548] = Script_GetValue();
+        *(struct KeyframeResource *)p->animationData = *data;
+        ResourceHeader_Relocate(p->animationData, data);
+        AnimSprite_InitLinked(&p->animation, p->animationData, 0, 0x9000, 2, 0, 60, &p->position);
+        if (Script_SeekToKeyword(0x64))
+            p->savedLinkFacing = Script_GetValue();
         else
-            p[0x548] = found;
-        t1 = p[0x548];
-        {
-            u8 *q = &p[0x3a4];
-            zero = 0;
-            *q = t1;
-        }
+            p->savedLinkFacing = 0;
+        p->facing = p->savedLinkFacing;
         Player_UpdateActionFacingSide(p);
-        *((u16 *)(p + 0x3a0)) = zero;
-        Anim_SetKeyframes(p + 0x8c, (struct BlobAE *)(p + 0x6c), p[0x3a2], 1, zero);
-        if (p[0x3a3])
-            *((u32 *)(p + 0x94)) |= 4;
+        p->animationIndex = 0;
+        Anim_SetKeyframes(&p->animation, p->animationData, p->heading, 1, 0);
+        if (p->side)
+            p->animation.flags |= 4;
         else
-            *((u32 *)(p + 0x94)) &= ~4;
+            p->animation.flags &= ~4;
     }
 }
 
 // confidence=low: script body initialization installs this auxiliary sprite and animation.
 
-struct Vec {
-    s16 x, y, z;
+struct KeyframeAuxiliaryView {
+    u8 unknown0[0x30];
+    struct SceneVec position;
+    u8 unknown38[0x114];
+    struct ContactSwarmSprite sprite; /* 0x14C */
+    void *spriteData;                 /* 0x178 */
+    u8 unknown17C[0x1C];
+    u8 spriteBuffer[0x264];               /* 0x198 */
+    struct DisplaySequenceState sequence; /* 0x3FC */
+    u8 unknown40C[4];
+    void *sequenceData; /* 0x410 */
+    u8 unknown414[0xD4];
+    u16 formCueTimer; /* 0x4E8 */
 };
 
-void KeyframeActor_InitAuxiliarySprite(u8 *arg)
+void KeyframeActor_InitAuxiliarySprite(struct Player *p)
 {
-    u8 *p = arg;
-    void *data = p + 0x198;
+    struct KeyframeAuxiliaryView *view = (struct KeyframeAuxiliaryView *)p;
+    u8 *data = view->spriteBuffer;
     void *sequence;
-    struct ContactSwarmSprite *render;
+    struct ContactSwarmSprite *sprite;
     u32 zero;
     struct DisplaySequenceState *frames;
+
     AnimData_Load(data, 0xD495);
     sequence = ScriptProc_Start(0x922E, 0xAF44);
-    *(void **)(p + 0x410) = sequence;
-    render = (void *)(p + 0x14C);
-    *(void **)(p + 0x178) = data;
+    view->sequenceData = sequence;
+    sprite = &view->sprite;
+    view->spriteData = data;
     zero = 0;
-    Sprite_Init(render, data, 0x1001);
-    {
-        u32 value = *(u16 *)(p + 0x30);
-        *(s16 *)(p + 0x168) = value;
-        {
-            u32 y = *(u16 *)(p + 0x32);
-            *(s16 *)(p + 0x16A) = y;
-        }
-        value = *(u16 *)(p + 0x34);
-        *(s16 *)(p + 0x16C) = value;
-    }
-    *(u16 *)(p + 0x4E8) = zero;
-    frames = (void *)(p + 0x3FC);
-    Anim_SetSequence(frames, sequence, 0, p[0x3A2], p[0x3A3]);
-    PlayerCue_StepSequence(render, frames);
+    Sprite_Init(sprite, data, 0x1001);
+    view->sprite.position.x = view->position.x;
+    view->sprite.position.y = view->position.y;
+    view->sprite.position.z = view->position.z;
+    view->formCueTimer = zero;
+    frames = &view->sequence;
+    Anim_SetSequence(frames, sequence, 0, p->heading, p->side);
+    PlayerCue_StepSequence(sprite, frames);
 }
 
 /* tentative: reads the script position and sets up the body, probe and contact node */
 
-struct Vec16 {
-    s16 x, y, z;
-};
+void SceneBody_Init(void *, u32, void *, u32, u32, void *);
 
-u8 *TerrainModifiers_FindCellOverride(s32, s32);
+void KeyframeActor_InitKeyframeDisplay(struct Player *);
 
-u32 SceneBody_Init(void *, u32, void *, u32, u32, void *);
+void KeyframeActor_InitAuxiliarySprite(struct Player *);
 
-void KeyframeActor_InitKeyframeDisplay(u8 *);
-
-void KeyframeActor_InitAuxiliarySprite(u8 *);
-
-u32 SceneBody_SetKeyframeDisplay(void *, void *);
+void SceneBody_SetKeyframeDisplay(void *, void *);
 
 void CellObject_Init(void *, void *);
 
 void SceneBody_SetMovementProbe(void *, void *, s32, s32);
 
-u32 SceneBody_SetPositionOffset(void *, struct Vec16 *);
+void SceneBody_SetPositionOffset(void *, struct SceneVec *);
 
-u32 SceneActorContacts_RegisterNode(void *, void *, u32);
+void SceneActorContacts_RegisterNode(void *, void *, u32);
 
-u32 KeyframeActor_InitBodyFromScript(u8 *p, u32 entry)
+u32 KeyframeActor_InitBodyFromScript(struct Player *p, u32 entry)
 {
-    s32 found = Script_SeekToKeyword('p');
-    struct Vec16 *pos;
-    s32 x, z, cell;
-    u8 *prop;
-    u32 surface, height;
-    u8 *body;
-    struct Vec16 off;
-    u32 zero;
+    void *body;
+    struct SceneVec offset;
     u32 id;
 
-    if (found) {
-        *(s16 *)(p + 0x540) = Script_GetValue();
-        *(s16 *)(p + 0x542) = Script_GetValue();
-        *(s16 *)(p + 0x544) = Script_GetValue();
+    if (Script_SeekToKeyword('p')) {
+        p->savedLinkPosition.x = Script_GetValue();
+        p->savedLinkPosition.y = Script_GetValue();
+        p->savedLinkPosition.z = Script_GetValue();
     } else {
-        *(s16 *)(p + 0x540) = found;
-        *(s16 *)(p + 0x542) = found;
-        *(s16 *)(p + 0x544) = found;
+        p->savedLinkPosition.x = 0;
+        p->savedLinkPosition.y = 0;
+        p->savedLinkPosition.z = 0;
     }
-    pos = (struct Vec16 *)(p + 0x540);
-    x = pos->x >> 8;
-    z = pos->z >> 8;
-    if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
-        cell = 0;
-    else {
-        u32 row = gTerrainMap->rows[z];
-        cell = row + x;
-    }
-    prop = TerrainModifiers_FindCellOverride(cell, 1);
-    if (prop)
-        prop += 4;
-    else {
-        struct EngineMap *map = gTerrainMap;
-        u32 offset = cell * 4 + 12;
-        prop = map->cells + offset;
-    }
-    surface = *prop >> 4;
-    height = (*prop & 15) << 8;
-    switch (surface) {
-        case 1:
-            height -= (u8)pos->z;
-            break;
-        case 2:
-            height -= (u8)pos->x;
-            break;
-    }
-    {
-        s16 *h = (s16 *)(p + 0x542);
-        zero = 0;
-        *h = height;
-    }
-    body = p + 0x24;
-    SceneBody_Init(body, entry, p + 0x540, 0, p[0x18], p);
+    p->savedLinkPosition.y = Terrain_SampleHeight((struct ContactPosition *)&p->savedLinkPosition);
+    body = &p->positionalEffectGroup;
+    SceneBody_Init(body, entry, &p->savedLinkPosition, 0, (u8)p->slot, p);
     KeyframeActor_InitKeyframeDisplay(p);
     KeyframeActor_InitAuxiliarySprite(p);
-    p[0x419] = zero;
-    SceneBody_SetKeyframeDisplay(body, p + 0x8c);
-    CellObject_Init(p + 0x284, p + 0x540);
-    SceneBody_SetMovementProbe(body, p + 0x284, 0x1e, 0x1e);
-    off.x = 0;
-    off.y = 0x12c;
-    off.z = 0;
-    SceneBody_SetPositionOffset(body, &off);
-    id = *(u32 *)(p + 0x24);
-    *(u16 *)(p + 0x294) = id;
-    SceneActorContacts_RegisterNode(p + 0x2e8, body, 2);
-    gTrackedPlayerId[*(u32 *)(p + 0x18)] = *(u32 *)(p + 0x24);
+    p->unk419 = 0;
+    SceneBody_SetKeyframeDisplay(body, &p->animation);
+    CellObject_Init(&p->movementContactFlags, &p->savedLinkPosition);
+    SceneBody_SetMovementProbe(body, &p->movementContactFlags, 0x1e, 0x1e);
+    offset.x = 0;
+    offset.y = 0x12c;
+    offset.z = 0;
+    SceneBody_SetPositionOffset(body, &offset);
+    id = *(u32 *)&p->positionalEffectGroup;
+    *(u16 *)p->positionTracker = id;
+    SceneActorContacts_RegisterNode(p->contactListNode, body, 2);
+    gTrackedPlayerId[p->slot] = *(u32 *)&p->positionalEffectGroup;
 }

@@ -1,0 +1,746 @@
+path	function	verdict_before	verdict_after	compiles	stays_and_why
+src/monsters/armor/scene_combat_actor.c	ArmorEffect_Stop	natural	natural	0	
+src/monsters/armor/scene_combat_actor.c	SceneCombatActor_ResetAttackMode	contrived	contrived	0	tried plain &= and unparked helper masks: ldr order of the shared ~mask and helper's two mask locals decide allocation
+src/monsters/armor/scene_combat_actor.c	SceneCombatActor_ResetDefenseMode	contrived	contrived	0	tried plain &= and unparked helper masks: ldr order of the shared ~mask and helper's two mask locals decide allocation
+src/monsters/armor/scene_combat_actor.c	SceneParticle_UpdateBounce	natural	natural	0	
+src/monsters/armor/scene_combat_actor.c	BouncingEffect_RemoveSprite	natural	natural	0	
+src/monsters/armor/scene_combat_actor.c	SceneCombatActor_InitBouncingParticle	natural	natural	0	
+src/monsters/armor/scene_combat_actor.c	ActorMarker_InitFacingSprite	natural	natural	0	
+src/monsters/armor/scene_combat_actor.c	ActorOverlay_InitSprite	natural	natural	0	
+src/monsters/armor/scene_combat_actor.c	ActorMarker_InitBouncingParticles	contrived	minor	4	SetParticleFrame stays: the store goes through the sprite pointer (strh [r,#0x10])
+src/monsters/armor/scene_combat_actor.c	SceneCombatActor_SpawnBouncingEffect	natural	natural	0	
+src/monsters/armor/scene_combat_actor.c	SceneCombatActor_SpawnBouncingParticle	natural	natural	0	
+src/monsters/armor/actor_marker.c	ActorMarker_InitOffsetPosition	natural	natural	0	
+src/monsters/armor/actor_marker.c	ActorMarker_InitMovingSprite	natural	natural	0	
+src/monsters/armor/actor_marker.c	ActorMarker_EmitRingEffects	contrived	minor	20	offset address stays sizeof-scaled integer arithmetic (index*8 + table operand order); index set before the position pointer
+src/monsters/armor/actor_marker.c	ActorMarker_EmitIndexedEffect	contrived	contrived	0	tried gUnk_0824E778[row][index] and sum forms: table local loaded before the shifts decides operand order
+src/monsters/armor/actor_marker.c	Armor_SpawnRandomDirectionalParticle	contrived	minor	6	*(table + index): plain subscript swaps the add operands
+src/monsters/armor/actor_marker.c	Armor_SpawnDirectionalParticleFan	contrived	natural	1	
+src/monsters/armor/actor_marker.c	ActorMarker_LaunchFragments	contrived	contrived	0	tried row-pointer indexing and plain random draw: position pointers/rowStart arithmetic decide hoist order and induction
+src/monsters/armor/actor_palette.c	Armor_UpdatePaletteRestoreDelay	contrived	natural	2	
+src/monsters/armor/actor_palette.c	ArmorPalette_CopyKindBanks	minor	minor	0	per-bank source/destination temps fix argument evaluation order
+src/monsters/armor/actor_palette.c	ActorPalette_LoadScriptBanks	minor	minor	0	per-bank source/destination temps fix argument evaluation order
+src/monsters/armor/actor_palette.c	ActorPalette_RestoreSelectedBanks	natural	natural	0	
+src/monsters/armor/actor_palette.c	Armor_BindPaletteBanks	natural	natural	0	
+src/monsters/armor/actor_palette.c	Armor_InitPaletteController	natural	natural	0	
+src/monsters/armor/actor_palette.c	ActorPalette_Reset	natural	natural	0	
+src/monsters/armor/actor_palette.c	Armor_StartFastWhiteFade	natural	natural	0	
+src/monsters/armor/actor_palette.c	Armor_StartSlowWhiteFade	natural	natural	0	
+src/monsters/armor/actor_palette.c	ActorPalette_BeginTransition	natural	natural	0	
+src/monsters/armor/actor_palette.c	Palette_UpdatePulseFade	natural	natural	0	
+src/monsters/armor/actor_palette.c	Armor_StartAccentPaletteFade	natural	natural	0	
+src/monsters/armor/actor_palette.c	Armor_CopyScenePalette	natural	natural	0	
+src/monsters/armor/actor_palette.c	Armor_StartFullPaletteRestoreDelay	natural	natural	0	
+src/monsters/armor/actor_palette.c	Armor_StartPaletteRestoreDelay	natural	natural	0	
+src/monsters/armor/actor_palette.c	ActorPalette_ReturnImmediately	natural	natural	0	
+src/monsters/armor/actor_palette.c	ActorPalette_DisableCallbacks	natural	natural	0	
+src/monsters/armor/actor_palette.c	ActorPalette_FadeWhiteFast	minor	minor	0	per-bank source temps fix argument evaluation order
+src/monsters/armor/actor_palette.c	ActorPalette_FadeWhite	minor	minor	0	per-bank source temps fix argument evaluation order
+src/monsters/armor/actor_palette.c	ActorPalette_BlendSavedBanks	minor	minor	0	per-bank source temps fix argument evaluation order
+src/monsters/armor/actor_palette.c	ActorPalette_BlendSavedBanksSlow	minor	minor	0	per-bank source temps fix argument evaluation order
+src/monsters/armor/actor_palette.c	Armor_StartPaletteTransition	contrived	contrived	0	tried direct arguments and BeginEffect helper: callback locals and bank temps fix load order
+src/monsters/armor/actor_palette.c	Armor_InitPaletteBanks	contrived	contrived	0	tried direct arguments and BeginEffect helper: callback locals and bank temps fix load order
+src/monsters/armor/actor_palette.c	ActorPalette_PulseBlendSaved	contrived	contrived	0	direct copy arguments tried: bank-offset and source temps fix address computation order
+src/monsters/armor/armor_motion.c	Armor_UpdateRunMotion	contrived	natural	1	
+src/monsters/armor/armor_motion.c	Armor_UpdateStrafeMotion	contrived	natural	2	
+src/monsters/armor/armor_motion.c	Armor_UpdateStrafeNormal	natural	natural	0	retyped with caller
+src/monsters/armor/armor_motion.c	Armor_UpdateStrafeFast	natural	natural	0	retyped with caller
+src/monsters/armor/armor_motion.c	Armor_UpdateStrafeFaster	natural	natural	0	retyped with caller
+src/monsters/armor/armor_motion.c	Armor_UpdateStrafeNormalWithScatterEffect	natural	natural	0	retyped with Armor_UpdateStrafeMotion
+src/monsters/armor/armor_motion.c	Armor_UpdateRun	natural	natural	0	retyped with Armor_UpdateRunMotion
+src/monsters/armor/armor_motion.c	Armor_UpdateRunWithScatterEffect	natural	natural	0	retyped with Armor_UpdateRunMotion
+src/monsters/armor/armor_motion.c	Armor_UpdateRunWithTrailEffect	natural	natural	0	retyped with Armor_UpdateRunMotion
+src/monsters/armor/armor_motion.c	ActorController_SetAnimation	natural	natural	0	
+src/monsters/armor/armor_motion.c	Armor_SetAnimationFromStart	natural	natural	0	
+src/monsters/armor/armor_motion.c	SceneActor_SpawnSpriteEffect	natural	natural	0	
+src/monsters/armor/armor_motion.c	Armor_UpdateWalkNormal	natural	natural	0	
+src/monsters/armor/armor_motion.c	Armor_UpdateWalkHeavy	natural	natural	0	
+src/monsters/armor/armor_motion.c	Armor_UpdateWalkFast	natural	natural	0	
+src/monsters/armor/armor_motion.c	Armor_UpdateWalkFaster	natural	natural	0	
+src/monsters/armor/armor_motion.c	Armor_UpdatePositiveTurnNormal	natural	natural	0	
+src/monsters/armor/armor_motion.c	Armor_SpawnScatterEffect	minor	minor	0	random sample read as raw address sum
+src/monsters/armor/armor_motion.c	Armor_UpdateWalk	natural	natural	0	
+src/monsters/armor/armor_motion.c	Armor_UpdatePositiveTurn	natural	natural	0	
+src/monsters/armor/armor_motion.c	Armor_UpdateNegativeTurn	natural	natural	0	
+src/monsters/armor/armor_motion.c	Armor_UpdateWalkNormalWithScatterEffect	contrived	natural	1	
+src/monsters/armor/armor_motion.c	Armor_UpdateWalkFastWithTrailEffect	contrived	natural	1	
+src/monsters/armor/armor_motion.c	Armor_EnterFacingAnimation	contrived	natural	1	
+src/monsters/armor/actor_controller_transitions.c	ActorController_UpdateResetMotionTransition	contrived	natural	3	existing ActorController_ClearMotionFlags kept (field address stays based on motion)
+src/monsters/armor/armor_motion.c	Armor_UpdateNegativeTurnNormal	natural	natural	0	wrapper; integer parameter types
+src/monsters/armor/armor_motion.c	Armor_UpdatePositiveTurnFast	natural	natural	0	wrapper; integer parameter types
+src/monsters/armor/armor_motion.c	Armor_UpdateNegativeTurnFast	natural	natural	0	wrapper; integer parameter types
+src/monsters/armor/armor_motion.c	Armor_UpdatePositiveTurnFaster	natural	natural	0	wrapper; integer parameter types
+src/monsters/armor/armor_motion.c	Armor_UpdateNegativeTurnFaster	natural	natural	0	wrapper; integer parameter types
+src/monsters/armor/armor_motion.c	Armor_UpdatePositiveTurnSlow	natural	natural	0	wrapper; integer parameter types
+src/monsters/armor/actor_controller_transitions.c	ActorController_UpdateNegativeTurnSpeed91	natural	natural	0	wrapper; integer parameter types
+src/monsters/armor/actor_controller_transitions.c	ActorController_UpdatePositiveTurnSpeed32	natural	natural	0	wrapper; integer parameter types
+src/monsters/armor/actor_controller_transitions.c	ActorController_UpdateNegativeTurnSpeed32	natural	natural	0	wrapper; integer parameter types
+src/monsters/armor/actor_controller_transitions.c	ActorController_UpdateResetMotion	natural	natural	0	wrapper; integer parameter types
+src/monsters/armor/actor_controller_transitions.c	ActorController_UpdateFastMotionReset	natural	natural	0	wrapper; integer parameter types
+src/monsters/armor/actor_controller_transitions.c	ActorController_UpdateAttackCollider	contrived	contrived	28	collider pointers, 0x60000 mask local and cast table reads fix register choices
+src/monsters/armor/actor_controller_transitions.c	ActorController_UpdateMovingAttackCollider	contrived	contrived	60	mask locals and table pointer arithmetic fix register choices
+src/monsters/armor/actor_controller_transitions.c	ActorController_UpdateDecayingVelocity	contrived	natural	16	if/return form fixes block order
+src/monsters/armor/actor_controller_transitions.c	ActorController_UpdateHeavyAttackCollider	contrived	minor	33	existing flag helpers and mask local fix register choices
+src/monsters/armor/actor_controller_transitions.c	ActorController_UpdateMovementVelocity	natural	natural	0	
+src/monsters/armor/actor_controller_transitions.c	ActorController_UpdateFixedAnimationTransition	contrived	natural	12	
+src/monsters/armor/actor_controller_transitions.c	ActorController_UpdateFadeAnimationTransition	contrived	natural	9	
+src/monsters/armor/actor_controller_transitions.c	ActorController_UpdateSoundedAnimationTransition	contrived	natural	7	
+src/monsters/armor/actor_controller_transitions.c	ActorController_UpdatePaletteAnimationTransition	contrived	natural	7	
+src/monsters/armor/actor_controller_transitions.c	ActorController_UpdateLayeredAnimationTransition	contrived	natural	12	
+src/monsters/armor/actor_controller_transitions.c	DirectionalActor_UpdateSequence	contrived	natural	1	
+src/monsters/armor/ActorController_UpdateLayeredMid.c	ActorController_UpdateLayeredMid	contrived	natural	16	
+src/monsters/armor/Armor_SelectTimedAttack.c	Armor_SelectTimedAttack	contrived	minor	1	
+src/monsters/armor/Armor_UpdateAlignedAttackDecision.c	Armor_UpdateAlignedAttackDecision	contrived	minor	5	
+src/monsters/armor/Armor_UpdateAlignedStrikeDecision.c	Armor_UpdateAlignedStrikeDecision	contrived	minor	6	
+src/monsters/armor/Armor_Create.c	Armor_Create	contrived	natural	1	
+src/monsters/armor/Armor_OnPartDamageCollision.c	Armor_OnPartDamageCollision	contrived	minor	2	
+src/monsters/armor/Armor_UpdatePartBobbing.c	Armor_UpdatePartBobbing	contrived	natural	1	
+src/monsters/armor/armor_behavior.c	DirectionalActor_UpdateVisibilityDelay	contrived	minor	1	display flags read through a view cast
+src/monsters/armor/armor_behavior.c	Armor_DispatchBehaviorUpdate	contrived	natural	1	
+src/monsters/armor/Armor_UpdateModeAttackDecision.c	Armor_UpdateModeAttackDecision	contrived	minor	5	
+src/monsters/armor/Armor_UpdateBehaviorAfterContact.c	Armor_UpdateBehaviorAfterContact	contrived	minor	3	
+src/monsters/armor/Armor_ReceiveColliderContact.c	Armor_ReceiveColliderContact	contrived	minor	74	
+src/monsters/armor/armor_tracking.c	Armor_UpdateOffsetTracking	minor	minor	0	target position read through a gGameState view cast
+src/monsters/armor/actor_controller_requests.c	DirectionalActor_TryBeginState	natural	natural	0	
+src/monsters/armor/actor_controller_requests.c	ActorController_StartTurn	natural	natural	0	
+src/monsters/armor/actor_controller_requests.c	ActorController_StartModeTwoTurn	natural	natural	0	
+src/monsters/armor/actor_controller_requests.c	ActorController_StartModeThreeTurn	natural	natural	0	
+src/monsters/armor/actor_controller_requests.c	ActorController_StartModeOneTurn	natural	natural	0	
+src/monsters/armor/actor_controller_requests.c	ActorController_StartAlternateTurn	natural	natural	0	
+src/monsters/armor/actor_controller_requests.c	ActorController_IsNearTarget	natural	natural	0	
+src/monsters/armor/actor_controller_requests.c	ActorController_RequestIdleAction	natural	natural	0	
+src/monsters/armor/actor_controller_requests.c	ActorController_UpdateModeZeroMovement	natural	natural	0	
+src/monsters/armor/actor_controller_requests.c	ActorController_UpdateModeTwoMovement	natural	natural	0	
+src/monsters/armor/actor_controller_requests.c	ActorController_UpdateModeThreeMovement	natural	natural	0	
+src/monsters/armor/actor_controller_requests.c	ActorController_UpdateModeOneMovement	natural	natural	0	
+src/monsters/armor/armor_actions.c	Armor_StartAction7	natural	natural	0	
+src/monsters/armor/armor_actions.c	Armor_UpdateAction8	natural	natural	0	
+src/monsters/armor/armor_actions.c	Armor_UpdatePairedProjectileAttack	natural	natural	0	
+src/monsters/armor/armor_actions.c	Armor_UpdateAction13Transition	natural	natural	0	
+src/monsters/armor/armor_actions.c	Armor_StartAction14	natural	natural	0	
+src/monsters/armor/armor_actions.c	Armor_UpdateAction15	natural	natural	0	
+src/monsters/armor/armor_actions.c	Armor_UpdateAction16Transition	natural	natural	0	
+src/monsters/armor/armor_actions.c	Armor_UpdateAction17	natural	natural	0	
+src/monsters/armor/armor_actions.c	Armor_UpdateAction4	natural	natural	0	
+src/monsters/armor/armor_actions.c	Armor_UpdateAction5	natural	natural	0	
+src/monsters/armor/armor_actions.c	Armor_StartAction4	natural	natural	0	
+src/monsters/armor/armor_actions.c	Armor_UpdateDeathSequence	natural	natural	0	
+src/monsters/armor/armor_tracking.c	Armor_UpdateAlternateDeathSequence	natural	natural	0	
+src/monsters/armor/armor_tracking.c	Armor_UpdateAction30	natural	natural	0	
+src/monsters/armor/armor_tracking.c	Armor_UpdateFacingAction32	natural	natural	0	
+src/monsters/armor/armor_tracking.c	Armor_UpdateTrackingAction31	natural	natural	0	
+src/monsters/armor/armor_tracking.c	Armor_UpdateTrackingAction44	natural	natural	0	
+src/monsters/armor/armor_tracking.c	Armor_UpdateDelayedTrackingModeZero	natural	natural	0	
+src/monsters/armor/armor_tracking.c	Armor_UpdateDelayedTrackingAction31	natural	natural	0	
+src/monsters/armor/armor_tracking.c	Armor_UpdateDelayedTrackingModeTwo	natural	natural	0	
+src/monsters/armor/armor_tracking.c	Armor_UpdateDelayedTrackingModeThree	natural	natural	0	
+src/monsters/armor/armor_tracking.c	Armor_StopAndFinishBehavior	natural	natural	0	
+src/monsters/armor/armor_tracking.c	Armor_UpdateAction36Completion	natural	natural	0	
+src/monsters/armor/armor_behavior.c	Armor_UpdateAction10Sequence	natural	natural	0	
+src/monsters/armor/armor_behavior.c	Armor_UpdatePlayerAlignmentAction45	natural	natural	0	
+src/monsters/armor/armor_behavior.c	Armor_UpdateWhiteFadeSequence	natural	natural	0	
+src/monsters/armor/armor_behavior.c	Armor_StartAction47	natural	natural	0	
+src/monsters/armor/armor_behavior.c	Armor_UpdateAction48Completion	natural	natural	0	
+src/monsters/armor/armor_behavior.c	Armor_IsNearSavedPosition	natural	natural	0	
+src/monsters/armor/armor_behavior.c	Armor_SaveCurrentPosition	natural	natural	0	
+src/monsters/armor/Armor_UpdatePrimaryBehaviorByFlag.c	Armor_UpdatePrimaryBehaviorByFlag	natural	natural	0	
+src/monsters/armor/Armor_UpdateSecondaryBehaviorByFlag.c	Armor_UpdateSecondaryBehaviorByFlag	natural	natural	0	
+src/monsters/armor/Armor_UpdatePrimaryBehaviorByInverseFlag.c	Armor_UpdatePrimaryBehaviorByInverseFlag	natural	natural	0	
+src/monsters/armor/Armor_UpdateSecondaryBehaviorByInverseFlag.c	Armor_UpdateSecondaryBehaviorByInverseFlag	natural	natural	0	
+src/monsters/armor/Armor_Destroy.c	Armor_Destroy	natural	natural	0	
+src/monsters/armor/Armor_InitExtendedCollider.c	Armor_InitExtendedCollider	natural	natural	0	
+src/monsters/armor/ActorController_UpdateBounceParticle.c	ActorController_UpdateBounceParticle	contrived	minor	8	remaining pointer temps and constants fix register choices
+src/monsters/armor/actor_controller_motion.c	ActorController_UpdateRetreatMotion	contrived	natural	10	
+src/monsters/armor/actor_controller_motion.c	ActorController_UpdateTimedMotion	contrived	natural	6	
+src/monsters/armor/ActorController_UpdateAnimation.c	ActorController_UpdateAnimation	contrived	minor	6	view casts and constant locals remain
+src/monsters/armor/actor_controller_requests.c	ActorController_SetBehaviorIfFinished	contrived	natural	1	
+src/monsters/armor/actor_controller_requests.c	ActorController_UpdateTargetMovement	contrived	natural	1	
+src/monsters/armor/armor_actions.c	Armor_UpdateScriptedAttack	contrived	natural	1	
+src/monsters/armor/armor_actions.c	Armor_UpdateDelayedAction12	contrived	natural	1	
+src/monsters/armor/armor_behavior.c	Armor_UpdateRandomFlankAction42	contrived	minor	4	
+src/monsters/armor/ActorController_UpdateLayeredEnd.c	ActorController_UpdateLayeredEnd	contrived	contrived	0	flags reached as phase pointer - 14: actor->flags is kept in a register across the call
+src/monsters/armor/ActorController_UpdateLayeredMidNoSound.c	ActorController_UpdateLayeredMidNoSound	contrived	contrived	0	flags reached as phase pointer - 14: actor->flags is kept in a register across the call
+src/monsters/armor/ActorController_UpdateLayeredMidWithRestoreDelay.c	ActorController_UpdateLayeredMidWithRestoreDelay	contrived	contrived	0	field rewrite tried: actor->flags address is kept across calls where the ROM recomputes it; parked masks
+src/monsters/armor/Armor_UpdateDefeatSequence.c	Armor_UpdateDefeatSequence	contrived	contrived	0	field rewrite tried: actor->flags address is kept across calls where the ROM recomputes it; parked masks
+src/monsters/armor/ActorController_UpdateBreakApartTransition.c	ActorController_UpdateBreakApartTransition	contrived	contrived	84	raw pointer, constant locals and layer helper remain
+src/monsters/armor/ActorController_UpdateChargeAttackTransition.c	ActorController_UpdateChargeAttackTransition	contrived	contrived	33	raw pointer, parked masks remain
+src/monsters/armor/ActorController_FinishDelayedTransition.c	ActorController_FinishDelayedTransition	contrived	minor	5	phase pointer kept: flags address reuse
+src/monsters/armor/ActorController_CompleteMotionTransition.c	ActorController_CompleteMotionTransition	contrived	minor	6	phase pointer kept: flags address reuse
+src/monsters/armor/ActorController_UpdateArmorAnimationTransition.c	ActorController_UpdateArmorAnimationTransition	contrived	minor	34	goto shares the sound tail between cases
+src/monsters/armor/armor_actions.c	Armor_UpdateFacingAction9	contrived	minor	1	player position copied through gGameState halfword reads
+src/monsters/armor/armor_actions.c	Armor_UpdateFacingAction29	contrived	minor	1	player position copied through gGameState halfword reads
+src/monsters/armor/armor_actions.c	Armor_UpdateFacingAction6	contrived	natural	1	
+src/monsters/armor/armor_behavior.c	Armor_UpdateFacingActionSequence	contrived	natural	1	
+src/monsters/armor/armor_behavior.c	Armor_UpdateAxisChase	minor	minor	0	goto restarts the state dispatch after choosing a phase
+src/monsters/armor/Armor_InitCollider.c	Armor_InitCollider	natural	natural	0	
+src/monsters/armor/Armor_SetPlanarVelocity.c	Armor_SetPlanarVelocity	natural	natural	0	
+src/monsters/armor/Armor_UpdateAccumulatedBehavior.c	Armor_UpdateAccumulatedBehavior	natural	natural	0	
+src/monsters/armor/Armor_TriggerBehavior35.c	Armor_TriggerBehavior35	natural	natural	0	
+src/monsters/armor/Armor_InitCombatColliders.c	Armor_InitCombatColliders	natural	natural	0	
+src/monsters/armor/Armor_BeginPartStretch.c	Armor_BeginPartStretch	natural	natural	0	
+src/monsters/armor/Armor_UpdatePartStretch.c	Armor_UpdatePartStretch	natural	natural	0	
+src/monsters/armor/Armor_UpdatePartOrbit.c	Armor_UpdatePartOrbit	natural	natural	0	
+src/monsters/armor/Armor_BeginPartSpinup.c	Armor_BeginPartSpinup	natural	natural	0	
+src/monsters/armor/Armor_UpdatePartLunge.c	Armor_UpdatePartLunge	natural	natural	0	
+src/monsters/armor/Armor_UpdatePartRetraction.c	Armor_UpdatePartRetraction	natural	natural	0	
+src/monsters/armor/spinning_approach.c	SpinningApproach_InitMotion	natural	natural	0	
+src/monsters/armor/spinning_approach.c	SpinningApproach_UpdateSpinRamp	natural	natural	0	
+src/monsters/armor/spinning_approach.c	SpinningApproach_UpdateApproach	natural	natural	0	
+src/monsters/armor/spinning_approach.c	SpinningApproach_UpdateOwnerRelativeSegment	natural	natural	0	
+src/monsters/armor/Armor_CapturePartMotionEndpoint.c	Armor_CapturePartMotionEndpoint	natural	natural	0	
+src/monsters/armor/Armor_StartPartOrbitMotion.c	Armor_StartPartOrbitMotion	natural	natural	0	
+src/monsters/armor/Armor_StartPartSpinMotion.c	Armor_StartPartSpinMotion	natural	natural	0	
+src/monsters/armor/Armor_StartPartReturnMotion.c	Armor_StartPartReturnMotion	natural	natural	0	
+src/monsters/armor/Armor_StartPartApproachMotion.c	Armor_StartPartApproachMotion	natural	natural	0	
+src/monsters/armor/Armor_UpdatePartColliders.c	Armor_UpdatePartColliders	natural	natural	0	
+src/monsters/armor/SceneEffectPool_Update.c	SceneEffectPool_Update	natural	natural	0	
+src/monsters/armor/Armor_DestroySpriteColliders.c	Armor_DestroySpriteColliders	natural	natural	0	
+src/monsters/armor/actor_controller_requests.c	ActorController_SetBehavior	natural	natural	0	
+src/monsters/armor/armor_tracking.c	Armor_UpdateFacingAction25	minor	minor	0	byte pointer signature
+src/monsters/armor/armor_behavior.c	Armor_UpdatePlayerAlignmentAction25	minor	minor	0	byte pointer signature
+src/monsters/armor/Armor_SelectAlignedAttack.c	Armor_SelectAlignedAttack	minor	minor	0	goto-shaped decision tree
+src/monsters/armor/Armor_UpdateFacingDecision.c	Armor_UpdateFacingDecision	minor	minor	0	goto-shaped decision tree
+src/monsters/armor/Armor_ReceiveTargetEvent.c	Armor_ReceiveTargetEvent	minor	minor	0	goto-shaped decision tree
+src/monsters/armor/Armor_RetractPartStretch.c	Armor_RetractPartStretch	contrived	minor	2	parked one is shared by the flag stores
+src/monsters/armor/Armor_UpdatePartWaveXReturn.c	Armor_UpdatePartWaveXReturn	contrived	contrived	0	parked one shared by two byte stores and a flag OR: register choice
+src/monsters/armor/Armor_UpdatePartWaveZReturn.c	Armor_UpdatePartWaveZReturn	contrived	contrived	0	parked one shared by two byte stores and a flag OR: register choice
+src/monsters/armor/Armor_InitPartOrbitTimer.c	Armor_InitPartOrbitTimer	contrived	natural	3	
+src/monsters/armor/Armor_UpdatePartDescent.c	Armor_UpdatePartDescent	minor	minor	0	byte-offset member address
+src/monsters/armor/Armor_UpdatePartPaletteRestore.c	Armor_UpdatePartPaletteRestore	natural	natural	0	
+src/monsters/armor/Armor_InitPartDescent.c	Armor_InitPartDescent	natural	natural	0	
+src/monsters/armor/Armor_IsSequenceIncomplete.c	Armor_IsSequenceIncomplete	natural	natural	0	
+src/monsters/armor/SpriteColliderGroup_ActivateParts.c	SpriteColliderGroup_ActivateParts	minor	minor	0	parts array viewed through a cast inside the loop
+src/monsters/armor/SpriteColliderGroup_ResetActiveParts.c	SpriteColliderGroup_ResetActiveParts	minor	minor	0	parts array viewed through a cast inside the loop
+src/monsters/armor/Armor_OnPartStateSound.c	Armor_OnPartStateSound	minor	minor	0	byte pointer signature or temp
+src/monsters/armor/Armor_AcceleratePartTurn.c	Armor_AcceleratePartTurn	minor	minor	0	byte pointer signature or temp
+src/monsters/armor/Armor_UpdatePartLungeDelay.c	Armor_UpdatePartLungeDelay	minor	minor	0	byte pointer signature or temp
+src/monsters/armor/Armor_AcceleratePartReturnTurn.c	Armor_AcceleratePartReturnTurn	minor	minor	0	byte pointer signature or temp
+src/monsters/centipede/tentacle_body.c	CentipedeBody_OnBodyContact	minor	natural	1	
+src/monsters/centipede/tentacle_body.c	ActorTrail_RestoreSavedState	contrived	contrived	7	remaining: zeroone,block,constlocal,mask,ptrtemp
+src/monsters/centipede/tentacle_body.c	CentipedeBody_BeginDirectedAttack	contrived	contrived	23	remaining: bytep,block,constlocal,mask,ptrtemp,maskhelper
+src/monsters/centipede/CentipedeBody_UpdateDefeat.c	CentipedeBody_UpdateDefeat	contrived	contrived	9	remaining: bytep,block,maskhelper
+src/monsters/centipede/CentipedeBody_ApproachWaypoint.c	CentipedeBody_ApproachWaypoint	contrived	minor	1	remaining: u8cast
+src/monsters/centipede/CentipedeBody_UpdateRetreat.c	CentipedeBody_UpdateRetreat	contrived	contrived	2	remaining: u8cast,block
+src/monsters/centipede/CentipedeBody_UpdatePursuit.c	CentipedeBody_UpdatePursuit	contrived	contrived	2	remaining: u8cast,block
+src/monsters/centipede/CentipedeBody_ReturnToCellCenter.c	CentipedeBody_ReturnToCellCenter	minor	minor	4	remaining: block
+src/monsters/centipede/Centipede_UpdateKnockbackSlide.c	Centipede_UpdateKnockbackSlide	contrived	minor	3	remaining: bytep
+src/monsters/centipede/Centipede_UpdateKnockback.c	Centipede_UpdateKnockback	contrived	contrived	6	remaining: bytep,constlocal
+src/monsters/centipede/CentipedeBody_InitSegmentAnimations.c	CentipedeBody_InitSegmentAnimations	contrived	contrived	3	remaining: rawoff,bytep,block,constlocal
+src/monsters/centipede/SpritePool_FlagEntries.c	SpritePool_FlagEntries	contrived	contrived	8	remaining: u8cast,bytep,do,constlocal,mask,ptrtemp
+src/monsters/centipede/SpritePool_ConsumeStateFlag.c	SpritePool_ConsumeStateFlag	contrived	contrived	14	remaining: constlocal,mask,ptrtemp
+src/monsters/centipede/Centipede_InitSegmentUpdateState.c	Centipede_InitSegmentUpdateState	contrived	contrived	1	remaining: rawoff,bytep
+src/monsters/centipede/Centipede_AdvanceMotionPhase.c	Centipede_AdvanceMotionPhase	contrived	contrived	1	remaining: rawoff,bytep
+src/monsters/centipede/Centipede_ResolveBlockedMovement.c	Centipede_ResolveBlockedMovement	contrived	contrived	9	remaining: rawoff,u8cast,block,constlocal,mask
+src/monsters/golem/golem_main.c	Golem_AlignChargeTarget	contrived	contrived	10	remaining: bytep,block,structcast
+src/monsters/golem/golem_main.c	Golem_RestoreRoute	contrived	minor	3	remaining: maskhelper
+src/monsters/golem/golem_main.c	SceneActorRoute_CommitReachableDestination	minor	natural	4	
+src/monsters/golem/golem_main.c	SceneActorRoute_SetReachableDestination	minor	minor	7	remaining: maskhelper
+src/monsters/golem/golem_main.c	Golem_OnAttackCollision	contrived	contrived	4	remaining: structcast,maskhelper
+src/monsters/golem/golem_main.c	Golem_UpdateRevival	contrived	minor	1	remaining: maskhelper
+src/monsters/golem/golem_main.c	Golem_UpdateChargeStop	contrived	contrived	3	remaining: constlocal,mask,ptrtemp
+src/monsters/golem/golem_main.c	Golem_UpdateChargeRecovery	contrived	contrived	4	remaining: block,constlocal,maskhelper
+src/monsters/golem/golem_main.c	Golem_ResumeSavedTarget	contrived	minor	4	remaining: maskhelper
+src/monsters/golem/golem_2.c	Golem_UpdateDefeat	contrived	contrived	11	remaining: block,maskhelper
+src/monsters/golem/golem_2.c	Golem_UpdateScriptedAction	contrived	contrived	3	remaining: u8cast,block,constlocal
+src/monsters/golem/golem_main_2.c	Golem_ReturnHome	minor	natural	3	
+src/monsters/golem/golem_main_2.c	Golem_UpdateChargeSettle	minor	natural	2	
+src/monsters/golem/golem_main_2.c	Golem_ChargeOrApproach	contrived	minor	5	remaining: bytep
+src/monsters/golem/golem_main_2.c	Golem_UpdateSettle	contrived	minor	5	remaining: maskhelper
+src/monsters/golem/golem_main_2.c	Golem_ChargeOrReturnHome	contrived	contrived	16	remaining: goto,block,maskhelper
+src/monsters/axe/actor_phase.c	ActorPhase_UpdateAcceleratingTrail	minor	minor	3	remaining: block
+src/monsters/axe/axe.c	SceneActorControl_RecoverRotation	contrived	contrived	6	remaining: block,maskhelper
+src/monsters/axe/axe.c	SceneActorControl_FinishRotation	contrived	contrived	5	remaining: bytep,constlocal,mask,maskhelper
+src/monsters/axe/axe.c	Axe_UpdateDamageSpin	contrived	contrived	10	remaining: constlocal,mask,ptrtemp,maskhelper
+src/monsters/axe/axe.c	SceneActorControl_UpdateHoverHeight	minor	minor	9	remaining: maskhelper
+src/monsters/axe/axe.c	Axe_InitColliders	contrived	contrived	6	remaining: constlocal,maskhelper
+src/monsters/axe/axe.c	Axe_ResetMovementFlags	contrived	minor	5	remaining: constlocal
+src/monsters/axe/axe.c	SceneActorControl_CanAdvanceHover	contrived	contrived	6	remaining: goto,zeroone,structcast,maskhelper
+src/monsters/axe/axe.c	Axe_UpdateAttackFlashFade	contrived	contrived	25	remaining: block,constlocal,ptrtemp
+src/monsters/axe/axe.c	Axe_UpdatePaletteFade	contrived	contrived	8	remaining: u8cast,ptrtemp
+src/monsters/axe/axe.c	Axe_BeginPaletteTransition	contrived	contrived	14	remaining: u8cast,block,constlocal,mask,ptrtemp
+src/monsters/axe/axe.c	Axe_EmitMotionTrail	contrived	contrived	15	remaining: u8cast,bytep,zeroone,block,structcast
+src/monsters/axe/axe.c	Axe_TickAuxiliarySpriteTimers	contrived	contrived	9	remaining: u8cast,bytep,do,zeroone,block,constlocal,ptrtemp
+src/monsters/axe/axe.c	ActorPhase_SelectDistantWaypoint	contrived	contrived	2	remaining: u8cast,block
+src/monsters/axe/axe.c	Axe_UpdateScreenShake	contrived	minor	5	remaining: constlocal
+src/monsters/axe/axe.c	Axe_InitAttackTrail	minor	minor	16	remaining: block
+src/monsters/axe/axe.c	Axe_UpdateAttackColliderPositions	minor	minor	1	remaining: constlocal
+src/monsters/axe/axe.c	ActorCollision_InitThreeAuxiliaryAttacks	minor	minor	1	remaining: maskhelper
+src/monsters/axe/axe.c	Axe_UpdateBodyColliders	contrived	contrived	20	remaining: zeroone,constlocal,maskhelper
+src/monsters/axe/axe.c	SceneActorControl_AdvanceReactionCount	contrived	contrived	6	remaining: mask,maskhelper
+src/monsters/armor/armor_tracking.c	Armor_UpdateFacingAction	contrived	minor	2	remaining: rawoff
+src/monsters/armor/Armor_ApplySceneCommands.c	Armor_ApplySceneCommands	contrived	contrived	44	remaining: rawoff,bytep,do,block,constlocal
+src/monsters/armor/Armor_BeginPartTravelToPlayer.c	Armor_BeginPartTravelToPlayer	contrived	natural	1	
+src/monsters/armor/Armor_InitPartLunge.c	Armor_InitPartLunge	contrived	contrived	2	remaining: rawoff,u8cast,bytep
+src/monsters/armor/Armor_InitPartStretch.c	Armor_InitPartStretch	contrived	contrived	2	remaining: u8cast,zeroone
+src/monsters/armor/Armor_UpdatePartFlash.c	Armor_UpdatePartFlash	contrived	contrived	10	remaining: u8cast,zeroone
+src/monsters/armor/Armor_UpdatePart.c	Armor_UpdatePart	contrived	contrived	5	remaining: constlocal,mask
+src/monsters/axe_armor/AxeArmor_ApplyHitReaction.c	AxeArmor_ApplyHitReaction	contrived	contrived	8	spark loop keeps random index/limit locals with HitSpark_NextIndex: plain (gRandomIndex+1)&0x3ff and RANDOM_NEXT() change when the table base and cursor address are loaded
+src/monsters/axe_armor/AxeArmor_UpdateAttackTiming.c	AxeArmor_UpdateAttackTiming	minor	natural	1	
+src/monsters/axe_armor/AxeArmor_InitializeFromScript.c	AxeArmor_InitializeFromScript	contrived	contrived	17	remaining: block,ptrtemp,structcast
+src/monsters/cannons/vulcan/VulcanCannon_UpdateTargeting.c	VulcanCannon_UpdateTargeting	contrived	minor	8	remaining: constlocal
+src/monsters/cannons/vulcan/VulcanCannon_UpdateDamageState.c	VulcanCannon_UpdateDamageState	contrived	contrived	12	remaining: block,constlocal
+src/monsters/garmr_statue/GarmrStatue_FireAimedVolley.c	GarmrStatue_FireAimedVolley	contrived	contrived	4	remaining: constlocal,mask
+src/monsters/garmr_statue/GarmrStatue_InitializeFromScript.c	GarmrStatue_InitializeFromScript	contrived	contrived	2	remaining: mask,structcast
+src/monsters/cannons/wind/WindCannon_Update.c	WindCannon_Update	contrived	contrived	4	remaining: goto,block,structcast
+src/monsters/cannons/wind/WindCannon_CreateFromScript.c	WindCannon_CreateFromScript	minor	minor	1	remaining: structcast
+src/monsters/dragon_puppy/DragonPuppy_UpdateAttackTiming.c	DragonPuppy_UpdateAttackTiming	contrived	contrived	5	remaining: rawoff,u8cast,bytep
+src/monsters/dragon_puppy/DragonPuppy_InitializeFromScript.c	DragonPuppy_InitializeFromScript	contrived	contrived	1	remaining: mask,structcast
+src/monsters/cannons/plasma/PlasmaCannon_InitializeFromScript.c	PlasmaCannon_InitializeFromScript	contrived	contrived	6	remaining: mask,structcast
+src/monsters/golem/golem_main_2.c	Golem_UpdateChargePursuit	contrived	contrived	55	remaining: bytep,goto,block,constlocal,mask,ptrtemp,maskhelper
+src/monsters/axe/axe_contact.c	Axe_OnSecondaryColliderContact	natural	natural	0	
+src/monsters/axe/axe_contact.c	Axe_OnAttackColliderContact	natural	natural	0	
+src/monsters/axe/axe_contact.c	SceneActor_AdvanceOffsetApproach	natural	natural	0	
+src/monsters/axe/axe_contact.c	ActorPhase_UpdateTimedFlicker	natural	natural	0	
+src/monsters/axe/actor_phase.c	ActorPhase_UpdateReverseFlickerExit	natural	natural	0	
+src/monsters/axe/actor_phase.c	ActorPhase_UpdateSpriteCollapse	natural	natural	0	
+src/monsters/axe/actor_phase.c	ActorPhase_UpdateSpriteRestore	natural	natural	0	
+src/monsters/axe/axe.c	Axe_OnAnimationReset	natural	natural	0	
+src/monsters/axe/axe.c	Axe_BeginProfileEntry	natural	natural	0	
+src/monsters/axe/axe.c	Axe_ReleaseAndIdle	natural	natural	0	
+src/monsters/axe/axe.c	Axe_InitMotionTable	natural	natural	0	
+src/monsters/axe/axe.c	Axe_GetActorCategory	natural	natural	0	
+src/monsters/axe/axe.c	Axe_SetMovementEndpoints	natural	natural	0	
+src/monsters/axe/axe.c	Axe_StepCurveMotion	natural	natural	0	
+src/monsters/axe/axe.c	Axe_InitProfile	natural	natural	0	
+src/monsters/axe/axe.c	Axe_GetDirectionalFrame	natural	natural	0	
+src/monsters/axe/axe.c	Axe_TickCooldowns	natural	natural	0	
+src/monsters/axe/axe.c	Axe_PickAttack	natural	natural	0	
+src/monsters/axe/axe.c	Axe_RecordRoutePoint	natural	natural	0	
+src/monsters/axe/axe.c	Axe_IsRoutePointRecent	natural	natural	0	
+src/monsters/axe/axe.c	Axe_OnReaction	natural	natural	0	
+src/monsters/axe/axe.c	Axe_SetAuxiliarySpriteResource	natural	natural	0	
+src/monsters/axe/axe.c	Axe_UpdateReturningTrail	minor	minor	0	typed drawable casts / small flag and getter wrappers remain
+src/monsters/axe/axe.c	Axe_UpdateFadeOut	minor	minor	0	typed drawable casts / small flag and getter wrappers remain
+src/monsters/axe/axe.c	Axe_UpdateWaitingAnimation	minor	minor	0	typed drawable casts / small flag and getter wrappers remain
+src/monsters/axe/axe.c	SceneActorControl_ApplyDampedMotion	minor	minor	0	typed drawable casts / small flag and getter wrappers remain
+src/monsters/axe/axe.c	Axe_UpdateHealthPacedMotion	minor	minor	0	typed drawable casts / small flag and getter wrappers remain
+src/monsters/axe/axe.c	Axe_InitRoutePointHistory	minor	minor	0	|= 0xff on the history bytes: plain store drops the read the ROM does
+src/monsters/axe/axe.c	Axe_UpdateRouteWander	contrived	contrived	2	targetStorage plus a target pointer: one local changes the address register reuse around CellIndex/CellHeight
+src/monsters/axe/axe.c	Axe_UpdatePaletteTransition	contrived	contrived	3	red/deltaRed/flags pointers fetched through out-parameter helpers: p->red[i] and a direct behaviorFlags test let gcc form the induction pointers and flag address differently
+src/monsters/axe/axe.c	Axe_SetAuxiliarySpriteRenderState	natural	natural	0	
+src/monsters/axe/axe.c	Axe_RemoveAuxiliarySprites	natural	natural	0	
+src/monsters/axe/axe.c	Axe_ReleaseAuxiliarySprite	natural	natural	0	
+src/monsters/axe/axe.c	Axe_CopyAuxiliaryVector	natural	natural	0	
+src/monsters/axe/axe.c	Axe_SetAuxiliarySpriteParameters	natural	natural	0	
+src/monsters/axe/axe.c	Axe_UpdateTrailColliders	natural	natural	0	
+src/monsters/axe/axe.c	Axe_RemoveSecondaryColliders	natural	natural	0	
+src/monsters/axe/axe.c	ActorGroup_ReadScriptOptions	natural	natural	0	
+src/monsters/axe/axe.c	Axe_PrepareUpdate	natural	natural	0	
+src/monsters/axe/axe.c	Axe_UpdateEffects	natural	natural	0	
+src/monsters/axe/axe.c	Axe_InitEventCallbacks	natural	natural	0	
+src/monsters/axe/axe.c	Axe_ReleaseResources	natural	natural	0	
+src/monsters/axe/axe.c	Axe_Create	natural	natural	0	
+src/monsters/axe_armor/AxeArmor_InitCollider.c	AxeArmor_InitCollider	natural	natural	0	
+src/monsters/axe_armor/AxeArmor_FireProjectile.c	AxeArmor_FireProjectile	natural	natural	0	
+src/monsters/axe_armor/AxeArmor_UpdateCountdown.c	AxeArmor_UpdateCountdown	natural	natural	0	
+src/monsters/axe_armor/AxeArmor_Create.c	AxeArmor_Create	natural	natural	0	
+src/monsters/cannons/vulcan/VulcanCannon_UpdateFiringBurst.c	VulcanCannon_UpdateFiringBurst	natural	natural	0	
+src/monsters/cannons/vulcan/VulcanCannon_Create.c	VulcanCannon_Create	natural	natural	0	
+src/monsters/cannons/wind/WindCannonManager_InitSlot.c	WindCannonManager_InitSlot	natural	natural	0	
+src/monsters/cannons/wind/WindCannonManager_DestroySlot.c	WindCannonManager_DestroySlot	natural	natural	0	
+src/monsters/cannons/wind/WindCannon_ToggleActiveState.c	WindCannon_ToggleActiveState	natural	natural	0	
+src/monsters/cannons/wind/WindCannon_Activate.c	WindCannon_Activate	natural	natural	0	
+src/monsters/cannons/wind/WindCannon_UpdateInactive.c	WindCannon_UpdateInactive	natural	natural	0	
+src/monsters/axe/axe.c	Axe_SpawnHeadingBurst	minor	minor	0	casts, paired x/z temps or one-line flag wrappers remain
+src/monsters/axe/axe.c	SceneActorControl_UpdateControl35Phase	minor	minor	0	casts, paired x/z temps or one-line flag wrappers remain
+src/monsters/axe/axe.c	SceneActorControl_UpdateControl2APhase	minor	minor	0	casts, paired x/z temps or one-line flag wrappers remain
+src/monsters/axe/axe.c	Axe_InitActionCallbacks	minor	minor	0	casts, paired x/z temps or one-line flag wrappers remain
+src/monsters/axe/axe.c	Axe_UpdatePlayerDestinationPhase	minor	minor	0	casts, paired x/z temps or one-line flag wrappers remain
+src/monsters/axe/axe.c	Axe_OnUpdate	minor	minor	0	casts, paired x/z temps or one-line flag wrappers remain
+src/monsters/axe/axe.c	Axe_OnRender	minor	minor	0	casts, paired x/z temps or one-line flag wrappers remain
+src/monsters/cannons/vulcan/VulcanCannon_UpdateFacingTurn.c	VulcanCannon_UpdateFacingTurn	minor	minor	2	loop = 0 in an argument and no return on one path: plain 0 shares the register differently
+src/monsters/axe_armor/AxeArmor_UpdateDeath.c	AxeArmor_UpdateDeath	minor	minor	2	q pointer to the burst position and byte read of the random entry: direct member and (u8) cast reorder the table load
+src/monsters/cannons/wind/WindCannonManager_FindFreeSlot.c	WindCannonManager_FindFreeSlot	natural	natural	0	
+src/monsters/cannons/wind/WindCannonManager_Create.c	WindCannonManager_Create	natural	natural	0	
+src/monsters/cannons/wind/WindCannonSlot_ActivateFromScript.c	WindCannonSlot_ActivateFromScript	natural	natural	0	
+src/monsters/cannons/wind/WindCannonSlot_DeactivateFromScript.c	WindCannonSlot_DeactivateFromScript	natural	natural	0	
+src/monsters/cannons/wind/WindCannonSlot_ResetFromScript.c	WindCannonSlot_ResetFromScript	natural	natural	0	
+src/monsters/cannons/wind/WindCannonManager_IsCreated.c	WindCannonManager_IsCreated	natural	natural	0	
+src/monsters/cannons/plasma/PlasmaCannon_UpdateRecoveryDelay.c	PlasmaCannon_UpdateRecoveryDelay	natural	natural	0	
+src/monsters/cannons/plasma/PlasmaCannon_Create.c	PlasmaCannon_Create	natural	natural	0	
+src/monsters/centipede/tentacle_body.c	CentipedeBody_OnIdleState	natural	natural	0	
+src/monsters/centipede/tentacle_body.c	CentipedeBody_UpdateInactiveState	natural	natural	0	
+src/monsters/centipede/tentacle_body.c	CentipedeBody_UpdateTimedAction	natural	natural	0	
+src/monsters/centipede/tentacle_body.c	CentipedeBody_UpdateAnimationEleven	natural	natural	0	
+src/monsters/centipede/tentacle_body.c	CentipedeBody_UpdateSpreadPreparation	natural	natural	0	
+src/monsters/centipede/CentipedeBody_ConvergeReactionMotion.c	CentipedeBody_ConvergeReactionMotion	natural	natural	0	
+src/monsters/centipede/CentipedeBody_UpdateSpiral.c	CentipedeBody_UpdateSpiral	natural	natural	0	
+src/monsters/centipede/CentipedeBody_GetDirectionFrame.c	CentipedeBody_GetDirectionFrame	natural	natural	0	
+src/monsters/centipede/Centipede_SelectWanderRoute.c	Centipede_SelectWanderRoute	natural	natural	0	
+src/monsters/centipede/CentipedeBody_UpdateSegmentMotion.c	CentipedeBody_UpdateSegmentMotion	natural	natural	0	
+src/monsters/centipede/CentipedeBody_RemoveSegmentSprites.c	CentipedeBody_RemoveSegmentSprites	natural	natural	0	
+src/monsters/centipede/Centipede_UpdateSegmentHeadings.c	Centipede_UpdateSegmentHeadings	natural	natural	0	
+src/monsters/centipede/Centipede_ShiftSegmentTrail.c	Centipede_ShiftSegmentTrail	natural	natural	0	
+src/monsters/centipede/tentacle_body.c	CentipedeBody_UpdateAttackWindup	minor	minor	0	struct casts between actor views and an out-flag profile entry remain
+src/monsters/centipede/tentacle_body.c	CentipedeBody_ResetDirectionalPose	minor	minor	0	struct casts between actor views and an out-flag profile entry remain
+src/monsters/centipede/tentacle_body.c	CentipedeBody_UpdateAttackRecovery	minor	minor	0	struct casts between actor views and an out-flag profile entry remain
+src/monsters/cannons/plasma/PlasmaCannon_InitCollider.c	PlasmaCannon_InitCollider	contrived	natural	1	
+src/monsters/cannons/plasma/PlasmaCannon_TryFireAtPlayer.c	PlasmaCannon_TryFireAtPlayer	minor	minor	2	pos pointer for the z comparisons: direct member reads load from the stack differently
+src/monsters/cannons/wind/WindCannon_UpdateActive.c	WindCannon_UpdateActive	contrived	contrived	8	pos/out aliases of stack vectors, source reused for three tables, split origin temps: removing each moves stack-address registers
+src/monsters/centipede/ActorTrail_ApplyAngularOffsets.c	ActorTrail_ApplyAngularOffsets	natural	natural	0	
+src/monsters/centipede/Centipede_ResetSegmentPositions.c	Centipede_ResetSegmentPositions	natural	natural	0	
+src/monsters/centipede/ActorTrail_RemoveAllSegments.c	ActorTrail_RemoveAllSegments	natural	natural	0	
+src/monsters/centipede/Centipede_RemoveSegmentColliders.c	Centipede_RemoveSegmentColliders	natural	natural	0	
+src/monsters/centipede/Centipede_UpdateSegmentImpulses.c	Centipede_UpdateSegmentImpulses	natural	natural	0	
+src/monsters/centipede/Centipede_OnSegmentAttackCollision.c	Centipede_OnSegmentAttackCollision	natural	natural	0	
+src/monsters/centipede/Centipede_ResetRouteHistory.c	Centipede_ResetRouteHistory	natural	natural	0	
+src/monsters/centipede/Centipede_RecordVisitedRoute.c	Centipede_RecordVisitedRoute	natural	natural	0	
+src/monsters/centipede/Centipede_UpdatePendingVelocity.c	Centipede_UpdatePendingVelocity	natural	natural	0	
+src/monsters/centipede/Centipede_Create.c	Centipede_Create	natural	natural	0	fails tools/check.py (56 bytes at 0x08004194) without any change from this branch; left as on main
+src/monsters/dragon_puppy/DragonPuppy_UpdateAttackRecovery.c	DragonPuppy_UpdateAttackRecovery	natural	natural	0	
+src/monsters/dragon_puppy/DragonPuppy_UpdateAttackWindup.c	DragonPuppy_UpdateAttackWindup	natural	natural	0	
+src/monsters/dragon_puppy/DragonPuppy_Create.c	DragonPuppy_Create	natural	natural	0	
+src/monsters/garmr_statue/GarmrStatue_Create.c	GarmrStatue_Create	natural	natural	0	
+src/monsters/golem/golem_main.c	Golem_ResetIdleControl	natural	natural	0	
+src/monsters/golem/golem_main.c	Golem_InitAnimationProfile	natural	natural	0	
+src/monsters/golem/golem_main.c	Golem_ClearControlFlag	natural	natural	0	
+src/monsters/golem/golem_main.c	Golem_InvokeEnabledBehavior	natural	natural	0	
+src/monsters/golem/golem_main.c	Golem_OnBodyCollision	natural	natural	0	
+src/monsters/golem/golem_main.c	Golem_UpdateDeath	natural	natural	0	
+src/monsters/golem/golem_main.c	Skeleton_ClearDirectionalEntryFlag	natural	natural	0	
+src/monsters/golem/golem_main.c	Golem_BeginChargeBuildup	natural	natural	0	
+src/monsters/golem/golem_main.c	Golem_UpdateReactionRecovery	natural	natural	0	
+src/monsters/centipede/ActorTrail_UpdateTimedScale.c	ActorTrail_UpdateTimedScale	minor	minor	0	halfword view casts and small flag/getter wrappers remain
+src/monsters/golem/golem_main.c	Golem_CenterPositionInCell	minor	minor	0	halfword view casts and small flag/getter wrappers remain
+src/monsters/golem/golem_main.c	SceneActorControl_RefreshMotionRoute	minor	minor	0	halfword view casts and small flag/getter wrappers remain
+src/monsters/golem/golem_main.c	Golem_TurnTowardRouteFacing	minor	minor	0	halfword view casts and small flag/getter wrappers remain
+src/monsters/golem/golem_main.c	Golem_UpdateSlideImpact	minor	minor	0	halfword view casts and small flag/getter wrappers remain
+src/monsters/golem/golem_main.c	Skeleton_LookupAnimationEntry	minor	minor	1	second pointer to the sequence for the second table read: one pointer drops the reload
+src/monsters/golem/golem_2.c	Golem_OnUnusedState	natural	natural	0	
+src/monsters/golem/golem_2.c	Golem_InitActionHandlers	natural	natural	0	
+src/monsters/golem/golem_2.c	Golem_UpdateEffectsAndContacts	natural	natural	0	
+src/monsters/golem/golem_main_2.c	Golem_UpdateHoldTimer	natural	natural	0	
+src/monsters/golem/golem_main_2.c	Golem_BeginSlideState	natural	natural	0	
+src/monsters/golem/golem_main_2.c	Golem_ArriveAndRestore	natural	natural	0	
+src/monsters/golem/golem_main_2.c	Golem_InitSpecialActionHandlers	natural	natural	0	
+src/monsters/golem/golem_main_2.c	Golem_OnSharedActorUpdate	natural	natural	0	
+src/monsters/golem/golem_main_2.c	Golem_Create	natural	natural	0	
+src/monsters/golem/golem_2.c	Golem_UpdateHitReaction	minor	minor	1	void *object alias of actor for the route calls: passing actor itself changes register allocation across the function
+src/monsters/golem/golem_main_2.c	Golem_OnUpdate	minor	minor	1	mask local: literal 0x2000 is loaded after the flags
+src/monsters/armor/Armor_DispatchTypeUpdate.c	Armor_DispatchTypeUpdate	contrived	natural	5	
+src/monsters/armor/ArmorActor_UpdateFixedSpeedMotion.c	ArmorActor_UpdateFixedSpeedMotion	contrived	minor	8	phase pointer kept for the final write: *s = 0xFF via the pointer shares the address
+src/monsters/armor/actor_controller_requests.c	Armor_TryStartAction	minor	natural	1	
+src/monsters/armor/actor_controller_requests.c	ActorController_ForceAction	minor	natural	1	
+src/monsters/armor/armor_behavior.c	Armor_UpdateTurnTriggerCompletion	contrived	contrived	0	(u8*)p + 0xB40 - 0x64 passes an address derived from the phase byte; the member form recomputes it from the base
+src/monsters/armor/armor_actions.c	Armor_FinalizeDefeat	minor	minor	1	mask local and H() halfword view of the game state: literal mask is loaded after the flags
+src/monsters/armor/Armor_UpdatePartTravelXWave.c	Armor_UpdatePartTravelXWave	minor	natural	1	
+src/monsters/armor/Armor_UpdatePartTravelZWave.c	Armor_UpdatePartTravelZWave	minor	natural	1	
+src/monsters/armor/armor_actions.c	Armor_SpawnPairedProjectiles	contrived	contrived	4	strength-reduced offsetBytes and pos aliases partly kept: plain indexing changes the induction variables
+src/monsters/armor/armor_actions.c	Armor_UpdateTargetFacing	minor	minor	0	halfword copy of the player position through a u8 game-state pointer
+src/monsters/armor/Armor_UpdateContactBoost.c	Armor_UpdateContactBoost	minor	minor	0	open-coded fixed-point scale kept in nested blocks
+src/monsters/armor/Armor_InitFromScript.c	Armor_InitFromScript	contrived	contrived	7	local actor mirror with letter field names, parked pointers and a one local remain: removing them changes the parameter-block address reuse
+src/monsters/armor/Armor_UpdatePartRebound.c	Armor_UpdatePartRebound	contrived	contrived	3	one/state locals: the shared 1 register serves both flag writes
+src/monsters/armor/Armor_DampPartWaveReturn.c	Armor_DampPartWaveReturn	minor	minor	0	open-coded halve-toward-zero blocks and a byte view of the parent
+src/monsters/armor/Armor_DampPartMovement.c	Armor_DampPartMovement	minor	minor	0	open-coded halve-toward-zero blocks and a byte view of the parent
+src/monsters/armor/SpinningApproach_DampReturnMovement.c	SpinningApproach_DampReturnMovement	minor	minor	0	open-coded halve-toward-zero blocks and a byte view of the parent
+src/monsters/armor/Armor_InitParts.c	Armor_InitParts	contrived	contrived	4	zero/active locals, per-case palette temps and chained stores kept: each removal changes constant sharing between the stores
+src/monsters/armor/Armor_QueueFallingParts.c	Armor_QueueFallingParts	contrived	contrived	3	three parallel part pointers in a do-while: a for loop or literal active flag changes the induction variables
+src/monsters/axe/axe.c	SceneActorControl_SettleRotation	contrived	natural	1	
+src/monsters/axe/actor_phase.c	ActorPhase_UpdateReverseFlicker	contrived	natural	1	
+src/monsters/axe/axe.c	SceneActorControl_TiltRotation	contrived	minor	5	saved temp for the heading byte
+src/monsters/axe/axe.c	SceneActorControl_ResetRotation	contrived	minor	2	timer pointer to the countdown byte: member reads move the Div argument load
+src/monsters/axe/axe_contact.c	Axe_LatchColliderContact	contrived	contrived	0	each collider flag write has its own block-scoped pointer: direct member writes change address materialization
+src/monsters/axe/actor_phase.c	ActorPhase_WaitBeforeRelocation	contrived	contrived	0	each collider flag write has its own block-scoped pointer: direct member writes change address materialization
+src/monsters/axe/axe_contact.c	Axe_OnBodyContact	contrived	contrived	1	do-while over attack/body banks with a VLA-typedef stride: a for loop over the arrays strength-reduces differently
+src/monsters/axe/axe_contact.c	Axe_UpdateOrbitAttack	contrived	contrived	3	do-while over attack/body banks with a VLA-typedef stride: a for loop over the arrays strength-reduces differently
+src/monsters/axe/axe.c	Axe_UpdateTargetLunge	contrived	contrived	4	flags pointer, mask blocks and entered temp: direct member updates change constant load order
+src/monsters/axe/axe.c	Axe_UpdateTrailFadeIn	minor	minor	0	block-scoped sprite view casts
+src/monsters/axe/axe.c	Axe_UpdateTargetWindup	minor	minor	0	block-scoped sprite view casts
+src/monsters/axe/axe.c	Axe_UpdateTurnAnimation	contrived	contrived	6	byte view of the body, constant and mask locals and a scale pointer: plain forms move constant loads and the heading address
+src/monsters/axe/axe.c	Axe_ConvergeRecoveryMotion	contrived	contrived	2	signed bitfield view and mask locals for the two flag clears: plain &= loads the mask in the other order
+src/monsters/axe/axe.c	Axe_UpdateDefeat	contrived	minor	3	placement mask block, x2 and a fill word shared with the stack arguments
+src/monsters/axe/axe.c	Axe_UpdatePursuit	contrived	minor	2	nested result block for the minimum step
+src/monsters/axe/axe.c	Axe_UpdateCollapsePhase	contrived	contrived	2	halfword flag view and mask locals: direct updates change constant load order
+src/monsters/axe/axe.c	SceneActorControl_UpdatePausePhase	contrived	natural	1	
+src/monsters/axe/axe.c	Axe_SelectRandomRoutePoint	contrived	minor	3	local view struct for the route fields
+src/monsters/axe/axe.c	SceneActorControl_InitializeHoverState	minor	minor	0	shared CpuSet fill word (already excused)
+src/monsters/axe/axe.c	Axe_BeginMoveToPosition	contrived	contrived	1	one stack array holds both the fill word and the delta: two locals swap their stack slots
+src/monsters/axe/axe.c	Axe_ClearForcedMovement	contrived	contrived	4	every mask and address parked in a local: direct updates load each mask after the value
+src/monsters/axe/axe.c	Axe_InitAttackCooldowns	contrived	contrived	1	open loop with exit inside and a health pointer: a counted for changes the strength reduction
+src/monsters/axe/axe.c	Axe_InitEffectPalettes	contrived	contrived	4	goto loop with parked color constants and four walking pointers: a for loop over the members changes the induction variables
+src/monsters/axe/axe.c	ActorPhase_EmitTrailSprite	contrived	minor	3	row casts for the scale copies
+src/monsters/axe/axe.c	Axe_SpawnSparks	contrived	minor	2	one z component scaled in place, x2 and a fill word shared with the stack
+src/monsters/axe/axe.c	ActorPhase_UpdateReverseFlickerTimer	natural	natural	0	
+src/monsters/axe/axe.c	ActorPhase_UpdateFlicker	natural	natural	0	
+src/monsters/axe/axe.c	Axe_FireAttack	minor	minor	0	flag helpers and per-call block temps
+src/monsters/axe/axe.c	Axe_UpdateFadeOutPhase	contrived	contrived	2	flag constant parked in a local: direct updates load the mask after the field
+src/monsters/axe/axe.c	ActorGroup_BeginMotionPhase	contrived	contrived	2	flag constant parked in a local: direct updates load the mask after the field
+src/monsters/axe/axe.c	Axe_UpdateRecoverTimer	contrived	contrived	1	flag constant parked in a local: direct updates load the mask after the field
+src/monsters/axe/axe.c	Axe_UpdateRecoverTimer2	contrived	contrived	1	flag constant parked in a local: direct updates load the mask after the field
+src/monsters/axe/axe.c	ActorGroup_ResetActivePhase	contrived	contrived	3	mask and address blocks for the two flag clears: direct updates change load order
+src/monsters/axe/axe.c	ActorGroup_BeginExtendedMotion	contrived	contrived	2	flag constant or address parked in a block: direct updates change constant load order
+src/monsters/axe/axe.c	SceneActorControl_EndExtendedPhase	contrived	contrived	1	flag constant or address parked in a block: direct updates change constant load order
+src/monsters/axe/axe.c	Axe_FollowDeceleratingRoute	contrived	contrived	0	random-origin plumbing through savedOrigin and projection helpers: the table origin is captured once and reused in a register
+src/monsters/axe/axe.c	Axe_FollowAcceleratingRoute	contrived	contrived	0	random-origin plumbing through savedOrigin and projection helpers: the table origin is captured once and reused in a register
+src/monsters/axe/axe.c	Axe_UpdateRouteDestinationPhase	contrived	contrived	2	three pointers to one stack vector: each one holds a different stack address register
+src/monsters/axe/axe.c	Axe_Init	minor	minor	0	large initializer written through MonsterInit_ accessors
+src/monsters/axe_armor/AxeArmor_RecordDefeat.c	AxeArmor_RecordDefeat	minor	minor	0	H() halfword view of the game state counters
+src/monsters/cannons/vulcan/VulcanCannon_InitCollider.c	VulcanCannon_InitCollider	contrived	natural	4	
+src/monsters/cannons/vulcan/VulcanCannon_ApplyHitReaction.c	VulcanCannon_ApplyHitReaction	contrived	minor	3	spark loop keeps random index/limit/mask locals
+src/monsters/cannons/vulcan/VulcanCannon_ReadScriptValueList.c	VulcanCannon_ReadScriptValueList	contrived	natural	3	
+src/monsters/cannons/vulcan/VulcanCannon_RecordDefeat.c	VulcanCannon_RecordDefeat	contrived	minor	3	H() halfword view for the unnamed game-state counters
+src/monsters/axe_armor/AxeArmor_ReadScriptValueList.c	AxeArmor_ReadScriptValueList	contrived	natural	1	
+src/monsters/axe_armor/AxeArmor_Destroy.c	AxeArmor_Destroy	minor	minor	0	byte-offset destroy argument
+src/monsters/axe_armor/AxeArmor_Update.c	AxeArmor_Update	contrived	contrived	0	collider alias in both branches, struct copy through a v pointer and cached position pointers for the explosion
+src/monsters/cannons/vulcan/VulcanCannon_FireProjectile.c	VulcanCannon_FireProjectile	minor	minor	0	config byte buffer and one-line vector helpers
+src/monsters/cannons/vulcan/VulcanCannon_HasClearShot.c	VulcanCannon_HasClearShot	natural	natural	0	
+src/monsters/cannons/vulcan/VulcanCannon_UpdateDefeatEffects.c	VulcanCannon_UpdateDefeatEffects	minor	minor	0	byte read of the random entry through integer address arithmetic
+src/monsters/cannons/wind/CombatActor_RecordDefeat.c	CombatActor_RecordDefeat	contrived	minor	2	H() halfword view for the unnamed game-state counters
+src/monsters/garmr_statue/GarmrStatue_HandleDefeat.c	GarmrStatue_HandleDefeat	contrived	minor	2	H() halfword view for the unnamed game-state counters
+src/monsters/dragon_puppy/DragonPuppy_InitCollider.c	DragonPuppy_InitCollider	contrived	natural	2	
+src/monsters/garmr_statue/GarmrStatue_InitCollider.c	GarmrStatue_InitCollider	contrived	natural	2	
+src/monsters/cannons/wind/WindCannon_ReadToggleSchedule.c	WindCannon_ReadToggleSchedule	contrived	natural	2	
+src/monsters/dragon_puppy/DragonPuppy_ReadAttackSchedule.c	DragonPuppy_ReadAttackSchedule	contrived	natural	2	
+src/monsters/dragon_puppy/DragonPuppy_ApplyHitReaction.c	DragonPuppy_ApplyHitReaction	contrived	minor	2	spark loop keeps random index/limit/mask locals
+src/monsters/garmr_statue/GarmrStatue_ApplyHitReaction.c	GarmrStatue_ApplyHitReaction	contrived	minor	2	spark loop keeps random index/limit/mask locals
+src/monsters/cannons/wind/WindCannon_ApplyHitReaction.c	WindCannon_ApplyHitReaction	contrived	minor	2	spark loop keeps random index/limit/mask locals
+src/monsters/cannons/plasma/PlasmaCannon_ApplyHitReaction.c	PlasmaCannon_ApplyHitReaction	contrived	contrived	0	allocation-only parameter reuse and a dead bounded guard: typed form without them changes reload registers
+src/monsters/dragon_puppy/DragonPuppy_OnTaskDestroy.c	DragonPuppy_OnTaskDestroy	minor	minor	0	byte-offset Sprite_Remove argument with a local s32 prototype that the header declares void
+src/monsters/cannons/vulcan/VulcanCannon_Destroy.c	VulcanCannon_Destroy	minor	minor	0	byte-offset Sprite_Remove argument with a local s32 prototype that the header declares void
+src/monsters/garmr_statue/GarmrStatue_OnTaskDestroy.c	GarmrStatue_OnTaskDestroy	natural	natural	0	
+src/monsters/cannons/plasma/PlasmaCannon_OnTaskDestroy.c	PlasmaCannon_OnTaskDestroy	natural	natural	0	
+src/monsters/cannons/wind/WindCannon_IsPathToPlayerClear.c	WindCannon_IsPathToPlayerClear	minor	minor	0	local cannon view and packed sample union
+src/monsters/cannons/wind/CombatActor_UpdateDefeatEffect.c	CombatActor_UpdateDefeatEffect	contrived	minor	2	local view structs and a byte read of the random entry
+src/monsters/cannons/plasma/PlasmaCannon_UpdateDefeatEffect.c	PlasmaCannon_UpdateDefeatEffect	minor	minor	1	pos pointer for the burst position
+src/monsters/cannons/wind/WindCannonManager_Update.c	WindCannonManager_Update	minor	minor	1	pause mask local: literal mask loads after the status word
+src/monsters/cannons/wind/WindCannonManager_Destroy.c	WindCannonManager_Destroy	minor	minor	2	do-while slot walk: a for loop changes the exit compare
+src/monsters/cannons/wind/WindCannonManager_Init.c	WindCannonManager_Init	minor	minor	2	do-while slot walk: a for loop changes the exit compare
+src/monsters/cannons/plasma/PlasmaCannon_FireProjectile.c	PlasmaCannon_FireProjectile	contrived	contrived	4	typeof pointer temp and angle mask arithmetic: ternary and direct member forms differ
+src/monsters/cannons/plasma/PlasmaCannon_RecordDefeat.c	PlasmaCannon_RecordDefeat	minor	minor	0	H() halfword view for the unnamed game-state counters
+src/monsters/cannons/plasma/PlasmaCannon_UpdateDamageState.c	PlasmaCannon_UpdateDamageState	minor	minor	0	collider alias per branch and nested blocks
+src/monsters/cannons/vulcan/VulcanCannon_InitializeFromScript.c	VulcanCannon_InitializeFromScript	minor	minor	0	script reader with cached member pointers; previously naturalized where it matched
+src/monsters/centipede/SceneActorPlacement_UpdateFlaggedResponse.c	SceneActorPlacement_UpdateFlaggedResponse	contrived	minor	8	status flag clear keeps pointer and mask: the mask loads before the field
+src/monsters/centipede/CentipedeBody_ClearStateEntryFlag.c	CentipedeBody_ClearStateEntryFlag	contrived	natural	1	
+src/monsters/centipede/CentipedeBody_InitBehaviorTable.c	CentipedeBody_InitBehaviorTable	contrived	natural	1	
+src/monsters/centipede/CentipedeBody_UpdateSegmentPositions.c	CentipedeBody_UpdateSegmentPositions	contrived	natural	1	
+src/monsters/centipede/tentacle_body.c	CentipedeBody_UpdateHiddenTransition	minor	minor	3	restart now stores the literal; flags 
+src/monsters/centipede/tentacle_body.c	CentipedeBody_OnAttackCollision	minor	minor	9	pointer and mask locals: the mask constant loads before the field
+src/monsters/centipede/tentacle_body.c	CentipedeBody_UpdateSpreadWindup	minor	minor	1	direction pointer and spin sample blocks: plain reads change address materialization; stage count temp stays
+src/monsters/centipede/tentacle_body.c	CentipedeBody_UpdateSpreadRelease	minor	minor	4	direction pointer and spin sample blocks: plain reads change address materialization; stage count temp stays
+src/monsters/centipede/tentacle_body.c	CentipedeBody_UpdateChargeSpread	minor	minor	4	direction pointer and spin sample blocks: plain reads change address materialization; stage count temp stays
+src/monsters/centipede/Centipede_ResetOscillation.c	Centipede_ResetOscillation	contrived	natural	1	
+src/monsters/centipede/Centipede_UpdateOscillation.c	Centipede_UpdateOscillation	contrived	natural	1	
+src/monsters/centipede/Centipede_InitProfile.c	Centipede_InitProfile	contrived	natural	1	
+src/monsters/centipede/Centipede_InitSegmentColliders.c	Centipede_InitSegmentColliders	contrived	natural	5	
+src/monsters/centipede/Centipede_InitCollision.c	Centipede_InitCollision	contrived	natural	2	
+src/monsters/centipede/ActorTrail_RemoveLastSegment.c	ActorTrail_RemoveLastSegment	contrived	natural	6	
+src/monsters/centipede/Centipede_AssignSegmentPhases.c	Centipede_AssignSegmentPhases	minor	minor	0	local segment status predicate: the shared animation predicate computes the address differently
+src/monsters/centipede/Centipede_TargetMarkedSegment.c	Centipede_TargetMarkedSegment	minor	minor	1	attack flag mask local: the literal loads before the halfword
+src/monsters/centipede/Centipede_ActivateMarkedSegment.c	Centipede_ActivateMarkedSegment	minor	minor	1	attack flag mask local: the literal loads before the halfword
+src/monsters/centipede/CentipedeBody_RefreshDirectionalAnimations.c	CentipedeBody_RefreshDirectionalAnimations	contrived	contrived	1	hand-inlined sequence step and local body view: shared helpers read commands through a different pointer
+src/monsters/centipede/CentipedeBody_ResetDirectionalAnimations.c	CentipedeBody_ResetDirectionalAnimations	contrived	contrived	3	hand-inlined sequence step and local body view: shared helpers read commands through a different pointer
+src/monsters/centipede/CentipedeBody_RestartSegmentAnimations.c	CentipedeBody_RestartSegmentAnimations	contrived	contrived	2	local sequence step duplicates the shared one except the command table pointer, which the ROM reads through the state
+src/monsters/centipede/Centipede_ReactToContact.c	Centipede_ReactToContact	contrived	minor	6	second segment pointer and random table local remain
+src/monsters/centipede/Centipede_HasVisitedRoute.c	Centipede_HasVisitedRoute	contrived	natural	1	
+src/monsters/centipede/ActorTrail_ResetAtSavedPosition.c	ActorTrail_ResetAtSavedPosition	contrived	minor	6	random index block and drawable position casts stay
+src/monsters/centipede/Centipede_EnterHitReaction.c	Centipede_EnterHitReaction	contrived	minor	5	predicate mask, flag pointer and reused mode value: loads order before the stores
+src/monsters/centipede/Centipede_AlignSegmentsToTerrain.c	Centipede_AlignSegmentsToTerrain	contrived	contrived	0	offsetof position local and duplicated branch: direct segment members change address strength reduction
+src/monsters/centipede/Centipede_ApplyPendingRadialVelocity.c	Centipede_ApplyPendingRadialVelocity	contrived	contrived	3	pointer temps and zero local: all three addresses are computed before the first load; only a projection helper with unused parameters matched
+src/monsters/centipede/Centipede_SpawnSparkBurst.c	Centipede_SpawnSparkBurst	contrived	contrived	0	table address assembled through a union: a plain table pointer changes constant materialization
+src/monsters/centipede/SceneActor_ResetQueuedState.c	SceneActor_ResetQueuedState	contrived	natural	6	
+src/monsters/centipede/Centipede_UpdateComponents.c	Centipede_UpdateComponents	contrived	natural	1	
+src/monsters/centipede/Centipede_RecoverFromSegmentLoss.c	Centipede_RecoverFromSegmentLoss	contrived	minor	3	mask helpers and halfword value blocks remain
+src/monsters/centipede/Tentacle_FireSecondaryAttack.c	Tentacle_FireSecondaryAttack	contrived	natural	2	
+src/monsters/centipede/Centipede_OnUpdate.c	Centipede_OnUpdate	contrived	natural	1	
+src/monsters/centipede/SceneActor_TryRequestFacingReaction.c	SceneActor_TryRequestFacingReaction	contrived	contrived	4	second sensor pointer, mask local and halfword views for the delta
+src/monsters/centipede/Centipede_InitStateHandlers.c	Centipede_InitStateHandlers	contrived	natural	1	
+src/monsters/centipede/Centipede_InitPlayerReference.c	Centipede_InitPlayerReference	contrived	natural	2	
+src/monsters/centipede/CentipedeBody_Destroy.c	CentipedeBody_Destroy	contrived	minor	2	mask and value locals before the overlay removal
+src/monsters/centipede/Centipede_UpdateSegmentColliders.c	Centipede_UpdateSegmentColliders	contrived	contrived	0	parallel segment pointers in a do-while: an indexed for loop is strength-reduced differently
+src/monsters/dragon_puppy/DragonPuppy_UpdateCombat.c	DragonPuppy_UpdateCombat	contrived	minor	12	pause mask local, per-branch collider alias and position pointer block
+src/monsters/dragon_puppy/DragonPuppy_HandleDefeat.c	DragonPuppy_HandleDefeat	minor	minor	0	H() halfword view for the unnamed game-state counters
+src/monsters/garmr_statue/GarmrStatue_UpdateCombat.c	GarmrStatue_UpdateCombat	contrived	contrived	2	pause gotos and collider alias block: early returns and per-branch assignment change the layout
+src/monsters/golem/golem_main.c	Golem_InitColliders	contrived	natural	1	
+src/monsters/golem/golem_main.c	Golem_ResetCombatState	minor	minor	1	drawable block for the sequence step
+src/monsters/golem/golem_main.c	Golem_UpdateAttackProperties	contrived	minor	2	attack parameter locals and collider alias per branch
+src/monsters/golem/golem_main.c	Skeleton_TryTriggerAction	minor	minor	3	mask local reused: literal masks load before each field
+src/monsters/golem/golem_main.c	Skeleton_ClearPendingFlag	minor	minor	1	word view of the state bytes; context block stays
+src/monsters/golem/golem_main.c	Golem_UpdateIdle	contrived	natural	1	
+src/monsters/golem/golem_main.c	Golem_UpdateIdleState	contrived	natural	1	
+src/monsters/golem/golem_main.c	Golem_UpdateRevivalReturn	contrived	contrived	2	flag pointer from take helper plus hand-written control install: the shared setter orders the stores differently
+src/monsters/golem/golem_main.c	Golem_UpdateDying	contrived	contrived	2	reused mask and value locals around the motion and status flags
+src/monsters/golem/golem_main.c	Golem_UpdateChargeBuildup	minor	minor	1	second context pointer for the wait time
+src/monsters/golem/golem_main.c	Golem_UpdateChargeWindup	contrived	minor	2	reaction flag mask block and direct random table address remain
+src/monsters/golem/golem_main.c	Golem_UpdateRouteMotion	natural	natural	0	
+src/monsters/golem/golem_main.c	Golem_UpdateRecoil	contrived	minor	2	quadrant mask locals remain
+src/monsters/golem/golem_main.c	Golem_ResumeBehaviorAfterDisplacement	contrived	natural	1	
+src/monsters/golem/golem_2.c	Golem_ResumeDelayedRoute	contrived	natural	1	
+src/monsters/golem/golem_2.c	Golem_TickFacingQuadrant	minor	minor	1	quadrant mask local: the literal loads before the shift
+src/monsters/golem/golem_main_2.c	Golem_ResumeRouteAfterControl	minor	minor	2	flag pointer and returning local remain
+src/monsters/golem/golem_main.c	SceneActorReaction_SlideBack	contrived	contrived	1	hand-inlined animation selection with pointer temps and goto: the shared selector computes addresses differently
+src/monsters/axe/axe.c	SpriteGroup_InitAnimatedSprites	contrived	contrived	1	parallel pointers and offset in a do-while: an indexed loop is strength-reduced differently
+src/monsters/centipede/Centipede_UpdateSegmentPositions.c	Centipede_UpdateSegmentPositions	contrived	contrived	3	local segment and group views and address arithmetic on the segment copy remain
+src/monsters/centipede/Centipede_OnResolveVariantValue.c	Centipede_OnResolveVariantValue	minor	minor	1	local drawable views and a flag constant local
+src/monsters/centipede/Centipede_UpdateRetraction.c	Centipede_UpdateRetraction	contrived	contrived	0	union byte test of the actor pointer repeated in four identical branches
+src/monsters/golem/golem_main.c	SceneActor_AccelerateForTerrain	minor	minor	0	terrain entry byte arithmetic and motion alias
+src/monsters/golem/golem_main_2.c	Golem_OnDestroy	natural	natural	0	
+src/monsters/golem/golem_main_2.c	Golem_Init	minor	minor	1	instance alias removed; duplicated routeDelay store and drawable byte pointer remain
+src/monsters/centipede/Centipede_Init.c	Centipede_Init	minor	minor	0	shared initializer accessors and repeated drawable byte-pointer blocks
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_RemoveSprite	natural	natural	0	
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_SetAnimation	natural	natural	0	
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_OnBodyCollision	natural	natural	0	
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_InitBodyCollider	natural	natural	0	
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_InitDamageCollider	natural	natural	0	
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_ResetAttackAnimationHistory	natural	natural	0	
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_RequestLinkedActorState	natural	natural	0	
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_NotifyLinkedActorLatePhase	natural	natural	0	
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateIdle	natural	natural	0	
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateGridAttack	natural	natural	0	
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateElevatedGridAttack	minor	minor	0	actor alias used only for the final flag
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_GetGridPosition	minor	minor	0	s16 pointer parameter viewed as a vector and a stray block
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_SpawnGridContact	minor	minor	0	s16 view of the position vector
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_OnDamageCollision	minor	minor	4	actor alias and value block for the contact words: direct copies load differently
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_SpawnGridPattern	contrived	natural	3	
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_SpawnTargetedProjectile	contrived	minor	6	position view casts and a destination pointer block remain
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_OnDamage	contrived	minor	6	transform alias remains: direct members change register allocation
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_SelectAttackAnimation	contrived	minor	6	byte-offset random read block remains
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateTargetedAttack	minor	minor	2	actor alias and random value block
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateDamageHold	natural	natural	0	
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateDamageRecovery	natural	natural	0	
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateStaggerState	natural	natural	0	
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateHiddenState	natural	natural	0	
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateDeathState	minor	minor	1	actor alias
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateIdleState	contrived	natural	1	
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateAnimationElevenState	contrived	natural	1	
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateAlternateIdleState	contrived	natural	1	
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateAnimationNineState	minor	minor	1	transform alias
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateRandomAnimationState	natural	natural	0	
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateAnimationThreeState	natural	natural	0	
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateFastAnimationThreeState	natural	natural	0	
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateTimedHideState	contrived	contrived	2	actor and transform aliases with duplicated branches
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_RunStateIfUnpaused	natural	natural	0	
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_ApplyRequestedState	minor	minor	1	callback table value block
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_ApplyPendingDamage	contrived	contrived	5	local pointers and nested blocks around the damage counters: direct members change allocation
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_SelectNextAction	minor	minor	3	trigger local only; single-use locals and alias removed
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_ProcessMessages	minor	minor	2	guarded do-while message loop and actor alias: a for loop compiles differently
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateStateNineAction	natural	natural	0	
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateStateElevenAction	natural	natural	0	
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateStateTwelveAction	natural	natural	0	
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateStateThirteenAction	natural	natural	0	
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateAnimationFourteen	natural	natural	0	
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateAnimationFifteen	natural	natural	0	
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateAnimationSixteen	natural	natural	0	
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateAnimationSeventeen	natural	natural	0	
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_DispatchSpecialAnimation	natural	natural	0	
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateIdleAction	minor	minor	0	compared result stored as the requested state
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_TryStartDamageReaction	natural	natural	0	
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateWaitAction	minor	minor	1	actor alias: removing it changes the saved register
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateActionTwo	minor	minor	1	actor alias: removing it changes the saved register
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateDeathAction	minor	minor	1	actor alias: removing it changes the saved register
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_EmitSpriteParticles	minor	minor	0	reused value local and index pointer in the random spark draw
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateAnimationFive	natural	natural	0	
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_DispatchNormalAction	natural	natural	0	
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_DispatchReactionAction	natural	natural	0	
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateNormalActions	natural	natural	0	
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateReactionActions	natural	natural	0	
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateSpecialActions	natural	natural	0	
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateActionController	natural	natural	0	
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_Destroy	natural	natural	0	
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_Create	natural	natural	0	
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateAttackAction	minor	minor	2	actor alias: removing it changes the saved register
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateRecoveryAction	minor	minor	1	actor alias: removing it changes the saved register
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateDamageAction	minor	minor	1	actor alias: removing it changes the saved register
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdatePassiveAction	contrived	natural	1	
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_Update	minor	natural	2	
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateAnimationAndTargets	contrived	contrived	3	two actor aliases and a body pointer inside the target loop: single pointer changes allocation
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateCollidersAndPalette	contrived	contrived	3	actor and transform aliases with a zero local in the palette effect
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_Initialize	contrived	contrived	8	cached member pointers, actor alias and guarded do-while player loop remain
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinion_SetFlags	natural	natural	0	
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinion_ClearFlags	natural	natural	0	
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinion_GetFlags	natural	natural	0	
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinion_SetState	natural	natural	0	
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinion_TakeEntryFlag	natural	natural	0	
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinion_Initialize	natural	natural	0	
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinion_UpdateInactive	natural	natural	0	
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinion_UpdateAppearing	natural	natural	0	
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinion_UpdateActive	natural	natural	0	
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinion_Destroy	natural	natural	0	
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinionPool_Create	natural	natural	0	
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinion_ApplyHealthContact	contrived	contrived	1	saved actor alias stays: saved-register choice for the actor
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinion_Deactivate	minor	minor	1	collider pointer block stays: field address formed before the load
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinion_UpdateDying	contrived	contrived	5	health test reads the member now; scatter pointers, u32 sample chain and (u16) adds stay: store/load order of the position halfwords
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinion_Update	contrived	contrived	4	per-branch collider pointers, mask local and jitter copy pointers stay: address materialization order
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinionPool_Update	minor	minor	2	for loop now; first/second palette bank pointers stay: base loaded before both offsets
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinionPool_Destroy	minor	natural	1	for loop over the actors
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinionPool_Initialize	minor	natural	1	for loop over the actors
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinionPool_SpawnActor	contrived	contrived	6	resource and frame passed directly now; owner/position aliases and collider pointers stay: saved-register choice
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinionPool_BeginAllDeaths	minor	natural	1	for loop over the actors
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinionPool_GetActiveCount	natural	natural	0	
+src/bosses/nidhoggr/duel_orbs.c	NidhoggrDuelOrb_UpdateInactive	natural	natural	0	
+src/bosses/nidhoggr/duel_orbs.c	NidhoggrDuelOrb_UpdateExpanding	natural	natural	0	
+src/bosses/nidhoggr/duel_orbs.c	NidhoggrDuelOrb_UpdateContracting	natural	natural	0	
+src/bosses/nidhoggr/duel_orbs.c	NidhoggrDuelOrb_Destroy	natural	natural	0	
+src/bosses/nidhoggr/duel_orbs.c	NidhoggrDuelOrb_Initialize	natural	natural	0	
+src/bosses/nidhoggr/duel_orbs.c	NidhoggrDuelOrb_Create	natural	natural	0	
+src/bosses/nidhoggr/duel_bursts.c	NidhoggrDuelBurst_RandomParticleFrame	natural	natural	0	
+src/bosses/nidhoggr/duel_bursts.c	NidhoggrDuelBurst_Destroy	natural	natural	0	
+src/bosses/nidhoggr/duel_bursts.c	NidhoggrDuelBurst_Create	natural	natural	0	
+src/bosses/nidhoggr/duel_bursts.c	NidhoggrDuelBurst_SetEnabled	natural	natural	0	
+src/bosses/nidhoggr/duel_bursts.c	NidhoggrDuelBurst_GetEnabled	natural	natural	0	
+src/bosses/nidhoggr/Nidhoggr_StepPoolAnimation.c	Nidhoggr_StepPoolAnimation	natural	natural	0	
+src/bosses/nidhoggr/NidhoggrEffect_InitPool.c	NidhoggrEffect_InitPool	contrived	natural	0	for loops over pool position words and both slot arrays
+src/bosses/nidhoggr/Nidhoggr_ClearEffectPools.c	Nidhoggr_ClearEffectPools	contrived	natural	0	pool struct argument instead of raw 0xA24 offset; for loops
+src/bosses/nidhoggr/NidhoggrEffect_UpdatePool.c	NidhoggrEffect_UpdatePool	minor	minor	0	for loop over small effects; the stride-stepped motion/position pointers stay: indexing large[i] changes the loop strength reduction
+src/bosses/nidhoggr/duel_orbs.c	NidhoggrDuelOrb_Update	contrived	contrived	1	sprite/position/center pointers stay: address materialization before the adds
+src/bosses/nidhoggr/duel_orbs.c	NidhoggrDuelOrb_BeginExpansion	minor	minor	1	one local stays: constant shared by two stores
+src/bosses/nidhoggr/duel_bursts.c	NidhoggrDuelBurst_OnContact	contrived	contrived	2	do-while(0), mask local and pointer casts stay: store scheduling and constant load order
+src/bosses/nidhoggr/duel_bursts.c	NidhoggrDuelBurst_UpdateContactAnimation	contrived	contrived	2	per-branch sprite pointer blocks stay: address formed before the frame load
+src/bosses/nidhoggr/duel_bursts.c	NidhoggrDuelBurst_Update	contrived	contrived	4	screen height and one flag set are direct now; collider pointer branches, mask local and countdown do-while stay: induction and address order
+src/bosses/nidhoggr/duel_bursts.c	NidhoggrDuelBurst_Initialize	natural	natural	0	returns the refresh result through a shared status; documented in source
+src/bosses/nidhoggr/Nidhoggr_ChangeCompletedPartState.c	Nidhoggr_ChangeCompletedPartState	contrived	natural	0	boss struct members instead of byte offsets and local overlay structs
+src/bosses/nidhoggr/SceneAnimation_SetSlotState.c	SceneAnimation_SetSlotState	contrived	natural	0	boss struct members instead of byte offsets and local overlay structs
+src/bosses/nidhoggr/SceneAnimation_UpdateSlotSequenceFourHide.c	SceneAnimation_UpdateSlotSequenceFourHide	contrived	natural	0	boss struct members instead of byte offsets and local overlay structs
+src/bosses/nidhoggr/SceneAnimation_UpdateSlotSequenceSixHide.c	SceneAnimation_UpdateSlotSequenceSixHide	contrived	natural	0	boss struct members instead of byte offsets and local overlay structs
+src/bosses/nidhoggr/SceneAnimation_UpdateSlotSequenceEightHide.c	SceneAnimation_UpdateSlotSequenceEightHide	contrived	natural	0	boss struct members instead of byte offsets and local overlay structs
+src/bosses/nidhoggr/SceneAnimation_SetSlotFrameThirteen.c	SceneAnimation_SetSlotFrameThirteen	contrived	natural	0	boss struct members; address-of-local pointer tricks gone
+src/bosses/nidhoggr/SceneAnimation_SetSlotFrameTwenty.c	SceneAnimation_SetSlotFrameTwenty	contrived	natural	0	boss struct members; address-of-local pointer tricks gone
+src/bosses/nidhoggr/SceneAnimation_SetSlotFrameThirtyOne.c	SceneAnimation_SetSlotFrameThirtyOne	contrived	natural	0	boss struct members; address-of-local pointer tricks gone
+src/bosses/nidhoggr/SceneAnimation_UpdateSlotSequenceFiveEffect.c	SceneAnimation_UpdateSlotSequenceFiveEffect	contrived	natural	0	boss struct members; address-of-local pointer tricks gone
+src/bosses/nidhoggr/SceneAnimation_UpdateSlotSequenceSevenEffect.c	SceneAnimation_UpdateSlotSequenceSevenEffect	contrived	natural	0	boss struct members; address-of-local pointer tricks gone
+src/bosses/nidhoggr/SceneAnimation_UpdateSlotSequenceNineEffect.c	SceneAnimation_UpdateSlotSequenceNineEffect	contrived	natural	0	boss struct members; address-of-local pointer tricks gone
+src/bosses/nidhoggr/SceneAnimation_UpdateSlotSequenceFourReveal.c	SceneAnimation_UpdateSlotSequenceFourReveal	contrived	minor	0	boss struct members; collider enable keeps an address expression and u32 mask local: base added before the 0x66D8 offset and the mask derived from the stride register (ContactCollider_ClearFlags matches but moves the constant into an argument)
+src/bosses/nidhoggr/SceneAnimation_UpdateSlotSequenceSixReveal.c	SceneAnimation_UpdateSlotSequenceSixReveal	contrived	minor	0	boss struct members; collider enable keeps an address expression and u32 mask local: base added before the 0x66D8 offset and the mask derived from the stride register (ContactCollider_ClearFlags matches but moves the constant into an argument)
+src/bosses/nidhoggr/SceneAnimation_UpdateSlotSequenceEightReveal.c	SceneAnimation_UpdateSlotSequenceEightReveal	contrived	minor	0	boss struct members; collider enable keeps an address expression and u32 mask local: base added before the 0x66D8 offset and the mask derived from the stride register (ContactCollider_ClearFlags matches but moves the constant into an argument)
+src/bosses/nidhoggr/Nidhoggr_HidePartWithExplosion.c	Nidhoggr_HidePartWithExplosion	natural	natural	0	
+src/bosses/nidhoggr/EffectPool_CreateTimedEffect.c	EffectPool_CreateTimedEffect	contrived	minor	0	pool effect struct members; local callback pointers stay: both function addresses load before either store
+src/bosses/nidhoggr/Nidhoggr_CreateFallingAttackTrail.c	Nidhoggr_CreateFallingAttackTrail	contrived	minor	0	pool effect struct members; local callback pointers stay: both function addresses load before either store
+src/bosses/nidhoggr/Nidhoggr_CreateFallingAttackGroundBurst.c	Nidhoggr_CreateFallingAttackGroundBurst	contrived	minor	0	pool effect struct members; local callback pointers stay: both function addresses load before either store
+src/bosses/nidhoggr/Nidhoggr_DestroySpriteEffect.c	Nidhoggr_DestroySpriteEffect	contrived	natural	0	typed pool effect argument
+src/bosses/nidhoggr/Nidhoggr_CreateTimedPositionEffect.c	Nidhoggr_CreateTimedPositionEffect	contrived	natural	0	attackPower member instead of 0x726E
+src/bosses/nidhoggr/Nidhoggr_CreateThreePointBurst.c	Nidhoggr_CreateThreePointBurst	minor	natural	0	for loop; output pointer kept inside the body
+src/bosses/nidhoggr/Nidhoggr_CreateLowerSweepBurst.c	Nidhoggr_CreateLowerSweepBurst	minor	natural	0	for loop; output pointer kept inside the body
+src/bosses/nidhoggr/Nidhoggr_CreateUpperSweepBurst.c	Nidhoggr_CreateUpperSweepBurst	minor	natural	0	for loop; output pointer kept inside the body
+src/bosses/nidhoggr/Nidhoggr_CreateBurstEffects.c	Nidhoggr_CreateBurstEffects	minor	minor	0	callback locals and position pointers stay: address load order
+src/bosses/nidhoggr/EffectPool_AllocateSlot.c	EffectPool_AllocateSlot	natural	natural	0	
+src/bosses/nidhoggr/NidhoggrEffect_TickSpriteLifetime.c	NidhoggrEffect_TickSpriteLifetime	natural	natural	0	
+src/bosses/nidhoggr/Nidhoggr_StepMovingSpriteEffect.c	Nidhoggr_StepMovingSpriteEffect	natural	natural	0	
+src/bosses/nidhoggr/SceneEffect_ResetState.c	SceneEffect_ResetState	natural	natural	0	
+src/bosses/nidhoggr/SceneEffectPool_AllocateSlot.c	SceneEffectPool_AllocateSlot	minor	minor	0	mask local and word pointer kept
+src/bosses/nidhoggr/effect_pool.c	NidhoggrEffect_UpdateTask	natural	natural	0	
+src/bosses/nidhoggr/effect_pool.c	NidhoggrEffect_DestroyTask	natural	natural	0	
+src/bosses/nidhoggr/effect_pool.c	NidhoggrEffect_Create	natural	natural	0	
+src/bosses/nidhoggr/effect_pool.c	NidhoggrEffect_OnContact	natural	natural	0	
+src/bosses/nidhoggr/effect_pool.c	NidhoggrEffect_CreatePositionEffect	natural	natural	0	
+src/bosses/nidhoggr/Nidhoggr_DestroyCollidableEffect.c	Nidhoggr_DestroyCollidableEffect	contrived	natural	0	effect and boss struct members instead of byte offsets
+src/bosses/nidhoggr/Nidhoggr_DestroyShadowedEffect.c	Nidhoggr_DestroyShadowedEffect	contrived	natural	0	effect and boss struct members instead of byte offsets
+src/bosses/nidhoggr/Nidhoggr_OnEffectCollision.c	Nidhoggr_OnEffectCollision	contrived	natural	0	effect and boss struct members instead of byte offsets
+src/bosses/nidhoggr/SceneAnimation_OnEffectContact.c	SceneAnimation_OnEffectContact	contrived	natural	0	effect and boss struct members instead of byte offsets
+src/bosses/nidhoggr/SceneAnimation_InitTimedCollider.c	SceneAnimation_InitTimedCollider	contrived	natural	0	effect and boss struct members instead of byte offsets
+src/bosses/nidhoggr/BossAttack_ActivateCollider.c	BossAttack_ActivateCollider	contrived	natural	0	effect and boss struct members instead of byte offsets
+src/bosses/nidhoggr/Nidhoggr_UpdateDistanceLimitedEffect.c	Nidhoggr_UpdateDistanceLimitedEffect	natural	natural	0	
+src/bosses/nidhoggr/Nidhoggr_CreateAttachedAttackEffect.c	Nidhoggr_CreateAttachedAttackEffect	contrived	minor	0	effect pool and boss struct members instead of byte offsets; callback, flag-constant and pointer locals stay: pool constant load order and saved-register choice
+src/bosses/nidhoggr/Nidhoggr_CreateSeekingAttackEffect.c	Nidhoggr_CreateSeekingAttackEffect	contrived	minor	0	effect pool and boss struct members instead of byte offsets; callback, flag-constant and pointer locals stay: pool constant load order and saved-register choice
+src/bosses/nidhoggr/Nidhoggr_CreateFallingAttackEffect.c	Nidhoggr_CreateFallingAttackEffect	contrived	minor	0	effect pool and boss struct members instead of byte offsets; callback, flag-constant and pointer locals stay: pool constant load order and saved-register choice
+src/bosses/nidhoggr/Nidhoggr_CreateDistanceLimitedEffect.c	Nidhoggr_CreateDistanceLimitedEffect	contrived	minor	0	effect pool and boss struct members instead of byte offsets; callback, flag-constant and pointer locals stay: pool constant load order and saved-register choice
+src/bosses/nidhoggr/effect_pool.c	Nidhoggr_CreateOwnedSeekingEffect	contrived	minor	0	typed collider pointers instead of casts; flag-constant and callback locals stay: shared constant register
+src/bosses/nidhoggr/effect_pool.c	Nidhoggr_UpdateOwnedSeekingEffect	contrived	natural	0	state switch replaces the goto layout; effect struct members
+src/bosses/nidhoggr/Nidhoggr_UpdateSeekingAttackEffect.c	Nidhoggr_UpdateSeekingAttackEffect	contrived	natural	0	state switch replaces the goto layout; effect struct members
+src/bosses/nidhoggr/Nidhoggr_UpdateFallingAttackEffect.c	Nidhoggr_UpdateFallingAttackEffect	contrived	minor	0	effect and boss members; saved position pointer, collider pointer with s32 mask and case-255 boss local stay: saved-register choice and mask built before the flag load
+src/bosses/nidhoggr/Nidhoggr_UpdateDetachedAttackEffect.c	Nidhoggr_UpdateDetachedAttackEffect	contrived	minor	0	disable uses the existing helper; first-case collider pointer and mask local stay: mask built before the flag load
+src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation10	contrived	natural	0	row state read as the member; pointer and byte locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation11	contrived	natural	0	row state read as the member; pointer and byte locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation0	contrived	natural	0	row state read as the member; pointer and byte locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation2	contrived	natural	0	row state read as the member; pointer and byte locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation1	contrived	natural	0	row state read as the member; pointer and byte locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation13	contrived	natural	0	row state read as the member; pointer and byte locals gone
+src/bosses/nidhoggr/large_scene_animation_controller.c	SceneAnimation_UpdateSlotAnimation14	contrived	natural	0	row state read as the member; pointer and byte locals gone

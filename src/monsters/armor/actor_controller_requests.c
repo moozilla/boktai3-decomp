@@ -23,7 +23,7 @@ s32 Armor_TryStartAction(struct SceneCombatActor *actor, s32 action)
         actor->actionPhase = 0;
         actor->actionCounter = 0;
         actor->colliderGroup.colliders[0].flags |= 4;
-        actor->flags &= 0xFFFD;
+        actor->flags &= ~2;
         started = 1;
     } else {
         started = 0;
@@ -37,7 +37,7 @@ s32 ActorController_ForceAction(struct SceneCombatActor *actor, u8 action)
     actor->actionPhase = 0;
     actor->actionCounter = 0;
     actor->colliderGroup.colliders[0].flags |= 4;
-    actor->flags &= 0xFFFD;
+    actor->flags &= ~2;
     return 1;
 }
 
@@ -108,8 +108,7 @@ s32 ActorController_SetBehavior(struct SceneCombatActor *actor, s32 behavior)
 
 u32 ActorController_SetBehaviorIfFinished(struct SceneCombatActor *actor, u32 behavior)
 {
-    u8 *currentBehavior = &actor->behavior;
-    if (*currentBehavior != behavior) {
+    if (actor->behavior != behavior) {
         if (actor->behaviorPhase == 0xff) {
             actor->behavior = behavior;
             actor->behaviorPhase = 0;
@@ -143,10 +142,9 @@ void ActorController_UpdateTargetMovement(struct SceneCombatActor *actor, s32 mo
     u32 result;
     u8 *phase;
     if ((actor->behaviorCounter & 7) == 0) {
-        struct GameState *game = gGameState;
-        targetPosition.x = game->positionX;
-        targetPosition.y = game->positionY;
-        targetPosition.z = game->positionZ;
+        targetPosition.x = gGameState->positionX;
+        targetPosition.y = gGameState->positionY;
+        targetPosition.z = gGameState->positionZ;
         result = Terrain_ApplyBlocked(&actor->navigation, &actor->navigation.referencePosition,
                                       &targetPosition);
         if (result == 1) {

@@ -4,13 +4,9 @@
 
 extern const u32 gUnk_08614114[];
 
-u32 TaskSystem_InitLists(void)
+void TaskSystem_InitLists(void)
 {
-    struct VideoDmaRegisters *d = (struct VideoDmaRegisters *)0x040000D4;
-    d->source = (u32)gUnk_08614114;
-    d->destination = (u32)&gTaskLists;
-    d->control = 0x8400001C;
-    return d->control;
+    DmaCopy32(3, gUnk_08614114, gTaskLists, sizeof(gTaskLists));
 }
 
 void Task_LinkToPriorityList(struct RuntimeTask *task)
@@ -133,37 +129,33 @@ s32 Task_TryDestroy(struct RuntimeTask *task)
 
 s32 Task_Kill(struct RuntimeTask *);
 
-void TaskSystem_KillBelowPersistenceLevel(s32 prio)
+void TaskSystem_KillBelowPersistenceLevel(s32 level)
 {
     struct TaskList *list = gTaskLists;
-    s32 i = 0;
-    do {
-        struct RuntimeTask *task = list->head;
-        s32 ni = i + 1;
-        struct TaskList *nl = list + 1;
-        for (; task != 0; task = task->next) {
+    s32 i;
+
+    for (i = 0; i <= 13; i++, list++) {
+        struct RuntimeTask *task;
+        for (task = list->head; task != 0; task = task->next) {
             /* unk16 is the persistence level in the shared task header. */
-            if (task->unk16 < prio)
+            if (task->unk16 < level)
                 Task_Kill(task);
         }
-        i = ni;
-        list = nl;
-    } while (i <= 13);
+    }
 }
 
 struct RuntimeTask *Task_FindById(u16 id)
 {
     struct TaskList *list = gTaskLists;
-    s32 i = 0;
-    do {
-        struct RuntimeTask *task = list->head;
-        for (; task != 0; task = task->next) {
+    s32 i;
+
+    for (i = 0; i <= 13; i++, list++) {
+        struct RuntimeTask *task;
+        for (task = list->head; task != 0; task = task->next) {
             if (task->id == id)
                 return task;
         }
-        i++;
-        list++;
-    } while (i <= 13);
+    }
     return 0;
 }
 
@@ -173,11 +165,8 @@ struct RuntimeTask *Task_FindById(u16);
 
 s32 Task_KillById(u16 id)
 {
-    void *task = Task_FindById(id);
-    s32 r;
-    if (task)
-        r = Task_Kill(task);
-    else
-        r = -1;
-    return r;
+    struct RuntimeTask *task = Task_FindById(id);
+    if (task == 0)
+        return -1;
+    return Task_Kill(task);
 }

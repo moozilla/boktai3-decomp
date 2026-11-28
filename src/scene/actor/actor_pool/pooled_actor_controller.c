@@ -21,13 +21,10 @@ void Actor_InitControllerFromScript(struct PooledActor *actor)
     actor->damageSource = 0;
     actor->attackFlags = 0;
     actor->targetRangeSquared = Script_GetKeywordValue(0x65, 0x10000);
-    {
-        struct PooledActor *q = actor;
-        q->targetArc = Script_GetKeywordValue(0x45, 0x80);
-        q->targetDistanceSquared = -1;
-        q->targetAngleDelta = 0x7f;
-        q->targetIndex = 0xff;
-    }
+    actor->targetArc = Script_GetKeywordValue(0x45, 0x80);
+    actor->targetDistanceSquared = -1;
+    actor->targetAngleDelta = 0x7f;
+    actor->targetIndex = -1;
     actor->targetCount = Script_GetKeywordValue(0x73, 1);
     health = Script_GetKeywordValue(0x6c, 0x64);
     Actor_SetHealthLimits(actor, health, health);
@@ -52,11 +49,9 @@ void Actor_InitControllerFromScript(struct PooledActor *actor)
     }
     actor->action = Script_GetKeywordValue(0x44, 0);
     if (Script_SeekToKeyword(0x61)) {
-        u32 *q = actor->actionParameters;
-        s32 i = 3;
-        do {
-            *q++ = Script_GetValue();
-        } while (--i >= 0);
+        s32 i;
+        for (i = 0; i < 4; i++)
+            actor->actionParameters[i] = Script_GetValue();
     }
 }
 
@@ -77,12 +72,11 @@ void Actor_InitializeKeyframeDrawable(struct PooledActor *actor, s32 resourceId,
 
 void Actor_UpdateDrawable(struct PooledActor *actor)
 {
-    void *drawable;
     Actor_RefreshTarget(actor);
-    drawable = &actor->drawable;
-    DisplayAnimation_SetPosition(drawable, (const struct DisplayPosition *)&actor->body.position);
+    DisplayAnimation_SetPosition(&actor->drawable,
+                                 (const struct DisplayPosition *)&actor->body.position);
     if (PooledActor_TestFlags(actor, 2))
-        DisplayAnimation_UpdatePlayback(drawable);
+        DisplayAnimation_UpdatePlayback(&actor->drawable);
 }
 
 void Actor_PrepareStateUpdate(struct PooledActor *actor)
@@ -99,22 +93,6 @@ void Actor_DispatchActionCallback(struct PooledActor *actor)
         actor->actionCallback(actor, tick);
 }
 
-static inline void ActorController_DisableBodyContact(struct PooledActor *actor)
-{
-    struct ContactCollider *c = &actor->bodyCollider;
-    u16 old = c->flags;
-    u32 mask = 4;
-    mask |= old;
-    c->flags = mask;
-}
-
-static inline void ActorController_EnableBodyContact(struct PooledActor *actor)
-{
-    struct ContactCollider *c = &actor->bodyCollider;
-    int mask = ~4;
-    c->flags &= mask;
-}
-
 void Actor_UpdateCollisionAndEffectTimers(struct PooledActor *actor)
 {
     struct ActorPoolManager *manager = ActorPool_GetManager();
@@ -127,11 +105,11 @@ void Actor_UpdateCollisionAndEffectTimers(struct PooledActor *actor)
     }
     if (!actor->reaction) {
         if (PooledActor_TestFlags(actor, 8))
-            ActorController_EnableBodyContact(actor);
+            ContactCollider_ClearFlags(&actor->bodyCollider, 4);
         else
-            ActorController_DisableBodyContact(actor);
+            ContactCollider_SetFlags(&actor->bodyCollider, 4);
     } else {
-        ActorController_DisableBodyContact(actor);
+        ContactCollider_SetFlags(&actor->bodyCollider, 4);
         actor->reaction--;
     }
     if (actor->effectTimer) {
@@ -280,28 +258,27 @@ void Actor_OnTrackingAction(struct PooledActor *actor, u32 tick)
     Actor_StepFacingAngle(actor);
     Actor_SetFacingAnimationEntry(actor, 1, 0, 1, 0, 0);
     if ((tick & 3) == 0) {
+        s32 random;
         gRandomIndex = (gRandomIndex + 1) & 0x3ff;
-        {
-            s32 random = *(u8 *)((gRandomIndex << 1) + (u32)gRandomTable);
-            if (random <= 63) {
-                MotionPool_InitializeParams(&params);
-                MotionPool_SetLifetimeAndVelocity(&params, 0, 0xf0, actor->body.direction + 0x80,
-                                                  12);
-                MotionPool_SetTracking(
-                    &params, 0xb4,
-                    ((struct SceneActorBody *)&gPlayers[0]->positionalEffectGroup)->id, 1);
-                MotionPool_SetContact(&params, 0, 0x200004, 0x64, 0x32, 0x28);
-                MotionPool_SetBounds(&params, 0x10, 0x10, 0x10);
-                MotionPool_SetGraphics(&params, 0x61f9, 0x29, 0x29f);
-                position = actor->body.position;
-                position.y += 0x80;
-                MotionPool_Spawn(&params, &position);
-            }
+        random = *(u8 *)&gRandomTable[gRandomIndex];
+        if (random <= 63) {
+            MotionPool_InitializeParams(&params);
+            MotionPool_SetLifetimeAndVelocity(&params, 0, 0xf0, actor->body.direction + 0x80, 12);
+            MotionPool_SetTracking(
+                &params, 0xb4, ((struct SceneActorBody *)&gPlayers[0]->positionalEffectGroup)->id,
+                1);
+            MotionPool_SetContact(&params, 0, 0x200004, 0x64, 0x32, 0x28);
+            MotionPool_SetBounds(&params, 0x10, 0x10, 0x10);
+            MotionPool_SetGraphics(&params, 0x61f9, 0x29, 0x29f);
+            position = actor->body.position;
+            position.y += 0x80;
+            MotionPool_Spawn(&params, &position);
         }
     }
 }
 
-static inline void ActorController_SetAction(struct PooledActor *actor, void (*action)(void *, int), u16 id)
+static inline void ActorController_SetAction(struct PooledActor *actor, void (*action)(void *, int),
+                                             u16 id)
 {
     actor->actionCallback = action;
     actor->currentAction = id;
@@ -313,11 +290,9 @@ s32 Actor_TryStartPendingAction(struct PooledActor *actor)
 {
     s32 started;
     if (actor->pendingAction) {
-        void (*const *table)(void *, int) = gUnk_08605050;
+        void (*const *actions)(void *, int) = gUnk_08605050;
         u16 id = actor->pendingAction;
-        void (*action)(void *, int);
-        action = table[id];
-        ActorController_SetAction(actor, action, id);
+        ActorController_SetAction(actor, actions[id], id);
         started = 1;
     } else
         started = 0;
@@ -382,19 +357,6 @@ static inline void ActorController_SetDamageCallback(struct PooledActor *actor, 
     actor->handleDamage = fn;
 }
 
-static inline void ActorController_InitHitSensor(struct PooledActor *actor, struct SceneVec *size,
-                                                 void *fn, struct SceneVec *offset)
-{
-    Actor_InitHitSensor(actor, size, offset, fn);
-}
-
-static inline void ActorController_InitBodyCollider(struct PooledActor *actor,
-                                                    struct SceneVec *size, void *fn,
-                                                    struct SceneVec *offset)
-{
-    Actor_InitBodyCollider(actor, size, offset, fn);
-}
-
 int Actor_InitializeControllerFromScript(struct PooledActor *actor)
 {
     struct SceneVec size, offset, size2, offset2;
@@ -409,14 +371,14 @@ int Actor_InitializeControllerFromScript(struct PooledActor *actor)
     offset.x = 0;
     offset.y = 128;
     offset.z = 0;
-    ActorController_InitHitSensor(actor, &size, Actor_OnColliderContact, &offset);
+    Actor_InitHitSensor(actor, &size, &offset, Actor_OnColliderContact);
     size2.x = 32;
     size2.y = 128;
     size2.z = 32;
     offset2.x = 0;
     offset2.y = 128;
     offset2.z = 0;
-    ActorController_InitBodyCollider(actor, &size2, Actor_OnHitboxContact, &offset2);
+    Actor_InitBodyCollider(actor, &size2, &offset2, Actor_OnHitboxContact);
     ActorController_SetSelectionCallback(actor, Actor_TryStartPendingAction);
     ActorController_SetDamageCallback(actor, Actor_OnDamage);
     actor->state = 0;

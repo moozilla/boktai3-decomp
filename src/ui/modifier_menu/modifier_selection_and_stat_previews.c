@@ -66,26 +66,15 @@ u32 Modifier_ReadPackedValue(u32 k, s32 n)
 /* Modifier_EnumerateSelection: Fills an output array with selected bit indices in ascending order and returns the count */
 
 
-static inline void Fill(s32 *p, s32 v, s32 n)
-{
-    s32 *q = p + n - 1;
-    do {
-        *q = v;
-        q--;
-    } while ((s32)q >= (s32)p);
-}
-
 s32 Modifier_EnumerateSelection(struct ModifierSelection *p, s32 *out)
 {
-    s32 *w;
     s32 n, i;
-    Fill(out, -1, 16);
+    for (i = 0; i < 16; i++)
+        out[i] = -1;
     n = 0;
-    for (i = 0, w = out; i <= 23; i++) {
-        if (Modifier_TestSelection(p, i) && n <= p->count) {
-            *w++ = i;
-            n++;
-        }
+    for (i = 0; i < 24; i++) {
+        if (Modifier_TestSelection(p, i) && n <= p->count)
+            out[n++] = i;
     }
     return n;
 }
@@ -117,83 +106,57 @@ s32 Modifier_CollectSources(struct ModifierSelection *actor, struct ModifierSele
     struct ModifierRecord swap, scratch;
     s32 count = 0;
     s32 i;
-    i = 0;
-    if (count < selection->count) {
-        do {
-            ScriptRecord_FindModifierRecord(&scratch, ((s16 *)gGameState->modifierIdsBytes)[i]);
-            output[count] = scratch;
-            count++;
-            i++;
-        } while (i < selection->count);
+    for (i = 0; i < selection->count; i++) {
+        ScriptRecord_FindModifierRecord(&scratch, ((s16 *)gGameState->modifierIdsBytes)[i]);
+        output[count] = scratch;
+        count++;
     }
-    i = 0;
-    {
-        s32 selectedCount = selection->count;
-        if (i < selectedCount) {
-            struct GameState *state = gGameState;
-            s32 selectedId = actor->selectedId;
-            s16 *ids = (s16 *)state->modifierIdsBytes;
-            do {
-                if (*ids == selectedId)
-                    goto done;
-                ids++;
-                i++;
-            } while (i < selectedCount);
-        }
+    for (i = 0; i < selection->count; i++) {
+        if (((s16 *)gGameState->modifierIdsBytes)[i] == actor->selectedId)
+            return count;
     }
     if (includeSelected == 1) {
+        s32 pass;
+        s32 j;
         ScriptRecord_FindModifierRecord(&scratch, actor->selectedId);
         output[count] = scratch;
         count++;
-        {
-            s32 pass;
-            for (pass = 0; pass < 4; pass++) {
-                s32 j;
-                for (j = 0; j < 3; j++) {
-                    s32 leftOrder = output[j].order;
-                    if (leftOrder >= 0) {
-                        s32 rightOrder = output[j + 1].order;
-                        if (rightOrder >= 0 && leftOrder > rightOrder) {
-                            swap = output[j];
-                            output[j] = output[j + 1];
-                            output[j + 1] = swap;
-                        }
-                    }
+        for (pass = 0; pass < 4; pass++) {
+            for (j = 0; j < 3; j++) {
+                if (output[j].order >= 0 && output[j + 1].order >= 0 &&
+                    output[j].order > output[j + 1].order) {
+                    swap = output[j];
+                    output[j] = output[j + 1];
+                    output[j + 1] = swap;
                 }
             }
         }
     }
-done:
     return count;
 }
 
 s32 Modifier_ApplyToStat(struct ModifierSelection *actor, struct ModifierSelection *selection,
-                         s32 value, u32 includeSelected, u32 kindArg)
+                         s32 value, u32 includeSelected, u32 kind)
 {
-    u32 kind = kindArg;
-    s32 acc = value;
     /* Original frame reserves an unused eight-byte prefix before the records. */
     struct {
         u8 unused[8];
         struct ModifierRecord records[8];
     } workspace;
-    struct ModifierRecord *record = workspace.records;
+    s32 total = value;
+    struct ModifierRecord *records = workspace.records;
     s32 i;
-    s32 result;
+    s32 count;
     for (i = 0; i < 8; i++)
-        record[i].order = -1;
-    result = Modifier_CollectSources(actor, selection, record, includeSelected);
-    if (result > 0) {
-        s32 count = result;
-        do {
-            if (record->kind == kind)
-                acc = Modifier_ApplyAmount(acc, kind, record->amount);
-            record++;
-        } while (--count != 0);
+        records[i].order = -1;
+    count = Modifier_CollectSources(actor, selection, records, includeSelected);
+    for (i = 0; i < count; i++) {
+        if (records[i].kind == kind)
+            total = Modifier_ApplyAmount(total, kind, records[i].amount);
     }
-    if (acc > 999)
-        acc = 999;
-    return acc;
+    if (total > 999)
+        total = 999;
+    return total;
 }
 
 s32 Modifier_ApplyKindSix(struct ModifierSelection *a, struct ModifierSelection *b, s32 c, u32 d)
@@ -223,16 +186,12 @@ s32 Modifier_ApplyKindSeven(struct ModifierSelection *a, struct ModifierSelectio
 s32 Modifier_ApplyPositiveKindThree(struct ModifierSelection *a, struct ModifierSelection *b, s32 c,
                                     u32 d)
 {
-    s32 r;
-    if (c <= 0) {
-        r = 0;
-    } else {
-        c = Modifier_ApplyToStat(a, b, c, d, 3);
-        if (c > 999)
-            c = 999;
-        r = c;
-    }
-    return r;
+    if (c <= 0)
+        return 0;
+    c = Modifier_ApplyToStat(a, b, c, d, 3);
+    if (c > 999)
+        c = 999;
+    return c;
 }
 
 s32 Modifier_ApplyKindEight(struct ModifierSelection *a, struct ModifierSelection *b, s32 c, u32 d)
@@ -343,43 +302,40 @@ void ModifierMenu_SelectPendingSource(struct ModifierMenu *menu)
             s32 index = menu->choice.cursor.index;
             id = category * 6 + index;
             pending->selectedId = id;
-        }
             Modifier_LoadSecondSource(pending, &menu->current);
             break;
+        }
         case 2: {
             s32 category = menu->choice.cursor.category;
             s32 index = menu->choice.cursor.index;
             id = category * 6 + index;
             pending->secondaryId = id;
-        } break;
+            break;
+        }
     }
 }
 
-s32 ModifierMenu_CommitFirstSource(struct ModifierMenu *p)
+s32 ModifierMenu_CommitFirstSource(struct ModifierMenu *menu)
 {
-    struct ModifierSelection *s = &p->pending;
-    struct ModifierSelection *d = &p->current;
-    u16 v;
-    d->values0[0] = s->values0[0];
-    d->values0[1] = s->values0[1];
-    v = s->sourceIds[0];
-    d->sourceIds[0] = v;
-    gGameState->unk7A0[0] = v;
+    struct ModifierSelection *pending = &menu->pending;
+    struct ModifierSelection *current = &menu->current;
+    current->values0[0] = pending->values0[0];
+    current->values0[1] = pending->values0[1];
+    current->sourceIds[0] = pending->sourceIds[0];
+    gGameState->unk7A0[0] = current->sourceIds[0];
     return 0;
 }
 
-s32 ModifierMenu_CommitSecondSource(struct ModifierMenu *p)
+s32 ModifierMenu_CommitSecondSource(struct ModifierMenu *menu)
 {
-    struct ModifierSelection *s = &p->pending;
-    struct ModifierSelection *d = &p->current;
-    u16 v;
-    d->values0[2] = s->values0[2];
-    d->values0[3] = s->values0[3];
-    d->values0[4] = s->values0[4];
-    d->capacity = s->capacity;
-    v = s->sourceIds[1];
-    d->sourceIds[1] = v;
-    gGameState->unk7A0[2] = v;
+    struct ModifierSelection *pending = &menu->pending;
+    struct ModifierSelection *current = &menu->current;
+    current->values0[2] = pending->values0[2];
+    current->values0[3] = pending->values0[3];
+    current->values0[4] = pending->values0[4];
+    current->capacity = pending->capacity;
+    current->sourceIds[1] = pending->sourceIds[1];
+    gGameState->unk7A0[2] = current->sourceIds[1];
     return 0;
 }
 
@@ -391,17 +347,13 @@ void ModifierMenu_ReconcileSelection(struct ModifierMenu *menu)
     if (current->count > current->capacity) {
         count = 0;
         mask = 0;
-        index = 0;
-        for (;;) {
-            if (index > 31)
-                break;
+        for (index = 0; index <= 31; index++) {
             if (Modifier_TestSelection(current, index)) {
                 mask |= 1 << index;
                 count++;
                 if (count >= current->capacity)
                     break;
             }
-            index++;
         }
         current->count = count;
         current->mask = mask;
@@ -418,43 +370,37 @@ void ModifierMenu_ReconcileSelection(struct ModifierMenu *menu)
     }
 }
 
-s32 ModifierMenu_CommitThirdSource(struct ModifierMenu *p)
+s32 ModifierMenu_CommitThirdSource(struct ModifierMenu *menu)
 {
-    struct ModifierSelection *s = &p->pending;
-    struct ModifierSelection *d = &p->current;
-    u16 v;
-    d->valuesE[0] = s->valuesE[0];
-    d->valuesE[1] = s->valuesE[1];
-    d->valuesE[2] = s->valuesE[2];
-    v = s->sourceIds[2];
-    d->sourceIds[2] = v;
-    gGameState->unk7A0[1] = v;
+    struct ModifierSelection *pending = &menu->pending;
+    struct ModifierSelection *current = &menu->current;
+    current->valuesE[0] = pending->valuesE[0];
+    current->valuesE[1] = pending->valuesE[1];
+    current->valuesE[2] = pending->valuesE[2];
+    current->sourceIds[2] = pending->sourceIds[2];
+    gGameState->unk7A0[1] = current->sourceIds[2];
     return 0;
 }
 
-s32 ModifierMenu_CommitFourthSource(struct ModifierMenu *p)
+s32 ModifierMenu_CommitFourthSource(struct ModifierMenu *menu)
 {
-    struct ModifierSelection *s = &p->pending;
-    struct ModifierSelection *d = &p->current;
-    u16 v;
-    d->valuesE[3] = s->valuesE[3];
-    d->valuesE[4] = s->valuesE[4];
-    v = s->sourceIds[3];
-    d->sourceIds[3] = v;
-    gGameState->unk7A0[3] = v;
+    struct ModifierSelection *pending = &menu->pending;
+    struct ModifierSelection *current = &menu->current;
+    current->valuesE[3] = pending->valuesE[3];
+    current->valuesE[4] = pending->valuesE[4];
+    current->sourceIds[3] = pending->sourceIds[3];
+    gGameState->unk7A0[3] = current->sourceIds[3];
     return 0;
 }
 
-struct ModifierMenu *ModifierMenu_CommitSelection(struct ModifierMenu *menu)
+s32 ModifierMenu_CommitSelection(struct ModifierMenu *menu)
 {
-    struct ModifierMenu *base = menu;
-    struct ModifierSelection *pending;
-    struct ModifierSelection *current;
-    pending = &base->pending;
-    current = &base->current;
+    struct ModifierSelection *pending = &menu->pending;
+    struct ModifierSelection *current = &menu->current;
     current->selectedId = pending->selectedId;
     current->count = pending->count;
     current->mask = pending->mask;
+    /* No return statement; the caller ignores the result. */
 }
 
 s32 ModifierMenu_ToggleSelection(struct ModifierMenu *menu)
@@ -474,13 +420,12 @@ s32 ModifierMenu_ToggleSelection(struct ModifierMenu *menu)
     return 0;
 }
 
-s32 ModifierMenu_CommitSecondarySource(struct ModifierMenu *p)
+s32 ModifierMenu_CommitSecondarySource(struct ModifierMenu *menu)
 {
-    struct ModifierSelection *s = &p->pending;
-    struct ModifierSelection *d = &p->current;
-    u16 v = s->secondaryId;
-    d->secondaryId = v;
-    gGameState->unk81A = v;
+    struct ModifierSelection *pending = &menu->pending;
+    struct ModifierSelection *current = &menu->current;
+    current->secondaryId = pending->secondaryId;
+    gGameState->unk81A = current->secondaryId;
     return 0;
 }
 
@@ -489,10 +434,9 @@ void LinkSession_SetMenuRequest(u32);
 
 void ModifierMenu_CloseScript(struct ModifierMenu *menu)
 {
-    void **script = &menu->script;
-    if (*script) {
-        Script_Call(*script, 0);
-        *script = 0;
+    if (menu->script) {
+        Script_Call(menu->script, 0);
+        menu->script = 0;
     }
     if (Engine_PauseBits(0x800))
         LinkSession_SetMenuRequest(1);
@@ -533,7 +477,7 @@ s32 ModifierMenu_ApplyPendingSource(struct ModifierMenu *menu)
         case 1: {
             s32 category = menu->choice.cursor.category;
             s32 index = menu->choice.cursor.index;
-            if (!StateFlags_GetCategoryBit(4, category * 3 * 2 + index))
+            if (!StateFlags_GetCategoryBit(4, category * 6 + index))
                 break;
             result = ModifierMenu_ToggleSelection(menu);
             ModifierMenu_ReconcileSelection(menu);
@@ -542,7 +486,7 @@ s32 ModifierMenu_ApplyPendingSource(struct ModifierMenu *menu)
         case 2: {
             s32 category = menu->choice.cursor.category;
             s32 index = menu->choice.cursor.index;
-            if (StateFlags_GetCategoryBit(5, category * 3 * 2 + index))
+            if (StateFlags_GetCategoryBit(5, category * 6 + index))
                 result = ModifierMenu_CommitSecondarySource(menu);
             break;
         }
@@ -554,15 +498,15 @@ void Bg_FillTilemapRectangle(s32, s32, s32, s32, s32, s32, s32, s32);
 
 void Text_DrawNumber(s32, s32, s32, s32, s32, s32, s32);
 
-void ModifierMenu_DrawStatComparison(s32 a, s32 b, s32 c, s32 d, u32 k)
+void ModifierMenu_DrawStatComparison(s32 current, s32 next, s32 x, s32 y, u32 kind)
 {
-    s32 df;
-    s32 f;
-    switch (k) {
+    s32 change;
+    s32 palette;
+    switch (kind) {
         case 1:
         case 8:
         case 10:
-            df = a - b;
+            change = current - next;
             break;
         case 0:
         case 2:
@@ -573,28 +517,27 @@ void ModifierMenu_DrawStatComparison(s32 a, s32 b, s32 c, s32 d, u32 k)
         case 7:
         case 9:
         default:
-            df = b - a;
+            change = next - current;
             break;
     }
-    f = 0x31;
-    if (df <= 0) {
-        f = 0x11;
-        if (df < 0)
-            f = 0x21;
-    }
-    if (k == 9)
-        goto chk;
-    if (k != 10)
-        goto B;
-chk:
-    if (a < 0) {
-        if (b < 0) {
-            Bg_FillTilemapRectangle(2, c, d, 3, 1, 0x10, 0, 0);
+    if (change > 0)
+        palette = 0x31;
+    else if (change < 0)
+        palette = 0x21;
+    else
+        palette = 0x11;
+    if (kind == 9) {
+        if (current < 0 && next < 0) {
+            Bg_FillTilemapRectangle(2, x, y, 3, 1, 0x10, 0, 0);
+            return;
+        }
+    } else if (kind == 10) {
+        if (current < 0 && next < 0) {
+            Bg_FillTilemapRectangle(2, x, y, 3, 1, 0x10, 0, 0);
             return;
         }
     }
-B:
-    Text_DrawNumber(2, c, d, b, f, 3, 0);
+    Text_DrawNumber(2, x, y, next, palette, 3, 0);
 }
 
 void Bg_FillTilemapRectangle(s32, s32, s32, s32, s32, s32, s32, s32);
@@ -606,31 +549,24 @@ void ModifierMenu_DrawUnavailableStat(u32 a, u32 b, u32 c)
 
 void Bg_SetTilemapEntry(s32, s32, s32, s32, s32, s32);
 
-void ModifierMenu_DrawCapacity(s32 a, s32 b, s32 count, s32 y, s32 width)
+void ModifierMenu_DrawCapacity(s32 used, s32 current, s32 next, s32 x, s32 y)
 {
-    s32 diff;
-    s32 color;
+    s32 change = next - current;
+    s32 tile;
     s32 i;
-    diff = count - b;
-    Bg_FillTilemapRectangle(2, y, width, 4, 1, 1, 0, 0);
-    color = 0x3b;
-    if (diff <= 0) {
-        color = 0x1b;
-        if (diff < 0)
-            color = 0x2b;
-    }
-    i = 0;
-    if (i < count) {
-        do {
-            s32 c;
-            c = color;
-            if (i >= a)
-                goto no_increment;
-            c++;
-        no_increment:
-            Bg_SetTilemapEntry(2, y + i, width, c, 0, 0);
-            i++;
-        } while (i < count);
+    Bg_FillTilemapRectangle(2, x, y, 4, 1, 1, 0, 0);
+    if (change > 0)
+        tile = 0x3b;
+    else if (change < 0)
+        tile = 0x2b;
+    else
+        tile = 0x1b;
+    for (i = 0; i < next; i++)
+    {
+        s32 filled = tile;
+        if (i < used)
+            filled++;
+        Bg_SetTilemapEntry(2, x + i, y, filled, 0, 0);
     }
 }
 
@@ -689,9 +625,7 @@ void ModifierMenu_DrawSecondSourceStats(struct ModifierMenu *menu)
     switch (menu->state) {
         case 0:
         case 2:
-            do {
-                ModifierMenu_DrawStatComparison(first, first, 21, 6, 2);
-            } while (0);
+            ModifierMenu_DrawStatComparison(first, first, 21, 6, 2);
             ModifierMenu_DrawStatComparison(second, second, 21, 7, 3);
             ModifierMenu_DrawStatComparison(third, third, 21, 8, 4);
             ModifierMenu_DrawCapacity(count, capacity, capacity, 21, 9);
@@ -700,32 +634,34 @@ void ModifierMenu_DrawSecondSourceStats(struct ModifierMenu *menu)
             if (menu->mode == 0) {
                 if (StateFlags_GetCategoryBit(menu->choice.cursor.category,
                                               menu->choice.cursor.index)) {
-                    goto validPreview;
+ModifierMenu_DrawStatComparison(first, nextFirst, 8, 13, 2);
+ModifierMenu_DrawStatComparison(second, nextSecond, 8, 14, 3);
+ModifierMenu_DrawStatComparison(third, nextThird, 8, 15, 4);
+ModifierMenu_DrawCapacity(count, capacity, nextCapacity, 8, 16);
+                } else {
+ModifierMenu_DrawUnavailableStat(8, 13, 3);
+ModifierMenu_DrawUnavailableStat(8, 14, 3);
+ModifierMenu_DrawUnavailableStat(8, 15, 3);
+ModifierMenu_DrawUnavailableStat(8, 16, 3);
                 }
-                goto invalidPreview;
             } else if (menu->mode == 1) {
-                if (!StateFlags_GetCategoryBit(4, menu->choice.cursor.index +
-                                                      ((menu->choice.cursor.category * 3) * 2))) {
-                    goto invalidPreview;
+                if (StateFlags_GetCategoryBit(4, menu->choice.cursor.index +
+                                                     menu->choice.cursor.category * 6)) {
+ModifierMenu_DrawStatComparison(first, nextFirst, 8, 13, 2);
+ModifierMenu_DrawStatComparison(second, nextSecond, 8, 14, 3);
+ModifierMenu_DrawStatComparison(third, nextThird, 8, 15, 4);
+ModifierMenu_DrawCapacity(count, capacity, nextCapacity, 8, 16);
+                } else {
+ModifierMenu_DrawUnavailableStat(8, 13, 3);
+ModifierMenu_DrawUnavailableStat(8, 14, 3);
+ModifierMenu_DrawUnavailableStat(8, 15, 3);
+ModifierMenu_DrawUnavailableStat(8, 16, 3);
                 }
-                do {
-                validPreview:
-                    ModifierMenu_DrawStatComparison(first, nextFirst, 8, 13, 2);
-                    ModifierMenu_DrawStatComparison(second, nextSecond, 8, 14, 3);
-                    ModifierMenu_DrawStatComparison(third, nextThird, 8, 15, 4);
-                } while (0);
-                ModifierMenu_DrawCapacity(count, capacity, nextCapacity, 8, 16);
-                break;
-            invalidPreview:
-                ModifierMenu_DrawUnavailableStat(8, 13, 3);
-                ModifierMenu_DrawUnavailableStat(8, 14, 3);
-                ModifierMenu_DrawUnavailableStat(8, 15, 3);
-                ModifierMenu_DrawUnavailableStat(8, 16, 3);
             } else {
-                ModifierMenu_DrawStatComparison(first, first, 8, 13, 2);
-                ModifierMenu_DrawStatComparison(second, second, 8, 14, 3);
-                ModifierMenu_DrawStatComparison(third, third, 8, 15, 4);
-                ModifierMenu_DrawCapacity(count, capacity, capacity, 8, 16);
+ModifierMenu_DrawStatComparison(first, first, 8, 13, 2);
+ModifierMenu_DrawStatComparison(second, second, 8, 14, 3);
+ModifierMenu_DrawStatComparison(third, third, 8, 15, 4);
+ModifierMenu_DrawCapacity(count, capacity, capacity, 8, 16);
             }
             break;
     }
@@ -803,24 +739,21 @@ void ModifierMenu_DrawFourthSourceStats(struct ModifierMenu *menu)
     }
 }
 
-u32 ModifierMenu_LoadBackground(struct ModifierMenu *p, u32 x)
+u32 ModifierMenu_LoadBackground(struct ModifierMenu *menu, u32 flags)
 {
-    u32 v;
-    v = x;
-    p->backgroundResource = ScriptProc_Start(0xC091, 0xCE15);
-    Bg_SetupLayers(1, 0, p->backgroundResource, 0, 0, 1, &v);
+    menu->backgroundResource = ScriptProc_Start(0xC091, 0xCE15);
+    Bg_SetupLayers(1, 0, menu->backgroundResource, 0, 0, 1, &flags);
     BgGfx_LoadTilemapSimple(2, 0, 0, 0, 0);
-    p->tilemap = (u8 *)ScriptProc_Start(0x92B3, 0xA2F6) + 0x14;
-    CpuCopy16(p->tilemap, gBgPaletteBuffer, 0x200);
+    menu->tilemap = (u8 *)ScriptProc_Start(0x92B3, 0xA2F6) + 0x14;
+    CpuCopy16(menu->tilemap, gBgPaletteBuffer, 0x200);
     return 0;
 }
 
-u32 ModifierMenu_StartBackgroundScript(struct ModifierMenu *p)
+u32 ModifierMenu_StartBackgroundScript(struct ModifierMenu *menu)
 {
-    u32 v;
-    v = 3;
-    p->backgroundScript = ScriptProc_Start(0xC091, 0xA597);
-    Bg_SetupLayers(0, 0, p->backgroundScript, 0, 0, 1, &v);
+    u32 flags = 3;
+    menu->backgroundScript = ScriptProc_Start(0xC091, 0xA597);
+    Bg_SetupLayers(0, 0, menu->backgroundScript, 0, 0, 1, &flags);
     return 0;
 }
 
@@ -840,22 +773,21 @@ void ModifierMenu_ResetBackground(struct ModifierMenu *menu)
 void ModifierMenu_DrawBackground(struct ModifierMenu *menu)
 {
     s32 visible;
-    /* do-while(0) only keeps agbcc's block layout */
-    do {
-        switch (menu->state) {
-            case 1:
-                visible = 1;
-                break;
-            case 2:
-                visible = 0;
-                ModifierMenu_ResetBackground(menu);
-                break;
-            case 0:
-            default:
-                visible = 0;
-                break;
-        }
-        Bg_SetLayerMap(2, menu->backgroundResource, visible);
-        BgGfx_LoadTilemapSimple(2, 0, 0, 0, 0);
-    } while (0);
+    switch (menu->state) {
+        case 0:
+            visible = 0;
+            break;
+        case 1:
+            visible = 1;
+            break;
+        case 2:
+            visible = 0;
+            ModifierMenu_ResetBackground(menu);
+            break;
+        default:
+            visible = 0;
+            break;
+    }
+    Bg_SetLayerMap(2, menu->backgroundResource, visible);
+    BgGfx_LoadTilemapSimple(2, 0, 0, 0, 0);
 }

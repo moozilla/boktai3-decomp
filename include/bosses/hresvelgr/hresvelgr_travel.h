@@ -51,7 +51,7 @@ struct HresvelgrTravelActor {
     s16 motionX, motionY, motionZ, motionW;
     u8 pad324[7];
     u8 side;
-    u8 pad32C[4];
+    u16 sequence, sequenceStep; /* 0x32C: position in the action sequence. */
     u16 chargeCount;
     u8 pad332[4];
     u16 burstCount;

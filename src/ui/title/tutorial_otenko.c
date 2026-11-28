@@ -1,6 +1,8 @@
 #include "global.h"
+#include "gba/io_reg.h"
 #include "engine/video/display_sequence.h"
 #include "ui/title/actor_animation_controller.h"
+#include "ui/title/title_display.h"
 #include "engine/video/display_sequence_step.h"
 #include "engine/video/render.h"
 #include "engine/input.h"
@@ -132,20 +134,15 @@ void TutorialOtenkoPalette_UpdateReverseFade(struct ActorAnimController *);
 void TutorialOtenkoPalette_BeginReverseFade(struct ActorAnimController *p)
 {
     const u16 *src;
-    u16 *dst;
     s32 i;
-    void *effect;
     p->step = 50;
     p->duration = 50;
-    effect = p->effect;
-    AnimData_SelectPaletteBank(effect, 343);
+    AnimData_SelectPaletteBank(p->effect, 343);
     p->savedPalette = p->palette;
-    AnimData_SelectPaletteBank(effect, 344);
+    AnimData_SelectPaletteBank(p->effect, 344);
     src = p->palette;
-    dst = p->output;
-    for (i = 15; i >= 0; i--) {
-        *dst++ = *src++;
-    }
+    for (i = 0; i < 16; i++)
+        p->output[i] = src[i];
     p->palette = p->output;
     p->previous = TutorialOtenkoPalette_UpdateReverseFade;
 }
@@ -233,11 +230,12 @@ void TutorialOtenko_ProjectAndClampToScreen(struct ActorAnimController *p)
 
 u8 Math_Atan2(s32, s32);
 
-void TutorialOtenko_SetInteractionControlFlag(u8 *);
+void TutorialOtenko_SetInteractionControlFlag(struct ActorAnimController *);
 
-void TutorialOtenko_BeginInteractionSoundSequence(u8 *);
+void TutorialOtenko_BeginInteractionSoundSequence(struct ActorAnimController *);
 
-void TutorialOtenko_OnInteractionChildRelease(struct ActorAnimController *, struct ActorChildSlot *);
+void TutorialOtenko_OnInteractionChildRelease(struct ActorAnimController *,
+                                              struct ActorChildSlot *);
 
 void TutorialOtenko_OnInteractionChildDelay(struct ActorAnimController *, struct ActorChildSlot *);
 
@@ -245,13 +243,9 @@ void TutorialOtenko_OnInteractionChildDelay(struct ActorAnimController *, struct
 
 void TutorialOtenko_TryInteraction(struct ActorAnimController *p, struct InteractionPartner *q)
 {
-    s32 dx, dz, xOffset, height, length;
-    s32 zOffset;
-    u32 radius;
-    u32 a;
-    u32 b, c;
-    u32 sector;
-    struct Player *owner;
+    s32 dx, dz, xOffset, zOffset, height;
+    s8 a, b, c;
+    u8 angle;
     if (q->group != p->group)
         return;
     if (q->orientation == 0) {
@@ -261,12 +255,9 @@ void TutorialOtenko_TryInteraction(struct ActorAnimController *p, struct Interac
         xOffset = 128;
         zOffset = 0;
     }
-    owner = p->owner;
-    dx = owner->position.x - q->worldX - xOffset;
-    dz = owner->position.z - q->worldZ - zOffset;
-    length = dx * dx + dz * dz;
-    radius = p->speed;
-    if (length >= (s32)(radius * radius))
+    dx = p->owner->position.x - q->worldX - xOffset;
+    dz = p->owner->position.z - q->worldZ - zOffset;
+    if (dx * dx + dz * dz >= p->speed * p->speed)
         return;
     if (q->orientation == 0) {
         a = 0;
@@ -277,30 +268,21 @@ void TutorialOtenko_TryInteraction(struct ActorAnimController *p, struct Interac
         b = 1;
         c = 2;
     }
-    {
-        u32 angle = (u8)(Math_Atan2(dx, dz) - 16);
-        s32 first = (s8)a;
-        sector = angle >> 5;
-        if (first != sector && (s8)b != sector && (s8)c != sector) {
-            c = 255;
-            b = 255;
-            a = 255;
-        }
-    }
-    if ((s8)a != gGameState->unk85E && (s8)b != gGameState->unk85E && (s8)c != gGameState->unk85E)
+    angle = Math_Atan2(dx, dz) - 16;
+    if (a != angle >> 5 && b != angle >> 5 && c != angle >> 5)
+        a = b = c = -1;
+    if (a != gGameState->unk85E && b != gGameState->unk85E && c != gGameState->unk85E)
         return;
-    height = q->worldY;
-    owner = p->owner;
-    height -= owner->position.y;
+    height = q->worldY - p->owner->position.y;
     if (height < 0)
         height = -height;
     if (height > 119)
         return;
-    if (!(gPadState[1] & 1))
+    if (!(gPadState[1] & A_BUTTON))
         return;
     if (gEnginePauseFlags & 4)
         return;
-    if (owner->kind == 4)
+    if (p->owner->kind == 4)
         return;
     if (q->request)
         Script_Call(q->request, 0);
@@ -310,52 +292,26 @@ void TutorialOtenko_TryInteraction(struct ActorAnimController *p, struct Interac
     p->handle = q->handle;
     p->option = q->option;
     if (q->flags & 16) {
-        p->oldMode = p->mode;
+        TutorialOtenko_SetState(p, 1, 3);
         {
-            u32 mode = 1;
-            p->mode = mode;
-        }
-        {
-            p->phase = 3;
-            if (p->oldMode == 3) {
-                if (p->mode == 3) {
-                    p->savedFrame = p->anim.index;
-                    p->savedTimer = p->anim.elapsed;
-                }
-            }
+            void (*fn)(struct ActorAnimController *, struct ActorChildSlot *) =
+                TutorialOtenko_OnInteractionChildRelease;
+            q->fn = fn;
         }
         {
             u8 one = 1;
-            p->flags |= one;
-            {
-                void (*fn)(void *, void *) = TutorialOtenko_OnInteractionChildRelease;
-                q->fn = fn;
-            }
             q->flags |= one;
         }
         TutorialOtenko_SetInteractionControlFlag(p);
     } else {
-        p->oldMode = p->mode;
+        TutorialOtenko_SetState(p, 1, 2);
         {
-            u32 mode = 1;
-            p->mode = mode;
-        }
-        {
-            p->phase = 2;
-            if (p->oldMode == 3) {
-                if (p->mode == 3) {
-                    p->savedFrame = p->anim.index;
-                    p->savedTimer = p->anim.elapsed;
-                }
-            }
+            void (*fn)(struct ActorAnimController *, struct ActorChildSlot *) =
+                TutorialOtenko_OnInteractionChildDelay;
+            q->fn = fn;
         }
         {
             u8 one = 1;
-            p->flags |= one;
-            {
-                void (*fn)(void *, void *) = TutorialOtenko_OnInteractionChildDelay;
-                q->fn = fn;
-            }
             q->flags |= one;
         }
         TutorialOtenko_BeginInteractionSoundSequence(p);
@@ -370,15 +326,12 @@ void TutorialOtenko_SelectNearestInteraction(struct ActorAnimController *p)
 {
     s32 i;
     struct InteractionPartner *q;
-    s32 dx, dz, xOffset, zOffset, length;
-    s32 height;
-    u32 radius;
-    u32 a, b, c;
-    u32 sector;
-    u8 *owner;
+    s32 dx, dz, xOffset, zOffset, height;
+    s8 a, b, c;
+    u8 angle;
     p->group = -1;
     for (i = 0; i < 16; i++) {
-        q = (struct InteractionPartner *)((u8 *)p + 0x1c + i * 0xdc);
+        q = (struct InteractionPartner *)&p->children[i];
         q->eligible = 0;
         if (q->flags & 10)
             continue;
@@ -389,12 +342,9 @@ void TutorialOtenko_SelectNearestInteraction(struct ActorAnimController *p)
             xOffset = 128;
             zOffset = 0;
         }
-        owner = *(u8 **)((u8 *)p + 0x18);
-        dx = *(s16 *)(owner + 0x30) - q->worldX - xOffset;
-        dz = *(s16 *)(owner + 0x34) - q->worldZ - zOffset;
-        length = dx * dx + dz * dz;
-        radius = p->speed;
-        if (length >= (s32)(radius * radius))
+        dx = p->owner->position.x - q->worldX - xOffset;
+        dz = p->owner->position.z - q->worldZ - zOffset;
+        if (dx * dx + dz * dz >= p->speed * p->speed)
             continue;
         if (q->orientation == 0) {
             a = 0;
@@ -405,29 +355,16 @@ void TutorialOtenko_SelectNearestInteraction(struct ActorAnimController *p)
             b = 1;
             c = 2;
         }
-        {
-            u32 angle = (u8)(Math_Atan2(dx, dz) - 16);
-            s32 first = (s8)a;
-            sector = angle >> 5;
-            if (first != sector && (s8)b != sector && (s8)c != sector) {
-                c = 255;
-                b = 255;
-                a = 255;
-            }
-        }
-        if ((s8)a != gGameState->unk85E && (s8)b != gGameState->unk85E &&
-            (s8)c != gGameState->unk85E)
+        angle = Math_Atan2(dx, dz) - 16;
+        if (a != angle >> 5 && b != angle >> 5 && c != angle >> 5)
+            a = b = c = -1;
+        if (a != gGameState->unk85E && b != gGameState->unk85E && c != gGameState->unk85E)
             continue;
-        {
-            s32 y = q->worldY;
-            u8 *parent = *(u8 **)((u8 *)p + 0x18);
-            height = y - *(s16 *)(parent + 0x32);
-        }
+        height = q->worldY - p->owner->position.y;
         if (height < 0)
             height = -height;
         if (height > 119)
             continue;
-
         q->eligible = 1;
         q->distance = dx * dx + dz * dz;
         if (p->group == -1)
@@ -440,39 +377,36 @@ void TutorialOtenko_SelectNearestInteraction(struct ActorAnimController *p)
         }
     }
     for (i = 0; i < 16; i++) {
-        q = (struct InteractionPartner *)((u8 *)p + 0x1c + i * 0xdc);
+        q = (struct InteractionPartner *)&p->children[i];
         if (i == p->group) {
             u8 *timer = &q->timer;
             if (++*timer > 10) {
-                AnimData_SelectPaletteBank((u8 *)q + 0x2c, q->resource);
+                AnimData_SelectPaletteBank(q->effect, q->resource);
                 *timer = 10;
             } else
-                AnimData_SelectPaletteBank((u8 *)q + 0x2c, q->resource + 1);
+                AnimData_SelectPaletteBank(q->effect, q->resource + 1);
         } else {
             u8 old = q->timer--;
             if (old == 0) {
                 q->timer = 0;
-                AnimData_SelectPaletteBank((u8 *)q + 0x2c, q->resource + 2);
+                AnimData_SelectPaletteBank(q->effect, q->resource + 2);
             } else
-                AnimData_SelectPaletteBank((u8 *)q + 0x2c, q->resource + 1);
+                AnimData_SelectPaletteBank(q->effect, q->resource + 1);
         }
     }
 }
 
 void ScriptUtility_SetControlFlag(u8);
 
-void TutorialOtenko_SetInteractionControlFlag(u8 *p)
+void TutorialOtenko_SetInteractionControlFlag(struct ActorAnimController *p)
 {
-    ScriptUtility_SetControlFlag(*(u8 *)(p + 0xF6A));
+    ScriptUtility_SetControlFlag(p->option);
 }
 
-void TutorialOtenko_RestoreSavedAnimationPlayback(u8 *p)
+void TutorialOtenko_RestoreSavedAnimationPlayback(struct ActorAnimController *p)
 {
-    u32 a = *(u8 *)(p + 0xF86);
-    u32 b;
-    *(u16 *)(p + 0xE2C) = a;
-    b = *(u8 *)(p + 0xF87);
-    *(u16 *)(p + 0xE32) = b;
+    p->anim.index = p->savedFrame;
+    p->anim.elapsed = p->savedTimer;
 }
 
 /* Tentative role: arm the idle animation transition at its resting position. */
@@ -490,24 +424,26 @@ static inline s32 absolute(s32 x)
 
 void TutorialOtenko_UpdateScaleGrowth(struct ActorAnimController *p)
 {
-    s32 x = (s8)p->obj.palette;
-    s32 y = (s8)p->obj.paletteVariant;
-    x += 2;
-    y += 2;
-    if (x > 127) {
-        y = 127;
-        x = 127;
+    /* the sprite's scale bytes, which this struct names palette fields */
+    s32 scaleX = (s8)p->obj.palette;
+    s32 scaleY = (s8)p->obj.paletteVariant;
+    scaleX += 2;
+    scaleY += 2;
+    if (scaleX > 127) {
+        scaleY = 127;
+        scaleX = 127;
         p->scaleFn = 0;
     }
-    p->obj.palette = x;
-    p->obj.paletteVariant = y;
+    p->obj.palette = scaleX;
+    p->obj.paletteVariant = scaleY;
 }
 
 /* Tentative role: arm the idle animation transition at its resting position. */
 
 void TutorialOtenko_ArmRestIdleTransition(struct ActorAnimController *p)
 {
-    if (p->obj.position.x == 25 && p->obj.position.z == 0 && absolute(p->obj.position.y - 102) <= 9) {
+    if (p->obj.position.x == 25 && p->obj.position.z == 0 &&
+        absolute(p->obj.position.y - 102) <= 9) {
         p->timer = 0;
         p->fn = TutorialOtenko_UpdateIdleWait;
         if (gSunClock[14] == 5 || gSunClock[14] == 0 || gSunClock[14] == 4)
@@ -542,19 +478,12 @@ void TutorialOtenko_UpdateIdleWait(struct ActorAnimController *p)
             p->savedPhase = p->phase;
             TutorialOtenko_SetPhase(p, 5);
             {
-                u32 one = 1;
-                u32 zero;
-                u8 *field;
-                u32 value;
-                field = &p->flags;
-                value = *field;
-                zero = 0;
-                one |= value;
-                *field = one;
-                p->fn = TutorialOtenko_UpdateIdlePhaseRestoration;
-                p->count = zero;
-                p->savedY2 = p->obj.position.y;
+                u8 one = 1;
+                p->flags |= one;
             }
+            p->fn = TutorialOtenko_UpdateIdlePhaseRestoration;
+            p->count = 0;
+            p->savedY2 = p->obj.position.y;
         }
     }
 }
@@ -606,18 +535,20 @@ void TutorialOtenko_UpdateIdlePhaseRestoration(struct ActorAnimController *p)
 
 void Sound_PlaySong(s32);
 
-void TutorialOtenko_BeginInteractionSoundSequence(u8 *p)
+void TutorialOtenko_InitInteractionSoundDelay(struct ActorAnimController *);
+
+void TutorialOtenko_BeginInteractionSoundSequence(struct ActorAnimController *p)
 {
     Sound_PlaySong(0x11E);
-    *(u32 *)(p + 0xF98) = 0x081E44F9;
+    p->otherFn = TutorialOtenko_InitInteractionSoundDelay;
 }
 
 void TutorialOtenko_UpdateInteractionSoundDelay(struct ActorAnimController *);
 
-void TutorialOtenko_InitInteractionSoundDelay(u8 *p)
+void TutorialOtenko_InitInteractionSoundDelay(struct ActorAnimController *p)
 {
-    *(u8 *)(p + 0xF88) = 0xc;
-    *(void (**)(void))(p + 0xF98) = TutorialOtenko_UpdateInteractionSoundDelay;
+    p->delayCounter = 12;
+    p->otherFn = TutorialOtenko_UpdateInteractionSoundDelay;
 }
 
 /* Finish a delayed controller callback, selecting the time-of-day sound. */
@@ -727,14 +658,6 @@ void TutorialOtenko_BeginAnimationPhaseEight(void)
 
 /* Script command: configure the singleton animation controller. */
 
-#define H(o) (*(u16 *)((u8 *)g + (o)))
-
-#define B(o) (*(u8 *)((u8 *)g + (o)))
-
-#define W(o) (*(u32 *)((u8 *)g + (o)))
-
-#define OWNER(o) (*(u16 *)(*(u8 **)((u8 *)g + 0x18) + (o)))
-
 s32 Script_SeekToKeyword(s32);
 
 s32 Script_GetValue(void);
@@ -754,24 +677,6 @@ void TutorialOtenko_BeginScriptedAnimationPhaseNine(void)
 
 /* TutorialOtenko_SetAnimationPhase: Requests and saves the supplied phase with special cases for playing sound and clearing control */
 
-
-struct G {
-    u8 f0[0xE2C];
-    u16 e2c;
-    u8 f1[3];
-    u16 e32;
-    u8 f2[0xF5A - 0xE34];
-    u8 xa : 4;
-    u8 xb : 4;
-    u8 y;
-    u16 b;
-    u8 f3[0xF64 - 0xF5E];
-    u8 c;
-    u8 f4[0xF86 - 0xF65];
-    u8 d;
-    u8 e;
-};
-
 void ScriptUtility_ClearControlFlag(void);
 
 void TutorialOtenko_SetAnimationPhase(u32 phase)
@@ -790,16 +695,11 @@ void TutorialOtenko_SetAnimationPhase(u32 phase)
         ScriptUtility_ClearControlFlag();
         return;
     }
-    phase = (u16)phase;
-    TutorialOtenko_SetState(g, 3, phase);
-    {
-        u32 value = g->phase;
-        g->savedPhase = value;
-    }
+    TutorialOtenko_SetState(g, 3, (u16)phase);
+    g->savedPhase = g->phase;
 }
 
 /* TutorialOtenko_BeginAnimationPhaseTen: Ensures the controller exists and requests mode three phase ten with playback preservation */
-
 
 void TutorialOtenko_BeginAnimationPhaseTen(void)
 {
@@ -814,7 +714,6 @@ void TutorialOtenko_BeginAnimationPhaseTen(void)
 
 /* TutorialOtenko_BeginAnimationPhaseEleven: Ensures the controller exists and requests mode three phase eleven with playback preservation */
 
-
 void TutorialOtenko_BeginAnimationPhaseEleven(void)
 {
     struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
@@ -827,7 +726,6 @@ void TutorialOtenko_BeginAnimationPhaseEleven(void)
 }
 
 /* TutorialOtenko_BeginCompletionAnimation: Selects mode 3 phase 13 whose handler plays sequence 18 and invokes the completion script */
-
 
 void TutorialOtenko_BeginCompletionAnimation(void)
 {
@@ -853,24 +751,12 @@ void TutorialOtenko_BeginCurveToPosition(void)
     g->resource = Script_GetValue();
     if (Script_SeekToKeyword(0x74)) {
         g->targetX = Script_GetValue();
-        {
-            u32 value = Script_GetValue() + 160;
-            g->targetY = value;
-        }
+        g->targetY = Script_GetValue() + 160;
         g->targetZ = Script_GetValue();
     } else {
-        {
-            u32 value = (u16)g->owner->position.x;
-            g->targetX = value;
-        }
-        {
-            u32 value = (u16)g->owner->position.y + 160;
-            g->targetY = value;
-        }
-        {
-            u32 value = (u16)g->owner->position.z;
-            g->targetZ = value;
-        }
+        g->targetX = g->owner->position.x;
+        g->targetY = g->owner->position.y + 160;
+        g->targetZ = g->owner->position.z;
     }
     g->targetFacing = Script_GetKeywordValue(0x64, -1);
     g->handle = (void *)Script_GetKeywordValue(0x70, 0);
@@ -994,18 +880,9 @@ void TutorialOtenko_BeginPositionedEffect(void)
         g->obj.position.y = Script_GetValue();
         g->obj.position.z = Script_GetValue();
     } else {
-        {
-            u32 value = (u16)g->owner->position.x;
-            g->obj.position.x = value;
-        }
-        {
-            u32 value = (u16)g->owner->position.y + 160;
-            g->obj.position.y = value;
-        }
-        {
-            u32 value = (u16)g->owner->position.z;
-            g->obj.position.z = value;
-        }
+        g->obj.position.x = g->owner->position.x;
+        g->obj.position.y = g->owner->position.y + 160;
+        g->obj.position.z = g->owner->position.z;
     }
     TutorialOtenko_SetState(g, 2, 14);
 }
@@ -1013,14 +890,14 @@ void TutorialOtenko_BeginPositionedEffect(void)
 void TutorialOtenko_BeginRadialBurst(void)
 {
     struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
-    u32 three = 2;
+    u32 mode = 2;
     if (g == 0) {
         g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xBB34, 0);
         if (g == 0)
             return;
     }
     g->oldMode = g->mode;
-    g->mode = three;
+    g->mode = mode;
     g->phase = 15;
     if (g->oldMode == 3 && g->mode == 3) {
         g->savedFrame = g->anim.index;
@@ -1036,35 +913,35 @@ u8 *TutorialOtenko_EnsureController(u32, u32);
 
 u8 TutorialOtenko_GetFacingDirection(void)
 {
-    u8 *p = gScriptedActorController;
-    if (p == 0) {
-        p = TutorialOtenko_EnsureController(0xBB34, 0);
-        if (p == 0)
+    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    if (g == 0) {
+        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xBB34, 0);
+        if (g == 0)
             return 0;
     }
-    return p[0xF68];
+    return g->facing;
 }
 
 void TutorialOtenko_SetSpritePriorityFromScript(void)
 {
-    u8 *p = gScriptedActorController;
-    if (p == 0) {
-        p = TutorialOtenko_EnsureController(0xBB34, 0);
-        if (p == 0)
+    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    if (g == 0) {
+        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xBB34, 0);
+        if (g == 0)
             return;
     }
-    p[0xDE3] = Script_GetKeywordValue(0x70, 0);
+    g->obj.priority = Script_GetKeywordValue(0x70, 0);
 }
 
 void TutorialOtenko_SetPreviousAnimationStateFromScript(void)
 {
-    u8 *p = gScriptedActorController;
-    if (p == 0) {
-        p = TutorialOtenko_EnsureController(0xBB34, 0);
-        if (p == 0)
+    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    if (g == 0) {
+        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xBB34, 0);
+        if (g == 0)
             return;
     }
-    p[0xF6C] = Script_GetKeywordValue(0x72, 0);
+    g->last = Script_GetKeywordValue(0x72, 0);
 }
 
 void TutorialOtenko_OnControllerIdle(void *controller, void *child)
@@ -1085,20 +962,20 @@ static inline u8 child_take(struct ActorChildSlot *c)
     return 0;
 }
 
-void TutorialOtenko_OnInteractionChildUpdate(struct ActorAnimController *input, struct ActorChildSlot *child)
+void TutorialOtenko_OnInteractionChildUpdate(struct ActorAnimController *input,
+                                             struct ActorChildSlot *c)
 {
-    struct ActorChildSlot *c = child;
     struct ActorAnimController *p = input;
     if (child_take(c))
         c->flags &= ~1;
-    TutorialOtenko_TryInteraction(p, c);
+    TutorialOtenko_TryInteraction(p, (struct InteractionPartner *)c);
 }
 
 /* Tentative role: Wait through a child-triggered delay, then enter mode 2 / phase 4. */
 
-void TutorialOtenko_OnInteractionChildDelay(struct ActorAnimController *input, struct ActorChildSlot *child)
+void TutorialOtenko_OnInteractionChildDelay(struct ActorAnimController *input,
+                                            struct ActorChildSlot *c)
 {
-    struct ActorChildSlot *c = child;
     struct ActorAnimController *p = input;
     if (child_take(c)) {
         p->timer = 10;
@@ -1106,10 +983,7 @@ void TutorialOtenko_OnInteractionChildDelay(struct ActorAnimController *input, s
             p->growFlag = 1;
         else
             p->growFlag = 0;
-        {
-            u8 *variant = &c->variant;
-            p->variant8 = *variant;
-        }
+        p->variant8 = c->variant;
     }
     if (--p->timer == -1) {
         TutorialOtenko_SetState(p, 2, 4);
@@ -1119,31 +993,30 @@ void TutorialOtenko_OnInteractionChildDelay(struct ActorAnimController *input, s
 /* Tentative role: Release the owner effect and reset this child callback. */
 
 void TutorialOtenko_OnInteractionChildRelease(struct ActorAnimController *input,
-                                     struct ActorChildSlot *child)
+                                              struct ActorChildSlot *c)
 {
-    struct ActorChildSlot *c = child;
     struct ActorAnimController *p = input;
     if (child_take(c)) {
-        void **handle = &p->handle;
-        void *h = *handle;
-        if (h) {
-            *handle = 0;
-            Script_Call(h, 0);
+        if (p->handle) {
+            void *handle = p->handle;
+            p->handle = 0;
+            Script_Call(handle, 0);
         }
         {
             void (*fn)(void *, void *) = TutorialOtenko_OnInteractionChildUpdate;
-            s32 mask;
             c->fn = fn;
-            mask = 1;
-            mask |= c->control;
-            c->control = mask;
+        }
+        {
+            u8 one = 1;
+            c->control |= one;
         }
     }
 }
 
 /* Tentative role: Select a child sprite effect and clear its hidden flag. */
 
-void TutorialOtenko_OnEffectChildPaletteInit(struct ActorAnimController *p, struct ActorChildSlot *c)
+void TutorialOtenko_OnEffectChildPaletteInit(struct ActorAnimController *p,
+                                             struct ActorChildSlot *c)
 {
     if (child_take(c)) {
         AnimData_SelectPaletteBank(c->sprite, c->effect + 2);
@@ -1233,11 +1106,6 @@ void TutorialOtenko_UpdateRotatingAnimation(struct ActorAnimController *p)
 
 void TutorialOtenko_UpdateAppearanceAnimation(struct ActorAnimController *p)
 {
-    struct DisplaySequenceSprite *o;
-    struct DisplaySequenceState *a;
-    const u16 *entry;
-    u32 flag;
-    u8 done;
     if (take(p)) {
         p->state = 1;
         Anim_SetSequence(&p->anim, p->arg, 1, 0, p->next);
@@ -1246,80 +1114,16 @@ void TutorialOtenko_UpdateAppearanceAnimation(struct ActorAnimController *p)
         p->obj.flags &= ~32;
         p->obj.paletteVariant = 64;
         p->obj.palette = 64;
-        (*(u16 *)&p->obj.position.y) += 160;
-        p->savedPosition.y = (*(u16 *)&p->obj.position.y);
+        p->obj.position.y += 160;
+        p->savedPosition.y = p->obj.position.y;
         Sound_PlaySong(286);
         TutorialOtenko_SetInteractionControlFlag(p);
         AnimData_SelectPaletteBank(p->effect, 343);
     }
-    o = &p->obj;
-    a = &p->anim;
-    entry = a->commands + a->index;
-    o->frame = *entry >> 6;
-    {
-        union DisplaySequenceControl control;
-        u32 bit, first;
-        control.raw = a->flags;
-        bit = 1;
-        first = (u8)(control.raw & bit);
-        if (first != (((*entry & 0x30) >> 4) & bit))
-            o->flags |= 4;
-        else
-            o->flags &= ~4;
-    }
-    {
-        union DisplaySequenceControl control;
-        u32 bit, first;
-        control.raw = a->flags;
-        bit = 2;
-        first = (u8)(control.raw & bit);
-        if (first != (((*entry & 0x30) >> 4) & bit))
-            o->flags |= 8;
-        else
-            o->flags &= ~8;
-    }
-    if (++a->elapsed >= a->duration) {
-        a->elapsed = 0;
-        if (a->flags & 4) {
-            if (a->index == 0) {
-                if (a->flags & 8) {
-                    a->elapsed = a->duration;
-                } else {
-                    a->index = a->frameCount - 1;
-                }
-                done = 1;
-            } else {
-                a->index--;
-                done = 0;
-            }
-        } else {
-            if (++a->index >= a->frameCount) {
-                if ((u8)(a->flags & 8)) {
-                    a->elapsed = a->duration;
-                    a->index = a->frameCount - 1;
-                    done = 1;
-                } else {
-                    a->index = 0;
-                    done = 1;
-                }
-            } else
-                done = 0;
-        }
-        entry = a->commands + a->index;
-        a->frameWeight = frame_factor(*entry);
-        a->duration = (a->frameWeight * a->speed) >> 6;
-        if (!a->duration)
-            a->duration = 1;
-    } else
-        done = 0;
-    p->done = done;
-    if (done) {
+    p->done = DisplaySequence_StepSprite(&p->obj, &p->anim);
+    if (p->done) {
         ActorShadow_Enable(p->p2);
-        p->phase = 0;
-        if (p->oldMode == 3 && p->mode == 3) {
-            p->savedFrame = p->anim.index;
-            p->savedTimer = p->anim.elapsed;
-        }
+        TutorialOtenko_SetPhase(p, 0);
         {
             u8 one = 1;
             p->flags |= one;
@@ -1338,18 +1142,10 @@ void TutorialOtenko_UpdateAppearanceAnimation(struct ActorAnimController *p)
 
 void TutorialOtenko_UpdateCompactEntryAnimation(struct ActorAnimController *p)
 {
-    struct DisplaySequenceSprite *o;
-    struct DisplaySequenceState *a;
-    const u16 *entry;
-    u32 flag;
-    u8 done;
     if (take(p)) {
-        u16 *first = (u16 *)&p->targetX;
-        s32 zero;
-        zero = 0;
-        *first = 25;
+        p->targetX = 25;
         p->targetY = 102;
-        p->targetZ = zero;
+        p->targetZ = 0;
         p->state = 1;
         Anim_SetSequence(&p->anim, p->arg, 1, 0, p->next);
         p->obj.flags &= ~1;
@@ -1361,75 +1157,13 @@ void TutorialOtenko_UpdateCompactEntryAnimation(struct ActorAnimController *p)
         TutorialOtenko_SetInteractionControlFlag(p);
         AnimData_SelectPaletteBank(p->effect, 343);
     }
-    o = &p->obj;
-    a = &p->anim;
-    entry = a->commands + a->index;
-    o->frame = *entry >> 6;
-    {
-        union DisplaySequenceControl control;
-        u32 bit, first;
-        control.raw = a->flags;
-        bit = 1;
-        first = (u8)(control.raw & bit);
-        if (first != (((*entry & 0x30) >> 4) & bit))
-            o->flags |= 4;
-        else
-            o->flags &= ~4;
-    }
-    {
-        union DisplaySequenceControl control;
-        u32 bit, first;
-        control.raw = a->flags;
-        bit = 2;
-        first = (u8)(control.raw & bit);
-        if (first != (((*entry & 0x30) >> 4) & bit))
-            o->flags |= 8;
-        else
-            o->flags &= ~8;
-    }
-    if (++a->elapsed >= a->duration) {
-        a->elapsed = 0;
-        if (a->flags & 4) {
-            if (a->index == 0) {
-                if (a->flags & 8) {
-                    a->elapsed = a->duration;
-                } else {
-                    a->index = a->frameCount - 1;
-                }
-                done = 1;
-            } else {
-                a->index--;
-                done = 0;
-            }
-        } else {
-            if (++a->index >= a->frameCount) {
-                if ((u8)(a->flags & 8)) {
-                    a->elapsed = a->duration;
-                    a->index = a->frameCount - 1;
-                    done = 1;
-                } else {
-                    a->index = 0;
-                    done = 1;
-                }
-            } else
-                done = 0;
-        }
-        entry = a->commands + a->index;
-        a->frameWeight = frame_factor(*entry);
-        a->duration = (a->frameWeight * a->speed) >> 6;
-        if (!a->duration)
-            a->duration = 1;
-    } else
-        done = 0;
-    p->done = done;
-    if (done) {
+    p->done = DisplaySequence_StepSprite(&p->obj, &p->anim);
+    if (p->done) {
         TutorialOtenko_SetState(p, 3, 1);
-        {
-            if (p->handle) {
-                void *h = p->handle;
-                p->handle = 0;
-                Script_Call(h, 0);
-            }
+        if (p->handle) {
+            void *handle = p->handle;
+            p->handle = 0;
+            Script_Call(handle, 0);
         }
     }
 }
@@ -1439,99 +1173,27 @@ void TutorialOtenko_UpdateCompactEntryAnimation(struct ActorAnimController *p)
 
 void TutorialOtenko_UpdateProjectedEntryAnimation(struct ActorAnimController *p)
 {
-    struct DisplaySequenceSprite *o;
-    struct DisplaySequenceState *a;
-    const u16 *entry;
-    u32 flag;
-    u8 done;
     if (take(p)) {
-        u16 *first = (u16 *)&p->targetX;
-        u16 initialPhase[] = {0};
-        s32 zero = 0;
-        *first = 25;
+        p->targetX = 25;
         p->targetY = 102;
-        p->targetZ = initialPhase[0];
+        p->targetZ = 0;
         p->state = 1;
         Anim_SetSequence(&p->anim, p->arg, 1, 0, p->next);
-        p->variant8 = zero;
+        p->variant8 = 0;
         p->obj.flags &= ~1;
         p->obj.paletteVariant = 64;
         p->obj.palette = 64;
         TutorialOtenko_ProjectAndClampToScreen(p);
-        (*(u16 *)&p->obj.position.y) += 8;
-        p->savedPosition.y = (*(u16 *)&p->obj.position.y);
+        p->obj.position.y += 8;
+        p->savedPosition.y = p->obj.position.y;
         ActorShadow_Disable(p->p2);
         Sound_PlaySong(286);
         TutorialOtenko_SetInteractionControlFlag(p);
         AnimData_SelectPaletteBank(p->effect, 343);
     }
-    o = &p->obj;
-    a = &p->anim;
-    entry = a->commands + a->index;
-    o->frame = *entry >> 6;
-    {
-        union DisplaySequenceControl control;
-        u32 bit, first;
-        control.raw = a->flags;
-        bit = 1;
-        first = (u8)(control.raw & bit);
-        if (first != (((*entry & 0x30) >> 4) & bit))
-            o->flags |= 4;
-        else
-            o->flags &= ~4;
-    }
-    {
-        union DisplaySequenceControl control;
-        u32 bit, first;
-        control.raw = a->flags;
-        bit = 2;
-        first = (u8)(control.raw & bit);
-        if (first != (((*entry & 0x30) >> 4) & bit))
-            o->flags |= 8;
-        else
-            o->flags &= ~8;
-    }
-    if (++a->elapsed >= a->duration) {
-        a->elapsed = 0;
-        if (a->flags & 4) {
-            if (a->index == 0) {
-                if (a->flags & 8) {
-                    a->elapsed = a->duration;
-                } else {
-                    a->index = a->frameCount - 1;
-                }
-                done = 1;
-            } else {
-                a->index--;
-                done = 0;
-            }
-        } else {
-            if (++a->index >= a->frameCount) {
-                if ((u8)(a->flags & 8)) {
-                    a->elapsed = a->duration;
-                    a->index = a->frameCount - 1;
-                    done = 1;
-                } else {
-                    a->index = 0;
-                    done = 1;
-                }
-            } else
-                done = 0;
-        }
-        entry = a->commands + a->index;
-        a->frameWeight = frame_factor(*entry);
-        a->duration = (a->frameWeight * a->speed) >> 6;
-        if (!a->duration)
-            a->duration = 1;
-    } else
-        done = 0;
-    p->done = done;
-    if (done) {
-        p->phase = 8;
-        if (p->oldMode == 3 && p->mode == 3) {
-            p->savedFrame = p->anim.index;
-            p->savedTimer = p->anim.elapsed;
-        }
+    p->done = DisplaySequence_StepSprite(&p->obj, &p->anim);
+    if (p->done) {
+        TutorialOtenko_SetPhase(p, 8);
         {
             u8 one = 1;
             p->flags |= one;
@@ -1544,98 +1206,26 @@ void TutorialOtenko_UpdateProjectedEntryAnimation(struct ActorAnimController *p)
 
 void TutorialOtenko_UpdateSilentProjectedEntryAnimation(struct ActorAnimController *p)
 {
-    struct DisplaySequenceSprite *o;
-    struct DisplaySequenceState *a;
-    const u16 *entry;
-    u32 flag;
-    u8 done;
     if (take(p)) {
-        u16 *first = (u16 *)&p->targetX;
-        u16 initialPhase[] = {0};
-        s32 zero = 0;
-        *first = 25;
+        p->targetX = 25;
         p->targetY = 102;
-        p->targetZ = initialPhase[0];
+        p->targetZ = 0;
         p->state = 1;
         Anim_SetSequence(&p->anim, p->arg, 1, 0, p->next);
-        p->variant8 = zero;
+        p->variant8 = 0;
         p->obj.flags &= ~1;
         p->obj.paletteVariant = 64;
         p->obj.palette = 64;
         TutorialOtenko_ProjectAndClampToScreen(p);
-        (*(u16 *)&p->obj.position.y) += 8;
-        p->savedPosition.y = (*(u16 *)&p->obj.position.y);
+        p->obj.position.y += 8;
+        p->savedPosition.y = p->obj.position.y;
         ActorShadow_Disable(p->p2);
         TutorialOtenko_SetInteractionControlFlag(p);
         AnimData_SelectPaletteBank(p->effect, 343);
     }
-    o = &p->obj;
-    a = &p->anim;
-    entry = a->commands + a->index;
-    o->frame = *entry >> 6;
-    {
-        union DisplaySequenceControl control;
-        u32 bit, first;
-        control.raw = a->flags;
-        bit = 1;
-        first = (u8)(control.raw & bit);
-        if (first != (((*entry & 0x30) >> 4) & bit))
-            o->flags |= 4;
-        else
-            o->flags &= ~4;
-    }
-    {
-        union DisplaySequenceControl control;
-        u32 bit, first;
-        control.raw = a->flags;
-        bit = 2;
-        first = (u8)(control.raw & bit);
-        if (first != (((*entry & 0x30) >> 4) & bit))
-            o->flags |= 8;
-        else
-            o->flags &= ~8;
-    }
-    if (++a->elapsed >= a->duration) {
-        a->elapsed = 0;
-        if (a->flags & 4) {
-            if (a->index == 0) {
-                if (a->flags & 8) {
-                    a->elapsed = a->duration;
-                } else {
-                    a->index = a->frameCount - 1;
-                }
-                done = 1;
-            } else {
-                a->index--;
-                done = 0;
-            }
-        } else {
-            if (++a->index >= a->frameCount) {
-                if ((u8)(a->flags & 8)) {
-                    a->elapsed = a->duration;
-                    a->index = a->frameCount - 1;
-                    done = 1;
-                } else {
-                    a->index = 0;
-                    done = 1;
-                }
-            } else
-                done = 0;
-        }
-        entry = a->commands + a->index;
-        a->frameWeight = frame_factor(*entry);
-        a->duration = (a->frameWeight * a->speed) >> 6;
-        if (!a->duration)
-            a->duration = 1;
-    } else
-        done = 0;
-    p->done = done;
-    if (done) {
-        p->phase = 8;
-        if (p->oldMode == 3 && p->mode == 3) {
-            p->savedFrame = p->anim.index;
-            p->savedTimer = p->anim.elapsed;
-        }
+    p->done = DisplaySequence_StepSprite(&p->obj, &p->anim);
+    if (p->done) {
+        TutorialOtenko_SetPhase(p, 8);
         {
             u8 one = 1;
             p->flags |= one;
@@ -1648,41 +1238,29 @@ void TutorialOtenko_UpdateSilentProjectedEntryAnimation(struct ActorAnimControll
 
 void TutorialOtenko_UpdateShadowedRestAnimation(struct ActorAnimController *p)
 {
-    struct DisplaySequenceSprite *o;
-    struct DisplaySequenceState *a;
-    u8 done;
     if (take(p)) {
         p->obj.flags &= ~1;
         p->obj.flags &= ~16;
         p->obj.flags &= ~32;
         p->obj.paletteVariant = 64;
         p->obj.palette = 64;
-        (*(u16 *)&p->obj.position.y) += 160;
-        p->savedPosition.y = (*(u16 *)&p->obj.position.y);
+        p->obj.position.y += 160;
+        p->savedPosition.y = p->obj.position.y;
         ActorShadow_Enable(p->p2);
         TutorialOtenko_SetInteractionControlFlag(p);
         AnimData_SelectPaletteBank(p->effect, 343);
-        p->phase = 0;
-        if (p->oldMode == 3 && p->mode == 3) {
-            p->savedFrame = p->anim.index;
-            p->savedTimer = p->anim.elapsed;
-        }
+        TutorialOtenko_SetPhase(p, 0);
         {
             u8 one = 1;
             p->flags |= one;
         }
         Anim_SetSequence(&p->anim, p->arg, 0, 4, 0);
     }
-    o = &p->obj;
-    a = &p->anim;
-    done = DisplaySequence_StepSprite(o, a);
-    p->done = done;
-    {
-        if (p->handle) {
-            void *h = p->handle;
-            p->handle = 0;
-            Script_Call(h, 0);
-        }
+    p->done = DisplaySequence_StepSprite(&p->obj, &p->anim);
+    if (p->handle) {
+        void *handle = p->handle;
+        p->handle = 0;
+        Script_Call(handle, 0);
     }
 }
 
@@ -1691,9 +1269,6 @@ void TutorialOtenko_UpdateShadowedRestAnimation(struct ActorAnimController *p)
 
 void TutorialOtenko_UpdateLargeRestAnimation(struct ActorAnimController *p)
 {
-    struct DisplaySequenceSprite *o;
-    struct DisplaySequenceState *a;
-    u8 done;
     if (take(p)) {
         p->obj.flags &= ~1;
         p->obj.flags |= 48;
@@ -1702,27 +1277,18 @@ void TutorialOtenko_UpdateLargeRestAnimation(struct ActorAnimController *p)
         ActorShadow_Disable(p->p2);
         TutorialOtenko_SetInteractionControlFlag(p);
         AnimData_SelectPaletteBank(p->effect, 343);
-        p->phase = 0;
-        if (p->oldMode == 3 && p->mode == 3) {
-            p->savedFrame = p->anim.index;
-            p->savedTimer = p->anim.elapsed;
-        }
+        TutorialOtenko_SetPhase(p, 0);
         {
             u8 one = 1;
             p->flags |= one;
         }
         Anim_SetSequence(&p->anim, p->arg, 0, 4, 0);
     }
-    o = &p->obj;
-    a = &p->anim;
-    done = DisplaySequence_StepSprite(o, a);
-    p->done = done;
-    {
-        if (p->handle) {
-            void *h = p->handle;
-            p->handle = 0;
-            Script_Call(h, 0);
-        }
+    p->done = DisplaySequence_StepSprite(&p->obj, &p->anim);
+    if (p->handle) {
+        void *handle = p->handle;
+        p->handle = 0;
+        Script_Call(handle, 0);
     }
 }
 
@@ -1731,33 +1297,22 @@ void TutorialOtenko_UpdateLargeRestAnimation(struct ActorAnimController *p)
 
 void TutorialOtenko_HideAndResetChildren(struct ActorAnimController *p)
 {
-    struct DisplaySequenceSprite *o;
-    struct DisplaySequenceState *a;
-    const u16 *entry;
-    u32 flag;
-    u16 n;
-    u8 done;
+    s32 i;
     if (take(p)) {
         ScriptUtility_ClearControlFlag();
         ActorShadow_Disable(p->p2);
         p->obj.flags |= 1;
         TutorialOtenko_SetState(p, 1, 2);
-        {
-            u32 active = 4;
-            void (*fn)(void *, void *) = TutorialOtenko_OnInteractionChildUpdate;
-            u32 reset = 1;
+        for (i = 0; i < 16; i++) {
             struct ActorChildCallbackView *child =
-                (struct ActorChildCallbackView *)&p->children[0].fn;
-            s32 i = 15;
-            do {
-                union DisplaySequenceControl control;
-                control.raw = child->flags;
-                if (active & control.raw) {
-                    child->fn = fn;
-                    child->flags = reset | control.raw;
-                }
-                child++;
-            } while (--i >= 0);
+                (struct ActorChildCallbackView *)&p->children[i].fn;
+            if (child->flags & 4) {
+                void (*fn)(void *, void *) =
+                    (void (*)(void *, void *))TutorialOtenko_OnInteractionChildUpdate;
+                u8 one = 1;
+                child->fn = fn;
+                child->flags |= one;
+            }
         }
     }
 }
@@ -1794,9 +1349,6 @@ static inline void set_direction(s16 angle, u8 *directionOut, u8 *flipOut)
 
 void TutorialOtenko_MoveAlongCurveToRest(struct ActorAnimController *p)
 {
-    struct DisplaySequenceSprite *o;
-    struct DisplaySequenceState *a;
-    u8 done;
     if (take(p)) {
         p->timer = 0;
         p->startX = p->obj.position.x;
@@ -1822,10 +1374,7 @@ void TutorialOtenko_MoveAlongCurveToRest(struct ActorAnimController *p)
         }
     }
     p->heading = Math_Atan2(p->targetX - p->obj.position.x, p->targetY - p->obj.position.y);
-    o = &p->obj;
-    a = &p->anim;
-    done = DisplaySequence_StepSprite(o, a);
-    p->done = done;
+    p->done = DisplaySequence_StepSprite(&p->obj, &p->anim);
     if (p->timer++ > 31) {
         p->obj.position.x = p->targetX;
         p->obj.position.y = p->targetY;
@@ -1858,9 +1407,6 @@ void TutorialOtenko_MoveAlongCurveToRest(struct ActorAnimController *p)
 
 void TutorialOtenko_MoveAlongScriptedCurve(struct ActorAnimController *p)
 {
-    struct DisplaySequenceSprite *o;
-    struct DisplaySequenceState *a;
-    u8 done;
     if (take(p)) {
         p->timer = 0;
         p->startX = p->obj.position.x;
@@ -1875,10 +1421,7 @@ void TutorialOtenko_MoveAlongScriptedCurve(struct ActorAnimController *p)
             p->scaleFn = TutorialOtenko_UpdateScaleGrowth;
     }
     p->heading = Math_Atan2(p->targetX - p->obj.position.x, p->targetY - p->obj.position.y);
-    o = &p->obj;
-    a = &p->anim;
-    done = DisplaySequence_StepSprite(o, a);
-    p->done = done;
+    p->done = DisplaySequence_StepSprite(&p->obj, &p->anim);
     if (p->timer++ > 31) {
         p->obj.position.x = p->targetX;
         p->obj.position.y = p->targetY;
@@ -2035,11 +1578,6 @@ void TutorialOtenko_MoveTowardTarget(struct ActorAnimController *p)
 
 void TutorialOtenko_UpdateFadeAnimation(struct ActorAnimController *p)
 {
-    struct DisplaySequenceSprite *o;
-    struct DisplaySequenceState *a;
-    const u16 *entry;
-    u32 flag;
-    u8 done;
     if (take(p)) {
         p->state = 11;
         Anim_SetSequence(&p->anim, p->arg, 11, 0, 0);
@@ -2048,68 +1586,8 @@ void TutorialOtenko_UpdateFadeAnimation(struct ActorAnimController *p)
     }
     if (p->previous)
         p->previous(p);
-    o = &p->obj;
-    a = &p->anim;
-    entry = a->commands + a->index;
-    o->frame = *entry >> 6;
-    {
-        union DisplaySequenceControl control;
-        u32 bit, first;
-        control.raw = a->flags;
-        bit = 1;
-        first = (u8)(control.raw & bit);
-        if (first != (((*entry & 0x30) >> 4) & bit))
-            o->flags |= 4;
-        else
-            o->flags &= ~4;
-    }
-    {
-        union DisplaySequenceControl control;
-        u32 bit, first;
-        control.raw = a->flags;
-        bit = 2;
-        first = (u8)(control.raw & bit);
-        if (first != (((*entry & 0x30) >> 4) & bit))
-            o->flags |= 8;
-        else
-            o->flags &= ~8;
-    }
-    if (++a->elapsed >= a->duration) {
-        a->elapsed = 0;
-        if (a->flags & 4) {
-            if (a->index == 0) {
-                if (a->flags & 8) {
-                    a->elapsed = a->duration;
-                } else {
-                    a->index = a->frameCount - 1;
-                }
-                done = 1;
-            } else {
-                a->index--;
-                done = 0;
-            }
-        } else {
-            if (++a->index >= a->frameCount) {
-                if ((u8)(a->flags & 8)) {
-                    a->elapsed = a->duration;
-                    a->index = a->frameCount - 1;
-                    done = 1;
-                } else {
-                    a->index = 0;
-                    done = 1;
-                }
-            } else
-                done = 0;
-        }
-        entry = a->commands + a->index;
-        a->frameWeight = frame_factor(*entry);
-        a->duration = (a->frameWeight * a->speed) >> 6;
-        if (!a->duration)
-            a->duration = 1;
-    } else
-        done = 0;
-    p->done = done;
-    if (done)
+    p->done = DisplaySequence_StepSprite(&p->obj, &p->anim);
+    if (p->done)
         p->anim.index = 1;
 }
 
@@ -2118,9 +1596,6 @@ void TutorialOtenko_UpdateFadeAnimation(struct ActorAnimController *p)
 
 void TutorialOtenko_UpdateReverseFadeAnimation(struct ActorAnimController *p)
 {
-    struct DisplaySequenceSprite *o;
-    struct DisplaySequenceState *a;
-    u8 done;
     if (take(p)) {
         p->state = 19;
         Anim_SetSequence(&p->anim, p->arg, 19, 0, 0);
@@ -2129,10 +1604,7 @@ void TutorialOtenko_UpdateReverseFadeAnimation(struct ActorAnimController *p)
     }
     if (p->previous)
         p->previous(p);
-    o = &p->obj;
-    a = &p->anim;
-    done = DisplaySequence_StepSprite(o, a);
-    p->done = done;
+    p->done = DisplaySequence_StepSprite(&p->obj, &p->anim);
 }
 
 /* Tentative role: initialize and advance an animation with a previous-state callback.
@@ -2140,11 +1612,6 @@ void TutorialOtenko_UpdateReverseFadeAnimation(struct ActorAnimController *p)
 
 void TutorialOtenko_UpdateNotifyingAnimation(struct ActorAnimController *p)
 {
-    struct DisplaySequenceSprite *o;
-    struct DisplaySequenceState *a;
-    const u16 *entry;
-    u32 flag;
-    u8 done;
     if (take(p)) {
         p->state = 18;
         Anim_SetSequence(&p->anim, p->arg, 18, 0, 0);
@@ -2152,72 +1619,12 @@ void TutorialOtenko_UpdateNotifyingAnimation(struct ActorAnimController *p)
     }
     if (p->previous)
         p->previous(p);
-    o = &p->obj;
-    a = &p->anim;
-    entry = a->commands + a->index;
-    o->frame = *entry >> 6;
-    {
-        union DisplaySequenceControl control;
-        u32 bit, first;
-        control.raw = a->flags;
-        bit = 1;
-        first = (u8)(control.raw & bit);
-        if (first != (((*entry & 0x30) >> 4) & bit))
-            o->flags |= 4;
-        else
-            o->flags &= ~4;
-    }
-    {
-        union DisplaySequenceControl control;
-        u32 bit, first;
-        control.raw = a->flags;
-        bit = 2;
-        first = (u8)(control.raw & bit);
-        if (first != (((*entry & 0x30) >> 4) & bit))
-            o->flags |= 8;
-        else
-            o->flags &= ~8;
-    }
-    if (++a->elapsed >= a->duration) {
-        a->elapsed = 0;
-        if (a->flags & 4) {
-            if (a->index == 0) {
-                if (a->flags & 8) {
-                    a->elapsed = a->duration;
-                } else {
-                    a->index = a->frameCount - 1;
-                }
-                done = 1;
-            } else {
-                a->index--;
-                done = 0;
-            }
-        } else {
-            if (++a->index >= a->frameCount) {
-                if ((u8)(a->flags & 8)) {
-                    a->elapsed = a->duration;
-                    a->index = a->frameCount - 1;
-                    done = 1;
-                } else {
-                    a->index = 0;
-                    done = 1;
-                }
-            } else
-                done = 0;
-        }
-        entry = a->commands + a->index;
-        a->frameWeight = frame_factor(*entry);
-        a->duration = (a->frameWeight * a->speed) >> 6;
-        if (!a->duration)
-            a->duration = 1;
-    } else
-        done = 0;
-    p->done = done;
-    if (done) {
+    p->done = DisplaySequence_StepSprite(&p->obj, &p->anim);
+    if (p->done) {
         if (p->completionHandle) {
-            void *h = p->completionHandle;
+            void *handle = p->completionHandle;
             p->completionHandle = 0;
-            Script_Call(h, 0);
+            Script_Call(handle, 0);
         }
         if (p->done)
             p->anim.index = 1;
@@ -2229,75 +1636,11 @@ void TutorialOtenko_UpdateNotifyingAnimation(struct ActorAnimController *p)
 
 void TutorialOtenko_InitPaletteEffectPose(struct ActorAnimController *p)
 {
-    struct DisplaySequenceSprite *o;
-    struct DisplaySequenceState *a;
-    const u16 *entry;
-    u32 flag;
-    u8 done;
     if (take(p)) {
         p->state = 12;
         Anim_SetSequence(&p->anim, p->arg, 12, 0, 0);
         AnimData_SelectPaletteBank(p->effect, 346);
-        o = &p->obj;
-        a = &p->anim;
-        entry = a->commands + a->index;
-        o->frame = *entry >> 6;
-        {
-            union DisplaySequenceControl control;
-            u32 bit, first;
-            control.raw = a->flags;
-            bit = 1;
-            first = (u8)(control.raw & bit);
-            if (first != (((*entry & 0x30) >> 4) & bit))
-                o->flags |= 4;
-            else
-                o->flags &= ~4;
-        }
-        {
-            union DisplaySequenceControl control;
-            u32 bit, first;
-            control.raw = a->flags;
-            bit = 2;
-            first = (u8)(control.raw & bit);
-            if (first != (((*entry & 0x30) >> 4) & bit))
-                o->flags |= 8;
-            else
-                o->flags &= ~8;
-        }
-        if (++a->elapsed >= a->duration) {
-            a->elapsed = 0;
-            if (a->flags & 4) {
-                if (a->index == 0) {
-                    if (a->flags & 8) {
-                        a->elapsed = a->duration;
-                    } else {
-                        a->index = a->frameCount - 1;
-                    }
-                    done = 1;
-                } else {
-                    a->index--;
-                    done = 0;
-                }
-            } else {
-                if (++a->index >= a->frameCount) {
-                    if ((u8)(a->flags & 8)) {
-                        a->elapsed = a->duration;
-                        a->index = a->frameCount - 1;
-                        done = 1;
-                    } else {
-                        a->index = 0;
-                        done = 1;
-                    }
-                } else
-                    done = 0;
-            }
-            entry = a->commands + a->index;
-            a->frameWeight = frame_factor(*entry);
-            a->duration = (a->frameWeight * a->speed) >> 6;
-            if (!a->duration)
-                a->duration = 1;
-        } else
-            done = 0;
+        DisplaySequence_StepSprite(&p->obj, &p->anim);
         p->obj.priority = 3;
         p->obj.flags &= ~1;
     }
@@ -2313,75 +1656,12 @@ void ImpactParticleGroup_SpawnRadial(s32, s32, void *, s32, s32, s32, s32, s32, 
 
 void TutorialOtenko_UpdateBlinkBurstDisappearance(struct ActorAnimController *p)
 {
-    struct DisplaySequenceSprite *o;
-    struct DisplaySequenceState *a;
-    const u16 *entry;
-    u32 flag;
-    u8 done;
+    s32 i;
     if (take(p)) {
         p->state = 13;
         Anim_SetSequence(&p->anim, p->arg, 13, 0, 0);
         AnimData_SelectPaletteBank(p->effect, 346);
-        o = &p->obj;
-        a = &p->anim;
-        entry = a->commands + a->index;
-        o->frame = *entry >> 6;
-        {
-            union DisplaySequenceControl control;
-            u32 bit, first;
-            control.raw = a->flags;
-            bit = 1;
-            first = (u8)(control.raw & bit);
-            if (first != (((*entry & 0x30) >> 4) & bit))
-                o->flags |= 4;
-            else
-                o->flags &= ~4;
-        }
-        {
-            union DisplaySequenceControl control;
-            u32 bit, first;
-            control.raw = a->flags;
-            bit = 2;
-            first = (u8)(control.raw & bit);
-            if (first != (((*entry & 0x30) >> 4) & bit))
-                o->flags |= 8;
-            else
-                o->flags &= ~8;
-        }
-        if (++a->elapsed >= a->duration) {
-            a->elapsed = 0;
-            if (a->flags & 4) {
-                if (a->index == 0) {
-                    if (a->flags & 8) {
-                        a->elapsed = a->duration;
-                    } else {
-                        a->index = a->frameCount - 1;
-                    }
-                    done = 1;
-                } else {
-                    a->index--;
-                    done = 0;
-                }
-            } else {
-                if (++a->index >= a->frameCount) {
-                    if ((u8)(a->flags & 8)) {
-                        a->elapsed = a->duration;
-                        a->index = a->frameCount - 1;
-                        done = 1;
-                    } else {
-                        a->index = 0;
-                        done = 1;
-                    }
-                } else
-                    done = 0;
-            }
-            entry = a->commands + a->index;
-            a->frameWeight = frame_factor(*entry);
-            a->duration = (a->frameWeight * a->speed) >> 6;
-            if (!a->duration)
-                a->duration = 1;
-        } else
-            done = 0;
+        DisplaySequence_StepSprite(&p->obj, &p->anim);
         p->blinkTimer = 0;
         p->blinkInterval = 15;
     }
@@ -2397,41 +1677,34 @@ void TutorialOtenko_UpdateBlinkBurstDisappearance(struct ActorAnimController *p)
             ImpactBurst_EmitBurst(&p->obj.position.x, 1, 512, 48, 8, 8, 8, 4);
             ImpactBurst_EmitBurst(&p->obj.position.x, 1, 512, 48, 8, 8, 8, 4);
             ImpactBurst_EmitBurst(&p->obj.position.x, 1, 512, 48, 8, 8, 8, 4);
-            ImpactParticleGroup_SpawnRadial(1, 3, &p->obj.position.x, 32, 60, duration, 3, duration, 5, 60,
-                                            duration);
-            ImpactParticleGroup_SpawnRadial(1, 3, &p->obj.position.x, 64, 60, duration, 3, duration, 5, 60,
-                                            duration);
-            ImpactParticleGroup_SpawnRadial(1, 3, &p->obj.position.x, 96, 60, duration, 3, duration, 5, 60,
-                                            duration);
-            ImpactParticleGroup_SpawnRadial(1, 3, &p->obj.position.x, 128, 60, duration, 3, duration, 5, 60,
-                                            duration);
-            ImpactParticleGroup_SpawnRadial(1, 3, &p->obj.position.x, 160, 60, duration, 3, duration, 5, 60,
-                                            duration);
-            ImpactParticleGroup_SpawnRadial(1, 3, &p->obj.position.x, 192, 60, duration, 3, duration, 5, 60,
-                                            duration);
-            ImpactParticleGroup_SpawnRadial(1, 3, &p->obj.position.x, 224, 60, duration, 3, duration, 5, 60,
-                                            duration);
-            ImpactParticleGroup_SpawnRadial(1, 3, &p->obj.position.x, 256, 60, duration, 3, duration, 5, 60,
-                                            duration);
+            ImpactParticleGroup_SpawnRadial(1, 3, &p->obj.position.x, 32, 60, duration, 3, duration,
+                                            5, 60, duration);
+            ImpactParticleGroup_SpawnRadial(1, 3, &p->obj.position.x, 64, 60, duration, 3, duration,
+                                            5, 60, duration);
+            ImpactParticleGroup_SpawnRadial(1, 3, &p->obj.position.x, 96, 60, duration, 3, duration,
+                                            5, 60, duration);
+            ImpactParticleGroup_SpawnRadial(1, 3, &p->obj.position.x, 128, 60, duration, 3,
+                                            duration, 5, 60, duration);
+            ImpactParticleGroup_SpawnRadial(1, 3, &p->obj.position.x, 160, 60, duration, 3,
+                                            duration, 5, 60, duration);
+            ImpactParticleGroup_SpawnRadial(1, 3, &p->obj.position.x, 192, 60, duration, 3,
+                                            duration, 5, 60, duration);
+            ImpactParticleGroup_SpawnRadial(1, 3, &p->obj.position.x, 224, 60, duration, 3,
+                                            duration, 5, 60, duration);
+            ImpactParticleGroup_SpawnRadial(1, 3, &p->obj.position.x, 256, 60, duration, 3,
+                                            duration, 5, 60, duration);
             ActorShadow_Disable(p->p2);
             p->obj.flags |= 1;
             TutorialOtenko_SetState(p, 1, 2);
-            {
-                u32 active = 4;
-                register void (*fn)(void *, void *) = TutorialOtenko_OnInteractionChildUpdate;
-                u8 reset = 1;
+            for (i = 0; i < 16; i++) {
                 struct ActorChildCallbackView *child =
-                    (struct ActorChildCallbackView *)&p->children[0].fn;
-                u32 extraFlags = 0;
-                s32 i;
-                for (i = 15; i >= 0; i--) {
-                    union DisplaySequenceControl control;
-                    control.raw = child->flags;
-                    if (active & control.raw) {
-                        child->fn = fn;
-                        child->flags = reset | control.raw | extraFlags;
-                    }
-                    child++;
+                    (struct ActorChildCallbackView *)&p->children[i].fn;
+                if (child->flags & 4) {
+                    void (*fn)(void *, void *) =
+                        (void (*)(void *, void *))TutorialOtenko_OnInteractionChildUpdate;
+                    u8 one = 1;
+                    child->fn = fn;
+                    child->flags |= one;
                 }
             }
         }
@@ -2439,7 +1712,6 @@ void TutorialOtenko_UpdateBlinkBurstDisappearance(struct ActorAnimController *p)
 }
 
 /* TutorialOtenko_OnAnimationNoOp: Empty function in the animation state block; tentative no-op animation callback */
-
 
 void TutorialOtenko_OnAnimationNoOp(void)
 {
@@ -2450,8 +1722,6 @@ void TutorialOtenko_OnAnimationNoOp(void)
 
 void TutorialOtenko_UpdateRotatingAnimation2(struct ActorAnimController *p)
 {
-    struct DisplaySequenceSprite *o;
-    struct DisplaySequenceState *a;
     if (take(p)) {
         p->state = 2;
         Anim_SetSequence(&p->anim, p->arg, 2, 0, p->last);
@@ -2462,9 +1732,7 @@ void TutorialOtenko_UpdateRotatingAnimation2(struct ActorAnimController *p)
     if (p->fn)
         p->fn(p);
     rotate(p);
-    o = &p->obj;
-    a = &p->anim;
-    p->done = DisplaySequence_StepSprite(o, a);
+    p->done = DisplaySequence_StepSprite(&p->obj, &p->anim);
 }
 
 /* Tentative role: initialize and advance a rotating animated effect.
@@ -2472,8 +1740,6 @@ void TutorialOtenko_UpdateRotatingAnimation2(struct ActorAnimController *p)
 
 void TutorialOtenko_UpdateRotatingAnimation3(struct ActorAnimController *p)
 {
-    struct DisplaySequenceSprite *o;
-    struct DisplaySequenceState *a;
     if (take(p)) {
         p->state = 3;
         Anim_SetSequence(&p->anim, p->arg, 3, 0, p->last);
@@ -2484,9 +1750,7 @@ void TutorialOtenko_UpdateRotatingAnimation3(struct ActorAnimController *p)
     if (p->fn)
         p->fn(p);
     rotate(p);
-    o = &p->obj;
-    a = &p->anim;
-    p->done = DisplaySequence_StepSprite(o, a);
+    p->done = DisplaySequence_StepSprite(&p->obj, &p->anim);
 }
 
 /* Tentative role: initialize and advance a rotating animated effect.
@@ -2494,8 +1758,6 @@ void TutorialOtenko_UpdateRotatingAnimation3(struct ActorAnimController *p)
 
 void TutorialOtenko_UpdateRotatingAnimation4(struct ActorAnimController *p)
 {
-    struct DisplaySequenceSprite *o;
-    struct DisplaySequenceState *a;
     if (take(p)) {
         p->state = 4;
         Anim_SetSequence(&p->anim, p->arg, 4, 0, p->last);
@@ -2506,9 +1768,7 @@ void TutorialOtenko_UpdateRotatingAnimation4(struct ActorAnimController *p)
     if (p->fn)
         p->fn(p);
     rotate(p);
-    o = &p->obj;
-    a = &p->anim;
-    p->done = DisplaySequence_StepSprite(o, a);
+    p->done = DisplaySequence_StepSprite(&p->obj, &p->anim);
 }
 
 /* Tentative role: initialize and advance a rotating animated effect.
@@ -2516,8 +1776,6 @@ void TutorialOtenko_UpdateRotatingAnimation4(struct ActorAnimController *p)
 
 void TutorialOtenko_UpdateRotatingAnimation5(struct ActorAnimController *p)
 {
-    struct DisplaySequenceSprite *o;
-    struct DisplaySequenceState *a;
     if (take(p)) {
         p->state = 5;
         Anim_SetSequence(&p->anim, p->arg, 5, 0, p->last);
@@ -2528,9 +1786,7 @@ void TutorialOtenko_UpdateRotatingAnimation5(struct ActorAnimController *p)
     if (p->fn)
         p->fn(p);
     rotate(p);
-    o = &p->obj;
-    a = &p->anim;
-    p->done = DisplaySequence_StepSprite(o, a);
+    p->done = DisplaySequence_StepSprite(&p->obj, &p->anim);
 }
 
 /* Tentative role: initialize and advance a rotating animated effect.
@@ -2558,9 +1814,6 @@ static inline void rotate_v2(struct ActorAnimController *p)
 
 void TutorialOtenko_UpdateRotatingAnimation6(struct ActorAnimController *p)
 {
-    struct DisplaySequenceSprite *o;
-    struct DisplaySequenceState *a;
-    u8 done;
     if (take(p)) {
         p->state = 6;
         Anim_SetSequence(&p->anim, p->arg, 6, 0, p->last);
@@ -2570,10 +1823,7 @@ void TutorialOtenko_UpdateRotatingAnimation6(struct ActorAnimController *p)
     if (p->fn)
         p->fn(p);
     rotate_v2(p);
-    o = &p->obj;
-    a = &p->anim;
-    done = DisplaySequence_StepSprite(o, a);
-    p->done = done;
+    p->done = DisplaySequence_StepSprite(&p->obj, &p->anim);
 }
 
 /* Tentative role: initialize and advance a rotating animated effect.
@@ -2581,8 +1831,6 @@ void TutorialOtenko_UpdateRotatingAnimation6(struct ActorAnimController *p)
 
 void TutorialOtenko_UpdateRotatingAnimation7(struct ActorAnimController *p)
 {
-    struct DisplaySequenceSprite *o;
-    struct DisplaySequenceState *a;
     if (take(p)) {
         p->state = 7;
         Anim_SetSequence(&p->anim, p->arg, 7, 0, p->last);
@@ -2593,9 +1841,7 @@ void TutorialOtenko_UpdateRotatingAnimation7(struct ActorAnimController *p)
     if (p->fn)
         p->fn(p);
     rotate(p);
-    o = &p->obj;
-    a = &p->anim;
-    p->done = DisplaySequence_StepSprite(o, a);
+    p->done = DisplaySequence_StepSprite(&p->obj, &p->anim);
 }
 
 /* Tentative role: initialize and advance a rotating animated effect.
@@ -2603,8 +1849,6 @@ void TutorialOtenko_UpdateRotatingAnimation7(struct ActorAnimController *p)
 
 void TutorialOtenko_UpdateRotatingAnimation8(struct ActorAnimController *p)
 {
-    struct DisplaySequenceSprite *o;
-    struct DisplaySequenceState *a;
     if (take(p)) {
         p->state = 8;
         Anim_SetSequence(&p->anim, p->arg, 8, 0, p->last);
@@ -2615,9 +1859,7 @@ void TutorialOtenko_UpdateRotatingAnimation8(struct ActorAnimController *p)
     if (p->fn)
         p->fn(p);
     rotate(p);
-    o = &p->obj;
-    a = &p->anim;
-    p->done = DisplaySequence_StepSprite(o, a);
+    p->done = DisplaySequence_StepSprite(&p->obj, &p->anim);
 }
 
 /* Tentative role: initialize and advance a rotating animated effect.
@@ -2625,8 +1867,6 @@ void TutorialOtenko_UpdateRotatingAnimation8(struct ActorAnimController *p)
 
 void TutorialOtenko_UpdateRotatingAnimation9(struct ActorAnimController *p)
 {
-    struct DisplaySequenceSprite *o;
-    struct DisplaySequenceState *a;
     if (take(p)) {
         p->state = 9;
         Anim_SetSequence(&p->anim, p->arg, 9, 0, p->last);
@@ -2637,9 +1877,7 @@ void TutorialOtenko_UpdateRotatingAnimation9(struct ActorAnimController *p)
     if (p->fn)
         p->fn(p);
     rotate(p);
-    o = &p->obj;
-    a = &p->anim;
-    p->done = DisplaySequence_StepSprite(o, a);
+    p->done = DisplaySequence_StepSprite(&p->obj, &p->anim);
 }
 
 /* Tentative role: initialize and advance an animation with a previous-state callback.
@@ -2647,99 +1885,28 @@ void TutorialOtenko_UpdateRotatingAnimation9(struct ActorAnimController *p)
 
 void TutorialOtenko_UpdateFinishingAnimation(struct ActorAnimController *p)
 {
-    struct DisplaySequenceSprite *o;
-    struct DisplaySequenceState *a;
-    const u16 *entry;
-    u32 flag;
-    u8 done;
+    s32 i;
     if (take(p)) {
         p->state = 10;
         Anim_SetSequence(&p->anim, p->arg, 10, 0, p->last);
         ActorShadow_Disable(p->p2);
         Sound_PlaySong(287);
     }
-    o = &p->obj;
-    a = &p->anim;
-    entry = a->commands + a->index;
-    o->frame = *entry >> 6;
-    {
-        union DisplaySequenceControl control;
-        u32 bit, first;
-        control.raw = a->flags;
-        bit = 1;
-        first = (u8)(control.raw & bit);
-        if (first != (((*entry & 0x30) >> 4) & bit))
-            o->flags |= 4;
-        else
-            o->flags &= ~4;
-    }
-    {
-        union DisplaySequenceControl control;
-        u32 bit, first;
-        control.raw = a->flags;
-        bit = 2;
-        first = (u8)(control.raw & bit);
-        if (first != (((*entry & 0x30) >> 4) & bit))
-            o->flags |= 8;
-        else
-            o->flags &= ~8;
-    }
-    if (++a->elapsed >= a->duration) {
-        a->elapsed = 0;
-        if (a->flags & 4) {
-            if (a->index == 0) {
-                if (a->flags & 8) {
-                    a->elapsed = a->duration;
-                } else {
-                    a->index = a->frameCount - 1;
-                }
-                done = 1;
-            } else {
-                a->index--;
-                done = 0;
-            }
-        } else {
-            if (++a->index >= a->frameCount) {
-                if ((u8)(a->flags & 8)) {
-                    a->elapsed = a->duration;
-                    a->index = a->frameCount - 1;
-                    done = 1;
-                } else {
-                    a->index = 0;
-                    done = 1;
-                }
-            } else
-                done = 0;
-        }
-        entry = a->commands + a->index;
-        a->frameWeight = frame_factor(*entry);
-        a->duration = (a->frameWeight * a->speed) >> 6;
-        if (!a->duration)
-            a->duration = 1;
-    } else
-        done = 0;
-    p->done = done;
-    if (done) {
+    p->done = DisplaySequence_StepSprite(&p->obj, &p->anim);
+    if (p->done) {
         if (p->releaseControl)
             ScriptUtility_ClearControlFlag();
         p->obj.flags |= 1;
         TutorialOtenko_SetState(p, 1, 2);
-        {
-            u32 active = 4;
-            register void (*fn)(void *, void *) = TutorialOtenko_OnInteractionChildUpdate;
-            u8 reset = 1;
+        for (i = 0; i < 16; i++) {
             struct ActorChildCallbackView *child =
-                (struct ActorChildCallbackView *)&p->children[0].fn;
-            u32 extraFlags = 0;
-            s32 i;
-            for (i = 15; i >= 0; i--) {
-                union DisplaySequenceControl control;
-                control.raw = child->flags;
-                if (active & control.raw) {
-                    child->fn = fn;
-                    child->flags = reset | control.raw | extraFlags;
-                }
-                child++;
+                (struct ActorChildCallbackView *)&p->children[i].fn;
+            if (child->flags & 4) {
+                void (*fn)(void *, void *) =
+                    (void (*)(void *, void *))TutorialOtenko_OnInteractionChildUpdate;
+                u8 one = 1;
+                child->fn = fn;
+                child->flags |= one;
             }
         }
     }
@@ -2750,20 +1917,21 @@ void TutorialOtenko_UpdateFinishingAnimation(struct ActorAnimController *p)
 
 void TutorialOtenko_UpdateRotatingGrowth(struct ActorAnimController *p)
 {
-    s32 x, y;
+    /* the sprite's scale bytes, which this struct names palette fields */
+    s32 scaleX, scaleY;
     if (take(p))
         ActorShadow_Disable(p->p2);
     rotate(p);
-    x = *(s8 *)((u8 *)&p->obj + 8);
-    y = *(s8 *)((u8 *)&p->obj + 9);
-    x++;
-    y++;
-    if (x > 127) {
-        y = 127;
-        x = 127;
+    scaleX = (s8)p->obj.palette;
+    scaleY = (s8)p->obj.paletteVariant;
+    scaleX++;
+    scaleY++;
+    if (scaleX > 127) {
+        scaleY = 127;
+        scaleX = 127;
     }
-    *((u8 *)&p->obj + 8) = x;
-    *((u8 *)&p->obj + 9) = y;
+    p->obj.palette = scaleX;
+    p->obj.paletteVariant = scaleY;
 }
 
 /* Tentative role: initialize and advance a rotating animated effect.
@@ -2771,20 +1939,21 @@ void TutorialOtenko_UpdateRotatingGrowth(struct ActorAnimController *p)
 
 void TutorialOtenko_UpdateRotatingShrink(struct ActorAnimController *p)
 {
-    s32 x, y;
+    /* the sprite's scale bytes, which this struct names palette fields */
+    s32 scaleX, scaleY;
     if (take(p))
         ActorShadow_Disable(p->p2);
     rotate(p);
-    x = *(s8 *)((u8 *)&p->obj + 8);
-    y = *(s8 *)((u8 *)&p->obj + 9);
-    x--;
-    y--;
-    if (x < 64) {
-        y = 64;
-        x = 64;
+    scaleX = (s8)p->obj.palette;
+    scaleY = (s8)p->obj.paletteVariant;
+    scaleX--;
+    scaleY--;
+    if (scaleX < 64) {
+        scaleY = 64;
+        scaleX = 64;
     }
-    *((u8 *)&p->obj + 8) = x;
-    *((u8 *)&p->obj + 9) = y;
+    p->obj.palette = scaleX;
+    p->obj.paletteVariant = scaleY;
 }
 
 /* Tentative role: initialize and advance an animation with a previous-state callback.
@@ -2792,11 +1961,6 @@ void TutorialOtenko_UpdateRotatingShrink(struct ActorAnimController *p)
 
 void sub_081E99EC(struct ActorAnimController *p)
 {
-    struct DisplaySequenceSprite *o;
-    struct DisplaySequenceState *a;
-    const u16 *entry;
-    u32 flag;
-    u8 done;
     if (take(p)) {
         p->state = 11;
         Anim_SetSequence(&p->anim, p->arg, 11, 0, p->last);
@@ -2805,73 +1969,12 @@ void sub_081E99EC(struct ActorAnimController *p)
     }
     if (p->previous)
         p->previous(p);
-    o = &p->obj;
-    a = &p->anim;
-    entry = a->commands + a->index;
-    o->frame = *entry >> 6;
-    {
-        union DisplaySequenceControl control;
-        u32 bit, first;
-        control.raw = a->flags;
-        bit = 1;
-        first = (u8)(control.raw & bit);
-        if (first != (((*entry & 0x30) >> 4) & bit))
-            o->flags |= 4;
-        else
-            o->flags &= ~4;
-    }
-    {
-        union DisplaySequenceControl control;
-        u32 bit, first;
-        control.raw = a->flags;
-        bit = 2;
-        first = (u8)(control.raw & bit);
-        if (first != (((*entry & 0x30) >> 4) & bit))
-            o->flags |= 8;
-        else
-            o->flags &= ~8;
-    }
-    if (++a->elapsed >= a->duration) {
-        a->elapsed = 0;
-        if (a->flags & 4) {
-            if (a->index == 0) {
-                if (a->flags & 8) {
-                    a->elapsed = a->duration;
-                } else {
-                    a->index = a->frameCount - 1;
-                }
-                done = 1;
-            } else {
-                a->index--;
-                done = 0;
-            }
-        } else {
-            if (++a->index >= a->frameCount) {
-                if ((u8)(a->flags & 8)) {
-                    a->elapsed = a->duration;
-                    a->index = a->frameCount - 1;
-                    done = 1;
-                } else {
-                    a->index = 0;
-                    done = 1;
-                }
-            } else
-                done = 0;
-        }
-        entry = a->commands + a->index;
-        a->frameWeight = frame_factor(*entry);
-        a->duration = (a->frameWeight * a->speed) >> 6;
-        if (!a->duration)
-            a->duration = 1;
-    } else
-        done = 0;
-    p->done = done;
-    if (done)
+    p->done = DisplaySequence_StepSprite(&p->obj, &p->anim);
+    if (p->done)
         p->anim.index = 1;
 }
 
 /* TutorialOtenko_UpdateInactiveAnimation: Empty handler provisionally interpreted as an inactive animation callback */
-
 
 void TutorialOtenko_UpdateInactiveAnimation(void)
 {
@@ -2896,11 +1999,6 @@ struct ActorRegionController {
     struct ActorRegionChild children[16];
 };
 
-struct ActorRegionPlayer {
-    u8 unk_00[0x5a0];
-    u32 region;
-};
-
 static inline u8 ActorChild_IsCurrentRegion(u32 current, u32 region)
 {
     if (current == region)
@@ -2916,7 +2014,7 @@ void TutorialOtenko_UpdateRegionChildren(struct ActorRegionController *p)
         struct ActorRegionChild *children = p->children;
         s32 visible = 0;
         if (visible < p->children[i].regionCount) {
-            u32 current = ((struct ActorRegionPlayer *)gGameState)->region;
+            u32 current = gGameState->region;
             s32 j;
             for (j = 0; j < p->children[i].regionCount; j++) {
                 if (ActorChild_IsCurrentRegion(current, p->children[i].regions[j]))
@@ -2955,9 +2053,9 @@ extern const u32 gUnk_08613D34[];
 
 void Callback_InvokeActor(u8 *, u32);
 
-void TutorialOtenko_DispatchAnimationPhase(u8 *p)
+void TutorialOtenko_DispatchAnimationPhase(struct ActorAnimController *p)
 {
-    Callback_InvokeActor(p, gUnk_08613D34[*(u16 *)(p + 0xF5A) >> 4]);
+    Callback_InvokeActor((u8 *)p, gUnk_08613D34[p->phase]);
 }
 
 /* Tentative role: Prepare the actor and dispatch its mode. */
@@ -3021,14 +2119,10 @@ void SceneBody_Unregister(void *);
 s32 TutorialOtenko_DestroyController(struct ActorAnimController *p)
 {
     s32 i;
-    u8 *c;
     Sprite_Remove(&p->obj);
     Shadow_Destroy(p->p2);
-    c = (u8 *)p + 0x1c;
-    for (i = 15; i >= 0; i--) {
-        Sprite_Remove(c);
-        c += 0xdc;
-    }
+    for (i = 0; i < 16; i++)
+        Sprite_Remove(&p->children[i]);
     if (SceneBody_GetById(p->resource))
         SceneBody_Unregister(&p->body);
     gScriptedActorController = 0;
@@ -3271,32 +2365,13 @@ void TutorialOtenko_ConfigureFromScript(void)
     g->next = Script_GetKeywordValue(0x72, 0);
     g->option = Script_GetKeywordValue(0x41, 0);
     if (Script_SeekToKeyword(0x70)) {
-        {
-            s32 v = Script_GetValue();
-            g->savedPosition.x = v;
-            obj->position.x = v;
-        }
-        {
-            s32 v = Script_GetValue();
-            g->savedPosition.y = v;
-            obj->position.y = v;
-        }
-        {
-            s32 v = Script_GetValue();
-            g->savedPosition.z = v;
-            obj->position.z = v;
-        }
+        obj->position.x = g->savedPosition.x = Script_GetValue();
+        obj->position.y = g->savedPosition.y = Script_GetValue();
+        obj->position.z = g->savedPosition.z = Script_GetValue();
     } else {
-        struct Player *owner;
-        owner = g->owner;
-        g->savedPosition.x = (u16)owner->position.x;
-        obj->position.x = (u16)owner->position.x;
-        owner = g->owner;
-        g->savedPosition.y = (u16)owner->position.y;
-        obj->position.y = (u16)owner->position.y;
-        owner = g->owner;
-        g->savedPosition.z = (u16)owner->position.z;
-        obj->position.z = (u16)owner->position.z;
+        obj->position.x = g->savedPosition.x = g->owner->position.x;
+        obj->position.y = g->savedPosition.y = g->owner->position.y;
+        obj->position.z = g->savedPosition.z = g->owner->position.z;
     }
     if (Script_SeekToKeyword(0x63))
         g->handle = (void *)Script_GetValue();
@@ -3329,62 +2404,23 @@ void TutorialOtenko_ConfigureFromScript(void)
     }
 }
 
-/* Initialization view names the body and counters absent from the shared layout. */
-struct ActorInitData {
-    u8 unk_00[12];
-    const u16 *palette;
-    u8 unk_10[0x1c];
-};
-struct ActorInitController {
-    u8 unk_00[0x18];
-    void *owner;
-    struct ActorChildSlot children[16];
-    struct DisplaySequenceSprite obj;
-    struct ActorInitData data[1];
-    u8 shadow[0x40];
-    void *animationResource;
-    u16 count;
-    u8 delta, unk_E7B;
-    u16 counter;
-    u8 unk_E7E[2];
-    struct SceneActorBody body;
-    s16 deltaX, deltaY, deltaZ;
-    u8 unk_ECE[2];
-    s16 targetX, targetY, targetZ;
-    u8 unk_ED6[2];
-    s16 startX, startY, startZ;
-    u8 unk_EDE[2];
-    struct ContactPosition savedPosition;
-    u16 alternate[16], fadeColors[32];
-    const u16 *savedPalette;
-    u8 unk_F4C[0x12];
-    u16 speed, heading;
-    u8 unk_F62[4];
-    u8 direction;
-    u8 unk_F67[4];
-    u8 flip;
-    u8 unk_F6C[0xe];
-    u16 savedY2;
-    u8 unk_F7C[0xe];
-    u16 resource;
-    u8 unk_F8C[8];
-    void (*scaleFn)(void *), (*otherFn)(void *);
-    s32 timer;
-    u32 variant;
-};
-
 s32 AnimData_Load(void *, u32);
 void Sprite_Init(void *, void *, u32);
 void Sprite_SetOriginStub(void *, s32, s32);
 void Shadow_Initialize(void *, void *, s32);
 
-static inline void ActorInit_InitMainSprite(struct ActorInitController *p, struct DisplaySequenceSprite *obj)
+/* Initialization view of the main sprite's palette bank buffer. */
+struct ActorInitData {
+    u8 unk_00[12];
+    const u16 *palette;
+};
+
+static inline void ActorInit_InitMainSprite(struct ActorAnimController *p,
+                                            struct DisplaySequenceSprite *obj)
 {
-    void *effect;
-    p->animationResource = ScriptProc_Start(0x922e, 0xc6a0);
-    effect = p->data;
-    AnimData_Load(effect, 0x97d3);
-    Sprite_Init(obj, effect, 0);
+    p->arg = (u32)ScriptProc_Start(0x922e, 0xc6a0);
+    AnimData_Load(p->effect, 0x97d3);
+    Sprite_Init(obj, p->effect, 0);
     Sprite_SetOriginStub(obj, -8, -19);
     obj->priority = 0;
     obj->flags = 3;
@@ -3401,7 +2437,7 @@ static inline void ActorInit_SetChildControl(void (*callback)(void *, void *),
 /* Initialize the singleton controller, its palette banks and child sprites. */
 s32 TutorialOtenko_InitializeController(void *arg0)
 {
-    struct ActorInitController *p = arg0;
+    struct ActorAnimController *p = arg0;
     struct DisplaySequenceSprite *obj;
     void *shadow;
     const u16 *palette, *src;
@@ -3412,21 +2448,21 @@ s32 TutorialOtenko_InitializeController(void *arg0)
     p->owner = gPlayers[0];
     obj = &p->obj;
     ActorInit_InitMainSprite(p, obj);
-    shadow = p->shadow;
+    shadow = p->p2;
     Shadow_Initialize(shadow, &p->obj.position.x, 0);
     ActorShadow_Disable(shadow);
     p->delta = 1;
     p->count = 0;
     p->counter = 0;
     {
-        struct ActorInitData *data = p->data;
+        struct ActorInitData *data = (struct ActorInitData *)p->effect;
         const u16 **saved = &p->savedPalette;
         *saved = data->palette;
     }
     palette = p->savedPalette;
     mask = 0xffff;
     src = palette;
-    dst = p->fadeColors;
+    dst = p->base;
     for (i = 15; i >= 0; i--) {
         dst[16] = *src;
         *dst = *src & mask;
@@ -3552,7 +2588,7 @@ void Bg_SetupLayers(u32, u32, void *, u32, u32, u32, u32 *);
 
 void Bg_SetPriority(u32, u32);
 
-void TimeDisplay_InitBackgrounds(u8 *p)
+void TimeDisplay_InitBackgrounds(struct Display *p)
 {
     void *resource;
     u32 layer;
@@ -3561,7 +2597,7 @@ void TimeDisplay_InitBackgrounds(u8 *p)
     Bg_ClearTilemap(2);
     Bg_ClearTilemap(3);
     resource = ScriptProc_Start(0xc091, 0xc5a7);
-    *(void **)(p + 0x720) = resource;
+    p->resource = resource;
     layer = 0;
     Bg_SetupLayers(1, 16, resource, 0, 0, 1, &layer);
     Bg_SetPriority(2, 2);
@@ -3574,81 +2610,75 @@ void TimeDisplay_InitBackgrounds(u8 *p)
 
 void ResourceHeader_Relocate(u8 *, void *);
 
-void AnimSprite_InitLinked(u8 *, u8 *, u32, u32, u32, u32, u32, u32);
+void AnimSprite_InitLinked(void *, void *, u32, u32, u32, u32, u32, u32);
 
-void TimeDisplay_HideAnimatedObjects(u8 *);
+void TimeDisplay_HideAnimatedObjects(struct Display *);
 
-void TimeDisplay_InitAnimatedObjects(u8 *s)
+void TimeDisplay_InitAnimatedObjects(struct Display *p)
 {
-    void *p = ScriptProc_Start(0xCB05, 0x731D);
-    u8 *obj = s + 0x4E0;
-    ResourceHeader_Relocate(obj, p);
-    AnimSprite_InitLinked(s + 0x18, obj, 1, 0x10, 0, 0, 0, 0);
-    AnimSprite_InitLinked(s + 0xA0, obj, 2, 0x10, 0, 0, 0, 0);
-    AnimSprite_InitLinked(s + 0x128, obj, 11, 0x10, 2, 0, 0, 0);
-    AnimSprite_InitLinked(s + 0x1B0, obj, 11, 0x10, 2, 0, 0, 0);
-    AnimSprite_InitLinked(s + 0x458, obj, 0, 0x10, 0, 0, 0, 0);
-    AnimSprite_InitLinked(s + 0x238, obj, 7, 0x10, 0, 0, 0, 0);
-    AnimSprite_InitLinked(s + 0x2C0, obj, 3, 0x10, 0, 0, 0, 0);
-    AnimSprite_InitLinked(s + 0x348, obj, 7, 0x30, 1, 0, 0, 0);
-    AnimSprite_InitLinked(s + 0x3D0, obj, 3, 0x30, 1, 0, 0, 0);
-    TimeDisplay_HideAnimatedObjects(s);
+    void *data = ScriptProc_Start(0xCB05, 0x731D);
+    ResourceHeader_Relocate(p->keyframes, data);
+    AnimSprite_InitLinked(&p->widgets[0], p->keyframes, 1, 0x10, 0, 0, 0, 0);
+    AnimSprite_InitLinked(&p->widgets[1], p->keyframes, 2, 0x10, 0, 0, 0, 0);
+    AnimSprite_InitLinked(&p->widgets[2], p->keyframes, 11, 0x10, 2, 0, 0, 0);
+    AnimSprite_InitLinked(&p->widgets[3], p->keyframes, 11, 0x10, 2, 0, 0, 0);
+    AnimSprite_InitLinked(&p->widgets[8], p->keyframes, 0, 0x10, 0, 0, 0, 0);
+    AnimSprite_InitLinked(&p->widgets[4], p->keyframes, 7, 0x10, 0, 0, 0, 0);
+    AnimSprite_InitLinked(&p->widgets[5], p->keyframes, 3, 0x10, 0, 0, 0, 0);
+    AnimSprite_InitLinked(&p->widgets[6], p->keyframes, 7, 0x30, 1, 0, 0, 0);
+    AnimSprite_InitLinked(&p->widgets[7], p->keyframes, 3, 0x30, 1, 0, 0, 0);
+    TimeDisplay_HideAnimatedObjects(p);
 }
 
 /* Hide all nine animated display objects. */
 
-void TimeDisplay_HideAnimatedObjects(u8 *p)
+void TimeDisplay_HideAnimatedObjects(struct Display *p)
 {
-    *(u32 *)(p + 0x20) |= 1;
-    *(u32 *)(p + 0x350) |= 1;
-    *(u32 *)(p + 0x3d8) |= 1;
-    *(u32 *)(p + 0xa8) |= 1;
-    *(u32 *)(p + 0x1b8) |= 1;
-    *(u32 *)(p + 0x130) |= 1;
-    *(u32 *)(p + 0x240) |= 1;
-    *(u32 *)(p + 0x2c8) |= 1;
-    *(u32 *)(p + 0x460) |= 1;
+    p->widgets[0].flags |= 1;
+    p->widgets[6].flags |= 1;
+    p->widgets[7].flags |= 1;
+    p->widgets[1].flags |= 1;
+    p->widgets[3].flags |= 1;
+    p->widgets[2].flags |= 1;
+    p->widgets[4].flags |= 1;
+    p->widgets[5].flags |= 1;
+    p->widgets[8].flags |= 1;
 }
 
 /* Release the nine animated display objects. */
 
 void Anim_Remove(void *);
 
-void TimeDisplay_RemoveAnimatedObjects(u8 *p)
+void TimeDisplay_RemoveAnimatedObjects(struct Display *p)
 {
-    Anim_Remove(p + 0x3d0);
-    Anim_Remove(p + 0x348);
-    Anim_Remove(p + 0x458);
-    Anim_Remove(p + 0x1b0);
-    Anim_Remove(p + 0x128);
-    Anim_Remove(p + 0x2c0);
-    Anim_Remove(p + 0x238);
-    Anim_Remove(p + 0xa0);
-    Anim_Remove(p + 0x18);
+    Anim_Remove(&p->widgets[7]);
+    Anim_Remove(&p->widgets[6]);
+    Anim_Remove(&p->widgets[8]);
+    Anim_Remove(&p->widgets[3]);
+    Anim_Remove(&p->widgets[2]);
+    Anim_Remove(&p->widgets[5]);
+    Anim_Remove(&p->widgets[4]);
+    Anim_Remove(&p->widgets[1]);
+    Anim_Remove(&p->widgets[0]);
 }
 
-void Anim_LoadKeyframe(u8 *, u8 *, u16, s32);
+void Anim_LoadKeyframe(void *, u8 *, u16, s32);
 
-void TimeDisplay_SetSelectionKeyframe(u8 *p)
+void TimeDisplay_SetSelectionKeyframe(struct Display *p)
 {
-    u8 *a = p + 0x128;
-    u8 *b = p + 0x4E0;
-    u16 v = (u16)(*(u32 *)(p + 0x724) + 0xC);
-    Anim_LoadKeyframe(a, b, v, 0);
+    Anim_LoadKeyframe(&p->widgets[2], p->keyframes, (u16)(p->selection + 12), 0);
 }
 
 /* Show the paired foreground objects and their associated objects. */
 
-struct Obj {
-    u32 a, b, flags;
-};
-
-void TutorialOtenko_HideAuxiliarySprites(u8 *p)
+void TutorialOtenko_HideAuxiliarySprites(struct Display *p)
 {
-    ((struct Obj *)(p + 0x238))->flags &= ~1;
-    ((struct Obj *)(p + 0x2c0))->flags &= ~1;
-    *(u32 *)(p + 0x350) &= ~1;
-    *(u32 *)(p + 0x3d8) &= ~1;
+    struct TextEntryWidget *left = &p->widgets[4], *right;
+    left->flags &= ~1;
+    right = &p->widgets[5];
+    right->flags &= ~1;
+    p->widgets[6].flags &= ~1;
+    p->widgets[7].flags &= ~1;
 }
 
 /* Advance a paired four-frame display every tenth update. */
@@ -3657,14 +2687,14 @@ extern u8 gUnk_0824FDC8[];
 
 void memcpy(void *, const void *, u32);
 
-void TutorialOtenko_UpdatePairedSpriteAnimation(u8 *p)
+void TutorialOtenko_UpdatePairedSpriteAnimation(struct Display *p)
 {
     u8 frames[4][2];
-    if (Mod(++*(s32 *)(p + 0x744), 10) == 0) {
+    if (Mod(++p->pairTicks, 10) == 0) {
         memcpy(frames, gUnk_0824FDC8, 8);
-        if (++*(s32 *)(p + 0x740) > 3)
-            *(s32 *)(p + 0x740) = 0;
-        Anim_LoadKeyframe(p + 0x238, p + 0x4e0, frames[*(s32 *)(p + 0x740)][0], 0);
-        Anim_LoadKeyframe(p + 0x2c0, p + 0x4e0, frames[*(s32 *)(p + 0x740)][1], 0);
+        if (++p->pairFrame > 3)
+            p->pairFrame = 0;
+        Anim_LoadKeyframe(&p->widgets[4], p->keyframes, frames[p->pairFrame][0], 0);
+        Anim_LoadKeyframe(&p->widgets[5], p->keyframes, frames[p->pairFrame][1], 0);
     }
 }

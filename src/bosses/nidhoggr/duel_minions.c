@@ -50,8 +50,8 @@ void ImpactParticleGroup_SpawnRadial(u32, u32, void *, u32, u32, u32, u32, u32, 
 void DamageNumberDisplay_Show(void *, u32, s32, void *, const struct ContactPackedVector *, u32);
 
 void NidhoggrDuelMinion_ApplyHealthContact(struct ContactCollider *source,
-                                             struct ContactCollider *other,
-                                             struct ContactSequenceActor *actor)
+                                           struct ContactCollider *other,
+                                           struct ContactSequenceActor *actor)
 {
     struct ContactPackedVector size;
     struct ContactSequenceActor *saved;
@@ -82,7 +82,7 @@ void Collider_SetBodyProperties(void *, u32, u32, u32);
 void Collider_SetAttackProperties(void *, u32, u32, u32, u32, u32);
 
 void NidhoggrDuelMinion_Initialize(struct ContactSequenceOwner *owner,
-                                     struct ContactSequenceActor *actor)
+                                   struct ContactSequenceActor *actor)
 {
     struct ContactSwarmGraphics *graphics = &actor->graphics;
     struct ContactSwarmSprite *sprite;
@@ -114,7 +114,7 @@ void NidhoggrDuelMinion_Initialize(struct ContactSequenceOwner *owner,
 }
 
 void NidhoggrDuelMinion_Deactivate(struct ContactSequenceOwner *owner,
-                                     struct ContactSequenceActor *actor)
+                                   struct ContactSequenceActor *actor)
 {
     actor->sprite.flags |= 1;
     NidhoggrDuelMinion_SetState(actor, 0);
@@ -128,7 +128,7 @@ void NidhoggrDuelMinion_Deactivate(struct ContactSequenceOwner *owner,
 /* NidhoggrDuelMinion_UpdateInactive: Empty update callback for the contact sequence actor inactive state. */
 
 void NidhoggrDuelMinion_UpdateInactive(struct ContactSequenceOwner *owner,
-                                         struct ContactSequenceActor *actor)
+                                       struct ContactSequenceActor *actor)
 {
 }
 
@@ -137,7 +137,7 @@ void Anim_RestartSequence(void *, const void *, u32, u32, u32);
 extern const struct ContactSequenceFrame gUnk_08605974[];
 
 void NidhoggrDuelMinion_UpdateAppearing(struct ContactSequenceOwner *parent,
-                                          struct ContactSequenceActor *owner)
+                                        struct ContactSequenceActor *owner)
 {
     if (NidhoggrDuelMinion_TakeEntryFlag(owner)) {
         owner->sprite.flags &= ~1;
@@ -152,7 +152,7 @@ void NidhoggrDuelMinion_UpdateAppearing(struct ContactSequenceOwner *parent,
 }
 
 void NidhoggrDuelMinion_UpdateActive(struct ContactSequenceOwner *parent,
-                                       struct ContactSequenceActor *owner)
+                                     struct ContactSequenceActor *owner)
 {
     NidhoggrDuelMinion_TakeEntryFlag(owner);
     PlayerCue_StepSequence(&owner->sprite, &owner->sequence);
@@ -174,7 +174,7 @@ static inline u32 RandomBits(const u16 *table, u16 mask)
 }
 
 void NidhoggrDuelMinion_UpdateDying(struct ContactSequenceOwner *parent,
-                                      struct ContactSequenceActor *actor)
+                                    struct ContactSequenceActor *actor)
 {
     struct ContactPosition scatter;
     struct ContactPosition *position;
@@ -208,8 +208,7 @@ void NidhoggrDuelMinion_UpdateDying(struct ContactSequenceOwner *parent,
         TransientSpriteEffects_Spawn(0, 0x1004, scatterPosition, 0, 256, 256);
         ImpactParticleGroup_SpawnRadial(4, 14, position, 64, 256, 12, 8, 8, 8, 30, 30);
         {
-            s32 health = actor->health;
-            if ((health <= 0) && parent->script) {
+            if ((actor->health <= 0) && parent->script) {
                 coordinates[0] = actor->position.x;
                 coordinates[1] = actor->position.y;
                 coordinates[2] = actor->position.z;
@@ -236,7 +235,7 @@ static inline s32 scaleOffset(s32 value)
 extern const u32 gUnk_0860597C[];
 
 void NidhoggrDuelMinion_Update(struct ContactSequenceOwner *parent,
-                                 struct ContactSequenceActor *actor)
+                               struct ContactSequenceActor *actor)
 {
     struct ContactPosition jitter;
     actor->flags = 0;
@@ -300,7 +299,7 @@ void NidhoggrDuelMinion_Update(struct ContactSequenceOwner *parent,
 }
 
 void NidhoggrDuelMinion_Destroy(struct ContactSequenceOwner *owner,
-                                  struct ContactSequenceActor *actor)
+                                struct ContactSequenceActor *actor)
 {
     Collider_Remove(&actor->healthCollider);
     Sprite_Remove(&actor->sprite);
@@ -314,16 +313,13 @@ s32 NidhoggrDuelMinionPool_Update(struct ContactSequenceOwner *owner)
     s32 remaining;
     owner->activeCount = 0;
     actor = owner->actors;
-    remaining = 7;
-    do {
+    for (remaining = 0; remaining < 8; remaining++, actor++) {
         if (actor->active) {
             NidhoggrDuelMinion_Update(owner, actor);
             if (actor->state == 2)
                 ++owner->activeCount;
         }
-        --remaining;
-        ++actor;
-    } while (remaining >= 0);
+    }
     if (owner->activeCount) {
         if (!owner->fadeReverse) {
             ++owner->fadeLevel;
@@ -352,18 +348,16 @@ s32 NidhoggrDuelMinionPool_Update(struct ContactSequenceOwner *owner)
 s32 NidhoggrDuelMinionPool_Destroy(struct ContactSequenceOwner *owner)
 {
     struct ContactSequenceActor *actor = owner->actors;
-    s32 remaining = 7;
-    do {
+    s32 remaining;
+    for (remaining = 0; remaining < 8; remaining++, actor++) {
         NidhoggrDuelMinion_Destroy(owner, actor);
-        --remaining;
-        ++actor;
-    } while (remaining >= 0);
+    }
     return 0;
 }
 
 s32 NidhoggrDuelMinionPool_Initialize(struct ContactSequenceOwner *owner, s32 initialHealth,
-                                   u32 contactValue, s32 resourceValue, u32 script,
-                                   u32 reactionValue)
+                                      u32 contactValue, s32 resourceValue, u32 script,
+                                      u32 reactionValue)
 {
     struct ContactSequenceActor *actor;
     s32 remaining;
@@ -374,26 +368,23 @@ s32 NidhoggrDuelMinionPool_Initialize(struct ContactSequenceOwner *owner, s32 in
     owner->reactionValue = reactionValue;
     owner->sequenceResource = ScriptProc_Start(0x922E, 0xC5E2);
     actor = owner->actors;
-    remaining = 7;
-    do {
+    for (remaining = 0; remaining < 8; remaining++, actor++) {
         NidhoggrDuelMinion_Initialize(owner, actor);
-        --remaining;
-        ++actor;
-    } while (remaining >= 0);
+    }
     CpuSet(gPaletteBankData + 0x2C00, owner->palette, 0x04000008);
     return 0;
 }
 
 struct ContactSequenceOwner *NidhoggrDuelMinionPool_Create(s32 initialHealth, u32 contactValue,
-                                                        s32 resourceValue, u32 script,
-                                                        u32 reactionValue)
+                                                           s32 resourceValue, u32 script,
+                                                           u32 reactionValue)
 {
     struct ContactSequenceOwner *owner = Task_Create(8, sizeof(*owner));
     if (owner) {
         Task_SetCallbacks(owner, (void (*)(void *))NidhoggrDuelMinionPool_Update,
                           (void (*)(void *))NidhoggrDuelMinionPool_Destroy);
         if (NidhoggrDuelMinionPool_Initialize(owner, initialHealth, contactValue, resourceValue,
-                                           script, reactionValue) < 0) {
+                                              script, reactionValue) < 0) {
             Task_Kill(owner);
             return NULL;
         }
@@ -420,16 +411,16 @@ done:
     return result;
 }
 
-struct ContactSequenceActor *NidhoggrDuelMinionPool_FindInactiveActor(struct ContactSequenceOwner *);
+struct ContactSequenceActor *
+NidhoggrDuelMinionPool_FindInactiveActor(struct ContactSequenceOwner *);
 
 void *TerrainModifiers_FindCellOverride(u32, u32);
 
 void Collider_SetAttackPowerAndForce(void *, u32, u32);
 
 s32 NidhoggrDuelMinionPool_SpawnActor(struct ContactSequenceOwner *pool,
-                                   const struct ContactPosition *position, u32 variant)
+                                      const struct ContactPosition *position, u32 variant)
 {
-    u32 savedVariant;
     struct ContactSequenceOwner *owner;
     struct ContactSequenceActor *actor;
     struct ContactPosition *actorPosition;
@@ -439,7 +430,6 @@ s32 NidhoggrDuelMinionPool_SpawnActor(struct ContactSequenceOwner *pool,
     const u8 *entry;
     u32 height, slope;
     struct ContactCollider *healthCollider, *resourceCollider;
-    savedVariant = variant;
     owner = pool;
     if (!owner)
         return -1;
@@ -485,12 +475,11 @@ s32 NidhoggrDuelMinionPool_SpawnActor(struct ContactSequenceOwner *pool,
     actor->stateFrame = 0;
     actor->flash = 0;
     actor->health = owner->initialHealth;
-    actor->variant = savedVariant;
+    actor->variant = variant;
     {
         struct DisplaySequenceState *state = &actor->sequence;
-        void *resource = (void *)owner->sequenceResource;
-        const struct ContactSequenceFrame *frames = gUnk_08605974;
-        Anim_SetSequence(state, resource, frames[savedVariant & 1].frame, 0, 8);
+        Anim_SetSequence(state, (void *)owner->sequenceResource, gUnk_08605974[variant & 1].frame,
+                         0, 8);
         actor->cooldown = 0;
         actor->active = 1;
     }
@@ -504,13 +493,10 @@ s32 NidhoggrDuelMinionPool_BeginAllDeaths(struct ContactSequenceOwner *owner)
     if (!owner)
         return -1;
     actor = owner->actors;
-    remaining = 7;
-    do {
+    for (remaining = 0; remaining < 8; remaining++, actor++) {
         if (actor->active && actor->state <= 2)
             NidhoggrDuelMinion_SetState(actor, 3);
-        --remaining;
-        ++actor;
-    } while (remaining >= 0);
+    }
     return 0;
 }
 

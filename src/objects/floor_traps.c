@@ -1,4 +1,5 @@
 #include "objects/tile_trigger.h"
+#include "scene/motion/scene_actor_terrain.h"
 #include "scene/motion/scene_actor_chase.h"
 #include "engine/ram.h"
 #include "effects/particles/proximity_emitter.h"
@@ -230,8 +231,6 @@ u32 TetherActor_IsState(u32);
 u8 FloorTrap_IsTetherNearby(struct TileTrigger *trigger)
 {
     struct ContactPosition difference;
-    struct ContactPosition *delta;
-    struct SceneVec *position;
     struct ContactPosition *target;
     s32 x, z;
     if (gEngineFlags & 0x800)
@@ -243,17 +242,13 @@ u8 FloorTrap_IsTetherNearby(struct TileTrigger *trigger)
     target = TetherActor_GetPosition();
     if (!target)
         return 0;
-    delta = &difference;
-    position = &trigger->position;
-    delta->x = target->x - position->x;
-    delta->y = target->y - position->y;
-    delta->z = target->z - position->z;
-    x = delta->x;
+    SceneActorTerrain_Subtract(&difference, target, (struct ContactPosition *)&trigger->position);
+    x = difference.x;
     if (x < 0)
         x = -x;
     if (x > 128)
         return 0;
-    z = delta->z;
+    z = difference.z;
     if (z < 0)
         z = -z;
     if (z > 128)
@@ -291,8 +286,8 @@ void FloorTrap_TickIdle(struct TileTrigger *trigger)
     }
 }
 
-void TrapSpellParticles_CreateDefaultBurst(void *, s32, s32, s32, s32, s32, s32, s32, s32, s32,
-                                             s32, s32);
+void TrapSpellParticles_CreateDefaultBurst(void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
+                                           s32);
 
 static inline u32 NextRandom(void)
 {
@@ -315,30 +310,30 @@ void FloorTrap_EmitParticles(struct TileTrigger *trigger)
             position.x = position.x + 92 - (NextRandom() & 63);
             position.z = position.z + 92 - (NextRandom() & 63);
             TrapSpellParticles_CreateDefaultBurst(&position, 8, 8, 4, 4, 0, 0, 32, 64, one, one,
-                                                    512);
+                                                  512);
             position = trigger->position;
             position.x = position.x - 92 - (NextRandom() & 63);
             position.z = position.z - 92 - (NextRandom() & 63);
             TrapSpellParticles_CreateDefaultBurst(&position, 8, 8, 4, 4, 0, 0, 32, 64, one, one,
-                                                    512);
+                                                  512);
             position = trigger->position;
             position.x = position.x - 92 - (NextRandom() & 63);
             position.z = position.z + 92 - (NextRandom() & 63);
             TrapSpellParticles_CreateDefaultBurst(&position, 8, 8, 4, 4, 0, 0, 32, 64, one, one,
-                                                    512);
+                                                  512);
             position = trigger->position;
             position.x = position.x + 92 - (NextRandom() & 63);
             position.z = position.z - 92 - (NextRandom() & 63);
             TrapSpellParticles_CreateDefaultBurst(&position, 8, 8, 4, 2, 0, 0, 32, 64, one, one,
-                                                    512);
+                                                  512);
             position = trigger->position;
             position.x = position.x - 92 - (NextRandom() & 63);
             TrapSpellParticles_CreateDefaultBurst(&position, 8, 8, 4, 2, 0, 0, 32, 64, one, one,
-                                                    512);
+                                                  512);
             position = trigger->position;
             position.x = position.x + 92 - (NextRandom() & 63);
             TrapSpellParticles_CreateDefaultBurst(&position, 8, 8, 4, 4, 0, 0, 32, 64, one, one,
-                                                    512);
+                                                  512);
             break;
     }
 }
@@ -380,22 +375,19 @@ void FloorTrap_StepHold(struct TileTrigger *trigger)
     self = trigger;
     if (trigger->triggerFlags & 0x20) {
         trigger->sprite.flags &= ~1;
-        {
-            u8 *forced = &trigger->forced;
-            if (*forced) {
-                FloorTrap_EmitParticles(trigger);
-                Anim_SetSequence(&trigger->animation, manager->animationData, 0,
-                                 (u8)trigger->sequence, 0);
-                *forced = 0;
-                switch (trigger->sequence) {
-                    case 0:
-                    case 1:
-                        if (gEngineFlags & 0x800)
-                            Sound_PlaySong(0x26D);
-                        else
-                            Sound_PlaySong(0x1AB);
-                        break;
-                }
+        if (trigger->forced) {
+            FloorTrap_EmitParticles(trigger);
+            Anim_SetSequence(&trigger->animation, manager->animationData, 0, (u8)trigger->sequence,
+                             0);
+            trigger->forced = 0;
+            switch (trigger->sequence) {
+                case 0:
+                case 1:
+                    if (gEngineFlags & 0x800)
+                        Sound_PlaySong(0x26D);
+                    else
+                        Sound_PlaySong(0x1AB);
+                    break;
             }
         }
         if ((trigger->animation.index == 0 && trigger->animation.elapsed > 2) ||
@@ -432,11 +424,10 @@ void FloorTrap_StepActivation(struct TileTrigger *trigger)
     struct TileTrigger *self = trigger;
     struct TileTriggerManager *manager = gTileTriggerManager;
     if (trigger->timer > 30) {
-        u8 *forced = &trigger->forced;
-        if (*forced) {
+        if (trigger->forced) {
             Anim_RestartSequence(&trigger->animation, manager->animationData, 0,
                                  (u8)trigger->sequence, 4);
-            *forced = 0;
+            trigger->forced = 0;
             switch (trigger->sequence) {
                 case 0:
                 case 1:
@@ -464,11 +455,10 @@ void FloorTrap_StepRelease(struct TileTrigger *trigger)
     manager = gTileTriggerManager;
     trigger->sprite.flags &= ~1;
     if (trigger->triggerFlags & 0x40) {
-        u8 *forced = &trigger->forced;
-        if (*forced) {
+        if (trigger->forced) {
             Anim_RestartSequence(&trigger->animation, manager->animationData, 0,
                                  (u8)trigger->sequence, 4);
-            *forced = 0;
+            trigger->forced = 0;
             switch (trigger->sequence) {
                 case 0:
                 case 1:
@@ -588,7 +578,7 @@ void FloorTrap_CreateFromScript(void)
             break;
     }
     Sprite_Init(sprite, &manager->graphics, 0);
-    Anim_SetSequence(&trigger->animation, manager->animationData, 0, *(u8 *)&trigger->sequence, 0);
+    Anim_SetSequence(&trigger->animation, manager->animationData, 0, (u8)trigger->sequence, 0);
     f = &trigger->animation;
     frame = &f->commands[f->index];
     DisplaySequence_ApplyFrame((void *)sprite, (void *)f, (const u16 *)frame);
@@ -666,11 +656,11 @@ struct TileTrigger *FloorTrapPool_FindByName(u32 key)
 
 void Tile_SetEnabledFromScript(void)
 {
-    s32 name = Script_GetKeywordValue(0x69, -1);
+    s32 name = Script_GetKeywordValue('i', -1);
     s32 enabled;
     struct TileTrigger *tile;
     if (name >= 0) {
-        enabled = Script_GetKeywordValue(0x73, 0);
+        enabled = Script_GetKeywordValue('s', 0);
         tile = FloorTrapPool_FindByName(name);
         if (tile) {
             if (enabled == 1) {
@@ -691,36 +681,31 @@ u32 FloorTrapPool_IsReadyFromScript(void)
 {
     s32 name = Script_GetKeywordValue('i', -1);
     struct TileTrigger *tile;
-    if (name < 0 || (tile = FloorTrapPool_FindByName(name)) == 0 || (tile->triggerFlags & 0x180) != 0x180)
+    if (name < 0 || (tile = FloorTrapPool_FindByName(name)) == 0 ||
+        (tile->triggerFlags & 0x180) != 0x180)
         return 0;
     return 1;
 }
 
 void FloorTrap_SetStateFromScript(void)
 {
-    s32 mode = Script_GetKeywordValue(0x73, 0);
-    struct TileTrigger *trigger = FloorTrapPool_FindByName(Script_GetKeywordValue(0x69, 0));
+    s32 mode = Script_GetKeywordValue('s', 0);
+    struct TileTrigger *trigger = FloorTrapPool_FindByName(Script_GetKeywordValue('i', 0));
     if (!trigger)
         return;
     switch (mode) {
         case 0:
             if (!(trigger->triggerFlags & 0x40)) {
-                {
-                    u32 flags = trigger->triggerFlags | 0x40;
-                    u16 mask = 0xFFDF;
-                    trigger->triggerFlags = flags & mask;
-                }
+                trigger->triggerFlags |= 0x40;
+                trigger->triggerFlags &= ~0x20;
                 trigger->state = 6;
                 trigger->forced = 1;
             }
             break;
         case 1:
             if (!(trigger->triggerFlags & 0x20)) {
-                {
-                    u32 flags = trigger->triggerFlags | 0x20;
-                    u16 mask = 0xFFBF;
-                    trigger->triggerFlags = flags & mask;
-                }
+                trigger->triggerFlags |= 0x20;
+                trigger->triggerFlags &= ~0x40;
                 trigger->state = 3;
                 trigger->forced = mode;
             }

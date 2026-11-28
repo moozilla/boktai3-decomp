@@ -11,8 +11,8 @@ void Heap_Initialize(void)
 void *Heap_Alloc(s32 bytes)
 {
     struct HeapBlock *block = &gHeapHead;
-    bytes += 15;
-    bytes &= ~15;
+
+    bytes = (bytes + 15) & ~15;
     bytes += 16;
     while (block) {
         u32 flags = block->size;
@@ -21,18 +21,16 @@ void *Heap_Alloc(s32 bytes)
             if (remainder > 16) {
                 struct HeapBlock *next = (struct HeapBlock *)((u8 *)block + bytes);
                 next->size = remainder | 0x80000000;
-                do {
-                    next->prev = block;
-                    next->next = block->next;
-                    if (next->next)
-                        next->next->prev = next;
-                    block->size = bytes;
-                    block->next = next;
-                } while (0);
+                next->prev = block;
+                next->next = block->next;
+                if (next->next)
+                    next->next->prev = next;
+                block->size = bytes;
+                block->next = next;
             } else
                 block->size = flags & 0x7FFFFFFF;
             block->unused = 0;
-            return (void *)(block + 1);
+            return block + 1;
         }
         block = block->next;
     }
@@ -42,14 +40,12 @@ void *Heap_Alloc(s32 bytes)
 void *Heap_AllocFromEnd(s32 bytes)
 {
     struct HeapBlock *block = &gHeapHead;
-    bytes += 15;
-    bytes &= ~15;
+    struct HeapBlock *last;
+
+    bytes = (bytes + 15) & ~15;
     bytes += 16;
-    {
-        struct HeapBlock *next;
-        while ((next = block->next))
-            block = next;
-    }
+    while ((last = block->next) != NULL)
+        block = last;
     while (block) {
         u32 flags = block->size;
 
@@ -57,8 +53,7 @@ void *Heap_AllocFromEnd(s32 bytes)
             s32 size = flags & 0xFFFFF;
             u32 remainder = size - bytes;
             if (remainder > 16) {
-                struct HeapBlock *next = (struct HeapBlock *)((u32)block + size);
-                next = (struct HeapBlock *)((u32)next - bytes);
+                struct HeapBlock *next = (struct HeapBlock *)((u8 *)block + size - bytes);
                 next->size = bytes;
                 next->prev = block;
                 next->next = block->next;
@@ -70,7 +65,7 @@ void *Heap_AllocFromEnd(s32 bytes)
             } else
                 block->size = flags & 0x7FFFFFFF;
             block->unused = 0;
-            return (void *)(block + 1);
+            return block + 1;
         }
         block = block->prev;
     }
@@ -196,20 +191,11 @@ void Memory_Copy(u8 *dst, u8 *src, s32 n)
 void BgGfx_LoadTiles(u8 *source, u8 *destination, u32 bytes)
 {
     while (bytes > 512) {
-        struct VideoDmaRegisters *dma = (struct VideoDmaRegisters *)0x040000D4;
-        dma->source = (u32)source;
-        dma->destination = (u32)destination;
-        dma->control = 0x84000080;
-        dma->control;
+        DmaCopy32(3, source, destination, 512);
         source += 512;
         destination += 512;
         bytes -= 512;
     }
-    if (bytes) {
-        struct VideoDmaRegisters *dma = (struct VideoDmaRegisters *)0x040000D4;
-        dma->source = (u32)source;
-        dma->destination = (u32)destination;
-        dma->control = (bytes >> 2) | 0x84000000;
-        dma->control;
-    }
+    if (bytes)
+        DmaCopy32(3, source, destination, bytes);
 }

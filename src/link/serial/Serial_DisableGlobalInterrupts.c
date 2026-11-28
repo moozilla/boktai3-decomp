@@ -1,6 +1,7 @@
 #include "global.h"
+#include "gba/io_reg.h"
 
 void Serial_DisableGlobalInterrupts(void)
 {
-    *(vu16 *)0x04000208 = 0;
+    REG_IME = 0;
 }

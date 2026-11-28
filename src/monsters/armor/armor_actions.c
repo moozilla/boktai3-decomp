@@ -42,31 +42,22 @@ struct ArmorPlayerPosition {
 
 s32 Math_Atan2(s32, s32);
 
-
-
 void Armor_UpdateFacingAction6(struct ArmorFacingAction6Actor *p)
 {
-    u8 *q = &p->b3d;
-    u8 r;
-    switch (*q) {
+    switch (p->b3d) {
         case 0: {
             struct ArmorPlayerPosition *g = gGameState;
             s32 a = Math_Atan2(g->x - p->a48, g->y - p->a4c);
             a = (a + 0x20) & 0xc0;
             if (p->b39 != a)
                 ActorController_StartTurn(p, a);
-            else if (Armor_TryStartAction(p, 6)) {
-                r = 1;
-                goto st;
-            }
+            else if (Armor_TryStartAction(p, 6))
+                p->b3d = 1;
             break;
         }
         case 1:
-            r = p->b40;
-            if (r == 0xff) {
-            st:
-                *q = r;
-            }
+            if (p->b40 == 0xff)
+                p->b3d = 0xff;
             break;
     }
 }
@@ -75,56 +66,50 @@ struct P {
     u32 x : 16, y : 16, z : 16, w : 16;
 };
 
-
-
-void Armor_UpdateFacingAction9(u8 *p)
+void Armor_UpdateFacingAction9(struct ArmorFacingAction6Actor *p)
 {
-    u8 *state = p + 0xb3d;
-    switch (*state) {
+    switch (p->b3d) {
         case 0: {
             struct P v;
-            u8 *actor = gGameState;
             s32 angle;
-            v.x = *(u16 *)(actor + 0x30);
-            v.y = *(u16 *)(actor + 0x32);
-            v.z = *(u16 *)(actor + 0x34);
-            angle = Math_Atan2((s16)v.x - *(s16 *)(p + 0x48), (s16)v.z - *(s16 *)(p + 0x4c));
+            v.x = *(u16 *)(gGameState + 0x30);
+            v.y = *(u16 *)(gGameState + 0x32);
+            v.z = *(u16 *)(gGameState + 0x34);
+            angle = Math_Atan2((s16)v.x - p->a48, (s16)v.z - p->a4c);
             angle = (angle + 0x20) & 0xc0;
-            if (p[0xb39] != angle)
+            if (p->b39 != angle)
                 ActorController_StartTurn(p, angle);
             else if (Armor_TryStartAction(p, 9))
-                *state = 1;
+                p->b3d = 1;
             break;
         }
         case 1:
-            if (p[0xb40] == 0xff)
-                *state = 0xff;
+            if (p->b40 == 0xff)
+                p->b3d = 0xff;
             break;
     }
 }
 
-void Armor_UpdateFacingAction29(u8 *p)
+void Armor_UpdateFacingAction29(struct ArmorFacingAction6Actor *p)
 {
-    u8 *state = p + 0xb3d;
-    switch (*state) {
+    switch (p->b3d) {
         case 0: {
             struct P v;
-            u8 *actor = gGameState;
             s32 angle;
-            v.x = *(u16 *)(actor + 0x30);
-            v.y = *(u16 *)(actor + 0x32);
-            v.z = *(u16 *)(actor + 0x34);
-            angle = Math_Atan2((s16)v.x - *(s16 *)(p + 0x48), (s16)v.z - *(s16 *)(p + 0x4c));
+            v.x = *(u16 *)(gGameState + 0x30);
+            v.y = *(u16 *)(gGameState + 0x32);
+            v.z = *(u16 *)(gGameState + 0x34);
+            angle = Math_Atan2((s16)v.x - p->a48, (s16)v.z - p->a4c);
             angle = (angle + 0x20) & 0xc0;
-            if (p[0xb39] != angle)
+            if (p->b39 != angle)
                 ActorController_StartTurn(p, angle);
             else if (Armor_TryStartAction(p, 29))
-                *state = 1;
+                p->b3d = 1;
             break;
         }
         case 1:
-            if (p[0xb40] == 0xff)
-                *state = 0xff;
+            if (p->b40 == 0xff)
+                p->b3d = 0xff;
             break;
     }
 }
@@ -135,7 +120,6 @@ struct E {
     u8 f1[7];
     u8 b;
 };
-
 
 void Armor_StartAction7(struct E *p)
 {
@@ -184,16 +168,14 @@ void Armor_SpawnPairedProjectiles(struct ArmorProjectileActor *p)
     u16 pos[3];
     u16 *out = pos;
     u16 *base = p->position;
-    s32 offsetBytes = direction << 3;
     for (; i < 2; i++) {
         const struct ArmorProjectileActorProjectileOffset *offset =
-            (const struct ArmorProjectileActorProjectileOffset *)((const u8 *)gUnk_0824EFDC + offsetBytes);
+            &((const struct ArmorProjectileActorProjectileOffset *)gUnk_0824EFDC)[direction + i];
         out[0] = base[0] + offset->x;
         out[1] = base[1] + offset->y;
         out[2] = base[2] + offset->z;
         ActorEffect_Spawn(pos, owner + 0x30, p->projectileParam, 20, 0x40000, 30, 20, 120, 240,
                           ((i << 6) + p->direction - 32) & 255);
-        offsetBytes += 8;
     }
 }
 
@@ -221,10 +203,6 @@ struct S {
     s16 y;
     s16 z;
 };
-
-
-
-
 
 void Armor_UpdatePairedProjectileAttack(struct S *p)
 {
@@ -261,21 +239,17 @@ struct ArmorScriptedActor {
     u32 attackScript;
 };
 
-
-
-
 void Script_Call(u32, void *);
 
 void Armor_UpdateScriptedAttack(struct ArmorScriptedActor *p)
 {
     s32 values[3];
     struct ScriptCallArguments args;
-    u8 state = p->state;
-    switch (state) {
+    switch (p->state) {
         case 0:
             if (Armor_TryStartAction(p, 10)) {
                 p->state = 1;
-                p->timer = state;
+                p->timer = 0;
             }
             break;
         case 1:
@@ -305,12 +279,11 @@ void SpriteColliderGroup_ActivateParts(void *, s32);
 
 void Armor_UpdateDelayedAction12(struct S *p)
 {
-    u8 s = p->b3d;
-    switch (s) {
+    switch (p->b3d) {
         case 0:
             if (Armor_TryStartAction(p, 0xa)) {
                 p->b3d = 1;
-                p->b3e = s;
+                p->b3e = 0;
             }
             break;
         case 1:
@@ -350,8 +323,6 @@ struct ArmorAction13Actor {
     s16 z;
 };
 
-
-
 void Armor_UpdateAction13Transition(struct ArmorAction13Actor *p)
 {
     switch (p->b3d) {
@@ -365,7 +336,6 @@ void Armor_UpdateAction13Transition(struct ArmorAction13Actor *p)
             break;
     }
 }
-
 
 void Armor_StartAction14(struct E *p)
 {
@@ -385,11 +355,9 @@ struct ArmorTargetFacingActor {
     u8 state, timer;
 };
 
-
 s32 Terrain_ApplyBlocked(void *, void *, struct PackedContactVector *);
 
 u32 NavMesh_SteerCardinal(void *, void *, u32, u32);
-
 
 void Armor_UpdateTargetFacing(struct ArmorTargetFacingActor *p)
 {
@@ -407,7 +375,6 @@ void Armor_UpdateTargetFacing(struct ArmorTargetFacingActor *p)
             p->state = 255;
     }
 }
-
 
 void Armor_UpdateAction15(struct ArmorActionController *p)
 {
@@ -444,8 +411,6 @@ struct ArmorAction16Actor {
     s16 z;
 };
 
-
-
 void Armor_UpdateAction16Transition(struct ArmorAction16Actor *p)
 {
     switch (p->b3d) {
@@ -459,7 +424,6 @@ void Armor_UpdateAction16Transition(struct ArmorAction16Actor *p)
             break;
     }
 }
-
 
 void Armor_UpdateAction17(struct ArmorActionController *p)
 {
@@ -503,7 +467,6 @@ void Armor_UpdateAction5(struct ArmorActionController *p)
     }
 }
 
-
 void Armor_StartAction4(struct E *p)
 {
     if (p->a == 0) {
@@ -527,9 +490,7 @@ struct ArmorDefeatActor {
     u32 defeatScript;
 };
 
-
 extern u32 gUnk_02000560;
-
 
 extern const u8 gUnk_0824F004[];
 
@@ -592,9 +553,6 @@ struct ArmorDeathActor {
     u8 f1[2];
     u8 b40;
 };
-
-
-
 
 void Armor_UpdateDeathSequence(struct ArmorDeathActor *p)
 {
