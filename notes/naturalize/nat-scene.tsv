@@ -807,3 +807,6 @@ src/scene/collision/stimulus/SceneStimulus_FindOverlapFromIndex.c	SceneStimulus_
 src/scene/collision/stimulus/SceneStimulus_UpdateTask.c	SceneStimulus_UpdateTask	natural	natural	0	
 src/scene/collision/stimulus/SceneStimulus_DestroyTask.c	SceneStimulus_DestroyTask	natural	natural	0	
 src/scene/collision/stimulus/SceneStimulus_InitFromScript.c	SceneStimulus_InitFromScript	contrived	natural	1	
+src/scene/collision/stimulus/SceneStimulus_CreateFromScript.c	SceneStimulus_CreateFromScript	natural	natural	0	
+src/scene/collision/stimulus/SceneStimulus_AddFromScript.c	SceneStimulus_AddFromScript	minor	minor	0	zero local stays: literal zeros materialize separately for the two arguments
+src/scene/collision/stimulus/SceneStimulus_FindExclusionRegionSlot.c	SceneStimulus_FindExclusionRegionSlot	contrived	natural	1	

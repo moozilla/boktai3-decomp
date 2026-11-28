@@ -1,17 +1,14 @@
 #include "global.h"
-s32 SceneStimulus_FindExclusionRegionSlot(u32 *p, u32 v)
+#include "scene/collision/scene_stimulus.h"
+s32 SceneStimulus_FindExclusionRegionSlot(struct SceneStimulusState *state, s32 id)
 {
-    s32 f = 0x10;
-    s32 i = 0;
-    p += 0x26;
-    do {
-        u32 e = *p;
-        if (e == v)
+    s32 free = 16;
+    s32 i;
+    for (i = 0; i < 16; i++) {
+        if (state->ids[i] == id)
             return i;
-        if (e == 0)
-            f = i;
-        p++;
-        i++;
-    } while (i <= 0xf);
-    return -f;
+        if (state->ids[i] == 0)
+            free = i;
+    }
+    return -free;
 }
