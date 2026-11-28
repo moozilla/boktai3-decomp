@@ -221,3 +221,4 @@ src/monsters/statue/Statue_Create.c	Statue_Create	natural	natural	0
 src/monsters/statue/Statue_Destroy.c	Statue_Destroy	minor	minor	0	raw +0x24: s32 tail return needs Sprite_Remove declared s32
 src/monsters/statue/Statue_UpdateDamageState.c	Statue_UpdateDamageState	contrived	minor	14	raised pointer block for the effect position; Flags_MaskedWord pause test
 src/monsters/sword/ActorPhase_AccelerateTurn.c	ActorPhase_AccelerateTurn	contrived	minor	1	
+src/monsters/sword/ActorPhase_DampMovement.c	ActorPhase_DampMovement	contrived	minor	1	
