@@ -41,14 +41,22 @@ exports.holdSwitchWithBlock = function* (opts = {}) {
   };
   const parking = [null];
   if (coffin()) {
-    const grid = exports.grid(), strikes = [...exports.strikeTrapCells()].map((k) => k.split(',').map(Number));
+    // Park near where it lies, clear of the blocks' push routes (the block,
+    // the switch and the cells between) and of spikes, traps and enemies.
+    const grid = exports.grid();
     const bad = new Set([...exports.floorTrapCells(), ...spikes().map((s) => s.cell.join(','))]);
-    const here = exports.cellOf(coffin().position.x, coffin().position.z), level = grid?.at(...here)?.level;
-    const far = ([x, z]) => Math.min(...strikes.map(([sx, sz]) => Math.hypot(sx - x, sz - z)), 99);
+    const route = [];
+    for (const b of exports.blocks()) for (const plate of plates) {
+      const [px, pz] = exports.cellOf(plate.x, plate.z);
+      for (let x = Math.min(b.x, px); x <= Math.max(b.x, px); x++)
+        for (let z = Math.min(b.z, pz); z <= Math.max(b.z, pz); z++) route.push([x, z]);
+    }
+    const enemies = exports.fightTargets().map((e) => [e.x >> 8, e.z >> 8]);
+    const near = (list, c, r) => list.some(([x, z]) => Math.abs(x - c.x) <= r && Math.abs(z - c.z) <= r);
+    const at = exports.cellOf(coffin().position.x, coffin().position.z), level = grid?.at(...at)?.level;
     const cells = (grid?.cells || []).filter((c) => c.open && c.level === level && !bad.has(`${c.x},${c.z}`) &&
-      !exports.blocks().some((b) => Math.abs(b.x - c.x) <= 1 && Math.abs(b.z - c.z) <= 1) &&
-      exports.findPath(grid, here, new Set([`${c.x},${c.z}`]), bad));
-    cells.sort((a, b) => far([b.x, b.z]) - far([a.x, a.z]));
+      !near(route, c, 1) && !near(enemies, c, 1) && exports.findPath(grid, at, new Set([`${c.x},${c.z}`]), bad));
+    cells.sort((a, b) => Math.hypot(a.x - at[0], a.z - at[1]) - Math.hypot(b.x - at[0], b.z - at[1]));
     parking.push(...cells.slice(0, 3).map((c) => [c.x, c.z]));
   }
   for (const park of parking) for (const plate of plates) {

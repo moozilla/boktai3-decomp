@@ -289,7 +289,7 @@ exports.navigate = function* (target, opts = {}) {
     for (const k of strikes) traps.delete(k);
     const obstacles = new Set([...blocked, ...avoid, ...traps]);
     // Live spikes knock a dragged coffin loose: walls while dragging.
-    if (opts.avoidEnemies) for (const sp of exports.sceneSpikes()) if (sp.visible || sp.mode !== 2) obstacles.add(sp.cell.join(','));
+    if (opts.avoidEnemies) for (const sp of exports.sceneSpikes()) if (sp.visible && sp.mode === 2) obstacles.add(sp.cell.join(','));
     // opts.avoidEnemies (dragging the coffin): a contact knocks it loose, so keep
     // a cell away from live enemies where the room has another way round.
     // Costs, not walls: a corridor past a trap stays usable when it is the only way.

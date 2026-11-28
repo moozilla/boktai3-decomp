@@ -600,7 +600,7 @@ function* throughDoor(g, L, box, { stopIf, alternateLanding } = {}) {
       draggedIn = L.where().scene !== scene;
       if (r.reached || L.where().scene !== scene || stopIf?.()) return true;
       // The coffin struggled and settled: grab it again, at most four extra times.
-      if (r.reason === 'struggle' && struggles++ < 4) { attempt--; continue; }
+      if ((r.reason === 'struggle' || r.reason === 'cleared') && struggles++ < 6) { attempt--; continue; }
       if (r.reason !== 'lost grip') break;
       // A patrol that knocked the coffin loose would do it again: clear it
       // with the life bar topped up, then top up again before the drag.
