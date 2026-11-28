@@ -9,10 +9,6 @@ static inline void Bounds_Subtract(struct ContactPosition *out, const struct Sce
     out->y = a->y - b->y;
     out->z = a->z - b->z;
 }
-static inline s32 Bounds_PlanarDistanceSquared(const struct ContactPosition *v)
-{
-    return v->x * v->x + v->z * v->z;
-}
 u32 SceneActorRegistry_TestNearestPlayerBounds(struct ChaseActor *actor,
                                                const struct ContactPosition *bounds)
 {
@@ -34,7 +30,7 @@ u32 SceneActorRegistry_TestNearestPlayerBounds(struct ChaseActor *actor,
         if (player) {
             s32 distance;
             Bounds_Subtract(&difference, &player->position, &origin);
-            distance = Bounds_PlanarDistanceSquared(&difference);
+            distance = difference.x * difference.x + difference.z * difference.z;
             if (nearestDistance > distance) {
                 nearestDistance = distance;
                 nearestIndex = i;
