@@ -10,7 +10,6 @@ void ActorAttachment_ReleasePartsResource(void *, u32, u32);
 u32 SceneActorReaction_ResetFlaggedState(struct ChaseActor *actor)
 {
     if (actor->base.hitReactionFlags & 0x4000) {
-        u16 *motionFlags;
         u32 bit;
         s32 initial = actor->base.attachmentRestart;
         actor->base.attachmentTimer = initial;
@@ -22,14 +21,13 @@ u32 SceneActorReaction_ResetFlaggedState(struct ChaseActor *actor)
             *flags = mask & *flags;
         }
         bit = 2;
-        motionFlags = &actor->base.motionFlags;
         {
             u16 mask = bit;
-            *motionFlags |= mask;
+            actor->base.motionFlags |= mask;
         }
         SceneActorTerrain_EnterState(actor, 3, 0, 0);
         actor->base.colliderA.responseValue = 38;
-        if (*motionFlags & bit)
+        if (actor->base.motionFlags & bit)
             ActorAttachment_ReleasePartsResource(actor->group.attachment, 3, actor->base.body.id);
         return 1;
     }
