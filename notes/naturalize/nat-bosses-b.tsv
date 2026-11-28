@@ -497,3 +497,29 @@ src/bosses/vanargand/vanargand_projectiles.c	VanargandAfterimagePool_Create	natu
 src/bosses/vanargand/vanargand_projectiles.c	VanargandAfterimagePool_Spawn	natural	natural	0	
 src/bosses/vanargand/vanargand_projectiles.c	VanargandProjectilePool_FindFreeSlot	contrived	unchanged	2	goto exit and `one` local stay: a for loop with early return changes layout
 src/bosses/vanargand/vanargand_projectiles.c	VanargandAfterimagePool_FindFreeSlot	contrived	unchanged	1	goto scan with integer offsets stays: for loop changes layout
+src/bosses/vanargand/vanargand_parts.c	Vanargand_UpdatePartTracking	contrived	partial	6	SetFlags call stays: the plain operator changes allocation
+src/bosses/vanargand/vanargand_parts.c	Vanargand_UpdatePartPairedStrike	contrived	partial	8	SetFlags/SetState/ReadEntryFlag helpers and zero local stay
+src/bosses/vanargand/vanargand_parts.c	SceneBurstActor_UpdateTimedBurst	contrived	partial	5	mask local and out/offset pointer locals stay
+src/bosses/vanargand/vanargand_parts.c	Vanargand_UpdatePartRetreat	contrived	partial	8	SetFlags calls, entry-flag pointer block and duplicated mode branch stay
+src/bosses/vanargand/vanargand_parts.c	Vanargand_UpdatePartGroundStrike	contrived	partial	10	SetFlags helper, entry-flag pointer, register flip local stay
+src/bosses/vanargand/vanargand_parts.c	Vanargand_UpdatePartOffsetStrike	contrived	partial	8	SetFlags/entry-flag helpers stay
+src/bosses/vanargand/vanargand_parts.c	Vanargand_UpdatePartSweepingStrike	contrived	partial	8	SetFlags/entry-flag helpers and register local stay
+src/bosses/vanargand/vanargand_parts.c	Vanargand_UpdatePartLunge	contrived	unchanged	6	SetFlags/entry-flag helpers stay
+src/bosses/vanargand/vanargand_parts.c	Vanargand_ReleaseRadialEffects	contrived	unchanged	4	pointer locals and SetFlags stay
+src/bosses/vanargand/vanargand_parts.c	Vanargand_EmitRadialPartEffects	contrived	unchanged	4	pointer locals and SetFlags stay
+src/bosses/vanargand/vanargand_parts.c	Vanargand_UpdatePartImpact	contrived	partial	6	SetFlags calls and pointer locals stay
+src/bosses/vanargand/vanargand_parts.c	SceneParticleEmitter_EmitPeriodically	minor	unchanged	2	SetFlags call stays: plain operator changes allocation
+src/bosses/vanargand/vanargand_parts.c	Vanargand_UpdatePartFlashFade	contrived	partial	4	twelve local stays: literal loads after the field address
+src/bosses/vanargand/vanargand_parts.c	Vanargand_UpdatePartSidestep	contrived	partial	6	pointer locals and SetFlags stay
+src/bosses/vanargand/vanargand_parts.c	Vanargand_UpdatePartRecovery	contrived	unchanged	3	mask local, resource block and flags pointer block stay
+src/bosses/vanargand/vanargand_parts.c	Vanargand_UpdatePartLeap	contrived	unchanged	4	SetFlags helper and pointer locals stay
+src/bosses/vanargand/vanargand_parts.c	Vanargand_UpdatePartVerticalOscillation	contrived	partial	5	pointer locals and SetFlags stay
+src/bosses/vanargand/vanargand_parts.c	Vanargand_UpdatePartBobbing	contrived	unchanged	2	SetFlags and resource block stay
+src/bosses/vanargand/vanargand_parts.c	Vanargand_UpdatePartRadialTravel	contrived	partial	4	SetFlags and resource block stay
+src/bosses/vanargand/vanargand_parts.c	Vanargand_UpdatePartEmergence	contrived	unchanged	4	pointer locals and SetFlags stay
+src/bosses/vanargand/vanargand_parts.c	Vanargand_UpdatePartRevealFade	contrived	partial	5	SetFlags and resource block stay
+src/bosses/vanargand/vanargand_parts.c	Vanargand_UpdatePartFadeOut	contrived	partial	3	twelve local stays: literal loads after the field address
+src/bosses/vanargand/vanargand_parts.c	PairedSceneActor_UpdateHalves	contrived	unchanged	3	strided state/timer pointers and callback address arithmetic stay
+src/bosses/vanargand/vanargand_parts.c	Vanargand_DestroyPartController	natural	natural	0	
+src/bosses/vanargand/vanargand_parts.c	Vanargand_InitializePartController	minor	unchanged	3	pointer locals stay
+src/bosses/vanargand/vanargand_parts.c	Vanargand_CreatePartController	minor	unchanged	1	global pointer local stays: ROM loads its address before the allocation
