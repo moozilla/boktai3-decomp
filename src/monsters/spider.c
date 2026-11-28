@@ -1043,11 +1043,9 @@ s32 SceneActor_IsWithinTetherRange(struct ChaseActor *actor, s32 xRange, s32 zRa
         s16 delta[4];
         s16 *p = delta;
         struct ContactPosition *pos = &actor->base.body.position;
-        {
-            s16 value = target->x - pos->x;
-            s16 *q = delta;
-            *q = value;
-        }
+        s16 value = target->x - pos->x;
+        s16 *q = delta;
+        *q = value;
         p[1] = target->y - pos->y;
         p[2] = target->z - pos->z;
         {
