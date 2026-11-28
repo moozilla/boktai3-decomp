@@ -2751,23 +2751,20 @@ void Nidhoggr_UpdateTimedAttackSequence(struct Nidhoggr *t)
 
 void Nidhoggr_UpdateRetreat(struct Nidhoggr *t)
 {
-    u8 *state = &t->state;
-    switch (*state) {
+    switch (t->state) {
         case 0:
             Nidhoggr_InitRelativeMotion(t, 0x200, 0x980);
             t->posOffsetXVelocity = -0x600;
-            (*state)++;
+            t->state++;
         case 1: {
-            s32 *pos = &t->posOffsetX;
-            s32 *vel = &t->posOffsetXVelocity;
-            *pos += *vel;
-            if (*pos < -0x20000) {
-                *pos = -0x20000;
-                *vel = 0;
+            t->posOffsetX += t->posOffsetXVelocity;
+            if (t->posOffsetX < -0x20000) {
+                t->posOffsetX = -0x20000;
+                t->posOffsetXVelocity = 0;
             }
-            *vel += 6;
-            if (*vel > -0x30)
-                *vel = -0x30;
+            t->posOffsetXVelocity += 6;
+            if (t->posOffsetXVelocity > -0x30)
+                t->posOffsetXVelocity = -0x30;
             Nidhoggr_UpdateAnchoredSway(t, 0x200, 0x980);
             if (t->pos.x <= 0) {
                 Nidhoggr_SetBehavior(t, 4);
