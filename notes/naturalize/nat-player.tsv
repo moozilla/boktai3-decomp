@@ -739,3 +739,4 @@ src/player/state/Player_GetCandidateAttribute.c	Player_GetCandidateAttribute	con
 src/player/stats/Player_EnterStateEleven.c	Player_EnterStateEleven	contrived	natural	1	-
 src/player/stats/Player_EnterStateTen.c	Player_EnterStateTen	contrived	natural	1	-
 src/player/stats/Player_SetTransitionMode.c	Player_SetTransitionMode	contrived	natural	1	-
+src/player/stats/Player_EvaluateItemStatA.c	Player_EvaluateItemStatA	contrived	natural	2	-
