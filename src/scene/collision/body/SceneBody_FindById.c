@@ -1,20 +1,15 @@
 #include "global.h"
+#include "scene/actor/scene_actor_components.h"
 #include "scene/collision/scene_body_registry.h"
-struct Actor {
-    u32 id;
-    u8 pad[64];
-    struct Actor *next;
-};
-struct Actor *SceneBody_FindById(u16 id)
+
+struct SceneActorBody *SceneBody_FindById(u16 id)
 {
-    struct Actor *actor;
+    struct SceneActorBody *body;
     if (!gSceneBodyRegistry)
-        return 0;
-    actor = gSceneBodyRegistry->first;
-    while (actor) {
-        if (actor->id == id)
-            return actor;
-        actor = actor->next;
+        return NULL;
+    for (body = gSceneBodyRegistry->first; body; body = body->next) {
+        if (body->id == id)
+            return body;
     }
-    return 0;
+    return NULL;
 }
