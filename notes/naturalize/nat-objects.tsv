@@ -556,3 +556,4 @@ src/objects/moving_platforms/MovingPlatform_ConstrainPlayer.c	MovingPlatform_Con
 src/objects/moving_platforms/MovingPlatform_ClearAttachmentFlag.c	MovingPlatform_ClearAttachmentFlag	contrived	minor	6	(slots + i) operand order for the flag stores; isActive bit local
 src/objects/moving_platforms/MovingPlatform_UpdatePlayerFollowFlags.c	MovingPlatform_UpdatePlayerFollowFlags	minor	natural	2	
 src/objects/moving_platforms/MovingPlatform_UpdateTetherFollowFlags.c	MovingPlatform_UpdateTetherFollowFlags	minor	natural	2	
+src/objects/moving_platforms/MovingPlatform_UpdatePlayerAttachment.c	MovingPlatform_UpdatePlayerAttachment	minor	minor	1	IN_BOUNDS macro for the repeated box test
