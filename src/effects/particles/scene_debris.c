@@ -239,17 +239,15 @@ s32 SceneDebrisPool_Update(struct DebrisPool *pool)
 
 s32 SceneDebrisPool_Destroy(struct DebrisPool *pool)
 {
-    s32 index;
-    u32 z;
-    struct SceneDebris *debris = pool->entries;
-    index = 0x3f;
-    do {
+    s32 i;
+
+    for (i = 0; i < 64; i++) {
+        struct SceneDebris *debris = &pool->entries[i];
+
         if (debris->active != 0)
             SceneDebris_ReleaseVisual(debris);
-        debris++;
-    } while (--index >= 0);
-    z = 0;
-    gDebrisPool = (void *)z;
+    }
+    gDebrisPool = NULL;
     return 0;
 }
 
