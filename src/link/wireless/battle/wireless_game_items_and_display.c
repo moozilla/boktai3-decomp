@@ -167,7 +167,7 @@ void WirelessGame_AddWeightedScore(int index, int amount)
 u32 WirelessGame_IsRoundActive(void)
 {
     struct WirelessGameExchange *p = WirelessExchange_Get();
-    if (p == NULL || p->state != 7)
+    if (!p || p->state != WIRELESS_MENU_ACTIVE_ROUND)
         return 0;
     return 1;
 }
