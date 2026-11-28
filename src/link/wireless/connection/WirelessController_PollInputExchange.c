@@ -1,40 +1,25 @@
 #include "global.h"
 #include "link/wireless/wireless_controller.h"
-void Memory_Clear(void *, int);
-#include "lib/rfu/rfu_compat.h"
-#include "engine/ram.h"
+
 int WirelessPacketQueue_Pop(void *, void *);
-int WirelessController_PollInputExchange(struct Engine *p)
+
+int WirelessController_PollInputExchange(WirelessController *p)
 {
-    u8 *changed;
     int result;
-    void *key = &p->exchangeKey;
-    void *message = p->packetQueue;
-    if (WirelessPacketQueue_Pop(message, key)) {
-        u16 *src;
-        u16 *diff;
-        u16 *history;
+    u32 *key = &p->exchangeKey;
+
+    if (WirelessPacketQueue_Pop(p->packetQueue, key)) {
         int i;
-        changed = &p->inputUpdated;
-        src = p->exchangeInput;
-        diff = p->inputChanges;
-        history = p->inputHistory;
-        i = 4;
-        do {
-            *history = *src;
-            *diff ^= *src;
-            src++;
-            diff++;
-            history++;
-            i--;
-        } while (i >= 0);
+        u16 *input = p->exchangeInput;
+
+        for (i = 0; i < 5; i++) {
+            p->inputHistory[i] = input[i];
+            p->inputChanges[i] ^= input[i];
+        }
         result = 0;
     } else {
         result = -2;
-        changed = &p->inputUpdated;
     }
-    {
-        *changed = 1;
-    }
+    p->inputUpdated = TRUE;
     return result;
 }

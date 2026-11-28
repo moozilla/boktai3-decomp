@@ -648,3 +648,4 @@ src/link/wireless/connection/WirelessController_ResetSession.c	WirelessControlle
 src/link/wireless/connection/WirelessController_ResetPeerExchange.c	WirelessController_ResetPeerExchange	contrived	natural	1	
 src/link/wireless/connection/WirelessController_SetLocalInput.c	WirelessController_SetLocalInput	natural	natural	0	falls off the end
 src/link/wireless/connection/WirelessController_RestoreLocalInput.c	WirelessController_RestoreLocalInput	contrived	natural	4	
+src/link/wireless/connection/WirelessController_PollInputExchange.c	WirelessController_PollInputExchange	contrived	minor	10	input and key pointer locals keep the base registers
