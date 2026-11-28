@@ -373,3 +373,14 @@ src/effects/palette/palette_set.c	PaletteSet_Update	contrived	natural	1
 src/effects/palette/palette_set.c	PaletteSet_Destroy	natural	natural	0	
 src/effects/palette/palette_set.c	PaletteSet_Initialize	contrived	natural	1	
 src/effects/palette/palette_set.c	PaletteSet_Create	minor	natural	1	
+src/effects/palette/palette_frames.c	PaletteFrames_CaptureColors	natural	natural	0	
+src/effects/palette/palette_frames.c	PaletteFrames_Update	natural	natural	0	
+src/effects/palette/palette_frames.c	PaletteFrames_Destroy	natural	natural	0	
+src/effects/palette/palette_frames.c	PaletteFrames_Initialize	natural	natural	0	
+src/effects/palette/palette_frames.c	PaletteFrames_Create	natural	natural	0	
+src/effects/palette/palette_level_transitions.c	PaletteLevels_Increase	natural	natural	0	
+src/effects/palette/palette_level_transitions.c	PaletteLevels_Decrease	natural	natural	0	
+src/effects/palette/palette_level_transitions.c	PaletteLevels_Update	natural	natural	0	
+src/effects/palette/palette_level_transitions.c	PaletteLevels_Destroy	natural	natural	0	
+src/effects/palette/palette_level_transitions.c	PaletteLevels_Initialize	natural	natural	0	
+src/effects/palette/palette_level_transitions.c	PaletteLevels_Create	minor	natural	1	

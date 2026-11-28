@@ -92,7 +92,7 @@ struct PaletteLevels *PaletteLevels_Create(u32 a, u32 unused)
     struct PaletteLevels *p;
     if (gPaletteLevels != 0)
         return gPaletteLevels;
-    p = Task_Create(9, 0x34);
+    p = Task_Create(9, sizeof(*p));
     if (p != 0) {
         Task_SetCallbacks(p, (void (*)(void *))PaletteLevels_Update,
                           (void (*)(void *))PaletteLevels_Destroy);
