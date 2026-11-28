@@ -254,17 +254,13 @@ void SceneActor_LeapTowardTarget(struct ChaseActor *actor)
             gRandomIndex = (gRandomIndex + 1) & 1023;
             {
                 u32 random = samples[gRandomIndex];
-                s32 base = SpeedBase(context);
-                speed = base + (random & 3);
+                speed = (SpeedBase(context)) + (random & 3);
             }
         }
         {
-            s32 angle = Math_Atan2(delta.x, delta.z);
             u8 *heading = &actor->base.body.direction;
-            *heading = angle;
-            {
-                Polar(&actor->base.secondaryMotion, *heading, speed);
-            }
+            *heading = Math_Atan2(delta.x, delta.z);
+            Polar(&actor->base.secondaryMotion, *heading, speed);
         }
         actor->base.secondaryMotion.y = 24;
         SceneActorAnimation_SelectEntryFlags(
