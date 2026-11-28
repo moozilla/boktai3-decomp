@@ -968,3 +968,8 @@ src/scene/terrain/path/path.c	Route_GetCurrentPointXZ	natural	natural	0
 src/scene/terrain/path/path.c	Route_GetCurrentPointFacing	natural	natural	0	
 src/scene/terrain/path/path.c	Route_GetCurrentPointNodeId	minor	natural	1	
 src/scene/terrain/path/path.c	Path_GetPointPositionById	contrived	natural	2	
+src/scene/terrain/path/path.c	Path_GetPointFacingById	natural	natural	0	
+src/scene/terrain/path/path.c	Path_GetPointNodeIdById	natural	natural	0	
+src/scene/terrain/path/path.c	Path_GetPointFromScript	minor	minor	0	saved vector pointer stays: direct indexing differs
+src/scene/terrain/path/path.c	SceneActorRoute_IsOutsidePointBounds	contrived	contrived	0	coordinate word union and one element array stay: plain locals change the stack layout
+src/scene/terrain/path/path.c	Path_PickRandomPoint	contrived	natural	4	
