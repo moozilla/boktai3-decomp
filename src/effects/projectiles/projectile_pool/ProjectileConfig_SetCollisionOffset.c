@@ -1,8 +1,8 @@
-#include "global.h"
+#include "effects/projectiles/projectile_pool.h"
 
-void ProjectileConfig_SetCollisionOffset(u8 *p, u16 a, u16 b, u16 c)
+void ProjectileConfig_SetCollisionOffset(struct ProjectileConfig *config, u16 x, u16 y, u16 z)
 {
-    *(u16 *)(p + 0x2C) = a;
-    *(u16 *)(p + 0x2E) = b;
-    *(u16 *)(p + 0x30) = c;
+    config->offset.x = x;
+    config->offset.y = y;
+    config->offset.z = z;
 }
