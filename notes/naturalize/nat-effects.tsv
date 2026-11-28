@@ -646,3 +646,10 @@ src/effects/particles/spread_shot.c	SpriteNotice_CreateBetweenPositions	minor	mi
 src/effects/particles/spread_shot.c	SpreadShot_NoopTrailHook	natural	natural	0	-
 src/effects/particles/spread_shot.c	SpreadShot_Step	contrived	minor	4	cell and velocity pointer locals; inlined cell height helper per file comment
 src/effects/particles/spread_shot.c	SpreadShot_DestroyEntry	contrived	minor	3	index local before the mask clear
+src/effects/particles/spread_shot.c	PairSlotPool_Allocate	natural	natural	0	-
+src/effects/particles/spread_shot.c	SpreadShot_Create	minor	minor	0	collider pointer local and argument-order wrapper helpers: required by argument setup order
+src/effects/particles/spread_shot.c	PairSlotPool_Update	natural	natural	0	-
+src/effects/particles/spread_shot.c	SpreadShot_OnPoolDestroy	natural	natural	0	-
+src/effects/particles/spread_shot.c	SpreadShot_InitPool	natural	natural	0	-
+src/effects/particles/spread_shot.c	SpreadShot_EnsurePool	natural	natural	0	-
+src/effects/particles/spread_shot.c	SpreadShot_ResetPool	natural	natural	0	-
