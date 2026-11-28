@@ -434,13 +434,12 @@ void Mimic_ConvergeAndTurn(struct ChaseActor *actor)
     *px += x;
     *pz += z;
     if (AtRest(x, z) && actor->base.restart) {
-        u16 *motion = &actor->base.motionFlags;
         u16 *flags;
         u32 hit;
         struct SceneActorChaseTracking *tracking;
-        SceneActorChase_ClearBits(motion, 0x20);
+        SceneActorChase_ClearBits(&actor->base.motionFlags, 0x20);
         hit = gEngineFlags & 0x4800;
-        flags = motion;
+        flags = &actor->base.motionFlags;
         if (SceneActorChase_Test(hit, hit)) {
             if (!SceneActorTarget_TrySelectNearestParticipant(actor)) {
                 SceneActor_ResetCollisionReaction(actor);
