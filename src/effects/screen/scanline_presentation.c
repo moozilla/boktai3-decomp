@@ -281,7 +281,7 @@ s32 sub_0800DC90(struct ScanlinePresentation *p)
 
 void *ScanlinePresentation_Create(void)
 {
-    struct ScanlinePresentation *p = Task_Create(8, 0x52C);
+    struct ScanlinePresentation *p = Task_Create(8, sizeof(*p));
     if (p) {
         Task_SetCallbacks(p, (void *)ScanlinePresentation_Update,
                           (void *)ScanlinePresentation_Destroy);
