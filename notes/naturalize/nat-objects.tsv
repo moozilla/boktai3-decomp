@@ -739,3 +739,6 @@ src/objects/pile_driver/PileDriverSubject_SetState.c	PileDriverSubject_SetState	
 src/objects/pile_driver/PileDriverSubject_ResetPosition.c	PileDriverSubject_ResetPosition	contrived	natural	1	
 src/objects/pile_driver/PileDriverSubject_ApplyContact.c	PileDriverSubject_ApplyContact	minor	minor	2	reaction mask local: constant loaded before the flags
 src/objects/pile_driver/PileDriverSubject_TickAppearing.c	PileDriverSubject_TickAppearing	minor	natural	1	
+src/objects/pile_driver/PileDriverSubject_KeepPlayerOutside.c	PileDriverSubject_KeepPlayerOutside	natural	natural	0	
+src/objects/pile_driver/PileDriverSubject_TickInactive.c	PileDriverSubject_TickInactive	natural	natural	0	
+src/objects/pile_driver/PileDriverSubject_TickActivating.c	PileDriverSubject_TickActivating	contrived	natural	7	
