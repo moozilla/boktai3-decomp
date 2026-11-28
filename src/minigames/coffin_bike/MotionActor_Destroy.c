@@ -1,50 +1,29 @@
+#include "minigames/coffin_bike/coffin_bike.h"
 #include "global.h"
 #include "engine/engine_pause.h"
 #include "engine/engine.h"
 #include "engine/ram.h"
 #include "link/wireless/scene_pool.h"
-struct MotionActorAnimation {
-    u8 unknown0[0x60];
-};
-struct MotionActorState {
-    u8 unknown0[0x56C];
-    u32 resource;
-    u8 unknown570[0x88];
-    struct MotionActorAnimation animations[5];
-};
-struct MotionActor {
-    u8 unknown0[0x18];
-    struct MotionActorState state;
-    u8 unknown7F0[0x80];
-    u32 display;
-    u8 unknown874[0x84];
-    s8 slot;
-};
 void Anim_Remove(void *);
 void Sound_StopSong(u32);
 void SceneMessages_UnregisterReceiver(void *);
 void SpatialIndex_RemoveEntry(void *);
-s32 MotionActor_Destroy(struct MotionActor *actor)
+s32 MotionActor_Destroy(struct CoffinBike *bike)
 {
-    struct MotionActorState *state = &actor->state;
-    struct MotionActorAnimation *anim = actor->state.animations;
-    s32 i = 4;
-    do {
-        Anim_Remove(anim);
-        anim++;
-        i--;
-    } while (i >= 0);
-    SpatialIndex_RemoveEntry(&state->resource);
-    {
-        if (!Engine_PauseBits(0x800))
-            SceneMessages_UnregisterReceiver(&actor->display);
-    }
+    struct CoffinBikeMotion *motion = &bike->motion;
+    s32 i;
+
+    for (i = 0; i < 5; i++)
+        Anim_Remove(&bike->model.view.parts[i]);
+    SpatialIndex_RemoveEntry(&motion->motionFlags);
+    if (!Engine_PauseBits(0x800))
+        SceneMessages_UnregisterReceiver(&bike->queue);
     Sound_StopSong(0x87);
     Sound_StopSong(0x88);
     Sound_StopSong(0x89);
     Sound_StopSong(0x8A);
     Sound_StopSong(0x8B);
     Sound_StopSong(0x93);
-    gParticipantActors[actor->slot] = 0;
+    gParticipantActors[bike->participant] = 0;
     return 0;
 }
