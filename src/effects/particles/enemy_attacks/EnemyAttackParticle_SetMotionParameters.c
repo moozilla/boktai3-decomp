@@ -1,9 +1,10 @@
-#include "global.h"
+#include "effects/particles/enemy_particle.h"
 
-void EnemyAttackParticle_SetMotionParameters(u8 *p, u16 a, u16 b, u8 c, u32 d)
+void EnemyAttackParticle_SetMotionParameters(struct EnemyParticleParams *params, u16 spriteFlags,
+                                             u16 lifetime, u8 angle, u32 speed)
 {
-    *(u16 *)p = a;
-    *(u16 *)(p + 2) = b;
-    *(u8 *)(p + 6) = c;
-    *(u32 *)(p + 8) = d;
+    params->spriteFlags = spriteFlags;
+    params->lifetime = lifetime;
+    params->angle = angle;
+    params->speed = speed;
 }

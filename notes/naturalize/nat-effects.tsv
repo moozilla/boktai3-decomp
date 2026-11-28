@@ -488,3 +488,4 @@ src/effects/particles/debris_motes.c	DebrisMote_ResetPool	natural	natural	0
 src/effects/particles/debris_motes.c	EffectSlot_Release	minor	minor	6	pool and index locals: the mask word address is formed after the index load
 src/effects/particles/enemy_attacks/EnemyAttackParticle_UpdatePool.c	EnemyAttackParticle_UpdatePool	contrived	contrived	190	two slot pointers, ground pointer, byte-offset union, busy local, hand-inlined sequence step mixing both pointers: indexed and helper forms leave 12+ insns
 src/effects/particles/enemy_attacks/EnemyAttackParticle_Emit.c	EnemyAttackParticle_Emit	contrived	minor	50	sprite pointer for the frame store; modes 4 and other keep identical branches
+src/effects/particles/enemy_attacks/EnemyAttackParticle_SetMotionParameters.c	EnemyAttackParticle_SetMotionParameters	contrived	natural	1	
