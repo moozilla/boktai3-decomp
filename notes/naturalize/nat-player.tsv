@@ -918,3 +918,4 @@ src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameItems_Upd
 src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameItems_UpdateScatteredItem	contrived	minor	12	start/end pointer locals and offset-table local with entry pointer; sprite/drawing locals; split angle spread (r, t); SetDrift helper keeps its k=8 local (register choice)
 src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameItems_UpdateTemporaryItem	minor	natural	0	improved through the shared frame loader
 src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameItems_UpdateTemporaryItem	minor	natural	1	-
+src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameItems_InitItem	contrived	minor	6	sprite pointer local (address register for Sprite_Init and the value store); if/else frame index; animation int local (argument setup order)

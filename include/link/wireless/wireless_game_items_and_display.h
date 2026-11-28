@@ -118,7 +118,7 @@ void WirelessGameItems_UpdateIncomingItem(struct WirelessGameItems *owner,
                                           struct WirelessGameItem *item, int index);
 void WirelessGameItems_UpdateTemporaryItem(struct WirelessGameItems *owner,
                                            struct WirelessGameItem *item, int index);
-void WirelessGameItems_InitItem(struct WirelessGameItems *owner, struct WirelessGameItem *p,
+void WirelessGameItems_InitItem(struct WirelessGameItems *owner, struct WirelessGameItem *item,
                                 int index);
 void WirelessGameItems_DestroyItem(struct WirelessGameItems *a, struct WirelessGameItem *p,
                                    int index);

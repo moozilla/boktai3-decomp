@@ -629,39 +629,33 @@ extern const u8 gUnk_0824DE94[];
 
 void AnimSprite_InitLinked(void *, void *, int, int, int, int, int, const void *);
 
-void WirelessGameItems_InitItem(struct WirelessGameItems *owner, struct WirelessGameItem *p,
+void WirelessGameItems_InitItem(struct WirelessGameItems *owner, struct WirelessGameItem *item,
                                 int index)
 {
     int state;
-    int choice;
+    int frame;
     struct WirelessGameSprite *sprite;
-    if ((u32)index <= 3 || (u32)(index - 8) <= 3)
-        state = 1;
+    if ((index >= 0 && index <= 3) || (index >= 8 && index <= 11))
+        state = WIRELESS_GAME_ITEM_STEADY;
     else
-        state = 0;
-    p->count = 0;
-    p->pendingFlag = 0;
-    sprite = &p->sprite;
+        state = WIRELESS_GAME_ITEM_HIDDEN;
+    item->count = 0;
+    item->pendingFlag = 0;
+    sprite = &item->sprite;
     Sprite_Init(sprite, &owner->spriteResource, 0x10011);
-    {
-        u8 *visible;
-        sprite->value = 0;
-        visible = &p->sprite.visible;
-        *visible = 0;
-    }
+    sprite->value = 0;
+    item->sprite.visible = 0;
     if (index > 7)
-        choice = (index & 3) + 4;
+        frame = (index & 3) + 4;
     else
-        choice = index & 3;
+        frame = index & 3;
     {
-        int animation = gUnk_0824DE7C[choice];
-        AnimSprite_InitLinked(&p->drawing, &owner->resource, animation, 17, 0, 0, 60,
+        int animation = gUnk_0824DE7C[frame];
+        AnimSprite_InitLinked(&item->drawing, &owner->resource, animation, 17, 0, 0, 60,
                               gUnk_0824DE94);
     }
-    p->drawing.changed = 1;
-    p->state = state;
-    p->entered = 1;
-    p->timer = 0;
+    item->drawing.changed = 1;
+    WirelessGameItem_EnterState(item, state);
 }
 
 void WirelessGameItems_DestroyItem(struct WirelessGameItems *a, struct WirelessGameItem *p,
