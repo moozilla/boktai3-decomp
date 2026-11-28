@@ -24,12 +24,7 @@ void VanargandCombat_BeginPlayerRelease(struct VanargandAttackPair *owner,
                 Anim_SetSequence(&s->graphics.sequence, data, 9, (u8)s->mode, 0);
             }
             PlayerCue_StepSequence(&s->sprite, &s->graphics.sequence);
-            {
-                u32 next = 1;
-                s->actionCounters[0] = next;
-                s->actionCounters[1] = 0;
-                s->actionEntered = next;
-            }
+            PairedSceneHalf_BeginActionPhase(s, 1);
             break;
         case 1:
             s->finished = 1;
