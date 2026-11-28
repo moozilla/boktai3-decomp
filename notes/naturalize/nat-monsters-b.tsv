@@ -225,3 +225,4 @@ src/monsters/sword/ActorPhase_DampMovement.c	ActorPhase_DampMovement	contrived	m
 src/monsters/sword/ActorPhase_OrbitParent.c	ActorPhase_OrbitParent	contrived	minor	1	
 src/monsters/sword/Sword_DampTargetReturn.c	Sword_DampTargetReturn	contrived	minor	1	
 src/monsters/sword/Sword_UpdateDepthWaveReturn.c	Sword_UpdateDepthWaveReturn	contrived	minor	1	
+src/monsters/sword/Sword_UpdateHorizontalWaveReturn.c	Sword_UpdateHorizontalWaveReturn	contrived	minor	1	
