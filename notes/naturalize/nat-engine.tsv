@@ -952,3 +952,17 @@ src/effects/scene/scene_arc.c	SceneArc_InitializeManager	minor	natural	1
 src/effects/scene/scene_arc.c	SceneArc_FindFreeSlot	minor	natural	1	
 src/effects/scene/scene_arc.c	SceneArc_UpdateSlot	minor	minor	1	stays: explicit __divsi3 calls (the / operator lets cse reuse the flightDuration load), screen height locals and position alias assigned per branch, collider pointer local
 src/effects/scene/scene_arc.c	SceneArc_Create	contrived	minor	1	stays: y read into a local before the screen sum (operand load order), sprite pointer and position/screen pointers
+src/effects/scene/scene_arc.c	SceneArc_HandleCollision	natural	natural	0	
+src/effects/scene/scene_arc.c	SceneArc_InitializeSlot	natural	natural	0	
+src/effects/scene/scene_arc.c	SceneArc_DestroySlot	natural	natural	0	
+src/effects/scene/scene_arc.c	SceneArc_CreateManager	natural	natural	0	
+src/effects/scene/ground_effect.c	GroundEffect_Link	minor	minor	1	stays: the known-zero active value is stored as the null prev link
+src/effects/scene/ground_effect.c	GroundEffect_Unlink	natural	natural	0	
+src/effects/scene/ground_effect.c	GroundEffect_EnableProjection	natural	natural	0	
+src/effects/scene/ground_effect.c	GroundEffect_DisableProjection	natural	natural	0	
+src/effects/scene/ground_effect.c	GroundEffect_IgnoreUpdate	natural	natural	0	
+src/effects/scene/ground_effect.c	GroundEffect_UpdateProjection	natural	natural	0	
+src/effects/scene/ground_effect.c	GroundEffect_UpdateManager	natural	natural	0	
+src/effects/scene/ground_effect.c	GroundEffect_DestroyManager	natural	natural	0	
+src/effects/scene/ground_effect.c	GroundEffect_InitializeManager	natural	natural	0	
+src/effects/scene/ground_effect.c	GroundEffect_Link	minor	natural	1	

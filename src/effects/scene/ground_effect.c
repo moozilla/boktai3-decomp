@@ -2,11 +2,10 @@
 
 s32 GroundEffect_Link(struct SceneGroundManager *manager, struct SceneGroundEffect *effect)
 {
-    u32 active = effect->active;
     struct SceneGroundEffect *head;
-    if (active != 0)
+    if (effect->active)
         return -1;
-    effect->prev = (void *)active;
+    effect->prev = 0;
     head = manager->head;
     effect->next = head;
     if (head != 0)
