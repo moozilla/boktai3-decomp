@@ -418,3 +418,8 @@ src/bosses/vanargand/Vanargand_InitSpriteGroup.c	Vanargand_InitSpriteGroup	uncha
 src/bosses/vanargand/SceneBackdrop_Initialize.c	SceneBackdrop_Initialize	contrived	natural	2	
 src/bosses/vanargand/Vanargand_InitAnimatedAttachment.c	Vanargand_InitAnimatedAttachment	contrived	partial	6	width/height constant locals kept (store order)
 src/bosses/vanargand/Vanargand_Init.c	Vanargand_Init	contrived	partial	25	uses the shared boss struct and reaction helpers; kept: palette selection struct, callback locals, explicit __divsi3, parallel target/destination array walk, self alias
+src/bosses/vanargand/Vanargand_Create.c	Vanargand_Create	natural	natural	0	
+src/bosses/vanargand/Vanargand_ResetFromScript.c	Vanargand_ResetFromScript	natural	natural	0	
+src/bosses/vanargand/Vanargand_ProjectEffectOffset.c	Vanargand_ProjectEffectOffset	unchanged	unchanged	20	packed-union input kept; an aggregate {x,y} initializer gets to 3 insns (needs 8-byte slot and the x/y registers swapped)
+src/bosses/vanargand/SceneAnimation_SelectSequence.c	SceneAnimation_SelectSequence	unchanged	unchanged	1	u16 state local needed
+src/bosses/vanargand/Vanargand_UpdateTransientEffect.c	Vanargand_UpdateTransientEffect	contrived	natural	3	
