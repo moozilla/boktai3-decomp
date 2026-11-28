@@ -490,7 +490,6 @@ static inline void Ghoul_PrepareSavedReturnAction(struct ChaseActor *actor, u32 
 void Ghoul_ResumeContactRoute(struct ChaseActor *actor)
 {
     struct SceneActorChaseGroup *group;
-    struct ContactPosition *destination;
 
     u16 blocked = SceneActorChase_QueryMotionFlags(actor, 0x100);
     if (blocked)
@@ -514,9 +513,8 @@ void Ghoul_ResumeContactRoute(struct ChaseActor *actor)
         actor->base.field2C2 = 32;
         Ghoul_PrepareSavedReturnAction(actor, 60, 7);
     }
-    destination = group->destination;
-    SceneActorChase_SnapToRoute(destination, &group->homeRoute);
-    (group->destination)->pad = 0;
+    SceneActorChase_SnapToRoute(group->destination, &group->homeRoute);
+    group->destination->pad = 0;
     if (!SceneActorChase_TryRoute(
             actor, group->route, &actor->base.body.position,
             &((struct SceneActorChaseTarget *)actor->base.tracking.target)->position)) {
