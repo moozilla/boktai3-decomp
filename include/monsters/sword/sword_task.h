@@ -125,6 +125,14 @@ struct SwordTask {
     u8 unknownD90[0x14];
 };
 
+/* Switches a component to another action and queues its entry action. */
+static inline void SwordComponent_SetAction(struct SwordComponent *component, u8 active, u8 action)
+{
+    component->active = active;
+    component->phase = action;
+    component->entryFlags |= active;
+}
+
 typedef char SwordComponentSizeCheck[sizeof(struct SwordComponent) == 0x194 ? 1 : -1];
 typedef char SwordTaskSizeCheck[sizeof(struct SwordTask) == 0xDA4 ? 1 : -1];
 

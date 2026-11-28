@@ -850,3 +850,4 @@ src/monsters/sword/Sword_UpdateLungeSpinup.c	Sword_UpdateLungeSpinup	minor	natur
 src/monsters/skeleton/skeleton_main.c	Skeleton_TurnTowardRouteFacing	contrived	contrived	3	octant mask local and delta negate stay: abs there changes the branch layout
 src/monsters/skeleton/skeleton.c	Actor_StepTowardTargetAxis	minor	minor	1	-
 src/monsters/sword/ActorPhase_DampMovement.c	ActorPhase_DampMovement	natural	natural	1	-
+src/monsters/sword/ActorPhase_OrbitParent.c	ActorPhase_OrbitParent	minor	minor	1	shared action setter keeps its helper form: plain stores allocate differently
