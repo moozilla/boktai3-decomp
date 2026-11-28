@@ -176,7 +176,7 @@ void Presentation_UpdateItemGraphic(struct SelectionMenu *p, u32 fallback)
     int index = Inventory_GetConsumableId(p->selectedSlot);
     if (index >= 0) {
         Presentation_ShowItemDescription(&gUnk_08E60F80[index], p->itemMessages);
-        (&p->highlight)->flags &= ~1;
+        AnimSprite_Show(&p->highlight);
         Anim_LoadKeyframe(&p->highlight, &p->iconResource, 0x18a, 0);
     } else {
         MessageWindow_Clear();
@@ -184,7 +184,7 @@ void Presentation_UpdateItemGraphic(struct SelectionMenu *p, u32 fallback)
             ScrollingDialogue_ClearScript();
         else
             ScrollingDialogue_SetScript(fallback);
-        (&p->highlight)->flags |= 1;
+        AnimSprite_Hide(&p->highlight);
     }
 }
 
