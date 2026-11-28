@@ -1,5 +1,4 @@
 #include "effects/palette/palette_controller.h"
-#include "engine/video/palette_channel.h"
 #include "engine/video/palette_resource.h"
 #include "engine/video/render.h"
 /* Palette_ClearActiveController: zeroes gPaletteController (the active controller pointer); identical body to the task's destroy callback Palette_Destroy */
@@ -39,40 +38,36 @@ static inline void copy32(const void *source, void *dest, s32 size)
 void Palette_BlendRange(u16 *dest, const u16 *source, const u16 *target, u32 amount, s32 first,
                         s32 end)
 {
-    s32 redBlueMask = 0x7C1F;
-    s32 count;
     u32 inverse;
+    s32 count;
+    s32 i;
+
     amount >>= 1;
     inverse = 32 - amount;
     count = end - first;
-    if (count) {
-        if (amount >= 32) {
-            const u16 *to = target + first;
-            dest += first;
-            copy32(to, dest, count * 2);
-        } else {
-            const u16 *a = source + first, *b = target + first;
-            u16 *out;
-            s32 i;
-            dest += first;
-            out = dest;
-            for (i = 0; i < count; i++) {
-                u32 from = *a;
-                u32 fromRB;
-                u32 fromG;
-                u32 to;
-                fromRB = redBlueMask & from;
-                PALETTE_EXTRACT_CHANNEL(fromG, from, 0x03E0);
-                to = *b;
-                {
-                    u32 rb = (((to & redBlueMask) * amount) + (inverse * fromRB)) & 0xF83E0;
-                    u32 g = (((to & 0x03E0) * amount) + (inverse * fromG)) & 0x7C00;
-                    *out = (rb | g) >> 5;
-                }
-                a++;
-                b++;
-                out++;
-            }
+    if (count == 0)
+        return;
+    if (amount >= 32) {
+        const u16 *to = target + first;
+
+        dest += first;
+        copy32(to, dest, count * 2);
+    } else {
+        const u16 *a = source + first;
+        const u16 *b = target + first;
+        u16 *out = dest + first;
+
+        for (i = 0; i < count; i++) {
+            u32 fromRB = *a & 0x7C1F;
+            u32 fromG = *a & 0x03E0;
+            u32 to = *b;
+            u32 rb = ((to & 0x7C1F) * amount + inverse * fromRB) & 0xF83E0;
+            u32 g = ((to & 0x03E0) * amount + inverse * fromG) & 0x7C00;
+
+            *out = (rb | g) >> 5;
+            a++;
+            b++;
+            out++;
         }
     }
 }
