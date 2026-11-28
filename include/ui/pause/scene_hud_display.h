@@ -66,6 +66,11 @@ struct SceneHudNavigationPage {
     u8 message;
 };
 
+/* Where a floor is drawn: its navigation page and tile position on that page. */
+struct MapFloorLocation {
+    u8 page, x, y, pad;
+};
+
 struct MapMenuMarker {
     u8 type, page, x, y;
 };
@@ -301,7 +306,7 @@ struct SceneHudState {
     u32 accountCompletionScript;        /* 0x48F0: script -d, run after account confirmation */
     struct DarkLoanScreen *loanDisplay; /* 0x48F4: optional child account display */
     struct SceneHudNavigationPage *navigationPages; /* 0x48F8 */
-    u8 unknown48FC[4];
+    const struct MapFloorLocation *floorLocations; /* 0x48FC: one per floor of the area */
     struct MapMenuMarker *mapMarkers; /* 0x4900 */
     u8 navigationPage, showAllMapLinks;
     u8 unknown4906[2];

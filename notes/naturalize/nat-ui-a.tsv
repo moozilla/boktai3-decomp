@@ -870,3 +870,5 @@ src/ui/pause/map/MapMenu_RefreshNavigationArrows.c	MapMenu_RefreshNavigationArro
 src/ui/pause/map/MapScreen_ClearMapLayer.c	MapScreen_ClearMapLayer	natural	natural	0	-
 src/ui/pause/map/MapScreen_RefreshAreaDisplay.c	MapScreen_RefreshAreaDisplay	fudged	natural	1	-
 src/ui/pause/map/MapMenu_SelectDirection.c	MapMenu_SelectDirection	fudged	natural	1	-
+src/ui/pause/map/MapMenu_UpdateInput.c	MapMenu_UpdateInput	natural	natural	0	-
+src/ui/pause/map/MapMenu_PositionMarkers.c	MapMenu_PositionMarkers	fudged	natural	1	-
