@@ -91,9 +91,7 @@ struct AreaEffectLinkState {
     const u8 *choiceMessageScript; /* 0x254 */
     u8 unknown258[4];
     const u8 *menuMessageScript; /* 0x25C */
-    u32 exchangeElapsed; /* 0x260: confidence=low */
-    u32 exchangeFrames;  /* 0x264: confidence=low */
-    u8 unknown268[0x78];
+    u32 unknown260[0x20]; /* [0] and [1] are cleared when the timed message starts */
     u32 positionScript; /* 0x2E0 */
 };
 /* 0x020004B4 */
