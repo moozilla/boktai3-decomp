@@ -971,3 +971,4 @@ src/ui/pause/menu_transition/MenuTransition_AnimateMetersToTarget.c	MenuTransiti
 src/ui/pause/menu_transition/SceneMenuPanel_FinishResultMotion.c	SceneMenuPanel_FinishResultMotion	natural	natural	0	
 src/ui/pause/menu_transition/SceneMenuPanel_ShowTimedResult.c	SceneMenuPanel_ShowTimedResult	natural	natural	0	
 src/ui/pause/menu_transition/MenuTransition_FinishSelectionMessage.c	MenuTransition_FinishSelectionMessage	contrived	natural	1	
+src/ui/pause/menu_transition/MenuTransition_UpdateSelectionFade.c	MenuTransition_UpdateSelectionFade	contrived	natural	1	
