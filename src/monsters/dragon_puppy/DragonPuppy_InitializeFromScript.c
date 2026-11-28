@@ -118,7 +118,7 @@ s32 DragonPuppy_InitializeFromScript(struct DragonPuppy *p, void *parent)
     if (!p->initialDead)
         DragonPuppy_InitCollider(p);
     if (p->terrainEnabled && !p->initialDead) {
-        TerrainModifiers_RegisterCell(p->terrain, DragonPuppy_CellIndex(&p->sprite.position), 0,
+        TerrainModifiers_RegisterCell(p->terrain, (DragonPuppy_CellIndex(&p->sprite.position)), 0,
                                       p->sprite.position.y >> 8, 0, 1);
     }
     if (p->showTerrainBody) {
