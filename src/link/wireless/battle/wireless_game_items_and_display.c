@@ -235,32 +235,14 @@ u32 WirelessGame_GetSelectedEquipmentEffect(void)
     }
 }
 
-void WirelessGameItem_SetRandomArcVelocity(struct WirelessGameItem *arg, int baseArg, int mask)
+void WirelessGameItem_SetRandomArcVelocity(struct WirelessGameItem *item, int base, int mask)
 {
-    struct WirelessGameItem *p = arg;
-    int base = baseArg;
-    u16 *table = gRandomTable;
-    u32 *state = &gRandomIndex;
-    u32 index;
-    int random;
-    index = (*state) + 1;
-    index &= 1023;
-    random = index * 2;
-    random = *((u16 *)(random + ((u32)table)));
-    random &= mask;
-    base += random;
-    index = index + 1;
-    index = index & 1023;
-    *state = index;
-    {
-        int sign = *((u8 *)(&table[index]));
-        if (sign <= 127) {
-            p->arcVelocity = base;
-        } else {
-            int negative = -base;
-            p->arcVelocity = negative;
-        }
-    }
+    const u16 *table = gRandomTable;
+    int velocity = base + (randomWith(table) & mask);
+    if (randomByte(table) <= 127)
+        item->arcVelocity = velocity;
+    else
+        item->arcVelocity = -velocity;
 }
 
 void WirelessGameItem_SetRandomNegativeArcVelocity(struct WirelessGameItem *p, int base, int mask)

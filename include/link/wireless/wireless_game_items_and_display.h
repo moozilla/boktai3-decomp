@@ -102,9 +102,9 @@ void WirelessGame_InitDisplayAndLinkCallbacks(struct WirelessGameExchange *p);
 void WirelessGame_RestartSession(void);
 void WirelessGame_BeginResults(void);
 u32 WirelessGame_GetSelectedEquipmentEffect(void);
-void WirelessGameItem_SetRandomArcVelocity(struct WirelessGameItem *arg, int baseArg, int mask);
-void WirelessGameItem_SetRandomNegativeArcVelocity(struct WirelessGameItem *p, int base, int mask);
-void WirelessGameItems_ApplyMotionWave(struct WirelessGamePosition *arg, int angleArg, int scale);
+void WirelessGameItem_SetRandomArcVelocity(struct WirelessGameItem *item, int base, int mask);
+void WirelessGameItem_SetRandomNegativeArcVelocity(struct WirelessGameItem *item, int base, int mask);
+void WirelessGameItems_ApplyMotionWave(struct WirelessGamePosition *position, int angle, int radius);
 void WirelessGameItems_UpdateHiddenItem(struct WirelessGameItems *p, struct WirelessGameItem *q);
 void WirelessGameItems_UpdateBlinkingItem(struct WirelessGameItems *p, struct WirelessGameItem *q,
                                           int index);
