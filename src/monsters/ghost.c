@@ -102,7 +102,6 @@ void Ghost_NoOp(void)
 {
 }
 
-
 // confidence=low: contact type 1 interrupts control and starts a linked-player reaction.
 
 void Ghost_BeginContactReaction(void *unused, struct ContactCollider *contact,
@@ -138,7 +137,7 @@ void Ghost_BeginContactReaction(void *unused, struct ContactCollider *contact,
 void SceneActorBehavior_ApplyContactReaction(void *, void *, struct ChaseActor *);
 
 void SceneActorBehavior_OnContactForward(struct ContactCollider *source, void *destination,
-                                        struct ChaseActor *actor)
+                                         struct ChaseActor *actor)
 {
     if (SceneActor_ActionsBlocked(actor))
         return;
@@ -227,17 +226,15 @@ void Ghost_UpdateEnergyDrainAnimation(struct RoomActor *actor)
     struct Ghost *body = actor->context;
     struct SceneActorProfileEntry *entry =
         (void *)SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
-    u32 variant, flags, selection;
+    u32 variant, flags;
     s32 delta;
-    u8 *elapsed;
     if (SceneActorControl_TakeFlag(&actor->field2B2)) {
         body->drainStart = gPlayers[0]->facingChangeEffects;
         body->drainCounter = 0;
         ((struct ChaseActor *)actor)->base.field2C2 = 16;
     }
     Ghost_GetDirectionalFrame(actor->body.direction, &variant, &flags);
-    selection = entry->value;
-    Ghost_SelectDirectionalAnimation(actor, selection, variant, flags);
+    Ghost_SelectDirectionalAnimation(actor, entry->value, variant, flags);
     if (((struct ChaseActor *)actor)->base.paletteOffset == 0) {
         if (Mod(((struct ChaseActor *)actor)->base.frameCounter, body->drainInterval) == 0)
             Player_SubtractEnergy(((u8 **)gPlayers)[0],
@@ -257,11 +254,10 @@ void Ghost_UpdateEnergyDrainAnimation(struct RoomActor *actor)
         } else
             delta = now - start;
     }
-    elapsed = &body->drainElapsed;
-    if (*elapsed != delta) {
-        if (Mod(*elapsed, 4) == 0)
+    if (body->drainElapsed != delta) {
+        if (Mod(body->drainElapsed, 4) == 0)
             SceneActorChase_SetReactionFlags(actor, 32);
-        *elapsed = delta;
+        body->drainElapsed = delta;
     }
     if (body->drainElapsed > body->drainDuration)
         actor->stepDone = 1;
@@ -1977,8 +1973,7 @@ void Ghost_FollowDrainedPlayer(struct ChaseActor *actor)
     {
         u32 scale = 64;
         actor->base.paletteTimer = scale;
-        Chase_Delta(&delta, &context->start,
-                                (struct ContactPosition *)&gPlayers[0]->position);
+        Chase_Delta(&delta, &context->start, (struct ContactPosition *)&gPlayers[0]->position);
         actor->base.body.motion.x += delta.x;
         actor->base.body.motion.z += delta.z;
         context->start = *((struct ContactPosition *)&gPlayers[0]->position);
@@ -2580,8 +2575,8 @@ static inline void Ghost_InitializeDrawable(struct ChaseActor *actor)
         res = ScriptProc_Start(0xCB05, 0xD637);
         *(struct DisplayResourceHeader *)d = *(struct DisplayResourceHeader *)res;
         ResourceHeader_Relocate(d, res);
-        AnimSprite_InitLinked(&((struct SceneActorAnimationTileDrawable *)d)->tile, d, 0, 0, 2, 2, 0x3C,
-                          &position);
+        AnimSprite_InitLinked(&((struct SceneActorAnimationTileDrawable *)d)->tile, d, 0, 0, 2, 2,
+                              0x3C, &position);
         actor->base.animationIndex = 0xFF;
     }
 }
