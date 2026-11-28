@@ -1,25 +1,23 @@
-#include "global.h"
-#include "engine/ram.h"
+#include "objects/moving_platforms/named_object.h"
 
-u8 *Task_Create(u32, u32);
-void Task_SetCallbacks(u8 *, void (*)(void), void (*)(void));
-s32 MovingPlatform_InitManager(u8 *);
-void Task_Kill(u8 *);
-void MovingPlatform_UpdatePool(void);
-void MovingPlatform_Destroy(void);
+s32 MovingPlatform_InitManager(struct NamedObjectManager *);
+u32 MovingPlatform_UpdatePool(struct NamedObjectManager *);
+u32 MovingPlatform_Destroy(struct NamedObjectManager *);
 
-u8 *MovingPlatform_CreateManager(void)
+struct NamedObjectManager *MovingPlatform_CreateManager(void)
 {
-    u8 *p;
-    if (gNamedActorManager != 0)
+    struct NamedObjectManager *manager;
+
+    if (gNamedActorManager)
         return gNamedActorManager;
-    p = Task_Create(5, 0x137c);
-    if (p != 0) {
-        Task_SetCallbacks(p, MovingPlatform_UpdatePool, MovingPlatform_Destroy);
-        if (MovingPlatform_InitManager(p) < 0) {
-            Task_Kill(p);
-            return 0;
+    manager = Task_Create(5, sizeof(*manager));
+    if (manager) {
+        Task_SetCallbacks(manager, (void (*)(void *))MovingPlatform_UpdatePool,
+                          (void (*)(void *))MovingPlatform_Destroy);
+        if (MovingPlatform_InitManager(manager) < 0) {
+            Task_Kill(manager);
+            return NULL;
         }
     }
-    return p;
+    return manager;
 }

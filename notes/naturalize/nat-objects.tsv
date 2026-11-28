@@ -563,3 +563,5 @@ src/objects/moving_platforms/MovingPlatform_UpdateFollowers.c	MovingPlatform_Upd
 src/objects/moving_platforms/MovingPlatform_MoveAttachedPlayer.c	MovingPlatform_MoveAttachedPlayer	minor	minor	4	mask local clearing the flag: mask loads before the halfword; the accessor would add a lint warning
 src/objects/moving_platforms/MovingPlatform_MoveAttachedTether.c	MovingPlatform_MoveAttachedTether	contrived	minor	4	mask local clearing the flag: mask loads before the halfword
 src/objects/moving_platforms/MovingPlatform_SnapTetherToPlatform.c	MovingPlatform_SnapTetherToPlatform	minor	natural	1	
+src/objects/moving_platforms/MovingPlatform_InitManager.c	MovingPlatform_InitManager	natural	natural	0	
+src/objects/moving_platforms/MovingPlatform_CreateManager.c	MovingPlatform_CreateManager	contrived	natural	1	
