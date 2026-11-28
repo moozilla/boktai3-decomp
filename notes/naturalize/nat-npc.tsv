@@ -967,3 +967,4 @@ src/ui/pause/display/SceneHud_UpdateTimedMessage.c	SceneHud_UpdateTimedMessage	m
 src/ui/pause/display/SceneHud_DispatchSelectedAction.c	SceneHud_DispatchSelectedAction	minor	minor	2	case 7 jumps into the shared item-apply tail; removing the goto needs a new helper or a copied block
 src/ui/pause/display/PauseMenu_UpdateItemActions.c	PauseMenu_UpdateItemActions	contrived	natural	1	
 src/ui/pause/menu_transition/MenuTransition_UpdateWidgetFlicker.c	MenuTransition_UpdateWidgetFlicker	contrived	natural	1	
+src/ui/pause/menu_transition/MenuTransition_AnimateMetersToTarget.c	MenuTransition_AnimateMetersToTarget	contrived	natural	1	
