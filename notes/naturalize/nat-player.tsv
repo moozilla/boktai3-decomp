@@ -737,3 +737,4 @@ src/player/state/Player_GetCollisionData.c	Player_GetCollisionData	natural	natur
 src/player/state/Player_GetCurrentAttribute.c	Player_GetCurrentAttribute	contrived	minor	6	*((s16 *)array + i) signed reads: casting the element value adds the member offset before the index
 src/player/state/Player_GetCandidateAttribute.c	Player_GetCandidateAttribute	contrived	minor	1	*((s16 *)array + i) signed reads: casting the element value adds the member offset before the index
 src/player/stats/Player_EnterStateEleven.c	Player_EnterStateEleven	contrived	natural	1	-
+src/player/stats/Player_EnterStateTen.c	Player_EnterStateTen	contrived	natural	1	-
