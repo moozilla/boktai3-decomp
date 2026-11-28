@@ -788,3 +788,4 @@ src/effects/projectiles/homing_projectile/HomingProjectile_GetActiveCount.c	Homi
 src/effects/projectiles/homing_projectile/HomingProjectile_DestroyManager.c	HomingProjectile_DestroyManager	contrived	natural	1	
 src/effects/projectiles/homing_projectile/HomingProjectile_InitManager.c	HomingProjectile_InitManager	contrived	natural	1	
 src/effects/projectiles/homing_projectile/HomingProjectile_FindFreeSlot.c	HomingProjectile_FindFreeSlot	contrived	natural	1	
+src/effects/projectiles/homing_projectile/HomingProjectile_SetMotionParams.c	HomingProjectile_SetMotionParams	contrived	natural	1	
