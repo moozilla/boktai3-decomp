@@ -1560,10 +1560,7 @@ s32 SceneActorMotion_RefreshGroundHeight(struct Slime *slime)
             actor->groundHeight = slime->previousGround;
         }
     }
-    {
-        u16 value = actor->groundHeight;
-        slime->previousGround = value;
-    }
+    slime->previousGround = actor->groundHeight;
     return 1;
 }
 
