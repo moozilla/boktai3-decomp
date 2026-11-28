@@ -15,12 +15,6 @@ void SceneHud_RefreshSecondaryOptions(struct SceneHudState *);
 void SelectionPanel_RefreshSecondaryEntries(struct SceneHudState *);
 void SceneHud_TickWidgetSlides(struct SceneHudState *);
 
-/* View of the stride-eight secondary option records at SceneHudState + 0xDA8. */
-struct SceneHudSecondaryView {
-    u8 unknown0[0xDA8];
-    struct SceneHudSecondaryOption options[16];
-};
-
 static inline s32 Player_IsEquipmentLocked(struct Player *owner)
 {
     if (gEngineFlags & 0x1000)

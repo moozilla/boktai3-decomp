@@ -753,3 +753,4 @@ src/ui/pause/menu/PauseMenu_RemoveHeaderAnimation.c	PauseMenu_RemoveHeaderAnimat
 src/ui/pause/menu/PauseMenu_RemoveEquipmentSlotAnimations.c	PauseMenu_RemoveEquipmentSlotAnimations	fudged	natural	1	
 src/ui/pause/menu/Hud_InitializePanelTransition.c	Hud_InitializePanelTransition	contrived	natural	1	
 src/ui/pause/menu/Hud_InitializeThreeIcons.c	Hud_InitializeThreeIcons	contrived	natural	1	
+src/ui/pause/menu/PauseMenu_UpdateSelectedEquipmentIcons.c	PauseMenu_UpdateSelectedEquipmentIcons	fudged	partial	26	icon pointer is still (s8 *)p + selection * 4 + 0xC79: primaryOptions indexing adds the member base before the offset; show/hide helpers keep the sprite pointer formed before the flags offset

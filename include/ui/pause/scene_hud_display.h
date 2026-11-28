@@ -48,8 +48,14 @@ struct SceneHudPrimaryOption {
     u8 unknown2[2];
 };
 struct SceneHudSecondaryOption {
-    s8 value;
-    u8 unknown1[7];
+    s8 value, unlockIndex;
+    u8 enabled, icon;
+    s32 actionValue;
+};
+/* View of the stride-eight secondary option records at SceneHudState + 0xDA8. */
+struct SceneHudSecondaryView {
+    u8 unknown0[0xDA8];
+    struct SceneHudSecondaryOption options[16];
 };
 struct SceneHudNavigationPage {
     u8 map;
