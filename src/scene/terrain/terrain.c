@@ -93,38 +93,35 @@ void Terrain_SetGrid(void *v)
     Terrain_UpdateSize();
 }
 
-void CellObject_Init(struct SurfaceTrack *obj, u16 *point)
+void CellObject_Init(struct SurfaceTrack *track, struct ContactPosition *position)
 {
-    u32 cell;
-    u8 *def;
-    s32 x, z;
-    u8 lo;
-    u8 hi;
-    u16 value;
     struct EngineMap *map = gTerrainMap;
 
     if (map->cells) {
-        u8 *cells = map->cells;
-        u32 off;
-        x = (s16)point[0] >> 8;
-        z = (s16)point[2] >> 8;
+        struct TerrainGrid *grid = (struct TerrainGrid *)map->cells;
+        struct TerrainCell *cell;
+        u32 index;
+        u8 height;
+        u8 shape;
+        u16 flags;
+        s32 x = position->x >> 8;
+        s32 z = position->z >> 8;
         if (x < 0 || z < 0 || x >= gTerrainWidth || z >= gTerrainHeight)
-            cell = 0;
+            index = 0;
         else
-            cell = map->rows[z] + x;
-        obj->cell = cell;
-        obj->previousCell = cell;
-        off = obj->cell;
-        def = (u8 *)&((struct TerrainGrid *)cells)->cells[off];
-        lo = *def & 15;
-        obj->height = lo;
-        hi = *def >> 4;
-        obj->shape = hi;
-        value = ((struct TerrainCell *)def)->flags;
-        obj->flags = value;
-        obj->previousHeight = lo;
-        obj->previousShape = hi;
-        obj->previousFlags = value;
+            index = map->rows[z] + x;
+        track->cell = index;
+        track->previousCell = index;
+        cell = &grid->cells[track->cell];
+        height = cell->shapeAndHeight & 15;
+        track->height = height;
+        shape = cell->shapeAndHeight >> 4;
+        track->shape = shape;
+        flags = cell->flags;
+        track->flags = flags;
+        track->previousHeight = height;
+        track->previousShape = shape;
+        track->previousFlags = flags;
     }
 }
 

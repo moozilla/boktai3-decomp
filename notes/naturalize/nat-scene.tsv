@@ -880,3 +880,8 @@ src/scene/terrain/terrain_modifier.c	TerrainModifiers_CreateFromScript	natural	n
 src/scene/terrain/terrain.c	Terrain_Init	minor	natural	1	
 src/scene/terrain/terrain.c	Terrain_ResetMap	minor	natural	1	
 src/scene/terrain/terrain.c	Terrain_SetNeighborOffsets	minor	natural	1	
+src/scene/terrain/terrain.c	Terrain_BuildRowOffsets	natural	natural	0	
+src/scene/terrain/terrain.c	Terrain_UpdateSize	natural	natural	0	
+src/scene/terrain/terrain.c	Terrain_LoadGridResource	natural	natural	0	
+src/scene/terrain/terrain.c	Terrain_SetGrid	natural	natural	0	
+src/scene/terrain/terrain.c	CellObject_Init	contrived	natural	2	
