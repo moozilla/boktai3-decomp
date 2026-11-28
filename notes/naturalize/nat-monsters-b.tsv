@@ -422,3 +422,4 @@ src/monsters/crow.c	Crow_SteerAroundPlayer	TBD	TBD	10	TBD
 src/monsters/crow.c	Crow_UpdateGroundHeight	TBD	TBD	10	TBD
 src/monsters/bat_restore.c	Bat_UpdateLandingRecovery	TBD	TBD	10	TBD
 src/monsters/bat_restore.c	Bat_UpdateDefeat	TBD	TBD	10	TBD
+src/monsters/ghost.c	Ghost_BeginContactReaction	TBD	TBD	10	TBD

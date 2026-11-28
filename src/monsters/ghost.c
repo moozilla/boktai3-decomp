@@ -102,22 +102,21 @@ void Ghost_NoOp(void)
 {
 }
 
-
 // confidence=low: contact type 1 interrupts control and starts a linked-player reaction.
 
 void Ghost_BeginContactReaction(void *unused, struct ContactCollider *contact,
                                 struct ChaseActor *input)
 {
-    struct ChaseActor *s = input;
-    if (!SceneActor_ActionsBlocked(s)) {
-        if (!SceneActorChase_QueryMotionFlagComponent(s, 0x4000) && contact->contactFlags == 1) {
-            struct Ghost *p = s->base.context;
+    if (!SceneActor_ActionsBlocked(input)) {
+        if (!SceneActorChase_QueryMotionFlagComponent(input, 0x4000) &&
+            contact->contactFlags == 1) {
+            struct Ghost *p = input->base.context;
             u8 linked;
-            SceneActorChase_SetControl(s, SceneActorControl_OnIdle, 0x10);
-            SceneActorChase_SetState(s, 0, 2, 0);
-            EffectCollision_Disable(&s->base.colliderB);
-            EffectCollision_Disable(&s->base.colliderA);
-            SceneActorChase_ClearBits(&s->base.reactionFlags, 0x180);
+            SceneActorChase_SetControl(input, SceneActorControl_OnIdle, 0x10);
+            SceneActorChase_SetState(input, 0, 2, 0);
+            EffectCollision_Disable(&input->base.colliderB);
+            EffectCollision_Disable(&input->base.colliderA);
+            SceneActorChase_ClearBits(&input->base.reactionFlags, 0x180);
             /* The linked flag is read here, but the result goes unused. */
             linked = Ghost_TestFlags(p, 0x80);
             {
@@ -138,7 +137,7 @@ void Ghost_BeginContactReaction(void *unused, struct ContactCollider *contact,
 void SceneActorBehavior_ApplyContactReaction(void *, void *, struct ChaseActor *);
 
 void SceneActorBehavior_OnContactForward(struct ContactCollider *source, void *destination,
-                                        struct ChaseActor *actor)
+                                         struct ChaseActor *actor)
 {
     if (SceneActor_ActionsBlocked(actor))
         return;
@@ -1977,8 +1976,7 @@ void Ghost_FollowDrainedPlayer(struct ChaseActor *actor)
     {
         u32 scale = 64;
         actor->base.paletteTimer = scale;
-        Chase_Delta(&delta, &context->start,
-                                (struct ContactPosition *)&gPlayers[0]->position);
+        Chase_Delta(&delta, &context->start, (struct ContactPosition *)&gPlayers[0]->position);
         actor->base.body.motion.x += delta.x;
         actor->base.body.motion.z += delta.z;
         context->start = *((struct ContactPosition *)&gPlayers[0]->position);
@@ -2580,8 +2578,8 @@ static inline void Ghost_InitializeDrawable(struct ChaseActor *actor)
         res = ScriptProc_Start(0xCB05, 0xD637);
         *(struct DisplayResourceHeader *)d = *(struct DisplayResourceHeader *)res;
         ResourceHeader_Relocate(d, res);
-        AnimSprite_InitLinked(&((struct SceneActorAnimationTileDrawable *)d)->tile, d, 0, 0, 2, 2, 0x3C,
-                          &position);
+        AnimSprite_InitLinked(&((struct SceneActorAnimationTileDrawable *)d)->tile, d, 0, 0, 2, 2,
+                              0x3C, &position);
         actor->base.animationIndex = 0xFF;
     }
 }
