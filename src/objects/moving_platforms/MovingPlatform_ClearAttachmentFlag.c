@@ -1,17 +1,5 @@
-#include "global.h"
-#include "engine/ram.h"
-struct NamedObject {
-    u8 pad0[0xB8];
-    s16 flags;
-    u8 padBA[0x22];
-    u32 name;
-    u8 padE0[0xBC];
-};
-struct NamedObjectManager {
-    u8 pad0[0x1C];
-    struct NamedObject objects[12];
-    u32 activeMask;
-};
+#include "objects/moving_platforms/named_object.h"
+
 static inline u8 isActive(u32 *mask, s32 index)
 {
     u32 bit = 1 << index;
@@ -19,18 +7,20 @@ static inline u8 isActive(u32 *mask, s32 index)
         return 1;
     return 0;
 }
+
 void MovingPlatform_ClearAttachmentFlag(u32 name, s32 tether)
 {
     struct NamedObjectManager *manager = gNamedActorManager;
     s32 i;
-    if (manager->activeMask) {
+
+    if (manager->used) {
         for (i = 0; i < 12; i++) {
-            if (isActive(&manager->activeMask, i)) {
-                if (manager->objects[i].name == name) {
+            if (isActive(&manager->used, i)) {
+                if (manager->slots[i].name == name) {
                     if (!tether)
-                        ((struct NamedObject *)((u8 *)manager + i * 0x19C + 0x1C))->flags &= ~8;
+                        (manager->slots + i)->flags &= ~8;
                     else
-                        ((struct NamedObject *)((u8 *)manager + i * 0x19C + 0x1C))->flags &= ~16;
+                        (manager->slots + i)->flags &= ~16;
                     break;
                 }
             }
