@@ -394,8 +394,7 @@ void Bee_ReturnToPlayerWhenStopped(struct ChaseActor *actor)
         ZeroFill8(&body->motion);
         angle = (u8)Bee_ReturnRandom();
         {
-            const s16 *table = gUnk_086149C4;
-            s32 vx = Math_ShiftTowardZero(table[angle], 6);
+            s32 vx = Math_ShiftTowardZero(gUnk_086149C4[angle], 6);
             actor->base.secondaryMotion.x = vx;
         }
         {
