@@ -371,3 +371,4 @@ src/link/selection/SceneMenu_UpdateRecords.c	SceneMenu_UpdateRecords	contrived	m
 src/link/selection/SessionMenu_ShowTimedMessage.c	SessionMenu_ShowTimedMessage	minor	natural	1	falls off the end
 src/link/selection/SceneMenu_WaitForAcknowledgements.c	SceneMenu_WaitForAcknowledgements	contrived	natural	2	falls off the end
 src/link/selection/LinkSession_WaitForReadyFlag.c	LinkSession_WaitForReadyFlag	minor	natural	1	falls off the end
+src/link/selection/SceneMenu_WaitForConfirmation.c	SceneMenu_WaitForConfirmation	contrived	natural	2	falls off the end
