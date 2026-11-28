@@ -948,3 +948,4 @@ src/scene/terrain/path/Trap_Register.c	Trap_Register	minor	minor	0	found flag st
 src/scene/terrain/path/sub_0821E2F8.c	sub_0821E2F8	minor	natural	1	
 src/scene/terrain/path/Trap_Init.c	Trap_Init	minor	natural	2	
 src/scene/terrain/path/Terrain_ExportBoxBoundsFromScript.c	Terrain_ExportBoxBoundsFromScript	contrived	minor	3	halving helpers stay: signed division rounds differently
+src/scene/terrain/path/Terrain_GetBoxMinPosition.c	Terrain_GetBoxMinPosition	contrived	natural	1	
