@@ -274,3 +274,4 @@ src/monsters/skeleton/Skeleton_UpdateDefeat.c	Skeleton_UpdateDefeat	contrived	co
 src/monsters/skeleton/skeleton_rise.c	Skeleton_UpdateRiseRecovery	contrived	contrived	36	SKELETON_PLAY_RISE macro stays: the rewrite on SceneActorAnimation_GetDirectionFrame/Apply and a local inline are 209+ shape differences (per-expansion tile path and restart pointer, 4 more stack bytes); mask locals and goto arrive-routing stay
 src/monsters/skeleton/skeleton_rise.c	Skeleton_UpdateDelayedArrival	contrived	contrived	8	goto invalid_target/invoke pair stays (ROM shares one indirect-call tail); flag-block constant and pointer parameters stay
 src/monsters/skeleton/skeleton_rise.c	Skeleton_SetAttackControlTable	contrived	natural	3	-
+src/monsters/skeleton/skeleton.c	Skeleton_UpdateProbeApproach	contrived	contrived	5	flag-pointer blocks stay: agbcc loads the bit before the flags address only through the locals

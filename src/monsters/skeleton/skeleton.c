@@ -109,7 +109,6 @@ void Skeleton_UpdateProbeApproach(struct Skeleton *actor)
     struct SceneActorChaseGroup *nav = &actor->chase.group;
     struct Skeleton *control = actor->chase.base.context;
     s32 speed;
-    u32 event;
 
     if (SceneActorControl_TakeFlag(&actor->chase.base.field2B1)) {
         SceneActorChase_SetControl(actor, Skeleton_UpdateTargetTransition, 0x3B);
@@ -120,18 +119,15 @@ void Skeleton_UpdateProbeApproach(struct Skeleton *actor)
         }
     }
     if (SceneActorReaction_IsRangeReady(&actor->chase)) {
-        if ((u8)Callback_InvokeActor(actor, actor->chase.base.contactQuery.opaque)) {
+        if ((u8)Callback_InvokeActor(actor, actor->chase.base.contactQuery.opaque))
             return;
-        }
-        if (SceneActorReaction_BeginContactResponse(&actor->chase)) {
+        if (SceneActorReaction_BeginContactResponse(&actor->chase))
             return;
-        }
     }
     speed = Callback_InvokeActor(actor, actor->chase.base.animationQuery.opaque);
     actor->chase.base.field2C2 = 0x20;
     SceneActorTurn_ApplyActorDuration(&actor->chase);
-    event = NavMesh_ConsumeProbeEvent(nav->route);
-    if (event) {
+    if (NavMesh_ConsumeProbeEvent(nav->route)) {
         if (SceneActorBehavior_RequestDescriptorTurn(actor, nav->route, 0x20, 0x20, speed)) {
             Skeleton_ReturnToBehavior(&actor->chase, 16);
             SceneActorChase_SetControl(actor, actor->chase.base.onStanding, 0);
@@ -371,8 +367,8 @@ s32 Skeleton_Init(void *object)
     SceneActorControl_InitBehaviorColliders(actor);
 
     MonsterInit_InstallSequenceCallbacks(
-        actor, Skeleton_Update, SceneActorReaction_SelectTileParameter, Skeleton_TurnTowardRouteFacing,
-        Skeleton_UpdateInactiveState, Skeleton_UpdateIdleState,
+        actor, Skeleton_Update, SceneActorReaction_SelectTileParameter,
+        Skeleton_TurnTowardRouteFacing, Skeleton_UpdateInactiveState, Skeleton_UpdateIdleState,
         Skeleton_UpdateReactionTransition, Skeleton_ConvergeDisplacedPosition,
         Skeleton_UpdateDefeat, SceneActorReaction_OnEnemyDefault,
         SceneActorTarget_UpdateTrackedContact, SceneActorTarget_ResolvePendingObjectSkeleton,
