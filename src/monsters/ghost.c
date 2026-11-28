@@ -1276,7 +1276,7 @@ void Ghost_UpdateRandomDestination(struct ChaseActor *actor)
             p = &target;
             p->x = route->point->x;
             p->z = route->point->z;
-            attr = *SceneActorTerrain_GetCell((SceneActorTerrain_GetCellIndex(p)));
+            attr = *SceneActorTerrain_GetCell(SceneActorTerrain_GetCellIndex(p));
             kind = attr >> 4;
             {
                 u32 mask = 15;
@@ -2590,7 +2590,7 @@ s32 Ghost_Init(void *object)
         a->base.body.position.z = MonsterInit_ReadHalfword(0);
         a->base.terrainCell = MonsterInit_CellIndex(&a->base.body.position);
         a->base.groundHeight =
-            MonsterInit_TerrainHeight((a->base.terrainCell), &a->base.body.position);
+            MonsterInit_TerrainHeight(a->base.terrainCell, &a->base.body.position);
         arg0->baseHeight = a->base.groundHeight;
         MonsterInit_DrawablePosition(a);
     } else
