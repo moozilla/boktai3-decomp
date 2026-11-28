@@ -424,3 +424,4 @@ src/bosses/vanargand/Vanargand_ProjectEffectOffset.c	Vanargand_ProjectEffectOffs
 src/bosses/vanargand/SceneAnimation_SelectSequence.c	SceneAnimation_SelectSequence	unchanged	unchanged	1	u16 state local needed
 src/bosses/vanargand/Vanargand_UpdateTransientEffect.c	Vanargand_UpdateTransientEffect	contrived	natural	3	
 src/bosses/vanargand/Vanargand_DestroyTransientEffect.c	Vanargand_DestroyTransientEffect	contrived	natural	1	
+src/bosses/vanargand/Vanargand_InitTransientEffect.c	Vanargand_InitTransientEffect	natural	natural	1	
