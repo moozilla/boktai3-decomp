@@ -1,6 +1,5 @@
 #include "effects/projectiles/pursuing_actor.h"
 #include "player/player.h"
-#include "link/wireless/random.h"
 #include "engine/math/scene_vec_polar.h"
 
 void TwinSpriteEffect_InitGraphics(struct PursuingActor *effect)
@@ -165,13 +164,6 @@ void PursuingActor_TurnTowardPlayer(struct PursuingActor *actor)
 
 void PursuingActor_NoOp(void)
 {
-}
-
-static inline s32 Truncate(s32 v)
-{
-    if (v >= 0)
-        return v >> 12;
-    return -((-v) >> 12);
 }
 
 static inline s32 CellIndex(struct SceneVec *p)
@@ -413,7 +405,7 @@ struct PursuingActorManager *SlashEffect_GetOrCreateManager(void)
     struct PursuingActorManager *p;
     if (gPursuingActorManager != 0)
         return (void *)gPursuingActorManager;
-    p = Task_Create(0xa, 0xe1c);
+    p = Task_Create(0xa, sizeof(*p));
     if (p != 0) {
         Task_SetCallbacks(p, (void (*)(void *))PursuingActor_UpdateManager,
                           (void (*)(void *))PursuingActors_ReleaseAll);
