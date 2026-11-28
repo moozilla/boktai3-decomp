@@ -2314,11 +2314,6 @@ static inline void HeadingStep(struct ContactPosition *v, u8 *heading, s32 speed
     v->z = Truncate(speed * gUnk_086149C4[direction]);
 }
 
-static inline void AddHalf(s16 *dst, const s16 *src)
-{
-    *dst += *src;
-}
-
 static inline void AddZ(s16 *dst, const struct ContactPosition *src)
 {
     *dst += src->z;
@@ -2397,26 +2392,21 @@ void Skeleton_TickDecayingLunge(struct ChaseActor *p, s32 tick_)
     HeadingStep_TickDecayingLunge(&p->base.body.direction, &context->unknown6D1, &scratch.step);
     {
         struct ContactPosition *v = &scratch.step;
-        AddHalf(&p->base.body.motion.x, &v->x);
+        p->base.body.motion.x += v->x;
         v = &p->base.body.motion;
         AddZ(&v->z, &scratch.step);
     }
     {
         u32 mask = 0x2000;
-        u32 *fl = &p->base.behaviorFlags;
-        *fl |= mask;
+        p->base.behaviorFlags |= mask;
     }
     if (Mod(tick_, 4) == 0) {
-        u32 z;
-        s32 h = Half(context->unknown6D1);
-        u8 *cp = &context->unknown6D1;
-        z = 0;
-        *cp = h;
+        context->unknown6D1 = Half(context->unknown6D1);
         jitter.x = 0x52;
         jitter.y = 0;
         jitter.z = 0x52;
         np = &empty;
-        scratch.zero = z;
+        scratch.zero = 0;
         Clear(&scratch.zero, np, 0x05000002);
         SceneParticleBurst_CreateWithPause(&p->base.body.position, np, &jitter, 1, 2, 4);
     }

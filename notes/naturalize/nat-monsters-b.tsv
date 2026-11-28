@@ -864,3 +864,4 @@ src/monsters/skeleton/skeleton_main.c	SceneActorReaction_TickHiddenResponse	cont
 src/monsters/skeleton/skeleton_main.c	SceneActorReaction_UpdateGate	contrived	contrived	373	still present: helpers or locals
 src/monsters/skeleton/skeleton_main.c	Skeleton_BeginStationaryPursuit	contrived	contrived	423	still present: pointer temporaries
 src/monsters/skeleton/skeleton_main.c	Skeleton_OnContactEvent	contrived	contrived	706	still present: pointer temporaries, parked constants, bare blocks
+src/monsters/skeleton/skeleton_main.c	Skeleton_TickDecayingLunge	contrived	contrived	900	still present: pointer temporaries, parked constants, bare blocks
