@@ -37,38 +37,21 @@ void ModifierMenu_DrawAvailableLabels(struct ModifierMenu *menu)
     u32 available = 0;
     u32 sourceIndex = 7;
     s32 item = 0;
-    u32 row;
-    s32 y;
-    const u8 **sources;
-    const u8 **selectedSource;
-    s32 *window;
-    s8 *category;
     switch (menu->mode) {
-        case 0: {
-            category = &menu->choice.cursor.category;
-            available = Modifier_ReadPackedValue(*category, 0);
-            {
-                s32 value = *category;
-                sourceIndex = value + 1;
-            }
+        case 0:
+            available = Modifier_ReadPackedValue(menu->choice.cursor.category, 0);
+            sourceIndex = menu->choice.cursor.category + 1;
             break;
-        }
-        case 1: {
-            category = &menu->choice.cursor.category;
-            available = Modifier_ReadPackedValue(4, *category);
+        case 1:
+            available = Modifier_ReadPackedValue(4, menu->choice.cursor.category);
             sourceIndex = 5;
-            goto groupIndex;
-        }
-        case 2: {
-            category = &menu->choice.cursor.category;
-            available = Modifier_ReadPackedValue(5, *category);
+            item = menu->choice.cursor.category * 6;
+            break;
+        case 2:
+            available = Modifier_ReadPackedValue(5, menu->choice.cursor.category);
             sourceIndex = 6;
-        groupIndex: {
-            s32 categoryValue = *category;
-            s32 group = categoryValue * 3;
-            item = group * 2;
-        } break;
-        }
+            item = menu->choice.cursor.category * 6;
+            break;
     }
     ModifierMenu_DrawLabelRows(menu, available, sourceIndex, item);
 }

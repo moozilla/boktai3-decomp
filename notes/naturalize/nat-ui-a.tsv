@@ -674,3 +674,4 @@ src/ui/modifier_menu/ModifierMenu_StopListTextPlayback.c	ModifierMenu_StopListTe
 src/ui/modifier_menu/ModifierMenu_DecodeItemCursor.c	ModifierMenu_DecodeItemCursor	fudged	natural	1	
 src/ui/modifier_menu/ModifierMenu_InitSavedCursors.c	ModifierMenu_InitSavedCursors	fudged	natural	3	
 src/ui/modifier_menu/ModifierMenu_DrawSelectedLabels.c	ModifierMenu_DrawSelectedLabels	fudged	partial	105	one-pass for loop in case 2 (the ROM has a counted-down loop of one iteration); window/y walked in the first loop but re-indexed in the second
+src/ui/modifier_menu/ModifierMenu_DrawAvailableLabels.c	ModifierMenu_DrawAvailableLabels	fudged	partial	22	existing row helper keeps its do-while, offset bit local and source pointers (11 loop forms all differ in giv order)
