@@ -1951,7 +1951,7 @@ void Vorn_ReadHiddenStartOptions(struct Vorn *ctx)
         if ((u8)val1 == 1) {
             ctx->field688 = 0;
         } else {
-            s32 *p = &ctx->field688;
+            u32 *p = &ctx->field688;
             s32 val2;
 
             if (Script_GetPc() != 0)
@@ -1965,10 +1965,10 @@ void Vorn_ReadHiddenStartOptions(struct Vorn *ctx)
 
 void Vorn_RunPendingScript(u8 *p)
 {
-    u32 *q = (u32 *)(p + 0x688);
-    if (*q != 0) {
-        Script_Call(*q, 0);
-        *q = 0;
+    struct Vorn *context = (struct Vorn *)p;
+    if (context->field688) {
+        Script_Call(context->field688, 0);
+        context->field688 = 0;
     }
 }
 
