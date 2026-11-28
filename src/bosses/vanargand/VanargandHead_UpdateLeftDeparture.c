@@ -2,11 +2,6 @@
 
 void VanargandHead_DestroyTask(void *);
 
-static inline void SetCallback(void (*fn)(void *), void (**slot)(void *))
-{
-    *slot = fn;
-}
-
 void VanargandHead_UpdateLeftDeparture(struct DepartureActor *input, s32 time)
 {
     struct DepartureActor *actor = input;
@@ -15,7 +10,8 @@ void VanargandHead_UpdateLeftDeparture(struct DepartureActor *input, s32 time)
     actor->acceleration = 0;
     actor->position.x += actor->velocity;
     if (actor->screen.x < 0) {
-        SetCallback(VanargandHead_DestroyTask, &input->callback);
+        void (*callback)(void *) = VanargandHead_DestroyTask;
+        input->callback = callback;
         input->stateTimer = 0;
         input->entered = 1;
         input->phase = 0;

@@ -530,3 +530,6 @@ src/bosses/vanargand/VanargandHead_UpdateIdleDisplay.c	VanargandHead_UpdateIdleD
 src/bosses/vanargand/VanargandHead_UpdateMovingDisplay.c	VanargandHead_UpdateMovingDisplay	contrived	natural	6	
 src/bosses/vanargand/VanargandHead_UpdateDelayedMovement.c	VanargandHead_UpdateDelayedMovement	contrived	natural	6	
 src/bosses/vanargand/VanargandHead_UpdatePastEdgeDeparture.c	VanargandHead_UpdatePastEdgeDeparture	contrived	natural	9	completed starts at zero as before; callback goes through a local so it loads before the slot address
+src/bosses/vanargand/VanargandHead_UpdatePastEdgeDeparture.c	sub_081EE12C	natural	natural	0	
+src/bosses/vanargand/VanargandHead_UpdateUnusedState.c	VanargandHead_UpdateUnusedState	natural	natural	0	
+src/bosses/vanargand/VanargandHead_UpdateLeftDeparture.c	VanargandHead_UpdateLeftDeparture	contrived	natural	1	
