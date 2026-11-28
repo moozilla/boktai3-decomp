@@ -946,3 +946,4 @@ src/scene/terrain/path/Terrain_FindBoxesById.c	Terrain_FindBoxesById	contrived	m
 src/scene/terrain/path/Trap_FindBySerial.c	Trap_FindBySerial	contrived	minor	3	trap search is bounded by the box count as in the ROM
 src/scene/terrain/path/Trap_Register.c	Trap_Register	minor	minor	0	found flag stays: testing the index after the loop differs
 src/scene/terrain/path/sub_0821E2F8.c	sub_0821E2F8	minor	natural	1	
+src/scene/terrain/path/Trap_Init.c	Trap_Init	minor	natural	2	
