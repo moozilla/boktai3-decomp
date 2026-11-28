@@ -1,6 +1,8 @@
 #include "global.h"
-void Vanargand_SetPairedMotionParameter(u8 *p, u32 v)
+#include "bosses/vanargand/paired_scene_actor.h"
+
+void Vanargand_SetPairedMotionParameter(struct VanargandAttackPair *pair, u32 value)
 {
-    *(u16 *)(p + 0x188) = v;
-    *(u16 *)(p + 0x3A4) = v;
+    pair->halves[0].bodyCollider.unknown3C = value;
+    pair->halves[1].bodyCollider.unknown3C = value;
 }
