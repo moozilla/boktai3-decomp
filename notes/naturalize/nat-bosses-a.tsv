@@ -376,3 +376,4 @@ src/bosses/hresvelgr/Hresvelgr_DestroyEffectPool.c	Hresvelgr_DestroyEffectPool	c
 src/bosses/hresvelgr/EffectSpritePool_InitializeEntries.c	EffectSpritePool_InitializeEntries	contrived	natural	1	
 src/bosses/hresvelgr/EffectSpritePool_Initialize.c	EffectSpritePool_Initialize	natural	natural	0	
 src/bosses/hresvelgr/Hresvelgr_SetFallingAttackState.c	Hresvelgr_SetFallingAttackState	minor	natural	1	
+src/bosses/hresvelgr/Hresvelgr_FindFreeProjectileSlot.c	Hresvelgr_FindFreeProjectileSlot	contrived	natural	3	
