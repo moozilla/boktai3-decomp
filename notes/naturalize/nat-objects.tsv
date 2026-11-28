@@ -929,3 +929,4 @@ src/objects/solar_roots/AnimatedMarker_BeginActive.c	AnimatedMarker_BeginActive	
 src/objects/solar_roots/AnimatedMarker_TickActive.c	AnimatedMarker_TickActive	minor	natural	1	-
 src/objects/solar_roots/SolarRoot_RevealWhenCellVacant.c	SolarRoot_RevealWhenCellVacant	minor	minor	3	collider pointer local
 src/objects/solar_roots/GrowthManager_Destroy.c	GrowthManager_Destroy	minor	natural	1	-
+src/objects/solar_roots/GrowthEffect_InitCollider.c	GrowthEffect_InitCollider	contrived	minor	7	collider pointer local
