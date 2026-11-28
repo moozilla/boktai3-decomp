@@ -572,3 +572,14 @@ src/objects/moving_platforms/named_actor_commands.c	MovingPlatformActor_SetModeF
 src/objects/moving_platforms/named_actor_commands.c	MovingPlatform_ReleaseFromScript	minor	natural	1	
 src/objects/moving_platforms/named_actor_commands.c	MovingPlatform_PlayAdjacentExitSound	contrived	minor	1	exit predicate helpers keep the 0/1 results
 src/objects/moving_platforms/named_actor_commands.c	MovingPlatformActor_ClearScriptLatch	minor	minor	4	flag pointer and mask locals: mask loads before the halfword
+src/objects/moving_platforms/named_actor_commands.c	MovingPlatform_ResetManager	natural	natural	0	
+src/objects/moving_platforms/named_actor_commands.c	MovingPlatformActor_SetFlag20FromScript	natural	natural	0	
+src/objects/moving_platforms/named_actor_commands.c	MovingPlatformActor_SetMoveModeFromScript	natural	natural	0	
+src/objects/moving_platforms/named_actor_commands.c	MovingPlatformActor_SetRouteFromScript	natural	natural	0	
+src/objects/moving_platforms/named_actor_commands.c	MovingPlatform_SetPaletteFromScript	natural	natural	0	
+src/objects/moving_platforms/named_actor_commands.c	MovingPlatformActor_SetSpeedFromScript	natural	natural	0	
+src/objects/moving_platforms/named_actor_commands.c	MovingPlatformActor_SetRangeFromScript	natural	natural	0	
+src/objects/moving_platforms/named_actor_commands.c	MovingPlatform_GetPositionByName	natural	natural	0	
+src/objects/moving_platforms/named_actor_commands.c	MovingPlatform_GetPosition	natural	natural	0	
+src/objects/moving_platforms/named_actor_commands.c	MovingPlatform_RemoveFromScript	minor	minor	1	unchanged: member index local keeps the shift operand order
+src/objects/moving_platforms/named_actor_commands.c	MovingPlatform_GetSelectedMemberId	contrived	contrived	1	unchanged: shared fail label and found block outside the loop; structured returns emit a second return path
