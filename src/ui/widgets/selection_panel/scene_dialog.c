@@ -231,7 +231,7 @@ void PauseMenu_RestoreDisplayState(struct SceneHudState *menu)
     map = Video_GetBackgroundMap(1);
     CpuSet(menu->savedBackgroundMap, map, 0x04000200);
     gBgRecords[1] = menu->savedBackground;
-    *(vu16 *)0x0400000A = menu->savedBackgroundControl;
+    REG_BG1CNT = menu->savedBackgroundControl;
     gMosaicHalfword = 1;
     gMosaicParam = menu->savedMosaicParameter;
     gSpriteMosaicAttr = menu->savedSpriteMosaicAttribute;

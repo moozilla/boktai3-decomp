@@ -758,3 +758,4 @@ src/ui/widgets/selection_panel/scene_dialog.c	SceneDialog_FinishFailedResult	nat
 src/ui/widgets/selection_panel/scene_dialog.c	PauseMenu_EnterPrompt	natural	natural	0	
 src/ui/widgets/selection_panel/scene_dialog.c	SceneDialog_ConfigureVariantSlot	natural	natural	0	
 src/ui/widgets/selection_panel/scene_dialog.c	PauseMenu_SaveDisplayState	contrived	contrived	7	bgEnable = 0x100 local and flags &= chain: direct or merged masks differ; Bg_DisableDisplay matches but adds literal-param warnings
+src/ui/widgets/selection_panel/scene_dialog.c	PauseMenu_RestoreDisplayState	contrived	contrived	7	bgEnable = 0x100 local and flags &= chain, same as the save function
