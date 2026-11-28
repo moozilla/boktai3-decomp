@@ -723,3 +723,4 @@ src/minigames/result_game/result_tutorial.c	ResultTutorial_HidePrompt	contrived	
 src/minigames/result_game/result_tutorial.c	ResultTutorial_MovePlayer	contrived	minor	2	non-void with no return value, as before
 src/minigames/result_game/result_tutorial.c	ResultTutorial_Press	minor	natural	1	
 src/minigames/result_game/result_tutorial.c	ResultTutorial_DemonstrateAccuratePress	contrived	natural	1	
+src/minigames/result_game/result_tutorial.c	ResultTutorial_ReadScript	minor	natural	1	

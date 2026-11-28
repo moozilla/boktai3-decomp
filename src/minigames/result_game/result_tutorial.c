@@ -745,13 +745,10 @@ u32 ResultTutorial_Finish(struct ResultMenu *tutorial)
 
 int ResultTutorial_ReadScript(struct ResultMenu *tutorial)
 {
-    int result;
     tutorial->completionScript = Script_GetKeywordValue(0x65, 0);
     if (!Script_SeekToKeyword(0x6b) || !(tutorial->messageTable = Script_GetTextSourcePc()))
-        result = -1;
-    else
-        result = 0;
-    return result;
+        return -1;
+    return 0;
 }
 
 int ResultTutorial_Initialize(struct ResultMenu *tutorial, void *owner, void *unused)
