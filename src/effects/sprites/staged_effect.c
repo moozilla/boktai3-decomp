@@ -270,13 +270,9 @@ s32 StagedEffect_Tick(struct StagedEffect *effect)
 
 s32 StagedEffect_Destroy(struct StagedEffect *effect)
 {
-    struct DisplaySequenceSprite *sprite = effect->sprites;
-    s32 i = 4;
-    do {
-        Sprite_Remove(sprite);
-        sprite++;
-        i--;
-    } while (i >= 0);
+    s32 i;
+    for (i = 0; i < 5; i++)
+        Sprite_Remove(&effect->sprites[i]);
     if (effect->hasScript)
         SceneMessages_UnregisterReceiver(&effect->receiver);
     return 0;
