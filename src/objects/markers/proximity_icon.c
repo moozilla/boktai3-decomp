@@ -35,7 +35,7 @@ s32 ProximityIcon_InitFromScript(struct ProximityIcon *icon)
 {
     struct AnimSpriteResource resource, *original = ScriptProc_Start(0xCB05, 0x82F1);
     struct ContactPackedVector offset, position;
-    u32 priority, frame;
+    u32 priority, frame, value;
     resource = *original;
     ResourceHeader_Relocate(&resource, original);
     if (Script_SeekToKeyword('p')) {
@@ -69,24 +69,20 @@ s32 ProximityIcon_InitFromScript(struct ProximityIcon *icon)
     else
         priority = 1;
     switch (icon->type) {
-        case 0: {
-            u32 value;
+        case 0:
             if (Script_SeekToKeyword('d'))
                 value = Script_GetValue();
             else
                 value = 0;
             frame = value;
             break;
-        }
-        case 1: {
-            u32 value;
+        case 1:
             if (Script_SeekToKeyword('d'))
                 value = Script_GetValue();
             else
                 value = 0;
             frame = value + 4;
             break;
-        }
         default:
             frame = 0;
             break;
@@ -94,7 +90,7 @@ s32 ProximityIcon_InitFromScript(struct ProximityIcon *icon)
     position.x = offset.x + icon->origin.x;
     position.y = offset.y + icon->origin.y;
     position.z = offset.z + icon->origin.z;
-    AnimSprite_InitLinked(&icon->animation, &resource, (u16)frame, 0, (u8)priority, 0, 60, &position);
+    AnimSprite_InitLinked(&icon->animation, &resource, frame, 0, priority, 0, 60, &position);
     if (gEngineFlags & 0x200)
         icon->animation.flags |= 1;
     else if (ProximityIcon_IsPlayerNearby(icon))

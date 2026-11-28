@@ -517,3 +517,7 @@ src/objects/markers/saved_position/SavedPositionMarker_Tick.c	SavedPositionMarke
 src/objects/markers/saved_position/SavedPositionMarker_Destroy.c	SavedPositionMarker_Destroy	natural	natural	0	
 src/objects/markers/saved_position/SavedPositionMarker_TickIdle.c	SavedPositionMarker_TickIdle	minor	minor	1	button and blocked mask locals: constant loaded before the word
 src/objects/markers/saved_position/SavedPositionMarker_TickInteraction.c	SavedPositionMarker_TickInteraction	natural	natural	0	
+src/objects/markers/proximity_icon.c	ProximityIcon_IsPlayerNearby	natural	natural	0	
+src/objects/markers/proximity_icon.c	ProximityIcon_Update	natural	natural	0	
+src/objects/markers/proximity_icon.c	ProximityIcon_Destroy	natural	natural	0	
+src/objects/markers/proximity_icon.c	ProximityIcon_InitFromScript	minor	minor	22	shared value local before assigning frame: switch cases keep their own result register
