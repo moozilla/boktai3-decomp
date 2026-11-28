@@ -65,14 +65,10 @@ void SwooshProjectile_OnPrimaryColliderContact(u32 a, u32 b, struct PursuingActo
 
 void SlashEffect_OnSecondaryColliderContact(u32 a, u32 b, struct PursuingActor *actor)
 {
-    struct PursuingActor *self = actor;
-    struct ContactCollider *collider;
     actor->active = 2;
     actor->entered = 1;
-    collider = &self->primary;
-    collider->flags |= 4;
-    collider = &self->secondary;
-    collider->flags |= 4;
+    Disable(&actor->primary);
+    Disable(&actor->secondary);
 }
 
 void PursuingActor_InitColliders(struct PursuingActor *actor, s32 a, s32 b, s32 c, s32 d,
