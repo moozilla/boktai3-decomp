@@ -531,3 +531,4 @@ src/effects/particles/hit_effects/SceneParticlePool_ResetSingleton.c	ScenePartic
 src/effects/particles/hit_effects/SceneParticlePool_NoOp.c	SceneParticlePool_NoOp	natural	natural	0	-
 src/effects/particles/impact_bursts/ImpactBurstManager_Destroy.c	ImpactBurstManager_Destroy	contrived	natural	1	-
 src/effects/particles/impact_bursts/ImpactBurstManager_Initialize.c	ImpactBurstManager_Initialize	contrived	natural	2	-
+src/effects/particles/impact_bursts/ImpactBurstManager_Update.c	ImpactBurstManager_Update	contrived	minor	30	second pointer for the active test (induction variable order); timer++ in both arms (jump2 tail merge)
