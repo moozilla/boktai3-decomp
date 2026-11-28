@@ -732,8 +732,7 @@ void Spider_UpdateProbeNavigation(struct ChaseActor *actor)
         Spider_UpdateWanderGoal(actor);
     probe = NavMesh_ConsumeProbeEvent(group->route);
     if (!probe) {
-        void *descriptor = group->route;
-        if (SceneActorBehavior_AccelerateTowardDescriptor(actor, descriptor, 32, 32, speed)) {
+        if (SceneActorBehavior_AccelerateTowardDescriptor(actor, group->route, 32, 32, speed)) {
             Chase_SetBehavior(actor, 5);
             {
                 u32 mask = ~0x4000;
