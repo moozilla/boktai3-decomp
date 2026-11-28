@@ -684,3 +684,6 @@ src/ui/modifier_menu/ModifierMenu_ValidateSavedSelection.c	ModifierMenu_Validate
 src/ui/modifier_menu/ModifierMenu_LoadSavedSelection.c	ModifierMenu_LoadSavedSelection	natural	natural	0	
 src/ui/modifier_menu/ModifierMenu_UpdateCapacityFlash.c	ModifierMenu_UpdateCapacityFlash	minor	natural	2	
 src/ui/modifier_menu/ModifierMenu_UpdatePreviewAppearance.c	ModifierMenu_UpdatePreviewAppearance	fudged	natural	11	
+src/ui/modifier_menu/ModifierMenu_ReadTextSource.c	ModifierMenu_ReadTextSource	natural	natural	0	
+src/ui/modifier_menu/ModifierMenu_LoadTextSources.c	ModifierMenu_LoadTextSources	natural	natural	0	
+src/ui/modifier_menu/ModifierMenu_UpdateTask.c	ModifierMenu_UpdateTask	fudged	partial	3	0/1 inactive predicate helper stays: a plain compound test changes the branch layout
