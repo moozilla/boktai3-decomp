@@ -153,12 +153,10 @@ void ScriptObjectPool_OnObjectComplete(void *context, struct SpatialEntry *other
 
 s32 ScriptObjectPool_QueueActiveObjects(struct RegistryE7BCManager *manager)
 {
-    struct RegistryE7BCObject *object = manager->objects;
     s32 index;
     for (index = 0; index < 12; index++) {
         if (manager->objects[index].active == 1)
-            SpatialIndex_InsertEntry(&object->collider);
-        object++;
+            SpatialIndex_InsertEntry(&manager->objects[index].collider);
     }
     return 0;
 }

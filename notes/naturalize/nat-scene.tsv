@@ -716,3 +716,9 @@ src/scene/collision/collision_manager.c	Collision_DispatchOverlaps	minor	minor	0
 src/scene/collision/collision_manager.c	Collision_ProcessGroups	natural	natural	0	
 src/scene/collision/collision_manager.c	CategoryLists_Destroy	minor	natural	1	
 src/scene/collision/collision_manager.c	Collider_InitManagerBuckets	minor	natural	1	
+src/scene/collision/collision_manager.c	Collider_InitManager	natural	natural	0	
+src/scene/collision/collision_manager.c	Collider_CreateManager	natural	natural	0	
+src/scene/collision/collision_manager.c	ScriptObjectPool_SetFlags	natural	natural	0	
+src/scene/collision/collision_manager.c	ScriptObjectPool_ClearFlags	natural	natural	0	
+src/scene/collision/collision_manager.c	ScriptObjectPool_OnObjectComplete	natural	natural	0	
+src/scene/collision/collision_manager.c	ScriptObjectPool_QueueActiveObjects	minor	natural	1	
