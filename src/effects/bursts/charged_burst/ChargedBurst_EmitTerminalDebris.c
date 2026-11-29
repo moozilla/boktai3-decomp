@@ -17,7 +17,7 @@ void ChargedBurst_EmitTerminalDebris(struct ChargedBurst *object)
         u32 height = object->core.position.y;
         struct ContactPosition *position = &object->position;
         if (height >
-            (u32)SceneActorTerrain_GetHeight(SceneActorTerrain_GetCellIndex(position), position)) {
+            SceneActorTerrain_GetHeight(SceneActorTerrain_GetCellIndex(position), position)) {
             struct PackedContactVector velocity, extent;
 
             velocity.x = (ParticleRandom_ReadDirectSample(gRandomTable) & 15) - 7;
