@@ -2504,3 +2504,4 @@ src/ui/town/shop/Shop_BeginRemovalTransition.c	Shop_BeginRemovalTransition	minor
 src/ui/town/shop/Shop_TickModeMenu.c	Shop_TickModeMenu	minor	-	1	pass2: callees take a different view of the same panel; the views cannot be merged (storage overlaps by phase)
 src/ui/town/shop/Shop_UpdateMixedCatalogCategory.c	Shop_UpdateMixedCatalogCategory	minor	-	1	pass2: void return changes the code; the function is typed as returning a value
 src/ui/town/shop/Shop_TickSwapTransition.c	Shop_TickSwapTransition	minor	-	1	pass2: view cast removed
+src/ui/town/shop/Shop_ReadCompletionScript.c	Shop_ReadCompletionScript	minor	-	1	pass2: literal zero
