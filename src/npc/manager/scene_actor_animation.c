@@ -1582,12 +1582,12 @@ void SceneCharacter_UpdateTetherReactionState(u8 *a, struct SceneActor *actor)
 
 void SceneCharacter_UpdatePhaseReactionState(u8 *a, struct SceneActor *actor)
 {
-    if (actor->commandEntered != 0) {
+    if (actor->commandEntered) {
         actor->commandEntered = 0;
         actor->finished = 0;
         actor->action = 0xB;
     }
-    if (actor->finished != 0) {
+    if (actor->finished) {
         SceneCharacter_EnterState(actor, 0xE);
     }
     actor->ticks += 1;
