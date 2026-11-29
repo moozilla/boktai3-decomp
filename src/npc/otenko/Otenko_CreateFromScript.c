@@ -145,7 +145,7 @@ void Otenko_CreateFromScript(void)
             mode = 0x12;
             npc->stage = 0;
             npc->stageEntered = 0;
-            npc->state = mode;
+            npc->state = 0x12;
             npc->timer = 0;
             npc->commandEntered = 1;
             update = Otenko_FollowSceneTarget;
@@ -160,7 +160,7 @@ void Otenko_CreateFromScript(void)
             mode = 0x19;
             npc->stage = 0;
             npc->stageEntered = 0;
-            npc->state = mode;
+            npc->state = 0x19;
             npc->timer = 0;
             npc->commandEntered = 1;
             updateC = Otenko_PlayAnimation12;
