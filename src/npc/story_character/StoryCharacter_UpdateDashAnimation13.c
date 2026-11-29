@@ -22,6 +22,9 @@ void StoryCharacter_UpdateDashAnimation13(void *ctx, struct SceneActor *npc, s32
         npc->animationEntered = 0;
         npc->finished = 0;
         switch (npc->variant) {
+            case 27:
+                anim = 13;
+                break;
             case 4:
             case 5:
             case 6:
@@ -35,47 +38,18 @@ void StoryCharacter_UpdateDashAnimation13(void *ctx, struct SceneActor *npc, s32
             case 14:
             case 15:
             case 16:
-                anim = 0;
-                break;
             case 17:
-                anim = 0;
-                break;
             case 18:
-                anim = 0;
-                break;
             case 19:
-                anim = 0;
-                break;
             case 20:
-                anim = 0;
-                break;
             case 21:
-                anim = 0;
-                break;
             case 22:
-                anim = 0;
-                break;
             case 23:
-                anim = 0;
-                break;
             case 24:
-                anim = 0;
-                break;
             case 25:
-                anim = 0;
-                break;
             case 26:
-                anim = 0;
-                break;
-            case 27:
-                anim = 13;
-                break;
             case 28:
-                anim = 0;
-                break;
             case 29:
-                anim = 0;
-                break;
             default:
                 anim = 0;
                 break;
@@ -89,6 +63,9 @@ void StoryCharacter_UpdateDashAnimation13(void *ctx, struct SceneActor *npc, s32
         case 0:
             if (npc->stateFrame > 3) {
                 switch (npc->variant) {
+                    case 27:
+                        anim = 14;
+                        break;
                     case 4:
                     case 5:
                     case 6:
@@ -102,47 +79,18 @@ void StoryCharacter_UpdateDashAnimation13(void *ctx, struct SceneActor *npc, s32
                     case 14:
                     case 15:
                     case 16:
-                        anim = 0;
-                        break;
                     case 17:
-                        anim = 0;
-                        break;
                     case 18:
-                        anim = 0;
-                        break;
                     case 19:
-                        anim = 0;
-                        break;
                     case 20:
-                        anim = 0;
-                        break;
                     case 21:
-                        anim = 0;
-                        break;
                     case 22:
-                        anim = 0;
-                        break;
                     case 23:
-                        anim = 0;
-                        break;
                     case 24:
-                        anim = 0;
-                        break;
                     case 25:
-                        anim = 0;
-                        break;
                     case 26:
-                        anim = 0;
-                        break;
-                    case 27:
-                        anim = 14;
-                        break;
                     case 28:
-                        anim = 0;
-                        break;
                     case 29:
-                        anim = 0;
-                        break;
                     default:
                         anim = 0;
                         break;
@@ -169,6 +117,9 @@ void StoryCharacter_UpdateDashAnimation13(void *ctx, struct SceneActor *npc, s32
                 Sound_PlaySong(680);
                 npc->animationPhase++;
                 switch (npc->variant) {
+                    case 27:
+                        anim = 14;
+                        break;
                     case 4:
                     case 5:
                     case 6:
@@ -182,47 +133,18 @@ void StoryCharacter_UpdateDashAnimation13(void *ctx, struct SceneActor *npc, s32
                     case 14:
                     case 15:
                     case 16:
-                        anim = 0;
-                        break;
                     case 17:
-                        anim = 0;
-                        break;
                     case 18:
-                        anim = 0;
-                        break;
                     case 19:
-                        anim = 0;
-                        break;
                     case 20:
-                        anim = 0;
-                        break;
                     case 21:
-                        anim = 0;
-                        break;
                     case 22:
-                        anim = 0;
-                        break;
                     case 23:
-                        anim = 0;
-                        break;
                     case 24:
-                        anim = 0;
-                        break;
                     case 25:
-                        anim = 0;
-                        break;
                     case 26:
-                        anim = 0;
-                        break;
-                    case 27:
-                        anim = 14;
-                        break;
                     case 28:
-                        anim = 0;
-                        break;
                     case 29:
-                        anim = 0;
-                        break;
                     default:
                         anim = 0;
                         break;
