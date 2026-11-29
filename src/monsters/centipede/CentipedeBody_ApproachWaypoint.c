@@ -1,6 +1,7 @@
 #include "scene/motion/scene_actor_chase_reaction.h"
 #include "monsters/scene_route_sample.h"
 #include "global.h"
+#include "scene/motion/scene_actor_terrain_reaction.h"
 #include "monsters/centipede/centipede_body.h"
 #include "scene/actor/scene_actor_reaction.h"
 #include "scene/motion/scene_actor_terrain.h"
@@ -19,25 +20,6 @@ static inline u8 Take(u8 *p)
         return 1;
     }
     return 0;
-}
-
-static inline void State7(struct ChaseActor *a)
-{
-    u32 behavior = 7;
-    a->base.state2A8 = 0;
-    a->base.phase2A9 = 0;
-    a->base.behavior2AA = behavior;
-    a->base.counter2AC = 0;
-    a->base.field2B1 = 1;
-}
-static inline void State1(struct ChaseActor *a)
-{
-    u32 behavior = 1;
-    a->base.state2A8 = 0;
-    a->base.phase2A9 = 0;
-    a->base.behavior2AA = behavior;
-    a->base.counter2AC = 0;
-    a->base.field2B1 = 1;
 }
 
 void Centipede_ResetOscillation(void *);
@@ -87,7 +69,7 @@ void CentipedeBody_ApproachWaypoint(struct ChaseActor *actor)
         Centipede_ResetOscillation(actor);
     }
     if ((u8)Callback_InvokeActor(actor, actor->base.contactQuery.opaque)) {
-        State7(actor);
+        SceneActorTerrain_EnterState(actor, 0, 0, 7);
         return;
     }
     speed = Callback_InvokeActor(actor, actor->base.animationQuery.opaque);
@@ -105,7 +87,7 @@ void CentipedeBody_ApproachWaypoint(struct ChaseActor *actor)
         if (angle < 0)
             angle = -angle;
         if (angle > 32) {
-            State1(actor);
+            SceneActorTerrain_EnterState(actor, 0, 0, 1);
             return;
         }
     }
