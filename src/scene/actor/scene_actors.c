@@ -365,53 +365,47 @@ void SceneActors_ConfigureEffect(struct StateActor *actor, unsigned mode, int fi
     switch (mode) {
         case 0:
             actor->attachmentEffect = ActorAttachment_UpdateFromDescriptor(
-                actor->attachmentEffect, (struct SceneActorBody *)&actor->bodyId, 0, 1, 0, 0, 0,
-                100);
+                actor->attachmentEffect, &actor->bodyId, 0, 1, 0, 0, 0, 100);
             Sound_PlaySong(0x1b1);
             break;
         case 2:
             actor->attachmentEffect = ActorAttachment_UpdateFromDescriptor(
-                actor->attachmentEffect, (struct SceneActorBody *)&actor->bodyId, 0, 0, 0, 0, 0,
-                100);
+                actor->attachmentEffect, &actor->bodyId, 0, 0, 0, 0, 0, 100);
             Sound_PlaySong(0x1ec);
             break;
         case 1:
             actor->attachmentEffect = ActorAttachment_UpdateFromDescriptor(
-                actor->attachmentEffect, (struct SceneActorBody *)&actor->bodyId, 0, 3, 0, 0, 0,
-                100);
+                actor->attachmentEffect, &actor->bodyId, 0, 3, 0, 0, 0, 100);
             Sound_PlaySong(0x1ec);
             break;
         case 3:
             actor->attachmentEffect = ActorAttachment_UpdateFromDescriptor(
-                actor->attachmentEffect, (struct SceneActorBody *)&actor->bodyId, 0, 2, 0, 0, 0,
-                100);
+                actor->attachmentEffect, &actor->bodyId, 0, 2, 0, 0, 0, 100);
             Sound_PlaySong(0x1ed);
             break;
         case 4: {
             actor->effectParameter = first;
             actor->effectDuration = second;
             actor->attachmentEffect = ActorAttachment_UpdateFromDescriptor(
-                actor->attachmentEffect, (struct SceneActorBody *)&actor->bodyId, 1, 0,
-                &actor->effectParameter, actor->effectDuration, 0, 100);
+                actor->attachmentEffect, &actor->bodyId, 1, 0, &actor->effectParameter,
+                actor->effectDuration, 0, 100);
             break;
         }
         case 5: {
             actor->effectParameter = first;
             actor->effectDuration = second;
             actor->attachmentEffect = ActorAttachment_UpdateFromDescriptor(
-                actor->attachmentEffect, (struct SceneActorBody *)&actor->bodyId, 3, 0,
-                &actor->effectParameter, actor->effectDuration, 0, 100);
+                actor->attachmentEffect, &actor->bodyId, 3, 0, &actor->effectParameter,
+                actor->effectDuration, 0, 100);
             break;
         }
         case 6:
             actor->attachmentEffect = ActorAttachment_UpdateFromDescriptor(
-                actor->attachmentEffect, (struct SceneActorBody *)&actor->bodyId, 5, 0, 0, 0, 0,
-                100);
+                actor->attachmentEffect, &actor->bodyId, 5, 0, 0, 0, 0, 100);
             break;
         case 7:
             actor->attachmentEffect = ActorAttachment_UpdateFromDescriptor(
-                actor->attachmentEffect, (struct SceneActorBody *)&actor->bodyId, 4, 0, 0, 0, 0,
-                100);
+                actor->attachmentEffect, &actor->bodyId, 4, 0, 0, 0, 0, 100);
             break;
         case 8:
         default:
