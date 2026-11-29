@@ -421,7 +421,7 @@ static inline u32 Ghost_RandomSparkCount(void)
 
 void Ghost_UpdateHitStagger(struct ChaseActor *actor, s32 tick)
 {
-    struct Ghost *ctx = actor->base.context;
+    struct Ghost *context = actor->base.context;
     struct ContactPosition range;
     s32 x, z;
     s16 *priorX, *priorZ;
@@ -476,8 +476,8 @@ void Ghost_UpdateHitStagger(struct ChaseActor *actor, s32 tick)
         SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags, 0x80);
         MonsterInit_SetStatusFlags(actor, 0x100000);
         SceneActor_EndLinkedReaction(actor);
-        Ghost_SetFlags(ctx, 0x10);
-        ctx->delay = ctx->delayDuration;
+        Ghost_SetFlags(context, 0x10);
+        context->delay = context->delayDuration;
         SceneActorTerrain_EnterState(actor, 0, 2, 2);
     }
 }
