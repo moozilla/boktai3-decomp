@@ -130,13 +130,14 @@ void Ivy_ApplyHeldTargetDamage(struct ChaseActor *actor, s32 frame)
         }
         if (target->mode <= 3) {
             u8 *player = target->owner;
-            u32 a3, a4, a5, a6;
+            u32 attack, defense, flags, parameter;
             SpriteParticle_SpawnBatch(&actor->base.body.position, 1, 2, 0, 0x154);
-            a3 = actor->base.attacks.first[0];
-            a4 = actor->base.attacks.second[0];
-            a5 = actor->base.attacks.flags[0];
-            a6 = actor->base.attacks.parameter[0];
-            SpriteEffect_SpawnTowardObject(&actor->base.body, player + 0x24, a3, a4, a5, a6);
+            attack = actor->base.attacks.first[0];
+            defense = actor->base.attacks.second[0];
+            flags = actor->base.attacks.flags[0];
+            parameter = actor->base.attacks.parameter[0];
+            SpriteEffect_SpawnTowardObject(&actor->base.body, player + 0x24, attack, defense, flags,
+                                           parameter);
             Sound_PlaySong(0x1E0);
         }
         HideCollider(actor);
