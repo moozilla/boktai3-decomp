@@ -580,6 +580,8 @@ void SceneActor_RunPositionScript(struct Vorn *p)
 {
     s32 values[4];
     struct DirectionalScriptArgs args;
+    u16 *flags;
+    s32 mask;
     if (p->field684) {
         values[0] = p->chase.base.body.position.x;
         values[1] = p->chase.base.body.position.y;
@@ -592,11 +594,9 @@ void SceneActor_RunPositionScript(struct Vorn *p)
         p->field67E = -1;
         p->field680 = -1;
         p->field682 = 0;
-        {
-            u16 *flags = &p->flags6D4;
-            s32 mask = -2;
-            *flags = mask & *flags;
-        }
+        flags = &p->flags6D4;
+        mask = -2;
+        *flags = mask & *flags;
         Sound_PlaySong(0xd6);
     }
 }
