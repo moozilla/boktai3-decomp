@@ -1829,8 +1829,10 @@ u32 ActorContact_UpdateColliderPositions(struct RoomActor *actor)
         u32 near = (u32)SceneActorBehavior_IsNearParticipant((void *)actor) << 24;
         position = (void *)actor;
         position = &((struct RoomActor *)position)->body.position;
-        if (!near || SceneActorTurn_Flags(&actor->motionFlags, 6))
-            goto primary;
+        if (!near || SceneActorTurn_Flags(&actor->motionFlags, 6)) {
+            Collider_SetPosition(&actor->colliderA, position, 0);
+            return 1;
+        }
     }
 secondary: {
     struct ContactCollider *collider = &actor->colliderB;
@@ -1844,7 +1846,6 @@ secondary: {
         Collider_Refresh(collider);
     }
 }
-primary:
     Collider_SetPosition(&actor->colliderA, position, 0);
     return 1;
 }
