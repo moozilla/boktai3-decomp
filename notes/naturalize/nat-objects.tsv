@@ -2819,3 +2819,4 @@ src/bosses/sabata/Sabata_RunPhaseEntryCallback.c	Sabata_RunPhaseEntryCallback	mi
 src/bosses/sabata/Sabata_RunPhaseExitCallback.c	Sabata_RunPhaseExitCallback	minor	-	1	pass2: raw offset replaced by SabataActorState.phase
 src/bosses/sabata/SceneActors_DispatchSubtypeHandler.c	SceneActors_DispatchSubtypeHandler	minor	-	1	pass2: raw offset replaced by SabataActorState.variant
 src/bosses/sabata/SceneActors_SetParticleControlMode.c	SceneActors_SetParticleControlMode	minor	-	1	pass2: raw offset replaced by SabataActorState.shakeTimer
+src/bosses/sabata/SceneActors_ConsumePendingSignal.c	SceneActors_ConsumePendingSignal	minor	-	2	pass2: raw offset replaced by SabataActorState.frontalImpact
