@@ -526,11 +526,11 @@ void Dog_UpdateCollisionBounds(struct ChaseActor *a)
         Collider_SetPosition(c, &position, 0);
     }
     if (WordFlags_Has(2, flags)) {
-        struct ContactCollider *c = &context->collider;
-        c->bounds = *(struct ContactPosition *)&wide;
+        struct ContactCollider *c;
+        (&context->collider)->bounds = *(struct ContactPosition *)&wide;
     } else {
-        struct ContactCollider *c = &context->collider;
-        c->bounds = *(struct ContactPosition *)&narrow;
+        struct ContactCollider *c;
+        (&context->collider)->bounds = *(struct ContactPosition *)&narrow;
     }
 }
 
