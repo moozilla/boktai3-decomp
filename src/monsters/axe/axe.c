@@ -2487,28 +2487,28 @@ static inline u16 Axe_SequenceSelection(struct DisplaySequenceState *source)
     return source->sequenceId;
 }
 
-void Axe_InitAttackTrail(struct ChaseActor *s)
+void Axe_InitAttackTrail(struct ChaseActor *actor)
 {
     struct ContactPackedVector bodySize;
     struct ContactPackedVector bodyOffset;
     struct ContactPackedVector attackSize;
     struct ContactPackedVector attackOffset;
-    struct Axe *d = s->base.context;
+    struct Axe *context = actor->base.context;
     void *sequence;
     s32 i;
-    AnimData_Load(&d->auxiliaryGraphics, 0x5291);
-    Sprite_Init(&d->auxiliarySprite, &d->auxiliaryGraphics, 0);
+    AnimData_Load(&context->auxiliaryGraphics, 0x5291);
+    Sprite_Init(&context->auxiliarySprite, &context->auxiliaryGraphics, 0);
     sequence = ScriptProc_Start(0x922e, 0x3f72);
     {
         struct DisplaySequenceState *drawable =
-            &((struct SceneActorControlMotionDrawable *)s->base.drawable)->sequence;
-        Anim_SetSequence(&d->auxiliarySequence, sequence, Axe_SequenceSelection(drawable),
-                         d->variant, 0);
+            &((struct SceneActorControlMotionDrawable *)actor->base.drawable)->sequence;
+        Anim_SetSequence(&context->auxiliarySequence, sequence, Axe_SequenceSelection(drawable),
+                         context->variant, 0);
     }
-    Axe_StepSequence(&d->auxiliarySprite, &d->auxiliarySequence);
-    d->auxiliarySprite.flags |= 1;
-    d->auxiliarySprite.position = s->base.body.position;
-    d->auxiliarySprite.priority = 1;
+    Axe_StepSequence(&context->auxiliarySprite, &context->auxiliarySequence);
+    context->auxiliarySprite.flags |= 1;
+    context->auxiliarySprite.position = actor->base.body.position;
+    context->auxiliarySprite.priority = 1;
     bodySize.x = 24;
     bodySize.y = 70;
     bodySize.z = 24;
@@ -2516,11 +2516,11 @@ void Axe_InitAttackTrail(struct ChaseActor *s)
     bodyOffset.y = 0;
     bodyOffset.z = 0;
     for (i = 0; i < 3; i++) {
-        Collider_Init(&d->body[i], 0, 0x5001, 0, 16, &bodySize, &bodyOffset);
-        Collider_SetBodyProperties(&d->body[i], 0, 0, 0);
-        Collider_SetPosition(&d->body[i], &d->origin, 0);
-        Collider_SetCallback(&d->body[i], Axe_LatchColliderContact, d);
-        Collider_Refresh(&d->body[i]);
+        Collider_Init(&context->body[i], 0, 0x5001, 0, 16, &bodySize, &bodyOffset);
+        Collider_SetBodyProperties(&context->body[i], 0, 0, 0);
+        Collider_SetPosition(&context->body[i], &context->origin, 0);
+        Collider_SetCallback(&context->body[i], Axe_LatchColliderContact, context);
+        Collider_Refresh(&context->body[i]);
     }
 
     attackSize.x = 24;
@@ -2530,20 +2530,21 @@ void Axe_InitAttackTrail(struct ChaseActor *s)
     attackOffset.y = 0;
     attackOffset.z = 0;
     for (i = 0; i < 3; i++) {
-        Collider_Init(&d->attack[i], 0, 0x2401, 0, 16, &attackSize, &attackOffset);
+        Collider_Init(&context->attack[i], 0, 0x2401, 0, 16, &attackSize, &attackOffset);
         {
-            u16 first = s->base.attacks.first[0];
-            u16 second = s->base.attacks.second[0];
-            u32 flags = s->base.attacks.flags[0];
-            u16 parameter = s->base.attacks.parameter[0];
-            Collider_SetAttackProperties(&d->attack[i], first, second, 0, flags, parameter);
+            u16 first = actor->base.attacks.first[0];
+            u16 second = actor->base.attacks.second[0];
+            u32 flags = actor->base.attacks.flags[0];
+            u16 parameter = actor->base.attacks.parameter[0];
+            Collider_SetAttackProperties(&context->attack[i], first, second, 0, flags, parameter);
         }
-        Collider_SetPosition(&d->attack[i], &d->origin, 0);
-        Collider_SetCallback(&d->attack[i], Axe_OnSecondaryColliderContact, d);
+        Collider_SetPosition(&context->attack[i], &context->origin, 0);
+        Collider_SetCallback(&context->attack[i], Axe_OnSecondaryColliderContact, context);
     }
 
-    d->shadowActive = Shadow_Initialize(d->auxiliaryShadow, &d->auxiliarySprite.position, 0);
-    ActorShadow_Disable(d->auxiliaryShadow);
+    context->shadowActive =
+        Shadow_Initialize(context->auxiliaryShadow, &context->auxiliarySprite.position, 0);
+    ActorShadow_Disable(context->auxiliaryShadow);
 }
 
 void Collider_SetPosition(void *, void *, u32);
