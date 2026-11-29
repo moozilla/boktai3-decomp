@@ -8,15 +8,13 @@ void Shop_BeginSaleConfirmation(struct ShopControlView *panel)
             SceneInputPanel_ShowDescription(panel, 1, panel->equipmentText, 0);
             break;
         case 1: {
-            const void *message = panel->itemText;
-            s32 item = Inventory_GetItemId(panel->grid.savedSelection);
-            SceneInputPanel_ShowDescription(panel, 1, message, item);
+            SceneInputPanel_ShowDescription(panel, 1, panel->itemText,
+                                            Inventory_GetItemId(panel->grid.savedSelection));
             break;
         }
         case 2: {
-            const void *message = panel->consumableText;
-            s32 item = *(panel->grid.savedSelection + gGameState->table160);
-            SceneInputPanel_ShowDescription(panel, 1, message, item);
+            SceneInputPanel_ShowDescription(panel, 1, panel->consumableText,
+                                            *(panel->grid.savedSelection + gGameState->table160));
             break;
         }
     }
