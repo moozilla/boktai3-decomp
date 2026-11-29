@@ -51,6 +51,8 @@ void SceneCharacter_PlaceFromScript(void)
     s32 sound;
     s32 k, palette, key, flags, behavior;
     s32 angle;
+    struct DisplayAnimationKeyframes *keyframes;
+    s32 speed;
 
     u8 mode;
     void (*updates[2])(void); /* two update temporaries; an array keeps agbcc's allocation */
@@ -104,10 +106,8 @@ void SceneCharacter_PlaceFromScript(void)
             CpuSet(gPaletteBankData + palette * 32, npc->workPalette, 0x04000008);
             npc->defaultPaletteBank = palette;
             npc->paletteBank = palette;
-            {
-                struct DisplayAnimationKeyframes *keyframes = &npc->display.resource.keyframes;
-                keyframes->sprite.palette = npc->workPalette;
-            }
+            keyframes = &npc->display.resource.keyframes;
+            keyframes->sprite.palette = npc->workPalette;
             npc->display.resource.keyframes.sprite.paletteBank = palette;
         } else {
             Actor_SetDefaultPaletteBank(npc, palette);
@@ -231,12 +231,10 @@ void SceneCharacter_PlaceFromScript(void)
                 struct SceneActorBody *body;
                 npc->effects.tag = 1;
                 body = &npc->body;
-                {
-                    s32 speed = 0x210;
-                    body->positionOffset.x = 0;
-                    body->positionOffset.y = speed;
-                    body->positionOffset.z = 0;
-                }
+                speed = 0x210;
+                body->positionOffset.x = 0;
+                body->positionOffset.y = speed;
+                body->positionOffset.z = 0;
                 mode = 0x62;
                 npc->stage = 0;
                 npc->stageEntered = 0;
