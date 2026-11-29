@@ -80,8 +80,7 @@ struct AreaEffectLinkState {
     u8 unknown76[4];
     u16 unknown7A;
     u16 receivedByteCounts[4]; /* +0x7C: per-participant assembly cursors, 08138300. */
-    s16 actorValues[2];        /* 0x84: drawn on the link lobby panel; confidence=low */
-    u8 unknown88[4];
+    s16 actorValues[4];        /* 0x84: drawn on the link lobby panel; confidence=low */
     s16 menuResults[2]; /* 0x8C: selected local result in 081100A0 */
     u8 unknown90[4];
     u32 energyConsumed; /* 0x94: ability energy spent this session; confidence=low */
