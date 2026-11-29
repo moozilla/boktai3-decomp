@@ -3,9 +3,11 @@
 
 void Sword_UpdateBodyPaletteRestore(struct SwordTask *sword)
 {
+    struct ContactSwarmGraphics *resource;
     if (--sword->field9C == 0) {
         AnimData_SelectPaletteBank((void *)sword->sprite.resource, sword->paletteBank);
-        ((struct ContactSwarmGraphics *)sword->sprite.resource)->paletteData = sword->palette;
+        resource = sword->sprite.resource;
+        resource->paletteData = sword->palette;
         sword->fieldCEC = 0;
     }
 }
