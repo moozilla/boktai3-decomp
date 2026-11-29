@@ -1867,3 +1867,4 @@ src/objects/items/item_container.c	Trigger_MoveDropsByItemFromScript	minor	-	1	c
 src/objects/items/item_container.c	Trigger_CreateDrop	minor	-	0	zero stores after the clear are in the ROM
 src/objects/items/item_container.c	Trigger_CreateContainer	minor	-	0	zero stores after the clear are in the ROM
 src/objects/bat_curtain/breakable_barrier.c	BreakableBarrier_UpdateSprite	minor	-	1	
+src/objects/bat_curtain/breakable_barrier.c	BreakableBarriers_Destroy	minor	-	1	
