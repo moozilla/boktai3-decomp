@@ -22,10 +22,7 @@ s32 ScenePool_StateTrackFast(void *manager, struct ScenePoolActor *actor,
     ScenePool_UpdateSpeedPulse(actor, entry, gUnk_086058A0);
     if (entry->speedControlActive) {
         if (!(actor->controlFlags & 0x200)) {
-            s32 absolute = entry->unknown5c;
-            if (absolute < 0)
-                absolute = -absolute;
-            if (absolute > 0xa000) {
+            if (abs(entry->unknown5c) > 0xa000) {
                 if (entry->unknown5c > 0)
                     actor->controlFlags |= 0x80;
                 else

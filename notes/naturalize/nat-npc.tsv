@@ -3563,3 +3563,4 @@ src/link/wireless/peer_panel.c	WirelessPeerPanel_Init	minor	-	1	thresholds, bar 
 src/link/wireless/battle/ScenePool_ParseEntryParameters.c	ScenePool_ParseEntryParameters	minor	minor	1	unchanged: direct position stores differ 74 bytes
 src/link/wireless/battle/ScenePool_StateLateralWeave.c	ScenePool_StateLateralWeave	minor	minor	1	unchanged: identical cases do not share a label (merged switch differs)
 src/link/wireless/battle/ScenePool_StateTrackAdaptive.c	ScenePool_StateTrackAdaptive	minor	-	1	open-coded absolute value replaced by abs(); thresholds stay; flag accessor and identical switch cases stay (direct forms differ)
+src/link/wireless/battle/ScenePool_StateTrackFast.c	ScenePool_StateTrackFast	minor	-	1	open-coded absolute value replaced by abs(); thresholds stay; flag accessor and identical switch cases stay (direct forms differ)
