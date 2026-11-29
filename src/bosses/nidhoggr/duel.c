@@ -1489,7 +1489,7 @@ s32 NidhoggrDuel_Initialize(struct GridAttackActor *p, u32 ctx)
     position = &p->transform.position;
     if (targetIndex < count) {
         u32 targetCount = count;
-        do {
+        for (; targetIndex < targetCount; targetIndex++) {
             struct Player *player = gPlayers[targetIndex];
             if (player) {
                 actor->players[targetIndex] = player;
@@ -1498,8 +1498,7 @@ s32 NidhoggrDuel_Initialize(struct GridAttackActor *p, u32 ctx)
                 actor->players[targetIndex] = 0;
                 positions[targetIndex] = 0;
             }
-            targetIndex++;
-        } while (targetIndex < targetCount);
+        }
     }
 
     if (Script_SeekToKeyword(0x70)) {
