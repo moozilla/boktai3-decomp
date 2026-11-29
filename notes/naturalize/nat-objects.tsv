@@ -2654,3 +2654,9 @@ src/ui/town/town_map.c	TownMap_ConfirmSelection	minor	-	1	pass2: direct flag tes
 src/ui/world_map.c	WorldMap_Destroy	minor	-	1	pass2: ROM tests the pointer before clearing it
 src/ui/town/solar_bank/SolarBank_RefreshAmountDigits.c	SolarBank_RefreshAmountDigits	minor	-	1	pass2: ROM contains both digit-splitting blocks; merging them needs a new helper
 src/ui/world_map.c	WorldMap_StartTimedEffectFromScript	minor	-	1	pass2: gSelectionPanel is struct WorldMapMenu *; keywords as characters
+src/ui/world_map.c	WorldMap_SetVisibleFromScript	minor	-	1	pass2: global cast gone via the WorldMap_StartTimedEffectFromScript commit
+src/ui/world_map.c	WorldMap_Create	minor	-	1	pass2: global cast gone via the WorldMap_StartTimedEffectFromScript commit
+src/ui/town/solar_bank/SpriteMenu_HideAll.c	SpriteMenu_HideAll	minor	-	1	pass2: the sixteen widgets are separate named fields used across the bank panel; indexing them as one array needs a subsystem-wide rename
+src/ui/pause/display/scene_hud_animation.c	SceneHud_UpdateActionTransferSelection	minor	-	1	pass2: ternary and comparison forms change registers (2 variants)
+src/ui/pause/status/status_options.c	StatusOptions_GetLevelScaledValue	minor	-	1	pass2: indexed reads change registers (4 variants); the pointer advance is what matches
+src/ui/town/storage/Storage_CompleteCategoryRemoval.c	Storage_CompleteCategoryRemoval	minor	-	2	pass2: local overlay struct removed
