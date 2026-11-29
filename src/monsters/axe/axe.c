@@ -3180,13 +3180,6 @@ void SceneActorControl_EndExtendedPhase(struct ChaseActor *actor)
 
 void SceneActor_AdvanceOffsetApproach(void);
 
-static inline void Restart_UpdateControl2APhase(struct ChaseActor *actor)
-{
-    actor->base.motionFlags = Mask16(&actor->base.motionFlags, ~0x100);
-    SceneActorChase_SetControl(actor, ActorPhase_UpdateSpriteCollapse, 0x23);
-    Chase_SetBehavior(actor, 4);
-}
-
 void SceneActorControl_UpdateControl2APhase(struct ChaseActor *actor)
 {
     struct Axe *context = actor->base.context;
@@ -3196,7 +3189,9 @@ void SceneActorControl_UpdateControl2APhase(struct ChaseActor *actor)
         context->attackCooldowns[3] = context->attackDelays[3];
     }
     if (actor->base.stepDone) {
-        Restart_UpdateControl2APhase(actor);
+        actor->base.motionFlags = Mask16(&actor->base.motionFlags, ~0x100);
+        SceneActorChase_SetControl(actor, ActorPhase_UpdateSpriteCollapse, 0x23);
+        Chase_SetBehavior(actor, 4);
     } else {
         ++actor->base.counter2AC;
     }
