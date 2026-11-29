@@ -197,9 +197,11 @@ int Actor_SetFrontBackAnimation(struct SceneActor *actor, int a, int b, int stri
     return DisplayAnimation_SetEntry(&actor->drawable.common, a, direction, flip, b, c, d);
 }
 
-u32 Actor_SetUndirectedAnimation(struct SceneActor *actor, u32 x, u32 y, u32 z, u32 s0, u32 s1)
+u32 Actor_SetUndirectedAnimation(struct SceneActor *actor, u32 animation, u32 mode, u32 stride,
+                                 u32 argument4, u32 argument5)
 {
-    return DisplayAnimation_SetEntry(&actor->drawable.common, x, 0, 0, y, s0, s1);
+    return DisplayAnimation_SetEntry(&actor->drawable.common, animation, 0, 0, mode, argument4,
+                                     argument5);
 }
 
 int Actor_PlayAnimationEntry(void *object, int id, int a, int b, int c)

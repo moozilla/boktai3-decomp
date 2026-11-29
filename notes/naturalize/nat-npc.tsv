@@ -1542,3 +1542,4 @@ src/bosses/sabata/attacks.c	Sabata_UpdateImpactSlide	contrived	contrived	0	repla
 src/bosses/hresvelgr/Hresvelgr_InitializeCollider.c	Hresvelgr_InitializeCollider	minor	-	1	naming only; other reviewer objections unchanged
 src/bosses/ratatosk/Ratatosk_ConfigureParticle.c	Ratatosk_ConfigureParticle	minor	-	1	naming only; other reviewer objections unchanged
 src/bosses/hresvelgr/DirectionBurst_EmitConfigured.c	DirectionBurst_EmitConfigured	minor	-	1	naming only; other reviewer objections unchanged
+src/npc/manager/scene_actor_animation.c	Actor_SetUndirectedAnimation	minor	-	1	naming only; other reviewer objections unchanged

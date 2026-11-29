@@ -12,7 +12,8 @@ int Actor_SetFourWayAnimation(struct SceneActor *p, int a, int b, int c, int d, 
 int Actor_SetMirroredEightWayAnimation(struct SceneActor *p, int a, int b, int stride, int c,
                                        int d);
 int Actor_SetFrontBackAnimation(struct SceneActor *p, int a, int b, int stride, int c, int d);
-u32 Actor_SetUndirectedAnimation(struct SceneActor *p, u32 x, u32 y, u32 z, u32 s0, u32 s1);
+u32 Actor_SetUndirectedAnimation(struct SceneActor *actor, u32 animation, u32 mode, u32 stride,
+                               u32 argument4, u32 argument5);
 int Actor_PlayAnimationEntry(void *actor, int id, int a, int b, int c);
 void Actor_PlayFootstepSound(struct SceneActor *actor, u32 mode);
 u32 Actor_IsWithinHorizontalRange(struct ContactPosition *a, struct ContactPosition *b, s32 range);
