@@ -2116,3 +2116,16 @@ src/effects/palette/palette_effect.c	PaletteEffect_Create	minor	-	1	literal stor
 src/effects/bat_flock.c	BatFlockBat_ApproachTarget	minor	-	2	mixed position access removed
 src/effects/bat_flock.c	BatFlockBat_ConvergeOnTarget	minor	-	2	mixed position access removed
 src/effects/bat_flock.c	BatFlockBat_HomeToTarget	minor	-	2	mixed position access removed
+src/effects/palette/palette_cycle.c	PaletteBlend_AddFromScript	minor	-	0	palette index casts follow from the buffer's shared type; no return value in the ROM
+src/effects/palette/palette_frames.c	PaletteFrames_Create	minor	-	0	callback casts follow from the Task_SetCallbacks prototype
+src/effects/palette/palette_fade.c	PaletteFade_CreateFromScript	minor	-	0	callback casts follow from the Task_SetCallbacks prototype
+src/effects/palette/palette_fade.c	ScanlineScroll_AdvancePhases	minor	-	0	per-iteration speed reload is the ROM code shape
+src/effects/palette/palette_fade.c	PaletteFade_SetupBackground	minor	-	0	address-taken layer local is required by the callee; unused parameters are part of the signature
+src/effects/palette/palette_effect.c	PaletteEffect_ApplyBufferedPalette	minor	-	0	tagged-pointer decode is what the ROM computes
+src/effects/palette/palette_effect.c	PaletteEffect_Destroy	minor	-	0	tagged-pointer decode is what the ROM computes
+src/effects/palette/palette_effect.c	PaletteEffect_UpdateSharedOverride	minor	-	0	split resource/colors locals fix register order
+src/effects/palette/palette_effect.c	PaletteEffect_UpdateRedPulse	minor	-	0	two loops are separate in the ROM
+src/effects/bat_flock.c	BatFlockBat_Initialize	minor	-	0	zero through an array initializer is needed for the load order
+src/effects/bat_flock.c	BatFlockBat_UpdateAnimation	minor	-	0	casts follow from shared prototypes
+src/effects/floating_item_effect.c	FloatingItemEffect_UpdateFlight	minor	-	0	index temp fixes load order
+src/effects/shadows/terrain_shadow.c	Shadow_UpdateTerrain	minor	-	2	split shift replaced by the high-nibble extraction

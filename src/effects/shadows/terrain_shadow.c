@@ -61,7 +61,7 @@ void Shadow_UpdateTerrain(struct TerrainShadow *shadow)
         ground->y = source->y;
     else {
         struct ShadowTerrainCell *terrain = ShadowTerrain_Cell(index);
-        int slope = (terrain->height >> 2) >> 2;
+        int slope = (terrain->height & 0xF0) >> 4;
         int height = (terrain->height & 15) << 8;
         switch (slope) {
             case 1:
