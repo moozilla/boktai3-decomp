@@ -159,103 +159,39 @@ void StrikeTrap_UpdateHitDelayAnimation(u32 x, struct CollisionSlot *slot)
     }
 }
 
-void StrikeTrap_UpdateHitAnimation(struct CollisionManager *manager, struct CollisionSlot *p)
+void StrikeTrap_UpdateHitAnimation(struct CollisionManager *manager, struct CollisionSlot *slot)
 {
-    struct SpriteDrawable *o;
-    struct DisplaySequenceState *a;
-    const u16 *entry;
-    u8 done;
+    u32 done;
     struct SceneExtent effect;
-    if (p->entered) {
-        p->entered = 0;
-        p->sprite.flags &= ~1;
-        Effect_SetOrigin(&p->sprite, -8, -8);
-        SpriteDrawable_SelectTileFrame(&p->sprite, manager->graphics, 0);
-        Anim_SetSequence(&p->anim, manager->hitResource, 0, 0, 0);
+    if (slot->entered) {
+        slot->entered = 0;
+        slot->sprite.flags &= ~1;
+        Effect_SetOrigin(&slot->sprite, -8, -8);
+        SpriteDrawable_SelectTileFrame(&slot->sprite, manager->graphics, 0);
+        Anim_SetSequence(&slot->anim, manager->hitResource, 0, 0, 0);
         Sound_PlaySongChecked(290);
     }
-    if (p->anim.index == 1 && p->anim.elapsed == 0)
-        p->sprite.position.y += 16;
-    if (p->anim.index == 2 && p->anim.elapsed == 0)
-        p->sprite.position.y -= 16;
-    if (p->anim.index == 4 && p->anim.elapsed == 0) {
+    if (slot->anim.index == 1 && slot->anim.elapsed == 0)
+        slot->sprite.position.y += 16;
+    if (slot->anim.index == 2 && slot->anim.elapsed == 0)
+        slot->sprite.position.y -= 16;
+    if (slot->anim.index == 4 && slot->anim.elapsed == 0) {
         effect.x = 10;
         effect.y = 10;
         effect.z = 10;
-        EffectManager_SpawnParticles(p->kind, p->type | 16, p->attack, &p->sprite.position, &effect,
-                                     p->range, p->script);
-        if (p->type == 2)
+        EffectManager_SpawnParticles(slot->kind, slot->type | 16, slot->attack,
+                                     &slot->sprite.position, &effect, slot->range, slot->script);
+        if (slot->type == 2)
             Sound_PlaySongChecked(696);
         else
             Sound_PlaySongChecked(285);
     }
-    o = &p->sprite;
-    {
-        struct SpriteEffectTileResource *graphics = manager->graphics;
-        a = &p->anim;
-        entry = a->commands + a->index;
-        {
-            u32 factor = *entry >> 6;
-            o->tile = (o->width >> 3) * (o->height >> 3) * factor + graphics->tileBase;
-        }
-    }
-    {
-        union DisplaySequenceControl control;
-        u32 bit, first;
-        control.raw = a->flags;
-        bit = 1;
-        first = (u8)(control.raw & bit);
-        if (first != (((*entry & 0x30) >> 4) & bit))
-            o->flags |= 4;
-        else
-            o->flags &= ~4;
-    }
-    {
-        union DisplaySequenceControl control;
-        u32 bit, first;
-        control.raw = a->flags;
-        bit = 2;
-        first = (u8)(control.raw & bit);
-        if (first != (((*entry & 0x30) >> 4) & bit))
-            o->flags |= 8;
-        else
-            o->flags &= ~8;
-    }
-    if (++a->elapsed >= a->duration) {
-        a->elapsed = 0;
-        if (a->flags & 4) {
-            if (a->index == 0) {
-                if (a->flags & 8) {
-                    a->elapsed = a->duration;
-                } else {
-                    a->index = a->frameCount - 1;
-                }
-                done = 1;
-            } else {
-                a->index--;
-                done = 0;
-            }
-        } else {
-            if (++a->index >= a->frameCount) {
-                if ((u8)(a->flags & 8)) {
-                    a->elapsed = a->duration;
-                    a->index = a->frameCount - 1;
-                    done = 1;
-                } else {
-                    a->index = 0;
-                    done = 1;
-                }
-            } else
-                done = 0;
-        }
-        entry = a->commands + a->index;
-        a->duration = ((*entry & 15) * a->speed) >> 6;
-    } else
-        done = 0;
-    p->done = done;
+    done = EffectPart_StepSequence((struct SceneParticleEffect *)&slot->sprite,
+                                   (const u16 *)manager->graphics, &slot->anim);
+    slot->done = done;
     if (done) {
-        p->finished = 1;
-        p->sprite.flags |= 1;
+        slot->finished = 1;
+        slot->sprite.flags |= 1;
     }
 }
 
