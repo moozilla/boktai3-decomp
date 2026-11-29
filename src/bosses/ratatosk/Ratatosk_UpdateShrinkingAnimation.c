@@ -14,14 +14,13 @@ s32 Callback_InvokeActor(void *, void *);
 void SlotController_SetSlotFlag2(s32);
 void Ratatosk_UpdateShrinkingAnimation(struct Ratatosk *p, s32 frame)
 {
+    struct ActorAnimationChannel *animation;
     if (p->actionChanged) {
         p->actionChanged = 0;
         ScaledShadow_Disable(p->shadow);
-        {
-            struct ActorAnimationChannel *animation = &p->animationData;
-            SceneActors_StartUnmirroredAnimation(p, animation, p->animation, 25, 1, 4);
-            animation->flags |= 2;
-        }
+        animation = &p->animationData;
+        SceneActors_StartUnmirroredAnimation(p, animation, p->animation, 25, 1, 4);
+        animation->flags |= 2;
         p->fade = 64;
         Sound_PlaySong(0x572);
     }

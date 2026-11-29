@@ -1513,3 +1513,4 @@ src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinionPool_FindInactiveActor	cont
 src/bosses/vanargand/vanargand_projectiles.c	VanargandProjectilePool_FindFreeSlot	contrived	-	0	nothing
 src/bosses/ratatosk/Ratatosk_UpdateReactionAnimation.c	Ratatosk_UpdateReactionAnimation	contrived	-	0	q alias of p
 src/bosses/ratatosk/Ratatosk_UpdatePlayerOrbitAttack.c	Ratatosk_UpdatePlayerOrbitAttack	contrived	-	0	q alias and the scratch struct
+src/bosses/ratatosk/Ratatosk_UpdateShrinkingAnimation.c	Ratatosk_UpdateShrinkingAnimation	contrived	-	0	nothing from the reviewer's block objection
