@@ -4,7 +4,7 @@
 void StoryCharacter_StartKind9Or10Animation2(u32 ctx, struct SceneActor *p)
 {
     u32 r;
-    if (p->animationEntered != 0) {
+    if (p->animationEntered) {
         p->animationEntered = 0;
         p->finished = 0;
         if (p->variant == 9) {
@@ -180,7 +180,7 @@ void StoryCharacter_StartKind9Or10Animation2(u32 ctx, struct SceneActor *p)
         }
         p->animationPhase = 0;
     }
-    if (p->animationPhase != 0)
+    if (p->animationPhase)
         return;
     if (!DisplayAnimation_TestFinished(&p->drawable.common))
         return;
