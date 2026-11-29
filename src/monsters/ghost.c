@@ -1329,9 +1329,8 @@ void Ghost_ReactToPlayerMovement(struct ChaseActor *actor)
         return;
     state = actor->base.context;
     {
-        u8 **players = &(*(u8 **)gPlayers);
         u8 **slots;
-        slots = players;
+        slots = &(*(u8 **)gPlayers);
         Chase_Delta(&delta, &state->previousPlayer, (void *)&gPlayers[0]->position);
     }
     state->previousPlayer = *(struct ContactPosition *)&gPlayers[0]->position;
