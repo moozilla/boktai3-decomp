@@ -1526,3 +1526,4 @@ src/npc/story_character/StoryCharacter_UpdateAnimation16State.c	StoryCharacter_U
 src/bosses/vanargand/Vanargand_Init.c	Vanargand_Init	contrived	-	0	hoisted declarations only; remaining reviewer objections unchanged
 src/bosses/count/sub_08028F78.c	sub_08028F78	contrived	-	0	hoisted declarations only; remaining reviewer objections unchanged
 src/npc/manager/scene_actor_animation.c	Actor_OnDescendingFadeUpdate	contrived	-	0	two-removal search; remaining reviewer objections unchanged
+src/npc/manager/scene_actor_animation.c	Actor_OnRisingFadeUpdate	contrived	-	0	two-removal search; remaining reviewer objections unchanged
