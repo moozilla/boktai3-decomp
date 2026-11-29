@@ -1129,7 +1129,7 @@ s32 Nidhoggr_ApplyPartDamage(struct ContactCollider *collider, s32 kind, s32 amo
     s32 damage;
     u32 part;
     u32 slotState;
-    if (kind != 0)
+    if (kind)
         return 0;
     part = 0;
     slotState = 0;
@@ -1179,7 +1179,7 @@ s32 Nidhoggr_ApplyPartDamage(struct ContactCollider *collider, s32 kind, s32 amo
                 p->flags[2] |= 4;
         }
         if (p->groupHp[part] > threeQuarters) {
-            if (*(stage = GetGroupStages(p) + part) != 0) {
+            if (*(stage = GetGroupStages(p) + part)) {
                 next = 0;
                 goto setStage;
             }
