@@ -1433,3 +1433,4 @@ src/bosses/hresvelgr/Hresvelgr_ReleaseShot.c	Hresvelgr_ReleaseShot	minor	-	0	one
 src/bosses/hresvelgr/Hresvelgr_UpdateShots.c	Hresvelgr_UpdateShots	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (naming) did not come out singly, no hand rewrite yet
 src/bosses/hresvelgr/Hresvelgr_DestroyShotPool.c	Hresvelgr_DestroyShotPool	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (cast-noise) did not come out singly, no hand rewrite yet
 src/bosses/hresvelgr/Hresvelgr_GetHomingShotTargetAngle.c	Hresvelgr_GetHomingShotTargetAngle	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (cast-noise) did not come out singly, no hand rewrite yet
+src/bosses/hresvelgr/Hresvelgr_DestroyHomingShotPool.c	Hresvelgr_DestroyHomingShotPool	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (cast-noise) did not come out singly, no hand rewrite yet
