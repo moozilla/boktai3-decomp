@@ -100,6 +100,7 @@ void MovingPlatform_RemoveFromScript(void)
     s32 name = Script_GetKeywordValue('n', 0);
     struct NamedObject *member;
     struct NamedObjectManager *group;
+    s32 index;
     if (gNamedActorManager && name) {
         member = MovingPlatform_FindByName(name);
         group = gNamedActorManager;
@@ -112,10 +113,8 @@ void MovingPlatform_RemoveFromScript(void)
         member->name = 0;
         member->state = 6;
         Sprite_Remove(member);
-        {
-            s32 index = member->index;
-            group->used &= ~(1 << index);
-        }
+        index = member->index;
+        group->used &= ~(1 << index);
         member->index = -1;
     }
 }
