@@ -34,6 +34,8 @@ void Vanargand_UpdatePaletteLeap(struct VanargandPairAttack *p, s32 frame)
     struct VanargandPairAttack *self = p;
     u8 *animation;
     struct MotionTrackVector first;
+    struct VanargandAttackPair *pair;
+    u8 alpha;
     animation = (u8 *)&p->animation;
     VanargandPairAttack_SetFlags(p, 4);
     Vanargand_SetPendingCue(p, 1);
@@ -44,12 +46,10 @@ void Vanargand_UpdatePaletteLeap(struct VanargandPairAttack *p, s32 frame)
         StartTrack(&self->track, &p->position, 0x280, 0x300, 0x280, 0, 4, &first);
         Sound_PlaySong(0x13E);
         self->delay = 8;
-        {
-            struct VanargandAttackPair *pair = self->pair;
-            u8 alpha = 0xA0;
-            pair->halves[0].field187 = alpha;
-            self->pair->halves[1].field187 = alpha;
-        }
+        pair = self->pair;
+        alpha = 0xA0;
+        pair->halves[0].field187 = 0xA0;
+        self->pair->halves[1].field187 = alpha;
         PairedSceneActor_ApplyToSelectedHalves(self->pair, 3, 0x16);
     }
     MotionTrack_Update(&self->track);
