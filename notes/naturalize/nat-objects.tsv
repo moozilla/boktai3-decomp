@@ -2480,3 +2480,4 @@ src/ui/town/shop/Shop_BeginBrowse.c	Shop_BeginBrowse	minor	-	1	pass2: flags name
 src/ui/town/shop/Shop_BeginMoveSelection.c	Shop_BeginMoveSelection	minor	-	1	pass2: flags named
 src/ui/town/shop/Shop_BeginItemSelection.c	Shop_BeginItemSelection	minor	-	1	pass2: flags named
 src/ui/town/shop/Shop_BeginConsumableSelection.c	Shop_BeginConsumableSelection	minor	-	1	pass2: flags named
+src/ui/town/shop/Shop_BeginReposition.c	Shop_BeginReposition	minor	-	1	pass2: flags named; pointer temp removed

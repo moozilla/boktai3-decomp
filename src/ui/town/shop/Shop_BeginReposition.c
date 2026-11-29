@@ -1,12 +1,10 @@
 #include "ui/town/shop_states.h"
 void Shop_BeginReposition(struct ShopControlView *panel)
 {
-    struct SceneInputGridView *grid = &panel->grid;
-    SceneInput_SaveSelection(grid);
-    panel->interactionFlags = 0x2C;
+    SceneInput_SaveSelection(&panel->grid);
+    panel->interactionFlags = SHOP_UI_DESCRIPTION | SHOP_UI_CATEGORY | SHOP_UI_CURSOR;
     panel->display.category.position = panel->display.compareA.position;
-    SceneInput_SetGridFlags(grid, 0x1E);
+    SceneInput_SetGridFlags(&panel->grid, SCENE_GRID_NO_CATALOG | SCENE_GRID_NO_BUTTONS);
     Shop_UpdateModePrompt(panel, 1);
-    Shop_SetControllerCallback(panel,
-                                         (ShopCallback)Shop_TickMoveSelection);
+    Shop_SetControllerCallback(panel, (ShopCallback)Shop_TickMoveSelection);
 }
