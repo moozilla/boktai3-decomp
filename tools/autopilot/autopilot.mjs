@@ -111,6 +111,12 @@ const HUB_FAILS = new Map();  // 'scene:hub' world-map entries that failed this 
 let escorting = false, draggedIn = false;  // draggedIn: the last door was taken with the coffin
 // Set once the session's lib is up: a door's extracted conditions hold now.
 let doorAllowed;
+// Each room's entrances that doors lead to (the per-arrival route states).
+const ARRIVALS = new Map();
+for (const st of STAGES) for (const d of st.doors) if (d.entrance !== undefined) {
+  if (!ARRIVALS.has(d.scene)) ARRIVALS.set(d.scene, new Set());
+  ARRIVALS.get(d.scene).add(d.entrance);
+}
 const distancesTo = (scene, locked, entrances) => routeDistances(STAGES, scene,
   escorting ? new Set([...UNREACHABLE, ...[...COFFIN_FAILS].filter(([, n]) => n >= 2).map(([edge]) => edge)]) : UNREACHABLE,
   locked, entrances, doorAllowed);
@@ -119,8 +125,11 @@ const VISITS = new Map();  // room visits this run: least visited doors first
 const TRIED = new Set(from && from.tried ? from.tried : []);  // floor items already gone for
 const VISITED = new Set(from ? [...(from.visited || []), ...(from.rooms || []).map((r) => r.scene)] : []);
 let landingDetour;
+// Game Overs seen so far (the menu cleared in a trace, or a fight lost at 0).
+let gameOvers = 0;
 const event = (what) => {
   const e = { ...what, frame: s.frame };
+  if (e.menu === 'GameOver_OnUpdate' || (e.skill === 'fought' && e.won === false && e.life === 0)) gameOvers++;
   log.push(e);
   console.log(JSON.stringify(e));
   if (e.skill === 'entry' || e.skill === 'room' || e.skill === 'goal')
@@ -241,8 +250,21 @@ const GOALS = {
     const arrivalForGoal = () => routeGoal >= 0 && milestone > L.story() ?
       storyEntrances(stageOf(routeGoal), milestone, L.conditionsAllow) : undefined;
     if (from?.landingDetour?.goal === fixedGoal) landingDetour = from.landingDetour;
-    let prev, keyGoal, lastDoor;
-    const failedKeyRooms = new Set(), bossRetries = new Map();
+    let prev, keyGoal, lastDoor, arrivedAt, arrivedIn;
+    const deathCount = () => gameOvers + (L.gameOverActive?.() ? 1 : 0);
+    // The entrance the player stands at on arrival (routes are per arrival:
+    // a room can fall apart into parts; see routeDistances).
+    const arrivalEntrance = () => {
+      const { scene, x, z } = L.where();
+      let best;
+      for (const e of stageOf(scene).entrances || []) {
+        if (e.x === undefined || e.z === undefined) continue;
+        const d = Math.hypot(e.x - x, e.z - z);
+        if (d < 400 && (!best || d < best.d)) best = { id: e.id, d };
+      }
+      return best?.id;
+    };
+    const failedKeyRooms = new Set(), bossRetries = new Map(), sealedFought = new Set();
     const bossActive = () => L.fightTargets().some((target) => target.boss || target.barrier);
     for (let rooms = 0; rooms < limit; rooms++) {
       const doorsHere = (resolve = true) => {
@@ -260,6 +282,31 @@ const GOALS = {
         !L.message().open && !L.activeMenu() && !g.fn.ScriptUtility_IsControlFlagSet() && bossActive();
       if (!resumeBattle && !(yield* untilControl(g, L, ready, 120, 30000))) { event({ skill: 'stop', why: 'no control with a door or enemy in 30000 frames', ...L.where() }); return !endpoint && rooms > 0; }
       event({ skill: 'entry', ...L.where(), story: L.story() });
+      // Full sun exposure: cover the sensor, or the bright frames add up to
+      // the overheat collapse that sends Django home (see L.overheat).
+      {
+        const o = L.overheat();
+        if (o.exposure >= L.EXPOSURE_FULL - 1000 && s.solar < L.SHADE_LUX) {
+          event({ skill: 'shade', from: s.solar, ...o });
+          s.setSolar(L.SHADE_LUX);
+        }
+      }
+      {
+        const at = arrivalEntrance();
+        if (at !== undefined || arrivedIn !== L.where().scene) arrivedAt = at;
+        arrivedIn = L.where().scene;
+      }
+      // Game Over and Continue put the player back at a room's entry: that is
+      // no door's destination.
+      if (lastDoor && lastDoor.deaths !== deathCount()) lastDoor = undefined;
+      // The door led where it is listed after all: forget what was learned.
+      if (lastDoor && lastDoor.d.scene === L.where().scene && lastDoor.d.scene !== lastDoor.here) {
+        const edge = `${lastDoor.here}:${doorKey(lastDoor.d)}`, stage = stageIndex.get(lastDoor.here);
+        if (LEARNED.delete(edge) && stage) {
+          stage.doors = stage.doors.filter((o) => !(o.learned && doorKey(o) === doorKey(lastDoor.d)));
+          event({ skill: 'unlearned', edge, to: lastDoor.d.scene });
+        }
+      }
       if (lastDoor && ![lastDoor.d.scene, lastDoor.here].includes(L.where().scene)) {
         const edge = `${lastDoor.here}:${doorKey(lastDoor.d)}`, to = L.where().scene;
         if (addLearned(lastDoor.here, lastDoor.d, to)) {
@@ -286,6 +333,9 @@ const GOALS = {
         if (reached()) { rooms--; continue; }
       }
       const here = L.where().scene;
+      // Low on life in a room with patrols and traps: eat something first
+      // (3498 killed the player who walked in on 9 of 75).
+      if (!L.fightTargets().some((t) => t.boss)) yield* heal(g, L, 0.35, 2);
       if (landingDetour?.via === here && stageOf(landingDetour.room).doors.some((d) => d.box === landingDetour.box && d.scene === here)) {
         event({ skill: 'landing-bypass', scene: here, from: landingDetour.room, box: landingDetour.box });
         landingDetour = undefined;
@@ -503,18 +553,21 @@ const GOALS = {
       const toward = rooms === 0 ? +opt('--toward', -1) : -1;
       // with no --goal: explore, the door on the shortest route (over doors not known to
       // be unreachable) to the nearest scene not visited yet
+      const fromHere = arrivedAt === undefined ? undefined : `${here}@${arrivedAt}`;
+      // From this arrival when the map knows it; else from anywhere in the room.
+      const reachable = (m) => m.has(here) && (!m.perArrival || !fromHere || !ARRIVALS.get(here)?.has(arrivedAt) || m.has(fromHere));
       let arrival = !keyGoal && !landingDetour ? arrivalForGoal() : undefined;
       let dist = keyGoal ? distancesTo(keyGoal.scene, keyGoal.blocked)
         : routeGoal >= 0 ? distancesTo(landingDetour?.via ?? routeGoal, undefined, arrival) : exploreDistances(here, visited);
-      if (arrival && !dist.has(here)) {
+      if (arrival && !reachable(dist)) {
         arrival = undefined;
         dist = distancesTo(routeGoal);
       }
       // No route left over the doors not known to be unreachable: they may
       // have opened since (a story beat, a switch); try them again.
-      if (!keyGoal && routeGoal >= 0 && !dist.has(here) && UNREACHABLE.size) {
+      if (!keyGoal && routeGoal >= 0 && !reachable(dist) && UNREACHABLE.size) {
         const retry = routeDistances(STAGES, landingDetour?.via ?? routeGoal, new Set());
-        if (retry.has(here)) {
+        if (reachable(retry)) {
           event({ skill: 'unreachable-cleared', goal: routeGoal, edges: [...UNREACHABLE] });
           UNREACHABLE.clear();
           dist = retry;
@@ -523,8 +576,14 @@ const GOALS = {
       VISITS.set(here, (VISITS.get(here) || 0) + 1);
       HELD.delete(here);
       const distanceFromDoor = (d) => distanceFromEntrance(d, stageOf, dist);
-      const hops = (d) => d.scene === routeGoal && arrival?.has(d.entrance) ? 0 : Math.min(dist.get(d.scene) ?? 1e9,
-        ...stageOf(here).doors.filter((o) => o.learned && doorKey(o) === doorKey(d)).map((o) => o.scene === routeGoal ? 0 : dist.get(o.scene) ?? 1e9));
+      // Hops from where the door lands: another part of the same room can be
+      // farther on (or cut off).
+      const landed = (o) => (dist.perArrival && o.entrance !== undefined && ARRIVALS.get(o.scene)?.has(o.entrance) ? dist.get(`${o.scene}@${o.entrance}`) : dist.get(o.scene)) ?? 1e9;
+      // A door seen to lead elsewhere (3665's CD25 lists 3694 but its script
+      // sent the player to town) is rated by where it actually went.
+      const learnedTo = (d) => stageOf(here).doors.filter((o) => o.learned && doorKey(o) === doorKey(d));
+      const hops = (d) => d.scene === routeGoal && arrival?.has(d.entrance) ? 0 : learnedTo(d).length
+        ? Math.min(...learnedTo(d).map((o) => o.scene === routeGoal ? 0 : dist.get(o.scene) ?? 1e9)) : landed(d);
       const returnDoor = (d) => landingDetour?.via === here && d.box === landingDetour.returnBox && d.entrance === landingDetour.entrance;
       const doors = doorsHere().sort((a, b) => returnDoor(b) - returnDoor(a) || (b.scene === toward) - (a.scene === toward) ||
         hops(a) - hops(b) || visited.has(a.scene) - visited.has(b.scene) ||
@@ -554,6 +613,24 @@ const GOALS = {
       if (routeGoal < 0 && !keyGoal && stale > 2 && prev !== undefined && prev !== here)
         doors.sort((a, b) => (a.scene === prev) - (b.scene === prev));
       event({ skill: 'room', ...L.where(), doors: doors.map((d) => `${d.hub !== undefined ? 'hub' + d.hub : d.box}->${d.scene}`) });
+      // A sealed exit (every cell of its box blocked, as a closed sliding
+      // door is) with enemies about: the room usually opens it once they
+      // fall (3498: script 0x47c on the spiders and the golem). Fight them
+      // first, from the entry and with full life, not ambushed at the door.
+      if (doors[0]?.box && !sealedFought.has(here) && L.fightTargets().length) {
+        const box = L.boxes().find((b) => b.name === doors[0].box), grid = L.grid();
+        let sealed = Boolean(box && grid);
+        if (sealed) for (let cz = box.z0 >> 8; cz <= (box.z1 - 1) >> 8 && sealed; cz++)
+          for (let cx = box.x0 >> 8; cx <= (box.x1 - 1) >> 8; cx++) if (grid.at(cx, cz)?.open) { sealed = false; break; }
+        if (sealed) {
+          sealedFought.add(here);
+          event({ skill: 'sealed', box: doors[0].box, enemies: L.fightTargets().length });
+          yield* heal(g, L, 0.9, 2);
+          const f = yield* L.fight({ heal: () => heal(g, L, 0.9, 2, 0), trace: (e) => event({ skill: 'fight', ...e }) });
+          event({ skill: 'fought', ...f, scene: L.where().scene });
+          if (L.where().scene !== here) { rooms--; continue; }
+        }
+      }
       let moved = false;
       // a room can still be playing its arrival event (a dialogue that starts late, the
       // map changing under the player): let it run and try the doors again
@@ -567,7 +644,7 @@ const GOALS = {
         }
         for (const d of doors) {
           prev = here;
-          lastDoor = { here, d };
+          lastDoor = { here, d, deaths: deathCount() };
           if (d.hub !== undefined) {
             VISITS.set(d.scene, (VISITS.get(d.scene) || 0) + 1);
             visited.add(d.scene);
@@ -582,8 +659,9 @@ const GOALS = {
           const floor = L.where().y;
           const alternate = !keyGoal && !landingDetour && routeGoal >= 0 && d.y !== floor &&
             landingReturn(STAGES, stageOf(here), d, floor, (scene) => distancesTo(scene, edge));
-          if (yield* throughDoor(g, L, d.box, { alternateLanding: Boolean(alternate) })) { UNREACHABLE.delete(edge); moved = true; break; }
-          if (L.where().scene === here) UNREACHABLE.add(edge);
+          if (yield* throughDoor(g, L, d.box, { alternateLanding: Boolean(alternate) })) { UNREACHABLE.delete(edge); if (fromHere) UNREACHABLE.delete(`${fromHere}:${d.box}`); moved = true; break; }
+          // Known arrival: the door is out of reach from this part of the room.
+          if (L.where().scene === here) UNREACHABLE.add(fromHere && ARRIVALS.get(here)?.has(arrivedAt) ? `${fromHere}:${d.box}` : edge);
           if (L.where().scene !== here) { moved = true; break; }
           if (alternate) {
             landingDetour = { ...alternate, goal: routeGoal };
