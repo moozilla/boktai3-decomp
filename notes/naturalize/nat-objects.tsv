@@ -3926,3 +3926,11 @@ src/player/core/PlayerContact_ApplySyntheticContact.c	PlayerContact_ApplySynthet
 src/player/core/Player_RecordInputTicks.c	Player_RecordInputTicks	minor	-	1	pass2: indexing changes address arithmetic (shape 4)
 src/player/effects/burst/PlayerTransition_InitCollider.c	PlayerTransition_InitCollider	minor	-	1	pass2: collider pointer typed; the mask cast remains
 src/player/effects/burst/PlayerTransition_InitCollider.c	PlayerTransition_InitCollider	minor	-	1	pass2: mask written as (u16)(1 << slot)
+src/player/core/Player_Update.c	Player_Update	minor	-	1	pass2: the plain compound operator loads the field before the constant (shape 2); the helper stays
+src/player/target_registry/TargetRegistry_RegisterActor.c	TargetRegistry_RegisterActor	minor	-	1	pass2: the plain compound operator loads the field before the constant (shape 2); the helper stays
+src/player/target_registry/TargetRegistry_RegisterSceneActor.c	TargetRegistry_RegisterSceneActor	minor	-	1	pass2: the plain compound operator loads the field before the constant (shape 2); the helper stays
+src/player/effects/burst/PlayerBurst_UpdateShutdown.c	PlayerBurst_UpdateShutdown	minor	-	1	pass2: the plain compound operator loads the field before the constant (shape 2); the helper stays
+src/player/core/PlayerContact_UpdateThresholdEvent.c	PlayerContact_UpdateThresholdEvent	minor	-	1	pass2: shared random-table read used across many units; no agreed shared helper to switch to without adding one
+src/player/core/Player_InitializeFromScript.c	Player_InitializeFromScript	minor	-	1	pass2: the sprite cast reaches an overlaid sprite block and the locals carry the shared addresses
+src/player/core/Player_GetEffectivePosition.c	Player_GetEffectivePosition	minor	-	1	pass2: AnimSprite.position is ContactPosition while the return type is SceneVec
+src/player/effects/burst/PlayerStatEffect_Initialize.c	PlayerStatEffect_Initialize	minor	-	1	pass2: unused alias macro removed

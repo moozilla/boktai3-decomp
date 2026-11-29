@@ -1,5 +1,4 @@
 #include "player/effects/orbit_effect.h"
-#define PlayerStatEffect_SetPhase PlayerBurst_SetStateCallback
 #include "global.h"
 #include "player/player.h"
 #include "engine/engine.h"
