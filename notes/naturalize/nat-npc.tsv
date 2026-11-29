@@ -3516,3 +3516,6 @@ src/link/records/RecordPanel_RefreshEntryLabels.c	RecordPanel_RefreshEntryLabels
 src/link/player/sub_082424D0.c	sub_082424D0	minor	minor	1	unchanged: position copy cast is the SceneVec/ContactPosition alignment mix
 src/link/score_panel/sub_0810FA0C.c	sub_0810FA0C	minor	-	1	SaveMenu windows[8] replaces nameWindow + windows[7]; typed palette resource in LoadBackground (layerMaps[0] = 3 stays before the call)
 src/link/score_panel/LinkScorePanel_LoadBackground.c	LinkScorePanel_LoadBackground	minor	-	1	SaveMenu windows[8] replaces nameWindow + windows[7]; typed palette resource in LoadBackground (layerMaps[0] = 3 stays before the call)
+src/link/score_panel/RecordList_InitializeSprites.c	sub_0810FADC	minor	minor	1	unchanged: the ROM is a switch with literal positions; a table would change the data
+src/link/selection/SceneMenu_UpdateRecords.c	SceneMenu_UpdateRecords	minor	-	1	byte alias of records dropped (missing return stays: ROM); playerKinds cleared with -1
+src/link/session/SelectionSlots_ClearValue.c	SelectionSlots_ClearValue	minor	-	1	byte alias of records dropped (missing return stays: ROM); playerKinds cleared with -1

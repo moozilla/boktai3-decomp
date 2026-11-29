@@ -14,7 +14,7 @@ s32 SelectionSlots_ClearValue(void *unused, s32 value)
         return -1;
     for (i = 0; i < 5; i++) {
         if (data->playerKinds[i] == value)
-            data->playerKinds[i] = (u8)data->playerKinds[i] | 0xFF;
+            data->playerKinds[i] = -1;
     }
     return 0;
 }

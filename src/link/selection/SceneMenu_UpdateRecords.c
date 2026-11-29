@@ -26,7 +26,6 @@ static inline u8 HasRecordInput(struct AreaEffectLinkState *p)
 }
 s32 SceneMenu_UpdateRecords(struct AreaEffectLinkState *p)
 {
-    u8 *record;
     s32 completed;
     s32 i;
     struct SceneMenuRecord *records = (struct SceneMenuRecord *)p->sessionData;
@@ -47,8 +46,7 @@ s32 SceneMenu_UpdateRecords(struct AreaEffectLinkState *p)
         }
         return 0;
     }
-    record = (u8 *)records;
-    ByteSequence_AdvanceEncodedValue(p, record, 0x40);
+    ByteSequence_AdvanceEncodedValue(p, records, 0x40);
     completed = 0;
     for (i = 0; i < p->participantCount; i++) {
         if (LinkSession_ReceiveSelectionByte(p, &records[i + 1], i, 0x40) == 1) {
