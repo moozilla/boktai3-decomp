@@ -4,17 +4,16 @@
 int WirelessExchange_SendPacket(struct WirelessGameExchange *, int, const u32 *, int);
 void WirelessGameMenu_UpdateReadyExchange(struct WirelessGameExchange *p)
 {
-    u32 data;
-    u32 retry;
     if (p->entered) {
+        u32 data;
         p->entered = 0;
         p->readyToSend = 0;
         data = 0;
-        WirelessExchange_SendPacket(p, 3, &data, 1);
+        WirelessExchange_SendPacket(p, WIRELESS_PACKET_READY, &data, 1);
     }
     if (p->readyToSend && p->selectionReady) {
-        retry = 0;
-        WirelessExchange_SendPacket(p, 3, &retry, 1);
+        u32 data = 0;
+        WirelessExchange_SendPacket(p, WIRELESS_PACKET_READY, &data, 1);
         p->selectionReady = 0;
     }
     if (WordFlags_Test(&p->exchangeFlags, WIRELESS_EXCHANGE_READY) == WIRELESS_EXCHANGE_READY) {

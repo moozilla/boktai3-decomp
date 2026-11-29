@@ -59,7 +59,7 @@ void WirelessGameMenu_UpdateSelectionExchange(struct WirelessGameExchange *p)
             WirelessGame_AddWeightedScore(3, 1);
         }
         data |= packed;
-        WirelessExchange_SendPacket(p, 2, &data, 1);
+        WirelessExchange_SendPacket(p, WIRELESS_PACKET_SELECTION, &data, 1);
         WirelessGameMenu_SetStatusPanelState(p, WIRELESS_PANEL_WAITING);
         WirelessGameMenu_ConsumeSelectedItem(p);
         WirelessGameMenu_ConsumeSelectedEquipment(p);

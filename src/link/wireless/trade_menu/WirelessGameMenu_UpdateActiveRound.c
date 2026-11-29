@@ -106,7 +106,7 @@ void WirelessGameMenu_UpdateActiveRound(struct WirelessGameExchange *p)
             WirelessGame_AddWeightedScore(3, 1);
         }
         data |= packed << 16;
-        WirelessExchange_SendPacket(p, 0, &data, 1);
+        WirelessExchange_SendPacket(p, WIRELESS_PACKET_ROUND_STATUS, &data, 1);
     }
     if (p->playerDefeated || p->opponentDefeated ||
         WordFlags_Test(&p->exchangeFlags, WIRELESS_EXCHANGE_PEER_RESULT)) {

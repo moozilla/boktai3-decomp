@@ -19,7 +19,7 @@ void WirelessGameMenu_UpdateRoundResultExchange(struct WirelessGameExchange *p)
             struct WirelessGamePeerStats *e = &p->local;
             data = (u16)e->elapsed | ((e->result & 3) << 16);
         }
-        WirelessExchange_SendPacket(p, 4, &data, 1);
+        WirelessExchange_SendPacket(p, WIRELESS_PACKET_ROUND_RESULT, &data, 1);
         WirelessGameMenu_SetStatusPanelState(p, WIRELESS_PANEL_ROUND_RESULT);
         Sound_FadeOutChannel10(4);
         {

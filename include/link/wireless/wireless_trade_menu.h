@@ -48,6 +48,16 @@ enum WirelessExchangeFlag {
     WIRELESS_EXCHANGE_OUTCOME = 0x300,
 };
 
+/* First argument of WirelessExchange_SendPacket. */
+enum WirelessExchangePacket {
+    WIRELESS_PACKET_ROUND_STATUS = 0,
+    WIRELESS_PACKET_HANDSHAKE = 1,
+    WIRELESS_PACKET_SELECTION = 2,
+    WIRELESS_PACKET_READY = 3,
+    WIRELESS_PACKET_ROUND_RESULT = 4,
+    WIRELESS_PACKET_OUTCOME = 5,
+};
+
 struct WirelessGamePeerStats {
     u8 counts[4];
     u8 playerHealthPercent, opponentHealthPercent;
