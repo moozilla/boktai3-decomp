@@ -318,6 +318,7 @@ void *Time_CreateRegionMenu(void)
 
 void Time_OnLoadSave(void)
 {
+    struct TimeState *session;
     struct RegionEntry entries[64];
     s32 n, k, count, group;
     u32 region;
@@ -335,9 +336,10 @@ void Time_OnLoadSave(void)
             entries[n].latitude = Script_GetValue();
         }
     }
-    region = ((struct TimeState *)gSessionState)->region;
+    session = (struct TimeState *)gSessionState;
+    region = session->region;
     if (region - 1 > 52) {
-        ((struct TimeState *)gSessionState)->region = 6;
+        session->region = 6;
         region = 6;
     }
     Time_CalculateSunriseSunset(entries[region].latitude, entries[region].longitude, 0);

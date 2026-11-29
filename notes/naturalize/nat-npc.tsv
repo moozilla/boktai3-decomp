@@ -2083,3 +2083,4 @@ src/ui/books/forging_book/ForgingBook_InitBackgrounds.c	ForgingBook_InitBackgrou
 src/ui/hud/display/Hud_LoadLayoutResources.c	Hud_LoadLayoutResources	minor	-	2	type the HUD animation resource buffers as AnimSpriteResource; magic file keys and sprite flags 17 stay
 src/ui/hud/display/SceneHud_InitGameplayResources.c	SceneHud_InitGameplayResources	minor	-	2	panel resource and palette fields are pointers; palette read through PaletteResource; file keys stay
 src/ui/pause/menu/sub_08167FC0.c	sub_08167FC0	minor	-	4	Resource_MapData returns palette bank 13 instead of adding 0x1B4 to a u32; helper and field names stay (a plain banks[13] at each call does not match)
+src/system/clock/region_menu.c	Time_OnLoadSave	minor	-	2	one typed local for the repeated casts of gSessionState; the cast stays because the global is declared in a shared header
