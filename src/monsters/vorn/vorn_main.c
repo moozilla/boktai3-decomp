@@ -547,17 +547,17 @@ static inline u8 TestContext(struct Vorn *context, u32 mask, u16 **out)
     return 0;
 }
 
-void SceneActorPhase_TryBeginSpecialMotion(struct ChaseActor *p)
+void SceneActorPhase_TryBeginSpecialMotion(struct ChaseActor *actor)
 {
-    struct Vorn *context = (void *)p;
+    struct Vorn *context = (void *)actor;
 
-    if (!SceneActor_ActionsBlocked(p) && context->field682 == 1 && p->base.controlKind != 0x29 &&
-        !SceneActorContact_MotionFlags(p, 0xE3BF)) {
+    if (!SceneActor_ActionsBlocked(actor) && context->field682 == 1 &&
+        actor->base.controlKind != 0x29 && !SceneActorContact_MotionFlags(actor, 0xE3BF)) {
         u16 *flags;
         if (!TestContext(context, 0xC, &flags) && SceneActorChase_TestField(flags, 2)) {
-            Chase_SetBehavior(p, 0x18);
-            Chase_SetCtl(p, p->base.onStanding, 0);
-            MonsterInit_SetMotionControl(p, Vorn_UpdateScriptedAnimation, 0x29);
+            Chase_SetBehavior(actor, 0x18);
+            Chase_SetCtl(actor, actor->base.onStanding, 0);
+            MonsterInit_SetMotionControl(actor, Vorn_UpdateScriptedAnimation, 0x29);
         }
     }
 }
