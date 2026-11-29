@@ -2170,3 +2170,4 @@ src/effects/scene/sprite_notice.c	SceneAnimatedEffect_ReleaseEntry	minor	-	1	byt
 src/effects/scene/scene_effect.c	SceneEffect_SetScreenEdgePosition	minor	-	1	casts removed
 src/effects/scene/scene_effect.c	SceneEffect_UpdateActor	minor	-	1	table casts removed
 src/effects/sprites/projectile_effects.c	SpriteEffect_RemoveWithBurst	minor	-	1	cast removed
+src/effects/sprites/staged_effect.c	StagedEffect_Tick	minor	-	2	bare block removed

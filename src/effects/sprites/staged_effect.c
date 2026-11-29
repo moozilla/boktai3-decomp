@@ -235,11 +235,7 @@ s32 StagedEffect_Tick(struct StagedEffect *effect)
             switch (i) {
                 case 0:
                     sprite->position.y += effect->travel;
-                    {
-                        u32 scale = effect->scale >> 4;
-                        sprite->palette = scale;
-                        sprite->paletteVariant = scale;
-                    }
+                    sprite->paletteVariant = sprite->palette = effect->scale >> 4;
                     break;
                 case 1:
                     sprite->position.x -= spread;
