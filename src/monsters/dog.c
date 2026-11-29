@@ -2881,7 +2881,7 @@ void Dog_UpdateShadowlessApproach(struct ChaseActor *actor)
                 actor->base.phase2A9 = 0;
                 actor->base.behavior2AA = 0;
                 actor->base.counter2AC = 0;
-                actor->base.field2B1 = bit;
+                actor->base.field2B1 = 1;
             } else
                 Chase_SetBehavior(actor, 15);
         } else if (SceneActor_IsCollisionTargetUnavailable(actor)) {
