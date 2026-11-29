@@ -108,7 +108,7 @@ void LootDepositCallbackPool_InitializeCollider(struct CallbackPoolEntry *entry,
     v.x = 0x40;
     v.y = 0x3C;
     v.z = 0x40;
-    collider->collisionId = (u32)entry->healthDisplay;
+    collider->collisionId = entry->healthDisplay;
     Collider_Init(collider, 0, 0x5001, 0, 0x10, &v, &w);
     Collider_SetBodyProperties(collider, a, b, c);
     Collider_SetPosition(collider, &entry->sprite.position, 0);

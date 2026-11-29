@@ -41,7 +41,7 @@ void LootDeposit_CreateFromScript(void)
     }
     entry->savedPosition = render->position;
     entry->animationRow = Script_GetKeywordValue('r', 0);
-    entry->healthDisplay = (void *)Script_GetKeywordValue('n', 0);
+    entry->healthDisplay = Script_GetKeywordValue('n', 0);
     range = Script_GetKeywordValue('a', 256);
     entry->triggerDistanceSquared = range * range;
     entry->spawnTarget = Script_GetKeywordValue('b', 0);

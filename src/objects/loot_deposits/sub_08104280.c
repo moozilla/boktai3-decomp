@@ -3,7 +3,7 @@
 #include "engine/ram.h"
 #include "objects/loot_deposits/callback_pool.h"
 
-struct CallbackPoolEntry *sub_08104280(void *owner)
+struct CallbackPoolEntry *sub_08104280(u32 id)
 {
     struct CallbackPool *pool = gActorGroupPool;
     s32 i;
@@ -12,7 +12,7 @@ struct CallbackPoolEntry *sub_08104280(void *owner)
     for (i = 0; i < 4; i++) {
         if (LootDepositCallbackPool_IsActive(&pool->activeMask, i)) {
             struct CallbackPoolEntry *entry = &pool->entries[i];
-            if (entry->healthDisplay == owner)
+            if (entry->healthDisplay == id)
                 return entry;
         }
     }
