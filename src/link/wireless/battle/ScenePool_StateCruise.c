@@ -75,7 +75,7 @@ s32 ScenePool_StateCruise(void *manager, struct ScenePoolActor *actor, struct Sc
         return 0;
     if (ScenePool_ResumeAfterIdle(actor, entry))
         return 0;
-    ScenePoolActor_SetStateFlags(actor, 0x10);
+    ScenePoolActor_SetStateFlags(actor, SCENE_POOL_ACTOR_DRIVEN);
     if (!ScenePool_PlayerHasFlag(2)) {
         switch (entry->kind) {
             case 0:

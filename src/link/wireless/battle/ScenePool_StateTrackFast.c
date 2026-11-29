@@ -18,7 +18,7 @@ s32 ScenePool_StateTrackFast(void *manager, struct ScenePoolActor *actor,
         return 0;
     if (ScenePool_ResumeAfterIdle(actor, entry))
         return 0;
-    ScenePoolActor_SetStateFlags(actor, 0x10);
+    ScenePoolActor_SetStateFlags(actor, SCENE_POOL_ACTOR_DRIVEN);
     ScenePool_UpdateSpeedPulse(actor, entry, gUnk_086058A0);
     if (entry->speedControlActive) {
         if (!(actor->controlFlags & SCENE_POOL_CONTROL_BOOST)) {

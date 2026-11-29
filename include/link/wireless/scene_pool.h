@@ -199,6 +199,9 @@ struct ScenePoolPlayer {
 /* 0x020004F0 */
 extern struct ScenePoolPlayer *gParticipantActors[2];
 
+/* stateFlags bit set by every state callback that drives the actor; confidence=low */
+#define SCENE_POOL_ACTOR_DRIVEN 0x10
+
 static inline void ScenePoolActor_SetStateFlags(struct ScenePoolActor *actor, u32 mask)
 {
     actor->stateFlags |= mask;

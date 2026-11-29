@@ -38,7 +38,7 @@ s32 ScenePool_StateEmitBursts(void *manager, struct ScenePoolActor *actor,
             else
                 actor->controlFlags |= SCENE_POOL_CONTROL_LATERAL_NEGATIVE;
         }
-        ScenePoolActor_SetStateFlags(actor, 0x10);
+        ScenePoolActor_SetStateFlags(actor, SCENE_POOL_ACTOR_DRIVEN);
     }
     if (fire) {
         switch (entry->kind) {
