@@ -2072,3 +2072,4 @@ src/link/wireless/connection/Wireless_PollChildNiSend.c	Wireless_PollChildNiSend
 src/ui/hud/field_hud.c	FieldHud_InitializeNumber	minor	-	1	read the palette resource through its struct
 src/ui/hud/field_hud.c	FieldHud_InitializeGauge	minor	-	1	read the palette resource through its struct
 src/ui/title/name_entry.c	NameEntry_Initialize	minor	-	1	read the palette resource through its struct
+src/ui/town/solar_bank/SpriteMenu_LoadPalette.c	SpriteMenu_LoadPalette	minor	-	1	read the palette resource through its struct
