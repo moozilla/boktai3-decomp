@@ -3,6 +3,8 @@
 #include "scene/motion/scene_actor_terrain_reaction.h"
 #include "global.h"
 #include "scene/actor/scene_actor_control_phase.h"
+#include "scene/motion/scene_actor_chase_shared.h"
+#include "scene/motion/scene_actor_turn.h"
 #include "scene/actor/scene_actor_control_motion.h"
 #include "debug.h"
 #include "scene/collision/scene_actor_contact_response.h"
@@ -17,7 +19,6 @@ void SceneActorRoute_UpdateRouteCompletion(struct ChaseActor *actor)
 {
     struct SceneActorChaseGroup *group = &actor->group;
     s32 speed, event;
-    u16 *scale;
 
     if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
         DEBUG_PRINT();
@@ -28,21 +29,7 @@ void SceneActorRoute_UpdateRouteCompletion(struct ChaseActor *actor)
         return;
     SceneActorAnimation_SelectDirectionalEntry(actor, 1);
     speed = Callback_InvokeActor(actor, actor->base.animationQuery.opaque);
-    if (SceneActorContact_MotionFlags(actor, 0xA02F)) {
-        u16 *p = &actor->base.field2C2;
-        *p = 64;
-        scale = p;
-    } else {
-        u16 *p = &actor->base.field2C2;
-        u16 value = *p;
-        scale = p;
-        if (!value)
-            *p = 64;
-    }
-    if (actor->base.drawableKind == 0)
-        Anim_SetDurationScale((u8 *)actor->base.drawable + 0x48, *scale);
-    else
-        Anim_SetFrameDurationScale((u8 *)actor->base.drawable + 0x20, *scale);
+    SceneActorTurn_ApplyActorDuration(actor);
     {
         void **descriptor = &group->route;
         event = NavMesh_ConsumeProbeEvent(*descriptor);
@@ -64,10 +51,7 @@ void SceneActorRoute_UpdateRouteCompletion(struct ChaseActor *actor)
                     if (actor->base.behaviorFlags & mask)
                         ActorStatus_ClearInteraction(actor, control);
                 }
-                {
-                    u32 mask = ~0x90;
-                    actor->base.behaviorFlags &= mask;
-                }
+                SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags, 0x90);
                 actor->base.field2C2 = 64;
                 Memory_Clear(group->destination, 8);
             } else {
