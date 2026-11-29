@@ -655,8 +655,7 @@ void Bat_UpdateDefeat(struct ChaseActor *actor, s32 frame)
             control->timer = 0;
         }
         {
-            struct ContactCollider *collider = &actor->base.colliderA;
-            collider->flags |= 4;
+            (&actor->base.colliderA)->flags |= 4;
         }
     }
     SceneActorTerrain_ClearCollisionTimers((void *)actor);
