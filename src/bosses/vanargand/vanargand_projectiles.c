@@ -205,14 +205,19 @@ void VanargandProjectile_UpdateHomingFlight(void *owner, struct VanargandProject
                                             s32 index)
 {
     struct ContactPosition delta;
+    struct ContactCollider *c;
+    s32 mask;
+    struct ContactPosition *write;
+    u32 direction;
+    u32 speed;
+    struct ContactPosition *position;
+    const struct ContactPosition *first;
     if (effect->entered) {
         effect->entered = 0;
-        {
-            struct ContactCollider *c = &effect->healthCollider;
-            s32 mask = -5;
-            mask &= c->flags;
-            c->flags = mask;
-        }
+        c = &effect->healthCollider;
+        mask = -5;
+        mask &= c->flags;
+        c->flags = mask;
         effect->angle = effect->direction << 8;
         effect->steeringTimer = 64;
     }
@@ -226,23 +231,19 @@ void VanargandProjectile_UpdateHomingFlight(void *owner, struct VanargandProject
         if (effect->speed < 48)
             effect->speed++;
     }
-    {
-        struct ContactPosition *write = &delta;
-        u32 direction = effect->direction;
-        u32 speed = effect->speed;
-        write->x = VanargandProjectile_Scale(gUnk_086149C4[(direction + 64) & 255] * speed);
-        write->y = 0;
-        write->z = VanargandProjectile_Scale(gUnk_086149C4[direction] * speed);
-    }
-    {
-        struct ContactPosition *position = &effect->position;
-        const struct ContactPosition *first = &delta;
-        effect->position.x += first->x;
-        position->y += delta.y;
-        position->z += delta.z;
-        Collider_SetPosition(&effect->collider, position, 0);
-        Collider_SetPosition(&effect->healthCollider, position, 0);
-    }
+    write = &delta;
+    direction = effect->direction;
+    speed = effect->speed;
+    write->x = VanargandProjectile_Scale(gUnk_086149C4[(direction + 64) & 255] * speed);
+    write->y = 0;
+    write->z = VanargandProjectile_Scale(gUnk_086149C4[direction] * speed);
+    position = &effect->position;
+    first = &delta;
+    effect->position.x += first->x;
+    position->y += delta.y;
+    position->z += delta.z;
+    Collider_SetPosition(&effect->collider, position, 0);
+    Collider_SetPosition(&effect->healthCollider, position, 0);
     Collider_Refresh(&effect->collider);
     VanargandProjectile_UpdatePositionTrail(effect);
     if (effect->timer > 149) {
