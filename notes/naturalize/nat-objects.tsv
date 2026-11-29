@@ -1288,3 +1288,4 @@ src/scene/collision/collider.c	Collision_ProcessPairs	contrived	-	6	unchanged: p
 src/scene/collision/body/Obj_StepPosition.c	Obj_StepPosition	contrived	-	3	raw word indexing replaced by struct position copies into the sprite and keyframe display (local view of its position at +0x20; engine header is shared)
 src/scene/collision/body/sub_08225C08.c	sub_08225C08	contrived	-	3	unchanged: the heap-relative address arithmetic is in the ROM (a constant 0x02030404 moves 4-12 insns)
 src/scene/lifecycle/SceneLifecycle_ResumeScene.c	SceneLifecycle_ResumeScene	contrived	-	4	pointer local and parked mask replaced by Engine_ClearPauseFlags
+src/scene/lifecycle/SceneLifecycle_PauseScene.c	SceneLifecycle_PauseScene	contrived	-	4	pointer local and parked value replaced by Engine_SetPauseFlags
