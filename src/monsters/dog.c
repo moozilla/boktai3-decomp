@@ -297,7 +297,7 @@ void Dog_ResetActionState(struct ChaseActor *actor)
     context->retreatCount = 0;
     Memory_Clear(&context->leapTarget, sizeof(context->leapTarget));
     SceneActorMovement_ResolveRoutePosition(actor);
-    SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
+    SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
     {
         struct SceneActorControlMotionDrawable *drawable = actor->base.drawable;
         DisplaySequence_StepState(drawable, &drawable->sequence);
