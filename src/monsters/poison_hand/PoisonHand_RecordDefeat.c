@@ -25,9 +25,8 @@ void PoisonHand_RecordDefeat(struct PoisonHand *hand)
 {
     s32 values[8];
     struct ScriptUtilityArguments args;
-    u32 script = hand->unknown164;
 
-    if (script) {
+    if (hand->unknown164) {
         values[0] = hand->sprite.position.x;
         values[1] = hand->sprite.position.y;
         values[2] = hand->sprite.position.z;
@@ -38,7 +37,7 @@ void PoisonHand_RecordDefeat(struct PoisonHand *hand)
         values[7] = (s32)hand->hud;
         args.count = 8;
         args.values = values;
-        Script_Call(script, &args);
+        Script_Call(hand->unknown164, &args);
     }
     Bestiary_UnlockEntry(32);
     if (hand->reaction & 1) {
