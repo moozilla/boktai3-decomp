@@ -248,7 +248,10 @@ exports.clearInterruptions = function* (opts = {}) {
 // Plans on the live grid, follows cell centers with walkTo, marks cells it could
 // not enter and re-plans. Returns { reached, reason, scene, frames, plans }.
 exports.navigate = function* (target, opts = {}) {
-  const start = g.frameNo, scene0 = exports.where().scene, blocked = new Set(), budget = opts.frames ?? 3600;
+  const start = g.frameNo, scene0 = exports.where().scene, blocked = new Set();
+  // A searched step that got through (moving platforms, ice) extends the
+  // budget by the frames it took: slow progress is still progress.
+  let budget = opts.frames ?? 3600;
   // never walk through another door's box on the way (opts.avoid: box names)
   const avoid = new Set(opts.avoidCells);
   for (const b of exports.boxes()) if ((opts.avoid || []).includes(b.name) && b.name !== String(target).toUpperCase())
@@ -369,7 +372,8 @@ exports.navigate = function* (target, opts = {}) {
         const k = `${cx},${cz}`;
         if (exports.session && !searched.has(k)) {
           searched.add(k);
-          const s2 = yield* exports.searchTo(cx, cz, opts);
+          const before = g.frameNo, s2 = yield* exports.searchTo(cx, cz, opts);
+          if (s2.reached && opts.frames === undefined) budget = Math.min(budget + (g.frameNo - before), 12000);
           if (opts.trace) opts.trace({ around: [cx, cz], ...s2 });
           if (exports.where().scene !== scene0) return done(true, 'scene changed');
           if (s2.reached) continue;
