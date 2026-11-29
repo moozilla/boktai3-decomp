@@ -1,15 +1,16 @@
 #include "global.h"
+#include "ui/widgets/scene_input_navigation.h"
 s32 GameState_HasUnlockedInventoryEntry(s32);
 s32 SolarFruit_IsInventorySlotEquipped(s32);
-s32 sub_081720D4(u8 *p)
+s32 sub_081720D4(struct SceneInputGridView *grid)
 {
     s32 slot;
-    if (p[1] <= 1) {
-        slot = p[2] * 2 + p[1];
+    if (grid->cursorX <= 1) {
+        slot = grid->cursorY * 2 + grid->cursorX;
         return SolarFruit_IsInventorySlotEquipped(slot);
     } else {
-        slot = p[2] * 3 - 2;
-        slot += p[1];
+        slot = grid->cursorY * 3 - 2;
+        slot += grid->cursorX;
         return GameState_HasUnlockedInventoryEntry(slot);
     }
 }

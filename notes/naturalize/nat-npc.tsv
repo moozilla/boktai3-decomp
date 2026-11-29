@@ -2091,3 +2091,4 @@ src/ui/hud/display/hud_stat_display.c	Hud_SetUpdateCallback	minor	-	1	callback p
 src/ui/hud/display/hud_stat_display.c	Hud_SetInteractionCallback	minor	-	1	page callback parameter is a pointer; keyframe numbers stay
 src/ui/hud/display/Hud_ShowPanelFromScript.c	Hud_ShowPanelFromScript	minor	-	1	pass the HUD pointer to the label draws
 src/ui/pause/display/sub_08172094.c	sub_08172094	minor	-	1	take the input grid and name the cursor fields
+src/ui/pause/display/sub_081720D4.c	sub_081720D4	minor	-	1	take the input grid and name the cursor fields
