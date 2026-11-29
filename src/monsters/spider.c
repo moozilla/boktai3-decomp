@@ -1284,24 +1284,25 @@ static inline void OrFlags(u16 *flags, u32 mask)
     *flags = value;
 }
 
-u8 SceneActorPlacement_BeginContactRoute(struct ChaseActor *p)
+u8 SceneActorPlacement_BeginContactRoute(struct ChaseActor *actor)
 {
     struct SceneActorRegistryControlGroup *group;
     s32 result;
-    if ((s32)p->base.counter304 <= 0) {
+    if ((s32)actor->base.counter304 <= 0) {
         result = 0;
     } else {
-        group = &p->group.common;
-        p->base.tracking.target = (u32)SceneActorContacts_FindObjectById(p->base.counter304);
-        SetBehavior(p, 12);
-        Chase_SetCtl(p, group->gate.control, 26);
-        Spider_SelectRouteEntryAwayFromTarget(p);
-        SceneActorMovement_ResolveRoutePosition(p);
+        group = &actor->group.common;
+        actor->base.tracking.target =
+            (u32)SceneActorContacts_FindObjectById(actor->base.counter304);
+        SetBehavior(actor, 12);
+        Chase_SetCtl(actor, group->gate.control, 26);
+        Spider_SelectRouteEntryAwayFromTarget(actor);
+        SceneActorMovement_ResolveRoutePosition(actor);
         OrFlags((u16 *)&group->gate.flags, 4);
         {
             u32 mask = 128;
-            mask |= p->base.motionFlags;
-            p->base.motionFlags = mask;
+            mask |= actor->base.motionFlags;
+            actor->base.motionFlags = mask;
         }
         group->gate.counter = group->gate.duration;
         result = 1;
