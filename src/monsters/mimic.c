@@ -332,7 +332,7 @@ void Mimic_UpdateDefeatBlink(struct ChaseActor *actor, s32 frame)
     struct ScriptUtilityArguments arguments;
     if (SceneActorReaction_TakePrepared(actor))
         SceneActorAnimation_SelectEntryFlags(
-            (void *)actor, 10, SceneActor_GetDirectionFlags(actor->base.body.direction));
+            &actor->base, 10, SceneActor_GetDirectionFlags(actor->base.body.direction));
     ResetElapsed(&((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sequence);
     if (frame <= 19)
         return;
@@ -351,7 +351,7 @@ void Mimic_UpdateDefeatBlink(struct ChaseActor *actor, s32 frame)
         ((struct ActorSprite *)actor->base.drawable)->flags |= 1;
         ActorShadow_Disable(actor->base.shadow);
         SceneActorBehavior_CallTerrainScript(actor);
-        script = (u16)actor->base.script1F8;
+        script = actor->base.script1F8;
         if (script) {
             values[0] = actor->base.body.position.x;
             values[1] = actor->base.body.position.y;
