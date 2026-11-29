@@ -5,7 +5,21 @@
 
 struct WirelessGameDisplay;
 
-enum { WIRELESS_ROUND_FRAMES = 720 };
+enum { WIRELESS_ROUND_FRAMES = 720, WIRELESS_PREPARATION_FRAMES = 90, WIRELESS_MAX_ROUNDS = 99 };
+
+/* States passed to the in-game status panel. */
+enum WirelessStatusPanelState {
+    WIRELESS_PANEL_WAITING = 1,
+    WIRELESS_PANEL_SELECTING = 2,
+    WIRELESS_PANEL_PREPARING = 3,
+    WIRELESS_PANEL_ACTIVE_ROUND = 4,
+    WIRELESS_PANEL_ROUND_RESULT = 5,
+};
+
+/* Transformation held between rounds (equipmentMode), and the slot items that toggle it;
+ * confidence=low. */
+enum WirelessForm { WIRELESS_FORM_NONE, WIRELESS_FORM_SECOND, WIRELESS_FORM_FIRST };
+enum WirelessFormItem { WIRELESS_ITEM_FIRST_FORM = 1, WIRELESS_ITEM_SECOND_FORM = 2 };
 
 enum WirelessGameMenuState {
     WIRELESS_MENU_IDLE = 0,

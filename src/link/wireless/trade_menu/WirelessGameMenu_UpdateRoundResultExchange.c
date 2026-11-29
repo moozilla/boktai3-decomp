@@ -20,7 +20,7 @@ void WirelessGameMenu_UpdateRoundResultExchange(struct WirelessGameExchange *p)
             data = (u16)e->elapsed | ((e->result & 3) << 16);
         }
         WirelessExchange_SendPacket(p, 4, &data, 1);
-        WirelessGameMenu_SetStatusPanelState(p, 5);
+        WirelessGameMenu_SetStatusPanelState(p, WIRELESS_PANEL_ROUND_RESULT);
         Sound_FadeOutChannel10(4);
         {
             u32 mask = 4;
@@ -28,7 +28,8 @@ void WirelessGameMenu_UpdateRoundResultExchange(struct WirelessGameExchange *p)
                 PlayerCue_Stand(gPlayers[0], -1);
         }
     }
-    if (p->timer > 29 && WordFlags_Test(&p->exchangeFlags, WIRELESS_EXCHANGE_ROUND_RESULT) == WIRELESS_EXCHANGE_ROUND_RESULT) {
+    if (p->timer > 29 && WordFlags_Test(&p->exchangeFlags, WIRELESS_EXCHANGE_ROUND_RESULT) ==
+                             WIRELESS_EXCHANGE_ROUND_RESULT) {
         p->exchangeFlags &= ~WIRELESS_EXCHANGE_ROUND_RESULT;
         WirelessGameMenu_EnterState(p, WIRELESS_MENU_OUTCOME_EXCHANGE);
     } else

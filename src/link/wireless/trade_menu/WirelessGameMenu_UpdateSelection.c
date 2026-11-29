@@ -19,7 +19,7 @@ void WirelessGameMenu_UpdateSelection(struct WirelessGameExchange *p)
         p->selectionReady = 1;
         p->selectionCountdown = 8;
         p->choice = 6;
-        WirelessGameMenu_SetStatusPanelState(p, 2);
+        WirelessGameMenu_SetStatusPanelState(p, WIRELESS_PANEL_SELECTING);
     }
     if (gPadState[1] & 8) {
         p->selectionRequested = 1;

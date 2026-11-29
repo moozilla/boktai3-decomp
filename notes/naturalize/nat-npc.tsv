@@ -3623,3 +3623,4 @@ src/link/wireless/rfu_manager/RfuManager_NotifyEvent.c	RfuManager_NotifyEvent	co
 src/link/wireless/rfu_manager/Wireless_InitPacketQueue.c	Wireless_InitPacketQueue	minor	-	1	shared struct WirelessPacketQueue; CpuFill32/CpuCopy32; adapter timeout and RFU_ID named; missing return under UBFIX
 src/link/wireless/rfu_manager/Wireless_EnqueuePacket.c	Wireless_EnqueuePacket	minor	-	1	shared struct WirelessPacketQueue; CpuFill32/CpuCopy32; adapter timeout and RFU_ID named; missing return under UBFIX
 src/link/wireless/rfu_manager/Wireless_CheckAdapterReady.c	Wireless_CheckAdapterReady	minor	-	1	shared struct WirelessPacketQueue; CpuFill32/CpuCopy32; adapter timeout and RFU_ID named; missing return under UBFIX
+src/link/wireless/trade_menu/WirelessGameMenu_UpdateRoundPreparation.c	WirelessGameMenu_UpdateRoundPreparation	minor	-	1	named status panel states (all six callers), forms, form items, round limits; repeated slot read stays (spelling that matches)

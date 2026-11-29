@@ -27,7 +27,7 @@ void WirelessGameMenu_UpdateActiveRound(struct WirelessGameExchange *p)
         *entered = 0;
         p->roundTimeLeft = WIRELESS_ROUND_FRAMES;
         Hud_RegisterTimer(&p->roundTimeLeft);
-        WirelessGameMenu_SetStatusPanelState(p, 4);
+        WirelessGameMenu_SetStatusPanelState(p, WIRELESS_PANEL_ACTIVE_ROUND);
         Sound_PlayTrackedSong(22);
         p->roundActive = 1;
     }
@@ -108,7 +108,8 @@ void WirelessGameMenu_UpdateActiveRound(struct WirelessGameExchange *p)
         data |= packed << 16;
         WirelessExchange_SendPacket(p, 0, &data, 1);
     }
-    if (p->playerDefeated || p->opponentDefeated || WordFlags_Test(&p->exchangeFlags, WIRELESS_EXCHANGE_PEER_RESULT)) {
+    if (p->playerDefeated || p->opponentDefeated ||
+        WordFlags_Test(&p->exchangeFlags, WIRELESS_EXCHANGE_PEER_RESULT)) {
         Hud_ClearTimer();
         WirelessGameMenu_EnterState(p, WIRELESS_MENU_ROUND_RESULT_EXCHANGE);
         return;
