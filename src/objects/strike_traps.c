@@ -98,13 +98,11 @@ static inline u8 stateMode(void)
     return 0;
 }
 
-static inline u8 globalMode(void)
+static inline bool32 globalMode(void)
 {
-    u32 active = gPlayerPassageState;
-    s32 yes = 0;
-    if (active && gPlayerInteractionMode == 4)
-        yes = 1;
-    return yes;
+    if (gPlayerPassageState && gPlayerInteractionMode == 4)
+        return TRUE;
+    return FALSE;
 }
 
 static inline u32 randomDelay(void)
@@ -243,35 +241,26 @@ s32 StrikeTrap_DestroyManager(struct CollisionManager *manager)
     return 0;
 }
 
+// confidence=low: whether the traps stay paused (sun phase, weather and player state).
+static inline bool32 StrikeTrap_ShouldPause(void)
+{
+    if (gSunClock.phase == 4 || gSunClock.phase == 5 || gSunClock.phase == 0)
+        return TRUE;
+    if (gEngineFlags & 2048)
+        return stateMode();
+    if (gWeatherCollisionTimer > 0)
+        return TRUE;
+    if (gPlayers[0] && Player_ReadStatusBits(&gPlayers[0]->actionFlags, 16))
+        return TRUE;
+    return globalMode();
+}
 s32 StrikeTrap_InitManager(struct CollisionManager *manager, void *owner)
 {
-    u32 mode;
-    u8 available;
     StrikeTrap_SetManager(manager);
-    mode = gSunClock.phase;
-    if ((((u8)(mode - 4)) <= 1) || (mode == 0)) {
-        goto pause;
-    }
-    if (gEngineFlags & 2048) {
-        available = stateMode();
-    } else {
-        struct Player *actor;
-        if (gWeatherCollisionTimer > 0) {
-            goto pause;
-        }
-        actor = gPlayers[0];
-        if (actor) {
-            if (Player_ReadStatusBits(&actor->actionFlags, 16)) {
-                goto pause;
-            }
-        }
-        available = globalMode();
-    }
-    if (available) {
-    pause:
-        available = 1;
-    }
-    manager->paused = available;
+    if (StrikeTrap_ShouldPause())
+        manager->paused = 1;
+    else
+        manager->paused = 0;
     manager->graphics = AnimData_FindEntry(0x1c1a);
     manager->animationGraphics = AnimData_FindEntry(0x1c1c);
     manager->hitResource = ScriptProc_Start(0x922e, 0xd1b8);
