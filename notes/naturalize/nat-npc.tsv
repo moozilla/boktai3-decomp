@@ -1534,3 +1534,4 @@ src/npc/story_character/SceneCharacter_CommandFromScript.c	SceneCharacter_Comman
 src/npc/story_character/SceneCharacter_PlaceFromScript.c	SceneCharacter_PlaceFromScript	contrived	-	0	two-removal search; remaining reviewer objections unchanged
 src/bosses/vanargand/SpriteTrail_CreateFixedEffect.c	SpriteTrail_CreateFixedEffect	contrived	-	0	two-removal search; remaining reviewer objections unchanged
 src/bosses/vanargand/SpriteTrail_CreateMotionEffect.c	SpriteTrail_CreateMotionEffect	contrived	-	0	two-removal search; remaining reviewer objections unchanged
+src/bosses/vanargand/SpriteTrail_UpdatePositions.c	SpriteTrail_UpdatePositions	contrived	-	0	two-removal search; remaining reviewer objections unchanged
