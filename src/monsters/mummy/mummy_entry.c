@@ -1142,7 +1142,7 @@ u32 Mummy_TryStimulusRoute(struct ChaseActor *a)
                                              tag);
     if (SceneActor_TryTrackNearbyPlayer(a, &group->common.control.targetPosition,
                                         group->common.control.counter))
-        goto success;
+        return 1;
     SceneActorChase_SnapToRoute(group->destination, &group->homeRoute);
     group->destination->y = a->base.body.position.y;
     group->destination->pad = 0;
@@ -1151,7 +1151,6 @@ u32 Mummy_TryStimulusRoute(struct ChaseActor *a)
     if (!Mummy_TryRoute_defeat(motionFlags, 0x200, group->route, &a->base.body.position,
                                &group->common.control.targetPosition)) {
         Callback_InvokeActor(a, group->fallback);
-    success:
         return 1;
     }
     SceneActorChase_SetActorFlags(a, 16);
@@ -1165,7 +1164,7 @@ u32 Mummy_TryStimulusRoute(struct ChaseActor *a)
     }
     SceneActorAttachment_RetargetNearestPlayer(a, &group->common.control.targetPosition);
     if (started)
-        goto success;
+        return 1;
 failed:
     return 0;
 }
