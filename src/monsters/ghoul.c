@@ -707,7 +707,6 @@ void Ghoul_SelectRetreatRoutePoint(struct ChaseActor *actor)
     s32 pointIndex;
     u8 found;
     u8 *cursor;
-    void *mesh;
     angle = Math_Atan2(actor->base.tracking.target->position.x - actor->base.body.position.x,
                        actor->base.tracking.target->position.z - actor->base.body.position.z);
     heading.x = (gUnk_086149C4[(angle + 64) & 255] * 10) >> 12;
