@@ -138,12 +138,12 @@ void ActorPhase_WaitBeforeRelocation(struct ChaseActor *actor, s32 frame)
     if (SceneActorReaction_TakePrepared(actor)) {
         ActorPhase_GetDrawable(actor)->flags &= ~2;
         {
-            struct ContactCollider *collision = &actor->base.colliderB;
-            collision->flags |= 4;
+            struct ContactCollider *collision;
+            (&actor->base.colliderB)->flags |= 4;
         }
         {
-            struct ContactCollider *collision = &actor->base.colliderA;
-            collision->flags |= 4;
+            struct ContactCollider *collision;
+            (&actor->base.colliderA)->flags |= 4;
         }
     }
     ActorPhase_GetDrawable(actor)->flags |= 1;
