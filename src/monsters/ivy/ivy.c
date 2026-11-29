@@ -484,89 +484,6 @@ void Ivy_BeginRelease(struct ChaseActor *actor)
         actor->base.stepDone = 1;
 }
 
-struct IvyTransitionActor {
-    u8 unknown0[0x59];
-    u8 direction;
-    u8 unknown5A[0x8F];
-    u8 savedDirection;
-    u8 unknownEA[0x1A];
-    u32 motion;
-    u8 unknown108[0xC];
-    u32 flags;
-    u8 unknown118[0x22];
-    u16 blendFlags;
-    u8 unknown13C[0xE0];
-    void (*callback)(void);
-    u8 unknown220[0x88];
-    u8 phase;
-    u8 subphase;
-    u8 phaseFlags;
-    u8 unknown2AB[0x1];
-    u32 phaseFrames;
-    u8 active;
-    u8 restart;
-    u8 prepared;
-    u8 complete;
-    u8 unknown2B4[0x1];
-    u8 kind;
-    u8 unknown2B6[0x12];
-    u16 timer;
-    u8 unknown2CA[0x2];
-    u32 controlFlags;
-    u8 unknown2D0[0x4];
-    u16 animationFlags;
-};
-
-struct IvyTransitionAnimation {
-    u8 unknown0[7];
-    u8 mode;
-    u16 count;
-    u8 unknownA[4];
-    u16 frame;
-};
-
-static inline void Ivy_SetHalf(u8 *p, u32 offset, u32 mask)
-{
-    u32 value = mask;
-    u16 *field = (void *)(p + offset);
-    value |= *field;
-    *field = value;
-}
-
-static inline void Ivy_ClearWord(u8 *p, u32 offset, u32 bits)
-{
-    u32 *field = (void *)(p + offset);
-    s32 mask = ~bits;
-    *field &= mask;
-}
-
-static inline void Ivy_SetBlend(u8 *p)
-{
-    u16 *field = (void *)(p + 0x13A);
-    u32 old = *field;
-    u32 value = 4;
-    value |= old;
-    value &= 0xFFF7;
-    *field = value;
-}
-
-static inline void Ivy_EnterActive(u8 *p, void (*callback)(void), u32 kind)
-{
-    struct ChaseActor *actor = (void *)p;
-    SceneActorChase_SetControl(actor, callback, kind);
-    SceneActorChase_SetBehavior(actor, 0);
-}
-
-static inline void Ivy_ClearHalf(u8 *p, u32 offset, u32 bits)
-{
-    struct IvyHalf {
-        u16 value;
-    };
-    struct IvyHalf *field = (void *)(p + offset);
-    s32 mask = ~bits;
-    field->value &= mask;
-}
-
 void SceneActorControl_UpdateAnimationTransition(struct ChaseActor *actor, s32 frame)
 {
     struct DisplaySequenceState *animation =
@@ -672,20 +589,6 @@ static inline s32 Clamp(s32 v)
 static inline s32 Scale(s32 n)
 {
     return n >= 0 ? n >> 12 : -((-n) >> 12);
-}
-
-static inline u32 Masked16(u16 *p, u32 maskInput)
-{
-    u32 mask = maskInput;
-    return *p & mask;
-}
-
-static inline u8 TestBits(u32 *p, u32 maskInput)
-{
-    u32 mask = maskInput;
-    if (*p & mask)
-        return 1;
-    return 0;
 }
 
 static inline u32 Flag(struct ChaseActor *actor, u32 maskInput, u32 off)
@@ -1730,7 +1633,7 @@ s32 Ivy_Init(void *object)
     MonsterInit_InitializeRegion(actor);
     if (MonsterInit_TestMotionFlags(actor, 0x40))
         MonsterInit_MaskColliderFlags(&actor->base.colliderA, ~0x100);
-    if (Script_GetKeywordValue('S', 0) != 0 || !MonsterInit_IsInCurrentRegion(actor))
+    if (Script_GetKeywordValue('S', 0) || !MonsterInit_IsInCurrentRegion(actor))
         SceneActorPlacement_HideActor(actor, 0);
     SceneActorAnimation_SelectDirectionalEntry(actor, 0);
     if (actor->base.drawableKind == 0)
@@ -1839,11 +1742,6 @@ s32 SceneActor_LowerColorRedPeak(struct PhaseObject *actor)
     return 0;
 }
 
-static inline u16 color_FadeRed(struct PhaseObject *p)
-{
-    return ((u32)p->blue << 10) | ((u32)p->green << 5) | (u32)p->red;
-}
-
 s32 ColorPulse_FinishRedFade(struct PhaseObject *p);
 
 s32 ColorPulse_FadeRed(struct PhaseObject *p)
@@ -1855,11 +1753,6 @@ s32 ColorPulse_FadeRed(struct PhaseObject *p)
     }
     p->color = (p->blue << 10) | (p->green << 5) | p->red;
     return 0;
-}
-
-static inline u16 color_FinishRedFade(struct PhaseObject *p)
-{
-    return ((u32)p->blue << 10) | ((u32)p->green << 5) | (u32)p->red;
 }
 
 s32 Ivy_InitColorTransition(struct PhaseObject *p);
@@ -1931,11 +1824,6 @@ extern const s16 gUnk_086149C4[];
 extern const s32 gUnk_08606428[];
 
 s32 Collider_Refresh(void *);
-
-static inline void Armor_CopyRadius(const s32 **out, const s32 *radius)
-{
-    *out = radius;
-}
 
 void Armor_UpdateOrbitingColliders(struct PhaseObject *actor)
 {
