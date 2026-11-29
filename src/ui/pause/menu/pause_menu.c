@@ -61,12 +61,15 @@ s32 PauseMenu_UpdateBinaryChoice(struct SceneHudState *hud)
 
 void PauseMenu_HideAllSprites(struct SceneHudState *hud)
 {
+    struct AnimSprite *sprite;
     s32 i;
     for (i = 0; i < 0x7c; i++)
         hud->categoryWidgets[i].flags |= 1;
     hud->selectorFlags |= 1;
-    AnimSprite_Hide(&hud->comparisonUnlockWidget);
-    AnimSprite_Hide(&hud->comparisonActionWidget);
+    sprite = &hud->comparisonUnlockWidget;
+    sprite->flags |= 1;
+    sprite = &hud->comparisonActionWidget;
+    sprite->flags |= 1;
     hud->promptSprite.flags |= 1;
 }
 
