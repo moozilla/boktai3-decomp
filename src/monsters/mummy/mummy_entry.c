@@ -1114,8 +1114,9 @@ u32 Mummy_TryStimulusRoute(struct ChaseActor *a)
     s8 tag;
     u32 started;
     u16 *motionFlags;
-    if (Mummy_ShouldSkipStimulus((u8 *)a))
-        goto failed;
+    if (Mummy_ShouldSkipStimulus((u8 *)a)) {
+        return 0;
+    }
     group = &a->group;
     group->common.control.mode = 0;
     started = 0;
