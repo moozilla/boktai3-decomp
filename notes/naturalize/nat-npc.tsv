@@ -2078,3 +2078,4 @@ src/system/clock/region_menu.c	Time_LoadRegionList	minor	-	1	read the palette re
 src/ui/title/mode_menu.c	ModeMenu_LoadAvailableSave	minor	-	0	write the constant instead of reusing a local
 src/link/wireless/result_panel/WirelessResultPanel_InitBackground.c	WirelessResultPanel_InitBackground	minor	-	1	read the palette resource through its struct
 src/link/wireless/trade_menu/WirelessGameMenu_LoadBackground.c	WirelessGameMenu_LoadBackground	minor	-	1	read the palette resource through its struct
+src/system/save/Bg_LoadMapFromScript.c	Bg_LoadMapFromScript	minor	-	1	read the palette resource through its struct
