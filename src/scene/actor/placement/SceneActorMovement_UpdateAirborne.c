@@ -4,7 +4,6 @@
 #include "scene/actor/scene_actor_reset.h"
 #include "scene/actor/scene_actor_behavior.h"
 #include "scene/actor/scene_actor_init_actor.h"
-#include "engine/word_flags.h"
 s32 Div(s32, s32);
 s32 Mod(s32, s32);
 static inline s32 motionSquared(struct ContactPosition *motion)
@@ -30,7 +29,10 @@ s32 SceneActorMovement_UpdateAirborne(struct ChaseActor *actor)
         return 1;
     }
     category = actor->base.category;
-    WordFlags_Set(0x2000, &actor->base.behaviorFlags);
+    {
+        u32 mask = 0x2000;
+        actor->base.behaviorFlags |= mask;
+    }
     {
         u32 mask = 0x100000;
         value = actor->base.statusFlags & mask;
