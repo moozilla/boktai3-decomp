@@ -1567,3 +1567,4 @@ src/scene/camera/Camera_SnapToWithoutCompletion.c	Camera_SnapToWithoutCompletion
 src/scene/camera/sub_082263DC.c	sub_082263DC	minor	-	1	wrapper and callee prototype use the real parameter types
 src/scene/camera/sub_08226454.c	sub_08226454	minor	-	1	wrapper and callee prototype use the real parameter types
 src/scene/camera/sub_082264B0.c	sub_082264B0	minor	-	1	wrapper and callee prototype use the real parameter types
+src/scene/camera/sub_082265D8.c	sub_082265D8	minor	-	1	wrapper and callee prototype use the real parameter types
