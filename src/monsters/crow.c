@@ -682,16 +682,15 @@ void Crow_ResetGroundState(struct ChaseActor *actor)
 void Crow_UpdateGroundHeight(struct ChaseActor *actor)
 {
     struct Crow *state = actor->base.context;
-    u32 kind;
     if (SceneActor_ActionsBlocked(actor))
         return;
-    kind = actor->base.controlKind;
-    if (kind == 0 || kind == 0x25 || kind == 0x26) {
+    if (actor->base.controlKind == 0 || actor->base.controlKind == 0x25 ||
+        actor->base.controlKind == 0x26) {
         actor->base.body.position.y = actor->base.heightOffset;
         return;
     }
     if (Flags_MaskedWord(0x100000, &actor->base.statusFlags)) {
-        if (kind != 0x23)
+        if (actor->base.controlKind != 0x23)
             goto adjust;
         {
             s32 height = (*SceneActorTerrain_GetCell(
