@@ -88,11 +88,9 @@ u8 SceneActorReaction_ResolveDamage(struct ChaseActor *actor)
             // The clear is written in both places it applies. jump2 cross-jumps the
             // two copies into one, but reload has already loaded the 0x2CC offset for
             // each, which advances its spill rotation before IsDown.
-            if (!flags) {
-                u32 *flags2CC = &actor->base.behaviorFlags;
-                u32 mask = ~0x2000;
-                *flags2CC &= mask;
-            } else {
+            if (!flags)
+                SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags, 0x2000);
+            else {
                 u32 down = SceneActorDamage_IsDown(actor, flags);
                 if (down) {
                     SceneActorDamage_MarkDown(actor, flags2D4);
@@ -104,11 +102,8 @@ u8 SceneActorReaction_ResolveDamage(struct ChaseActor *actor)
                         SceneActorDamage_ClearHitStart(flags2D4, flags);
                         flags2CC = &actor->base.behaviorFlags;
                         SceneActorDamage_AcceptHit(actor, flags2D4, flags2CC, down);
-                    } else {
-                        u32 *flags2CC = &actor->base.behaviorFlags;
-                        u32 mask = ~0x2000;
-                        *flags2CC &= mask;
-                    }
+                    } else
+                        SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags, 0x2000);
                 }
             }
             SceneActor_ClearReactionFlags(actor);
@@ -153,45 +148,43 @@ u8 SceneActorReaction_ResolveDamage(struct ChaseActor *actor)
         if (blocked)
             goto done;
     }
-    {
-        if ((mode & 4) && (!(updated & 4))) {
-            SceneActorBehavior_PlayReactionSound(actor);
-            *(u16 *)&actor->base.particleTimer = 12;
-        }
+    if ((mode & 4) && (!(updated & 4))) {
+        SceneActorBehavior_PlayReactionSound(actor);
+        *(u16 *)&actor->base.particleTimer = 12;
+    }
+    flags2CC = &actor->base.behaviorFlags;
+    if (mode) {
+        SceneActorDamage_Flash(actor);
+        strong = mode & 4;
         flags2CC = &actor->base.behaviorFlags;
-        if (mode) {
-            SceneActorDamage_Flash(actor);
-            strong = mode & 4;
-            flags2CC = &actor->base.behaviorFlags;
-            if (strong && (actor->base.category == 0x19)) {
-                SceneActorDamage_StartStrongPalette(actor, flags2CC);
-            }
-            SceneActorDamage_MarkFlashing(flags2CC);
-            {
-                union {
-                    u32 raw;
-                    struct {
-                        s32 value : 16;
-                    } part;
-                } decision;
-                decision.raw = SceneActorDamage_ShouldShow(actor);
-                if (decision.part.value) {
-                    struct ContactPosition offset;
-                    s32 h = *savedHealth;
-                    s32 maxh = (u16)actor->base.defaultHealth;
-                    s32 kind = (s16)actor->base.hudKind;
-                    s32 param = (s16)actor->base.hudLabel;
-                    u32 id = actor->base.body.id;
-                    s32 priority;
-                    decision.part.value = 1;
-                    priority = decision.part.value;
-                    SceneHud_SetTimedState(id, h, maxh, kind, mode >> 2, param);
-                    ZeroFill8(&offset);
-                    if (actor->base.reactionSoundVariant || (!((*flags2D8) & 0x20000)))
-                        DamageNumberDisplay_Show(&actor->base.colliderA,
-                                                 actor->base.reactionSoundVariant, 0,
-                                                 &actor->base.body.position, &offset, priority);
-                }
+        if (strong && (actor->base.category == 0x19)) {
+            SceneActorDamage_StartStrongPalette(actor, flags2CC);
+        }
+        SceneActorDamage_MarkFlashing(flags2CC);
+        {
+            union {
+                u32 raw;
+                struct {
+                    s32 value : 16;
+                } part;
+            } decision;
+            decision.raw = SceneActorDamage_ShouldShow(actor);
+            if (decision.part.value) {
+                struct ContactPosition offset;
+                s32 h = *savedHealth;
+                s32 maxh = (u16)actor->base.defaultHealth;
+                s32 kind = (s16)actor->base.hudKind;
+                s32 param = (s16)actor->base.hudLabel;
+                u32 id = actor->base.body.id;
+                s32 priority;
+                decision.part.value = 1;
+                priority = decision.part.value;
+                SceneHud_SetTimedState(id, h, maxh, kind, mode >> 2, param);
+                ZeroFill8(&offset);
+                if (actor->base.reactionSoundVariant || (!((*flags2D8) & 0x20000)))
+                    DamageNumberDisplay_Show(&actor->base.colliderA,
+                                             actor->base.reactionSoundVariant, 0,
+                                             &actor->base.body.position, &offset, priority);
             }
         }
     }
