@@ -1231,3 +1231,6 @@ src/scene/actor/control/SceneActorControl_StartPositionCurve.c	SceneActorControl
 src/scene/actor/control/SceneActorControl_TryActivateNearby.c	SceneActorControl_TryActivateNearby	contrived	-	25	TryPlayer keeps its pointer parameters
 src/scene/actor/control/SceneActorControl_ApplyRecoveryContact.c	SceneActorControl_ApplyRecoveryContact	contrived	-	22	contact/amount union, healthPtr/cap heal branch and LocalState/flag wrappers stay (rewrites spread through register allocation)
 src/scene/actor/placement/SceneActorEffects_ReleaseResources.c	SceneActorEffects_ReleaseResources	contrived	-	232	nothing of note
+src/scene/actor/placement/SceneActorPlacement_EmitTimedParticles.c	SceneActorPlacement_EmitTimedParticles	contrived	-	54	byte-assembled random table pointer (scope fact 48) stays; the shared halves union adds a stack word
+src/scene/actor/reaction/SceneActorContacts_TestPlayerCondition.c	SceneActorContacts_TestPlayerCondition	contrived	-	40	TestCondition goto/result form stays; early-return and switch forms move the return blocks
+src/scene/actor/reaction/SceneActorContacts_ReleaseInvalidOwners.c	SceneActorContacts_ReleaseInvalidOwners	contrived	-	16	hoisted mask locals, Unavailable saved-pointer helper and reused cooldown value stay (literals are not hoisted)
