@@ -40,8 +40,7 @@ s32 InventoryPanel_CreateEntry(void **out, s32 position, s32 index, s32 slotMode
         ActionRecord_CopyFromEntry(equipment, data);
     }
     if (data[0] != 255) {
-        *out = Player_CalculatePreviewActionStat((*(void **)gPlayers), position, data, equipment,
-                                                 kind);
+        *out = Player_CalculatePreviewActionStat(gPlayers[0], position, data, equipment, kind);
         result = kind;
     } else {
         result = -1;
