@@ -1,3 +1,4 @@
+#include "scene/motion/scene_actor_availability.h"
 #include "scene/collision/contact_actor.h"
 #include "engine/math/math_shift.h"
 #include "scene/motion/scene_actor_displacement.h"
@@ -59,21 +60,6 @@ void SceneActorBehavior_ApplyContactReaction(struct SceneActorBehaviorContactVie
                                              struct SceneActorBehaviorContactView *,
                                              struct RoomActor *);
 
-static inline u8 Slime_ContactUnavailable(struct ChaseActor *actor)
-{
-    if (actor) {
-        u32 mask = 0x40;
-        if (actor->base.motionFlags & mask)
-            return 1;
-        mask = 0x20000;
-        if (actor->base.statusFlags & mask)
-            return 1;
-        if (actor->base.health <= 0)
-            return 1;
-    }
-    return 0;
-}
-
 static inline void Slime_AddPositions(struct ContactPosition *out, struct ContactPosition *a,
                                       struct ContactPosition *b)
 {
@@ -98,7 +84,7 @@ void Slime_ResolveBodyContact(struct ContactCollider *contact, void *other,
     struct ContactPosition next, displacement, center, fromContact, adjusted;
     s32 angle;
     struct ChaseActor *checkActor = actor;
-    if (Slime_ContactUnavailable(checkActor))
+    if (SceneActor_ActionsBlocked(checkActor))
         return;
 
     if (Slime_ContactFlags(contact, 0x800)) {
