@@ -3738,3 +3738,4 @@ src/system/save/SaveData_GetCounterA.c	SaveData_GetCounterA	minor	minor	1	unchan
 src/system/solar/Solar_IsMeasurementReady.c	Solar_IsMeasurementReady	minor	-	1	gSolarController is struct SolarController *; no cast or temp; matches
 src/system/solar/Solar_CaptureBaseline.c	Solar_CaptureBaseline	minor	-	1	casts gone; matches
 src/system/solar/Solar_PauseMeasurement.c	Solar_PauseMeasurement	minor	-	1	cast gone; matches
+src/system/solar/Solar_ResumeMeasurement.c	Solar_ResumeMeasurement	minor	-	1	both casts and the pointer local gone; matches
