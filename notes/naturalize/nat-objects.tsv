@@ -2933,3 +2933,4 @@ src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_EmitSparks	minor
 src/bosses/nidhoggr/Nidhoggr_HidePartWithExplosion.c	Nidhoggr_HidePartWithExplosion	minor	-	1	pass2: reused phase value removed
 src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_TrackPlayerDepth	minor	-	1	pass2: pointer temp removed
 src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_CheckActivationTriggers	minor	-	1	pass2: guarded do-while replaced by for
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_InitBackgrounds	minor	-	2	pass2: one-operator helper replaced; display bits named

@@ -1,4 +1,6 @@
 #include "global.h"
+#include "engine/video/render.h"
+#include "gba/io_reg.h"
 #include "bosses/nidhoggr/nidhoggr_animation.h"
 #include "system/game_state/game_state.h"
 #include "engine/engine.h"
@@ -816,7 +818,7 @@ void Nidhoggr_InitBackgrounds(struct Nidhoggr *t)
     index = 2;
     Bg_SetupLayers(3, 0, t->bgScript, 0, 0, 1, &index);
     BgGfx_LoadTilemapSimple(1, 0, 0, 0, 0);
-    Or16(0xc00, &gDispCntShadow);
+    Bg_EnableDisplay(DISPCNT_BG2_ON | DISPCNT_BG3_ON);
     t->bgScrollX = 0;
     t->bgScrollY = 0;
     t->bgMode = 0;
