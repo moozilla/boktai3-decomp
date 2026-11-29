@@ -210,7 +210,7 @@ void Kuro_Create(u32 tag)
                 mode = 6;
                 npc->field2 = 0;
                 npc->field3 = 0;
-                npc->mode = mode;
+                npc->mode = 6;
                 npc->field14 = 0;
                 npc->field8 = 1;
                 fn = Actor_OnConfiguredAnimationUpdate;
@@ -226,7 +226,7 @@ void Kuro_Create(u32 tag)
             mode = 0x15;
             npc->field2 = 0;
             npc->field3 = 0;
-            npc->mode = mode;
+            npc->mode = 0x15;
             npc->field14 = 0;
             npc->field8 = 1;
             updates[0] = Kuro_UpdateState17AnimationA;
