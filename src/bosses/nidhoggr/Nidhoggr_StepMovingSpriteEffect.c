@@ -37,9 +37,9 @@ void Nidhoggr_StepMovingSpriteEffect(struct NidhoggrAnimatedSlot *ownerArg)
     StepSequence(owner);
     position = &owner->sprite.position;
     motion = &owner->motion;
-    position->x = position->x + motion->x;
-    position->y = position->y + motion->y;
-    position->z = position->z + motion->z;
+    position->x += motion->x;
+    position->y += motion->y;
+    position->z += motion->z;
     delta.x = -(((s16)motion->x) >> 4);
     delta.y = -(((s16)owner->motion.y) >> 4) - 8;
     delta.z = -(((s16)owner->motion.z) >> 4);
