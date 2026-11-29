@@ -2820,3 +2820,43 @@ src/bosses/sabata/Sabata_RunPhaseExitCallback.c	Sabata_RunPhaseExitCallback	mino
 src/bosses/sabata/SceneActors_DispatchSubtypeHandler.c	SceneActors_DispatchSubtypeHandler	minor	-	1	pass2: raw offset replaced by SabataActorState.variant
 src/bosses/sabata/SceneActors_SetParticleControlMode.c	SceneActors_SetParticleControlMode	minor	-	1	pass2: raw offset replaced by SabataActorState.shakeTimer
 src/bosses/sabata/SceneActors_ConsumePendingSignal.c	SceneActors_ConsumePendingSignal	minor	-	2	pass2: raw offset replaced by SabataActorState.frontalImpact
+src/bosses/sabata/SceneActors_UpdateTransitionToState14.c	SceneActors_UpdateTransitionToState14	minor	-	1	pass2: constant must load before the field address: literal, enum, cast, chained store and 8-bit bitfield all mismatch
+src/bosses/sabata/SceneActors_UpdateTransitionToState15.c	SceneActors_UpdateTransitionToState15	minor	-	1	pass2: constant must load before the field address: literal, enum, cast, chained store and 8-bit bitfield all mismatch
+src/bosses/sabata/SceneActors_UpdateTransitionToState16.c	SceneActors_UpdateTransitionToState16	minor	-	1	pass2: constant must load before the field address: literal, enum, cast, chained store and 8-bit bitfield all mismatch
+src/bosses/sabata/combat_commands.c	ActorEffect_StepTurn	minor	-	1	pass2: constant must load before the field address: literal, enum, cast, chained store and 8-bit bitfield all mismatch
+src/bosses/sabata/combat_commands.c	SabataState_UpdateDepletedState	minor	-	1	pass2: constant must load before the field address: literal, enum, cast, chained store and 8-bit bitfield all mismatch
+src/bosses/sabata/combat_commands.c	SabataState_UpdateRandomAnimation	minor	-	1	pass2: constant must load before the field address: literal, enum, cast, chained store and 8-bit bitfield all mismatch
+src/bosses/sabata/combat_commands.c	SabataState_UpdateSelectedAnimation	minor	-	1	pass2: constant must load before the field address: literal, enum, cast, chained store and 8-bit bitfield all mismatch
+src/bosses/sabata/combat_commands.c	SabataState_BeginReverseAnimation	minor	-	1	pass2: constant must load before the field address: literal, enum, cast, chained store and 8-bit bitfield all mismatch
+src/bosses/sabata/combat_states.c	Sabata_WaitBeforeRestart	minor	-	1	pass2: constant must load before the field address: literal, enum, cast, chained store and 8-bit bitfield all mismatch
+src/bosses/sabata/combat_states.c	Sabata_WaitForAttackActivity	minor	-	1	pass2: constant must load before the field address: literal, enum, cast, chained store and 8-bit bitfield all mismatch
+src/bosses/sabata/combat_states.c	SceneActorState_UpdateAnimationRequest	minor	-	1	pass2: constant must load before the field address: literal, enum, cast, chained store and 8-bit bitfield all mismatch
+src/bosses/sabata/combat_states.c	Sabata_WaitForPendingAttackEvent	minor	-	1	pass2: constant must load before the field address: literal, enum, cast, chained store and 8-bit bitfield all mismatch
+src/bosses/sabata/combat_states.c	SabataState_UpdateTrigger	minor	-	1	pass2: constant must load before the field address: literal, enum, cast, chained store and 8-bit bitfield all mismatch
+src/bosses/sabata/combat_states.c	SabataState_UpdateConditionalTrigger	minor	-	1	pass2: constant must load before the field address: literal, enum, cast, chained store and 8-bit bitfield all mismatch
+src/bosses/sabata/Sabata_ConfigureAttackCollider.c	Sabata_ConfigureAttackCollider	minor	-	1	pass2: mask must load before the field is read: writing the literal in the or/and mismatches
+src/bosses/sabata/reactions.c	Sabata_UpdateHitJitter	minor	-	1	pass2: mask must load before the field is read: writing the literal in the or/and mismatches
+src/bosses/sabata/reactions.c	Sabata_UpdateRemovalSequence	minor	-	1	pass2: mask must load before the field is read: writing the literal in the or/and mismatches
+src/bosses/sabata/reactions.c	Sabata_UpdateTimedAnimation	minor	-	1	pass2: mask must load before the field is read: writing the literal in the or/and mismatches
+src/bosses/sabata/reactions.c	Sabata_UpdateTimedResponse	minor	-	1	pass2: mask must load before the field is read: writing the literal in the or/and mismatches
+src/bosses/sabata/reactions.c	Sabata_UpdateChargePaletteSequence	minor	-	1	pass2: mask must load before the field is read: writing the literal in the or/and mismatches
+src/bosses/sabata/reactions.c	Sabata_UpdateSongStopTransition	minor	-	1	pass2: mask must load before the field is read: writing the literal in the or/and mismatches
+src/bosses/sabata/Sabata_AdvanceStepFromScript.c	Sabata_AdvanceStepFromScript	minor	-	1	pass2: mask must load before the field is read: writing the literal in the or/and mismatches
+src/bosses/count/CountBats_ApplyHealthContact.c	CountBats_ApplyHealthContact	minor	-	1	pass2: mask must load before the field is read: writing the literal in the or/and mismatches
+src/bosses/nidhoggr/duel_orbs.c	NidhoggrDuelOrb_BeginExpansion	minor	-	1	pass2: mask must load before the field is read: writing the literal in the or/and mismatches
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateIdle	minor	-	1	pass2: plain |= at the site changes the constant/register order, and the accessor is also called across the unit
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateGridAttack	minor	-	1	pass2: plain |= at the site changes the constant/register order, and the accessor is also called across the unit
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateElevatedGridAttack	minor	-	1	pass2: plain |= at the site changes the constant/register order, and the accessor is also called across the unit
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateDamageHold	minor	-	1	pass2: plain |= at the site changes the constant/register order, and the accessor is also called across the unit
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateDamageRecovery	minor	-	1	pass2: plain |= at the site changes the constant/register order, and the accessor is also called across the unit
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateStaggerState	minor	-	1	pass2: plain |= at the site changes the constant/register order, and the accessor is also called across the unit
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateHiddenState	minor	-	1	pass2: plain |= at the site changes the constant/register order, and the accessor is also called across the unit
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateIdleState	minor	-	1	pass2: plain |= at the site changes the constant/register order, and the accessor is also called across the unit
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateAnimationNineState	minor	-	1	pass2: plain |= at the site changes the constant/register order, and the accessor is also called across the unit
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateAnimationElevenState	minor	-	1	pass2: plain |= at the site changes the constant/register order, and the accessor is also called across the unit
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateAlternateIdleState	minor	-	1	pass2: plain |= at the site changes the constant/register order, and the accessor is also called across the unit
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateRandomAnimationState	minor	-	1	pass2: plain |= at the site changes the constant/register order, and the accessor is also called across the unit
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateAnimationThreeState	minor	-	1	pass2: plain |= at the site changes the constant/register order, and the accessor is also called across the unit
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateFastAnimationThreeState	minor	-	1	pass2: plain |= at the site changes the constant/register order, and the accessor is also called across the unit
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateDeathState	minor	-	1	pass2: plain |= at the site changes the constant/register order, and the accessor is also called across the unit
+src/bosses/sabata/position_search.c	ActorVariation_SelectRandomPair	minor	-	2	pass2: integer casts removed
