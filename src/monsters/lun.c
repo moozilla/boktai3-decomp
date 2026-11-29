@@ -295,10 +295,10 @@ static inline u8 TakeFlag(u8 *flag)
     return FALSE;
 }
 
-void Lun_OnSpecialAnimation(u8 *p)
+void Lun_OnSpecialAnimation(struct ChaseActor *actor)
 {
-    if (TakeFlag(p + 0x2B2))
-        SceneActorAnimation_SelectProfileEntry(p, 15);
+    if (TakeFlag(&actor->base.field2B2))
+        SceneActorAnimation_SelectProfileEntry(actor, 15);
 }
 
 void Lun_UpdateDirectionalPose(struct RoomActor *actor)
@@ -882,7 +882,7 @@ void Lun_UpdateTimedRecovery(struct ChaseActor *actor)
     actor->base.counter2AC++;
 }
 
-void Lun_OnSpecialAnimation(u8 *p);
+void Lun_OnSpecialAnimation(struct ChaseActor *actor);
 
 static inline u32 Random(void)
 {
