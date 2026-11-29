@@ -17,11 +17,9 @@ void InventoryPanel_UpdateSelectedEquipment(void *, int, int, int, int);
 void sub_08173450(void *);
 void SceneHud_BeginEquipmentSelection(struct SceneHudState *p)
 {
-    void *q;
     SceneHud_RefreshEquipmentIcons(p, 0);
-    q = p->actionInput;
-    Hud_RestoreSecondaryGridSelection(q);
-    PauseInventory_InitializeActionCells(q, 0xe1);
+    Hud_RestoreSecondaryGridSelection(p->actionInput);
+    PauseInventory_InitializeActionCells(p->actionInput, 0xe1);
     PauseMenu_ClearSpriteFlags(p, 4, 1);
     PauseMenu_AddSpriteFlags(p, 6, 1);
     PauseMenu_AddSpriteFlags(p, 5, 1);

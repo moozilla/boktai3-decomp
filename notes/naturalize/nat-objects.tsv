@@ -2613,3 +2613,4 @@ src/ui/pause/inventory/SceneHud_LayoutEquipmentGrid.c	SceneHud_LayoutEquipmentGr
 src/ui/pause/inventory/SceneHud_LayoutAlternateActionGrid.c	SceneHud_LayoutAlternateActionGrid	minor	-	2	pass2: no raw widget offset
 src/ui/pause/display/SceneHud_LayoutActionGrid.c	SceneHud_LayoutActionGrid	minor	-	2	pass2: no raw widget offset
 src/ui/pause/inventory/MotionSequence_BeginResetPrompt.c	MotionSequence_BeginResetPrompt	minor	-	1	pass2: local view struct removed
+src/ui/pause/display/SceneHud_BeginEquipmentSelection.c	SceneHud_BeginEquipmentSelection	minor	-	1	pass2: input temp removed
