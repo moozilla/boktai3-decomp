@@ -3913,14 +3913,14 @@ src/player/cutscene/player_script_cues.c	ScriptActor_ShootFromScript	minor	-	1	p
 src/player/cutscene/player_script_cues.c	ScriptActor_StartTimedChargeFromScript	minor	-	1	pass2: durations, sequence and action mode named
 src/player/effects/attack/PlayerAttackEffect_SetEmissionState.c	PlayerAttackEffect_SetEmissionState	minor	-	1	pass2: gPlayerAttackEffect typed struct AttackParticleEffect *; casts removed here, in SetElementMode and SetDefaultPaletteSource
 src/player/effects/recoil_puffs/RecoilPuffPool_Init.c	RecoilPuffPool_Init	minor	-	1	pass2: gRisingSpritePool typed struct RecoilPuffPool *; casts removed here and in GetOrCreate (shared callback casts remain)
-src/player/cutscene/player_cue_commands.c	Player_ConfigureAttachmentEffect	minor	-	1	pass2: destination of the repeated calls is a plain action table; the arguments have no known meaning to name
+src/player/cutscene/player_cue_commands.c	Player_ConfigureAttachmentEffect	minor	-	1	pass2: skipped: not attempted: destination of the repeated calls is a plain action table; the arguments have no known meaning to name
 src/player/cutscene/player_cue_commands.c	PlayerCue_ReleaseControl	minor	-	1	pass2: removing the test changes the code (shape 4)
 src/player/core/Player_ApplyLatchedActionMode.c	Player_ApplyLatchedActionMode	minor	-	1	pass2: Player::thresholdMode is s8; casts removed here and at the other readers
 src/player/cutscene/player_cue_commands.c	PlayerCue_FaceSide	minor	-	1	pass2: file-local facing helper renamed for what it sets
-src/player/cutscene/player_cue_commands.c	PlayerCue_ShakeEffect	minor	-	1	pass2: the duplicate song branches are the ROM's control flow
+src/player/cutscene/player_cue_commands.c	PlayerCue_ShakeEffect	minor	-	1	pass2: skipped: not attempted: the duplicate song branches are the ROM's control flow
 src/player/cutscene/player_cue_dispatch.c	Player_SendSceneMessage	minor	-	1	pass2: positionalEffectGroup is read as u32 here but u16 elsewhere, and the packet is built in a raw Player buffer
 src/player/cutscene/player_cue_dispatch.c	Player_RegisterSceneMessageReceiver	minor	-	1	pass2: receiver cast removed in the Player_UnregisterSceneMessageReceiver commit; the u32 id read keeps its cast
-src/player/cutscene/player_cue_dispatch.c	PlayerCue_InitCollider	minor	-	1	pass2: collider categories and mask have no confirmed names
+src/player/cutscene/player_cue_dispatch.c	PlayerCue_InitCollider	minor	-	1	pass2: skipped: not attempted: collider categories and mask have no confirmed names
 src/player/core/Player_UpdateResetBlink.c	Player_UpdateResetBlink	minor	-	1	pass2: removing the second pointer name changes allocation (shape 0)
 src/player/core/PlayerContact_ApplySyntheticContact.c	PlayerContact_ApplySyntheticContact	minor	-	1	pass2: removing the temps changes load order (shape 2)
 src/player/core/Player_RecordInputTicks.c	Player_RecordInputTicks	minor	-	1	pass2: indexing changes address arithmetic (shape 4)
@@ -3939,19 +3939,19 @@ src/player/effects/burst/FrameDisplay_UpdateSprite.c	FrameDisplay_UpdateSprite	m
 src/player/effects/burst/ActorDebris_Show.c	ActorDebris_Show	minor	-	1	pass2: inline assignment or constant changes codegen (shape 4 or 2); the helper or parked mask stays
 src/player/effects/particle_cloud/sub_081D31EC.c	sub_081D31EC	minor	-	1	pass2: inline assignment or constant changes codegen (shape 4 or 2); the helper or parked mask stays
 src/player/effects/action_flash/TimedSprite_UpdateFrames.c	TimedSprite_UpdateFrames	minor	-	1	pass2: inline assignment or constant changes codegen (shape 4 or 2); the helper or parked mask stays
-src/player/effects/burst/FrameDisplay_GetCompactFrameIndex.c	FrameDisplay_GetCompactFrameIndex	minor	-	1	pass2: the sequential frame remapping is the ROM's table; ids have no confirmed names
-src/player/effects/attack/PlayerAttackEffect_AllocateParticle.c	PlayerAttackEffect_AllocateParticle	minor	-	1	pass2: mixed index and pointer walk is the loop shape the ROM has
+src/player/effects/burst/FrameDisplay_GetCompactFrameIndex.c	FrameDisplay_GetCompactFrameIndex	minor	-	1	pass2: skipped: not attempted: the sequential frame remapping is the ROM's table; ids have no confirmed names
+src/player/effects/attack/PlayerAttackEffect_AllocateParticle.c	PlayerAttackEffect_AllocateParticle	minor	-	1	pass2: skipped: not attempted: mixed index and pointer walk is the loop shape the ROM has
 src/player/effects/recoil_puffs/RecoilPuffPool_GetOrCreate.c	RecoilPuffPool_GetOrCreate	minor	-	1	pass2: covered by the RecoilPuffPool_Init commit (global typed); the callback casts follow the shared Task_SetCallbacks type
 src/player/effects/attack/PlayerAttackEffect_SetElementMode.c	PlayerAttackEffect_SetElementMode	minor	-	1	pass2: covered by the PlayerAttackEffect_SetEmissionState commit (singleton typed)
 src/player/effects/action_flash/sub_08236790.c	sub_08236790	minor	-	1	pass2: placeholder fields and constants named (provisional)
 src/player/effects/action_flash/ActionFlash_Update.c	ActionFlash_Update	minor	-	1	pass2: declared u32 with no return: void changes allocation
 src/player/effects/action_flash/ActionFlash_Destroy.c	ActionFlash_Destroy	minor	-	1	pass2: declared u32 with no return: void changes allocation
 src/player/effects/action_flash/PlayerEffect_UpdatePhaseCallback.c	PlayerEffect_UpdatePhaseCallback	minor	-	1	pass2: both rewrites of the activation test change branches; the callback pointer block stays
-src/player/effects/attack/PlayerAttackEffect_EmitPaletteZeroTrail.c	PlayerAttackEffect_EmitPaletteZeroTrail	minor	-	1	pass2: the three goto exits and the two shift helper spellings are what hold the register choices; each plain form was previously rejected by the file comment
-src/player/effects/attack/PlayerAttackEffect_EmitPaletteTwoTrail.c	PlayerAttackEffect_EmitPaletteTwoTrail	minor	-	1	pass2: the three goto exits and the two shift helper spellings are what hold the register choices; each plain form was previously rejected by the file comment
-src/player/effects/attack/PlayerAttackEffect_EmitPaletteThreeTrail.c	PlayerAttackEffect_EmitPaletteThreeTrail	minor	-	1	pass2: the three goto exits and the two shift helper spellings are what hold the register choices; each plain form was previously rejected by the file comment
-src/player/effects/attack/PlayerAttackEffect_EmitPaletteFourTrail.c	PlayerAttackEffect_EmitPaletteFourTrail	minor	-	1	pass2: the three goto exits and the two shift helper spellings are what hold the register choices; each plain form was previously rejected by the file comment
-src/player/effects/attack/PlayerAttackEffect_EmitPaletteFiveTrail.c	PlayerAttackEffect_EmitPaletteFiveTrail	minor	-	1	pass2: the three goto exits and the two shift helper spellings are what hold the register choices; each plain form was previously rejected by the file comment
+src/player/effects/attack/PlayerAttackEffect_EmitPaletteZeroTrail.c	PlayerAttackEffect_EmitPaletteZeroTrail	minor	-	1	pass2: skipped: not attempted: the goto exits and both shift helper spellings were left as the matched form
+src/player/effects/attack/PlayerAttackEffect_EmitPaletteTwoTrail.c	PlayerAttackEffect_EmitPaletteTwoTrail	minor	-	1	pass2: skipped: not attempted: the goto exits and both shift helper spellings were left as the matched form
+src/player/effects/attack/PlayerAttackEffect_EmitPaletteThreeTrail.c	PlayerAttackEffect_EmitPaletteThreeTrail	minor	-	1	pass2: skipped: not attempted: the goto exits and both shift helper spellings were left as the matched form
+src/player/effects/attack/PlayerAttackEffect_EmitPaletteFourTrail.c	PlayerAttackEffect_EmitPaletteFourTrail	minor	-	1	pass2: skipped: not attempted: the goto exits and both shift helper spellings were left as the matched form
+src/player/effects/attack/PlayerAttackEffect_EmitPaletteFiveTrail.c	PlayerAttackEffect_EmitPaletteFiveTrail	minor	-	1	pass2: skipped: not attempted: the goto exits and both shift helper spellings were left as the matched form
 src/player/effects/spiral_trail/RadialBurstEffect_BlendPaletteTowardWhite.c	RadialBurstEffect_BlendPaletteTowardWhite	minor	-	1	pass2: constant masks change the extraction code (shape 6); the parked mask stays
 src/player/effects/spiral_trail/AttachmentSprite_Setup.c	AttachmentSprite_Setup	minor	-	1	pass2: a constant in the loop is hoisted differently (shape 2); the parked fill stays
 src/player/effects/spiral_trail/moving_glyph.c	MovingSprite_Initialize	minor	-	1	pass2: removing the frame temp changes allocation across the function (shape 16)
