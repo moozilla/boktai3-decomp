@@ -546,16 +546,18 @@ static inline u8 Bee_HasRouteFlag(const struct Bee *state, u32 bits)
 
 void Bee_UpdateFlightHeight(struct ChaseActor *actor)
 {
-    s32 delta, absolute;
+    s32 delta;
     struct Bee *state = actor->base.context;
+    u32 diff;
+    s32 currentGround;
+    s32 raisedY;
+    struct SceneActorRegistrySequenceDrawable *drawable;
 
     if (SceneActor_ActionsBlocked(actor))
         return;
-    {
-        u32 diff = actor->base.groundHeight - state->previousGround;
-        actor->base.heightOffset -= diff;
-        state->previousGround = actor->base.groundHeight;
-    }
+    diff = actor->base.groundHeight - state->previousGround;
+    actor->base.heightOffset -= diff;
+    state->previousGround = actor->base.groundHeight;
     if (!Bee_FlightActorFlags(actor, 0x100000, 0x2D0)) {
         actor->base.body.position.y = actor->base.groundHeight + actor->base.heightOffset;
         return;
@@ -570,23 +572,18 @@ void Bee_UpdateFlightHeight(struct ChaseActor *actor)
             state->flightPhase++;
         actor->base.body.position.y = actor->base.groundHeight + actor->base.heightOffset;
     }
-    {
-        s32 currentGround = actor->base.groundHeight;
-        s32 raisedY = actor->base.body.position.y - 260;
-        delta = currentGround - raisedY;
-    }
-    absolute = delta >= 0 ? delta : -delta;
-    if (absolute > 16) {
+    currentGround = actor->base.groundHeight;
+    raisedY = actor->base.body.position.y - 260;
+    delta = currentGround - raisedY;
+    if ((delta >= 0 ? delta : -delta) > 16) {
         if (delta < 0)
             actor->base.heightOffset -= 8;
         else
             actor->base.heightOffset += 8;
     }
     actor->base.body.position.y = actor->base.groundHeight + actor->base.heightOffset;
-    {
-        struct SceneActorRegistrySequenceDrawable *drawable = actor->base.drawable;
-        drawable->position.y -= Math_ShiftTowardZero(gUnk_086149C4[state->flightPhase], 5);
-    }
+    drawable = actor->base.drawable;
+    drawable->position.y -= Math_ShiftTowardZero(gUnk_086149C4[state->flightPhase], 5);
     if (state->flightPhase > 64)
         state->flightPhase = 0;
     else
@@ -623,11 +620,6 @@ static inline s32 Bee_QuantizeCurveTime(s32 value)
     if (value >= 0)
         return value >> 7;
     return -((-value) >> 7);
-}
-
-static inline u32 Bee_ReadMovementCode(const u32 *t, u32 i)
-{
-    return t[i];
 }
 
 u32 Bee_GetMovementAnimationCode(struct ChaseActor *actor)
@@ -890,16 +882,6 @@ static inline u32 Bee_OffsetHeading(u32 value, const u8 *heading)
     return (value & 63) + *heading;
 }
 
-static inline u16 Bee_GetWaypointX(struct Bee *body, s32 index)
-{
-    return body->points[index].x;
-}
-
-static inline u16 Bee_GetWaypointZ(struct Bee *body, s32 index)
-{
-    return body->points[index].z;
-}
-
 static inline s32 Bee_Max(s32 a, s32 b)
 {
     if (a < b)
@@ -925,11 +907,6 @@ static inline void Bee_AddPosition(struct ContactPosition *out, const struct Con
     out->x = out->x + from->x;
     out->y = out->y + from->y;
     out->z = out->z + from->z;
-}
-
-static inline u8 Bee_GetHeading(const struct ChaseActor *actor)
-{
-    return actor->base.tracking.heading;
 }
 
 // confidence=low: follows a randomized route and returns to the Bee behavior selector.
@@ -1115,16 +1092,6 @@ static inline u16 Bee_NextAnchorRandom(void)
     offset = gRandomIndex * 2;
     table = (const u16 *)RANDOM_TABLE_ADDR;
     return *(const u16 *)(offset + (u32)table);
-}
-
-static inline u16 Bee_GetPreviousX(struct Bee *route, s32 index)
-{
-    return route->points[index].x;
-}
-
-static inline u16 Bee_GetPreviousZ(struct Bee *route, s32 index)
-{
-    return route->points[index].z;
 }
 
 // confidence=low: steps along nine route points toward an anchor, then retargets after the route ends.
