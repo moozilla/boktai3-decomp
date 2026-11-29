@@ -512,9 +512,8 @@ void Ghoul_ResumeContactRoute(struct ChaseActor *actor)
     }
     SceneActorChase_SnapToRoute(group->destination, &group->homeRoute);
     group->destination->pad = 0;
-    if (!SceneActorChase_TryRoute(
-            actor, group->route, &actor->base.body.position,
-            &((struct SceneActorChaseTarget *)actor->base.tracking.target)->position)) {
+    if (!SceneActorChase_TryRoute(actor, group->route, &actor->base.body.position,
+                                  &(actor->base.tracking.target)->position)) {
         Callback_InvokeActor(actor, group->fallback);
     }
     return;
