@@ -1158,12 +1158,10 @@ void NidhoggrDuel_UpdateDamageAction(struct GridAttackActor *p)
         NidhoggrDuel_RequestAnimation(p, 7);
         base->forceAction = 1;
     }
-    {
-        if (!NidhoggrDuel_TestFlags(p, 1)) {
-            NidhoggrDuel_BeginIdleWait(base, 30);
-        } else
-            p->actionTimer++;
-    }
+    if (!NidhoggrDuel_TestFlags(p, 1)) {
+        NidhoggrDuel_BeginIdleWait(base, 30);
+    } else
+        p->actionTimer++;
 }
 
 void NidhoggrDuel_UpdatePassiveAction(struct GridAttackActor *p)
