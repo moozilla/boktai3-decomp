@@ -858,10 +858,7 @@ void SceneActorReaction_ResumeOrRunScript(struct ChaseActor *actor)
             u32 mask = 16;
             actor->base.behaviorFlags |= mask;
             MonsterInit_SetState(actor, 3, 1, 0);
-            {
-                void *control = *(void **)(group + 0x210);
-                SceneActorChase_SetControl(actor, control, 15);
-            }
+            SceneActorChase_SetControl(actor, *(void **)(group + 0x210), 15);
         }
     }
 }
