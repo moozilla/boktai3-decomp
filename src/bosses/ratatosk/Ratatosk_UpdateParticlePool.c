@@ -19,8 +19,7 @@ s32 Ratatosk_UpdateParticlePool(struct ParticlePool *pool)
     struct ContactPosition *pos;
     s16 *v;
     e = pool->particles;
-    i = 0;
-    do {
+    for (i = 0; i < 24; i++, e++) {
         if (pool->mask & (1 << i)) {
             struct ContactSwarmSprite *sprite = &e->sprite;
             struct ParticleConfig *cfg = &e->config;
@@ -49,8 +48,6 @@ s32 Ratatosk_UpdateParticlePool(struct ParticlePool *pool)
                 e->age++;
             }
         }
-        i++;
-        e++;
-    } while (i <= 23);
+    }
     return 0;
 }
