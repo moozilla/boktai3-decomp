@@ -2382,6 +2382,7 @@ u8 Vorn_SelectHitRecovery(struct ChaseActor *actor)
     u32 blocked;
     u16 *flags = &context->flags6D4;
     s32 mask = ~8;
+    u32 foreign;
     *flags = *flags & mask;
     if (!(actor->base.hitAttributes & 0x20000)) {
         if (actor->base.reactionSoundVariant == 0)
@@ -2422,16 +2423,14 @@ u8 Vorn_SelectHitRecovery(struct ChaseActor *actor)
     }
     if (!actor->base.tracking.target)
         return 0;
-    {
-        u32 foreign = context->foreignPosition;
-        if (foreign == 0) {
-            context->pursuitCooldown = foreign;
-            Vorn_BeginPursuitRoute(actor, 1);
-        } else {
-            Vorn_SelectRetreatRoute(actor, 1);
-        }
-        return 1;
+    foreign = context->foreignPosition;
+    if (foreign == 0) {
+        context->pursuitCooldown = foreign;
+        Vorn_BeginPursuitRoute(actor, 1);
+    } else {
+        Vorn_SelectRetreatRoute(actor, 1);
     }
+    return 1;
 }
 
 void Vorn_ResumeRouteAfterReaction(void *);
