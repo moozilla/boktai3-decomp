@@ -3636,3 +3636,5 @@ src/link/player/Player_UpdateChargedSpinAttack.c	Player_UpdateChargedSpinAttack	
 src/link/player/keyframe_actor.c	KeyframeActor_InitBodyFromScript	minor	minor	1	unchanged: needs Player+0x24 as an embedded SceneActorBody (positionalEffectGroup is body.id); sprite/body region retype too wide
 src/link/player/PlayerCue_UpdateSpiralPose.c	PlayerCue_UpdateSpiralPose	minor	-	1	palette bank spelled from PLAYER_CHARGE_FLASH_PALETTE
 src/link/session/SpriteSlots_AttachSource.c	SpriteSlots_AttachSource	minor	-	1	read gSpriteSlots in the else arm; the second local is gone
+src/link/session/PositionEffectDisplay_UpdateSources.c	PositionEffectDisplay_UpdateSources	minor	minor	1	unchanged: slot sprite is DisplaySequenceSprite but the shared step helper takes ContactSwarmSprite; without the position temp 87.6%, slot pointer 63%
+src/link/wireless/character_table.c	WirelessText_InitCharacterTableFromScript	minor	-	1	conditional expression replaces the two-branch assignment
