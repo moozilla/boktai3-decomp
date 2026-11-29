@@ -823,15 +823,13 @@ void PileDriver_SubmitPlayerMidpoint(struct PileDriver *panel)
 
 s32 PileDriver_TickLifecycle(struct PileDriver *parent)
 {
-    u32 playerKind;
     PileDriver_DispatchCommands(parent);
     PileDriver_SelectMode(parent);
     parent->activeCount = PileDriver_CountActiveSubjects(parent);
-    playerKind = PILE_DRIVER_PLAYER->kindValue;
-    if (playerKind == 4)
+    if (PILE_DRIVER_PLAYER->kindValue == 4)
         return 0;
-    if (parent->initialMode == 1 && parent->effectState != 14 && playerKind == 1 &&
-        !gGameState->unk618) {
+    if (parent->initialMode == 1 && parent->effectState != 14 &&
+        PILE_DRIVER_PLAYER->kindValue == 1 && !gGameState->unk618) {
         PileDriver_SetEffectState(parent, 14);
         PileDriverRig_SetState(&parent->rig, 9);
         PileDriver_NoOpAction(parent);
