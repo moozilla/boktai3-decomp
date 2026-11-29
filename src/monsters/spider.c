@@ -23,6 +23,7 @@
 #include "npc/manager/scene_actor_animation.h"
 #include "engine/video/display_sequence_inline.h"
 #include "player/player.h"
+#include "scene/motion/scene_actor_availability.h"
 #include "effects/particles/proximity_emitter.h"
 #include "monsters/spider.h"
 #include "engine/engine_globals.h"
@@ -34,40 +35,13 @@
 #include "bosses/vanargand/vanargand_projectiles.h"
 #include "monsters/centipede/packed_centipede_halfwords_layout.h"
 
-inline static u8 blocked2048(u8 *c)
-{
-    u32 mask;
-    u32 *p;
-    u32 off;
-    if (!c)
-        goto zero;
-    mask = 0x40;
-    off = 0xB5;
-    off <<= 2;
-    p = (u32 *)(c + off);
-    if ((*((u16 *)p)) & mask)
-        goto one;
-    mask = 0x80;
-    mask <<= 10;
-    off -= 4;
-    p = (u32 *)(c + off);
-    if ((*p) & mask)
-        goto one;
-    if ((*((s16 *)(c + 0x9C))) > 0)
-        goto zero;
-one:
-    return 1;
-zero:
-    return 0;
-}
-
-void Spider_OnAttackCollision(u8 *unused, u8 *obj, u8 *ctx)
+void Spider_OnAttackCollision(u8 *unused, struct ContactCollider *contact, struct ChaseActor *actor)
 {
     int mask;
     u32 *flags;
-    if ((blocked2048(ctx) == 0) && ((*((u16 *)(obj + 0xA))) & 0xF)) {
-        *((u32 *)(ctx + 0x304)) = *((u16 *)(obj + 4));
-        flags = (u32 *)(ctx + 0x2D0);
+    if (!SceneActor_ActionsBlocked(actor) && (contact->contactFlags & 0xF)) {
+        actor->base.counter304 = contact->collisionId;
+        flags = &actor->base.statusFlags;
         mask = 0xFEFFFFFF;
         *flags &= mask;
     }
@@ -896,7 +870,7 @@ void SceneActorContact_ApplyWithinBounds(struct SceneActorBehaviorContactView *s
                                          struct SceneActorBehaviorContactView *destination,
                                          struct RoomActor *actor);
 
-void Spider_OnAttackCollision(u8 *unused, u8 *obj, u8 *ctx);
+void Spider_OnAttackCollision(u8 *, struct ContactCollider *, struct ChaseActor *);
 
 void Spider_InitColliders(u8 *p)
 {
@@ -1021,7 +995,7 @@ void Spider_BeginPlayerPursuit(struct ChaseActor *a)
 
 void Spider_ClearGroupFlag(struct ChaseActor *actor)
 {
-    if (blocked2048((u8 *)actor) == 0 && (s8)gPlayers[0]->movementAnimationState < 0) {
+    if (!SceneActor_ActionsBlocked(actor) && (s8)gPlayers[0]->movementAnimationState < 0) {
         struct Spider *ctx = actor->base.context;
         u16 *flags = &ctx->flags62C;
         u32 mask = ~2;
