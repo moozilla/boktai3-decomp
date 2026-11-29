@@ -2897,15 +2897,15 @@ void SceneActor_StartFlaggedAnimationPhase(struct Dog *actor)
 
 void SceneActor_LeapTowardTarget(void);
 
-void Dog_UpdateLeapControl(struct ChaseActor *a)
+void Dog_UpdateLeapControl(struct ChaseActor *actor)
 {
-    if (Chase_TakeArrived(a))
-        Chase_SetCtl(a, SceneActor_LeapTowardTarget, 0x23);
-    if (a->base.stepDone)
-        Chase_SetBehavior(a, 0x10);
+    if (Chase_TakeArrived(actor))
+        Chase_SetCtl(actor, SceneActor_LeapTowardTarget, 0x23);
+    if (actor->base.stepDone)
+        Chase_SetBehavior(actor, 0x10);
     else {
-        Callback_InvokeActor(a, a->base.contactQuery.opaque);
-        SceneActorChase_SetActorFlags(a, 0x2000);
+        Callback_InvokeActor(actor, actor->base.contactQuery.opaque);
+        SceneActorChase_SetActorFlags(actor, 0x2000);
     }
 }
 
