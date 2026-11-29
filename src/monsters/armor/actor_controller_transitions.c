@@ -314,17 +314,17 @@ extern const u32 gUnk_0824ED54[];
 
 void ActorController_UpdateFixedAnimationTransition(struct SceneCombatActor *actor)
 {
+    struct ActorControllerMotion *render;
+    u32 one;
     switch (actor->actionPhase) {
         case 0:
             Armor_SetAnimationFromStart(actor, gUnk_0824ED54);
             actor->actionPhase++;
             actor->actionReady = 0;
             ActorController_SelectPairedColliders(actor);
-            {
-                struct ActorControllerMotion *render = &actor->colliderGroup.motion;
-                u32 one = 1;
-                render->flags |= one;
-            }
+            render = &actor->colliderGroup.motion;
+            one = 1;
+            render->flags |= one;
             actor->flags &= ~0x20;
             break;
         case 1:
