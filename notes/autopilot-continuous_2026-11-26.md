@@ -18,6 +18,7 @@ position. The run used the source port and the worktree-local mGBA harness.
 | Pile Driver purified | 64 | 2569 | 298,259 | 4,520 |
 | Giant tree arena cleared | 70 | 2580 | 353,967 | 4,682 |
 | Purple Slime scene, 3422 | 71 | 3616 | 416,573 | 4,717 |
+| Earth lens, hit switches | 74 | 3446 | 437,560 | 4,763 |
 
 The Bronze Armor reward in scene 2803 reused storage after `Armor_Destroy`
 unregistered the body. `TerrainOverlay_Update` still had that body in its
@@ -271,7 +272,30 @@ tree, 3616 and 3422, where Otenko's Purple Slime scene set story 71.
 Replayed with `--scenes 0 --verify --coverage`, it matched the ROM in
 3616 at frame 416,573: 4,717 of 11,384 functions executed.
 
-Next blocker: story 73 is set by proc 3419. It runs when the third of
-three hit switches in 3413 (proc 1090, `HitSwitch_AddFromScript`, three
-hits each) completes. stages.json does not list them as hittables, so
-the run reaches 3413 three times, then wanders back to town.
+Story 73 is set by proc 3419. It runs when the third of three hit
+switches in 3413 (proc 1090, `HitSwitch_AddFromScript`) completes.
+
+### Earth lens and the 3413 hit switches (story 74)
+
+* `HitSwitch_ReceiveCollision` counts only hits that carry reaction flag
+  0x20, which in this game means the Earth lens. A new step reads
+  `gHitSwitchManager` and finds the owned lens that carries the flag
+  (breakers.json). It equips the lens through Quick Change or the menu
+  and hits each open switch until it completes.
+* The Earth lens is in a chest in 3425 (proc 3427, table text#9941 entry
+  8), behind three blocks. Push the first block off the ramp's foot.
+  Walk onto it from the level-2 ramp and push the second block off its
+  pillar. The block tops then form a walk to the chest.
+  `planPushes` used to treat every block as a wall. It now lets the player
+  walk across a block top level with the floor. `interact` (`collect`)
+  plans pushes when an item has no plain path.
+* After story 71, strike traps walled off 3616 (no path to 3620 or
+  3422). On foot they are now costly cells, not walls. They stay walls
+  with the coffin in tow.
+* When exploration only re-enters known rooms, the door back to the room
+  just left goes last.
+
+The run went 3425 (Earth lens), 3413 (all three switches completed, story
+73), then 3431, 3436, 3629, 3441 and 3457, which set story 74. It ended
+in 3446. Replayed with `--scenes 0 --verify --coverage`, it matched the
+ROM at frame 437,560: 4,763 of 11,384 functions executed.
