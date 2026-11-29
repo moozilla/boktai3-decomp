@@ -3544,3 +3544,6 @@ src/link/session/LinkSession_SetSelectionResponse.c	LinkSession_SetSelectionResp
 src/link/session/sub_08109264.c	sub_08109264	minor	-	1	bitfield StackPoint replaced by ContactPosition; the two clear functions really ignore the argument
 src/link/session/SceneActorTarget_FindNearestEligiblePlayer.c	SceneActorTarget_FindNearestEligiblePlayer	minor	-	1	one-operator Test helper and raw +2 offset replaced by TerrainCell flags; SceneVec/ContactPosition casts stay (Player.position type)
 src/link/session/sub_08137AFC.c	sub_08137AFC	minor	-	1	bare block removed; the table pointer local stays (gPlayers[best] differs by 6 bytes)
+src/link/session/sub_08137AFC.c	sub_08137AFC	minor	minor	1	unchanged: Test helper: direct & differs; stays
+src/link/session/SceneActorTarget_TrySelectNearestParticipant.c	SceneActorTarget_TrySelectNearestParticipant	minor	minor	1	unchanged: early returns differ 48 bytes; target cast needs a Player embedded-body layout
+src/link/session/LinkSession_UpdatePlayerValueAverage.c	LinkSession_UpdatePlayerValueAverage	minor	-	1	u16 local value, plain += on playerValueSum
