@@ -1858,13 +1858,12 @@ void SceneActor_TrySoloAction(struct Vorn *p)
     struct Vorn *q = p;
     u8 zero;
     s32 t1;
+    u32 mask;
     if (SceneActor_ActionsBlocked((struct ChaseActor *)p))
         return;
-    {
-        u32 mask = 0xE33F;
-        if (p->chase.base.motionFlags & mask)
-            return;
-    }
+    mask = 0xE33F;
+    if (p->chase.base.motionFlags & mask)
+        return;
     if (!q->field688)
         return;
     t1 = 4;
