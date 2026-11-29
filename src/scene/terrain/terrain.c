@@ -477,7 +477,8 @@ u32 Terrain_AdjustBlockedMovement(struct SurfaceTrack *track, struct ContactPosi
     return 1;
 }
 
-void Terrain_SampleSurface(struct SurfaceTrack *track, struct Pos16 *out, struct Pos16 *in)
+void Terrain_SampleSurface(struct SurfaceTrack *track, struct ContactPosition *out,
+                           struct ContactPosition *in)
 {
     if (gTerrainMap->cells) {
         u32 cell = (u16)cellIndexAt(in);
@@ -514,7 +515,8 @@ void Terrain_SampleSurface(struct SurfaceTrack *track, struct Pos16 *out, struct
 u32 Terrain_AdjustBlockedMovement(struct SurfaceTrack *, struct ContactPosition *,
                                   struct ContactPosition *, u8);
 
-void Terrain_SampleSurface(struct SurfaceTrack *, struct Pos16 *, struct Pos16 *);
+void Terrain_SampleSurface(struct SurfaceTrack *, struct ContactPosition *,
+                           struct ContactPosition *);
 
 void Terrain_MovePoint(struct SurfaceTrack *track, struct ContactPosition *position,
                        struct ContactPosition *delta, u32 unused, u32 unused2, u8 kind)
@@ -526,7 +528,7 @@ void Terrain_MovePoint(struct SurfaceTrack *track, struct ContactPosition *posit
     target.pad = 0x10;
 
     track->blocked = Terrain_AdjustBlockedMovement(track, position, &target, kind);
-    Terrain_SampleSurface(track, (struct Pos16 *)position, (struct Pos16 *)&target);
+    Terrain_SampleSurface(track, position, &target);
 }
 
 u32 Terrain_AreCellsConnected(struct ContactPosition *, struct ContactPosition *, u8);
