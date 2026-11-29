@@ -31,12 +31,11 @@ void SabataRider_ResetFromScript(void)
 {
     RegistryActorManager *manager = gActorManager;
     struct RegistryActor *actor;
-    if (manager &&
-        (actor = SabataRider_FindEntryByName(manager, Script_GetKeywordValue('n', 0))) != 0) {
+    if (manager && (actor = SabataRider_FindEntryByName(manager, Script_GetKeywordValue('n', 0)))) {
         struct RegistryActor *entry = actor;
         s32 i;
         for (i = 0; i < 5; i++)
-            Anim_Remove((void *)&actor->model.view.parts[i]);
+            Anim_Remove(&actor->model.view.parts[i]);
         SpatialIndex_RemoveEntry(entry->stats.contactHeader);
         if (!RegistryActor_MessagePauseBits(REGISTRY_ACTOR_MESSAGES_PAUSED))
             SceneMessages_UnregisterReceiver(actor->control.messages);
