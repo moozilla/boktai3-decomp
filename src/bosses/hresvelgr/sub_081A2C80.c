@@ -53,7 +53,6 @@ s32 sub_081A2C80(struct HresvelgrTravelActor *actor, s32 id)
     struct PackedContactVector position;
     struct AnimSpriteResource *resource;
     s32 slot;
-    s32 count;
     s32 i;
     s32 health;
     s32 damageKind;
@@ -63,8 +62,7 @@ s32 sub_081A2C80(struct HresvelgrTravelActor *actor, s32 id)
     if (slot != 1)
         return -1;
     SceneActors_Register(state, 1);
-    count = Script_GetKeywordValue(0x50, 1);
-    state->playerCount = count;
+    state->playerCount = Script_GetKeywordValue(0x50, 1);
     for (i = 0; i < state->playerCount; i++) {
         struct Player *player = gPlayers[i];
 
@@ -183,8 +181,8 @@ s32 sub_081A2C80(struct HresvelgrTravelActor *actor, s32 id)
     actor->unknown37E = 0;
     actor->unknown380 = 0;
     actor->cameraState = 0;
-    SceneActors_SetDamageCallback(state, &actor->bodyColliders[0],
-                                  (void *)Hresvelgr_BeginDamageReaction, damageKind);
+    SceneActors_SetDamageCallback(state, &actor->bodyColliders[0], Hresvelgr_BeginDamageReaction,
+                                  damageKind);
     Hresvelgr_InitializeRadialOffsets(actor);
     ActorAnimation_ResetSequence(actor);
     actor->hazards = NULL;
