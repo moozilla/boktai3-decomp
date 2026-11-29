@@ -336,7 +336,6 @@ void Ghost_TurnTowardHeading(struct ChaseActor *actor)
     if (actor->base.frameCounter & 4) {
         u32 variant;
         u32 flags;
-        u32 selection;
         SceneActorChase_SetControl(actor, actor->base.onEntry, 2);
         if (SceneActorTurn_ActorFlags(actor, 0x10000))
             motion->direction += 32;
@@ -344,9 +343,10 @@ void Ghost_TurnTowardHeading(struct ChaseActor *actor)
             motion->direction -= 32;
         Ghost_GetDirectionalFrame(motion->direction, &variant, &flags);
         sequence->count = 0;
-        selection = *((u8 *)SceneActorProfiles_GetEntryAddress(actor->base.profileId,
-                                                               actor->base.profileMode, 1));
-        Ghost_SelectDirectionalAnimation((void *)actor, selection, variant, flags);
+        Ghost_SelectDirectionalAnimation((void *)actor,
+                                         *((u8 *)SceneActorProfiles_GetEntryAddress(
+                                             actor->base.profileId, actor->base.profileMode, 1)),
+                                         variant, flags);
     }
 }
 
