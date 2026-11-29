@@ -52,5 +52,5 @@ void LinkPlayer_InitializeActor(struct Player *p)
     gPlayerBackgroundMode = 0;
     gPlayerDirectionLatch = 1;
     gPlayerEffectPendingCount = 0;
-    p->movementAnimationState = 255;
+    p->controlSlot = -1;
 }

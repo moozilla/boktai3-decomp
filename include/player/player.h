@@ -354,7 +354,7 @@ struct Player {
     u8 unk4EF;
     u8 dashSpeed, dashDuration; /* 0x4F0: timed resource dash */
     u8 movementRequestAnimated; /* 0x4F2: inverse of immediate movement flag */
-    u8 movementAnimationState;  /* 0x4F3: negative byte resets animation (tentative) */
+    s8 controlSlot;             /* 0x4F3: SceneActorControl slot on the player, -1 when none */
     u8 facingChangeEffects;     /* 0x4F4: bits zero/one enable/select facing cue */
     u8 savedEffectTick;         /* 0x4F5 */
     u8 movementSpeedReduction;  /* 0x4F6 */

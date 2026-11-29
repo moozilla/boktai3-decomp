@@ -935,7 +935,7 @@ void Player_InitEffects(struct Player *p)
     gPlayerDirectionLatch = 1;
     gForceDirectionMode = 1;
     gPlayerEffectPendingCount = 0;
-    p->movementAnimationState = 255;
+    p->controlSlot = -1;
 }
 
 s16 Player_GetEffectIntensity(void)
