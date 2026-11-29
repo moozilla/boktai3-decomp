@@ -3766,3 +3766,4 @@ src/effects/particles/sabata_frost.c	SceneNpc_SetSpecialModeFromScript	minor	-	1
 src/effects/bursts/explosion.c	Explosion_CreateImmediate	minor	-	1	pass2: default reaction flags and duration named at every site
 src/effects/orbits/screen_orbit_effect/ExplosionEffect_Create.c	ExplosionEffect_Create	minor	-	1	pass2: reaction flags and duration named
 src/effects/orbits/screen_orbit_effect/ExplosionEffect_CreateDelayed.c	ExplosionEffect_CreateDelayed	minor	-	1	pass2: reaction flags and duration named
+src/effects/projectiles/scene_projectile.c	SceneProjectile_RespondToContact	minor	-	1	pass2: global typed; cast removed

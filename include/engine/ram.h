@@ -295,7 +295,7 @@ extern struct HresvelgrTravelActor *gHresvelgr; /* Hresvelgr boss task (Hresvelg
 /* 0x020005E4 */
 extern struct RatatoskParticlePool *gRatatoskParticlePool; /* Ratatosk animated particle pool */
 /* 0x020005E8 */
-extern u32 gSceneProjectilePool; /* scene projectile pool (SceneProjectile_*) */
+extern struct SceneProjectilePool *gSceneProjectilePool; /* scene projectile pool (SceneProjectile_*) */
 /* 0x020005F0 */
 extern u32 gSpriteParticleManager; /* sprite particle manager (SpriteParticle_*) */
 /* 0x020005FC */
