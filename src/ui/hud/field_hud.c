@@ -1,4 +1,5 @@
 #include "engine/engine_pause.h"
+#include "engine/video/palette_resource.h"
 #include "ui/hud/field_hud.h"
 #include "scene/collision/scene_actor_damage_visibility.h"
 
@@ -305,12 +306,14 @@ void MeterDisplay_InitializeWidgets(struct FieldHudWidgets *widgets)
 
 void FieldHud_InitializeNumber(struct FieldHudWidgets *widgets, s32 *source)
 {
+    struct PaletteResource *resource;
     widgets->source = source;
     widgets->value = *source;
     widgets->displayedValue = widgets->value > 999 ? 999 : widgets->value;
     widgets->numberColor = 0x1084;
     widgets->numberStep = Div(widgets->value * 3, 10);
-    CpuSet((u8 *)ScriptProc_Start(0x92B3, 0x6458) + 0x1B4, widgets->numberResource, 8);
+    resource = ScriptProc_Start(0x92B3, 0x6458);
+    CpuSet(resource->banks[13], widgets->numberResource, 8);
 }
 
 void FieldHud_InitializeGauge(struct FieldHudWidgets *widgets, s32 *source)
