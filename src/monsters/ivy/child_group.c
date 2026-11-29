@@ -490,13 +490,12 @@ void Sword_UpdateWaveAttack(struct PhaseObject *);
 
 void ChildGroup_UpdateAlternatingCallbacks(struct PhaseObject *p)
 {
+    u32 index;
     if (PhaseObject_TakeEntry(p, 1)) {
         p->launchFrames = 0;
-        {
-            u32 index = (gRandomIndex + 1) & 1023;
-            gRandomIndex = index;
-            p->attackHeading = ((const u16 *)RANDOM_TABLE_ADDR)[index];
-        }
+        index = (gRandomIndex + 1) & 1023;
+        gRandomIndex = index;
+        p->attackHeading = ((const u16 *)RANDOM_TABLE_ADDR)[index];
         p->launchUpdate = ChildGroup_AdvanceLaunchCycle;
         p->attackFrames = 0;
         switch (p->attackMode) {
