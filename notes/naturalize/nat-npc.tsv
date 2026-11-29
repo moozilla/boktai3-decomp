@@ -1066,3 +1066,4 @@ src/bosses/nidhoggr/duel.c	NidhoggrDuel_SpawnTargetedProjectile	contrived	-	0	on
 src/bosses/nidhoggr/duel.c	NidhoggrDuel_SelectAttackAnimation	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (cast-noise,decl-order) did not come out singly, no hand rewrite yet
 src/bosses/nidhoggr/duel.c	NidhoggrDuel_ApplyPendingDamage	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (pointer-temp,value-reuse,decl-order) did not come out singly, no hand rewrite yet
 src/bosses/nidhoggr/duel.c	NidhoggrDuel_ProcessMessages	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (pointer-temp,cast-noise,odd-helper,control-flow,magic-numbers) did not come out singly, no hand rewrite yet
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateAnimationAndTargets	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (pointer-temp,flag-accessor) did not come out singly, no hand rewrite yet

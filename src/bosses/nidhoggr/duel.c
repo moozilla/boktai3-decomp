@@ -1243,45 +1243,43 @@ static inline s32 NidhoggrDuel_Truncate12(s32 value)
 
 void NidhoggrDuel_UpdateAnimationAndTargets(struct GridAttackActor *p)
 {
-    struct GridAttackActor *actor = p;
     struct GridAttackActor *owner = p;
-    struct SceneActorBody *body = &actor->transform;
+    struct SceneActorBody *body = &p->transform;
     s32 height;
     u32 i;
-    NidhoggrDuel_ProcessMessages(actor);
+    NidhoggrDuel_ProcessMessages(p);
     Obj_StepPosition(body);
-    owner->animationEnded = PlayerCue_StepSequenceEnded(&actor->drawable, &actor->animation);
-    if (actor->projectedDisplay)
-        height = ProjectedDisplay_GetHeight(actor->projectedDisplay);
+    owner->animationEnded = PlayerCue_StepSequenceEnded(&p->drawable, &p->animation);
+    if (p->projectedDisplay)
+        height = ProjectedDisplay_GetHeight(p->projectedDisplay);
     else
         height = 0;
-    actor->drawable.position.x = body->position.x;
-    actor->drawable.position.y = body->position.y + height + 128;
-    actor->drawable.position.z = body->position.z;
-    actor->shadowPosition = actor->drawable.position;
+    p->drawable.position.x = body->position.x;
+    p->drawable.position.y = body->position.y + height + 128;
+    p->drawable.position.z = body->position.z;
+    p->shadowPosition = p->drawable.position;
     if (NidhoggrDuel_TestFlags(owner, 0x20000)) {
-        actor->drawable.position.x += NidhoggrDuel_Truncate12(
-            gUnk_086149C4[(actor->shakeAngle + 64) & 255] * (actor->shake << 2));
-        actor->drawable.position.z +=
-            NidhoggrDuel_Truncate12(gUnk_086149C4[actor->shakeAngle] * (actor->shake << 2));
+        p->drawable.position.x +=
+            NidhoggrDuel_Truncate12(gUnk_086149C4[(p->shakeAngle + 64) & 255] * (p->shake << 2));
+        p->drawable.position.z +=
+            NidhoggrDuel_Truncate12(gUnk_086149C4[p->shakeAngle] * (p->shake << 2));
     }
-    if (actor->reactionCooldown) {
+    if (p->reactionCooldown) {
         u32 angle;
         gRandomIndex = (gRandomIndex + 1) & 1023;
         angle = *(u16 *)((gRandomIndex << 1) + (u32)gRandomTable);
-        actor->drawable.position.x += NidhoggrDuel_Truncate12(gUnk_086149C4[(angle + 64) & 255] *
-                                                              (actor->reactionCooldown << 2));
-        actor->drawable.position.z +=
-            NidhoggrDuel_Truncate12(gUnk_086149C4[angle & 255] * (actor->reactionCooldown << 2));
-        actor->reactionCooldown--;
+        p->drawable.position.x +=
+            NidhoggrDuel_Truncate12(gUnk_086149C4[(angle + 64) & 255] * (p->reactionCooldown << 2));
+        p->drawable.position.z +=
+            NidhoggrDuel_Truncate12(gUnk_086149C4[angle & 255] * (p->reactionCooldown << 2));
+        p->reactionCooldown--;
     }
     SceneActors_UpdateTargetMetrics(owner);
-    for (i = 0; i < actor->targetCount; i++) {
+    for (i = 0; i < p->targetCount; i++) {
         struct SceneActorBody *base = &owner->transform;
-        struct SceneVec *target = owner->targetPositions[i];
-        if (target) {
-            s32 x = target->x - base->position.x;
-            s32 z = target->z - base->position.z;
+        if (owner->targetPositions[i]) {
+            s32 x = owner->targetPositions[i]->x - base->position.x;
+            s32 z = owner->targetPositions[i]->z - base->position.z;
             owner->requestedAngles[i] = Math_Atan2(x, z);
             owner->targetDistances[i] = x * x + z * z;
         }
