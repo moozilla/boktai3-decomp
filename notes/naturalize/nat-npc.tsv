@@ -1517,3 +1517,4 @@ src/bosses/ratatosk/Ratatosk_UpdateShrinkingAnimation.c	Ratatosk_UpdateShrinking
 src/bosses/ratatosk/Ratatosk_UpdateFadeIn.c	Ratatosk_UpdateFadeIn	contrived	-	0	two animation pointer locals (one reused name differs by 26 insns)
 src/bosses/sabata/ActorEffect_UpdateIdleScript.c	ActorEffect_UpdateIdleScript	contrived	-	0	parked animation and mask constants, scriptsActor alias
 src/bosses/count/ContactActorPool_Initialize.c	ContactActorPool_Initialize	contrived	-	0	cursor union
+src/bosses/count/ContactActor_UpdateRetreat.c	ContactActor_UpdateRetreat	contrived	-	0	random union, do/while and pointer temps
