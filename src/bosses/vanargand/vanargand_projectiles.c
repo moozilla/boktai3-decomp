@@ -328,11 +328,11 @@ void VanargandProjectile_UpdateRadialExpiry(struct VanargandProjectilePool *owne
         source.halves[0] = (u16)RANDOM_TABLE_ADDR;
         source.halves[1] = RANDOM_TABLE_ADDR >> 16;
         table = ParticleRandom_GetTable(&source);
-        do {
+        for (; i < 6; i++) {
             angles[i] = (s16)((ParticleRandom_NextSample(table, &gRandomIndex, 1023) & 31) + 240) +
                         effect->direction;
             radii[i] = (ParticleRandom_NextSample(table, &gRandomIndex, 1023) & 15) + 24;
-        } while (++i < 6);
+        }
     }
     VanargandProjectile_UpdateRadialTrail(effect);
     if (effect->timer > 29)
