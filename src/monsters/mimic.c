@@ -613,16 +613,20 @@ u8 Mimic_TryTargetRoute(struct ChaseActor *actor)
         s32 index;
         partner = actor->base.tracking.target;
         slot = &actor->base.tracking.target;
-        if (!partner)
-            goto fail;
+        if (!partner) {
+            return 0;
+        }
         index = SceneActorChase_PlayerSlot(partner);
-        if (index < 0)
-            goto fail;
+        if (index < 0) {
+            return 0;
+        }
         {
             u32 mask = 8;
             if (!(gPlayerSlotStatus[index] & mask))
                 goto join;
-            goto fail;
+            {
+                return 0;
+            }
         }
     } else {
         struct SceneActorChaseTarget *partner;
