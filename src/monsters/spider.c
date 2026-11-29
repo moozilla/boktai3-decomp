@@ -1154,28 +1154,28 @@ static inline u8 Disabled_UpdateMovementSlowdown(struct ChaseActor *a)
 
 // confidence=low: global flag applies a temporary movement slowdown
 
-void SceneActorPlacement_UpdateMovementSlowdown(struct ChaseActor *a)
+void SceneActorPlacement_UpdateMovementSlowdown(struct ChaseActor *actor)
 {
-    struct Spider *c = a->base.context;
+    struct Spider *context = actor->base.context;
     u16 *flags;
-    if (Disabled_UpdateMovementSlowdown(a))
+    if (Disabled_UpdateMovementSlowdown(actor))
         return;
-    if (SaveControlFlags(c, &flags, 16)) {
+    if (SaveControlFlags(context, &flags, 16)) {
         if (MonsterInit_TestWorldFlags(0x20)) {
             if (!SceneActorChase_TestField(flags, 8)) {
-                SceneActorMovement_ResolveRoutePosition(a);
-                Chase_SetBehavior(a, 7);
-                Chase_SetCtl(a, a->base.onAlternateEntry, 1);
+                SceneActorMovement_ResolveRoutePosition(actor);
+                Chase_SetBehavior(actor, 7);
+                Chase_SetCtl(actor, actor->base.onAlternateEntry, 1);
                 {
                     u32 m = (*flags) | 8;
                     *flags = m;
                 }
             }
-            a->base.field2C2 = Div(64, 5);
+            actor->base.field2C2 = Div(64, 5);
         } else if (SceneActorChase_TestField(flags, 8)) {
             u32 m = ~8;
             *flags &= m;
-            a->base.field2C2 = 64;
+            actor->base.field2C2 = 64;
         }
     }
 }
