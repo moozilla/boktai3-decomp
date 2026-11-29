@@ -3893,3 +3893,4 @@ src/player/state/Player_BeginInterpolatedMovement.c	Player_BeginInterpolatedMove
 src/player/state/Player_ResetPositionState.c	Player_ResetPositionState	minor	-	1	pass2: inline mask test/set loads the field before the constant (shape 2); the shared accessor stays
 src/player/state/Player_ApplyForcedFacing.c	Player_ApplyForcedFacing	minor	-	1	pass2: inline mask test/set loads the field before the constant (shape 2); the shared accessor stays
 src/player/cutscene/player_cue_commands.c	PlayerCue_WalkTo	minor	-	1	pass2: Player::cueDestination typed ContactPosition; destination casts removed here, in MoveTo, RunTo and the dash sparks; identical callback branches remain
+src/player/cutscene/player_cue_commands.c	PlayerCue_BeginModeSeven	minor	-	1	pass2: constant written where the mode variable was reused

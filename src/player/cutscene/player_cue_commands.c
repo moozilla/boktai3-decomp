@@ -627,7 +627,7 @@ void PlayerCue_BeginModeSeven(struct Player *player, s32 mode)
         player->cuePhase = 0;
         player->tetherPhase = 5;
     } else if (mode == 3) {
-        player->targetFacing = mode;
+        player->targetFacing = 3;
         Player_UpdateFacingSide(player);
         player->heading--;
         player->tetherPhase = 0;
