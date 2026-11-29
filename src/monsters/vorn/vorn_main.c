@@ -2334,8 +2334,7 @@ u8 Vorn_UpdateContactResponse(struct ChaseActor *actor)
     struct SceneActorContactTarget *target;
     u16 cell;
     u32 *actionFlags;
-    work = actor;
-    if (SceneActorContact_MotionFlags(work, 0x10))
+    if (SceneActorContact_MotionFlags(actor, 0x10))
         return 0;
     if ((u8)Callback_InvokeActor(actor, actor->base.targetQuery))
         return 1;
