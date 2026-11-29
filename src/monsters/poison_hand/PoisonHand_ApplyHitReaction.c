@@ -36,11 +36,9 @@ void PoisonHand_ApplyHitReaction(struct ContactCollider *source, struct ContactC
                                      &hand->collider.offset, 1);
             SceneHud_SetTimedState(hand->hud, hand->health, hand->maxHealth, hand->hudState,
                                    hand->collider.costFlags == 4, hand->hudTimer);
-            if (source->reactionFlags & 0x40)
-                goto sparks;
         }
-        PlayerStats_AddContactHundredths(source, hit, 0);
-    sparks:
+        if (!(source->reactionFlags & 0x40))
+            PlayerStats_AddContactHundredths(source, hit, 0);
         if (source->reactionFlags & (u16)hand->sparkMask) {
             s32 i;
             struct Vec *vel = &frame.velocity;
