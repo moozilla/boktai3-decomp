@@ -1430,3 +1430,4 @@ src/bosses/hresvelgr/Hresvelgr_UpdateOpeningAttackCycle.c	Hresvelgr_UpdateOpenin
 src/bosses/hresvelgr/Hresvelgr_UpdateAttackCycle.c	Hresvelgr_UpdateAttackCycle	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (pointer-temp,magic-numbers,flag-accessor) did not come out singly, no hand rewrite yet
 src/bosses/hresvelgr/Hresvelgr_UpdateGroundSlam.c	Hresvelgr_UpdateGroundSlam	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (flag-accessor,magic-numbers) did not come out singly, no hand rewrite yet
 src/bosses/hresvelgr/Hresvelgr_ReleaseShot.c	Hresvelgr_ReleaseShot	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (magic-numbers) did not come out singly, no hand rewrite yet
+src/bosses/hresvelgr/Hresvelgr_UpdateShots.c	Hresvelgr_UpdateShots	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (naming) did not come out singly, no hand rewrite yet
