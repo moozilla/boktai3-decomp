@@ -997,6 +997,8 @@ void Mummy_UpdatePlayerRoute(struct ChaseActor *actor)
 {
     struct Mummy *body = actor->base.context;
     struct SceneActorChaseGroup *group = &actor->group;
+    struct ChaseFlags40 *field;
+    s32 mask;
     if (SceneActorReaction_TakePrepared(actor)) {
         u32 mask;
         SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
@@ -1012,13 +1014,11 @@ void Mummy_UpdatePlayerRoute(struct ChaseActor *actor)
     actor->base.field2C2 = 32;
     if (!body->savedTick) {
         SceneActorChase_TrackPlayer(actor);
-        SetHalf((u16 *)&group->common.gate.flags, 4);
+        SetHalf(&group->common.gate.flags, 4);
         actor->base.statusFlags = ClearWordValue(&actor->base.statusFlags, 4);
-        {
-            struct ChaseFlags40 *field = (void *)&body->flags6F2;
-            s32 mask = ~0x1400;
-            field->bits = mask & field->bits;
-        }
+        field = (void *)&body->flags6F2;
+        mask = ~0x1400;
+        field->bits = mask & field->bits;
         if (Arrive(actor)) {
             Chase_SetCtl(actor, group->common.gate.control, 0x25);
             Chase_SetBehavior(actor, 12);
