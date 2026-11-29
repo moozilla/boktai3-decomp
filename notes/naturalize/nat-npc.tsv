@@ -1514,3 +1514,4 @@ src/bosses/vanargand/vanargand_projectiles.c	VanargandProjectilePool_FindFreeSlo
 src/bosses/ratatosk/Ratatosk_UpdateReactionAnimation.c	Ratatosk_UpdateReactionAnimation	contrived	-	0	q alias of p
 src/bosses/ratatosk/Ratatosk_UpdatePlayerOrbitAttack.c	Ratatosk_UpdatePlayerOrbitAttack	contrived	-	0	q alias and the scratch struct
 src/bosses/ratatosk/Ratatosk_UpdateShrinkingAnimation.c	Ratatosk_UpdateShrinkingAnimation	contrived	-	0	nothing from the reviewer's block objection
+src/bosses/ratatosk/Ratatosk_UpdateFadeIn.c	Ratatosk_UpdateFadeIn	contrived	-	0	two animation pointer locals (one reused name differs by 26 insns)
