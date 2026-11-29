@@ -4199,3 +4199,4 @@ src/scene/actor/actor_ability.c	ModifierAction_InitializeSecondary	minor	-	1	pas
 src/scene/actor/actor_ability.c	Modifier_InitSourceInfo	minor	-	1	pass2: embedded struct ActorAbilitySourceInfo in ActorStats; cast view removed
 src/scene/actor/actor_ability.c	Modifier_InitFourthSourceEffect	minor	-	1	pass2: typed ActorAbility callback as s32 (*)(struct ActorAbility *); callback casts removed
 src/scene/actor/actor_ability.c	ModifierAction_SpawnBurst	minor	-	1	pass2: parameter is the palette index (caller prototype already s32); cast removed
+src/scene/actor/actor_emitter.c	ActorAction_InitializeMode	minor	-	1	pass2: named the source index; active written through the same pointer where it matches
