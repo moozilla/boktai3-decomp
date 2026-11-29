@@ -2107,3 +2107,4 @@ src/link/player/Player_InitActionCallback.c	Player_InitActionCallback	minor	-	1	
 src/ui/town/storage/Storage_RefreshCategoryWidgets.c	Storage_RefreshCategoryWidgets	minor	-	1	compare the state with the swap selection step as pointers
 src/ui/title/name_entry.c	NameEntry_Create	minor	-	1	size the task with sizeof
 src/ui/pause/status/StatusPanel_BeginDetail.c	StatusPanel_BeginDetail	minor	-	1	pass the cursor palette field instead of a raw offset
+src/ui/pause/status/PauseMenu_UpdateQuantityInput.c	PauseMenu_UpdateQuantityInput	minor	-	1	pass the cursor palette field instead of a raw offset

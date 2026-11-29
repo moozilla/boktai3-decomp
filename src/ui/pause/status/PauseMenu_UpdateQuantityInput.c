@@ -70,5 +70,5 @@ void PauseMenu_UpdateQuantityInput(struct SceneHudState *p)
         }
     }
     Anim_LoadKeyframe(&p->accountCursor, &p->accountResource, (u16)frame, 1);
-    AnimData_SelectPaletteBank((u8 *)p + 0xC54, bank + 0x1B4);
+    AnimData_SelectPaletteBank(p->cursorPalette, bank + 0x1B4);
 }
