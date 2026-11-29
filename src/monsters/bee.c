@@ -1117,13 +1117,9 @@ void Bee_FollowAnchorRoute(struct ChaseActor *actor)
     }
     Chase_Delta(&step, &actor->base.body.position, &route->points[route->index]);
     Chase_Delta(&delta, &actor->base.body.position, &route->anchor->position);
-    {
-        u32 heading = Math_Atan2(delta.x, delta.z);
-        actor->base.tracking.heading = heading;
-        actor->base.body.direction = heading;
-    }
-    if ((s16)route->remaining > 0 && step.x * step.x + step.z * step.z > 1024) {
-        n = Bee_Max(Math_ShiftTowardZero((s16)route->remaining, 5), 1);
+    actor->base.body.direction = actor->base.tracking.heading = Math_Atan2(delta.x, delta.z);
+    if (route->remaining > 0 && step.x * step.x + step.z * step.z > 1024) {
+        n = Bee_Max(Math_ShiftTowardZero(route->remaining, 5), 1);
         actor->base.body.motion.x +=
             Div(route->points[route->index].x - actor->base.body.position.x, n);
         actor->base.body.motion.z +=
