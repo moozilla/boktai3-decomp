@@ -15,29 +15,29 @@ void SceneActorRegistry_UnlinkActor(void *);
 
 void CentipedeBody_RemoveSegmentSprites(struct ChaseActor *);
 void SpritePool_ConsumeStateFlag(struct ChaseActor *);
-u32 CentipedeBody_Destroy(struct ChaseActor *s)
+u32 CentipedeBody_Destroy(struct ChaseActor *actor)
 {
     u8 *p;
     u32 m;
-    CentipedeBody_RemoveSegmentSprites(s);
-    SpritePool_ConsumeStateFlag(s);
-    p = s->base.drawable;
-    if (s->base.drawableKind == 0)
+    CentipedeBody_RemoveSegmentSprites(actor);
+    SpritePool_ConsumeStateFlag(actor);
+    p = actor->base.drawable;
+    if (actor->base.drawableKind == 0)
         Sprite_Remove(p);
     else
         Anim_Remove(p + 0x20);
     Heap_Free(p);
     m = 0x100;
-    if (SceneActorChase_TestField(&s->base.placementFlags, m))
-        SceneMessages_UnregisterReceiver(s->base.receiver);
-    if (*s->base.shadow == 1)
-        Shadow_Destroy(s->base.shadow);
+    if (SceneActorChase_TestField(&actor->base.placementFlags, m))
+        SceneMessages_UnregisterReceiver(actor->base.receiver);
+    if (*actor->base.shadow == 1)
+        Shadow_Destroy(actor->base.shadow);
     m = 0x2000000;
-    if ((s->base.statusFlags & m) == 0)
-        TerrainOverlay_QueueRemoveActor(&s->base.body);
+    if ((actor->base.statusFlags & m) == 0)
+        TerrainOverlay_QueueRemoveActor(&actor->base.body);
 
-    SceneBody_Unregister(&s->base.body);
-    Collider_Remove(&s->base.colliderA);
-    SceneActorRegistry_UnlinkActor(s);
+    SceneBody_Unregister(&actor->base.body);
+    Collider_Remove(&actor->base.colliderA);
+    SceneActorRegistry_UnlinkActor(actor);
     return 0;
 }
