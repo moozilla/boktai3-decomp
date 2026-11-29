@@ -9,7 +9,7 @@
 void Collider_Register(struct ContactCollider *n)
 {
     struct ContactCollider *p;
-    if (((struct ContactColliderManager *)gColliderManager) == 0)
+    if (gColliderManager == 0)
         return;
     p = ((struct ContactColliderManager *)gColliderManager)->source;
     while ((p = p->next) != 0)
