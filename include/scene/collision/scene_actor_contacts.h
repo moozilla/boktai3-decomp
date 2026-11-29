@@ -21,7 +21,6 @@ struct SceneActorContactManager {
 /* 0x020001A0 */
 extern struct SceneActorContactManager *gSceneActorContactManager;
 void SceneActorScript_DispatchKindPayload(void *);
-s32 SceneActorContacts_ResetList(void); /* void; SetOwner returns its r0 */
 u8 SceneActorContacts_CanSelectNode(struct SceneActorContactNode *);
 void SceneActorContacts_ReleaseInvalidOwners(void);
 u8 SceneActorContacts_EvaluateCandidate(struct SceneActorContactNode *, struct ChaseActor *, s32 *);
