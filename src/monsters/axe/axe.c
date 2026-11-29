@@ -3397,13 +3397,13 @@ s32 Callback_InvokeActor(void *, void *);
 
 void SceneActorControl_DispatchControl(void *);
 
-s32 Axe_OnUpdate(struct ChaseActor *p)
+s32 Axe_OnUpdate(struct ChaseActor *actor)
 {
 
-    Axe_PrepareUpdate(p);
-    Callback_InvokeActor(p, ((u32 *)p->base.stateCallbacks)[p->base.state2A8]);
-    SceneActorControl_DispatchControl(p);
-    Axe_UpdateEffects(p);
+    Axe_PrepareUpdate(actor);
+    Callback_InvokeActor(actor, ((u32 *)actor->base.stateCallbacks)[actor->base.state2A8]);
+    SceneActorControl_DispatchControl(actor);
+    Axe_UpdateEffects(actor);
     return 1;
 }
 
