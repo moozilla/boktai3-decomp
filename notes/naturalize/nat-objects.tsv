@@ -1121,3 +1121,4 @@ src/objects/quest_barriers/QuestBarrier_EmitBreakParticles.c	QuestBarrier_EmitBr
 src/objects/loot_deposits/callback_pool_feedback.c	LootDepositFeedback_SetState	contrived	-	70	table union per axis and bare blocks replaced by one jitter helper over the shared random read; stays: the shared ParticleRandomTableSource local per iteration
 src/objects/solar_bomb/sub_08234138.c	sub_08234138	contrived	-	30	angle index masked like its neighbor. stays: byte read of the first draw (u8 seed is 2 insns off: table address loaded before the cursor), table union in a block (direct table is hoisted)
 src/objects/solar_bomb/sub_08233B78.c	sub_08233B78	contrived	-	45	all pointer locals gone: particles indexed directly; stays: divisor local
+src/objects/solar_roots/SolarRoot_UpdateIdle.c	SolarRoot_UpdateIdle	contrived	-	3	ContactCollider_ClearFlags: a plain flags &= ~4 narrows the mask before the load (fold of ~mask in HImode)
