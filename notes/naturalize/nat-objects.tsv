@@ -1997,3 +1997,9 @@ src/objects/dungeon_prop/scenery_motion.c	SceneryMotion_UpdateCrossedSines	minor
 src/objects/hazards/timed_hazard/TimedHazard_OnDamageContact.c	TimedHazard_OnDamageContact	minor	-	0	parked literal stays: storing the literal reorders the constant load against the field accesses
 src/objects/hazards/timed_hazard/TimedHazard_UpdateActivationDelay.c	TimedHazard_UpdateActivationDelay	minor	-	0	parked literal stays: storing the literal reorders the constant load against the field accesses
 src/objects/floor_switch/FloorSwitch_UpdateOccupancy.c	FloorSwitch_UpdateOccupancy	minor	-	3	switch coordinates typed as ContactPosition so the cast goes; guarded clear of field8A stays (unconditional store differs)
+src/objects/items/sprite_drop/SpriteDrop_IsNearPlayer.c	SpriteDrop_IsNearPlayer	minor	-	0	duplicated range test and unconditional-return forms differ
+src/objects/floor_switch/FloorSwitch_UpdateRegionVisibility.c	FloorSwitch_UpdateRegionVisibility	minor	-	0	Eq bool helper and region copy stay: comparing at the site loses the materialized boolean
+src/objects/floor_switch/FloorSwitch_RunStateScript.c	FloorSwitch_RunStateScript	minor	-	0	merging the two branches into one call differs; duplication is in the ROM
+src/objects/floor_switch/SpriteSlots_UpdateActive.c	SpriteSlots_UpdateActive	minor	-	0	bit-test helper stays: testing the mask at the site loses the materialized boolean
+src/objects/wooden_crate/SlotPool_UpdateActiveSlots.c	SlotPool_UpdateActiveSlots	minor	-	0	one-use wrapper stays: direct handler call changes register choice
+src/objects/pile_driver/PileDriverRig_InitPayloadVectors.c	PileDriverRig_InitPayloadVectors	minor	-	1	payload vectors typed as ContactPosition in PileDriverRig; the view struct is removed

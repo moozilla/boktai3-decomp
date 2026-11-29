@@ -66,7 +66,7 @@ struct PileDriverRig {
     u8 unknown697[3];
     u16 resourceAccumulator, selectionTimer;
     u8 unknown69E[2];
-    u8 payloadA[8], payloadB[8];
+    struct ContactPosition payloadA, payloadB;
     struct PileDriver *parent;
 };
 struct PileDriverAuxSprite {

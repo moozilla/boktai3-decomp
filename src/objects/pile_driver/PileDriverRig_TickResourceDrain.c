@@ -11,13 +11,13 @@ void PileDriverRig_TickResourceDrain(struct PileDriverRig *rig)
             rate = count * mode * 4;
             if ((((s32)ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR) >> 3) & 1) ==
                 0) {
-                SparkParticle_Spawn(&rig->position, 1, rig->payloadA, 0, 0, 0, 2, 1);
+                SparkParticle_Spawn(&rig->position, 1, &rig->payloadA, 0, 0, 0, 2, 1);
             }
         } else if ((u16)(rig->state - 3) <= 2 || rig->state == 7) {
             rate = count * mode;
             if ((((s32)ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR) >> 3) & 7) ==
                 0) {
-                SparkParticle_Spawn(&rig->origin, 1, rig->payloadB, 0, 0, 0, 2, 1);
+                SparkParticle_Spawn(&rig->origin, 1, &rig->payloadB, 0, 0, 0, 2, 1);
             }
         }
         if (rate > 0) {
