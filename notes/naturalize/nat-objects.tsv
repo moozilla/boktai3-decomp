@@ -4212,3 +4212,7 @@ src/scene/actor/actor_utilities.c	SceneActor_SetPositionXZ	minor	-	1	pass2: skip
 src/scene/actor/actor_utilities.c	SceneActorTerrain_CanTraverseCell	minor	-	1	pass2: skipped: height query before the center is filled is the ROM call order
 src/scene/actor/actor_utilities.c	SceneActorTerrain_IsBelowForwardFloor	minor	-	1	pass2: skipped: one store per axis with a selected sign changes the branches (3 hunks)
 src/scene/actor/behavior/SceneActor_SetContactReactionDirection.c	SceneActor_SetContactReactionDirection	minor	-	1	pass2: difference written through one pointer throughout
+src/scene/actor/actor_utilities.c	ActorParticles_SpawnWideBurst	minor	-	1	pass2: skipped: casts removed in the directional-burst commit (spawner takes ContactPosition)
+src/scene/actor/behavior/SceneActor_UpdateActiveCallbacks.c	SceneActor_UpdateActiveCallbacks	minor	-	1	pass2: skipped: direct callback invocation and direct region compare both differ (6 to 8 hunks); the pointer helpers set the load order
+src/scene/actor/behavior/SceneActor_UpdateBehaviorCallbacks.c	SceneActor_UpdateBehaviorCallbacks	minor	-	1	pass2: skipped: same as the sibling: direct invocation and compare differ
+src/scene/actor/behavior/SceneActorControl_EnterTimedState.c	SceneActorControl_EnterTimedState	minor	-	2	pass2: entry flag cleared in place; wrapper helper removed
