@@ -175,7 +175,8 @@ extern struct WeatherState *gWeatherState;
 /* 0x020000E4 */
 extern struct WindowManager *gWindowManager;
 /* 0x020000E8 */
-extern struct Transition *gTransition;
+struct DialogueTransition;
+extern struct DialogueTransition *gTransition;
 /* 0x020000F8 */
 extern struct LinkMenu *gLinkMenu;
 /* 0x02000104 */
