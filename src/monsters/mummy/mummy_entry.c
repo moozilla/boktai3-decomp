@@ -2644,8 +2644,7 @@ s32 SceneActor_StartAdjacentCellRoute(struct Mummy *actor)
     SceneActorTerrain_GetCenter(cell, &target);
     target.y = actor->chase.base.body.position.y;
     route = group->route;
-    result = Nav_IsPositionInMesh(route, &actor->chase.base.body.position, &target);
-    if (!result) {
+    if (!(Nav_IsPositionInMesh(route, &actor->chase.base.body.position, &target))) {
         u16 *flags = &actor->chase.base.motionFlags;
         u32 mask = 0xFFFFFDFF;
         mask &= *flags;
