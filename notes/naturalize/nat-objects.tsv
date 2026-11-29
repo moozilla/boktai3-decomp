@@ -1251,3 +1251,4 @@ src/scene/areas/AreaEffect_FindContainingEntry.c	AreaEffect_FindContainingEntry	
 src/scene/areas/AreaEffect_ScaleGainAtPosition.c	AreaEffect_ScaleGainAtPosition	contrived	-	4	goto labels replaced by early returns
 src/scene/areas/AreaEffect_ScaleLinkGainAtPosition.c	AreaEffect_ScaleLinkGainAtPosition	contrived	-	4	goto labels replaced by early returns
 src/scene/areas/AreaEffect_IsLinkPlayerCovered.c	AreaEffect_IsLinkPlayerCovered	contrived	-	3	goto labels replaced by early returns
+src/scene/areas/AreaEffect_TestPlayerCoverage.c	AreaEffect_TestPlayerCoverage	contrived	-	20	goto labels replaced by early returns; the pending-action test is one named bool. Stays: the u16 action local feeding it (a direct == 1 loads the global after the zero)
