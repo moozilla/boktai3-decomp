@@ -1941,3 +1941,4 @@ src/bosses/vanargand/vanargand_parts.c	PairedSceneActor_UpdateHalves	contrived	-
 src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdatePartMotion	contrived	-	25	position pointers root/origin/anchor/row20/row21 and the j[table] index order stay (loop strength reduction picks different registers without them)
 src/bosses/vanargand/Vanargand_UpdateAnimationAndTargets.c	Vanargand_UpdateAnimationAndTargets	contrived	-	8	owner alias and the in-loop base pointer stay (one load moves without them)
 src/bosses/sabata/Sabata_UpdateFrame.c	Sabata_UpdateFrame	contrived	-	8	owner alias and the in-loop base pointer stay (one load moves without them)
+src/bosses/ratatosk/Ratatosk_UpdateAnimatedParticlePool.c	Ratatosk_UpdateAnimatedParticlePool	contrived	-	6	velocity/position pointer locals and the ClearFlags helper stay (each changes the code if removed)
