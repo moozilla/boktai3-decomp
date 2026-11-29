@@ -809,36 +809,31 @@ void SceneActorCollision_FireSecondaryAttack(struct ChaseActor *actor)
 
 u32 Bee_OnDetectionCheck(struct ChaseActor *actor)
 {
-    struct SceneActorChaseTracking *p;
+    struct SceneActorChaseTracking *tracking;
     s32 distance;
     if (!SceneActorChase_TrackingFlags(&actor->base.tracking, 2))
-        goto zero;
-    p = &actor->base.tracking;
+        return 0;
+    tracking = &actor->base.tracking;
     {
         s32 mask = -3;
-        mask &= p->flags;
-        p->flags = mask;
+        mask &= tracking->flags;
+        tracking->flags = mask;
     }
     distance = actor->base.body.position.y -
                ((struct SceneActorChasePlayer *)gPlayers[0])->target.position.y;
     if (distance < 0)
         distance = -distance;
-    if (distance > 0x200)
-        goto zero;
-    if (actor->base.tracking.distance >= actor->base.tracking.limit)
-        goto zero;
-    goto one;
-zero:
-    return 0;
-one: {
-    u32 mask = 0x80;
-    mask |= actor->base.reactionFlags;
-    actor->base.reactionFlags = mask;
-}
+    if (distance > 0x200 || actor->base.tracking.distance >= actor->base.tracking.limit)
+        return 0;
+    {
+        u32 mask = 0x80;
+        mask |= actor->base.reactionFlags;
+        actor->base.reactionFlags = mask;
+    }
     {
         u32 mask = 0x10;
-        mask |= p->flags;
-        p->flags = mask;
+        mask |= tracking->flags;
+        tracking->flags = mask;
     }
     return 1;
 }
