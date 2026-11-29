@@ -144,7 +144,10 @@ void Armor_UpdateBehaviorAfterContact(struct Obj *p, s32 delta, u32 flags, s32 f
                 p->acc = 0;
                 p->h1126 = 0;
             } else {
-                goto afec;
+                {
+                    Armor_UpdateContactBoost(p, delta, flags);
+                    break;
+                }
             }
             break;
         case 8:
@@ -170,7 +173,10 @@ void Armor_UpdateBehaviorAfterContact(struct Obj *p, s32 delta, u32 flags, s32 f
         case 12:
         case 13:
             if (!(p->keys & 0x200)) {
-                goto afec;
+                {
+                    Armor_UpdateContactBoost(p, delta, flags);
+                    break;
+                }
             }
             {
                 Armor_UpdateAccumulatedBehavior(p, delta, flags);
