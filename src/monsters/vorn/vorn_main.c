@@ -2752,7 +2752,7 @@ u16 Vorn_GetAnimationEvent(void *object);
 
 void Vorn_UpdateIdleFacing(void *);
 
-void Vorn_ResetStateEntry(struct RoomActor *);
+void Vorn_ResetStateEntry(void *);
 
 void Vorn_BeginIdle(void *);
 

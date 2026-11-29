@@ -99,9 +99,11 @@ void Vorn_UpdateScriptedAnimation(struct ChaseActor *p)
         p->base.stepDone = 1;
 }
 
-void Vorn_ResetStateEntry(struct RoomActor *actor)
+void Vorn_ResetStateEntry(void *object)
 {
-    SceneActorControl_TakeFlag(&actor->field2B2);
+    struct RoomActor *actor = object;
+    if (actor->field2B2)
+        actor->field2B2 = 0;
 }
 
 void SceneActor_UpdateDelayedAnimation(struct ChaseActor *actor)

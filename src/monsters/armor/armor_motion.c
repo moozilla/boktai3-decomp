@@ -337,7 +337,7 @@ void Armor_UpdateStrafeMotion(struct ArmorWalkController *p, s32 speed, u32 dura
         u32 mode = 0;
         if ((turn & 0xFF) > 0x40 && (turn & 0xFF) < 0xC0)
             mode = 2;
-        ActorController_SetAnimation(p, &gUnk_0824EBB4[direction], mode);
+        ActorController_SetAnimation((struct ArmorActor *)p, &gUnk_0824EBB4[direction], mode);
         p->walkState++;
         p->walkComplete = 1;
         p->animationDuration = duration;
