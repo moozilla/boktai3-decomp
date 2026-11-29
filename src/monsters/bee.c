@@ -75,8 +75,7 @@ void Bee_ApplyContactReaction(struct SceneActorBehaviorContactView *source,
     index *= 2;
     sample = *(const u16 *)(index + RANDOM_TABLE_ADDR);
     power = destination->power - (sample & 15);
-    power = power < 20 ? 20 : power;
-    destination->power = power;
+    destination->power = power < 20 ? 20 : power;
     {
         u32 *flags = &(SceneActorControl_GetState(actor))->flags3D4;
         u32 mask = ~4;
