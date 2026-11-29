@@ -495,11 +495,11 @@ s32 WorldMap_InitializeFromScript(struct WorldMapMenu *menu, void *arg)
 
 void WorldMap_StartTimedEffectFromScript(void)
 {
-    struct WorldMapMenu *menu = (void *)gSelectionPanel;
+    struct WorldMapMenu *menu = gSelectionPanel;
     if (menu) {
-        if (Script_SeekToKeyword(0x66)) {
+        if (Script_SeekToKeyword('f')) {
             s32 mode = Script_GetValue();
-            WorldMap_StartTimedEffect(menu, Script_GetKeywordValue(0x74, 7), mode);
+            WorldMap_StartTimedEffect(menu, Script_GetKeywordValue('t', 7), mode);
         }
     }
 }
@@ -534,6 +534,6 @@ struct WorldMapMenu *WorldMap_Create(void *arg)
             return 0;
         }
     }
-    gSelectionPanel = (void *)menu;
+    gSelectionPanel = menu;
     return menu;
 }

@@ -2644,3 +2644,13 @@ src/ui/world_map.c	WorldMap_ApplyPalettePhase	minor	-	2	pass2: offsets in palett
 src/ui/world_map.c	WorldMap_InitializeFromScript	minor	-	1	pass2: keywords as characters
 src/ui/world_map.c	WorldMap_ApplyPalettePhase	minor	-	1	pass2: copy sizes and destination in palette banks
 src/ui/world_map.c	WorldMap_BlendTimedPalettes	minor	-	2	pass2: offsets in palette banks
+src/ui/widgets/menu_cursor.c	MenuCursor_OnHidden	minor	-	1	pass2: direct literal flag changes registers in these four (tried direct operand and expression forms); the parked mask sets load order
+src/ui/widgets/menu_cursor.c	MenuCursor_UpdateInput	minor	-	1	pass2: direct literal flag changes registers in these four (tried direct operand and expression forms); the parked mask sets load order
+src/ui/widgets/menu_cursor.c	MenuCursor_SelectNearestEnabledEntry	minor	-	1	pass2: direct literal flag changes registers in these four (tried direct operand and expression forms); the parked mask sets load order
+src/ui/widgets/menu_cursor.c	MenuCursor_FindEntryAtPosition	minor	-	1	pass2: direct literal flag changes registers in these four (tried direct operand and expression forms); the parked mask sets load order
+src/ui/world_map.c	WorldMap_ProcessConfirm	minor	-	1	pass2: direct literal flag changes registers in these four (tried direct operand and expression forms); the parked mask sets load order
+src/ui/town/town_map.c	TownMap_UpdateAnimations	minor	-	1	pass2: direct flag test changes registers and branches; the helper is what matches
+src/ui/town/town_map.c	TownMap_ConfirmSelection	minor	-	1	pass2: direct flag test changes registers and branches; the helper is what matches
+src/ui/world_map.c	WorldMap_Destroy	minor	-	1	pass2: ROM tests the pointer before clearing it
+src/ui/town/solar_bank/SolarBank_RefreshAmountDigits.c	SolarBank_RefreshAmountDigits	minor	-	1	pass2: ROM contains both digit-splitting blocks; merging them needs a new helper
+src/ui/world_map.c	WorldMap_StartTimedEffectFromScript	minor	-	1	pass2: gSelectionPanel is struct WorldMapMenu *; keywords as characters

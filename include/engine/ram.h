@@ -7,10 +7,12 @@ typedef void (*SerialIntrFunc)(void);
 
 struct SelectionPanel;
 struct MarkerPool;
+struct WorldMapMenu;
 struct SceneHudState;
 
 struct SelectionPanel;
 struct MarkerPool;
+struct WorldMapMenu;
 struct SceneHudState;
 
 /* RAM objects; each row of symbols/ram.csv with header include/ram.h. */
@@ -73,7 +75,7 @@ extern struct Slot600Manager *gFanCannonManager;
 /* 0x0200016C */
 extern u32 gMovingSpritePool;
 /* 0x0200025C */
-extern u8 *gSelectionPanel;
+extern struct WorldMapMenu *gSelectionPanel;
 /* 0x020004D0 */
 extern u32 gSceneProcParticles;
 /* 0x020001E0 */
