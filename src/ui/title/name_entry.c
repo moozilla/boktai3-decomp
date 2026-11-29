@@ -832,7 +832,7 @@ void NameEntry_Destroy(struct NameEntryTask *);
 
 void *NameEntry_Create(void)
 {
-    void *r = Task_Create(0xb, 0x3e4);
+    void *r = Task_Create(0xb, sizeof(struct NameEntryTask));
     if (r != 0) {
         Task_SetCallbacks(r, NameEntry_Update, NameEntry_Destroy);
         if (NameEntry_Initialize(r) < 0) {
