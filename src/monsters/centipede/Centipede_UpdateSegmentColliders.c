@@ -65,7 +65,6 @@ static inline void SetAttack(void *collider, u8 *p, s32 variant)
 
 void Centipede_UpdateSegmentColliders(struct TentacleActor *actor)
 {
-    u8 *p = (u8 *)actor;
     u8 *trail = actor->context;
     s32 index;
     struct ContactPosition delta;
@@ -104,18 +103,18 @@ void Centipede_UpdateSegmentColliders(struct TentacleActor *actor)
             if (range <= 0xffff) {
                 Collider_SetPosition(attackCollider, position, 0);
                 Collider_Refresh(attackCollider);
-                if (HasMotionFlag((struct TentacleActor *)p, 0x100)) {
+                if (HasMotionFlag((struct TentacleActor *)(actor), 0x100)) {
                     {
                         u32 mask = 0x100;
                         ((struct ContactCollider *)(position + 0x2C))->flags &= ~mask;
                     }
-                    SetAttack(attackCollider, p, 2);
+                    SetAttack(attackCollider, (u8 *)actor, 2);
                 } else {
                     {
                         struct ContactCollider *f = (void *)(trail + offset + 0x41c);
                         f->flags |= 0x100;
                     }
-                    SetAttack(attackCollider, p, 0);
+                    SetAttack(attackCollider, (u8 *)actor, 0);
                 }
             }
         }
