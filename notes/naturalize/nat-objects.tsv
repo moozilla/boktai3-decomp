@@ -3000,3 +3000,4 @@ src/bosses/hresvelgr/Hresvelgr_OnHomingShotCollision.c	Hresvelgr_OnHomingShotCol
 src/bosses/hresvelgr/HresvelgrEffectPool_FindIdleActiveEntry.c	HresvelgrEffectPool_FindIdleActiveEntry	minor	-	1	pass2: repeated casts replaced by HresvelgrEffectManager
 src/bosses/hresvelgr/Hresvelgr_ReleaseShot.c	Hresvelgr_ReleaseShot	minor	-	1	pass2: placeholder structs replaced by HresvelgrShot/HresvelgrShotPool
 src/bosses/hresvelgr/Hresvelgr_DestroyShotPool.c	Hresvelgr_DestroyShotPool	minor	-	1	pass2: raw offset replaced by HresvelgrShot.collider
+src/bosses/hresvelgr/Hresvelgr_InitHomingShotCollider.c	Hresvelgr_InitHomingShotCollider	minor	-	1	pass2: byte arrays and unused bitfield structs replaced
