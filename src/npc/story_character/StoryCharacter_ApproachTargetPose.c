@@ -8,6 +8,9 @@ void StoryCharacter_ApproachTargetPose(u32 a, struct SceneActor *p)
         p->animationEntered = 0;
         p->finished = 0;
         switch (p->variant) {
+            case 27:
+                r1 = 0x10;
+                break;
             case 4:
             case 5:
             case 6:
@@ -32,11 +35,6 @@ void StoryCharacter_ApproachTargetPose(u32 a, struct SceneActor *p)
             case 26:
             case 28:
             case 29:
-                r1 = 0;
-                break;
-            case 27:
-                r1 = 0x10;
-                break;
             default:
                 r1 = 0;
                 break;
