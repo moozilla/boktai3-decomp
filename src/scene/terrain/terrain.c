@@ -680,6 +680,14 @@ void Terrain_MoveFootprint(struct SurfaceTrack *track, struct ContactPosition *p
     return;
 }
 
+/* Cell edges a step can leave through. */
+enum {
+    TERRAIN_STEP_MINUS_Z = 0x1,
+    TERRAIN_STEP_PLUS_Z = 0x10,
+    TERRAIN_STEP_MINUS_X = 0x100,
+    TERRAIN_STEP_PLUS_X = 0x1000,
+};
+
 s32 Terrain_StepTowardCellBoundary(struct ContactPosition *out, struct ContactPosition *from,
                                    struct ContactPosition *to, s32 previousStep)
 {
@@ -726,14 +734,14 @@ s32 Terrain_StepTowardCellBoundary(struct ContactPosition *out, struct ContactPo
         *out = p;
         return dx > 0 ? 5 : 4;
     }
-    flags = 0x100;
+    flags = TERRAIN_STEP_MINUS_X;
     if (dx > 0)
-        flags = 0x1000;
+        flags = TERRAIN_STEP_PLUS_X;
     if (dz > 0)
-        flags |= 0x10;
+        flags |= TERRAIN_STEP_PLUS_Z;
     else
-        flags |= 1;
-    if (flags & 0x10) {
+        flags |= TERRAIN_STEP_MINUS_Z;
+    if (flags & TERRAIN_STEP_PLUS_Z) {
         p.x = from->x + Div(rz * dx, abs(dz));
         p.z = z1;
         if (p.x >= x0 && p.x <= x1) {
@@ -743,7 +751,7 @@ s32 Terrain_StepTowardCellBoundary(struct ContactPosition *out, struct ContactPo
             return 3;
         }
     }
-    if (flags & 1) {
+    if (flags & TERRAIN_STEP_MINUS_Z) {
         p.x = from->x + Div(fz * dx, abs(dz));
         p.z = z0 - 1;
         if (p.x >= x0 && p.x <= x1) {
@@ -753,7 +761,7 @@ s32 Terrain_StepTowardCellBoundary(struct ContactPosition *out, struct ContactPo
             return 2;
         }
     }
-    if (flags & 0x100) {
+    if (flags & TERRAIN_STEP_MINUS_X) {
         p.x = x0 - 1;
         p.z = from->z + Div(dz * fx, abs(dx));
         if (p.z >= z0 && p.z <= z1) {
@@ -763,7 +771,7 @@ s32 Terrain_StepTowardCellBoundary(struct ContactPosition *out, struct ContactPo
             return 4;
         }
     }
-    if (flags & 0x1000) {
+    if (flags & TERRAIN_STEP_PLUS_X) {
         p.x = x1;
         p.z = from->z + Div(dz * rx, abs(dx));
         if (p.z >= z0 && p.z <= z1) {

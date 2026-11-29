@@ -1473,3 +1473,6 @@ src/scene/terrain/terrain.c	Terrain_UpdateSize	minor	-	3	cells cast to struct Te
 src/objects/warp_circle/WarpCircle_IsTetherNearby.c	WarpCircle_IsTetherNearby	minor	-	1	tether actor fields replace the placeholder view casts; distance constants stay
 src/objects/warp_circle/WarpCircle_ExtendForScript.c	WarpCircle_ExtendForScript	minor	-	2	plain increments replace the field pointer locals
 src/objects/warp_circle/WarpCircle_FinishPlayerInteraction.c	WarpCircle_FinishPlayerInteraction	minor	-	1	passes gPlayers[0] with a typed prototype
+src/objects/warp_circle/WarpCircle_InitParticles.c	WarpCircle_InitParticles	minor	-	1	storing enabled through the particle pointer changes the loop's induction variables; indexed store stays
+src/objects/coffin/tether_actor.c	TetherActor_UpdateDisplayReturn	minor	-	1	display flag accessors are the shared DisplayAnimation helpers; kept
+src/scene/terrain/terrain.c	Terrain_StepTowardCellBoundary	minor	-	1	named the four edge direction bits; return codes and cell arithmetic constants stay
