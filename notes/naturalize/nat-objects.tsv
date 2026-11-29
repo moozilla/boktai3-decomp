@@ -4216,3 +4216,4 @@ src/scene/actor/actor_utilities.c	ActorParticles_SpawnWideBurst	minor	-	1	pass2:
 src/scene/actor/behavior/SceneActor_UpdateActiveCallbacks.c	SceneActor_UpdateActiveCallbacks	minor	-	1	pass2: skipped: direct callback invocation and direct region compare both differ (6 to 8 hunks); the pointer helpers set the load order
 src/scene/actor/behavior/SceneActor_UpdateBehaviorCallbacks.c	SceneActor_UpdateBehaviorCallbacks	minor	-	1	pass2: skipped: same as the sibling: direct invocation and compare differ
 src/scene/actor/behavior/SceneActorControl_EnterTimedState.c	SceneActorControl_EnterTimedState	minor	-	2	pass2: entry flag cleared in place; wrapper helper removed
+src/scene/actor/behavior/SceneActorRoute_UpdateTimedPhase.c	SceneActorRoute_UpdateTimedPhase	minor	-	1	pass2: function alias macro removed
