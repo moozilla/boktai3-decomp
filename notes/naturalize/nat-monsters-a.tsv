@@ -2040,3 +2040,4 @@ src/monsters/bat_restore.c	Bat_RestoreSavedState	minor	-	0	automatic pass removi
 src/monsters/slime.c	Slime_RunPendingActionScript	minor	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (parked-constant,pointer-temp) did not come out that way
 src/monsters/bee.c	Bee_UpdateTurnAnimation	minor	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (cast-noise,decl-order) did not come out that way
 src/monsters/bee.c	SceneActorCollision_FireSecondaryAttack	minor	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (control-flow,flag-accessor) did not come out that way
+src/monsters/ghost.c	Ghost_StartMovementToPosition	minor	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (decl-order,cast-noise) did not come out that way

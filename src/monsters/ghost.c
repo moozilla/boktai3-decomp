@@ -1199,12 +1199,10 @@ void Ghost_StartMovementToPosition(struct ChaseActor *actor, s16 *destination)
     struct ContactPosition delta;
     Ghost_SetMovementEndpoints(actor, target);
     Ghost_AdvanceMovementCurve(actor);
-    {
-        SceneActorTerrain_EnterState(actor, 0, 0, 1);
-        Chase_Delta(&delta, &actor->base.body.position, target);
-        actor->base.nextDirection = Math_Atan2(delta.x, delta.z);
-        ZeroFill8(&context->motion);
-    }
+    SceneActorTerrain_EnterState(actor, 0, 0, 1);
+    Chase_Delta(&delta, &actor->base.body.position, target);
+    actor->base.nextDirection = Math_Atan2(delta.x, delta.z);
+    ZeroFill8(&context->motion);
 }
 
 void Ghost_ClearActionFlags(struct ChaseActor *actor)
