@@ -1417,10 +1417,10 @@ void Lun_UpdateHoverHeight(struct ChaseActor *actor);
 
 void RouteActor_UpdateRandomDestination(struct ChaseActor *actor);
 
-u32 Lun_UpdateMovement(u8 *p)
+u32 Lun_UpdateMovement(struct ChaseActor *actor)
 {
-    Lun_UpdateHoverHeight(p);
-    RouteActor_UpdateRandomDestination(p);
+    Lun_UpdateHoverHeight(actor);
+    RouteActor_UpdateRandomDestination(actor);
     return 1;
 }
 
@@ -1580,20 +1580,18 @@ s32 Lun_PlayResponseAndResetState(struct RoomActor *s)
     return 1;
 }
 
-u32 Lun_UpdateMovement(u8 *);
+u32 Lun_UpdateMovement(struct ChaseActor *);
 
-void SceneActorControl_DispatchControl(u8 *);
+void SceneActorControl_DispatchControl(void *);
 
 u32 Lun_UpdateTerrainBounce(struct ChaseActor *);
 
-u32 Lun_OnUpdate(u8 *p)
+u32 Lun_OnUpdate(struct ChaseActor *actor)
 {
-    u32 i;
-    Lun_UpdateMovement(p);
-    i = p[0x2a8];
-    Callback_InvokeActor(p, (*(u32 **)(p + 0x27c))[i]);
-    SceneActorControl_DispatchControl(p);
-    Lun_UpdateTerrainBounce(p);
+    Lun_UpdateMovement(actor);
+    Callback_InvokeActor(actor, actor->base.stateCallbacks[actor->base.state2A8]);
+    SceneActorControl_DispatchControl(actor);
+    Lun_UpdateTerrainBounce(actor);
     return 1;
 }
 
@@ -1655,7 +1653,7 @@ void SceneActorRegistry_SetObjectContext(void *, void *, s32, s32);
 
 void Lun_InitProfile(u8 *p);
 
-u32 Lun_OnUpdate(u8 *p);
+u32 Lun_OnUpdate(struct ChaseActor *actor);
 
 u32 Lun_GetRouteProgressRate(void *);
 
