@@ -269,14 +269,14 @@ static inline void Slime_SelectWaitAnimation(struct RoomActor *actor, s32 index,
 
 void Slime_UpdateRandomWait(struct ChaseActor *actor)
 {
+    struct SceneActorAnimationSequenceDrawable *drawable;
     if (SceneActorReaction_TakePrepared(actor)) {
         Slime_SelectWaitAnimation(&actor->base, 15, 0, 0);
         actor->base.field2C2 = ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR) & 63;
         if (!actor->base.field2C2)
             actor->base.field2C2 = 64;
-        Anim_SetDurationScale(
-            &((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sequence,
-            actor->base.field2C2);
+        drawable = actor->base.drawable;
+        Anim_SetDurationScale(&drawable->sequence, actor->base.field2C2);
     }
     if (actor->base.restart)
         SceneActorChase_SetControl(actor, Slime_PlayWaitAnimation, 0x23);
