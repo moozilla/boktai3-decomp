@@ -95,14 +95,14 @@ void Armor_InitParts(struct ArmorInit *p, u32 count, u32 mode)
         case 3:
             partValue = 2;
             script = ScriptProc_Start(0x92B3, 0xCB8F);
-            p->palettePtr = ((u8 *)script) + 0xF4;
+            p->palettePtr = (script) + 0xF4;
             p->palette = 0xF2BD;
             break;
 
         case 5:
             partValue = 2;
             script = ScriptProc_Start(0x92B3, 0xCB8F);
-            p->palettePtr = ((u8 *)script) + 0x154;
+            p->palettePtr = (script) + 0x154;
             p->palette = 0xF2BD;
             break;
 
@@ -124,7 +124,7 @@ void Armor_InitParts(struct ArmorInit *p, u32 count, u32 mode)
         case 15:
             partValue = 2;
             script = ScriptProc_Start(0x92B3, 0xCB7F);
-            p->palettePtr = ((u8 *)script) + 0xF4;
+            p->palettePtr = (script) + 0xF4;
             p->palette = 0xF2BD;
             break;
     }
