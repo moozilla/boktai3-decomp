@@ -3,6 +3,7 @@
 #include "engine/engine.h"
 #include "engine/ram.h"
 #include "scene/collision/contact_actor.h"
+#include "engine/math/monster_particle_random.h"
 
 struct ArmorActor {
     u8 pad0[0x94];
@@ -117,7 +118,7 @@ void Armor_SpawnScatterEffect(struct ArmorEffectActor *s)
 {
     u32 lifetime;
     gRandomIndex = (gRandomIndex + 1) & 0x3ff;
-    lifetime = *(const u16 *)((gRandomIndex << 1) + (u32)gRandomTable);
+    lifetime = ((const u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];
     lifetime &= 0x3f;
     lifetime += 0x14;
     SpriteEffectController_Create(s->position, gUnk_0824EB74, 0x1c1a, 0xd1b8, 3, 0, 0x31, 0, 1, 0,
