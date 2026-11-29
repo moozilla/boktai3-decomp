@@ -492,7 +492,7 @@ void Ghoul_ResumeContactRoute(struct ChaseActor *actor)
     if (blocked)
         return;
     group = &actor->group;
-    SceneActorChase_SetState(actor, 3, 1, blocked);
+    SceneActorChase_SetState(actor, 3, 1, 0);
     SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
 
     if (SceneActorChase_QueryMotionFlags(actor, 0x80)) {
