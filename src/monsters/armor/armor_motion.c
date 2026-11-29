@@ -508,31 +508,29 @@ extern const u32 gArmorNegativeTurnAnimations[];
 
 void Armor_UpdateNegativeTurn(struct ArmorTurnController *p, s32 duration)
 {
-    u8 *s = &p->turnState;
-    u8 state = *s;
+    u8 state = p->turnState;
     switch (state) {
-        case 0: {
+        case 0:
             if (p->facing == p->targetFacing) {
-                *s = 0xFF;
+                p->turnState = 0xFF;
                 p->turnComplete = 1;
                 break;
             }
             Armor_SetAnimationFromStart(
                 (u32)p, (u32)&gArmorNegativeTurnAnimations[((p->facing + 0x60) >> 6) & 3]);
-            (*s)++;
+            p->turnState++;
             p->turnComplete = state;
             p->turnDuration = duration;
             SceneCombatActor_SelectFirstCollider((struct SceneCombatActor *)p);
             p->flagsB32 &= ~0x20;
             break;
-        }
         case 1:
             if (p->animationComplete != 0) {
                 p->facing -= 0x40;
                 if (p->facing != p->targetFacing) {
-                    *s = 0;
+                    p->turnState = 0;
                 } else {
-                    *s = 0xFF;
+                    p->turnState = 0xFF;
                     p->turnComplete = state;
                 }
             }
