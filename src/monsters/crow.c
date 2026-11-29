@@ -254,7 +254,7 @@ void Crow_RecoverFromDisplacement(struct ChaseActor *actor, s32 elapsed)
     }
     if (Crow_EaseReactionMotion(actor) && elapsed > 30) {
 
-        actor->base.colliderA.responseValue = actor->base.colliderA.responseValue + 10;
+        actor->base.colliderA.responseValue += 10;
         actor->base.stepDone = 1;
         {
             u16 *field = &actor->base.motionFlags;
