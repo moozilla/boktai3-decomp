@@ -1678,7 +1678,7 @@ void Dog_LeapTowardTarget(struct ChaseActor *actor)
         actor->base.secondaryMotion.x = Math_ShiftTowardZero(actor->base.secondaryMotion.x, 1);
         actor->base.secondaryMotion.z = Math_ShiftTowardZero(actor->base.secondaryMotion.z, 1);
     }
-    SceneActorAnimation_SelectDirectionalEntry((void *)actor, 5);
+    SceneActorAnimation_SelectDirectionalEntry(&actor->base, 5);
     SceneActorChase_SetActorFlags(actor, 0x2000);
     {
         u32 mask = 0x10;
