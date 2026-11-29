@@ -1584,11 +1584,11 @@ u8 Axe_PickAttack(void *actorIn)
 
 void Axe_InitRoutePointHistory(struct ChaseActor *actor)
 {
-    struct Axe *q = actor->base.context;
+    struct Axe *context = actor->base.context;
     s32 i;
     for (i = 0; i < 3; i++)
-        q->recentRoutePoints[i] |= 0xff;
-    q->recentRoutePointIndex = 0;
+        context->recentRoutePoints[i] |= 0xff;
+    context->recentRoutePointIndex = 0;
 }
 
 void Axe_RecordRoutePoint(struct ChaseActor *actor, u32 x)
