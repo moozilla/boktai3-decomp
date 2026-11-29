@@ -599,12 +599,12 @@ void Lun_UpdateDefeat(struct ChaseActor *actor)
             SceneActorChase_ClearWordFlags(&actor->base.statusFlags, 0x100000);
         }
         {
-            struct ContactCollider *c = &actor->base.colliderB;
-            c->flags |= 4;
+            struct ContactCollider *c;
+            (&actor->base.colliderB)->flags |= 4;
         }
         {
-            struct ContactCollider *c = &actor->base.colliderA;
-            c->flags |= 4;
+            struct ContactCollider *c;
+            (&actor->base.colliderA)->flags |= 4;
         }
         MonsterInit_SetMotionFlags(actor, 0x800);
         SceneActorControl_ConsumeLiftFlagPenalty(actor);
