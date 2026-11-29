@@ -1438,3 +1438,4 @@ src/bosses/hresvelgr/Hresvelgr_InitializeFallingActor.c	Hresvelgr_InitializeFall
 src/bosses/vanargand/positioned_effect.c	PositionedEffect_InitContactCollider	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (decl-order,parked-constant) did not come out singly, no hand rewrite yet
 src/bosses/vanargand/Vanargand_TestProjectedHorizontalRange.c	Vanargand_TestProjectedHorizontalRange	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (pointer-temp) did not come out singly, no hand rewrite yet
 src/bosses/vanargand/Vanargand_GetTargetLateralDistance.c	Vanargand_GetTargetLateralDistance	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (pointer-temp) did not come out singly, no hand rewrite yet
+src/bosses/vanargand/Vanargand_InitPartCollider.c	Vanargand_InitPartCollider	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant,decl-order) did not come out singly, no hand rewrite yet
