@@ -197,8 +197,7 @@ void SceneActorRoute_SetReachableDestination(struct ChaseActor *actor,
 {
     struct SceneActorRouteContext *context = actor->base.context;
     struct SceneActorChaseGroup *group = &actor->group;
-    u32 flags = SceneActor_CellAttributes((SceneActorTerrain_GetCellIndex(destination)));
-    if (!(flags & 0x43)) {
+    if (!((SceneActor_CellAttributes((SceneActorTerrain_GetCellIndex(destination)))) & 0x43)) {
         if (Nav_IsPositionInMesh(group->route, &actor->base.body.position, destination)) {
             context->destination = *destination;
             Golem_CenterPositionInCell(&context->destination);
