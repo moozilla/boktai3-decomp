@@ -966,27 +966,27 @@ static inline s32 RandomByte(void)
     return *(const u8 *)(offset + RANDOM_TABLE_ADDR);
 }
 
-void SceneActorPhase_SelectLinkedAnimation(struct RoomActor *p)
+void SceneActorPhase_SelectLinkedAnimation(struct RoomActor *actor)
 {
-    struct SceneActorAnimationLink *link = p->context;
-    if (!ConsumeFlag(p)) {
+    struct SceneActorAnimationLink *link = actor->context;
+    if (!ConsumeFlag(actor)) {
         if (LinkActive(link)) {
-            if (p->tracking.distance > link->phaseTimer) {
+            if (actor->tracking.distance > link->phaseTimer) {
                 u32 state = 0x17;
-                p->state2A8 = 0;
-                p->phase2A9 = 0;
-                p->behavior2AA = state;
-                p->counter2AC = 0;
-                p->field2B1 = 1;
-                p->nextDirection = (DamageNumber_ProjectScale(p->tracking.heading) + 3) & 7;
+                actor->state2A8 = 0;
+                actor->phase2A9 = 0;
+                actor->behavior2AA = state;
+                actor->counter2AC = 0;
+                actor->field2B1 = 1;
+                actor->nextDirection = (DamageNumber_ProjectScale(actor->tracking.heading) + 3) & 7;
             } else {
                 if (RandomByte() <= 0x1f)
-                    Vorn_SelectRetreatRoute(p, 1);
+                    Vorn_SelectRetreatRoute(actor, 1);
                 else
-                    SceneActorAnimation_SelectDirectionalEntry(p, 0);
+                    SceneActorAnimation_SelectDirectionalEntry(actor, 0);
             }
         } else
-            SceneActorAnimation_SelectDirectionalEntry(p, 1);
+            SceneActorAnimation_SelectDirectionalEntry(actor, 1);
     }
 }
 
