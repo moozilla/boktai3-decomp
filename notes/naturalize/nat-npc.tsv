@@ -1039,3 +1039,4 @@ src/bosses/hresvelgr/Math_StepTowardTarget.c	Math_StepTowardTarget	contrived	-	0
 src/bosses/hresvelgr/Math_StepAngleTowardTarget.c	Math_StepAngleTowardTarget	contrived	-	0	result = next; return result keeps the tail shared
 src/bosses/hresvelgr/Math_StepShortArrayTowardTargets.c	Math_StepShortArrayTowardTargets	contrived	-	12	result = next; return result keeps the tail shared; StepArray wrapper kept
 src/bosses/count/actor_graphics_and_basic_states.c	sub_08022878	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (value-reuse,decl-order,odd-helper) did not come out singly, no hand rewrite yet
+src/bosses/count/actor_graphics_and_basic_states.c	sub_08023FE8	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (odd-helper,cast-noise) did not come out singly, no hand rewrite yet

@@ -1244,8 +1244,7 @@ void sub_08023FE8(struct StateActor *p)
         ProbeAdd(&max, &off);
         r = sub_08022624(actor, actor->playerCount, &min, &max);
         if (r >= 0) {
-            struct Player *player = gPlayers[r];
-            if (!SceneActorState_TestPlayerFlags(player, 0x40000)) {
+            if (!SceneActorState_TestPlayerFlags(gPlayers[r], 0x40000)) {
                 actor->graphics.trackedPlayer = r;
                 SceneActorState_EnterPhase6AndResetAnimation(p);
                 return;
