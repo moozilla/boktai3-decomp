@@ -3,20 +3,9 @@
 
 #include "gba/macro.h"
 #include "gba/syscall.h"
-#include "scene/collision/packed_contact_vector.h"
 #include "objects/bouncing_bombs/bouncing_object.h"
 
-struct BouncingObject *BouncingBomb_Spawn(struct PackedContactVector *,
-                                          struct PackedContactVector *,
-                                          struct PackedContactVector *, s32, s32, s32, s32);
-// The plain conditional expression keeps each of the six expansions short before combine,
-// which keeps &pos ahead of b in global allocation (r8 and sb, as in the ROM).
-static inline s32 optionalValue(void)
-{
-    return Script_GetPc() ? Script_GetValue() : 0;
-}
-
-static inline void BouncingBomb_ClearVector(struct PackedContactVector *vector)
+static inline void BouncingBomb_ClearVector(struct ContactPosition *vector)
 {
     CpuFill32(0, vector, sizeof(*vector));
 }
@@ -24,9 +13,9 @@ static inline void BouncingBomb_ClearVector(struct PackedContactVector *vector)
 // category), v (velocity), l and n, and sets flag 1 at 0x134.
 void BouncingBomb_SpawnFromScript(void)
 {
-    struct PackedContactVector pos;
-    struct PackedContactVector vel;
-    struct PackedContactVector target;
+    struct ContactPosition pos;
+    struct ContactPosition vel;
+    struct ContactPosition target;
     s32 shot;
     s32 strength;
     s32 id;
@@ -35,21 +24,18 @@ void BouncingBomb_SpawnFromScript(void)
     category = 0;
     shot = 0;
     if (Script_SeekToKeyword('p')) {
-        pos.x = optionalValue();
-        pos.y = optionalValue();
-        pos.z = optionalValue();
+        pos.x = Script_GetPc() ? Script_GetValue() : 0;
+        pos.y = Script_GetPc() ? Script_GetValue() : 0;
+        pos.z = Script_GetPc() ? Script_GetValue() : 0;
     }
     if (Script_SeekToKeyword('a')) {
-        shot = optionalValue();
-        if (Script_GetPc())
-            category = Script_GetValue();
-        else
-            category = 0;
+        shot = Script_GetPc() ? Script_GetValue() : 0;
+        category = Script_GetPc() ? Script_GetValue() : 0;
     }
     if (Script_SeekToKeyword('v')) {
-        vel.x = optionalValue();
-        vel.y = optionalValue();
-        vel.z = optionalValue();
+        vel.x = Script_GetPc() ? Script_GetValue() : 0;
+        vel.y = Script_GetPc() ? Script_GetValue() : 0;
+        vel.z = Script_GetPc() ? Script_GetValue() : 0;
     } else {
         vel.x = 0;
         vel.y = 0;
