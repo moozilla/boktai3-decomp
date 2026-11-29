@@ -24,7 +24,7 @@ struct SceneVec *Player_GetEffectivePosition(s32);
 u8 *TerrainModifiers_FindCellOverride(s32, s32);
 
 static inline void WindCannon_SubtractPositions(struct SceneVec *out, const struct SceneVec *a,
-                                               const struct SceneVec *b)
+                                                const struct SceneVec *b)
 {
     out->x = a->x - b->x;
     out->y = a->y - b->y;
@@ -44,11 +44,9 @@ s32 WindCannon_IsPathToPlayerClear(struct FanCannon *cannon)
 {
     struct SceneVec delta;
     union FanCannonSample sample;
-    struct SceneVec *player;
     s32 steps, i;
     steps = Div(cannon->distance, 0x100);
-    player = Player_GetEffectivePosition(0);
-    WindCannon_SubtractPositions(&delta, player, &cannon->position);
+    WindCannon_SubtractPositions(&delta, Player_GetEffectivePosition(0), &cannon->position);
     for (i = 1; i < steps; i++) {
         s32 cell;
         u8 *data;
