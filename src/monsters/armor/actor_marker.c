@@ -123,7 +123,6 @@ void ActorMarker_EmitIndexedEffect(struct SceneCombatActor *actor, s32 index)
     const u16 *offset;
     u32 value;
     const u16 *actorPosition;
-    s32 direction;
     switch (((actor->heading + 0x60) >> 6) & 3) {
         case 1:
         case 3:
@@ -144,8 +143,8 @@ void ActorMarker_EmitIndexedEffect(struct SceneCombatActor *actor, s32 index)
     position.x = actorPosition[0] + offset[0];
     position.y = actor->position.components[1] + offset[1];
     position.z = actor->position.components[2] + offset[2];
-    direction = Math_Atan2((s16)offset[0], (s16)offset[2]);
-    SparkParticle_Spawn(&position, 1, gUnk_0824E770, direction, 3, 8, 2, 2);
+    SparkParticle_Spawn(&position, 1, gUnk_0824E770, Math_Atan2((s16)offset[0], (s16)offset[2]), 3,
+                        8, 2, 2);
 }
 
 void Armor_SpawnRandomDirectionalParticle(struct SceneCombatActor *actor)
