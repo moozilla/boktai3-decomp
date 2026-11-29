@@ -1,7 +1,7 @@
 #include "global.h"
 #include "engine/engine.h"
 #include "engine/ram.h"
-void Camera_ReadMoveRate(u32);
+void Camera_ReadMoveRate(struct SceneCameraController *);
 void Camera_SetSway(s32 target, s32 frames, s32 mode);
 /* Script: -w target, -f (default 1), -N (default 0); stops the current camera
    move and hands the three values to Camera_SetSway (tentative: camera follow). */

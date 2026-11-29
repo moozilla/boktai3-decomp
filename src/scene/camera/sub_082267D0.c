@@ -3,7 +3,7 @@
 #include "engine/ram.h"
 u32 Script_SeekToKeyword(u32);
 s32 Script_GetValue(void);
-void Camera_ReadMoveRate(void *);
+void Camera_ReadMoveRate(struct SceneCameraController *);
 void Camera_PanToActor(s32, s32, struct CameraPosition *);
 void sub_082267D0(void)
 {
