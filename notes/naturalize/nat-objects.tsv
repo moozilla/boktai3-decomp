@@ -1485,3 +1485,4 @@ src/scene/terrain/terrain.c	Terrain_GetHigherNeighborMask	minor	-	10	casts betwe
 src/scene/terrain/nav_mesh.c	Nav_IsPositionInMesh	minor	-	3	typing the cell pointer instead of the u8 result changes load order; cast stays
 src/scene/terrain/nav_mesh.c	Terrain_ApplyBlocked	minor	-	3	typing the cell pointer instead of the u8 result changes load order; cast stays
 src/scene/actor/scene_actors.c	SceneActors_StartAnimation	minor	-	2	tests flags & 1 without overwriting the parameter; the stored-then-tested mirror flag stays
+src/scene/actor/scene_actors.c	SceneActors_StartEightDirectionAnimation	minor	-	2	tests flags & 1 without overwriting the parameter; the stored-then-tested mirror flag stays
