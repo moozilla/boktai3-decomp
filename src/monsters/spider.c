@@ -114,11 +114,10 @@ void Spider_SelectActiveAnimation(struct RoomActor *actor)
     SceneActorAnimation_SelectDirectionalEntry(actor, 1);
 }
 
-void Spider_SelectIdleAnimation(u8 *p)
+void Spider_SelectIdleAnimation(struct RoomActor *actor)
 {
-    if (p[0x2b2])
-        p[0x2b2] = 0;
-    SceneActorAnimation_SelectDirectionalEntry(p, 0);
+    SceneActorControl_TakeFlag(&actor->field2B2);
+    SceneActorAnimation_SelectDirectionalEntry(actor, 0);
 }
 
 static inline u8 Spider_TargetDirection(struct ChaseActor *actor)
@@ -1689,7 +1688,7 @@ void Spider_AdvanceTurnAnimation(struct ChaseActor *actor);
 
 void Spider_SelectActiveAnimation(struct RoomActor *actor);
 
-void Spider_SelectIdleAnimation(u8 *p);
+void Spider_SelectIdleAnimation(struct RoomActor *actor);
 
 void Spider_UpdateLandingMotion(struct ChaseActor *a, s32 frame);
 
