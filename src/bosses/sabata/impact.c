@@ -151,19 +151,18 @@ s32 ActorResource_IsBelowSelectedLimit(struct SabataActorImpact *actor, s32 valu
 s32 ActorResource_ClampDecrease(struct SabataActorImpact *actor, s32 decrease)
 {
     s32 result;
-    s32 current = actor->currentResource;
-    s32 next = current - decrease;
+    s32 next = actor->currentResource - decrease;
     if (actor->resourceSelection == 0) {
         s32 limit = actor->resourceLimits[0];
         if (next < limit) {
-            result = current + 1;
+            result = actor->currentResource + 1;
             result -= limit;
             return result;
         }
     } else if (actor->resourceSelection == 1) {
         s32 limit = actor->resourceLimits[1];
         if (next < limit) {
-            result = current + 1;
+            result = actor->currentResource + 1;
             result -= limit;
             return result;
         }
