@@ -1978,3 +1978,10 @@ src/objects/pile_driver/PileDriverSubject_ApplyContact.c	PileDriverSubject_Apply
 src/objects/wooden_crate/WoodenCrate_DestroyManager.c	WoodenCrate_DestroyManager	minor	-	1	assignment no longer folded into the return
 src/objects/floor_switch/SpriteSlots_UpdateActive.c	SpriteSlots_UpdateActive	minor	-	3	removes the quoted constructs that still match
 src/objects/items/sprite_drop/CallbackPool_RemoveSmallSprites.c	CallbackPool_RemoveSmallSprites	minor	-	1	assignment no longer folded into a cast return
+src/objects/floor_switch/FloorSwitch_AllocateSlot.c	FloorSwitch_AllocateSlot	contrived	natural	1	Tst() helper kept
+src/objects/wooden_crate/WoodenCrate_UpdateShake.c	WoodenCrate_UpdateShake	minor	-	3	shared crate struct replaces local position view; index macro gone; assignment inside the index stays (RANDOM_NEXT does not match)
+src/objects/wooden_crate/WoodenCrate_UpdateShake.c	WoodenCrate_UpdateShake	minor	-	0	index update stays inside the subscript: splitting it onto its own line differs
+src/objects/floor_switch/FloorSwitch_AllocateSlot.c	FloorSwitch_AllocateSlot	minor	-	0	Tst bool helper stays: the mask test at the site loses the materialized boolean
+src/objects/floor_switch/FloorSwitch_OnManagerDestroy.c	FloorSwitch_OnManagerDestroy	minor	-	0	Tst bool helper stays: the mask test at the site loses the materialized boolean
+src/objects/wooden_crate/WoodenCrate_Create.c	WoodenCrate_Create	minor	-	0	no local crate view left; flag calls are real functions, not accessors that can be inlined
+src/objects/wooden_crate/WoodenCrate_ClearTriggerFlagFromScript.c	WoodenCrate_ClearTriggerFlagFromScript	minor	-	0	no local crate view left; flag calls are real functions, not accessors that can be inlined
