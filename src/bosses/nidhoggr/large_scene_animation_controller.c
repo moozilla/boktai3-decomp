@@ -1802,6 +1802,8 @@ extern const u8 gUnk_0824F588[];
 
 void Nidhoggr_UpdateDamageFlashAndPartAnimations(struct Nidhoggr *t)
 {
+    u16 *g;
+    u32 m;
     if (t->flags[1]) {
         s32 n = 0x1e - t->flags[1];
         if (n <= 0xf) {
@@ -1810,11 +1812,9 @@ void Nidhoggr_UpdateDamageFlashAndPartAnimations(struct Nidhoggr *t)
             Collider_Refresh(&t->timedCollider);
         } else {
             t->flags[2] |= 0x10;
-            {
-                u16 *g = &gDispCntShadow;
-                u32 m = ~0x200;
-                *g = *g & m;
-            }
+            g = &gDispCntShadow;
+            m = ~0x200;
+            *g = *g & m;
         }
         t->flags[2] |= 3;
         t->flags[1]--;
