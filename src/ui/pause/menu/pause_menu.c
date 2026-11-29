@@ -125,7 +125,7 @@ void PauseMenu_ClearTileRect(s32 x, s32 y, s32 width, s32 height)
 void PauseMenu_SetSpritePalette(struct AnimSprite *animSprite, u32 bank)
 {
     animSprite->paletteBank = bank;
-    animSprite->palette = (u16 *)((u8 *)gPaletteBankData + (animSprite->paletteBank << 5));
+    animSprite->palette = (u16 *)(gPaletteBankData + (animSprite->paletteBank << 5));
 }
 
 void PauseMenu_SmoothPoint(s16 *position, s16 *target, s32 weight)
