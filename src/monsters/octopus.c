@@ -33,6 +33,7 @@
 #include "scene/actor/scene_actor_placement.h"
 #include "engine/math/movement_curve.h"
 #include "scene/motion/scene_actor_terrain_reaction.h"
+#include "scene/actor/scene_actor_registry.h"
 
 void SceneActorBehavior_ApplyContactReaction(void *, void *, void *);
 
@@ -1225,7 +1226,8 @@ void Octopus_UpdateCaptureMotion(struct ChaseActor *actor)
         ((struct DisplaySequenceSprite *)actor->base.drawable)->position =
             actor->base.body.position;
     else
-        *(struct ContactPosition *)(actor->base.drawable + 0x40) = actor->base.body.position;
+        ((struct SceneActorRegistryTileDrawable *)actor->base.drawable)->position =
+            actor->base.body.position;
     SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
     {
         struct SceneActorControlMotionDrawable *drawable = actor->base.drawable;
