@@ -114,11 +114,11 @@ struct E {
     u8 b;
 };
 
-void Armor_StartAction7(struct E *p)
+void Armor_StartAction7(struct ArmorActionController *p)
 {
-    if (p->a == 0) {
+    if (p->phase == 0) {
         if (Armor_TryStartAction(p, 7) != 0)
-            p->a = 0xff;
+            p->phase = 0xff;
     }
 }
 
