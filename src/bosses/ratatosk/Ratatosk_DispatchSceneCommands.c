@@ -23,10 +23,6 @@ struct Anim {
     u32 pad[2];
     u32 flags;
 };
-static inline void clearAnim(struct Anim *a)
-{
-    a->flags &= ~1;
-}
 static inline void setupPalette(struct Ratatosk *p, u8 mode, u32 bank, u8 shift)
 {
     p->blendBank = bank;
@@ -68,15 +64,15 @@ void Ratatosk_DispatchSceneCommands(struct Ratatosk *p)
                     Ratatosk_StartAction(actor, 2, 0, 0);
                     break;
                 case 1:
-                    actor->savedAngle = ((u8)command->args[0] + 5) << 5;
+                    actor->savedAngle = (command->args[0] + 5) << 5;
                     Ratatosk_StartAction(actor, 2, 0, 1);
                     break;
                 case 3:
-                    actor->savedAngle = ((u8)command->args[0] + 5) << 5;
+                    actor->savedAngle = (command->args[0] + 5) << 5;
                     Ratatosk_StartAction(actor, 2, 0, 2);
                     break;
                 case 4:
-                    actor->savedAngle = ((u8)command->args[0] + 5) << 5;
+                    actor->savedAngle = (command->args[0] + 5) << 5;
                     Ratatosk_StartAction(actor, 2, 0, 3);
                     break;
                 case 10:
@@ -124,12 +120,10 @@ void Ratatosk_DispatchSceneCommands(struct Ratatosk *p)
                 case 15: {
                     s32 paletteValue;
                     if (command->args[0] == 0) {
-                        u32 id;
                         p->blendStep = 0;
                         p->blendMode = 0;
                         p->blendBank = ActorResource_GetFixedId(p);
-                        id = ActorResource_GetFixedId(p);
-                        Palette_SelectResource(p, id);
+                        Palette_SelectResource(p, ActorResource_GetFixedId(p));
                     } else {
                         paletteValue = command->args[1];
                         if (paletteValue == 0)
@@ -168,7 +162,7 @@ void Ratatosk_DispatchSceneCommands(struct Ratatosk *p)
                     Trigger_ConsumePending(actor->receiver2, 1);
                     break;
                 case 5:
-                    actor->savedAngle = ((u8)command->args[0] + 5) << 5;
+                    actor->savedAngle = (command->args[0] + 5) << 5;
                     Ratatosk_StartAction(actor, 2, 0, 22);
                     break;
                 case 7:
@@ -211,7 +205,7 @@ void Ratatosk_DispatchSceneCommands(struct Ratatosk *p)
                     break;
             }
             PaletteEffect_RefreshPalette(p);
-            clearAnim((struct Anim *)p->animationData);
+            ((struct Anim *)p->animationData)->flags &= ~1;
             ScaledShadow_Enable(p->shadow);
         } while (++i < receiver->count[gSceneEventDispatchState->phase]);
 }
