@@ -2097,3 +2097,4 @@ src/link/session/LinkSession_UpdatePlayerValueAverage.c	LinkSession_UpdatePlayer
 src/ui/hud/scene_indicator.c	SceneIndicators_Create	minor	-	1	size the task with sizeof
 src/link/player/Player_DestroySixParticleEffects.c	Player_DestroySixParticleEffects	minor	-	1	take the player and index its six particle slots
 src/link/player/Player_InitPrimaryAuraEffect.c	Player_InitPrimaryAuraEffect	minor	-	1	use the player struct instead of a padded local view
+src/link/player/Player_InitOrbitingAuraEffect.c	Player_InitOrbitingAuraEffect	minor	-	1	use the player struct instead of a padded local view
