@@ -2056,3 +2056,4 @@ src/effects/projectiles/projectile_pool/sub_08202F48.c	sub_08202F48	minor	-	0	pa
 src/effects/projectiles/projectile_pool/TimedSpriteEffect_InitSlot.c	TimedSpriteEffect_InitSlot	minor	-	1	untyped single-purpose pointers removed
 src/effects/projectiles/projectile_pool/ProximitySequence_TestPlayerDistance.c	ProximitySequence_TestPlayerDistance	minor	-	2	mixed position access removed
 src/effects/projectiles/projectile_pool/ProximitySequence_EmitBurst.c	ProximitySequence_EmitBurst	minor	-	3	removes the quoted constructs that match
+src/effects/scene/actor_effects/EffectGroup_Unlink.c	EffectGroup_Unlink	minor	-	1	assignment no longer folded into the return
