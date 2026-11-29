@@ -1985,3 +1985,15 @@ src/objects/floor_switch/FloorSwitch_AllocateSlot.c	FloorSwitch_AllocateSlot	min
 src/objects/floor_switch/FloorSwitch_OnManagerDestroy.c	FloorSwitch_OnManagerDestroy	minor	-	0	Tst bool helper stays: the mask test at the site loses the materialized boolean
 src/objects/wooden_crate/WoodenCrate_Create.c	WoodenCrate_Create	minor	-	0	no local crate view left; flag calls are real functions, not accessors that can be inlined
 src/objects/wooden_crate/WoodenCrate_ClearTriggerFlagFromScript.c	WoodenCrate_ClearTriggerFlagFromScript	minor	-	0	no local crate view left; flag calls are real functions, not accessors that can be inlined
+src/objects/solar_roots/AnimatedMarker_BeginActive.c	AnimatedMarker_BeginActive	minor	-	0	mask-first order: plain operator on the collider field loads the field before the constant, so the accessor or pointer temp stays
+src/objects/solar_roots/SolarRoot_UpdateIdle.c	SolarRoot_UpdateIdle	minor	-	0	mask-first order: plain operator on the collider field loads the field before the constant, so the accessor or pointer temp stays
+src/objects/solar_roots/SolarRoot_UpdateCooldown.c	SolarRoot_UpdateCooldown	minor	-	0	mask-first order: plain operator on the collider field loads the field before the constant, so the accessor or pointer temp stays
+src/objects/solar_roots/SolarRoot_RevealWhenCellVacant.c	SolarRoot_RevealWhenCellVacant	minor	-	0	mask-first order: plain operator on the collider field loads the field before the constant, so the accessor or pointer temp stays
+src/objects/dungeon_prop/scenery.c	DungeonScenery_ApplyHitFlash	minor	-	0	the quoted parameter alias is already gone; the 4-byte scratch frame is required
+src/objects/dungeon_prop/scenery.c	DungeonScenery_Initialize	minor	-	0	parked CpuSet mode stays: the literal at the call moves the constant load
+src/objects/dungeon_prop/scenery_motion.c	SceneryMotion_SteerXZ	minor	-	0	no single spelling of base/position matches; the aliases are real register copies (combinations searched)
+src/objects/dungeon_prop/scenery_motion.c	SceneryMotion_SteerXY	minor	-	0	no single spelling of base/position matches; the aliases are real register copies (combinations searched)
+src/objects/dungeon_prop/scenery_motion.c	SceneryMotion_UpdateCrossedSines	minor	-	0	x pointer and s16 narrowing differ in register use when removed (combinations searched)
+src/objects/hazards/timed_hazard/TimedHazard_OnDamageContact.c	TimedHazard_OnDamageContact	minor	-	0	parked literal stays: storing the literal reorders the constant load against the field accesses
+src/objects/hazards/timed_hazard/TimedHazard_UpdateActivationDelay.c	TimedHazard_UpdateActivationDelay	minor	-	0	parked literal stays: storing the literal reorders the constant load against the field accesses
+src/objects/floor_switch/FloorSwitch_UpdateOccupancy.c	FloorSwitch_UpdateOccupancy	minor	-	3	switch coordinates typed as ContactPosition so the cast goes; guarded clear of field8A stays (unconditional store differs)
