@@ -1747,8 +1747,9 @@ void TetherActor_OnChargeContact(struct ContactCollider *collider, void *other,
     struct TetherActor *actor;
     u32 amount, cooldown;
     u32 responseMask;
+    u32 mask = 0x800;
     u32 allowed;
-    if (ContactCollider_TestFlags(collider, 0x800))
+    if (collider->flags & mask)
         return;
     actor = inputActor;
     if (actor->unknown1B == 1)
