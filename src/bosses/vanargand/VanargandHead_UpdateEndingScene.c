@@ -55,7 +55,7 @@ void VanargandHead_UpdateEndingScene(struct DepartureActor *input)
                 input->foreground.sequenceId = 3;
                 input->foreground.sequence.flags |= 4;
                 Anim_RestartSequence(&input->foreground.sequence, input->sequenceResource,
-                                     (u16)input->foreground.sequenceId, 0, 0);
+                                     input->foreground.sequenceId, 0, 0);
                 input->targetX = 60;
                 input->targetMode = 180;
                 VanargandHead_TransitionTo(motion, (void (*)(void))SceneMover_InterpolateScreenX);
