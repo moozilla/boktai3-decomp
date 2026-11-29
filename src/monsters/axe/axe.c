@@ -3398,13 +3398,9 @@ void SceneActorControl_DispatchControl(void *);
 
 s32 Axe_OnUpdate(struct ChaseActor *p)
 {
-    u8 idx;
-    u32 *tbl;
 
     Axe_PrepareUpdate(p);
-    idx = p->base.state2A8;
-    tbl = (u32 *)p->base.stateCallbacks;
-    Callback_InvokeActor(p, tbl[idx]);
+    Callback_InvokeActor(p, ((u32 *)p->base.stateCallbacks)[p->base.state2A8]);
     SceneActorControl_DispatchControl(p);
     Axe_UpdateEffects(p);
     return 1;
