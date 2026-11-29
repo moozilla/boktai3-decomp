@@ -18,13 +18,12 @@ static inline s32 RandomValue(void)
 void Sabata_UpdateTimedAttackChoice(struct SabataActorState *actor)
 {
     struct SabataActorState *stateData = actor;
+    u32 phase;
     if (SabataState_TakeEntryTrigger(actor)) {
         stateData->animationState = 3;
         stateData->movementTarget = stateData->nearbyPosition;
-        {
-            u32 phase = 5;
-            actor->state = phase;
-        }
+        phase = 5;
+        actor->state = phase;
         stateData->animationPhase = 0;
     }
     if (actor->timer == 30) {
