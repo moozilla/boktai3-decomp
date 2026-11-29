@@ -15,6 +15,6 @@ void CallbackGroup_UpdateActive(struct RadialBurst *burst)
             }
         }
         if (count == 0)
-            burst->emitter.particlesActive = count;
+            burst->emitter.particlesActive = 0;
     }
 }
