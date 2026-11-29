@@ -904,14 +904,13 @@ void Octopus_UpdateDefeat(struct ChaseActor *actor, s32 frame)
         {
             s32 abs;
             actor->base.secondaryMotion.y = Octopus_RandomSpeed();
-            *((s16 *)(((u8 *)context) + 0x62A)) =
-                Octopus_SpinSpeed(Octopus_RandomSample(gRandomTable));
+            *((s16 *)((context) + 0x62A)) = Octopus_SpinSpeed(Octopus_RandomSample(gRandomTable));
             actor->base.field2E8 = 0;
-            abs = *((s16 *)(((u8 *)context) + 0x62A));
+            abs = *((s16 *)((context) + 0x62A));
             if (abs < 0)
                 abs = -abs;
             if (abs < 10)
-                *((s16 *)(((u8 *)context) + 0x62A)) = 10;
+                *((s16 *)((context) + 0x62A)) = 10;
         }
         ActorStatus_SetDrawableFlags(actor, 2);
         SceneActorPlacement_PlayCategoryEventSound(actor);
@@ -919,8 +918,8 @@ void Octopus_UpdateDefeat(struct ChaseActor *actor, s32 frame)
     drawable[6] += context[0x62A];
     {
         u32 angle = (0x1A0 - drawable[6]) & 0xFF;
-        *((u16 *)(((u8 *)drawable) + 0x20)) -= (gUnk_086149C4[angle & 0xFF] * 33) >> 11;
-        *((u16 *)(((u8 *)drawable) + 0x1C)) -= (gUnk_086149C4[(angle + 0x40) & 0xFF] * 33) >> 11;
+        *((u16 *)((drawable) + 0x20)) -= (gUnk_086149C4[angle & 0xFF] * 33) >> 11;
+        *((u16 *)((drawable) + 0x1C)) -= (gUnk_086149C4[(angle + 0x40) & 0xFF] * 33) >> 11;
     }
     {
         u8 k2 = 0x10;
@@ -976,17 +975,15 @@ void Octopus_UpdateDefeat(struct ChaseActor *actor, s32 frame)
             if ((!HalfwordFlags_Test(0x4000, flags)) && (((u32)(actor->base.category - 11)) > 2))
                 Bestiary_UnlockEntry(
                     Bestiary_GetEntryForActor(actor->base.category, actor->base.paletteOffset));
-            SceneActorChase_SetTypedControl(actor, (void *)SceneActorControl_OnIdle, 0x10);
+            SceneActorChase_SetTypedControl(actor, SceneActorControl_OnIdle, 0x10);
             SceneActorChase_SetTypedState(actor, 1, 0, 2);
             {
                 u8 *linked = actor->base.context;
                 struct OctopusDefeatMessage *message = (void *)values;
-                u32 id;
                 message->kind = 8;
                 Octopus_MessageValue(message, 0);
-                id = *((u32 *)(((u8 *)linked) + 0x630));
-                if (id)
-                    SceneActorRegistry_SendToActorId(15, values, id);
+                if (*((u32 *)((linked) + 0x630)))
+                    SceneActorRegistry_SendToActorId(15, values, *((u32 *)((linked) + 0x630)));
             }
         } else if (Mod(frame, 4) == 0)
             actor->base.secondaryMotion.y -= 8;
