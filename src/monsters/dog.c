@@ -2044,17 +2044,16 @@ void SceneActorBehavior_CallActionScript(u8 *);
 
 void Dog_UpdateScriptedAction(struct ChaseActor *actor)
 {
+    u32 flag;
     if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
         SceneActorChase_SetControl(actor, Dog_UpdateArrivalAnimation, 10);
         actor->base.body.direction = actor->base.tracking.heading;
         SceneActorAttachment_ReplaceResponseSlot(actor, 0, 0, actor->base.category);
         SceneActorBehavior_CallActionScript((u8 *)actor);
         SceneActorChase_GroupSetFlags(&actor->group, 4);
-        {
-            u32 flag = 0x80;
-            flag |= actor->base.motionFlags;
-            actor->base.motionFlags = flag;
-        }
+        flag = 0x80;
+        flag |= actor->base.motionFlags;
+        actor->base.motionFlags = flag;
         actor->group.common.gate.counter = actor->group.common.gate.duration;
     }
     if (actor->base.stepDone)
