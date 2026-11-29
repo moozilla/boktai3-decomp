@@ -1,4 +1,5 @@
 #include "global.h"
+#include "link/wireless/wireless_operations.h"
 struct Engine {
     u8 pad0[0x18];
     u8 pad18, bits, pad1a, entered, flag, pad1d, state, flag1f, mode, index;
@@ -110,7 +111,7 @@ complete:
         p->mask &= ~0x20;
         p->mask &= ~0x40;
         RfuManager_RequestMscCycleCompletion();
-        setOperation(p, 12, 0);
+        setOperation(p, WIRELESS_OP_DISCONNECT_ALL, 0);
         return 0;
     }
 }

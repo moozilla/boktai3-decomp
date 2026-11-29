@@ -25,7 +25,7 @@ void Wireless_BeginChildTransfer(WirelessController *p)
     RfuManager_SetMscCallback(Wireless_OnChildTransferReceiveRequest);
     rfu_setRecvBuffer(TYPE_NI, p->parentSlot, p->niReceive, sizeof(p->niReceive));
     p->sessionMode = 2;
-    WirelessController_SetOperation(p, 24);
+    WirelessController_SetOperation(p, WIRELESS_OP_CHILD_TRANSFER_ENTRY);
     if (p->connectionScript) {
         Script_Call(p->connectionScript, 0);
     }

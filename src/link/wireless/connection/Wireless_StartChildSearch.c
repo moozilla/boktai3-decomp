@@ -16,8 +16,8 @@ int Wireless_StartChildSearch(WirelessController *p)
     }
     status = RfuManager_StartConnect(1, 0, 600, gUnk_0824DE60);
     if (status) {
-        WirelessController_SetOperation(p, 27);
+        WirelessController_SetOperation(p, WIRELESS_OP_WAIT_FOR_RESET);
         return -1;
     }
-    WirelessController_SetOperation(p, 7);
+    WirelessController_SetOperation(p, WIRELESS_OP_PEER_HANDSHAKE);
 }

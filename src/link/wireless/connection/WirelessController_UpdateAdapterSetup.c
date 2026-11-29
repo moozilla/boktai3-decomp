@@ -40,7 +40,7 @@ int WirelessController_UpdateAdapterSetup(struct Engine *p)
     }
     switch (Wireless_CheckAdapterReady()) {
         case -1:
-            setOperation(p, 27, 0);
+            setOperation(p, WIRELESS_OP_WAIT_FOR_RESET, 0);
             break;
         case 0:
             p->adapterDelay = 60;

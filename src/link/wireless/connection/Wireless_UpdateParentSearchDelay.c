@@ -21,5 +21,5 @@ int Wireless_UpdateParentSearchDelay(struct Engine *p)
     if (*pending)
         *pending = 0;
     if (p->operationFrame > 120)
-        setOperation(p, 8, 0);
+        setOperation(p, WIRELESS_OP_SELECT_PARENT, 0);
 }

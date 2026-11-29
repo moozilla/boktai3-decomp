@@ -1,4 +1,5 @@
 #include "global.h"
+#include "link/wireless/wireless_operations.h"
 struct Engine {
     u8 pad0[0x18];
     u8 pad18, bits, pad1a, entered, flag, pad1d, state, flag1f, mode, index;
@@ -101,6 +102,6 @@ void sub_080359E4(struct Engine *p)
         p->phase = 1;
         setOperation(p, 0x13, 0);
     } else {
-        setOperation(p, 0x1B, 0);
+        setOperation(p, WIRELESS_OP_WAIT_FOR_RESET, 0);
     }
 }

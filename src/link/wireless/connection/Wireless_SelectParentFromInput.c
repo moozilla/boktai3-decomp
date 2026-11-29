@@ -36,7 +36,7 @@ int Wireless_SelectParentFromInput(struct Engine *p)
             if ((gPadState[1] & A_BUTTON) && index < n) {
                 int parent = p->availablePeerIndices[index];
                 if (!(u8)RfuManager_StartChildConnect(gRfuLinkStatus->partner[parent].id, 0)) {
-                    setOperation(p, 10, 0);
+                    setOperation(p, WIRELESS_OP_DISCONNECT_TIMEOUT, 0);
                     return 0;
                 }
             }

@@ -28,7 +28,7 @@ void Wireless_BeginParentNiSession(WirelessController *p)
             rfu_setRecvBuffer(32, i, p->niReceive, sizeof(p->niReceive));
     }
     p->sessionMode = 2;
-    WirelessController_SetOperation(p, 23);
+    WirelessController_SetOperation(p, WIRELESS_OP_PARENT_NI_RECEIVE);
     if (p->connectionScript)
         Script_Call(p->connectionScript, 0);
     Sound_FadeOutChannel10(4);

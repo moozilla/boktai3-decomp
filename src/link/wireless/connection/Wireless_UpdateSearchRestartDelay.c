@@ -26,9 +26,9 @@ int Wireless_UpdateSearchRestartDelay(struct Engine *p)
         {
             int active = p->isParent;
             if (active)
-                setOperation(p, 7, 0);
+                setOperation(p, WIRELESS_OP_PEER_HANDSHAKE, 0);
             else
-                setOperation(p, 6, active);
+                setOperation(p, WIRELESS_OP_START_PARENT_SEARCH, active);
         }
     }
 }

@@ -1,4 +1,5 @@
 #include "global.h"
+#include "link/wireless/wireless_operations.h"
 struct Engine {
     u8 pad0[0x18];
     u8 pad18, bits, pad1a, entered, flag, pad1d, state, flag1f, mode, index;
@@ -71,7 +72,7 @@ int Wireless_UpdatePeerHandshake(struct Engine *p)
     }
     if (p->bits && !(p->mask & 0x168) && p->bits == gRfuLinkStatus->connSlotFlag &&
         WirelessController_ConsumeAdvanceRequest(p)) {
-        setOperation(p, 9, 0);
+        setOperation(p, WIRELESS_OP_WAIT_PARENT_TRANSFER, 0);
         return 0;
     }
 }

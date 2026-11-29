@@ -1,4 +1,5 @@
 #include "global.h"
+#include "link/wireless/wireless_operations.h"
 struct Engine {
     u8 pad0[0x18];
     u8 pad18, bits, pad1a, entered, flag, pad1d, state, flag1f, mode, index;
@@ -42,6 +43,6 @@ void Wireless_RequestDisconnectMode(void)
     struct Engine *p = gWirelessController;
     if (p) {
         p->flag3f = 1;
-        setOperation(p, 31, 0);
+        setOperation(p, WIRELESS_OP_REQUEST_DISCONNECT, 0);
     }
 }

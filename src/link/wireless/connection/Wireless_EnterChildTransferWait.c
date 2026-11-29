@@ -15,7 +15,7 @@ int Wireless_EnterChildTransferWait(struct Engine *p)
     u8 *pending = &p->operationEntered;
     if (*pending)
         *pending = 0;
-    setOperation(p, 23, 0);
+    setOperation(p, WIRELESS_OP_PARENT_NI_RECEIVE, 0);
     *pending = 1;
     return 0;
 }

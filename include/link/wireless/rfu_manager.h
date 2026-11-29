@@ -4,6 +4,35 @@
 #include "global.h"
 
 /* SDK manager prefix reconciled with the game's callback/configuration tail. */
+/* Link manager callback messages (SDK names; confidence=low from 0x42 up). */
+#define LMAN_MSG_INITIALIZE_COMPLETED                    0x00
+#define LMAN_MSG_NEW_CHILD_CONNECT_DETECTED              0x10
+#define LMAN_MSG_NEW_CHILD_CONNECT_ACCEPTED              0x11
+#define LMAN_MSG_NEW_CHILD_CONNECT_REJECTED              0x12
+#define LMAN_MSG_SEARCH_CHILD_PERIOD_EXPIRED             0x13
+#define LMAN_MSG_END_WAIT_CHILD_NAME                     0x14
+#define LMAN_MSG_PARENT_FOUND                            0x20
+#define LMAN_MSG_SEARCH_PARENT_PERIOD_EXPIRED            0x21
+#define LMAN_MSG_CONNECT_PARENT_SUCCEEDED                0x22
+#define LMAN_MSG_CONNECT_PARENT_FAILED                   0x23
+#define LMAN_MSG_CHILD_NAME_SEND_COMPLETED               0x24
+#define LMAN_MSG_CHILD_NAME_SEND_FAILED_AND_DISCONNECTED 0x25
+#define LMAN_MSG_LINK_LOSS_DETECTED_AND_DISCONNECTED     0x30
+#define LMAN_MSG_LINK_LOSS_DETECTED_AND_START_RECOVERY   0x31
+#define LMAN_MSG_LINK_RECOVERY_SUCCEEDED                 0x32
+#define LMAN_MSG_LINK_RECOVERY_FAILED_AND_DISCONNECTED   0x33
+#define LMAN_MSG_LINK_DISCONNECTED_BY_USER               0x40
+#define LMAN_MSG_CHANGE_AGB_CLOCK_SLAVE                  0x41
+#define LMAN_MSG_RFU_POWER_DOWN                          0x42
+#define LMAN_MSG_MANAGER_STOPPED                         0x43
+#define LMAN_MSG_MANAGER_FORCED_STOPPED_AND_RFU_RESET    0x44
+#define LMAN_MSG_RECOVERY_NOTICE                         0x45
+#define LMAN_MSG_API_COMPLETED                           0x50
+#define LMAN_MSG_CLOCK_SLAVE_MS_CHANGE_ERROR_BY_DMA      0xF0
+#define LMAN_MSG_WATCH_DOG_TIMER_ERROR                   0xF1
+#define LMAN_MSG_LMAN_API_ERROR_RETURN                   0xF2
+#define LMAN_MSG_REQ_API_ERROR                           0xFF
+
 struct RfuVBlankTimer {
     u8 active, unk01;
     u16 count_max;
