@@ -3840,3 +3840,4 @@ src/player/motions/Player_UpdateSpiralDisorientation.c	Player_UpdateSpiralDisori
 src/player/motions/Player_UpdateSpiralTrailAction.c	Player_UpdateSpiralTrailAction	minor	-	1	pass2: AnimSprite.position is ContactPosition and Player.position is SceneVec; the word copy needs the cast unless Player.position is retyped (266 uses)
 src/player/attack/Player_OnTargetMotionExit.c	Player_OnTargetMotionExit	minor	-	1	pass2: AnimSprite.position is ContactPosition and Player.position is SceneVec; the word copy needs the cast unless Player.position is retyped (266 uses)
 src/player/gun/Player_UpdateSelectedAttackCharge.c	Player_UpdateSelectedAttackCharge	minor	-	1	pass2: breaking if chain written as if/else chain
+src/player/gun/Player_UpdateAttachedChargeTiers.c	Player_UpdateAttachedChargeTiers	minor	-	1	pass2: animation, sound and flash palette ids named here and in Player_UpdateSelectedAttackCharge

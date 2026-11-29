@@ -177,6 +177,16 @@ struct PlayerAuxiliaryDrawable {
     struct ContactSwarmSprite sprite;
     u8 unknown2C[0x14];
 };
+/* Animation and sound ids of the charged attacks (provisional names). */
+#define PLAYER_ANIM_CHARGE_READY 0x23
+#define PLAYER_ANIM_CHARGE_HOLD 0x24
+#define PLAYER_ANIM_CHARGE_FIRE 0x25
+#define SOUND_PLAYER_CHARGE_NO_ENERGY 0xD5
+#define SOUND_PLAYER_CHARGE_START 0x1F7
+#define SOUND_PLAYER_CHARGE_BUILD 0x1F8
+#define SOUND_PLAYER_CHARGE_COMPLETE 0x1F9
+#define PLAYER_CHARGE_FLASH_PALETTE 0x16E
+
 struct Player {
     struct Task task;
     s32 slot;                  /* 0x18: compared with local link player index */
