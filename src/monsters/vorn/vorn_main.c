@@ -314,7 +314,6 @@ void Vorn_UpdateRouteApproach(struct ChaseActor *actor)
 {
     struct SceneActorChaseGroup *group = &actor->group;
     s32 speed;
-    u32 event;
     SceneActorControl_TakeStateEntry(actor);
     if ((u8)Callback_InvokeActor(actor, actor->base.contactQuery.opaque))
         return;
@@ -323,8 +322,7 @@ void Vorn_UpdateRouteApproach(struct ChaseActor *actor)
     SceneActorAnimation_SelectDirectionalEntry(actor, 1);
     speed = Callback_InvokeActor(actor, actor->base.animationQuery.opaque);
     SceneActorTurn_ApplyActorDuration(actor);
-    event = NavMesh_ConsumeProbeEvent(group->route);
-    if (event == 0) {
+    if ((NavMesh_ConsumeProbeEvent(group->route)) == 0) {
         if (SceneActorBehavior_AccelerateTowardDescriptor(actor, group->route, 32, 32, speed)) {
             Chase_SetBehavior(actor, 18);
             Chase_SetCtl(actor, actor->base.onStanding, 0);
