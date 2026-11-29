@@ -1428,7 +1428,7 @@ void Vorn_SelectRouteAwayFromTarget(struct ChaseActor *actor)
                        actor->base.tracking.target->position.z - actor->base.body.position.z);
     dir.x = (gUnk_086149C4[(angle + 64) & 255] * 10) >> 12;
     dir.z = (gUnk_086149C4[angle] * 10) >> 12;
-    entry = (void *)Path_GetPointData((void *)route->definition);
+    entry = (void *)Path_GetPointData(route->definition);
     found = 0;
     for (i = 0; i < route->definition->pointCount; i++) {
         delta.x = entry->x - actor->base.body.position.x;
