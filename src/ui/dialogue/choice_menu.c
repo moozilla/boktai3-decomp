@@ -1,4 +1,5 @@
 #include "ui/dialogue/choice_menu.h"
+#include "ui/menu_sounds.h"
 #include "engine/input.h"
 #include "ui/widgets/scene_input.h"
 #include "script/script_utility.h"
@@ -27,23 +28,23 @@ void ChoiceMenu_Select(struct ChoiceMenu *p, s32 selection)
         if (selection >= p->count)
             selection = p->count - 1;
         choice = &p->choices[selection];
-        p->leftCursor.flags &= ~512;
-        p->rightCursor.flags &= ~512;
+        p->leftCursor.flags &= ~CHOICE_CURSOR_UNSELECTED;
+        p->rightCursor.flags &= ~CHOICE_CURSOR_UNSELECTED;
         p->leftCursor.position.x = choice->x - 7;
         p->leftCursor.position.y = choice->y;
         p->rightCursor.position.x = choice->x + 1 + (choice->width << 3);
         p->rightCursor.position.y = choice->y;
     } else {
         choice = &p->choices[p->initial];
-        p->leftCursor.flags |= 512;
-        p->rightCursor.flags |= 512;
+        p->leftCursor.flags |= CHOICE_CURSOR_UNSELECTED;
+        p->rightCursor.flags |= CHOICE_CURSOR_UNSELECTED;
         p->leftCursor.position.x = choice->x - 7;
         p->leftCursor.position.y = choice->y;
         p->rightCursor.position.x = choice->x + 1 + (choice->width << 3);
         p->rightCursor.position.y = choice->y;
     }
     if (selection != p->selected)
-        Sound_PlaySong(220);
+        Sound_PlaySong(SE_MENU_CURSOR);
     p->selected = selection;
 }
 

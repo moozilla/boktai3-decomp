@@ -35,6 +35,9 @@ struct ChoiceMenu {
     u16 palette[16];
 };
 
+/* Cursor sprite flag set while no choice is highlighted (provisional name). */
+#define CHOICE_CURSOR_UNSELECTED 512
+
 /* 0x0200002C */
 extern struct ChoiceMenu *gChoiceMenu;
 

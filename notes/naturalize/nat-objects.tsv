@@ -2378,3 +2378,4 @@ src/effects/particles/scene_debris.c	SceneDebris_ReleaseSprite	minor	-	0	placeho
 src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	SceneStatusIndicator_Create	minor	-	0	word-pair copy into the position union needs the cast; vector copy would change the load width
 src/effects/bursts/linked_effect/FragmentProjectilePool_AllocSprite.c	FragmentProjectilePool_AllocSprite	minor	-	0	null test on the address of the first member only survives through the wrapper and its prototype
 src/effects/bursts/linked_effect/ActorEffect_Spawn.c	ActorEffect_Spawn	minor	-	0	null test on the address of the first member only survives through the wrapper and its prototype
+src/ui/dialogue/choice_menu.c	ChoiceMenu_Select	minor	-	2	pass2: bare flag and sound id named
