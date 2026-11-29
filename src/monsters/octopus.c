@@ -599,27 +599,26 @@ void Octopus_ReleaseCapturedTarget(struct ChaseActor *actor, s32 frame)
     struct ContactPosition position;
     struct Player *player;
     void *victim;
+    struct ContactPosition *dest;
+    struct SceneActorRegistryRoute *link;
+    u32 eight;
     group = &actor->group;
     if (SceneActorReaction_TakePrepared(actor)) {
         SceneActorAnimation_SelectProfileEntry(actor, 0x14);
         HideCollider(actor);
-        {
-            struct ContactPosition *dest = &actor->base.body.position;
-            struct SceneActorRegistryRoute *link = &group->homeRoute;
-            dest->x = link->point->x;
-            dest->z = link->point->z;
-            dest->y = CellHeight(dest, CellIndex(dest));
-        }
+        dest = &actor->base.body.position;
+        link = &group->homeRoute;
+        dest->x = link->point->x;
+        dest->z = link->point->z;
+        dest->y = CellHeight(dest, CellIndex(dest));
         drawable->position = actor->base.body.position;
     }
     target = (void *)actor->base.tracking.target;
     if (frame == 60 || frame == 90) {
         ActorStatus_SetBodyBit(actor, 0);
         Palette(actor, actor->base.paletteAlternateBank);
-        {
-            u32 eight = 8;
-            actor->base.flashTimer = eight;
-        }
+        eight = 8;
+        actor->base.flashTimer = eight;
         SceneActorChase_SetActorFlags(actor, 0x8000);
         if (target->mode <= 3) {
             u32 request, option;
