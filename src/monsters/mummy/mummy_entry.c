@@ -2784,11 +2784,9 @@ void Mummy_ResetResponseState(struct ChaseActor *actor)
 {
     struct SceneActorChaseTracking *body = &actor->base.tracking;
     u32 mask = ~0x18;
-    u32 *flags;
     struct SceneActorRegistryControl *response;
     body->flags &= mask;
-    flags = &actor->base.statusFlags;
-    SceneActorChase_ClearWordFlags(flags, ROOM_ACTOR_STATUS_INTERACTING);
+    SceneActorChase_ClearWordFlags(&actor->base.statusFlags, ROOM_ACTOR_STATUS_INTERACTING);
     actor->base.field2C2 = 64;
     actor->group.common.gate.flags = 0;
     actor->group.common.gate.counter = 0;
@@ -2796,7 +2794,7 @@ void Mummy_ResetResponseState(struct ChaseActor *actor)
     body->flags &= mask;
     response = &actor->group.common.control;
     if (SceneActorTurn_ActorFlags(actor, 0x200000)) {
-        *flags &= ~ROOM_ACTOR_STATUS_INTERACTING;
+        actor->base.statusFlags &= ~ROOM_ACTOR_STATUS_INTERACTING;
         ClearHalf(&actor->base.motionFlags, 0xFFFFFDFF);
         response->mode = 0;
         response->counter = 0;
