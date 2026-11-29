@@ -1781,3 +1781,4 @@ src/effects/particles/spread_shot.c	SpreadShot_Create	minor	-	0	forwarding wrapp
 src/effects/bursts/linked_effect/ActorEffect_InitColliders.c	ActorEffect_InitColliders	minor	-	1	
 src/effects/orbits/converging_effects.c	ConvergingEffects_UpdateParticles	minor	-	2	particle alias stays where its removal changes code
 src/effects/projectiles/pursuing_actor.c	TwinSpriteEffect_EmitTrail	minor	-	1	sprite view cast comes from the shared prototype
+src/effects/orbits/screen_orbit_effect/ScreenOrbitEffect_InitSlot.c	ScreenOrbitEffect_InitSlot	minor	-	1	
