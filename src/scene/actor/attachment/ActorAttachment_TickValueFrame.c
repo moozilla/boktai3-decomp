@@ -12,12 +12,10 @@ void ActorAttachment_TickValueFrame(struct ActorAttachmentSlotView *slot)
         sprite->frame = slot->frame;
         if (slot->anchor != NULL) {
             s32 y;
-            u32 shakingBit;
 
             sprite->position = *slot->anchor;
             y = slot->position.pad;
-            shakingBit = 1;
-            if (!ActorAttachment_TestByteFlags(&slot->status[0], shakingBit)) {
+            if (!ActorAttachment_TestByteFlags(1, &slot->status[0])) {
                 s32 wave = gUnk_086149C4[slot->phase[0]];
                 y += wave >> 8;
             }

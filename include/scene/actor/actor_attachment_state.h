@@ -56,13 +56,13 @@ struct ActorAttachmentManagerView {
     struct ActorAttachmentSlotView slots[8];
     u32 occupiedMask;
 };
-static inline u32 ActorAttachment_ReadByteFlags(const u8 *flags, u32 mask)
+static inline u32 ActorAttachment_ReadByteFlags(u32 mask, const u8 *flags)
 {
     return *flags & mask;
 }
-static inline u8 ActorAttachment_TestByteFlags(const u8 *flags, u32 mask)
+static inline u8 ActorAttachment_TestByteFlags(u32 mask, const u8 *flags)
 {
-    if (ActorAttachment_ReadByteFlags(flags, mask))
+    if (ActorAttachment_ReadByteFlags(mask, flags))
         return TRUE;
     return FALSE;
 }

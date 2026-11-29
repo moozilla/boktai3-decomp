@@ -5,14 +5,12 @@ void ActorAttachment_TickNarrowShake(void *unused, struct ActorAttachmentSlotVie
     struct ContactSwarmSprite *sprite = &slot->sprite;
 
     if (slot->timer <= 0) {
-        u32 shaking = 1;
-        if (ActorAttachment_TestByteFlags(&slot->status[0], shaking)) {
+        if (ActorAttachment_TestByteFlags(1, &slot->status[0])) {
             s32 mask = ~1;
             slot->status[0] &= mask;
         }
     } else {
-        u32 shaking = 1;
-        if (ActorAttachment_TestByteFlags(&slot->status[0], shaking)) {
+        if (ActorAttachment_TestByteFlags(1, &slot->status[0])) {
             sprite->position.x +=
                 Mod(ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR), 2) - 1;
         }
