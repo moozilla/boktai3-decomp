@@ -1013,3 +1013,4 @@ src/objects/moving_platforms/MovingPlatform_ClampTetherToPlatform.c	MovingPlatfo
 src/objects/moving_platforms/MovingPlatform_MoveAttachedPlayer.c	MovingPlatform_MoveAttachedPlayer	contrived	-	8	parked mask block replaced by the family MovingPlatform_DisableFlags (plain clears load the halfword first)
 src/objects/moving_platforms/MovingPlatform_MoveAttachedTether.c	MovingPlatform_MoveAttachedTether	contrived	-	4	parked mask block replaced by the family MovingPlatform_DisableFlags (plain clears load the halfword first)
 src/objects/moving_platforms/named_actor_commands.c	MovingPlatformActor_ClearScriptLatch	contrived	-	22	flag pointer and mask locals replaced by the family MovingPlatform_DisableFlags (plain, cast and bitfield clears load the halfword first)
+src/objects/moving_platforms/MovingPlatform_UpdatePlayerAttachment.c	MovingPlatform_UpdatePlayerAttachment	contrived	-	4	the first bounds test uses IN_BOUNDS like the other two
