@@ -258,6 +258,12 @@ void VanargandProjectile_UpdateApproachLaunch(void *owner, struct VanargandProje
                                               s32 index)
 {
     struct ContactPosition delta;
+    struct ContactCollider *cc;
+    s32 scale;
+    struct ContactPosition *write;
+    u32 direction;
+    struct ContactPosition *position;
+    const struct ContactPosition *first;
     if (effect->entered) {
         s32 angle;
         struct ContactCollider *c;
@@ -277,31 +283,25 @@ void VanargandProjectile_UpdateApproachLaunch(void *owner, struct VanargandProje
             effect->direction = angle - 0x40;
         else
             effect->direction = angle + 0x40;
-        {
-            struct ContactCollider *cc = &effect->collider;
-            cc->contactFlags = 1;
-            cc++;
-            (*(&cc))->contactFlags = 1;
-        }
+        cc = &effect->collider;
+        cc->contactFlags = 1;
+        cc++;
+        (*(&cc))->contactFlags = 1;
     }
     Vec16_Lerp(&effect->position, &effect->origin, effect->target, effect->timer, 5);
-    {
-        s32 scale = gUnk_086149C4[(effect->timer << 2) & 255] * 3 >> 5;
-        struct ContactPosition *write = &delta;
-        u32 direction = effect->direction;
-        write->x = VanargandProjectile_Scale(scale * gUnk_086149C4[(direction + 64) & 255]);
-        write->y = 0;
-        write->z = VanargandProjectile_Scale(scale * gUnk_086149C4[direction]);
-    }
-    {
-        struct ContactPosition *position = &effect->position;
-        const struct ContactPosition *first = &delta;
-        effect->position.x += first->x;
-        position->y += delta.y;
-        position->z += delta.z;
-        Collider_SetPosition(&effect->collider, position, 0);
-        Collider_SetPosition(&effect->healthCollider, position, 0);
-    }
+    scale = gUnk_086149C4[(effect->timer << 2) & 255] * 3 >> 5;
+    write = &delta;
+    direction = effect->direction;
+    write->x = VanargandProjectile_Scale(scale * gUnk_086149C4[(direction + 64) & 255]);
+    write->y = 0;
+    write->z = VanargandProjectile_Scale(scale * gUnk_086149C4[direction]);
+    position = &effect->position;
+    first = &delta;
+    effect->position.x += first->x;
+    position->y += delta.y;
+    position->z += delta.z;
+    Collider_SetPosition(&effect->collider, position, 0);
+    Collider_SetPosition(&effect->healthCollider, position, 0);
     Collider_Refresh(&effect->collider);
     VanargandProjectile_UpdatePositionTrail(effect);
     if (effect->timer > 0x1F) {
