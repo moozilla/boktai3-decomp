@@ -1,5 +1,6 @@
 #include "scene/motion/scene_actor_chase_direct_arrival.h"
 #include "global.h"
+#include "scene/motion/scene_actor_terrain_reaction.h"
 #include "engine/math/math_shift.h"
 #include "scene/actor/scene_actor_visibility.h"
 #include "scene/actor/scene_actor_status.h"
@@ -2421,17 +2422,6 @@ void Dog_UpdateActionPhase(struct ChaseActor *p)
 
 /* Dog_UpdateEntryRecovery: same code as SceneActorControl_UpdateEntryRecoveryPhase at another address (ported by relatives.py; provisional name) */
 
-static inline void Dog_QueueEntryRecoveryState(struct ChaseActor *actor)
-{
-    u32 state = 3;
-    u32 phase = 1;
-    actor->base.state2A8 = state;
-    actor->base.phase2A9 = phase;
-    actor->base.behavior2AA = 0;
-    actor->base.counter2AC = 0;
-    actor->base.field2B1 = 1;
-}
-
 void Dog_UpdateEntryRecovery(struct ChaseActor *actor)
 {
     if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
@@ -2444,7 +2434,7 @@ void Dog_UpdateEntryRecovery(struct ChaseActor *actor)
             return;
     }
     if (actor->base.stepDone) {
-        Dog_QueueEntryRecoveryState(actor);
+        SceneActorTerrain_EnterState(actor, 3, 1, 0);
         SceneActorChase_SetControl(actor, SceneActorMotion_TestTargetTransition, 43);
     } else
         ++actor->base.counter2AC;
