@@ -183,7 +183,7 @@ void Slime_RollMoveFlag(struct ChaseActor *actor)
 void Slime_StartRandomWait(struct ChaseActor *actor)
 {
     if (SceneActorReaction_TakePrepared(actor)) {
-        SceneActorAnimation_SelectProfileEntry((void *)actor, 0x11);
+        SceneActorAnimation_SelectProfileEntry(&actor->base, 0x11);
         actor->base.field2C2 = 0x40;
         Anim_SetDurationScale(
             &((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sequence, 0x40);
