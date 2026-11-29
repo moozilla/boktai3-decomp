@@ -976,3 +976,5 @@ src/objects/dungeon_prop/scenery.c	DungeonScenery_UpdateBurst	contrived	-	16	unc
 src/objects/floor_switch/FloorSwitch_Create.c	FloorSwitch_Create	contrived	-	14	unchanged: a break/inline search places the found block outside the registry check (51 insns), and replacing the delta pointer block with SceneActorTerrain_Subtract in the goto form is 32 insns off
 src/objects/ice_boulders.c	IceBoulder_UpdateDamageAnimation	contrived	-	2	passes 0, not the failed behavior test
 src/objects/hazards/damage_controller.c	DamageController_Update	contrived	-	2	the aliasing struct is three separate locals (descriptors still uninitialized, as in the original)
+src/objects/hit_switch.c	HitSwitch_AddFromScript	contrived	-	5	unchanged: returns InitEntry's leftover r0; typing InitEntry s32/u8 with explicit or implicit return changes its code (2-22 insns)
+src/objects/hazards/falling_objects.c	FallingObject_UpdateFinish	contrived	-	6	plain object->collider->flags |= 4 with collider typed ContactCollider *

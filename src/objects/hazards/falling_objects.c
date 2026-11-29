@@ -437,11 +437,7 @@ void FallingObject_UpdateFinish(struct FallingObject *object)
         object->entered = 0;
         Anim_SetSequence(&object->anim, gFallingObjectManager->animation, 4, 0, 0);
         if (object->collider) {
-            u32 flags = ((u16 *)object->collider)[3];
-            u32 result;
-            result = 4;
-            result |= flags;
-            ((u16 *)object->collider)[3] = result;
+            ((struct ContactCollider *)object->collider)->flags |= 4;
         }
         FallingObject_ClearEffect(object);
     }
