@@ -1241,7 +1241,6 @@ void Golem_UpdateSlideImpact(struct ChaseActor *actor, u32 frame)
     }
     if (actor->base.movementProbe[0] & 1) {
         struct SceneExtent velocity, spread;
-        u32 count;
         u32 randomOrigin;
         context->shakeStrength = 30;
         context->shakeTimer = 20;
@@ -1253,9 +1252,10 @@ void Golem_UpdateSlideImpact(struct ChaseActor *actor, u32 frame)
         spread.x = (ParticleRandom_ReadRelativeSample(randomOrigin, gRandomTable) & 3) + 15;
         spread.y = (ParticleRandom_ReadRelativeSample(randomOrigin, gRandomTable) & 7) + 15;
         spread.z = (ParticleRandom_ReadRelativeSample(randomOrigin, gRandomTable) & 3) + 15;
-        count = (ParticleRandom_ReadRelativeSample(randomOrigin, gRandomTable) & 3) + 4;
-        ImpactParticleGroup_SpawnBouncing(count, ActorMode_SelectOddStateVariant(actor),
-                                          (void *)&body->position, &velocity, &spread, 45, 31);
+        ImpactParticleGroup_SpawnBouncing(
+            ((ParticleRandom_ReadRelativeSample(randomOrigin, gRandomTable) & 3) + 4),
+            ActorMode_SelectOddStateVariant(actor), (void *)&body->position, &velocity, &spread, 45,
+            31);
         SceneActorPlacement_PlayVariantEventSound((void *)actor, 5);
         if (context->pendingEvent) {
             actor->base.stepDone = 1;
