@@ -251,31 +251,31 @@ u8 SceneActorReaction_BeginContactResponse(struct ChaseActor *);
 
 // confidence=low: restores route control and movement after an action completes.
 
-void Vorn_RestoreRouteMovement(struct ChaseActor *a)
+void Vorn_RestoreRouteMovement(struct ChaseActor *actor)
 {
-    struct Vorn *context = a->base.context;
+    struct Vorn *context = actor->base.context;
     struct SceneActorChaseGroup *group = &context->chase.group;
-    if (Chase_TakeArrived(a)) {
+    if (Chase_TakeArrived(actor)) {
         DEBUG_PRINT();
     }
-    if ((u8)Callback_InvokeActor(a, a->base.contactQuery.opaque))
+    if ((u8)Callback_InvokeActor(actor, actor->base.contactQuery.opaque))
         return;
-    if (SceneActorReaction_BeginContactResponse(a))
+    if (SceneActorReaction_BeginContactResponse(actor))
         return;
-    if (a->base.stepDone) {
+    if (actor->base.stepDone) {
         struct SceneActorRegistryControl *control;
         u32 actionMask;
         Vorn_ClearRouteResumeFlag(context);
-        SceneActorMovement_ResolveRoutePosition(a);
+        SceneActorMovement_ResolveRoutePosition(actor);
         control = &group->common.control;
         actionMask = 0x200000;
-        if (Chase_Bits32(&a->base.behaviorFlags, actionMask)) {
+        if (Chase_Bits32(&actor->base.behaviorFlags, actionMask)) {
             s32 mask;
-            u32 *state = &a->base.statusFlags;
+            u32 *state = &actor->base.statusFlags;
             mask = ~0x1000000;
             *state = mask & *state;
             {
-                struct ChaseFlags40 *motion = (void *)&a->base.motionFlags;
+                struct ChaseFlags40 *motion = (void *)&actor->base.motionFlags;
                 s32 motionMask = ~0x200;
                 motion->bits &= motionMask;
             }
@@ -285,15 +285,15 @@ void Vorn_RestoreRouteMovement(struct ChaseActor *a)
         }
         {
             s32 mask = ~0x90;
-            a->base.behaviorFlags = mask & a->base.behaviorFlags;
+            actor->base.behaviorFlags = mask & actor->base.behaviorFlags;
         }
-        a->base.field2C2 = 64;
+        actor->base.field2C2 = 64;
         Memory_Clear(group->destination, 8);
-        Chase_SetBehavior(a, 2);
-        SceneActorChase_SetControl(a, a->base.onStanding, 0);
-        MonsterInit_SetMotionControl(a, a->base.onAlternateEntry, 1);
+        Chase_SetBehavior(actor, 2);
+        SceneActorChase_SetControl(actor, actor->base.onStanding, 0);
+        MonsterInit_SetMotionControl(actor, actor->base.onAlternateEntry, 1);
     } else
-        a->base.counter2AC++;
+        actor->base.counter2AC++;
 }
 
 // confidence=low: accelerates along the route and chooses side-step or turn transitions.
