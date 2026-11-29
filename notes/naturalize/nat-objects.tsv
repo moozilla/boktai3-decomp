@@ -1153,3 +1153,4 @@ src/scene/actor/animation/SceneActorScript_SetPropertiesFromScript.c	SceneActorS
 src/scene/actor/animation/SceneActorPalette_ApplyTransition.c	SceneActorPalette_ApplyTransition	contrived	-	16	unchanged: the flag-test and second switch forms the reviewer cites are what produce the branch layout
 src/scene/actor/animation/SceneActorPalette_BindActiveTransition.c	SceneActorPalette_BindActiveTransition	contrived	-	20	unchanged: dropping the manager view or the repeated drawable casts changes the second manager load
 src/scene/actor/attachment/ActorAttachment_TickWideShake.c	ActorAttachment_TickWideShake	contrived	-	40	jitter drawn through the shared random read; stays: parked shake mask and clear mask (every plain flag form reorders the mask load)
+src/scene/actor/attachment/ActorAttachment_TickNarrowShake.c	ActorAttachment_TickNarrowShake	contrived	-	1	jitter drawn through the shared random read; stays: parked shake mask and clear mask
