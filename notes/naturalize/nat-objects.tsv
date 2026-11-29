@@ -1773,3 +1773,4 @@ src/effects/screen/scene_presentation_commands.c	SceneCommands_CreateOrbitingPar
 src/effects/bat_flock.c	BatFlockBat_UpdateAnimation	minor	-	1	sprite cast comes from the shared display sequence prototype
 src/effects/sprites/staged_effect.c	StagedEffect_BlendAndShake	minor	-	1	
 src/effects/sprites/ballistic_trail.c	BallisticTrail_IsBelowHeightLimit	minor	-	2	
+src/effects/screen/background_flash/BackgroundFlash_Initialize.c	BackgroundFlash_Initialize	minor	-	1	
