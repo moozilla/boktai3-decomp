@@ -2424,3 +2424,24 @@ src/ui/dialogue/text_window/TextWindowManager_Create.c	TextWindowManager_Create	
 src/ui/dialogue/dialogue_transition.c	DialogueTransition_LoadFromScript	minor	-	1	pass2: untyped pointer cast removed
 src/ui/dialogue/scrolling_dialogue/scrolling_dialogue.c	ScrollingDialogue_Init	minor	-	1	pass2: global typed as the dialogue struct; casts removed
 src/ui/dialogue/dialogue_transition.c	DialogueTransition_Initialize	minor	-	1	pass2: global typed; bare block removed
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_ApplyKindSix	minor	-	1	pass2: the 999 clamp after Modifier_ApplyToStat is in the ROM; the stat kinds have no known names to give
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_ApplyKindZero	minor	-	1	pass2: the 999 clamp after Modifier_ApplyToStat is in the ROM; the stat kinds have no known names to give
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_ApplyKindSeven	minor	-	1	pass2: the 999 clamp after Modifier_ApplyToStat is in the ROM; the stat kinds have no known names to give
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_ApplyPositiveKindThree	minor	-	1	pass2: the 999 clamp after Modifier_ApplyToStat is in the ROM; the stat kinds have no known names to give
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_ApplyKindEight	minor	-	1	pass2: the 999 clamp after Modifier_ApplyToStat is in the ROM; the stat kinds have no known names to give
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_ApplyKindNine	minor	-	1	pass2: the 999 clamp after Modifier_ApplyToStat is in the ROM; the stat kinds have no known names to give
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_ApplyKindTen	minor	-	1	pass2: the 999 clamp after Modifier_ApplyToStat is in the ROM; the stat kinds have no known names to give
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_ApplyKindTwelve	minor	-	1	pass2: the 999 clamp after Modifier_ApplyToStat is in the ROM; the stat kinds have no known names to give
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_CollectSources	minor	-	1	pass2: an s16 array field changes the address computation order at four of five sites
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	ModifierMenu_ReconcileSelection	minor	-	1	pass2: an s16 array field changes the address computation order at four of five sites
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_LoadSecondSource	minor	-	1	pass2: the ROM caller passes the second argument
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	ModifierMenu_DrawStatComparison	minor	-	1	pass2: the ROM keeps both kind branches and the full case list
+src/ui/dialogue/scrolling_dialogue/scrolling_dialogue.c	ScrollingDialogue_OnTaskDestroy	minor	-	1	pass2: redundant guard store is in the ROM
+src/ui/dialogue/text_window/TextWindow_SetBounds.c	TextWindow_SetBounds	minor	-	1	pass2: text pointer temp is a real register copy
+src/ui/dialogue/text_window/TextWindow_OnIdle.c	TextWindow_OnIdle	minor	-	1	pass2: text pointer temp is a real register copy
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	Modifier_ReadPackedValue	minor	-	1	pass2: per-case shift and mask kept in the ROM; literal mask forms differ
+src/ui/dialogue/scrolling_dialogue/scrolling_dialogue.c	ScrollingDialogue_Create	minor	-	1	pass2: remaining casts are the shared Task_SetCallbacks prototype
+src/ui/dialogue/dialogue_transition.c	DialogueTransition_CreateFromScript	minor	-	1	pass2: remaining casts are the shared Task_SetCallbacks prototype
+src/ui/dialogue/text_window/TextWindowManager_OnDestroy.c	TextWindowManager_OnDestroy	minor	-	1	pass2: remaining casts are the shared Task_SetCallbacks prototype
+src/ui/modifier_menu/modifier_selection_and_stat_previews.c	ModifierMenu_CommitSelection	minor	-	1	pass2: void return changes the epilogue; the ROM function is typed as returning a value
+src/ui/modifier_menu/ModifierMenu_RefreshPreviewModel.c	ModifierMenu_RefreshPreviewModel	minor	-	1	pass2: raw offset replaced by a field
