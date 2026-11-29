@@ -58,9 +58,11 @@ static inline u32 Cell(s32 x, s32 z)
 s32 Golem_AlignChargeTarget(void *context)
 {
     u8 *owner = context;
-    struct Unk080C47DCLink *link = (struct Unk080C47DCLink *)(context + 0x3D4);
+    struct Unk080C47DCLink *link =
+        (struct Unk080C47DCLink *)&((struct Golem *)context)->chase.group;
     struct SceneActorBody *body = &((struct Golem *)context)->chase.base.body;
-    struct Unk080C47DCObject **target = (struct Unk080C47DCObject **)(context + 0x5D0);
+    struct Unk080C47DCObject **target =
+        (struct Unk080C47DCObject **)&((struct Golem *)context)->chase.group.route;
     s32 found =
         Terrain_ApplyBlocked(*target, &body->position, &((struct Golem *)context)->target69C);
     if (found != 0) {
