@@ -826,7 +826,7 @@ s32 Dog_ResolvePendingObject(struct ChaseActor *actor)
         SceneActorChase_SetReactionFlags(owner, 0x80);
         state = &owner->base.tracking;
         SceneActorContact_SetTrackingFlags((struct SceneActorContactTracking *)state, 0x10);
-        state->target = (void *)SceneActorContacts_FindObjectById(*pendingId);
+        state->target = SceneActorContacts_FindObjectById(*pendingId);
         SceneActorContact_SaveTargetCell(owner, Chase_CellAt(&state->target->position));
         Chase_Delta(&delta, &owner->base.body.position, &state->target->position);
         owner->base.body.direction = Math_Atan2(delta.x, delta.z);
