@@ -561,7 +561,7 @@ void Slime_RunDefeatScript(struct ChaseActor *actor, s32 frame)
     u32 *stateFlags;
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
         SceneActorAnimation_SelectProfileEntry((void *)actor, 10);
-        SceneActorPlacement_PlayCategoryEventSound((void *)actor);
+        SceneActorPlacement_PlayCategoryEventSound(actor);
         Slime_EmitDeathDebris(actor);
         {
             u16 *p = &actor->base.motionFlags;
