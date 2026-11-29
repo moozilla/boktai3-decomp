@@ -549,7 +549,7 @@ void NidhoggrDuel_UpdateStaggerState(struct GridAttackActor *p)
     p->special = 0;
     NidhoggrDuel_AddFlags(p, 12);
     if (p->animationEnded)
-        NidhoggrDuel_SetState((void *)p, NidhoggrDuel_UpdateIdle, 1);
+        NidhoggrDuel_SetState(p, NidhoggrDuel_UpdateIdle, 1);
     else
         p->flags |= 1;
 }

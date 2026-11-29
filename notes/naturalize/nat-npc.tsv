@@ -1392,3 +1392,4 @@ src/bosses/nidhoggr/duel.c	NidhoggrDuel_OnDamageCollision	minor	-	0	one-at-a-tim
 src/bosses/nidhoggr/duel.c	NidhoggrDuel_GetGridPosition	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (cast-noise,decl-order) did not come out singly, no hand rewrite yet
 src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateTargetedAttack	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (pointer-temp,cast-noise,flag-accessor) did not come out singly, no hand rewrite yet
 src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateDamageHold	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (flag-accessor) did not come out singly, no hand rewrite yet
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateStaggerState	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (flag-accessor,cast-noise) did not come out singly, no hand rewrite yet
