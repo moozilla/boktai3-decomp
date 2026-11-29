@@ -1547,7 +1547,7 @@ void TetherActor_InitDisplayFromScript(struct TetherActor *actor)
     if (value)
         actor->heading = Script_GetValue();
     else
-        actor->heading = value;
+        actor->heading = 0;
     actor->shakeX = 0;
     actor->displayOffsetY = 0;
     actor->shakeZ = 0;

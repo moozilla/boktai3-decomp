@@ -1896,3 +1896,4 @@ src/objects/sliding_doors/SlidingDoors_UpdateLowering.c	SlidingDoors_UpdateLower
 src/objects/sliding_doors/SlidingDoors_Destroy.c	SlidingDoors_Destroy	minor	-	0	plain forms change the generated code
 src/objects/sliding_doors/SlidingDoors_Init.c	SlidingDoors_Init	minor	-	0	plain forms change the generated code
 src/objects/coffin/tether_actor.c	TetherActor_TestStepDelta	minor	-	1	
+src/objects/coffin/tether_actor.c	TetherActor_InitDisplayFromScript	minor	-	1	
