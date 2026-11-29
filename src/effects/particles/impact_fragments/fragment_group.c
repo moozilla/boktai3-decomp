@@ -33,54 +33,45 @@ void ImpactFragmentGroup_Update(struct FragmentManager *manager, struct Fragment
 
 u32 ImpactFragmentManager_Update(struct FragmentManager *manager)
 {
-    struct FragmentGroup *group = manager->groups;
-    s32 i = 3;
-    do {
-        if (group->active != 0)
-            ImpactFragmentGroup_Update(manager, group);
-        group++;
-        i--;
-    } while (i >= 0);
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        if (manager->groups[i].active)
+            ImpactFragmentGroup_Update(manager, &manager->groups[i]);
+    }
     manager->frame++;
     return 0;
 }
 
 u32 ImpactFragmentManager_Destroy(struct FragmentManager *manager)
 {
-    s32 i = 0;
-    do {
+    s32 i, j;
+
+    for (i = 0; i < 4; i++) {
         struct FragmentGroup *group = &manager->groups[i];
-        u32 active = group->active;
-        s32 next = i + 1;
-        if (active != 0) {
-            s32 j = 0;
-            u8 *enabled = group->enabled;
-            do {
-                if (enabled[j] != 0)
+
+        if (group->active) {
+            for (j = 0; j < 6; j++) {
+                if (group->enabled[j])
                     Sprite_Remove(&group->sprites[j]);
-                j++;
-            } while (j <= 5);
+            }
         }
-        i = next;
-    } while (i <= 3);
+    }
     gFragmentManager = 0;
     return 0;
 }
 
 s32 ImpactFragmentManager_Initialize(struct FragmentManager *manager, void *unused)
 {
-    s32 i = 0;
-    do {
+    s32 i, j;
+
+    for (i = 0; i < 4; i++) {
         struct FragmentGroup *group = &manager->groups[i];
-        s32 next;
-        s32 j;
-        u8 *enabled;
+
         group->active = 0;
-        next = i + 1;
-        for (j = 5, enabled = &group->enabled[5]; j >= 0; j--)
-            *enabled-- = 0;
-        i = next;
-    } while (i <= 3);
+        for (j = 0; j < 6; j++)
+            group->enabled[j] = 0;
+    }
     manager->frame = 0;
     gFragmentManager = manager;
     return 0;
@@ -90,7 +81,8 @@ struct FragmentManager *ImpactFragmentManager_Create(void *argument, u32 unused)
 {
     struct FragmentManager *manager = Task_Create(10, sizeof(*manager));
     if (manager != 0) {
-        Task_SetCallbacks(manager, (void *)ImpactFragmentManager_Update, (void *)ImpactFragmentManager_Destroy);
+        Task_SetCallbacks(manager, (void *)ImpactFragmentManager_Update,
+                          (void *)ImpactFragmentManager_Destroy);
         if (ImpactFragmentManager_Initialize(manager, argument) < 0) {
             Task_Kill(manager);
             return 0;

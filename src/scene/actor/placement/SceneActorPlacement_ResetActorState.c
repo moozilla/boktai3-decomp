@@ -21,11 +21,10 @@ static inline u8 IsDown(struct ChaseActor *actor, u16 *motion)
 void SceneActorPlacement_ResetActorState(struct ChaseActor *actor, const u16 *argument)
 {
     u32 mask = 0x800;
-    u16 *flags = &actor->base.motionFlags;
-    u16 prior = mask & *flags;
+    u16 prior = mask & actor->base.motionFlags;
     if (prior)
         return;
-    SceneActorReaction_EnableMotionFlags(mask, flags);
+    SceneActorReaction_EnableMotionFlags(mask, &actor->base.motionFlags);
     switch (*argument) {
         case 0: {
             u32 bit = 1;
@@ -38,7 +37,7 @@ void SceneActorPlacement_ResetActorState(struct ChaseActor *actor, const u16 *ar
             SceneActorTerrain_InstallControl(actor, actor->base.onHidden, 12);
             break;
         case 1:
-            if (IsDown(actor, flags))
+            if (IsDown(actor, &actor->base.motionFlags))
                 return;
             SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags, 3);
             SceneActorRegistry_ResetRoute((void *)actor);

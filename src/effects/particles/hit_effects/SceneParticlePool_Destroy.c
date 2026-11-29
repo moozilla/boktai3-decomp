@@ -1,5 +1,6 @@
 #include "effects/particles/scene_particle_pool.h"
 #include "engine/ram.h"
+#include "engine/task_manager.h"
 
 static inline u8 Occupied(const u32 *mask, u32 bit)
 {
@@ -7,6 +8,7 @@ static inline u8 Occupied(const u32 *mask, u32 bit)
         return TRUE;
     return FALSE;
 }
+
 s32 SceneParticlePool_Destroy(struct SceneParticlePool *pool)
 {
     s32 i = 0;
@@ -17,10 +19,6 @@ s32 SceneParticlePool_Destroy(struct SceneParticlePool *pool)
         if (Occupied(used, 1 << i))
             Effect_Remove(&pool->effects[slot->index]);
     }
-    {
-        u32 zero = 0;
-
-        gSceneParticleEmitterPool = (void *)zero;
-    }
+    Task_SetManager(NULL, (void **)&gSceneParticleEmitterPool);
     return 0;
 }

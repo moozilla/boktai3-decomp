@@ -283,8 +283,13 @@ exports.navigate = function* (target, opts = {}) {
     // the same lines again: a scripted gate turned the player back
     if (opts.seen && [...opts.seen.values()].some((n) => n >= 2)) return done(false, 'gated', { lines: [...opts.seen.keys()] });
     const here = exports.cellOf(p.position.x, p.position.z);
+    // opts.allowStrikeTraps: set one-shot strike traps off on purpose (no coffin in tow)
     const traps = exports.floorTrapCells();
+    const strikes = opts.allowStrikeTraps ? exports.strikeTrapCells() : new Set();
+    for (const k of strikes) traps.delete(k);
     const obstacles = new Set([...blocked, ...avoid, ...traps]);
+    // Live spikes knock a dragged coffin loose: walls while dragging.
+    if (opts.avoidEnemies) for (const sp of exports.sceneSpikes()) if (sp.visible && sp.mode === 2) obstacles.add(sp.cell.join(','));
     // opts.avoidEnemies (dragging the coffin): a contact knocks it loose, so keep
     // a cell away from live enemies where the room has another way round.
     // Costs, not walls: a corridor past a trap stays usable when it is the only way.
@@ -295,6 +300,13 @@ exports.navigate = function* (target, opts = {}) {
         danger.set(k, Math.max(danger.get(k) ?? 0, dx || dz ? ring : centre));
       }
     };
+    // Strike traps allowed: each crossing costs a hit, so cross as few as possible.
+    for (const k of strikes) danger.set(k, Math.max(danger.get(k) ?? 0, 30));
+    // Live spikes cost a hit on foot too: go round where the room allows.
+    for (const sp of exports.sceneSpikes()) if (sp.visible || sp.mode !== 2) {
+      const k = sp.cell.join(',');
+      danger.set(k, Math.max(danger.get(k) ?? 0, 40));
+    }
     if (opts.avoidEnemies) {
       for (const e of exports.fightTargets()) if (!e.boss && !e.barrier) near(e.x >> 8, e.z >> 8, 40, 12);
       for (const k of exports.dragHazards?.get(scene0) ?? []) near(...k.split(',').map(Number), 60, 15);
@@ -863,6 +875,19 @@ exports.fight = function* (opts = {}) {
     const pr = progress.get(target.addr) || { hp: target.health, since: steps };
     if (target.health < pr.hp) { pr.hp = target.health; pr.since = steps; }
     progress.set(target.addr, pr);
+    // A boss whose intro has not played takes no damage (3095's armor wakes
+    // when the player comes close: dialogue 1925). The preview keeps its
+    // distance, so after 30 steps without damage walk up to it, at most 3 times.
+    if (target.boss && steps - pr.since >= 30 && (pr.approaches || 0) < 3 && distance(target) > 160 &&
+        steps - (pr.approachedAt ?? -99) >= 30) {
+      pr.approaches = (pr.approaches || 0) + 1;
+      pr.approachedAt = steps;
+      const r = yield* exports.navigate([target.x, target.z], { frames: 180, noPush: true, noBreak: true,
+        stopIf: () => exports.message().open || scriptControlsPlayer() || distance(target) < 160 });
+      if (opts.trace) opts.trace({ approach: target.boss, reached: r.reached, distance: Math.round(distance(target)) });
+      steps++;
+      continue;
+    }
     if (target.boss === 'Armor' && pr.tranceAttempt !== interruptions && steps - pr.since >= 8 && exports.darkTranceReady()) {
       pr.tranceAttempt = interruptions;
       const changed = yield* exports.enterDarkTrance();

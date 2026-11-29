@@ -3,21 +3,17 @@
 
 void Sword_InitAttackComponents(struct SwordTask *);
 void Sword_InitTask(struct SwordTask *);
-static inline u8 Sword_ClampKind(s32 kind)
-{
-    s32 value = kind;
-    if (kind < 0)
-        value = 0;
-    else if (kind > 1)
-        value = 1;
-    return value;
-}
-
 s32 Sword_InitializeFromScript(struct SwordTask *sword)
 {
     s32 i;
+    s32 kind;
     sword->variant = Script_GetKeywordValue('t', 0);
-    sword->variant = Sword_ClampKind(sword->variant);
+    kind = sword->variant;
+    if (kind < 0)
+        kind = 0;
+    else if (kind > 1)
+        kind = 1;
+    sword->variant = kind;
     sword->paletteBank = 701;
     sword->animation = 402;
     Script_SeekToKeyword('a');

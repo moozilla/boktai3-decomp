@@ -81,9 +81,8 @@ void OrbitMotion_BeginArc(struct OrbitMotion *motion, struct OrbitVector *positi
         {
             s32 cx = motion->center.x;
             s32 cz = motion->center.z;
-            struct OrbitVector *current = motion->position;
-            s32 x = current->x;
-            s32 z = current->z;
+            s32 x = motion->position->x;
+            s32 z = motion->position->z;
             angle = Math_Atan2(x - cx, z - cz);
         }
         motion->startAngle = angle;

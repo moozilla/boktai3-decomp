@@ -9,7 +9,7 @@ void RepeatedEffect_InitParameters(struct RepeatedEffect *effect, u32 tag,
     effect->transitionHold = 0;
     effect->flashing = 0;
     effect->request = 0;
-    effect->behaviorFlags = *(u8 *)&behavior;
+    effect->behaviorFlags = behavior;
     effect->constrainCell = constrain;
     if ((u8)constrain)
         effect->cell = Region_FindContaining(position);

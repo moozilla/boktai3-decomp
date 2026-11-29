@@ -53,10 +53,8 @@ void SceneActorRoute_UpdateRouteCompletion(struct ChaseActor *actor)
             }
         } else if (SceneActorBehavior_AccelerateTowardDescriptor(actor, *descriptor, 32, 32,
                                                                  speed)) {
-            struct ContactPosition **destination;
             group->common.control.timer = 0;
-            destination = &group->destination;
-            if ((*destination)->pad != 0) {
+            if (group->destination->pad != 0) {
                 struct SceneActorRegistryControl *control;
                 SceneActorTerrain_EnterState(actor, 0, 0, 2);
                 SceneActorMovement_ResolveRoutePosition(actor);
@@ -67,12 +65,11 @@ void SceneActorRoute_UpdateRouteCompletion(struct ChaseActor *actor)
                         ActorStatus_ClearInteraction(actor, control);
                 }
                 {
-                    u32 *flags = &actor->base.behaviorFlags;
                     u32 mask = ~0x90;
-                    *flags &= mask;
+                    actor->base.behaviorFlags &= mask;
                 }
                 actor->base.field2C2 = 64;
-                Memory_Clear(*destination, 8);
+                Memory_Clear(group->destination, 8);
             } else {
                 SceneActorTerrain_EnterState(actor, 0, 0, 5);
             }

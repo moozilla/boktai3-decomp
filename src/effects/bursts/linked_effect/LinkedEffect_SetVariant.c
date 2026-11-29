@@ -9,7 +9,6 @@ void LinkedEffect_SetVariant(struct ContactPosition *position, u8 variant)
 {
     s32 i;
     const u16 *table;
-    u32 mask;
     struct ContactPosition velocity;
     struct ContactPosition *planar;
     s32 angle;
@@ -19,12 +18,11 @@ void LinkedEffect_SetVariant(struct ContactPosition *position, u8 variant)
     planar = &velocity;
     angle = variant + 214;
     cursor = &gRandomIndex;
-    mask = 1023;
 
     for (i = 0; i < 6; i++) {
         u32 sample;
         union {
-            u32 mask, index, offset;
+            u32 mask, offset;
             const u16 *source;
         } read;
         union {
@@ -36,7 +34,7 @@ void LinkedEffect_SetVariant(struct ContactPosition *position, u8 variant)
         u32 lifeSample;
 
         heading = (u8)angle;
-        sample = (*cursor + 1) & mask;
+        sample = (*cursor + 1) & 1023;
         *cursor = sample;
         PARTICLE_RANDOM_READ_SAMPLE(sample, table, sample);
         read.mask = 3;
@@ -47,14 +45,13 @@ void LinkedEffect_SetVariant(struct ContactPosition *position, u8 variant)
         planar->y = 0;
         planar->z = SpiralBurst_ScaleOffset(projection.sine[heading] * speed);
 
-        index = (*cursor + 1) & mask;
+        index = (*cursor + 1) & 1023;
         PARTICLE_RANDOM_READ_SAMPLE(height, table, index);
         projection.heightMask = 15;
         planar->y = height & projection.heightMask;
 
-        read.index = (index + 1) & mask;
-        *cursor = read.index;
-        read.offset = read.index * sizeof(*table);
+        index = (*cursor = (index + 1) & 1023);
+        read.offset = index * sizeof(*table);
         read.source = (const u16 *)((const u8 *)table + read.offset);
         lifeSample = *read.source;
         sample = 15;

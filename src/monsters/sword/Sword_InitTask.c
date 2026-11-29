@@ -135,7 +135,6 @@ static inline void Sword_ReadArgumentField(s16 *array, s32 index)
 /* Initialize the main actor and its four child sprites from the script. */
 void Sword_InitTask(struct SwordTask *sword)
 {
-    struct DisplaySequenceState *sequence;
     struct DisplaySequenceSprite *mainSprite;
     struct ContactSwarmGraphics *graphics;
     union SwordVector halfSize;
@@ -171,11 +170,10 @@ void Sword_InitTask(struct SwordTask *sword)
     Sprite_Init(mainSprite, graphics, 0);
     {
         void *script = ScriptProc_Start(0x922E, 0x3F72);
-        sequence = &sword->sequence;
-        Anim_SetSequence(sequence, script, 0, sword->variant, 0);
+        Anim_SetSequence(&sword->sequence, script, 0, sword->variant, 0);
     }
 
-    DisplaySequence_StepSprite(mainSprite, sequence);
+    DisplaySequence_StepSprite(mainSprite, &sword->sequence);
     mainSprite->flags |= 2;
 
     AnimData_SelectPaletteBank((void *)sword->sprite.resource, sword->paletteBank);
@@ -250,17 +248,14 @@ void Sword_InitTask(struct SwordTask *sword)
         u32 childContactFlags = 0x10;
         for (i = 0; i <= 3; i++) {
             struct ContactSwarmSprite *sprite;
-            u32 spriteOffset;
             struct ContactCollider *attack;
             struct ContactCollider *body;
-            struct DisplaySequenceState *shared = &sword->sequence;
-            struct ContactSwarmGraphics *segmentGraphics = &sword->segmentGraphics[i];
-            AnimData_Load(segmentGraphics, 0x5291);
-            spriteOffset = i * sizeof(struct ContactSwarmSprite);
-            Sprite_Init(&sword->segments[i], segmentGraphics, 0);
-            sprite = (struct ContactSwarmSprite *)(spriteOffset + (u32)sword);
+            AnimData_Load(&sword->segmentGraphics[i], 0x5291);
+            Sprite_Init(&sword->segments[i], &sword->segmentGraphics[i], 0);
+            sprite =
+                (struct ContactSwarmSprite *)(i * sizeof(struct ContactSwarmSprite) + (u32)sword);
             sprite = (struct ContactSwarmSprite *)((u8 *)sprite + 0xA8);
-            Sword_StepSequence(sprite, shared);
+            Sword_StepSequence(sprite, &sword->sequence);
 
             sword->segments[i].flags = 0x203;
             sword->segments[i].priority = 3;

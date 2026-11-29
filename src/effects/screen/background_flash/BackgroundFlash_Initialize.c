@@ -24,10 +24,9 @@ s32 BackgroundFlash_Initialize(struct BackgroundFlashController *controller, voi
     }
     BackgroundFlash_LoadPalette();
     {
-        const u16 *table = gRandomTable;
-        controller->retargetTimer = (ParticleRandom_ReadDirectSample(table) & 127) + 128;
-        controller->speed = (ParticleRandom_ReadDirectSample(table) & 7) - 4;
-        controller->targetSpeed = (ParticleRandom_ReadDirectSample(table) & 7) - 4;
+        controller->retargetTimer = (ParticleRandom_ReadDirectSample(gRandomTable) & 127) + 128;
+        controller->speed = (ParticleRandom_ReadDirectSample(gRandomTable) & 7) - 4;
+        controller->targetSpeed = (ParticleRandom_ReadDirectSample(gRandomTable) & 7) - 4;
     }
     BackgroundFlash_HideLayer();
     BackgroundFlash_SetState(controller, 0);

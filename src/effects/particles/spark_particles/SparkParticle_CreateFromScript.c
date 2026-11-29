@@ -13,37 +13,27 @@ void SparkParticle_CreateFromScript(void)
 {
     u8 zero[4];
     union SparkParticleVector position, spread;
-    union SparkParticleVector *positionVector;
-    const struct ContactPosition *positionArg;
-    u32 hasSpread;
     const struct ContactPosition *spreadArg;
     s32 angle, speed, kind, priority;
-    u8 count;
-    count = Script_GetKeywordValue('n', 0);
+    u8 count = Script_GetKeywordValue('n', 0);
+
     if (count && Script_SeekToKeyword('p')) {
         position.packed.x = Script_GetValue();
         position.packed.y = Script_GetValue();
-        {
-            u32 z = (u16)Script_GetValue();
-            position.packed.z = z;
-            positionVector = &position;
-        }
-        hasSpread = Script_SeekToKeyword('o');
-        positionArg = &positionVector->position;
-        if (hasSpread) {
+        position.packed.z = Script_GetValue();
+        if (Script_SeekToKeyword('o')) {
             spread.packed.x = Script_GetValue();
             spread.packed.y = Script_GetValue();
             spread.packed.z = Script_GetValue();
             spreadArg = &spread.position;
         } else {
-            union SparkParticleVector *destination = &spread;
-            ClearVector(destination, (u32 *)zero);
-            spreadArg = &destination->position;
+            ClearVector(&spread, (u32 *)zero);
+            spreadArg = &spread.position;
         }
         angle = Script_GetKeywordValue('d', 0);
         speed = Script_GetKeywordValue('s', 0);
         kind = Script_GetKeywordValue('k', 1);
         priority = Script_GetKeywordValue('r', 2);
-        SparkParticle_Spawn(positionArg, count, spreadArg, angle, speed, 0, kind, priority);
+        SparkParticle_Spawn(&position.position, count, spreadArg, angle, speed, 0, kind, priority);
     }
 }

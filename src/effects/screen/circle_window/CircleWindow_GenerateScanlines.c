@@ -39,7 +39,7 @@ void CircleWindow_GenerateScanlines(struct Circle *p, int bank)
             right = 240;
         *out = ((left & 255) << 8) | (right & 255);
     }
-    for (i = bottom; i <= 159; i++, out++)
+    for (i = bottom; i < 160; i++, out++)
         *out = 0;
     p->rows[bank][159] = 0;
 }

@@ -1,20 +1,21 @@
 #include "global.h"
-void *Task_Create(u32, u32);
-void Task_SetCallbacks(void *, void (*)(void), void (*)(void));
-s32 ImpactBurstManager_Initialize(void *, void *);
-void Task_Kill(void *);
-void ImpactBurstManager_Update(void);
-void ImpactBurstManager_Destroy(void);
+#include "effects/particles/animated_particle.h"
+#include "engine/task.h"
+s32 ImpactBurstManager_Initialize(struct AnimatedParticleManager *, s32);
+s32 ImpactBurstManager_Update(struct AnimatedParticleManager *);
+u32 ImpactBurstManager_Destroy(struct AnimatedParticleManager *);
 
-void *ImpactBurstManager_Create(void *a)
+struct AnimatedParticleManager *ImpactBurstManager_Create(s32 context)
 {
-    void *p = Task_Create(9, 0xf24);
-    if (p != 0) {
-        Task_SetCallbacks(p, ImpactBurstManager_Update, ImpactBurstManager_Destroy);
-        if (ImpactBurstManager_Initialize(p, a) < 0) {
-            Task_Kill(p);
-            return 0;
+    struct AnimatedParticleManager *manager = Task_Create(9, sizeof(*manager));
+
+    if (manager) {
+        Task_SetCallbacks(manager, (void (*)(void *))ImpactBurstManager_Update,
+                          (void (*)(void *))ImpactBurstManager_Destroy);
+        if (ImpactBurstManager_Initialize(manager, context) < 0) {
+            Task_Kill(manager);
+            return NULL;
         }
     }
-    return p;
+    return manager;
 }

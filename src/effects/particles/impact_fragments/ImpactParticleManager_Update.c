@@ -1,39 +1,29 @@
 #include "global.h"
+#include "effects/particles/particle_group.h"
 #include "engine/video/render.h"
-struct Group {
-    u8 active, count, type, priority;
-    u8 particles[448];
-};
-struct Manager {
-    u8 pad[24];
-    u32 timer;
-    void *small, *large;
-    struct Group groups[6];
-};
-void ImpactParticleGroup_UpdateFrozen(struct Manager *, struct Group *);
-void ImpactParticleGroup_UpdateBouncing(struct Manager *, struct Group *);
-void ImpactParticleGroup_Update(struct Manager *, struct Group *);
-int ImpactParticleManager_Update(struct Manager *m)
+
+void ImpactParticleGroup_UpdateFrozen(struct ParticleGroupManager *, struct ParticleGroup *);
+void ImpactParticleGroup_UpdateBouncing(struct ParticleGroupManager *, struct ParticleGroup *);
+void ImpactParticleGroup_Update(struct ParticleGroupManager *, struct ParticleGroup *);
+s32 ImpactParticleManager_Update(struct ParticleGroupManager *manager)
 {
-    struct Group *g;
-    int i;
+    s32 i;
+
     if (gEnginePauseFlags) {
-        g = m->groups;
-        for (i = 5; i >= 0; g++, i--) {
-            if (g->active)
-                ImpactParticleGroup_UpdateFrozen(m, g);
+        for (i = 0; i < 6; i++) {
+            if (manager->groups[i].active)
+                ImpactParticleGroup_UpdateFrozen(manager, &manager->groups[i]);
         }
     } else {
-        g = m->groups;
-        for (i = 5; i >= 0; g++, i--) {
-            if (g->active) {
-                if (g->type <= 8)
-                    ImpactParticleGroup_UpdateBouncing(m, g);
+        for (i = 0; i < 6; i++) {
+            if (manager->groups[i].active) {
+                if (manager->groups[i].type <= 8)
+                    ImpactParticleGroup_UpdateBouncing(manager, &manager->groups[i]);
                 else
-                    ImpactParticleGroup_Update(m, g);
+                    ImpactParticleGroup_Update(manager, &manager->groups[i]);
             }
         }
     }
-    m->timer++;
+    manager->timer++;
     return 0;
 }

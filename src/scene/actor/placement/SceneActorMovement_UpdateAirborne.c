@@ -76,13 +76,11 @@ haveCell:
     {
         s16 *elevation = (s16 *)&actor->base.heightOffset;
         if (*elevation + height <= height) {
-            u16 *bouncePtr;
             u16 bounce;
             extent.x = 0x52;
             extent.y = 0;
             extent.z = 0x52;
-            bouncePtr = &actor->base.field2E8;
-            bounce = *bouncePtr;
+            bounce = actor->base.field2E8;
             burst = &extent;
             if (bounce == 0) {
                 ZeroFill8(&actor->base.secondaryMotion);
@@ -91,7 +89,7 @@ haveCell:
                 s32 y;
                 actor->base.secondaryMotion.x = Div(actor->base.secondaryMotion.x * 5, 10);
                 y = abs(actor->base.secondaryMotion.y);
-                actor->base.secondaryMotion.y = Div(*bouncePtr * y, 10);
+                actor->base.secondaryMotion.y = Div(actor->base.field2E8 * y, 10);
                 actor->base.secondaryMotion.z = Div(actor->base.secondaryMotion.z * 5, 10);
             }
             if (category != 0x11 && category != 0x17 && category != 0x13 && category != 0x12 &&

@@ -1076,3 +1076,245 @@ src/effects/scene/repeated_effect/RepeatedEffect_TickLowerTransition.c	RepeatedE
 src/effects/scene/repeated_effect/RepeatedEffect_TickLowerRecovery.c	RepeatedEffect_TickLowerRecovery	minor	natural	1	
 src/effects/scene/repeated_effect/RepeatedEffect_TickUpperRecovery.c	RepeatedEffect_TickUpperRecovery	minor	natural	1	
 src/effects/scene/repeated_effect/RepeatedEffect_TickManager.c	RepeatedEffect_TickManager	minor	natural	1	
+src/effects/scene/repeated_effect/RepeatedEffect_InitState.c	RepeatedEffect_InitState	minor	natural	1	
+src/effects/scene/repeated_effect/RepeatedEffect_DestroyManager.c	RepeatedEffect_DestroyManager	contrived	natural	1	
+src/effects/scene/repeated_effect/RepeatedEffect_RequestNearby.c	RepeatedEffect_RequestNearby	contrived	contrived	1	stays: gotos and parallel field pointers over the entries (the indexed search keeps no pointer walk), count limit local
+src/effects/scene/repeated_effect/RepeatedEffect_HandleContact.c	RepeatedEffect_HandleContact	contrived	minor	1	stays: saved alias of the effect for the last branch
+src/effects/scene/repeated_effect/RepeatedEffect_TickEntry.c	RepeatedEffect_TickEntry	minor	natural	1	
+src/effects/scene/repeated_effect/RepeatedEffect_InitCollider.c	RepeatedEffect_InitCollider	contrived	minor	1	stays: byte pointer to the collider for the calls
+src/effects/scene/repeated_effect/RepeatedEffect_InitSprite.c	RepeatedEffect_InitSprite	minor	natural	1	
+src/effects/scene/repeated_effect/RepeatedEffect_TickNeutral.c	RepeatedEffect_TickNeutral	minor	natural	1	
+src/effects/scene/repeated_effect/RepeatedEffect_InitParameters.c	RepeatedEffect_InitParameters	minor	natural	1	
+src/effects/scene/repeated_effect/RepeatedEffect_ResetManager.c	RepeatedEffect_ResetManager	natural	natural	0	
+src/effects/scene/repeated_effect/RepeatedEffect_SetState.c	RepeatedEffect_SetState	natural	natural	0	
+src/effects/scene/repeated_effect/RepeatedEffect_TickUpperState.c	RepeatedEffect_TickUpperState	natural	natural	0	
+src/effects/scene/repeated_effect/RepeatedEffect_TickUpperTransition.c	RepeatedEffect_TickUpperTransition	natural	natural	0	
+src/effects/scene/repeated_effect/RepeatedEffect_InitEntry.c	RepeatedEffect_InitEntry	natural	natural	0	
+src/effects/scene/repeated_effect/RepeatedEffect_InitManager.c	RepeatedEffect_InitManager	natural	natural	0	
+src/effects/scene/repeated_effect/RepeatedEffect_CreateManager.c	RepeatedEffect_CreateManager	natural	natural	0	
+src/effects/scene/repeated_effect/RepeatedEffect_AddFromScript.c	RepeatedEffect_AddFromScript	natural	natural	0	
+src/effects/scene/repeated_effect/RepeatedEffect_GetStateFromScript.c	RepeatedEffect_GetStateFromScript	contrived	contrived	3	stays: goto search with parallel byte pointers (indexed loop forms keep a different register set)
+src/effects/screen/background_controller.c	Background_Initialize	minor	minor	1	stays: offset locals and mode flag helper
+src/effects/screen/background_controller.c	Background_Create	natural	natural	1	
+src/effects/screen/background_controller.c	Background_LoadMapsFromScript	contrived	natural	1	
+src/effects/screen/background_controller.c	Background_QueueCommandFromScript	minor	natural	1	
+src/effects/screen/background_controller.c	ScrollingBackground_Update	minor	natural	1	
+src/effects/screen/background_controller.c	ScrollingBackground_Destroy	contrived	natural	1	
+src/effects/screen/background_controller.c	ScrollingBackground_Create	natural	natural	1	
+src/effects/screen/background_controller.c	ScrollingBackground_QueueCommandFromScript	minor	natural	1	
+src/effects/screen/background_controller.c	Background_ApplyQueuedCommands	natural	natural	0	
+src/effects/screen/background_controller.c	Background_Update	minor	minor	3	stays: open-coded signed tile division, parked layer mask, tileY preset
+src/effects/screen/background_controller.c	Background_Destroy	natural	natural	0	
+src/effects/screen/background_controller.c	Background_CreateFromScript	natural	natural	0	
+src/effects/screen/background_controller.c	Background_FindMapId	natural	natural	0	
+src/effects/screen/background_controller.c	Background_LoadMapFromScript	natural	natural	0	
+src/effects/screen/background_controller.c	Background_LoadLayerMap	natural	natural	0	
+src/effects/screen/background_controller.c	Background_LoadTilesFromScript	contrived	contrived	2	stays: goto out of the script read loop with an output pointer (a for loop with break differs)
+src/effects/screen/background_controller.c	Background_QueueCommand	natural	natural	0	
+src/effects/screen/background_controller.c	ScrollingBackground_ClearSlots	natural	natural	0	
+src/effects/screen/background_controller.c	ScrollingBackground_ApplyCommands	natural	natural	0	
+src/effects/screen/background_controller.c	ScrollingBackground_Initialize	minor	minor	4	stays: scale, map and blend locals
+src/effects/screen/background_controller.c	ScrollingBackground_CreateFromScript	natural	natural	0	
+src/effects/screen/background_controller.c	ScrollingBackground_QueueCommand	natural	natural	0	
+src/effects/screen/scanline_presentation.c	ScanlinePresentation_UpdateFadeIn	natural	natural	0	
+src/effects/screen/scanline_presentation.c	ScanlinePresentation_UpdateFadeOut	natural	natural	0	
+src/effects/screen/scanline_presentation.c	ScanlinePresentation_UpdateNoise	minor	minor	1	stays: amplitude pointer reloaded inside the loop
+src/effects/screen/scanline_presentation.c	ScanlinePresentation_Destroy	minor	natural	1	
+src/effects/screen/scanline_presentation.c	sub_0800DC90	contrived	minor	1	stays: tilemap and layer flag byte stores, mode and digitsB pointers, handle reuse
+src/effects/screen/scanline_presentation.c	ScanlinePresentation_Create	natural	natural	1	
+src/effects/screen/blend_transition.c	BlendTransition_InitializeFromScript	contrived	contrived	1	stays: goto read loop with byte pointer compare, pointer countdown, output aliases for the zero fills
+src/effects/screen/scanline_presentation.c	ScanlinePresentation_Update	natural	natural	0	
+src/effects/screen/scanline_wave.c	ScanlineWave_Update	natural	natural	0	
+src/effects/screen/scanline_wave.c	ScanlineWave_Destroy	natural	natural	0	
+src/effects/screen/scanline_wave.c	ScanlineWave_Initialize	contrived	contrived	4	stays: do-while fill with parked limit, wrap and table locals (for loops compile differently)
+src/effects/screen/scanline_wave.c	ScanlineWave_Create	natural	natural	0	
+src/effects/screen/blend_transition.c	BlendTransition_Update	natural	natural	0	
+src/effects/screen/blend_transition.c	BlendTransition_Destroy	natural	natural	0	
+src/effects/screen/blend_transition.c	BlendTransition_Create	natural	natural	0	
+src/effects/screen/blend_transition.c	CircleWindow_InitManager	natural	natural	0	
+src/effects/screen/scene_presentation_commands.c	SceneCommands_Fade	minor	minor	1	stays: mode preset with an enabled local (the conditional expression differs)
+src/effects/screen/scene_presentation_commands.c	SceneCommands_ClearEffect	natural	natural	0	
+src/effects/screen/scene_presentation_commands.c	SceneCommands_CreateEffect	natural	natural	0	
+src/effects/screen/scene_presentation_commands.c	SceneCommands_CreateOrbitingParticles	natural	natural	0	
+src/effects/screen/scene_presentation_commands.c	SceneCommands_SetShake	natural	natural	0	
+src/effects/screen/scene_presentation_commands.c	SceneCommands_StopShake	natural	natural	0	
+src/effects/screen/scene_presentation_commands.c	SceneCommands_ConfigureBlendWindow	natural	natural	0	
+src/effects/screen/scene_presentation_commands.c	SceneCommands_TaskUpdate	natural	natural	0	
+src/effects/screen/scene_presentation_commands.c	SceneCommands_TaskDestroy	natural	natural	0	
+src/effects/screen/scene_presentation_commands.c	SceneCommands_TaskInit	natural	natural	0	
+src/effects/screen/scene_presentation_commands.c	SceneCommands_StartTask	natural	natural	0	
+src/effects/screen/scene_presentation_commands.c	SceneCommands_FadePalette	minor	minor	3	stays: mode preset with an enabled local, mask preset
+src/effects/screen/scene_presentation_commands.c	SceneCommands_BlendPalette	minor	minor	3	stays: mode preset with an enabled local, mask preset
+src/effects/screen/scene_presentation_commands.c	SceneCommands_Dispatch	minor	minor	1	stays: guarded do-while over the pending messages (for loop reloads differently)
+src/effects/screen/magic_cannon_departure.c	SceneTransition_BeginOffsetMove	contrived	contrived	1	stays: stack vectors written through a pointer with parked constants (plain member stores differ; a shared vector setter would be a new helper)
+src/effects/screen/magic_cannon_departure.c	SceneTransition_BeginVectorTween	contrived	contrived	1	stays: stack vectors written through a pointer with parked constants (plain member stores differ; a shared vector setter would be a new helper)
+src/effects/screen/magic_cannon_departure.c	SceneTransition_BeginFirstScroll	contrived	contrived	1	stays: stack vectors written through a pointer with parked constants (plain member stores differ; a shared vector setter would be a new helper)
+src/effects/screen/magic_cannon_departure.c	SceneTransition_SpawnParticleBurst	contrived	contrived	1	stays: open-coded random cursor with table and seed locals (RANDOM_NEXT differs)
+src/effects/screen/magic_cannon_departure.c	SceneTransition_SpawnFlyingParticle	contrived	contrived	1	stays: open-coded random cursor with table and seed locals (RANDOM_NEXT differs)
+src/effects/screen/magic_cannon_departure.c	SceneTransition_UpdateShakingBackground	contrived	contrived	1	stays: open-coded random cursor (RANDOM_NEXT differs)
+src/effects/screen/magic_cannon_departure.c	MagicCannonDeparture_StartFadeIn	contrived	contrived	1	stays: scroll stored through a pointer with parked constants
+src/effects/screen/magic_cannon_departure.c	MagicCannonDeparture_UpdateSecondScrollTransition	minor	minor	1	stays: finished flag variable before the test
+src/effects/screen/magic_cannon_departure.c	MagicCannonDeparture_UpdateFirstScrollTransition	minor	minor	1	stays: finished flag variable before the test
+src/effects/screen/magic_cannon_departure.c	MagicCannonDeparture_UpdateBackgroundScroll	natural	natural	0	
+src/effects/screen/magic_cannon_departure.c	MagicCannonDeparture_StartSoundPhase	natural	natural	0	
+src/effects/screen/magic_cannon_departure.c	MagicCannonDeparture_StartFadeOut	natural	natural	0	
+src/effects/screen/magic_cannon_departure.c	MagicCannonDeparture_UpdateDisplayHold	natural	natural	0	
+src/effects/screen/magic_cannon_departure.c	MagicCannonDeparture_UpdateFadeOut	natural	natural	0	
+src/effects/screen/background_flash/BackgroundFlash_TakeEntryFlag.c	BackgroundFlash_TakeEntryFlag	minor	natural	1	
+src/effects/screen/background_flash/BackgroundFlash_EmitEffect.c	BackgroundFlash_EmitEffect	minor	natural	1	
+src/effects/screen/background_flash/BackgroundFlash_UpdateAppearing.c	BackgroundFlash_UpdateAppearing	contrived	minor	1	stays: visible mask local and the flags copy reused for each clear
+src/effects/screen/background_flash/BackgroundFlash_UpdateScrolling.c	BackgroundFlash_UpdateScrolling	contrived	natural	1	
+src/effects/screen/background_flash/BackgroundFlash_Initialize.c	BackgroundFlash_Initialize	minor	minor	1	stays: table-reading sample helper (RANDOM_NEXT differs), offset variable passed by address
+src/effects/screen/background_flash/BackgroundFlash_SetState.c	BackgroundFlash_SetState	natural	natural	0	
+src/effects/screen/background_flash/BackgroundFlash_UpdateInactive.c	BackgroundFlash_UpdateInactive	natural	natural	0	
+src/effects/screen/background_flash/BackgroundFlash_UpdateFlickering.c	BackgroundFlash_UpdateFlickering	natural	natural	0	
+src/effects/screen/background_flash/BackgroundFlash_UpdateAlternating.c	BackgroundFlash_UpdateAlternating	natural	natural	0	
+src/effects/screen/background_flash/BackgroundFlash_Update.c	BackgroundFlash_Update	natural	natural	0	
+src/effects/screen/background_flash/BackgroundFlash_Destroy.c	BackgroundFlash_Destroy	natural	natural	0	
+src/effects/screen/background_flash/BackgroundFlash_Create.c	BackgroundFlash_Create	natural	natural	0	
+src/effects/screen/background_flash/BackgroundFlash_BeginAppearance.c	BackgroundFlash_BeginAppearance	natural	natural	0	
+src/effects/screen/background_flash/BackgroundFlash_BeginAlternating.c	BackgroundFlash_BeginAlternating	natural	natural	0	
+src/effects/screen/background_flash/BackgroundFlash_BeginDisappearance.c	BackgroundFlash_BeginDisappearance	natural	natural	0	
+src/effects/screen/background_flash/BackgroundFlash_SetEffectSources.c	BackgroundFlash_SetEffectSources	natural	natural	0	
+src/effects/screen/background_flash/BackgroundFlash_GetState.c	BackgroundFlash_GetState	natural	natural	0	
+src/effects/screen/background_flash/BackgroundFlash_LoadPalette.c	BackgroundFlash_LoadPalette	minor	minor	0	stays: raw palette offset into an untyped resource
+src/effects/screen/background_flash/BackgroundFlash_UpdateDisappearing.c	BackgroundFlash_UpdateDisappearing	minor	minor	4	stays: visible mask local and flags copy reused
+src/effects/screen/circle_window/CircleWindow_ResetState.c	CircleWindow_ResetState	natural	natural	0	
+src/effects/screen/circle_window/CircleWindow_Update.c	CircleWindow_Update	natural	natural	0	
+src/effects/screen/circle_window/CircleWindow_Destroy.c	CircleWindow_Destroy	natural	natural	0	
+src/effects/screen/magic_cannon_departure.c	MagicCannonDeparture_UpdateFadeIn	natural	natural	0	
+src/effects/screen/magic_cannon_departure.c	MagicCannonDeparture_Update	natural	natural	0	
+src/effects/screen/magic_cannon_departure.c	MagicCannonDeparture_OnDestroy	natural	natural	0	
+src/effects/screen/magic_cannon_departure.c	SceneTransition_StartSunScript	natural	natural	0	
+src/effects/screen/magic_cannon_departure.c	MagicCannonDeparture_Create	natural	natural	0	
+src/effects/screen/circle_window/CircleWindow_GenerateScanlines.c	CircleWindow_GenerateScanlines	contrived	contrived	1	stays: dead comparison writing i (needed for the subtract the ROM keeps)
+src/effects/screen/magic_cannon_departure.c	SceneTransition_LoadBackground	contrived	contrived	1	stays: display control update through a pointer with parked mask and enable value
+src/effects/screen/magic_cannon_departure.c	SceneTransition_Initialize	minor	minor	2	stays: keyword result reused as the zero script, bare block around the motion reset
+src/effects/screen/circle_window/CircleWindow_Initialize.c	CircleWindow_Initialize	contrived	natural	8	
+src/effects/screen/presentation/Presentation_Destroy.c	Presentation_Destroy	contrived	contrived	1	stays: display mask built in a nested block (plain compound clears differ)
+src/effects/screen/presentation/timed_presentation.c	TimedPresentation_Initialize	minor	natural	1	
+src/effects/screen/presentation/Presentation_UpdateLayerAnimations.c	Presentation_UpdateLayerAnimations	contrived	natural	1	
+src/effects/screen/presentation/Presentation_Update.c	Presentation_Update	minor	natural	1	
+src/effects/screen/orbit_background/OrbitBackground_IsEnabled.c	OrbitBackground_IsEnabled	contrived	natural	1	
+src/effects/screen/orbit_background/OrbitBackground_CreateFromScript.c	OrbitBackground_CreateFromScript	contrived	natural	1	
+src/effects/screen/orbit_background/OrbitBackground_LoadResource.c	OrbitBackground_LoadResource	minor	natural	1	
+src/effects/screen/orbit_background/OrbitBackground_Tick.c	OrbitBackground_Tick	contrived	minor	1	stays: projection helper borrowed from the Vanargand header (same math)
+src/effects/screen/orbit_background/OrbitBackground_UpdatePosition.c	OrbitBackground_UpdatePosition	contrived	minor	1	stays: unsigned reads of some coordinates, wrapped angle difference computed in two steps, final height variable
+src/effects/screen/orbit_background/OrbitBackground_Initialize.c	OrbitBackground_Initialize	minor	minor	1	stays: orbit scale helper borrowed from the Vanargand header
+src/effects/screen/presentation/Presentation_InitializeSprites.c	Presentation_InitializeSprites	contrived	natural	1	
+src/effects/screen/presentation/Presentation_InitializeBackground.c	Presentation_InitializeBackground	contrived	contrived	1	stays: parked id, palette, zero and one locals; display mask built through a pointer
+src/effects/screen/orbit_background/OrbitBackground_HoldCamera.c	OrbitBackground_HoldCamera	natural	natural	0	
+src/effects/screen/orbit_background/OrbitBackground_ReleaseCamera.c	OrbitBackground_ReleaseCamera	natural	natural	0	
+src/effects/screen/orbit_background/OrbitBackground_HoldCameraFromScript.c	OrbitBackground_HoldCameraFromScript	natural	natural	0	
+src/effects/screen/orbit_background/OrbitBackground_ReleaseCameraFromScript.c	OrbitBackground_ReleaseCameraFromScript	natural	natural	0	
+src/effects/screen/orbit_background/OrbitBackground_Enable.c	OrbitBackground_Enable	natural	natural	0	
+src/effects/screen/orbit_background/OrbitBackground_Disable.c	OrbitBackground_Disable	natural	natural	0	
+src/effects/screen/orbit_background/OrbitBackground_QueryEnabledFromScript.c	OrbitBackground_QueryEnabledFromScript	natural	natural	0	
+src/effects/screen/orbit_background/OrbitBackground_ResetOrbit.c	OrbitBackground_ResetOrbit	natural	natural	0	
+src/effects/screen/orbit_background/OrbitBackground_UpdateVisibility.c	OrbitBackground_UpdateVisibility	natural	natural	0	
+src/effects/screen/orbit_background/OrbitBackground_ClearSingleton.c	OrbitBackground_ClearSingleton	natural	natural	0	
+src/effects/screen/orbit_background/OrbitBackground_Create.c	OrbitBackground_Create	natural	natural	0	
+src/effects/screen/circle_window/CircleWindow_Create.c	CircleWindow_Create	natural	natural	0	
+src/effects/screen/presentation/timed_presentation.c	TimedPresentation_Update	natural	natural	0	
+src/effects/screen/presentation/timed_presentation.c	TimedPresentation_Destroy	minor	minor	1	stays: display mask through a pointer with a parked mask (compound clear differs)
+src/effects/screen/presentation/TimedPresentation_Create.c	TimedPresentation_Create	natural	natural	0	
+src/effects/screen/presentation/Presentation_ClearTilemap.c	Presentation_ClearTilemap	natural	natural	0	
+src/effects/screen/presentation/Presentation_UpdateDropShakeBlink.c	Presentation_UpdateDropShakeBlink	contrived	contrived	8	stays: union used as a halfword pointer and a flag mask (plain member stores and constants differ)
+src/effects/screen/presentation/Presentation_ConfigureFrameRange.c	Presentation_ConfigureFrameRange	contrived	natural	1	
+src/effects/screen/presentation/Presentation_ConfigureLayout.c	Presentation_ConfigureLayout	contrived	natural	1	
+src/effects/screen/presentation/Presentation_Initialize.c	Presentation_Initialize	contrived	natural	1	
+src/effects/screen/presentation/Presentation_Create.c	Presentation_Create	natural	natural	0	
+src/effects/screen/presentation/Actor_ClearSingletonInstance.c	Actor_ClearSingletonInstance	natural	natural	0	
+src/effects/shadows/terrain_shadow.c	ShadowList_Insert	minor	natural	1	
+src/effects/shadows/terrain_shadow.c	ShadowTask_Update	minor	natural	1	
+src/effects/shadows/terrain_shadow.c	Shadow_Initialize	contrived	minor	1	stays: casts on the untyped manager global
+src/effects/shadows/scaled_shadow.c	ScaledShadowManager_AddShadow	minor	natural	1	
+src/effects/shadows/scaled_shadow.c	ScaledShadowManager_UpdateAll	minor	natural	1	
+src/effects/shadows/scaled_shadow.c	ScaledShadow_Initialize	minor	minor	1	stays: sprite pointer local
+src/effects/shadows/scaled_shadow.c	ScaledShadow_Initialize	minor	minor	1	stays: sprite pointer local
+src/effects/shadows/terrain_shadow.c	ShadowList_Remove	natural	natural	0	
+src/effects/shadows/terrain_shadow.c	ActorShadow_Enable	natural	natural	0	
+src/effects/shadows/terrain_shadow.c	ActorShadow_Disable	natural	natural	0	
+src/effects/shadows/terrain_shadow.c	ActorShadow_UpdateNone	natural	natural	0	
+src/effects/shadows/terrain_shadow.c	ShadowTask_Destroy	natural	natural	0	
+src/effects/shadows/terrain_shadow.c	ShadowTask_Init	natural	natural	0	
+src/effects/shadows/terrain_shadow.c	ShadowTask_Create	natural	natural	0	
+src/effects/shadows/terrain_shadow.c	Shadow_Destroy	natural	natural	0	
+src/effects/shadows/terrain_shadow.c	ScaledShadowTask_Destroy	natural	natural	0	
+src/effects/shadows/terrain_shadow.c	Shadow_UpdateTerrain	minor	minor	3	stays: pointer locals for the sprite flags and position
+src/effects/shadows/scaled_shadow.c	ScaledShadowManager_RemoveShadow	natural	natural	0	
+src/effects/shadows/scaled_shadow.c	ScaledShadow_Enable	natural	natural	0	
+src/effects/shadows/scaled_shadow.c	ScaledShadow_Disable	natural	natural	0	
+src/effects/shadows/scaled_shadow.c	ScaledShadow_UpdateNoOp	natural	natural	0	
+src/effects/shadows/scaled_shadow.c	ScaledShadow_Update	natural	natural	0	
+src/effects/shadows/scaled_shadow.c	ScaledShadowManager_OnTaskDestroy	natural	natural	0	
+src/effects/shadows/scaled_shadow.c	ScaledShadowManager_Init	natural	natural	0	
+src/effects/shadows/scaled_shadow.c	ScaledShadowManager_Create	natural	natural	0	
+src/effects/shadows/scaled_shadow.c	ScaledShadow_InitializeDefault	natural	natural	0	
+src/effects/shadows/shadow_registry.c	ShadowRegistry_LinkEntry	minor	natural	1	
+src/effects/shadows/shadow_registry.c	ShadowRegistry_OnDestroy	minor	natural	1	
+src/effects/shadows/shadow_registry.c	ShadowRegistry_Create	minor	minor	1	stays: pointer local for the entry position
+src/effects/shadows/shadow_registry.c	ShadowRegistry_CreateFromScript	minor	natural	1	
+src/effects/shadows/shadow_registry.c	ShadowRegistry_SetPositionFromScript	minor	natural	1	
+src/effects/shadows/scaled_shadow.c	ScaledShadow_InitializeDefaultSmall	natural	natural	0	
+src/effects/shadows/scaled_shadow.c	ScaledShadow_InitializeDefaultLarge	natural	natural	0	
+src/effects/shadows/scaled_shadow.c	ScaledShadow_InitializeRange	natural	natural	0	
+src/effects/shadows/scaled_shadow.c	ScaledShadow_InitializeSmallRange	natural	natural	0	
+src/effects/shadows/scaled_shadow.c	ScaledShadow_InitializeLargeRange	natural	natural	0	
+src/effects/shadows/scaled_shadow.c	ScaledShadow_Destroy	natural	natural	0	
+src/effects/shadows/scaled_shadow.c	ScaledShadow_SetFlag	natural	natural	0	
+src/effects/shadows/scaled_shadow.c	ScaledShadow_SetScaleRange	natural	natural	0	
+src/effects/shadows/scaled_shadow.c	ScaledShadow_SetGraphic	minor	minor	2	stays: resource and sprite pointer locals
+src/effects/shadows/shadow_registry.c	ShadowRegistry_GetTask	natural	natural	0	
+src/effects/shadows/shadow_registry.c	ShadowRegistry_FindEntry	natural	natural	0	
+src/effects/shadows/shadow_registry.c	ShadowRegistry_UnlinkEntry	natural	natural	0	
+src/effects/shadows/shadow_registry.c	ShadowRegistry_OnUpdate	natural	natural	0	
+src/effects/shadows/shadow_registry.c	ShadowRegistry_InitTask	natural	natural	0	
+src/effects/shadows/shadow_registry.c	ShadowRegistry_CreateTask	natural	natural	0	
+src/effects/shadows/shadow_registry.c	ShadowRegistry_Remove	natural	natural	0	
+src/effects/shadows/shadow_registry.c	ShadowRegistry_RemoveFromScript	natural	natural	0	
+src/effects/shadows/shadow_registry.c	ShadowRegistry_SetEntryMode	natural	natural	0	
+src/effects/shadows/shadow_registry.c	ShadowRegistry_SetModeFromScript	natural	natural	0	
+src/effects/shadows/shadow_registry.c	ShadowRegistry_SetEntryPosition	natural	natural	0	
+src/effects/shadows/shadow_registry.c	ParticleManager_ClearTaskPtr	natural	natural	0	
+src/effects/sprites/projected_display.c	ProjectedDisplay_UpdateEntries	minor	natural	1	
+src/effects/sprites/temporary_animation_pool.c	TemporaryAnimationPool_Update	minor	natural	1	
+src/effects/sprites/temporary_animation_pool.c	TemporaryAnimationPool_Destroy	minor	natural	1	
+src/effects/sprites/staged_effect.c	StagedEffect_BlendPalette	minor	natural	1	
+src/effects/sprites/staged_effect.c	StagedEffect_CheckScriptCompletion	minor	natural	1	
+src/effects/sprites/staged_effect.c	StagedEffect_WaitForScript	contrived	contrived	1	stays: state pointer and parked zero for the state change
+src/effects/sprites/projected_display.c	ProjectedDisplay_InitializeEntries	minor	natural	1	
+src/effects/sprites/staged_effect.c	StagedEffect_ShakeAndReveal	contrived	natural	1	
+src/effects/sprites/staged_effect.c	StagedEffect_BlendAndShake	contrived	natural	1	
+src/effects/sprites/staged_effect.c	StagedEffect_PlayShakeSequence	contrived	natural	1	
+src/effects/screen/magic_cannon_departure.c	SceneTransition_SpawnParticleBurst	contrived	minor	1	stays: position stored through a pointer; table pointer reloaded at the loop end
+src/effects/screen/magic_cannon_departure.c	SceneTransition_SpawnFlyingParticle	contrived	minor	1	stays: position stored through a pointer
+src/effects/projectiles/pursuing_actor.c	PursuingActor_UpdateRecoil	minor	natural	1	
+src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_SpawnAtPosition	contrived	contrived	1	stays: drawable block with palette local, sequence sprite cast block
+src/effects/projectiles/projectile/ProjectileTask_SpawnTrailSprite.c	ProjectileTask_SpawnTrailSprite	minor	minor	1	stays: parked angle bias and halfword radius temporary
+src/effects/sprites/projectile_effects.c	ProjectileEffect_IsOddFrame	contrived	contrived	1	stays: parked one in the predicate (plain mask differs)
+src/effects/sprites/projected_display.c	ProjectedDisplay_PositionEntry	natural	natural	0	
+src/effects/sprites/projected_display.c	ProjectedDisplay_RemoveEntries	natural	natural	0	
+src/effects/sprites/projected_display.c	ProjectedDisplay_UpdateScreenPosition	natural	natural	0	
+src/effects/sprites/projected_display.c	ProjectedDisplay_Update	natural	natural	0	
+src/effects/sprites/projected_display.c	ProjectedDisplay_Destroy	natural	natural	0	
+src/effects/sprites/projected_display.c	ProjectedDisplay_Initialize	natural	natural	0	
+src/effects/sprites/projected_display.c	ProjectedDisplay_Create	natural	natural	0	
+src/effects/sprites/projected_display.c	ProjectedDisplay_GetHeight	natural	natural	0	
+src/effects/sprites/projected_display.c	ProjectedDisplay_SetHeight	natural	natural	0	
+src/effects/sprites/temporary_animation_pool.c	TemporaryAnimationPool_Initialize	contrived	contrived	4	stays: goto done with a result variable and a saved resource pointer
+src/effects/sprites/temporary_animation_pool.c	TemporaryAnimationPool_Create	natural	natural	0	
+src/effects/sprites/temporary_animation_pool.c	TemporaryAnimationPool_FindInactive	natural	natural	0	
+src/effects/sprites/temporary_animation_pool.c	TemporaryAnimationPool_CreateEntry	natural	natural	0	
+src/effects/sprites/staged_effect.c	StagedEffect_MarkOuterSprites	natural	natural	0	
+src/effects/sprites/staged_effect.c	StagedEffect_MarkOuterSpritesAlternate	natural	natural	0	
+src/effects/sprites/staged_effect.c	StagedEffect_ContractSpread	natural	natural	0	
+src/effects/sprites/staged_effect.c	StagedEffect_ContractBurst	natural	natural	0	
+src/effects/sprites/staged_effect.c	StagedEffect_WaitBetweenShakes	natural	natural	0	
+src/effects/sprites/staged_effect.c	StagedEffect_ReleaseScript	natural	natural	0	
+src/effects/sprites/staged_effect.c	StagedEffect_Tick	minor	natural	1	
+src/effects/sprites/staged_effect.c	StagedEffect_Destroy	minor	natural	1	
+src/effects/sprites/staged_effect.c	StagedEffect_Initialize	contrived	contrived	1	stays: pointer temporaries for the palette index and travel distance
+src/effects/sprites/projectile_effects.c	ProjectileEffect_DestroyEntry	contrived	natural	1	
+src/effects/sprites/projectile_effects.c	ProjectileEffect_UpdateRotatingFlight	minor	minor	1	stays: casts on the callback and projected position
+src/effects/sprites/projectile_effects.c	SlotRegistry_ClaimMatchingSlot	contrived	natural	1	

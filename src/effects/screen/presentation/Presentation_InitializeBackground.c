@@ -32,15 +32,8 @@ void Presentation_InitializeBackground(void)
     Bg_SetLayerMap(0, p, 4);
     BgGfx_LoadTilemapSimple(0, 0, 0, 0, zero);
     src = (u16 *)((u8 *)ScriptProc_Start(0x92B3, pal) + 0x1B4);
-    for (i = 13; i <= 15;) {
-        u32 offset = i * 32;
-        s32 next = i + 1;
-        dest = (u16 *)(((u8 *)gBgPaletteBuffer) + offset);
-        for (j = 15; j >= 0; j--) {
-            *dest = *src;
-            src++;
-            dest++;
-        }
-        i = next;
+    for (i = 13; i < 16; i++) {
+        for (j = 0; j < 16; j++)
+            *(gBgPaletteBuffer + i * 16 + j) = *src++;
     }
 }

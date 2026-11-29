@@ -6,8 +6,7 @@ void SceneActorTarget_ResetContactResponse(struct RoomActor *);
 s32 SceneActorTarget_ResolvePendingObject(struct ChaseActor *actor)
 {
     struct ChaseActor *owner = actor;
-    s32 *pendingId = &owner->base.counter304;
-    if (*pendingId > 0) {
+    if (owner->base.counter304 > 0) {
         struct SceneActorChaseTracking *state = &owner->base.tracking;
         struct ContactPosition delta;
         struct ContactPosition *target;
@@ -35,7 +34,8 @@ s32 SceneActorTarget_ResolvePendingObject(struct ChaseActor *actor)
             state->flags = flags;
         }
         {
-            struct SceneActorChaseTarget *object = SceneActorContacts_FindObjectById(*pendingId);
+            struct SceneActorChaseTarget *object =
+                SceneActorContacts_FindObjectById(owner->base.counter304);
             state->target = object;
             x = object->position.x >> 8;
             z = object->position.z >> 8;

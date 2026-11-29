@@ -14,36 +14,34 @@ static inline int scale(int a, int b)
     return -((-v) >> 12);
 }
 void ImpactBurst_EmitOffset(struct ContactPosition *pos, int unused, int type, int flags, int speed,
-                                  int horizontal, int start, int decay)
+                            int horizontal, int start, int decay)
 {
-    struct AnimatedParticleConfig s;
-    struct ContactPosition out;
-    s.type = type;
-    s.flags = flags;
-    s.speed = speed;
-    s.vertical = 0;
-    s.verticalRange = 0;
-    s.horizontal = horizontal;
-    s.horizontalRange = 0;
+    struct AnimatedParticleConfig config;
+    struct ContactPosition spawn;
+    const u8 *sample;
+    config.type = type;
+    config.flags = flags;
+    config.speed = speed;
+    config.vertical = 0;
+    config.verticalRange = 0;
+    config.horizontal = horizontal;
+    config.horizontalRange = 0;
     gRandomIndex = (gRandomIndex + 1) & 1023;
-    {
-        u32 offset = gRandomIndex * 2;
-        u8 *sample = (u8 *)(offset + RANDOM_TABLE_ADDR);
-        s.yaw = *sample;
-    }
-    s.yawRange = 0;
-    s.pitchRange = 0;
-    s.pitch = 0;
-    s.verticalStart = start;
-    s.verticalStartRange = 0;
-    s.verticalDecay = decay;
-    s.verticalDecayRange = 0;
-    s.horizontalStart = start;
-    s.horizontalStartRange = 0;
-    s.horizontalDecay = decay;
-    s.horizontalDecayRange = 0;
-    out.x = pos->x + scale(gUnk_086149C4[(s.yaw + 192) & 255], horizontal);
-    out.y = pos->y;
-    out.z = pos->z + scale(gUnk_086149C4[(s.yaw + 128) & 255], horizontal);
-    ImpactBurst_Create(1, &out, &s);
+    sample = (const u8 *)(gRandomIndex * 2 + RANDOM_TABLE_ADDR);
+    config.yaw = *sample;
+    config.yawRange = 0;
+    config.pitchRange = 0;
+    config.pitch = 0;
+    config.verticalStart = start;
+    config.verticalStartRange = 0;
+    config.verticalDecay = decay;
+    config.verticalDecayRange = 0;
+    config.horizontalStart = start;
+    config.horizontalStartRange = 0;
+    config.horizontalDecay = decay;
+    config.horizontalDecayRange = 0;
+    spawn.x = pos->x + scale(gUnk_086149C4[(config.yaw + 192) & 255], horizontal);
+    spawn.y = pos->y;
+    spawn.z = pos->z + scale(gUnk_086149C4[(config.yaw + 128) & 255], horizontal);
+    ImpactBurst_Create(1, &spawn, &config);
 }

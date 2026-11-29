@@ -14,25 +14,19 @@ void ActorPhase_AccelerateTurn(struct SwordComponent *);
 void Sword_BeginTargetOrbit(struct SwordComponent *component)
 {
     struct SwordTask *parent = component->parent;
-    struct Player *target = parent->target;
     s32 angle;
     s32 choice;
 
-    angle = Math_Atan2(target->position.x - component->sprite.position.x,
-                       target->position.z - component->sprite.position.z);
+    angle = Math_Atan2(parent->target->position.x - component->sprite.position.x,
+                       parent->target->position.z - component->sprite.position.z);
     component->angle = angle;
     {
         s32 rotation = 0xa0 - angle;
         component->targetAngle = rotation;
     }
     gRandomIndex = (gRandomIndex + 1) & 1023;
-    {
-        u32 offset = gRandomIndex * 2;
-        const u16 *table = (const u16 *)RANDOM_TABLE_ADDR;
-        choice = *(const u16 *)(offset + (u32)table);
-    }
-    choice &= 1;
-    component->orbitDirection = Sword_OrbitDirection(choice);
+    choice = ((const u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];
+    component->orbitDirection = Sword_OrbitDirection(choice & 1);
     component->turnSteps = 1;
 
     component->origin.x = component->sprite.position.x;

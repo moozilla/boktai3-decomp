@@ -14,12 +14,11 @@ void SceneActorProfiles_FreeAll(void)
 s32 SceneActorProfiles_FindDefaultIndex(u32 category)
 {
     struct SceneActorProfileList *list = (void *)gSceneActorRegistryManager->subsystem;
-    struct SceneActorProfile *head = list->head;
     struct SceneActorProfile *profile;
     s32 count;
-    if (head == NULL)
+    if (list->head == NULL)
         return -1;
-    profile = head;
+    profile = list->head;
     count = 0;
     do {
         if (profile->category == category && profile->mode == 0)

@@ -1,5 +1,4 @@
 #include "monsters/sword/sword_task.h"
-#include "monsters/sword/sword_wave_component.h"
 
 struct TargetMotionCorrection {
     u32 x : 16;
@@ -26,7 +25,7 @@ void TargetMotion_AdvanceFollowSegment(struct SwordComponent *component)
     if (component->timer > 100) {
         component->turnSteps = 1;
         component->sprite.attribute = 128;
-        SwordWaveComponent_SetAction((void *)component, 1, 1);
+        SwordComponent_SetAction(component, 1, 1);
         component->update = IvyChild_UpdateAfterBob;
     }
 }

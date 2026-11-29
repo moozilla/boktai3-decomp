@@ -1,19 +1,21 @@
 #include "effects/particles/burst_emitter.h"
-static inline u8 SparkExplosion_IsOccupied(struct BurstEmitterPool *pool, s32 index, u32 one)
+static inline u8 SparkExplosion_IsOccupied(struct BurstEmitterPool *pool, s32 index)
 {
-    if (pool->used & (one << index))
+    if (pool->used & (1 << index))
         return TRUE;
     return FALSE;
 }
-struct BurstEmitter *SparkExplosion_AllocateSlot(struct BurstEmitterPool *input)
+
+struct BurstEmitter *SparkExplosion_AllocateSlot(struct BurstEmitterPool *pool)
 {
-    struct BurstEmitterPool *pool = input;
-    s32 index = 0;
-    for (; index <= 4; index++) {
-        if (!SparkExplosion_IsOccupied(pool, index, 1)) {
-            struct BurstEmitter *emitter = &pool->slots[index];
-            emitter->index = index;
-            pool->used |= 1U << index;
+    s32 i;
+
+    for (i = 0; i < 5; i++) {
+        if (!SparkExplosion_IsOccupied(pool, i)) {
+            struct BurstEmitter *emitter = &pool->slots[i];
+
+            emitter->index = i;
+            pool->used |= 1 << i;
             return emitter;
         }
     }

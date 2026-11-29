@@ -113,9 +113,8 @@ s32 SceneActorMotion_Update(struct ChaseActor *object)
     SceneActorMovement_UpdateAirborne((void *)actor);
     {
         u32 mask = 0x2000;
-        u32 *field = &actor->base.behaviorFlags;
-        u32 moving = *field & mask;
-        behavior = field;
+        u32 moving = actor->base.behaviorFlags & mask;
+        behavior = &actor->base.behaviorFlags;
         if (moving && !ActorStatus_BodyFlags(actor, 0x20))
             actor->base.body.movementProbe = actor->base.movementProbe;
         else
@@ -132,8 +131,7 @@ s32 SceneActorMotion_Update(struct ChaseActor *object)
             position = &actor->base.body.position;
             if (previousX == currentX) {
                 s32 previousZ = actor->base.previousPosition.z;
-                s32 currentZ = actor->base.body.position.z;
-                if (previousZ == currentZ)
+                if (previousZ == actor->base.body.position.z)
                     SceneActorMotion_SetPending(flags, 0x2000);
             }
         }
@@ -189,10 +187,9 @@ s32 SceneActorMotion_Update(struct ChaseActor *object)
             MonsterInit_SetStatusFlags(actor, 0x10000);
         if (!SceneActorMotion_Elapsed(actor)) {
             u32 mask = 0x10000;
-            u32 *status = &actor->base.statusFlags;
-            if (SceneActorMotion_TestStatus(status, mask)) {
+            if (actor->base.statusFlags & mask) {
                 RepeatedEffect_RequestNearby((void *)position);
-                SceneActorChase_ClearWordFlags(status, 0x10000);
+                SceneActorChase_ClearWordFlags(&actor->base.statusFlags, 0x10000);
             }
         }
     }

@@ -1,6 +1,8 @@
 #include "scene/motion/scene_actor_terrain_reaction.h"
 #include "scene/collision/scene_actor_damage_visibility.h"
 #include "global.h"
+#include "scene/actor/scene_actor_drawable_flags.h"
+#include "npc/manager/scene_actor_animation.h"
 // confidence=low: emits a defeat burst, runs the optional script and restores idle control.
 #include "scene/actor/scene_actor_reaction.h"
 #include "engine/math/monster_particle_random.h"
@@ -90,53 +92,31 @@ void SceneActorReaction_BeginDefeatBurst(struct ChaseActor *actor)
     struct ScriptUtilityArguments arguments;
     u16 script;
     s16 sparkHeight, sparkKind, sparkPriority;
-    void *drawable;
     u32 completedState;
     group = &actor->group.common;
     completedState = 1;
     if (!SceneActorReaction_TakePrepared(actor))
         return;
+    SceneActorReaction_ResetRouteControl(actor, &group->control);
     {
-        SceneActorReaction_ResetRouteControl(actor, &group->control);
-        {
-            struct ContactCollider *collider = &actor->base.colliderA;
-            collider->flags = 4 | collider->flags;
-            collider->responseValue = 0;
-            actor->base.attachmentTimer = 0;
-        }
+        struct ContactCollider *collider = &actor->base.colliderA;
+        collider->flags |= 4;
+        collider->responseValue = 0;
+        actor->base.attachmentTimer = 0;
     }
-    {
-        u32 showFlag = 1;
-        if (actor->base.drawableKind == 0) {
-            u32 *p = actor->base.drawable;
-            *p |= showFlag;
-            drawable = p;
-        } else {
-            u8 *p = actor->base.drawable;
-            u8 *tile = p + 0x20;
-            *(u32 *)(tile + 8) |= showFlag;
-            drawable = p;
-        }
-    }
+    ActorStatus_SetDrawableFlags(actor, 1);
     sparkHeight = 20;
     sparkKind = 2;
     sparkPriority = 1;
-    if (actor->base.drawableKind == 0) {
-        u32 mask = ~2;
-        *(u32 *)drawable &= mask;
-    } else {
-        u8 *tile = (u8 *)drawable + 0x20;
-        u32 mask = ~2;
-        *(u32 *)(tile + 8) &= mask;
-    }
+    ActorStatus_ClearDrawableFlags(actor, 2);
     {
-        u32 blend = 2;
+        u32 priority = 2;
         if (actor->base.drawableKind == 0)
-            *((u8 *)drawable + 7) = blend;
-        else {
-            u8 *field = (u8 *)drawable + 0x3A;
-            *field = blend;
-        }
+            ((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sprite.priority =
+                priority;
+        else
+            ((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile.attribute1A =
+                priority;
     }
     range.x = 80;
     range.y = 60;

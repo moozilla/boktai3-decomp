@@ -58,14 +58,8 @@ void SceneActorRoute_UpdateContactRecovery(struct ChaseActor *actor)
         SubtractContactNode(&delta, node, &actor->base.body.position);
         if (((u32)((delta.x * delta.x) + (delta.z * delta.z))) <= 0xFFFE) {
             SceneActorControl_Begin(actor, group->contactArrivalControl, 0x19, 0);
-            SceneActorBehavior_WriteSelector(3, &actor->base.state2A8);
-            {
-                actor->base.phase2A9 = 1;
-                actor->base.behavior2AA = 0;
-                actor->base.counter2AC = 0;
-                actor->base.field2B1 = 1;
-                return;
-            }
+            Chase_SetState(actor, 3, 1, 0);
+            return;
         }
     }
     if (actor->base.counter2AC == 30) {
@@ -80,13 +74,11 @@ void SceneActorRoute_UpdateContactRecovery(struct ChaseActor *actor)
         }
     }
     if (((s32)actor->base.counter2AC) > 60) {
-        struct ContactPosition **destination;
         SceneActorTerrain_EnterState(actor, 0, 0, 7);
         SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
-        destination = &group->destination;
-        (*destination)->pad = 1;
-        if (!TryRoute(actor, group->route, &actor->base.body.position, *destination, motionFlags,
-                      0x200)) {
+        group->destination->pad = 1;
+        if (!TryRoute(actor, group->route, &actor->base.body.position, group->destination,
+                      motionFlags, 0x200)) {
             Callback_InvokeActor(actor, group->fallback);
             return;
         }

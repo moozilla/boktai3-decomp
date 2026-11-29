@@ -8,7 +8,7 @@ struct PresentationSequence {
     struct Task task;
     struct AnimSpriteResource resource;
     struct AnimSprite layers[5];
-    u8 unknown218[4];
+    u32 messageTable;
     u16 option, dropTimer, timer;
     u8 unknown222[2];
     u16 frame, last, frameTimer, duration, result, exitTimer;

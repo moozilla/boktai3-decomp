@@ -44,7 +44,6 @@ s32 PanelKeyframeSprite_Create(struct SceneDebris *owner, u32 key, u32 index, u3
     void *position;
     struct AnimSprite *sprite;
     u32 spriteFlags;
-    u32 frame;
     owner->visual = Heap_Alloc(0x80);
     if (!owner->visual)
         return -1;
@@ -57,9 +56,8 @@ s32 PanelKeyframeSprite_Create(struct SceneDebris *owner, u32 key, u32 index, u3
     ResourceHeader_Relocate(visual, ScriptProc_Start(0xCB05, (u16)key));
     spriteFlags = flags | 0x11;
     sprite = &visual->sprite;
-    frame = (u16)index;
-    AnimSprite_InitLinked(sprite, visual, frame, spriteFlags, (u8)priority, 2, 0x3C, position);
-    Anim_SetKeyframes(sprite, visual, frame, 2, 0);
+    AnimSprite_InitLinked(sprite, visual, (u16)index, spriteFlags, (u8)priority, 2, 0x3C, position);
+    Anim_SetKeyframes(sprite, visual, (u16)index, 2, 0);
     Anim_Step(sprite, visual);
     return 1;
 }
@@ -119,6 +117,7 @@ void SceneDebris_UpdateBouncingMotion(struct SceneDebris *debris)
 {
     struct Packed world, projected;
     s32 clearance;
+    struct ContactPosition *output;
     if (debris->entered) {
         u32 *flags;
         if (!debris->visualType)
@@ -154,16 +153,17 @@ void SceneDebris_UpdateBouncingMotion(struct SceneDebris *debris)
     projected.x = debris->position.x - gSceneCamera->x;
     projected.y = debris->position.y - gSceneCamera->y;
     projected.z = 0;
+    output = (void *)&projected;
     if (!debris->visualType) {
         struct DisplayAnimationSequence *visual = &debris->visual->sequence;
-        visual->sprite.position.x = ((struct ContactPosition *)&projected)->x;
-        visual->sprite.position.y = ((struct ContactPosition *)&projected)->y;
-        visual->sprite.position.z = ((struct ContactPosition *)&projected)->z;
+        visual->sprite.position.x = output->x;
+        visual->sprite.position.y = output->y;
+        visual->sprite.position.z = output->z;
     } else {
         struct DisplayAnimationKeyframes *visual = &debris->visual->keyframes;
-        visual->sprite.position.x = ((struct ContactPosition *)&projected)->x;
-        visual->sprite.position.y = ((struct ContactPosition *)&projected)->y;
-        visual->sprite.position.z = ((struct ContactPosition *)&projected)->z;
+        visual->sprite.position.x = output->x;
+        visual->sprite.position.y = output->y;
+        visual->sprite.position.z = output->z;
     }
     if (!debris->visualType)
         PlayerCue_StepSequenceEnded((void *)&debris->visual->sequence.sprite,
@@ -199,19 +199,19 @@ void SceneDebris_UpdateAnimatedMotion(struct SceneDebris *debris)
         }
         debris->entered = 0;
     }
-    debris->position.x = debris->position.x + debris->velocity.x;
-    debris->position.y = debris->position.y + debris->velocity.y;
+    debris->position.x += debris->velocity.x;
+    debris->position.y += debris->velocity.y;
     projected.x = debris->position.x - gSceneCamera->x;
     projected.y = debris->position.y - gSceneCamera->y;
     output = (void *)&projected;
     if (!debris->visualType) {
         struct DisplayAnimationSequence *visual = &debris->visual->sequence;
-        visual->sprite.position.x = ((struct ContactPosition *)&projected)->x;
+        visual->sprite.position.x = output->x;
         visual->sprite.position.y = output->y;
         visual->sprite.position.z = output->z;
     } else {
         struct DisplayAnimationKeyframes *visual = &debris->visual->keyframes;
-        visual->sprite.position.x = ((struct ContactPosition *)&projected)->x;
+        visual->sprite.position.x = output->x;
         visual->sprite.position.y = output->y;
         visual->sprite.position.z = output->z;
     }
@@ -228,37 +228,26 @@ void SceneDebris_UpdateAnimatedMotion(struct SceneDebris *debris)
 
 s32 SceneDebrisPool_Update(struct DebrisPool *pool)
 {
-    s32 index;
-    struct SceneDebris *debris;
-    index = 0;
-    debris = pool->entries;
-    do {
-        s32 offset = index * (s32)sizeof(*debris);
-        void (**callback)(struct SceneDebris *);
-        if (debris->active != 0) {
-            callback = &pool->entries[0].update;
-            callback = (void *)((u8 *)callback + offset);
-            Callback_InvokeActor(debris, *callback);
-        }
-        debris = debris + 1;
-        index++;
-    } while (index <= 0x3f);
+    s32 i;
+
+    for (i = 0; i < 64; i++) {
+        if (pool->entries[i].active)
+            Callback_InvokeActor(&pool->entries[i], pool->entries[i].update);
+    }
     return 0;
 }
 
 s32 SceneDebrisPool_Destroy(struct DebrisPool *pool)
 {
-    s32 index;
-    u32 z;
-    struct SceneDebris *debris = pool->entries;
-    index = 0x3f;
-    do {
+    s32 i;
+
+    for (i = 0; i < 64; i++) {
+        struct SceneDebris *debris = &pool->entries[i];
+
         if (debris->active != 0)
             SceneDebris_ReleaseVisual(debris);
-        debris++;
-    } while (--index >= 0);
-    z = 0;
-    gDebrisPool = (void *)z;
+    }
+    gDebrisPool = NULL;
     return 0;
 }
 

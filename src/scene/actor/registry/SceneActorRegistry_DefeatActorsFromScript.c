@@ -4,6 +4,7 @@
 #include "scene/actor/scene_actor_registry.h"
 #include "engine/runtime.h"
 #include "npc/manager/scene_actor_animation.h"
+#include "scene/actor/scene_actor_drawable_flags.h"
 struct SceneActorRegistryManager *SceneActorRegistry_GetManager(void);
 void SceneActorControl_OnIdle(u8 *);
 void SceneActorTerrain_DisableCollision(struct ChaseActor *);
@@ -42,19 +43,7 @@ void SceneActorRegistry_DefeatActorsFromScript(void)
                     actor->base.body.position.x = zero;
                     actor->base.body.position.y = 30000;
                     actor->base.body.position.z = zero;
-                    {
-                        u32 mask = 1;
-                        if (!actor->base.drawableKind) {
-                            struct SceneActorRegistrySequenceDrawable *drawable =
-                                actor->base.drawable;
-                            drawable->flags |= mask;
-                        } else {
-                            struct AnimSprite *drawable =
-                                &((struct SceneActorAnimationTileDrawable *)actor->base.drawable)
-                                     ->tile;
-                            drawable->flags |= mask;
-                        }
-                    }
+                    ActorStatus_SetDrawableFlags(actor, 1);
 
                     {
                         u32 code = 16;
@@ -91,22 +80,11 @@ void SceneActorRegistry_DefeatActorsFromScript(void)
                     actor->base.attachmentTimer = zero;
                     {
                         u32 mask = 0x1000;
-                        u32 value;
-                        value = *flags;
-                        value |= mask;
-                        *flags = value;
+                        *flags |= mask;
                     }
-                    {
-                        u32 specialCopy = special;
-                        if (specialCopy) {
-                            u32 *field;
-                            u32 value;
-                            specialCopy = 0x400000;
-                            field = &actor->base.statusFlags;
-                            value = *field;
-                            value |= specialCopy;
-                            *field = value;
-                        }
+                    if (special) {
+                        u32 mask = 0x400000;
+                        actor->base.statusFlags |= mask;
                     }
                 }
             }

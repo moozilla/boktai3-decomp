@@ -1,3 +1,4 @@
+#include "engine/math/monster_particle_random.h"
 #include "effects/projectiles/pursuing_actor.h"
 #include "player/player.h"
 #include "engine/math/scene_vec_polar.h"
@@ -234,11 +235,7 @@ void PursuingActor_UpdateRecoil(struct PursuingActorManager *pool, struct Pursui
         angle += 128;
         angle &= 255;
         SceneVec_SetPolarXZ(&p->velocity, angle, 12);
-        {
-            u32 index = (gRandomIndex + 1) & 0x3FF;
-            gRandomIndex = index;
-            p->velocity.y = ((const u16 *)RANDOM_TABLE_ADDR)[index] % 16 + 8;
-        }
+        p->velocity.y = ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR) % 16 + 8;
         Disable(&p->primary);
         Disable(&p->secondary);
         Sound_PlaySong(0x1E4);

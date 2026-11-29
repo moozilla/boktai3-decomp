@@ -26,21 +26,16 @@ void SceneNpc_SetSpecialModeFromScript(void)
 
 extern const s16 gUnk_086149C4[];
 
-static inline s32 ShiftRandom(u16 value, s32 shift)
-{
-    return value >> shift;
-}
-
 static inline s32 Scale(s32 n)
 {
     return n >= 0 ? n >> 12 : -(-n >> 12);
 }
 
-void SabataFrost_SpawnParticle(struct SabataFrost *input)
+void SabataFrost_SpawnParticle(struct SabataFrost *emitter)
 {
-    struct SabataFrost *emitter = input;
     struct FrostParticle *slot = 0;
     s32 i;
+
     for (i = 0; i < 12; i++) {
         if (!emitter->particles[i].lifetime) {
             slot = &emitter->particles[i];
@@ -49,38 +44,32 @@ void SabataFrost_SpawnParticle(struct SabataFrost *input)
     }
     if (slot) {
         u32 sampleOrigin;
-        const u16 *table;
-        u32 index;
-        u32 secondIndex;
         s32 angle;
-        s32 magnitude;
+        s32 speed;
         s32 mask;
+        struct SabataFrost *owner;
         s32 sample;
         struct ContactPosition *velocity;
-        struct SabataFrost *animationOwner;
+
         slot->sprite.position = *emitter->source;
         PARTICLE_RANDOM_CAPTURE_ORIGIN(sampleOrigin);
-        table = gRandomTable;
-        index = (gRandomIndex + 1) & 1023;
-        angle = ShiftRandom(table[index], 4);
+        angle = ((s32)ParticleRandom_ReadDirectSample(gRandomTable) >> 4);
         mask = 63;
-        animationOwner = emitter;
-        secondIndex = (index + 1) & 1023;
-        gRandomIndex = secondIndex;
-        sample = ShiftRandom(table[secondIndex], 4) & 1;
+        owner = emitter;
+        sample = ((s32)ParticleRandom_ReadDirectSample(gRandomTable) >> 4) & 1;
         velocity = &slot->velocity;
         angle &= mask;
-        magnitude = sample + 1;
-        velocity->x = Scale(gUnk_086149C4[(angle + 64) & 255] * magnitude);
+        speed = sample + 1;
+        velocity->x = Scale(gUnk_086149C4[(angle + 64) & 255] * speed);
         velocity->y = 0;
-        velocity->z = Scale(gUnk_086149C4[angle] * magnitude);
-        {
-            s32 lift = ShiftRandom(
-                ParticleRandom_ReadRelativeSample(sampleOrigin, (const u16 *)RANDOM_TABLE_ADDR), 4);
-            slot->velocity.y = (lift & 3) + 4;
-        }
+        velocity->z = Scale(gUnk_086149C4[angle] * speed);
+        slot->velocity.y = (((s32)ParticleRandom_ReadRelativeSample(
+                                 sampleOrigin, (const u16 *)RANDOM_TABLE_ADDR) >>
+                             4) &
+                            3) +
+                           4;
         slot->lifetime = 60;
-        Anim_SetSequence(&slot->sequence, animationOwner->resource, 0, 0, 4);
+        Anim_SetSequence(&slot->sequence, owner->resource, 0, 0, 4);
         slot->sprite.flags &= ~1;
     }
 }
@@ -94,9 +83,8 @@ static inline void FrostParticle_AddVelocity(struct ContactPosition *out, struct
     out->z = out->z + v->z;
 }
 
-void SabataFrost_UpdateParticle(struct FrostParticle *input)
+void SabataFrost_UpdateParticle(struct FrostParticle *particle)
 {
-    struct FrostParticle *particle = input;
     FrostParticle_AddVelocity(&particle->sprite.position, &particle->velocity);
     PlayerCue_StepSequence(&particle->sprite, &particle->sequence);
     if (!--particle->lifetime)
@@ -131,19 +119,17 @@ void SabataFrost_Update(struct SabataFrost *emitter)
 
 void SabataFrost_Destroy(struct SabataFrost *emitter)
 {
-    struct FrostParticle *particle = emitter->particles;
     s32 i;
-    for (i = 11; i >= 0; i--) {
-        Sprite_Remove(&particle->sprite);
-        particle++;
-    }
+
+    for (i = 0; i < 12; i++)
+        Sprite_Remove(&emitter->particles[i].sprite);
 }
 
 s32 SabataFrost_Initialize(struct SabataFrost *emitter)
 {
     void *graphics = &emitter->graphics;
     void *spriteGraphics;
-    struct FrostParticle *slot;
+    struct FrostParticle *particle;
     u16 *lifetime;
     struct SabataFrostStatus *state;
     void (**update)(struct SabataFrost *);
@@ -151,6 +137,7 @@ s32 SabataFrost_Initialize(struct SabataFrost *emitter)
     u32 zero;
     u32 one;
     s32 i;
+
     AnimData_Load(graphics, 0x4384);
     AnimData_SelectPaletteBank(graphics, 0xB6);
     emitter->resource = ScriptProc_Start(0x922E, 0xF62B);
@@ -163,40 +150,38 @@ s32 SabataFrost_Initialize(struct SabataFrost *emitter)
     age = &state->age;
     one = 1;
     lifetime = &emitter->particles[0].lifetime;
-    slot = emitter->particles;
+    particle = emitter->particles;
     do {
-        u32 flags;
-        Sprite_Init(slot, spriteGraphics, 0);
-        flags = slot->sprite.flags | one;
-        slot->sprite.flags = flags;
+        Sprite_Init(particle, spriteGraphics, 0);
+        particle->sprite.flags |= one;
         if (i & one)
-            flags |= 0x200;
+            particle->sprite.flags |= 0x200;
         else
-            flags |= 0x400;
-        slot->sprite.flags = flags;
+            particle->sprite.flags |= 0x400;
         zero = 0;
         *lifetime = zero;
-        slot->sprite.priority = one;
-        lifetime = (u16 *)((u32)lifetime + sizeof(*slot));
-        slot++;
+        particle->sprite.priority = one;
+        lifetime += sizeof(*particle) / sizeof(*lifetime);
+        particle++;
         i++;
     } while (i <= 11);
     *update = zero;
     *age = zero;
-    return zero;
+    return 0;
 }
 
 struct SabataFrost *SabataFrost_CreateTask(void)
 {
-    struct SabataFrost *r = Task_Create(8, 0x3a8);
-    if (r != 0) {
-        Task_SetCallbacks(r, SabataFrost_Update, SabataFrost_Destroy);
-        if (SabataFrost_Initialize(r) < 0) {
-            Task_Kill(r);
+    struct SabataFrost *emitter = Task_Create(8, sizeof(*emitter));
+
+    if (emitter != 0) {
+        Task_SetCallbacks(emitter, SabataFrost_Update, SabataFrost_Destroy);
+        if (SabataFrost_Initialize(emitter) < 0) {
+            Task_Kill(emitter);
             return 0;
         }
     }
-    return r;
+    return emitter;
 }
 
 struct SabataFrost *SabataFrost_Create(void)

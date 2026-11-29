@@ -106,11 +106,10 @@ u32 SceneActorReaction_DefeatRecordStats(struct ChaseActor *actor)
             goto done;
         }
         {
-            u8 *address = &actor->base.category;
             u32 owner;
-            kind = *address;
+            kind = actor->base.category;
             owner = actor->base.hitOwners & 1;
-            category = address;
+            category = &actor->base.category;
             collider = &actor->base.colliderA;
             if (!owner)
                 goto record;

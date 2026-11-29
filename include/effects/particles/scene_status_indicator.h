@@ -33,11 +33,4 @@ struct SceneStatusIndicatorManager {
     u32 allocated;
 };
 
-static inline u8 SceneStatusIndicator_IsAllocated(volatile u32 *allocated, s32 one, s32 index)
-{
-    if (*allocated & (one << index))
-        return TRUE;
-    return FALSE;
-}
-
 #endif

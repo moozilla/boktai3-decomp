@@ -5,10 +5,9 @@ void ActorAttachment_UpdateValueFrame(struct ActorAttachmentSlotView *slot)
     u32 depleted = ActorAttachment_TestByteFlags(&slot->status[0], depletedBit);
 
     if (!depleted) {
-        s16 *value = slot->value;
-        s16 sampled = *value;
+        s16 sampled = *slot->value;
         s32 current = sampled;
-        s16 *sample = value;
+        s16 *sample = slot->value;
 
         if (current <= 0) {
             slot->timer = 20;
@@ -17,11 +16,10 @@ void ActorAttachment_UpdateValueFrame(struct ActorAttachmentSlotView *slot)
         } else {
             s32 level = 4;
             s32 currentValue = *sample;
-            s16 *threshold = slot->thresholds;
-            s32 boundary = *threshold * 4;
+            s32 boundary = *slot->thresholds * 4;
             u8 *status = slot->status;
             s16 *timer = &slot->timer;
-            s16 *cutoff = threshold;
+            s16 *cutoff = slot->thresholds;
             u8 *flags = &slot->flags;
 
             if (currentValue >= boundary) {

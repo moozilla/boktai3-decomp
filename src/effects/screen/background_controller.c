@@ -258,9 +258,7 @@ s32 Background_Initialize(struct Background *p, u16 id, struct BackgroundConfig 
         Bg_SetPriority(p->layer, c->mode);
     } else {
         void *map = Video_GetBackgroundMap(p->layer);
-        u32 layerId = p->layer;
-        u32 drawMode = mode;
-        Bg_SetupLayer(layerId, drawMode, resource, 0, (short)offsetX, offsetY, c->mode, map);
+        Bg_SetupLayer(p->layer, mode, resource, 0, (short)offsetX, offsetY, c->mode, map);
     }
     if (p->limitX && p->limitY) {
         layer->halfWidth = p->limitX / 2;
@@ -273,9 +271,9 @@ void *Background_Create(u16 id, struct BackgroundConfig *c)
 {
     struct Background *p;
     if (c->priority == 0)
-        p = Task_Create(9, 0x140);
+        p = Task_Create(9, sizeof(*p));
     else
-        p = Task_Create(0xb, 0x140);
+        p = Task_Create(0xb, sizeof(*p));
     if (p != 0) {
         Task_SetCallbacks(p, Background_Update, Background_Destroy);
         if (Background_Initialize(p, id, c) < 0) {
@@ -413,26 +411,19 @@ s32 Background_LoadMapsFromScript(void)
                 indices[i] = Script_ReadValue(p);
                 p = Script_GetPc();
             } else
-                indices[i] = (s32)p;
+                indices[i] = 0;
         }
     } else {
-        s32 *out;
-        i = 3;
-        out = indices + 3;
-        for (; i >= 0; i--) {
-            *out = i;
-            out--;
-        }
+        for (i = 3; i >= 0; i--)
+            indices[i] = i;
     }
     if (!explicitIndices && Script_SeekToKeyword('c')) {
         u8 *p = Script_GetPc();
-        s32 *out = indices;
-        for (i = 3; i >= 0; i--) {
+        for (i = 0; i < 4; i++) {
             if (p) {
-                *out = Background_FindMapId(&resource, Script_ReadValue(p));
+                indices[i] = Background_FindMapId(&resource, Script_ReadValue(p));
                 p = Script_GetPc();
             }
-            out++;
         }
     }
     if (base[0] == 'M' && base[1] == 'P') {
@@ -539,9 +530,8 @@ void Background_QueueCommandFromScript(void)
     u32 b = Script_GetKeywordValue(0x72, 0);
     s32 n = 0;
     if (Script_SeekToKeyword(0x70)) {
-        s32 *q = buf;
         while (Script_GetPc() != 0 && n <= 7) {
-            *q++ = Script_GetValue();
+            buf[n] = Script_GetValue();
             n++;
         }
     }
@@ -627,9 +617,8 @@ s32 ScrollingBackground_Update(struct ScrollingBackground *p)
         s32 speed = gPlayerBackgroundState * (s16)p->speedScale;
         s32 angle = (gPlayerBackgroundMode + 160) & 255;
         s32 x, y;
-        const s16 *sine = gUnk_086149C4;
-        p->accumulatedX += sine[(angle + 64) & 255] * speed;
-        p->accumulatedY += sine[angle & 255] * speed;
+        p->accumulatedX += gUnk_086149C4[(angle + 64) & 255] * speed;
+        p->accumulatedY += gUnk_086149C4[angle & 255] * speed;
         x = fixedToInt(p->accumulatedX);
         y = fixedToInt(p->accumulatedY);
         if (x > width)
@@ -665,14 +654,12 @@ s32 ScrollingBackground_Update(struct ScrollingBackground *p)
     if (p->width)
         layer->x += Mod(cx - 120, p->width);
     else {
-        s32 shifted = (u16)layer->x - 120;
-        layer->x = shifted + cx;
+        layer->x += cx - 120;
     }
     if (p->height)
         layer->y += Mod(cy - 80, p->height);
     else {
-        s32 shifted = (u16)layer->y - 80;
-        layer->y = shifted + cy;
+        layer->y += cy - 80;
     }
     if (p->fadeActive == 1) {
         p->blendX += p->blendStepX;
@@ -685,10 +672,7 @@ s32 ScrollingBackground_Update(struct ScrollingBackground *p)
 
 u32 ScrollingBackground_Destroy(struct ScrollingBackground *p)
 {
-    /* The slot table is pointer-sized; a u32 view keeps the original access shape. */
-    u32 *q = (u32 *)gScrollingBackgrounds;
-    u32 i = p->layer;
-    q[i] = 0;
+    gScrollingBackgrounds[p->layer] = 0;
 }
 
 s32 ScrollingBackground_Initialize(struct ScrollingBackground *p, u16 id,
@@ -772,9 +756,9 @@ void *ScrollingBackground_Create(u16 id, struct ScrollingBackgroundConfig *c)
 {
     struct ScrollingBackground *p;
     if (c->priority == 0)
-        p = Task_Create(9, 0xf8);
+        p = Task_Create(9, sizeof(*p));
     else
-        p = Task_Create(0xb, 0xf8);
+        p = Task_Create(0xb, sizeof(*p));
     if (p != 0) {
         Task_SetCallbacks(p, ScrollingBackground_Update, ScrollingBackground_Destroy);
         if (ScrollingBackground_Initialize(p, id, c) < 0) {
@@ -873,9 +857,8 @@ void ScrollingBackground_QueueCommandFromScript(void)
     u32 b = Script_GetKeywordValue(0x72, 0);
     s32 n = 0;
     if (Script_SeekToKeyword(0x70)) {
-        s32 *q = buf;
         while (Script_GetPc() != 0 && n <= 7) {
-            *q++ = Script_GetValue();
+            buf[n] = Script_GetValue();
             n++;
         }
     }

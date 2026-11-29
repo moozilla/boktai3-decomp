@@ -4,26 +4,23 @@ void RepeatedEffect_HandleContact(struct RepeatedEffectCollider *contact,
                                   struct RepeatedEffectCollider *other,
                                   struct RepeatedEffect *effect)
 {
-    struct RepeatedEffect *initial = effect;
-    struct RepeatedEffect *saved = initial;
-    u16 *cooldown = &other->cooldown;
-    if (!*cooldown) {
-        if (!(Flags_MaskedWord(4, &contact->responseFlags)))
+    struct RepeatedEffect *saved = effect;
+    if (!other->cooldown) {
+        if (!Flags_MaskedWord(4, &contact->responseFlags))
             return;
         if (Flags_MaskedWord(4, &contact->contactFlags)) {
-            u8 state = initial->state;
+            u8 state = effect->state;
             if (state == 0)
-                RepeatedEffect_SetState(initial, 2, RepeatedEffect_TickUpperTransition);
+                RepeatedEffect_SetState(effect, 2, RepeatedEffect_TickUpperTransition);
             else if (state == 1)
-                RepeatedEffect_SetState(initial, 0, RepeatedEffect_TickLowerRecovery);
+                RepeatedEffect_SetState(effect, 0, RepeatedEffect_TickLowerRecovery);
             other->cooldown = 30;
         } else if (contact->contactFlags & 8) {
-            if (initial->state == 0)
-                RepeatedEffect_SetState(initial, 1, RepeatedEffect_TickLowerTransition);
-            *cooldown = 30;
+            if (effect->state == 0)
+                RepeatedEffect_SetState(effect, 1, RepeatedEffect_TickLowerTransition);
+            other->cooldown = 30;
         } else if (saved->state == 0) {
-            u8 *request = &saved->request;
-            *request = 1;
+            saved->request = 1;
         }
     }
 }

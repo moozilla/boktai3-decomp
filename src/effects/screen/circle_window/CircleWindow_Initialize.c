@@ -2,7 +2,7 @@
 #include "engine/ram.h"
 #include "engine/video/render.h"
 #include "player/player.h"
-#include "ui/hud/scene_indicator.h"
+#include "effects/orbits/screen_orbit_effect.h"
 struct Circle {
     u8 pad[24];
     s16 radius;
@@ -10,19 +10,10 @@ struct Circle {
     u8 dispose, pad1f;
     u16 time, bank;
     u16 rows[2][160];
-    struct Vec center;
+    struct ContactPosition center;
 };
 int Script_GetKeywordValue(int, int);
 void CircleWindow_GenerateScanlines(void *, int);
-static inline int project(int input)
-{
-    int v = input * 3;
-    if (v >= 0)
-        v = v >> 5;
-    else
-        v = -((-v) >> 5);
-    return v;
-}
 int CircleWindow_Initialize(struct Circle *p)
 {
     int i;
@@ -35,20 +26,8 @@ int CircleWindow_Initialize(struct Circle *p)
         p->radius = 4000;
     p->step = Script_GetKeywordValue('s', 8) * 16;
     p->dispose = Script_GetKeywordValue('d', 0);
-    if (((u8 **)gPlayers)[0]) {
-        struct Vec *out = &p->center;
-        struct Vec *in = (void *)(((u8 **)gPlayers)[0] + 48);
-        int xy;
-        int height, x = in->x, z = in->z;
-        out->x = project(x - z);
-        xy = project(x + z);
-        height = project(in->y);
-        {
-            int y = xy - height, z = xy + height;
-            out->x = out->x - (*(struct Vec *)gCameraOrigin).x + 120;
-            out->y = y - (*(struct Vec *)gCameraOrigin).y + 80;
-            out->z = z - (*(struct Vec *)gCameraOrigin).z;
-        }
+    if (gPlayers[0]) {
+        Project(&p->center, &gPlayers[0]->position);
         if (p->center.x < 0)
             p->center.x = 0;
         else if (p->center.x > 240)
@@ -61,7 +40,7 @@ int CircleWindow_Initialize(struct Circle *p)
         p->center.x = 120;
         p->center.y = 80;
     }
-    for (i = 0; i <= 1; i++)
+    for (i = 0; i < 2; i++)
         CircleWindow_GenerateScanlines(p, i);
 #ifdef UBFIX
     // falls off the end with r0 left over from its last statement; the creator only tests
