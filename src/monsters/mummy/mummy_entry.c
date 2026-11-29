@@ -2330,13 +2330,18 @@ void Mummy_UpdateBurnDamage(struct ChaseActor *actor)
     u32 kind;
     s32 i;
     u32 *damageFlags;
+    u32 amount;
+    u16 *health;
+    u32 state;
+    u32 owner;
+    u8 blocked;
     if (SceneActor_ActionsBlocked(actor))
         return;
     if (!burn->timer)
         return;
     if (actor->base.controlKind == 0x15) {
         u32 n = 0x20;
-        actor->base.paletteTimer = n;
+        actor->base.paletteTimer = 0x20;
         actor->base.motionFlags &= n - 0x31;
         actor->base.field2C2 = 0x40;
         SceneActorAttachment_ReplaceResponseSlot(actor, 0, 127, 0);
@@ -2376,12 +2381,9 @@ void Mummy_UpdateBurnDamage(struct ChaseActor *actor)
         u32 cost = 1 << burn->intensity;
         initial->cost = cost;
         actor->base.reactionSoundVariant = cost;
-        {
-            u32 amount = initial->cost;
-            u16 *health;
-            health = &actor->base.health;
-            *health -= amount;
-        }
+        amount = initial->cost;
+        health = &actor->base.health;
+        *health -= amount;
         masked = actor->base.hitAttributes & 0x20000;
         collider = initial;
         damageFlags = &actor->base.hitAttributes;
@@ -2406,10 +2408,8 @@ void Mummy_UpdateBurnDamage(struct ChaseActor *actor)
     }
     if (actor->base.health > 0)
         return;
-    {
-        u32 state = 3;
-        actor->base.state2A8 = state;
-    }
+    state = 3;
+    actor->base.state2A8 = state;
     actor->base.phase2A9 = 0;
     actor->base.behavior2AA = 0;
     actor->base.counter2AC = 0;
@@ -2419,22 +2419,17 @@ void Mummy_UpdateBurnDamage(struct ChaseActor *actor)
         Player_NotifyFirstSelectedSlot(actor->base.hitOwners, actor->base.hitAttributes);
         goto done;
     }
-    {
-        u32 owner;
-        kind = actor->base.category;
-        owner = actor->base.hitOwners & 1;
-        collider = &actor->base.colliderA;
-        category = &actor->base.category;
-        flags2C0 = &actor->base.placementFlags;
-        if (!owner)
-            goto record;
-    }
-    {
-        u8 blocked = Test(Mask(flags2C0, 0x80), ~0);
-        collider = &actor->base.colliderA;
-        if (blocked)
-            goto record;
-    }
+    kind = actor->base.category;
+    owner = actor->base.hitOwners & 1;
+    collider = &actor->base.colliderA;
+    category = &actor->base.category;
+    flags2C0 = &actor->base.placementFlags;
+    if (!owner)
+        goto record;
+    blocked = Test(Mask(flags2C0, 0x80), ~0);
+    collider = &actor->base.colliderA;
+    if (blocked)
+        goto record;
     if (kind != 5 && kind != 7 && kind != 6) {
         STAT_INC(lifetimeTotal);
         STAT_INC(total);
@@ -2509,7 +2504,7 @@ void Mummy_UpdateBurnDamage(struct ChaseActor *actor)
 record:
     if (!Test(Mask(flags2C0, 0x80), ~0) && !Test(gEngineFlags, 0x4800) && !Flag2D0(actor, 0x800))
         SceneActorRecord_RecordPair(gScriptEntryProcedure, actor->base.body.id);
-    (collider)->flags |= 4;
+    collider->flags |= 4;
 done:
     burn->timer = 0;
     actor->base.hitLockTimer = 0;
