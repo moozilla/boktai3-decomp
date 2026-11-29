@@ -1914,13 +1914,13 @@ s32 Lun_Init(void *object)
     SceneActorRegistry_SetObjectContext(actor, actor, 0, 0);
     MonsterInit_SetCategory(actor, MONSTER_CATEGORY_LUN);
     Lun_InitProfile(actor);
-    if (MonsterInit_GetDrawableKind(actor) == 0) {
+    if (actor->base.drawableKind == 0) {
         u8 *heap;
         actor->base.drawable = Heap_Alloc(0x5C);
         Memory_Clear(actor->base.drawable, 0x5C);
         heap = MonsterInit_Drawable(actor);
         MonsterInit_InitializeSprite(heap, 0xD28E, 0x9607);
-        if (MonsterInit_GetCategory(actor) == 0x11 || MonsterInit_GetCategory(actor) == 0x17)
+        if (actor->base.category == 0x11 || actor->base.category == 0x17)
             heap[7] = 1;
         actor->base.body.direction = 0;
     } else {
@@ -1982,7 +1982,7 @@ s32 Lun_Init(void *object)
     if (Script_GetKeywordValue(0x53, 0) != 0 || !MonsterInit_IsInCurrentRegion(actor))
         SceneActorPlacement_HideActor(actor, 0);
     SceneActorAnimation_SelectDirectionalEntry(actor, 0);
-    if (MonsterInit_GetDrawableKind(actor) == 0)
+    if (actor->base.drawableKind == 0)
         DisplaySequence_Step(actor->base.drawable);
     else
         Anim_Step(actor->base.drawable + 0x20, actor->base.drawable);
