@@ -122,13 +122,10 @@ void Lun_HandlePlayerContact(void *unused, struct ContactCollider *other, void *
     if (SceneActor_ActionsBlocked(actor))
         return;
     distance = actor->base.body.position.y - gPlayers[0]->position.y;
-    {
-        s32 fast = Lun_IsPlayerFast();
-        if (fast || gPlayers[0]->actionMode == 4) {
-            limit = 0x3C;
-        } else {
-            limit = 0x104;
-        }
+    if ((Lun_IsPlayerFast()) || gPlayers[0]->actionMode == 4) {
+        limit = 0x3C;
+    } else {
+        limit = 0x104;
     }
     limit = Ghoul_Abs(limit - distance);
     if (limit > 0x20) {
