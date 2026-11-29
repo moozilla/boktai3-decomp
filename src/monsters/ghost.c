@@ -2599,7 +2599,7 @@ s32 Ghost_Init(void *object)
     Ghost_InitializeCallbacks(a);
     if (Script_GetKeywordValue('S', 0) || !MonsterInit_IsInCurrentRegion(a))
         SceneActorPlacement_HideActor(a, 0);
-    SceneActorAnimation_SelectDirectionalEntry((void *)a, 0);
+    SceneActorAnimation_SelectDirectionalEntry(&a->base, 0);
     if (!MonsterInit_GetDrawableKind(a))
         DisplaySequence_Step(a->base.drawable);
     else
