@@ -1634,28 +1634,28 @@ void Axe_UpdateAttackFlashFade(struct ChaseActor *actor)
 {
     struct AxeFlashState *state = actor->base.context;
     u32 *flags;
+    u32 bit;
+    u8 stop;
+    s32 lv;
+    u32 clr;
     if (state->start) {
         state->level = 0;
         state->timer = 0;
-        {
-            u32 bit = 0x80;
-            state->flags |= bit;
-        }
+        bit = 0x80;
+        state->flags |= bit;
         state->start = 0;
     }
-    {
-        u8 stop = state->stop;
-        flags = &state->flags;
-        if (stop) {
-            {
-                u32 bit = 0x100;
-                *flags |= bit;
-            }
-            *flags &= ~0x80;
-            state->level = 3;
-            state->timer = 0;
-            state->stop = 0;
+    stop = state->stop;
+    flags = &state->flags;
+    if (stop) {
+        {
+            u32 bit = 0x100;
+            *flags |= bit;
         }
+        *flags &= ~0x80;
+        state->level = 3;
+        state->timer = 0;
+        state->stop = 0;
     }
     if (state->reset) {
         {
@@ -1663,14 +1663,12 @@ void Axe_UpdateAttackFlashFade(struct ChaseActor *actor)
             *flags |= bit;
         }
         *flags &= ~0x80;
-        {
-            s32 lv = state->level;
-            if (lv > 3)
-                lv = 3;
-            else if (lv < 0)
-                lv = 0;
-            state->level = lv;
-        }
+        lv = state->level;
+        if (lv > 3)
+            lv = 3;
+        else if (lv < 0)
+            lv = 0;
+        state->level = lv;
         state->timer = 0;
         state->reset = 0;
     }
@@ -1698,10 +1696,8 @@ void Axe_UpdateAttackFlashFade(struct ChaseActor *actor)
                     u16 *palette = &actor->base.basePaletteBank;
                     u16 *offset = &actor->base.paletteOffset;
                     AnimData_SelectPaletteBank(drawable, *palette + *offset);
-                    {
-                        u32 clr = ~0x100;
-                        *flags &= clr;
-                    }
+                    clr = ~0x100;
+                    *flags &= clr;
                     return;
                 }
             } else {
