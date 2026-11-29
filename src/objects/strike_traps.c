@@ -35,13 +35,11 @@ static inline void StrikeTrap_SetMode(struct CollisionSlot *slot, u32 mode)
 void StrikeTrap_ReceiveHit(struct SceneCollider *collider, struct CollisionOther *other,
                            struct CollisionSlot *slot)
 {
-    if (SceneCollider_ReadReactionFlags(collider, 0x4000) == 0) {
-        u32 attackBits = SceneCollider_ReadContactFlags(collider, 0xe00);
-        if (attackBits == 0) {
-            other->hit = 1;
-            StrikeTrap_SetMode(slot, 1);
-            slot->collider.state |= 4;
-        }
+    if (!SceneCollider_ReadReactionFlags(collider, 0x4000) &&
+        !SceneCollider_ReadContactFlags(collider, 0xe00)) {
+        other->hit = 1;
+        StrikeTrap_SetMode(slot, 1);
+        slot->collider.state |= 4;
     }
 }
 

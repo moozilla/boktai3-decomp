@@ -1422,3 +1422,22 @@ src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_TryStartPendingAction
 src/objects/moving_platforms/named_actor_commands.c	MovingPlatform_SetPaletteFromScript	minor	-	5	assignment moved out of the condition
 src/objects/loot_deposits/LootDepositPool_InitManager.c	LootDepositPool_InitManager	minor	-	5	plain store then return 0
 src/scene/actor/attachment/ActorAttachment_ReleasePartsResource.c	ActorAttachment_ReleasePartsResource	minor	-	5	assignment split out of the combined condition
+src/scene/terrain/nav_mesh.c	NavMesh_UpdateContainingRegion	minor	-	10	break instead of j = 6 changes the loop exit code; stays
+src/scene/actor/actor_particles.c	ChargeMarker_TickHold	minor	-	10	|| for the two timer tests changes branch order; stays
+src/scene/actor/actor_pool/pooled_actor_helpers.c	Actor_UpdateSelectedTarget	minor	-	10	plain structured form changes the branches; stays
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_SetMirroredAnimationEntry	minor	-	10	plain form changes register allocation; stays
+src/scene/camera/Camera_RunCompletionScript.c	Camera_RunCompletionScript	minor	-	10	writing the store in source order is not what the ROM does; hoisted store stays
+src/scene/range_watch.c	SceneRangeWatch_Tick	minor	-	10	|| for the repeated action changes jump2 layout; stays
+src/scene/actor/animation/SceneActorPalette_IsTransitionComplete.c	SceneActorPalette_IsTransitionComplete	minor	-	10	plain boolean return changes the code; stays
+src/scene/camera/Camera_DispatchCommands.c	Camera_DispatchCommands	minor	-	10	for loop changes loop rotation; stays
+src/scene/camera/Camera_UpdateShake.c	Camera_UpdateShake	minor	-	10	shared random macro changes the code; stays
+src/scene/actor/attachment/ActorAttachment_TickAscendingSprite.c	ActorAttachment_TickAscendingSprite	minor	-	10	sharing the repeated statement changes cross-jumping; stays
+src/scene/actor/attachment/ActorAttachment_TickDescendingSprite.c	ActorAttachment_TickDescendingSprite	minor	-	10	sharing the repeated statement changes cross-jumping; stays
+src/scene/terrain/grid/SceneGrid_ScanColumns.c	SceneGrid_ScanColumns	minor	-	10	removing goto noCell or the temporaries changes the code; stays
+src/scene/terrain/grid/SceneGrid_ScanRows.c	SceneGrid_ScanRows	minor	-	10	removing goto noCell or the temporaries changes the code; stays
+src/scene/terrain/nav_mesh.c	NavMesh_LoadResource	minor	-	10	single assignment loses the two stores the ROM has; if/else stays
+src/scene/collision/body/SceneBody_GetRegistry.c	SceneBody_GetRegistry	minor	-	10	plain cast return drops the null test the ROM has; stays
+src/scene/actor/attachment/ActorAttachment_AllocateSlotHeader.c	ActorAttachment_AllocateSlotHeader	minor	-	10	returning the call directly drops the null test the ROM has; stays
+src/scene/actor/route_sprite_actor/RouteSpritePool_TryAllocateSlot.c	RouteSpritePool_TryAllocateSlot	minor	-	10	returning the call directly drops the null test the ROM has; stays
+src/scene/actor/registry/SceneActorRegistry_SendToCategoryPaletteOffset.c	SceneActorRegistry_SendToCategoryPaletteOffset	minor	-	10	merged condition changes loop branch layout; continue stays
+src/objects/strike_traps.c	StrikeTrap_ReceiveHit	minor	-	4	merged the two flag tests into one condition, local gone; collider accessors stay because the plain member tests do not match
