@@ -112,6 +112,7 @@ void PositionedEffect_EmitParticles(struct VanargandPairAttack *actor)
     s32 i;
     u32 *src = &fill;
     struct PositionedParticleOffset *dst = &center;
+    u16 random;
     fill = 0;
     ClearWords(src, dst, 0x05000002);
     for (i = 0; i < 4; i++) {
@@ -122,10 +123,8 @@ void PositionedEffect_EmitParticles(struct VanargandPairAttack *actor)
         offset.y = center.y;
         index = (index + 1) & 0x3FF;
         gRandomIndex = index;
-        {
-            u16 random = table[index];
-            offset.z = ((random & 0xFF) + center.z) - 0x80;
-        }
+        random = table[index];
+        offset.z = ((random & 0xFF) + center.z) - 0x80;
         table = 0;
         SceneParticle_CreateParticles(&body->position, &offset, table, table, 1, 1);
     }
