@@ -1079,6 +1079,7 @@ s32 SceneActorControl_BeginSoundTransition(struct ChaseActor *actor)
 
 void Ivy_ReleaseCapturedPlayer(struct ChaseActor *actor)
 {
+    struct IvyDrawable *drawable;
     if (Ivy_TestCaptureFlags(actor->base.context, IVY_CAPTURE_RELEASED))
         return;
     if (Ivy_TestCaptureFlags(actor->base.context, IVY_CAPTURE_HOLDS_PLAYER)) {
@@ -1093,7 +1094,8 @@ void Ivy_ReleaseCapturedPlayer(struct ChaseActor *actor)
             Player_ApplyPositionRequest(target->owner, &position, 0x40, angle, 0x3C, 0, 0, 0);
             Sound_PlaySong(0xE6);
         }
-        ((struct IvyDrawable *)actor->base.drawable)->mode = 2;
+        drawable = actor->base.drawable;
+        drawable->mode = 2;
     }
     SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
     SceneActorChase_SetBehavior(actor, 3);
