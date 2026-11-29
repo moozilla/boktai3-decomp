@@ -2040,78 +2040,43 @@ void SpriteGroup_InitAnimatedSprites(struct ChaseActor *owner)
     group->trailSpacing = 2;
 }
 
-static inline void CopyAngle(struct DirectionalSprite *src, u8 *dest)
-{
-    u8 angle = src->angle;
-    *(u8 *)(dest + 0x70E) = angle;
-}
-
-static inline void CopyScaleX(struct DirectionalSprite *src, u8 *dest)
-{
-    u8 scaleX;
-    scaleX = src->scaleX;
-    *((u8 *)(dest + 0x710)) = scaleX;
-}
-
-static inline void CopyScaleY(struct DirectionalSprite *src, u8 *dest)
-{
-    u8 scaleY = src->scaleY;
-    *(u8 *)(dest + 0x711) = scaleY;
-}
-
 void Axe_EmitMotionTrail(struct ChaseActor *actor)
 {
-    struct Axe *trail = actor->base.context;
-    u8 *context = (void *)trail;
-    struct DisplaySequenceSprite *sprite;
-    void *sourceDrawable;
-    u8 *slotBase;
-    void *scaleDrawable;
-    u8 *scaleSlotBase;
+    struct Axe *axe = actor->base.context;
+    s32 phase;
     if (((struct SceneActorControlMotionDrawable *)actor->base.drawable)->flags & 1)
         return;
+    phase = Mod(actor->base.frameCounter, axe->trailSpacing);
+    if (phase)
+        return;
     {
-        s32 zero = Mod(actor->base.frameCounter, trail->trailSpacing);
-        if (zero)
-            return;
-        {
-            struct SceneActorControlMotionDrawable *drawable = actor->base.drawable;
-            struct DisplaySequenceState *source = &drawable->sequence;
-            u16 sequence = source->sequenceId;
-            Anim_SetSequence(&trail->trail[trail->nextTrail].sequence,
-                             (void *)trail->trail[trail->nextTrail].resource, sequence,
-                             trail->variant, zero);
-        }
+        struct SceneActorControlMotionDrawable *drawable = actor->base.drawable;
+        struct DisplaySequenceState *source = &drawable->sequence;
+        u16 sequence = source->sequenceId;
+        Anim_SetSequence(&axe->trail[axe->nextTrail].sequence,
+                         (void *)axe->trail[axe->nextTrail].resource, sequence, axe->variant,
+                         phase);
     }
-    sprite = (void *)((trail->nextTrail * sizeof(struct AxeTrailSlot)) + (u32)context);
-    sprite = (void *)((u8 *)sprite + 0x708);
-    PlayerCue_StepSequence((void *)sprite, &trail->trail[trail->nextTrail].sequence);
+    PlayerCue_StepSequence((void *)&axe->trail[axe->nextTrail].sprite,
+                           &axe->trail[axe->nextTrail].sequence);
+    axe->trail[axe->nextTrail].sprite.position = actor->base.body.position;
+    axe->trail[axe->nextTrail].sprite.flags &= ~1;
+    axe->trail[axe->nextTrail].sprite.flags |= 2;
+    axe->trail[axe->nextTrail].lifetime = 8;
     {
-        u8 *slot = context + (((struct Axe *)context)->nextTrail * sizeof(struct AxeTrailSlot));
-        *((struct ContactPosition *)(slot + 0x724)) = actor->base.body.position;
-    }
-    {
-        u32 offset = ((struct Axe *)context)->nextTrail * sizeof(struct AxeTrailSlot);
-        u8 *slots = context + 0x708;
-        *((u32 *)(slots + offset)) &= ~1;
-        slots += ((struct Axe *)context)->nextTrail * sizeof(struct AxeTrailSlot);
-        *((u32 *)slots) |= 2;
+        struct DirectionalSprite *source = actor->base.drawable;
+        axe->trail[axe->nextTrail].sprite.attribute = source->angle;
     }
     {
-        u32 offset = ((struct Axe *)context)->nextTrail * sizeof(struct AxeTrailSlot);
-        *((u16 *)((context + offset) + 0x764)) = 8;
+        struct DirectionalSprite *source = actor->base.drawable;
+        axe->trail[axe->nextTrail].sprite.palette = source->scaleX;
     }
-    sourceDrawable = actor->base.drawable;
-    slotBase = context + ((((struct Axe *)context)->nextTrail) * sizeof(struct AxeTrailSlot));
-    CopyAngle(sourceDrawable, slotBase);
-    scaleDrawable = actor->base.drawable;
-    scaleSlotBase = context + ((((struct Axe *)context)->nextTrail) * sizeof(struct AxeTrailSlot));
-    CopyScaleX(scaleDrawable, scaleSlotBase);
-    sourceDrawable = actor->base.drawable;
-    slotBase = context + ((((struct Axe *)context)->nextTrail) * sizeof(struct AxeTrailSlot));
-    CopyScaleY(sourceDrawable, slotBase);
-    if ((++(((struct Axe *)context)->nextTrail)) > 3)
-        ((struct Axe *)context)->nextTrail = 0;
+    {
+        struct DirectionalSprite *source = actor->base.drawable;
+        axe->trail[axe->nextTrail].sprite.paletteVariant = source->scaleY;
+    }
+    if (++axe->nextTrail > 3)
+        axe->nextTrail = 0;
 }
 
 static inline const void *Axe_TrailResource(struct Axe *context, u32 index)
