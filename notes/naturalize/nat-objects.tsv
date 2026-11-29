@@ -1413,3 +1413,4 @@ src/scene/actor/reaction/SceneActorReaction_EndHitCheckDefeat.c	SceneActorReacti
 src/scene/actor/reaction/SceneActorBehavior_DispatchFlaggedCategory.c	SceneActorBehavior_DispatchFlaggedCategory	minor	-	20	scripted cleanup removed casts (reviewer tags flag-accessor,magic-numbers); anything else the evidence names stays because its plain form did not match
 src/scene/collision/collider.c	Collider_Register	minor	-	20	scripted cleanup removed casts (reviewer tags cast-noise); anything else the evidence names stays because its plain form did not match
 src/scene/collision/collider.c	Collider_InsertPriorityList	minor	-	20	scripted cleanup removed casts (reviewer tags cast-noise); anything else the evidence names stays because its plain form did not match
+src/scene/collision/collider.c	Collider_Remove	minor	-	20	scripted cleanup removed casts (reviewer tags cast-noise); anything else the evidence names stays because its plain form did not match

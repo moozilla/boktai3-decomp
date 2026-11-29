@@ -49,7 +49,7 @@ void Collider_Refresh(struct ContactCollider *collider)
 void Collider_Remove(struct ContactCollider *n)
 {
     struct ContactCollider *prev, *cur;
-    if (((struct ContactColliderManager *)gColliderManager) == 0)
+    if (gColliderManager == 0)
         return;
     prev = ((struct ContactColliderManager *)gColliderManager)->source;
     cur = prev->next;
