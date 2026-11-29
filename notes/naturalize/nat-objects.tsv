@@ -2081,3 +2081,4 @@ src/effects/screen/background_controller.c	Background_CreateFromScript	minor	-	0
 src/effects/weather/Weather_GetTypeFromScript.c	Weather_GetTypeFromScript	minor	-	0	forwarding wrapper is a real function with the callers' signature
 src/effects/screen/background_controller.c	Background_QueueCommandFromScript	minor	-	1	hex keywords replaced
 src/effects/screen/background_controller.c	ScrollingBackground_QueueCommandFromScript	minor	-	1	hex keywords replaced
+src/effects/screen/scene_presentation_commands.c	SceneCommands_TaskInit	minor	-	1	assignment no longer folded into the return

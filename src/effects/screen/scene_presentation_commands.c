@@ -255,7 +255,8 @@ u32 SceneCommands_TaskDestroy(struct ScenePresentation *presentation)
 s32 SceneCommands_TaskInit(struct ScenePresentation *presentation, u32 receiverId)
 {
     SceneMessages_RegisterReceiver(&presentation->receiver, receiverId, 7);
-    return (u32)(presentation->effect = 0);
+    presentation->effect = 0;
+    return 0;
 }
 
 struct ScenePresentation *SceneCommands_StartTask(u32 receiverId)
