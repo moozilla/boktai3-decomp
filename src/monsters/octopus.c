@@ -447,7 +447,7 @@ void Octopus_UpdateHold(struct ChaseActor *actor, s32 frame)
 {
     struct Octopus *context = actor->base.context;
     void *group = &actor->group;
-    struct DisplaySequenceState *sequence = (void *)((u8 *)actor->base.drawable + 0x48);
+    struct DisplaySequenceState *sequence = (void *)(actor->base.drawable + 0x48);
     struct SceneActorBody *target;
     u8 quadrant, flip;
     struct ContactPosition position;
@@ -509,7 +509,7 @@ void Octopus_UpdateHold(struct ChaseActor *actor, s32 frame)
                 Player_ApplyPositionRequest(player, (struct SceneVec *)&position, 0x40, quadrant,
                                             0x3C, 0, 0, 0);
                 MonsterInit_SetState(actor, 0, 0, 0);
-                SceneActorChase_SetControl(actor, (void *)SceneActorControl_OnIdle, 0x10);
+                SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
                 return;
             }
             {
