@@ -601,20 +601,20 @@ void Spider_UpdateDefeat(struct ChaseActor *actor, s32 frame)
     }
 }
 
-void Spider_ClearGroupFlag(u8 *);
+void Spider_ClearGroupFlag(struct ChaseActor *);
 
 void SceneActorPlacement_UpdateTetherTimer(struct ChaseActor *p);
 
 void SceneActorPlacement_UpdateMovementSlowdown(struct ChaseActor *a);
 
-void SceneActorPlacement_EmitTimedParticles(u8 *);
+void SceneActorPlacement_EmitTimedParticles(void *);
 
-u32 Spider_UpdatePreAction(u8 *p)
+u32 Spider_UpdatePreAction(struct ChaseActor *actor)
 {
-    Spider_ClearGroupFlag(p);
-    SceneActorPlacement_UpdateTetherTimer(p);
-    SceneActorPlacement_UpdateMovementSlowdown(p);
-    SceneActorPlacement_EmitTimedParticles(p);
+    Spider_ClearGroupFlag(actor);
+    SceneActorPlacement_UpdateTetherTimer(actor);
+    SceneActorPlacement_UpdateMovementSlowdown(actor);
+    SceneActorPlacement_EmitTimedParticles(actor);
     return 1;
 }
 
@@ -1019,10 +1019,10 @@ void Spider_BeginPlayerPursuit(struct ChaseActor *a)
     ctx->wanderTimer = 0;
 }
 
-void Spider_ClearGroupFlag(u8 *s)
+void Spider_ClearGroupFlag(struct ChaseActor *actor)
 {
-    if (blocked2048(s) == 0 && (s8)gPlayers[0]->movementAnimationState < 0) {
-        struct Spider *ctx = ((struct ChaseActor *)s)->base.context;
+    if (blocked2048((u8 *)actor) == 0 && (s8)gPlayers[0]->movementAnimationState < 0) {
+        struct Spider *ctx = actor->base.context;
         u16 *flags = &ctx->flags62C;
         u32 mask = ~2;
         *flags &= mask;
@@ -1624,17 +1624,15 @@ s32 SceneActorPlacement_BeginDefaultResponse(struct ChaseActor *p)
     return 1;
 }
 
-u32 Spider_UpdatePreAction(u8 *p);
+u32 Spider_UpdatePreAction(struct ChaseActor *actor);
 
-void SceneActorControl_DispatchControl(u8 *);
+void SceneActorControl_DispatchControl(void *);
 
-u32 Spider_OnUpdate(u8 *p)
+u32 Spider_OnUpdate(struct ChaseActor *actor)
 {
-    u32 i;
-    Spider_UpdatePreAction(p);
-    i = p[0x2a8];
-    Callback_InvokeActor(p, (*(u32 **)(p + 0x27c))[i]);
-    SceneActorControl_DispatchControl(p);
+    Spider_UpdatePreAction(actor);
+    Callback_InvokeActor(actor, actor->base.stateCallbacks[actor->base.state2A8]);
+    SceneActorControl_DispatchControl(actor);
     return 1;
 }
 
@@ -1708,7 +1706,7 @@ u8 SceneActorRegistry_LinkActor(void *);
 
 void Spider_InitProfile(u8 *p);
 
-u32 Spider_OnUpdate(u8 *p);
+u32 Spider_OnUpdate(struct ChaseActor *actor);
 
 s32 Spider_GetAnimationEvent(struct ChaseActor *s);
 
