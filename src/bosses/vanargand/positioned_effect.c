@@ -153,9 +153,9 @@ void Debug_TestIsometricProjection(void)
         s32 height = 0;
         s16 *v = in;
         s32 screenY = 1;
-        in[0] = height;
+        in[0] = 0;
         v[1] = screenY;
-        v[2] = height;
+        v[2] = 0;
         Unproject(&out, in, height);
     }
 }
