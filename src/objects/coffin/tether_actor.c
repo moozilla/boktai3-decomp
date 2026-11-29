@@ -887,9 +887,8 @@ void TetherActor_AdjustSlopeMovement(struct TetherActor *actor)
     if (actor->kind != 9 || actor->state == 11 || gPlayerBackgroundState < gPlayerDirectionLatch)
         return;
     if (!actor->movementProbe) {
-        void *probe = &actor->movementProbeStorage;
-        CellObject_Init(probe, &actor->position);
-        actor->movementProbe = probe;
+        CellObject_Init(&actor->movementProbeStorage, &actor->position);
+        actor->movementProbe = &actor->movementProbeStorage;
     }
     octant = ((gPlayerBackgroundMode + 112) & 255) >> 5;
     neighbor = 0;
