@@ -10,4 +10,7 @@ u32 Inventory_RemoveAllItemsOfKindFromScript(void)
     a = Script_GetValue();
     for (i = 0; i < 16; i++)
         Inventory_RemoveItem(a);
+#ifdef UBFIX
+    return 1; // the ROM falls off the end with whatever Inventory_RemoveItem left in r0
+#endif
 }
