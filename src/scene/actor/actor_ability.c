@@ -236,7 +236,7 @@ void Modifier_InitFourthSourceEffect(struct ActorStats *stats, u32 owner)
     }
 }
 
-s32 ModifierAction_SpawnBurst(struct ActorStats *stats, void *target)
+s32 ModifierAction_SpawnBurst(struct ActorStats *stats, s32 palette)
 {
     struct ActorAbility *ability = &stats->ability;
     ability->request = 0xff;
@@ -244,7 +244,7 @@ s32 ModifierAction_SpawnBurst(struct ActorStats *stats, void *target)
         if (!ability->cooldown) {
             ability->cooldown = ability->interval;
             CallbackList_SubtractStateTenValue(stats, ability, 0);
-            PalFade_Start(stats, 0x385, 0x385, (s32)target, stats->recoveryValue, 16, 4, 0);
+            PalFade_Start(stats, 0x385, 0x385, palette, stats->recoveryValue, 16, 4, 0);
             ability->remaining = ability->duration;
             Sound_PlaySong(0x3e3);
         }
