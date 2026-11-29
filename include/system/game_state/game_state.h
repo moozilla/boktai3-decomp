@@ -41,7 +41,8 @@ struct GameState {
     s16 abilityVariant; /* 0x60: selects alternate-mode ability four or five (tentative) */
     u8 unk62[6];
     s16 inventory[16]; /* (guess) -1 is empty */
-    s16 slots88[12];   /* (guess) indexed by `selected` */
+    s16 slots88[4];    /* (guess) indexed by `selected` */
+    s16 auxiliarySlots[8]; /* 0x90: indexed by actionAuxiliarySlot */
     s16 table0A0[48];  /* (guess) */
     s16 table100[48];  /* (guess) bit 15 is a flag */
     s16 table160[432]; /* (guess) -1 is empty */

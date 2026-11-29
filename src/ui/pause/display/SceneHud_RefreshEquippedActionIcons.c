@@ -15,7 +15,7 @@ void SceneHud_RefreshEquippedActionIcons(struct SceneHudState *p)
     else
         slot = (s16)gGameState->unk50 - 8;
     unlock = (&gGameState->inventory[8])[slot];
-    action = (&gGameState->slots88[4])[gGameState->actionAuxiliarySlot];
+    action = *(gGameState->auxiliarySlots + gGameState->actionAuxiliarySlot);
     if (unlock == -1 || action == -1) {
         AnimSprite_Hide(&p->comparisonUnlockWidget);
         AnimSprite_Hide(&p->comparisonActionWidget);

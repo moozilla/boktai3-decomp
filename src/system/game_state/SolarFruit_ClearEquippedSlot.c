@@ -2,5 +2,5 @@
 #include "system/game_state/game_state.h"
 void SolarFruit_ClearEquippedSlot(u32 i)
 {
-    (&gGameState->slots88[4])[i] = -1;
+    *(gGameState->auxiliarySlots + i) = -1;
 }

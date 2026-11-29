@@ -2548,3 +2548,5 @@ src/ui/hud/display/hud.c	Hud_DrawSelectedClock	minor	-	1	pass2: range test and s
 src/ui/hud/display/hud.c	Hud_DrawSelectedCounter	minor	-	1	pass2: ROM clamps in the branch as well as inside the callee, and the third branch clamps without drawing: real duplication
 src/ui/pause/menu/pause_menu.c	PauseMenu_CloseTextWindows	minor	-	1	pass2: the eight window ids are separate named fields used at 78 sites; walking them needs a rename to one array across the subsystem
 src/ui/pause/menu/PauseMenu_GetSelectedListEntryType.c	PauseMenu_GetSelectedListEntryType	minor	-	1	pass2: options are a SceneHudState field; view struct removed (all users)
+src/ui/pause/menu/SceneHud_RebuildTertiaryOptions.c	SceneHud_RebuildTertiaryOptions	minor	-	2	pass2: auxiliary slots are their own GameState array (all users)
+src/ui/pause/menu/SceneHud_RebuildTertiaryOptions.c	SceneHud_RebuildTertiaryOptions	minor	-	2	pass2: auxiliary slots are their own GameState array (all users)
