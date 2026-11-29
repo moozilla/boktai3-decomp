@@ -1569,3 +1569,4 @@ src/scene/camera/sub_08226454.c	sub_08226454	minor	-	1	wrapper and callee protot
 src/scene/camera/sub_082264B0.c	sub_082264B0	minor	-	1	wrapper and callee prototype use the real parameter types
 src/scene/camera/sub_082265D8.c	sub_082265D8	minor	-	1	wrapper and callee prototype use the real parameter types
 src/scene/terrain/path/Terrain_LoadBoxesResource.c	Terrain_LoadBoxesResource	minor	-	2	plain store then return 0
+src/scene/lifecycle/SceneLifecycle_RequestRestart.c	SceneLifecycle_RequestRestart	minor	-	2	named transition flag global replaces the raw address; flag value stays
