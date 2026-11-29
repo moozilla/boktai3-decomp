@@ -119,8 +119,10 @@ void Armor_UpdateModeAttackDecision(struct ArmorDecisionActor *p)
                     ActorController_SetBehavior(p, 19);
                 break;
             case 1:
-                if (p->behavior == 3)
-                    goto recover;
+                if (p->behavior == 3) {
+                    ActorController_SetBehavior(p, 30);
+                    break;
+                }
                 distance = absX + absZ;
                 if (distance > 4) {
                     if (p->fastMode)
@@ -132,8 +134,10 @@ void Armor_UpdateModeAttackDecision(struct ArmorDecisionActor *p)
                 }
                 direction = Math_Atan2(playerX - actorX, playerZ - p->body.position.z);
                 direction = (direction + 32) & 192;
-                if (Armor_FacingValue(p) == direction && distance <= 1)
-                    goto attack;
+                if (Armor_FacingValue(p) == direction && distance <= 1) {
+                    ActorController_SetBehavior(p, 3);
+                    break;
+                }
                 if ((s16)p->attackCooldown <= 0) {
                     if (dx == 0) {
                         ARMOR_BRANCH_FACING_AXIS(p, dz, 192, 64, alignedZ, approach);
@@ -161,8 +165,10 @@ void Armor_UpdateModeAttackDecision(struct ArmorDecisionActor *p)
                     ActorController_SetBehavior(p, 32);
                 break;
             case 2:
-                if (p->behavior == 15)
-                    goto attack;
+                if (p->behavior == 15) {
+                    ActorController_SetBehavior(p, 3);
+                    break;
+                }
                 if (p->fastMode)
                     ActorController_SetBehavior(p, 34);
                 else
@@ -183,7 +189,6 @@ void Armor_UpdateModeAttackDecision(struct ArmorDecisionActor *p)
                 break;
             case 1:
                 if (p->behavior == 3) {
-                recover:
                     ActorController_SetBehavior(p, 30);
                     break;
                 }
@@ -197,7 +202,6 @@ void Armor_UpdateModeAttackDecision(struct ArmorDecisionActor *p)
                         break;
                     }
                     if (alignedDistance <= 1) {
-                    attack:
                         ActorController_SetBehavior(p, 3);
                         break;
                     }
