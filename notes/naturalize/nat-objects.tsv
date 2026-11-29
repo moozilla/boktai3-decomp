@@ -1324,3 +1324,4 @@ src/objects/hit_switch.c	HitSwitch_RegisterCompletedCell	minor	-	20	scripted cle
 src/objects/hit_switch.c	HitSwitch_InitEntryFromScript	minor	-	20	scripted cleanup removed one-use locals (reviewer tags magic-numbers,pointer-temp); anything else the evidence names stays because its plain form did not match
 src/objects/ship_wheel.c	SceneMessageSprite_UpdateFalling	minor	-	20	scripted cleanup removed casts (reviewer tags cast-noise,pointer-temp); anything else the evidence names stays because its plain form did not match
 src/objects/hazards/falling_objects.c	FallingObject_Create	minor	-	20	scripted cleanup removed one-use locals (reviewer tags pointer-temp,cast-noise); anything else the evidence names stays because its plain form did not match
+src/objects/hazards/animated_hazard.c	AnimatedHazard_Create	minor	-	20	scripted cleanup removed one-use locals (reviewer tags pointer-temp); anything else the evidence names stays because its plain form did not match

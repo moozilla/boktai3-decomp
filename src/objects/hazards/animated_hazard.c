@@ -240,7 +240,6 @@ int AnimatedHazard_Create(struct ContactPosition *source, int damage, int hold)
     struct AnimatedHazardManager *m = AnimatedHazard_GetManager();
     struct AnimatedHazard *p;
     struct ContactPosition *position;
-    struct ContactCollider *effect;
     if (!m) {
         m = AnimatedHazardManager_Create();
         if (!m)
@@ -253,9 +252,8 @@ int AnimatedHazard_Create(struct ContactPosition *source, int damage, int hold)
     position = &p->sprite.position;
     p->sprite.position.y =
         SceneActorTerrain_GetHeight(SceneActorTerrain_GetCellIndex(position), position);
-    effect = &p->collider;
-    Collider_SetPosition(effect, &p->sprite.position, 0);
-    Collider_SetAttackPowerAndForce(effect, (u16)damage, 50);
+    Collider_SetPosition(&p->collider, &p->sprite.position, 0);
+    Collider_SetAttackPowerAndForce(&p->collider, (u16)damage, 50);
     AnimatedHazard_SetState(m, p, 2);
     p->timer = 0;
     p->hold = hold;
