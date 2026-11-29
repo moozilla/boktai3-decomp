@@ -2632,3 +2632,12 @@ src/ui/hud/display/Hud_ClearTimer.c	Hud_ClearTimer	minor	-	1	pass2: gFieldHud ca
 src/ui/hud/display/Hud_CloseMessageFromScript.c	Hud_CloseMessageFromScript	minor	-	1	pass2: gFieldHud casts gone via the SceneHud_EnterOptionControls commit (global typed)
 src/ui/hud/display/Hud_ShowPanelFromScript.c	Hud_ShowPanelFromScript	minor	-	1	pass2: gFieldHud casts gone via the SceneHud_EnterOptionControls commit (global typed)
 src/ui/hud/display/Hud_SetMode.c	Hud_SetMode	minor	-	1	pass2: casts removed
+src/ui/hud/display/SceneHud_DrawSlotMarkers.c	SceneHud_DrawSlotMarkers	minor	-	1	pass2: single condition reorders the loads; ROM tests the session, then selects
+src/ui/hud/display/SceneHud_RefreshGameplayDisplay.c	SceneHud_RefreshGameplayDisplay	minor	-	1	pass2: ROM emits the mode-7 test separately although > 2 subsumes it; dropping or merging loses two instructions
+src/ui/hud/display/SceneHud_InitializeOwner.c	SceneHud_InitializeOwner	minor	-	1	pass2: direct index changes registers; the u8 copy is what orders the load (2 variants)
+src/ui/hud/display/SceneHud_DestroyOwner.c	SceneHud_DestroyOwner	minor	-	1	pass2: direct flag test loses the boolean materialization the helper produces
+src/ui/hud/display/Hud_Create.c	Hud_Create	minor	-	1	pass2: direct flag test loses the boolean materialization the helper produces
+src/ui/world_map.c	WorldMap_UpdateIndicators	minor	-	1	pass2: direct flag test changes registers
+src/ui/hud/display/Hud_InitAlternateLayout.c	Hud_InitAlternateLayout	minor	-	1	pass2: ROM installs the same callback twice around the callback-group init; global cast gone via the typed gFieldHud commit
+src/ui/hud/field_hud.c	NumericDisplay_InitializeWidgets	minor	-	1	pass2: ROM has a six-way jump table for the digit x positions; a table lookup cannot match
+src/ui/world_map.c	WorldMap_ApplyPalettePhase	minor	-	2	pass2: offsets in palette banks; named bank symbol and CpuCopy32
