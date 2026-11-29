@@ -1,13 +1,10 @@
 #include "global.h"
+#include "link/wireless/rfu_manager.h"
 
-void sub_08249240(u32, u32, u32);
-
-void RfuManager_NotifyEvent(u8 a, u8 b)
+void RfuManager_NotifyEvent(u8 message, u8 paramCount)
 {
-    u8 *p = (u8 *)0x03005390;
-    u32 f = *(u32 *)(p + 0x40);
-    if (f != 0)
-        sub_08249240(a, b, f);
-    *(u16 *)(p + 0x16) = 0;
-    *(u16 *)(p + 0x14) = 0;
+    if (gRfuLinkManager.eventCallback != NULL)
+        gRfuLinkManager.eventCallback(message, paramCount);
+    gRfuLinkManager.event.words.value = 0;
+    gRfuLinkManager.event.words.code = 0;
 }

@@ -22,7 +22,7 @@ void RfuManager_DropFailingTargets(void);
    then services link recovery and the child slots. */
 void sub_08223BC0(u32 arg)
 {
-    if (gRfuLinkManager.unk40 == 0 && gRfuLinkManager.state != 0) {
+    if (gRfuLinkManager.eventCallback == NULL && gRfuLinkManager.state != 0) {
         gRfuLinkManager.state = 0;
         return;
     }

@@ -91,7 +91,8 @@ struct RfuLinkManager {
     const u16 *acceptable_serialNo_list;
     struct RfuVBlankTimer nameAcceptTimer, linkRecoveryTimer;
     struct RfuConfig *config;
-    u32 unk40, unk44;
+    void (*eventCallback)(u8 message, u8 paramCount);
+    void (*mscCallback)(u16 reqCommandId);
 };
 
 /* 0x03005390 */

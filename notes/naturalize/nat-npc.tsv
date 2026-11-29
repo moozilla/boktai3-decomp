@@ -3616,3 +3616,7 @@ src/link/wireless/rfu_manager/RfuManager_FinishSlotReception.c	RfuManager_Finish
 src/link/wireless/rfu_manager/RfuManager_StartConnect.c	RfuManager_StartConnect	minor	minor	1	unchanged: for-loop forms of the list scan differ (116 bytes)
 src/link/wireless/rfu_manager/sub_082247CC.c	sub_082247CC	minor	-	1	linter reads the REG_IME save as a literal local; marked as the standard critical-section idiom
 src/link/wireless/rfu_manager/sub_082247CC.c	sub_082247CC	minor	-	1	concession-ok on the REG_IME save
+src/link/wireless/rfu_manager/Rfu_ReqCallback.c	Rfu_ReqCallback	minor	-	1	callbacks are typed function pointers (eventCallback, mscCallback); MSC callback compares RfuLinkStatus.parentChild with MODE_CHILD
+src/link/wireless/rfu_manager/RfuManager_SetMscCallback.c	RfuManager_SetMscCallback	minor	-	1	callbacks are typed function pointers (eventCallback, mscCallback); MSC callback compares RfuLinkStatus.parentChild with MODE_CHILD
+src/link/wireless/rfu_manager/RfuManager_SetEventCallback.c	RfuManager_SetEventCallback	minor	-	1	callbacks are typed function pointers (eventCallback, mscCallback); MSC callback compares RfuLinkStatus.parentChild with MODE_CHILD
+src/link/wireless/rfu_manager/RfuManager_NotifyEvent.c	RfuManager_NotifyEvent	contrived	-	1	callbacks are typed function pointers (eventCallback, mscCallback); MSC callback compares RfuLinkStatus.parentChild with MODE_CHILD
