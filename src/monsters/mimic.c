@@ -564,13 +564,13 @@ static inline s32 Square(s32 x)
     return x * x;
 }
 
-u8 SceneActor_FindNearbyActivePlayer(struct ChaseActor *p)
+u8 SceneActor_FindNearbyActivePlayer(struct ChaseActor *actor)
 {
     s32 i = 0;
     u32 excluded = 8;
     struct ContactPosition difference;
     struct ContactPosition *delta = &difference;
-    struct ContactPosition *position = &p->base.body.position;
+    struct ContactPosition *position = &actor->base.body.position;
     struct Player **cursor = gPlayers;
     do {
         u32 indexOffset = i << 2;
@@ -587,7 +587,7 @@ u8 SceneActor_FindNearbyActivePlayer(struct ChaseActor *p)
             if (x + (Square(deltaZ)) <= 0x2400) {
                 struct Player *nearby = *cursor;
                 if (nearby->inputKeys[1] & 1) {
-                    p->base.tracking.target = &((struct SceneActorChasePlayer *)nearby)->target;
+                    actor->base.tracking.target = &((struct SceneActorChasePlayer *)nearby)->target;
                     return 1;
                 }
             }
