@@ -3831,3 +3831,5 @@ src/effects/sprites/glyph_trail.c	ActorGlyphTrail_UpdateAnchor	minor	-	1	pass2: 
 src/effects/directional_effect/DirectionalEffect_Init.c	DirectionalEffect_Init	minor	-	1	pass2: skipped: position view casts or channel mask required to match
 src/player/appearance/player_visuals.c	Player_InitEventProcedureFromScript	minor	-	1	pass2: known-zero variable removed
 src/player/core/player_core.c	Player_GetMaxLife	minor	-	2	pass2: Player 0x32C-0x33C is struct EquipmentFlagState; all casts to it are gone
+src/player/core/player_core.c	Player_GetMaxEnergy	minor	-	1	pass2: cast removed in the Player_GetMaxLife commit (equipment state embedded in Player)
+src/player/appearance/player_visuals.c	Player_RefreshEquipmentWithOptions	minor	-	1	pass2: cast removed in the Player_GetMaxLife commit (equipment state embedded in Player)
