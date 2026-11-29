@@ -1959,15 +1959,12 @@ u32 Axe_UpdatePaletteTransition(struct ChaseActor *actor)
     }
     Axe_GetPaletteUpdateHandles(&deltaRed, &actorFlags, &red, actor, p);
     for (i = 0; i < 16; i++) {
-        s32 r, g, b;
         s16 *redSlot;
         redSlot = Axe_UpdateRedSlot(&red, &deltaRed, i);
         p->green[i] += p->deltaGreen[i];
         p->blue[i] += p->deltaBlue[i];
-        r = Axe_ChannelValue(*redSlot);
-        g = Axe_ChannelValue(p->green[i]);
-        b = Axe_ChannelValue(p->blue[i]);
-        p->colors[i] = r | (g << 5) | (b << 10);
+        p->colors[i] = (Axe_ChannelValue(*redSlot)) | ((Axe_ChannelValue(p->green[i])) << 5) |
+                       ((Axe_ChannelValue(p->blue[i])) << 10);
     }
     p->remaining--;
     if (!Axe_ReadBindingFlags(&actorFlags, 0x02008000))
