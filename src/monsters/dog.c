@@ -72,25 +72,11 @@ static inline u8 ContextBlocked(struct Dog *p)
     return 0;
 }
 
-static inline void Or16(u16 *p, u32 mask)
-{
-    u32 value = mask;
-    value |= *p;
-    *p = value;
-}
-
 static inline void OrMotion(struct SceneActorReactionMotion *p, u32 mask)
 {
     u32 v = mask;
     v |= p->flags;
     p->flags = v;
-}
-
-static inline void SetFlags(struct ChaseActor *p, u32 mask)
-{
-    u32 v = mask;
-    v |= p->base.motionFlags;
-    p->base.motionFlags = v;
 }
 
 void Dog_UpdateTargetGate(struct ChaseActor *actor)
@@ -333,11 +319,6 @@ static inline void SetDirectionOffset(struct ContactPosition *position, u32 angl
     position->z = Math_ShiftTowardZero(gUnk_086149C4[angle] * distance, 12);
 }
 
-static inline u32 ReadPaletteOffset(u16 *offset)
-{
-    return *offset;
-}
-
 u16 Dog_UpdateItemDrop(struct ChaseActor *actor)
 {
     struct DisplaySequenceState *sequence =
@@ -574,13 +555,13 @@ static inline void QueueAction(struct ChaseActor *actor)
 void SceneActorControl_TickActionCooldown(struct ChaseActor *actor)
 {
     struct Dog *cooldown = actor->base.context;
+    u32 mask;
+    u32 one;
     if (SceneActor_ActionsBlocked(actor))
         return;
-    {
-        u32 mask = 0xE33F;
-        if (mask & actor->base.motionFlags)
-            return;
-    }
+    mask = 0xE33F;
+    if (mask & actor->base.motionFlags)
+        return;
     if (SceneActorTurn_ActorFlags(actor, 0x10))
         return;
     if (actor->base.controlKind > 1)
@@ -593,10 +574,8 @@ void SceneActorControl_TickActionCooldown(struct ChaseActor *actor)
         cooldown->actionTimer = cooldown->alternateActionDelay;
     else
         cooldown->actionTimer = cooldown->actionDelay;
-    {
-        u32 one = 1;
-        cooldown->flags |= one;
-    }
+    one = 1;
+    cooldown->flags |= one;
     if (HasPending(&actor->base.context)) {
         QueueAction(actor);
     }
@@ -1427,11 +1406,6 @@ invoke:
     return 0;
 success:
     return 1;
-}
-
-static inline s32 Dog_ReadSecondaryX(const struct ChaseActor *a)
-{
-    return a->base.secondaryMotion.x;
 }
 
 static inline s32 Dog_ReadSecondaryZ(const struct ChaseActor *a)
@@ -2343,50 +2317,6 @@ void Dog_ResumeRoute(struct ChaseActor *actor)
 }
 
 /* This class's own copies of the shared chase inlines it compiles differently. */
-
-static inline void Dog_SaveControl(struct SceneActorChaseSavedControl *packet, void *object)
-{
-    struct ChaseActor *actor = object;
-    packet->control = actor->base.target;
-    packet->kind = actor->base.controlKind;
-    packet->state = actor->base.state2A8;
-    packet->phase = actor->base.phase2A9;
-    packet->behavior = actor->base.behavior2AA;
-}
-
-static inline s32 Dog_CellAt(struct ContactPosition *position)
-{
-    return SceneActorChase_CellIndex(position->x >> 8, position->z >> 8);
-}
-
-static inline u32 Dog_Height(struct ContactPosition *position)
-{
-    return SceneActorChase_HeightAt(Dog_CellAt(position), position);
-}
-
-static inline void Dog_SnapToRoute(struct ContactPosition *position,
-                                   struct SceneActorRegistryRoute *route)
-{
-    position->x = route->point->x;
-    position->z = route->point->z;
-    position->y = Dog_Height(position);
-}
-
-static inline void Dog_BeginTurn(void *obj, u32 saved, const u16 *randomSamples)
-{
-    struct ChaseActor *actor = obj;
-    struct SceneActorChaseGroup *group = SceneActorChase_GroupOf(obj);
-    if (!SceneActorChase_MotionFlags(actor, 0x400) &&
-        !SceneActorChase_TestField((u16 *)&group->common.gate.flags, 4)) {
-        group->turn.direction =
-            SceneActorChase_RandomDirectionExcept(actor->base.body.direction, randomSamples);
-        Dog_SaveControl(&group->saved, actor);
-        group->turn.savedDirection = saved;
-        SceneActorChase_SetControl(actor, group->turnControl, 0x1B);
-        SceneActorChase_SetState(actor, 3, 1, 0);
-        group->turn.turnsRemaining = 6;
-    }
-}
 
 /* Re-arm the saved controller, then resume the delayed pursuit route. */
 
