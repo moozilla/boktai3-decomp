@@ -523,7 +523,7 @@ void BatFlockBat_ConvergeOnTarget(struct GroupObjects *m, struct GroupPiece *p, 
         p->speed = (randomWith(table) & 15) + 16;
     }
     position = &p->position;
-    dx = p->target.x - p->position.x;
+    dx = p->target.x - position->x;
     dz = p->target.z - position->z;
     if (dx * dx + dz * dz < 200 * 200) {
         BatFlockBat_SetState(p, 8);
