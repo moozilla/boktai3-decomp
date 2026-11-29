@@ -3065,3 +3065,14 @@ src/bosses/vanargand/Vanargand_UpdateSynchronizedPairAttack.c	Vanargand_UpdateSy
 src/bosses/vanargand/Vanargand_UpdateChargedPairAttack.c	Vanargand_UpdateChargedPairAttack	minor	-	1	pass2: removing the alias mismatches (direct, moved initializer and context typings tried)
 src/bosses/vanargand/Vanargand_UpdateAnimationAndTargets.c	Vanargand_UpdateAnimationAndTargets	minor	-	1	pass2: removing the alias mismatches (direct, moved initializer and context typings tried)
 src/bosses/vanargand/Vanargand_InitBackgroundAttachment.c	Vanargand_InitBackgroundAttachment	minor	-	1	pass2: raw offset replaced by VanargandPairAttack.fadeA
+src/bosses/vanargand/VanargandPair_DispatchTransitionCommands.c	VanargandPair_DispatchTransitionCommands	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/vanargand/Vanargand_UpdateProximityTransition.c	Vanargand_UpdateProximityTransition	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/vanargand/Vanargand_UpdateTimedAlternateTransition.c	Vanargand_UpdateTimedAlternateTransition	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/vanargand/VanargandPair_RequestPairReaction.c	VanargandPair_RequestPairReaction	minor	-	1	pass2: literal/or at the site mismatches (constant must load first)
+src/bosses/vanargand/Vanargand_UpdateTargetFlagTransition.c	Vanargand_UpdateTargetFlagTransition	minor	-	1	pass2: literal/or at the site mismatches (constant must load first)
+src/bosses/vanargand/ActorSoundPhase_StartFlaggedAnimation.c	ActorSoundPhase_StartFlaggedAnimation	minor	-	1	pass2: literal/or at the site mismatches (constant must load first)
+src/bosses/vanargand/ActorSoundPhase_StartTimedAnimation.c	ActorSoundPhase_StartTimedAnimation	minor	-	1	pass2: literal/or at the site mismatches (constant must load first)
+src/bosses/vanargand/Vanargand_UpdateDelayedPartAnimation.c	Vanargand_UpdateDelayedPartAnimation	minor	-	1	pass2: literal/or at the site mismatches (constant must load first)
+src/bosses/vanargand/Vanargand_UpdateStateCallback.c	Vanargand_UpdateStateCallback	minor	-	1	pass2: literal/or at the site mismatches (constant must load first)
+src/bosses/vanargand/positioned_effect.c	PositionedEffect_InitContactCollider	minor	-	1	pass2: literal/or at the site mismatches (constant must load first)
+src/bosses/vanargand/Vanargand_InitPartCollider.c	Vanargand_InitPartCollider	minor	-	1	pass2: literal/or at the site mismatches (constant must load first)
