@@ -15,7 +15,6 @@ s32 SceneActor_TryRequestFacingReaction(struct ChaseActor *s)
     u32 range;
     struct ActorReactionDelta delta;
     struct SceneActorChaseTracking *sensor, *sensor2;
-    struct SceneActorChaseTarget *target;
     s32 angle, height;
     struct ActorReactionDelta *out;
     struct ActorReactionContext *context;
