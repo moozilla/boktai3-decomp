@@ -317,36 +317,32 @@ struct VanargandProjectilePool;
 void VanargandProjectile_UpdateRadialExpiry(struct VanargandProjectilePool *owner,
                                             struct VanargandProjectile *effect, u32 index)
 {
+    struct ContactCollider *c;
+    struct ContactPosition *tail;
+    struct ContactPosition *head;
+    u8 *angles;
+    u8 *radii;
+    union ParticleRandomTableSource source;
+    const u16 *table;
     if (effect->entered) {
         s32 i;
         effect->entered = 0;
-        {
-            struct ContactCollider *c = &effect->healthCollider;
-            c->flags |= 4;
-        }
-        {
-            struct ContactPosition *tail = &effect->sprites[1].position;
-            struct ContactPosition *head = &effect->sprites[0].position;
-            effect->direction = Math_Atan2(head->x - tail->x, head->z - tail->z);
-        }
-        {
-            u8 *angles;
-            u8 *radii;
-            union ParticleRandomTableSource source;
-            const u16 *table;
-            i = 0;
-            angles = effect->angles;
-            radii = effect->radii;
-            source.halves[0] = (u16)RANDOM_TABLE_ADDR;
-            source.halves[1] = RANDOM_TABLE_ADDR >> 16;
-            table = ParticleRandom_GetTable(&source);
-            do {
-                angles[i] =
-                    (s16)((ParticleRandom_NextSample(table, &gRandomIndex, 1023) & 31) + 240) +
-                    effect->direction;
-                radii[i] = (ParticleRandom_NextSample(table, &gRandomIndex, 1023) & 15) + 24;
-            } while (++i < 6);
-        }
+        c = &effect->healthCollider;
+        c->flags |= 4;
+        tail = &effect->sprites[1].position;
+        head = &effect->sprites[0].position;
+        effect->direction = Math_Atan2(head->x - tail->x, head->z - tail->z);
+        i = 0;
+        angles = effect->angles;
+        radii = effect->radii;
+        source.halves[0] = (u16)RANDOM_TABLE_ADDR;
+        source.halves[1] = RANDOM_TABLE_ADDR >> 16;
+        table = ParticleRandom_GetTable(&source);
+        do {
+            angles[i] = (s16)((ParticleRandom_NextSample(table, &gRandomIndex, 1023) & 31) + 240) +
+                        effect->direction;
+            radii[i] = (ParticleRandom_NextSample(table, &gRandomIndex, 1023) & 15) + 24;
+        } while (++i < 6);
     }
     VanargandProjectile_UpdateRadialTrail(effect);
     if (effect->timer > 29)
