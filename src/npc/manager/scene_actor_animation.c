@@ -930,12 +930,10 @@ void Actor_OnPathFollowUpdate(void *unused, struct SceneActor *actor)
     struct ContactPosition *position = &actor->body.position;
     union SceneActorDisplay *drawable = &actor->drawable;
     if (actor->animationEntered) {
-        u16 *point;
         actor->animationEntered = 0;
         actor->finished = 0;
-        point = (u16 *)route->point;
-        SceneActorAnimation_SetAngle(actor,
-                                     Math_Atan2(point[0] - position->x, point[1] - position->z));
+        SceneActorAnimation_SetAngle(actor, Math_Atan2(((u16 *)route->point)[0] - position->x,
+                                                       ((u16 *)route->point)[1] - position->z));
         Actor_PlayAnimationEntry(actor, 1, 1, 0, 4);
         actor->routeProgress = 0;
         actor->routeStepFinished = 0;
