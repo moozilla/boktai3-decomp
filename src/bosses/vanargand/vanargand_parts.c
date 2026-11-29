@@ -726,12 +726,11 @@ void Vanargand_ReleaseRadialEffects(struct VanargandAttackPair *boss, struct Pai
         state = p->actionCounters;
         timer = &state[1];
         entered = &p->actionEntered;
-        do {
+        for (; i <= 5; i++) {
             Vanargand_MakeRadialVector(&position, (i * 255) / 6, 128);
             Vanargand_AddVectorReversedValue(&position, &p->sprite.position, &position);
             VanargandEffect_Create(1, i << 1, &position, &velocity, p->mode);
-            i++;
-        } while (i <= 5);
+        }
         Sound_PlaySong(0x58c);
         state[0] = 0;
         *timer = 0;
