@@ -3736,3 +3736,4 @@ src/system/save/Time_GetSavedRegion.c	Time_GetSavedRegion	minor	minor	1	unchange
 src/system/save/SaveData_GetPoints.c	SaveData_GetPoints	minor	minor	1	unchanged: quoted cast already gone with the typed gSessionState
 src/system/save/SaveData_GetCounterA.c	SaveData_GetCounterA	minor	minor	1	unchanged: quoted cast already gone with the typed gSessionState
 src/system/solar/Solar_IsMeasurementReady.c	Solar_IsMeasurementReady	minor	-	1	gSolarController is struct SolarController *; no cast or temp; matches
+src/system/solar/Solar_CaptureBaseline.c	Solar_CaptureBaseline	minor	-	1	casts gone; matches

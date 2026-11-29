@@ -5,7 +5,7 @@
 s32 Solar_GetMeasurement(void);
 s32 Solar_CaptureBaseline(void)
 {
-    if (((struct SolarMeasurementTask *)gSolarController)->state == 2) {
+    if (gSolarController->measurement.state == 2) {
         s32 measurement = Solar_GetMeasurement();
         if (measurement >= 0) {
             s32 baseline = measurement - 2;
