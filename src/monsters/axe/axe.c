@@ -1044,8 +1044,7 @@ void Axe_UpdatePursuit(struct ChaseActor *actor)
         s32 difference, magnitude;
         ToPlayer(&gPlayers, &delta, &actor->base.body.position);
         angle = Math_Atan2(delta.x, delta.z);
-        difference = Normalize(angle - actor->base.body.direction);
-        magnitude = Abs(difference);
+        magnitude = Abs(Normalize(angle - actor->base.body.direction));
         {
             s32 result = Eighth(magnitude);
             step = result;
