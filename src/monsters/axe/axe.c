@@ -335,7 +335,7 @@ void Axe_UpdateTargetWindup(struct ChaseActor *actor, s32 elapsed)
 {
     struct Axe *state = actor->base.context;
     struct RotatingDrawable *drawable = actor->base.drawable;
-    s32 angle, magnitude;
+    s32 magnitude;
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
         drawable->flags |= 2;
         state->savedAngle = actor->base.tracking.heading;
@@ -343,8 +343,7 @@ void Axe_UpdateTargetWindup(struct ChaseActor *actor, s32 elapsed)
         state->active = 1;
         Sound_PlaySong(0x16F);
     }
-    angle = NormalizeAngle(drawable->angle);
-    magnitude = angle;
+    magnitude = NormalizeAngle(drawable->angle);
     if (magnitude < 0)
         magnitude = -magnitude;
     if (magnitude > 48) {
@@ -357,15 +356,14 @@ void Axe_UpdateTargetWindup(struct ChaseActor *actor, s32 elapsed)
             SceneActorChase_SetControl(actor, Axe_UpdateTargetLunge, 0x36);
         }
     } else {
-        s32 step, turn;
+        s32 step;
         if (actor->base.health <= state->healthThreshold)
             step = state->turnStep;
         else
             step = state->turnStep >> 1;
         if (step <= 0)
             step = 1;
-        turn = NormalizeAngle(32 - state->savedAngle);
-        if (turn < 0)
+        if (NormalizeAngle(32 - state->savedAngle) < 0)
             drawable->angle -= step;
         else
             drawable->angle += step;
