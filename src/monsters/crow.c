@@ -906,29 +906,25 @@ void Crow_PlayAnimationCue(struct ChaseActor *actor)
 
 s32 Crow_TryActivatePlayerProximityResponse(struct ChaseActor *actor)
 {
-    s32 d;
-    struct SceneActorChaseTracking *p;
+    s32 distance;
+    struct SceneActorChaseTracking *tracking;
     if (!SceneActorChase_TrackingFlags(&actor->base.tracking, 2))
-        goto zero;
-    d = actor->base.body.position.y - gPlayers[0]->position.y;
-    if (d < 0)
-        d = -d;
-    if (d > 0x200)
-        goto zero;
-    if (actor->base.tracking.distance < actor->base.tracking.limit)
-        goto yes;
-zero:
-    return 0;
-yes: {
-    u32 mask = 0x80;
-    mask |= actor->base.reactionFlags;
-    actor->base.reactionFlags = mask;
-}
-    p = &actor->base.tracking;
+        return 0;
+    distance = actor->base.body.position.y - gPlayers[0]->position.y;
+    if (distance < 0)
+        distance = -distance;
+    if (distance > 0x200 || actor->base.tracking.distance >= actor->base.tracking.limit)
+        return 0;
+    {
+        u32 mask = 0x80;
+        mask |= actor->base.reactionFlags;
+        actor->base.reactionFlags = mask;
+    }
+    tracking = &actor->base.tracking;
     {
         u32 mask = 0x10;
-        mask |= p->flags;
-        p->flags = mask;
+        mask |= tracking->flags;
+        tracking->flags = mask;
     }
     return 1;
 }
