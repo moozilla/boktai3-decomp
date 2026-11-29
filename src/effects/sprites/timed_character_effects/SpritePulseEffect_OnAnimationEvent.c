@@ -1,12 +1,7 @@
 #include "global.h"
-struct S {
-    u8 p[0xbc];
-    u32 a;
-    u16 pad;
-    u16 h;
-};
-void SpritePulseEffect_OnAnimationEvent(u32 a, u32 b, struct S *s)
+#include "effects/sprites/timed_character_effect.h"
+void SpritePulseEffect_OnAnimationEvent(u32 a, u32 b, struct TimedSpriteEffect *effect)
 {
-    s->a = 1;
-    s->h = 0;
+    effect->phase = 1;
+    effect->timer = 0;
 }
