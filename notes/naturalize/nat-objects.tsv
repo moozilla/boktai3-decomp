@@ -1450,3 +1450,4 @@ src/objects/wooden_crate/WoodenCrate_UpdateToggleAnimation.c	WoodenCrate_UpdateT
 src/objects/wooden_crate/WoodenCrate_Update.c	WoodenCrate_Update	minor	-	1	shared crate struct replaces padded step view; unused task parameter and sprite cast stay
 src/objects/wooden_crate/WoodenCrate_InitManager.c	WoodenCrate_InitManager	minor	-	1	manager struct fields replace raw offsets
 src/objects/wooden_crate/WoodenCrate_GetFlagsFromScript.c	WoodenCrate_GetFlagsFromScript	minor	-	1	crate struct field and keyword character
+src/objects/wooden_crate/WoodenCrate_Create.c	WoodenCrate_Create	minor	-	2	shared struct replaces padded view; timer is the collider response value; helper and accessors stay (direct |= does not match)
