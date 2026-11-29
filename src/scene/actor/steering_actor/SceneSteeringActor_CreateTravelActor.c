@@ -12,8 +12,9 @@ void ScaledShadow_Disable(void *);
 void SceneSteeringActor_CreateTravelActor(const struct ContactPosition *position,
                                           const struct ContactPosition *target, s32 velocityY,
                                           s32 direction, s32 steeringTimer, s32 turnStep,
-                                          s32 steeringDelay, s32 speed, s32 speedLimit, s32 a,
-                                          s32 b, s32 c, s32 d)
+                                          s32 steeringDelay, s32 speed, s32 speedLimit,
+                                          s32 attackPower, s32 attackCost, s32 attackFlags,
+                                          s32 attackOption)
 {
     struct SceneSteeringActorPool *pool;
     struct SceneSteeringActor *slot;
@@ -50,7 +51,8 @@ void SceneSteeringActor_CreateTravelActor(const struct ContactPosition *position
     PlayerCue_StepSequence((struct ContactSwarmSprite *)slot, &slot->sequence);
     sprite->priority = 2;
     sprite->flags &= ~1;
-    SceneSteeringActor_InitializeCollider(slot, a, b, c, d, 0, 0, 0);
+    SceneSteeringActor_InitializeCollider(slot, attackPower, attackCost, attackFlags, attackOption,
+                                          0, 0, 0);
     slot->shadowStatus =
         ScaledShadow_Initialize(slot->shadow, &slot->position, 64, 64, 64, 100, 0, 0, 5, 1, 0);
     ScaledShadow_SetGraphic(slot->shadow, 0x1C1B, 6);
