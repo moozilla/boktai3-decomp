@@ -3001,6 +3001,7 @@ src/bosses/hresvelgr/HresvelgrEffectPool_FindIdleActiveEntry.c	HresvelgrEffectPo
 src/bosses/hresvelgr/Hresvelgr_ReleaseShot.c	Hresvelgr_ReleaseShot	minor	-	1	pass2: placeholder structs replaced by HresvelgrShot/HresvelgrShotPool
 src/bosses/hresvelgr/Hresvelgr_DestroyShotPool.c	Hresvelgr_DestroyShotPool	minor	-	1	pass2: raw offset replaced by HresvelgrShot.collider
 src/bosses/hresvelgr/Hresvelgr_InitHomingShotCollider.c	Hresvelgr_InitHomingShotCollider	minor	-	1	pass2: byte arrays and unused bitfield structs replaced
+<<<<<<< HEAD
 src/bosses/vanargand/Vanargand_TestProjectedHorizontalRange.c	Vanargand_TestProjectedHorizontalRange	minor	-	1	pass2: scope mismatches the plain form
 src/bosses/vanargand/Vanargand_GetTargetLateralDistance.c	Vanargand_GetTargetLateralDistance	minor	-	1	pass2: scope mismatches the plain form
 src/bosses/hresvelgr/HresvelgrMotion_SetEnabled.c	HresvelgrMotion_SetEnabled	minor	-	1	pass2: scope mismatches the plain form
@@ -3023,9 +3024,11 @@ src/bosses/hresvelgr/Hresvelgr_UpdateTargetMotion.c	Hresvelgr_UpdateTargetMotion
 src/bosses/hresvelgr/Hresvelgr_UpdateAlternatingOrbit.c	Hresvelgr_UpdateAlternatingOrbit	minor	-	1	pass2: the flag helper loads its mask before the flags word; the plain operator at the site mismatches (tried across the unit family)
 src/bosses/hresvelgr/Hresvelgr_BeginRestAnimation.c	Hresvelgr_BeginRestAnimation	minor	-	1	pass2: the flag helper loads its mask before the flags word; the plain operator at the site mismatches (tried across the unit family)
 src/bosses/hresvelgr/ActorReaction_BeginCollisionPhase.c	ActorReaction_BeginCollisionPhase	minor	-	1	pass2: the flag helper loads its mask before the flags word; the plain operator at the site mismatches (tried across the unit family)
-src/bosses/hresvelgr/Hresvelgr_PlayNearestPointTravel.c	Hresvelgr_PlayNearestPointTravel	minor	-	2	pass2: u8 return type replaces the cast
 src/bosses/hresvelgr/Hresvelgr_UpdateRecoilBurstPhase.c	Hresvelgr_UpdateRecoilBurstPhase	minor	-	1	pass2: unsigned wrap test replaced by a two-sided range
 src/bosses/hresvelgr/Hresvelgr_UpdateBurstPhase.c	Hresvelgr_UpdateBurstPhase	minor	-	1	pass2: unsigned wrap test replaced by a two-sided range
 src/bosses/hresvelgr/Hresvelgr_UpdateAdjacentRecoilBurstPhase.c	Hresvelgr_UpdateAdjacentRecoilBurstPhase	minor	-	1	pass2: unsigned wrap test replaced by a two-sided range
 src/bosses/hresvelgr/Hresvelgr_UpdateAdjacentBurstPhase.c	Hresvelgr_UpdateAdjacentBurstPhase	minor	-	1	pass2: unsigned wrap test replaced by a two-sided range
 src/bosses/vanargand/Vanargand_RemovePartSprites.c	Vanargand_RemovePartSprites	minor	-	1	pass2: DisplaySequenceSprite.unknown4[0] named active
+=======
+>>>>>>> parent of 4f03b6a08a (Naturalize Hresvelgr_PlayNearestPointTravel: declare the callback result as a byte)
+src/bosses/hresvelgr/Hresvelgr_PlayNearestPointTravel.c	Hresvelgr_PlayNearestPointTravel	minor	-	1	pass2: removing the body alias mismatches
