@@ -34,10 +34,10 @@ void SceneCommands_CreateOrbitingParticles(struct ScenePresentation *presentatio
     struct ScenePresentationPosition position;
     struct SceneBody *body = SceneBody_GetById(message->arguments[0]);
     if (body != 0) {
-        position.x = (u16)body->position.x;
-        position.y = (u16)body->position.y;
-        position.z = (u16)body->position.z;
-        OrbitingParticles_Create((void *)&position, message->arguments[1], message->arguments[2],
+        position.x = body->position.x;
+        position.y = body->position.y;
+        position.z = body->position.z;
+        OrbitingParticles_Create(&position, message->arguments[1], message->arguments[2],
                                  message->arguments[3], message->arguments[4]);
     }
 }

@@ -1769,3 +1769,4 @@ src/objects/puzzle_blocks.c	PuzzleBlock_CanEnterNeighborCell	minor	-	1	height re
 src/scene/actor/behavior/SceneActorBehavior_RequestDescriptorTurn.c	SceneActorBehavior_RequestDescriptorTurn	minor	-	1	
 src/scene/actor/behavior/SceneActorRoute_UpdateAdvancePhase.c	SceneActorRoute_UpdateAdvancePhase	minor	-	2	
 src/effects/bursts/charged_burst/ChargedBurst_EmitTerminalDebris.c	ChargedBurst_EmitTerminalDebris	minor	-	1	
+src/effects/screen/scene_presentation_commands.c	SceneCommands_CreateOrbitingParticles	minor	-	1	
