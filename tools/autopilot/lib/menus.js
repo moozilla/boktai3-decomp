@@ -136,3 +136,70 @@ exports.menuStep = function* (policy = {}, max = 1800, slack = 2) {
   } finally { g.off(hook); }
   return { menu: m.name, update: g.addr(m.name) & ~1, task: m.task, keys, frames: g.frameNo - start, done: !alive(m) };
 };
+
+// Level-up points (src/ui/pause/status/status_options.c): GameState +0x42 holds the
+// unspent ones. The status page opens on Presentation_UpdateAllocationSelection while
+// any are left; up/down pick the row (0..2, the baseStats index), right adds a point to
+// it, A asks to commit (MenuSelection_ProcessConfirmation: binaryChoice 1 is yes, left
+// sets it) and Presentation_CommitListValues adds them to baseStats. Row 0 is life
+// (Player_GetMaxLife: ten a point), row 1 energy, row 2 strength (the attack power
+// Player_CalculateActionStat scales). ROWS: the rows to raise, each point to the
+// lowest of them (life and strength by default: the boss fights need both).
+exports.statPoints = () => {
+  const p = g.s16($.gGameState.$addr + 0x42);
+  return p > 0 && p <= 196 ? p : 0;
+};
+exports.spendStatPoints = function* (rows = [2, 0]) {
+  const gs = $.gGameState.$addr, start = g.frameNo, points = exports.statPoints();
+  if (!points) return null;
+  const base = () => [0, 1, 2].map((i) => g.s16(gs + 0x18 + i * 2));
+  const before = base(), plan = [0, 0, 0];
+  for (let n = 0; n < points; n++) {
+    const row = rows.reduce((a, b) => (before[b] + plan[b] < before[a] + plan[a] ? b : a));
+    if (before[row] + plan[row] >= 99) break;
+    plan[row]++;
+  }
+  const fieldCb = exports.menuState()?.callback;
+  const sub = () => exports.menuState()?.sub;
+  const hud = () => g.at(exports.hudTask(), 'struct SceneHudState');
+  yield g.press('start', 2); yield g.press(0, 60);
+  for (let i = 0; i < 4 && !(exports.menuState() && exports.menuState().callback !== fieldCb); i++) { yield g.press(0, 16); yield g.press('start', 2); yield g.press(0, 60); }
+  for (let i = 0; i < 8 && exports.menuState() && sub() !== 'Presentation_UpdateAllocationSelection'; i++) { yield g.press('r', 2); yield g.press(0, 40); }
+  let reason = sub() === 'Presentation_UpdateAllocationSelection' ? null : 'no status page';
+  if (!reason) {
+    for (const row of [0, 1, 2]) {
+      if (!plan[row]) continue;
+      for (let i = 0; i < 4 && hud().rowIndex !== row; i++) { yield g.press(hud().rowIndex > row ? 'up' : 'down', 2); yield g.press(0, 10); }
+      for (let i = 0; i < plan[row] && hud().entryCount > 0; i++) {
+        const left = hud().entryCount;
+        yield g.press('right', 2); yield g.press(0, 6);
+        if (hud().entryCount === left) break;
+      }
+    }
+    yield g.press('a', 2); yield g.press(0, 20);
+    if (sub() === 'MenuSelection_ProcessConfirmation') {
+      if (!hud().binaryChoice) { yield g.press('left', 2); yield g.press(0, 10); }
+      yield g.press('a', 2); yield g.press(0, 30);
+    }
+    if (base().join() === before.join()) reason = 'not committed';
+  }
+  for (let i = 0; i < 12 && exports.menuState() && exports.menuState().callback !== fieldCb; i++) { yield g.press('b', 2); yield g.press(0, 30); }
+  if (exports.menuState() && exports.menuState().callback !== fieldCb) { yield g.press('start', 2); yield g.press(0, 40); }
+  return { done: base().join() !== before.join(), points, spent: points - exports.statPoints(), stats: base(), lifeMax: g.s16(gs + 0x2a), reason, frames: g.frameNo - start };
+};
+
+// Accessories (GameState +0x58: four equipped slots, each an index into the accessory
+// list at +0x160, -1 empty): equip one more at a time from the equipment page by menu
+// search while one raises the equipped count and lowers neither life nor energy maximum.
+exports.equipAccessories = function* (opts = {}) {
+  const gs = $.gGameState.$addr, p = $.gPlayers[0], start = g.frameNo;
+  if (!p) return null;
+  const worn = () => [0, 1, 2, 3].filter((i) => g.s16(gs + 0x58 + i * 2) >= 0).length;
+  const before = { worn: worn(), life: p.maximumStatA, energy: p.maximumStatB };
+  for (let i = 0; i < 4 && worn() < Math.min(4, exports.bags().accessories.length); i++) {
+    const n = worn(), life = p.maximumStatA, energy = p.maximumStatB;
+    const m = yield* exports.menuSearch(() => worn() > n && p.maximumStatA >= life && p.maximumStatB >= energy, { page: 4, max: opts.max ?? 300 });
+    if (!m.done) break;
+  }
+  return { before, worn: worn(), life: p.maximumStatA, energy: p.maximumStatB, frames: g.frameNo - start };
+};
