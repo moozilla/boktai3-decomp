@@ -7,6 +7,9 @@ void StoryCharacter_UpdateAnimation10State(u32 a, struct SceneActor *p)
         p->animationEntered = 0;
         p->finished = 0;
         switch (p->variant) {
+            case 27:
+                r = 10;
+                break;
             case 4:
             case 5:
             case 6:
@@ -30,11 +33,6 @@ void StoryCharacter_UpdateAnimation10State(u32 a, struct SceneActor *p)
             case 24:
             case 25:
             case 26:
-                r = 0;
-                break;
-            case 27:
-                r = 10;
-                break;
             case 28:
             case 29:
             default:
