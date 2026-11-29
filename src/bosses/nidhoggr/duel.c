@@ -758,42 +758,29 @@ u32 NidhoggrDuel_ApplyRequestedState(struct GridAttackActor *p)
 
 int NidhoggrDuel_ApplyPendingDamage(struct GridAttackActor *p)
 {
-    struct GridAttackActor *base = (void *)p;
+    struct GridAttackActor *base = p;
+    u8 *specialPtr;
+    int value;
+    int *accum;
     /* Keep the transform base live: direct actor fields change register allocation. */
     struct SceneActorBody *position = &p->transform;
     void *collider = &p->damageCollider;
     int damage, special;
     struct GridAttackPacked size;
-    {
-        damage = p->damage;
-        {
-            u8 *specialPtr = &p->special;
-            int value;
-            value = *specialPtr;
-            special = value;
-            p->damage = 0;
-            *specialPtr = 0;
-        }
-    }
+    damage = p->damage;
+    specialPtr = &p->special;
+    special = *specialPtr;
+    p->damage = 0;
+    *specialPtr = 0;
     if (damage > 0) {
         int react = 0;
         p->health -= damage;
-        {
-            int *accum = &p->accumulated;
-            {
-                int value = *accum + damage;
-                *accum = value;
-                {
-                    int *threshold = &p->threshold;
-                    if (value >= *threshold) {
-                        value = react;
-                        *accum = value;
-                        {
-                            react = 1;
-                        }
-                    }
-                }
-            }
+        accum = &p->accumulated;
+        value = *accum + damage;
+        *accum = value;
+        if (value >= p->threshold) {
+            *accum = 0;
+            react = 1;
         }
         p->stun = 15;
         p->flash = 10;
@@ -815,20 +802,13 @@ int NidhoggrDuel_ApplyPendingDamage(struct GridAttackActor *p)
             NidhoggrDuel_AddFlags(base, 0x80000);
         }
         if (react) {
-            {
-                base->flags |= 1;
-            }
+            base->flags |= 1;
             NidhoggrDuel_SetState(base, NidhoggrDuel_UpdateStaggerState, 7);
             return 1;
         }
         p->shake = 3;
         gRandomIndex = (gRandomIndex + 1) & 1023;
-        {
-            u32 index = gRandomIndex * 2;
-            u32 value;
-            value = *(u16 *)((u8 *)((u16 *)RANDOM_TABLE_ADDR) + index);
-            p->shakeAngle = value;
-        }
+        p->shakeAngle = *(u16 *)((RANDOM_TABLE_ADDR) + (gRandomIndex * 2));
         Sound_PlaySongChecked(318);
     }
     return 0;
