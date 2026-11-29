@@ -2023,3 +2023,4 @@ src/bosses/ratatosk/Ratatosk_UpdateTimedAttack.c	Ratatosk_UpdateTimedAttack	mino
 src/bosses/vanargand/SceneMover_ApproachScreenX.c	SceneMover_ApproachScreenX	minor	-	1	wrote the unsigned range trick as two comparisons
 src/ui/town/solar_bank/SolarBank_ApplyInterestFromScript.c	SolarBank_ApplyInterestFromScript	minor	-	1	wrote the unsigned range trick as two comparisons
 src/player/cutscene/player_script_cues.c	ScriptActor_SetModeFromScript	minor	-	1	wrote the unsigned range trick as two comparisons
+src/link/panel/link_panel.c	LinkPanel_GetConnectionStatus	minor	-	1	wrote the unsigned range trick as two comparisons
