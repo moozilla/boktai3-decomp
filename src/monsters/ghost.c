@@ -764,11 +764,9 @@ void Ghost_RecoilTowardEndpoint(struct ChaseActor *actor)
     struct ContactPosition pos;
     if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
         u32 angle;
-        u32 n;
         SceneActorChase_SetControl(actor, Ghost_UpdateRecoilAnimation, 0x24);
         Ghost_EndPlayerSlowdown(actor);
-        gRandomIndex = n = (gRandomIndex + 1) & 1023;
-        angle = *(u8 *)&((const u16 *)RANDOM_TABLE_ADDR)[n];
+        angle = (u8)ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR);
         ZeroFill8(&context->motion);
         actor->base.secondaryMotion.x = SceneRoute_ScaleComponent(gUnk_086149C4[angle] * 64);
         actor->base.secondaryMotion.z =
