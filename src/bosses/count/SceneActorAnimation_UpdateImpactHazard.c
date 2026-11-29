@@ -61,8 +61,8 @@ void SceneActorAnimation_UpdateImpactHazard(struct StateActor *p, s32 tick)
     if (tick == 16)
         Sound_PlaySongChecked(849);
     if ((tick & 15) == 15) {
-        struct ContactPosition target = *((struct SceneGraphicsActor *)p)->playerPositions[0];
-        s32 angle = (u8)((struct SceneGraphicsActor *)p)->players[0]->unk2D;
+        struct ContactPosition target = *p->playerPositions[0];
+        s32 angle = (u8)p->players[0]->unk2D;
         u16 turn = Impact_Random(gRandomTable) & 15;
         u16 reach = Impact_Random(gRandomTable) & 127;
         struct Pos16 d;
