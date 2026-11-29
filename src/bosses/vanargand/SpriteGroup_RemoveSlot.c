@@ -7,6 +7,7 @@ u32 SpriteGroup_RemoveSlot(struct SpriteTrailPool *pool, struct SpriteTrail *tra
 {
     s32 i;
     struct DisplaySequenceSprite *sprite = trail->head;
+    u32 mask;
     for (i = 0; i < 4; i++, sprite++)
         Sprite_Remove(sprite);
     sprite = trail->tail;
@@ -14,9 +15,7 @@ u32 SpriteGroup_RemoveSlot(struct SpriteTrailPool *pool, struct SpriteTrail *tra
         sprite->flags |= 1;
         Sprite_Remove(sprite);
     }
-    {
-        u32 mask = 1;
-        ((struct SpatialEntry *)trail->renderCollider)->flags |= mask;
-        pool->activeMask &= ~(mask << index);
-    }
+    mask = 1;
+    ((struct SpatialEntry *)trail->renderCollider)->flags |= 1;
+    pool->activeMask &= ~(mask << index);
 }
