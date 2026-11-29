@@ -263,11 +263,11 @@ void SceneActor_EnterShadowlessPhase(struct RoomActor *actor)
 {
     if (SceneActorControl_TakeFlag(&actor->field2B2)) {
         if (SceneActor_IsCollisionTargetUnavailable(actor)) {
-            u32 flags = SceneActor_GetDirectionFlags(actor->body.direction);
-            SceneActorAnimation_SelectEntryFlags(actor, 15, flags);
+            SceneActorAnimation_SelectEntryFlags(
+                actor, 15, SceneActor_GetDirectionFlags(actor->body.direction));
         } else {
-            u32 flags = SceneActor_GetDirectionFlags(actor->body.direction);
-            SceneActorAnimation_SelectEntryFlags(actor, 16, flags);
+            SceneActorAnimation_SelectEntryFlags(
+                actor, 16, SceneActor_GetDirectionFlags(actor->body.direction));
         }
         ActorShadow_Disable(((struct ChaseActor *)actor)->base.shadow);
     }
