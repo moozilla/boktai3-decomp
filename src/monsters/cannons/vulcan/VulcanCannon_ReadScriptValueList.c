@@ -9,11 +9,11 @@ void VulcanCannon_ReadScriptValueList(struct VulcanCannon *p)
 
     Script_SetPc(p->delayScript);
     i = 0;
-    if (Script_GetPc() != 0) {
+    if (Script_GetPc()) {
         p->delayCount = Script_GetValue();
         if (p->delayCount > 8)
             p->delayCount = 8;
-        if (p->delayCount != 0) {
+        if (p->delayCount) {
             for (; i < p->delayCount; i++)
                 p->delays[i] = Script_GetValue();
         }
