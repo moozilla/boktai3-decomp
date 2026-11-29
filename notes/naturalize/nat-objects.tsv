@@ -2491,3 +2491,4 @@ src/ui/town/shop/Shop_ClassifyConsumableAction.c	Shop_ClassifyConsumableAction	m
 src/ui/town/shop/Shop_ClassifyItemAction.c	Shop_ClassifyItemAction	minor	-	1	pass2: catalog view read stays: panel array form compiles differently (see consumable action)
 src/ui/town/shop/Shop_BeginAlternateSelection.c	Shop_BeginAlternateSelection	minor	-	1	pass2: flags named
 src/ui/town/shop/Shop_BeginAlternateItemSelection.c	Shop_BeginAlternateItemSelection	minor	-	1	pass2: flags named
+src/ui/town/shop/Shop_BeginThirdSelection.c	Shop_BeginThirdSelection	minor	-	1	pass2: flags named
