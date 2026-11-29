@@ -1934,3 +1934,4 @@ src/npc/kuro/Kuro_TickStateAndPalette.c	Kuro_TickStateAndPalette	minor	-	0	autom
 src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_RestoreFirstPartRanges	follow-up	-	1	restore the mask variable (the literal argument added a lint warning)
 src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_RestoreSecondPartRanges	follow-up	-	1	restore the mask variable (the literal argument added a lint warning)
 src/npc/kuro/Kuro_BlendPalette.c	Kuro_BlendPalette	follow-up	-	1	keep the named channel mask
+src/npc/otenko/Otenko_OnStateEffectUpdate.c	Otenko_OnStateEffectUpdate	follow-up	-	1	pass the existing mask variable again

@@ -86,7 +86,7 @@ s32 Otenko_OnStateEffectUpdate(u32 context, struct OtenkoActor *actor)
             fx->paletteFrame = t;
             if (fx->attached) {
                 work = 3;
-                if (!IsEmissionFrame(t, 3))
+                if (!IsEmissionFrame(t, work))
                     return 0;
                 {
                     u32 sheet = 0x1c1e, sequence = 0xd43f;
