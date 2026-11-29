@@ -1530,3 +1530,4 @@ src/npc/manager/scene_actor_animation.c	Actor_OnRisingFadeUpdate	contrived	-	0	t
 src/bosses/hresvelgr/Hresvelgr_UpdateAlternatingVolley.c	Hresvelgr_UpdateAlternatingVolley	contrived	-	0	two-removal search; remaining reviewer objections unchanged
 src/npc/kuro/Kuro_Create.c	Kuro_Create	contrived	-	0	two-removal search; remaining reviewer objections unchanged
 src/npc/otenko/Otenko_CreateFromScript.c	Otenko_CreateFromScript	contrived	-	0	two-removal search; remaining reviewer objections unchanged
+src/npc/story_character/SceneCharacter_CommandFromScript.c	SceneCharacter_CommandFromScript	contrived	-	0	two-removal search; remaining reviewer objections unchanged
