@@ -1192,8 +1192,7 @@ void SceneActorReaction_SetProfileEntries(struct ChaseActor *actor)
     struct SceneActorProfileEntry *entry = (void *)SceneActorProfiles_GetEntryAddress(
         actor->base.profileId, actor->base.profileMode, 0);
     u32 mask = 0x280;
-    u16 flags = actor->base.motionFlags;
-    if (mask & flags) {
+    if (mask & actor->base.motionFlags) {
         switch (category) {
             case MONSTER_CATEGORY_SKELETON:
                 SetEntry_SetProfileEntries(0x63, entry);
@@ -1217,7 +1216,7 @@ void SceneActorReaction_SetProfileEntries(struct ChaseActor *actor)
                 SetEntry_SetProfileEntries(6, entry + 1);
                 break;
             case MONSTER_CATEGORY_SKELETON_GUARD:
-                if (flags & 0x200) {
+                if (actor->base.motionFlags & 0x200) {
                     SetEntry_SetProfileEntries(0x65, entry);
                     SetEntry_SetProfileEntries(0x29, entry + 1);
                     SetEntry_SetProfileEntries(0x1E, entry + 2);
@@ -1228,7 +1227,7 @@ void SceneActorReaction_SetProfileEntries(struct ChaseActor *actor)
                 }
                 break;
             case MONSTER_CATEGORY_SKELETON_ARMED:
-                if ((u16)(flags & 0x200)) {
+                if ((u16)(actor->base.motionFlags & 0x200)) {
                     SetEntry_SetProfileEntries(0x67, entry);
                     SetEntry_SetProfileEntries(0x2B, entry + 1);
                     SetEntry_SetProfileEntries(0x24, entry + 2);
