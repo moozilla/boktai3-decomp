@@ -1827,7 +1827,7 @@ void TutorialOtenko_UpdateRotatingAnimation7(struct ActorAnimController *p)
     }
     if (p->fn)
         p->fn(p);
-    rotate(p);
+    TutorialOtenko_ApplyBob(p, &p->obj);
     p->done = DisplaySequence_StepSprite(&p->obj, &p->anim);
 }
 

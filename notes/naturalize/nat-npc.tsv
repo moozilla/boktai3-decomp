@@ -2057,3 +2057,4 @@ src/link/wireless/rfu_manager/RfuManager_ResetAndCheckAdapter.c	RfuManager_Reset
 src/system/clock/sub_08229180.c	sub_08229180	minor	-	0	drop the unneeded casts
 src/system/inventory/Inventory_AddEquipmentFromRecord.c	Inventory_AddEquipmentFromRecord	minor	-	0	write the constant where it is used
 src/system/solar/solar_calibration_menu.c	SolarCalibration_SetParametersFromScript	minor	-	0	use the field directly instead of a pointer or alias local
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation7	minor	-	0	call the bob update directly
