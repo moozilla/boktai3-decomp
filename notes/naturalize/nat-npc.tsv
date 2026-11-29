@@ -1406,3 +1406,4 @@ src/bosses/nidhoggr/duel_orbs.c	NidhoggrDuelOrb_BeginExpansion	minor	-	0	one-at-
 src/bosses/nidhoggr/duel_bursts.c	NidhoggrDuelBurst_Initialize	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (control-flow,pointer-temp) did not come out singly, no hand rewrite yet
 src/bosses/nidhoggr/Nidhoggr_ClearEffectPools.c	Nidhoggr_ClearEffectPools	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (naming) did not come out singly, no hand rewrite yet
 src/bosses/nidhoggr/SceneEffectPool_AllocateSlot.c	SceneEffectPool_AllocateSlot	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant) did not come out singly, no hand rewrite yet
+src/bosses/nidhoggr/Nidhoggr_UpdateDetachedAttackEffect.c	Nidhoggr_UpdateDetachedAttackEffect	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant,pointer-temp) did not come out singly, no hand rewrite yet
