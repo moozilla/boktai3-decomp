@@ -275,9 +275,8 @@ void Ivy_InitColorTransition();
 static inline u32 ChildGroup_RandomValue(void)
 {
     const u16 *table = gRandomTable;
-    u32 *index = &gRandomIndex;
-    *index = (*index + 1) & 1023;
-    return table[*index];
+    gRandomIndex = (gRandomIndex + 1) & 1023;
+    return table[gRandomIndex];
 }
 
 void ChildGroup_UpdateTransitionJitter(struct PhaseObject *p)
