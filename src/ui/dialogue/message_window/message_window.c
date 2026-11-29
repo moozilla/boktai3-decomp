@@ -131,7 +131,7 @@ int MessageWindow_Clear(void)
     window->queuedMessage = 65535;
 }
 
-u32 MessageWindow_ClearFromScript(u8 *window)
+int MessageWindow_ClearFromScript(void)
 {
     return MessageWindow_Clear();
 }

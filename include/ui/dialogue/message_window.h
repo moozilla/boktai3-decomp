@@ -74,7 +74,7 @@ int MessageWindow_UpdateSpeakerPortrait(struct MessageWindow *window);
 int MessageWindow_SetDisplayMode(int mode);
 u32 MessageWindow_SetDisplayModeFromScript(void);
 int MessageWindow_Clear(void);
-u32 MessageWindow_ClearFromScript(u8 *window);
+int MessageWindow_ClearFromScript(void);
 int MessageWindow_SetMessageTable(void *script);
 s32 MessageWindow_SetTimedMessageTable(void *script, u32 count, u32 frame, u16 *frames);
 u32 MessageWindow_SetMessageTableFromScript(void);
