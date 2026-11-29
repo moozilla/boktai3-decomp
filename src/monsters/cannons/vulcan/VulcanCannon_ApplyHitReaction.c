@@ -24,27 +24,16 @@ void VulcanCannon_ApplyHitReaction(struct ContactCollider *source, struct Contac
         target->colliderHitFlags = source->contactFlags;
         target->collider.responseValue = source->responseValue;
         if (source->reactionFlags & 0x40) {
-            void *hud;
-            s32 health;
-            s32 a, b, direction;
             target->collider.responseValue = 0x26;
             target->flash = 8;
             Sound_PlaySong(0x211);
             DamageNumberDisplay_Show(&target->collider, target->damage, 0,
                                      &target->collider.position, &target->collider.offset, 1);
-            hud = target->owner;
-            health = target->hp;
-            a = target->maxHp;
-            b = target->hudStyle;
-            direction = 0;
-            if (target->collider.costFlags == 4)
-                direction = 1;
-            SceneHud_SetTimedState(hud, health, a, b, direction, target->hudDuration);
-            if (source->reactionFlags & 0x40)
-                goto sparks;
+            SceneHud_SetTimedState(target->owner, target->hp, target->maxHp, target->hudStyle,
+                                   target->collider.costFlags == 4, target->hudDuration);
         }
-        PlayerStats_AddContactHundredths(source, hit, 0);
-    sparks:
+        if (!(source->reactionFlags & 0x40))
+            PlayerStats_AddContactHundredths(source, hit, 0);
         if (source->reactionFlags & (u16)target->bodyPower) {
             s32 i;
             struct ContactPosition *src = &target->display.position;
