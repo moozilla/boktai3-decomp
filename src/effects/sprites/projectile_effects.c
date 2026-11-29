@@ -546,14 +546,11 @@ void ProjectileEffect_InitTypeZeroSprite(struct ScenePoolSlot *effect)
 
 void ProjectileEffect_InitThresholdSprite(struct ScenePoolSlot *effect, s32 threshold)
 {
-    struct SceneAnimation *graphics = &effect->graphics;
-    if (AnimData_Load(graphics, 0x409c) != 0) {
+    if (AnimData_Load(&effect->graphics, 0x409c) != 0) {
         void *sequence;
-        void **sequenceSlot;
-        Sprite_Init(&effect->sprite, graphics, 0);
+        Sprite_Init(&effect->sprite, &effect->graphics, 0);
         sequence = ScriptProc_Start(0x922e, 0x1c22);
-        sequenceSlot = &effect->data;
-        *sequenceSlot = (void *)sequence;
+        effect->data = sequence;
         if (threshold > 0x3c) {
             Anim_SetSequence(&effect->animation, sequence, 5, 2, 0);
         } else {
