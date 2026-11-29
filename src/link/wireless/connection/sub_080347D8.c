@@ -13,7 +13,7 @@ void sub_080347D8(u8 msg)
     if (p == 0)
         return;
     switch (msg) {
-        case LMAN_MSG_API_COMPLETED:
+        case LMAN_MSG_RECV_DATA_REQ_COMPLETED:
             RfuManager_SendData(1);
             break;
         case LMAN_MSG_INITIALIZE_COMPLETED:
@@ -78,7 +78,7 @@ void sub_080347D8(u8 msg)
             break;
         case LMAN_MSG_RECOVERY_NOTICE:
             break;
-        case LMAN_MSG_CLOCK_SLAVE_MS_CHANGE_ERROR_BY_DMA:
+        case LMAN_MSG_REQ_API_ERROR:
             if (p->operation != WIRELESS_OP_RESET_AFTER_ERROR) {
                 sub_082238F0(1);
                 WirelessController_SetOperation(p, WIRELESS_OP_RESET_AFTER_ERROR);
@@ -90,11 +90,11 @@ void sub_080347D8(u8 msg)
                 WirelessController_SetOperation(p, WIRELESS_OP_RESET_AFTER_ERROR);
             }
             break;
-        case LMAN_MSG_REQ_API_ERROR:
+        case LMAN_MSG_RFU_FATAL_ERROR:
             if (p->operation == WIRELESS_OP_RESET_AFTER_ERROR ||
                 p->operation <= WIRELESS_OP_INIT_LINK_CALLBACKS)
                 break;
-        case LMAN_MSG_LMAN_API_ERROR_RETURN:
+        case LMAN_MSG_CLOCK_SLAVE_MS_CHANGE_ERROR_BY_DMA:
             sub_082238F0(1);
             WirelessController_SetOperation(p, WIRELESS_OP_RESET_AFTER_ERROR);
             break;

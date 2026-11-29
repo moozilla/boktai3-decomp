@@ -58,7 +58,7 @@ void WirelessController_OnLinkEvent(u8 command)
         case LMAN_MSG_MANAGER_FORCED_STOPPED_AND_RFU_RESET:
             WirelessController_SetOperation(p, WIRELESS_OP_REQUEST_ADAPTER_STOP);
             break;
-        case LMAN_MSG_REQ_API_ERROR:
+        case LMAN_MSG_RFU_FATAL_ERROR:
             if (p->operation != WIRELESS_OP_RESET_AFTER_ERROR &&
                 p->operation > WIRELESS_OP_INIT_LINK_CALLBACKS)
                 WirelessController_SetOperation(p, WIRELESS_OP_RESET_AFTER_ERROR);
@@ -69,11 +69,11 @@ void WirelessController_OnLinkEvent(u8 command)
                 WirelessController_SetOperation(p, WIRELESS_OP_RESET_AFTER_ERROR);
             gWirelessSessionState = 0;
             break;
+        case LMAN_MSG_REQ_API_ERROR:
         case LMAN_MSG_CLOCK_SLAVE_MS_CHANGE_ERROR_BY_DMA:
-        case LMAN_MSG_LMAN_API_ERROR_RETURN:
             if (p->operation != WIRELESS_OP_RESET_AFTER_ERROR)
                 WirelessController_SetOperation(p, WIRELESS_OP_RESET_AFTER_ERROR);
-        case LMAN_MSG_API_COMPLETED:
+        case LMAN_MSG_RECV_DATA_REQ_COMPLETED:
             gWirelessSessionState = 0;
             break;
     }
