@@ -1468,10 +1468,8 @@ s32 SceneActorTarget_ResolvePendingObjectSkeleton(struct ChaseActor *actor)
         }
         {
             u32 mask = 0x80;
-            u16 *flags;
-            flags = &actor->base.reactionFlags;
-            mask |= *flags;
-            *flags = mask;
+            mask |= actor->base.reactionFlags;
+            actor->base.reactionFlags = mask;
         }
         state = &actor->base.tracking;
         {
