@@ -781,10 +781,10 @@ static inline u32 blocked(struct ChaseActor *p)
     return SceneActorContact_MotionFlags(p, 0xe33f);
 }
 
-void SceneActor_TickRandomReaction(struct ChaseActor *p)
+void SceneActor_TickRandomReaction(struct ChaseActor *actor)
 {
-    struct Vorn *context = p->base.context;
-    if (!SceneActor_ActionsBlocked(p) && !blocked(p) && p->base.controlKind == 0x23 &&
+    struct Vorn *context = actor->base.context;
+    if (!SceneActor_ActionsBlocked(actor) && !blocked(actor) && actor->base.controlKind == 0x23 &&
         active(context)) {
         if (context->randomReactionTimer) {
             context->randomReactionTimer--;
@@ -794,7 +794,7 @@ void SceneActor_TickRandomReaction(struct ChaseActor *p)
             {
                 s32 random = *(u8 *)&gRandomTable[gRandomIndex];
                 if (random > 0xBD)
-                    Chase_SetBehavior(p, 0x11);
+                    Chase_SetBehavior(actor, 0x11);
             }
         }
     }
