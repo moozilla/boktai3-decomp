@@ -268,21 +268,20 @@ void CentipedeBody_UpdateSpreadRelease(struct ChaseActor *actor, s32 frame)
     s32 activeSegment, segmentIndex;
     u32 angle, scale;
     u8 *direction;
+    u16 raw;
+    u8 *field;
     if (CentipedeSpread_Take(&actor->base.field2B2))
         body->spin = 0;
-    {
-        u16 raw = body->spin;
-        u8 *field;
-        if ((s8)body->spin >= 0) {
-            field = &actor->base.body.direction;
-            angle = *field;
-        } else {
-            field = &actor->base.body.direction;
-            angle = (*field + 128) & 255;
-        }
-        scale = CentipedeSpread_Scale(raw);
-        direction = field;
+    raw = body->spin;
+    if ((s8)body->spin >= 0) {
+        field = &actor->base.body.direction;
+        angle = *field;
+    } else {
+        field = &actor->base.body.direction;
+        angle = (*field + 128) & 255;
     }
+    scale = CentipedeSpread_Scale(raw);
+    direction = field;
     actor->base.body.motion.x +=
         SceneRoute_ScaleComponent(gUnk_086149C4[(angle + 64) & 255] * scale);
     actor->base.body.motion.z += SceneRoute_ScaleComponent(gUnk_086149C4[angle] * scale);
@@ -296,23 +295,23 @@ void CentipedeBody_UpdateSpreadRelease(struct ChaseActor *actor, s32 frame)
             switch (activeSegment) {
                 case 0:
                     body->segments[segmentIndex].position.x =
-                        (u16)actor->base.body.position.x -
+                        actor->base.body.position.x -
                         SceneRoute_ScaleComponent(gUnk_086149C4[(*direction + 64) & 255] * 54);
                     body->segments[segmentIndex].position.z =
-                        (u16)actor->base.body.position.z -
+                        actor->base.body.position.z -
                         SceneRoute_ScaleComponent(gUnk_086149C4[*direction] * 54);
                     break;
                 case 1:
                     body->segments[segmentIndex].position.x =
-                        (u16)actor->base.body.position.x -
+                        actor->base.body.position.x -
                         SceneRoute_ScaleComponent(gUnk_086149C4[(*direction + 64) & 255] * 20);
                     body->segments[segmentIndex].position.z =
-                        (u16)actor->base.body.position.z -
+                        actor->base.body.position.z -
                         SceneRoute_ScaleComponent(gUnk_086149C4[*direction] * 20);
                     break;
                 default:
-                    body->segments[segmentIndex].position.x = (u16)actor->base.body.position.x;
-                    body->segments[segmentIndex].position.z = (u16)actor->base.body.position.z;
+                    body->segments[segmentIndex].position.x = actor->base.body.position.x;
+                    body->segments[segmentIndex].position.z = actor->base.body.position.z;
                     break;
             }
             activeSegment++;
