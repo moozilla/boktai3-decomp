@@ -1455,3 +1455,4 @@ src/bosses/vanargand/vanargand_parts.c	Vanargand_UpdatePartFadeOut	minor	-	0	one
 src/bosses/vanargand/vanargand_parts.c	Vanargand_InitializePartController	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (control-flow,pointer-temp) did not come out singly, no hand rewrite yet
 src/bosses/vanargand/vanargand_projectiles.c	VanargandProjectile_TurnTowardTarget	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (decl-order) did not come out singly, no hand rewrite yet
 src/bosses/vanargand/ScreenLayers_ShowPair.c	ScreenLayers_ShowPair	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant) did not come out singly, no hand rewrite yet
+src/bosses/vanargand/ScreenLayers_HidePair.c	ScreenLayers_HidePair	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant) did not come out singly, no hand rewrite yet
