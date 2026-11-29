@@ -59,11 +59,6 @@ static inline void State(struct ChaseActor *a)
 struct SavedPair {
     u32 x, z;
 };
-struct SavedMotion {
-    u8 pad[12];
-    struct ContactPosition position;
-};
-
 void Centipede_ResetOscillation(void *);
 s32 Callback_InvokeActor(void *, void *);
 void Anim_SetDurationScale(void *, u32);
@@ -72,11 +67,11 @@ void Centipede_SelectWanderRoute(void *);
 void Centipede_AdvanceMotionPhase(void *, s32);
 void Centipede_UpdateSegmentPositions(void *, s32, s32);
 void Centipede_UpdateOscillation(void *, s32, s32);
-static inline u8 Approach(struct ChaseActor *actor, struct SavedMotion *saved, s32 speed)
+static inline u8 Approach(struct ChaseActor *actor, struct CentipedeRoute *route, s32 speed)
 {
     struct SceneActorBody *body = &actor->base.body;
-    s16 dx = saved->position.x - body->position.x;
-    s16 dz = saved->position.z - body->position.z;
+    s16 dx = route->waypoint.x - body->position.x;
+    s16 dz = route->waypoint.z - body->position.z;
     if ((dx < 0 ? -dx : dx) <= 32 && (dz < 0 ? -dz : dz) <= 32)
         return 1;
     if (dx || dz) {
@@ -116,9 +111,9 @@ void CentipedeBody_UpdateRetreat(struct ChaseActor *actor)
         body->hitReactionTimer = 1;
     speed = Callback_InvokeActor(actor, actor->base.animationQuery.opaque);
     Scale(actor);
-    if (Approach(actor, (void *)((u8 *)body + 0x8F8), speed)) {
+    if (Approach(actor, &body->route, speed)) {
         Centipede_SelectWanderRoute(actor);
-        Chase_Delta(&delta, &actor->base.body.position, &body->waypoint);
+        Chase_Delta(&delta, &actor->base.body.position, &body->route.waypoint);
         actor->base.nextDirection = Math_Atan2(delta.x, delta.z);
     }
     Centipede_AdvanceMotionPhase(actor, speed);
