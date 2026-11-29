@@ -16,7 +16,7 @@ void Armor_UpdateAction10Sequence(struct ArmorActionController *p)
         case 0:
             if (Armor_TryStartAction(p, 10) != 0) {
                 p->phase = 1;
-                p->phaseTimer = phase;
+                p->phaseTimer = 0;
             }
             break;
         case 1:
