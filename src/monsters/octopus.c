@@ -1180,15 +1180,14 @@ s32 Octopus_PlayReactionAndBeginTransition(struct ChaseActor *actor)
     u16 suppressed;
     u32 value;
     s32 result;
+    u32 mask;
     if (actor->base.reactionSoundVariant == 0)
         Sound_PlaySong(0x211);
     else
         Sound_PlaySong(0x13E);
-    {
-        u32 mask = 0x100;
-        value = actor->base.motionFlags;
-        suppressed = mask & value;
-    }
+    mask = 0x100;
+    value = actor->base.motionFlags;
+    suppressed = mask & value;
     if (!suppressed) {
         SceneActorChase_SetState(actor, 3, 0, 0);
         SceneActorChase_SetControl(actor, Octopus_UpdateStagger, 0x2A);

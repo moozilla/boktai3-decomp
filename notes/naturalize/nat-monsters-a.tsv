@@ -2049,3 +2049,4 @@ src/monsters/spider.c	Spider_SelectIdleAnimation	minor	-	0	automatic pass removi
 src/monsters/dog.c	SceneActorCollision_InitGateColliders	minor	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (pointer-temp,parked-constant) did not come out that way
 src/monsters/dog.c	Dog_UpdateScriptedAction	minor	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (parked-constant,flag-accessor) did not come out that way
 src/monsters/dog.c	SceneActor_StartFlaggedAnimationPhase	minor	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (cast-noise,parked-constant) did not come out that way
+src/monsters/octopus.c	Octopus_PlayReactionAndBeginTransition	minor	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (parked-constant,decl-order) did not come out that way
