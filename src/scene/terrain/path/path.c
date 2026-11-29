@@ -389,12 +389,11 @@ s32 Path_SnapToRandomFarPoint(struct Pos16 *out, struct Pos16 *ref, u32 pathId, 
 // The random table is addressed by RANDOM_TABLE_ADDR here; the gRandomTable symbol changes
 // reload order and register choice in the loop.
 
-static inline u8 PosInBox(struct ContactPosition *p, struct ContactPosition *lo,
-                          struct ContactPosition *hi)
+static inline u8 PosInBox(struct Pos16 *p, struct Pos16 *lo, struct Pos16 *hi)
 {
-    if (!(p->x >= lo->x && p->x <= hi->x))
+    if (!((s16)p->x >= (s16)lo->x && (s16)p->x <= (s16)hi->x))
         return FALSE;
-    if (p->z >= lo->z && p->z <= hi->z)
+    if ((s16)p->z >= (s16)lo->z && (s16)p->z <= (s16)hi->z)
         return TRUE;
     return FALSE;
 }
@@ -422,7 +421,7 @@ s32 Path_SnapToRandomPointInBox(struct Pos16 *out, struct Pos16 *lo, struct Pos1
     {
         u32 r = (gRandomIndex + 1) & 0x3FF;
         gRandomIndex = r;
-        start = Mod(*(const u16 *)((u8 *)RANDOM_TABLE_ADDR + r * 2), def->pointCount);
+        start = Mod(((const u16 *)RANDOM_TABLE_ADDR)[r], def->pointCount);
     }
     Path_GetPointPosition(&pos, data, 0);
     out->x = pos.x;
@@ -430,8 +429,7 @@ s32 Path_SnapToRandomPointInBox(struct Pos16 *out, struct Pos16 *lo, struct Pos1
     for (i = start; i < start + def->pointCount; i++) {
         s32 idx = Mod(i, def->pointCount);
         Path_GetPointPosition(&pos, data, idx);
-        if (PosInBox((struct ContactPosition *)&pos, (struct ContactPosition *)lo,
-                     (struct ContactPosition *)hi)) {
+        if (PosInBox(&pos, lo, hi)) {
             best = idx;
             out->x = pos.x;
             out->z = pos.z;
