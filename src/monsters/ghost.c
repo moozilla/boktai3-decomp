@@ -1636,26 +1636,22 @@ void Ghost_TickVisibilityTransition(struct ChaseActor *input)
     {
 
         u32 mask;
-        u32 active;
         state = input->base.context;
         mask = 0x60;
-        active = SceneActorControl_TestFlags(state->flags, mask);
-        if (!active)
+        if (!(SceneActorControl_TestFlags(state->flags, mask)))
             return;
     }
     {
         /* The engine flags are tested here, but the result goes unused. */
         u8 ignored = SceneActorControl_TestFlags(gEngineFlags, 0x4800);
         u32 counter;
-        u32 value;
         counter = (u32)state->visibilityTimer << 16;
-        value = counter >> 16;
-        if (value <= 19) {
+        if ((counter >> 16) <= 19) {
             if ((u8)(counter >> 18) & 1)
                 Show(input);
             else
                 Hide(input);
-        } else if (value <= 29) {
+        } else if ((counter >> 16) <= 29) {
             if ((u8)(counter >> 17) & 1)
                 Show(input);
             else
