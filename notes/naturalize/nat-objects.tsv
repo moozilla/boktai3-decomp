@@ -2048,3 +2048,9 @@ src/effects/directional_effect/sub_08238FE0.c	sub_08238FE0	minor	-	1	mixed point
 src/effects/healing/HealthRestoreEffect_InitParticlePool.c	HealthRestoreEffect_InitParticlePool	minor	-	2	mixed particle paths removed
 src/effects/healing/HealthBurstEffect_InitParticlePool.c	HealthBurstEffect_InitParticlePool	minor	-	2	mixed particle paths removed
 src/effects/healing/HealthBurstEffect_Create.c	HealthBurstEffect_Create	minor	-	1	initializer takes the mode as the u32 its caller passes; one prototype in the header; callback casts follow from Task_SetCallbacks
+src/effects/directional_effect/DirectionalEffect_Init.c	DirectionalEffect_Init	minor	-	0	casts follow from Player using SceneVec while the sprite uses another position type
+src/effects/healing/HealthBurstEffect_InitSprites.c	HealthBurstEffect_InitSprites	minor	-	0	casts follow from Player using SceneVec while the sprite uses another position type
+src/effects/healing/sub_082359CC.c	sub_082359CC	minor	-	0	offset icon frame arithmetic is in the ROM
+src/effects/healing/sub_08235B34.c	sub_08235B34	minor	-	0	attack-flag local assigned in both branches matches the ROM; single use form differs
+src/effects/projectiles/projectile_pool/sub_08202F48.c	sub_08202F48	minor	-	0	parked one and signed-angle temp are needed for the register order
+src/effects/projectiles/projectile_pool/TimedSpriteEffect_InitSlot.c	TimedSpriteEffect_InitSlot	minor	-	1	untyped single-purpose pointers removed
