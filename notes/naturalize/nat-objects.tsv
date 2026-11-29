@@ -1093,3 +1093,4 @@ src/objects/wooden_crate/WoodenCrate_UpdatePaletteTimers.c	WoodenCrate_UpdatePal
 src/objects/wooden_crate/WoodenCrate_CheckTrigger.c	WoodenCrate_CheckTrigger	contrived	-	3	typed crate members, block and define alias gone; stays: the real flag functions
 src/objects/wooden_crate/WoodenCrate_DestroyManager.c	WoodenCrate_DestroyManager	contrived	-	5	typed manager slots and shared IsSlotUsed predicate; raw offsets gone
 src/objects/wooden_crate/WoodenCrate_ReactToHit.c	WoodenCrate_ReactToHit	contrived	-	12	typed crate and collider, Flags_MaskedWord replaces hitFlags, define aliases gone; stays: self alias for the final calls, shake helper
+src/objects/wooden_crate/WoodenCrate_StartBreakFromScript.c	WoodenCrate_StartBreakFromScript	contrived	-	3	typed crate pointer; stays: the real flag functions
