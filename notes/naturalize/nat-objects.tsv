@@ -2147,3 +2147,4 @@ src/effects/shadows/terrain_shadow.c	Shadow_Initialize	minor	-	0	pointer/integer
 src/effects/shadows/scaled_shadow.c	ScaledShadow_Update	minor	-	0	nibble expression already the plain form; named locals stay
 src/effects/shadows/scaled_shadow.c	ScaledShadow_Initialize	minor	-	0	sprite pointer for Sprite_Init and field access for priority are both needed
 src/effects/shadows/scaled_shadow.c	ScaledShadow_SetGraphic	minor	-	2	removes single-use pointer locals that match
+src/effects/particles/impact_bursts/ImpactBurstManager_Update.c	ImpactBurstManager_Update	minor	-	1	removes the quoted constructs that match
