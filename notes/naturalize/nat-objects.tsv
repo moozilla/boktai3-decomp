@@ -3867,3 +3867,4 @@ src/player/control/Player_EmitPeriodicParticles.c	Player_EmitPeriodicParticles	m
 src/player/control/Player_CheckFacingTerrainClearance.c	Player_CheckFacingTerrainClearance	minor	-	1	pass2: SceneVec/packed vector casts need a Player.position retype
 src/player/control/Player_TestMovementPosition.c	Player_TestMovementPosition	minor	-	1	pass2: TerrainModifiers_FindCellOverride returns u8 * shared by many units; a TerrainCell pointer would only move the cast
 src/player/control/Player_ClampInteractionVelocity.c	Player_ClampInteractionVelocity	minor	-	1	pass2: redundant (u16) casts removed and the range named
+src/player/control/sub_08158E68.c	sub_08158E68	minor	-	1	pass2: followTarget typed as struct SurfaceTrack; function name stays
