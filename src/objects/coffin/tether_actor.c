@@ -2096,10 +2096,9 @@ void TetherActor_UpdateFollowingState(struct TetherActor *actor)
     if (actor->state != 1)
         TetherActor_SetState(actor, 1);
     if (actor->interactionReset && actor->interactionEnabled) {
-        s32 x = actor->position.x;
-        s32 differenceX = absolute_0804BB30(x - actor->interactionTarget.x);
+        s32 differenceX = absolute_0804BB30(actor->position.x - actor->interactionTarget.x);
         /* The second comparison also uses X in the original. */
-        s32 differenceZ = absolute_0804BB30(x - actor->interactionTarget.z);
+        s32 differenceZ = absolute_0804BB30(actor->position.x - actor->interactionTarget.z);
         if (differenceX > 256 || differenceZ > 256)
             actor->interactionReset = 0;
     }
