@@ -2819,9 +2819,9 @@ void Mummy_ResetRevivalMotion(struct ChaseActor *actor)
     }
 }
 
-void Mummy_OnClearActivityFlag(struct ChaseActor *s)
+void Mummy_OnClearActivityFlag(struct ChaseActor *actor)
 {
-    u32 *p = &s->base.statusFlags;
+    u32 *p = &actor->base.statusFlags;
     u32 m = ~2;
     *p = *p & m;
 }
