@@ -135,7 +135,7 @@ s32 WarpCircle_Initialize(struct WarpCircle *actor, s32 tag, s32 unused)
         actor->segments[i].position = actor->world;
     } while (++i < 3);
     WarpCircle_InitParticles(actor);
-    SceneMessages_RegisterReceiver(actor->trigger, tag, 10);
+    SceneMessages_RegisterReceiver(&actor->trigger, tag, 10);
     if (Script_SeekToKeyword('D')) {
         actor->proximityState = 0;
         actor->animationPhase = 0;

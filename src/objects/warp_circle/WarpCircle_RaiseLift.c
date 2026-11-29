@@ -29,6 +29,6 @@ void WarpCircle_RaiseLift(struct WarpCircle *actor)
         AnimData_SelectPaletteBank(actor->graphics, actor->paletteBase);
     if (actor->lift > 23) {
         WarpCircle_SetUpdate(actor, WarpCircle_HoldLift);
-        Trigger_ConsumePending(actor->trigger, 1);
+        Trigger_ConsumePending(&actor->trigger, 1);
     }
 }
