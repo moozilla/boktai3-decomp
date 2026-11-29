@@ -82,17 +82,29 @@ void sub_081885BC(struct SceneCombatActor *p)
                     return;
                 }
                 if (dx == 0) {
-                    if (p->behavior != 2)
-                        goto waitAttack;
-                    if (!(p->navigation.probe[0] & 4))
-                        goto waitAttack;
-                    goto beginAttack;
+                    if (p->behavior != 2) {
+                        ActorController_SetBehaviorIfFinished(p, 2);
+                        return;
+                    }
+                    if (!(p->navigation.probe[0] & 4)) {
+                        ActorController_SetBehaviorIfFinished(p, 2);
+                        return;
+                    }
+                    {
+                        ActorController_SetBehavior(p, 24);
+                        return;
+                    }
                 } else if (dz == 0) {
                     if (p->behavior == 2) {
-                        if (p->navigation.probe[0] & 4)
-                            goto beginAttack;
+                        if (p->navigation.probe[0] & 4) {
+                            ActorController_SetBehavior(p, 24);
+                            return;
+                        }
                     }
-                    goto waitAttack;
+                    {
+                        ActorController_SetBehaviorIfFinished(p, 2);
+                        return;
+                    }
                 } else
                     ActorController_SetBehaviorIfFinished(p, 2);
                 return;
@@ -137,17 +149,29 @@ void sub_081885BC(struct SceneCombatActor *p)
                         return;
                     }
                     if (dx == 0) {
-                        if (p->behavior != 26)
-                            goto waitWait;
-                        if (!(p->navigation.probe[0] & 4))
-                            goto waitWait;
-                        goto beginWait;
+                        if (p->behavior != 26) {
+                            ActorController_SetBehaviorIfFinished(p, 26);
+                            return;
+                        }
+                        if (!(p->navigation.probe[0] & 4)) {
+                            ActorController_SetBehaviorIfFinished(p, 26);
+                            return;
+                        }
+                        {
+                            ActorController_SetBehavior(p, 25);
+                            return;
+                        }
                     } else if (dz == 0) {
                         if (p->behavior == 26) {
-                            if (p->navigation.probe[0] & 4)
-                                goto beginWait;
+                            if (p->navigation.probe[0] & 4) {
+                                ActorController_SetBehavior(p, 25);
+                                return;
+                            }
                         }
-                        goto waitWait;
+                        {
+                            ActorController_SetBehaviorIfFinished(p, 26);
+                            return;
+                        }
                     } else
                         ActorController_SetBehaviorIfFinished(p, 0x1A);
                 }
@@ -178,17 +202,25 @@ void sub_081885BC(struct SceneCombatActor *p)
                     return;
                 }
                 if (dx == 0) {
-                    if (p->behavior != 2)
-                        goto waitAttack;
-                    if (!(p->navigation.probe[0] & 4))
-                        goto waitAttack;
-                    goto beginAttack;
+                    if (p->behavior != 2) {
+                        ActorController_SetBehaviorIfFinished(p, 2);
+                        return;
+                    }
+                    if (!(p->navigation.probe[0] & 4)) {
+                        ActorController_SetBehaviorIfFinished(p, 2);
+                        return;
+                    }
+                    {
+                        ActorController_SetBehavior(p, 24);
+                        return;
+                    }
                 } else if (dz == 0) {
-                    if (p->behavior != 2)
-                        goto waitAttack;
+                    if (p->behavior != 2) {
+                        ActorController_SetBehaviorIfFinished(p, 2);
+                        return;
+                    }
                     if (!(p->navigation.probe[0] & 4))
                         goto waitAttack;
-                beginAttack:
                     ActorController_SetBehavior(p, 24);
                     return;
                 waitAttack:
@@ -223,17 +255,25 @@ void sub_081885BC(struct SceneCombatActor *p)
                     Armor_BeginCharge(p);
                 else {
                     if (dx == 0) {
-                        if (p->behavior != 26)
-                            goto waitWait;
-                        if (!(p->navigation.probe[0] & 4))
-                            goto waitWait;
-                        goto beginWait;
+                        if (p->behavior != 26) {
+                            ActorController_SetBehaviorIfFinished(p, 26);
+                            return;
+                        }
+                        if (!(p->navigation.probe[0] & 4)) {
+                            ActorController_SetBehaviorIfFinished(p, 26);
+                            return;
+                        }
+                        {
+                            ActorController_SetBehavior(p, 25);
+                            return;
+                        }
                     } else if (dz == 0) {
-                        if (p->behavior != 26)
-                            goto waitWait;
+                        if (p->behavior != 26) {
+                            ActorController_SetBehaviorIfFinished(p, 26);
+                            return;
+                        }
                         if (!(p->navigation.probe[0] & 4))
                             goto waitWait;
-                    beginWait:
                         ActorController_SetBehavior(p, 25);
                         return;
                     waitWait:
