@@ -2934,3 +2934,17 @@ src/bosses/nidhoggr/Nidhoggr_HidePartWithExplosion.c	Nidhoggr_HidePartWithExplos
 src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_TrackPlayerDepth	minor	-	1	pass2: pointer temp removed
 src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_CheckActivationTriggers	minor	-	1	pass2: guarded do-while replaced by for
 src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_InitBackgrounds	minor	-	2	pass2: one-operator helper replaced; display bits named
+src/bosses/nidhoggr/SceneAnimation_UpdateSlotSequenceFourHide.c	SceneAnimation_UpdateSlotSequenceFourHide	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/nidhoggr/SceneAnimation_UpdateSlotSequenceSixHide.c	SceneAnimation_UpdateSlotSequenceSixHide	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/nidhoggr/SceneAnimation_UpdateSlotSequenceEightHide.c	SceneAnimation_UpdateSlotSequenceEightHide	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_SelectRandomPart22Animation	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_SelectRandomPart23Animation	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_SelectRandomPart22AlternateAnimation	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_SelectRandomPart23AlternateAnimation	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_ShufflePartOrder	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/hresvelgr/DamageNumberDisplay_ShowDefaultSize.c	DamageNumberDisplay_ShowDefaultSize	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/hresvelgr/Math_ClampAroundCenter.c	Math_ClampAroundCenter	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/hresvelgr/Math_ClampAngleAroundReference.c	Math_ClampAngleAroundReference	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/nidhoggr/Nidhoggr_CreateLowerSweepBurst.c	Nidhoggr_CreateLowerSweepBurst	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/nidhoggr/Nidhoggr_CreateUpperSweepBurst.c	Nidhoggr_CreateUpperSweepBurst	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateEffectAttack	minor	-	1	pass2: gotos removed

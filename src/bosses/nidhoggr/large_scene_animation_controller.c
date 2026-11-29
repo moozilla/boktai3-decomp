@@ -2773,7 +2773,8 @@ void Nidhoggr_UpdateEffectAttack(struct Nidhoggr *t)
             t->posOffsetX += t->posOffsetXVelocity;
             if (t->posOffsetX < 0)
                 t->state++;
-            goto update;
+            Nidhoggr_UpdateWideSway(t);
+            break;
         case 2:
             Nidhoggr_SetBackgroundMode(t, 1);
             t->basePos = gUnk_0824F598;
@@ -2794,14 +2795,16 @@ void Nidhoggr_UpdateEffectAttack(struct Nidhoggr *t)
                 t->posOffsetX = 0;
                 t->posOffsetXVelocity = 0;
             }
-            goto update;
+            Nidhoggr_UpdateWideSway(t);
+            break;
         case 4:
             if (t->timer > 0x28) {
                 t->state++;
                 t->timer = 0;
                 Sound_PlaySongChecked(0x1b8);
             }
-            goto update;
+            Nidhoggr_UpdateWideSway(t);
+            break;
         case 5:
             if (!(t->timer & 1))
                 Nidhoggr_CreateDistanceLimitedEffect(&t->effectPool, &t->pos, gUnk_0824F5A0, t);
@@ -2820,7 +2823,6 @@ void Nidhoggr_UpdateEffectAttack(struct Nidhoggr *t)
             t->posOffsetXVelocity -= 6;
             if (t->posOffsetXVelocity < -0xe00)
                 t->posOffsetXVelocity = -0xe00;
-        update:
             Nidhoggr_UpdateWideSway(t);
             break;
         case 7:
