@@ -2059,3 +2059,4 @@ src/system/inventory/Inventory_AddEquipmentFromRecord.c	Inventory_AddEquipmentFr
 src/system/solar/solar_calibration_menu.c	SolarCalibration_SetParametersFromScript	minor	-	0	use the field directly instead of a pointer or alias local
 src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation7	minor	-	0	call the bob update directly
 src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation8	minor	-	0	call the bob update directly
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation9	minor	-	0	call the bob update directly
