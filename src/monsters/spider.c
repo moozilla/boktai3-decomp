@@ -783,52 +783,52 @@ s32 SceneActor_IsWithinTetherRange(struct ChaseActor *actor, s32 xRange, s32 zRa
 
 void Spider_SelectRecoveryRoute();
 
-void Spider_UpdateIdleWander(struct ChaseActor *a)
+void Spider_UpdateIdleWander(struct ChaseActor *actor)
 {
-    struct SceneActorChaseGroup *group = &a->group;
-    struct Spider *ctx = a->base.context;
+    struct SceneActorChaseGroup *group = &actor->group;
+    struct Spider *context = actor->base.context;
 
-    if (SceneActorControl_TakeFlag(&a->base.field2B1)) {
-        Chase_SetCtl(a, a->base.onStanding, 0);
-        a->base.field2C2 = 0x40;
+    if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
+        Chase_SetCtl(actor, actor->base.onStanding, 0);
+        actor->base.field2C2 = 0x40;
     }
-    if ((u8)Callback_InvokeActor(a, a->base.contactQuery.opaque) == 0) {
+    if ((u8)Callback_InvokeActor(actor, actor->base.contactQuery.opaque) == 0) {
         u32 four = 4;
-        if (SceneActorChase_Test(ctx->flags62C, four)) {
-            if ((u8)SceneActor_IsWithinTetherRange(a, 0x40, 0x40)) {
-                a->base.field2C2 = 0x40;
+        if (SceneActorChase_Test(context->flags62C, four)) {
+            if ((u8)SceneActor_IsWithinTetherRange(actor, 0x40, 0x40)) {
+                actor->base.field2C2 = 0x40;
                 Spider_SelectRandomEntry((struct SceneActorRouteCursor *)&group->homeRoute);
-                SceneActorMovement_ResolveRoutePosition(a);
-                ctx->recoveryDelay = 0;
-                Chase_SetState(a, 0, 0, 15);
-                Chase_SetCtl(a, Spider_SelectRecoveryRoute, 0x22);
+                SceneActorMovement_ResolveRoutePosition(actor);
+                context->recoveryDelay = 0;
+                Chase_SetState(actor, 0, 0, 15);
+                Chase_SetCtl(actor, Spider_SelectRecoveryRoute, 0x22);
             } else {
-                SceneActorPlacement_TriggerTetherAction(a);
+                SceneActorPlacement_TriggerTetherAction(actor);
             }
-        } else if ((s32)a->base.counter2AC > 60) {
+        } else if ((s32)actor->base.counter2AC > 60) {
             Spider_SelectRandomEntry((struct SceneActorRouteCursor *)&group->homeRoute);
-            SceneActorMovement_ResolveRoutePosition(a);
-            if (a->base.paletteOffset == 0) {
+            SceneActorMovement_ResolveRoutePosition(actor);
+            if (actor->base.paletteOffset == 0) {
                 if ((ParticleRandom_ReadDirectSample(gRandomTable) & 3) != 0) {
-                    Chase_SetState(a, 0, 0, 15);
-                    Chase_SetCtl(a, Spider_SelectRecoveryRoute, 0x22);
-                    ctx->recoveryDelay = (ParticleRandom_ReadSample(gRandomTable) & 0x7F) + 60;
+                    Chase_SetState(actor, 0, 0, 15);
+                    Chase_SetCtl(actor, Spider_SelectRecoveryRoute, 0x22);
+                    context->recoveryDelay = (ParticleRandom_ReadSample(gRandomTable) & 0x7F) + 60;
                 } else {
-                    Chase_SetState(a, 0, 0, 7);
-                    Chase_SetCtl(a, a->base.onAlternateEntry, 1);
+                    Chase_SetState(actor, 0, 0, 7);
+                    Chase_SetCtl(actor, actor->base.onAlternateEntry, 1);
                 }
             } else {
                 if ((ParticleRandom_ReadDirectSample(gRandomTable) & 7) == 0) {
-                    Chase_SetState(a, 0, 0, 15);
-                    Chase_SetCtl(a, Spider_SelectRecoveryRoute, 0x22);
-                    ctx->recoveryDelay = (ParticleRandom_ReadSample(gRandomTable) & 0x7F) + 60;
+                    Chase_SetState(actor, 0, 0, 15);
+                    Chase_SetCtl(actor, Spider_SelectRecoveryRoute, 0x22);
+                    context->recoveryDelay = (ParticleRandom_ReadSample(gRandomTable) & 0x7F) + 60;
                 } else {
-                    Chase_SetState(a, 0, 0, 7);
-                    Chase_SetCtl(a, a->base.onAlternateEntry, 1);
+                    Chase_SetState(actor, 0, 0, 7);
+                    Chase_SetCtl(actor, actor->base.onAlternateEntry, 1);
                 }
             }
         } else {
-            a->base.counter2AC++;
+            actor->base.counter2AC++;
         }
     }
 }
