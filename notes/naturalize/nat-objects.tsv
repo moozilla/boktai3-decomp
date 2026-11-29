@@ -2057,3 +2057,12 @@ src/effects/projectiles/projectile_pool/TimedSpriteEffect_InitSlot.c	TimedSprite
 src/effects/projectiles/projectile_pool/ProximitySequence_TestPlayerDistance.c	ProximitySequence_TestPlayerDistance	minor	-	2	mixed position access removed
 src/effects/projectiles/projectile_pool/ProximitySequence_EmitBurst.c	ProximitySequence_EmitBurst	minor	-	3	removes the quoted constructs that match
 src/effects/scene/actor_effects/EffectGroup_Unlink.c	EffectGroup_Unlink	minor	-	1	assignment no longer folded into the return
+src/effects/projectiles/projectile_pool/TimedSpriteEffect_UpdateDefault.c	TimedSpriteEffect_UpdateDefault	minor	-	0	parked mask stays: plain |= loads the field first
+src/effects/projectiles/projectile_pool/Projectile_SpawnFromConfig.c	Projectile_SpawnFromConfig	minor	-	0	second sprite name and cast are needed for register order; PlayerCue prototype uses another sprite type
+src/effects/projectiles/sprite_projectile/sub_081274F4.c	sub_081274F4	minor	-	0	only placeholder parameter names are quoted
+src/effects/projectiles/sprite_projectile/SpriteProjectilePool_AllocateSlot.c	SpriteProjectilePool_AllocateSlot	minor	-	0	bit-test helper stays: testing the mask at the site loses the materialized boolean
+src/effects/projectiles/sprite_projectile/SpriteProjectile_DestroyPool.c	SpriteProjectile_DestroyPool	minor	-	0	bit-test helper stays: testing the mask at the site loses the materialized boolean
+src/effects/scene/collider_effect/sub_08121848.c	sub_08121848	minor	-	0	bit-test helper stays: testing the mask at the site loses the materialized boolean
+src/effects/scene/actor_effects/sub_08232264.c	sub_08232264	minor	-	0	repeated global casts are reloads in the ROM
+src/effects/scene/collider_effect/SceneEffect_UpdateBlink.c	SceneEffect_UpdateBlink	minor	-	0	alias is a real register copy
+src/effects/scene/collider_effect/SceneColliderEffect_DestroyPool.c	SceneColliderEffect_DestroyPool	minor	-	2	assignment no longer folded into the return
