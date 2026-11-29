@@ -1809,39 +1809,12 @@ void Skeleton_OnAttackCollision(u8 *unused, u8 *obj, u8 *ctx)
 
 /* Skeleton_OnContactEvent: records the hit and flags the state unless the actor is unavailable */
 
-inline static u8 blocked2048(u8 *c)
-{
-    u32 mask;
-    u32 *p;
-    u32 off;
-    if (!c)
-        goto zero;
-    mask = 0x40;
-    off = 0xB5;
-    off <<= 2;
-    p = (u32 *)(c + off);
-    if ((*((u16 *)p)) & mask)
-        goto one;
-    mask = 0x80;
-    mask <<= 10;
-    off -= 4;
-    p = (u32 *)(c + off);
-    if ((*p) & mask)
-        goto one;
-    if ((*((s16 *)(c + 0x9C))) > 0)
-        goto zero;
-one:
-    return 1;
-zero:
-    return 0;
-}
-
 void Skeleton_OnContactEvent(u8 *unused, struct ContactCollider *collider, struct ChaseActor *actor)
 {
     int mask;
     u32 *flags;
     u32 *state = actor->base.context;
-    if (blocked2048((u8 *)actor))
+    if (SceneActor_ActionsBlocked(actor))
         return;
     {
         u32 bit = 0x10;
@@ -1850,7 +1823,7 @@ void Skeleton_OnContactEvent(u8 *unused, struct ContactCollider *collider, struc
         if (Test(v, ~0))
             return;
     }
-    if ((blocked2048((u8 *)actor) == 0) && (collider->contactFlags & 0xF)) {
+    if ((SceneActor_ActionsBlocked(actor) == 0) && (collider->contactFlags & 0xF)) {
         actor->base.counter304 = collider->collisionId;
         flags = &actor->base.statusFlags;
         mask = 0xFEFFFFFF;
