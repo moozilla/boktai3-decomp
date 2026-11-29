@@ -2927,13 +2927,12 @@ void SceneActorControl_TiltRotation(struct ChaseActor *actor, s32 elapsed);
 void ActorGroup_BeginMotionPhase(struct ChaseActor *actor)
 {
     struct Axe *group = actor->base.context;
+    u32 flag;
     if (Chase_TakeArrived(actor)) {
         SceneActorChase_SetControl(actor, SceneActorControl_TiltRotation, 0x31);
-        {
-            u32 flag = 0x100;
-            flag |= actor->base.motionFlags;
-            actor->base.motionFlags = flag;
-        }
+        flag = 0x100;
+        flag |= actor->base.motionFlags;
+        actor->base.motionFlags = flag;
         {
             u32 flag = 0x200;
             group->flagsE4C |= flag;
