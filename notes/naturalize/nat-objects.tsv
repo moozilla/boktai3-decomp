@@ -1767,3 +1767,4 @@ src/objects/sun_orb/sub_081FED40.c	sub_081FED40	minor	-	0	function rename out of
 src/objects/solar_bomb/sub_08233CAC.c	sub_08233CAC	minor	-	0	source pointer temp needed for register order; cell flags read as second halfword
 src/objects/puzzle_blocks.c	PuzzleBlock_CanEnterNeighborCell	minor	-	1	height reference pointer stays
 src/scene/actor/behavior/SceneActorBehavior_RequestDescriptorTurn.c	SceneActorBehavior_RequestDescriptorTurn	minor	-	1	
+src/scene/actor/behavior/SceneActorRoute_UpdateAdvancePhase.c	SceneActorRoute_UpdateAdvancePhase	minor	-	2	
