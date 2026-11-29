@@ -2554,3 +2554,14 @@ src/ui/pause/inventory_panel.c	InventoryPanel_CreateEntry	minor	-	2	pass2: array
 src/ui/pause/menu/PauseMenu_GetEquipmentRowY.c	PauseMenu_GetEquipmentRowY	minor	-	2	pass2: parameters named
 src/ui/pause/menu/PauseMenu_BeginEquipmentSelection.c	PauseMenu_BeginEquipmentSelection	minor	-	1	pass2: typed parameter
 src/ui/pause/inventory_panel.c	InventoryPanel_UpdateSelectedUnlock	minor	-	1	pass2: value is s32; casts gone; zero passed as zero
+src/ui/pause/menu_display.c	MenuDisplay_BeginActionTransfer	minor	-	1	pass2: ROM keeps four separate branches (modes 2 and 3 differ only in the constant passed, yet both are emitted); merging them cannot match
+src/ui/pause/inventory_panel.c	InventoryPanel_UpdateSelectedEquipment	minor	-	1	pass2: (s32)value casts gone via InventoryPanel_UpdateSelectedUnlock commit; the two different hide paths are in the ROM
+src/ui/pause/menu/SelectionPanel_UpdateBlink.c	SelectionPanel_UpdateBlink	minor	-	1	pass2: typed stat point field: presentation.c reads and writes it as both u16 and s16 and a field mismatches there (3 variants)
+src/ui/pause/menu/SceneHud_RefreshSecondaryOptions.c	SceneHud_RefreshSecondaryOptions	minor	-	1	pass2: view casts gone via PauseMenu_GetSelectedListEntryType commit
+src/ui/pause/menu/SceneHud_UpdateSecondaryWidgets.c	SceneHud_UpdateSecondaryWidgets	minor	-	1	pass2: view casts gone via PauseMenu_GetSelectedListEntryType commit; the row helper keeps its equipment name (function rename out of scope)
+src/ui/pause/menu/SceneHud_UpdateTertiaryWidgets.c	SceneHud_UpdateTertiaryWidgets	minor	-	1	pass2: only a rename of PauseMenu_GetEquipmentRowY would clear the quoted helper; function renames need the symbol tables and report regroup
+src/ui/pause/menu/SceneHud_TickWidgetSlides.c	SceneHud_TickWidgetSlides	minor	-	1	pass2: only a rename of PauseMenu_GetEquipmentRowY would clear the quoted helper; function renames need the symbol tables and report regroup
+src/ui/pause/menu/SceneHud_CyclePrimarySecondaryOptions.c	SceneHud_CyclePrimarySecondaryOptions	minor	-	1	pass2: view cast gone; the s16 store through the u16 field stays: an s16 field moves the address computation after the value load (2 variants)
+src/ui/pause/menu/SceneHud_CanOpenSecondarySelection.c	SceneHud_CanOpenSecondarySelection	minor	-	1	pass2: ROM tests actionMode before the null check; reordering changes the code
+src/ui/pause/menu/PauseMenu_FinishEquipmentSelection.c	PauseMenu_FinishEquipmentSelection	minor	-	1	pass2: direct clear in both operand orders changes registers; only the shared flag helper matches
+src/ui/pause/menu/SceneHud_UpdateOptionControls.c	SceneHud_UpdateOptionControls	minor	-	1	pass2: button names
