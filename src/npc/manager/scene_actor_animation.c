@@ -682,8 +682,8 @@ int Actor_InitBehaviorFromScript(void *unused, struct SceneActor *actor)
         actor->radiusBSquared = b * b;
     } else {
         int a = 80, b = 96;
-        actor->radiusA = a;
-        actor->radiusB = b;
+        actor->radiusA = 80;
+        actor->radiusB = 96;
         actor->radiusA32 = a;
         actor->radiusB32 = b;
         actor->radiusASquared = 6400;
@@ -694,23 +694,6 @@ int Actor_InitBehaviorFromScript(void *unused, struct SceneActor *actor)
     actor->enabled = Script_GetKeywordValue('u', 1);
     actor->soundEnabled = Script_GetKeywordValue('F', 1);
     return 0;
-}
-
-static inline int SceneActor_ScaleMotion(int v)
-{
-    if (v >= 0)
-        return v >> 12;
-    return -((-v) >> 12);
-}
-
-static inline int SceneActor_TerrainHeight(struct ContactPosition *pos)
-{
-    int x = pos->x >> 8, z = pos->z >> 8, index;
-    if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
-        index = 0;
-    else
-        index = gTerrainMap->rows[z] + x;
-    return (*SceneActor_GetTerrainCell(index) & 15) << 8;
 }
 
 void Actor_OnHiddenIdleUpdate(void *unused, struct SceneActor *actor)
