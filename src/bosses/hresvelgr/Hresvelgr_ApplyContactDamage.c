@@ -145,6 +145,7 @@ s32 Hresvelgr_ApplyContactDamage(struct HresvelgrDamage *p)
     s32 sound;
     struct DamageTransform *transform = &p->transform;
     void *display = p->damageDisplay;
+    struct ContactReactionVector scale;
     sparks = p->sparks;
     reaction = p->reaction;
     debris = p->debris;
@@ -189,11 +190,8 @@ s32 Hresvelgr_ApplyContactDamage(struct HresvelgrDamage *p)
     p->health -= damage;
     saved->flashTimer = 10;
     setHitPalette(saved, 0x2f7);
-    {
-        struct ContactReactionVector scale;
-        setScale(&scale, 16, 0, 16);
-        DamageNumberDisplay_Show(display, damage, 0, &transform->coordinates, &scale, 1);
-    }
+    setScale(&scale, 16, 0, 16);
+    DamageNumberDisplay_Show(display, damage, 0, &transform->coordinates, &scale, 1);
     if (p->health <= 0) {
         p->health = 0;
         addFlags(p, 2);
