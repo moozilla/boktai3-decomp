@@ -953,11 +953,11 @@ static inline u8 LinkedFlag(struct Lun *p)
     return 0;
 }
 
-void Lun_BeginLinkedIdleReaction(struct ChaseActor *s)
+void Lun_BeginLinkedIdleReaction(struct ChaseActor *actor)
 {
-    if (!SceneActor_ActionsBlocked(s) && LinkedFlag(s->base.context)) {
-        SceneActorTerrain_EnterState(s, 0, 0, 3);
-        SceneActorChase_SetControl(s, SceneActorControl_OnIdle, 0x10);
+    if (!SceneActor_ActionsBlocked(actor) && LinkedFlag(actor->base.context)) {
+        SceneActorTerrain_EnterState(actor, 0, 0, 3);
+        SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
     }
 }
 
