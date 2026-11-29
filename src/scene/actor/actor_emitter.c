@@ -223,7 +223,7 @@ s32 ActorEmitter_TryEmitPair(struct ActorEmitter *emitter)
     owner = emitter->owner;
     actor = &owner->actor;
     cost = CallbackList_RunMatchingState(actor, emitter->id, 9);
-    if (owner->actor.energy < cost)
+    if (actor->energy < cost)
         return 0;
     velocity.x = owner->velocity;
     velocity.y = 0;

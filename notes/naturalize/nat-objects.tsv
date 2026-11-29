@@ -1495,3 +1495,4 @@ src/scene/terrain/nav_mesh.c	NavMesh_SteerOctant	minor	-	0	angle window constant
 src/scene/terrain/nav_mesh.c	ProximityVolume_TranslateBounds	minor	-	0	function and type names are out of scope; no return statement stays
 src/scene/actor/actor_emitter.c	ActorEmitter_TryEmit	minor	-	2	reaches the actor through one pointer consistently
 src/scene/actor/actor_emitter.c	ActorEmitter_TryEmitLow	minor	-	2	reaches the actor through one pointer consistently
+src/scene/actor/actor_emitter.c	ActorEmitter_TryEmitPair	minor	-	2	reaches the actor through one pointer consistently
