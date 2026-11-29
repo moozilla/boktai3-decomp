@@ -1942,3 +1942,4 @@ src/monsters/bat.c	Bat_Init	contrived	-	0	automatic pass removing one construct 
 src/monsters/slime.c	Slime_UpdateLaunch	contrived	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (parked-constant,pointer-temp) did not come out that way
 src/monsters/slime.c	Slime_EmitDeathDebris	contrived	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (cast-noise,pointer-temp,value-reuse) did not come out that way
 src/monsters/slime.c	Slime_ResolveDamageReaction	contrived	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (flag-accessor,cast-noise,odd-helper,magic-numbers) did not come out that way
+src/monsters/slime.c	Slime_Init	contrived	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (value-reuse,parked-constant,control-flow) did not come out that way

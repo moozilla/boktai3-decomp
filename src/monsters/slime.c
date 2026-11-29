@@ -1673,6 +1673,7 @@ s32 Slime_Init(void *object)
     struct ContactPosition tmp;
     u32 flag;
     s32 j;
+    s32 health;
     slime->flags = 0;
     SceneActorRegistry_SetObjectContext(actor, actor, 0, 0);
     MonsterInit_SetCategory(actor, MONSTER_CATEGORY_SLIME);
@@ -1691,7 +1692,7 @@ s32 Slime_Init(void *object)
         void *res;
         actor->base.drawable = Heap_Alloc(0x80);
         Memory_Clear(actor->base.drawable, 0x80);
-        heap = MonsterInit_Drawable(actor);
+        heap = actor->base.drawable;
         MonsterInit_ClearPosition(&zero, &tmp);
         res = ScriptProc_Start(0xCB05, 0xB96C);
         *(struct DisplayResourceHeader *)heap = *(struct DisplayResourceHeader *)res;
@@ -1723,11 +1724,9 @@ s32 Slime_Init(void *object)
         actor->base.secondaryMotion.y = MonsterInit_ReadHalfword(0);
         actor->base.secondaryMotion.z = MonsterInit_ReadHalfword(0);
         Slime_SetFlags(slime, 0x18);
-        {
-            s32 health = Script_GetKeywordValue('m', 0);
-            if (health)
-                actor->base.defaultHealth = health;
-        }
+        health = Script_GetKeywordValue('m', 0);
+        if (health)
+            actor->base.defaultHealth = health;
         actor->base.field2E8 = 1;
     } else {
         actor->base.field2E8 = j;
@@ -1762,7 +1761,7 @@ s32 Slime_Init(void *object)
     MonsterInit_InitializeRegion(actor);
     if (MonsterInit_TestMotionFlags(actor, 0x40))
         MonsterInit_MaskColliderFlags(&actor->base.colliderA, ~0x100);
-    if (Script_GetKeywordValue(0x53, 0) != 0 || !MonsterInit_IsInCurrentRegion(actor))
+    if (Script_GetKeywordValue(0x53, 0) || !MonsterInit_IsInCurrentRegion(actor))
         SceneActorPlacement_HideActor(actor, 0);
     SceneActorAnimation_SelectDirectionalEntry(actor, 0);
     if (MonsterInit_GetDrawableKind(actor) == 0)
