@@ -945,7 +945,7 @@ static inline u8 HasFlag_BeginPlayerPursuit(struct Spider *c, u32 mask)
     return 0;
 }
 
-void Spider_BeginPlayerPursuit(struct ChaseActor *a)
+void Spider_BeginPlayerPursuit(struct ChaseActor *actor)
 {
     struct Spider *ctx;
     struct SceneActorChaseGroup *group;
@@ -956,41 +956,41 @@ void Spider_BeginPlayerPursuit(struct ChaseActor *a)
     void *dest;
     s32 result;
     u32 motionMask;
-    if (Blocked(a))
+    if (Blocked(actor))
         return;
     if (!gPlayers[0])
         return;
-    ctx = a->base.context;
-    group = &a->group;
+    ctx = actor->base.context;
+    group = &actor->group;
     ready = HasFlag_BeginPlayerPursuit(ctx, 1);
     if (ready)
         return;
     mesh = &group->route;
-    if (!Nav_IsPositionInMesh(*mesh, &a->base.body.position,
+    if (!Nav_IsPositionInMesh(*mesh, &actor->base.body.position,
                               (struct ContactPosition *)&gPlayers[0]->position))
         return;
     motionMask = 0x200;
     point = &group->destination;
-    *(*point) = a->base.body.position;
+    *(*point) = actor->base.body.position;
     (*point)->pad = ready;
-    a->base.tracking.target = &((struct SceneActorChasePlayer *)gPlayers[0])->target;
-    Chase_SetState(a, 0, 0, 7);
-    Chase_SetCtl(a, a->base.onAlternateEntry, 1);
+    actor->base.tracking.target = &((struct SceneActorChasePlayer *)gPlayers[0])->target;
+    Chase_SetState(actor, 0, 0, 7);
+    Chase_SetCtl(actor, actor->base.onAlternateEntry, 1);
     terrain = *mesh;
-    dest = &a->base.tracking.target->position;
-    if (!Nav_IsPositionInMesh(terrain, &a->base.body.position, dest)) {
-        a->base.motionFlags &= ~motionMask;
+    dest = &actor->base.tracking.target->position;
+    if (!Nav_IsPositionInMesh(terrain, &actor->base.body.position, dest)) {
+        actor->base.motionFlags &= ~motionMask;
     } else {
-        result = Terrain_ApplyBlocked(terrain, &a->base.body.position, dest);
+        result = Terrain_ApplyBlocked(terrain, &actor->base.body.position, dest);
         if (result) {
             if (result != 2)
-                Memory_Clear(&a->base.body.motion, 8);
+                Memory_Clear(&actor->base.body.motion, 8);
         } else {
-            a->base.motionFlags &= ~motionMask;
+            actor->base.motionFlags &= ~motionMask;
         }
     }
-    SceneActorChase_SetBehaviorFlags(a, 0x4010);
-    a->base.field2C2 = Div(64, 3);
+    SceneActorChase_SetBehaviorFlags(actor, 0x4010);
+    actor->base.field2C2 = Div(64, 3);
     ctx->flags62C |= 2;
     ctx->wanderTimer = 0;
 }
