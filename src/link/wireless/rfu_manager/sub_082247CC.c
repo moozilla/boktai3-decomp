@@ -1,41 +1,36 @@
 #include "global.h"
+#include "gba/io_reg.h"
+#include "lib/rfu/rfu_compat.h"
 #include "link/wireless/rfu_manager.h"
-struct L {
-    u8 pad[2];
-    u8 f2;
-    u8 f3;
-};
-extern u16 *gRfuSlotStatusNI[];
-extern struct L *gRfuLinkStatus;
-void rfu_clearSlot(u32, u32);
 void RfuManager_NotifyEvent(u32, u32);
 void RfuManager_RequestMscCycleCompletion(void);
 void RfuManager_DisconnectAndWait(u32);
 // confidence=low: counts down the slot timeout and tears the link down when it expires.
 void sub_082247CC(void)
 {
-    u16 ime = *(vu16 *)0x04000208;
-    *(vu16 *)0x04000208 = 0;
-    if (gRfuLinkManager.state == 0xf) {
+    u16 ime = REG_IME;
+    REG_IME = 0;
+    if (gRfuLinkManager.state == LMAN_STATE_SEND_CHILD_NAME) {
         if (--gRfuLinkManager.nameAcceptTimer.count[gRfuLinkManager.child_slot] == 0 ||
-            *gRfuSlotStatusNI[gRfuLinkManager.child_slot] == 0x27) {
+            gRfuSlotStatusNI[gRfuLinkManager.child_slot]->send.state == SLOT_STATE_SEND_FAILED) {
             RfuManager_RequestMscCycleCompletion();
-            gRfuLinkManager.state = 0x18;
-            rfu_clearSlot(4, gRfuLinkManager.child_slot);
+            gRfuLinkManager.state = LMAN_STATE_WAIT_CHILD_DISCONNECT;
+            rfu_clearSlot(TYPE_NI_SEND, gRfuLinkManager.child_slot);
             gRfuLinkManager.nameAcceptTimer.active &= ~(1 << gRfuLinkManager.child_slot);
             gRfuLinkManager.nameAcceptTimer.count[gRfuLinkManager.child_slot] = 0;
         }
     }
-    *(vu16 *)0x04000208 = ime;
-    if (gRfuLinkManager.state == 0x18) {
+    REG_IME = ime;
+    if (gRfuLinkManager.state == LMAN_STATE_WAIT_CHILD_DISCONNECT) {
         if (gRfuLinkManager.childClockSlave_flag == 1)
             RfuManager_RequestMscCycleCompletion();
         if (gRfuLinkManager.childClockSlave_flag == 0) {
-            gRfuLinkManager.next_state = 0;
-            gRfuLinkManager.state = 0;
-            RfuManager_DisconnectAndWait(gRfuLinkStatus->f2 | gRfuLinkStatus->f3);
+            gRfuLinkManager.next_state = LMAN_STATE_READY;
+            gRfuLinkManager.state = LMAN_STATE_READY;
+            RfuManager_DisconnectAndWait(gRfuLinkStatus->connSlotFlag |
+                                         gRfuLinkStatus->linkLossSlotFlag);
             gRfuLinkManager.event.words.code = 0;
-            RfuManager_NotifyEvent(0x25, 1);
+            RfuManager_NotifyEvent(LMAN_MSG_CHILD_NAME_SEND_FAILED_AND_DISCONNECTED, 1);
         }
     }
 }
