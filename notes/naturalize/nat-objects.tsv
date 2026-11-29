@@ -2665,3 +2665,11 @@ src/ui/town/solar_bank/SolarBank_Init.c	SolarBank_Init	minor	-	1	pass2: known-ze
 src/ui/town/storage/Storage_InitEntries.c	Storage_InitEntries	minor	-	1	pass2: known-zero reuse removed
 src/ui/town/dark_loan.c	DarkLoan_ShowCompletionMessage	minor	-	1	pass2: typed GameState field replaces the offset casts (all users)
 src/ui/town/storage/Storage_ShowConsumableDescription.c	Storage_ShowConsumableDescription	minor	-	2	pass2: bare block removed
+src/ui/town/solar_bank/SolarBank_OnDestroy.c	SolarBank_OnDestroy	minor	-	1	pass2: the sixteen widgets are separate named fields used across the bank panel; indexing them as one array needs a subsystem-wide rename
+src/ui/town/storage/MenuPanel_IsEntryEmpty.c	MenuPanel_IsEntryEmpty	minor	-	1	pass2: table160 subscript changes registers; pointer-plus-index is the matching spelling
+src/ui/town/storage/MenuPanel_IsEntryAvailable.c	MenuPanel_IsEntryAvailable	minor	-	1	pass2: ROM branches for the empty cases; removing them drops two instructions
+src/ui/town/storage/Storage_BeginItemSpecialMove.c	Storage_BeginItemSpecialMove	minor	-	1	pass2: the zero pad entries are stored field by field in the ROM between the other stores; initializers cannot express that order
+src/ui/town/storage/Storage_BeginEquipmentSpecialMove.c	Storage_BeginEquipmentSpecialMove	minor	-	1	pass2: the zero pad entries are stored field by field in the ROM between the other stores; initializers cannot express that order
+src/ui/town/storage/Storage_ShowItemDescription.c	Storage_ShowItemDescription	minor	-	1	pass2: the ROM calls the string parse twice and discards the first result
+src/ui/town/storage/Storage_ShowEquipmentDescription.c	Storage_ShowEquipmentDescription	minor	-	1	pass2: direct banner field use changes registers (2 variants)
+src/ui/town/storage/Storage_InitBackground.c	Storage_InitBackground	minor	-	1	pass2: zero renamed to the fill value it supplies
