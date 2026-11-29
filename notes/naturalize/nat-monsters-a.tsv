@@ -2019,3 +2019,4 @@ src/monsters/axe/axe.c	Axe_UpdateAttackFlashFade	contrived	-	0	automatic pass re
 src/monsters/axe/axe.c	Axe_BeginPaletteTransition	contrived	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (decl-order,pointer-temp) did not come out that way
 src/monsters/axe/axe.c	SpriteGroup_InitAnimatedSprites	contrived	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (cast-noise,pointer-temp) did not come out that way
 src/monsters/axe/axe.c	Axe_FireAttack	contrived	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (control-flow,decl-order) did not come out that way
+src/monsters/axe/axe.c	Axe_UpdateFadeOutPhase	contrived	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (parked-constant,decl-order) did not come out that way
