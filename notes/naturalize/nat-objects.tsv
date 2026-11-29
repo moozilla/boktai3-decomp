@@ -3403,3 +3403,22 @@ src/monsters/armor/armor_tracking.c	Armor_UpdateFacingAction	minor	-	1	pass2: ca
 src/monsters/armor/ActorController_UpdateAnimation.c	ActorController_UpdateAnimation	minor	-	1	pass2: casts join separate struct views of the armor controller; merging them needs a shared type change
 src/monsters/armor/actor_controller_requests.c	ActorController_UpdateTargetMovement	minor	-	1	pass2: result reuse replaced; the single-use result local folded into the condition
 src/monsters/armor/Armor_DampPartWaveReturn.c	Armor_DampPartWaveReturn	minor	-	1	pass2: bare block of temporaries replaced with abs
+src/monsters/armor/Armor_ReceiveTargetEvent.c	Armor_ReceiveTargetEvent	minor	-	1	pass2: literal or direct form tried with scope; the parked value or helper shapes the ROM's register reuse
+src/monsters/armor/Armor_TriggerBehavior35.c	Armor_TriggerBehavior35	minor	-	1	pass2: literal or direct form tried with scope; the parked value or helper shapes the ROM's register reuse
+src/monsters/armor/Armor_RetractPartStretch.c	Armor_RetractPartStretch	minor	-	1	pass2: literal or direct form tried with scope; the parked value or helper shapes the ROM's register reuse
+src/monsters/armor/Armor_UpdatePartOrbit.c	Armor_UpdatePartOrbit	minor	-	1	pass2: literal or direct form tried with scope; the parked value or helper shapes the ROM's register reuse
+src/monsters/armor/Armor_UpdatePartWaveXReturn.c	Armor_UpdatePartWaveXReturn	minor	-	1	pass2: literal or direct form tried with scope; the parked value or helper shapes the ROM's register reuse
+src/monsters/armor/Armor_UpdatePartWaveZReturn.c	Armor_UpdatePartWaveZReturn	minor	-	1	pass2: literal or direct form tried with scope; the parked value or helper shapes the ROM's register reuse
+src/monsters/armor/spinning_approach.c	SpinningApproach_UpdateOwnerRelativeSegment	minor	-	1	pass2: literal or direct form tried with scope; the parked value or helper shapes the ROM's register reuse
+src/monsters/armor/Armor_AcceleratePartReturnTurn.c	Armor_AcceleratePartReturnTurn	minor	-	1	pass2: literal or direct form tried with scope; the parked value or helper shapes the ROM's register reuse
+src/monsters/armor/Armor_UpdatePartRebound.c	Armor_UpdatePartRebound	minor	-	1	pass2: literal or direct form tried with scope; the parked value or helper shapes the ROM's register reuse
+src/monsters/armor/Armor_UpdatePart.c	Armor_UpdatePart	minor	-	1	pass2: literal or direct form tried with scope; the parked value or helper shapes the ROM's register reuse
+src/monsters/armor/armor_behavior.c	Armor_UpdateAxisChase	minor	-	1	pass2: while/continue re-dispatch and per-iteration cast are the ROM's structure; callee names are unnamed functions outside this change
+src/monsters/armor/SpriteColliderGroup_ActivateParts.c	SpriteColliderGroup_ActivateParts	minor	-	1	pass2: while/continue re-dispatch and per-iteration cast are the ROM's structure; callee names are unnamed functions outside this change
+src/monsters/armor/SpriteColliderGroup_ResetActiveParts.c	SpriteColliderGroup_ResetActiveParts	minor	-	1	pass2: while/continue re-dispatch and per-iteration cast are the ROM's structure; callee names are unnamed functions outside this change
+src/monsters/armor/Armor_UpdatePrimaryBehaviorByFlag.c	Armor_UpdatePrimaryBehaviorByFlag	minor	-	1	pass2: while/continue re-dispatch and per-iteration cast are the ROM's structure; callee names are unnamed functions outside this change
+src/monsters/armor/Armor_UpdateSecondaryBehaviorByFlag.c	Armor_UpdateSecondaryBehaviorByFlag	minor	-	1	pass2: while/continue re-dispatch and per-iteration cast are the ROM's structure; callee names are unnamed functions outside this change
+src/monsters/armor/Armor_UpdatePrimaryBehaviorByInverseFlag.c	Armor_UpdatePrimaryBehaviorByInverseFlag	minor	-	1	pass2: while/continue re-dispatch and per-iteration cast are the ROM's structure; callee names are unnamed functions outside this change
+src/monsters/armor/Armor_UpdateSecondaryBehaviorByInverseFlag.c	Armor_UpdateSecondaryBehaviorByInverseFlag	minor	-	1	pass2: while/continue re-dispatch and per-iteration cast are the ROM's structure; callee names are unnamed functions outside this change
+src/monsters/armor/Armor_ReceiveColliderContact.c	Armor_ReceiveColliderContact	minor	-	1	pass2: while/continue re-dispatch and per-iteration cast are the ROM's structure; callee names are unnamed functions outside this change
+src/monsters/armor/actor_controller_requests.c	DirectionalActor_TryBeginState	minor	-	1	pass2: bare 16-bit mask written as ~2
