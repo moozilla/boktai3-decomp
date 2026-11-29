@@ -139,7 +139,7 @@ struct OrbitContactActor *NidhoggrDuelOrb_Create(const struct ContactPosition *c
 void NidhoggrDuelOrb_BeginExpansion(struct OrbitContactActor *actor)
 {
     u32 one = 1;
-    actor->state = one;
+    actor->state = 1;
     actor->stateFlag = one;
     actor->stateFrame = 0;
     actor->angle = 192;
