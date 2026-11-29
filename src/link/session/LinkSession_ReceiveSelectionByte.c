@@ -23,7 +23,7 @@ s32 LinkSession_ReceiveSelectionByte(struct AreaEffectLinkState *session, u8 *de
     out = destination + session->receivedByteCounts[player];
     word = LinkSession_GetWord(session, player);
     if (IsByte(word)) {
-        u32 sequence = word & 0x300;
+        u32 sequence = word & LINK_SELECTION_SEQUENCE;
         u32 count = session->receivedByteCounts[player];
         u32 mask = 3;
         sequence >>= 8;
