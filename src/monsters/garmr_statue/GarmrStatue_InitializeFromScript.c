@@ -13,7 +13,6 @@ void TerrainOverlay_QueueAddActor(void *);
 s32 GarmrStatue_InitializeFromScript(struct GarmrStatue *p, void *parent)
 {
     void *resource;
-    u32 sequenceResult;
     if (Script_SeekToKeyword('p')) {
         p->initialPosition.x = Script_GetValue();
         p->initialPosition.y = Script_GetValue();
@@ -85,11 +84,11 @@ s32 GarmrStatue_InitializeFromScript(struct GarmrStatue *p, void *parent)
     p->resource = resource;
     if (p->defeatDelay == 0) {
         p->update = sub_0820843C;
-        sequenceResult = Anim_SetSequence(&p->sequence, resource, 8, 0, 0);
+        Anim_SetSequence(&p->sequence, resource, 8, 0, 0);
     } else {
         p->update = sub_082086B8;
         p->defeated = 1;
-        sequenceResult = Anim_SetSequence(&p->sequence, p->resource, 10, 0, 0);
+        Anim_SetSequence(&p->sequence, p->resource, 10, 0, 0);
     }
     PlayerCue_StepSequenceEnded((struct ContactSwarmSprite *)(&p->sprite.display),
                                 (void *)(&p->sequence));
