@@ -3,7 +3,7 @@
 #include "link/session/session_save.h"
 int Wireless_IsSessionActive(void);
 void WirelessGameMenu_OnResultPanelClosed(void);
-int WirelessResultPanel_Show(int, int, int, int, int, int, u32);
+int WirelessResultPanel_Show(int, int, int, int, int, int, void (*)(void));
 void WirelessGameMenu_LoadBackground(struct WirelessGameExchange *, int);
 int TextWindow_Create(int, int, int, int);
 void TextWindow_SetScript(int, void *);
@@ -23,7 +23,7 @@ void WirelessTradeMenu_UpdateResultsPanel(struct WirelessGameExchange *p)
         side = Wireless_IsSessionActive();
         points = gSessionState->points;
         WirelessResultPanel_Show(side, p->outcome, localTime, remoteTime, p->total, points,
-                                 (u32)WirelessGameMenu_OnResultPanelClosed);
+                                 WirelessGameMenu_OnResultPanelClosed);
     }
     if (p->resultPanelClosed) {
         int *window = &p->window;
