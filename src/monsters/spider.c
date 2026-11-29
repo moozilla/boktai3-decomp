@@ -244,31 +244,31 @@ static inline void ClearContext(struct Spider *c, u32 mask)
     c->flags62C &= mask;
 }
 
-void Spider_UpdateHiddenRecovery(struct ChaseActor *a)
+void Spider_UpdateHiddenRecovery(struct ChaseActor *actor)
 {
-    struct Spider *ctx = a->base.context;
-    if (SceneActorControl_TakeFlag(&a->base.field2B2)) {
-        SceneActorAnimation_SelectDirectionalEntry(a, 0);
-        ScaledShadow_Enable((u8 *)a + 0x360);
+    struct Spider *context = actor->base.context;
+    if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
+        SceneActorAnimation_SelectDirectionalEntry(actor, 0);
+        ScaledShadow_Enable((u8 *)actor + 0x360);
         {
             u32 mask = 0x800;
-            a->base.placementFlags = mask | a->base.placementFlags;
+            actor->base.placementFlags = mask | actor->base.placementFlags;
         }
-        EffectCollision_Disable(&a->base.colliderB);
-        EffectCollision_Disable(&a->base.colliderA);
+        EffectCollision_Disable(&actor->base.colliderB);
+        EffectCollision_Disable(&actor->base.colliderA);
     }
     {
         u32 mask = 0x10;
-        if (a->base.statusFlags & mask) {
-            if (*((u8 *)a + 0x360))
-                ScaledShadow_Destroy((u8 *)a + 0x360);
-            ClearHidden((void *)&a->base.placementFlags, ~0x800);
-            ClearCollider(&a->base.colliderB);
-            ClearCollider(&a->base.colliderA);
-            SceneActorDelay_Prepare((void *)&a->group.saved, a->base.onStanding, 5, 20);
-            Chase_SetCtl(a, SceneActorReaction_RestoreAlternateAfterDelay, 14);
-            Chase_SetState(a, 3, 1, 0);
-            ClearContext(ctx, ~1);
+        if (actor->base.statusFlags & mask) {
+            if (*((u8 *)actor + 0x360))
+                ScaledShadow_Destroy((u8 *)actor + 0x360);
+            ClearHidden((void *)&actor->base.placementFlags, ~0x800);
+            ClearCollider(&actor->base.colliderB);
+            ClearCollider(&actor->base.colliderA);
+            SceneActorDelay_Prepare((void *)&actor->group.saved, actor->base.onStanding, 5, 20);
+            Chase_SetCtl(actor, SceneActorReaction_RestoreAlternateAfterDelay, 14);
+            Chase_SetState(actor, 3, 1, 0);
+            ClearContext(context, ~1);
         }
     }
 }
