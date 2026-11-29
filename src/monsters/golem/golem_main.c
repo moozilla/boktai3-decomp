@@ -147,7 +147,7 @@ void Golem_RestoreRoute(struct ChaseActor *actor)
     if (SceneActorContact_QueryMotionField(actor, 0x100, &flags))
         return;
     Chase_SetState(actor, 3, 1, 0);
-    Chase_SetCtl(actor, (void *)SceneActorReaction_RestoreAfterDelay, 0xE);
+    Chase_SetCtl(actor, SceneActorReaction_RestoreAfterDelay, 0xE);
     if (SceneActorTurn_Flags(flags, 0x80)) {
         actor->base.field2C2 = 0x20;
         SceneActorChase_GroupSetFlags(&actor->group, 4);
