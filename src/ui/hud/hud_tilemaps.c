@@ -75,8 +75,8 @@ void SceneHud_DrawClock(u32 mode)
         *output++ = 0xF0BD;
         output[0] = 0xF0B1;
         output[1] = 0xF0BB;
-        SceneHud_DrawDecimal(SunClock_GetBaseHour(), 10, 24, 0, mode);
-        SceneHud_DrawDecimal(SunClock_GetBaseMinute(), 10, 27, 0, mode);
+        SceneHud_DrawDecimal(SunClock_GetBaseHour(), 10, 24, 0, 0);
+        SceneHud_DrawDecimal(SunClock_GetBaseMinute(), 10, 27, 0, 0);
     } else if (mode == 1) {
         *output++ = 0xF07C;
         output[0] = 0xF07D;
