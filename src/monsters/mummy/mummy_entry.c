@@ -1194,15 +1194,15 @@ void SceneActorBehavior_CallActionScript(struct RoomActor *actor);
 
 void Mummy_EnterIdleControl(struct ChaseActor *actor);
 
-void Mummy_UpdateScriptedAction(struct ChaseActor *obj)
+void Mummy_UpdateScriptedAction(struct ChaseActor *actor)
 {
-    if (SceneActorControl_TakeStateEntry(obj)) {
+    if (SceneActorControl_TakeStateEntry(actor)) {
         u16 *h;
-        SceneActorChase_SetControl(obj, SceneActorAnimation_UpdateDirectionalEntry, 10);
-        obj->base.body.direction = obj->base.tracking.heading;
-        SceneActorAttachment_ReplaceResponseSlot(obj, 0, 0, obj->base.category);
-        SceneActorBehavior_CallActionScript(&obj->base);
-        h = (u16 *)&obj->group.common.gate.flags;
+        SceneActorChase_SetControl(actor, SceneActorAnimation_UpdateDirectionalEntry, 10);
+        actor->base.body.direction = actor->base.tracking.heading;
+        SceneActorAttachment_ReplaceResponseSlot(actor, 0, 0, actor->base.category);
+        SceneActorBehavior_CallActionScript(&actor->base);
+        h = (u16 *)&actor->group.common.gate.flags;
         {
             u32 flag = 4;
             flag |= *h;
@@ -1210,14 +1210,14 @@ void Mummy_UpdateScriptedAction(struct ChaseActor *obj)
         }
         {
             u32 flag = 0x80;
-            flag |= obj->base.motionFlags;
-            obj->base.motionFlags = flag;
+            flag |= actor->base.motionFlags;
+            actor->base.motionFlags = flag;
         }
-        obj->group.common.gate.counter = obj->group.common.gate.duration;
-    } else if (obj->base.stepDone) {
-        Mummy_EnterIdleControl(obj);
+        actor->group.common.gate.counter = actor->group.common.gate.duration;
+    } else if (actor->base.stepDone) {
+        Mummy_EnterIdleControl(actor);
     } else {
-        ++obj->base.counter2AC;
+        ++actor->base.counter2AC;
     }
 }
 
