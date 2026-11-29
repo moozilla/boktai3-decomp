@@ -202,7 +202,7 @@ void Armor_UpdatePairedProjectileAttack(struct S *p)
         case 0:
             if (Armor_TryStartAction(p, 0xa)) {
                 p->b3d = 1;
-                p->b3e = s;
+                p->b3e = 0;
             }
             break;
         case 1:

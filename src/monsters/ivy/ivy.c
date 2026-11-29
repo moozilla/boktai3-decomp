@@ -1136,7 +1136,8 @@ void Ivy_TickDrawable(struct ChaseActor *actor)
         ((struct DisplaySequenceSprite *)actor->base.drawable)->position =
             actor->base.body.position;
     else
-        *(struct ContactPosition *)(actor->base.drawable + 0x40) = actor->base.body.position;
+        ((struct SceneActorRegistryTileDrawable *)actor->base.drawable)->position =
+            actor->base.body.position;
     SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
     drawable = actor->base.drawable;
     DisplaySequence_StepState(drawable, &drawable->sequence);
@@ -1677,7 +1678,7 @@ s32 Ivy_InitColorTransition(struct PhaseObject *p)
 {
     p->green = (p->color >> 5) & 0x1f;
     p->blue = (p->color >> 10) & 0x1f;
-    p->phaseUpdate = (void *)SceneActor_RampColorRed;
+    p->phaseUpdate = SceneActor_RampColorRed;
 }
 
 s32 SceneActor_RampColorRedHigh(struct PhaseObject *);
@@ -1686,7 +1687,7 @@ s32 SceneActor_RampColorRed(struct PhaseObject *actor)
 {
     actor->red = Div(actor->pulseTimer << 4, actor->pulseDuration);
     if (actor->pulseTimer++ == actor->pulseDuration) {
-        actor->phaseUpdate = (void *)SceneActor_RampColorRedHigh;
+        actor->phaseUpdate = SceneActor_RampColorRedHigh;
         actor->pulseTimer = 0;
     }
     actor->color = (actor->blue << 10) | (actor->green << 5) | actor->red;
@@ -1699,7 +1700,7 @@ s32 SceneActor_RampColorRedHigh(struct PhaseObject *actor)
 {
     actor->red = Div(actor->pulseTimer << 3, actor->pulseDuration) + 0x10;
     if (actor->pulseTimer++ == actor->pulseDuration) {
-        actor->phaseUpdate = (void *)Ivy_UpdateRedBrightening;
+        actor->phaseUpdate = Ivy_UpdateRedBrightening;
         actor->pulseTimer = 0;
     }
     actor->color = (actor->blue << 10) | (actor->green << 5) | actor->red;
@@ -1720,9 +1721,9 @@ s32 Ivy_UpdateRedBrightening(struct PhaseObject *p)
     p->red = Div(p->pulseTimer * 7, p->pulseDuration) + 24;
     if (p->pulseTimer++ == p->pulseDuration) {
         if (p->pulseMode == 0)
-            p->phaseUpdate = (void *)SceneActor_LowerColorRedPeak;
+            p->phaseUpdate = SceneActor_LowerColorRedPeak;
         else
-            p->phaseUpdate = (void *)Ivy_WaitForColorRelease;
+            p->phaseUpdate = Ivy_WaitForColorRelease;
         p->pulseTimer = p->pulseDuration;
     }
     p->color = (p->blue << 10) | (p->green << 5) | p->red;
@@ -1735,7 +1736,7 @@ s32 SceneActor_LowerColorRedPeak(struct PhaseObject *actor)
 {
     actor->red = Div(actor->pulseTimer * 7, actor->pulseDuration) + 24;
     if (--actor->pulseTimer == -1) {
-        actor->phaseUpdate = (void *)ColorPulse_FadeRed;
+        actor->phaseUpdate = ColorPulse_FadeRed;
         actor->pulseTimer = actor->pulseDuration;
     }
     actor->color = (actor->blue << 10) | (actor->green << 5) | actor->red;
@@ -1748,7 +1749,7 @@ s32 ColorPulse_FadeRed(struct PhaseObject *p)
 {
     p->red = Div(p->pulseTimer * 8, p->pulseDuration) + 16;
     if (--p->pulseTimer == -1) {
-        p->phaseUpdate = (void *)ColorPulse_FinishRedFade;
+        p->phaseUpdate = ColorPulse_FinishRedFade;
         p->pulseTimer = p->pulseDuration;
     }
     p->color = (p->blue << 10) | (p->green << 5) | p->red;
@@ -1765,7 +1766,7 @@ s32 ColorPulse_FinishRedFade(struct PhaseObject *p)
         p->color = (p->blue << 10) | (p->green << 5) | p->red;
         finished = 0;
     } else {
-        p->phaseUpdate = (void *)Ivy_InitColorTransition;
+        p->phaseUpdate = Ivy_InitColorTransition;
         p->pulseTimer = 0;
         p->color = (p->blue << 10) | (p->green << 5) | p->red;
         finished = 1;
@@ -1779,7 +1780,7 @@ s32 Ivy_WaitForColorRelease(struct PhaseObject *s)
     if (s->pulseMode)
         r = 1;
     else {
-        s->phaseUpdate = (void *)SceneActor_LowerColorRedPeak;
+        s->phaseUpdate = SceneActor_LowerColorRedPeak;
         r = 0;
     }
     return r;

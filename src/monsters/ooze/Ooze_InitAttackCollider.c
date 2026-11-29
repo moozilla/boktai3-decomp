@@ -6,7 +6,7 @@ void Ooze_OnCollision(void);
 void Ooze_InitAttackCollider(struct Ooze *p)
 {
     struct ContactPackedVector size, offset;
-    void *collider = &p->collider;
+    struct ContactCollider *collider = &p->collider;
     if (p->variant == 0) {
         size.x = 128;
         size.y = 128;

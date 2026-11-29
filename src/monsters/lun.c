@@ -922,11 +922,11 @@ void Lun_UpdateLaunchedReaction(struct ChaseActor *actor)
     actor->base.counter2AC++;
 }
 
-extern u8 gUnk_08605E34[];
+extern void *gUnk_08605E34[];
 
 void Lun_InitMotionPreset(struct ChaseActor *actor)
 {
-    actor->base.callbacks284 = (void **)gUnk_08605E34;
+    actor->base.callbacks284 = gUnk_08605E34;
 }
 
 /* Lun_BeginLinkedIdleReaction: SceneActor_BeginLinkedIdleReaction variant with other offsets/flags and without the collider flag clear (provisional name) */
@@ -1453,11 +1453,11 @@ void Lun_FollowParticipantDisplacement(struct ChaseActor *actor)
     }
 }
 
-extern u8 gUnk_08605E68[];
+extern void *gUnk_08605E68[];
 
 void Lun_InitSecondaryActionTable(struct ChaseActor *actor)
 {
-    actor->base.behaviorCallbacks = (void **)gUnk_08605E68;
+    actor->base.behaviorCallbacks = gUnk_08605E68;
 }
 
 static inline u16 SetFlag_UpdatePlayerDestinationPhase(struct ChaseActor *actor, u32 mask)
@@ -1520,11 +1520,11 @@ void Lun_ChooseDelayedDestination(struct ChaseActor *actor)
         actor->base.counter2AC++;
 }
 
-extern u8 gUnk_08605E70[];
+extern void *gUnk_08605E70[];
 
 void Lun_InitReactionTable(struct ChaseActor *actor)
 {
-    actor->base.alternateBehaviorCallbacks = (void **)gUnk_08605E70;
+    actor->base.alternateBehaviorCallbacks = gUnk_08605E70;
 }
 
 static inline void SetFlags(struct RoomActor *s, u16 mask)

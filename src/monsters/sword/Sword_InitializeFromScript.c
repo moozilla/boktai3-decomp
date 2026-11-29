@@ -29,5 +29,6 @@ s32 Sword_InitializeFromScript(struct SwordTask *sword)
     }
     Sword_InitAttackComponents(sword);
     Sword_InitTask(sword);
-    return sword->ticks = 0;
+    sword->ticks = 0;
+    return 0;
 }

@@ -30,6 +30,7 @@
 #include "monsters/scene_actor_init_graphics.h"
 #include "scene/motion/scene_actor_terrain_reaction.h"
 #include "monsters/ghoul_disc.h"
+#include "engine/math/monster_particle_random.h"
 
 typedef char SlimeSizeCheck[sizeof(struct Slime) == 0x40C ? 1 : -1];
 
@@ -136,17 +137,16 @@ void Slime_ResetAnimation(struct ChaseActor *actor)
 
 void Slime_StartWalkChoice(struct ChaseActor *actor)
 {
+    struct SceneActorAnimationSequenceDrawable *drawable;
     if (SceneActorReaction_TakePrepared(actor)) {
         SceneActorAnimation_SelectProfileEntry(&actor->base, 1);
         actor->base.field2C2 = 0x40;
-        Anim_SetDurationScale(
-            &((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sequence, 0x40);
+        drawable = actor->base.drawable;
+        Anim_SetDurationScale(&drawable->sequence, 0x40);
     }
     if (actor->base.restart) {
         s32 r;
-        gRandomIndex = (gRandomIndex + 1) & 1023;
-        r = *(u16 *)(gRandomIndex * 2 + (u32)gRandomTable);
-        r &= 31;
+        r = ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR) & 31;
         if (r <= 23)
             SceneActorChase_SetControl(actor, Slime_RollMoveFlag, 0);
         else
@@ -182,11 +182,12 @@ void Slime_RollMoveFlag(struct ChaseActor *actor)
 
 void Slime_StartRandomWait(struct ChaseActor *actor)
 {
+    struct SceneActorAnimationSequenceDrawable *drawable;
     if (SceneActorReaction_TakePrepared(actor)) {
         SceneActorAnimation_SelectProfileEntry(&actor->base, 0x11);
         actor->base.field2C2 = 0x40;
-        Anim_SetDurationScale(
-            &((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sequence, 0x40);
+        drawable = actor->base.drawable;
+        Anim_SetDurationScale(&drawable->sequence, 0x40);
     }
     if (actor->base.restart)
         SceneActorChase_SetControl(actor, Slime_UpdateRandomWait, 0x22);
@@ -194,11 +195,12 @@ void Slime_StartRandomWait(struct ChaseActor *actor)
 
 void Slime_UpdateReturnToIdle(struct ChaseActor *actor)
 {
+    struct SceneActorAnimationSequenceDrawable *drawable;
     if (SceneActorReaction_TakePrepared(actor)) {
         SceneActorAnimation_SelectProfileEntry(&actor->base, 0x12);
         actor->base.field2C2 = 0x40;
-        Anim_SetDurationScale(
-            &((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sequence, 0x40);
+        drawable = actor->base.drawable;
+        Anim_SetDurationScale(&drawable->sequence, 0x40);
     }
     if (actor->base.restart) {
         SceneActorTerrain_EnterState(actor, 0, 0, 0);
@@ -267,20 +269,14 @@ static inline void Slime_SelectWaitAnimation(struct RoomActor *actor, s32 index,
 
 void Slime_UpdateRandomWait(struct ChaseActor *actor)
 {
+    struct SceneActorAnimationSequenceDrawable *drawable;
     if (SceneActorReaction_TakePrepared(actor)) {
-        u32 index;
         Slime_SelectWaitAnimation(&actor->base, 15, 0, 0);
-        index = (gRandomIndex + 1) & 1023;
-        gRandomIndex = index;
-        {
-            u32 random = *(u16 *)(index * 2 + (u32)gRandomTable);
-            actor->base.field2C2 = random & 63;
-        }
+        actor->base.field2C2 = ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR) & 63;
         if (!actor->base.field2C2)
             actor->base.field2C2 = 64;
-        Anim_SetDurationScale(
-            &((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sequence,
-            actor->base.field2C2);
+        drawable = actor->base.drawable;
+        Anim_SetDurationScale(&drawable->sequence, actor->base.field2C2);
     }
     if (actor->base.restart)
         SceneActorChase_SetControl(actor, Slime_PlayWaitAnimation, 0x23);
@@ -298,11 +294,8 @@ void Slime_TickWaitTimer(struct ChaseActor *actor)
 {
     struct Slime *context = actor->base.context;
     if (SceneActorReaction_TakePrepared(actor)) {
-        u32 index = (gRandomIndex + 1) & 1023;
-        u32 random;
-        gRandomIndex = index;
-        random = *(u16 *)(index * 2 + (u32)gRandomTable);
-        context->waitTimer = (random & 63) + 0x40;
+        context->waitTimer =
+            (ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR) & 63) + 0x40;
     }
     if (context->waitTimer)
         context->waitTimer--;
@@ -314,17 +307,15 @@ void Anim_SetDurationScale(void *, u32);
 
 void Slime_UpdateWalkTransition(struct ChaseActor *actor)
 {
+    struct SceneActorAnimationSequenceDrawable *drawable;
     if (SceneActorReaction_TakePrepared(actor)) {
         SceneActorAnimation_SelectProfileEntry(&actor->base, 0xe);
-        Anim_SetDurationScale(
-            &((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sequence, 0x40);
+        drawable = actor->base.drawable;
+        Anim_SetDurationScale(&drawable->sequence, 0x40);
     }
     if (actor->base.restart != 0) {
-        u32 index = (gRandomIndex + 1) & 1023;
         s32 r;
-        gRandomIndex = index;
-        r = *(u16 *)(index * 2 + (u32)gRandomTable);
-        r &= 0x1f;
+        r = ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR) & 0x1f;
         if (r <= 0x17)
             SceneActorChase_SetControl(actor, Slime_RollMoveFlag, 0);
         else
@@ -946,19 +937,18 @@ void Slime_OnInterrupt(struct ChaseActor *actor)
 void Slime_ReadSplitScript(struct ChaseActor *actor)
 {
     struct Slime *context = actor->base.context;
-    s32 a = Script_SeekToKeyword('s');
-    s32 b;
-    if (a) {
+    if (Script_SeekToKeyword('s')) {
+        s32 script, parameter;
         if (Script_GetPc())
-            a = Script_GetValue();
+            script = Script_GetValue();
         else
-            a = 0;
-        context->splitScript = a;
+            script = 0;
+        context->splitScript = script;
         if (Script_GetPc())
-            b = Script_GetValue();
+            parameter = Script_GetValue();
         else
-            b = 0;
-        context->splitParameter = b;
+            parameter = 0;
+        context->splitParameter = parameter;
     } else {
         context->splitScript = 0;
         context->splitParameter = 0;
@@ -1024,8 +1014,7 @@ u32 Slime_GetRandomVariantFlags(struct ChaseActor *actor)
     u32 r;
     if (actor->base.paletteOffset != 3)
         return 0;
-    gRandomIndex = (gRandomIndex + 1) & 0x3ff;
-    v = *(((u8 *)gRandomTable) + gRandomIndex * 2);
+    v = (u8)ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR);
     r = 0x200004;
     if (v <= 0xb3)
         r = 0x400008;

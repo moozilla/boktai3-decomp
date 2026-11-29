@@ -1,6 +1,7 @@
 #include "monsters/statue.h"
 #include "engine/engine_globals.h"
 #include "engine/ram.h"
+#include "engine/math/monster_particle_random.h"
 void TrapSpellParticles_CreateDefaultBurst(void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
                                            s32);
 void Statue_RecordDefeat(void *);
@@ -14,7 +15,7 @@ s32 Statue_UpdateDeath(struct Statue *statue)
             *raised = statue->sprite.position;
             raised->y += 200;
             gRandomIndex = (gRandomIndex + 1) & 0x3ff;
-            random = *(const u8 *)&gRandomTable[gRandomIndex];
+            random = (u8)((const u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];
             TrapSpellParticles_CreateDefaultBurst(&position, 128, 32, 12, 12, 24, random, 32, 32, 1,
                                                   1, 512);
         }

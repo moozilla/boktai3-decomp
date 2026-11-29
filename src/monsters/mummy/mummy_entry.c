@@ -1474,7 +1474,7 @@ void Mummy_UpdateDescriptorPursuit(struct ChaseActor *actor)
     SceneActorTurn_ApplyActorDuration(actor);
     if (!NavMesh_ConsumeProbeEvent(group->route)) {
         if (SceneActorBehavior_AccelerateTowardDescriptor(actor, group->route, 32, 32, motion)) {
-            SceneActorChase_SetBehavior(actor, 0x12);
+            Chase_SetBehavior(actor, 0x12);
             return;
         }
     } else {

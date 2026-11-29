@@ -58,7 +58,7 @@ void Centipede_ResolveBlockedMovement(struct ChaseActor *actor)
             s32 difference;
             trail->wanderDirection = (trail->wanderDirection + 1) & 3;
             Centipede_SelectWanderRoute(actor);
-            Chase_Delta(&target, &actor->base.body.position, &trail->waypoint);
+            Chase_Delta(&target, &actor->base.body.position, &trail->route.waypoint);
             actor->base.nextDirection = Math_Atan2(target.x, target.z);
             difference = actor->base.nextDirection - actor->base.body.direction;
             if (difference > 128)

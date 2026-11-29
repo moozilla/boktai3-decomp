@@ -3,6 +3,7 @@
 #include "system/game_state/game_state.h"
 #include "engine/engine.h"
 #include "engine/ram.h"
+#include "engine/math/monster_particle_random.h"
 
 s32 Armor_TryStartAction(void *, s32);
 s32 DirectionalActor_TryBeginState(void *, s32);
@@ -76,7 +77,7 @@ void Armor_UpdateRandomFlankAction42(struct ArmorActor *p)
             s32 a = Math_Atan2(g->x - p->x, g->y - p->y);
             u32 random;
             gRandomIndex = (gRandomIndex + 1) & 0x3ff;
-            random = *(const u16 *)((gRandomIndex * 2) + (u32)gRandomTable);
+            random = ((const u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];
             if (random & 0x10)
                 a += 0x40;
             else
@@ -310,7 +311,9 @@ struct S {
     s16 a48;
     s16 a4a;
     s16 a4c;
-    u8 g0[0xB3A - 0x4E];
+    u8 g0[0xADC - 0x4E];
+    u8 trigger[0x56];
+    u8 g2[0xB3A - 0xB32];
     u8 b3a;
     u8 f1;
     u8 b3c;
@@ -338,7 +341,7 @@ void Armor_UpdateTurnTriggerCompletion(struct S *p)
         case 1:
             if (p->b40 == 0xff) {
                 p->b3d = 0xff;
-                Trigger_ConsumePending((u8 *)p + 0xB40 - 0x64, 1);
+                Trigger_ConsumePending(p->trigger, 1);
             }
             break;
     }

@@ -60,8 +60,9 @@ void Golem_ReturnHome(struct ChaseActor *actor)
         if (diff.x * diff.x + diff.z * diff.z < 0x400)
             Golem_AlignChargeTarget(body);
         else {
+            struct ChaseRouteProbe *route = group->route;
             u8 angle;
-            ((struct ChaseRouteProbe *)group->route)->destination = center;
+            route->destination = center;
             SceneActorTerrain_Subtract(&diff, &center, &actor->base.body.position);
             angle = ((Math_Atan2(diff.x, diff.z) + 0x20) & 0xFF) >> 6 << 6;
             actor->base.body.direction = angle;

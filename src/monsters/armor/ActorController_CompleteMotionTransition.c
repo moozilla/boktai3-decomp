@@ -8,10 +8,9 @@ void ActorPalette_DisableCallbacks(u8 *);
 
 void ActorController_CompleteMotionTransition(struct SceneCombatActor *actor)
 {
-    u8 *state = ((void *)actor) + 0xB40;
-    if (*state == 0) {
+    if (actor->actionPhase == 0) {
         Armor_SetAnimationFromStart(actor, &gUnk_0824EEF0[((actor->heading + 0x60) >> 6) & 3]);
-        *state = 255;
+        actor->actionPhase = 255;
         actor->actionReady = 1;
         SceneCombatActor_SelectFirstCollider(actor);
         actor->flags &= ~0x20;

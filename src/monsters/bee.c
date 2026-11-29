@@ -161,15 +161,13 @@ void Bee_UpdateTurnAnimation(struct RoomActor *actor)
 
 void Bee_ResetIdleAnimation(struct ChaseActor *actor)
 {
-    if (actor->base.field2B2 != 0)
-        actor->base.field2B2 = 0;
+    SceneActorControl_TakeFlag(&actor->base.field2B2);
     SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
 }
 
 void Bee_ResetReactionAnimation(struct ChaseActor *actor)
 {
-    if (actor->base.field2B2 != 0)
-        actor->base.field2B2 = 0;
+    SceneActorControl_TakeFlag(&actor->base.field2B2);
     SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0xe);
 }
 

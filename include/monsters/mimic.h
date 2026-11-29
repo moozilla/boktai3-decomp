@@ -61,7 +61,7 @@ s32 Nav_IsPositionInMesh(void *, struct ContactPosition *, struct ContactPositio
 s32 Terrain_ApplyBlocked(void *, struct ContactPosition *, struct ContactPosition *);
 
 void SceneActorAttachment_ReplaceResponseSlot(void *, u32, u32, u32);
-extern const u8 gUnk_08606264[];
+extern void *gUnk_08606264[];
 void Mimic_ResetExpiredTarget(struct ChaseActor *actor);
 u32 SceneActor_GetDirectionFlags(s32 direction);
 s32 Div(s32, s32);
@@ -95,7 +95,7 @@ void SceneActorEffects_ReleaseResources(struct ChaseActor *);
 void Mimic_InitProfile(struct ChaseActor *actor);
 void SceneActor_InitializeReactionColliders(void *p);
 s32 Mimic_UpdateBehavior(struct ChaseActor *actor);
-void SceneActor_EnterFlaggedEntryPhase(struct RoomActor *p);
+void SceneActor_EnterFlaggedEntryPhase(struct ChaseActor *p);
 void Mimic_OnAnimationStateChanged(struct ChaseActor *p);
 void Mimic_ConvergeAndTurn(struct ChaseActor *actor);
 void Mimic_UpdateDefeatBlink(struct ChaseActor *actor, s32 frame);
@@ -129,7 +129,7 @@ u8 SceneActorRegistry_LinkActor(void *);
 s32 Mimic_Init(void *object);
 void Mimic_UpdateHitRecovery(struct ChaseActor *actor);
 void SceneActor_LeapTowardTarget(struct ChaseActor *actor);
-void SceneActor_EnterShadowlessPhase(struct RoomActor *p);
+void SceneActor_EnterShadowlessPhase(struct ChaseActor *p);
 void SceneActor_WaitForCategoryAttachment(struct ChaseActor *p, s32 frame);
 void Mimic_UpdateIdleState(void);
 void Mimic_BeginActionResponse(struct ChaseActor *actor);

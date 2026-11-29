@@ -30,6 +30,7 @@
 #include "scene/collision/scene_actor_contact_response.h"
 #include "scene/motion/scene_actor_terrain_reaction.h"
 #include "scene/motion/scene_actor_chase.h"
+#include "engine/math/monster_particle_random.h"
 
 /* Records type-one contacts reported by the Crow attack collider. */
 
@@ -54,7 +55,6 @@ void SceneActorBehavior_ApplyContactReaction(struct SceneActorBehaviorContactVie
 void Crow_OnBodyContact(struct SceneActorBehaviorContactView *source,
                         struct SceneActorBehaviorContactView *destination, struct ChaseActor *actor)
 {
-    u32 index;
     s32 power;
     u32 sample;
     if (SceneActor_ActionsBlocked(actor)) {
@@ -63,18 +63,14 @@ void Crow_OnBodyContact(struct SceneActorBehaviorContactView *source,
     if (SceneActor_MaskedHalfword(0x800, &source->flags))
         return;
     SceneActorBehavior_ApplyContactReaction(source, destination, (void *)actor);
-    index = (gRandomIndex + 1) & 1023;
-    gRandomIndex = index;
-    index *= 2;
-    sample = *(u16 *)(index + (u32)((const u16 *)0x0203B400));
+    sample = ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR);
     power = destination->power - (sample & 15);
     destination->power = power < 20 ? 20 : power;
 }
 
 void Crow_OnIdleAnimation(struct ChaseActor *actor)
 {
-    if (actor->base.field2B2)
-        actor->base.field2B2 = 0;
+    SceneActorControl_TakeFlag(&actor->base.field2B2);
     SceneActorAnimation_SelectDirectionalEntry(actor, 1);
     Crow_PlayAnimationCue(actor);
 }
@@ -184,23 +180,23 @@ static inline void Crow_SelectAnimation(struct RoomActor *actor, u32 selection, 
     *restart = 0;
 }
 
-void Crow_UpdateDirectionalPose(struct RoomActor *actor)
+void Crow_UpdateDirectionalPose(struct ChaseActor *actor)
 {
     struct SceneActorProfileEntry *entry;
     struct SceneActorBody *body;
     s32 variant, flags;
-    if (!SceneActorControl_TakeFlag(&((struct ChaseActor *)actor)->base.field2B2))
+    if (!SceneActorControl_TakeFlag(&actor->base.field2B2))
         return;
-    body = &((struct ChaseActor *)actor)->base.body;
-    entry = (void *)SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 2);
+    body = &actor->base.body;
+    entry = (void *)SceneActorProfiles_GetEntryAddress(actor->base.profileId,
+                                                       actor->base.profileMode, 2);
     Crow_GetDirectionalFrameAndFlip(body->direction, &variant, &flags);
-    Crow_SelectAnimation(actor, entry->value, variant, flags);
+    Crow_SelectAnimation(&actor->base, entry->value, variant, flags);
 }
 
 void Crow_OnSpecialAnimation(struct ChaseActor *actor)
 {
-    if (actor->base.field2B2)
-        actor->base.field2B2 = 0;
+    SceneActorControl_TakeFlag(&actor->base.field2B2);
     SceneActorAnimation_SelectDirectionalEntry(actor, 0xe);
 }
 
@@ -604,7 +600,8 @@ void Crow_ApproachPlayer(struct ChaseActor *actor)
     struct ContactPosition delta, velocity;
     s32 limit;
     if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
-        ((struct ActorSprite *)actor->base.drawable)->flags &= ~2;
+        struct ActorSprite *drawable = actor->base.drawable;
+        drawable->flags &= ~2;
         SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
     }
     limit = actor->base.paletteOffset == 1 ? 0x18 : 0x28;

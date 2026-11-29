@@ -230,10 +230,10 @@ void Skeleton_UpdateTargetApproach(struct ChaseActor *actor)
     }
 }
 
-extern const u32 gUnk_086060A0[];
+extern void *gUnk_086060A0[];
 
 void Skeleton_SetReactionControlTable(void *object)
 {
     struct ChaseActor *actor = object;
-    actor->base.behaviorCallbacks = (void **)gUnk_086060A0;
+    actor->base.behaviorCallbacks = gUnk_086060A0;
 }
