@@ -16,7 +16,6 @@ static inline void StopMovementSound(struct NamedObject *object)
         Sound_PlaySong(0x159);
     }
 }
-// confidence=low: moves vertically to the selected height limit and snaps an attached player on arrival.
 static inline void Difference(struct SceneVec *d, const struct ContactPosition *from,
                               const struct SceneVec *to)
 {
@@ -24,6 +23,7 @@ static inline void Difference(struct SceneVec *d, const struct ContactPosition *
     d->y = to->y - from->y;
     d->z = to->z - from->z;
 }
+// confidence=low: moves vertically to the selected height limit and snaps an attached player on arrival.
 void MovingPlatform_UpdateVerticalTravel(struct NamedObject *object)
 {
     struct SceneVec delta;
