@@ -2552,13 +2552,13 @@ s32 Mummy_GetAnimationStepOffset(struct ChaseActor *actor)
     return 0;
 }
 
-void Mummy_UpdateMovementCooldown(struct ChaseActor *s)
+void Mummy_UpdateMovementCooldown(struct ChaseActor *actor)
 {
-    struct Mummy *t = s->base.context;
+    struct Mummy *context = actor->base.context;
     u32 m = 0x40;
-    if (!(s->base.motionFlags & m)) {
-        if (t->pursuitDelay)
-            t->pursuitDelay--;
+    if (!(actor->base.motionFlags & m)) {
+        if (context->pursuitDelay)
+            context->pursuitDelay--;
     }
 }
 
