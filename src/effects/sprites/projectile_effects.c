@@ -122,7 +122,7 @@ void Sound_PlaySong(u32);
 
 void SpriteEffect_RemoveWithBurst(struct ScenePoolSlot *actor)
 {
-    struct NativeEffectPackedBits offset;
+    struct ContactPosition offset;
     if (actor->key.entered) {
         Sprite_Remove(&actor->sprite);
         actor->key.active = 0;
@@ -132,8 +132,8 @@ void SpriteEffect_RemoveWithBurst(struct ScenePoolSlot *actor)
         offset.x = 0;
         offset.y = actor->height >> 12;
         offset.z = 0;
-        SpriteEffect_CreateAtPosition(&actor->position, (void *)&offset, 0, 0x8639, 0x75f6, 0, 0, 0,
-                                      0, 0x153, 30, 0, 0, 1, 0);
+        SpriteEffect_CreateAtPosition(&actor->position, &offset, 0, 0x8639, 0x75f6, 0, 0, 0, 0,
+                                      0x153, 30, 0, 0, 1, 0);
         Sound_PlaySong(0x16e);
     }
 }

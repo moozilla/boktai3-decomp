@@ -2169,3 +2169,4 @@ src/effects/scene/scene_scheduled_effect.c	SceneScheduledEffect_Create	minor	-	0
 src/effects/scene/sprite_notice.c	SceneAnimatedEffect_ReleaseEntry	minor	-	1	byte pointer alias removed
 src/effects/scene/scene_effect.c	SceneEffect_SetScreenEdgePosition	minor	-	1	casts removed
 src/effects/scene/scene_effect.c	SceneEffect_UpdateActor	minor	-	1	table casts removed
+src/effects/sprites/projectile_effects.c	SpriteEffect_RemoveWithBurst	minor	-	1	cast removed
