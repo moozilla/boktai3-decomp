@@ -2446,3 +2446,4 @@ src/ui/dialogue/text_window/TextWindowManager_OnDestroy.c	TextWindowManager_OnDe
 src/ui/modifier_menu/modifier_selection_and_stat_previews.c	ModifierMenu_CommitSelection	minor	-	1	pass2: void return changes the epilogue; the ROM function is typed as returning a value
 src/ui/modifier_menu/ModifierMenu_RefreshPreviewModel.c	ModifierMenu_RefreshPreviewModel	minor	-	1	pass2: raw offset replaced by a field
 src/ui/modifier_menu/ModifierMenu_InitializePreview.c	ModifierMenu_InitializePreview	minor	-	2	pass2: helper typed as the link session or removed
+src/ui/hud/level_advance/LevelAdvanceDisplay_UpdateManager.c	LevelAdvanceDisplay_UpdateManager	minor	-	1	pass2: assignment moved out of the condition

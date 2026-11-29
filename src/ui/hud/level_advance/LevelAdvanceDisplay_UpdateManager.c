@@ -19,10 +19,12 @@ s32 LevelAdvanceDisplay_UpdateManager(struct LevelAdvanceManager *manager)
             if (LevelAdvanceDisplay_TryAdvanceLevel(manager)) {
                 LevelAdvanceDisplay_StartLevelAnimation(manager);
                 Sound_PlaySong(904);
-            } else if (manager->kind == 0 &&
-                       (kind = LevelAdvanceDisplay_PollSecondaryEvent(manager)) >= 0) {
-                LevelAdvanceDisplay_StartSecondaryAnimation(manager, kind);
-                Sound_PlaySong(897);
+            } else if (manager->kind == 0) {
+                kind = LevelAdvanceDisplay_PollSecondaryEvent(manager);
+                if (kind >= 0) {
+                    LevelAdvanceDisplay_StartSecondaryAnimation(manager, kind);
+                    Sound_PlaySong(897);
+                }
             }
         }
     }
