@@ -137,9 +137,7 @@ void NidhoggrDuel_GetGridPosition(s16 *p, int x, int z)
     struct SceneVec *position = (struct SceneVec *)p;
     if (x != 1 || z) {
         position->x = (x << 8) + 0xa80;
-        {
-            position->y = 256;
-        }
+        position->y = 256;
         position->z = (z << 8) + 0xa80;
     }
 }

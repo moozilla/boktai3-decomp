@@ -1389,3 +1389,4 @@ src/bosses/count/CountBats_InitializeSlot.c	CountBats_InitializeSlot	minor	-	0	o
 src/bosses/count/CountBats_UpdateAdvance.c	CountBats_UpdateAdvance	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (pointer-temp,flag-accessor) did not come out singly, no hand rewrite yet
 src/bosses/count/CountBats_Update.c	CountBats_Update	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (value-reuse,cast-noise) did not come out singly, no hand rewrite yet
 src/bosses/nidhoggr/duel.c	NidhoggrDuel_OnDamageCollision	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (pointer-temp,decl-order) did not come out singly, no hand rewrite yet
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_GetGridPosition	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (cast-noise,decl-order) did not come out singly, no hand rewrite yet
