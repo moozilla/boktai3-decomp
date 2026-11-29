@@ -82,18 +82,15 @@ void CentipedeBody_UpdateTimedAction(struct ChaseActor *actor, s32 frame)
 
 void CentipedeBody_UpdateHiddenTransition(struct ChaseActor *actor, s32 frame, u32 unused)
 {
-    u32 queued = CentipedeSpread_Take(&actor->base.field2B2);
-    if (queued) {
+    if (CentipedeSpread_Take(&actor->base.field2B2)) {
         u32 mask = 1;
         if (actor->base.drawableKind == 0) {
             struct ActorSprite *drawable = actor->base.drawable;
-            u32 value = drawable->flags;
-            drawable->flags = value | mask;
+            drawable->flags |= mask;
         } else {
             struct ActorSprite *drawable = actor->base.drawable;
             struct AnimSprite *tile = &((struct SceneActorAnimationTileDrawable *)drawable)->tile;
-            u32 value = tile->flags;
-            tile->flags = value | mask;
+            tile->flags |= mask;
         }
         ActorShadow_Disable(actor->base.shadow);
     } else if (frame > 0x1A) {
