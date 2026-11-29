@@ -2791,3 +2791,15 @@ src/ui/books/forging_book/ForgingBook_InitSprites.c	ForgingBook_InitSprites	mino
 src/ui/books/forging_book/Lookup_FindValueIndex.c	Lookup_FindValueIndex	minor	-	1	pass2: ROM has the range guard; the unused first parameter fixes the argument register
 src/ui/books/forging_book/CollectionBook_RefreshCompletionDigits.c	CollectionBook_RefreshCompletionDigits	minor	-	1	pass2: ROM calls Div and Mod on the constants
 src/ui/pause/menu_sequences/StatGauge_Draw.c	StatGauge_Draw	minor	-	1	pass2: ROM compares before storing
+src/ui/pause/status/sub_0816A0D0.c	sub_0816A0D0	minor	-	1	pass2: addressing only through motionWidgets mismatches; the other single spelling indexes past the 30-entry array
+src/ui/pause/inventory/sub_08170F54.c	sub_08170F54	minor	-	1	pass2: ROM forms the sprite address before the flags offset; the plain store mismatches and a flag accessor is itself a rubric reason
+src/ui/pause/inventory/sub_08173450.c	sub_08173450	minor	-	1	pass2: ROM forms the sprite address before the flags offset; the plain store mismatches and a flag accessor is itself a rubric reason
+src/ui/pause/menu/sub_08167FC0.c	sub_08167FC0	minor	-	1	pass2: ROM loads the seventh resource into config30 twice; a plain local changes registers
+src/ui/status_screen/status_screen_phases.c	sub_0800E974	minor	-	1	pass2: ROM reloads the width through the inlined getter; the direct read changes code
+src/ui/books/forging_book/sub_0821290C.c	sub_0821290C	minor	-	1	pass2: the stack copy of the frame table is in the ROM; the function name is an address name
+src/ui/pause/map/sub_0816CB50.c	sub_0816CB50	minor	-	1	pass2: typing the scroll fields signed changes the loads; the casts are what matches
+src/ui/town/shop/sub_0805F904.c	sub_0805F904	minor	-	1	pass2: the equipment definition is copied whole in the ROM and the fallback entry only supplies the condition
+src/ui/town/storage/sub_081BE730.c	sub_081BE730	minor	-	1	pass2: the ROM stores the zero positions field by field
+src/ui/town/storage/sub_081BEBE0.c	sub_081BEBE0	minor	-	1	pass2: itemText overlaps the glyph pair; naming it in StorageScreen needs a union
+src/ui/title/password_menu.c	PasswordDisplay_Initialize	minor	-	1	pass2: indexing the window array directly changes registers (2 variants)
+src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinion_UpdateAppearing	minor	-	1	pass2: helper calls written at the site

@@ -144,7 +144,7 @@ void NidhoggrDuelMinion_UpdateAppearing(struct ContactSequenceOwner *parent,
     if (owner->sequence.index == 3 && owner->sequence.elapsed == 0)
         Sound_PlaySongChecked(0x3B8);
     NidhoggrDuelMinion_SetFlags(owner, 1);
-    if (PlayerCue_StepSequenceEnded(&owner->sprite, &owner->sequence))
+    if (PlayerCue_StepSequenceEndedWithFirstFlipMask((&owner->sprite), (&owner->sequence), 1))
         NidhoggrDuelMinion_SetState(owner, 2);
 }
 
