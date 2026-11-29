@@ -3635,3 +3635,4 @@ src/link/player/sub_08239A20.c	sub_08239A20	minor	-	1	named fade amount and puls
 src/link/player/Player_UpdateChargedSpinAttack.c	Player_UpdateChargedSpinAttack	minor	minor	1	unchanged: casts come from Player.position being SceneVec while burst/collider APIs take ContactPosition; retyping the field is shared player.h
 src/link/player/keyframe_actor.c	KeyframeActor_InitBodyFromScript	minor	minor	1	unchanged: needs Player+0x24 as an embedded SceneActorBody (positionalEffectGroup is body.id); sprite/body region retype too wide
 src/link/player/PlayerCue_UpdateSpiralPose.c	PlayerCue_UpdateSpiralPose	minor	-	1	palette bank spelled from PLAYER_CHARGE_FLASH_PALETTE
+src/link/session/SpriteSlots_AttachSource.c	SpriteSlots_AttachSource	minor	-	1	read gSpriteSlots in the else arm; the second local is gone
