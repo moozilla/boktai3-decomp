@@ -276,26 +276,26 @@ static inline void StoreHalf(struct ChaseActor *a, u32 v)
 
 // confidence=low: waits for the recovery timer before restoring route animation.
 
-void Mummy_UpdateRecoveryWait(struct ChaseActor *a)
+void Mummy_UpdateRecoveryWait(struct ChaseActor *actor)
 {
-    struct SceneActorChaseGroup *group = &a->group;
-    if (SceneActorReaction_TakePrepared(a)) {
-        SceneActorAttachment_ReplaceResponseSlot(a, 0, 127, 0);
-        SceneActorAttachment_ReplaceResponseSlot(a, 1, 127, 0);
-        SceneActorAttachment_ReplaceResponseSlot(a, 3, 127, 0);
-        SceneActorChase_SetMotionFlags(a, 16);
+    struct SceneActorChaseGroup *group = &actor->group;
+    if (SceneActorReaction_TakePrepared(actor)) {
+        SceneActorAttachment_ReplaceResponseSlot(actor, 0, 127, 0);
+        SceneActorAttachment_ReplaceResponseSlot(actor, 1, 127, 0);
+        SceneActorAttachment_ReplaceResponseSlot(actor, 3, 127, 0);
+        SceneActorChase_SetMotionFlags(actor, 16);
     }
-    SceneActorAnimation_SelectDirectionalEntry((void *)a, 1);
-    a->base.field2C2 = Div(64, 6);
+    SceneActorAnimation_SelectDirectionalEntry((void *)actor, 1);
+    actor->base.field2C2 = Div(64, 6);
     if (!group->field5C4) {
-        a->base.stepDone = 1;
-        SceneActorAnimation_SelectDirectionalEntry((void *)a, 6);
-        Mummy_ResetMotionState(a);
-        StoreHalf(a, 64);
-        Chase_SetState(a, 3, 0, 0);
-        Chase_SetCtl(a, Mummy_ResumeSavedRouteAfterAnimation, 0x13);
-        SceneActorChase_ClearMotionFlagComponent(a, 0x30);
-        SceneActorChase_SetActorFlags(a, 16);
-        a->base.field2C2 = 64;
+        actor->base.stepDone = 1;
+        SceneActorAnimation_SelectDirectionalEntry((void *)actor, 6);
+        Mummy_ResetMotionState(actor);
+        StoreHalf(actor, 64);
+        Chase_SetState(actor, 3, 0, 0);
+        Chase_SetCtl(actor, Mummy_ResumeSavedRouteAfterAnimation, 0x13);
+        SceneActorChase_ClearMotionFlagComponent(actor, 0x30);
+        SceneActorChase_SetActorFlags(actor, 16);
+        actor->base.field2C2 = 64;
     }
 }
