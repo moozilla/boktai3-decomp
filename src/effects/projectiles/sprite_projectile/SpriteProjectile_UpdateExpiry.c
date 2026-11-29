@@ -17,21 +17,22 @@ static inline void Release(struct Projectile *p)
 // confidence=low: stationary projectile state expires on animation completion or lifetime.
 void SpriteProjectile_UpdateExpiry(void *unused, struct Projectile *input)
 {
+    struct Projectile *p = input;
     struct Projectile *sprite = input;
     u32 ended;
-    if (input->enter) {
-        input->sprite.flags &= ~1;
-        input->enter = 0;
+    if (p->enter) {
+        p->sprite.flags &= ~1;
+        p->enter = 0;
     }
-    input->cell = Terrain_GetCellIndex(&input->sprite.position);
-    ended = PlayerCue_StepSequenceEnded((struct ContactSwarmSprite *)sprite, &input->sequence);
-    if (input->colliderFlags & 1) {
-        Collider_SetPosition(input->collider, &input->sprite.position, 0);
-        Collider_Refresh(input->collider);
+    p->cell = Terrain_GetCellIndex(&p->sprite.position);
+    ended = PlayerCue_StepSequenceEnded((struct ContactSwarmSprite *)sprite, &p->sequence);
+    if (p->colliderFlags & 1) {
+        Collider_SetPosition(p->collider, &p->sprite.position, 0);
+        Collider_Refresh(p->collider);
     }
-    if (!input->lifetime || ended) {
-        Release(input);
-        input->enter = 1;
+    if (!p->lifetime || ended) {
+        Release(p);
+        p->enter = 1;
     } else
-        input->lifetime--;
+        p->lifetime--;
 }

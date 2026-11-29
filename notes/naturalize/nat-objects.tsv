@@ -1804,3 +1804,4 @@ src/objects/dungeon_prop/scenery.c	DungeonScenery_ApplyHitFlash	minor	-	5	callba
 src/effects/projectiles/sprite_projectile/SpriteProjectile_UpdateExpiry.c	SpriteProjectile_UpdateExpiry	minor	-	5	alias p removed; the parameter is used directly
 src/effects/scene/repeated_effect/RepeatedEffect_HandleContact.c	RepeatedEffect_HandleContact	minor	-	5	callback context is void * initializing one typed local; alias saved removed
 src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	BouncingParticle_Update	minor	-	5	callback context is void * initializing one typed local; alias sprite removed
+src/effects/projectiles/sprite_projectile/SpriteProjectile_UpdateExpiry.c	SpriteProjectile_UpdateExpiry	minor	-	6	reverted: only one of the two aliases can go; the sprite view alias and cast are needed
