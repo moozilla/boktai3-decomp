@@ -19,7 +19,7 @@ void ActorStats_ConfigureScaledParameters(struct ActorStats *stats, s32 paramete
 {
     s32 scaled = stats->factor51A * 150;
     scaled = ModifierStats_ApplyKind7(stats, scaled);
-    stats->limit88 = stats->factor336 * 10;
+    stats->limit88 = stats->secondary.factor * 10;
     stats->rate84 = stats->rate519 * 5;
     stats->parameter90 = parameter90;
     stats->parameter94 = parameter94;

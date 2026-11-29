@@ -290,19 +290,19 @@ s32 Modifier_EvaluateThirdSourceModeTwo(struct ActorSecondaryAbility *ability)
 void ModifierAction_InitializeSecondary(struct ActorStats *stats, u32 argument)
 {
     u8 *selection = stats->state48;
-    struct ActorSecondaryAbility *ability = (void *)&stats->secondaryCallback;
+    struct ActorSecondaryAbility *ability = &stats->secondary;
     ability->callback = NULL;
     ability->enabled = 0;
     ability->argument = argument;
-    Memory_Clear(ability->config, 12);
-    ScriptRecord_FindModifier(ability->config, selection[ACTOR_ABILITY_THIRD_SOURCE]);
+    Memory_Clear(&ability->id, 12);
+    ScriptRecord_FindModifier(&ability->id, selection[ACTOR_ABILITY_THIRD_SOURCE]);
     switch (ability->kind) {
         case 1:
-            ability->callback = (void (*)(void))Modifier_EvaluateThirdSourceModeOne;
+            ability->callback = Modifier_EvaluateThirdSourceModeOne;
             ability->enabled = 1;
             break;
         case 2:
-            ability->callback = (void (*)(void))Modifier_EvaluateThirdSourceModeTwo;
+            ability->callback = Modifier_EvaluateThirdSourceModeTwo;
             ability->enabled = 1;
             break;
     }

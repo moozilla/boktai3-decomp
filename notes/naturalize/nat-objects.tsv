@@ -4186,3 +4186,13 @@ src/scene/actor/control/scene_actor_stored_motion.c	SceneActorControl_UpdateWand
 src/scene/collision/collision_manager.c	ScriptObjectPool_SetFlags	minor	-	1	pass2: skipped: not attempted: the function is a real ROM function
 src/scene/collision/collision_manager.c	ScriptObjectPool_ClearFlags	minor	-	1	pass2: skipped: not attempted: the function is a real ROM function
 src/scene/actor/actor_particles.c	Character_SetLowResourceColorEffect	minor	-	1	pass2: byte pointer replaced by a settings struct
+src/scene/collision/collision_manager.c	ScriptObjectPool_CreateFromScript	minor	-	1	pass2: skipped: not attempted: the union gives the script reader and the spatial index their two position layouts
+src/scene/actor/actor_particles.c	ActorParticles_SpawnSideBurst	minor	-	1	pass2: skipped: passing the layer field directly mismatches (shape 6)
+src/scene/actor/actor_particles.c	ChargeMarker_TickHold	minor	-	1	pass2: skipped: merging the duplicate sound branches mismatches (shape 8)
+src/scene/actor/actor_emitter.c	ActorEmitter_TryEmit	minor	-	1	pass2: skipped: not attempted: the calls are prototyped with matching types; no change found for the quoted evidence
+src/scene/actor/actor_emitter.c	ActorEmitter_TryEmitLow	minor	-	1	pass2: skipped: not attempted: the calls are prototyped with matching types; no change found for the quoted evidence
+src/scene/actor/actor_emitter.c	ActorEmitter_UpdateAnimation	minor	-	1	pass2: skipped: not attempted: the calls are prototyped with matching types; no change found for the quoted evidence
+src/scene/actor/actor_emitter.c	ActorEmitter_TryEmitPair	minor	-	1	pass2: skipped: not attempted: the calls are prototyped with matching types; no change found for the quoted evidence
+src/scene/actor/actor_emitter.c	ActorEmitter_TryEmitAnimatedPair	minor	-	1	pass2: skipped: not attempted: the calls are prototyped with matching types; no change found for the quoted evidence
+src/scene/actor/actor_emitter.c	ActorEffect_EmitOffsetPair	minor	-	1	pass2: skipped: writing the offsets as constants mismatches
+src/scene/actor/actor_ability.c	ModifierAction_InitializeSecondary	minor	-	1	pass2: embedded struct ActorSecondaryAbility in ActorStats and typed its callback; cast view and callback casts removed

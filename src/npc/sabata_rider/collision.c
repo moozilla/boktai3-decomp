@@ -64,7 +64,7 @@ void Actor_ApplyKnockback(struct RegistryActor *actor, struct RegistryCollisionM
     angle = Math_Atan2(positions.diff.x, positions.diff.z);
     angle = (angle >> 5) << 5;
     RegistryActor_PolarOffset(&vel, angle, msg->speed);
-    t = actor->stats.secondaryConfig[0] >> 1;
+    t = actor->stats.secondary.config[0] >> 1;
     actor->stats.knockback.forward = vel.x << 10;
     actor->stats.knockback.lateral = vel.z << 10;
     actor->stats.knockbackTimer = 60 - t;
