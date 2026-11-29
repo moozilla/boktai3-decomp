@@ -27,7 +27,7 @@ void Shop_RefreshEquipmentValue(struct ShopActionView *panel)
     }
     if (kind != 255 && value > 0) {
         SceneInput_GetGridPosition(&position, panel->selection);
-        SceneHud_ShowFourDigits((void *)panel, (void *)&position, value, label);
+        SceneHud_ShowFourDigits(&panel->display, &position, value, label);
     } else
-        SceneHud_HideFourDigits((void *)panel);
+        SceneHud_HideFourDigits(&panel->display);
 }

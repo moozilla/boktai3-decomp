@@ -2462,3 +2462,4 @@ src/ui/hud/damage_numbers/damage_number_display.c	DamageNumberDisplay_SetGroup	m
 src/ui/hud/damage_numbers/damage_number_display.c	DamageNumberDisplay_Show	minor	-	1	pass2: the source address is packed into the key; the s32 return is the shared prototype
 src/ui/widgets/input_grid/SceneInput_BeginPairTransition.c	SceneInput_BeginPairTransition	minor	-	1	pass2: duplicate position struct removed; cast removed (the unused parameter is passed by callers)
 src/ui/widgets/input_grid/SceneInput_PositionCursor.c	SceneInput_PositionCursor	minor	-	1	pass2: cast removed
+src/ui/town/shop/Shop_RefreshEquipmentValue.c	Shop_RefreshEquipmentValue	minor	-	1	pass2: casts removed; the shared default fallthrough stays
