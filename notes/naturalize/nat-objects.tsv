@@ -4096,3 +4096,16 @@ src/scene/actor/control/SceneActorControl_Update.c	SceneActorControl_Update	mino
 src/scene/actor/steering_actor/SceneSteeringActor_Appear.c	SceneSteeringActor_Appear	minor	-	1	pass2: SceneSteeringState enum added and used at every state site in the directory
 src/scene/actor/steering_actor/SceneSteeringActor_CreateTravelActor.c	SceneSteeringActor_CreateTravelActor	minor	-	2	pass2: a-d parameters named (alias removal tried)
 src/scene/actor/steering_actor/SceneSteeringActor_CreateBobbingActor.c	SceneSteeringActor_CreateBobbingActor	minor	-	2	pass2: a-d parameters named (alias removal tried)
+src/scene/actor/steering_actor/SceneSteeringActor_AppearIdle.c	SceneSteeringActor_AppearIdle	minor	-	1	pass2: states named in the SceneSteeringActor_Appear commit; the sprite cast needs the actor prefix retyped (not attempted)
+src/scene/actor/steering_actor/sub_0806C3A0.c	sub_0806C3A0	minor	-	1	pass2: states named in the SceneSteeringActor_Appear commit; the function name is not changed by this pass
+src/scene/actor/steering_actor/SceneSteeringActor_Allocate.c	SceneSteeringActor_Allocate	minor	-	1	pass2: skipped: testing the used bit inline mismatches
+src/scene/actor/steering_actor/sub_0806CCC8.c	sub_0806CCC8	minor	-	1	pass2: skipped: states named in the SceneSteeringActor_Appear commit; the function name is not changed by this pass
+src/scene/actor/steering_actor/SceneSteeringActor_DestroyPool.c	SceneSteeringActor_DestroyPool	minor	-	1	pass2: skipped: testing the used bit inline mismatches
+src/scene/actor/steering_actor/SceneSteeringActor_EnsurePool.c	SceneSteeringActor_EnsurePool	minor	-	1	pass2: skipped: not attempted: Task_SetCallbacks takes void (*)(void *); the casts are the repo-wide callback idiom
+src/scene/actor/steering_actor/SceneSteeringActor_CreateFixedTravelActor.c	SceneSteeringActor_CreateFixedTravelActor	minor	-	1	pass2: skipped: not attempted: removing the casts needs Player.position retyped to ContactPosition
+src/scene/actor/route_sprite_actor/RouteSpriteActor_PlanWanderPath.c	RouteSpriteActor_PlanWanderPath	minor	-	1	pass2: skipped: not attempted: the zero vector term is part of the ROM's Hermite arithmetic
+src/scene/actor/route_sprite_actor/RouteSpriteActor_TickWandering.c	RouteSpriteActor_TickWandering	minor	-	1	pass2: skipped: reading gRandomTable by name mismatches (shape 4)
+src/scene/actor/route_sprite_actor/RouteSpriteActor_TickEmitting.c	RouteSpriteActor_TickEmitting	minor	-	1	pass2: skipped: removing the casts and locals mismatches
+src/scene/actor/route_sprite_actor/RouteSpritePool_AllocateSlot.c	RouteSpritePool_AllocateSlot	minor	-	1	pass2: skipped: testing the occupied bit inline mismatches
+src/scene/actor/route_sprite_actor/RouteSpritePool_TryAllocateSlot.c	RouteSpritePool_TryAllocateSlot	minor	-	1	pass2: skipped: returning the allocation directly mismatches
+src/scene/range_watch.c	SceneRangeWatch_CheckRange	minor	-	1	pass2: bare block removed
