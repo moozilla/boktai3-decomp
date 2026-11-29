@@ -2445,12 +2445,12 @@ void Skeleton_UpdateHomingBurst(struct ChaseActor *p, s32 tick)
         else
             heading = (u8)angle;
         {
-            u32 b8, c0, d4, c8;
-            b8 = p->base.attacks.first[2];
-            c0 = p->base.attacks.second[2];
-            d4 = p->base.attacks.flags[2];
-            c8 = p->base.attacks.parameter[2];
-            MovingSprite_Create(&spawn, heading, b8, c0, d4, c8, 0x2A);
+            u32 power, cost, reaction, parameter;
+            power = p->base.attacks.first[2];
+            cost = p->base.attacks.second[2];
+            reaction = p->base.attacks.flags[2];
+            parameter = p->base.attacks.parameter[2];
+            MovingSprite_Create(&spawn, heading, power, cost, reaction, parameter, 0x2A);
         }
         Sound_PlaySong(0x3A8);
     }
