@@ -250,46 +250,46 @@ static inline u8 peek_flag(struct ChaseActor *s)
     return s->base.restart;
 }
 
-void Vorn_RestoreSavedState(struct ChaseActor *s)
+void Vorn_RestoreSavedState(struct ChaseActor *actor)
 {
     s32 n;
-    if (SceneActorReaction_TakePrepared(s)) {
-        ActorShadow_Enable(s->base.shadow);
-        ActorStatus_ClearDrawableFlags(s, 1);
-        SceneActorReaction_BeginRevival(&s->base, 1);
+    if (SceneActorReaction_TakePrepared(actor)) {
+        ActorShadow_Enable(actor->base.shadow);
+        ActorStatus_ClearDrawableFlags(actor, 1);
+        SceneActorReaction_BeginRevival(&actor->base, 1);
     }
-    if (!peek_flag(s))
+    if (!peek_flag(actor))
         return;
-    SceneActor_ResetContextAnimation((struct Vorn *)s);
-    s->base.behaviorFlags = s->base.saved.behaviorFlags;
-    s->base.statusFlags = s->base.saved.statusFlags;
-    s->base.body.direction = s->base.saved.direction;
-    s->base.state2A8 = s->base.saved.state;
-    s->base.phase2A9 = s->base.saved.phase;
-    s->base.behavior2AA = s->base.saved.behavior;
-    s->base.target = (void *)s->base.saved.control;
-    s->base.controlKind = s->base.saved.kind;
-    s->base.placementFlags = s->base.saved.motionFlags;
-    s->base.heightOffset = s->base.saved.heightOffset;
-    n = s->base.defaultHealth;
+    SceneActor_ResetContextAnimation((struct Vorn *)actor);
+    actor->base.behaviorFlags = actor->base.saved.behaviorFlags;
+    actor->base.statusFlags = actor->base.saved.statusFlags;
+    actor->base.body.direction = actor->base.saved.direction;
+    actor->base.state2A8 = actor->base.saved.state;
+    actor->base.phase2A9 = actor->base.saved.phase;
+    actor->base.behavior2AA = actor->base.saved.behavior;
+    actor->base.target = (void *)actor->base.saved.control;
+    actor->base.controlKind = actor->base.saved.kind;
+    actor->base.placementFlags = actor->base.saved.motionFlags;
+    actor->base.heightOffset = actor->base.saved.heightOffset;
+    n = actor->base.defaultHealth;
     if (n <= 0)
         n = 0;
-    s->base.health = n;
-    s->base.reactionFlags = 0;
-    s->base.motionFlags = 0;
-    s->base.stepDone = 0;
-    s->base.field2B1 = 1;
-    s->base.field2B2 = 1;
-    s->base.restart = 0;
-    s->base.counter304 = 0;
-    s->base.reactionDirection = 0;
-    s->base.field2C2 = 64;
-    s->base.hitAttributes = 0;
-    s->base.hitReactionFlags = 0;
-    s->base.hitOwners = 0;
-    s->base.field2E6 = 0;
-    s->base.field3CC = 0;
-    s->base.tracking.target = 0;
+    actor->base.health = n;
+    actor->base.reactionFlags = 0;
+    actor->base.motionFlags = 0;
+    actor->base.stepDone = 0;
+    actor->base.field2B1 = 1;
+    actor->base.field2B2 = 1;
+    actor->base.restart = 0;
+    actor->base.counter304 = 0;
+    actor->base.reactionDirection = 0;
+    actor->base.field2C2 = 64;
+    actor->base.hitAttributes = 0;
+    actor->base.hitReactionFlags = 0;
+    actor->base.hitOwners = 0;
+    actor->base.field2E6 = 0;
+    actor->base.field3CC = 0;
+    actor->base.tracking.target = 0;
     SceneActorPalette_ClearCompletedTransitions();
 }
 
