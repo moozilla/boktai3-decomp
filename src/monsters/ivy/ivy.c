@@ -2035,7 +2035,7 @@ void PlayerStats_AddContactHundredths(void *, void *, s32);
 void ColorPulse_ApplyContact(struct ContactCollider *a, struct ContactCollider *b,
                              struct PhaseObject *p)
 {
-    if (p->update == (void *)Ivy_UpdateDefeatBurst)
+    if (p->update == Ivy_UpdateDefeatBurst)
         return;
     if (p->colliderB.responseValue) {
         if (p->damageKind) {
@@ -2046,12 +2046,10 @@ void ColorPulse_ApplyContact(struct ContactCollider *a, struct ContactCollider *
         Collision_CalculateDamageResponse(a, b);
         b->responseValue = a->responseValue;
         if (!p->hitUpdate) {
-            u32 damage = b->cost;
-            u32 flags = a->reactionFlags;
-            if (damage || (flags & 0x40)) {
+            if (b->cost || (a->reactionFlags & 0x40)) {
                 u32 source = a->statRewardFlags;
                 p->hitResponseD60 = source;
-                p->hitResponseD64 = flags;
+                p->hitResponseD64 = a->reactionFlags;
                 p->hitResponseD68 = a->contactFlags;
                 p->flashTimer = 8;
                 p->hitUpdate = (void *)Sword_UpdateBodyPaletteRestore;
