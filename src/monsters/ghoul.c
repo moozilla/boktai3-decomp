@@ -72,7 +72,7 @@ void Ghoul_UpdateDisplacementRecovery(struct ChaseActor *actor, s32 frame)
     s16 *x, *z;
     s32 dx, dz;
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
-        SceneActorAnimation_SelectDirectionalEntry((void *)actor, 3);
+        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 3);
         Sound_PlaySong(0xD4);
         if (SceneActorChase_QueryMotionFlags(actor, 8))
             Sound_PlaySong(0x12A);
