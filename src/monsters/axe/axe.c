@@ -1989,8 +1989,7 @@ void Axe_InitEffectPalettes(struct ChaseActor *actor)
 loop: {
     u32 color;
     black[0] = zero;
-    color = 0x1f;
-    red[0] = color;
+    red[0] = 0x1f;
     color = 0x7c00;
     red[16] = color;
     white[0] = full;
