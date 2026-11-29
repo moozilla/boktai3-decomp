@@ -744,7 +744,7 @@ void Golem_ArriveAndRestore(struct ChaseActor *actor)
     }
     if (!actor->base.stepDone)
         return;
-    SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
+    SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
     SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
     if (SceneActorChase_MotionFlags(actor, 0x80))
         SceneActorDelay_Prepare((void *)&group->saved, group->common.gate.control, 12, 120);
