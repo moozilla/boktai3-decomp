@@ -551,13 +551,11 @@ void Vorn_UpdatePursuitDistance(struct ChaseActor *actor)
     u8 *group = (u8 *)&context->chase.group;
     struct ContactPosition center;
     u16 *flags;
-    u8 near;
     if (SceneActorReaction_TakePrepared(actor))
         return;
     Vorn_BroadcastPosition(actor);
     if (actor->base.tracking.distance < 0x38400) {
-        near = Vorn_TestNear(context, 2, &flags);
-        if (near) {
+        if (Vorn_TestNear(context, 2, &flags)) {
             if (context->nearTimer > 40) {
                 Vorn_SelectRouteAwayFromTarget(actor);
                 Chase_SetBehavior(actor, 15);
@@ -592,8 +590,7 @@ void Vorn_UpdatePursuitDistance(struct ChaseActor *actor)
             SceneActorAnimation_SelectDirectionalEntry((void *)actor, 1);
         }
     } else if (actor->base.tracking.distance > 0x90000) {
-        near = Vorn_TestNear(context, 2, &flags);
-        if (!near) {
+        if (!(Vorn_TestNear(context, 2, &flags))) {
             SceneActorAnimation_SelectDirectionalEntry((void *)actor, 1);
             context->farTimer = 0;
         } else {
@@ -624,8 +621,7 @@ void Vorn_UpdatePursuitDistance(struct ChaseActor *actor)
             }
         }
     } else {
-        near = Vorn_TestNear(context, 2, &flags);
-        if (near) {
+        if (Vorn_TestNear(context, 2, &flags)) {
             actor->base.body.direction = actor->base.tracking.heading;
             SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
             if (context->farTimer > 60) {
