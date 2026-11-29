@@ -1090,3 +1090,4 @@ src/objects/wooden_crate/WoodenCrate_FindByName.c	WoodenCrate_FindByName	contriv
 src/objects/wooden_crate/WoodenCrate_CreateFromScript.c	WoodenCrate_CreateFromScript	contrived	-	10	shared crate types, typed sprite view; stays: WoodenCrate_SetFlags/HasFlags (real ROM functions), sprite view cast
 src/objects/wooden_crate/WoodenCrate_BeginToggleAnimation.c	WoodenCrate_BeginToggleAnimation	contrived	-	3	shared crate and DisplaySequenceState members, define alias and local struct gone; stays: the real flag functions
 src/objects/wooden_crate/WoodenCrate_UpdatePaletteTimers.c	WoodenCrate_UpdatePaletteTimers	contrived	-	12	typed collider.responseValue/flags, flashTimer, palette; stays: self alias for the second half (the ROM keeps a copy of the pointer)
+src/objects/wooden_crate/WoodenCrate_CheckTrigger.c	WoodenCrate_CheckTrigger	contrived	-	3	typed crate members, block and define alias gone; stays: the real flag functions
