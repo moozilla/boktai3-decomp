@@ -1297,8 +1297,7 @@ void *SceneActor_FindNearbyPlayerTarget(struct ChaseActor *actor)
         struct ContactPosition *delta = &difference;
         const struct ContactPosition *origin = &actor->base.body.position;
         slot = gPlayers;
-        i = 0;
-        do {
+        for (i = 0; i >= 0; i--) {
             struct Player *player = *slot;
             if (player && !(player->statusFlags & blocked) && player->positionResetValue == 0) {
                 s32 distance;
@@ -1313,8 +1312,7 @@ void *SceneActor_FindNearbyPlayerTarget(struct ChaseActor *actor)
                 }
             }
             slot++;
-            i--;
-        } while (i >= 0);
+        }
     }
     return target;
 }
