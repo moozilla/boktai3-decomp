@@ -175,7 +175,7 @@ u8 SceneActorReaction_ResolvePlacementDamage(struct ChaseActor *actor)
                     void **node = &actor->group.contactNode;
                     SceneActorContacts_ReleaseNode(*node);
                     *flags2D4 &= ~bit;
-                    *node = (void *)0;
+                    *node = 0;
                 }
             }
         }
@@ -245,11 +245,9 @@ u8 SceneActorReaction_ResolvePlacementDamage(struct ChaseActor *actor)
                         s32 kind = (s16)actor->base.hudKind;
                         s32 param = (s16)actor->base.hudLabel;
                         u32 id = actor->base.body.id;
-                        s32 priority;
                         decision.part.value = 1;
-                        priority = decision.part.value;
                         PlacementDamage_ReportHud(actor, id, h, maxh, kind, mode, param, flags2D8,
-                                                  priority, &collider);
+                                                  decision.part.value, &collider);
                     }
                 }
             }
@@ -262,7 +260,7 @@ u8 SceneActorReaction_ResolvePlacementDamage(struct ChaseActor *actor)
             actor->base.attachmentTimer = 0;
         else if (flags & 6) {
             s16 *currentField = (s16 *)&actor->base.attachmentTimer;
-            s16 *initialField = (s16 *)&actor->base.attachmentRestart;
+            s16 *initialField = &actor->base.attachmentRestart;
             s32 current = *currentField;
             s32 initial = *initialField;
             if (current >= initial)
