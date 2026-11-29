@@ -2225,7 +2225,6 @@ void ActorPhase_EmitTrailSprite(struct ChaseActor *actor, const struct ContactPo
                                 u32 angle)
 {
     struct Axe *context = actor->base.context;
-    u32 spriteOffset;
     if (((struct DisplaySequenceSprite *)actor->base.drawable)->flags & 1)
         return;
     {
