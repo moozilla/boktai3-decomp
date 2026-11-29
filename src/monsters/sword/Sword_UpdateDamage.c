@@ -25,12 +25,12 @@ void Sword_UpdateDamage(struct SwordTask *sword)
         sword->body.responseValue--;
     Sword_UpdateBodyPaletteRestore(sword);
     if (sword->damageKind) {
-        sword->health = (u16)sword->health - sword->damage;
+        sword->health -= sword->damage;
         if (sword->health < 0) {
             sword->damage += sword->health;
             sword->health = 0;
         }
-        ChildGroup_ShowDamageNumber(sword, (u16)sword->damageKind, 0);
+        ChildGroup_ShowDamageNumber(sword, sword->damageKind, 0);
         sword->damageKind = 0;
         sword->damage = 0;
         if (sword->health <= 0) {
@@ -42,8 +42,7 @@ void Sword_UpdateDamage(struct SwordTask *sword)
                 IncrementCounter(&gGameState->counter538);
                 flags = sword->body.reactionFlags;
                 do {
-                    IncrementCounter(
-                        (u16 *)&((struct EnemyDefeatStatistics *)gGameState)->unknown548);
+                    IncrementCounter(&((struct EnemyDefeatStatistics *)gGameState)->unknown548);
                     if (flags & 0x80) {
                         gGameState->targetFlagBonuses[0] =
                             clamp(gGameState->targetFlagBonuses[0] + 1);
