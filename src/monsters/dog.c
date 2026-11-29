@@ -1258,19 +1258,17 @@ void Dog_UpdateDefeatDelay(struct ChaseActor *actor, s32 frame)
     u32 mask;
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
         u32 test;
-        u32 value;
         SceneActorAnimation_SelectDirectionalEntry((u8 *)actor, 6);
         test = 2;
-        value = actor->base.motionFlags;
-        test &= value;
+        test &= actor->base.motionFlags;
         if (test == 0) {
             test = 1;
-            test |= value;
+            test |= actor->base.motionFlags;
             actor->base.motionFlags = test;
         }
     }
     if (Mod(frame, 60) == 0)
-        SceneActorAttachment_ReplaceResponseSlot((u8 *)actor, 2, 0, actor->base.category);
+        SceneActorAttachment_ReplaceResponseSlot(actor, 2, 0, actor->base.category);
     if ((s16)group->field5C6 <= 0) {
         mask = 0x1000;
         if ((actor->base.statusFlags & mask) == 0)
