@@ -44,16 +44,14 @@ void Vanargand_UpdateCaptureSetup(struct VanargandPairAttack *p)
         animation = &p->animation;
         drawable = p->drawable;
         two = 2;
-        switch ((s32)p->player->actionMode) {
+        switch (p->player->actionMode) {
             case 0:
-                SceneActors_StartUnmirroredAnimation(p, animation, drawable, 12, two,
-                                                     animationFlags);
+                SceneActors_StartUnmirroredAnimation(p, animation, drawable, 12, 2, animationFlags);
                 CpuSet((const void *)Player_GetCollisionData(), p->palettes[5], 0x4000008);
                 break;
 
             case 1:
-                SceneActors_StartUnmirroredAnimation(p, animation, drawable, 13, two,
-                                                     animationFlags);
+                SceneActors_StartUnmirroredAnimation(p, animation, drawable, 13, 2, animationFlags);
                 CpuSet((const void *)Player_GetCollisionData(), p->palettes[6], 0x4000008);
                 break;
 
