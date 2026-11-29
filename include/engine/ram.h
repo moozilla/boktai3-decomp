@@ -11,6 +11,7 @@ struct MarkerPool;
 struct NameEntryParams;
 struct WorldMapMenu;
 struct SceneHudState;
+struct RecoilPuffPool;
 struct AttackParticleEffect;
 
 struct SelectionPanel;
@@ -19,6 +20,7 @@ struct MarkerPool;
 struct NameEntryParams;
 struct WorldMapMenu;
 struct SceneHudState;
+struct RecoilPuffPool;
 struct AttackParticleEffect;
 
 /* RAM objects; each row of symbols/ram.csv with header include/ram.h. */
@@ -167,7 +169,7 @@ extern u16 gForceDirectionMode;
 /* 0x02000140 */
 extern struct SceneScheduledEffectPool *gAnimatedBodyPool;
 /* 0x020004A0 */
-extern u32 gRisingSpritePool;
+extern struct RecoilPuffPool *gRisingSpritePool;
 /* 0x02000144 */
 extern struct SpriteNoticeManager *gSpriteNoticeManager;
 /* 0x03001688 */

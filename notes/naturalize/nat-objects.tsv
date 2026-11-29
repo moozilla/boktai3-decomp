@@ -3912,3 +3912,4 @@ src/player/cutscene/player_script_cues.c	ScriptActor_FaceSideFromScript	minor	-	
 src/player/cutscene/player_script_cues.c	ScriptActor_ShootFromScript	minor	-	1	pass2: keyword written as a character; default projectile parameter named
 src/player/cutscene/player_script_cues.c	ScriptActor_StartTimedChargeFromScript	minor	-	1	pass2: durations, sequence and action mode named
 src/player/effects/attack/PlayerAttackEffect_SetEmissionState.c	PlayerAttackEffect_SetEmissionState	minor	-	1	pass2: gPlayerAttackEffect typed struct AttackParticleEffect *; casts removed here, in SetElementMode and SetDefaultPaletteSource
+src/player/effects/recoil_puffs/RecoilPuffPool_Init.c	RecoilPuffPool_Init	minor	-	1	pass2: gRisingSpritePool typed struct RecoilPuffPool *; casts removed here and in GetOrCreate (shared callback casts remain)
