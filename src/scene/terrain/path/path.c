@@ -315,10 +315,9 @@ s32 Path_SnapToFarthestPoint(struct Pos16 *out, struct Pos16 *ref, u32 pathId, s
 
 // confidence=low: selects the nearest path point outside the minimum squared distance.
 
-s32 Path_FindNearestDistantPoint(struct ContactPosition *out, struct ContactPosition *from, u32 id,
-                                 u32 minimum)
+s32 Path_FindNearestDistantPoint(struct Pos16 *out, struct Pos16 *from, u32 id, u32 minimum)
 {
-    struct ContactPosition point;
+    struct Pos16 point;
     s32 chosen = -1;
     struct SceneActorRouteDefinition *def = Path_GetDefinition(id);
     void *data;
@@ -337,16 +336,16 @@ s32 Path_FindNearestDistantPoint(struct ContactPosition *out, struct ContactPosi
         out->z = 0;
         return chosen;
     }
-    Path_GetPointPosition((struct Pos16 *)&point, data, 0);
+    Path_GetPointPosition(&point, data, 0);
     out->x = point.x;
     out->z = point.z;
-    best = chosen;
+    best = 0xFFFFFFFF;
     for (i = 0; i < def->pointCount; i++) {
         s32 x, z;
         u32 distance;
-        Path_GetPointPosition((struct Pos16 *)&point, data, i);
-        x = from->x - point.x;
-        z = from->z - point.z;
+        Path_GetPointPosition(&point, data, i);
+        x = (s16)from->x - (s16)point.x;
+        z = (s16)from->z - (s16)point.z;
         distance = x * x + z * z;
         if (distance < best && distance >= minimum) {
             chosen = i;
@@ -355,7 +354,7 @@ s32 Path_FindNearestDistantPoint(struct ContactPosition *out, struct ContactPosi
             out->z = point.z;
         }
     }
-    Pos16_SnapToTerrain((struct Pos16 *)out);
+    Pos16_SnapToTerrain(out);
     return chosen;
 }
 
@@ -463,8 +462,7 @@ s32 Path_SelectPoint(struct Pos16 *out, struct Pos16 *ref, u32 mode, u32 pathId,
             result = Path_SnapToFarthestPoint(out, ref, pathId, d);
             break;
         case 3:
-            result = Path_FindNearestDistantPoint((struct ContactPosition *)out,
-                                                  (struct ContactPosition *)ref, pathId, d);
+            result = Path_FindNearestDistantPoint(out, ref, pathId, d);
             break;
         case 4:
             result = Path_SnapToRandomFarPoint(out, ref, pathId, d);
