@@ -1282,8 +1282,7 @@ void *SceneActor_FindNearbyPlayerTarget(struct ChaseActor *actor)
     s32 i;
     u32 flags;
     {
-        struct Player **g0 = (struct Player **)0x02000580;
-        struct Player *player = g0[0];
+        struct Player *player = ((struct Player **)0x02000580)[0];
         u32 mask = 0x10000;
         flags = player->statusFlags;
         if (mask & flags) {
