@@ -161,7 +161,7 @@ void ModeMenu_Update(struct ModeMenu *p)
                             Sound_PlaySong(0x296);
                             p->unlocked = 1;
                             p->choiceCount = 3;
-                            ((struct SessionSave *)gSessionState)->magic = magic;
+                            gSessionState->magic = magic;
                             Menu_DrawStringRef(5, 10, gScreenTextParameters.menuText, 2);
                         }
                     } while (0);
@@ -236,7 +236,7 @@ s32 ModeMenu_Initialize(struct ModeMenu *p)
             p->choiceCount = 4;
         else
             p->choiceCount = 3;
-    } else if (((struct SessionSave *)gSessionState)->magic == 0x369F)
+    } else if (gSessionState->magic == 0x369F)
         p->choiceCount = 3;
     else
         p->choiceCount = 2;

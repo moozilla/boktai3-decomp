@@ -2,8 +2,8 @@
 void GameState_ClearSessionFlags(void)
 {
     if (gSessionState) {
-        ((struct SessionSave *)gSessionState)->saveRequested = 0;
-        ((struct SessionSave *)gSessionState)->daylightSaving = 0;
-        ((struct SessionSave *)gSessionState)->unknownA = 0;
+        gSessionState->saveRequested = 0;
+        gSessionState->daylightSaving = 0;
+        gSessionState->unknownA = 0;
     }
 }

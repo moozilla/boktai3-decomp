@@ -15,11 +15,11 @@ s32 GameState_LoadSessionOrInitDefaults(void)
         }
         {
             u32 value = 230;
-            ((struct SessionSave *)gSessionState)->solarBaseline = value;
+            gSessionState->solarBaseline = value;
         }
-        ((struct SessionSave *)gSessionState)->selectedSlot = result;
-        ((struct SessionSave *)gSessionState)->saveRequested = result;
-        ((struct SessionSave *)gSessionState)->unknownA = result;
+        gSessionState->selectedSlot = result;
+        gSessionState->saveRequested = result;
+        gSessionState->unknownA = result;
     }
     return result;
 }

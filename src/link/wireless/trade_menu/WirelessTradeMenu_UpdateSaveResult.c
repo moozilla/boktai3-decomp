@@ -18,9 +18,9 @@ void WirelessTradeMenu_UpdateSaveResult(struct WirelessGameExchange *p)
     if (p->entered) {
         s32 score;
         p->entered = 0;
-        score = ((struct SessionSave *)gSessionState)->points;
+        score = gSessionState->points;
         score += p->total;
-        ((struct SessionSave *)gSessionState)->points = WirelessTradeMenu_ClampScore(score);
+        gSessionState->points = WirelessTradeMenu_ClampScore(score);
     }
     if (p->timer == 60) {
         p->saveResult = Save_WriteHeader();

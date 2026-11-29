@@ -1,11 +1,12 @@
 #include "global.h"
 #include "engine/runtime.h"
-/* SaveData_RequestSave: Sets header byte 9 to one; tentatively requests saving */
-static inline void set_flag(u32 value, u8 *ptr)
+#include "link/session/session_save.h"
+/* SaveData_RequestSave: Marks the session header for saving */
+static inline void Save_SetRequest(u32 value, struct SessionSave *session)
 {
-    ptr[9] = value;
+    session->saveRequested = value;
 }
 void SaveData_RequestSave(void)
 {
-    set_flag(1, gSessionState);
+    Save_SetRequest(TRUE, gSessionState);
 }

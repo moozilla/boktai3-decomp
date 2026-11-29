@@ -3446,3 +3446,9 @@ src/ui/pause/menu_transition/SceneMenuPanel_FinishMotionDelay.c	SceneMenuPanel_F
 src/ui/pause/menu_transition/SceneMenuPanel_ShowTimedResult.c	SceneMenuPanel_ShowTimedResult	minor	-	0	automatic search only (respellings and statement order): no matching form without the quoted construct; not rewritten by hand
 src/ui/pause/menu_transition/SceneMenuPanel_FinishResultMotion.c	SceneMenuPanel_FinishResultMotion	minor	-	0	automatic search only (respellings and statement order): no matching form without the quoted construct; not rewritten by hand
 src/ui/pause/status/status_options.c	StatusOptions_GetLevelScaledValue	minor	-	0	automatic search only (respellings and statement order): no matching form without the quoted construct; not rewritten by hand
+src/link/encoded_records/EncodedRecord_EncodeFields.c	EncodedRecord_EncodeFields	minor	-	1	gSessionState typed struct SessionSave *: casts and local session views replaced by fields
+src/link/encoded_records/EncodedRecord_EncodeAlternateFields.c	EncodedRecord_EncodeAlternateFields	minor	-	1	gSessionState typed struct SessionSave *: casts and local session views replaced by fields
+src/link/wireless/result_panel/WirelessResultPanel_UpdateOutcomeReveal.c	WirelessResultPanel_UpdateOutcomeReveal	contrived	-	1	gSessionState typed struct SessionSave *: casts and local session views replaced by fields
+src/system/save/SaveData_RequestSave.c	SaveData_RequestSave	contrived	-	1	gSessionState typed struct SessionSave *: casts and local session views replaced by fields
+src/system/save/Settings_LoadOrInitializeDefaults.c	Settings_LoadOrInitializeDefaults	contrived	-	1	gSessionState typed struct SessionSave *: casts and local session views replaced by fields
+src/scene/lifecycle/SceneLifecycle_UpdateTask.c	SceneLifecycle_UpdateTask	contrived	-	1	gSessionState typed struct SessionSave *: casts and local session views replaced by fields

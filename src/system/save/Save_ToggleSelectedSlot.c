@@ -3,7 +3,7 @@
 u8 Save_WriteHeader(void);
 u8 Save_ToggleSelectedSlot(void)
 {
-    struct SessionSave *session = (void *)gSessionState;
+    struct SessionSave *session = gSessionState;
     session->selectedSlot = 1 - session->selectedSlot;
     return Save_WriteHeader();
 }

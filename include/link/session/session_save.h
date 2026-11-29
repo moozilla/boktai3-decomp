@@ -3,7 +3,7 @@
 #include "engine/runtime.h"
 /* The 0x28-byte persistent header read by Save_ReadHeader. */
 struct SessionSave {
-    u32 unknown0;
+    u32 playFrames;
     s32 solarBaseline;
     u8 selectedSlot, saveRequested, unknownA, daylightSaving;
     s32 points;

@@ -3,6 +3,7 @@
 #include "ui/menu_parameters.h"
 #include "engine/runtime.h"
 #include "ui/title/title_display.h"
+#include "link/session/session_save.h"
 
 struct Params3D0Gfx {
     u8 pad[0x6220];
@@ -41,7 +42,7 @@ s32 TitleDisplay_Initialize(struct Display *p)
     if (gTimeDisplayParameters.M == 1)
         p->count = 1;
     else
-        p->count = gSessionState[9] ? 4 : 3;
+        p->count = gSessionState->saveRequested ? 4 : 3;
     p->pairFrame = 0;
     p->pairTicks = 0;
     Sound_PlaySong(0xa4);

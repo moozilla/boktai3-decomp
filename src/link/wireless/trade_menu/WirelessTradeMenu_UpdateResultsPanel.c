@@ -21,9 +21,9 @@ void WirelessTradeMenu_UpdateResultsPanel(struct WirelessGameExchange *p)
         localTime = offset + p->local.elapsed;
         remoteTime = offset + p->remote.elapsed;
         side = Wireless_IsSessionActive();
-        points = ((struct SessionSave *)gSessionState)->points;
+        points = gSessionState->points;
         WirelessResultPanel_Show(side, p->outcome, localTime, remoteTime, p->total, points,
-                     (u32)WirelessGameMenu_OnResultPanelClosed);
+                                 (u32)WirelessGameMenu_OnResultPanelClosed);
     }
     if (p->resultPanelClosed) {
         int *window = &p->window;
