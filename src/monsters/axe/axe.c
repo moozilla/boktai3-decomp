@@ -2778,7 +2778,7 @@ void Axe_UpdateBodyColliders(struct ChaseActor *actor)
     } buf;
     struct ContactPosition offset;
     struct ContactPosition position;
-    s32 i, x, z;
+    s32 i;
 
     for (index = 0; index < 3; index++) {
         if (WordFlags_Has(0x40, &context->flagsE4C) ||
@@ -2813,12 +2813,14 @@ void Axe_UpdateBodyColliders(struct ChaseActor *actor)
                 offset.z = 60;
                 break;
         }
-        x = Scale_UpdateBodyColliders(offset.x * gUnk_086149C4[(drawable->attribute + 64) & 255]);
-        z = Scale_UpdateBodyColliders(offset.z * gUnk_086149C4[drawable->attribute]);
-        position.x = x + z + position.x;
-        x = Scale_UpdateBodyColliders(-(offset.x * gUnk_086149C4[drawable->attribute]));
-        z = Scale_UpdateBodyColliders(offset.z * gUnk_086149C4[(drawable->attribute + 64) & 255]);
-        position.z = x + z + position.z;
+        position.x = (Scale_UpdateBodyColliders(offset.x *
+                                                gUnk_086149C4[(drawable->attribute + 64) & 255])) +
+                     (Scale_UpdateBodyColliders(offset.z * gUnk_086149C4[drawable->attribute])) +
+                     position.x;
+        position.z = (Scale_UpdateBodyColliders(-(offset.x * gUnk_086149C4[drawable->attribute]))) +
+                     (Scale_UpdateBodyColliders(offset.z *
+                                                gUnk_086149C4[(drawable->attribute + 64) & 255])) +
+                     position.z;
         if (index == 0) {
             Collider_SetPosition(&actor->base.colliderA, &position, 0);
             Collider_SetPosition(attack, &position, 0);
