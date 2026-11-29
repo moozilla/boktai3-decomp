@@ -1011,3 +1011,4 @@ src/objects/moving_platforms/MovingPlatform_ClampTetherAtBarrier.c	MovingPlatfor
 src/objects/moving_platforms/MovingPlatform_ConstrainTether.c	MovingPlatform_ConstrainTether	contrived	-	3	unchanged: family difference helper and flag accessors; plain forms mismatch
 src/objects/moving_platforms/MovingPlatform_ClampTetherToPlatform.c	MovingPlatform_ClampTetherToPlatform	contrived	-	6	unchanged: cell attribute helper and difference helper needed (inline load reorders the and)
 src/objects/moving_platforms/MovingPlatform_MoveAttachedPlayer.c	MovingPlatform_MoveAttachedPlayer	contrived	-	8	parked mask block replaced by the family MovingPlatform_DisableFlags (plain clears load the halfword first)
+src/objects/moving_platforms/MovingPlatform_MoveAttachedTether.c	MovingPlatform_MoveAttachedTether	contrived	-	4	parked mask block replaced by the family MovingPlatform_DisableFlags (plain clears load the halfword first)
