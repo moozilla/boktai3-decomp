@@ -2,9 +2,9 @@
 
 void PauseMenu_LoadSpriteKeyframe(struct SceneHudState *, s32, s32);
 
-void Hud_SetUpdateCallback(struct SceneHudState *hud, u32 callback)
+void Hud_SetUpdateCallback(struct SceneHudState *hud, void (*callback)(struct SceneHudState *))
 {
-    hud->updateCallback = (void (*)(struct SceneHudState *))callback;
+    hud->updateCallback = callback;
     hud->pageFadeTimer = 0;
 }
 
