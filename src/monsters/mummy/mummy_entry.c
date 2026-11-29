@@ -1356,18 +1356,18 @@ void Mummy_UpdateProbeNavigation(struct ChaseActor *actor)
     speed = Callback_InvokeActor(actor, actor->base.animationQuery.opaque);
     SceneActorTurn_ApplyActorDuration(actor);
     if (NavMesh_ConsumeProbeEvent(group->route)) {
-        if (!SceneActorBehavior_RequestDescriptorTurn(actor, group->route, 32, 32, speed))
-            goto increment;
-        if (!SceneActorChase_TestField((u16 *)&group->common.gate.flags, 4)) {
-            if (SceneActorRoute_TryRecoveryDetour(actor))
-                return;
-            if (SceneActorChase_TestField((u16 *)&group->common.gate.flags, 1)) {
-                Mummy_BeginProbeTurn(actor, (((actor->base.nextDirection + 5) & 7) << 5),
-                                     randomSamples);
-                return;
+        if (SceneActorBehavior_RequestDescriptorTurn(actor, group->route, 32, 32, speed)) {
+            if (!SceneActorChase_TestField((u16 *)&group->common.gate.flags, 4)) {
+                if (SceneActorRoute_TryRecoveryDetour(actor))
+                    return;
+                if (SceneActorChase_TestField((u16 *)&group->common.gate.flags, 1)) {
+                    Mummy_BeginProbeTurn(actor, (((actor->base.nextDirection + 5) & 7) << 5),
+                                         randomSamples);
+                    return;
+                }
             }
+            Mummy_SetBehavior(actor, 13);
         }
-        Mummy_SetBehavior(actor, 13);
     } else if (SceneActorBehavior_AccelerateTowardDescriptor(actor, group->route, 32, 32, speed)) {
         if (SceneActorChase_Bits32(&gPlayers[0]->statusFlags, 8) && !body->pursuitDelay) {
             if (Mummy_RequestStraightRoute(actor))
@@ -1376,7 +1376,6 @@ void Mummy_UpdateProbeNavigation(struct ChaseActor *actor)
         Mummy_SetBehavior(actor, 14);
         return;
     }
-increment:
     actor->base.counter2AC++;
 }
 
