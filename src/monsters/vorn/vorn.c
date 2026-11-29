@@ -838,7 +838,7 @@ void Vorn_UpdateKnockbackRecovery(struct ChaseActor *actor)
 
 void SceneActorReaction_ResumeOrRunScript(struct ChaseActor *actor)
 {
-    u8 *group = (u8 *)&actor->group.common;
+    struct SceneActorChaseGroup *group = &actor->group;
     if (SceneActorReaction_TakePrepared(actor))
         SceneActorAnimation_SelectDirectionalEntry((void *)actor, 7);
     if (actor->base.restart) {
@@ -854,7 +854,7 @@ void SceneActorReaction_ResumeOrRunScript(struct ChaseActor *actor)
             u32 mask = 16;
             actor->base.behaviorFlags |= mask;
             MonsterInit_SetState(actor, 3, 1, 0);
-            SceneActorChase_SetControl(actor, *(void **)(group + 0x210), 15);
+            SceneActorChase_SetControl(actor, group->routeResumeControl, 15);
         }
     }
 }
