@@ -62,8 +62,7 @@ void Player_UpdateFlinch(struct Player *p)
             pos.x += p->velocityX;
             pos.z += p->velocityZ;
             cell = Terrain_GetCellIndex(&pos);
-            if (Player_IsFlaggedWithGlobalModifier10(
-                    ((struct TerrainCell *)cellProps(cell))->flags)) {
+            if (Player_IsFlaggedWithGlobalModifier10(cellProps(cell)->flags)) {
                 p->velocityX = 0;
                 p->velocityZ = 0;
             }
@@ -89,8 +88,7 @@ void Player_UpdateFlinch(struct Player *p)
             pos.x += p->velocityX;
             pos.z += p->velocityZ;
             cell = Terrain_GetCellIndex(&pos);
-            if (Player_IsFlaggedWithGlobalModifier10(
-                    ((struct TerrainCell *)cellProps(cell))->flags)) {
+            if (Player_IsFlaggedWithGlobalModifier10(cellProps(cell)->flags)) {
                 p->velocityX = 0;
                 p->velocityZ = 0;
             }

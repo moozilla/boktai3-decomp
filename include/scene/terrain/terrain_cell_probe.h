@@ -20,20 +20,20 @@ static inline s32 cellIndexAt(struct Pos16 *p)
     return gTerrainMap->rows[z] + x;
 }
 
-static inline u8 *cellProps(s32 cell)
+static inline struct TerrainCell *cellProps(s32 cell)
 {
     u8 *p = TerrainModifiers_FindCellOverride(cell, 1);
     if (p)
-        return (u8 *)&((struct TerrainCellOverride *)p)->cell;
-    return (u8 *)&((struct TerrainGrid *)gTerrainMap->cells)->cells[cell];
+        return &((struct TerrainCellOverride *)p)->cell;
+    return &((struct TerrainGrid *)gTerrainMap->cells)->cells[cell];
 }
 
 /* Sets pos->y to the terrain height under pos. */
 static inline void Pos16_SnapToTerrain(struct Pos16 *pos)
 {
-    u8 *props = cellProps(cellIndexAt(pos));
-    u32 type = *props >> 4;
-    u32 h = (*props & 0xf) << 8;
+    struct TerrainCell *props = cellProps(cellIndexAt(pos));
+    u32 type = props->shapeAndHeight >> 4;
+    u32 h = (props->shapeAndHeight & 0xf) << 8;
     switch (type) {
         case 1:
             h -= (u8)pos->z;

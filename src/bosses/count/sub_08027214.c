@@ -28,9 +28,9 @@ static inline s32 sub_08027214_Scale(s32 n)
 
 static inline u32 Death_GetTerrainHeight(struct Pos16 *position)
 {
-    u8 *data = cellProps(cellIndexAt(position));
-    u32 kind = *data >> 4;
-    u32 height = (*data & 15) << 8;
+    struct TerrainCell *data = cellProps(cellIndexAt(position));
+    u32 kind = data->shapeAndHeight >> 4;
+    u32 height = (data->shapeAndHeight & 15) << 8;
     switch (kind) {
         case 1:
             height -= (u8)position->z;
@@ -44,8 +44,8 @@ static inline u32 Death_GetTerrainHeight(struct Pos16 *position)
 
 static inline s32 Death_CellBlocks(struct Pos16 *position)
 {
-    u8 *data = cellProps(cellIndexAt(position));
-    u16 flags = *(u16 *)(data + 2);
+    struct TerrainCell *data = cellProps(cellIndexAt(position));
+    u16 flags = data->flags;
     flags &= 1;
     return flags;
 }

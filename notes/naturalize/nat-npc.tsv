@@ -3490,3 +3490,6 @@ src/link/player/Actor_ProbeDiagonalTurnDir.c	Actor_ProbeDiagonalTurnDir	minor	mi
 src/link/player/sub_0823C6BC.c	sub_0823C6BC	minor	minor	1	unchanged: the discarded call and the NULL test are in the ROM
 src/link/player/sub_0823D750.c	sub_0823D750	minor	minor	1	unchanged: ROM calls Div(40, 10) and falls off the switch
 src/link/player/Player_BeginSlashAction.c	Player_BeginSlashAction	minor	-	1	windupFrames = 0 instead of the known-zero kind
+src/link/player/Player_UpdateRecoil.c	Player_UpdateRecoil	minor	-	1	cellProps typed: probe casts and byte indexing replaced by cell fields
+src/link/player/Player_UpdateFlinch.c	Player_UpdateFlinch	minor	-	1	cellProps typed: probe casts and byte indexing replaced by cell fields
+src/link/player/Player_IsTerrainStepBlocked.c	Player_IsTerrainStepBlocked	minor	-	1	cellProps typed: probe casts and byte indexing replaced by cell fields

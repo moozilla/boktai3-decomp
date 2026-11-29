@@ -194,7 +194,7 @@ u32 Terrain_AreCellsConnected(struct ContactPosition *from, struct ContactPositi
     u32 toKind;
     u32 neighborHeight, fromHeight;
     toIndex = Terrain_GetCellIndex(to);
-    toCell = (struct TerrainCell *)cellProps(toIndex);
+    toCell = cellProps(toIndex);
     toFlags = toCell->flags;
     if (kind == 4) {
         mask = 2;
@@ -208,7 +208,7 @@ u32 Terrain_AreCellsConnected(struct ContactPosition *from, struct ContactPositi
     if (Terrain_GetHeightDifference(from, to) > limit)
         return 0;
     fromIndex = Terrain_GetCellIndex(from);
-    fromCell = (struct TerrainCell *)cellProps(fromIndex);
+    fromCell = cellProps(fromIndex);
     fromKind = fromCell->shapeAndHeight >> 4;
     toKind = toCell->shapeAndHeight >> 4;
     cellDelta = toIndex - fromIndex;
@@ -223,10 +223,10 @@ u32 Terrain_AreCellsConnected(struct ContactPosition *from, struct ContactPositi
         if ((to->z & 0xFF) <= 0x7F) {
             neighborIndex = toIndex;
             TerrainCell_MoveToPreviousRow(&neighborIndex);
-            cell = (struct TerrainCell *)cellProps(neighborIndex);
+            cell = cellProps(neighborIndex);
         } else {
             neighborIndex = toIndex + gTerrainWidth;
-            cell = (struct TerrainCell *)cellProps(neighborIndex);
+            cell = cellProps(neighborIndex);
         }
         if (cell->shapeAndHeight >> 4)
             return 0;
@@ -247,10 +247,10 @@ u32 Terrain_AreCellsConnected(struct ContactPosition *from, struct ContactPositi
             return 1;
         if ((to->x & 0xFF) <= 0x7F) {
             neighborIndex = toIndex - 1;
-            cell = (struct TerrainCell *)cellProps(neighborIndex);
+            cell = cellProps(neighborIndex);
         } else {
             neighborIndex = toIndex + 1;
-            cell = (struct TerrainCell *)cellProps(neighborIndex);
+            cell = cellProps(neighborIndex);
         }
         if (cell->shapeAndHeight >> 4)
             return 0;
@@ -277,10 +277,10 @@ u32 Terrain_AreCellsConnected(struct ContactPosition *from, struct ContactPositi
             if ((to->z & 0xFF) <= 0x7F) {
                 TerrainCell_MoveToPreviousRow(&neighborIndex);
             lookupNeighbor:
-                cell = (struct TerrainCell *)cellProps(neighborIndex);
+                cell = cellProps(neighborIndex);
             } else {
                 neighborIndex += gTerrainWidth;
-                cell = (struct TerrainCell *)cellProps(neighborIndex);
+                cell = cellProps(neighborIndex);
             }
         } else
             return 1;
@@ -482,24 +482,24 @@ void Terrain_SampleSurface(struct SurfaceTrack *track, struct ContactPosition *o
 {
     if (gTerrainMap->cells) {
         u32 cell = (u16)Terrain_GetCellIndex(in);
-        u8 *props = cellProps(cell);
+        struct TerrainCell *props = cellProps(cell);
         u32 sampleCell, type, height;
-        u8 *sample;
+        struct TerrainCell *sample;
         if (track->cell != cell) {
             track->previousCell = track->cell;
             track->previousShape = track->shape;
             track->previousHeight = track->height;
             track->previousFlags = track->flags;
             track->cell = cell;
-            track->shape = props[0] >> 4;
-            track->height = props[0] & 0xf;
-            track->flags = ((struct TerrainCell *)props)->flags;
+            track->shape = props->shapeAndHeight >> 4;
+            track->height = props->shapeAndHeight & 0xf;
+            track->flags = props->flags;
         }
         *out = *in;
         sampleCell = Terrain_GetCellIndex(in);
         sample = cellProps(sampleCell);
-        type = *sample >> 4;
-        height = (*sample & 0xf) << 8;
+        type = sample->shapeAndHeight >> 4;
+        height = (sample->shapeAndHeight & 0xf) << 8;
         switch (type) {
             case 1:
                 height -= (u8)in->z;
@@ -791,9 +791,9 @@ s32 Terrain_StepTowardCellBoundary(struct ContactPosition *out, struct ContactPo
 
 static inline u32 cellHeightAt(struct ContactPosition *pos, s32 cell)
 {
-    u8 *props = cellProps(cell);
-    u32 type = *props >> 4;
-    u32 h = (*props & 0xf) << 8;
+    struct TerrainCell *props = cellProps(cell);
+    u32 type = props->shapeAndHeight >> 4;
+    u32 h = (props->shapeAndHeight & 0xf) << 8;
     switch (type) {
         case 1:
             h -= (u8)pos->z;
@@ -894,13 +894,13 @@ s32 Terrain_HasHigherCorner(struct ContactPosition *p, s32 threshold)
     s32 y = p->y & 0xff00;
     s32 z = (p->z & 0xff00) + 128;
     s32 index = Terrain_GetCellIndex(p);
-    u8 *data = cellProps(index);
+    struct TerrainCell *data = cellProps(index);
     s32 height;
     struct ContactPosition sample;
     u32 low;
     if (!data)
         return 0;
-    height = *data & 15;
+    height = data->shapeAndHeight & 15;
     low = 255;
     if ((u8)p->x < threshold) {
         low &= (u16)p->z;
@@ -917,13 +917,13 @@ s32 Terrain_HasHigherCorner(struct ContactPosition *p, s32 threshold)
             sample.y = y;
             sample.z = z;
             data = cellProps(Terrain_GetCellIndex(&sample));
-            if (height < (*data & 15))
+            if (height < (data->shapeAndHeight & 15))
                 return 1;
             sample.x = x;
             sample.y = y;
             sample.z = z + 255;
             data = cellProps(Terrain_GetCellIndex(&sample));
-            if (height < (*data & 15))
+            if (height < (data->shapeAndHeight & 15))
                 return 1;
             sample.x = x + 255;
             sample.y = y;
@@ -936,7 +936,7 @@ s32 Terrain_HasHigherCorner(struct ContactPosition *p, s32 threshold)
             data = cellProps(Terrain_GetCellIndex(&sample));
         }
     }
-    if (height >= (*data & 15))
+    if (height >= (data->shapeAndHeight & 15))
         return 0;
     return 1;
 }
@@ -951,31 +951,31 @@ u32 Terrain_GetHigherNeighborMask(struct ContactPosition *p)
     center.x = (p->x & ~255) | 128;
     center.y = p->y & ~255;
     center.z = (p->z & ~255) + 128;
-    height = *cellProps(Terrain_GetCellIndex(&center)) & 15;
+    height = cellProps(Terrain_GetCellIndex(&center))->shapeAndHeight & 15;
     sample.x = center.x - 256;
     sample.y = center.y;
     sample.z = center.z + 256;
-    if ((*cellProps(Terrain_GetCellIndex(&sample)) & 15u) > height)
+    if ((cellProps(Terrain_GetCellIndex(&sample))->shapeAndHeight & 15u) > height)
         result |= 1;
     sample.x = center.x;
     sample.y = center.y;
     sample.z = center.z + 256;
-    if ((*cellProps(Terrain_GetCellIndex(&sample)) & 15u) > height)
+    if ((cellProps(Terrain_GetCellIndex(&sample))->shapeAndHeight & 15u) > height)
         result |= 2;
     sample.x = center.x + 256;
     sample.y = center.y;
     sample.z = center.z + 256;
-    if ((*cellProps(Terrain_GetCellIndex(&sample)) & 15u) > height)
+    if ((cellProps(Terrain_GetCellIndex(&sample))->shapeAndHeight & 15u) > height)
         result |= 4;
     sample.x = center.x + 256;
     sample.y = center.y;
     sample.z = center.z;
-    if ((*cellProps(Terrain_GetCellIndex(&sample)) & 15u) > height)
+    if ((cellProps(Terrain_GetCellIndex(&sample))->shapeAndHeight & 15u) > height)
         result |= 8;
     sample.x = center.x + 256;
     sample.y = center.y;
     sample.z = center.z - 256;
-    if ((*cellProps(Terrain_GetCellIndex(&sample)) & 15u) > height)
+    if ((cellProps(Terrain_GetCellIndex(&sample))->shapeAndHeight & 15u) > height)
         result |= 16;
     return result;
 }
