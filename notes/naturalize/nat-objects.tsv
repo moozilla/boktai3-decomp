@@ -1445,3 +1445,4 @@ src/objects/strike_traps.c	StrikeTrap_InitSlot	minor	-	2	member addresses passed
 src/objects/strike_traps.c	StrikeTrap_ScriptGetActiveCount	minor	-	3	script reference declared with the other locals; bare block gone
 src/objects/strike_traps.c	StrikeTrap_DestroyManager	minor	-	1	storing NULL directly changes register use; StrikeTrap_SetManager call stays
 src/objects/wooden_crate/WoodenCrate_HasFlags.c	WoodenCrate_HasFlags	minor	-	1	takes struct WoodenCrate and tests crateFlags; raw offset gone; mask-parameter accessor remains by design of the function
+src/objects/wooden_crate/WoodenCrate_AllocateSlot.c	WoodenCrate_AllocateSlot	minor	-	1	shared manager and crate structs replace the local E/S views and Tst helper
