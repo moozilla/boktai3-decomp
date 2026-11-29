@@ -2707,19 +2707,19 @@ void Skeleton_BeginKnockedFlight(struct ChaseActor *actor)
 
 u8 SceneActorReaction_TrySink(struct ChaseActor *);
 
-void SceneActorReaction_TickHiddenTimeout(struct ChaseActor *p, s32 elapsed)
+void SceneActorReaction_TickHiddenTimeout(struct ChaseActor *actor, s32 elapsed)
 {
-    struct Skeleton *skeleton = p->base.context;
+    struct Skeleton *skeleton = actor->base.context;
     u16 mode;
-    if (SceneActorReaction_TakePrepared(p)) {
-        EffectCollision_Disable(&p->base.colliderB);
-        EffectCollision_Disable(&p->base.colliderA);
+    if (SceneActorReaction_TakePrepared(actor)) {
+        EffectCollision_Disable(&actor->base.colliderB);
+        EffectCollision_Disable(&actor->base.colliderA);
         EffectCollision_Disable(&skeleton->bodyCollider);
         EffectCollision_Disable(&skeleton->attackCollider);
-        SceneActorAnimation_SelectDirectionalEntry(&p->base, 0x11);
-        ActorShadow_Disable(p->base.shadow);
+        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0x11);
+        ActorShadow_Disable(actor->base.shadow);
     } else {
-        if (Mod(elapsed, 10) == 0 && SceneActorReaction_TrySink(p))
+        if (Mod(elapsed, 10) == 0 && SceneActorReaction_TrySink(actor))
             return;
         if (Test(StateFlag((void *)skeleton, 2), ~0))
             return;
@@ -2728,7 +2728,7 @@ void SceneActorReaction_TickHiddenTimeout(struct ChaseActor *p, s32 elapsed)
         if (skeleton->revivalDelay >= elapsed)
             return;
         mode = 1;
-        SceneActorPlacement_ResetActorState(p, &mode);
+        SceneActorPlacement_ResetActorState(actor, &mode);
     }
 }
 
