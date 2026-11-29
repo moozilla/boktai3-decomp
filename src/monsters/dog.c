@@ -2518,7 +2518,7 @@ void Dog_UpdateEntryRecovery(struct ChaseActor *actor)
     }
     if (actor->base.stepDone) {
         Dog_QueueEntryRecoveryState(actor);
-        SceneActorChase_SetControl(actor, (void *)SceneActorMotion_TestTargetTransition, 43);
+        SceneActorChase_SetControl(actor, SceneActorMotion_TestTargetTransition, 43);
     } else
         ++actor->base.counter2AC;
 }
