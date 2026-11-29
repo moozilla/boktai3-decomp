@@ -1303,3 +1303,4 @@ src/scene/terrain/path/path.c	Path_FindNearestDistantPoint	contrived	-	9	takes P
 src/scene/terrain/path/path.c	Path_SnapToRandomPointInBox	contrived	-	11	indexes the random table as a u16 array, PosInBox takes Pos16 (casts gone). Stays: the RANDOM_TABLE_ADDR spelling and index block (RANDOM_NEXT changes reload order), 0x3FF mask
 src/scene/terrain/grid/sub_0806EB70.c	sub_0806EB70	contrived	-	20	goto done stays (return 1 there loses cross-jumping of the *out store); first = result chains stay (either split order changes allocation)
 src/scene/terrain/grid/SceneGrid_ScanTerrainDirection.c	SceneGrid_ScanTerrainDirection	contrived	-	6	stop test returns the flag bit directly. Stays: the ROM has four whole copies of the scan loop (one per direction), the cell-stop inline
+src/objects/puzzle_blocks.c	PuzzleBlock_UpdateObjectIdle	minor	-	8	stores 1 and tests the type directly. Stays: the callback local (assigning the function directly moves the load)

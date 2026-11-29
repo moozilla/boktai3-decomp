@@ -829,13 +829,12 @@ s32 PuzzleBlock_TryPushNeighborByIndex(struct SceneVec *position, u32 index)
 
 void PuzzleBlock_UpdateObjectIdle(struct SceneObject *p)
 {
-    u8 t = p->type;
-    if (t == 1) {
+    if (p->type == 1) {
         if (p->health <= 0) {
             void *f = PuzzleBlock_UpdateObjectDisappearance;
             p->update = f;
             p->timer = 0;
-            p->entered = t;
+            p->entered = 1;
             p->kind = 3;
         }
     } else {
