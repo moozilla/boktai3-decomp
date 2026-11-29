@@ -2310,35 +2310,36 @@ static inline u32 Dog_SetMotionBits(struct ChaseActor *actor, s32 mask)
     return Chase_MotionFlags(actor, 0x80);
 }
 
-void Dog_ResumeRoute(struct ChaseActor *a)
+void Dog_ResumeRoute(struct ChaseActor *actor)
 {
-    struct SceneActorChaseGroup *group = &a->group;
-    struct Dog *context = a->base.context;
-    if (Chase_TakeArrived(a))
-        Chase_SetCtl(a, Dog_UpdateArrivalAnimation, 10);
-    if ((u8)Callback_InvokeActor(a, a->base.contactQuery.opaque))
+    struct SceneActorChaseGroup *group = &actor->group;
+    struct Dog *context = actor->base.context;
+    if (Chase_TakeArrived(actor))
+        Chase_SetCtl(actor, Dog_UpdateArrivalAnimation, 10);
+    if ((u8)Callback_InvokeActor(actor, actor->base.contactQuery.opaque))
         return;
-    if (SceneActorReaction_BeginContactResponse(a))
+    if (SceneActorReaction_BeginContactResponse(actor))
         return;
-    if (a->base.stepDone) {
-        if (!Chase_TryRoute(a, group->route, &a->base.body.position, &context->leapTarget)) {
-            Callback_InvokeActor(a, group->fallback);
+    if (actor->base.stepDone) {
+        if (!Chase_TryRoute(actor, group->route, &actor->base.body.position,
+                            &context->leapTarget)) {
+            Callback_InvokeActor(actor, group->fallback);
             return;
         }
-        if (Dog_SetMotionBits(a, 0x200)) {
-            Chase_SetBehavior(a, 12);
-            Chase_SetCtl(a, group->common.gate.control, 0x1A);
+        if (Dog_SetMotionBits(actor, 0x200)) {
+            Chase_SetBehavior(actor, 12);
+            Chase_SetCtl(actor, group->common.gate.control, 0x1A);
             SceneActorChase_GroupSetFlags(group, 4);
         } else {
             Chase_SnapToRoute(group->destination, (u8 *)&group->homeRoute);
             group->destination->pad = 0;
-            SceneActorChase_SetActorFlags(a, 0x10);
-            Chase_SetCtl(a, a->base.onAlternateEntry, 1);
-            Chase_SetBehavior(a, 7);
-            a->base.field2C2 = 0x20;
+            SceneActorChase_SetActorFlags(actor, 0x10);
+            Chase_SetCtl(actor, actor->base.onAlternateEntry, 1);
+            Chase_SetBehavior(actor, 7);
+            actor->base.field2C2 = 0x20;
         }
     } else
-        a->base.counter2AC++;
+        actor->base.counter2AC++;
 }
 
 /* This class's own copies of the shared chase inlines it compiles differently. */
