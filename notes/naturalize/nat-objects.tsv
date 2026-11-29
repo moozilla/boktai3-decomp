@@ -1513,3 +1513,4 @@ src/scene/actor/actor_utilities.c	SceneActor_SetPositionXZ	minor	-	3	plain diffe
 src/scene/actor/actor_utilities.c	SceneActorRoute_SelectRandomNextPoint	minor	-	0	random read and point address arithmetic unchanged
 src/scene/actor/control/SceneActorControl_Destroy.c	SceneActorControl_Destroy	minor	-	2	stores NULL then returns 0
 src/scene/room_queries/SceneActorQuery_FindInRectangle.c	SceneActorQuery_FindInRectangle	minor	-	3	body declared with the actor; bare block gone; do/while stays
+src/scene/actor/route_sprite_actor/RouteSpriteActor_TickHopToRandomPoint.c	RouteSpriteActor_TickHopToRandomPoint	minor	-	4	existing vector add helper replaces the pointer-temp block
