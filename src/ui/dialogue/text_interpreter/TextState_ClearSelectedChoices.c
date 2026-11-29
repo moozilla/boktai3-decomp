@@ -1,8 +1,6 @@
 #include "ui/dialogue/message_window.h"
 
-void TextState_ClearSelectedChoices(void *playback)
+void TextState_ClearSelectedChoices(struct MessagePlaybackState *state)
 {
-    struct MessagePlaybackState *state = playback;
-
     state->selectedCount = 0;
 }

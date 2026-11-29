@@ -2404,3 +2404,9 @@ src/ui/widgets/selection_menu.c	SelectionMenu_Choose	minor	-	1	pass2: buttons an
 src/ui/widgets/selection_menu.c	SelectionMenu_ReviewChoice	minor	-	1	pass2: bare block removed; buttons and sounds named
 src/ui/dialogue/message_window/message_window.c	MessageWindow_ClearFromScript	minor	-	1	pass2: unused parameter removed; return type follows MessageWindow_Clear
 src/ui/dialogue/text_interpreter/TextState_GetPairSpeakerLabel.c	TextState_GetPairSpeakerLabel	minor	-	3	pass2: duplicate branch merged
+src/ui/widgets/selection_menu.c	SelectionMenu_Hide	minor	-	1	pass2: direct field and AnimSprite_Hide combinations reach only a register difference (128 variants)
+src/ui/dialogue/message_window/message_window.c	MessageWindow_ClearTextCompletion	minor	-	1	pass2: direct field store computes the address differently
+src/ui/dialogue/message_window/message_window.c	MessageWindow_Update	minor	-	1	pass2: the two arms keep their own stores in the ROM; hoisted forms are shorter
+src/ui/dialogue/text_interpreter/Text_CopyStringPair.c	Text_CopyStringPair	minor	-	1	pass2: literal zero reloads a register the ROM reuses from the loop
+src/ui/dialogue/text_interpreter/Text_FormatDecimal.c	Text_FormatDecimal	minor	-	1	pass2: the final digit is a counting loop in the ROM, not an extractor call
+src/ui/dialogue/text_interpreter/TextState_ClearSelectedChoices.c	TextState_ClearSelectedChoices	minor	-	1	pass2: typed parameter
