@@ -343,47 +343,47 @@ void SceneActorMovement_ResolveRoutePosition(void *);
 
 // confidence=low: windup emits a contact cue before entering the pursuit phase.
 
-void Spider_UpdateContactWindup(struct ChaseActor *a, s32 n)
+void Spider_UpdateContactWindup(struct ChaseActor *actor, s32 n)
 {
     struct DisplaySequenceState *anim =
-        &((struct SceneActorControlMotionDrawable *)a->base.drawable)->sequence;
-    struct SceneActorRegistryControlGroup *nav = &a->group.common;
-    struct Spider *c = a->base.context;
-    struct SceneActorBody *transform = &a->base.body;
-    if (SceneActorControl_TakeFlag(&a->base.field2B2)) {
-        SceneActorReaction_EnableMotionFlags(0x100, &a->base.motionFlags);
-        SceneActorAnimation_SelectDirectionalEntry((void *)a, 5);
+        &((struct SceneActorControlMotionDrawable *)actor->base.drawable)->sequence;
+    struct SceneActorRegistryControlGroup *nav = &actor->group.common;
+    struct Spider *context = actor->base.context;
+    struct SceneActorBody *transform = &actor->base.body;
+    if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
+        SceneActorReaction_EnableMotionFlags(0x100, &actor->base.motionFlags);
+        SceneActorAnimation_SelectDirectionalEntry((void *)actor, 5);
         {
-            u32 *p = &a->base.behaviorFlags;
+            u32 *p = &actor->base.behaviorFlags;
             u32 m = ~0x4000;
             *p &= m;
         }
-        c->windupTarget = a->base.tracking.target;
+        context->windupTarget = actor->base.tracking.target;
     }
     if (anim->index == 3 && anim->elapsed == 0) {
         Sound_PlaySong(0x114);
-        if (c->windupTarget)
+        if (context->windupTarget)
             SceneColliderEffect_SpawnAimedSprite(
-                transform, c->windupTarget, a->base.attacks.first[1], a->base.attacks.second[1],
-                a->base.attacks.parameter[1]);
+                transform, context->windupTarget, actor->base.attacks.first[1],
+                actor->base.attacks.second[1], actor->base.attacks.parameter[1]);
     }
-    if (a->base.restart && n > 60) {
+    if (actor->base.restart && n > 60) {
         {
-            struct ChaseFlags40 *p = (void *)&a->base.motionFlags;
+            struct ChaseFlags40 *p = (void *)&actor->base.motionFlags;
             u32 mask = ~0x100;
             p->bits &= mask;
         }
-        SceneActorChase_SetBehavior(a, 12);
-        Chase_SetCtl(a, nav->gate.control, 26);
-        Spider_SelectRouteEntryAwayFromTarget(a);
-        SceneActorMovement_ResolveRoutePosition(a);
-        SceneActorChase_SetFlagComponent((void *)&a->group.common.gate.flags, 4);
+        SceneActorChase_SetBehavior(actor, 12);
+        Chase_SetCtl(actor, nav->gate.control, 26);
+        Spider_SelectRouteEntryAwayFromTarget(actor);
+        SceneActorMovement_ResolveRoutePosition(actor);
+        SceneActorChase_SetFlagComponent((void *)&actor->group.common.gate.flags, 4);
         {
             u32 mask = 128;
-            mask |= a->base.motionFlags;
-            a->base.motionFlags = mask;
+            mask |= actor->base.motionFlags;
+            actor->base.motionFlags = mask;
         }
-        a->group.common.gate.counter = a->group.common.gate.duration;
+        actor->group.common.gate.counter = actor->group.common.gate.duration;
     }
 }
 
