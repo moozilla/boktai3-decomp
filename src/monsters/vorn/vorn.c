@@ -922,7 +922,7 @@ s32 Callback_InvokeActor(void *, void *);
 void Vorn_UpdateApproachRange(struct ChaseActor *actor)
 {
     struct Vorn *context = actor->base.context;
-    u8 *group = (u8 *)&actor->group.common;
+    struct SceneActorChaseGroup *group = &actor->group;
     if (SceneActorReaction_TakePrepared(actor))
         SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
     else if (actor->base.tracking.distance > context->maximumDistance ||
@@ -930,9 +930,9 @@ void Vorn_UpdateApproachRange(struct ChaseActor *actor)
         Vorn_SelectRetreatRoute((void *)actor, 1);
     } else if (SceneActor_IsFacingNearbyTarget(actor)) {
         SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
-        if (!Chase_TryRoute(actor, *(void **)(group + 0x1FC), &actor->base.body.position,
+        if (!Chase_TryRoute(actor, group->route, &actor->base.body.position,
                             &actor->base.tracking.target->position))
-            Callback_InvokeActor(actor, *(void **)(group + 0x224));
+            Callback_InvokeActor(actor, group->fallback);
         else {
             struct ChaseFlags40 *flags = (void *)&context->flags6D4;
             s32 mask = ~0x40;
