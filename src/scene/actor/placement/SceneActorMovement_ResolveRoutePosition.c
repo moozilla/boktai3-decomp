@@ -23,21 +23,18 @@ void SceneActorMovement_ResolveRoutePosition(struct ChaseActor *actor)
     }
     target.y = actor->base.body.position.y;
     context = group->route;
-    if (!Nav_IsPositionInMesh(context, &actor->base.body.position, &target))
-        goto failed;
-    {
+    if (Nav_IsPositionInMesh(context, &actor->base.body.position, &target)) {
         u32 result = Terrain_ApplyBlocked(context, &actor->base.body.position, &target);
-        if (!result)
-            goto failed;
-        if (result != 2)
-            Memory_Clear(&owner->base.body.motion, 8);
+        if (result) {
+            if (result != 2)
+                Memory_Clear(&owner->base.body.motion, 8);
+            return;
+        }
     }
-    goto done;
-failed: {
-    u16 *flags = &owner->base.motionFlags;
-    u32 mask = ~0x200;
-    mask &= *flags;
-    *flags = mask;
-}
-done:;
+    {
+        u16 *flags = &owner->base.motionFlags;
+        u32 mask = ~0x200;
+        mask &= *flags;
+        *flags = mask;
+    }
 }
