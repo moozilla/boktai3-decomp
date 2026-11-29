@@ -78,7 +78,7 @@ void CentipedeBody_ReturnToCellCenter(struct ChaseActor *actor)
     speed = Callback_InvokeActor(actor, actor->base.animationQuery.opaque);
     Tentacle_ApplyDurationScale(actor);
     difference = Tentacle_HeadingDifference(actor->base.nextDirection, actor->base.body.direction);
-    if (((difference < 0) ? (-difference) : (difference)) > 8) {
+    if (abs(difference) > 8) {
         s32 x = Tentacle_ShiftTowardZero(
             speed * gUnk_086149C4[(actor->base.body.direction + 64) & 255], 12);
         s32 z = Tentacle_ShiftTowardZero(speed * gUnk_086149C4[actor->base.body.direction], 12);
@@ -93,7 +93,7 @@ void CentipedeBody_ReturnToCellCenter(struct ChaseActor *actor)
         actor->base.body.motion.z += Div(target.z, 10);
     }
     Centipede_UpdateSegmentPositions(actor, 12, 0xA410);
-    if ((difference < 0 ? -difference : difference) <= 7) {
+    if (abs(difference) <= 7) {
         if (body->returnCell == index)
             SceneActorTerrain_EnterState(actor, 0, 0, 2);
     } else if (difference > 0) {

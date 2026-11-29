@@ -3223,3 +3223,4 @@ src/monsters/centipede/CentipedeBody_UpdateSpiral.c	CentipedeBody_UpdateSpiral	m
 src/monsters/centipede/Centipede_TargetMarkedSegment.c	Centipede_TargetMarkedSegment	minor	-	1	pass2: removing the flag helper changes the loop code (the ROM keeps the helper's 0/1 result) or the branch layout
 src/monsters/centipede/CentipedeBody_ReturnToCellCenter.c	CentipedeBody_ReturnToCellCenter	minor	-	1	pass2: single-use local state helper replaced
 src/monsters/dog.c	Dog_UpdateEntryRecovery	minor	-	1	pass2: single-use local state helper replaced
+src/monsters/centipede/CentipedeBody_ReturnToCellCenter.c	CentipedeBody_ReturnToCellCenter	minor	-	1	pass2: written-out absolute values replaced with abs
