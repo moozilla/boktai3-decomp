@@ -958,6 +958,7 @@ static inline s32 WaitTime(struct Golem *context, u32 mask, s32 shift, s32 base)
 void Golem_UpdateChargeBuildup(struct ChaseActor *actor, s32 frame)
 {
     struct Golem *body = actor->base.context;
+    u8 directionVariant, mirror;
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
         struct Golem *context = actor->base.context;
         s32 duration;
@@ -976,11 +977,8 @@ void Golem_UpdateChargeBuildup(struct ChaseActor *actor, s32 frame)
         }
         body->field68A = duration;
     }
-    {
-        u8 directionVariant, mirror;
-        Golem_GetDirectionVariant(actor, &directionVariant, &mirror);
-        Golem_SelectAnimation(actor, 8, directionVariant, Golem_MirrorFlags(mirror));
-    }
+    Golem_GetDirectionVariant(actor, &directionVariant, &mirror);
+    Golem_SelectAnimation(actor, 8, directionVariant, Golem_MirrorFlags(mirror));
     Golem_SetMotionFlags(actor, 0x100);
     if (body->pushSpeed <= 0x17F)
         body->pushSpeed += 16;
