@@ -1990,6 +1990,8 @@ u8 Mummy_TryEngageTarget(struct ChaseActor *actor)
     struct SceneActorContactNode *contact;
     u16 cell;
     struct SceneActorChaseFlags16 *contextFlags;
+    s32 x;
+    s32 z;
     if (SceneActorContact_MotionFlags(actor, 0x10))
         return 0;
     if ((u8)Callback_InvokeActor(actor, actor->base.targetQuery))
@@ -2013,14 +2015,12 @@ u8 Mummy_TryEngageTarget(struct ChaseActor *actor)
     if (*(u32 *)actor->base.unknown100) {
         if (SceneActorChase_TestField(&actor->base.placementFlags, 2))
             (*target) = &((struct SceneActorChasePlayer *)gPlayers[0])->target;
-        else if (!((*target)))
+        else if (!(*target))
             goto threshold;
-        {
-            s32 x = ((*target))->position.x - actor->base.body.position.x;
-            s32 z = ((*target))->position.z - actor->base.body.position.z;
-            actor->base.tracking.heading = Math_Atan2(x, z);
-            actor->base.tracking.distance = (x * x) + (z * z);
-        }
+        x = (*target)->position.x - actor->base.body.position.x;
+        z = (*target)->position.z - actor->base.body.position.z;
+        actor->base.tracking.heading = Math_Atan2(x, z);
+        actor->base.tracking.distance = (x * x) + (z * z);
     threshold:
         if (!((u8)Mummy_CanPassMovementThreshold(actor))) {
             if (Mummy_TestContext(context, 0x1400))
@@ -2034,7 +2034,7 @@ u8 Mummy_TryEngageTarget(struct ChaseActor *actor)
         if (SceneActorChase_TrackingFlags((void *)target, 8)) {
             if (actor->base.savedTargetCell != cell) {
                 SceneActorChase_TryRoute(actor, group->route, &actor->base.body.position,
-                                         &((*target))->position);
+                                         &(*target)->position);
                 actor->base.savedTargetCell = cell;
             }
         } else
