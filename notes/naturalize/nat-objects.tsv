@@ -3769,3 +3769,63 @@ src/effects/orbits/screen_orbit_effect/ExplosionEffect_CreateDelayed.c	Explosion
 src/effects/projectiles/scene_projectile.c	SceneProjectile_RespondToContact	minor	-	1	pass2: global typed; cast removed
 src/effects/projectiles/projectile/projectile_config.c	Projectile_SetCollisionSize	minor	-	1	pass2: void pointer conversion removed
 src/effects/projectiles/projectile/projectile_config.c	Projectile_SetUpdateCallback	minor	-	1	pass2: void pointer conversion removed
+src/effects/particles/sabata_frost.c	SabataFrost_StartEmission	minor	-	1	pass2: skipped: storing the callback directly does not match the temporary
+src/effects/projectiles/projectile/ProjectileTask_OnDefaultDirectionalAnimation.c	ProjectileTask_OnDefaultDirectionalAnimation	minor	-	1	pass2: skipped: masking the facing literally does not match the parked mask
+src/effects/projectiles/projectile/ProjectileTask_StartDefaultTimedAnimation.c	ProjectileTask_StartDefaultTimedAnimation	minor	-	1	pass2: skipped: setting the frame through the field does not match the pointer local
+src/effects/projectiles/projectile/ProjectileTask_OnDefaultTimedAnimation.c	ProjectileTask_OnDefaultTimedAnimation	minor	-	1	pass2: skipped: compound assignment loads the field before the constant; parked literal is what matches
+src/effects/projectiles/projectile/ProjectileTask_StartAlternateTimedAnimation.c	ProjectileTask_StartAlternateTimedAnimation	minor	-	1	pass2: skipped: setting the frame through the field does not match the pointer local
+src/effects/projectiles/projectile/ProjectileTask_OnAlternateTimedAnimation.c	ProjectileTask_OnAlternateTimedAnimation	minor	-	1	pass2: skipped: compound assignment loads the field before the constant; parked literal is what matches
+src/effects/projectiles/projectile/ProjectileTask_StepTimedSequence.c	ProjectileTask_StepTimedSequence	minor	-	1	pass2: skipped: compound assignment loads the field before the constant; parked literal is what matches
+src/effects/projectiles/projectile/ProjectileTask_OnType8DirectionalAnimation.c	ProjectileTask_OnType8DirectionalAnimation	minor	-	1	pass2: skipped: masking the facing literally does not match the parked mask
+src/effects/projectiles/projectile/SpriteSequence_BeginStageAnimation.c	SpriteSequence_BeginStageAnimation	minor	-	1	pass2: skipped: setting the frame through the field does not match the pointer local
+src/effects/projectiles/projectile/ProjectileTask_UpdateTimedSprite.c	ProjectileTask_UpdateTimedSprite	minor	-	1	pass2: skipped: compound assignment loads the field before the constant; parked literal is what matches
+src/effects/projectiles/projectile/ProjectileTask_OnType7DirectionalAnimation.c	ProjectileTask_OnType7DirectionalAnimation	minor	-	1	pass2: skipped: masking the facing literally does not match the parked mask
+src/effects/projectiles/projectile/ProjectileTask_StartTimedImpact.c	ProjectileTask_StartTimedImpact	minor	-	1	pass2: skipped: bounds copy without the pointer local does not match
+src/effects/projectiles/projectile/ProjectileTask_UpdateGrowingImpact.c	ProjectileTask_UpdateGrowingImpact	minor	-	1	pass2: skipped: bounds copy without the pointer local does not match
+src/effects/projectiles/projectile/ProjectileTask_StartType4TimedAnimation.c	ProjectileTask_StartType4TimedAnimation	minor	-	1	pass2: skipped: setting the frame through the field does not match the pointer local
+src/effects/projectiles/projectile/Projectile_UpdateTimedRemoval.c	Projectile_UpdateTimedRemoval	minor	-	1	pass2: skipped: compound assignment loads the field before the constant; parked literal is what matches
+src/effects/projectiles/projectile/Projectile_InitAlternatingExpiry.c	Projectile_InitAlternatingExpiry	minor	-	1	pass2: skipped: setting the frame through the field does not match the pointer local
+src/effects/projectiles/projectile/TimedEffect_TestDuration.c	TimedEffect_TestDuration	minor	-	1	pass2: skipped: compound assignment loads the field before the constant; parked literal is what matches
+src/effects/projectiles/projectile/TimedEffect_BeginPhase26.c	TimedEffect_BeginPhase26	minor	-	1	pass2: skipped: removing the bare block does not match
+src/effects/projectiles/projectile/Projectile_InitSecondaryExpiry.c	Projectile_InitSecondaryExpiry	minor	-	1	pass2: skipped: setting the frame through the field does not match the pointer local
+src/effects/projectiles/projectile/Projectile_UpdateSecondaryExpiry.c	Projectile_UpdateSecondaryExpiry	minor	-	1	pass2: skipped: compound assignment loads the field before the constant; parked literal is what matches
+src/effects/projectiles/projectile/Projectile_InitArcFlight.c	Projectile_InitArcFlight	minor	-	1	pass2: skipped: compound assignment loads the field before the constant; parked literal is what matches
+src/effects/projectiles/projectile/Boss_FinalExplosions.c	Boss_FinalExplosions	minor	-	1	pass2: skipped: filling the local directly does not match the pointer
+src/effects/projectiles/projectile/projectile_impact.c	Projectile_UpdateAnimation	minor	-	1	pass2: skipped: one access path does not match the mixed accesses
+src/effects/projectiles/projectile/projectile_impact.c	Projectile_UpdateResetDelay	minor	-	1	pass2: skipped: compound assignment loads the field before the constant; parked literal is what matches
+src/effects/projectiles/projectile/projectile_impact.c	Projectile_InitFromType	minor	-	1	pass2: skipped: split type test matches the ROM branches
+src/effects/projectiles/projectile/projectile_config.c	SceneEntry_SetPosition	minor	-	1	pass2: skipped: removing the bare block does not match
+src/effects/bursts/explosion.c	Explosion_CreateDelayed	minor	-	1	pass2: skipped: default explosion parameters named with Explosion_CreateImmediate
+src/effects/bursts/explosion.c	Explosion_CreateAt	minor	-	1	pass2: skipped: unconditional store after the null test is in the ROM
+src/effects/screen/presentation/timed_presentation.c	TimedPresentation_Destroy	minor	-	1	pass2: skipped: compound assignment does not match the parked mask
+src/effects/projectiles/scene_projectile.c	SceneProjectile_UpdateSpriteRotation	minor	-	1	pass2: skipped: a single or does not match the clear then set
+src/effects/projectiles/scene_projectile.c	SceneProjectile_UpdatePulse	minor	-	1	pass2: skipped: compound assignment loads the field before the constant; parked literal is what matches
+src/effects/projectiles/scene_projectile.c	SceneProjectile_EmitPeriodicParticle	minor	-	1	pass2: skipped: compound assignment loads the field before the constant; parked literal is what matches
+src/effects/projectiles/scene_projectile.c	SceneProjectile_UpdateHomingRotation	minor	-	1	pass2: skipped: compound assignment loads the field before the constant; parked literal is what matches
+src/effects/projectiles/scene_projectile.c	SceneProjectile_InitSlot	minor	-	1	pass2: skipped: CpuFill32 does not match the plain zero word fill
+src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_AdjustHeading	minor	-	1	pass2: skipped: compound assignment loads the field before the constant; parked literal is what matches
+src/effects/orbits/orbit_effect/OrbitEffect_SpawnInwardParticle.c	OrbitEffect_SpawnInwardParticle	minor	-	1	pass2: skipped: filling the local directly does not match the pointer
+src/effects/orbits/orbit_effect/OrbitEffect_InitTrailSprites.c	OrbitEffect_InitTrailSprites	minor	-	1	pass2: skipped: identical calls in both branches are in the ROM; cast required by the drawable type
+src/effects/orbits/orbit_effect/OrbitEffect_InitSlot.c	OrbitEffect_InitSlot	minor	-	1	pass2: skipped: CpuFill32 does not match the plain zero word fill
+src/effects/projectiles/homing_projectile/HomingProjectile_UpdateDefaultBehavior.c	HomingProjectile_UpdateDefaultBehavior	minor	-	1	pass2: skipped: forwarding wrapper is a real ROM function
+src/effects/projectiles/homing_projectile/HomingProjectile_InitializeSlot.c	HomingProjectile_InitializeSlot	minor	-	1	pass2: skipped: CpuFill32 does not match the plain zero word fill
+src/effects/projectiles/projectile_pool/TimedSpriteEffect_UpdateDefault.c	TimedSpriteEffect_UpdateDefault	minor	-	1	pass2: skipped: compound assignment loads the field before the constant; parked literal is what matches
+src/effects/projectiles/projectile_pool/Projectile_SpawnFromConfig.c	Projectile_SpawnFromConfig	minor	-	1	pass2: skipped: sequence cast required by the shared prototype
+src/effects/projectiles/projectile_pool/sub_08202F48.c	sub_08202F48	minor	-	1	pass2: skipped: compound assignment loads the field before the constant; parked literal is what matches
+src/effects/projectiles/projectile_pool/ProximitySequence_EmitBurst.c	ProximitySequence_EmitBurst	minor	-	1	pass2: skipped: direct position copy does not match
+src/effects/particles/enemy_attacks/EnemyAttackParticle_UpdateLifetime.c	EnemyAttackParticle_UpdateLifetime	minor	-	1	pass2: skipped: compound assignment loads the field before the constant; parked literal is what matches
+src/effects/particles/enemy_attacks/SceneOverlayEntry_Init.c	SceneOverlayEntry_Init	minor	-	1	pass2: skipped: renaming is outside this pass
+src/effects/particles/enemy_attacks/EnemyAttackParticle_Emit.c	EnemyAttackParticle_Emit	minor	-	1	pass2: skipped: folding the identical branches changes the ROM branches
+src/effects/particles/enemy_attacks/EnemyAttackParticle_AddFlags.c	EnemyAttackParticle_AddFlags	minor	-	1	pass2: skipped: the quoted construct is a real out-of-line ROM function
+src/effects/scene/actor_effects/sub_08232264.c	sub_08232264	minor	-	1	pass2: skipped: one manager global serves two views; sprite byte unnamed
+src/effects/orbits/screen_orbit_effect/TransientSprite_Spawn.c	TransientSprite_Spawn	minor	-	1	pass2: skipped: passing the condition does not match two calls
+src/effects/healing/sub_082359CC.c	sub_082359CC	minor	-	1	pass2: skipped: folding the icon offset changes the arithmetic
+src/effects/healing/HealthBurstEffect_InitSprites.c	HealthBurstEffect_InitSprites	minor	-	1	pass2: skipped: position view casts or channel mask required to match
+src/effects/healing/sub_08235B34.c	sub_08235B34	minor	-	1	pass2: skipped: passing the flags literally does not match the local
+src/effects/healing/sub_08235C30.c	sub_08235C30	minor	-	1	pass2: skipped: position view casts or channel mask required to match
+src/effects/healing/HealthBurstEffect_Create.c	HealthBurstEffect_Create	minor	-	1	pass2: skipped: initializer prototype differs between units by design of the call
+src/effects/bursts/radial_burst/CallbackGroup_EmitAtPosition.c	CallbackGroup_EmitAtPosition	minor	-	1	pass2: skipped: single emitter access path does not match the mixed accesses
+src/effects/bursts/radial_burst/RadialBurstEffect_EmitOrbitParticle.c	RadialBurstEffect_EmitOrbitParticle	minor	-	1	pass2: skipped: single emitter access path does not match the mixed accesses
+src/effects/bursts/radial_burst/RadialBurstEffect_BlendSpritePalette.c	RadialBurstEffect_BlendSpritePalette	minor	-	1	pass2: skipped: position view casts or channel mask required to match
+src/effects/sprites/glyph_trail.c	ActorGlyphTrail_UpdateAnchor	minor	-	1	pass2: skipped: removing the forwarding helper changes allocation
+src/effects/directional_effect/DirectionalEffect_Init.c	DirectionalEffect_Init	minor	-	1	pass2: skipped: position view casts or channel mask required to match
