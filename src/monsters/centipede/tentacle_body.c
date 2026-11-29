@@ -114,6 +114,8 @@ static inline u8 CentipedeBody_IsAnimationReady(struct ChaseActor *actor)
 void ActorTrail_RestoreSavedState(struct ChaseActor *actor)
 {
     s32 health;
+    u16 one;
+    struct DisplaySequenceState *sequence;
     if (CentipedeSpread_Take(&actor->base.field2B2)) {
         ActorShadow_Enable(actor->base.shadow);
         if (!actor->base.drawableKind) {
@@ -126,18 +128,13 @@ void ActorTrail_RestoreSavedState(struct ChaseActor *actor)
             u32 mask = ~1;
             q->flags = mask & q->flags;
         }
-        {
-            u16 one = 1;
-            actor->base.health = one;
-        }
+        one = 1;
+        actor->base.health = one;
         actor->base.colliderA.responseValue = 60;
     }
-    {
-        struct DisplaySequenceState *sequence =
-            &((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sequence;
-        if (sequence->index == 3 && sequence->elapsed == 4)
-            Sound_PlaySong(0xEE);
-    }
+    sequence = &((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sequence;
+    if (sequence->index == 3 && sequence->elapsed == 4)
+        Sound_PlaySong(0xEE);
     if (!CentipedeBody_IsAnimationReady(actor))
         return;
     ActorTrail_ResetAtSavedPosition(actor);
