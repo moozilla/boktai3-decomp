@@ -3542,3 +3542,4 @@ src/link/serial/Serial_DetectRoleAndEnableInterrupt.c	Serial_DetectRoleAndEnable
 src/link/serial/SerialLink_StartTransferIfIdle.c	SerialLink_StartTransferIfIdle	minor	minor	1	unchanged: direct form differs (18 bytes)
 src/link/session/LinkSession_SetSelectionResponse.c	LinkSession_SetSelectionResponse	minor	minor	1	unchanged: p->unknown1C != 0 differs (31 bytes)
 src/link/session/sub_08109264.c	sub_08109264	minor	-	1	bitfield StackPoint replaced by ContactPosition; the two clear functions really ignore the argument
+src/link/session/SceneActorTarget_FindNearestEligiblePlayer.c	SceneActorTarget_FindNearestEligiblePlayer	minor	-	1	one-operator Test helper and raw +2 offset replaced by TerrainCell flags; SceneVec/ContactPosition casts stay (Player.position type)
