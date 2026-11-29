@@ -509,10 +509,10 @@ void Slime_UpdateLaunch(struct ChaseActor *actor)
         anim->elapsed = 0;
     if (actor->base.secondaryMotion.y > 0) {
         if ((s8)d->sprite.paletteVariant <= 0x7E)
-            d->sprite.paletteVariant = (s8)d->sprite.paletteVariant + 1;
+            d->sprite.paletteVariant += 1;
     } else {
         if ((s8)d->sprite.paletteVariant > 0x40)
-            d->sprite.paletteVariant = (s8)d->sprite.paletteVariant - 2;
+            d->sprite.paletteVariant -= 2;
         if ((s8)d->sprite.paletteVariant <= 0x3F)
             d->sprite.paletteVariant = 0x40;
     }
