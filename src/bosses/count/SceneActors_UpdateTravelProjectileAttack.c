@@ -37,9 +37,8 @@ void SceneActors_UpdateTravelProjectileAttack(struct StateActor *p, int tick)
                 add(&spawn, (struct ContactPosition *)&p->target);
                 spawn.y += 300;
                 SceneSteeringActor_CreateTravelActor(
-                    &spawn, ((struct SceneGraphicsActor *)p)->playerPositions[0], 2,
-                    p->requestedAngle, 90, 4, 20, 3, 25, actor->graphics.travelColliderA,
-                    actor->graphics.travelColliderB, 0x40000, 30);
+                    &spawn, p->playerPositions[0], 2, p->requestedAngle, 90, 4, 20, 3, 25,
+                    actor->graphics.travelColliderA, actor->graphics.travelColliderB, 0x40000, 30);
             }
             if (actor->animation.status & 2)
                 p->actionFinished = 1;
