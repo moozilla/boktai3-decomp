@@ -2477,3 +2477,4 @@ src/ui/widgets/input_grid/SceneInput_TestGridFlags.c	SceneInput_TestGridFlags	mi
 src/ui/town/shop/SceneInputPanel_ShowAttributeComparison.c	SceneInputPanel_ShowAttributeComparison	minor	-	1	pass2: three unrolled comparisons are in the ROM
 src/ui/town/shop/SceneInputPanel_RequestAction.c	SceneInputPanel_RequestAction	minor	-	1	pass2: the fields lie past the end of every shared shop panel struct
 src/ui/town/shop/Shop_BeginBrowse.c	Shop_BeginBrowse	minor	-	1	pass2: flags named; cast removed with the callback type
+src/ui/town/shop/Shop_BeginMoveSelection.c	Shop_BeginMoveSelection	minor	-	1	pass2: flags named
