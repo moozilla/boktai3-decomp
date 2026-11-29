@@ -732,18 +732,17 @@ extern const u32 gUnk_08604FA8[];
 
 u32 NidhoggrDuel_ApplyRequestedState(struct GridAttackActor *p)
 {
+    u32 v;
     if ((u8)(p->requested - 1) > 0x11)
         return 0;
-    {
-        u32 v = gUnk_08604FA8[p->requested];
-        p->state = p->requested;
-        p->callback = (void (*)(void *))v;
-        p->timer = 0;
-        p->changed = 1;
-        p->stateReset = 0;
-        p->pending = 0;
-        return 1;
-    }
+    v = gUnk_08604FA8[p->requested];
+    p->state = p->requested;
+    p->callback = (void (*)(void *))v;
+    p->timer = 0;
+    p->changed = 1;
+    p->stateReset = 0;
+    p->pending = 0;
+    return 1;
 }
 
 int NidhoggrDuel_ApplyPendingDamage(struct GridAttackActor *p)
