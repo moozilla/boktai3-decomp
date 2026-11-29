@@ -1,6 +1,5 @@
 #include "scene/motion/scene_actor_terrain_reaction.h"
 #include "scene/actor/scene_actor_reset.h"
-#include "engine/word_flags.h"
 
 // confidence=low: resets reaction state when damage flag 0x4000 is set.
 
@@ -16,7 +15,11 @@ u32 SceneActorReaction_ResetFlaggedState(struct ChaseActor *actor)
         actor->base.attachmentTimer = initial;
         SceneActorMovement_ProjectProbe(actor, 0, 0);
         SceneActorTerrain_ClearCollisionTimers(actor);
-        HalfwordFlags_And(&actor->base.reactionFlags, ~0x9CB);
+        {
+            u16 *flags = &actor->base.reactionFlags;
+            u32 mask = ~0x9CB;
+            *flags &= mask;
+        }
         bit = 2;
         {
             u16 mask = bit;
