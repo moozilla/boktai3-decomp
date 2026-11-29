@@ -1060,3 +1060,4 @@ src/objects/solar_stand/ResourceStation_UpdateDigits.c	ResourceStation_UpdateDig
 src/objects/solar_stand/ResourceStation_ReadDisplayCommands.c	ResourceStation_ReadDisplayCommands	contrived	-	15	typed station, digitsVisible member
 src/objects/solar_stand/ResourceStation_Tick.c	ResourceStation_Tick	contrived	-	5	typed station
 src/objects/solar_stand/ResourceStation_Destroy.c	ResourceStation_Destroy	contrived	-	5	typed station
+src/objects/solar_stand/ResourceStation_InitializeSprite.c	ResourceStation_InitializeSprite	contrived	-	20	typed sprite fields
