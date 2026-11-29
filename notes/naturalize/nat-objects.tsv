@@ -2930,3 +2930,4 @@ src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateDamageAction	minor	-	1	pass2: scop
 src/bosses/nidhoggr/Nidhoggr_CreateTimedPositionEffect.c	Nidhoggr_CreateTimedPositionEffect	minor	-	1	pass2: position typed as a contact position
 src/bosses/nidhoggr/effect_pool.c	NidhoggrEffect_CreatePositionEffect	minor	-	1	pass2: pointer to u32 cast removed
 src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_EmitSparks	minor	-	1	pass2: integer cast removed
+src/bosses/nidhoggr/Nidhoggr_HidePartWithExplosion.c	Nidhoggr_HidePartWithExplosion	minor	-	1	pass2: reused phase value removed
