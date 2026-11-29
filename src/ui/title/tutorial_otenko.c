@@ -189,7 +189,7 @@ static inline s32 project(s32 input)
     return v >= 0 ? v >> 5 : -((-v) >> 5);
 }
 
-static inline void screen(struct Vec *dst, struct Vec *src)
+static inline void screen(struct Vec *dst, struct ContactPosition *src)
 {
     s32 depth, height, y, z;
     s32 sx = src->x, sz = src->z;
@@ -209,7 +209,7 @@ void TutorialOtenko_ProjectAndClampToScreen(struct ActorAnimController *p)
 {
     struct Vec pos;
     p->obj.flags |= 0x30;
-    screen(&pos, (struct Vec *)&p->obj.position.x);
+    screen(&pos, &p->obj.position);
     if (pos.x > 240)
         pos.x = 240;
     else if (pos.x < 0)
