@@ -2,14 +2,12 @@
 #include "ui/widgets/scene_input.h"
 #include "ui/town/storage_screen.h"
 #define gScenePaletteBanks gPaletteBankData
-#define Palette_CopyColors Palette_CopyBank
 struct StorageWidgetPalette {
     u16 colors[16];
     u8 frame;
 };
 void Palette_CopyBank(void *, const void *);
-void Storage_InitWidgetPalette(struct StorageScreen *p,
-                                      struct StorageWidgetPalette *palette)
+void Storage_InitWidgetPalette(struct StorageScreen *p, struct StorageWidgetPalette *palette)
 {
     Palette_CopyBank(palette, gPaletteBankData + 0x7540);
     palette->frame = 0;
