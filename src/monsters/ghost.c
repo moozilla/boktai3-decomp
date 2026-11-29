@@ -1658,8 +1658,7 @@ void Ghost_TickVisibilityTransition(struct ChaseActor *input)
             u32 active;
             active = state->flags & mask;
             flags = &state->flags;
-            active = SceneActorControl_TestFlags(active, ~0);
-            if (active) {
+            if (SceneActorControl_TestFlags(active, ~0)) {
                 ((struct ActorSprite *)input->base.drawable)->flags &= ~1;
                 {
                     u32 mask = ~0x20;
