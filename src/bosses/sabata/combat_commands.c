@@ -151,6 +151,7 @@ void SabataState_UpdateSelectedAnimation(struct SabataActorStateOwner *owner)
 {
     struct SabataActorState *actor = &owner->actor;
     s32 result;
+    u32 state;
     if (SabataState_TakeEntryTrigger(&owner->actor)) {
         if (!SabataPosition_TestPath(actor, &actor->savedPosition)) {
             Sabata_RequestRestart(&owner->actor);
@@ -159,10 +160,8 @@ void SabataState_UpdateSelectedAnimation(struct SabataActorStateOwner *owner)
         }
         actor->animationState = 3;
         actor->movementTarget = actor->savedPosition;
-        {
-            u32 state = 4;
-            owner->actor.state = state;
-        }
+        state = 4;
+        owner->actor.state = state;
     }
     if (ActorMovement_CanReachTarget(actor))
         Sabata_BeginCombatPhase(&owner->actor, 1);
