@@ -955,12 +955,12 @@ void SceneActor_BeginLinkedIdleReaction(struct ChaseActor *actor)
 
 /* actor must be nonnull: its control context is loaded before the availability gate. */
 
-void Ghost_RequestVisibility(struct ChaseActor *input, const u16 *inputRequest)
+void Ghost_RequestVisibility(struct ChaseActor *actor, const u16 *inputRequest)
 {
-    struct Ghost *state = input->base.context;
-    if (SceneActor_ActionsBlocked(input))
+    struct Ghost *state = actor->base.context;
+    if (SceneActor_ActionsBlocked(actor))
         return;
-    if (!SceneActor_MaskedHalfword(0x4000, &input->base.motionFlags))
+    if (!SceneActor_MaskedHalfword(0x4000, &actor->base.motionFlags))
         return;
     if (inputRequest[1] == 0) {
         u32 mask = 0x20;
@@ -971,7 +971,7 @@ void Ghost_RequestVisibility(struct ChaseActor *input, const u16 *inputRequest)
         active = *flags & mask;
         savedFlags = flags;
         if (!(SceneActorControl_TestFlags(active, ~0))) {
-            if (SceneActorVisibility_IsHidden(input)) {
+            if (SceneActorVisibility_IsHidden(actor)) {
                 state->visibilityTimer = 0;
                 {
                     u32 mask = ~0x240;
@@ -981,7 +981,7 @@ void Ghost_RequestVisibility(struct ChaseActor *input, const u16 *inputRequest)
                 {
                     u32 mask = 0x800;
                     u16 *flags;
-                    flags = &input->base.placementFlags;
+                    flags = &actor->base.placementFlags;
                     mask |= *flags;
                     *flags = mask;
                 }
@@ -996,7 +996,7 @@ void Ghost_RequestVisibility(struct ChaseActor *input, const u16 *inputRequest)
         active = *flags & mask;
         savedFlags = flags;
         if (!(SceneActorControl_TestFlags(active, ~0))) {
-            if (!SceneActorVisibility_IsHidden(input)) {
+            if (!SceneActorVisibility_IsHidden(actor)) {
                 state->visibilityTimer = 0;
                 {
                     u32 mask = ~0x220;
@@ -1006,7 +1006,7 @@ void Ghost_RequestVisibility(struct ChaseActor *input, const u16 *inputRequest)
                 {
                     u32 mask = 0x800;
                     u16 *flags;
-                    flags = &input->base.placementFlags;
+                    flags = &actor->base.placementFlags;
                     mask |= *flags;
                     *flags = mask;
                 }
