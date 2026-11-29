@@ -3486,3 +3486,7 @@ src/link/player/Player_SmoothCameraAnchor.c	Player_SmoothCameraAnchor	minor	-	1	
 src/link/player/Player_IsTerrainStepBlocked.c	Player_IsTerrainStepBlocked	minor	-	1	bare blocks replaced by named locals; power wrapper takes struct Player *
 src/link/player/Player_GetConfiguredActionPower.c	Player_GetConfiguredActionPower	minor	-	1	bare blocks replaced by named locals; power wrapper takes struct Player *
 src/link/player/Player_UpdateSweepAction.c	Player_UpdateSweepAction	minor	-	1	heading pointer temp and split sum replaced by one expression
+src/link/player/Actor_ProbeDiagonalTurnDir.c	Actor_ProbeDiagonalTurnDir	minor	minor	1	unchanged: ROM applies the split offsets as separate stores; cases differ in signs and results
+src/link/player/sub_0823C6BC.c	sub_0823C6BC	minor	minor	1	unchanged: the discarded call and the NULL test are in the ROM
+src/link/player/sub_0823D750.c	sub_0823D750	minor	minor	1	unchanged: ROM calls Div(40, 10) and falls off the switch
+src/link/player/Player_BeginSlashAction.c	Player_BeginSlashAction	minor	-	1	windupFrames = 0 instead of the known-zero kind

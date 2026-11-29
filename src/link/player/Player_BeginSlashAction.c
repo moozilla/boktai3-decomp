@@ -51,7 +51,7 @@ void Player_BeginSlashAction(struct Player *p)
         q->motionSpeed = 0x38;
         q->swingFrames = 2;
         q->holdFrames = 7;
-        q->windupFrames = kind;
+        q->windupFrames = 0;
     } else {
         q->attackAnimation = 0x1C;
         q->motionSpeed = 0x38;
