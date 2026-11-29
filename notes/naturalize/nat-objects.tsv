@@ -4287,3 +4287,4 @@ src/scene/collision/stimulus/sub_0822B5FC.c	sub_0822B5FC	minor	-	1	pass2: skippe
 src/scene/collision/stimulus/sub_0822B640.c	sub_0822B640	minor	-	1	pass2: skipped: not attempted: placeholder function name cannot change
 src/scene/collision/stimulus/sub_0822B7E4.c	sub_0822B7E4	minor	-	1	pass2: skipped: not attempted: placeholder function name cannot change
 src/scene/collision/stimulus/SceneStimulus_AddFromScript.c	SceneStimulus_AddFromScript	minor	-	1	pass2: skipped: passing literal zeros differs (shape 4); the shared zero local matches
+src/scene/actor/control/SceneActorControl_CreateFromScript.c	SceneActorControl_CreateFromScript	minor	-	1	pass2: skipped: using one slot name differs (9 hunks, 10 instructions shorter); the second name keeps its own register
