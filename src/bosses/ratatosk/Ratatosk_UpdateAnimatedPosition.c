@@ -27,7 +27,7 @@ void Ratatosk_UpdateAnimatedPosition(struct Ratatosk *p)
         SceneDistance_UpdateLinkedTargetDistances(p);
     }
     Ratatosk_UpdateSunOrbPlayerTransfer(actor);
-    SceneActors_UpdateAnimation(actor, actor->animationData, (s32)actor->animation);
+    SceneActors_UpdateAnimation(actor, actor->animationData, actor->animation);
     Ratatosk_OscillateScale(actor);
     actor->anchor.x = body->position.x;
     actor->anchor.y = body->position.y + (actor->distance >> 4);
