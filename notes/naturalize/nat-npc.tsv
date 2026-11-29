@@ -1521,3 +1521,4 @@ src/bosses/count/ContactActor_UpdateRetreat.c	ContactActor_UpdateRetreat	contriv
 src/bosses/ratatosk/Ratatosk_ApplyQueuedDamage.c	Ratatosk_ApplyQueuedDamage	contrived	-	0	parked mask, do/while
 src/npc/otenko/sub_081D0864.c	sub_081D0864	contrived	-	0	flags union and parked masks
 src/bosses/nidhoggr/duel.c	NidhoggrDuel_Initialize	contrived	-	0	hoisted declarations only; remaining reviewer objections unchanged
+src/bosses/ratatosk/Ratatosk_UpdateSunOrbPlacement.c	Ratatosk_UpdateSunOrbPlacement	contrived	-	0	hoisted declarations only; remaining reviewer objections unchanged

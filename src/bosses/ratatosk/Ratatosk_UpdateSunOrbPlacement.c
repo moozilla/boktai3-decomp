@@ -21,6 +21,7 @@ void SunOrb_SetMotionParams(void *, s32, s32, s32, s32);
 // confidence=low: raises a sun orb at a player-near point; precise attack name tentative.
 void Ratatosk_UpdateSunOrbPlacement(struct Ratatosk *p)
 {
+    s32 slot;
     struct OrbitEffectParams config;
     struct Ratatosk *q = p;
     if (Ratatosk_ConsumeActionEntry(p) == 1) {
@@ -82,15 +83,13 @@ void Ratatosk_UpdateSunOrbPlacement(struct Ratatosk *p)
                     SunOrb_SetTargetSource(&config, 2);
                     SunOrb_SetMotionParams(&config, 360, 4, 0, 2);
                     config.unk_16 = p->orbParameter;
-                    {
-                        s32 slot = SunOrb_CreateAtPosition(
-                            &config, (struct OrbitEffectPosition *)&p->orbPoints[point].position);
-                        if (slot >= 0) {
-                            p->orbPoints[point].active = 1;
-                            p->targets[slot].active = 1;
-                            RisingActorManager_BeginRaise(slot);
-                            p->selectedTarget = slot;
-                        }
+                    slot = SunOrb_CreateAtPosition(
+                        &config, (struct OrbitEffectPosition *)&p->orbPoints[point].position);
+                    if (slot >= 0) {
+                        p->orbPoints[point].active = 1;
+                        p->targets[slot].active = 1;
+                        RisingActorManager_BeginRaise(slot);
+                        p->selectedTarget = slot;
                     }
                     p->hasOrb = 1;
                 }
