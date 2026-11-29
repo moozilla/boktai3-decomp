@@ -18,7 +18,7 @@ void Terrain_SetNavMeshes(u32);
 s32 Terrain_LoadHP(u32 id)
 {
     struct TerrainHeader *src, h;
-    void *resource = ScriptProc_Start(0xAE6C, (u16)id);
+    void *resource = ScriptProc_Start(0xAE6C, id);
     if (!resource)
         return -1;
     src = sub_08225C08(resource);
