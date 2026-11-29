@@ -754,11 +754,15 @@ function* throughDoor(g, L, box, { stopIf, alternateLanding } = {}) {
 
 // Healing: below FRACTION of the life bar with something in the item bag, find the
 // use of an item in the pause menu that raises life (menuSearch), at most USES times.
+// Bags whose items were searched and none restored life: the search costs
+// frames (a boss keeps hitting), so skip it until the bags change.
+let noHealing;
 function* heal(g, L, fraction, uses, idle = 120) {
   const life = () => g.$.gPlayers[0] ? g.$.gPlayers[0].currentStatA : 0;
   for (let i = 0; i < uses; i++) {
     const p = $player(g) && g.$.gPlayers[0];
     if (!p || !p.maximumStatA || p.currentStatA >= fraction * p.maximumStatA || !L.bags().items.length) return;
+    if (noHealing === JSON.stringify(L.bags().items)) return;
     const life0 = p.currentStatA;
     // Judge the actual life gain so the search keeps solar fruit and
     // passes over items with unrelated effects.
@@ -766,7 +770,7 @@ function* heal(g, L, fraction, uses, idle = 120) {
       { max: 300, page: 1, keys: ['down', 'right', 'up', 'left', 'a', 'b'], settle: 90 });
     if (r.done && idle) yield g.press(0, idle);
     event({ skill: 'heal', from: life0, to: life(), max: p.maximumStatA, ...r });
-    if (!r.done) return;
+    if (!r.done) { if (r.closed && r.states > 1) noHealing = JSON.stringify(L.bags().items); return; }
   }
 }
 
