@@ -3453,3 +3453,4 @@ src/system/save/SaveData_RequestSave.c	SaveData_RequestSave	contrived	-	1	gSessi
 src/system/save/Settings_LoadOrInitializeDefaults.c	Settings_LoadOrInitializeDefaults	contrived	-	1	gSessionState typed struct SessionSave *: casts and local session views replaced by fields
 src/scene/lifecycle/SceneLifecycle_UpdateTask.c	SceneLifecycle_UpdateTask	contrived	-	1	gSessionState typed struct SessionSave *: casts and local session views replaced by fields
 src/link/handshake/sub_08108C94.c	sub_08108C94	minor	-	1	HANDSHAKE_* constants for the command words and masks; function name left (no renames)
+src/link/lobby/RecordMenu_Initialize.c	RecordMenu_Initialize	minor	-	1	gActiveRecordMenu typed struct RecordMenu * (cast gone, panel Create uses sizeof); split selection assignment stays: merging it moves the field address after the subtraction

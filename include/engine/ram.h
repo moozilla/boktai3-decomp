@@ -5,6 +5,7 @@
 
 typedef void (*SerialIntrFunc)(void);
 
+struct RecordMenu;
 struct SceneCameraController;
 struct ContactColliderManager;
 struct SelectionPanel;
@@ -113,7 +114,7 @@ extern u16 gPlayerNotificationPending;
 /* 0x02000260 */
 extern u32 gSegmentDisplay;
 /* 0x020001D0 */
-extern u32 gActiveRecordMenu;
+extern struct RecordMenu *gActiveRecordMenu;
 /* 0x03001734 */
 extern u32 gSerialLatestPacketIndex;
 /* 0x03005340 */
