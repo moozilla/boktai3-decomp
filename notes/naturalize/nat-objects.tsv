@@ -3327,3 +3327,13 @@ src/monsters/mimic.c	SceneActor_WaitForCategoryAttachment	minor	-	1	pass2: direc
 src/monsters/mimic.c	Mimic_StartHitReaction	minor	-	1	pass2: direct form tried with scope (variants); operand order, allocation or branch layout differs
 src/monsters/mimic.c	SceneActor_GetDirectionFlags	minor	-	1	pass2: undefined fall-off or cast encodes a ROM-level contract; no matching direct spelling
 src/monsters/mimic.c	Mimic_TryPursuitRoute	minor	-	1	pass2: parameter typed as struct Mimic; subclass cast removed
+src/monsters/mimic.c	SceneActor_LeapTowardTarget	minor	-	1	pass2: plain spelling tried with scope (variants); operand order, allocation or branch layout differs
+src/monsters/octopus.c	SceneActorReaction_PlayEntry17	minor	-	1	pass2: plain spelling tried with scope (variants); operand order, allocation or branch layout differs
+src/monsters/octopus.c	SceneActorReaction_WaitHiddenForAdjacentTarget	minor	-	1	pass2: plain spelling tried with scope (variants); operand order, allocation or branch layout differs
+src/monsters/octopus.c	Octopus_BeginReturnToRoutePoint	minor	-	1	pass2: plain spelling tried with scope (variants); operand order, allocation or branch layout differs
+src/monsters/octopus.c	Octopus_Destroy	minor	-	1	pass2: plain spelling tried with scope (variants); operand order, allocation or branch layout differs
+src/monsters/octopus.c	Octopus_UpdateCaptureMotion	minor	-	1	pass2: casts select the drawable or position view; shared struct change needed that other callers do not allow, or odd test is in the ROM
+src/monsters/octopus.c	SceneActorReaction_FindAdjacentTarget	minor	-	1	pass2: casts select the drawable or position view; shared struct change needed that other callers do not allow, or odd test is in the ROM
+src/monsters/ivy/ivy.c	Ivy_UpdateHold	minor	-	1	pass2: casts select the drawable or position view; shared struct change needed that other callers do not allow, or odd test is in the ROM
+src/monsters/ivy/ivy.c	SceneActorControl_UpdateAnimationTransition	minor	-	1	pass2: casts select the drawable or position view; shared struct change needed that other callers do not allow, or odd test is in the ROM
+src/monsters/ivy/ivy.c	Ivy_FindAdjacentTarget	minor	-	1	pass2: store helper removed
