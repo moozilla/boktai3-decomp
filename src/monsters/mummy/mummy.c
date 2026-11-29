@@ -157,108 +157,109 @@ u32 Route_GetCurrentPointFacing(struct SceneActorRouteCursor *cursor);
 
 /* Turn toward the route-facing octant, then restore the waiting controller. */
 
-void Mummy_TurnTowardRoute(struct ChaseActor *a)
+void Mummy_TurnTowardRoute(struct ChaseActor *actor)
 {
     struct SceneActorChaseGroup *group;
-    struct SceneActorBody *motion = &a->base.body;
+    struct SceneActorBody *motion = &actor->base.body;
     struct DisplaySequenceState *sequence =
-        &((struct SceneActorAnimationSequenceDrawable *)a->base.drawable)->sequence;
+        &((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sequence;
     u16 *motionFlags;
     u8 prepared;
     s32 direction, target, delta;
 
-    group = &a->group;
-    prepared = SceneActorReaction_TakePrepared(a);
-    motionFlags = &a->base.motionFlags;
+    group = &actor->group;
+    prepared = SceneActorReaction_TakePrepared(actor);
+    motionFlags = &actor->base.motionFlags;
     if (prepared) {
         motion->direction = (SceneActorTurn_Cardinal(motion->direction) << 6) - 0x40;
         direction = SceneActorTurn_Cardinal(motion->direction);
-        if (a->base.behavior2AA != 6 && !(SceneActorTurn_Flags(motionFlags, 0x480))) {
+        if (actor->base.behavior2AA != 6 && !(SceneActorTurn_Flags(motionFlags, 0x480))) {
             target = (((u16)Route_GetCurrentPointFacing(motion->currentRoute) + 0x70) >> 5) & 7;
-            a->base.nextDirection = target;
+            actor->base.nextDirection = target;
         } else {
-            target = a->base.nextDirection;
+            target = actor->base.nextDirection;
         }
         if (direction == (target >> 1)) {
-            a->base.stepDone = 1;
+            actor->base.stepDone = 1;
             if (SceneActorTurn_Flags(motionFlags, 0x400)) {
-                SceneActorAnimation_SelectDirectionalEntry(&a->base, 0);
-                SceneActorChase_SetState(a, 3, 1, 0);
-                SceneActorChase_SetControl(a, group->turnControl, 0x1B);
+                SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
+                SceneActorChase_SetState(actor, 3, 1, 0);
+                SceneActorChase_SetControl(actor, group->turnControl, 0x1B);
             } else {
-                SceneActorAnimation_SelectDirectionalEntry(&a->base, 0);
+                SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
             }
             return;
         }
-        a->base.nextDirection = target;
+        actor->base.nextDirection = target;
         switch (direction) {
             case 0:
                 if ((u32)(target - 2) <= 3) {
-                    SceneActorTurn_SelectAnimation(a, 2, 1, 0);
-                    SceneActorChase_SetActorFlags(a, 0x10000);
+                    SceneActorTurn_SelectAnimation(actor, 2, 1, 0);
+                    SceneActorChase_SetActorFlags(actor, 0x10000);
                 } else {
-                    SceneActorTurn_SelectAnimation(a, 2, 0, 0);
-                    SceneActorChase_ClearWordFlags(&a->base.behaviorFlags, 0x10000);
+                    SceneActorTurn_SelectAnimation(actor, 2, 0, 0);
+                    SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags, 0x10000);
                 }
                 break;
             case 1:
                 if ((u32)(target - 4) <= 3) {
-                    SceneActorTurn_SelectAnimation(a, 2, 2, 0);
-                    SceneActorChase_SetActorFlags(a, 0x10000);
+                    SceneActorTurn_SelectAnimation(actor, 2, 2, 0);
+                    SceneActorChase_SetActorFlags(actor, 0x10000);
                 } else {
-                    SceneActorTurn_SelectAnimation(a, 2, 1, 4);
-                    SceneActorChase_ClearWordFlags(&a->base.behaviorFlags, 0x10000);
+                    SceneActorTurn_SelectAnimation(actor, 2, 1, 4);
+                    SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags, 0x10000);
                 }
                 break;
             case 2:
                 if ((u32)(target - 2) > 3) {
-                    SceneActorTurn_SelectAnimation(a, 2, 1, 5);
-                    SceneActorChase_SetActorFlags(a, 0x10000);
+                    SceneActorTurn_SelectAnimation(actor, 2, 1, 5);
+                    SceneActorChase_SetActorFlags(actor, 0x10000);
                 } else {
-                    SceneActorTurn_SelectAnimation(a, 2, 2, 4);
-                    SceneActorChase_ClearWordFlags(&a->base.behaviorFlags, 0x10000);
+                    SceneActorTurn_SelectAnimation(actor, 2, 2, 4);
+                    SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags, 0x10000);
                 }
                 break;
             case 3:
                 if ((u32)target <= 3) {
-                    SceneActorTurn_SelectAnimation(a, 2, 0, 4);
-                    SceneActorChase_SetActorFlags(a, 0x10000);
+                    SceneActorTurn_SelectAnimation(actor, 2, 0, 4);
+                    SceneActorChase_SetActorFlags(actor, 0x10000);
                 } else {
-                    SceneActorTurn_SelectAnimation(a, 2, 1, 1);
-                    SceneActorChase_ClearWordFlags(&a->base.behaviorFlags, 0x10000);
+                    SceneActorTurn_SelectAnimation(actor, 2, 1, 1);
+                    SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags, 0x10000);
                 }
                 break;
         }
-        a->base.restart = 0;
+        actor->base.restart = 0;
     }
     if (sequence->elapsed == 0) {
-        s32 targetDirection = SceneActorTurn_OctantDirection(a->base.nextDirection);
+        s32 targetDirection = SceneActorTurn_OctantDirection(actor->base.nextDirection);
         s32 difference = motion->direction - targetDirection;
         if (difference < 0)
             difference = -difference;
         if (difference <= 0x15)
             motion->direction = targetDirection;
-        else if (SceneActorTurn_ActorFlags(a, 0x10000))
+        else if (SceneActorTurn_ActorFlags(actor, 0x10000))
             motion->direction += 0x15;
         else
             motion->direction -= 0x15;
     }
-    SceneActorTurn_ApplyDuration(a, motionFlags);
-    if (a->base.restart) {
+    SceneActorTurn_ApplyDuration(actor, motionFlags);
+    if (actor->base.restart) {
         s32 current = ((motion->direction + 0x70) >> 5) & 7;
-        delta = a->base.nextDirection - current;
+        delta = actor->base.nextDirection - current;
         if (delta < 0)
             delta = -delta;
         if (delta <= 0) {
-            a->base.stepDone = 1;
-            a->base.body.direction = (SceneActorTurn_Cardinal(a->base.body.direction) << 6) - 0x40;
-            SceneActorAnimation_SelectDirectionalEntry(&a->base, 0);
+            actor->base.stepDone = 1;
+            actor->base.body.direction =
+                (SceneActorTurn_Cardinal(actor->base.body.direction) << 6) - 0x40;
+            SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
             if (SceneActorTurn_Flags(motionFlags, 0x400)) {
-                SceneActorChase_SetState(a, 3, 1, 0);
-                SceneActorChase_SetControl(a, group->turnControl, 0x1B);
+                SceneActorChase_SetState(actor, 3, 1, 0);
+                SceneActorChase_SetControl(actor, group->turnControl, 0x1B);
             }
         } else {
-            SceneActorChase_SetControl(a, a->base.onEntry, 2);
+            SceneActorChase_SetControl(actor, actor->base.onEntry, 2);
         }
     }
 }
