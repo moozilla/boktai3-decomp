@@ -106,21 +106,21 @@ void Vorn_ResetStateEntry(void *object)
         actor->field2B2 = 0;
 }
 
-void SceneActor_UpdateDelayedAnimation(struct ChaseActor *s)
+void SceneActor_UpdateDelayedAnimation(struct ChaseActor *actor)
 {
-    struct Vorn *context = s->base.context;
-    if (SceneActorReaction_TakePrepared(s))
-        SceneActorAnimation_SelectDirectionalEntry(&s->base, 0);
+    struct Vorn *context = actor->base.context;
+    if (SceneActorReaction_TakePrepared(actor))
+        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
     if (context->delayedAnimationTimer) {
         if (--context->delayedAnimationTimer == 0) {
             if (!(context->delayedAnimationFlags & 1))
-                SceneActorAnimation_SelectDirectionalEntry(&s->base, 14);
+                SceneActorAnimation_SelectDirectionalEntry(&actor->base, 14);
             else
-                SceneActorAnimation_SelectDirectionalEntryFlags(&s->base, 14, 4);
+                SceneActorAnimation_SelectDirectionalEntryFlags(&actor->base, 14, 4);
         }
-    } else if (s->base.restart) {
-        SceneActorAnimation_SelectDirectionalEntry(&s->base, 0);
-        s->base.stepDone = 1;
+    } else if (actor->base.restart) {
+        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
+        actor->base.stepDone = 1;
     }
 }
 
