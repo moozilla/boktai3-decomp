@@ -2948,3 +2948,18 @@ src/bosses/hresvelgr/Math_ClampAngleAroundReference.c	Math_ClampAngleAroundRefer
 src/bosses/nidhoggr/Nidhoggr_CreateLowerSweepBurst.c	Nidhoggr_CreateLowerSweepBurst	minor	-	1	pass2: scope mismatches the plain form
 src/bosses/nidhoggr/Nidhoggr_CreateUpperSweepBurst.c	Nidhoggr_CreateUpperSweepBurst	minor	-	1	pass2: scope mismatches the plain form
 src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateEffectAttack	minor	-	1	pass2: gotos removed
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_InitFirstPhaseParts	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateSlowReturn	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_ActivateRandomPart	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateTimedAttackSequence	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateCutscene	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_InitSuspendedObject	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateFastReturn	minor	-	1	pass2: the repeated store/re-test is behavior in the ROM
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdateDepartureTransition	minor	-	1	pass2: the repeated store/re-test is behavior in the ROM
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_CreateCutscene	minor	-	1	pass2: the repeated store/re-test is behavior in the ROM
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_UpdatePartSequences	minor	-	1	pass2: the state numbers and row-counter thresholds have no known meaning; naming them would be guesses
+src/bosses/nidhoggr/Nidhoggr_CreateBurstEffects.c	Nidhoggr_CreateBurstEffects	minor	-	1	pass2: same shape as sibling effect units: direct form mismatches
+src/bosses/nidhoggr/EffectPool_CreateTimedEffect.c	EffectPool_CreateTimedEffect	minor	-	1	pass2: same shape as sibling effect units: direct form mismatches
+src/bosses/nidhoggr/SceneEffectPool_AllocateSlot.c	SceneEffectPool_AllocateSlot	minor	-	1	pass2: same shape as sibling effect units: direct form mismatches
+src/bosses/nidhoggr/Nidhoggr_UpdateDetachedAttackEffect.c	Nidhoggr_UpdateDetachedAttackEffect	minor	-	1	pass2: same shape as sibling effect units: direct form mismatches
+src/bosses/nidhoggr/Nidhoggr_CreateAttachedAttackEffect.c	Nidhoggr_CreateAttachedAttackEffect	minor	-	1	pass2: same shape as sibling effect units: direct form mismatches
