@@ -1582,8 +1582,7 @@ void Mummy_FireAcceleratingVolley(struct ChaseActor *actor)
         s32 x = delta.x, z;
         s32 ax = Abs(x), az;
         z = delta.z;
-        az = Abs(z);
-        if (ax > az)
+        if (ax > (Abs(z)))
             speed = Div(x, divisor);
         else
             speed = Div(z, divisor);
