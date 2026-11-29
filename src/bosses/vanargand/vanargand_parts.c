@@ -410,7 +410,7 @@ void Vanargand_UpdatePartOffsetStrike(struct VanargandAttackPair *boss, struct P
                 {
                     void *data = boss->effectResource;
                     Anim_SetSequence(&p->graphics.sequence, data, 7, (u8)p->mode, 4);
-                    Vanargand_StepSequence(p);
+                    PlayerCue_StepSequence(&p->sprite, &p->graphics.sequence);
                 }
             }
             MotionTrack_Update(&p->motion);
@@ -427,7 +427,7 @@ void Vanargand_UpdatePartOffsetStrike(struct VanargandAttackPair *boss, struct P
             enter = &p->actionEntered;
             if (entering) {
                 u32 zero = 0;
-                *enter = zero;
+                *enter = 0;
                 delta = *Player_GetEffectivePosition(zero);
                 Vanargand_OffsetTarget(&delta, p->mode);
                 Vanargand_Difference(&delta, &delta, p->origin);
