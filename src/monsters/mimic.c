@@ -613,9 +613,8 @@ u8 Mimic_TryTargetRoute(struct ChaseActor *actor)
     if (SceneActorChase_Test(gEngineFlags, 0x4800)) {
         struct SceneActorChaseTarget *partner;
         s32 index;
-        struct SceneActorChaseTarget **p = &actor->base.tracking.target;
-        partner = *p;
-        slot = p;
+        partner = actor->base.tracking.target;
+        slot = &actor->base.tracking.target;
         if (!partner)
             goto fail;
         index = SceneActorChase_PlayerSlot(partner);
@@ -629,9 +628,8 @@ u8 Mimic_TryTargetRoute(struct ChaseActor *actor)
         }
     } else {
         struct SceneActorChaseTarget *partner;
-        struct SceneActorChaseTarget **p = &actor->base.tracking.target;
-        partner = *p;
-        slot = p;
+        partner = actor->base.tracking.target;
+        slot = &actor->base.tracking.target;
         if (!partner)
             goto fail;
     }
