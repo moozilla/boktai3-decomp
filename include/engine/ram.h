@@ -5,6 +5,7 @@
 
 typedef void (*SerialIntrFunc)(void);
 
+struct WirelessGameExchange;
 struct LinkPanel;
 struct LinkRecordPanel;
 struct RecordMenu;
@@ -274,7 +275,8 @@ extern struct ScrollingDialogue *gScrollingDialogue; /* scrolling dialogue windo
 /* 0x020000EC */
 extern volatile u8 gWirelessSessionState; /* wireless session state byte (Wireless_*) */ // concession-ok(volatile): the session code busy-waits on it (`while (state == 1);`)
 /* 0x020000FC */
-extern u32 gWirelessTradeMenu; /* wireless trade/exchange menu (WirelessTradeMenu_*) */
+extern struct WirelessGameExchange
+    *gWirelessTradeMenu; /* wireless trade/exchange menu (WirelessTradeMenu_*) */
 /* 0x02000108 */
 extern u32 gScenePool; /* scene pool manager (ScenePool_*) */
 /* 0x02000154 */

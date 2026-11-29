@@ -3601,3 +3601,4 @@ src/link/wireless/connection/Wireless_PollParentNiReceive.c	Wireless_PollParentN
 src/link/wireless/connection/Wireless_UpdateControllerTask.c	Wireless_UpdateControllerTask	minor	-	1	local setOperation(p, op, zero) copies replaced by WirelessController_SetOperation; entry flag read directly; rfu type and receive states named
 src/link/wireless/connection/Wireless_RequestDisconnectMode.c	Wireless_RequestDisconnectMode	minor	-	1	local padded struct and setter copy replaced by WirelessController, disconnectMode and the shared setter
 src/link/wireless/packet_exchange/sub_08037B20.c	sub_08037B20	minor	-	1	padded local structs replaced by WirelessPeerMenu; do loop is a for with the panel pointer stepped (indexing differs)
+src/link/wireless/packet_exchange/WirelessPeerPanel_Initialize.c	WirelessExchange_GetPeerEntry	minor	-	1	gWirelessTradeMenu typed; raw +0xF4 offset replaced by peerEntries[i]; found pointer local stays
