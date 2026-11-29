@@ -61,7 +61,8 @@ struct GameState {
     s32 menuRewardBalance; /* 0x50C: confirmation adds 50 per count, capped at 9999 (tentative). */
     u8 unk510[0xC];
     s32 unk51C, unk520; /* encoded record fixed-point fields; meanings tentative */
-    u8 unk524[0x12];
+    u8 unk524[0x10];
+    s16 loanCount; /* 0x534: dark loans taken (tentative) */
     s16 unk536;
     u16 counter538; /* (guess) capped at 9999 */
     u8 unk53A[0x24];
