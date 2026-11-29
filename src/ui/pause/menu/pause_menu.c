@@ -130,9 +130,8 @@ void PauseMenu_SetSpritePalette(struct AnimSprite *animSprite, u32 bank)
 
 void PauseMenu_SmoothPoint(s16 *position, s16 *target, s32 weight)
 {
-    s32 divisor;
-    position[0] = Div(position[0] * weight + target[0], divisor = weight + 1);
-    position[1] = Div(position[1] * weight + target[1], divisor);
+    position[0] = Div(position[0] * weight + target[0], weight + 1);
+    position[1] = Div(position[1] * weight + target[1], weight + 1);
 }
 
 u32 PauseMenu_GetPlayerStatusValue(struct SceneHudState *hud)
@@ -220,7 +219,8 @@ static inline s32 BendSine(s32 angle, s32 bend)
 }
 
 void PauseMenu_BeginSpriteMotion(struct SceneHudState *hud, u32 index, u32 keyframe, u32 palette,
-                                 struct SceneVec *from, struct SceneVec *to, s32 bend, u32 duration)
+                                 struct ContactPosition *from, struct ContactPosition *to, s32 bend,
+                                 u32 duration)
 {
     struct SceneHudWidgetMotion *motion = &hud->widgetMotions[index];
     struct AnimSprite *animSprite;
@@ -232,13 +232,13 @@ void PauseMenu_BeginSpriteMotion(struct SceneHudState *hud, u32 index, u32 keyfr
         motion->bendX = BendCosine(angle, bend);
         motion->bendY = BendSine(angle, bend);
     } else {
-        motion->bendX = bend;
-        motion->bendY = bend;
+        motion->bendX = 0;
+        motion->bendY = 0;
     }
     animSprite = &hud->motionWidgets[index];
     Anim_LoadKeyframe(animSprite, &hud->motionResource, (u16)keyframe, 1);
     PauseMenu_SetSpritePalette(animSprite, palette);
-    *(struct SceneVec *)&animSprite->position = motion->from;
+    animSprite->position = motion->from;
     animSprite->flags &= ~1;
     motion->timer = 0;
     motion->duration = duration;
@@ -254,7 +254,7 @@ u32 PauseMenu_UpdateSpriteMotion(struct SceneHudState *hud, u32 index)
         return 1;
     motion->timer++;
     if (motion->timer >= motion->duration) {
-        *(struct SceneVec *)&animSprite->position = motion->to;
+        animSprite->position = motion->to;
         motion->active = 0;
         return 1;
     }
@@ -263,7 +263,7 @@ u32 PauseMenu_UpdateSpriteMotion(struct SceneHudState *hud, u32 index)
         Div(motion->from.x * remaining + motion->to.x * motion->timer, motion->duration);
     animSprite->position.y =
         Div(motion->from.y * remaining + motion->to.y * motion->timer, motion->duration);
-    if (*(u32 *)&motion->bendX) {
+    if (motion->bendX || motion->bendY) {
         s32 wave = gUnk_086149C4[Div(motion->timer * 128, motion->duration) & 255];
         animSprite->position.x += ScaleBend(motion->bendX * wave);
         animSprite->position.y += ScaleBend(motion->bendY * wave);

@@ -1,16 +1,16 @@
 #include "global.h"
 #include "ui/results/actor_marker_pool.h"
 
-u8 *ActorMarkerPool_EnsureSingleton(void);
+struct MarkerPool *ActorMarkerPool_EnsureSingleton(void);
 
 s32 SceneSlot_RegisterObject(const struct FixedPosition *anchor)
 {
     struct MarkerPool *pool;
     s32 i;
     if (gPanelSpritePool) {
-        pool = (struct MarkerPool *)gPanelSpritePool;
+        pool = gPanelSpritePool;
     } else {
-        pool = (struct MarkerPool *)ActorMarkerPool_EnsureSingleton();
+        pool = ActorMarkerPool_EnsureSingleton();
         if (!pool)
             return -1;
     }

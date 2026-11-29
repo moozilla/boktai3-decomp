@@ -6,9 +6,9 @@ void Sprite_Remove(void *);
 void Vanargand_RemovePartSprites(struct VanargandDamagePart *part)
 {
     if (part != NULL) {
-        if (part->auxiliarySprite.sprite.unknown4[0])
+        if (part->auxiliarySprite.sprite.active)
             Sprite_Remove(&part->auxiliarySprite);
-        if (part->sprite.unknown4[0])
+        if (part->sprite.active)
             Sprite_Remove(part);
     }
 }

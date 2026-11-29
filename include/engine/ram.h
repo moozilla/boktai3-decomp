@@ -5,9 +5,23 @@
 
 typedef void (*SerialIntrFunc)(void);
 
+struct SelectionPanel;
+struct ActorAnimController;
+struct MarkerPool;
+struct NameEntryParams;
+struct WorldMapMenu;
+struct SceneHudState;
+
+struct SelectionPanel;
+struct ActorAnimController;
+struct MarkerPool;
+struct NameEntryParams;
+struct WorldMapMenu;
+struct SceneHudState;
+
 /* RAM objects; each row of symbols/ram.csv with header include/ram.h. */
 /* 0x020004BC */
-extern u8 *gPanelSpritePool;
+extern struct MarkerPool *gPanelSpritePool;
 /* 0x020005F8 */
 extern u8 *gDirectionalSpritePool;
 /* 0x0200020C */
@@ -19,7 +33,7 @@ extern s32 gSerialTransferStatus;
 /* 0x02000208 */
 extern u8 *gScriptRecordTable;
 /* 0x02000214 */
-extern u8 *gFieldHud;
+extern struct SceneHudState *gFieldHud;
 /* 0x020005EC */
 extern u8 *gSlotController;
 /* 0x02000420 */
@@ -65,7 +79,7 @@ extern struct Slot600Manager *gFanCannonManager;
 /* 0x0200016C */
 extern u32 gMovingSpritePool;
 /* 0x0200025C */
-extern u8 *gSelectionPanel;
+extern struct WorldMapMenu *gSelectionPanel;
 /* 0x020004D0 */
 extern u32 gSceneProcParticles;
 /* 0x020001E0 */
@@ -127,7 +141,7 @@ extern u32 gTerrainTrapSerial;
 /* 0x02000238 */
 extern void *gDirectionBurstEmitter;
 /* 0x02000328 */
-extern u32 gNamePlaceholderScript[];
+extern struct NameEntryParams gNamePlaceholderScript;
 /* 0x03001730 */
 extern u32 gSerialReceivePending;
 /* 0x0300172C */
@@ -175,7 +189,8 @@ extern struct WeatherState *gWeatherState;
 /* 0x020000E4 */
 extern struct WindowManager *gWindowManager;
 /* 0x020000E8 */
-extern struct Transition *gTransition;
+struct DialogueTransition;
+extern struct DialogueTransition *gTransition;
 /* 0x020000F8 */
 extern struct LinkMenu *gLinkMenu;
 /* 0x02000104 */
@@ -245,7 +260,8 @@ extern u32 gSpritePoolManager; /* sprite pool singleton (SpritePool_*) */
 /* 0x020000DC */
 extern struct Actor *gMessageWindow; /* message window (MessageWindow_*) */
 /* 0x020000E0 */
-extern struct Window *gScrollingDialogue; /* scrolling dialogue window (ScrollingDialogue_*) */
+struct ScrollingDialogue;
+extern struct ScrollingDialogue *gScrollingDialogue; /* scrolling dialogue window (ScrollingDialogue_*) */
 /* 0x020000EC */
 extern volatile u8 gWirelessSessionState; /* wireless session state byte (Wireless_*) */ // concession-ok(volatile): the session code busy-waits on it (`while (state == 1);`)
 /* 0x020000FC */
@@ -275,7 +291,7 @@ extern u32 gShipWheel; /* ship wheel task (ShipWheel_*) */
 /* 0x020005A0 */
 extern u16 gInventoryUseFlags; /* inventory use-permission flags */
 /* 0x020005AC */
-extern void *gHresvelgr; /* Hresvelgr boss task (Hresvelgr_Create/Destroy) */
+extern struct HresvelgrTravelActor *gHresvelgr; /* Hresvelgr boss task (Hresvelgr_Create/Destroy) */
 /* 0x020005E4 */
 extern struct RatatoskParticlePool *gRatatoskParticlePool; /* Ratatosk animated particle pool */
 /* 0x020005E8 */
@@ -329,7 +345,7 @@ extern void *gActorGroupPool; /* four-slot actor group and callback pool singlet
 /* 0x020001C0 */
 extern u32 gLinkSessionStep; /* provisional: LinkSession_RunSession diagnostic step marker */
 /* 0x020001CC */
-extern u8 *gConfirmPanel; /* provisional: Registry3C9F confirmation panel singleton */
+extern struct SelectionPanel *gConfirmPanel; /* provisional: Registry3C9F confirmation panel singleton */
 /* 0x02000204 */
 extern void *gRegistryE7BCManager; /* provisional: registry E7BC pooled-object manager */
 /* 0x0200021C */
@@ -349,7 +365,7 @@ extern struct F3E4Actor *gRegistryF3E4Actor; /* provisional: registry F3E4 singl
 extern u16
     gSceneNpcBlendPalette[16]; /* sixteen-color output palette blended by Kuro_BlendPalette */
 /* 0x020003C8 */
-extern u8
+extern struct ActorAnimController
     *gScriptedActorController; /* provisional: singleton scripted actor animation controller */
 /* 0x02000448 */
 extern u8 *gScriptSectionBases[4]; /* four resolved section bases from the loaded script header */

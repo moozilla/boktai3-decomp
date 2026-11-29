@@ -3,7 +3,7 @@
 #include "ui/pause/scene_hud_display.h"
 void Hud_ClearTimer(void)
 {
-    struct SceneHudState *hud = (struct SceneHudState *)gFieldHud;
+    struct SceneHudState *hud = gFieldHud;
     if (hud) {
         hud->countdownValue = 0;
         hud->countdownDigits[0].flags |= 1;

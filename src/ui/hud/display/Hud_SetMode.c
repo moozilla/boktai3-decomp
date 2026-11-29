@@ -15,7 +15,7 @@ void PauseMenu_RefreshStatusPanel(struct SceneHudState *);
    the participant and time widgets again. */
 void Hud_SetMode(u32 mode)
 {
-    struct SceneHudState *hud = (struct SceneHudState *)gFieldHud;
+    struct SceneHudState *hud = gFieldHud;
     s32 i;
     struct AnimSprite *sprite;
     if (!hud)
@@ -23,7 +23,7 @@ void Hud_SetMode(u32 mode)
     hud->controlMode = mode;
     if (hud->initializationState)
         return;
-    if ((u8)mode == 7) {
+    if (hud->controlMode == 7) {
         Hud_SetElementGroupFlags(hud);
         AnimSprite_Hide((struct AnimSprite *)&hud->controlAnimation);
         AnimSprite_Hide(&hud->countdownDigits[0]);
@@ -32,7 +32,7 @@ void Hud_SetMode(u32 mode)
         hud->pageTransitions[1] = 0;
         Hud_HideAuxiliaryElements(hud);
         Bg_ClearTilemap(0);
-    } else if ((u8)mode == 8) {
+    } else if (hud->controlMode == 8) {
         Hud_SetElementGroupFlags(hud);
         hud->controlAnimation.flags |= 1;
         hud->countdownDigits[0].flags |= 1;
@@ -45,12 +45,12 @@ void Hud_SetMode(u32 mode)
             AnimSprite_Show(sprite);
         Bg_ClearTilemap(0);
         Hud_SetupBackgroundLayer(hud, hud->largePanelResource, 0, 0, hud->largePanelConfig);
-    } else if ((u8)mode == 9) {
+    } else if (hud->controlMode == 9) {
         Hud_SetupBackgroundLayer(hud, hud->panelResource, 0, 2, hud->panelConfig);
     } else {
         s32 shown = 0;
         s32 row;
-        if ((u8)mode <= 2) {
+        if (hud->controlMode <= 2) {
             if (!(gEngineFlags & 0x1000))
                 SceneHud_RefreshWidgetVisibility(hud);
             if (hud->controlMode == 1)

@@ -61,7 +61,7 @@ s32 Sprite_LinkToList(struct DisplaySequenceSprite *entry, u32 list)
 {
     struct DisplaySequenceSprite *head;
     entry->unknownA[0] = list;
-    entry->unknown4[0] = 1;
+    entry->active = 1;
     entry->previous = 0;
     head = gSpriteListHeads[list];
     entry->next = head;
@@ -75,7 +75,7 @@ void Sprite_UnlinkFromList(struct DisplaySequenceSprite *entry, u32 list)
 {
     struct DisplaySequenceSprite *previous = entry->previous;
     struct DisplaySequenceSprite *next = entry->next;
-    entry->unknown4[0] = 0;
+    entry->active = 0;
     if (previous)
         previous->next = next;
     else
@@ -149,9 +149,9 @@ void Video_SetRenderCallbacks(u16 mode, u32 projected, u32 sprites, u32 extra)
 void Sprite_Init(struct DisplaySequenceSprite *sprite, const u8 *resource, u32 flags)
 {
     u32 list;
-    if (sprite->unknown4[0] == 0) {
+    if (sprite->active == 0) {
         sprite->flags = flags;
-        sprite->unknown4[1] = 1;
+        sprite->unknown5 = 1;
         sprite->attributes = 0;
         sprite->palette = 0x40;
         sprite->paletteVariant = 0x40;
@@ -167,9 +167,9 @@ void Sprite_Init(struct DisplaySequenceSprite *sprite, const u8 *resource, u32 f
 
 void Sprite_InitUnlinked(struct DisplaySequenceSprite *sprite, const u8 *resource, u32 flags)
 {
-    if (sprite->unknown4[0] == 0) {
+    if (sprite->active == 0) {
         sprite->flags = flags;
-        sprite->unknown4[1] = 1;
+        sprite->unknown5 = 1;
         sprite->attributes = 0;
         sprite->palette = 0x40;
         sprite->paletteVariant = 0x40;
@@ -185,7 +185,7 @@ void Sprite_UnlinkFromList(struct DisplaySequenceSprite *, u32);
 
 void Sprite_Remove(struct DisplaySequenceSprite *sprite)
 {
-    if (sprite->unknown4[0] != 0)
+    if (sprite->active != 0)
         Sprite_UnlinkFromList(sprite, sprite->unknownA[0]);
 }
 
@@ -197,12 +197,12 @@ void Sprite_CopyRenderState(struct DisplaySequenceSprite *destination,
     u8 visible;
     *destinationResource = *sourceResource;
     destination->flags = source->flags;
-    visible = source->unknown4[1];
+    visible = source->unknown5;
     destination->attribute = source->attribute;
     destination->priority = source->priority;
     destination->palette = source->palette;
     destination->paletteVariant = source->paletteVariant;
-    destination->unknown4[1] = visible;
+    destination->unknown5 = visible;
     destination->resource = (const u8 *)destinationResource;
     /* The public sprite keeps these frame fields flat for sequence consumers. */
     *((struct SpriteRenderAnimationState *)&destination->frame) =
@@ -213,7 +213,7 @@ void Sprite_CopyRenderState(struct DisplaySequenceSprite *destination,
 void Sprite_ResetRenderDefaults(struct DisplaySequenceSprite *sprite)
 {
     sprite->flags = 0;
-    sprite->unknown4[1] = 1;
+    sprite->unknown5 = 1;
     sprite->attributes = 0;
     sprite->palette = 0x40;
     sprite->paletteVariant = 0x40;

@@ -6,12 +6,12 @@
 s32 Selection_GetDisplayFrame(s32);
 s32 Storage_FindEquippedItemSlot(void *, s32);
 s32 GameState_IsConsumableSlotEquipped(u32);
-void Storage_GetSlotPosition(struct SceneInputPosition *, u32);
+void Storage_GetSlotPosition(struct ContactPosition *, u32);
 void Sound_PlaySong(u32);
 void Storage_BeginSwapTransition(struct StorageScreen *screen)
 {
-    struct SceneInputPosition starts[2];
-    struct SceneInputPosition targets[2];
+    struct ContactPosition starts[2];
+    struct ContactPosition targets[2];
     u32 enabled[2];
     u32 frames[2];
     u32 attributes[2];
@@ -20,7 +20,7 @@ void Storage_BeginSwapTransition(struct StorageScreen *screen)
     u32 *enabledBase;
     u32 *frameBase;
     u32 *attributeBase;
-    struct SceneInputPosition *targetBase;
+    struct ContactPosition *targetBase;
     s32 i;
     for (i = 0, enabledBase = enabled, frameBase = frames, attributeBase = attributes,
         targetBase = targets;

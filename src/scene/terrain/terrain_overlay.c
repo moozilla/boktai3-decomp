@@ -99,7 +99,7 @@ s32 TerrainOverlay_Update(struct TerrainOverlay *overlay)
     if (!overlay->initialized) {
         overlay->initialized = 1;
         for (i = 0; i < overlay->drawableCount; i++) {
-            if (!overlay->drawables[i].unknown4[0])
+            if (!overlay->drawables[i].active)
                 Sprite_LinkToList(&overlay->drawables[i], 0);
         }
     }
@@ -248,7 +248,7 @@ s32 TerrainOverlay_DestroyDrawables(struct TerrainOverlay *overlay)
 {
     s32 i;
     for (i = 0; i < overlay->drawableCount; i++) {
-        if (overlay->drawables[i].unknown4[0])
+        if (overlay->drawables[i].active)
             Sprite_Remove(&overlay->drawables[i]);
     }
     return 0;

@@ -1,12 +1,5 @@
 #include "bosses/hresvelgr/hresvelgr_shot.h"
 
-struct HresvelgrShotPool {
-    u8 unknown00[0x18];
-    u8 animationData[0x28];
-    s16 attackA, attackB, attackC;
-    u8 unknown46[2];
-    struct HresvelgrShot shots[32];
-};
 s32 AnimData_Load(void *, u32);
 void AnimData_SelectPaletteBank(void *, u32);
 void Sprite_Init(void *, void *, u32);

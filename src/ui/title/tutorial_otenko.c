@@ -8,6 +8,7 @@
 #include "engine/input.h"
 #include "engine/ram.h"
 #include "scene/collision/scene_body_api.h"
+#include "system/clock/sun_clock_state.h"
 
 // Provisional name: TutorialOtenkoPalette_BeginFade
 
@@ -91,7 +92,7 @@ void TutorialOtenkoPalette_UpdateFade(struct ActorAnimController *p)
 
 // Provisional name: TutorialOtenkoPalette_UpdateFadeAndNotify
 
-void Script_Call(void *, s32);
+void Script_Call(u32, s32);
 
 // Interpolate the actor palette over fifty updates, then restore its asset palette.
 
@@ -118,7 +119,7 @@ void TutorialOtenkoPalette_UpdateFadeAndNotify(struct ActorAnimController *p)
         AnimData_SelectPaletteBank(p->effect, 344);
         p->palette = p->savedPalette;
         if (p->completionHandle) {
-            void *handle = p->completionHandle;
+            u32 handle = p->completionHandle;
             p->completionHandle = 0;
             Script_Call(handle, 0);
         }
@@ -189,7 +190,7 @@ static inline s32 project(s32 input)
     return v >= 0 ? v >> 5 : -((-v) >> 5);
 }
 
-static inline void screen(struct Vec *dst, struct Vec *src)
+static inline void screen(struct Vec *dst, struct ContactPosition *src)
 {
     s32 depth, height, y, z;
     s32 sx = src->x, sz = src->z;
@@ -208,8 +209,8 @@ static inline void screen(struct Vec *dst, struct Vec *src)
 void TutorialOtenko_ProjectAndClampToScreen(struct ActorAnimController *p)
 {
     struct Vec pos;
-    p->obj.flags |= 0x30;
-    screen(&pos, (struct Vec *)&p->obj.position.x);
+    p->obj.flags |= DISPLAY_SPRITE_SCREEN_SPACE | DISPLAY_SPRITE_ALT_TILE_POOL;
+    screen(&pos, &p->obj.position);
     if (pos.x > 240)
         pos.x = 240;
     else if (pos.x < 0)
@@ -411,8 +412,6 @@ void TutorialOtenko_RestoreSavedAnimationPlayback(struct ActorAnimController *p)
 
 /* Tentative role: arm the idle animation transition at its resting position. */
 
-extern u8 gSunClock[];
-
 /* Provisional name: TutorialOtenko_UpdateIdleWait */
 
 void TutorialOtenko_UpdateIdleWait(struct ActorAnimController *);
@@ -442,14 +441,15 @@ void TutorialOtenko_UpdateScaleGrowth(struct ActorAnimController *p)
 
 void TutorialOtenko_ArmRestIdleTransition(struct ActorAnimController *p)
 {
-    if (p->obj.position.x == 25 && p->obj.position.z == 0 &&
-        absolute(p->obj.position.y - 102) <= 9) {
+    if (p->obj.position.x == TUTORIAL_OTENKO_REST_X && p->obj.position.z == 0 &&
+        absolute(p->obj.position.y - TUTORIAL_OTENKO_REST_Y) <= 9) {
         p->timer = 0;
         p->fn = TutorialOtenko_UpdateIdleWait;
-        if (gSunClock[14] == 5 || gSunClock[14] == 0 || gSunClock[14] == 4)
-            p->delay = 1800;
+        if (gSunClock.phase == SUN_PHASE_NIGHT || gSunClock.phase == SUN_PHASE_PRE_SUNRISE ||
+            gSunClock.phase == SUN_PHASE_POST_SUNSET)
+            p->delay = TUTORIAL_OTENKO_NIGHT_IDLE_DELAY;
         else
-            p->delay = 10800;
+            p->delay = TUTORIAL_OTENKO_DAY_IDLE_DELAY;
         if (p->growFlag && (s8)p->obj.palette != 127 && (p->obj.flags & 16))
             p->scaleFn = TutorialOtenko_UpdateScaleGrowth;
     } else
@@ -467,10 +467,11 @@ void TutorialOtenko_UpdateIdleWait(struct ActorAnimController *p)
 {
     if (*(s32 *)gPadState) {
         p->timer = 0;
-        if (gSunClock[14] == 5 || gSunClock[14] == 0 || gSunClock[14] == 4)
-            p->delay = 1800;
+        if (gSunClock.phase == SUN_PHASE_NIGHT || gSunClock.phase == SUN_PHASE_PRE_SUNRISE ||
+            gSunClock.phase == SUN_PHASE_POST_SUNSET)
+            p->delay = TUTORIAL_OTENKO_NIGHT_IDLE_DELAY;
         else
-            p->delay = 10800;
+            p->delay = TUTORIAL_OTENKO_DAY_IDLE_DELAY;
     }
     if (++p->timer > p->delay) {
         if (p->done) {
@@ -547,26 +548,25 @@ void TutorialOtenko_InitInteractionSoundDelay(struct ActorAnimController *p)
 
 /* Finish a delayed controller callback, selecting the time-of-day sound. */
 
-void SunClock_GetBaseHour(void);
-
 void TutorialOtenko_UpdateInteractionSoundDelay(struct ActorAnimController *p)
 {
     if (--p->delayCounter == 0) {
         p->otherFn = 0;
-        if ((u8)(gSunClock[14] - 1) <= 2)
+        if ((u8)(gSunClock.phase - SUN_PHASE_POST_SUNRISE) <=
+            SUN_PHASE_PRE_SUNSET - SUN_PHASE_POST_SUNRISE)
             Sound_PlaySong(0x120);
         else
             SunClock_GetBaseHour();
     }
 }
 
-u8 *TutorialOtenko_EnsureController(u32, u32);
+struct ActorAnimController *TutorialOtenko_EnsureController(u32, u32);
 
 void TutorialOtenko_BeginAnimationPhaseOne(void)
 {
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     if (g == 0) {
-        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xBB34, 0);
+        g = TutorialOtenko_EnsureController(0xBB34, 0);
         if (g == 0)
             return;
     }
@@ -575,9 +575,9 @@ void TutorialOtenko_BeginAnimationPhaseOne(void)
 
 void TutorialOtenko_BeginAnimationPhaseTwo(void)
 {
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     if (g == 0) {
-        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xBB34, 0);
+        g = TutorialOtenko_EnsureController(0xBB34, 0);
         if (g == 0)
             return;
     }
@@ -586,9 +586,9 @@ void TutorialOtenko_BeginAnimationPhaseTwo(void)
 
 void TutorialOtenko_BeginAnimationPhaseThree(void)
 {
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     if (g == 0) {
-        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xBB34, 0);
+        g = TutorialOtenko_EnsureController(0xBB34, 0);
         if (g == 0)
             return;
     }
@@ -597,9 +597,9 @@ void TutorialOtenko_BeginAnimationPhaseThree(void)
 
 void TutorialOtenko_BeginAnimationPhaseFour(void)
 {
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     if (g == 0) {
-        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xBB34, 0);
+        g = TutorialOtenko_EnsureController(0xBB34, 0);
         if (g == 0)
             return;
     }
@@ -608,9 +608,9 @@ void TutorialOtenko_BeginAnimationPhaseFour(void)
 
 void TutorialOtenko_BeginAnimationPhaseFive(void)
 {
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     if (g == 0) {
-        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xBB34, 0);
+        g = TutorialOtenko_EnsureController(0xBB34, 0);
         if (g == 0)
             return;
     }
@@ -619,9 +619,9 @@ void TutorialOtenko_BeginAnimationPhaseFive(void)
 
 void TutorialOtenko_BeginAnimationPhaseSix(void)
 {
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     if (g == 0) {
-        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xBB34, 0);
+        g = TutorialOtenko_EnsureController(0xBB34, 0);
         if (g == 0)
             return;
     }
@@ -630,9 +630,9 @@ void TutorialOtenko_BeginAnimationPhaseSix(void)
 
 void TutorialOtenko_BeginAnimationPhaseSeven(void)
 {
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     if (g == 0) {
-        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xBB34, 0);
+        g = TutorialOtenko_EnsureController(0xBB34, 0);
         if (g == 0)
             return;
     }
@@ -641,9 +641,9 @@ void TutorialOtenko_BeginAnimationPhaseSeven(void)
 
 void TutorialOtenko_BeginAnimationPhaseEight(void)
 {
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     if (g == 0) {
-        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xBB34, 0);
+        g = TutorialOtenko_EnsureController(0xBB34, 0);
         if (g == 0)
             return;
     }
@@ -660,7 +660,7 @@ s32 Script_GetKeywordValue(s32, s32);
 
 void TutorialOtenko_BeginScriptedAnimationPhaseNine(void)
 {
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     if (g == 0)
         return;
     g->releaseControl = Script_GetKeywordValue(0x70, 0);
@@ -675,17 +675,17 @@ void ScriptUtility_ClearControlFlag(void);
 
 void TutorialOtenko_SetAnimationPhase(u32 phase)
 {
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     if (g == 0) {
-        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xBB34, 0);
+        g = TutorialOtenko_EnsureController(0xBB34, 0);
         if (g == 0)
             return;
     }
-    if (phase == 12) {
+    if (phase == TUTORIAL_OTENKO_REQUEST_SOUND) {
         Sound_PlaySong(288);
         return;
     }
-    if (phase == 14) {
+    if (phase == TUTORIAL_OTENKO_REQUEST_CLEAR_CONTROL) {
         ScriptUtility_ClearControlFlag();
         return;
     }
@@ -697,9 +697,9 @@ void TutorialOtenko_SetAnimationPhase(u32 phase)
 
 void TutorialOtenko_BeginAnimationPhaseTen(void)
 {
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     if (g == 0) {
-        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xBB34, 0);
+        g = TutorialOtenko_EnsureController(0xBB34, 0);
         if (g == 0)
             return;
     }
@@ -710,9 +710,9 @@ void TutorialOtenko_BeginAnimationPhaseTen(void)
 
 void TutorialOtenko_BeginAnimationPhaseEleven(void)
 {
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     if (g == 0) {
-        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xBB34, 0);
+        g = TutorialOtenko_EnsureController(0xBB34, 0);
         if (g == 0)
             return;
     }
@@ -723,9 +723,9 @@ void TutorialOtenko_BeginAnimationPhaseEleven(void)
 
 void TutorialOtenko_BeginCompletionAnimation(void)
 {
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     if (g == 0) {
-        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xBB34, 0);
+        g = TutorialOtenko_EnsureController(0xBB34, 0);
         if (g == 0)
             return;
     }
@@ -736,9 +736,9 @@ void TutorialOtenko_BeginCompletionAnimation(void)
 
 void TutorialOtenko_BeginCurveToPosition(void)
 {
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     if (g == 0) {
-        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xBB34, 0);
+        g = TutorialOtenko_EnsureController(0xBB34, 0);
         if (g == 0)
             return;
     }
@@ -753,7 +753,7 @@ void TutorialOtenko_BeginCurveToPosition(void)
         g->targetZ = g->owner->position.z;
     }
     g->targetFacing = Script_GetKeywordValue(0x64, -1);
-    g->handle = (void *)Script_GetKeywordValue(0x70, 0);
+    g->handle = Script_GetKeywordValue(0x70, 0);
     TutorialOtenko_SetState(g, 2, 10);
 }
 
@@ -761,15 +761,15 @@ void TutorialOtenko_BeginCurveToPosition(void)
 
 void TutorialOtenko_BeginCurveToRest(void)
 {
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     if (g == 0) {
-        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xBB34, 0);
+        g = TutorialOtenko_EnsureController(0xBB34, 0);
         if (g == 0)
             return;
     }
     g->resource = Script_GetValue();
     g->variant8 = Script_GetKeywordValue(0x75, 0);
-    g->handle = (void *)Script_GetKeywordValue(0x70, 0);
+    g->handle = Script_GetKeywordValue(0x70, 0);
     TutorialOtenko_ProjectAndClampToScreen(g);
     TutorialOtenko_SetState(g, 2, 8);
 }
@@ -778,13 +778,13 @@ void TutorialOtenko_BeginCurveToRest(void)
 
 void TutorialOtenko_BeginScriptedCurve(void)
 {
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     if (g == 0) {
-        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xBB34, 0);
+        g = TutorialOtenko_EnsureController(0xBB34, 0);
         if (g == 0)
             return;
     }
-    g->handle = (void *)Script_GetKeywordValue(0x70, 0);
+    g->handle = Script_GetKeywordValue(0x70, 0);
     if (Script_SeekToKeyword(0x74)) {
         g->targetX = Script_GetValue();
         g->targetY = Script_GetValue();
@@ -799,9 +799,9 @@ void TutorialOtenko_BeginScriptedCurve(void)
 
 void TutorialOtenko_SetFacingAndIdle(void)
 {
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     if (g == 0) {
-        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xBB34, 0);
+        g = TutorialOtenko_EnsureController(0xBB34, 0);
         if (g == 0)
             return;
     }
@@ -824,35 +824,35 @@ void TutorialOtenko_SetFacingAndIdle(void)
 
 void TutorialOtenko_BeginFadeAnimation(void)
 {
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     if (g == 0) {
-        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xBB34, 0);
+        g = TutorialOtenko_EnsureController(0xBB34, 0);
         if (g == 0)
             return;
     }
     g->resource = Script_GetValue();
     TutorialOtenko_SetState(g, 2, 11);
-    g->completionHandle = (void *)Script_GetKeywordValue(0x70, 0);
+    g->completionHandle = Script_GetKeywordValue(0x70, 0);
 }
 
 void TutorialOtenko_BeginReverseFadeAnimation(void)
 {
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     if (g == 0) {
-        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xBB34, 0);
+        g = TutorialOtenko_EnsureController(0xBB34, 0);
         if (g == 0)
             return;
     }
     g->resource = Script_GetValue();
     TutorialOtenko_SetState(g, 2, 12);
-    g->completionHandle = (void *)Script_GetKeywordValue(0x70, 0);
+    g->completionHandle = Script_GetKeywordValue(0x70, 0);
 }
 
 void TutorialOtenko_BeginHide(void)
 {
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     if (g == 0) {
-        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xBB34, 0);
+        g = TutorialOtenko_EnsureController(0xBB34, 0);
         if (g == 0)
             return;
     }
@@ -863,9 +863,9 @@ void TutorialOtenko_BeginHide(void)
 
 void TutorialOtenko_BeginPositionedEffect(void)
 {
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     if (g == 0) {
-        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xBB34, 0);
+        g = TutorialOtenko_EnsureController(0xBB34, 0);
         if (g == 0)
             return;
     }
@@ -883,10 +883,10 @@ void TutorialOtenko_BeginPositionedEffect(void)
 
 void TutorialOtenko_BeginRadialBurst(void)
 {
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     u32 mode = 2;
     if (g == 0) {
-        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xBB34, 0);
+        g = TutorialOtenko_EnsureController(0xBB34, 0);
         if (g == 0)
             return;
     }
@@ -903,13 +903,13 @@ void TutorialOtenko_BeginRadialBurst(void)
     }
 }
 
-u8 *TutorialOtenko_EnsureController(u32, u32);
+struct ActorAnimController *TutorialOtenko_EnsureController(u32, u32);
 
 u8 TutorialOtenko_GetFacingDirection(void)
 {
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     if (g == 0) {
-        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xBB34, 0);
+        g = TutorialOtenko_EnsureController(0xBB34, 0);
         if (g == 0)
             return 0;
     }
@@ -918,9 +918,9 @@ u8 TutorialOtenko_GetFacingDirection(void)
 
 void TutorialOtenko_SetSpritePriorityFromScript(void)
 {
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     if (g == 0) {
-        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xBB34, 0);
+        g = TutorialOtenko_EnsureController(0xBB34, 0);
         if (g == 0)
             return;
     }
@@ -929,9 +929,9 @@ void TutorialOtenko_SetSpritePriorityFromScript(void)
 
 void TutorialOtenko_SetPreviousAnimationStateFromScript(void)
 {
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     if (g == 0) {
-        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xBB34, 0);
+        g = TutorialOtenko_EnsureController(0xBB34, 0);
         if (g == 0)
             return;
     }
@@ -973,7 +973,8 @@ void TutorialOtenko_OnInteractionChildDelay(struct ActorAnimController *input,
     struct ActorAnimController *p = input;
     if (child_take(c)) {
         p->timer = 10;
-        if (gSunClock[14] != 5 && gSunClock[14] != 0 && gSunClock[14] != 4)
+        if (gSunClock.phase != SUN_PHASE_NIGHT && gSunClock.phase != SUN_PHASE_PRE_SUNRISE &&
+            gSunClock.phase != SUN_PHASE_POST_SUNSET)
             p->growFlag = 1;
         else
             p->growFlag = 0;
@@ -992,7 +993,7 @@ void TutorialOtenko_OnInteractionChildRelease(struct ActorAnimController *input,
     struct ActorAnimController *p = input;
     if (child_take(c)) {
         if (p->handle) {
-            void *handle = p->handle;
+            u32 handle = p->handle;
             p->handle = 0;
             Script_Call(handle, 0);
         }
@@ -1077,15 +1078,9 @@ static inline void rotate(struct ActorAnimController *p)
 
 void TutorialOtenko_UpdateRotatingAnimation(struct ActorAnimController *p)
 {
-    struct DisplaySequenceSprite *o;
-    struct DisplaySequenceState *a;
-    u8 done;
     take(p);
     rotate(p);
-    o = &p->obj;
-    a = &p->anim;
-    done = DisplaySequence_StepSprite(o, a);
-    p->done = done;
+    p->done = DisplaySequence_StepSprite(&p->obj, &p->anim);
 }
 
 /* Tentative role: initialize and advance an animation with a previous-state callback.
@@ -1117,7 +1112,7 @@ void TutorialOtenko_UpdateAppearanceAnimation(struct ActorAnimController *p)
         }
         Anim_SetSequence(&p->anim, p->arg, 0, 4, 0);
         if (p->handle) {
-            void *h = p->handle;
+            u32 h = p->handle;
             p->handle = 0;
             Script_Call(h, 0);
         }
@@ -1130,13 +1125,13 @@ void TutorialOtenko_UpdateAppearanceAnimation(struct ActorAnimController *p)
 void TutorialOtenko_UpdateCompactEntryAnimation(struct ActorAnimController *p)
 {
     if (take(p)) {
-        p->targetX = 25;
-        p->targetY = 102;
+        p->targetX = TUTORIAL_OTENKO_REST_X;
+        p->targetY = TUTORIAL_OTENKO_REST_Y;
         p->targetZ = 0;
         p->state = 1;
         Anim_SetSequence(&p->anim, p->arg, 1, 0, p->next);
         p->obj.flags &= ~1;
-        p->obj.flags |= 48;
+        p->obj.flags |= DISPLAY_SPRITE_SCREEN_SPACE | DISPLAY_SPRITE_ALT_TILE_POOL;
         p->obj.paletteVariant = 64;
         p->obj.palette = 64;
         ActorShadow_Disable(p->p2);
@@ -1148,7 +1143,7 @@ void TutorialOtenko_UpdateCompactEntryAnimation(struct ActorAnimController *p)
     if (p->done) {
         TutorialOtenko_SetState(p, 3, 1);
         if (p->handle) {
-            void *handle = p->handle;
+            u32 handle = p->handle;
             p->handle = 0;
             Script_Call(handle, 0);
         }
@@ -1161,8 +1156,8 @@ void TutorialOtenko_UpdateCompactEntryAnimation(struct ActorAnimController *p)
 void TutorialOtenko_UpdateProjectedEntryAnimation(struct ActorAnimController *p)
 {
     if (take(p)) {
-        p->targetX = 25;
-        p->targetY = 102;
+        p->targetX = TUTORIAL_OTENKO_REST_X;
+        p->targetY = TUTORIAL_OTENKO_REST_Y;
         p->targetZ = 0;
         p->state = 1;
         Anim_SetSequence(&p->anim, p->arg, 1, 0, p->next);
@@ -1194,8 +1189,8 @@ void TutorialOtenko_UpdateProjectedEntryAnimation(struct ActorAnimController *p)
 void TutorialOtenko_UpdateSilentProjectedEntryAnimation(struct ActorAnimController *p)
 {
     if (take(p)) {
-        p->targetX = 25;
-        p->targetY = 102;
+        p->targetX = TUTORIAL_OTENKO_REST_X;
+        p->targetY = TUTORIAL_OTENKO_REST_Y;
         p->targetZ = 0;
         p->state = 1;
         Anim_SetSequence(&p->anim, p->arg, 1, 0, p->next);
@@ -1245,7 +1240,7 @@ void TutorialOtenko_UpdateShadowedRestAnimation(struct ActorAnimController *p)
     }
     p->done = DisplaySequence_StepSprite(&p->obj, &p->anim);
     if (p->handle) {
-        void *handle = p->handle;
+        u32 handle = p->handle;
         p->handle = 0;
         Script_Call(handle, 0);
     }
@@ -1258,7 +1253,7 @@ void TutorialOtenko_UpdateLargeRestAnimation(struct ActorAnimController *p)
 {
     if (take(p)) {
         p->obj.flags &= ~1;
-        p->obj.flags |= 48;
+        p->obj.flags |= DISPLAY_SPRITE_SCREEN_SPACE | DISPLAY_SPRITE_ALT_TILE_POOL;
         p->obj.paletteVariant = 127;
         p->obj.palette = 127;
         ActorShadow_Disable(p->p2);
@@ -1273,7 +1268,7 @@ void TutorialOtenko_UpdateLargeRestAnimation(struct ActorAnimController *p)
     }
     p->done = DisplaySequence_StepSprite(&p->obj, &p->anim);
     if (p->handle) {
-        void *handle = p->handle;
+        u32 handle = p->handle;
         p->handle = 0;
         Script_Call(handle, 0);
     }
@@ -1347,15 +1342,16 @@ void TutorialOtenko_MoveAlongCurveToRest(struct ActorAnimController *p)
         if (p->growFlag && (s8)p->obj.palette != 127 && (p->obj.flags & 16))
             p->scaleFn = TutorialOtenko_UpdateScaleGrowth;
         if (!p->variant8) {
-            p->targetX = 25;
-            p->targetY = 102;
+            p->targetX = TUTORIAL_OTENKO_REST_X;
+            p->targetY = TUTORIAL_OTENKO_REST_Y;
             p->targetZ = 0;
-        } else if (gSunClock[14] != 5 && gSunClock[14] != 0 && gSunClock[14] != 4) {
-            p->targetX = 25;
+        } else if (gSunClock.phase != SUN_PHASE_NIGHT && gSunClock.phase != SUN_PHASE_PRE_SUNRISE &&
+                   gSunClock.phase != SUN_PHASE_POST_SUNSET) {
+            p->targetX = TUTORIAL_OTENKO_REST_X;
             p->targetY = 92;
             p->targetZ = 0;
         } else {
-            p->targetX = 25;
+            p->targetX = TUTORIAL_OTENKO_REST_X;
             p->targetY = 75;
             p->targetZ = 0;
         }
@@ -1367,7 +1363,7 @@ void TutorialOtenko_MoveAlongCurveToRest(struct ActorAnimController *p)
         p->obj.position.y = p->targetY;
         TutorialOtenko_SetState(p, 3, 1);
         if (p->handle) {
-            void *handle = p->handle;
+            u32 handle = p->handle;
             p->handle = 0;
             Script_Call(handle, 0);
         }
@@ -1414,7 +1410,7 @@ void TutorialOtenko_MoveAlongScriptedCurve(struct ActorAnimController *p)
         p->obj.position.y = p->targetY;
         TutorialOtenko_SetState(p, 3, 1);
         if (p->handle) {
-            void *handle = p->handle;
+            u32 handle = p->handle;
             p->handle = 0;
             Script_Call(handle, 0);
         }
@@ -1472,7 +1468,7 @@ static inline void FinishApproach(struct ActorAnimController *p)
         p->flags = set | p->flags;
     }
     if (p->handle) {
-        void *handle = p->handle;
+        u32 handle = p->handle;
         p->handle = 0;
         Script_Call(handle, 0);
     }
@@ -1609,7 +1605,7 @@ void TutorialOtenko_UpdateNotifyingAnimation(struct ActorAnimController *p)
     p->done = DisplaySequence_StepSprite(&p->obj, &p->anim);
     if (p->done) {
         if (p->completionHandle) {
-            void *handle = p->completionHandle;
+            u32 handle = p->completionHandle;
             p->completionHandle = 0;
             Script_Call(handle, 0);
         }
@@ -1796,7 +1792,7 @@ static inline void rotate_v2(struct ActorAnimController *p)
             break;
     }
     if (Mod(p->anim.elapsed, 5) == 0)
-        (*(u16 *)&p->obj.position.y) += p->delta;
+        p->obj.position.y += p->delta;
 }
 
 void TutorialOtenko_UpdateRotatingAnimation6(struct ActorAnimController *p)
@@ -2184,7 +2180,7 @@ void TutorialOtenko_ConfigureInteractionChildFromScript(void)
 {
     struct Vec position;
     s32 byteOffset;
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     struct ScriptInteractionChild *children;
     struct Vec *world;
     u8 *orientation;
@@ -2197,7 +2193,7 @@ void TutorialOtenko_ConfigureInteractionChildFromScript(void)
     s32 remaining;
     u32 interactionMode;
     if (!g) {
-        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xbb34, 0);
+        g = TutorialOtenko_EnsureController(0xbb34, 0);
         if (!g)
             return;
     }
@@ -2340,10 +2336,10 @@ void TutorialOtenko_ConfigureInteractionChildFromScript(void)
 
 void TutorialOtenko_ConfigureFromScript(void)
 {
-    struct ActorAnimController *g = (struct ActorAnimController *)gScriptedActorController;
+    struct ActorAnimController *g = gScriptedActorController;
     struct DisplaySequenceSprite *obj;
     if (!g)
-        g = (struct ActorAnimController *)TutorialOtenko_EnsureController(0xbb34, 0);
+        g = TutorialOtenko_EnsureController(0xbb34, 0);
     obj = &g->obj;
     AnimData_SelectPaletteBank(g->effect, 343);
     g->obj.priority = 0;
@@ -2363,7 +2359,8 @@ void TutorialOtenko_ConfigureFromScript(void)
     if (Script_SeekToKeyword(0x63))
         g->handle = (void *)Script_GetValue();
     g->phaseSelect = Script_GetKeywordValue(0x73, 0);
-    if (gSunClock[14] != 5 && gSunClock[14] != 0 && gSunClock[14] != 4)
+    if (gSunClock.phase != SUN_PHASE_NIGHT && gSunClock.phase != SUN_PHASE_PRE_SUNRISE &&
+        gSunClock.phase != SUN_PHASE_POST_SUNSET)
         g->growFlag = 1;
     else
         g->growFlag = 0;
@@ -2487,8 +2484,8 @@ s32 TutorialOtenko_InitializeController(void *arg0)
     p->deltaY = 0;
     p->deltaX = 0;
     p->savedY2 = 0;
-    p->targetX = 25;
-    p->targetY = 102;
+    p->targetX = TUTORIAL_OTENKO_REST_X;
+    p->targetY = TUTORIAL_OTENKO_REST_Y;
     p->targetZ = 0;
     p->speed = 200;
     if (!SceneBody_GetById(p->resource))
@@ -2510,7 +2507,7 @@ void Task_SetCallbacks(void *, void (*)(void *), void (*)(void *));
 
 s32 TutorialOtenko_InitializeController(void *);
 
-u8 *TutorialOtenko_EnsureController(u32 resource, u32 unused)
+struct ActorAnimController *TutorialOtenko_EnsureController(u32 resource, u32 unused)
 {
     struct ActorAnimController *p;
     if (gScriptedActorController)

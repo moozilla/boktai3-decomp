@@ -8,8 +8,8 @@ void SceneHud_RebuildTertiaryOptions(struct SceneHudState *p)
     s32 i;
     p->tertiarySelection = -1;
     for (i = 0; i < 8; i++) {
-        if ((gGameState->slots88 + 4)[i] >= 0) {
-            s32 icon = SolarFruit_GetInventorySlot((gGameState->slots88 + 4)[i]);
+        if (*(gGameState->auxiliarySlots + i) >= 0) {
+            s32 icon = SolarFruit_GetInventorySlot(*(gGameState->auxiliarySlots + i));
             if (icon != -1) {
                 if (i == gGameState->actionAuxiliarySlot)
                     p->tertiarySelection = gGameState->actionAuxiliarySlot;

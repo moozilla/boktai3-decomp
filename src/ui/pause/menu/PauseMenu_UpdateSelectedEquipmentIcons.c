@@ -64,10 +64,9 @@ void PauseMenu_UpdateSelectedEquipmentIcons(struct SceneHudState *p)
         hide(p->tertiaryWidgets);
         return;
     }
-    if (((struct SceneHudSecondaryView *)p)->options[p->selection].enabled) {
-        PauseMenu_LoadEquipmentIconFrame(
-            p, p->secondaryWidgets,
-            ((struct SceneHudSecondaryView *)p)->options[p->selection].icon);
+    if (p->secondaryOptions[p->selection].enabled) {
+        PauseMenu_LoadEquipmentIconFrame(p, p->secondaryWidgets,
+                                         p->secondaryOptions[p->selection].icon);
         show(p->secondaryWidgets);
         show(p->tertiaryWidgets);
         PauseMenu_LoadStatusIconFrame(p, p->tertiaryWidgets,
@@ -75,9 +74,8 @@ void PauseMenu_UpdateSelectedEquipmentIcons(struct SceneHudState *p)
         for (i = 1; i < 3; i++)
             p->tertiaryWidgets[i].flags |= 1;
     } else {
-        PauseMenu_LoadCategoryIconFrame(
-            p, p->secondaryWidgets,
-            ((struct SceneHudSecondaryView *)p)->options[p->selection].icon);
+        PauseMenu_LoadCategoryIconFrame(p, p->secondaryWidgets,
+                                        p->secondaryOptions[p->selection].icon);
         show(p->secondaryWidgets);
         hide(p->tertiaryWidgets);
     }

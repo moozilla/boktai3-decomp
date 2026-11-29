@@ -4,7 +4,7 @@
 s32 Mod(s32, s32);
 s32 Div(s32, s32);
 
-static inline void SceneHud_SetPosition(struct SceneInputPosition *pos, s32 x, s32 y)
+static inline void SceneHud_SetPosition(struct ContactPosition *pos, s32 x, s32 y)
 {
     pos->x = x;
     pos->y = y;
@@ -12,7 +12,7 @@ static inline void SceneHud_SetPosition(struct SceneInputPosition *pos, s32 x, s
     pos->pad = 0;
 }
 
-void SceneHud_SetActionCursorPosition(struct SceneInputPosition *pos, s32 index)
+void SceneHud_SetActionCursorPosition(struct ContactPosition *pos, s32 index)
 {
     if (index <= 19) {
         if (index <= 7) {

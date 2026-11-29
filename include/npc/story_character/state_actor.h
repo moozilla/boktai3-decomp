@@ -3,6 +3,7 @@
 
 #include "global.h"
 #include "scene/actor/scene_actor_components.h"
+#include "scene/collision/contact_position.h"
 
 /* Actors driven by a per-kind state table (gUnk_086121C4, gUnk_08612344,
  * gUnk_086124D4, ...). Each table's first 16 states are shared handlers
@@ -118,7 +119,7 @@ struct StateActor {
     u8 unkC8[4];
     u8 requestedAngle; /* 0xCC */
     u8 unkCD[3];
-    struct StateActorPos targetPosition;
+    struct ContactPosition targetPosition;
     s32 targetDistanceSquared, targetHeading;
     u8 targetMetricsValid, healthRatio;
     u8 unkE2[2];
@@ -128,7 +129,8 @@ struct StateActor {
     void (*actionCallback)(void *, int);
     u8 (*actionTryUpdate)(void *); /* 0x104 */
     u8 (*actionReset)(void *);     /* 0x108: nonzero completes the update early. */
-    u8 unk10C[8];
+    struct Player *players[1];
+    struct ContactPosition *playerPositions[1]; /* 0x110 */
     s8 savedFacing;
     u8 unk115[3];
     u8 receiver2[0x10]; /* 0x118: a second scene message receiver (size tentative). */

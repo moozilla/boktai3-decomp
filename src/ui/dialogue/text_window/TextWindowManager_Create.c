@@ -12,7 +12,7 @@ int TextWindowManager_Init(struct WindowManager *);
 
 struct WindowManager *TextWindowManager_Create(void)
 {
-    struct WindowManager *manager = (void *)gWindowManager;
+    struct WindowManager *manager = gWindowManager;
 
     if (!manager) {
         manager = Task_Create(12, sizeof(struct WindowManager));

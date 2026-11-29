@@ -1,4 +1,3 @@
-#define SceneInput_SetWidgetPalette PauseMenu_SetSpritePalette
 #include "global.h"
 #include "ui/pause/scene_hud_display.h"
 void SceneHud_RefreshEquipmentIcons(void *, int);
@@ -24,11 +23,8 @@ void SceneHud_LayoutEquipmentGrid(struct SceneHudState *p)
     SceneHud_RefreshEquipmentIcons(p, 0);
     AnimSprite_Show(&p->actionPanelWidgets[0]);
     AnimSprite_Show(&p->actionPanelWidgets[1]);
-    {
-        struct AnimSprite *c = (void *)((u8 *)p + 0x2680);
-        c->flags &= ~1;
-        PauseMenu_SetSpritePalette(c, 0x373);
-    }
+    AnimSprite_Show(&p->actionPanelWidgets[3]);
+    PauseMenu_SetSpritePalette(&p->actionPanelWidgets[3], 0x373);
     AnimSprite_Show(&p->actionPanelWidgets[2]);
     if (p->actionInput[0] & 0x40)
         PauseMenu_SetSpritePalette(&p->actionPanelWidgets[2], 0x373);

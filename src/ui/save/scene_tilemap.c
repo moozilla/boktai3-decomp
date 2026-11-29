@@ -215,16 +215,16 @@ void Bg_SetControlFields(s32 id, u32 screenSize, u32 screenBase, u32 color256, u
     characterBase <<= 2;
     switch (id) {
         case 0:
-            *(vu16 *)0x04000008 = characterBase | (mosaic | (screenSize | screenBase | color256));
+            REG_BG0CNT = screenSize | screenBase | color256 | mosaic | characterBase | 0;
             break;
         case 1:
-            *(vu16 *)0x0400000A = screenSize | screenBase | color256 | mosaic | characterBase | 1;
+            REG_BG1CNT = screenSize | screenBase | color256 | mosaic | characterBase | 1;
             break;
         case 2:
-            *(vu16 *)0x0400000C = screenSize | screenBase | color256 | mosaic | characterBase | 2;
+            REG_BG2CNT = screenSize | screenBase | color256 | mosaic | characterBase | 2;
             break;
         case 3:
-            *(vu16 *)0x0400000E = screenSize | screenBase | color256 | mosaic | characterBase | 3;
+            REG_BG3CNT = screenSize | screenBase | color256 | mosaic | characterBase | 3;
             break;
     }
 }

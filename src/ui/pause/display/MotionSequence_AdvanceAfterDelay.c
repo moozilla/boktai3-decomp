@@ -1,6 +1,5 @@
 #include "ui/pause/scene_hud_display.h"
-#define MotionSequence_UpdateInterpolation PauseMenu_UpdateSpriteMotion
-#define MotionSequence_SetCallback         Hud_SetInteractionCallback
+#define MotionSequence_SetCallback Hud_SetInteractionCallback
 #include "global.h"
 /* Tentative semantic names; field offsets are established by static accesses. */
 u32 PauseMenu_UpdateSpriteMotion(struct SceneHudState *, u32);

@@ -2,12 +2,12 @@
 
 void ActorVariation_SelectRandomPair(struct SabataActorState *actor, u16 *out)
 {
-    u32 table = (u32)gRandomTable;
+    u16 *table = gRandomTable;
     u32 index = (gRandomIndex + 1) & 1023;
-    s32 sample = *(u16 *)(table + index * 2);
+    s32 sample = table[index];
     actor->animationIndex = (sample >> 8) & 3;
     gRandomIndex = (index + 1) & 1023;
-    actor->animationDetail = Mod(*(u16 *)(table + gRandomIndex * 2), 5);
+    actor->animationDetail = Mod(table[gRandomIndex], 5);
     Path_GetPointPositionById(out, actor->animationIndex, actor->animationDetail);
 }
 

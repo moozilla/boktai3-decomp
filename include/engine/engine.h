@@ -22,7 +22,7 @@
 #include "objects/warp_circle/engine_map.h"
 
 #include "engine/ram.h"
-extern const s16 gUnk_086149C4[];         /* 256-step Q12 sine plus a 64-step cosine extension */
+extern const s16 gUnk_086149C4[]; /* 256-step Q12 sine plus a 64-step cosine extension */
 
 /* ---- Tasks and memory -------------------------------------------------- */
 
@@ -94,7 +94,8 @@ s32 AnimData_Load(
     void *animData,
     s32 id); /* (guess) fill from the resource entry with this id (header 0x03004300) */
 
-void *AnimData_FindEntry(s32 id); /* (guess) entry with this id in header gSpriteTileResource, or NULL */
+void *
+AnimData_FindEntry(s32 id); /* (guess) entry with this id in header gSpriteTileResource, or NULL */
 
 u32 Anim_SetSequence(void *anim, void *data, u32 sequence, u32 row,
                      u32 flags); /* (guess) 1 if restarted */
@@ -138,9 +139,13 @@ void BgGfx_LoadTilemapSimple(u32 a, u32 b, u32 c, u32 d,
 void TextWindow_BlankRect(s32 x, s32 y, s32 width,
                           s32 height); /* (guess) mark BG0 tiles in a rect as blank */
 
-void TextState_Reset(void *state);
+struct MessagePlaybackState;
 
-void TextState_SetBounds(void *state, u32 left, u32 top, u32 width, u32 height);
+void TextState_Reset(struct MessagePlaybackState *state);
+
+struct MessagePlaybackState;
+void TextState_SetBounds(struct MessagePlaybackState *state, int left, int top, int width,
+                         int height);
 
 void *TextWindow_Find(u32 id);
 

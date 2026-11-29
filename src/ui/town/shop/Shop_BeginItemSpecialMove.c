@@ -2,7 +2,7 @@
 u32 Selection_GetDisplayFrame(s32);
 void Shop_BeginItemSpecialMove(struct ShopActionView *panel)
 {
-    struct SceneInputPosition starts[2], targets[2];
+    struct ContactPosition starts[2], targets[2];
     u32 enabled[2], frames[2], attributes[2];
     enabled[0] = 1;
     ((struct ShopActionFlagsView *)panel)->widgets[panel->savedSelection + 5].flags |= 1;

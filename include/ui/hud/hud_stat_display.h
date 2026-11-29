@@ -1,5 +1,8 @@
 #ifndef GUARD_HUD_STAT_DISPLAY_H
 #define GUARD_HUD_STAT_DISPLAY_H
+
+/* Cap of the player status value drawn in quarter units. */
+#define PLAYER_VALUE_MAX 4000
 #include "ui/pause/scene_hud_display.h"
 #include "player/player.h"
 void Hud_SetUpdateCallback(struct SceneHudState *hud, void (*callback)(struct SceneHudState *));

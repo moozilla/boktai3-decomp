@@ -128,7 +128,8 @@ struct ModifierMenu {
     u8 modeRepeat, indexRepeat, categoryRepeat, unknown13B;
     struct ModifierGraphicsResource graphicsA, graphicsB;
     struct ModifierDisplayObject displays[18];
-    u8 previewResources[0x5f8];           /* +0x83C: preview style and drawing storage. */
+    u8 previewResources[0x48];            /* +0x83C: preview drawing storage. */
+    u8 previewStyle[0x5b0];               /* +0x884: preview style and drawing storage. */
     struct CharacterPreviewModel preview; /* +0xE34 */
 };
 /* Prefix observed through the menu cancellation check; gameplay identity tentative. */

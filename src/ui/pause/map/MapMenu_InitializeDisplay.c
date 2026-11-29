@@ -20,7 +20,7 @@ void Hud_SetInteractionCallback(void *, void (*)(void), int);
 
 void MapMenu_InitializeDisplay(struct SceneHudState *p)
 {
-    u32 zero;
+    u32 fill;
     p->mapLayerMap = (void *)p->resource1C;
     MapMenu_PositionMarkers(p);
     p->navigationPage = p->currentMapPage;
@@ -28,8 +28,8 @@ void MapMenu_InitializeDisplay(struct SceneHudState *p)
         p->showAllMapLinks = 1;
     else
         p->showAllMapLinks = 0;
-    zero = 0;
-    Bg_SetupLayers(6, 2, p->mapLayerMap, 0, 0, 1, &zero);
+    fill = 0;
+    Bg_SetupLayers(6, 2, p->mapLayerMap, 0, 0, 1, &fill);
     if (p->showAllMapLinks) {
         s32 dx, dy, tx, ty;
         MapMenu_InitializePageBounds(p);

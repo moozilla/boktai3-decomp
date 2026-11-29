@@ -132,9 +132,8 @@ void NidhoggrDuel_InitDamageCollider(struct GridAttackActor *p, int mode)
     Collider_Refresh(collider);
 }
 
-void NidhoggrDuel_GetGridPosition(s16 *p, int x, int z)
+void NidhoggrDuel_GetGridPosition(struct SceneVec *position, int x, int z)
 {
-    struct SceneVec *position = (struct SceneVec *)p;
     if (x != 1 || z) {
         position->x = (x << 8) + 0xa80;
         position->y = 256;
@@ -145,7 +144,7 @@ void NidhoggrDuel_GetGridPosition(s16 *p, int x, int z)
 void NidhoggrDuel_SpawnGridContact(struct GridAttackActor *p, int x, int z)
 {
     struct SceneVec pos;
-    NidhoggrDuel_GetGridPosition((s16 *)&pos, x, z);
+    NidhoggrDuel_GetGridPosition(&pos, x, z);
     NidhoggrDuelMinionPool_SpawnActor(p->contactPool, &pos, x + z * 3);
 }
 
@@ -728,16 +727,16 @@ void NidhoggrDuel_RunStateIfUnpaused(u32 a)
         SceneActors_RunStateCallback(a);
 }
 
-extern const u32 gUnk_08604FA8[];
+extern void (*const gUnk_08604FA8[])(void *);
 
 u32 NidhoggrDuel_ApplyRequestedState(struct GridAttackActor *p)
 {
-    u32 v;
-    if ((u8)(p->requested - 1) > 0x11)
+    void (*callback)(void *);
+    if (p->requested == 0 || p->requested > 18)
         return 0;
-    v = gUnk_08604FA8[p->requested];
+    callback = gUnk_08604FA8[p->requested];
     p->state = p->requested;
-    p->callback = (void (*)(void *))v;
+    p->callback = callback;
     p->timer = 0;
     p->changed = 1;
     p->stateReset = 0;

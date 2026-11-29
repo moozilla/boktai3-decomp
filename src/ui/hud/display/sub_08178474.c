@@ -5,7 +5,7 @@ void Hud_UpdateTransientStatGauge(struct SceneHudState *);
 
 void sub_08178474(void)
 {
-    struct SceneHudState *hud = (struct SceneHudState *)gFieldHud;
+    struct SceneHudState *hud = gFieldHud;
     if (hud != NULL) {
         hud->secondaryGaugeValue = hud->secondaryGaugeMaximum = 10;
         hud->secondaryGaugeTimer = 300;

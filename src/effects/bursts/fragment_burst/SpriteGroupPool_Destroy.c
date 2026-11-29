@@ -11,7 +11,7 @@ struct FragmentBurstPool *SpriteGroupPool_Destroy(struct FragmentBurstPool *pool
             struct FragmentBurst *burst = &pool->bursts[i];
 
             for (j = 0; j < 4; j++) {
-                if (burst->sprites[j].unknown4[0])
+                if (burst->sprites[j].active)
                     Sprite_Remove(&burst->sprites[j]);
             }
         }

@@ -11,7 +11,7 @@ struct SceneHudState *Hud_CreateEngineFlagVariant(u32 parameter)
 {
     struct SceneHudState *hud;
     if (gFieldHud)
-        return (struct SceneHudState *)gFieldHud;
+        return gFieldHud;
     hud = (struct SceneHudState *)Task_Create(0xc, 0x4DA0);
     if (hud) {
         Task_SetCallbacks(&hud->task, Hud_RefreshPlayerBinding, Hud_Destroy);

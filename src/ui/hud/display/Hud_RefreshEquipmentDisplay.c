@@ -6,10 +6,10 @@ void PauseMenu_RefreshEquipmentSlotIcons(struct SceneHudState *);
 void SceneHud_RefreshWidgetVisibility(struct SceneHudState *);
 void Hud_RefreshEquipmentDisplay(void)
 {
-    if (gFieldHud && ((struct SceneHudState *)gFieldHud)->actionOwner) {
-        SceneHud_RebuildPrimaryOptions((struct SceneHudState *)gFieldHud);
-        PauseMenu_RefreshEquipmentSlotIcons((struct SceneHudState *)gFieldHud);
-        if (((struct SceneHudState *)gFieldHud)->controlMode <= 2)
-            SceneHud_RefreshWidgetVisibility((struct SceneHudState *)gFieldHud);
+    if (gFieldHud && gFieldHud->actionOwner) {
+        SceneHud_RebuildPrimaryOptions(gFieldHud);
+        PauseMenu_RefreshEquipmentSlotIcons(gFieldHud);
+        if (gFieldHud->controlMode <= 2)
+            SceneHud_RefreshWidgetVisibility(gFieldHud);
     }
 }

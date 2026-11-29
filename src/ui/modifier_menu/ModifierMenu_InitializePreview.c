@@ -4,16 +4,16 @@
 #include "scene/areas/area_effect_link.h"
 void ActorSprite_InitPartDrawings(u8 *, struct CharacterPreviewModel *, u32);
 void ModifierMenu_RefreshPreviewModel(struct ModifierMenu *);
-void CharacterPreview_PositionParts(u8 *, struct CharacterPreviewModel *, struct ModifierPreviewOrigin *,
-                                    u32);
+void CharacterPreview_PositionParts(u8 *, struct CharacterPreviewModel *,
+                                    struct ModifierPreviewOrigin *, u32);
 void CharacterModel_SetAnimationFlags(struct CharacterPreviewModel *, s32);
 void CharacterModel_SetComponentRenderMode(struct CharacterPreviewModel *, s32);
 void CharacterModel_InitPalettes(struct CharacterPreviewModel *, s32);
-static inline s16 ModifierMenu_GetPreviewActorId(struct ModifierMenuActor *actor)
+static inline s16 ModifierMenu_GetPreviewActorId(struct AreaEffectLinkState *session)
 {
-    if (!actor)
+    if (!session)
         return -1;
-    return actor->id;
+    return session->localPlayer;
 }
 void ModifierMenu_InitializePreview(struct ModifierMenu *menu)
 {

@@ -131,7 +131,7 @@ int MessageWindow_Clear(void)
     window->queuedMessage = 65535;
 }
 
-u32 MessageWindow_ClearFromScript(u8 *window)
+int MessageWindow_ClearFromScript(void)
 {
     return MessageWindow_Clear();
 }
@@ -247,7 +247,7 @@ int MessageWindow_SetBounds(int x, int y, int width, int height)
         window->width = width;
         window->height = height;
         /* This caller forwards the callee's r0; engine.h currently declares void. */
-        return ((s32(*)(void *, u32, u32, u32, u32))TextState_SetBounds)(
+        return ((s32(*)(struct MessagePlaybackState *, int, int, int, int))TextState_SetBounds)(
             &window->state, window->x, window->y, window->width, window->height);
     }
     return 0;

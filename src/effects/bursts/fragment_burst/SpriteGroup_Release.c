@@ -11,7 +11,7 @@ void SpriteGroup_Release(struct FragmentBurstPool *pool, struct FragmentBurst *b
         pool->occupied &= ~(1 << burst->slot);
         burst->state = 0;
         for (i = 0; i < 4; i++) {
-            if (burst->sprites[i].unknown4[0])
+            if (burst->sprites[i].active)
                 Sprite_Remove(&burst->sprites[i]);
         }
         burst->slot = -1;

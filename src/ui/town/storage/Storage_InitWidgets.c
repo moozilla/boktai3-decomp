@@ -5,7 +5,7 @@ void SceneHud_SetKeyframePaletteBank(void *, u32);
 
 void Storage_InitWidgets(struct StorageScreen *p)
 {
-    struct SceneInputPosition pos;
+    struct ContactPosition pos;
     struct AnimSpriteResource *r;
     struct AnimSpritePlayback labelPlayback;
     u8 labelPriority;
@@ -23,7 +23,7 @@ void Storage_InitWidgets(struct StorageScreen *p)
     pos.z = 0;
     labelPriority = labelPlayback.priority;
     AnimSprite_InitLinked(&p->controls[0], &p->commonResource, 0xD2, 0x30, labelPriority,
-                      labelPlayback.mode, 60, &pos);
+                          labelPlayback.mode, 60, &pos);
     AnimSprite_InitLinked(&p->controls[1], &p->commonResource, 0x41, 0x30, 0, 0, 60, &pos);
     pos.x += 8;
     AnimSprite_InitLinked(&p->controls[2], &p->commonResource, 0x42, 0x30, 0, 0, 60, &pos);

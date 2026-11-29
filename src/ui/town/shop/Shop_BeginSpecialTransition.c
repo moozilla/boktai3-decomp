@@ -13,6 +13,5 @@ void Shop_BeginSpecialTransition(struct ShopControlView *panel)
             Shop_BeginConsumableSpecialMove((void *)panel);
             break;
     }
-    Shop_SetControllerCallback(panel,
-                                         (ShopCallback)Shop_TickSaleTransition);
+    Shop_SetControllerCallback(panel, Shop_TickSaleTransition);
 }

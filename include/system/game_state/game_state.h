@@ -41,7 +41,8 @@ struct GameState {
     s16 abilityVariant; /* 0x60: selects alternate-mode ability four or five (tentative) */
     u8 unk62[6];
     s16 inventory[16]; /* (guess) -1 is empty */
-    s16 slots88[12];   /* (guess) indexed by `selected` */
+    s16 slots88[4];    /* (guess) indexed by `selected` */
+    s16 auxiliarySlots[8]; /* 0x90: indexed by actionAuxiliarySlot */
     s16 table0A0[48];  /* (guess) */
     s16 table100[48];  /* (guess) bit 15 is a flag */
     s16 table160[432]; /* (guess) -1 is empty */
@@ -60,7 +61,8 @@ struct GameState {
     s32 menuRewardBalance; /* 0x50C: confirmation adds 50 per count, capped at 9999 (tentative). */
     u8 unk510[0xC];
     s32 unk51C, unk520; /* encoded record fixed-point fields; meanings tentative */
-    u8 unk524[0x12];
+    u8 unk524[0x10];
+    s16 loanCount; /* 0x534: dark loans taken (tentative) */
     s16 unk536;
     u16 counter538; /* (guess) capped at 9999 */
     u8 unk53A[0x24];
@@ -95,7 +97,7 @@ struct GameState {
     u8 unk5B4[0x4];
     u32 unk5B8;
     u32 unk5BC;
-    u8 unk5C0[0x40]; /* Map-marker flag words, indexed by signed savedX (tentative). */
+    s32 mapMarkerFlags[16]; /* 0x5C0: marker bits per area, indexed by savedX (tentative) */
     u32 unk600;
     s32 contactThreshold; /* 0x604: randomized 200..299 after player threshold event (tentative) */
     u32 statHundredths;   /* 0x608: restored by player initialization */

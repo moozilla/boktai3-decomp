@@ -4,7 +4,7 @@
 u32 SolarFruit_IsInventorySlotEquipped(s32 slot)
 {
     s32 i = 0;
-    s16 *entry = &gGameState->slots88[4];
+    s16 *entry = gGameState->auxiliarySlots;
 
     for (; i < 8; entry++, i++) {
         if (*entry == slot)

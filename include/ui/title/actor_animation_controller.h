@@ -59,6 +59,18 @@ struct ActorAnim {
 
 struct Player;
 
+/* Frames of idling before Otenko starts a rest action. */
+#define TUTORIAL_OTENKO_NIGHT_IDLE_DELAY (30 * 60)
+#define TUTORIAL_OTENKO_DAY_IDLE_DELAY (3 * 60 * 60)
+
+/* Script animation requests that act at once instead of starting an animation. */
+#define TUTORIAL_OTENKO_REQUEST_SOUND 12
+#define TUTORIAL_OTENKO_REQUEST_CLEAR_CONTROL 14
+
+/* Where Otenko rests, in screen coordinates. */
+#define TUTORIAL_OTENKO_REST_X 25
+#define TUTORIAL_OTENKO_REST_Y 102
+
 struct ActorAnimController {
     struct Task task;
     struct Player *owner;               /* 0x18: player linked to this controller */
@@ -89,8 +101,8 @@ struct ActorAnimController {
     const u16 *savedPalette;              /* 0xF48 */
     s16 step;                             /* 0xF4C */
     u16 duration;                         /* 0xF4E */
-    void *handle;                         /* 0xF50 */
-    void *completionHandle;               /* 0xF54 */
+    u32 handle;                           /* 0xF50 */
+    u32 completionHandle;                 /* 0xF54 */
     u8 done, state;                       /* 0xF58 */
     u16 mode : 4;                         /* 0xF5A */
     u16 phase : 12;
@@ -142,7 +154,7 @@ struct InteractionPartner {
     u8 effect[0x48 - 0x2c]; /* palette bank buffer, see AnimData_SelectPaletteBank */
     s16 worldX, worldY, worldZ;
     u8 unk4E[0xa4 - 0x4e];
-    void *handle, *request;
+    u32 handle, request;
     void (*fn)(struct ActorAnimController *, struct ActorChildSlot *);
     u8 group, flags, orientation, option;
     u8 timer;

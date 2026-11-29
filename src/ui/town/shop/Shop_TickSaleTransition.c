@@ -58,8 +58,7 @@ s32 Shop_TickSaleTransition(struct ShopTail *p)
             }
         }
         p->sold = 1;
-        Shop_SetControllerCallback(
-            p, (ShopCallback)Shop_TickSaleFeedback);
+        Shop_SetControllerCallback(p, Shop_TickSaleFeedback);
     }
     return 0;
 }

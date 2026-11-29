@@ -10,9 +10,9 @@ void GameState_ClearAreaFlagsFromScript(void)
 
     if (Script_SeekToKeyword('s')) {
         i = Script_GetValue();
-        ((u32 *)gGameState->unk5C0)[i] = 0;
+        *(gGameState->mapMarkerFlags + i) = 0;
     } else {
         for (i = 0; i < 15; i++)
-            ((u32 *)gGameState->unk5C0)[i] = 0;
+            *(gGameState->mapMarkerFlags + i) = 0;
     }
 }

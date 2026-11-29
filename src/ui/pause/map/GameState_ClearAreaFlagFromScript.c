@@ -15,6 +15,6 @@ void GameState_ClearAreaFlagFromScript(void)
     if (Script_SeekToKeyword('i')) {
         s32 bit = Script_GetValue();
 
-        ((u32 *)gGameState->unk5C0)[area] &= ~(1 << bit);
+        *(gGameState->mapMarkerFlags + area) &= ~(1 << bit);
     }
 }

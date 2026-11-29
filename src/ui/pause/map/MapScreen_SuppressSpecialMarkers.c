@@ -5,5 +5,5 @@
 void MapScreen_SuppressSpecialMarkers(void)
 {
     if (gFieldHud)
-        ((struct SceneHudState *)gFieldHud)->hideSpecialMarkers = 1;
+        gFieldHud->hideSpecialMarkers = 1;
 }

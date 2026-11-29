@@ -10,7 +10,7 @@ struct TextWindow *TextWindowManager_FindWindow(struct WindowManager *, int);
 
 int TextWindow_Destroy(int id)
 {
-    struct WindowManager *manager = (void *)gWindowManager;
+    struct WindowManager *manager = gWindowManager;
     struct TextWindow *window;
     struct TextWindow *previous;
     struct TextWindow **nextSlot;

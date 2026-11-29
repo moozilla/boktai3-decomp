@@ -12,7 +12,7 @@ void SolarFruit_Command(void)
     for (i = 0; i <= 7; i++)
         SolarFruit_SetInventorySlot(i, -1);
     for (i = 0; i <= 7; i++)
-        (&gGameState->slots88[4])[i] = -1;
+        *(gGameState->auxiliarySlots + i) = -1;
     gGameState->actionAuxiliarySlot = 0;
     if (Script_SeekToKeyword('n'))
         count = Script_GetValue();

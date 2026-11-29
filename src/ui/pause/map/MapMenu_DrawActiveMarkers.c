@@ -30,7 +30,7 @@ void MapMenu_DrawActiveMarkers(struct SceneHudState *menu, s32 left, s32 top)
             break;
         if (marker->page != menu->navigationPage)
             continue;
-        if (!((((s32 *)gGameState->unk5C0)[(s16)gGameState->savedX] >> i) & 1))
+        if (!((*(gGameState->mapMarkerFlags + (s16)gGameState->savedX) >> i) & 1))
             continue;
         x = marker->x;
         y = marker->y;

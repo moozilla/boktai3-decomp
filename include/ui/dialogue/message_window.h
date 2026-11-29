@@ -19,7 +19,7 @@ struct MessageTagScratch {
 struct MessagePlaybackState {
     u8 x, y, left, top, width, height, palette, stream;
     u8 characterTimer, characterDelay, skip, busy, defaultDelay, choiceCount;
-    u8 hold, complete, unknown10, spacing, toggle, lastWidth, unknown14;
+    u8 hold, complete, unknown10, spacing, toggle, lastWidth, pauseOnTags;
     s8 speaker;
     u8 instant, wrap;
     u32 frame;
@@ -63,8 +63,8 @@ void *Script_GetTextSourcePc(void);
 u32 TextState_SetString(void *, u32, u32);
 u32 TextState_SetNumber(void *, int, int);
 int TextState_StepPlayback(void *);
-void TextState_ClearSelectedChoices(void *);
-void TextState_RunSelectedProcedures(void *);
+void TextState_ClearSelectedChoices(struct MessagePlaybackState *);
+void TextState_RunSelectedProcedures(struct MessagePlaybackState *);
 u32 sub_08227E9C(void);
 u32 Script_GetValueSafe(void);
 u32 MessageWindow_IsCreated(void);
@@ -74,7 +74,7 @@ int MessageWindow_UpdateSpeakerPortrait(struct MessageWindow *window);
 int MessageWindow_SetDisplayMode(int mode);
 u32 MessageWindow_SetDisplayModeFromScript(void);
 int MessageWindow_Clear(void);
-u32 MessageWindow_ClearFromScript(u8 *window);
+int MessageWindow_ClearFromScript(void);
 int MessageWindow_SetMessageTable(void *script);
 s32 MessageWindow_SetTimedMessageTable(void *script, u32 count, u32 frame, u16 *frames);
 u32 MessageWindow_SetMessageTableFromScript(void);

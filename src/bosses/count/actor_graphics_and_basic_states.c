@@ -192,8 +192,7 @@ void SceneActorGraphics_InitializeOverlay(struct StateActor *p, int resource)
 
 void SceneActorGraphics_UpdateVariant(struct SceneGraphicsActor *actor)
 {
-    struct ContactCollider *drawable =
-        (struct ContactCollider *)((struct StateActor *)actor)->bodyDrawable;
+    struct ContactCollider *drawable = &actor->bodyCollider;
     if (SceneActorState_TestFlags((struct StateActor *)actor, 0x40000))
         actor->graphics.variantToggle = 1;
     else
@@ -629,13 +628,11 @@ void SceneActorState_SelectReactionPhase(struct SceneGraphicsActor *actor)
             SceneActorState_EnterPhase(state, 11);
             return;
         case 4:
-            if (SceneActorState_GetHealthRatio(state) <= 63) {
+            if (SceneActorState_GetHealthRatio(state) <= 63)
                 SceneActorState_EnterPhase(state, 14);
-                return;
-            } else {
+            else
                 SceneActorState_EnterPhase(state, 11);
-                return;
-            }
+            return;
         case 5:
             SceneActorState_EnterPhase(state, 15);
             return;
@@ -1542,8 +1539,7 @@ extern u32 gUnk_08604EFC[];
 
 void SceneActorState_UpdateActionController(struct StateActor *p)
 {
-    /* Raw offset: 0xA1 is still unknown in state_actor.h (within unkA0). */
-    ((u8 *)p)[0xa1] = 0;
+    p->unkA1 = 0;
     Callback_InvokeActor(p, gUnk_08604EFC[p->actionMode]);
 }
 

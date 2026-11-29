@@ -22,7 +22,7 @@ void sub_08168850(struct SceneHudState *p)
         i = 0;
         state = (struct GameState **)0x02000710;
         equipmentType = 0;
-        rec = ((struct SceneHudSecondaryView *)p)->options;
+        rec = p->secondaryOptions;
         equipmentCount = &p->equipmentOptionCount;
         for (; i < 8; i++) {
             u8 *q = (u8 *)*state;
@@ -52,8 +52,8 @@ void sub_08168850(struct SceneHudState *p)
             i = 0;
             unlockState = (struct GameState **)0x02000710;
             noAction = 0;
-            rec = (struct SceneHudSecondaryOption
-                       *)(count * sizeof(*rec) + (u32)((struct SceneHudSecondaryView *)p)->options);
+            rec =
+                (struct SceneHudSecondaryOption *)(count * sizeof(*rec) + (u32)p->secondaryOptions);
             for (; i < 8; i++) {
                 u8 *q = (u8 *)*unlockState;
                 s16 *slot = ((struct GameState *)(i * 2 + (u32)q))->inventory + 8;
@@ -81,7 +81,7 @@ void sub_08168850(struct SceneHudState *p)
                 p->selection = p->equipmentOptionCount;
         }
     } else {
-        struct SceneHudSecondaryOption *only = ((struct SceneHudSecondaryView *)p)->options;
+        struct SceneHudSecondaryOption *only = p->secondaryOptions;
         only->value = 3;
         only->unlockIndex = 0;
         only->actionValue = (s32)&p->alternateEquipment;
@@ -90,8 +90,7 @@ void sub_08168850(struct SceneHudState *p)
     }
     p->secondaryCount = count;
     for (; count < 16; count++) {
-        struct SceneHudSecondaryOption *empty =
-            &((struct SceneHudSecondaryView *)p)->options[count];
+        struct SceneHudSecondaryOption *empty = &p->secondaryOptions[count];
         empty->value = -1;
         empty->unlockIndex = -1;
         empty->actionValue = 0;

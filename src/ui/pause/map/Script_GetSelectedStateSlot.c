@@ -8,11 +8,11 @@ u32 Script_GetSelectedStateSlot(void)
     u32 flags;
 
     if (!Script_SeekToKeyword('s')) {
-        flags = ((u32 *)gGameState->unk5C0)[(s16)gGameState->savedX];
+        flags = *(gGameState->mapMarkerFlags + (s16)gGameState->savedX);
     } else {
         s32 index = Script_GetValue();
 
-        flags = ((u32 *)gGameState->unk5C0)[index];
+        flags = *(gGameState->mapMarkerFlags + index);
     }
     return flags;
 }

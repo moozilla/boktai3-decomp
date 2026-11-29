@@ -1,4 +1,3 @@
-#define MenuTransition_SetCallback Hud_SetInteractionCallback
 #include "global.h"
 #include "engine/input.h"
 #include "ui/pause/scene_hud_display.h"

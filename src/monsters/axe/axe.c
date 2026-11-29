@@ -745,7 +745,7 @@ void Axe_ReleaseAuxiliarySprite(struct ChaseActor *actor);
 
 static inline u8 HasAuxiliary(const struct Axe *state)
 {
-    return state->auxiliarySprite.unknown4[0] != 0;
+    return state->auxiliarySprite.active != 0;
 }
 
 // confidence=low: spins the auxiliary axe after damage and releases it after 30 frames.
@@ -786,7 +786,7 @@ void Axe_UpdateDamageSpin(struct ChaseActor *actor, s32 frame)
         --context->reactionHoldTimer;
         HalfwordFlags_Set(0x20, &actor->base.reactionFlags);
     }
-    if (context->auxiliarySprite.unknown4[0]) {
+    if (context->auxiliarySprite.active) {
         u32 previous = context->trailAngle;
         s32 next = previous - context->trailSpinRate;
         context->trailAngle = next;
@@ -2188,7 +2188,7 @@ void Axe_RemoveAuxiliarySprites(struct ChaseActor *actor)
     struct Axe *axe = actor->base.context;
     s32 i;
     for (i = 0; i < 4; i++) {
-        if (axe->trail[i].sprite.unknown4[0])
+        if (axe->trail[i].sprite.active)
             Sprite_Remove(&axe->trail[i].sprite);
     }
 }
@@ -2532,7 +2532,7 @@ void Shadow_Destroy(u8 *);
 void Axe_ReleaseAuxiliarySprite(struct ChaseActor *actor)
 {
     struct Axe *q = actor->base.context;
-    if (q->auxiliarySprite.unknown4[0]) {
+    if (q->auxiliarySprite.active) {
         s32 i;
         for (i = 0; i < 3; i++)
             Collider_Remove(&q->body[i]);
