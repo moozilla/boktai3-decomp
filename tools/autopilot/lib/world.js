@@ -188,10 +188,13 @@ exports.searchTo = function* (cx, cz, opts = {}) {
         S.restore(node.snap);
         yield g.press(k, n);
         const w = exports.where();
-        if (w.scene !== scene || p.position.y < y0 - 64 || (w.life ?? 0) < (life0 ?? 0)) continue;
+        // Player_ApplyTerrainDamage: a cell with flag 0x40 starts the fall
+        // to death (mode 0x21/0x22) before any life is lost.
+        const dying = () => p.tetherMode === 0x21 || p.tetherMode === 0x22;
+        if (w.scene !== scene || p.position.y < y0 - 64 || (w.life ?? 0) < (life0 ?? 0) || dying()) continue;
         // still standing a few frames later with the same key? (a step off an edge
         // looks fine on its first frame)
-        { const look = S.snapshot(); yield g.press(k, 6); const fell = p.position.y < y0 - 64; S.restore(look); if (fell) continue; }
+        { const look = S.snapshot(); yield g.press(k, 6); const fell = p.position.y < y0 - 64 || dying(); S.restore(look); if (fell) continue; }
         // a wait in place is new while the world moves on (a platform arriving)
         const key = `${p.position.x >> 4},${p.position.z >> 4},${p.statusFlags & 0xff}${k ? "" : ":" + (g.frameNo >> 4)}`;
         if (seen.has(key)) continue;
@@ -534,7 +537,9 @@ exports.hitAt = function* (tx, tz, opts = {}) {
   const path = goals.has(here.join(',')) ? [here] : exports.findPath(grid, here, goals);
   if (!path) return { done: false, reason: 'no cell next to it' };
   const [sx, sz] = path[path.length - 1];
-  const r = yield* exports.navigate([sx * 256 + 128, sz * 256 + 128], { ...opts, noBreak: true, frames: 1800 });
+  // Across a gap a moving floor carries the player (3522's candlesticks).
+  const gaps = exports.movingFloors?.().length ? yield* exports.crossMovingFloors({ cells: [`${sx},${sz}`] }, { avoid: opts.avoid, trace: opts.trace }) : undefined;
+  const r = yield* exports.navigate([sx * 256 + 128, sz * 256 + 128], { ...opts, noBreak: true, frames: 1800, ...(gaps ? { avoidCells: new Set([...(opts.avoidCells || []), ...gaps]) } : {}) });
   if (!r.reached) return { done: false, reason: 'could not get next to it: ' + r.reason };
   const key = exports.DIR_KEYS[DIRS.findIndex(([dx, dz]) => sx + dx * dist === tx && sz + dz * dist === tz)];
   const done = opts.done || (() => false);
@@ -652,7 +657,8 @@ exports.breakables = () => {
   const first = typeof m.slots === 'object' ? m.slots : g.at(Number(m.slots), 'struct PooledInteractable'), out = [];
   for (let i = 0; i < m.count; i++) {
     const sl = first.$at(i);
-    if (sl.active) out.push({ index: i, id: sl.id, state: sl.state, kind: sl.kind });
+    if (sl.active) out.push({ index: i, id: sl.id, state: sl.state, kind: sl.kind, script: sl.script,
+      x: sl.drawable.position.x, y: sl.drawable.position.y, z: sl.drawable.position.z });
   }
   return out;
 };

@@ -414,7 +414,13 @@ const GOALS = {
       }
       if (L.where().scene !== here) { rooms--; continue; }
       // hittables with a script (lever switches): strike each once
-      for (const h of (stageOf(here).hittables || []).filter((h) => h.flags === 9 && !TRIED.has(`${here}:${h.breakable ? 'break' : 'hit'}:${h.name}`))) {
+      // Candlesticks a scene proc made (proc_3275 -> LightFixture_ScriptCreate)
+      // are not in stages.json: take the live ones whose hit runs a script
+      // (0x35c is the do-nothing script; 3522's two candles open its shutter).
+      const listed = new Set((stageOf(here).hittables || []).map((h) => parseInt(h.name, 16)));
+      const liveCandles = L.breakables().filter((b) => b.script && b.script !== 0x35c && !listed.has(b.id))
+        .map((b) => ({ flags: 9, breakable: true, name: b.id.toString(16), x: b.x, z: b.z }));
+      for (const h of [...(stageOf(here).hittables || []), ...liveCandles].filter((h) => h.flags === 9 && !TRIED.has(`${here}:${h.breakable ? 'break' : 'hit'}:${h.name}`))) {
         if (h.breakable) {
           // a Breakable answers only an attack carrying the flag its state needs (a
           // candlestick: Flame); the means: a lens or sword with that flag
