@@ -718,22 +718,21 @@ void SceneActor_EndReactionAnimation(struct ChaseActor *actor);
 
 void Octopus_UpdateStagger(struct ChaseActor *actor, s32 frame)
 {
+    u32 flags;
+    u32 mask;
+    u32 bit;
     struct DisplaySequenceState *sequence =
         &((struct SceneActorControlMotionDrawable *)actor->base.drawable)->sequence;
     if (SceneActorReaction_TakePrepared(actor)) {
         SceneActorAnimation_SelectDirectionalFlags((void *)actor, 3);
         actor->base.restart = 0;
-        {
-            u32 flags = actor->base.colliderA.flags;
-            u32 mask = 4;
-            mask |= flags;
-            mask &= 0xFFF7;
-            actor->base.colliderA.flags = mask;
-        }
-        {
-            u32 bit = 0x800;
-            actor->base.placementFlags = bit | actor->base.placementFlags;
-        }
+        flags = actor->base.colliderA.flags;
+        mask = 4;
+        mask |= flags;
+        mask &= 0xFFF7;
+        actor->base.colliderA.flags = mask;
+        bit = 0x800;
+        actor->base.placementFlags = bit | actor->base.placementFlags;
         {
             u32 flags = 0x20;
             flags |= actor->base.motionFlags;
@@ -746,9 +745,7 @@ void Octopus_UpdateStagger(struct ChaseActor *actor, s32 frame)
         actor->base.reactionFlags = flags;
     }
     if (frame <= 17 && sequence->index == 0) {
-        u16 elapsed = sequence->elapsed;
-        u8 duration = sequence->duration;
-        if (elapsed == (duration != 0) && duration != 1)
+        if (sequence->elapsed == (sequence->duration != 0) && sequence->duration != 1)
             sequence->elapsed = 0;
     }
     if (actor->base.restart) {
