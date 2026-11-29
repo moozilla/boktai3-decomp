@@ -7,7 +7,6 @@ int TextState_GetPairSpeakerLabel(void)
             return 31;
         case 1:
         case 6:
-            return 32;
         default:
             return 32;
     }

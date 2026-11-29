@@ -2403,3 +2403,4 @@ src/ui/widgets/selection_menu.c	SelectionMenu_ItemAvailability	minor	-	1	pass2: 
 src/ui/widgets/selection_menu.c	SelectionMenu_Choose	minor	-	1	pass2: buttons and sounds named; the two page cases are duplicated in the ROM
 src/ui/widgets/selection_menu.c	SelectionMenu_ReviewChoice	minor	-	1	pass2: bare block removed; buttons and sounds named
 src/ui/dialogue/message_window/message_window.c	MessageWindow_ClearFromScript	minor	-	1	pass2: unused parameter removed; return type follows MessageWindow_Clear
+src/ui/dialogue/text_interpreter/TextState_GetPairSpeakerLabel.c	TextState_GetPairSpeakerLabel	minor	-	3	pass2: duplicate branch merged
