@@ -376,7 +376,8 @@ void ChoiceMenu_LayoutText(struct ChoiceMenu *p, void *window)
 
 s32 MessageWindow_GetSoundMode(void);
 
-s32 ChoiceMenu_Initialize(struct ChoiceMenu *p, void *window, s32 stringBase, s32 *options)
+s32 ChoiceMenu_Initialize(struct ChoiceMenu *p, void *window, s32 stringBase,
+                          struct ChoiceMenuOptions *options)
 {
     struct AnimSpriteResource *resource;
     struct SceneInputPackedPosition position;
@@ -389,24 +390,24 @@ s32 ChoiceMenu_Initialize(struct ChoiceMenu *p, void *window, s32 stringBase, s3
     ResourceHeader_Relocate(&p->resource, resource);
     p->window = window;
     p->stringBase = stringBase;
-    if (options[1]) {
+    if (options->startUnselected) {
         p->selected = -1;
-        initial = options[0];
+        initial = options->initial;
     } else {
-        initial = options[0];
+        initial = options->initial;
         p->selected = initial;
     }
     if (initial < 0)
         initial = 0;
     p->initial = initial;
-    p->allowCancel = options[2];
+    p->allowCancel = options->allowCancel;
     p->wakeDelay = 10;
     p->repeatDelay = 0;
     p->held = gPadState[0];
-    p->left = options[3];
-    p->top = options[4];
-    p->maxWidth = options[5];
-    p->maxRows = options[6];
+    p->left = options->left;
+    p->top = options->top;
+    p->maxWidth = options->maxWidth;
+    p->maxRows = options->maxRows;
     p->delay = 2;
     position.x = 1;
     position.y = 0;
@@ -426,7 +427,8 @@ s32 ChoiceMenu_Initialize(struct ChoiceMenu *p, void *window, s32 stringBase, s3
     return 0;
 }
 
-struct ChoiceMenu *ChoiceMenu_Create(void *window, s32 stringBase, void *callback, s32 *options)
+struct ChoiceMenu *ChoiceMenu_Create(void *window, s32 stringBase, void *callback,
+                                     struct ChoiceMenuOptions *options)
 {
     struct ChoiceMenu *p;
     if (gChoiceMenu)
@@ -450,7 +452,8 @@ s32 MessageWindow_GetTextBounds(s32 *);
 
 struct ChoiceMenu *ChoiceMenu_CreateFromScript(void)
 {
-    s32 options[7], arguments[4], defaults[4];
+    struct ChoiceMenuOptions options;
+    s32 arguments[4], defaults[4];
     void *window;
     s32 stringBase, script;
     struct ChoiceMenu *p;
@@ -465,24 +468,24 @@ struct ChoiceMenu *ChoiceMenu_CreateFromScript(void)
     script = 0;
     if (Script_SeekToKeyword('p'))
         script = Script_GetValue();
-    options[1] = Script_GetKeywordValue('l', 0);
-    options[0] = Script_GetKeywordValue('w', 0);
-    options[2] = Script_GetKeywordValue('c', 0);
+    options.startUnselected = Script_GetKeywordValue('l', 0);
+    options.initial = Script_GetKeywordValue('w', 0);
+    options.allowCancel = Script_GetKeywordValue('c', 0);
     if (Script_SeekToKeyword('a')) {
-        options[3] = Script_GetValue();
-        options[4] = Script_GetValue();
-        options[5] = Script_GetValue();
-        options[6] = Script_GetValue();
+        options.left = Script_GetValue();
+        options.top = Script_GetValue();
+        options.maxWidth = Script_GetValue();
+        options.maxRows = Script_GetValue();
     } else if (!MessageWindow_GetTextBounds(defaults)) {
-        options[3] = defaults[0];
-        options[4] = defaults[1];
-        options[5] = defaults[2];
-        options[6] = defaults[3];
+        options.left = defaults[0];
+        options.top = defaults[1];
+        options.maxWidth = defaults[2];
+        options.maxRows = defaults[3];
     } else {
-        options[3] = 0;
-        options[4] = 0;
-        options[5] = 24;
-        options[6] = 3;
+        options.left = 0;
+        options.top = 0;
+        options.maxWidth = 24;
+        options.maxRows = 3;
     }
     if (Script_SeekToKeyword('A')) {
         for (i = 0; i < 4; i++) {
@@ -502,7 +505,7 @@ struct ChoiceMenu *ChoiceMenu_CreateFromScript(void)
         p->script = script;
         for (i = 0; i < 4; i++)
             p->arguments[i] = arguments[i];
-        if (ChoiceMenu_Initialize(p, window, stringBase, options) < 0) {
+        if (ChoiceMenu_Initialize(p, window, stringBase, &options) < 0) {
             Task_Kill(p);
             return 0;
         }

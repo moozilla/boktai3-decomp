@@ -38,6 +38,12 @@ struct ChoiceMenu {
 /* Cursor sprite flag set while no choice is highlighted (provisional name). */
 #define CHOICE_CURSOR_UNSELECTED 512
 
+/* Layout and behavior handed to ChoiceMenu_Initialize. */
+struct ChoiceMenuOptions {
+    s32 initial, startUnselected, allowCancel;
+    s32 left, top, maxWidth, maxRows;
+};
+
 /* 0x0200002C */
 extern struct ChoiceMenu *gChoiceMenu;
 
@@ -50,8 +56,10 @@ u32 ChoiceMenu_Destroy(struct ChoiceMenu *p);
 void ChoiceMenu_PrintText(struct ChoiceMenu *p);
 u8 *ChoiceMenu_ParseTag(struct ChoiceMenu *p, u8 *text);
 void ChoiceMenu_LayoutText(struct ChoiceMenu *p, void *window);
-s32 ChoiceMenu_Initialize(struct ChoiceMenu *p, void *window, s32 stringBase, s32 *options);
-struct ChoiceMenu *ChoiceMenu_Create(void *window, s32 stringBase, void *callback, s32 *options);
+s32 ChoiceMenu_Initialize(struct ChoiceMenu *p, void *window, s32 stringBase,
+                          struct ChoiceMenuOptions *options);
+struct ChoiceMenu *ChoiceMenu_Create(void *window, s32 stringBase, void *callback,
+                                     struct ChoiceMenuOptions *options);
 struct ChoiceMenu *ChoiceMenu_CreateFromScript(void);
 void ChoiceMenu_ReloadFromScript(void);
 
