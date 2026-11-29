@@ -2448,3 +2448,4 @@ src/ui/modifier_menu/ModifierMenu_RefreshPreviewModel.c	ModifierMenu_RefreshPrev
 src/ui/modifier_menu/ModifierMenu_InitializePreview.c	ModifierMenu_InitializePreview	minor	-	2	pass2: helper typed as the link session or removed
 src/ui/hud/level_advance/LevelAdvanceDisplay_UpdateManager.c	LevelAdvanceDisplay_UpdateManager	minor	-	1	pass2: assignment moved out of the condition
 src/ui/hud/stage_icon/StageIconDisplay_TickShake.c	StageIconDisplay_TickShake	minor	-	1	pass2: bare block removed
+src/ui/hud/damage_numbers/damage_number_display.c	DamageNumberDisplay_RenderDigits	minor	-	2	pass2: guarded do-while became a loop

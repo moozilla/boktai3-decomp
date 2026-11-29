@@ -90,11 +90,8 @@ u32 DamageNumberDisplay_RenderDigits(struct DamageNumberDisplay *display,
     group->digitCount = 0;
     group->anchorY = initialScreen->y;
     group->raisedY = initialScreen->y + 6;
-    if (amount > 9999) {
-        do {
-            amount -= 10000;
-        } while (amount > 9999);
-    }
+    for (; amount > 9999; amount -= 10000)
+        ;
 
     for (digit = 0; amount > 999; amount -= 1000)
         digit++;
