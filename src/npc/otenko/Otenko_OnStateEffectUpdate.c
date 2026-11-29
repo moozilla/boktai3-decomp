@@ -30,7 +30,13 @@ s32 Otenko_OnStateEffectUpdate(u32 context, struct OtenkoActor *actor)
     u32 work = context;
     struct OtenkoActor *npc = actor;
     struct OtenkoEffectState *fx = &npc->effect;
-    if (fx->attached != 0) {
+    u32 m;
+    struct ParticleSampleOrigin origin, saved;
+    struct ContactPosition *velocityArgument;
+    const u16 *table;
+    struct ContactPosition *velocity;
+    s32 spread, magnitude, angle, speed, product, life;
+    if (fx->attached) {
         struct ScenePoolVec32 *pos;
         struct ContactPosition *dst;
         s32 height;
@@ -51,10 +57,8 @@ s32 Otenko_OnStateEffectUpdate(u32 context, struct OtenkoActor *actor)
         }
         npc->body.position = *(const struct ContactPosition *)npc->display.position;
         npc->body.position.z = 0;
-        {
-            u32 m = 0x200;
-            npc->displayFlags = m | npc->displayFlags;
-        }
+        m = 0x200;
+        npc->displayFlags = m | npc->displayFlags;
     }
     Actor_UpdateVisibilityAndShadow(work, (u8 *)npc);
     if (!fx->projected && npc->prevState <= 0x10) {
@@ -63,7 +67,7 @@ s32 Otenko_OnStateEffectUpdate(u32 context, struct OtenkoActor *actor)
     }
     {
         u32 m = 4;
-        if ((m & (npc->commandFlags)) != 0) {
+        if ((m & npc->commandFlags)) {
             s32 t;
             if ((fx->paletteFrame) <= 0x3f) {
                 u8 *g = gPaletteBankData;
@@ -76,13 +80,13 @@ s32 Otenko_OnStateEffectUpdate(u32 context, struct OtenkoActor *actor)
                 void *s1 = g + 0x2AE0;
                 void *s2 = g + 0x2B00;
                 void *d = npc->workPalette;
-                Palette_InterpolateBanks(d, s1, s2, 0x80 - (fx->paletteFrame), 6);
+                Palette_InterpolateBanks(d, s1, s2, 0x80 - fx->paletteFrame, 6);
             }
             t = (((u16)fx->paletteFrame) + 1) & 0x7f;
             fx->paletteFrame = t;
-            if (fx->attached != 0) {
+            if (fx->attached) {
                 work = 3;
-                if (!IsEmissionFrame(t, work))
+                if (!IsEmissionFrame(t, 3))
                     return 0;
                 {
                     u32 sheet = 0x1c1e, sequence = 0xd43f;
@@ -94,39 +98,27 @@ s32 Otenko_OnStateEffectUpdate(u32 context, struct OtenkoActor *actor)
                     pos->x = (projected->x >> 12) - gSceneCamera->x;
                     pos->y = ((projected->z + (projected->y + height)) >> 12) + 0x60;
                     pos->z = projected->z >> 12;
-                    {
-                        struct ParticleSampleOrigin origin, saved;
-                        struct ContactPosition *velocityArgument;
-                        const u16 *table;
-                        struct ContactPosition *velocity;
-                        s32 spread, magnitude, angle, speed, product, life, zero;
-                        s32 horizontalScale, verticalScale;
-                        origin.value =
-                            (u32)gRandomTable + (PARTICLE_RANDOM_SAMPLE_ORIGIN - RANDOM_TABLE_ADDR);
-                        table = (const u16 *)RANDOM_TABLE_ADDR;
-                        spread = ((s32)ParticleRandom_ReadDirectSample(table) >> 4) & 63;
-                        magnitude = ((s32)ParticleRandom_ReadDirectSample(table) >> 4) & work;
-                        velocity = &velocityStorage;
-                        angle = spread + 0x60;
-                        speed = magnitude + 2;
-                        horizontalScale = gUnk_086149C4[(spread + 0xa0) & 255];
-                        product = horizontalScale * speed;
-                        saved = origin;
-                        velocityArgument = velocity;
-                        velocity->x = Truncate(product);
-                        verticalScale = gUnk_086149C4[angle];
-                        velocity->y = Truncate(verticalScale * speed);
-                        zero = 0;
-                        velocity->z = 0;
-                        life = (((s32)ParticleRandom_ReadRelativeSample(
-                                     saved.value, (const u16 *)RANDOM_TABLE_ADDR) >>
-                                 4) &
-                                15) +
-                               15;
-                        SpriteEffectController_Create(&position, velocityArgument, sheet, sequence,
-                                                      zero, 16, 17, 1, 2, 1, zero, life, zero, zero,
-                                                      zero, zero, -4, -4);
-                    }
+                    origin.value =
+                        (u32)gRandomTable + (PARTICLE_RANDOM_SAMPLE_ORIGIN - RANDOM_TABLE_ADDR);
+                    table = (const u16 *)RANDOM_TABLE_ADDR;
+                    spread = ((s32)ParticleRandom_ReadDirectSample(table) >> 4) & 63;
+                    magnitude = ((s32)ParticleRandom_ReadDirectSample(table) >> 4) & work;
+                    velocity = &velocityStorage;
+                    angle = spread + 0x60;
+                    speed = magnitude + 2;
+                    product = (gUnk_086149C4[(spread + 0xa0) & 255]) * speed;
+                    saved = origin;
+                    velocityArgument = velocity;
+                    velocity->x = Truncate(product);
+                    velocity->y = Truncate(gUnk_086149C4[angle] * speed);
+                    velocity->z = 0;
+                    life = (((s32)ParticleRandom_ReadRelativeSample(
+                                 saved.value, (const u16 *)RANDOM_TABLE_ADDR) >>
+                             4) &
+                            15) +
+                           15;
+                    SpriteEffectController_Create(&position, velocityArgument, sheet, sequence, 0,
+                                                  16, 17, 1, 2, 1, 0, life, 0, 0, 0, 0, -4, -4);
                 }
             }
         }
