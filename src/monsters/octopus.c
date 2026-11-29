@@ -276,7 +276,7 @@ void Octopus_UpdateCaptureAttack(struct ChaseActor *actor)
                 t->base.colliderA.responseValue = 0;
                 SceneActorTerrain_ClearCollisionTimers((void *)t);
                 SceneActorChase_ClearMotionFlagComponent(t, 0x20);
-                SceneActorReaction_ApplyHitResponse(t, 0, (void *)&pos, 0, flip, 0);
+                SceneActorReaction_ApplyHitResponse(t, 0, &pos, 0, flip, 0);
             }
             return;
         }
