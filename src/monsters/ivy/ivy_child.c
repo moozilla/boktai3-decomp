@@ -140,11 +140,6 @@ static inline struct SwordPhase *Sword_ChildPhase(struct IvyBurstPrefix *actor, 
     return &actor->children[index].motion.phase;
 }
 
-static inline struct SwordMotion *Sword_ChildMotion(struct IvyBurstPrefix *actor, s32 index)
-{
-    return &actor->children[index].motion;
-}
-
 void Ivy_UpdateDefeatBurst(struct IvyBurstPrefix *actor)
 {
     if (Ivy_TakeBurstStart(actor)) {
@@ -152,7 +147,7 @@ void Ivy_UpdateDefeatBurst(struct IvyBurstPrefix *actor)
         struct IvyBurstPart *parts = actor->parts;
         for (; i <= 3; i++) {
             if (Sword_ChildIsActive(&actor->children[i])) {
-                struct SwordMotion *motion = Sword_ChildMotion(actor, i);
+                struct SwordMotion *motion = &actor->children[i].motion;
                 Sword_SetPhase(Sword_ChildPhase(actor, i), 1, 5);
                 motion->update = TargetMotion_UpdateFlashingExit;
             }
