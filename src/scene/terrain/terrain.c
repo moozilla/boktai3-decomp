@@ -481,7 +481,7 @@ void Terrain_SampleSurface(struct SurfaceTrack *track, struct ContactPosition *o
                            struct ContactPosition *in)
 {
     if (gTerrainMap->cells) {
-        u32 cell = (u16)cellIndexAt(in);
+        u32 cell = (u16)Terrain_GetCellIndex(in);
         u8 *props = cellProps(cell);
         u32 sampleCell, type, height;
         u8 *sample;
@@ -496,7 +496,7 @@ void Terrain_SampleSurface(struct SurfaceTrack *track, struct ContactPosition *o
             track->flags = ((struct TerrainCell *)props)->flags;
         }
         *out = *in;
-        sampleCell = cellIndexAt(in);
+        sampleCell = Terrain_GetCellIndex(in);
         sample = cellProps(sampleCell);
         type = *sample >> 4;
         height = (*sample & 0xf) << 8;
