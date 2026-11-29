@@ -1047,7 +1047,8 @@ void PuzzleBlock_UpdateObjectFlash(struct SceneObject *p)
             setMode(&p->draw, p->phase);
         }
     } else {
-        register void (*callback)(struct SceneObject *) = PuzzleBlock_UpdateObjectIdle;
+        void (*callback)(struct SceneObject *) = PuzzleBlock_UpdateObjectIdle;
+
         p->update = callback;
         p->timer = 0;
         p->entered = 1;
