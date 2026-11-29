@@ -234,27 +234,27 @@ void CentipedeBody_UpdateSpreadWindup(struct ChaseActor *actor)
                 switch (activeSegment) {
                     case 0:
                         body->segments[segmentIndex].position.x =
-                            (u16)actor->base.body.position.x -
+                            actor->base.body.position.x -
                             SceneRoute_ScaleComponent(
                                 gUnk_086149C4[(actor->base.body.direction + 64) & 255] * 54);
                         body->segments[segmentIndex].position.z =
-                            (u16)actor->base.body.position.z -
+                            actor->base.body.position.z -
                             SceneRoute_ScaleComponent(gUnk_086149C4[actor->base.body.direction] *
                                                       54);
                         break;
                     case 1:
                         body->segments[segmentIndex].position.x =
-                            (u16)actor->base.body.position.x -
+                            actor->base.body.position.x -
                             SceneRoute_ScaleComponent(
                                 gUnk_086149C4[(actor->base.body.direction + 64) & 255] * 20);
                         body->segments[segmentIndex].position.z =
-                            (u16)actor->base.body.position.z -
+                            actor->base.body.position.z -
                             SceneRoute_ScaleComponent(gUnk_086149C4[actor->base.body.direction] *
                                                       20);
                         break;
                     default:
-                        body->segments[segmentIndex].position.x = (u16)actor->base.body.position.x;
-                        body->segments[segmentIndex].position.z = (u16)actor->base.body.position.z;
+                        body->segments[segmentIndex].position.x = actor->base.body.position.x;
+                        body->segments[segmentIndex].position.z = actor->base.body.position.z;
                         break;
                 }
                 activeSegment++;
