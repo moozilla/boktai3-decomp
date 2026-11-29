@@ -583,15 +583,14 @@ u8 SceneActor_FindNearbyActivePlayer(struct ChaseActor *p)
         struct Player *player = *cursor;
         if (player && !(*(u32 *)((u32)gPlayerSlotStatus + indexOffset) & excluded)) {
             struct SceneVec *source = &player->position;
-            s32 x, z;
+            s32 x;
             s16 deltaZ;
             delta->x = (u16)source->x - (u16)position->x;
             delta->y = (u16)source->y - (u16)position->y;
             delta->z = (u16)source->z - (u16)position->z;
             x = Square(delta->x);
             deltaZ = delta->z;
-            z = Square(deltaZ);
-            if (x + z <= 0x2400) {
+            if (x + (Square(deltaZ)) <= 0x2400) {
                 struct Player *nearby = *cursor;
                 if (nearby->inputKeys[1] & 1) {
                     p->base.tracking.target = &((struct SceneActorChasePlayer *)nearby)->target;
