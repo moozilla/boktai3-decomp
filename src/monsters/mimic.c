@@ -73,11 +73,7 @@ void Mimic_UpdateHitRecovery(struct ChaseActor *actor)
         motion->target = NULL;
         actor->base.field2C2 = 0x40;
         actor->group.common.gate.flags = 0;
-        {
-            u16 *h;
-            h = &actor->group.common.gate.counter;
-            *h = 0;
-        }
+        actor->group.common.gate.counter = 0;
         flags = &actor->base.motionFlags;
         {
             u32 mask = ~0x380;
