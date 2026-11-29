@@ -1266,3 +1266,4 @@ src/scene/camera/CameraTracking_Update.c	CameraTracking_Update	contrived	-	20	un
 src/scene/camera/Camera_TrackActor.c	Camera_TrackActor	contrived	-	4	unchanged: the casts come from the u8* gActiveCamera global in engine/ram.h (shared header); a typed local changes the reloads (6-14 insns)
 src/scene/camera/Camera_PanToActor.c	Camera_PanToActor	contrived	-	1	unchanged: same gActiveCamera u8* casts as Camera_TrackActor
 src/scene/collision/stimulus/sub_0822B5FC.c	sub_0822B5FC	contrived	-	1	goto maze replaced by an early return and a plain loop
+src/scene/collision/stimulus/sub_0822B7E4.c	sub_0822B7E4	contrived	-	1	goto maze replaced by early returns
