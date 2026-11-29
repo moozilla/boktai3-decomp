@@ -1476,31 +1476,31 @@ inline static void Ghost_StepAfterimage(struct ActorSprite *o, struct ActorAnim 
 
 void Ghost_EmitAfterimage(struct ChaseActor *actor)
 {
-    struct Ghost *ctx = actor->base.context;
+    struct Ghost *context = actor->base.context;
     u32 variant;
     u32 flags;
-    if (Mod(actor->base.frameCounter, ctx->visualInterval) == 0) {
+    if (Mod(actor->base.frameCounter, context->visualInterval) == 0) {
         Ghost_GetDirectionalFrame(actor->base.body.direction, &variant, &flags);
         {
             struct ActorAnim *source = &((struct GhostVisual *)actor->base.drawable)->sequence.anim;
             u32 sequence = source->unused;
-            Anim_SetSequence(&ctx->visuals[ctx->visualIndex].sequence.anim,
-                             ctx->visuals[ctx->visualIndex].sequence.resource, sequence,
+            Anim_SetSequence(&context->visuals[context->visualIndex].sequence.anim,
+                             context->visuals[context->visualIndex].sequence.resource, sequence,
                              (u8)variant, (u8)flags);
         }
-        Ghost_StepAfterimage(&ctx->visuals[ctx->visualIndex].sprite,
-                             &ctx->visuals[ctx->visualIndex].sequence.anim,
-                             &ctx->visuals[ctx->visualIndex]);
+        Ghost_StepAfterimage(&context->visuals[context->visualIndex].sprite,
+                             &context->visuals[context->visualIndex].sequence.anim,
+                             &context->visuals[context->visualIndex]);
         {
-            u32 offset = ctx->visualIndex * sizeof(struct GhostVisual);
-            struct ContactPosition *base = (void *)&ctx->visuals[0].sprite.x;
+            u32 offset = context->visualIndex * sizeof(struct GhostVisual);
+            struct ContactPosition *base = (void *)&context->visuals[0].sprite.x;
             struct ContactPosition *position = (void *)((u8 *)base + offset);
             *position = actor->base.body.position;
         }
-        ctx->visuals[ctx->visualIndex].sprite.flags &= ~1;
-        ctx->visuals[ctx->visualIndex].sequence.life = 8;
-        if ((++ctx->visualIndex) > 3)
-            ctx->visualIndex = 0;
+        context->visuals[context->visualIndex].sprite.flags &= ~1;
+        context->visuals[context->visualIndex].sequence.life = 8;
+        if ((++context->visualIndex) > 3)
+            context->visualIndex = 0;
     }
 }
 
