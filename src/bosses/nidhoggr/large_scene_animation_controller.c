@@ -1629,7 +1629,7 @@ void Nidhoggr_RestoreFirstPartRanges(struct Nidhoggr *p)
         struct ContactCollider *first = &p->colliders[0];
         s32 mask = ~4;
         first->flags &= mask;
-        Nidhoggr_MaskPartFlags(&p->attackColliders[0], mask);
+        Nidhoggr_MaskPartFlags(&p->attackColliders[0], ~4);
     }
 }
 
