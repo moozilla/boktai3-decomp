@@ -19,12 +19,13 @@ s32 ActorEffect_StepTurn(struct SabataActorState *actor, s32 frame, s32 start, s
     s32 step = elapsed / period;
     s32 remainder;
     u8 *direction;
+    u32 animation;
     if (elapsed < 0)
         return 0;
     remainder = sub_08249350(elapsed, period);
     switch (mode) {
         case 0:
-            if (remainder != 0)
+            if (remainder)
                 return 0;
             if (step == 4)
                 return 1;
@@ -41,7 +42,7 @@ s32 ActorEffect_StepTurn(struct SabataActorState *actor, s32 frame, s32 start, s
             break;
         case 1: {
             s32 quarter = period >> 2;
-            if (remainder != 0 && remainder != quarter)
+            if (remainder && remainder != quarter)
                 return 0;
             if (step == 4 && remainder == 0)
                 return 1;
@@ -58,10 +59,8 @@ s32 ActorEffect_StepTurn(struct SabataActorState *actor, s32 frame, s32 start, s
             break;
         }
     }
-    {
-        u32 animation = 1;
-        actor->state = animation;
-    }
+    animation = 1;
+    actor->state = animation;
     return 0;
 }
 

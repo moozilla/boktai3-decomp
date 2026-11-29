@@ -1107,3 +1107,4 @@ src/bosses/sabata/Sabata_GetAttackActivity.c	Sabata_GetAttackActivity	contrived	
 src/bosses/sabata/Sabata_SpawnBobbingFormation.c	Sabata_SpawnBobbingFormation	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (pointer-temp,parked-constant,decl-order) did not come out singly, no hand rewrite yet
 src/bosses/sabata/sub_0817AEC8.c	sub_0817AEC8	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (cast-noise,union-or-alias) did not come out singly, no hand rewrite yet
 src/bosses/sabata/sub_0817B2DC.c	sub_0817B2DC	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (pointer-temp,parked-constant,control-flow) did not come out singly, no hand rewrite yet
+src/bosses/sabata/combat_commands.c	ActorEffect_StepTurn	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant,pointer-temp,decl-order,control-flow) did not come out singly, no hand rewrite yet
