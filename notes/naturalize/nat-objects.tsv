@@ -4046,3 +4046,28 @@ src/scene/actor/scene_actors.c	SceneActors_UpdateAnimation	minor	-	1	pass2: int 
 src/scene/actor/scene_actors.c	SceneActors_CopyAvailablePosition	minor	-	1	pass2: output parameter typed as StateActorPos
 src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_InitControllerFromScript	minor	-	1	pass2: keyword ids written as characters
 src/scene/actor/actor_pool/pooled_motion.c	MotionPool_InitializeSlot	minor	-	1	pass2: unused local removed
+src/scene/terrain/terrain_overlay.c	TerrainOverlay_Update	minor	-	1	pass2: skipped: flag-test and merged quadrant conditions mismatch
+src/scene/terrain/TerrainModifiers_ResetState.c	TerrainModifiers_ResetState	minor	-	1	pass2: skipped: not attempted: renaming the global or function is outside this pass
+src/scene/actor/scene_actors.c	SceneActors_SetHealthLimits	minor	-	1	pass2: skipped: storing the field directly mismatches (shape 2)
+src/scene/actor/actor_pool/actor_pool.c	ActorPool_RefreshTargets	minor	-	1	pass2: skipped: not attempted: the cast needs a body struct embedded in Player
+src/scene/actor/actor_pool/actor_pool.c	ActorPool_UpdateCallback	minor	-	1	pass2: skipped: plain flag test mismatches (shape 2)
+src/scene/actor/actor_pool/pooled_actor_helpers.c	Actor_InitHitSensor	minor	-	1	pass2: skipped: plain flag set mismatches (shape 2)
+src/scene/actor/actor_pool/pooled_actor_helpers.c	Actor_InitBodyCollider	minor	-	1	pass2: skipped: plain flag set mismatches (shape 2)
+src/scene/actor/actor_pool/pooled_actor_helpers.c	Actor_UpdateSelectedTarget	minor	-	1	pass2: skipped: testing the slot comparison directly mismatches
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_InitializeKeyframeDrawable	minor	-	1	pass2: skipped: not attempted: the cast needs DisplayAnimation to take another position type
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_UpdateDrawable	minor	-	1	pass2: skipped: not attempted: flag helper is the shared accessor (plain form shape 2 elsewhere) and the position cast needs another parameter type
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_SetMirroredAnimationEntry	minor	-	1	pass2: skipped: both direct forms of the facing test mismatch
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_ClearStateChanged	minor	-	1	pass2: skipped: not attempted: the guarded store is the ROM's compare and branch
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_OnTrackingAction	minor	-	1	pass2: skipped: not attempted: casts need an embedded body struct and the ids have no confirmed names
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_CreateControllerFromScript	minor	-	1	pass2: skipped: removing the second actor name mismatches
+src/scene/actor/actor_pool/pooled_motion.c	MotionPool_Create	minor	-	1	pass2: skipped: not attempted: Task_SetCallbacks takes void (*)(void *); the casts are the repo-wide callback idiom
+src/scene/actor/actor_pool/pooled_motion.c	MotionPool_AdjustHeading	minor	-	1	pass2: skipped: setting the flag directly mismatches (shape 2)
+src/scene/actor/actor_pool/pooled_motion.c	MotionPool_UpdateUntilDeadline	minor	-	1	pass2: skipped: setting the flag directly mismatches (shape 2)
+src/scene/areas/AreaEffect_TestPlayerCoverage.c	AreaEffect_TestPlayerCoverage	minor	-	1	pass2: skipped: every one-step comparison spelling mismatches
+src/scene/areas/AreaEffect_InitializeEntry.c	AreaEffect_InitializeEntry	minor	-	1	pass2: skipped: passing the entry fields to Sprite_Init without the local view mismatches
+src/scene/areas/AreaEffect_UpdateResourceFromPlayerFlags.c	AreaEffect_UpdateResourceFromPlayerFlags	minor	-	1	pass2: skipped: literal mask mismatches (shape 2)
+src/scene/areas/AreaEffect_ShowEnabledSprites.c	AreaEffect_ShowEnabledSprites	minor	-	1	pass2: skipped: literal mask mismatches (shape 2)
+src/scene/areas/AreaEffect_UpdateActionParticles.c	AreaEffect_UpdateActionParticles	minor	-	1	pass2: skipped: literal mask mismatches (shape 2)
+src/scene/areas/AreaEffect_Tick.c	AreaEffect_Tick	minor	-	1	pass2: skipped: comparing the pending action in one step mismatches (shape 2)
+src/scene/areas/AreaEffect_UpdateLinkPlayerResources.c	AreaEffect_UpdateLinkPlayerResources	minor	-	1	pass2: skipped: not attempted: same parked mask as the three AreaEffect callers where the literal mismatched
+src/scene/terrain/edge_marker/TerrainEdgeMarker_FindTerrainDirection.c	TerrainEdgeMarker_FindTerrainDirection	minor	-	2	pass2: shape codes named at every site
