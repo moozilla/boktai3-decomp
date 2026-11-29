@@ -512,7 +512,6 @@ void Ghost_UpdateDefeat(struct ChaseActor *actor)
         u16 x;
         u16 y;
         u16 z;
-        u16 w;
     } pieces[3];
     u16 script;
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
