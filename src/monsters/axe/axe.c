@@ -55,16 +55,15 @@ void Axe_UpdateReturningTrail(struct ChaseActor *p, s32 frame);
 
 void Axe_UpdateTrailFadeIn(struct ChaseActor *actor, s32 frame)
 {
+    struct AxeTrailSprite *sprite;
     if (SceneActorReaction_TakePrepared(actor)) {
         struct AxeTrailSprite *sprite = actor->base.drawable;
         sprite->flags |= 2;
     }
     Axe_EmitMotionTrail(actor);
-    {
-        struct AxeTrailSprite *sprite = actor->base.drawable;
-        if (sprite->field6 <= 0x13)
-            sprite->field6++;
-    }
+    sprite = actor->base.drawable;
+    if (sprite->field6 <= 0x13)
+        sprite->field6++;
     if (frame > 0x3C) {
         struct AxeTrailSprite *sprite = actor->base.drawable;
         sprite->field6 = 0x14;
