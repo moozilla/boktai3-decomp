@@ -92,8 +92,7 @@ void Armor_SelectAlignedAttack(struct ArmorSelection *p)
                 if (x && z)
                     *decision = 0;
                 else {
-                    u32 action = p->behavior;
-                    if ((((u8)(action - 10)) > 1) && (action != 13))
+                    if ((((u8)(p->behavior - 10)) > 1) && (p->behavior != 13))
                         ActorController_SetBehavior(p, 10);
                 }
                 break;
