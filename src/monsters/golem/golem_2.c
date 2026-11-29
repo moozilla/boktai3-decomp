@@ -482,15 +482,15 @@ s32 Golem_UpdateHitReaction(struct ChaseActor *actor)
     return 1;
 }
 
-void Golem_UpdateScriptedAction(struct ChaseActor *obj)
+void Golem_UpdateScriptedAction(struct ChaseActor *actor)
 {
-    if (SceneActorControl_TakeFlag(&obj->base.field2B1)) {
+    if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
         u16 *h;
-        SceneActorChase_SetControl(obj, SceneActorReaction_PlayAnimationBUntilComplete, 10);
-        obj->base.body.direction = obj->base.tracking.heading;
-        SceneActorAttachment_ReplaceResponseSlot((u8 *)obj, 0, 0, obj->base.category);
-        SceneActorBehavior_CallActionScript((u8 *)obj);
-        h = (u16 *)&obj->group.common.gate.flags;
+        SceneActorChase_SetControl(actor, SceneActorReaction_PlayAnimationBUntilComplete, 10);
+        actor->base.body.direction = actor->base.tracking.heading;
+        SceneActorAttachment_ReplaceResponseSlot((u8 *)actor, 0, 0, actor->base.category);
+        SceneActorBehavior_CallActionScript((u8 *)actor);
+        h = (u16 *)&actor->group.common.gate.flags;
         {
             u32 flag = 4;
             flag |= *h;
@@ -498,15 +498,15 @@ void Golem_UpdateScriptedAction(struct ChaseActor *obj)
         }
         {
             u32 flag = 0x80;
-            flag |= obj->base.motionFlags;
-            obj->base.motionFlags = flag;
+            flag |= actor->base.motionFlags;
+            actor->base.motionFlags = flag;
         }
-        obj->group.common.gate.counter = obj->group.common.gate.duration;
+        actor->group.common.gate.counter = actor->group.common.gate.duration;
     }
-    if (obj->base.stepDone) {
-        Golem_ResetIdleControl((u8 *)obj);
+    if (actor->base.stepDone) {
+        Golem_ResetIdleControl((u8 *)actor);
     } else {
-        ++obj->base.counter2AC;
+        ++actor->base.counter2AC;
     }
 }
 
