@@ -13,13 +13,12 @@ void SunClock_Refresh(void)
 /* Set time A (hour, minute), one hour later in daylight-saving mode. */
 void SunClock_SetSunrise(s32 hour, s32 minute)
 {
-    struct SunClock *c = &gSunClock;
-    c->hourA = hour;
-    c->minuteA = minute;
+    gSunClock.hourA = hour;
+    gSunClock.minuteA = minute;
     if (gSessionState->daylightSaving) {
-        c->hourA = hour + 1;
-        if (c->hourA > 23)
-            c->hourA = hour - 23;
+        gSunClock.hourA = hour + 1;
+        if (gSunClock.hourA > 23)
+            gSunClock.hourA = hour - 23;
     }
     SunClock_Update();
 }

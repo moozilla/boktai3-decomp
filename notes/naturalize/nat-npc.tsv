@@ -3643,3 +3643,8 @@ src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGame_GetRemot
 src/link/wireless/link_indicator.c	WirelessLinkIndicator_UpdateLinkStatus	minor	-	1	named MODE_CHILD; the global re-reads and split frame calls are required (83-95% otherwise)
 src/link/wireless/battle/wireless_game_items_and_display.c	WirelessGameItems_UpdateSteadyItem	minor	-	1	Item_Place takes the item and index only; shakeTicks pointer stays (6 bytes without)
 src/link/wireless/battle/ScenePool_StateScheduleMotion.c	ScenePool_StateScheduleMotion	minor	-	1	local RandomByte replaced by ParticleRandom_ReadDirectSample; SCENE_POOL_ACTOR_DRIVEN at every site; the setter stays (plain |= mismatches)
+src/link/wireless/battle/ScenePool_FindFreeActorSlot.c	ScenePool_ResetProximityContact	minor	minor	1	unchanged: collider pointer needed (13 insns differ with direct field stores)
+src/link/wireless/battle/ScenePool_IsEntryOutsidePlayerBounds.c	ScenePool_IsEntryOutsidePlayerBounds	minor	minor	1	unchanged: literal 1 variants 82.9%: the mask register local is what matches
+src/link/wireless/battle/WirelessObj_ApplyKnockback.c	WirelessObj_ApplyKnockback	minor	minor	1	unchanged: obj->flags |= 1 spellings all leave 8 bytes: the u8 constant local decides the register mode
+src/link/wireless/connection/WirelessController_RebuildAvailablePeerList.c	WirelessController_RebuildAvailablePeerList	minor	minor	1	unchanged: empty DEBUG_PRINT loops are compiled-out debug output kept as written
+src/system/clock/sun_clock.c	SunClock_SetSunrise	minor	-	1	dropped the alias pointer
