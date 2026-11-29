@@ -20,8 +20,7 @@ static inline void SETF_(u16 *fp)
 
 void Armor_ApplySceneCommands(u8 *arg)
 {
-    u8 *p = arg;
-    struct SceneEventReceiver *q = (void *)(p + 0xADC);
+    struct SceneEventReceiver *q = (void *)(arg + 0xADC);
     s32 i;
     i = 0;
     if (i >= q->count[gSceneEventDispatchState->phase])
@@ -33,25 +32,23 @@ void Armor_ApplySceneCommands(u8 *arg)
         SceneMessages_SetPendingTrigger(q, command);
         switch (command->kind) {
             case 1:
-                ActorController_SetBehavior(p, 0x2a);
+                ActorController_SetBehavior(arg, 0x2a);
                 {
                     u32 v = (((u8)m[4] + 5) & 7) << 5;
-                    u8 *d = p + 0xB3A;
-                    *d = v & 0xc0;
+                    *(arg + 0xB3A) = v & 0xc0;
                 }
                 break;
             case 2:
-                ActorController_SetBehavior(p, 0);
+                ActorController_SetBehavior(arg, 0);
                 {
                     u32 v = (((u8)m[4] + 5) & 7) << 5;
-                    u8 *d = p + 0xB39;
-                    *d = v & 0xc0;
+                    *(arg + 0xB39) = v & 0xc0;
                 }
-                Trigger_ConsumePending((p + 0xADC), 1);
+                Trigger_ConsumePending((arg + 0xADC), 1);
                 break;
             case 14:
-                ActorController_SetBehavior(p, 0x2d);
-                Trigger_ConsumePending((p + 0xADC), 1);
+                ActorController_SetBehavior(arg, 0x2d);
+                Trigger_ConsumePending((arg + 0xADC), 1);
                 break;
             case 3: {
                 s32 a = m[4];
@@ -59,34 +56,34 @@ void Armor_ApplySceneCommands(u8 *arg)
                 s32 c = m[6];
                 switch (a) {
                     case 4: {
-                        s16 *v = (s16 *)(p + 0xB46);
+                        s16 *v = (s16 *)(arg + 0xB46);
                         u32 z = 0;
                         *v = b;
-                        *(void **)(p + 0xB48) = ActorAttachment_CreateValueSpriteSlot(
-                            0, p + 0x48, *(void **)(p + 0xB18), 0x2c0, 0x2c0, z, v, c, z, (void *)z,
-                            p + 0x3c);
+                        *(void **)(arg + 0xB48) = ActorAttachment_CreateValueSpriteSlot(
+                            0, arg + 0x48, *(void **)(arg + 0xB18), 0x2c0, 0x2c0, z, v, c, z,
+                            (void *)z, arg + 0x3c);
                         break;
                     }
                     case 8:
-                        if (*(u32 *)(p + 0xB48) != 0) {
-                            ActorAttachment_ReleaseResource(*(void **)(p + 0xB48), 1,
-                                                            *(void **)(p + 0xB18));
-                            ActorAttachment_ReleaseResource(*(void **)(p + 0xB48), 0,
-                                                            *(void **)(p + 0xB18));
-                            *(u32 *)(p + 0xB48) = 0;
+                        if (*(u32 *)(arg + 0xB48) != 0) {
+                            ActorAttachment_ReleaseResource(*(void **)(arg + 0xB48), 1,
+                                                            *(void **)(arg + 0xB18));
+                            ActorAttachment_ReleaseResource(*(void **)(arg + 0xB48), 0,
+                                                            *(void **)(arg + 0xB18));
+                            *(u32 *)(arg + 0xB48) = 0;
                         }
                         break;
                     case 1:
-                        *(void **)(p + 0xB48) = ActorAttachment_CreateSpriteSlot(
-                            3, p + 0x48, *(void **)(p + 0xB18), 0x2c0, 0x2c0, 0, 0, p + 0x3c);
+                        *(void **)(arg + 0xB48) = ActorAttachment_CreateSpriteSlot(
+                            3, arg + 0x48, *(void **)(arg + 0xB18), 0x2c0, 0x2c0, 0, 0, arg + 0x3c);
                         break;
                     case 2:
-                        *(void **)(p + 0xB48) = ActorAttachment_CreateSpriteSlot(
-                            0, p + 0x48, *(void **)(p + 0xB18), 0x2c0, 0x2c0, 0, 0, p + 0x3c);
+                        *(void **)(arg + 0xB48) = ActorAttachment_CreateSpriteSlot(
+                            0, arg + 0x48, *(void **)(arg + 0xB18), 0x2c0, 0x2c0, 0, 0, arg + 0x3c);
                         break;
                     case 0:
-                        *(void **)(p + 0xB48) = ActorAttachment_CreateSpriteSlot(
-                            1, p + 0x48, *(void **)(p + 0xB18), 0x2c0, 0x2c0, 0, 0, p + 0x3c);
+                        *(void **)(arg + 0xB48) = ActorAttachment_CreateSpriteSlot(
+                            1, arg + 0x48, *(void **)(arg + 0xB18), 0x2c0, 0x2c0, 0, 0, arg + 0x3c);
                         break;
                     case 3:
                     case 5:
@@ -94,48 +91,48 @@ void Armor_ApplySceneCommands(u8 *arg)
                     case 7:
                         break;
                 }
-                Trigger_ConsumePending((p + 0xADC), 1);
+                Trigger_ConsumePending((arg + 0xADC), 1);
                 break;
             }
             case 12:
                 if (m[4] != 0)
-                    SETF(p);
+                    SETF(arg);
                 else
-                    *(u16 *)(p + 0xB32) &= 0xFBFF;
-                Trigger_ConsumePending((p + 0xADC), 1);
+                    *(u16 *)(arg + 0xB32) &= 0xFBFF;
+                Trigger_ConsumePending((arg + 0xADC), 1);
                 break;
             case 13:
-                ActorController_SetBehavior(p, 0x2b);
+                ActorController_SetBehavior(arg, 0x2b);
                 if (m[4] != 0) {
                     {
-                        u32 *w = (u32 *)(p + 0xB4);
+                        u32 *w = (u32 *)(arg + 0xB4);
                         w[2] &= ~1;
                     }
-                    SETF(p);
-                    *(p + 0xB3D) = 1;
+                    SETF(arg);
+                    *(arg + 0xB3D) = 1;
                 } else {
                     {
-                        u32 *w = (u32 *)(p + 0xB4);
+                        u32 *w = (u32 *)(arg + 0xB4);
                         w[2] &= ~1;
                     }
-                    SETF(p);
+                    SETF(arg);
                 }
                 {
                     u16 v = m[5];
-                    *(p + 0xB3E) = v;
+                    *(arg + 0xB3E) = v;
                 }
                 break;
             case 15: {
                 u16 v = m[4];
-                *(u16 *)(p + 0x48) = v;
+                *(u16 *)(arg + 0x48) = v;
             }
                 {
                     u16 v = m[5];
-                    *(u16 *)(p + 0x4a) = v;
+                    *(u16 *)(arg + 0x4a) = v;
                 }
                 {
                     u16 v = m[6];
-                    *(u16 *)(p + 0x4c) = v;
+                    *(u16 *)(arg + 0x4c) = v;
                 }
                 break;
         }
