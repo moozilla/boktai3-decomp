@@ -1395,3 +1395,4 @@ src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateDamageHold	minor	-	0	one-at-a-time
 src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateStaggerState	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (flag-accessor,cast-noise) did not come out singly, no hand rewrite yet
 src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateIdleState	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (decl-order,flag-accessor) did not come out singly, no hand rewrite yet
 src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateAnimationElevenState	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (decl-order,flag-accessor) did not come out singly, no hand rewrite yet
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_UpdateAlternateIdleState	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (decl-order,flag-accessor) did not come out singly, no hand rewrite yet
