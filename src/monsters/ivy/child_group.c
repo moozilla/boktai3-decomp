@@ -320,7 +320,7 @@ void ChildGroup_UpdateTransitionJitter(struct PhaseObject *p)
         p->hitFrames--;
     }
     p->pulseTimer = 0;
-    if (p->phaseUpdate != 0) {
+    if (p->phaseUpdate) {
         Callback_InvokeActor(p, p->phaseUpdate);
     }
 }
