@@ -479,16 +479,18 @@ void ScriptActor_AimFromScript(void)
     }
 }
 
+#define CUE_SHOOT_DEFAULT_PARAMETER 0x20
+
 void ScriptActor_ShootFromScript(void)
 {
     s32 index = Script_GetActorIndex();
     struct Player *player = gPlayers[index];
     s32 direction;
     if (player != 0) {
-        if (Script_SeekToKeyword(0x6c) != 0)
+        if (Script_SeekToKeyword('l') != 0)
             direction = Script_GetValue();
         else
-            direction = 0x20;
+            direction = CUE_SHOOT_DEFAULT_PARAMETER;
         PlayerCue_Shoot(player, direction, ScriptActor_GetCueOptionFromScript());
         ScriptActor_EnableCompletionScript(player);
     }
