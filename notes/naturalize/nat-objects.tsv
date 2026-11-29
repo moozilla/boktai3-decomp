@@ -3027,3 +3027,4 @@ src/bosses/hresvelgr/Hresvelgr_PlayNearestPointTravel.c	Hresvelgr_PlayNearestPoi
 src/bosses/hresvelgr/Hresvelgr_UpdateRecoilBurstPhase.c	Hresvelgr_UpdateRecoilBurstPhase	minor	-	1	pass2: unsigned wrap test replaced by a two-sided range
 src/bosses/hresvelgr/Hresvelgr_UpdateBurstPhase.c	Hresvelgr_UpdateBurstPhase	minor	-	1	pass2: unsigned wrap test replaced by a two-sided range
 src/bosses/hresvelgr/Hresvelgr_UpdateAdjacentRecoilBurstPhase.c	Hresvelgr_UpdateAdjacentRecoilBurstPhase	minor	-	1	pass2: unsigned wrap test replaced by a two-sided range
+src/bosses/hresvelgr/Hresvelgr_UpdateAdjacentBurstPhase.c	Hresvelgr_UpdateAdjacentBurstPhase	minor	-	1	pass2: unsigned wrap test replaced by a two-sided range

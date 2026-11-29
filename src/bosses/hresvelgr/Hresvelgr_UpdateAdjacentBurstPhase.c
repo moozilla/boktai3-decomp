@@ -21,7 +21,6 @@ void Hresvelgr_UpdateAdjacentBurstPhase(struct HresvelgrTravelActor *actor, s32 
 {
     struct ReactionIds sequences;
     struct SceneVec offset;
-    u32 step;
     sequences = gUnk_0824F734;
     if (actor->changed) {
         actor->changed = 0;
@@ -32,15 +31,14 @@ void Hresvelgr_UpdateAdjacentBurstPhase(struct HresvelgrTravelActor *actor, s32 
     Hresvelgr_SetFlags(actor, 0x600000);
     if (frame == 16)
         Sound_PlaySong(0x3E2);
-    step = frame - 16;
-    if (step <= 3) {
+    if (frame >= 16 && frame <= 19) {
         u32 angle;
         struct SceneVec *origin;
         origin = AddReactionVector(&offset, &actor->shotOffsets[(actor->side - 1) & 3],
                                    &actor->position);
         origin->y = actor->origin->y + 0x80;
         angle = ((actor->side << 6) + 16) & 255;
-        DirectionBurst_Emit(origin, (step * 16 - 24 + angle) & 255, 12, 128);
+        DirectionBurst_Emit(origin, ((frame - 16) * 16 - 24 + angle) & 255, 12, 128);
     }
     if (frame > 49)
         actor->finished = 1;
