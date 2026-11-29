@@ -1674,3 +1674,4 @@ src/scene/actor/reaction/SceneActorReaction_TryResumeRoute.c	SceneActorReaction_
 src/scene/actor/reaction/SceneActorPlacement_BeginDestinationJump.c	SceneActorPlacement_BeginDestinationJump	minor	-	0	mask accessor keeps the load order
 src/scene/camera/Camera_SetTargetOffset.c	Camera_SetTargetOffset	minor	-	0	camera struct holds the offset as separate fields; vector copy cast stays
 src/scene/camera/Camera_ClearSwayCounter.c	Camera_ClearSwayCounter	minor	-	0	global is untyped in the shared header and the name is out of scope
+src/scene/actor/control/SceneActorControl_SetCollisionResponse.c	SceneActorControl_SetCollisionResponse	contrived	-	100	mask blocks replaced by the existing motion-flag and word-flag accessors; tracking bit set keeps the mask-first temp (a plain |= loads the byte before the constant)
