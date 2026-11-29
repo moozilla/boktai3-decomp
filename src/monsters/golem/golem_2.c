@@ -54,6 +54,8 @@ void Golem_UpdateDefeat(struct ChaseActor *actor)
     struct ScriptUtilityArguments arguments;
     struct SceneActorRegistryControlGroup *group = &actor->group.common;
     u16 script;
+    struct SceneActorRegistryControl *control;
+    const u16 *table;
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
         SceneActorAnimation_SelectDirectionalEntry((void *)actor, 10);
         actor->base.restart = 0;
@@ -61,13 +63,11 @@ void Golem_UpdateDefeat(struct ChaseActor *actor)
         SceneActorAttachment_ReplaceResponseSlot(actor, 1, 127, 0);
         SceneActorAttachment_ReplaceResponseSlot(actor, 3, 127, 0);
         SceneActorEffects_AdvanceSteps(actor, 4);
-        {
-            struct SceneActorRegistryControl *control = &group->control;
-            SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags, 0x141C0);
-            control->counter = 0;
-            control->field14 = 0;
-            control->timer = 0;
-        }
+        control = &group->control;
+        SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags, 0x141C0);
+        control->counter = 0;
+        control->field14 = 0;
+        control->timer = 0;
         Sound_PlaySong(0x13E);
         actor->base.colliderA.flags |= 4;
     }
@@ -76,7 +76,7 @@ void Golem_UpdateDefeat(struct ChaseActor *actor)
         return;
     actor->base.stepDone = 1;
     SceneActorBehavior_CallTerrainScript(actor);
-    script = (u16)actor->base.script1F8;
+    script = actor->base.script1F8;
     if (script) {
         values[0] = actor->base.body.position.x;
         values[1] = actor->base.body.position.y;
@@ -84,7 +84,7 @@ void Golem_UpdateDefeat(struct ChaseActor *actor)
         values[3] = actor->base.parameters1FC[0];
         values[4] = actor->base.parameters1FC[1];
         values[5] = actor->base.parameters1FC[2];
-        values[6] = (s32)actor->base.hitOwners;
+        values[6] = actor->base.hitOwners;
         values[7] = actor->base.body.id;
         arguments.count = 8;
         arguments.values = values;
@@ -98,15 +98,13 @@ void Golem_UpdateDefeat(struct ChaseActor *actor)
         spread.x = 80;
         spread.y = 60;
         spread.z = 60;
-        {
-            const u16 *table = gRandomTable;
-            SCENE_ACTOR_SPAWN_DEFEAT_SPARK_RING(actor, &spread, table, 32);
-            SCENE_ACTOR_SPAWN_DEFEAT_SPARK_RING(actor, &spread, table, 64);
-            SCENE_ACTOR_SPAWN_DEFEAT_SPARK_RING(actor, &spread, table, 94);
-            SCENE_ACTOR_SPAWN_DEFEAT_SPARK_RING(actor, &spread, table, 128);
-            SCENE_ACTOR_SPAWN_DEFEAT_SPARK_RING(actor, &spread, table, 196);
-            SCENE_ACTOR_SPAWN_DEFEAT_SPARK_RING(actor, &spread, table, 240);
-        }
+        table = gRandomTable;
+        SCENE_ACTOR_SPAWN_DEFEAT_SPARK_RING(actor, &spread, table, 32);
+        SCENE_ACTOR_SPAWN_DEFEAT_SPARK_RING(actor, &spread, table, 64);
+        SCENE_ACTOR_SPAWN_DEFEAT_SPARK_RING(actor, &spread, table, 94);
+        SCENE_ACTOR_SPAWN_DEFEAT_SPARK_RING(actor, &spread, table, 128);
+        SCENE_ACTOR_SPAWN_DEFEAT_SPARK_RING(actor, &spread, table, 196);
+        SCENE_ACTOR_SPAWN_DEFEAT_SPARK_RING(actor, &spread, table, 240);
         category = actor->base.category;
         if (category == 4 || category == 1 || category == 5 || category == 7 || category == 6 ||
             category == 0x18 || category == 0x19)
@@ -512,16 +510,6 @@ void Golem_UpdateScriptedAction(struct ChaseActor *actor)
 
 /* This class's own copies of the shared chase inlines it compiles differently. */
 
-static inline void Golem_SaveControl(struct SceneActorChaseSavedControl *packet, void *object)
-{
-    struct ChaseActor *actor = object;
-    packet->control = actor->base.target;
-    packet->kind = actor->base.controlKind;
-    packet->state = actor->base.state2A8;
-    packet->phase = actor->base.phase2A9;
-    packet->behavior = actor->base.behavior2AA;
-}
-
 static inline u32 Golem_Height_ResumeDelayedRoute(struct ContactPosition *position)
 {
     return SceneActorChase_HeightAt(Golem_CellAt(position), position);
@@ -533,23 +521,6 @@ static inline void Golem_SnapToRoute_ResumeDelayedRoute(struct ContactPosition *
     position->x = route->point->x;
     position->z = route->point->z;
     position->y = Golem_Height_ResumeDelayedRoute(position);
-}
-
-static inline void Golem_BeginTurn_ResumeDelayedRoute(void *obj, u32 saved,
-                                                      const u16 *randomSamples)
-{
-    struct ChaseActor *actor = obj;
-    struct SceneActorChaseGroup *group = SceneActorChase_GroupOf(obj);
-    if (!SceneActorChase_MotionFlags(actor, 0x400) &&
-        !SceneActorChase_TestField((u16 *)&group->common.gate.flags, 4)) {
-        group->turn.direction =
-            SceneActorChase_RandomDirectionExcept(actor->base.body.direction, randomSamples);
-        Golem_SaveControl(&group->saved, actor);
-        group->turn.savedDirection = saved;
-        SceneActorChase_SetControl(actor, group->turnControl, 0x1B);
-        Golem_SetState(actor, 3, 1, 0);
-        group->turn.turnsRemaining = 6;
-    }
 }
 
 /* Queue pursuit or a return-home route after the recovery delay. */
