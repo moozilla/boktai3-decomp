@@ -323,12 +323,9 @@ s32 sub_0817FDE0(struct BossInit *boss, u32 arg1)
             CpuSet(srcp, dstp, 0x04000008);
         }
         srcp = gPaletteBankData + 0x3240;
-        normalTiles = boss->tiles1;
-        i = 15;
-        do {
+        for (normalTiles = boss->tiles1, i = 15; i >= 0; normalTiles += 0x20, i--) {
             CpuSet(srcp, normalTiles, 0x04000008);
-            normalTiles += 0x20;
-        } while (--i >= 0);
+        }
         srcp = gPaletteBankData + 0x3240;
         specialTiles = boss->tiles2;
         i = 15;
