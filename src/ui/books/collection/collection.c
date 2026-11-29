@@ -28,7 +28,7 @@ void Collection_UnlockEntryFromScript(void)
     }
 }
 
-s32 Collection_CountUnlockedEntries()
+s32 Collection_CountUnlockedEntries(void)
 {
     s32 count = 0;
     s32 i = 0;
@@ -65,8 +65,9 @@ s32 Collection_UpdateEntryVisibility(struct CollectionMenu *menu)
 
 s32 Collection_UpdateCountDigits(struct CollectionMenu *p)
 {
-    s32 unlocked = Collection_CountUnlockedEntries(p), unlockedTens = Div(unlocked, 10),
-        unlockedOnes = Mod(unlocked, 10), totalTens = Div(27, 10), totalOnes = Mod(27, 10);
+    s32 unlocked = Collection_CountUnlockedEntries(), unlockedTens = Div(unlocked, 10),
+        unlockedOnes = Mod(unlocked, 10), totalTens = Div(COLLECTION_ENTRY_COUNT, 10),
+        totalOnes = Mod(COLLECTION_ENTRY_COUNT, 10);
     Anim_LoadKeyframe(&p->countDigits[0], &p->resource, (u16)unlockedTens, 0);
     Anim_LoadKeyframe(&p->countDigits[1], &p->resource, (u16)unlockedOnes, 0);
     Anim_LoadKeyframe(&p->countDigits[2], &p->resource, (u16)totalTens, 0);

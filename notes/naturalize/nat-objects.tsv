@@ -2763,3 +2763,14 @@ src/ui/title/tutorial_otenko.c	TutorialOtenko_SetSpritePriorityFromScript	minor	
 src/ui/title/tutorial_otenko.c	TutorialOtenko_SetPreviousAnimationStateFromScript	minor	-	1	pass2: global typed so the cast is gone; the lookup is repeated in the ROM
 src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateCompactEntryAnimation	minor	-	1	pass2: rest position and sprite flags named (all uses in the unit); handle typed earlier
 src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation6	minor	-	1	pass2: cast removed
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateAppearanceAnimation	minor	-	1	pass2: the ROM clears the flag with constant-first ors and three separate ands; the or helper form stays
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateProjectedEntryAnimation	minor	-	1	pass2: the u8 one or is constant-first in the ROM; |= 1 and a bitfield both mismatch
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateSilentProjectedEntryAnimation	minor	-	1	pass2: the u8 one or is constant-first in the ROM; |= 1 and a bitfield both mismatch
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateShadowedRestAnimation	minor	-	1	pass2: the u8 one or is constant-first in the ROM; |= 1 and a bitfield both mismatch
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateLargeRestAnimation	minor	-	1	pass2: the u8 one or is constant-first in the ROM; |= 1 and a bitfield both mismatch
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateNotifyingAnimation	minor	-	1	pass2: ROM tests the done flag again after the script call
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingGrowth	minor	-	1	pass2: the sprite reuses its palette bytes as scale bytes when affine; renaming needs a union in the shared sprite struct
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingShrink	minor	-	1	pass2: the sprite reuses its palette bytes as scale bytes when affine; renaming needs a union in the shared sprite struct
+src/ui/title/tutorial_otenko.c	TutorialOtenko_ConfigureFromScript	minor	-	1	pass2: ROM addresses priority and flags through the controller and the position through the sprite pointer; both uniform forms mismatch
+src/ui/title/tutorial_otenko.c	TutorialOtenko_HideAuxiliarySprites	minor	-	1	pass2: ROM computes two widget addresses first; direct accesses and a loop both mismatch
+src/ui/books/collection/collection.c	Collection_UpdateCountDigits	minor	-	1	pass2: entry count named; stray argument removed
