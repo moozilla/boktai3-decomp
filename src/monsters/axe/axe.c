@@ -2630,7 +2630,7 @@ static inline s32 Scale_UpdateTrailColliders(s32 x)
 
 void Axe_UpdateTrailColliders(struct ChaseActor *actor)
 {
-    struct Axe *ctx = actor->base.context;
+    struct Axe *context = actor->base.context;
     struct AxeTrailSlot *entry;
     u32 idx;
     s32 i;
@@ -2638,14 +2638,14 @@ void Axe_UpdateTrailColliders(struct ChaseActor *actor)
     struct ContactPosition offset;
     struct ContactPosition position;
     s32 x;
-    if (ctx->nextTrail == 0)
+    if (context->nextTrail == 0)
         idx = 3;
     else
-        idx = ctx->nextTrail - 1;
-    entry = &ctx->trail[idx];
+        idx = context->nextTrail - 1;
+    entry = &context->trail[idx];
     for (i = 0; i < 3; i++) {
         MonsterInit_ClearPosition(&fill, &offset);
-        position = ctx->trailPosition;
+        position = context->trailPosition;
         switch (i) {
             case 0:
                 offset.x = -120;
@@ -2670,8 +2670,8 @@ void Axe_UpdateTrailColliders(struct ChaseActor *actor)
                      (Scale_UpdateTrailColliders(
                          offset.z * gUnk_086149C4[(entry->sprite.attribute + 64) & 255])) +
                      position.z;
-        Collider_SetPosition(&ctx->auxiliaryAttack[i], &position, 0);
-        Collider_Refresh(&ctx->auxiliaryAttack[i]);
+        Collider_SetPosition(&context->auxiliaryAttack[i], &position, 0);
+        Collider_Refresh(&context->auxiliaryAttack[i]);
     }
 }
 
