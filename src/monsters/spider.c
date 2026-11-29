@@ -710,7 +710,6 @@ void Spider_UpdateProbeNavigation(struct ChaseActor *actor)
     s32 speed;
     u32 *flags;
     u16 *scale;
-    u32 probe;
     if (actor->base.field2B1)
         actor->base.field2B1 = 0;
     if ((u8)Callback_InvokeActor(actor, actor->base.contactQuery.opaque))
@@ -718,13 +717,12 @@ void Spider_UpdateProbeNavigation(struct ChaseActor *actor)
     speed = Callback_InvokeActor(actor, actor->base.animationQuery.opaque);
     scale = SceneActorChase_PrepareAnimationScale(actor, 0xA02F);
     if (!actor->base.drawableKind)
-        Anim_SetDurationScale((u8 *)actor->base.drawable + 0x48, *scale);
+        Anim_SetDurationScale(actor->base.drawable + 0x48, *scale);
     else
-        Anim_SetFrameDurationScale((u8 *)actor->base.drawable + 0x20, *scale);
+        Anim_SetFrameDurationScale(actor->base.drawable + 0x20, *scale);
     if (!GetFlags(actor, 0x4000, &flags) && !HasFlag(actor->base.context, 4))
         Spider_UpdateWanderGoal(actor);
-    probe = NavMesh_ConsumeProbeEvent(group->route);
-    if (!probe) {
+    if (!(NavMesh_ConsumeProbeEvent(group->route))) {
         if (SceneActorBehavior_AccelerateTowardDescriptor(actor, group->route, 32, 32, speed)) {
             Chase_SetBehavior(actor, 5);
             {
@@ -738,8 +736,7 @@ void Spider_UpdateProbeNavigation(struct ChaseActor *actor)
             return;
         }
     } else {
-        void *descriptor = group->route;
-        if (SceneActorBehavior_RequestDescriptorTurn(actor, descriptor, 32, 32, speed))
+        if (SceneActorBehavior_RequestDescriptorTurn(actor, group->route, 32, 32, speed))
             Chase_SetBehavior(actor, 6);
     }
     if (!SceneActorChase_Bits32(flags, 0x4000) && ctx->wanderTimer > 0) {
