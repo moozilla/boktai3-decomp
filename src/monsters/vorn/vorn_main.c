@@ -988,7 +988,7 @@ static inline u32 Vorn_GetRandomBits(u32 mask)
 void Vorn_TryUphillRoute(struct ChaseActor *actor)
 {
     u8 *context = actor->base.context;
-    u8 *group = context + 0x3D4;
+    struct SceneActorChaseGroup *group = &((struct Vorn *)context)->chase.group;
     u16 *flags;
     struct ContactPosition *point;
     if (SceneActor_ActionsBlocked(actor))
@@ -1025,7 +1025,7 @@ void Vorn_TryUphillRoute(struct ChaseActor *actor)
     Chase_SetCtl(actor, SceneActorReaction_RestoreAfterDelay, 14);
     {
         u32 duration = (((u16)Vorn_GetRandomBits(0xFFFF)) & 15) + 30;
-        SceneActorDelay_Prepare((void *)(group + 0x8C), actor->base.onAlternateEntry, 19, duration);
+        SceneActorDelay_Prepare((void *)&group->saved, actor->base.onAlternateEntry, 19, duration);
     }
     {
         u16 mask = 8;
