@@ -193,7 +193,10 @@ void SceneActorControl_SettleRotation(struct RoomActor *actor, s32 elapsed)
     if ((s32)previous < ((struct RotatingDrawable *)actor->drawable)->angle)
         Sound_PlaySong(0x169);
     if (elapsed > 29) {
-        if (abs(angle) <= 12) {
+        s32 magnitude = angle;
+        if (magnitude < 0)
+            magnitude = -magnitude;
+        if (magnitude <= 12) {
             drawable->angle = 0;
             actor->stepDone = 1;
         }
