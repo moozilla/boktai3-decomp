@@ -24,6 +24,7 @@ void ActorAttachment_TickDetachedParts(struct ActorAttachmentSlotView *slot)
         struct ContactPackedVector circle;
         s32 complete = 0;
         s32 i;
+        struct ContactPosition *jitter;
         for (i = 0; i <= 2; i++) {
             if (!((slot->partMask >> i) & 1)) {
                 parts[i].flags |= 1;
@@ -35,14 +36,12 @@ void ActorAttachment_TickDetachedParts(struct ActorAttachmentSlotView *slot)
                 } else {
                     ActorAttachment_StepOrbitPart(&parts[i], &slot->sequences[i],
                                                   ActorAttachment_GetPartResource(slot, manager));
-                    {
-                        struct ContactPosition *jitter = &slot->jitter[i];
-                        parts[i].position.x += jitter->x + slot->offset.x;
-                        parts[i].position.y += jitter->y;
-                        parts[i].position.z += jitter->z + slot->offset.z;
-                        parts[i].flags &= ~1;
-                        jitter->y -= slot->counters[i] >> 1;
-                    }
+                    jitter = &slot->jitter[i];
+                    parts[i].position.x += jitter->x + slot->offset.x;
+                    parts[i].position.y += jitter->y;
+                    parts[i].position.z += jitter->z + slot->offset.z;
+                    parts[i].flags &= ~1;
+                    jitter->y -= slot->counters[i] >> 1;
                     slot->counters[i]++;
                 }
             } else if (slot->counters[i] > 0) {
