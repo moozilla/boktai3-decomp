@@ -2495,3 +2495,12 @@ src/ui/town/shop/Shop_BeginThirdSelection.c	Shop_BeginThirdSelection	minor	-	1	p
 src/ui/town/shop/Shop_BeginAlternateConsumableSelection.c	Shop_BeginAlternateConsumableSelection	minor	-	1	pass2: flags named
 src/ui/town/shop/Shop_HandleClockShortcut.c	Shop_HandleClockShortcut	minor	-	1	pass2: constants named
 src/ui/town/shop/Shop_HandlePageKeys.c	Shop_HandlePageKeys	minor	-	1	pass2: constants named
+src/ui/town/shop/Shop_BeginExitConfirmation.c	Shop_BeginExitConfirmation	minor	-	1	pass2: the two description cases are separate in the ROM
+src/ui/town/shop/Shop_BeginRemovalConfirmation.c	Shop_BeginRemovalConfirmation	minor	-	1	pass2: the two description cases are separate in the ROM
+src/ui/town/shop/Shop_BeginCatalogTransition.c	Shop_BeginCatalogTransition	minor	-	1	pass2: callees take a different view of the same panel; the views cannot be merged (storage overlaps by phase)
+src/ui/town/shop/Shop_BeginSpecialTransition.c	Shop_BeginSpecialTransition	minor	-	1	pass2: callees take a different view of the same panel; the views cannot be merged (storage overlaps by phase)
+src/ui/town/shop/Shop_BeginSwapTransition.c	Shop_BeginSwapTransition	minor	-	1	pass2: callees take a different view of the same panel; the views cannot be merged (storage overlaps by phase)
+src/ui/town/shop/Shop_BeginRemovalTransition.c	Shop_BeginRemovalTransition	minor	-	1	pass2: callees take a different view of the same panel; the views cannot be merged (storage overlaps by phase)
+src/ui/town/shop/Shop_TickModeMenu.c	Shop_TickModeMenu	minor	-	1	pass2: callees take a different view of the same panel; the views cannot be merged (storage overlaps by phase)
+src/ui/town/shop/Shop_UpdateMixedCatalogCategory.c	Shop_UpdateMixedCatalogCategory	minor	-	1	pass2: void return changes the code; the function is typed as returning a value
+src/ui/town/shop/Shop_TickSwapTransition.c	Shop_TickSwapTransition	minor	-	1	pass2: view cast removed
