@@ -1070,3 +1070,4 @@ src/objects/strike_traps.c	StrikeTrap_UpdateIdleAnimation	contrived	-	6	uses the
 src/objects/strike_traps.c	StrikeTrap_UpdateHitAnimation	contrived	-	6	same shared step helper; stays: two layout casts
 src/objects/strike_traps.c	StrikeTrap_UpdateAll	contrived	-	9	plain phase comparisons, slot declared in the loop, no mode/p locals; stays: the idle-slot reset loop in both pause branches (single-loop forms do not match)
 src/objects/strike_traps.c	StrikeTrap_InitManager	contrived	-	55	gotos replaced by a StrikeTrap_ShouldPause predicate with early returns; globalMode returns TRUE/FALSE; stays: stateMode keeps its s32 yes = 0 local (every other form differs)
+src/objects/strike_traps.c	StrikeTrap_ScriptCreate	contrived	-	6	goto fail removed (plain early returns), slot named

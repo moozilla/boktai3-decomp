@@ -285,28 +285,26 @@ s32 StrikeTrap_ScriptCreate(void)
 {
     struct ContactPosition position;
     struct CollisionManager *manager = gCollisionManager;
-    struct CollisionSlot *p;
+    struct CollisionSlot *slot;
     if (!manager) {
         manager = StrikeTrap_CreateManager(0, 0);
         if (!manager)
-            goto fail;
+            return -1;
     }
-    p = StrikeTrap_FindFreeSlot(manager);
-    if (!p) {
-    fail:
+    slot = StrikeTrap_FindFreeSlot(manager);
+    if (!slot)
         return -1;
-    }
-    Memory_Clear(p, sizeof(*p));
-    p->id = Script_GetKeywordValue('n', 0);
-    p->type = Script_GetKeywordValue('t', 0);
-    p->kind = Script_GetKeywordValue('b', 0);
-    p->done = 0;
-    p->mode = 0;
-    p->timer = 0;
-    p->entered = 1;
-    p->delay = 0;
-    p->finished = 0;
-    StrikeTrap_InitSlot(manager, p);
+    Memory_Clear(slot, sizeof(*slot));
+    slot->id = Script_GetKeywordValue('n', 0);
+    slot->type = Script_GetKeywordValue('t', 0);
+    slot->kind = Script_GetKeywordValue('b', 0);
+    slot->done = 0;
+    slot->mode = 0;
+    slot->timer = 0;
+    slot->entered = 1;
+    slot->delay = 0;
+    slot->finished = 0;
+    StrikeTrap_InitSlot(manager, slot);
     if (Script_SeekToKeyword('p')) {
         position.x = Script_GetValue();
         position.y = Script_GetValue();
@@ -316,17 +314,17 @@ s32 StrikeTrap_ScriptCreate(void)
         position.y = 0;
         position.z = 0;
     }
-    Collider_SetPosition(&p->collider, &position, 0);
-    p->sprite.position = position;
-    p->sprite.position.y += 230;
+    Collider_SetPosition(&slot->collider, &position, 0);
+    slot->sprite.position = position;
+    slot->sprite.position.y += 230;
     if (Script_SeekToKeyword('s')) {
-        p->attack = Script_GetValue();
-        p->range = Script_GetValue();
-        p->script = Script_GetValue();
+        slot->attack = Script_GetValue();
+        slot->range = Script_GetValue();
+        slot->script = Script_GetValue();
     } else {
-        p->attack = 50;
-        p->range = 600;
-        p->script = 100;
+        slot->attack = 50;
+        slot->range = 600;
+        slot->script = 100;
     }
     return 0;
 }
