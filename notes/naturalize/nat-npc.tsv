@@ -1426,3 +1426,4 @@ src/bosses/hresvelgr/Hresvelgr_EmitFacingMotion.c	Hresvelgr_SetPartApproachMotio
 src/bosses/hresvelgr/Hresvelgr_GetTravelTarget.c	Hresvelgr_GetTravelTarget	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (pointer-temp) did not come out singly, no hand rewrite yet
 src/bosses/hresvelgr/SceneMover_IsNearTarget.c	SceneMover_IsNearTarget	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (pointer-temp,magic-numbers) did not come out singly, no hand rewrite yet
 src/bosses/hresvelgr/Hresvelgr_RefreshTarget.c	Hresvelgr_RefreshTarget	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (pointer-temp,decl-order) did not come out singly, no hand rewrite yet
+src/bosses/hresvelgr/Hresvelgr_UpdateOpeningAttackCycle.c	Hresvelgr_UpdateOpeningAttackCycle	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (pointer-temp,magic-numbers,flag-accessor) did not come out singly, no hand rewrite yet

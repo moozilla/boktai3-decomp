@@ -64,8 +64,7 @@ void Hresvelgr_UpdateOpeningAttackCycle(struct HresvelgrTravelActor *actor)
                 else if ((s32)self->flags < 0)
                     ActionState_SetState(action, 6);
                 else if (self->finished) {
-                    if (Hresvelgr_TestFlags(self, 0x20000000) &&
-                        !PlayerFlags(self->player, 0x40000))
+                    if (self->flags & 0x20000000 && !PlayerFlags(self->player, 0x40000))
                         ActionState_SetState(action, 5);
                     else
                         ActionState_SetState(action, 9);
