@@ -1962,3 +1962,4 @@ src/objects/pile_driver/control_and_lifecycle.c	PileDriver_CanAcceptPlayer	minor
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_AdvanceSubjectDeparture	minor	-	1	
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_InitScriptProperty	minor	-	1	
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_InitResourceConfiguration	minor	-	3	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_InitializeInteraction	minor	-	2	

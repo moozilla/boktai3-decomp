@@ -618,7 +618,7 @@ void PileDriver_InitializeInteraction(struct PileDriver *panel)
             gTetherActor->state = 12;
             gTetherActor->position = panel->center;
             gTetherActor->heading = 0;
-            gTetherActor->unknown1B = mode;
+            gTetherActor->unknown1B = 1;
             if (gTetherActor->kind == 6)
                 panel->resourceScale = 80;
             else if (gTetherActor->kind == 7)
