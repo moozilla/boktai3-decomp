@@ -11,7 +11,7 @@ void SceneActor_UpdateAnimation15Cycle(struct Ratatosk *p, s32 elapsed)
         p->actionCounter = 0;
         Sound_PlaySong(0x570);
     }
-    switch ((s32)p->actionCounter) {
+    switch (p->actionCounter) {
         case 0:
             if (elapsed > 5) {
                 SceneActors_StartUnmirroredAnimation(p, p->animationData, p->animation, 16, 1, 4);
