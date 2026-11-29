@@ -2189,3 +2189,4 @@ src/effects/sprites/projectile_effects.c	ActorParticles_CreateAtOffset	minor	-	0
 src/effects/sprites/projectile_effects.c	SpriteEffect_CreateAtPosition	minor	-	0	pointer to the projected local fixes address materialization
 src/effects/sprites/projectile_effects.c	SceneGroundEffect_IsBelowGround	minor	-	0	stepwise height temps fix register order (orderings searched)
 src/effects/sprites/ballistic_trail.c	BallisticTrail_IsBelowHeightLimit	minor	-	2	if/else boolean removed
+src/effects/sprites/ability_scatter.c	SpritePool_StartEntry	minor	-	1	reassigned key input removed
