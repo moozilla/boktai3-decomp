@@ -1,12 +1,13 @@
 #include "scene/camera/scene_camera_controller.h"
 #include "engine/ram.h"
-void Camera_PanToActor(void *, s32, s32);
+#include "scene/camera/scene_camera_vector_layout.h"
+void Camera_PanToActor(u32, s32, struct SceneCameraVector *);
 
-void sub_08226454(void *target, s32 arg1, s32 arg2)
+void sub_08226454(u32 id, s32 duration, struct SceneCameraVector *offset)
 {
     struct SceneCameraController *camera = (void *)gActiveCamera;
     if (camera != NULL) {
         camera->completionMode = 0;
-        Camera_PanToActor(target, arg1, arg2);
+        Camera_PanToActor(id, duration, offset);
     }
 }
