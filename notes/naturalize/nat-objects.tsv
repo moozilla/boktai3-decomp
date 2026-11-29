@@ -4141,3 +4141,28 @@ src/scene/actor/registry/SceneActorRegistry_InitializeManager.c	SceneActorRegist
 src/scene/actor/animation/SceneActorScript_SetControlBytesFromScript.c	SceneActorScript_SetControlBytesFromScript	minor	-	1	pass2: skipped: not attempted: the view structs need the ChaseActor control bytes declared
 src/scene/actor/animation/SceneActorScript_SetPositionFromScript.c	SceneActorScript_SetPositionFromScript	minor	-	1	pass2: skipped: using the position without the alias mismatches
 src/scene/actor/animation/SceneActorAnimation_SelectDirectionalEntry.c	SceneActorAnimation_SelectDirectionalEntry	minor	-	1	pass2: SceneActorProfiles_GetEntryAddress retyped to return the entry; casts removed at every caller
+src/scene/actor/animation/SceneActorScript_SetFlagFromScript.c	SceneActorScript_SetFlagFromScript	minor	-	1	pass2: skipped: passing the field address directly mismatches
+src/scene/actor/registry/scene_actor_terrain_reactions.c	SceneActorRegistry_ApplyTerrainReactions	minor	-	1	pass2: skipped: not attempted: the flag helpers share the field-load order that mismatched when inlined elsewhere
+src/scene/actor/registry/scene_actor_terrain_reactions.c	SceneActorScript_DispatchKindPayload	minor	-	1	pass2: skipped: merging the identity cases mismatches
+src/scene/actor/placement/SceneActorMovement_UpdateHeight.c	SceneActorMovement_UpdateHeight	minor	-	1	pass2: skipped: testing the literal mask mismatches (shape 4)
+src/scene/actor/placement/SceneActorCollision_InitAttack.c	SceneActorCollision_InitAttack	minor	-	1	pass2: skipped: passing the literal flags mismatches (shape 2)
+src/scene/actor/placement/SceneActorCollision_InitExternalAttack.c	SceneActorCollision_InitExternalAttack	minor	-	1	pass2: skipped: passing the literal flags mismatches (shape 2)
+src/scene/actor/placement/SceneActorCollision_InitExternalAttackWithField34.c	SceneActorCollision_InitExternalAttackWithField34	minor	-	1	pass2: skipped: passing the literal flags mismatches (shape 2)
+src/scene/actor/animation/SceneActorAnimation_SelectDirectionalEntryFlags.c	SceneActorAnimation_SelectDirectionalEntryFlags	minor	-	1	pass2: cast removed in the SceneActorAnimation_SelectDirectionalEntry commit (profile entry accessor retyped)
+src/scene/actor/animation/SceneActorAnimation_SelectDirectionalExtraFlags.c	SceneActorAnimation_SelectDirectionalExtraFlags	minor	-	1	pass2: cast removed in the SceneActorAnimation_SelectDirectionalEntry commit (profile entry accessor retyped)
+src/scene/actor/animation/SceneActorAnimation_SelectEntryFlags.c	SceneActorAnimation_SelectEntryFlags	minor	-	1	pass2: cast removed in the SceneActorAnimation_SelectDirectionalEntry commit (profile entry accessor retyped)
+src/scene/actor/animation/SceneActorAnimation_SelectDirectionFlagsVariant.c	SceneActorAnimation_SelectDirectionFlagsVariant	minor	-	1	pass2: cast removed in the SceneActorAnimation_SelectDirectionalEntry commit (profile entry accessor retyped)
+src/scene/actor/animation/SceneActorAnimation_SelectExplicitVariant.c	SceneActorAnimation_SelectExplicitVariant	minor	-	1	pass2: cast removed in the SceneActorAnimation_SelectDirectionalEntry commit (profile entry accessor retyped)
+src/scene/actor/animation/SceneActorAnimation_SelectDirectionalFlags.c	SceneActorAnimation_SelectDirectionalFlags	minor	-	1	pass2: cast removed in the SceneActorAnimation_SelectDirectionalEntry commit (profile entry accessor retyped)
+src/scene/actor/animation/SceneActorAnimation_SelectProfileEntry.c	SceneActorAnimation_SelectProfileEntry	minor	-	1	pass2: cast removed in the SceneActorAnimation_SelectDirectionalEntry commit (profile entry accessor retyped)
+src/scene/actor/placement/SceneActorTerrain_CheckHeightTransition.c	SceneActorTerrain_CheckHeightTransition	minor	-	1	pass2: skipped: not attempted: the declaration block and unnamed height thresholds have no confirmed meaning to name
+src/scene/actor/placement/SceneActorTerrain_ClearCollisionTimers.c	SceneActorTerrain_ClearCollisionTimers	minor	-	1	pass2: skipped: clearing the cost through the actor mismatches (shape 4)
+src/scene/actor/placement/SceneActorPlacement_PlayVariantEventSound.c	SceneActorPlacement_PlayVariantEventSound	minor	-	1	pass2: skipped: removing the widened local mismatches
+src/scene/actor/placement/SceneActorPlacement_PlayCategoryEventSound.c	SceneActorPlacement_PlayCategoryEventSound	minor	-	1	pass2: skipped: testing the literal mask mismatches (shape 4)
+src/scene/actor/behavior/SceneActorBehavior_IsNearParticipant.c	SceneActorBehavior_IsNearParticipant	minor	-	1	pass2: skipped: not attempted: removing the casts means typing the contact node object for all contact kinds
+src/scene/actor/behavior/SceneActorBehavior_CallTerrainScript.c	SceneActorBehavior_CallTerrainScript	minor	-	1	pass2: skipped: testing the literal mask mismatches (shape 4)
+src/scene/actor/behavior/SceneActorBehavior_PlayReactionSound.c	SceneActorBehavior_PlayReactionSound	minor	-	1	pass2: skipped: testing the literal mask mismatches (shape 2)
+src/scene/actor/behavior/SceneActorBehavior_AccelerateTowardDescriptor.c	SceneActorBehavior_AccelerateTowardDescriptor	minor	-	1	pass2: skipped: a plain division mismatches
+src/scene/actor/behavior/SceneActorAttachment_ApplySlotCommand.c	SceneActorAttachment_ApplySlotCommand	minor	-	1	pass2: skipped: not attempted: removing the casts means retyping the attachment owner id parameters across areas
+src/scene/actor/behavior/SceneActor_UpdateStatus.c	SceneActor_UpdateStatus	minor	-	1	pass2: skipped: removing the parameter alias changes allocation throughout
+src/scene/actor/reaction/SceneActorControl_DispatchControl.c	SceneActorControl_DispatchControl	minor	-	1	pass2: RoomActor.target retyped as the control function pointer; cast removed
