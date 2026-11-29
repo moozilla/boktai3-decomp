@@ -1200,10 +1200,10 @@ void Lun_BeginMoveToPosition(struct ChaseActor *actor, struct ContactPosition *t
     ZeroFill8(&context->routeMotion);
 }
 
-void SceneActorControl_ResetTargetFlags(struct ChaseActor *input)
+void SceneActorControl_ResetTargetFlags(struct ChaseActor *actor)
 {
-    struct ChaseActor *s = input;
-    struct Lun *q = s->base.context;
+    struct ChaseActor *s = actor;
+    struct Lun *context = s->base.context;
     u16 *hp = &s->base.motionFlags;
     u32 hm = 0xFFFFFEFF;
     struct SceneActorChaseTracking *t;
@@ -1216,7 +1216,7 @@ void SceneActorControl_ResetTargetFlags(struct ChaseActor *input)
     t = &s->base.tracking;
     bm = ~8;
     t->flags &= bm;
-    q->routeDelay = zero;
+    context->routeDelay = zero;
 }
 
 #define RouteCursor_SelectRandomPoint Lun_SelectRandomRouteEntry
