@@ -4117,3 +4117,20 @@ src/scene/terrain/grid/SceneGrid_ScanColumns.c	SceneGrid_ScanColumns	minor	-	1	p
 src/scene/range_watch.c	SceneRangeWatch_Tick	minor	-	1	pass2: skipped: merging the two calls into one condition mismatches
 src/scene/range_watch.c	SceneRangeWatch_Initialize	minor	-	1	pass2: skipped: not attempted: the two helpers name the optional script value read used at every keyword
 src/scene/actor/registry/SceneActorRegistry_DispatchMessages.c	SceneActorRegistry_DispatchMessages	minor	-	1	pass2: pre-decremented do loop replaced
+src/scene/range_watch.c	SceneRangeWatch_CreateFromScript	minor	-	1	pass2: skipped: not attempted: Task_SetCallbacks takes void (*)(void *); the casts are the repo-wide callback idiom
+src/scene/actor/registry/SceneActorRecord_Tick.c	SceneActorRecord_Tick	minor	-	1	pass2: skipped: testing the game flag inline mismatches
+src/scene/actor/registry/SceneActorRegistry_LinkActor.c	SceneActorRegistry_LinkActor	minor	-	1	pass2: skipped: both literal spellings mismatch
+src/scene/actor/registry/SceneActorRegistry_SendToCategoryPaletteOffset.c	SceneActorRegistry_SendToCategoryPaletteOffset	minor	-	1	pass2: skipped: combining the delivery test mismatches
+src/scene/actor/registry/SceneActorRegistry_AdvanceCursor.c	SceneActorRegistry_AdvanceCursor	minor	-	1	pass2: skipped: setting the bit with |= mismatches (shape 2)
+src/scene/actor/registry/SceneActorRegistry_CountAvailable.c	SceneActorRegistry_CountAvailable	minor	-	1	pass2: skipped: advancing the node once after the test mismatches
+src/scene/actor/registry/SceneActorRegistry_CountLiving.c	SceneActorRegistry_CountLiving	minor	-	1	pass2: skipped: not attempted: the discarded manager call is a real call in the ROM
+src/scene/actor/registry/SceneActorRegistry_CountLivingByCategory.c	SceneActorRegistry_CountLivingByCategory	minor	-	1	pass2: skipped: not attempted: the discarded manager call is a real call in the ROM
+src/scene/actor/registry/SceneActorRegistry_FindLiving.c	SceneActorRegistry_FindLiving	minor	-	1	pass2: skipped: not attempted: the discarded manager call is a real call in the ROM; the parameter is part of the callers' signature
+src/scene/actor/registry/SceneActorRegistry_SetScriptActorMovementMode.c	SceneActorRegistry_SetScriptActorMovementMode	minor	-	1	pass2: skipped: testing the placement flag inline mismatches
+src/scene/actor/registry/SceneActorRegistry_TestNearestPlayerBounds.c	SceneActorRegistry_TestNearestPlayerBounds	minor	-	1	pass2: skipped: testing the literal mask mismatches (shape 4)
+src/scene/actor/registry/SceneActorRegistry_FindNearestCategoryActor.c	SceneActorRegistry_FindNearestCategoryActor	minor	-	1	pass2: skipped: literal masks in the helper mismatch
+src/scene/actor/registry/SceneActorRegistry_FindAvailableFilteredAfterId.c	SceneActorRegistry_FindAvailableFilteredAfterId	minor	-	1	pass2: skipped: testing the literal mask mismatches
+src/scene/actor/registry/SceneActorRegistry_TestScriptActorLiving.c	SceneActorRegistry_TestScriptActorLiving	minor	-	1	pass2: skipped: three direct spellings of the health test mismatch
+src/scene/actor/registry/SceneActorRegistry_AdvanceInactiveActors.c	SceneActorRegistry_AdvanceInactiveActors	minor	-	1	pass2: skipped: testing the literal bit mismatches
+src/scene/actor/registry/SceneActorRegistry_UpdateBackgroundFlag.c	SceneActorRegistry_UpdateBackgroundFlag	minor	-	1	pass2: skipped: updating the flag word directly mismatches (shape 4)
+src/scene/actor/animation/SceneActorPalette_BeginTransition.c	SceneActorPalette_BeginTransition	minor	-	2	pass2: registry palette flags and categories named at every site

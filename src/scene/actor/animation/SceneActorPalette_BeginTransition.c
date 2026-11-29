@@ -1,3 +1,4 @@
+#include "link/session/room_actor.h"
 #include "scene/actor/scene_actor_palette.h"
 #include "engine/word_flags.h"
 void SceneActorPalette_BeginTransition(u32 destinationBank, u32 sourceBank, u32 unused,
@@ -11,10 +12,10 @@ void SceneActorPalette_BeginTransition(u32 destinationBank, u32 sourceBank, u32 
     if (!manager)
         return;
     switch (category) {
-        case 23:
+        case MONSTER_CATEGORY_GHOST:
             transition = &manager->category23;
             break;
-        case 10:
+        case MONSTER_CATEGORY_MIMIC:
             transition = &manager->category10;
             break;
         default:
@@ -26,7 +27,7 @@ void SceneActorPalette_BeginTransition(u32 destinationBank, u32 sourceBank, u32 
     transition->destinationBank = destinationBank;
     for (i = 0; i < 16; i++) {
         s32 base;
-        if (WordFlags_Has(0x2000, &manager->flags) && transition->remaining != 32)
+        if (WordFlags_Has(REGISTRY_PALETTE_ACTIVE, &manager->flags) && transition->remaining != 32)
             base = transition->colors[i];
         else
             base = source[i];
@@ -37,10 +38,10 @@ void SceneActorPalette_BeginTransition(u32 destinationBank, u32 sourceBank, u32 
         transition->green[i] = ((base >> 5) & 31) << 5;
         transition->blue[i] = ((base >> 10) & 31) << 5;
     }
-    WordFlags_Set(0x2000, &manager->flags);
+    WordFlags_Set(REGISTRY_PALETTE_ACTIVE, &manager->flags);
     transition->remaining = 32;
     if (auxiliaryFlag)
-        WordFlags_Set(0x20000, &manager->flags);
+        WordFlags_Set(REGISTRY_PALETTE_AUXILIARY, &manager->flags);
     else
-        WordFlags_And(~0x20000, &manager->flags);
+        WordFlags_And(~REGISTRY_PALETTE_AUXILIARY, &manager->flags);
 }
