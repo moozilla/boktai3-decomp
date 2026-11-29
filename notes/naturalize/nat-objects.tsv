@@ -1453,3 +1453,4 @@ src/objects/wooden_crate/WoodenCrate_GetFlagsFromScript.c	WoodenCrate_GetFlagsFr
 src/objects/wooden_crate/WoodenCrate_Create.c	WoodenCrate_Create	minor	-	2	shared struct replaces padded view; timer is the collider response value; helper and accessors stay (direct |= does not match)
 src/objects/wooden_crate/WoodenCrate_ClearTriggerFlagFromScript.c	WoodenCrate_ClearTriggerFlagFromScript	minor	-	2	crate pointer typed; keyword character; ClearFlags accessor stays (direct &= does not match)
 src/objects/wooden_crate/WoodenCrate_UpdateShake.c	WoodenCrate_UpdateShake	minor	-	3	shared crate struct replaces local position view; index macro gone; assignment inside the index stays (RANDOM_NEXT does not match)
+src/objects/sun_orb/SunOrb_InitManager.c	SunOrb_InitManager	minor	-	3	manager struct and slot array replace raw offsets and the placeholder E; do/while walk and global cast stay
