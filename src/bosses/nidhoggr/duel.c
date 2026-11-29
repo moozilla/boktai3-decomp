@@ -222,6 +222,7 @@ void NidhoggrDuel_SpawnTargetedProjectile(struct GridAttackActor *actor,
     struct ContactPosition target;
     struct ContactPosition original;
     s16 *pos;
+    struct ContactPosition *dest;
     ZeroFill8(&velocity);
     pos = (s16 *)&position;
     original = *point;
@@ -229,11 +230,9 @@ void NidhoggrDuel_SpawnTargetedProjectile(struct GridAttackActor *actor,
     NidhoggrDuel_OffsetCoordinate(&pos[0], NidhoggrDuel_RandomValue());
     pos[1] += 1024;
     NidhoggrDuel_OffsetCoordinate(&pos[2], NidhoggrDuel_RandomValue());
-    {
-        struct ContactPosition *dest = &target;
-        *dest = original;
-        BouncingBomb_Spawn(&position, &velocity, dest, actor->projectileDamage, 50, kind, 0);
-    }
+    dest = &target;
+    *dest = original;
+    BouncingBomb_Spawn(&position, &velocity, dest, actor->projectileDamage, 50, kind, 0);
 }
 
 int NidhoggrDuel_OnDamage(struct GridAttackActor *p, int kind, int damage)
