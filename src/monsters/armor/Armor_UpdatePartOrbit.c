@@ -40,12 +40,10 @@ static inline void SetPartState(struct ArmorPart *p, u32 state)
 void Armor_UpdatePartOrbit(struct ArmorPart *p)
 {
     struct ArmorBody *parent = p->parent;
-    const s16 *sine;
 
     p->angle += (u8)p->direction;
-    sine = gUnk_086149C4;
-    p->x = parent->orbitX + Div(sine[(p->angle + 64) & 255] * 200, 4096);
-    p->z = parent->orbitZ + Div(sine[p->angle] * 200, 4096);
+    p->x = parent->orbitX + Div(gUnk_086149C4[(p->angle + 64) & 255] * 200, 4096);
+    p->z = parent->orbitZ + Div(gUnk_086149C4[p->angle] * 200, 4096);
     if (--p->timer == 0) {
         switch (parent->state) {
             case 2:
