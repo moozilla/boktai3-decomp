@@ -1384,3 +1384,4 @@ src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_UpdateVariant
 src/bosses/count/SceneActorAnimation_UpdateImpactHazard.c	SceneActorAnimation_UpdateImpactHazard	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (cast-noise,pointer-temp) did not come out singly, no hand rewrite yet
 src/bosses/count/SceneActors_UpdateSwarmAttack.c	SceneActors_UpdateSwarmAttack	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (cast-noise) did not come out singly, no hand rewrite yet
 src/bosses/count/Count_UpdateFrame.c	Count_UpdateFrame	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (cast-noise,pointer-temp) did not come out singly, no hand rewrite yet
+src/bosses/count/ContactActor_UpdateTracking.c	ContactActor_UpdateTracking	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (pointer-temp,flag-accessor,magic-numbers) did not come out singly, no hand rewrite yet
