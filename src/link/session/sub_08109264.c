@@ -1,13 +1,11 @@
 #include "global.h"
 #include "engine/engine.h"
-struct StackPoint {
-    u32 x : 16, y : 16, z : 16, pad : 16;
-};
+#include "scene/collision/contact_actor.h"
 s32 LinkSession_ClearFirstPlayerKind(void *, s32);
 void SelectionSlots_ClearValue(void *, s32);
 s32 sub_08109264(void)
 {
-    struct StackPoint pos;
+    struct ContactPosition pos;
     s32 slot;
     if (Script_SeekToKeyword('p')) {
         pos.x = Script_GetValue();

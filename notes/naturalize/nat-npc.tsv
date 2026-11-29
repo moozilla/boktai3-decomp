@@ -3526,3 +3526,19 @@ src/link/serial/sub_082222BC.c	sub_082222BC	minor	-	1	abs() instead of the open-
 src/link/session/LinkSession_CallPositionScript.c	LinkSession_CallPositionScript	minor	-	1	data accessor tests p->unavailable directly; helper itself stays (shared shape)
 src/link/session/sub_081376B4.c	sub_081376B4	minor	-	1	SceneActorPositionSource was SceneActorBody: removed it, retyped the search and resolve prototypes, GetTaggedPosition takes ContactPosition as its definition does; no casts left at the call
 src/link/session/SceneActorTarget_CanReplaceByDistance.c	SceneActorTarget_CanReplaceByDistance	minor	-	1	SceneActorTargetIdentityView removed: it overlaid control.counter, which holds the pursued target's id; renamed to targetId at every user; reads through a SceneActorChaseGroup pointer
+src/link/message_panel/message_panel.c	MessagePanel_ShowOutcome	minor	minor	1	unchanged: shared single draw call with selected string does not match (1249 bytes)
+src/link/panel/sub_0810BB4C.c	sub_0810BB4C	minor	minor	1	unchanged: clamp helper inline or removed differs (114 bytes)
+src/link/panel/sub_0810BB4C.c	sub_0810BB90	minor	minor	1	unchanged: clamp helper inline or removed differs (39 bytes)
+src/link/panel/SlotText_CopySelectedString.c	SlotText_CopySelectedString	minor	minor	1	unchanged: four loop spellings differ
+src/link/panel/LinkPanel_SelectActiveAnimation.c	LinkPanel_SelectActiveAnimation	minor	minor	1	unchanged: hoisted flags and ternary forms differ
+src/link/panel/link_panel.c	LinkPanel_UpdateConnection	minor	minor	1	unchanged: the repeated resets are stores present in the ROM
+src/link/player/sub_0823A060.c	sub_0823A060	minor	minor	1	unchanged: duplicate branches are present in the ROM; no matching merge found
+src/link/selection/LinkSelection_WaitForEmptySlots.c	LinkSelection_WaitForEmptySlots	minor	minor	1	unchanged: direct p->outgoingChoices[0] differs (218 bytes)
+src/link/selection/LinkSelection_WaitForInputCompletion.c	LinkSelection_WaitForInputCompletion	minor	minor	1	unchanged: p->unknown260[1]++ differs (336 bytes)
+src/link/selection/LinkSelection_WaitForParticipantChoices.c	LinkSelection_WaitForParticipantChoices	minor	minor	1	unchanged: direct forms differ (18 and 26 bytes)
+src/link/selection/LinkSession_WaitForReadyFlag.c	LinkSession_WaitForReadyFlag	minor	minor	1	unchanged: ROM function falls off the end
+src/link/serial/sub_08222A04.c	sub_08222A04	minor	minor	1	unchanged: < 0 differs 5 bytes, <= -1 differs 14
+src/link/serial/Serial_DetectRoleAndEnableInterrupt.c	Serial_DetectRoleAndEnableInterrupt	minor	minor	1	unchanged: direct form differs (17 bytes)
+src/link/serial/SerialLink_StartTransferIfIdle.c	SerialLink_StartTransferIfIdle	minor	minor	1	unchanged: direct form differs (18 bytes)
+src/link/session/LinkSession_SetSelectionResponse.c	LinkSession_SetSelectionResponse	minor	minor	1	unchanged: p->unknown1C != 0 differs (31 bytes)
+src/link/session/sub_08109264.c	sub_08109264	minor	-	1	bitfield StackPoint replaced by ContactPosition; the two clear functions really ignore the argument
