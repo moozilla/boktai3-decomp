@@ -3191,6 +3191,7 @@ void Mummy_ResumeRouteAfterCheckpoint(struct ChaseActor *actor)
 {
     struct SceneActorChaseGroup *group = &actor->group;
     struct Mummy *body = actor->base.context;
+    u32 mask;
     if (Chase_TakeArrived(actor)) {
         SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
         SceneActorChase_SetControl(actor, SceneActor_UpdateAnimationCheckpoint, 0x26);
@@ -3201,10 +3202,8 @@ void Mummy_ResumeRouteAfterCheckpoint(struct ChaseActor *actor)
         body->flags6F2 &= ~contextBits;
         SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
         Mummy_ClearCheckpointFlags((void *)&group->common.gate.flags, ~6);
-        {
-            u32 mask = 0x1000;
-            body->flags6F2 = mask | body->flags6F2;
-        }
+        mask = 0x1000;
+        body->flags6F2 = mask | body->flags6F2;
         SceneActorChase_SetControl(actor, Mummy_UpdatePlayerRoute, 0x27);
         SceneActorChase_SetBehavior(actor, 0x10);
         if (!SceneActorChase_TryRoute(actor, group->route, &actor->base.body.position,
