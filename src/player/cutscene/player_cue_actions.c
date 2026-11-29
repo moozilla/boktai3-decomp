@@ -55,7 +55,7 @@ void PlayerCue_BeginAcknowledgement(struct Player *player)
 void PlayerCue_AcknowledgePendingTrigger(struct Player *player)
 {
     if (player->cueAcknowledgementPending != 0) {
-        Trigger_ConsumePending(&player->cueReceiver, 1);
+        Trigger_ConsumePending(&player->cueReceiver.queue, 1);
         player->cueAcknowledgementPending = 0;
     }
 }

@@ -3894,3 +3894,17 @@ src/player/state/Player_ResetPositionState.c	Player_ResetPositionState	minor	-	1
 src/player/state/Player_ApplyForcedFacing.c	Player_ApplyForcedFacing	minor	-	1	pass2: inline mask test/set loads the field before the constant (shape 2); the shared accessor stays
 src/player/cutscene/player_cue_commands.c	PlayerCue_WalkTo	minor	-	1	pass2: Player::cueDestination typed ContactPosition; destination casts removed here, in MoveTo, RunTo and the dash sparks; identical callback branches remain
 src/player/cutscene/player_cue_commands.c	PlayerCue_BeginModeSeven	minor	-	1	pass2: constant written where the mode variable was reused
+src/player/cutscene/player_cue_commands.c	PlayerCue_MoveTo	minor	-	1	pass2: destination cast removed in the PlayerCue_WalkTo commit; the Player.position cast needs a position retype
+src/player/cutscene/player_cue_commands.c	PlayerCue_SetPosition	minor	-	1	pass2: the casts need Player.position retyped to ContactPosition
+src/player/cutscene/player_cue_commands.c	PlayerCue_Kneel	minor	-	1	pass2: the repeated Player_EnterKindTwo calls are in the ROM
+src/player/cutscene/player_cue_commands.c	PlayerCue_KneelGasp	minor	-	1	pass2: the repeated Player_EnterKindTwo calls are in the ROM
+src/player/cutscene/player_cue_commands.c	PlayerCue_KneelDown	minor	-	1	pass2: the repeated Player_EnterKindTwo calls are in the ROM
+src/player/cutscene/player_cue_commands.c	PlayerCue_Motion7Turn	minor	-	1	pass2: direct assignment changes the code (shape 6)
+src/player/cutscene/player_cue_commands.c	PlayerCue_Motion7Variant7	minor	-	1	pass2: the extra call and repeated sequence starts are the ROM's control flow
+src/player/cutscene/player_cue_commands.c	PlayerCue_Motion7Variant3	minor	-	1	pass2: the extra call and repeated sequence starts are the ROM's control flow
+src/player/cutscene/player_script_stats.c	ScriptActor_TestTimedEventCounter	minor	-	1	pass2: indexing changes address arithmetic (shape 8)
+src/player/cutscene/player_script_stats.c	ScriptActor_ClearTimedEventCounter	minor	-	1	pass2: indexing changes address arithmetic (shape 8)
+src/player/cutscene/player_script_actions.c	ScriptActor_PlayKindFourSequenceFromScript	minor	-	1	pass2: removing the second pointer name changes branches
+src/player/cutscene/player_script_actions.c	ScriptActor_TestFlagBit20FromScript	minor	-	1	pass2: inline test loads the field before the constant (shape 2)
+src/player/cutscene/player_cue_commands.c	PlayerCue_RunTo	minor	-	1	pass2: destination cast removed in the PlayerCue_WalkTo commit
+src/player/cutscene/player_cue_dispatch.c	Player_UnregisterSceneMessageReceiver	minor	-	1	pass2: Player::cueReceiver is a struct SceneMessageReceiver; cast removed here and in the register call
