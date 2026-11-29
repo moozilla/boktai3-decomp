@@ -1405,13 +1405,12 @@ static inline void BeginContact(struct ChaseActor *a, struct SceneActorRegistryC
 u8 SceneActorPlacement_SelectPlayerApproach(struct ChaseActor *a)
 {
     u8 *transform = (u8 *)&a->base.body.id;
-    u8 *c = (void *)SceneActorControl_GetState(a);
     struct ContactPosition delta;
     u8 *player;
     s32 height;
     s32 angle;
     u32 distance;
-    if (!HasFlag_SelectPlayerApproach(c, 2)) {
+    if (!HasFlag_SelectPlayerApproach(((void *)SceneActorControl_GetState(a)), 2)) {
         if (SceneActorPlacement_BeginContactRoute(a))
             return 1;
         if (SceneActorChase_Bits32(&((struct SpiderApproachPlayer *)gPlayers[0])->flags, 0x20000))
