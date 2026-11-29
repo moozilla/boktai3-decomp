@@ -1408,7 +1408,7 @@ void Axe_ClearForcedMovement(struct ChaseActor *s)
     *hp = hv;
     t = &s->base.tracking;
     bm = ~8;
-    t->flags = t->flags & bm;
+    t->flags &= bm;
     p = &((struct Axe *)s->base.context)->flagsE4C;
     m = ~0x10;
     *p = *p & m;
