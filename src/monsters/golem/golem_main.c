@@ -57,12 +57,12 @@ static inline u32 Cell(s32 x, s32 z)
 
 s32 Golem_AlignChargeTarget(void *context)
 {
-    u8 *actor = context;
-    u8 *owner = actor;
-    struct Unk080C47DCLink *link = (struct Unk080C47DCLink *)(actor + 0x3D4);
-    struct SceneActorBody *body = &((struct Golem *)actor)->chase.base.body;
-    struct Unk080C47DCObject **target = (struct Unk080C47DCObject **)(actor + 0x5D0);
-    s32 found = Terrain_ApplyBlocked(*target, &body->position, &((struct Golem *)actor)->target69C);
+    u8 *owner = context;
+    struct Unk080C47DCLink *link = (struct Unk080C47DCLink *)(context + 0x3D4);
+    struct SceneActorBody *body = &((struct Golem *)context)->chase.base.body;
+    struct Unk080C47DCObject **target = (struct Unk080C47DCObject **)(context + 0x5D0);
+    s32 found =
+        Terrain_ApplyBlocked(*target, &body->position, &((struct Golem *)context)->target69C);
     if (found != 0) {
         s32 dx = (*target)->position.x - body->position.x;
         s32 dz = (*target)->position.z - body->position.z;
@@ -83,7 +83,7 @@ s32 Golem_AlignChargeTarget(void *context)
         dz = (*goalTarget)->position.z - body->position.z;
         {
             u8 angle = Math_Atan2(dx, dz);
-            direction = &((struct Golem *)actor)->direction68E;
+            direction = &((struct Golem *)context)->direction68E;
             *direction = angle;
         }
         *direction = ((((*direction) + 0x20) & 0xFF) >> 6) << 6;
@@ -101,7 +101,7 @@ s32 Golem_AlignChargeTarget(void *context)
                 Memory_Clear(owner + 0x64, 8);
         }
     } else {
-        ((struct Golem *)actor)->routeDelay = found;
+        ((struct Golem *)context)->routeDelay = found;
     }
     return 1;
 }
