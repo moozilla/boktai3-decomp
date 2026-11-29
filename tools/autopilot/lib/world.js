@@ -797,8 +797,11 @@ exports.fightTargets = () => {
   const scene = exports.where().scene;
   if (scene !== ignoredScene) {
     ignoredScene = scene;
-    ignored = new Set();
+    ignored = new Map();
   }
+  // An ignore lapses after 1800 frames: a ghoul that is invulnerable while
+  // down (3386) gets up again, and a sealed arena opens only once it falls.
+  for (const [addr, at] of ignored) if (g.frameNo - at > 1800) ignored.delete(addr);
   // The scene heap can give a later enemy the same address.
   const reg = exports.barrierTargets().concat(exports.vampireTargets(), exports.hresvelgrTargets(), exports.axeArmorTargets());
   const owners = new Set(reg.map((e) => e.addr));
@@ -995,7 +998,7 @@ exports.fight = function* (opts = {}) {
     S.restore(best.mid);
     steps++;
     // Some targets are scripted actors or invulnerable during this encounter.
-    if (!target.boss && !target.barrier && steps - pr.since > 40) { ignored.add(target.addr); if (opts.trace) opts.trace({ ignore: target.addr, category: target.category }); }
+    if (!target.boss && !target.barrier && steps - pr.since > 40) { ignored.set(target.addr, g.frameNo); if (opts.trace) opts.trace({ ignore: target.addr, category: target.category }); }
     if (opts.trace && (steps % 10 === 0 || (solarTrance && steps === 1))) {
       const enemies = living();
       const hp = enemies.reduce((sum, enemy) => sum + enemy.health, 0);
