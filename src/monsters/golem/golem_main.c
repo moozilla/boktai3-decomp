@@ -57,7 +57,7 @@ static inline u32 Cell(s32 x, s32 z)
 
 s32 Golem_AlignChargeTarget(void *context)
 {
-    u8 *owner = context;
+    struct RoomActor *owner = context;
     struct Unk080C47DCLink *link =
         (struct Unk080C47DCLink *)&((struct Golem *)context)->chase.group;
     struct SceneActorBody *body = &((struct Golem *)context)->chase.base.body;
@@ -70,7 +70,6 @@ s32 Golem_AlignChargeTarget(void *context)
         s32 dz = (*target)->position.z - body->position.z;
         u8 *direction;
         struct ContactPosition delta;
-        struct Unk080C47DCObject **goalTarget;
         if (Cell((*target)->position.x >> 8, (*target)->position.z >> 8) !=
             Cell(body->position.x >> 8, body->position.z >> 8)) {
             if ((dx < 0 ? -dx : dx) < (dz < 0 ? -dz : dz))
@@ -80,9 +79,8 @@ s32 Golem_AlignChargeTarget(void *context)
                 link->target->position.z = (position->z & (~0xFF)) + 0x80;
             }
         }
-        goalTarget = &link->target;
-        dx = (*goalTarget)->position.x - body->position.x;
-        dz = (*goalTarget)->position.z - body->position.z;
+        dx = link->target->position.x - body->position.x;
+        dz = link->target->position.z - body->position.z;
         {
             u8 angle = Math_Atan2(dx, dz);
             direction = &((struct Golem *)context)->direction68E;
@@ -91,8 +89,8 @@ s32 Golem_AlignChargeTarget(void *context)
         *direction = ((((*direction) + 0x20) & 0xFF) >> 6) << 6;
         {
             struct ContactPosition *out = &delta;
-            struct ContactPosition *from = (struct ContactPosition *)(owner + 0x5C);
-            struct ContactPosition *goal = &(*goalTarget)->position;
+            struct ContactPosition *from = &owner->body.position;
+            struct ContactPosition *goal = &link->target->position;
             s32 quadrant;
             delta.x = ((u16)goal->x) - ((u16)from->x);
             out->y = ((u16)goal->y) - ((u16)from->y);
@@ -100,7 +98,7 @@ s32 Golem_AlignChargeTarget(void *context)
             quadrant = Math_Atan2(delta.x, out->z);
             quadrant = ((quadrant + 0x20) & 0xFF) >> 6;
             if ((delta.x != (-out->z)) && (quadrant != ((*direction) >> 6)))
-                Memory_Clear(owner + 0x64, 8);
+                Memory_Clear(&owner->body.motion, 8);
         }
     } else {
         ((struct Golem *)context)->routeDelay = found;
