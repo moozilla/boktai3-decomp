@@ -237,19 +237,17 @@ void Ghost_UpdateEnergyDrainAnimation(struct RoomActor *actor)
     Ghost_SelectDirectionalAnimation(actor, entry->value, variant, flags);
     if (((struct ChaseActor *)actor)->base.paletteOffset == 0) {
         if (Mod(((struct ChaseActor *)actor)->base.frameCounter, body->drainInterval) == 0)
-            Player_SubtractEnergy(((u8 **)gPlayers)[0],
-                                  ((struct ChaseActor *)actor)->base.attacks.first[0]);
+            Player_SubtractEnergy(gPlayers[0], ((struct ChaseActor *)actor)->base.attacks.first[0]);
     } else if (((struct ChaseActor *)actor)->base.paletteOffset == 1) {
         if (Mod(((struct ChaseActor *)actor)->base.frameCounter, body->drainInterval) == 0)
-            Player_SubtractEnergy(((u8 **)gPlayers)[0],
-                                  ((struct ChaseActor *)actor)->base.attacks.first[0]);
-        if (((u8 **)gPlayers)[0])
-            sub_0813D834(((u8 **)gPlayers)[0], 1, 900);
+            Player_SubtractEnergy(gPlayers[0], ((struct ChaseActor *)actor)->base.attacks.first[0]);
+        if (gPlayers[0])
+            sub_0813D834(gPlayers[0], 1, 900);
     }
     {
         s32 start = body->drainStart, now = gPlayers[0]->facingChangeEffects;
         if (now < start) {
-            delta = now - (Ghost_UnwrapProgressCounter(start));
+            delta = now - Ghost_UnwrapProgressCounter(start);
         } else
             delta = now - start;
     }

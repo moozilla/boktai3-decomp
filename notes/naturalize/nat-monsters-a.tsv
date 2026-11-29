@@ -1944,3 +1944,4 @@ src/monsters/slime.c	Slime_EmitDeathDebris	contrived	-	0	automatic pass removing
 src/monsters/slime.c	Slime_ResolveDamageReaction	contrived	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (flag-accessor,cast-noise,odd-helper,magic-numbers) did not come out that way
 src/monsters/slime.c	Slime_Init	contrived	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (value-reuse,parked-constant,control-flow) did not come out that way
 src/monsters/bee.c	Bee_UpdateFlightHeight	contrived	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (odd-helper,flag-accessor,decl-order) did not come out that way
+src/monsters/ghost.c	Ghost_UpdateEnergyDrainAnimation	contrived	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (cast-noise) did not come out that way
