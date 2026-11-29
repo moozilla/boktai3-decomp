@@ -371,7 +371,6 @@ u32 Terrain_AdjustBlockedMovement(struct SurfaceTrack *track, struct ContactPosi
                 to->z = (Div(track->cell, grid->width) << 8) + 1;
                 break;
             }
-            break;
 
         case 1:
             to->z = (Div(track->cell, grid->width) << 8) + 1;
@@ -403,7 +402,6 @@ u32 Terrain_AdjustBlockedMovement(struct SurfaceTrack *track, struct ContactPosi
                 to->z = (Div(track->cell, grid->width) << 8) + 1;
                 break;
             }
-            break;
 
         case 3:
             to->x = (Mod(track->cell, grid->width) << 8) + 1;
@@ -418,11 +416,11 @@ u32 Terrain_AdjustBlockedMovement(struct SurfaceTrack *track, struct ContactPosi
                 candidate = *to;
                 candidate.x = (Mod(track->cell, grid->width) << 8) + 1;
                 if (Terrain_AreCellsConnected(from, &candidate, kind))
-                    goto copy;
+                    return AcceptPosition(to, &candidate);
                 candidate = *to;
                 candidate.z = ((Div(track->cell, grid->width) + 1) << 8) - 1;
                 if (Terrain_AreCellsConnected(from, &candidate, kind))
-                    goto copy;
+                    return AcceptPosition(to, &candidate);
                 to->x = (Mod(track->cell, grid->width) << 8) + 1;
                 to->z = ((Div(track->cell, grid->width) + 1) << 8) - 1;
                 break;
@@ -430,16 +428,15 @@ u32 Terrain_AdjustBlockedMovement(struct SurfaceTrack *track, struct ContactPosi
                 candidate = *to;
                 candidate.z = ((Div(track->cell, grid->width) + 1) << 8) - 1;
                 if (Terrain_AreCellsConnected(from, &candidate, kind))
-                    goto copy;
+                    return AcceptPosition(to, &candidate);
                 candidate = *to;
                 candidate.x = (Mod(track->cell, grid->width) << 8) + 1;
                 if (Terrain_AreCellsConnected(from, &candidate, kind))
-                    goto copy;
+                    return AcceptPosition(to, &candidate);
                 to->x = (Mod(track->cell, grid->width) << 8) + 1;
                 to->z = ((Div(track->cell, grid->width) + 1) << 8) - 1;
                 break;
             }
-            break;
 
         case 6:
             to->z = ((Div(track->cell, grid->width) + 1) << 8) - 1;
@@ -450,28 +447,31 @@ u32 Terrain_AdjustBlockedMovement(struct SurfaceTrack *track, struct ContactPosi
                 candidate = *to;
                 candidate.x = ((Mod(track->cell, grid->width) + 1) << 8) - 1;
                 if (Terrain_AreCellsConnected(from, &candidate, kind))
-                    goto copy;
+                    return AcceptPosition(to, &candidate);
                 candidate = *to;
                 candidate.z = ((Div(track->cell, grid->width) + 1) << 8) - 1;
                 if (Terrain_AreCellsConnected(from, &candidate, kind))
-                    goto copy;
+                    return AcceptPosition(to, &candidate);
+                to->x = ((Mod(track->cell, grid->width) + 1) << 8) - 1;
+                to->z = ((Div(track->cell, grid->width) + 1) << 8) - 1;
+                break;
             } else {
                 candidate = *to;
                 candidate.z = ((Div(track->cell, grid->width) + 1) << 8) - 1;
-                if (Terrain_AreCellsConnected(from, &candidate, kind))
-                    goto copy;
+                if (Terrain_AreCellsConnected(from, &candidate, kind)) {
+                    *to = candidate;
+                    break;
+                }
                 candidate = *to;
                 candidate.x = ((Mod(track->cell, grid->width) + 1) << 8) - 1;
                 if (Terrain_AreCellsConnected(from, &candidate, kind)) {
-                copy:
                     *to = candidate;
-
                     break;
                 }
+                to->x = ((Mod(track->cell, grid->width) + 1) << 8) - 1;
+                to->z = ((Div(track->cell, grid->width) + 1) << 8) - 1;
+                break;
             }
-            to->x = ((Mod(track->cell, grid->width) + 1) << 8) - 1;
-            to->z = ((Div(track->cell, grid->width) + 1) << 8) - 1;
-            break;
     }
 
     return 1;
