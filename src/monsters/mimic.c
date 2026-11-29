@@ -283,14 +283,13 @@ void SceneActor_RestoreSavedTargetOnCompletion(struct ChaseActor *actor)
         struct ContactCollider *collider;
         SceneActorAnimation_SelectEntryFlags(
             actor, 0, SceneActor_GetDirectionFlags(actor->base.body.direction));
-        collider = &actor->base.colliderA;
-        collider->flags |= 4;
+        (&actor->base.colliderA)->flags |= 4;
     }
     {
         u32 mask = 0x10;
         if (actor->base.statusFlags & mask) {
-            struct ContactCollider *collider = &actor->base.colliderA;
-            collider->flags &= 0xFFFB;
+            struct ContactCollider *collider;
+            (&actor->base.colliderA)->flags &= 0xFFFB;
             SceneActorChase_SetControl(actor, actor->base.onStanding, 0);
             SceneActorChase_SetBehavior(actor, 0);
         }
