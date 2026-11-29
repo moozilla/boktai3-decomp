@@ -1776,3 +1776,4 @@ src/effects/sprites/ballistic_trail.c	BallisticTrail_IsBelowHeightLimit	minor	-	
 src/effects/screen/background_flash/BackgroundFlash_Initialize.c	BackgroundFlash_Initialize	minor	-	1	
 src/effects/sprites/projectile_effects.c	ProjectileEffect_InitThresholdSprite	minor	-	1	
 src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_EmitParticle	minor	-	2	screen projection helpers stay
+src/effects/particles/trap_and_spell_effects/SpriteParticle_Create.c	SpriteParticle_Create	minor	-	2	
