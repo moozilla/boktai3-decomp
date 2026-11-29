@@ -1351,7 +1351,7 @@ void Player_ConfigureActionCollider(struct Player *p)
 {
     struct SceneVec size, offset;
     s32 category;
-    void *collider = &p->statModifierContext.attackCollider;
+    struct ContactCollider *collider = &p->statModifierContext.attackCollider;
     if (p->actionMode != 6) {
         switch (p->statModifierContext.statBOverrideEnabled) {
             case 0:
