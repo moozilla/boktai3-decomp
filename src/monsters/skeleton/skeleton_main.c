@@ -154,46 +154,46 @@ static inline s32 MotionSquared(struct ContactPosition *p)
 
 // confidence=low: starts pursuit when stationary, with a six-second cooldown.
 
-void Skeleton_BeginStationaryPursuit(struct ChaseActor *a)
+void Skeleton_BeginStationaryPursuit(struct ChaseActor *actor)
 {
     struct Skeleton *context;
     struct SceneActorChaseGroup *group;
-    if (SceneActor_ActionsBlocked(a))
+    if (SceneActor_ActionsBlocked(actor))
         return;
-    context = a->base.context;
-    group = &a->group;
+    context = actor->base.context;
+    group = &actor->group;
     if (Pending((u8 *)context))
         return;
-    if (Flag(a, 0xA03F, 0x2D4))
+    if (Flag(actor, 0xA03F, 0x2D4))
         return;
-    if (Flag(a, 0x100, 0x2D4))
+    if (Flag(actor, 0x100, 0x2D4))
         return;
-    if (MotionSquared(&a->base.secondaryMotion))
+    if (MotionSquared(&actor->base.secondaryMotion))
         return;
     if (context->collisionDelay)
         return;
     if (context->timer6D8)
         return;
-    SceneActorAnimation_SelectDirectionalEntry(&a->base, 0);
-    a->base.tracking.target = (u32)(((u8 **)gPlayers)[0] + 0x24);
-    a->base.field2C2 = Div(64, 3);
-    if (MotionFlags(a, 0x80))
+    SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
+    actor->base.tracking.target = (u32)(((u8 **)gPlayers)[0] + 0x24);
+    actor->base.field2C2 = Div(64, 3);
+    if (MotionFlags(actor, 0x80))
         OrFlags((u16 *)&group->common.gate.flags, 4);
-    if (MotionFlags(a, 0x80)) {
-        SceneActorTerrain_EnterState(a, 0, 0, 12);
-        SceneActorChase_SetControl(a, group->common.gate.control, 0x1A);
-        if (MotionFlags(a, 0x80)) {
-            a->group.common.gate.counter += 300;
-            if (a->group.common.gate.counter > a->group.common.gate.duration)
-                a->group.common.gate.counter = a->group.common.gate.duration;
+    if (MotionFlags(actor, 0x80)) {
+        SceneActorTerrain_EnterState(actor, 0, 0, 12);
+        SceneActorChase_SetControl(actor, group->common.gate.control, 0x1A);
+        if (MotionFlags(actor, 0x80)) {
+            actor->group.common.gate.counter += 300;
+            if (actor->group.common.gate.counter > actor->group.common.gate.duration)
+                actor->group.common.gate.counter = actor->group.common.gate.duration;
         }
     } else {
-        SceneActorTerrain_EnterState(a, 0, 0, 7);
-        SceneActorChase_SetControl(a, a->base.onAlternateEntry, 1);
+        SceneActorTerrain_EnterState(actor, 0, 0, 7);
+        SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
     }
     group->destination->pad = 1;
-    if (!Chase(a, group, 0x200))
-        Callback_InvokeActor(a, group->fallback);
+    if (!Chase(actor, group, 0x200))
+        Callback_InvokeActor(actor, group->fallback);
     context->timer6D8 = 360;
 }
 
