@@ -968,3 +968,4 @@ src/objects/deck_cannons/DeckCannon_InitMuzzleFlash.c	DeckCannon_InitMuzzleFlash
 src/objects/deck_cannons/sub_0819A414.c	sub_0819A414	contrived	-	12	unchanged: ROM adds the battery base before the member offset; every typed array or pointer-sum form folds the other way (7-8 insns)
 src/objects/dungeon_prop/scenery_motion.c	SceneryMotion_SteerXZ	contrived	-	55	rewritten with polar() and add(); vector pointer temps, bare blocks and shadowed destination gone; polar() masks both table indexes; stays: position/target pointer locals
 src/objects/dungeon_prop/scenery_motion.c	SceneryMotion_SteerXY	contrived	-	12	rewritten with an XY sibling of polar() and add(); bare blocks and shadowed names gone; stays: position/current locals (load order of the object pointer)
+src/objects/floor_traps.c	FloorTrap_TickIdle	contrived	-	4	each trigger source activates and returns; goto into the last if gone

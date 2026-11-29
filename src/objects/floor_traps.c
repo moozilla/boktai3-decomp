@@ -272,15 +272,20 @@ void FloorTrap_TickIdle(struct TileTrigger *trigger)
     radius.x = 128;
     radius.y = 16;
     for (i = 0; i <= 3; i++) {
-        if (SceneActorQuery_FindPlayerInBounds(&trigger->position, &radius, i))
-            goto activate;
+        if (SceneActorQuery_FindPlayerInBounds(&trigger->position, &radius, i)) {
+            trigger->state = 2;
+            trigger->frame = 0;
+            return;
+        }
     }
-    if (FloorTrap_IsTetherNearby(trigger))
-        goto activate;
+    if (FloorTrap_IsTetherNearby(trigger)) {
+        trigger->state = 2;
+        trigger->frame = 0;
+        return;
+    }
     found = 0;
     if (sub_0806F06C((const struct ContactPosition *)&trigger->position,
                      (const struct ContactPosition *)&radius, &found)) {
-    activate:
         trigger->state = 2;
         trigger->frame = 0;
     }
