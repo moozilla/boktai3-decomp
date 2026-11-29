@@ -1544,6 +1544,9 @@ u8 Vorn_BeginPursuitRoute(struct Vorn *actor, u32 reset)
     struct Vorn *context = actor->chase.base.context;
     struct SceneActorChaseGroup *group = &context->chase.group;
     struct VornResponseFlags *flags;
+    u32 *field;
+    s32 mask;
+    u16 bit;
     if (context->pursuitCooldown)
         return 0;
     flags = (struct VornResponseFlags *)&context->flags6D4;
@@ -1556,19 +1559,15 @@ u8 Vorn_BeginPursuitRoute(struct Vorn *actor, u32 reset)
     if (reset == 1)
         StartRoute(&actor->chase.base.body.id, &group->homeRoute, group);
     Vorn_SelectRouteAwayFromTarget(&actor->chase);
-    {
-        u32 *field = &actor->chase.base.behaviorFlags;
-        s32 mask = ~16;
-        *field &= mask;
-    }
+    field = &actor->chase.base.behaviorFlags;
+    mask = ~16;
+    *field &= mask;
     Chase_SetBehavior(&actor->chase, 15);
     Chase_SetCtl(&actor->chase, actor->chase.base.onStanding, 0);
     MonsterInit_SetMotionControl(&actor->chase, Vorn_UpdatePursuitDistance, 37);
-    {
-        u16 bit = 4;
-        bit |= actor->chase.group.common.gate.flags;
-        actor->chase.group.common.gate.flags = bit;
-    }
+    bit = 4;
+    bit |= actor->chase.group.common.gate.flags;
+    actor->chase.group.common.gate.flags = bit;
     SetFlags(0x80, &actor->chase.base.motionFlags);
     actor->chase.group.common.gate.counter = actor->chase.group.common.gate.duration;
     {
