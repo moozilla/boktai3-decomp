@@ -1792,22 +1792,22 @@ s32 Nav_IsPositionInMesh(void *, struct ContactPosition *, struct ContactPositio
 
 s32 Terrain_ApplyBlocked(void *, struct ContactPosition *, struct ContactPosition *);
 
-void SceneActorMotion_TestTargetTransition(struct ChaseActor *a)
+void SceneActorMotion_TestTargetTransition(struct ChaseActor *actor)
 {
-    struct Dog *context = a->base.context;
-    if (!SceneActorReaction_TakePrepared(a)) {
-        SceneActorAnimation_SelectDirectionalEntry(&a->base, 11);
-        if (Dog_IsActionTimerExpired(a)) {
-            struct SceneActorChaseGroup *group = &a->group;
-            SceneActorAnimation_SelectDirectionalEntry(&a->base, 0);
-            if (!SceneActorChase_TryRoute(a, a->group.route, &a->base.body.position,
-                                          &a->base.tracking.target->position))
-                Callback_InvokeActor(a, group->fallback);
+    struct Dog *context = actor->base.context;
+    if (!SceneActorReaction_TakePrepared(actor)) {
+        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 11);
+        if (Dog_IsActionTimerExpired(actor)) {
+            struct SceneActorChaseGroup *group = &actor->group;
+            SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
+            if (!SceneActorChase_TryRoute(actor, actor->group.route, &actor->base.body.position,
+                                          &actor->base.tracking.target->position))
+                Callback_InvokeActor(actor, group->fallback);
             else {
                 u32 *flags = &context->flags;
                 s32 mask = -5;
                 *flags &= mask;
-                Chase_SetBehavior(a, 17);
+                Chase_SetBehavior(actor, 17);
             }
         }
     }
