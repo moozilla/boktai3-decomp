@@ -2038,3 +2038,4 @@ src/monsters/poison_hand/PoisonHand_Update.c	PoisonHand_Update	contrived	-	0	aut
 src/monsters/popbud/ProjectileEmitter_EmitAttackFrame.c	ProjectileEmitter_EmitAttackFrame	contrived	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (cast-noise,control-flow,decl-order) did not come out that way
 src/monsters/bat_restore.c	Bat_RestoreSavedState	minor	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (odd-helper,cast-noise) did not come out that way
 src/monsters/slime.c	Slime_RunPendingActionScript	minor	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (parked-constant,pointer-temp) did not come out that way
+src/monsters/bee.c	Bee_UpdateTurnAnimation	minor	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (cast-noise,decl-order) did not come out that way
