@@ -208,14 +208,14 @@ void Ivy_UpdateGrabAttack(struct ChaseActor *actor)
             pos.z = actor->base.body.position.z + gUnk_08606384[flip][anim->index].z;
             target = (void *)actor->base.tracking.target;
             if (target->mode <= 3) {
-                Player_BeginPositionRequest((void *)gPlayers[target->mode], (void *)&pos, 0, 0,
-                                            flip, 0, 0, 0, 0);
+                Player_BeginPositionRequest(gPlayers[target->mode], (void *)&pos, 0, 0, flip, 0, 0,
+                                            0, 0);
             } else if (target->mode == 4) {
                 struct ChaseActor *victim = target->owner;
                 victim->base.colliderA.responseValue = 0;
                 SceneActorTerrain_ClearCollisionTimers((void *)victim);
                 HalfwordFlags_Clear(&victim->base.motionFlags, 0x20);
-                SceneActorReaction_ApplyHitResponse(victim, 0, (void *)&pos, 0, flip, 0);
+                SceneActorReaction_ApplyHitResponse(victim, 0, &pos, 0, flip, 0);
             }
             {
                 struct Ivy *context = actor->base.context;
