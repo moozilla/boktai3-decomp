@@ -1252,9 +1252,7 @@ void Spider_UpdateWanderGoal(struct ChaseActor *input)
     {
         heading = SelectHeading(table[index], &input->base.body.direction);
     }
-    if (Mod(input->base.counter2AC, 30) == 0) {
-        if (ctx->wanderTimer > 0)
-            goto decrement;
+    if (Mod(input->base.counter2AC, 30) == 0 && ctx->wanderTimer <= 0) {
         target.x = ((gUnk_086149C4[(heading + 64) & 255] * distance) >> 14) + body->position.x;
         target.y = body->position.y;
         target.z = ((gUnk_086149C4[heading] * distance) >> 14) + body->position.z;
@@ -1285,9 +1283,7 @@ void Spider_UpdateWanderGoal(struct ChaseActor *input)
                 ctx->wanderTimer = 120;
         }
     } else if (ctx->wanderTimer > 0) {
-    decrement: {
         ctx->wanderTimer--;
-    }
     }
 }
 
