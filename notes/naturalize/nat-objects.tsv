@@ -3028,3 +3028,4 @@ src/bosses/hresvelgr/Hresvelgr_UpdateRecoilBurstPhase.c	Hresvelgr_UpdateRecoilBu
 src/bosses/hresvelgr/Hresvelgr_UpdateBurstPhase.c	Hresvelgr_UpdateBurstPhase	minor	-	1	pass2: unsigned wrap test replaced by a two-sided range
 src/bosses/hresvelgr/Hresvelgr_UpdateAdjacentRecoilBurstPhase.c	Hresvelgr_UpdateAdjacentRecoilBurstPhase	minor	-	1	pass2: unsigned wrap test replaced by a two-sided range
 src/bosses/hresvelgr/Hresvelgr_UpdateAdjacentBurstPhase.c	Hresvelgr_UpdateAdjacentBurstPhase	minor	-	1	pass2: unsigned wrap test replaced by a two-sided range
+src/bosses/vanargand/Vanargand_RemovePartSprites.c	Vanargand_RemovePartSprites	minor	-	1	pass2: DisplaySequenceSprite.unknown4[0] named active

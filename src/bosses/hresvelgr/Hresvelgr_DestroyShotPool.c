@@ -9,7 +9,7 @@ s32 Hresvelgr_DestroyShotPool(struct HresvelgrShotPool *pool)
     s32 i;
     struct HresvelgrShot *shot = pool->shots;
     for (i = 0; i < 32; shot++, i++) {
-        if (shot->sprite.unknown4[0]) {
+        if (shot->sprite.active) {
             Sprite_Remove(shot);
             Collider_Remove(&shot->collider);
         }

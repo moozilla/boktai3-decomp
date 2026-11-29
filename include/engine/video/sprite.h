@@ -9,7 +9,8 @@
 
 struct DisplaySequenceSprite {
     u32 flags;
-    u8 unknown4[2];
+    u8 active; /* 4: nonzero while the sprite is linked into the display list */
+    u8 unknown5;
     u8 attribute, priority, palette, paletteVariant;
     u8 unknownA[2];
     const u8 *resource;

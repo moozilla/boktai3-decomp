@@ -9,7 +9,7 @@ u32 TransientSpritePool_Destroy(struct TemporarySpritePool *pool)
     s32 i;
 
     for (i = 0; i < 16; i++, slot++) {
-        if (slot->sprite.unknown4[0])
+        if (slot->sprite.active)
             Sprite_Remove(&slot->sprite);
     }
     gTransientSpritePool = NULL;
