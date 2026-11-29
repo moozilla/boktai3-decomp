@@ -20,7 +20,7 @@ void LinkedEffect_BeginRisingTravel(struct LinkedEffectPool *pool, struct Linked
         heading = effect->heading;
         index = (gRandomIndex + 1) & 1023;
         gRandomIndex = index;
-        distance = *(const u16 *)(index * 2 + RANDOM_TABLE_ADDR) & 255;
+        distance = ((const u16 *)RANDOM_TABLE_ADDR)[index] & 255;
         LinkedEffect_SetPlanarVector(&effect->velocity, heading, distance + 64);
         LinkedEffect_AddPosition(&effect->velocity, &effect->sprite.position);
         effect->velocity.y = effect->sprite.position.y + 512;

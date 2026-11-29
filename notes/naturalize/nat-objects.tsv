@@ -2262,3 +2262,4 @@ src/effects/sun_discs/SunDiscEffect_Update.c	SunDiscEffect_Update	minor	-	0	cast
 src/effects/bursts/fragment_burst/SpriteGroup_Release.c	SpriteGroup_Release	minor	-	0	placeholder field name unknown4 in a shared sprite type; renaming out of scope
 src/effects/bursts/fragment_burst/SpriteGroupPool_Destroy.c	SpriteGroupPool_Destroy	minor	-	0	placeholder field name unknown4 in a shared sprite type; renaming out of scope
 src/effects/bursts/linked_effect/ActorEffect_InitColliders.c	ActorEffect_InitColliders	minor	-	1	mixed access removed
+src/effects/bursts/linked_effect/LinkedEffect_BeginRisingTravel.c	LinkedEffect_BeginRisingTravel	minor	-	2	raw address arithmetic removed
