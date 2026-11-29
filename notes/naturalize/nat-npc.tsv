@@ -3478,3 +3478,10 @@ src/link/player/ActorEffect_SelectModeFlag.c	ActorEffect_SelectModeFlag	minor	mi
 src/link/panel/link_panel.c	LinkPanel_Create	minor	-	1	gLinkPanel typed struct LinkPanel *; task callback casts stay (s32 callbacks vs void(*)(void *))
 src/link/player/LinkPlayer_LoadBaseStats.c	LinkPlayer_LoadBaseStats	minor	-	1	statSlot field added to PlayerActionConfig; (void *) and SceneVec casts dropped in ResetToIdle
 src/link/player/LinkPlayer_ResetToIdleState.c	LinkPlayer_ResetToIdleState	minor	-	1	statSlot field added to PlayerActionConfig; (void *) and SceneVec casts dropped in ResetToIdle
+src/link/player/Player_InitializeInputHistory.c	Player_InitializeInputHistory	minor	minor	1	unchanged: gPadState[slot * 4] differs (67 bytes); the u16[][4] view stays
+src/link/player/sub_0823ADB4.c	sub_0823ADB4	minor	minor	1	unchanged: plain stores to counters628[0]/unk610 differ: the ROM writes them at word and halfword widths with one zero
+src/link/player/Player_InitConfiguredAction.c	Player_InitConfiguredAction	minor	minor	1	unchanged: 0x1C is a second config inside the session record; a field there still needs a cast
+src/link/player/LinkPlayer_GetSessionPlayerData.c	LinkPlayer_GetSessionPlayerData	minor	minor	1	unchanged: per-slot 68-byte records overlap other session fields; no typed field to index
+src/link/player/Player_SmoothCameraAnchor.c	Player_SmoothCameraAnchor	minor	-	1	bare blocks replaced by named locals; power wrapper takes struct Player *
+src/link/player/Player_IsTerrainStepBlocked.c	Player_IsTerrainStepBlocked	minor	-	1	bare blocks replaced by named locals; power wrapper takes struct Player *
+src/link/player/Player_GetConfiguredActionPower.c	Player_GetConfiguredActionPower	minor	-	1	bare blocks replaced by named locals; power wrapper takes struct Player *
