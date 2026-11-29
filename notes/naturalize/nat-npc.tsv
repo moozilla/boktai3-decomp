@@ -1421,3 +1421,4 @@ src/bosses/sabata/reactions.c	Sabata_UpdateTimedResponse	minor	-	0	one-at-a-time
 src/bosses/sabata/reactions.c	Sabata_UpdateChargePaletteSequence	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant) did not come out singly, no hand rewrite yet
 src/bosses/sabata/reactions.c	Sabata_UpdateSongStopTransition	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant,control-flow) did not come out singly, no hand rewrite yet
 src/bosses/sabata/Sabata_AdvanceStepFromScript.c	Sabata_AdvanceStepFromScript	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (odd-helper,parked-constant) did not come out singly, no hand rewrite yet
+src/bosses/hresvelgr/Hresvelgr_GetEnvironmentalLevel.c	Hresvelgr_GetEnvironmentalLevel	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (cast-noise) did not come out singly, no hand rewrite yet
