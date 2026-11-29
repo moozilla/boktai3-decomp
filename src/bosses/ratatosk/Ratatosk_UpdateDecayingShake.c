@@ -30,9 +30,7 @@ void Ratatosk_UpdateDecayingShake(struct Ratatosk *p, int tick)
         if (tick > 31)
             p->actionFinished = 1;
         else {
-            int dir = 3 & ~tick;
-            int remaining = 32 - tick;
-            polar(&body->motion, dir << 6, remaining << 3);
+            polar(&body->motion, (3 & ~tick) << 6, (32 - tick) << 3);
         }
     }
 }
