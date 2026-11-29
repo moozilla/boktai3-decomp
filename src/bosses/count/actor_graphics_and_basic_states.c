@@ -27,9 +27,9 @@ int SceneActorGraphics_GetResourceId(struct StateActor *p)
     }
 }
 
-u8 *SceneActorGraphics_GetDefaultResourceId(void)
+s32 SceneActorGraphics_GetDefaultResourceId(void)
 {
-    return (u8 *)0x00000335;
+    return 0x335;
 }
 
 int SceneActorGraphics_GetResourceId(struct StateActor *);

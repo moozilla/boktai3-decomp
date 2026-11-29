@@ -1026,3 +1026,4 @@ src/ui/pause/map/MapMenu_InitializeDisplay.c	MapMenu_InitializeDisplay	minor	min
 src/ui/pause/map/MapScreen_StepDirectionalIndicators.c	MapScreen_StepDirectionalIndicators	contrived	natural	1	
 src/ui/pause/map/MapMenu_ClampScrollAndUpdateArrows.c	MapMenu_ClampScrollAndUpdateArrows	natural	natural	0	
 src/ui/pause/map/MapMenu_RefreshNavigationArrows.c	MapMenu_RefreshNavigationArrows	natural	natural	0	
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorGraphics_GetDefaultResourceId	contrived	-	0	nothing
