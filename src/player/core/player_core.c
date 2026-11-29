@@ -231,8 +231,10 @@ s32 Player_IsActionBlocked(struct Player *player)
 {
     s32 phase;
     if (*(gGameState->counters628 + player->timedEventSlot) > 0 ||
-        (player != 0 && Player_ReadStatusBits(&player->statBonusFlags, 0x4000) != 0) ||
-        (phase = SunClock_GetPhase(), phase == 4 || phase == 5 || phase == 0))
+        (player != 0 && Player_ReadStatusBits(&player->statBonusFlags, 0x4000) != 0))
+        return 1;
+    phase = SunClock_GetPhase();
+    if (phase == 4 || phase == 5 || phase == 0)
         return 1;
     return 0;
 }

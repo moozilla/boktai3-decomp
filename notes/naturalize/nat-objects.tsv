@@ -3944,3 +3944,17 @@ src/player/effects/attack/PlayerAttackEffect_AllocateParticle.c	PlayerAttackEffe
 src/player/effects/recoil_puffs/RecoilPuffPool_GetOrCreate.c	RecoilPuffPool_GetOrCreate	minor	-	1	pass2: covered by the RecoilPuffPool_Init commit (global typed); the callback casts follow the shared Task_SetCallbacks type
 src/player/effects/attack/PlayerAttackEffect_SetElementMode.c	PlayerAttackEffect_SetElementMode	minor	-	1	pass2: covered by the PlayerAttackEffect_SetEmissionState commit (singleton typed)
 src/player/effects/action_flash/sub_08236790.c	sub_08236790	minor	-	1	pass2: placeholder fields and constants named (provisional)
+src/player/effects/action_flash/ActionFlash_Update.c	ActionFlash_Update	minor	-	1	pass2: declared u32 with no return: void changes allocation
+src/player/effects/action_flash/ActionFlash_Destroy.c	ActionFlash_Destroy	minor	-	1	pass2: declared u32 with no return: void changes allocation
+src/player/effects/action_flash/PlayerEffect_UpdatePhaseCallback.c	PlayerEffect_UpdatePhaseCallback	minor	-	1	pass2: both rewrites of the activation test change branches; the callback pointer block stays
+src/player/effects/attack/PlayerAttackEffect_EmitPaletteZeroTrail.c	PlayerAttackEffect_EmitPaletteZeroTrail	minor	-	1	pass2: the three goto exits and the two shift helper spellings are what hold the register choices; each plain form was previously rejected by the file comment
+src/player/effects/attack/PlayerAttackEffect_EmitPaletteTwoTrail.c	PlayerAttackEffect_EmitPaletteTwoTrail	minor	-	1	pass2: the three goto exits and the two shift helper spellings are what hold the register choices; each plain form was previously rejected by the file comment
+src/player/effects/attack/PlayerAttackEffect_EmitPaletteThreeTrail.c	PlayerAttackEffect_EmitPaletteThreeTrail	minor	-	1	pass2: the three goto exits and the two shift helper spellings are what hold the register choices; each plain form was previously rejected by the file comment
+src/player/effects/attack/PlayerAttackEffect_EmitPaletteFourTrail.c	PlayerAttackEffect_EmitPaletteFourTrail	minor	-	1	pass2: the three goto exits and the two shift helper spellings are what hold the register choices; each plain form was previously rejected by the file comment
+src/player/effects/attack/PlayerAttackEffect_EmitPaletteFiveTrail.c	PlayerAttackEffect_EmitPaletteFiveTrail	minor	-	1	pass2: the three goto exits and the two shift helper spellings are what hold the register choices; each plain form was previously rejected by the file comment
+src/player/effects/spiral_trail/RadialBurstEffect_BlendPaletteTowardWhite.c	RadialBurstEffect_BlendPaletteTowardWhite	minor	-	1	pass2: constant masks change the extraction code (shape 6); the parked mask stays
+src/player/effects/spiral_trail/AttachmentSprite_Setup.c	AttachmentSprite_Setup	minor	-	1	pass2: a constant in the loop is hoisted differently (shape 2); the parked fill stays
+src/player/effects/spiral_trail/moving_glyph.c	MovingSprite_Initialize	minor	-	1	pass2: removing the frame temp changes allocation across the function (shape 16)
+src/player/effects/spiral_trail/sub_08236F48.c	sub_08236F48	minor	-	1	pass2: SceneVec and ContactPosition casts need Player.position retyped
+src/player/effects/spiral_trail/ActorAttachment_Initialize.c	ActorAttachment_Initialize	minor	-	1	pass2: SceneVec and ContactPosition casts need Player.position retyped
+src/player/core/player_core.c	Player_IsActionBlocked	minor	-	1	pass2: comma assignment in the condition removed
