@@ -200,7 +200,7 @@ void SceneCharacter_PlaceFromScript(void)
                 mode = 6;
                 npc->stage = 0;
                 npc->stageEntered = 0;
-                npc->state = mode;
+                npc->state = 6;
                 npc->timer = 0;
                 npc->commandEntered = 1;
                 fn = Actor_OnConfiguredAnimationUpdate;
@@ -216,7 +216,7 @@ void SceneCharacter_PlaceFromScript(void)
             mode = 6;
             npc->stage = 0;
             npc->stageEntered = 0;
-            npc->state = mode;
+            npc->state = 6;
             npc->timer = 0;
             npc->commandEntered = 1;
             updates[0] = Actor_OnConfiguredAnimationUpdate;
