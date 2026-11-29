@@ -837,13 +837,13 @@ void SceneActor_UpdateVisualEffects(struct Player *p)
                 127, 0, 0, 0, 80);
     }
     if (p->tetherMode == 38 || p->tetherMode == 12) {
-        p->effectPosition[0] = p->secondaryAnimation.position.x + p->resetValue6F8;
-        p->effectPosition[1] = p->secondaryAnimation.position.y + p->resetValue6FA;
-        p->effectPosition[2] = p->secondaryAnimation.position.z + p->resetValue6FC;
+        p->effectPosition.x = p->secondaryAnimation.position.x + p->resetValue6F8;
+        p->effectPosition.y = p->secondaryAnimation.position.y + p->resetValue6FA;
+        p->effectPosition.z = p->secondaryAnimation.position.z + p->resetValue6FC;
     } else {
-        p->effectPosition[0] = p->position.x + p->resetValue6F8;
-        p->effectPosition[1] = p->position.y + p->resetValue6FA;
-        p->effectPosition[2] = p->position.z + p->resetValue6FC;
+        p->effectPosition.x = p->position.x + p->resetValue6F8;
+        p->effectPosition.y = p->position.y + p->resetValue6FA;
+        p->effectPosition.z = p->position.z + p->resetValue6FC;
     }
 }
 
@@ -869,10 +869,6 @@ void Player_DestroyEffects(struct Player *p)
 
 /* Player_GetEffectIntensity: Returns the global signed value also used to pace inward particle emission; intensity interpretation tentative */
 
-/* The position copy includes the fourth halfword of the stored vector. */
-struct PlayerEffectPositionWords {
-    u32 first, second;
-};
 void sub_08232264(void *, void *, s32, s32, s32);
 void Shadow_Initialize(void *, void *, s32);
 void *SceneParticlePool_EnsureSingleton(void);
@@ -897,12 +893,11 @@ void Player_InitEffects(struct Player *p)
         sub_08232264(&p->effectGroup, &p->colliderPosition, 0, 0, 1);
     else
         sub_08232264(&p->effectGroup, &p->animation.position, 0, 0, 1);
-    *(struct PlayerEffectPositionWords *)p->effectPosition =
-        *(struct PlayerEffectPositionWords *)&p->animation.position;
+    p->effectPosition = p->animation.position;
     p->resetValue6F8 = 0;
     p->resetValue6FA = 0;
     p->resetValue6FC = 0;
-    Shadow_Initialize(p->shadow, p->effectPosition, 0);
+    Shadow_Initialize(p->shadow, &p->effectPosition, 0);
     SceneParticlePool_EnsureSingleton();
     if (p && PlayerEffects_IsSceneModeFive(p)) {
         p->visualSlowdownTimer = 64;

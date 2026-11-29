@@ -67,11 +67,7 @@ void WirelessText_InitCharacterTableFromScript(void)
     u16 *table;
     int stringIndex;
     int characterCount;
-    if (Script_SeekToKeyword('s')) {
-        script = Script_GetPc();
-    } else {
-        script = 0;
-    }
+    script = Script_SeekToKeyword('s') ? Script_GetPc() : 0;
     if (!script) {
         return;
     }

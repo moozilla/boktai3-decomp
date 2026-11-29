@@ -1,11 +1,8 @@
 #include "link/encoded_records/encoded_record.h"
 #include "engine/engine.h"
 #include "engine/runtime.h"
+#include "link/session/session_save.h"
 /* EncodedRecord_EncodeAlternateFields: Packs game state and name into the alternate record format then applies seeded masking and writes its checksum */
-struct EncodedRecordSession {
-    u8 unknown0[0x18];
-    u32 value;
-};
 s32 Div(s32, s32);
 u32 Crc_ComputeCcitt16(const void *, u32, u32);
 void EncodedRecord_EncodeAlternateFields(u8 *record)
@@ -23,8 +20,7 @@ void EncodedRecord_EncodeAlternateFields(u8 *record)
     EncodedRecord_WriteBits(record, 0, &bit, 2, 6);
     EncodedRecord_WriteBits(record, 1, &bit, 3, 6);
     EncodedRecord_WriteBits(record, skip, &bit, 3, 6);
-    EncodedRecord_WriteBits(record, ((struct EncodedRecordSession *)gSessionState)->value, &bit, 6,
-                            6);
+    EncodedRecord_WriteBits(record, gSessionState->region, &bit, 6, 6);
     EncodedRecord_WriteBits(record, gGameState->unk660, &bit, 3, 6);
     EncodedRecord_WriteBits(record, gGameState->unk662, &bit, 4, 6);
     EncodedRecord_WriteBits(record, (s16)gGameState->counter538 >> 3, &bit, 8, 6);

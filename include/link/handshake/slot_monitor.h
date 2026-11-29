@@ -3,6 +3,13 @@
 
 #include "global.h"
 
+/* Handshake words: a command in the upper ten bits, a value in the low six. */
+#define HANDSHAKE_COMMAND_MASK 0xFFC0
+#define HANDSHAKE_VALUE_MASK   0x3F
+#define HANDSHAKE_SEARCH       0x1BC0 /* value: SlotMonitor config */
+#define HANDSHAKE_READY        0x2FC0 /* value: SlotMonitor mode */
+#define HANDSHAKE_NO_WORD      0xFFFF
+
 struct SlotMonitor {
     u8 pad0[0x18];
     s32 timeout;

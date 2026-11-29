@@ -70,7 +70,8 @@ s32 EnemyAttackParticle_UpdatePool(struct EnemyParticlePool *pool)
                 o->position.y = (h >> 12) + *ground;
             if (o->position.y < 0)
                 goto release;
-            if ((u32)((*cellProps(Terrain_GetCellIndex(&o->position)) & 15) << 8) > o->position.y) {
+            if ((u32)((cellProps(Terrain_GetCellIndex(&o->position))->shapeAndHeight & 15) << 8) >
+                o->position.y) {
             release:
                 EnemyAttackParticle_ReleaseSlot(pool, base, i);
                 continue;

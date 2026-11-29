@@ -28,7 +28,7 @@ void sub_0823A2E4(struct Player *p)
 
         Callback_InvokeActor(p->directionalEffect, *callback);
     }
-    p->effectPosition[0] = p->position.x + p->resetValue6F8;
-    p->effectPosition[1] = p->position.y + p->resetValue6FA;
-    p->effectPosition[2] = p->position.z + p->resetValue6FC;
+    p->effectPosition.x = p->position.x + p->resetValue6F8;
+    p->effectPosition.y = p->position.y + p->resetValue6FA;
+    p->effectPosition.z = p->position.z + p->resetValue6FC;
 }

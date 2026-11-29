@@ -32,16 +32,13 @@ s32 ScenePool_StateEmitBursts(void *manager, struct ScenePoolActor *actor,
             break;
     }
     if (steer) {
-        s32 magnitude = entry->unknown5c;
-        if (magnitude < 0)
-            magnitude = -magnitude;
-        if (magnitude > 0xa000) {
+        if (abs(entry->unknown5c) > 0xa000) {
             if (entry->unknown5c > 0)
-                actor->controlFlags |= 0x80;
+                actor->controlFlags |= SCENE_POOL_CONTROL_LATERAL_POSITIVE;
             else
-                actor->controlFlags |= 0x40;
+                actor->controlFlags |= SCENE_POOL_CONTROL_LATERAL_NEGATIVE;
         }
-        ScenePoolActor_SetStateFlags(actor, 0x10);
+        ScenePoolActor_SetStateFlags(actor, SCENE_POOL_ACTOR_DRIVEN);
     }
     if (fire) {
         switch (entry->kind) {

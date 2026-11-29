@@ -4,13 +4,6 @@ void Memory_Clear(void *, int);
 #include "lib/rfu/rfu_compat.h"
 #include "engine/ram.h"
 #include "engine/input.h"
-static inline void setOperation(struct Engine *p, int op, int zero)
-{
-    p->operationStage = zero;
-    p->operation = op;
-    p->operationFrame = zero;
-    p->operationEntered = 1;
-}
 void WirelessController_RebuildAvailablePeerList(struct Engine *);
 int RfuManager_StartChildConnect(int, int);
 int Wireless_SelectParentFromInput(struct Engine *p)
@@ -36,7 +29,7 @@ int Wireless_SelectParentFromInput(struct Engine *p)
             if ((gPadState[1] & A_BUTTON) && index < n) {
                 int parent = p->availablePeerIndices[index];
                 if (!(u8)RfuManager_StartChildConnect(gRfuLinkStatus->partner[parent].id, 0)) {
-                    setOperation(p, 10, 0);
+                    WirelessController_SetOperation(p, WIRELESS_OP_DISCONNECT_TIMEOUT);
                     return 0;
                 }
             }

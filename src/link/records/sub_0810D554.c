@@ -2,7 +2,7 @@
 #include "engine/engine.h"
 #include "engine/ram.h"
 
-void LinkRecordPanel_HideDisplay(void *);
+void LinkRecordPanel_HideDisplay(struct LinkRecordPanel *);
 void ScrollingDialogue_ClearScript(void);
 
 void sub_0810D554(void)

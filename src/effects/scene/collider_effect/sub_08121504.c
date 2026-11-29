@@ -35,7 +35,7 @@ static inline u8 TestFlag(struct SceneColliderEffect *effect, s32 mask)
 static inline u32 GroundHeight(struct ParticleEmissionVector *position)
 {
     s32 x = position->x >> 8, z = position->z >> 8, index;
-    u8 *cell;
+    struct TerrainCell *cell;
     u32 type;
     s32 height;
     if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
@@ -43,8 +43,8 @@ static inline u32 GroundHeight(struct ParticleEmissionVector *position)
     else
         index = gTerrainMap->rows[z] + x;
     cell = cellProps(index);
-    type = *cell >> 4;
-    height = (*cell & 15) << 8;
+    type = cell->shapeAndHeight >> 4;
+    height = (cell->shapeAndHeight & 15) << 8;
     switch (type) {
         case 1:
             height -= *(u8 *)&position->z;

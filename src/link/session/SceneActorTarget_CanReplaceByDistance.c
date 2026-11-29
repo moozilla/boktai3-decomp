@@ -3,13 +3,14 @@
 #include "scene/actor/scene_actor_registry.h"
 #include "scene/motion/scene_actor_position_search.h"
 s32 SceneActorTarget_CanReplaceByDistance(struct ChaseActor *actor,
-                                          const struct ContactPosition *position, void *identity)
+                                          const struct ContactPosition *position, u32 targetId)
 {
+    struct SceneActorChaseGroup *group = &actor->group;
     struct ContactPosition delta;
     s32 distance;
-    if (((struct SceneActorTargetIdentityView *)&actor->group)->identity == identity)
+    if (group->common.control.targetId == targetId)
         return 1;
-    if (actor->group.common.control.field14)
+    if (group->common.control.field14)
         return 0;
     SceneActorTerrain_Subtract(&delta, position, &actor->base.body.position);
     distance = delta.x * delta.x + delta.z * delta.z;

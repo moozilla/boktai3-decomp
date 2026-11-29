@@ -3,7 +3,6 @@ void Memory_Clear(void *, int);
 #include "lib/rfu/rfu_compat.h"
 #include "engine/ram.h"
 void Bg_ClearTilemap(int);
-void Wireless_InitPacketQueue(void *);
 void Wireless_OnChildTransferEvent(u8);
 void Wireless_OnChildTransferReceiveRequest(void);
 void RfuManager_SetEventCallback(void (*)(u8));
@@ -18,14 +17,14 @@ void Wireless_BeginChildTransfer(WirelessController *p)
             break;
     }
     p->localPeerIndex = index;
-    Wireless_InitPacketQueue(p->packetQueue);
+    Wireless_InitPacketQueue(&p->packetQueue);
     Memory_Clear(p->niSend, sizeof(p->niSend));
     Memory_Clear(p->niReceive, sizeof(p->niReceive));
     RfuManager_SetEventCallback(Wireless_OnChildTransferEvent);
     RfuManager_SetMscCallback(Wireless_OnChildTransferReceiveRequest);
     rfu_setRecvBuffer(TYPE_NI, p->parentSlot, p->niReceive, sizeof(p->niReceive));
     p->sessionMode = 2;
-    WirelessController_SetOperation(p, 24);
+    WirelessController_SetOperation(p, WIRELESS_OP_CHILD_TRANSFER_ENTRY);
     if (p->connectionScript) {
         Script_Call(p->connectionScript, 0);
     }

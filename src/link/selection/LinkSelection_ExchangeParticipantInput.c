@@ -6,6 +6,7 @@
 #include "engine/engine.h"
 #include "engine/ram.h"
 #include "link/wireless/scene_pool.h"
+#include "link/selection/link_selection_mode.h"
 u8 LinkSession_ConsumeStateEntry(void *);
 s32 LinkSession_CheckSessionReady(void *);
 void LinkSession_BeginShutdown(void *, void *);
@@ -27,21 +28,21 @@ static inline u16 Slot(struct AreaEffectLinkState *p, s32 i)
 }
 static inline u8 ModeInput(u16 value)
 {
-    u16 mode = value & 0x3c00;
+    u16 mode = value & LINK_SELECTION_MODE_MASK;
     if (mode == 0xc00)
         return 1;
     return 0;
 }
 static inline u8 ModeLeave(u16 value)
 {
-    u16 mode = value & 0x3c00;
+    u16 mode = value & LINK_SELECTION_MODE_MASK;
     if (mode == 0x3400)
         return 1;
     return 0;
 }
 static inline u8 ModeCancel(u16 value)
 {
-    u16 mode = value & 0x3c00;
+    u16 mode = value & LINK_SELECTION_MODE_MASK;
     if (mode == 0x2800)
         return 1;
     return 0;

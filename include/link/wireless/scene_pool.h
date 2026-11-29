@@ -57,6 +57,15 @@ struct ActorDrainState {
     u8 valueBase, entered, active;
 };
 /* Partial actor view established by the frame/state callbacks in this range. */
+/* Requests a pool actor's state sets for one frame in controlFlags;
+ * ScenePool_ApplyMotionControls applies them. */
+#define SCENE_POOL_CONTROL_FASTER           0x10  /* add the entry's speed to the forward speed */
+#define SCENE_POOL_CONTROL_SLOWER           0x20  /* subtract it */
+#define SCENE_POOL_CONTROL_LATERAL_NEGATIVE 0x40  /* subtract the turn step laterally */
+#define SCENE_POOL_CONTROL_LATERAL_POSITIVE 0x80  /* add it */
+#define SCENE_POOL_CONTROL_STEP             0x100 /* add the entry's step to the forward speed */
+#define SCENE_POOL_CONTROL_BOOST            0x200 /* start the boost timers and drain */
+
 struct ScenePoolActor {
     u32 inputFlags;
     u32 unknown4;
@@ -189,6 +198,9 @@ struct ScenePoolPlayer {
 };
 /* 0x020004F0 */
 extern struct ScenePoolPlayer *gParticipantActors[2];
+
+/* stateFlags bit set by every state callback that drives the actor; confidence=low */
+#define SCENE_POOL_ACTOR_DRIVEN 0x10
 
 static inline void ScenePoolActor_SetStateFlags(struct ScenePoolActor *actor, u32 mask)
 {

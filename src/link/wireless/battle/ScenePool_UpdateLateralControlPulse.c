@@ -5,8 +5,8 @@ void ScenePool_UpdateLateralControlPulse(struct ScenePoolActor *actor, struct Sc
     if (entry->delayB > 0) {
         entry->delayB--;
         if (entry->settingB < 0)
-            actor->controlFlags |= 0x40;
+            actor->controlFlags |= SCENE_POOL_CONTROL_LATERAL_NEGATIVE;
         else
-            actor->controlFlags |= 0x80;
+            actor->controlFlags |= SCENE_POOL_CONTROL_LATERAL_POSITIVE;
     }
 }

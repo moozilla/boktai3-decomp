@@ -57,7 +57,7 @@ static inline void SceneActorReaction_ResetRouteControl(struct ChaseActor *actor
     u32 *flags = &actor->base.behaviorFlags;
     u32 mask = ~0x141C0;
     *flags &= mask;
-    control->counter = 0;
+    control->targetId = 0;
     control->field14 = 0;
     control->timer = 0;
 }

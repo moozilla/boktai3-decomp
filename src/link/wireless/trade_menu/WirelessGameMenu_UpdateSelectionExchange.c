@@ -10,7 +10,6 @@ void WirelessGameMenu_ConsumeSelectedEquipment(struct WirelessGameExchange *);
 void WirelessExchange_ApplyReceivedCounts(struct WirelessGameExchange *);
 void WirelessGameMenu_SignalStatusPanel(struct WirelessGameExchange *);
 
-
 void WirelessGameMenu_UpdateSelectionExchange(struct WirelessGameExchange *p)
 {
     u32 data;
@@ -60,12 +59,13 @@ void WirelessGameMenu_UpdateSelectionExchange(struct WirelessGameExchange *p)
             WirelessGame_AddWeightedScore(3, 1);
         }
         data |= packed;
-        WirelessExchange_SendPacket(p, 2, &data, 1);
-        WirelessGameMenu_SetStatusPanelState(p, 1);
+        WirelessExchange_SendPacket(p, WIRELESS_PACKET_SELECTION, &data, 1);
+        WirelessGameMenu_SetStatusPanelState(p, WIRELESS_PANEL_WAITING);
         WirelessGameMenu_ConsumeSelectedItem(p);
         WirelessGameMenu_ConsumeSelectedEquipment(p);
     }
-    if (WordFlags_Test(&p->exchangeFlags, WIRELESS_EXCHANGE_SELECTION) == WIRELESS_EXCHANGE_SELECTION) {
+    if (WordFlags_Test(&p->exchangeFlags, WIRELESS_EXCHANGE_SELECTION) ==
+        WIRELESS_EXCHANGE_SELECTION) {
         WirelessExchange_ApplyReceivedCounts(p);
         {
             u32 mask = ~12;

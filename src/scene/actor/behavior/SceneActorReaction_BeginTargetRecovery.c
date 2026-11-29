@@ -36,7 +36,7 @@ u8 SceneActorReaction_BeginTargetRecovery(struct ChaseActor *actor)
             SceneActorChase_ClearWordFlags(&actor->base.statusFlags, 0x1000000);
             SceneActorChase_ClearBits(&actor->base.motionFlags, 0x200);
             control->mode = 0;
-            control->counter = 0;
+            control->targetId = 0;
             control->timer = 0;
         }
     }

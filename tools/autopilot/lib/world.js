@@ -41,13 +41,30 @@ exports.blocks = () => {
   if (!mgr) return [];
   const T = g.types.types, sz = T['struct SceneObject'].size;
   const base = g.u32(mgr.$addr + T['struct SceneObjectManager'].fields.find((f) => f.name === 'objects').off);
+  const bodyOff = T['struct SceneObject'].fields.find((f) => f.name === 'body').off;
   const w = exports.grid().w, out = [];
   for (let i = 0; i < mgr.count; i++) {
     const o = g.at(base + i * sz, 'struct SceneObject');
     if (!o.active || o.mode === 2 || o.mode === 3) continue;
     const idx = o.cellRef.index;
-    out.push({ slot: i, type: o.type, kind: o.kind, x: idx % w, z: Math.floor(idx / w), top: o.cellRef.cell.height & 15,
+    // the script name (scene_object id) heads its body: a trap's actor (trapActors)
+    out.push({ slot: i, name: g.u16(o.$addr + bodyOff), type: o.type, kind: o.kind, x: idx % w, z: Math.floor(idx / w), top: o.cellRef.cell.height & 15,
       health: o.health, pushes: o.pushLimited ? o.pushesLeft : Infinity, survivesFall: !(o.flags & 8), view: o });
+  }
+  return out;
+};
+
+// gTerrainMap->traps (Trap_CreateFromScript): id is the box, f6 the actor that sets
+// it off (0x14C9 any), f4 the event. Box id -> the named actors its traps wait for
+// (3538's proc_1062: each pedestal block has its own box across the row).
+exports.trapActors = () => {
+  const map = $.gTerrainMap, out = new Map();
+  if (!map) return out;
+  for (let i = 0; i < map.trapCount; i++) {
+    const t = map.traps[i];
+    if (!t.f6 || t.f6 === 0x14c9) continue;
+    if (!out.has(t.id)) out.set(t.id, new Set());
+    out.get(t.id).add(t.f6);
   }
   return out;
 };
@@ -383,9 +400,15 @@ exports.navigate = function* (target, opts = {}) {
         const cells = exports.boxes().filter((b) => !/^CD/.test(b.name) && b.x1 - b.x0 === 256 && b.z1 - b.z0 === 256)
           .map((b) => [b.x0 >> 8, b.z0 >> 8]).filter(([x, z]) => grid.at(x, z)?.open &&
             !blocks.some((k) => k.x === x && k.z === z) && blocks.some((k) => Math.abs(k.x - x) + Math.abs(k.z - z) <= 2));
+        // a box whose trap waits for one named block takes that block only
+        const actors = exports.trapActors(), assign = new Map();
+        for (const b of exports.boxes()) {
+          const want = actors.get(parseInt(b.name, 16)), block = want && blocks.find((k) => want.has(k.name));
+          if (block && cells.some(([x, z]) => x === b.x0 >> 8 && z === b.z0 >> 8)) assign.set(`${b.x0 >> 8},${b.z0 >> 8}`, block.name);
+        }
         const fill = cells.length && cells.length <= blocks.length &&
-          exports.planPushes(grid, here, new Set(cells.map((c) => c.join(','))), blocks, 200000, { occupy: true, avoidCells: traps });
-        if (opts.trace) opts.trace({ trapBoxes: cells, fill: fill && fill.map((q) => `${q.x},${q.z}>${q.dir}`) });
+          exports.planPushes(grid, here, new Set(cells.map((c) => c.join(','))), blocks, 200000, { occupy: true, avoidCells: traps, ...(assign.size ? { assign } : {}) });
+        if (opts.trace) opts.trace({ trapBoxes: cells, ...(assign.size ? { assign: Object.fromEntries(assign) } : {}), fill: fill && fill.map((q) => `${q.x},${q.z}>${q.dir}`) });
         let pushed = 0;
         for (const step of fill || []) {
           const r = yield* exports.push(step, opts);
@@ -746,6 +769,40 @@ exports.breakBlock = function* (block, opts = {}) {
   return { ...r, health: (exports.blocks().find((b) => b.slot === block.slot) || {}).health };
 };
 
+// Strike crystals (src/objects/strike_crystal.c): every hit that empties a crystal's
+// health scatters `count` pickups of effect `kind` (3569's: life). Live ones are
+// the StrikeCrystal_Update tasks shown in this region.
+exports.crystals = () => exports.tasks().filter((t) => !t.dead && t.update === 'StrikeCrystal_Update').map((t) => {
+  const c = g.at(Number(t.task), 'struct StrikeCrystal'), pos = c.sprite.position;
+  return { addr: Number(t.task), kind: c.kind, count: c.count, x: pos.x, z: pos.z, shown: !(c.sprite.flags & 1) };
+});
+// Refill life at the room's crystals up to FRACTION of the bar: strike one, walk round
+// it to take what fell, and leave a crystal after two rounds that brought no life.
+exports.refillAtCrystals = function* (fraction = 0.9, opts = {}) {
+  const p = $.gPlayers[0], start = g.frameNo, life0 = p ? p.currentStatA : 0;
+  const low = () => p && p.currentStatA < fraction * p.maximumStatA;
+  const struck = [];
+  for (const c of exports.crystals().filter((c) => c.shown)) {
+    const [cx, cz] = exports.cellOf(c.x, c.z);
+    if (!low() || !exports.hitReachable(cx, cz, [1])) continue;
+    let dry = 0, rounds = 0;
+    for (; rounds < (opts.rounds ?? 16) && low() && dry < 2; rounds++) {
+      const before = p.currentStatA;
+      const r = yield* exports.hitAt(cx, cz, { dist: 1, hits: 8, avoid: opts.avoid });
+      if (!r.hits && r.reason) break;
+      yield g.press(0, 30);
+      const grid = exports.grid();
+      for (const [dx, dz] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) {
+        const n = grid.at(cx + dx, cz + dz);
+        if (n?.open) yield* exports.walkTo((cx + dx) * 256 + 128, (cz + dz) * 256 + 128, { tolerance: 40, frames: 60 });
+      }
+      dry = p.currentStatA > before ? 0 : dry + 1;
+    }
+    struck.push({ x: cx, z: cz, kind: c.kind, rounds });
+  }
+  return struck.length ? { struck, from: life0, to: p.currentStatA, max: p.maximumStatA, frames: g.frameNo - start } : null;
+};
+
 // A town map (src/ui/town/town_map.c, registry key 3F74): a cursor (src/ui/widgets/menu_cursor.c)
 // moved freely with the D-pad over 11 entries; A on an entry runs its script (stages.json
 // doors with "hub": index). hub() is the live menu or null.
@@ -841,13 +898,17 @@ exports.planPushes = (grid, start, goals, blocks, maxStates = 20000, opts = {}) 
   };
   const goalIdx = [...goals].map((k) => { const [x, z] = k.split(',').map(Number); return ix(x, z); });
   const s0 = { lvl: lvl0.slice(), blocks: blocks.filter((b) => b.kind === 0).map((b) => ({
-    c: ix(b.x, b.z), pushes: b.pushes, survivesFall: b.survivesFall,
+    c: ix(b.x, b.z), pushes: b.pushes, survivesFall: b.survivesFall, name: b.name,
   })), player: ix(...start), path: [] };
-  const key = (st, region) => st.blocks.map((b) => b.c).sort((a, b) => a - b).join(',') + '|' + Math.min(...region) + '|' + st.lvl.join('');
+  // opts.assign: 'x,z' -> the block name that cell's trap waits for (blocks are then told apart)
+  const assign = opts.assign && new Map([...opts.assign].map(([k, name]) => { const [x, z] = k.split(',').map(Number); return [ix(x, z), name]; }));
+  const placed = (st, c) => !assign?.has(c) || st.blocks.some((b) => b.c === c && b.name === assign.get(c));
+  const key = (st, region) => (assign ? st.blocks.map((b) => `${b.c}:${b.name}`).sort() : st.blocks.map((b) => b.c).sort((a, b) => a - b)).join(',') +
+    '|' + Math.min(...region) + '|' + st.lvl.join('');
   const q = [s0], seen = new Set();
   while (q.length && seen.size < maxStates) {
     const st = q.shift(), bset = new Set(st.blocks.map((b) => b.c)), region = reach(st.lvl, bset, st.player);
-    if (opts.occupy ? goalIdx.every((c) => bset.has(c)) : goalIdx.some((c) => region.has(c))) return st.path;
+    if (opts.occupy ? goalIdx.every((c) => bset.has(c) && placed(st, c)) : goalIdx.some((c) => region.has(c))) return st.path;
     const k = key(st, region);
     if (seen.has(k)) continue;
     seen.add(k);

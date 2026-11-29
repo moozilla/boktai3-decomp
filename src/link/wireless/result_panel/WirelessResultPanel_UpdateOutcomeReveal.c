@@ -3,6 +3,7 @@
 #include "engine/runtime.h"
 #include "engine/engine_globals.h"
 #include "engine/ram.h"
+#include "link/session/session_save.h"
 
 // Tentative result panel and drawable offsets.
 struct Drawing {
@@ -42,20 +43,20 @@ void WirelessResultPanel_UpdateOutcomeReveal(struct P *p)
                     icon = 31;
             }
         }
-        count = *(u16 *)(gSessionState + 0x14) + 1;
+        count = gSessionState->counterA + 1;
         if (count > 9999)
             count = 9999;
         else if (count < 0)
             count = 0;
-        *(u16 *)(gSessionState + 0x14) = count;
+        gSessionState->counterA = count;
         if (*result == 0) {
             Sound_PlayTrackedSong(0xB0);
-            count = *(u16 *)(gSessionState + 0x16) + 1;
+            count = gSessionState->counterB + 1;
             if (count > 9999)
                 count = 9999;
             else if (count < 0)
                 count = 0;
-            *(u16 *)(gSessionState + 0x16) = count;
+            gSessionState->counterB = count;
             // concession-ok(duplicate-branches): the ROM keeps the result-1 test and both calls, so the original had separate arms for the two non-win results that play the same jingle
         } else if (*result == 1) {
             Sound_PlayTrackedSong(0xB1);

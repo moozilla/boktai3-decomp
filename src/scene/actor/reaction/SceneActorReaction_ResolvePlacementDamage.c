@@ -97,7 +97,7 @@ static inline u32 PlacementDamage_QueryMotionSaveStatus(struct ChaseActor *actor
 
 static inline void ResetMotion(struct SceneActorRegistryControl *control)
 {
-    control->counter = 0;
+    control->targetId = 0;
     control->field14 = 0;
     control->timer = 0;
 }

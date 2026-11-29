@@ -33,7 +33,7 @@ struct GameState {
     u8 unk42[6];
     s32 rewardTotal;         /* 0x48: capped at 999999; tentative reward accumulator */
     u32 unlockMask;          /* (guess) bit set per index */
-    u16 unk50;               /* set to 8 on reset */
+    s16 itemSlot;            /* equipped inventory slot; 8 and up index auxiliary entries */
     s16 selected;            /* (guess) index into the slot tables */
     s16 actionAuxiliarySlot; /* 0x54: selects the auxiliary action descriptor (tentative) */
     u8 unk56[2];
@@ -44,7 +44,10 @@ struct GameState {
     s16 slots88[4];    /* (guess) indexed by `selected` */
     s16 auxiliarySlots[8]; /* 0x90: indexed by actionAuxiliarySlot */
     s16 table0A0[48];  /* (guess) */
-    s16 table100[48];  /* (guess) bit 15 is a flag */
+#define ITEM_STATE_OVERRIDE   0x8000 /* the item is shown as a replacement item (guess) */
+#define ITEM_STATE_VALUE_MASK 0x7fff
+#define ITEM_STATE_LIMIT_UNIT 32 /* ItemDefinition limits count in these steps */
+    s16 table100[48];  /* (guess) per-slot state: ITEM_STATE_* */
     s16 table160[432]; /* (guess) -1 is empty */
     s16 table4C0[16];  /* (guess) indexes gUnk_08E60F48 */
     u32 unk4E0;
@@ -113,7 +116,8 @@ struct GameState {
     s32 counters640[5]; /* 08228090: compared after division by 54000; meaning tentative. */
     u8 unk654[0xC];
     s16 unk660, unk662, unk664; /* encoded record fields; meanings tentative */
-    u8 unk666[0x8A];
+    s16 unk666[5];
+    u8 unk670[0x80];
     u32 bestiaryUnlocked[3];
     u32 unknown6FC;
     u32 bestiaryPairFlags[8];
@@ -148,7 +152,8 @@ struct GameState {
     s16 unk800[13];
     s16 unk81A;
     u32 unk81C;
-    u8 unk820[0x8];
+    u32 linkResultFlags; /* 0x820: one bit per link outcome seen; confidence=low */
+    u8 unk824[0x4];
     s16 unk828[8];
     u16 unk838[16];
     u8 unk858[4];

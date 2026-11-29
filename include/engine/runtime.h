@@ -1,4 +1,6 @@
 #ifndef GUARD_RUNTIME_H
+struct SessionSave;
+
 #define GUARD_RUNTIME_H
 
 #include "global.h"
@@ -114,8 +116,7 @@ extern u32
 /* 0x030053EC */
 extern u32 gSceneControlWord1; /* Cleared by Engine_ClearControlFlags; finer meaning unresolved */
 /* 0x030053F8 */
-extern u8 *
-    gSessionState; /* Persistent/session state pointer; byte base preserves existing subsystem-specific pointee views */
+extern struct SessionSave *gSessionState; /* Persistent header; see link/session/session_save.h */
 /* 0x030053FC */
 extern u32
     gSceneTransitionActive; /* Set during transition cleanup and cleared when the scene starts */

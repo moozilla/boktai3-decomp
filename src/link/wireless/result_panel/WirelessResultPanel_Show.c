@@ -28,7 +28,7 @@ struct WirelessResultPanel {
     u8 padC8[0x50];
     struct ResultItem items[9];
     u8 pad7d8[0x120];
-    u32 script;
+    void (*onClose)(void);
     void *textScript;
     int windows[4];
     u8 string0[0x10];
@@ -64,7 +64,8 @@ static inline s32 ClampScore(s32 v)
 #define ResultItem_DrawDigits(anim, resource, value, digits, x, y)                                 \
     Anim_DrawDecimalDigits(anim, resource, value, digits, 0x33, x, y, 8, 0)
 
-int WirelessResultPanel_Show(int mode, int side, int time0, int time1, int score0, int score1, u32 script)
+int WirelessResultPanel_Show(int mode, int side, int time0, int time1, int score0, int score1,
+                             void (*onClose)(void))
 {
     struct WirelessResultPanel *p = WirelessResultPanel_GetInstance();
     int rem;
@@ -74,7 +75,7 @@ int WirelessResultPanel_Show(int mode, int side, int time0, int time1, int score
         return -1;
     p->mode = mode;
     p->side = side;
-    p->script = script;
+    p->onClose = onClose;
     {
         u16 *r = &gDispCntShadow;
         u32 m = ~0xE00;

@@ -68,7 +68,7 @@ void Player_UpdateLinkKind(struct Player *p)
             if (cond) {
                 struct ContactPosition pt;
                 u32 ang;
-                u8 *cell;
+                struct TerrainCell *cell;
                 u32 flags;
                 if (++p->unk4A6 != 5)
                     break;

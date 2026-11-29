@@ -48,4 +48,13 @@ void LinkPlayer_LoadAnimationParameters(struct LinkPlayerFade *actor);
 s32 ActorEffect_SelectModeFlag(struct LinkPlayerFade *actor);
 void PaletteFade_ApplySelectiveBrightness(struct LinkPlayerFade *actor);
 
+/* Amounts and the fadeOut timeline of the action-color pulse: ramp up, hold, ramp down,
+ * rest. */
+enum {
+    LINK_FADE_FULL = 32,
+    LINK_PULSE_HOLD_END = 48,
+    LINK_PULSE_DOWN_END = 80,
+    LINK_PULSE_PERIOD = 96,
+};
+
 #endif

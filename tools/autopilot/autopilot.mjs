@@ -265,6 +265,7 @@ const GOALS = {
       return best?.id;
     };
     const failedKeyRooms = new Set(), bossRetries = new Map(), sealedFought = new Set();
+    let accessoriesSeen = 0;
     const bossActive = () => L.fightTargets().some((target) => target.boss || target.barrier);
     for (let rooms = 0; rooms < limit; rooms++) {
       const doorsHere = (resolve = true) => {
@@ -289,6 +290,16 @@ const GOALS = {
         if (o.exposure >= L.EXPOSURE_FULL - 1000 && s.solar < L.SHADE_LUX) {
           event({ skill: 'shade', from: s.solar, ...o });
           s.setSolar(L.SHADE_LUX);
+        }
+      }
+      // Level-up points and accessories: spend and wear them as they come (the
+      // run met Hresvelgr on 100 life with 22 points unspent and nothing worn).
+      if (!g.fn.ScriptUtility_IsControlFlagSet() && !L.message().open && !L.activeMenu()) {
+        if (L.statPoints()) event({ skill: 'stats', ...(yield* L.spendStatPoints()) });
+        const accessories = L.bags().accessories.length;
+        if (accessories > accessoriesSeen) {
+          accessoriesSeen = accessories;
+          event({ skill: 'accessories', ...(yield* L.equipAccessories()) });
         }
       }
       {
@@ -333,6 +344,12 @@ const GOALS = {
         if (reached()) { rooms--; continue; }
       }
       const here = L.where().scene;
+      // A strike crystal in the room: refill life there (3569's sits on the way to the
+      // lift up to Hresvelgr, and the bags held nothing that heals).
+      if (!L.fightTargets().some((t) => t.boss) && L.crystals().length) {
+        const r = yield* L.refillAtCrystals(0.9, { avoid: stageOf(here).doors.map((d) => d.box) });
+        if (r) event({ skill: 'crystal', ...r });
+      }
       // Low on life in a room with patrols and traps: eat something first
       // (3498 killed the player who walked in on 9 of 75).
       if (!L.fightTargets().some((t) => t.boss)) yield* heal(g, L, 0.35, 2);
@@ -472,11 +489,16 @@ const GOALS = {
         for (let i = 0; m && i < m.count; i++) if (!m.entries[i].completed) out.push(m.entries[i]);
         return out;
       };
-      if (L.where().scene === here && openSwitches().length && !TRIED.has(`${here}:hit-switch:${L.story()}`)) {
+      // Only those with a cell in line the player can walk to, once per arrival:
+      // a room can fall apart into parts (3569's switch, whose slope leads to the
+      // CD42 lift, is reached only from the CD25 side).
+      const inReach = () => openSwitches().filter((e) => L.hitReachable(e.world.x >> 8, e.world.z >> 8, [1, 2, 3]));
+      const switchKey = `${here}@${arrivedAt}:hit-switch:${L.story()}`;
+      if (L.where().scene === here && inReach().length && !TRIED.has(switchKey)) {
         const ways = means(0x20, L.bags()), way = ways.find((w) => w.owned && w.kind === 'lens');
         if (!way) event({ skill: 'needs', what: 'hit switch', flag: 0x20, open: openSwitches().length, means: ways.map((w) => `${w.kind} ${w.name}`) });
         else {
-          TRIED.add(`${here}:hit-switch:${L.story()}`);
+          TRIED.add(switchKey);
           let qc = yield* L.quickChange({ gun: true, lens: way.id });
           if (!qc.done) {
             const m = yield* L.menuSearch(() => L.weapon().lens === way.id, { max: 300 });
@@ -486,7 +508,7 @@ const GOALS = {
           yield* L.chargeEnergy(12);
           for (let pass = 0, progress = true; pass < 4 && progress && L.where().scene === here; pass++) {
             progress = false;
-            for (const e of openSwitches()) {
+            for (const e of inReach()) {
               let r = { done: false };
               for (const dist of [2, 1, 3]) {
                 r = yield* L.hitAt(e.world.x >> 8, e.world.z >> 8, { dist, hits: e.requiredHits + 3, done: () => Boolean(e.completed),
@@ -737,7 +759,16 @@ const GOALS = {
 function nextBeat(story) {
   const beat = STORY.find((entry) => entry.value > story);
   const setter = beat?.setters.find((entry) => entry.scene !== null && stageIndex.has(entry.scene));
-  return setter ? { value: beat.value, scene: setter.scene } : undefined;
+  if (setter) return { value: beat.value, scene: setter.scene };
+  // A setter no scene owns (a cutscene's onfinish, shared_3284's proc_3285 for 82)
+  // often plays at a first-visit entrance: the room a door leads to only while
+  // progress < value (3569's CD42 -> 3583 entrance 57, whose arrival runs cutscene 35).
+  const threshold = beat && `progress<${beat.value}`;
+  for (const st of beat ? STAGES : []) for (const door of st.doors) {
+    if (stageIndex.has(door.scene) && door.cond?.some((cond) => cond.replace(/[()\s]/g, '') === threshold))
+      return { value: beat.value, scene: door.scene };
+  }
+  return undefined;
 }
 
 // Exploration distances: breadth first from HERE over stages.json doors (skipping doors a
@@ -812,7 +843,7 @@ function* throughDoor(g, L, box, { stopIf, alternateLanding } = {}) {
     event({ skill: 'unlock', scene, box, item: lock.item, ...r });
     if (L.where().scene !== scene) return true;
   }
-  let fights = 0;
+  let fights = 0, liftTried = false;
   for (let attempt = 0; attempt < 6; attempt++) {
     const floorGaps = yield* L.crossMovingFloors(box, { avoid, trace: (trip) => event({ skill: 'moving-floor', box, ...trip }) });
     const initial = new Set(L.fightTargets().map((t) => t.addr));
@@ -833,6 +864,20 @@ function* throughDoor(g, L, box, { stopIf, alternateLanding } = {}) {
       fights++;
       const f = yield* L.fight({ trace: (e) => event({ skill: 'fight', ...e }) });
       event({ skill: 'fought', ...f, scene: L.where().scene });
+      if (L.where().scene !== scene) return true;
+      attempt--;
+      continue;
+    }
+    // A lift the route itself set going (3538: pushing both blocks onto their boxes runs
+    // proc_3273, which lowers the CD42 lift from level 15 to ply between 2 and 5):
+    // let its event finish, wait for it at the bottom, go to its landing and board.
+    const lift = (r.reason === 'no path' || r.reason === 'out of frames') && !liftTried && L.liftAt(L.boxes().find((b) => b.name === box));
+    if (lift) {
+      liftTried = true;
+      yield* untilControl(g, L, () => !g.fn.ScriptUtility_IsControlFlagSet(), 30, 2400);
+      yield g.until(() => lift.body.position.y === lift.lowerHeight, 1200);
+      const landing = yield* L.approachLift(box, { avoid, trace: (e) => event({ skill: 'nav', ...e }) });
+      event({ skill: 'lift', box, after: 'no path', y: lift.body.position.y, ...landing });
       if (L.where().scene !== scene) return true;
       attempt--;
       continue;
@@ -1017,7 +1062,9 @@ function verify(end) {
   let warn;
   try {
     warn = runRom(path.join(out, 'harness.txt'), dir, {
-      save: battery || undefined, coverage: args.includes('--coverage') ? 'exec' : false, timeout: 900_000, keyTickPc,
+      save: battery || undefined, coverage: args.includes('--coverage') ? 'exec' : false, keyTickPc,
+      // a long movie with coverage outruns a fixed limit (733k frames took over 15 minutes)
+      timeout: Math.max(900_000, s.frame * 4),
     });
   } catch (error) {
     console.error(`verify on ROM: ${error.message} (${path.relative(ROOT, dir)}/harness.log)`);

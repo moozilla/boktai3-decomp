@@ -9,7 +9,7 @@ void SceneHud_RefreshControls(void);
    at +0x68) and refreshes the player and the HUD (tentative). */
 void GameState_ApplySelectedItem(void)
 {
-    Inventory_RemoveEquipmentEntry(*((s16)gGameState->unk50 + gGameState->inventory));
+    Inventory_RemoveEquipmentEntry(*(gGameState->itemSlot + gGameState->inventory));
     if (gPlayers[0]) {
         Player_BeginDescriptorAction(gPlayers[0], 0);
         SceneHud_RefreshControls();

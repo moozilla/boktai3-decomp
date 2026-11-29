@@ -2,6 +2,8 @@
 #define GUARD_WIRELESS_CONTROLLER_H
 
 #include "engine/runtime.h"
+#include "link/wireless/packet_queue.h"
+#include "link/wireless/wireless_operations.h"
 
 struct WirelessPeerRoster {
     u8 pending, sent, slots, count;
@@ -18,14 +20,6 @@ struct WirelessParentInputPacket {
 struct WirelessChildInputPacket {
     u8 sequence, unknown01;
     u16 input;
-};
-
-enum WirelessOperation {
-    WIRELESS_OP_PEER_HANDSHAKE = 7,
-    WIRELESS_OP_WAIT_PARENT_TRANSFER = 9,
-    WIRELESS_OP_RESET_AFTER_ERROR = 28,
-    WIRELESS_OP_HANDLE_SEND_ERROR = 29,
-    WIRELESS_OP_REQUEST_ADAPTER_STOP = 30,
 };
 
 enum WirelessInputFlags {
@@ -71,7 +65,7 @@ typedef struct Engine {
     u16 exchangeInput[5];
     u8 unknown11A[2], rfuConfig[24];
     struct WirelessPeerRoster roster;
-    u8 packetQueue[0x204];
+    struct WirelessPacketQueue packetQueue;
     void *onSend, *onReceive, *onSendFailure, *onReceiveFailure;
     void *gameNameScript;
 } WirelessController;

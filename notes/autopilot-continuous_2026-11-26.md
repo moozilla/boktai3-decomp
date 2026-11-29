@@ -22,6 +22,7 @@ position. The run used the source port and the worktree-local mGBA harness.
 | Armor in 3466, beehive | 78 | 3466 | 494,578 | 4,933 |
 | Spider fix, 3522 entry event | 79 | 3670 | 646,101 | 4,958 |
 | Candle shutters, red key in 3532 | 80 | 3532 | 663,284 | 4,977 |
+| 3538 blocks, 3569 hit switch, lift to Hresvelgr | 82 | 3588 | 732,936 | 5,092 |
 
 The Bronze Armor reward in scene 2803 reused storage after `Armor_Destroy`
 unregistered the body. `TerrainOverlay_Update` still had that body in its
@@ -398,3 +399,91 @@ through two candle shutters and a narrow ledge.
 sets story 80.
 Replayed with `--scenes 0 --verify --coverage`, it matched the ROM at
 frame 663,284: 4,977 of 11,384 functions executed.
+
+### Story 82: Hresvelgr's arena (3588)
+
+The door beat for 82 is 3569's CD42 lift up to 3583, whose arrival
+cutscene sets 82 and leads on to 3588. No story setter names a scene,
+so the goal now falls back to the scene of a door whose condition is
+`progress<82`. On the way:
+
+* 3538: the two pedestal blocks each belong on one trap box (proc_1062:
+  box 0x1123 waits for block 0xed83, 0x1124 for 0xefd2). `trapActors`
+  reads the boxes' actors from gTerrainMap->traps. The trap-box fill
+  plans each block onto its own box. Solved, proc_3541 lowers lift
+  0x9873. A door whose navigate finds no path (or runs out of frames)
+  tries the lift approach once more.
+* 3569 falls apart into parts. The CD42 lift stands on a level-2 island
+  that only a slope reaches, and the slope appears when the hit switch
+  at (12,11) is struck three times (script 3572, r708[0x68.2]). The
+  switch can be reached only from the CD25 side. The run had marked it
+  tried, from an arrival that could not reach it, for the whole story
+  beat. Hit switches are now tried per arrival and only when a cell in
+  line is walkable. The route planner already went round by 3718 and
+  3724 to that arrival.
+
+Replayed with `--scenes 0 --verify --coverage`, it matched the ROM at
+frame 732,936: 5,092 of 11,384 functions executed. (A movie this long
+outran the ROM harness's fixed 15-minute limit. The limit is now 4 ms a
+frame.) The run then lost to Hresvelgr five times. It came in on 36 of
+100 life with 22 level-up points unspent, no accessory worn and nothing
+in the bags that heals. The human checkpoint for the same spot has 220
+life and stat 2 (strength) at 42.
+
+New skills for that, run once at each room entry:
+
+* `spendStatPoints`: unspent points (GameState +0x42) go on the status
+  page, one at a time to the lower of life (row 0, ten life a point)
+  and strength (row 2, which Player_CalculateActionStat scales).
+* `equipAccessories`: a menu search on the equipment page that wears
+  one more accessory while maximum life and energy do not drop.
+* `refillAtCrystals`: strike the room's StrikeCrystals (kind 10 drops
+  life) and walk round them until life is at 90%. 3569's took the run
+  from 36 to 230 of 230 in 1,800 frames.
+
+With those (life 230, strength 21) the run still loses: in 6,000
+frames of fighting, Hresvelgr goes from 1,016 to about 940.
+
+### Blocker: Hresvelgr (3588, story 82 to 83)
+
+What the code says so far:
+
+* `Hresvelgr_ApplyContactDamage` takes ordinary hits. It also takes
+  5 × sun level (GameState +0x876) once every 60 frames while
+  `Hresvelgr_GetEnvironmentalLevel` holds: an active area over the
+  boss, or a pending player effect (gPlayerEffectPendingCount). The run
+  plays at 232 lux (sun level 0), so that damage is always 0. At 64 lux
+  (level 10) it would be 50 a second.
+* 3588 adds an area sprite at (3584, 3584), kind 3, and four
+  SolarRoots at (1920,2176), (2176,3200), (2432,2432) and (3200,1920).
+  A root in state 0 counts attacks whose flags carry 0x20 (the EARTH
+  lens, as for hit switches). At three it activates
+  (AnimatedMarker_BeginActive: it takes its cell and shows orbiting
+  particles), then cools down. In state 2, hits with flag 0x10 use up
+  its `remaining`.
+* Standing in the area at (14,14) in full sun did not draw the boss
+  down or make it `solarReactive`; the player died there.
+* Trinity is a coffin actor (proc_3596). Five hits on her lose the
+  fight (`hresvelgrTrinityHits`).
+* The human checkpoint has four gun frames (1, 3, 5, 8) and three
+  swords; the run has frame 1 and sword 0. The run skips chests that
+  hold them.
+
+Next: find what moves the boss into an area effect (the roots' active
+state, or a Solar Bomb as pending player effect). Run the fight in sun
+while that holds.
+
+
+### Past the blocker: runs from the savestate bank
+
+Each run starts from a battery save made with
+`tools/assets/saves.py make` from a bank checkpoint, then goes on with
+`--save`.
+
+* 0023 "After Hresvelgr" (story 82, 3588, entrance 47) loads back into
+  the fight. Hresvelgr is alive again, and the run lost it five times.
+* 0024 "Coffin Checkpoint" (story 84, 3472) runs the coffin escort
+  through 3466, 3457, 3472, 3634, 3645 and into 3478. In 3478 the drag
+  to CD23 fails from (12,19), first with "lost grip" (one Game Over),
+  then with "no path". The searched steps then crawl for minutes per
+  cell. Blocker: story 84, scene 3478, coffin drag to CD23.

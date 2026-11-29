@@ -9,15 +9,14 @@ struct PlayerSlotDisplay {
 struct PlayerSlotDisplay *PositionEffectDisplay_Create(void);
 s32 SpriteSlots_AttachSource(const struct ContactPosition *source)
 {
-    struct PlayerSlotDisplay *initial = (void *)gSpriteSlots;
     struct PlayerSlotDisplay *display;
     s32 i;
-    if (!initial) {
+    if (!gSpriteSlots) {
         display = PositionEffectDisplay_Create();
         if (!display)
             return -1;
     } else {
-        display = initial;
+        display = (void *)gSpriteSlots;
     }
     for (i = 0; i < 4; i++) {
         if (!display->slots[i].active) {

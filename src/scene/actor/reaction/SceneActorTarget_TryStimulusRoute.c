@@ -7,7 +7,7 @@
 s8 SceneStimulus_FindOverlap(u32, u32, u32, u8, u16);
 void SceneActorAttachment_ReplaceResponseSlot(void *, u32, u32, u32);
 void SceneActorPosition_ResolveTaggedPosition(struct SceneActorTaggedPosition *,
-                                              const struct SceneActorPositionSource *, void *, s32);
+                                              const struct SceneActorBody *, void *, s32);
 void SceneActorAttachment_RetargetNearestPlayer(void *, const struct ContactPosition *);
 
 // confidence=low: starts a route to the tagged position of an overlapping stimulus.
@@ -49,8 +49,8 @@ u32 SceneActorTarget_TryStimulusRoute(void *object)
             owner->group.contactNode = NULL;
         }
     }
-    SceneActorPosition_ResolveTaggedPosition((void *)&group->common.control,
-                                             (void *)&actor->base.body.id, group->route, (s8)tag);
+    SceneActorPosition_ResolveTaggedPosition((void *)&group->common.control, &actor->base.body,
+                                             group->route, (s8)tag);
     {
         u32 mask = 0x80;
         if (*motionFlags & mask)

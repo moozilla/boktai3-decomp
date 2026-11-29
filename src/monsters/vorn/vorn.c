@@ -718,7 +718,7 @@ static inline void Vorn_ClearRoute(struct ChaseActor *actor,
                                    struct SceneActorRegistryControl *control)
 {
     SceneActorChase_ClearActorFlags(actor, 0x141C0);
-    control->counter = 0;
+    control->targetId = 0;
     control->field14 = 0;
     control->timer = 0;
 }
@@ -769,7 +769,7 @@ void Vorn_UpdateKnockbackRecovery(struct ChaseActor *actor)
                 SceneActorChase_ClearStatusFlags(actor, 0x1000000);
                 SceneActorChase_ClearFlagComponent(motion, 0x200);
                 control->mode = 0;
-                control->counter = 0;
+                control->targetId = 0;
                 control->timer = 0;
             }
             SceneActorChase_ClearFlagComponent(motion, 0x400);
@@ -894,7 +894,7 @@ void Vorn_ResumeReactionRoute(struct ChaseActor *actor)
             SceneActorChase_ClearWordFlags(&actor->base.statusFlags, 0x1000000);
             SceneActorChase_ClearFlagComponent(motion, 0x200);
             control->mode = 0;
-            control->counter = 0;
+            control->targetId = 0;
             control->timer = 0;
         }
         SceneActorChase_ClearFlagComponent(motion, 0x400);
@@ -1045,7 +1045,7 @@ s32 Vorn_TryRestorePatrolRoute(struct ChaseActor *actor)
         *flags &= ~k2;
         Chase_ClearBits(&actor->base.motionFlags, 0x200);
         control->mode = 0;
-        control->counter = 0;
+        control->targetId = 0;
         control->timer = 0;
     }
     Chase_ClearBits(&actor->base.motionFlags, 0x400);

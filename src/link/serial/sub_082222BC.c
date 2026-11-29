@@ -18,7 +18,7 @@ void sub_082222BC(struct PolarInterp *interp, struct SceneVec *target, s32 durat
     interp->time = 0;
     interp->duration = duration;
     delta = targetAngle - interp->angle;
-    if ((delta < 0 ? -delta : delta) > 0x8000) {
+    if (abs(delta) > 0x8000) {
         if (delta < 0)
             delta += 0x10000;
         else

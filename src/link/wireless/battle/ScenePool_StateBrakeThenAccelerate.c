@@ -11,11 +11,11 @@ u32 ScenePool_StateBrakeThenAccelerate(void *manager, struct ScenePoolActor *act
         ActorStats_ConfigureScaledParameters(actor, 0x3000, 0x2000, -0x2000, 0x5000, 0, 0x6000);
     }
     if (entry->stateFrame <= 7) {
-        actor->controlFlags |= 0x20;
+        actor->controlFlags |= SCENE_POOL_CONTROL_SLOWER;
     } else if (entry->stateFrame - 0x18 <= 0xf) {
-        actor->controlFlags |= 0x110;
+        actor->controlFlags |= SCENE_POOL_CONTROL_FASTER | SCENE_POOL_CONTROL_STEP;
     } else if (entry->stateFrame > 0x27) {
-        actor->controlFlags |= 0x300;
+        actor->controlFlags |= SCENE_POOL_CONTROL_STEP | SCENE_POOL_CONTROL_BOOST;
     }
     entry->stateFrame++;
     return 0;

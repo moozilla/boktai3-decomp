@@ -27,7 +27,7 @@ s32 LinkMenu_ExchangeChoices(struct AreaEffectLinkState *p)
     if (LinkSession_ConsumeStateEntry(p)) {
         LinkSession_ClearParticipantCounters(p);
         if (gLinkSession && gLinkSession->localPlayer == 0)
-            p->exchangeText = Crc_ComputeCcitt16(&p->exchangeValue, 0, 2);
+            p->exchangeText = Crc_ComputeCcitt16(p->exchangeValue, 0, 2);
     }
     if (LinkSession_CheckSessionReady(p) < 0) {
         LinkSession_BeginShutdown(p, ScriptPanel_OpenTextWindow);

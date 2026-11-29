@@ -35,7 +35,7 @@ s32 LinkSelection_WaitForParticipantChoices(struct AreaEffectLinkState *p)
     selected = 0;
     for (i = 0, length = p->participantCount; i < length; i++) {
         u16 slot = GetSlot(p, i);
-        if (LinkSelection_IsChoice(slot, 0x3c00)) {
+        if (LinkSelection_IsChoice(slot, LINK_SELECTION_MODE_MASK)) {
             if (slot & 0x3f)
                 selected++;
             count++;

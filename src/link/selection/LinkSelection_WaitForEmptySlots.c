@@ -1,4 +1,5 @@
 #include "global.h"
+#include "gba/io_reg.h"
 #include "link/selection/link_selection_mode.h"
 #include "scene/areas/area_effect_link.h"
 #include "engine/ram.h"
@@ -38,7 +39,7 @@ s32 LinkSelection_WaitForEmptySlots(struct AreaEffectLinkState *p)
     length = p->participantCount;
     while (i < length) {
         u16 slot = GetSlot(p, i);
-        if (LinkSelection_IsReady(slot, 0x3c00) && (slot & 0xff) == 0x23)
+        if (LinkSelection_IsReady(slot, LINK_SELECTION_MODE_MASK) && (slot & 0xff) == 0x23)
             count++;
         i++;
     }
@@ -47,7 +48,7 @@ s32 LinkSelection_WaitForEmptySlots(struct AreaEffectLinkState *p)
         p->menuSelection = extra[0x130];
         ScriptNotifier_CallWithValue(p);
         for (i = 0; i < 4; i++)
-            gSceneSelectionDisplaySlots[i] = 0x3ff;
+            gSceneSelectionDisplaySlots[i] = KEYS_MASK;
         LinkSession_SetState(p, 15, SceneSelection_WaitForSlotTransition);
     } else if (p->menuEvent == 1)
         p->requestedMode = 0x1023;

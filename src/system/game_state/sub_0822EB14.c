@@ -10,7 +10,6 @@ void sub_0822EB14(s32 a, s32 b)
     s32 entry = SolarFruit_GetInventorySlot(a);
     s32 i, n, sel;
     s32 list[8];
-    s32 *p;
 
     SolarFruit_SetInventorySlot(a, SolarFruit_GetInventorySlot(b));
     SolarFruit_SetInventorySlot(b, entry);
@@ -21,11 +20,9 @@ void sub_0822EB14(s32 a, s32 b)
             *(gGameState->auxiliarySlots + i) = a;
     }
     n = 0;
-    for (i = 0, p = list; i <= 7; i++) {
-        if (SolarFruit_IsInventorySlotEquipped(i)) {
-            *p++ = i;
-            n++;
-        }
+    for (i = 0; i <= 7; i++) {
+        if (SolarFruit_IsInventorySlotEquipped(i))
+            list[n++] = i;
     }
     sel = -1;
     for (i = 0; i < n; i++) {

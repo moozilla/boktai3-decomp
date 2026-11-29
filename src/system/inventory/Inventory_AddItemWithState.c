@@ -1,4 +1,5 @@
 #include "global.h"
+#include "system/game_state/game_state.h"
 struct Entry {
     u32 x;
     u16 limit;
@@ -15,7 +16,7 @@ u32 Inventory_AddItemWithState(s32 kind, s32 value)
             Inventory_SetItemId(i, kind);
             if (value < 0)
                 value = 0;
-            if (gUnk_08E61280[kind].limit * 32 < (value & 0x7fff))
+            if (gUnk_08E61280[kind].limit * ITEM_STATE_LIMIT_UNIT < (value & ITEM_STATE_VALUE_MASK))
                 value = 0;
             Inventory_SetItemPackedState(i, value);
             return 1;

@@ -27,10 +27,7 @@ s32 Player_UpdateSweepAction(struct Player *p)
             angle = q->contactHeading - q->contactTimer * q->motionSpeed + 0x120;
             angle &= 255;
         } else {
-            u8 *heading = &q->contactHeading;
-            s32 sum = (q->contactTimer * q->motionSpeed) + 0x100;
-            sum += *heading;
-            angle = sum - 0x20;
+            angle = q->contactHeading + 0x100 + q->contactTimer * q->motionSpeed - 0x20;
             angle &= 255;
         }
         q->contactDestination.x =

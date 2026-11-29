@@ -4,7 +4,7 @@ void Save_SnapshotContinuation(void), GameState_BackupActiveRegions(void);
 u8 Save_ReadMainState(u32), Save_WriteMainState(u32), Save_WriteContinuation(u32);
 u32 Save_CopySelectedStateToAlternateSlot(void)
 {
-    u32 slot = ((struct SessionSave *)gSessionState)->selectedSlot, other = 1 - slot;
+    u32 slot = gSessionState->selectedSlot, other = 1 - slot;
     Save_SnapshotContinuation();
     if (!Save_ReadMainState(slot))
         return 0;

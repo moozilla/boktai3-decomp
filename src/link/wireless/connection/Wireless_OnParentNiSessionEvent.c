@@ -130,7 +130,7 @@ stop:
     WirelessController_SetOperation(p, WIRELESS_OP_REQUEST_ADAPTER_STOP);
     goto done;
 error:
-    if (p->operation != 28) {
+    if (p->operation != WIRELESS_OP_RESET_AFTER_ERROR) {
         WirelessController_SetOperation(p, WIRELESS_OP_RESET_AFTER_ERROR);
     }
 

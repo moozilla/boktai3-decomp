@@ -4,11 +4,6 @@
 #include "scene/collision/contact_actor.h"
 #include "monsters/chase_actor.h"
 /* Tentative actor-registry manager. Narrow views cover only reviewed fields. */
-/* Identity lookup view begins at actor +0x3D4 (0813760C). */
-struct SceneActorTargetIdentityView {
-    u8 unknown0[0x64];
-    void *identity;
-};
 /* Embedded control block beginning at actor +0x3D4. */
 struct SceneActorRegistryCallbackBlock {
     u8 unknown0[0x70];

@@ -87,7 +87,7 @@ s32 InventoryPanel_UpdateSelectedUnlock(struct MenuDisplay *p, s32 x, s32 y, s32
                                         s32 position)
 {
     s32 value;
-    s32 kind = InventoryPanel_CreateEntry(&value, position, (s16)gGameState->unk50, 1, 0);
+    s32 kind = InventoryPanel_CreateEntry(&value, position, gGameState->itemSlot, 1, 0);
     if (query) {
         if (kind != 4)
             return -1;
@@ -110,7 +110,7 @@ s32 InventoryPanel_UpdateSelectedEquipment(struct MenuDisplay *p, s32 x, s32 y, 
                                            s32 position)
 {
     s32 value;
-    s32 kind = InventoryPanel_CreateEntry(&value, position, (s16)gGameState->unk50, 1, 0);
+    s32 kind = InventoryPanel_CreateEntry(&value, position, gGameState->itemSlot, 1, 0);
     if (query) {
         if (kind != 0)
             return -1;
@@ -147,11 +147,11 @@ void InventoryPanel_DrawStatComparison(struct MenuDisplay *p, s32 unlock, s32 eq
 {
     s32 value, old, delta, item, kind;
     if (active) {
-        if ((s16)gGameState->unk50 <= 7) {
-            item = *(gGameState->inventory + (s16)gGameState->unk50);
+        if (gGameState->itemSlot <= 7) {
+            item = *(gGameState->inventory + gGameState->itemSlot);
             kind = 0;
         } else {
-            item = *(gGameState->inventory + (s16)gGameState->unk50);
+            item = *(gGameState->inventory + gGameState->itemSlot);
             kind = 4;
         }
         if (InventoryPanel_CreateEntry(&value, position, item, 0, kind) < 0) {
@@ -169,11 +169,11 @@ void InventoryPanel_DrawStatComparison(struct MenuDisplay *p, s32 unlock, s32 eq
             DrawComparison(p, 8, 3, value, delta, old);
         }
     } else if (selected) {
-        if ((s16)gGameState->unk50 <= 7) {
-            item = *(gGameState->inventory + (s16)gGameState->unk50);
+        if (gGameState->itemSlot <= 7) {
+            item = *(gGameState->inventory + gGameState->itemSlot);
             kind = 0;
         } else {
-            item = *(gGameState->inventory + (s16)gGameState->unk50);
+            item = *(gGameState->inventory + gGameState->itemSlot);
             kind = 4;
         }
         if (InventoryPanel_CreateEntry(&value, position, item, 0, kind) < 0) {

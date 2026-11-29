@@ -3,6 +3,7 @@
 
 #include "global.h"
 #include "system/clock/sun_clock_state.h"
+#include "system/clock/rtc_date_time.h"
 #include "engine/ram.h"
 #include "engine/runtime.h"
 
@@ -70,8 +71,4 @@ static inline void SunClock_Update(void)
             break;
     }
 }
-/* 0x03005460 */
-extern u8 gRtcDateTime
-    [8]; /* RTC date/time bytes (BCD year, month, day, weekday, hour, minute, second) read and written by the Clock functions */
-
 #endif

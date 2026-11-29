@@ -70,7 +70,7 @@ void PauseMenu_UpdateEquipmentSelection(struct SceneHudState *p)
                 if (p->selection >= p->secondaryCount)
                     p->selection = 0;
                 {
-                    u16 *out = &gGameState->unk50;
+                    s16 *out = &gGameState->itemSlot;
                     *out = p->secondaryOptions[p->selection].value;
                 }
                 p->secondarySlideTimer = 8;

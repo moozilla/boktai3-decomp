@@ -13,27 +13,27 @@ void sub_080347D8(u8 msg)
     if (p == 0)
         return;
     switch (msg) {
-        case 0x50:
+        case LMAN_MSG_RECV_DATA_REQ_COMPLETED:
             RfuManager_SendData(1);
             break;
-        case 0x00:
-            WirelessController_SetOperation(p, 6);
+        case LMAN_MSG_INITIALIZE_COMPLETED:
+            WirelessController_SetOperation(p, WIRELESS_OP_START_PARENT_SEARCH);
             break;
-        case 0x20:
+        case LMAN_MSG_PARENT_FOUND:
             p->availableSlots = gRfuLinkManager.event.param[0];
             break;
-        case 0x21:
-            WirelessController_SetOperation(p, 6);
+        case LMAN_MSG_SEARCH_PARENT_PERIOD_EXPIRED:
+            WirelessController_SetOperation(p, WIRELESS_OP_START_PARENT_SEARCH);
             break;
-        case 0x22:
+        case LMAN_MSG_CONNECT_PARENT_SUCCEEDED:
             p->parentSlot = gRfuLinkManager.event.param[0];
-            rfu_setRecvBuffer(0x20, p->parentSlot, &p->roster, sizeof(p->roster));
-            WirelessController_SetOperation(p, 0xe);
+            rfu_setRecvBuffer(TYPE_NI, p->parentSlot, &p->roster, sizeof(p->roster));
+            WirelessController_SetOperation(p, WIRELESS_OP_CHILD_HANDSHAKE);
             break;
-        case 0x23:
-            WirelessController_SetOperation(p, 6);
+        case LMAN_MSG_CONNECT_PARENT_FAILED:
+            WirelessController_SetOperation(p, WIRELESS_OP_START_PARENT_SEARCH);
             break;
-        case 0x24: {
+        case LMAN_MSG_CHILD_NAME_SEND_COMPLETED: {
             s32 n;
             p->discoveredPeerCount = 0;
             n = gRfuLinkStatus->connSlotFlag;
@@ -41,61 +41,62 @@ void sub_080347D8(u8 msg)
                 p->discoveredPeerCount++;
             break;
         }
-        case 0x25:
-            WirelessController_SetOperation(p, 6);
+        case LMAN_MSG_CHILD_NAME_SEND_FAILED_AND_DISCONNECTED:
+            WirelessController_SetOperation(p, WIRELESS_OP_START_PARENT_SEARCH);
             break;
-        case 0x31:
+        case LMAN_MSG_LINK_LOSS_DETECTED_AND_START_RECOVERY:
             p->selectedSlots |= gRfuLinkManager.event.param[0];
             p->timer = p->operation;
-            WirelessController_SetOperation(p, 0x10);
+            WirelessController_SetOperation(p, WIRELESS_OP_SECOND_HANDSHAKE_WAIT);
             break;
-        case 0x32:
+        case LMAN_MSG_LINK_RECOVERY_SUCCEEDED:
             p->selectedSlots &= ~gRfuLinkManager.event.param[0];
             WirelessController_SetOperation(p, p->timer);
             break;
-        case 0x30:
-        case 0x33:
+        case LMAN_MSG_LINK_LOSS_DETECTED_AND_DISCONNECTED:
+        case LMAN_MSG_LINK_RECOVERY_FAILED_AND_DISCONNECTED:
             p->selectedSlots &= ~gRfuLinkManager.event.param[0];
             if (p->operation > 0xf) {
-                WirelessController_SetOperation(p, 0x1d);
+                WirelessController_SetOperation(p, WIRELESS_OP_HANDLE_SEND_ERROR);
                 sub_082238F0(1);
             } else {
-                WirelessController_SetOperation(p, 0xb);
+                WirelessController_SetOperation(p, WIRELESS_OP_SEARCH_RESTART_DELAY);
             }
             break;
-        case 0x40:
-            WirelessController_SetOperation(p, 0xb);
+        case LMAN_MSG_LINK_DISCONNECTED_BY_USER:
+            WirelessController_SetOperation(p, WIRELESS_OP_SEARCH_RESTART_DELAY);
             p->selectedSlots &= ~gRfuLinkManager.event.param[0];
             break;
-        case 0x42:
-            WirelessController_SetOperation(p, 0x20);
+        case LMAN_MSG_RFU_POWER_DOWN:
+            WirelessController_SetOperation(p, WIRELESS_OP_RESET_CONTROLLER);
             break;
-        case 0x43:
-            WirelessController_SetOperation(p, 6);
+        case LMAN_MSG_MANAGER_STOPPED:
+            WirelessController_SetOperation(p, WIRELESS_OP_START_PARENT_SEARCH);
             break;
-        case 0x44:
-            WirelessController_SetOperation(p, 0x1e);
+        case LMAN_MSG_MANAGER_FORCED_STOPPED_AND_RFU_RESET:
+            WirelessController_SetOperation(p, WIRELESS_OP_REQUEST_ADAPTER_STOP);
             break;
-        case 0x45:
+        case LMAN_MSG_RECOVERY_NOTICE:
             break;
-        case 0xf0:
-            if (p->operation != 0x1c) {
+        case LMAN_MSG_REQ_API_ERROR:
+            if (p->operation != WIRELESS_OP_RESET_AFTER_ERROR) {
                 sub_082238F0(1);
-                WirelessController_SetOperation(p, 0x1c);
+                WirelessController_SetOperation(p, WIRELESS_OP_RESET_AFTER_ERROR);
             }
             break;
-        case 0xf1:
-            if (p->operation != 0x1c) {
+        case LMAN_MSG_WATCH_DOG_TIMER_ERROR:
+            if (p->operation != WIRELESS_OP_RESET_AFTER_ERROR) {
                 sub_082238F0(1);
-                WirelessController_SetOperation(p, 0x1c);
+                WirelessController_SetOperation(p, WIRELESS_OP_RESET_AFTER_ERROR);
             }
             break;
-        case 0xff:
-            if (p->operation == 0x1c || p->operation <= 1)
+        case LMAN_MSG_RFU_FATAL_ERROR:
+            if (p->operation == WIRELESS_OP_RESET_AFTER_ERROR ||
+                p->operation <= WIRELESS_OP_INIT_LINK_CALLBACKS)
                 break;
-        case 0xf2:
+        case LMAN_MSG_CLOCK_SLAVE_MS_CHANGE_ERROR_BY_DMA:
             sub_082238F0(1);
-            WirelessController_SetOperation(p, 0x1c);
+            WirelessController_SetOperation(p, WIRELESS_OP_RESET_AFTER_ERROR);
             break;
     }
 }
