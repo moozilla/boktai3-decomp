@@ -2385,16 +2385,15 @@ void TetherActor_UpdateDisplayDeparture(struct TetherActor *actor)
     if (actor->stateFrame <= 43) {
         u32 frame = actor->stateFrame;
         s32 phase = frame - 28;
-        struct DisplayAnimation *display = &actor->display.animation;
         s32 first, second;
-        DisplayAnimation_SetFlags(display, 2);
+        DisplayAnimation_SetFlags(&actor->display.animation, 2);
         first = 64 - phase * 4;
         second = 64;
         if (phase > 8) {
             second = phase * 8;
             actor->displayOffsetY = (frame - 36) * 30;
         }
-        DisplayAnimation_SetPalette(display, first, second, 0);
+        DisplayAnimation_SetPalette(&actor->display.animation, first, second, 0);
     } else if (actor->stateFrame <= 51)
         actor->displayOffsetY = (actor->stateFrame - 44) * 200 + 240;
     else
