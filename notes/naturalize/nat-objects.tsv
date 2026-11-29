@@ -3257,3 +3257,33 @@ src/monsters/centipede/ActorTrail_UpdateTimedScale.c	ActorTrail_UpdateTimedScale
 src/monsters/vorn/vorn_main.c	SceneActor_UpdateForwardCollider	minor	-	1	pass2: plain spelling of the quoted construct tried with scope; changes instruction order, allocation or branch layout
 src/monsters/vorn/vorn_main.c	SceneActor_TickRandomReaction	minor	-	1	pass2: plain spelling of the quoted construct tried with scope; changes instruction order, allocation or branch layout
 src/monsters/skeleton/skeleton_main.c	SceneActorReaction_IsRangeReady	minor	-	2	pass2: context typed as struct Skeleton; casts removed
+src/monsters/skeleton/skeleton_main.c	Skeleton_TryBeginGuardedAttack	minor	-	1	pass2: plain mask test or single pointer tried with several spellings; changes instruction order or allocation
+src/monsters/skeleton/skeleton_main.c	SceneActorReaction_SelectTileParameter	minor	-	1	pass2: plain mask test or single pointer tried with several spellings; changes instruction order or allocation
+src/monsters/skeleton/skeleton_main.c	SceneActorReaction_SetProfileEntries	minor	-	1	pass2: plain mask test or single pointer tried with several spellings; changes instruction order or allocation
+src/monsters/golem/golem_main.c	Golem_UpdateChargeStop	minor	-	1	pass2: plain mask test or single pointer tried with several spellings; changes instruction order or allocation
+src/monsters/skeleton/skeleton_main.c	SceneActorApproach_UpdateRange	minor	-	1	pass2: plain mask test or single pointer tried with several spellings; changes instruction order or allocation
+src/monsters/skeleton/skeleton_main.c	Skeleton_RerouteToTarget	minor	-	1	pass2: goto and slot pointer / repeated per-case rounding / route cursor casts: shared structs would need new types, plain forms change allocation
+src/monsters/skeleton/skeleton.c	Skeleton_StepPosition	minor	-	1	pass2: goto and slot pointer / repeated per-case rounding / route cursor casts: shared structs would need new types, plain forms change allocation
+src/monsters/skeleton/skeleton_main.c	Skeleton_SelectRandomBehavior	minor	-	1	pass2: goto and slot pointer / repeated per-case rounding / route cursor casts: shared structs would need new types, plain forms change allocation
+src/monsters/golem/golem_main.c	Golem_TurnTowardRouteFacing	minor	-	1	pass2: goto and slot pointer / repeated per-case rounding / route cursor casts: shared structs would need new types, plain forms change allocation
+src/monsters/skeleton/skeleton_main.c	SceneActorControl_RestartBehavior57	minor	-	1	pass2: direct mask operator tried with scope; operand load order differs from the parked-mask or mask-helper form
+src/monsters/skeleton/skeleton_main.c	SceneActorControl_BeginTimedBehavior56	minor	-	1	pass2: direct mask operator tried with scope; operand load order differs from the parked-mask or mask-helper form
+src/monsters/skeleton/skeleton_main.c	SceneActorControl_InitBehaviorColliders	minor	-	1	pass2: direct mask operator tried with scope; operand load order differs from the parked-mask or mask-helper form
+src/monsters/skeleton/skeleton_main.c	Skeleton_UpdateFacingColliders	minor	-	1	pass2: direct mask operator tried with scope; operand load order differs from the parked-mask or mask-helper form
+src/monsters/skeleton/skeleton_main.c	SceneActorControl_TryBeginNearbyBehavior16	minor	-	1	pass2: direct mask operator tried with scope; operand load order differs from the parked-mask or mask-helper form
+src/monsters/skeleton/skeleton_main.c	Skeleton_UpdateActionFlags	minor	-	1	pass2: direct mask operator tried with scope; operand load order differs from the parked-mask or mask-helper form
+src/monsters/skeleton/skeleton_main.c	SceneActor_TryForward	minor	-	1	pass2: direct mask operator tried with scope; operand load order differs from the parked-mask or mask-helper form
+src/monsters/skeleton/skeleton_main.c	SceneActorReaction_TickHiddenTimeout	minor	-	1	pass2: direct mask operator tried with scope; operand load order differs from the parked-mask or mask-helper form
+src/monsters/skeleton/scene_actor_approach.c	SceneActorApproach_RunCategoryAction	minor	-	1	pass2: direct mask operator tried with scope; operand load order differs from the parked-mask or mask-helper form
+src/monsters/skeleton/scene_actor_approach.c	SceneActorApproach_RunTimedAction	minor	-	1	pass2: direct mask operator tried with scope; operand load order differs from the parked-mask or mask-helper form
+src/monsters/skeleton/scene_actor_approach.c	SceneActorApproach_RunAlternateTimedAction	minor	-	1	pass2: direct operator tried with scope; operand order/allocation differs from the flag helper form
+src/monsters/skeleton/scene_actor_approach.c	SceneActorApproach_CaptureTargetAndRunAction	minor	-	1	pass2: direct operator tried with scope; operand order/allocation differs from the flag helper form
+src/monsters/skeleton/skeleton.c	Skeleton_Update	minor	-	1	pass2: direct operator tried with scope; operand order/allocation differs from the flag helper form
+src/monsters/golem/golem_main.c	SceneActorRoute_SetReachableDestination	minor	-	1	pass2: direct operator tried with scope; operand order/allocation differs from the flag helper form
+src/monsters/golem/golem_main.c	Golem_ClearControlFlag	minor	-	1	pass2: direct operator tried with scope; operand order/allocation differs from the flag helper form
+src/monsters/golem/golem_main.c	Golem_InvokeEnabledBehavior	minor	-	1	pass2: direct operator tried with scope; operand order/allocation differs from the flag helper form
+src/monsters/golem/golem_main.c	Golem_UpdateDeath	minor	-	1	pass2: direct operator tried with scope; operand order/allocation differs from the flag helper form
+src/monsters/golem/golem_main.c	Golem_BeginChargeBuildup	minor	-	1	pass2: direct operator tried with scope; operand order/allocation differs from the flag helper form
+src/monsters/golem/golem_main.c	Golem_UpdateRouteMotion	minor	-	1	pass2: direct operator tried with scope; operand order/allocation differs from the flag helper form
+src/monsters/golem/golem_main.c	Golem_UpdateReactionRecovery	minor	-	1	pass2: boolean-compare of duration reproduces a two-register compare; plain constants change the branch
+src/monsters/golem/golem_2.c	Golem_ResumeDelayedRoute	minor	-	1	pass2: duplicate snap helper replaced

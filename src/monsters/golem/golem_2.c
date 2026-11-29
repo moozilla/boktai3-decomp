@@ -510,19 +510,6 @@ void Golem_UpdateScriptedAction(struct ChaseActor *actor)
 
 /* This class's own copies of the shared chase inlines it compiles differently. */
 
-static inline u32 Golem_Height_ResumeDelayedRoute(struct ContactPosition *position)
-{
-    return SceneActorChase_HeightAt(Golem_CellAt(position), position);
-}
-
-static inline void Golem_SnapToRoute_ResumeDelayedRoute(struct ContactPosition *position,
-                                                        struct SceneActorRegistryRoute *route)
-{
-    position->x = route->point->x;
-    position->z = route->point->z;
-    position->y = Golem_Height_ResumeDelayedRoute(position);
-}
-
 /* Queue pursuit or a return-home route after the recovery delay. */
 
 void Golem_ResumeDelayedRoute(struct ChaseActor *actor)
@@ -543,7 +530,7 @@ void Golem_ResumeDelayedRoute(struct ChaseActor *actor)
         } else {
             SceneActorChase_SetActorFlags(actor, 0x10);
             SceneActorDelay_Prepare((void *)&group->saved, actor->base.onAlternateEntry, 7, 30);
-            Golem_SnapToRoute_ResumeDelayedRoute(group->destination, &group->homeRoute);
+            SceneActorChase_SnapToRoute(group->destination, &group->homeRoute);
             if (!SceneActorChase_TryRoute(actor, group->route, &actor->base.body.position,
                                           group->destination)) {
                 SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0);
