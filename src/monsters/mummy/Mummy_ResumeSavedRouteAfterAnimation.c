@@ -28,17 +28,14 @@ void Mummy_ResumeSavedRouteAfterAnimation(struct ChaseActor *actor, s32 frame)
         actor->base.attachmentTimer = 0;
         actor->base.stepDone = 1;
         SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
-        SceneActorChase_SetControl(actor, (void *)SceneActorReaction_RestoreAfterDelay, 0xE);
+        SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 0xE);
         SceneActorChase_SetState(actor, 3, 1, 0);
-        {
-            struct SceneActorRegistryRoute *route = &group->homeRoute;
-            SceneBody_StartRoute((u8 *)body, (u32)route, group->homeRoute.routeId,
-                                 group->homeRoute.parameterB, group->homeRoute.pointId);
-            SceneActorChase_SnapToRoute(group->destination, route);
-        }
+        SceneBody_StartRoute((u8 *)body, (u32)&group->homeRoute, group->homeRoute.routeId,
+                             group->homeRoute.parameterB, group->homeRoute.pointId);
+        SceneActorChase_SnapToRoute(group->destination, &group->homeRoute);
         if (!SceneActorChase_TryRoute(actor, group->route, &actor->base.body.position,
                                       group->destination)) {
-            SceneActorChase_SetControl(actor, (void *)SceneActorControl_OnIdle, 0);
+            SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0);
             SceneActorChase_SetState(actor, 3, 0, 0);
         } else {
             group->destination->pad = 1;
