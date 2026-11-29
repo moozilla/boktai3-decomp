@@ -4,7 +4,7 @@ void RepeatedEffect_AddFromScript(void)
 {
     struct RepeatedEffectManager *manager = gRepeatedEffectManager;
     s32 tag, initialState, bodyEnabled, behaviorFlags, constrainCell;
-    struct ContactPackedVector position;
+    struct RepeatedEffectPosition position;
     if (!manager)
         manager = RepeatedEffect_CreateManager();
     if (manager->count > 7)
@@ -38,7 +38,7 @@ void RepeatedEffect_AddFromScript(void)
         constrainCell = Script_GetValue();
     else
         constrainCell = 0;
-    RepeatedEffect_InitEntry(manager, tag, (struct RepeatedEffectPosition *)&position, initialState,
-                             bodyEnabled, behaviorFlags, constrainCell);
+    RepeatedEffect_InitEntry(manager, tag, &position, initialState, bodyEnabled, behaviorFlags,
+                             constrainCell);
     manager->count++;
 }
