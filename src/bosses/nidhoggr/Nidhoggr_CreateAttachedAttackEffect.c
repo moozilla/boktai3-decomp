@@ -47,7 +47,7 @@ void Nidhoggr_CreateAttachedAttackEffect(struct NidhoggrEffectPool *pool,
     collider = &effect->attackCollider;
     collider->bounds = gUnk_0824F264;
     collider->offset = gUnk_0824F26C;
-    Nidhoggr_DisablePartCollider(collider);
+    collider->flags |= 4;
     Collider_SetAttackProperties(collider, attack, 5, 0x10, 0x40020, 0x1e);
     Collider_SetCallback(collider, 0, 0);
     Nidhoggr_DisablePartCollider(&effect->bodyCollider);

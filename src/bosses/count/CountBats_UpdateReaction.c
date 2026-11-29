@@ -11,6 +11,7 @@ void CountBats_UpdateReaction(struct ContactSwarm *pool, struct ContactSwarmSlot
     u32 rawSpeed;
     u32 direction;
     u32 speed;
+    struct ContactPosition *position;
     if (slot->enter) {
         slot->enter = 0;
         ContactCollider_SetFlags(&slot->display.healthCollider, 4);
@@ -27,12 +28,10 @@ void CountBats_UpdateReaction(struct ContactSwarm *pool, struct ContactSwarmSlot
     velocity->x = SceneActor_ChargeComponent(product);
     velocity->y = 0;
     velocity->z = SceneActor_ChargeComponent(gUnk_086149C4[direction] * speed);
-    {
-        struct ContactPosition *position = &sprite->position;
-        sprite->position.x += slot->velocity.x;
-        position->y += read->y;
-        position->z += read->z;
-    }
+    position = &sprite->position;
+    sprite->position.x += slot->velocity.x;
+    position->y += read->y;
+    position->z += read->z;
     if (slot->stateFrame > 19)
         CountBats_HideSlot(pool, slot, index);
     else {

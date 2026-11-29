@@ -10,15 +10,14 @@ s32 Hresvelgr_InitializeFallingActor(struct HresvelgrFallingActor *actor,
                                      struct ContactPosition *velocity, u32 flip)
 {
     struct FragmentEffectSprite *sprite;
+    u32 frame;
 
     if (!AnimData_Load(actor->animationData, 0x3070))
         return -1;
     sprite = &actor->sprite;
     Sprite_Init(sprite, actor->animationData, 0);
-    {
-        u32 frame = 5;
-        sprite->frame = frame;
-    }
+    frame = 5;
+    sprite->frame = frame;
     AnimData_SelectPaletteBank(actor->animationData, 0x2f2);
     if (flip)
         actor->sprite.flags |= 4;

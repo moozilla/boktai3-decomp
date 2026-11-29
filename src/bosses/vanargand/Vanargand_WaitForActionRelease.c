@@ -14,7 +14,7 @@ void Vanargand_WaitForActionRelease(struct VanargandPairAttack *p)
         if (p->transition <= 2) {
             u16 delay = 6;
             p->paletteSelector = 0;
-            p->paletteMode = delay;
+            p->paletteMode = 6;
             p->paletteShift = delay;
             p->paletteFrame = 0;
         }

@@ -10,6 +10,6 @@ void TransientSprite_Spawn(void *, void *, s32, s32, s32, s32);
 
 void Vanargand_EmitPartTrail(struct VanargandTrailPart *p)
 {
-    if ((*(s32 *)&gEnginePauseFlags) <= 0 && p->trailActive != 0)
+    if ((*(s32 *)&gEnginePauseFlags) <= 0 && p->trailActive)
         TransientSprite_Spawn(p, p->trailOrigin, 8, 0x200, -1, 0);
 }

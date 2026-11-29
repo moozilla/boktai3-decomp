@@ -11,6 +11,8 @@ void SpriteTrail_UpdatePositions(struct SpriteTrail *p)
     struct DisplaySequenceSprite *tail = p->tail;
     struct DisplaySequenceSprite *next;
     struct TrailVector *position;
+    s32 y;
+    u32 offset;
     enum { LAST_HISTORY_INDEX = sizeof(p->history) / sizeof(p->history[0]) - 1 };
     s32 index, i;
     u32 *savedFlags;
@@ -19,11 +21,8 @@ void SpriteTrail_UpdatePositions(struct SpriteTrail *p)
         struct TrailVector *position = &p->position;
         struct ContactPosition *out = &head->position;
         out->x = (p->position.x >> 12) - gSceneCamera->x;
-        {
-            s32 y = position->y;
-            s32 z = position->z;
-            out->y = ((z + y) >> 12) + 96;
-        }
+        y = position->y;
+        out->y = ((position->z + y) >> 12) + 96;
         out->z = position->z >> 12;
     }
     index = p->historyIndex - 1;
@@ -33,19 +32,13 @@ void SpriteTrail_UpdatePositions(struct SpriteTrail *p)
     next++;
     savedFlags = &p->frame;
     i = 2;
-    {
-        u32 offset =
-            index * sizeof(struct TrailVector) + (u32) & ((struct SpriteTrail *)0)->history;
-        position = (struct TrailVector *)(offset + (u32)p);
-    }
+    offset = index * sizeof(struct TrailVector) + (u32) & ((struct SpriteTrail *)0)->history;
+    position = (struct TrailVector *)(offset + (u32)p);
     for (; i >= 0; i--, next++) {
         struct ContactPosition *out = &next->position;
         out->x = (position->x >> 12) - gSceneCamera->x;
-        {
-            s32 y = position->y;
-            s32 z = position->z;
-            out->y = ((z + y) >> 12) + 96;
-        }
+        y = position->y;
+        out->y = ((position->z + y) >> 12) + 96;
         out->z = position->z >> 12;
         position--;
         index--;

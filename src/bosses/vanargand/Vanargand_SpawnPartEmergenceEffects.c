@@ -28,7 +28,7 @@ void Vanargand_SpawnPartEmergenceEffects(void *arg0)
     s32 i;
     for (i = 0; i < 4; i++) {
         s32 angle;
-        s32 offset, radius;
+        s32 offset;
         const u16 *table;
         u32 *index;
         s32 sample, sampleRadius, shifted;
@@ -47,8 +47,7 @@ void Vanargand_SpawnPartEmergenceEffects(void *arg0)
         offset = shifted - shifted / 32 * 32;
         *index = (*index + 1) & 1023;
         PARTICLE_RANDOM_READ_SAMPLE(sampleRadius, table, *index);
-        radius = (sampleRadius >> 3) % 8;
-        Vector(&velocity, angle + offset, radius + 12);
+        Vector(&velocity, angle + offset, ((sampleRadius >> 3) % 8) + 12);
         VanargandEffect_Create(0, 0, &position, &velocity, 1 - part->mode);
     }
 }

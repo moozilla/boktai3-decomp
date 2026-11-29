@@ -31,17 +31,17 @@ void Count_UpdatePresentation(void *arg0)
 
     SceneActorState_SetFlags((struct StateActor *)base, 0x20);
     cost = p->queuedHeal;
-    if (cost != 0) {
+    if (cost) {
         SceneActors_SetHealth(base, base->health + cost);
         p->queuedHeal = 0;
     }
     cost = p->queuedDamage;
-    if (cost != 0) {
+    if (cost) {
         SceneActors_SetHealth(base, base->health - cost);
         p->queuedDamage = 0;
     }
     SceneActors_UpdateEffects(base);
-    if (p->invulnerabilityTimer != 0) {
+    if (p->invulnerabilityTimer) {
         SceneActorState_SetFlags((struct StateActor *)base, 4);
         p->invulnerabilityTimer--;
     }
@@ -67,7 +67,7 @@ void Count_UpdatePresentation(void *arg0)
         ContactCollider_ClearFlags(&p->overlayCollider, 8);
     } else {
         AnimSprite_Show(&p->animation);
-        if (base->ambientMode != 0) {
+        if (base->ambientMode) {
             ScaledShadow_Enable(p->shadow);
             CameraTracking_ClearRequests(&p->camera, 1);
         } else {
@@ -101,11 +101,9 @@ void Count_UpdatePresentation(void *arg0)
         s32 def = SceneActorGraphics_GetDefaultResourceId(p);
         s32 res = p->blend.resource;
         if (p->blend.mode == 1) {
-            int amount;
             void *dst;
             u8 *amountByte = (u8 *)&p->blend;
-            amount = (s8)*amountByte;
-            if (amount < (1 << p->blend.shift)) {
+            if (((s8)*amountByte) < (1 << p->blend.shift)) {
                 u8 *a;
                 u8 *b;
                 *amountByte += 1;
@@ -148,7 +146,7 @@ void Count_UpdatePresentation(void *arg0)
             } else {
                 *amountByte -= 1;
                 if ((s8)*amountByte <= 0) {
-                    *amountByte = zero;
+                    *amountByte = 0;
                     p->blend.descending = zero;
                 }
             }
@@ -156,7 +154,7 @@ void Count_UpdatePresentation(void *arg0)
     }
     if (base->ambientMode == 0)
         CameraTracking_Update(&p->camera);
-    if (base->ambientMode != 0 && p->ambientParticles && (base->effectTimer & 0xf) == 0)
+    if (base->ambientMode && p->ambientParticles && (base->effectTimer & 0xf) == 0)
         SceneActors_SpawnAmbientParticlePair(p);
     if (p->backgroundFlashTimer > 0) {
         p->backgroundFlashTimer--;

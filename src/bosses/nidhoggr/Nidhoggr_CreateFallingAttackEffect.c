@@ -19,6 +19,8 @@ void Nidhoggr_CreateFallingAttackEffect(struct NidhoggrEffectPool *pool,
     struct NidhoggrOwnedEffect *effect;
     struct ContactPosition *position;
     struct ContactCollider *attack, *body;
+    u32 attackFlag;
+    u32 bodyFlags;
 
     if (Engine_PauseBits(0x400))
         return;
@@ -49,23 +51,19 @@ void Nidhoggr_CreateFallingAttackEffect(struct NidhoggrEffectPool *pool,
     attack = &effect->attackCollider;
     attack->bounds = gUnk_0824F244;
     attack->offset = gUnk_0824F25C;
-    {
-        u32 attackFlag = 4;
+    attackFlag = 4;
 
-        attack->flags |= attackFlag;
-        Collider_SetAttackProperties(attack, 0, 0, 0, 0, 0);
-        Collider_SetCallback(attack, Nidhoggr_OnEffectCollision, effect);
-        body = &effect->bodyCollider;
-        body->bounds = gUnk_0824F24C;
-        body->offset = gUnk_0824F254;
-        body->flags &= ~attackFlag;
-        {
-            u32 bodyFlags = 0x1008;
+    attack->flags |= 4;
+    Collider_SetAttackProperties(attack, 0, 0, 0, 0, 0);
+    Collider_SetCallback(attack, Nidhoggr_OnEffectCollision, effect);
+    body = &effect->bodyCollider;
+    body->bounds = gUnk_0824F24C;
+    body->offset = gUnk_0824F254;
+    body->flags &= ~attackFlag;
+    bodyFlags = 0x1008;
 
-            body->flags |= bodyFlags;
-        }
-        Collider_SetBodyProperties(body, 1, 0x120, 16);
-    }
+    body->flags |= bodyFlags;
+    Collider_SetBodyProperties(body, 1, 0x120, 16);
     Collider_SetCallback(body, Nidhoggr_OnEffectCollision, effect);
     Collider_Refresh(body);
     Sound_PlaySongChecked(0x1b4);

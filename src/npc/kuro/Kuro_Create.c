@@ -4,14 +4,6 @@
 #include "engine/task_manager.h"
 #include "scene/collision/packed_contact_vector.h"
 #include "scene/motion/scene_facing.h"
-struct Rig {
-    u8 pad0[4];
-    u32 handle;
-    u8 pad8[4];
-    u8 fieldC;
-    u8 attached;
-    u8 padE[2];
-};
 struct Motion {
     u8 pad0[9];
     u8 angle;
@@ -100,19 +92,13 @@ void Kuro_EnterIdleFacing(void);
 void Kuro_UpdateState17AnimationA(void);
 u8 SceneCharacter_GetPathNodeState(struct SceneNpc *);
 
-static inline void setBox(struct SceneNpc *npc, s32 width, s32 height)
-{
-    npc->field1F4 = width;
-    npc->field1F6 = height;
-    npc->field1F8 = width;
-    npc->field1FC = height;
-}
-
 /* Creates a scene NPC (model E00E) named -n, variant -k (default 2), at -p
    facing -d, keeping tag (0 or 1, from its two registry callers) at +0x20;
    behavior -i (0, 1, 2, 4, 8) as in Otenko_CreateFromScript. */
 void Kuro_Create(u32 tag)
 {
+    struct Tagged *t;
+    s32 speed;
     // The model id as one local for both calls; with the literal in each call
     // agbcc kept it in sb (found by tools/translate.py).
     s32 model = 0xE00E;
@@ -146,22 +132,18 @@ void Kuro_Create(u32 tag)
         return;
     if (Actor_InitMotion(npc, name, &position, angle) < 0)
         return;
-    if (Actor_InitDrawable(npc, 2, model, 0, zero) < 0)
+    if (Actor_InitDrawable(npc, 2, model, 0, 0) < 0)
         return;
-    {
-        struct Tagged *t = &npc->tagged;
-        npc->tagged.tag = tag;
-        t->field16 = zero;
-        t->field18 = zero;
-        t->field1C = zero;
-    }
+    t = &npc->tagged;
+    npc->tagged.tag = tag;
+    t->field16 = 0;
+    t->field18 = 0;
+    t->field1C = 0;
     motion = &npc->motion;
-    {
-        s32 speed = 200;
-        motion->field34 = zero;
-        motion->field36 = speed;
-        motion->field38 = zero;
-    }
+    speed = 200;
+    motion->field34 = 0;
+    motion->field36 = speed;
+    motion->field38 = zero;
     Actor_InitShadow(npc, npc->field160, 1, 0, 0x40);
     SceneMessages_RegisterReceiver(npc->block168, name, 5);
     npc->motion.angle = angle;
@@ -228,7 +210,7 @@ void Kuro_Create(u32 tag)
                 mode = 6;
                 npc->field2 = 0;
                 npc->field3 = 0;
-                npc->mode = mode;
+                npc->mode = 6;
                 npc->field14 = 0;
                 npc->field8 = 1;
                 fn = Actor_OnConfiguredAnimationUpdate;
@@ -244,7 +226,7 @@ void Kuro_Create(u32 tag)
             mode = 0x15;
             npc->field2 = 0;
             npc->field3 = 0;
-            npc->mode = mode;
+            npc->mode = 0x15;
             npc->field14 = 0;
             npc->field8 = 1;
             updates[0] = Kuro_UpdateState17AnimationA;

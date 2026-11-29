@@ -63,14 +63,13 @@ void SceneActorAnimation_UpdateImpactHazard(struct StateActor *p, s32 tick)
     if ((tick & 15) == 15) {
         struct ContactPosition target = *((struct SceneGraphicsActor *)p)->playerPositions[0];
         s32 angle = (u8)((struct SceneGraphicsActor *)p)->players[0]->unk2D;
-        const u16 *table = gRandomTable;
-        u16 turn = Impact_Random(table) & 15;
-        u16 reach = Impact_Random(table) & 127;
+        u16 turn = Impact_Random(gRandomTable) & 15;
+        u16 reach = Impact_Random(gRandomTable) & 127;
         struct Pos16 d;
         struct Pos16 *delta;
         s32 distance;
         delta = &d;
-        angle = angle + turn;
+        angle += turn;
         angle -= 8;
         distance = reach + 32;
         delta->x = s08025FFC_Trunc12(gUnk_086149C4[(angle + 0x40) & 0xff] * distance);

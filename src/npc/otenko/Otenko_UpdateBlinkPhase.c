@@ -17,7 +17,7 @@ void Otenko_UpdateBlinkPhase(void *unused, struct OtenkoActor *npc)
             }
             if (npc->stateFrame > npc->animationPhase) {
                 npc->stateFrame = 0;
-                npc->animationPhase = npc->animationPhase + 1;
+                npc->animationPhase += 1;
             }
         }
     }

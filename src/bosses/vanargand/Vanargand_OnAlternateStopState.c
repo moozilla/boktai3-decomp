@@ -7,7 +7,7 @@ void Vanargand_OnAlternateStopState(struct VanargandPairAttack *p)
 {
     u32 m = 4;
     p->flags |= m;
-    if (p->pending != 0) {
+    if (p->pending) {
         p->pending = 0;
         p->attackParameter5B8 = 0;
         p->attackParameter5BA = 0;

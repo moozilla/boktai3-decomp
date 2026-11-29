@@ -88,6 +88,7 @@ static inline void SetPosition(struct SceneVec *position, s32 x, s32 y, s32 z)
 // Initializes script parameters, palettes, paired parts and the selected starting mode.
 s32 Vanargand_Init(struct VanargandPairAttack *p, void *arg)
 {
+    struct Player **targets;
     struct VanargandPairAttack *self = p;
     struct SceneVec position;
     s32 healthParameter;
@@ -98,23 +99,21 @@ s32 Vanargand_Init(struct VanargandPairAttack *p, void *arg)
     s32 mode;
     s32 facing;
     s32 i;
+    struct VanargandPaletteSelection selection;
     if (type != 5)
         return -1;
     SceneActors_Register(p, 5);
     p->targetCount = 1;
 
-    {
-        struct SceneVec **positions = &p->destination;
-        struct Player **targets = &p->player;
-        for (i = 0; i < p->targetCount; i++) {
-            struct Player *value = gPlayers[i];
-            if (value) {
-                targets[i] = value;
-                positions[i] = &value->position;
-            } else {
-                targets[i] = 0;
-                positions[i] = 0;
-            }
+    targets = &p->player;
+    for (i = 0; i < p->targetCount; i++) {
+        struct Player *value = gPlayers[i];
+        if (value) {
+            targets[i] = value;
+            (&p->destination)[i] = &value->position;
+        } else {
+            targets[i] = 0;
+            (&p->destination)[i] = 0;
         }
     }
     if (Script_SeekToKeyword('s')) {
@@ -239,11 +238,8 @@ s32 Vanargand_Init(struct VanargandPairAttack *p, void *arg)
             Vanargand_StartAction(self, 2, 0, 9);
             Vanargand_StartReaction(self, 29, Vanargand_OnAlternateStopState);
             p->pair = Vanargand_CreatePartController(&p->coordinates.position, p->palettes, 0);
-            {
-                struct VanargandPaletteSelection selection;
-                selection.bank = 0x82;
-                ApplyPaletteSelection(p, p, &selection);
-            }
+            selection.bank = 0x82;
+            ApplyPaletteSelection(p, p, &selection);
             SetPosition(&self->position, 0x33B, 0x100, 0x33B);
             p->mode = 1;
             break;

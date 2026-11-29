@@ -73,7 +73,7 @@ void Hresvelgr_UpdateTurningCharge(struct HresvelgrTravelActor *actor)
                                 p->velocity.z +=
                                     Math_StepTowardTarget(p->position.z, target->z, 10) -
                                     p->position.z;
-                        } else if (direction != 0)
+                        } else if (direction)
                             p->velocity.x +=
                                 Math_StepTowardTarget(p->position.x, target->x, 10) - p->position.x;
                     }

@@ -23,6 +23,8 @@ void Hresvelgr_UpdateRisingProjectile(struct HresvelgrTravelActor *actor)
 {
     struct HresvelgrTravelActor *saved = actor;
     struct BossActionState *action = &actor->action;
+    u32 *flags;
+    u32 mask;
     if (actor->changed) {
         struct ContactPosition position;
         struct SceneVec delta;
@@ -61,15 +63,11 @@ void Hresvelgr_UpdateRisingProjectile(struct HresvelgrTravelActor *actor)
             Hresvelgr_SetFlags(saved, 0x8000000);
             break;
     }
-    {
-        u32 *flags = &saved->flags;
-        actor->motionX = 0;
-        actor->motionY = 0;
-        actor->motionZ = 0;
-        actor->motionW = 0;
-        {
-            u32 mask = 12;
-            *flags |= mask;
-        }
-    }
+    flags = &saved->flags;
+    actor->motionX = 0;
+    actor->motionY = 0;
+    actor->motionZ = 0;
+    actor->motionW = 0;
+    mask = 12;
+    *flags |= mask;
 }

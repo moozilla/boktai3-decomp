@@ -8,6 +8,7 @@ void Otenko_DestroyTransitionEffect(struct TransitionEffect *);
 void Otenko_UpdateTransitionFade(void *ctx, struct OtenkoActor *npc, s32 tick)
 {
     struct OtenkoEffectState *effect = &npc->effect;
+    struct SceneAnimation *graphics;
     if (npc->animationEntered) {
         npc->animationEntered = 0;
         npc->done = 0;
@@ -33,10 +34,8 @@ void Otenko_UpdateTransitionFade(void *ctx, struct OtenkoActor *npc, s32 tick)
     }
     if ((u8)npc->animationCallback(npc) != 1) {
         Otenko_ApplyTransitionPalette(npc, tick);
-        {
-            struct SceneAnimation *graphics = &npc->display.resource.sequence.graphics;
-            graphics->palette = npc->workPalette;
-        }
+        graphics = &npc->display.resource.sequence.graphics;
+        graphics->palette = npc->workPalette;
         if (Otenko_IsTransitionEffectFinished(effect->transition)) {
             Otenko_DestroyTransitionEffect(effect->transition);
             npc->done = 1;

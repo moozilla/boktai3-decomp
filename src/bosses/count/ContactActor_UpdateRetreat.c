@@ -24,6 +24,10 @@ static inline void addPosition(struct ContactPosition *out, const struct Contact
 
 void ContactActor_UpdateRetreat(struct ContactActorPool *pool, struct ContactActor *slot, s32 index)
 {
+    s32 dx;
+    s32 dz;
+    const struct ContactPosition *read;
+    s32 product;
     struct ContactPosition delta;
     struct ContactPosition *position;
     struct ContactPosition *destination;
@@ -59,11 +63,9 @@ void ContactActor_UpdateRetreat(struct ContactActorPool *pool, struct ContactAct
         } while (0);
         write = &delta;
         radius = radiusBits + 16;
-        {
-            s32 product = gUnk_086149C4[(angle + 64) & random.mask] * radius;
-            random.cursor = &gRandomIndex;
-            write->x = SceneActor_ChargeComponent(product) | (origin & 3);
-        }
+        product = gUnk_086149C4[(angle + 64) & random.mask] * radius;
+        random.cursor = &gRandomIndex;
+        write->x = SceneActor_ChargeComponent(product) | (origin & 3);
         write->y = 0;
         write->z = SceneActor_ChargeComponent(gUnk_086149C4[angle] * radius);
         entryDestination = &slot->destination;
@@ -103,19 +105,15 @@ void ContactActor_UpdateRetreat(struct ContactActorPool *pool, struct ContactAct
         write->y = 0;
         write->z = SceneActor_ChargeComponent(gUnk_086149C4[direction] * speed);
     }
-    {
-        const struct ContactPosition *read = &delta;
-        slot->position.x += read->x;
-        position->y += read->y;
-        position->z += read->z;
-    }
+    read = &delta;
+    slot->position.x += read->x;
+    position->y += read->y;
+    position->z += read->z;
     ContactActor_SetDirectionalSequence(pool, slot, 0);
-    {
-        s32 dx = slot->destination.x - slot->position.x;
-        s32 dz = destination->z - position->z;
-        if (((dx * dx) + (dz * dz)) <= 16383) {
-            ContactActor_EnterState(slot, 7);
-        } else
-            slot->stateFrame++;
-    }
+    dx = slot->destination.x - slot->position.x;
+    dz = destination->z - position->z;
+    if (((dx * dx) + (dz * dz)) <= 16383) {
+        ContactActor_EnterState(slot, 7);
+    } else
+        slot->stateFrame++;
 }

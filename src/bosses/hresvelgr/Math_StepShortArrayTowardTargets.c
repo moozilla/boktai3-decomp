@@ -3,20 +3,20 @@
 
 static inline s32 StepToward(s32 cur, s32 target, s32 step)
 {
-    s32 next, r;
+    s32 next, result;
     if (cur < target) {
         next = cur + step;
-        if (next < target)
-            goto use_next;
-        r = target;
-    } else {
-        next = cur - step;
-        r = target;
-        if (next > r)
-        use_next:
-            r = next;
+        if (next < target) {
+            result = next;
+            return result;
+        }
+        return target;
     }
-    return r;
+    next = cur - step;
+    result = target;
+    if (next > result)
+        result = next;
+    return result;
 }
 
 static inline void StepArray(s32 step, s16 *cur, s16 *target, s32 count)

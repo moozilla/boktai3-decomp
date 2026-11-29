@@ -3,39 +3,29 @@
 struct VanargandProjectile *
 VanargandProjectilePool_FindFreeSlot(struct VanargandProjectilePool *pool, s32 *slotIndex)
 {
-    s32 index = 0;
-    u32 one = 1;
-    u32 activeMask = pool->activeMask;
-    struct VanargandProjectile *slot = pool->slots;
-    struct VanargandProjectile *result;
-    do {
-        if (!((one << index) & activeMask)) {
-            *slotIndex = index;
-            result = slot;
-            goto end;
+    s32 i;
+    for (i = 0; i < 8; i++) {
+        if (!(pool->activeMask & (1 << i))) {
+            *slotIndex = i;
+            return &pool->slots[i];
         }
-        slot++;
-        index++;
-    } while (index <= 7);
-    result = 0;
-end:
-    return result;
+    }
+    return NULL;
 }
 
 void VanargandProjectile_OnContact(struct ContactCollider *actor, void *context,
                                    struct VanargandProjectile *reaction)
 {
+    u32 one;
     reaction->direction = actor->direction;
     Collision_CalculateDamageResponse(actor, context);
-    {
-        u32 one = 1;
-        if (actor->statRewardFlags & one) {
-            Sound_PlaySong(0x592);
-            reaction->state = one;
-            reaction->entered = one;
-            reaction->timer = 0;
-            PlayerStats_AddContactHundredths(actor, context, 0x19);
-        }
+    one = 1;
+    if (actor->statRewardFlags & one) {
+        Sound_PlaySong(0x592);
+        reaction->state = 1;
+        reaction->entered = 1;
+        reaction->timer = 0;
+        PlayerStats_AddContactHundredths(actor, context, 0x19);
     }
 }
 
@@ -185,6 +175,7 @@ void VanargandProjectile_TurnTowardTarget(struct VanargandProjectile *effect)
 {
     u16 delta;
     s16 limit;
+    u32 angle;
     effect->targetAngle =
         Math_Atan2(effect->target->x - effect->position.x, effect->target->z - effect->position.z)
         << 8;
@@ -194,11 +185,9 @@ void VanargandProjectile_TurnTowardTarget(struct VanargandProjectile *effect)
         delta = -limit;
     else if ((s16)delta > limit)
         delta = limit;
-    {
-        u32 angle = effect->angle;
-        angle += delta;
-        effect->angle = angle;
-    }
+    angle = effect->angle;
+    angle += delta;
+    effect->angle = angle;
     effect->direction = effect->angle >> 8;
 }
 
@@ -206,14 +195,19 @@ void VanargandProjectile_UpdateHomingFlight(void *owner, struct VanargandProject
                                             s32 index)
 {
     struct ContactPosition delta;
+    struct ContactCollider *c;
+    s32 mask;
+    struct ContactPosition *write;
+    u32 direction;
+    u32 speed;
+    struct ContactPosition *position;
+    const struct ContactPosition *first;
     if (effect->entered) {
         effect->entered = 0;
-        {
-            struct ContactCollider *c = &effect->healthCollider;
-            s32 mask = -5;
-            mask &= c->flags;
-            c->flags = mask;
-        }
+        c = &effect->healthCollider;
+        mask = -5;
+        mask &= c->flags;
+        c->flags = mask;
         effect->angle = effect->direction << 8;
         effect->steeringTimer = 64;
     }
@@ -227,23 +221,19 @@ void VanargandProjectile_UpdateHomingFlight(void *owner, struct VanargandProject
         if (effect->speed < 48)
             effect->speed++;
     }
-    {
-        struct ContactPosition *write = &delta;
-        u32 direction = effect->direction;
-        u32 speed = effect->speed;
-        write->x = VanargandProjectile_Scale(gUnk_086149C4[(direction + 64) & 255] * speed);
-        write->y = 0;
-        write->z = VanargandProjectile_Scale(gUnk_086149C4[direction] * speed);
-    }
-    {
-        struct ContactPosition *position = &effect->position;
-        const struct ContactPosition *first = &delta;
-        effect->position.x += first->x;
-        position->y += delta.y;
-        position->z += delta.z;
-        Collider_SetPosition(&effect->collider, position, 0);
-        Collider_SetPosition(&effect->healthCollider, position, 0);
-    }
+    write = &delta;
+    direction = effect->direction;
+    speed = effect->speed;
+    write->x = VanargandProjectile_Scale(gUnk_086149C4[(direction + 64) & 255] * speed);
+    write->y = 0;
+    write->z = VanargandProjectile_Scale(gUnk_086149C4[direction] * speed);
+    position = &effect->position;
+    first = &delta;
+    effect->position.x += first->x;
+    position->y += delta.y;
+    position->z += delta.z;
+    Collider_SetPosition(&effect->collider, position, 0);
+    Collider_SetPosition(&effect->healthCollider, position, 0);
     Collider_Refresh(&effect->collider);
     VanargandProjectile_UpdatePositionTrail(effect);
     if (effect->timer > 149) {
@@ -258,6 +248,12 @@ void VanargandProjectile_UpdateApproachLaunch(void *owner, struct VanargandProje
                                               s32 index)
 {
     struct ContactPosition delta;
+    struct ContactCollider *cc;
+    s32 scale;
+    struct ContactPosition *write;
+    u32 direction;
+    struct ContactPosition *position;
+    const struct ContactPosition *first;
     if (effect->entered) {
         s32 angle;
         struct ContactCollider *c;
@@ -277,31 +273,25 @@ void VanargandProjectile_UpdateApproachLaunch(void *owner, struct VanargandProje
             effect->direction = angle - 0x40;
         else
             effect->direction = angle + 0x40;
-        {
-            struct ContactCollider *cc = &effect->collider;
-            cc->contactFlags = 1;
-            cc++;
-            (*(&cc))->contactFlags = 1;
-        }
+        cc = &effect->collider;
+        cc->contactFlags = 1;
+        cc++;
+        (*(&cc))->contactFlags = 1;
     }
     Vec16_Lerp(&effect->position, &effect->origin, effect->target, effect->timer, 5);
-    {
-        s32 scale = gUnk_086149C4[(effect->timer << 2) & 255] * 3 >> 5;
-        struct ContactPosition *write = &delta;
-        u32 direction = effect->direction;
-        write->x = VanargandProjectile_Scale(scale * gUnk_086149C4[(direction + 64) & 255]);
-        write->y = 0;
-        write->z = VanargandProjectile_Scale(scale * gUnk_086149C4[direction]);
-    }
-    {
-        struct ContactPosition *position = &effect->position;
-        const struct ContactPosition *first = &delta;
-        effect->position.x += first->x;
-        position->y += delta.y;
-        position->z += delta.z;
-        Collider_SetPosition(&effect->collider, position, 0);
-        Collider_SetPosition(&effect->healthCollider, position, 0);
-    }
+    scale = gUnk_086149C4[(effect->timer << 2) & 255] * 3 >> 5;
+    write = &delta;
+    direction = effect->direction;
+    write->x = VanargandProjectile_Scale(scale * gUnk_086149C4[(direction + 64) & 255]);
+    write->y = 0;
+    write->z = VanargandProjectile_Scale(scale * gUnk_086149C4[direction]);
+    position = &effect->position;
+    first = &delta;
+    effect->position.x += first->x;
+    position->y += delta.y;
+    position->z += delta.z;
+    Collider_SetPosition(&effect->collider, position, 0);
+    Collider_SetPosition(&effect->healthCollider, position, 0);
     Collider_Refresh(&effect->collider);
     VanargandProjectile_UpdatePositionTrail(effect);
     if (effect->timer > 0x1F) {
@@ -317,35 +307,31 @@ struct VanargandProjectilePool;
 void VanargandProjectile_UpdateRadialExpiry(struct VanargandProjectilePool *owner,
                                             struct VanargandProjectile *effect, u32 index)
 {
+    struct ContactCollider *c;
+    struct ContactPosition *tail;
+    struct ContactPosition *head;
+    u8 *angles;
+    u8 *radii;
+    union ParticleRandomTableSource source;
+    const u16 *table;
     if (effect->entered) {
         s32 i;
         effect->entered = 0;
-        {
-            struct ContactCollider *c = &effect->healthCollider;
-            c->flags |= 4;
-        }
-        {
-            struct ContactPosition *tail = &effect->sprites[1].position;
-            struct ContactPosition *head = &effect->sprites[0].position;
-            effect->direction = Math_Atan2(head->x - tail->x, head->z - tail->z);
-        }
-        {
-            u8 *angles;
-            u8 *radii;
-            union ParticleRandomTableSource source;
-            const u16 *table;
-            i = 0;
-            angles = effect->angles;
-            radii = effect->radii;
-            source.halves[0] = (u16)RANDOM_TABLE_ADDR;
-            source.halves[1] = RANDOM_TABLE_ADDR >> 16;
-            table = ParticleRandom_GetTable(&source);
-            do {
-                angles[i] =
-                    (s16)((ParticleRandom_NextSample(table, &gRandomIndex, 1023) & 31) + 240) +
-                    effect->direction;
-                radii[i] = (ParticleRandom_NextSample(table, &gRandomIndex, 1023) & 15) + 24;
-            } while (++i < 6);
+        c = &effect->healthCollider;
+        c->flags |= 4;
+        tail = &effect->sprites[1].position;
+        head = &effect->sprites[0].position;
+        effect->direction = Math_Atan2(head->x - tail->x, head->z - tail->z);
+        i = 0;
+        angles = effect->angles;
+        radii = effect->radii;
+        source.halves[0] = (u16)RANDOM_TABLE_ADDR;
+        source.halves[1] = RANDOM_TABLE_ADDR >> 16;
+        table = ParticleRandom_GetTable(&source);
+        for (; i < 6; i++) {
+            angles[i] = (s16)((ParticleRandom_NextSample(table, &gRandomIndex, 1023) & 31) + 240) +
+                        effect->direction;
+            radii[i] = (ParticleRandom_NextSample(table, &gRandomIndex, 1023) & 15) + 24;
         }
     }
     VanargandProjectile_UpdateRadialTrail(effect);
@@ -438,6 +424,9 @@ s32 VanargandProjectile_Create(struct VanargandProjectilePool *pool,
     s32 i;
     struct ContactCollider *attack, *body;
     struct ContactPosition *pos;
+    void *animation;
+    u32 palette;
+    s32 property;
     if (!projectile)
         return -1;
     projectile->state = 0;
@@ -451,7 +440,7 @@ s32 VanargandProjectile_Create(struct VanargandProjectilePool *pool,
     projectile->steeringTimer = 64;
     projectile->trailIndex = 0;
     projectile->target = target;
-    projectile->targetSource = (void *)0;
+    projectile->targetSource = 0;
     projectile->position = *position;
     sprite = projectile->sprites;
     i = 0;
@@ -467,20 +456,16 @@ initializeSprite:
     sprite++;
     if (i <= 5)
         goto initializeSprite;
-    {
-        void *animation = &projectile->graphics;
-        u32 palette = projectile->type + 0x1db;
-        AnimData_SelectPaletteBank(animation, (u16)palette);
-    }
+    animation = &projectile->graphics;
+    palette = projectile->type + 0x1db;
+    AnimData_SelectPaletteBank(animation, (u16)palette);
     Collider_SetPosition(attack, pos, 0);
     Collider_SetPosition(body, pos, 0);
     body->flags |= 4;
     attack->contactFlags = 16;
     body->contactFlags = 16;
-    {
-        s32 property = gUnk_08612114[projectile->type].reaction;
-        Collider_SetAttackProperties(attack, pool->attack, 30, 16, property, 30);
-    }
+    property = gUnk_08612114[projectile->type].reaction;
+    Collider_SetAttackProperties(attack, pool->attack, 30, 16, property, 30);
     Collider_SetBodyProperties(body, 0, gUnk_08612114[projectile->type].reaction,
                                gUnk_08612114[projectile->type].damageScale);
     pool->activeMask |= 1 << index;
@@ -501,6 +486,8 @@ s32 VanargandProjectile_CreateWithSource(struct VanargandProjectilePool *pool,
     s32 i;
     struct ContactCollider *attack, *body;
     struct ContactPosition *pos;
+    s16 paletteType;
+    s32 property;
     if (!projectile)
         return -1;
     projectile->state = 0;
@@ -532,19 +519,15 @@ initialize_trail: {
 }
     if (i <= 5)
         goto initialize_trail;
-    {
-        s16 paletteType = projectile->type;
-        AnimData_SelectPaletteBank(&projectile->graphics, paletteType + 0x1db);
-    }
+    paletteType = projectile->type;
+    AnimData_SelectPaletteBank(&projectile->graphics, paletteType + 0x1db);
     Collider_SetPosition(attack, pos, 0);
     Collider_SetPosition(body, pos, 0);
     body->flags |= 4;
     attack->contactFlags = 16;
     body->contactFlags = 16;
-    {
-        s32 property = gUnk_08612114[projectile->type].reaction;
-        Collider_SetAttackProperties(attack, pool->attack, 30, 16, property, 30);
-    }
+    property = gUnk_08612114[projectile->type].reaction;
+    Collider_SetAttackProperties(attack, pool->attack, 30, 16, property, 30);
     Collider_SetBodyProperties(body, 0, gUnk_08612114[projectile->type].reaction,
                                gUnk_08612114[projectile->type].damageScale);
     pool->activeMask |= 1 << index;
@@ -567,25 +550,14 @@ s32 PooledController_ActivateIdleSlots(struct VanargandProjectilePool *pool)
 struct VanargandAfterimage *
 VanargandAfterimagePool_FindFreeSlot(struct VanargandAfterimagePool *pool)
 {
-    s32 *slot;
-    s32 offset;
-    s32 end;
-    if (pool->count <= 7)
-        goto scan;
-    goto fail;
-found:
-    return (struct VanargandAfterimage *)((u8 *)pool->slots + offset);
-scan:
-    slot = (s32 *)pool->slots;
-    offset = 0;
-    end = (s32)&pool->slots[7];
-    do {
-        if (*slot <= 0)
-            goto found;
-        slot = (s32 *)((struct VanargandAfterimage *)slot + 1);
-        offset += sizeof(struct VanargandAfterimage);
-    } while ((s32)slot <= end);
-fail:
+    s32 i;
+
+    if (pool->count > 7)
+        return 0;
+    for (i = 0; i < 8; i++) {
+        if (pool->slots[i].lifetime <= 0)
+            return &pool->slots[i];
+    }
     return 0;
 }
 

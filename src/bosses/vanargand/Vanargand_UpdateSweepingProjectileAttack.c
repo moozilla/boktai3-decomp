@@ -132,6 +132,13 @@ void Vanargand_UpdateSweepingProjectileAttack(struct VanargandPairAttack *p)
 {
     struct VanargandPairAttack *self = p;
     u8 *object = (u8 *)&p->animation;
+    struct VanargandDamagePart *part;
+    u8 band;
+    s32 mask;
+    s32 level;
+    u8 *sprite;
+    s32 anim;
+    u32 flags;
 
     s32 sideOffset;
     u8 result;
@@ -159,12 +166,10 @@ void Vanargand_UpdateSweepingProjectileAttack(struct VanargandPairAttack *p)
             if (p->timer == 0) {
                 SceneActors_StartUnmirroredAnimation(p, object, object + 0x60, 8, 2, 0);
                 p->timer++;
-                {
-                    struct VanargandDamagePart *part = &self->part;
-                    Anim_SetSequence(&self->part.sequence, part->sequenceResource, 0, 0, 0);
-                    self->part.animation = 1;
-                    part->sequenceId = 0;
-                }
+                part = &self->part;
+                Anim_SetSequence(&self->part.sequence, part->sequenceResource, 0, 0, 0);
+                self->part.animation = 1;
+                part->sequenceId = 0;
             }
             if (p->animationEvent) {
                 VanargandPairAttack_EnterPhase(p, 2);
@@ -175,14 +180,12 @@ void Vanargand_UpdateSweepingProjectileAttack(struct VanargandPairAttack *p)
             if (p->timer <= 3)
                 self->delay = 8;
             p->timer++;
-            {
-                u8 band = self->pairLevel;
-                s32 mask = 0x10;
-                if (band > 1)
-                    mask = 8;
-                if (p->timer & mask) {
-                    VanargandPairAttack_EnterPhase(p, 3);
-                }
+            band = self->pairLevel;
+            mask = 0x10;
+            if (band > 1)
+                mask = 8;
+            if (p->timer & mask) {
+                VanargandPairAttack_EnterPhase(p, 3);
             }
             break;
         case 3:
@@ -194,9 +197,7 @@ void Vanargand_UpdateSweepingProjectileAttack(struct VanargandPairAttack *p)
                 s32 x;
                 s32 y;
                 s16 *span;
-                u32 selected;
                 u32 *halfIndex;
-                struct VanargandAttackPair *pair;
                 struct VanargandPairAttack *poolOwner;
 
                 SetPosition(backward, p->position.x - 0x100, p->position.y, p->position.z - 0x100);
@@ -220,18 +221,16 @@ void Vanargand_UpdateSweepingProjectileAttack(struct VanargandPairAttack *p)
                     sideOffset += 8;
 
                 halfIndex = &halves.index[poolOwner->repeats & 1];
-                pair = poolOwner->pair;
-                selected = *halfIndex;
-                if (pair->halves[selected].health > 0) {
+                if (poolOwner->pair->halves[(*halfIndex)].health > 0) {
                     void *target = p->destination;
-                    struct ContactPosition *source = HalfPosition(pair, selected);
+                    struct ContactPosition *source = HalfPosition(poolOwner->pair, *halfIndex);
                     SpawnPartProjectile(poolOwner, &p->position, target, source,
                                         p->targetBearings[0], sideOffset);
                 } else {
                     u32 alternate = halves.index[(poolOwner->repeats + 1) & 1];
-                    if (pair->halves[alternate].health > 0) {
+                    if (poolOwner->pair->halves[alternate].health > 0) {
                         void *target = p->destination;
-                        struct ContactPosition *source = HalfPosition(pair, alternate);
+                        struct ContactPosition *source = HalfPosition(poolOwner->pair, alternate);
                         SpawnPartProjectile(poolOwner, &p->position, target, source,
                                             p->targetBearings[0], sideOffset);
                     } else {
@@ -243,25 +242,22 @@ void Vanargand_UpdateSweepingProjectileAttack(struct VanargandPairAttack *p)
                 Sound_PlaySong(0x583);
                 p->timer++;
             }
-            {
-                s32 level = p->targetBearings[0];
-                u8 *sprite = object + 0xA8;
-                s32 anim;
+            level = p->targetBearings[0];
+            sprite = object + 0xA8;
 
-                if (level <= 0x10)
-                    anim = 0x17;
-                else if (level <= 0x2F)
-                    anim = 0x18;
-                else if (level <= 0x40)
-                    anim = 0x19;
-                else {
-                    anim = 0x16;
-                    if (level <= 0x9F)
-                        anim = 0x1A;
-                }
-                Sprite_ApplyAnimation(sprite, sprite + 0x2C);
-                *(u16 *)(sprite + 0x10) = anim;
+            if (level <= 0x10)
+                anim = 0x17;
+            else if (level <= 0x2F)
+                anim = 0x18;
+            else if (level <= 0x40)
+                anim = 0x19;
+            else {
+                anim = 0x16;
+                if (level <= 0x9F)
+                    anim = 0x1A;
             }
+            Sprite_ApplyAnimation(sprite, sprite + 0x2C);
+            *(u16 *)(sprite + 0x10) = anim;
             MotionTrack_Update(&self->track);
             p->timer++;
             if (MotionComplete(self)) {
@@ -297,13 +293,11 @@ void Vanargand_UpdateSweepingProjectileAttack(struct VanargandPairAttack *p)
             if (p->timer == 0) {
                 SceneActors_StartUnmirroredAnimation(p, object, object + 0x60, 8, 2, 2);
                 p->timer++;
-                {
-                    struct VanargandDamagePart *part = &self->part;
-                    u32 flags = 4;
-                    Anim_SetSequence(&self->part.sequence, part->sequenceResource, 0, 0, flags);
-                    self->part.animation = 1;
-                    part->sequenceId = 0;
-                }
+                part = &self->part;
+                flags = 4;
+                Anim_SetSequence(&self->part.sequence, part->sequenceResource, 0, 0, flags);
+                self->part.animation = 1;
+                part->sequenceId = 0;
             }
             if (p->animationEvent) {
                 VanargandPairAttack_EnterPhase(p, 6);

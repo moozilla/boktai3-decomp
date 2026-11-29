@@ -47,10 +47,21 @@ void SceneActorAnimation_UpdatePlayerGrab(struct StateActor *p, int tick)
     s32 reset;
     s32 amount;
     s32 health;
+    u8 *facing4;
+    s32 facing;
+    s32 shifted;
+    s32 facing8;
+    u8 *out;
+    int tracked;
+    struct ContactPosition *position;
+    u32 offset;
+    struct Player **list;
+    struct Player *target;
+    s32 previous;
 
     if (p->actionChanged) {
         p->actionChanged = 0;
-        slot = (s8)SceneGraphicsActor_GetTrackedPlayer(actor);
+        slot = actor->graphics.trackedPlayer;
         switch (gPlayers[slot]->actionMode) {
             case 0:
             default:
@@ -72,34 +83,24 @@ void SceneActorAnimation_UpdatePlayerGrab(struct StateActor *p, int tick)
             sequence = normal;
         SceneActors_StartAnimation(p, &actor->animation, (int)&actor->animationResource, sequence,
                                    1, 4);
-        {
-            u8 *facing4 = &p->animationFacing4;
-            s32 facing;
-            if (*facing4 <= 1) {
-                u32 angle = 0;
-                p->bodyDirection = angle;
-                facing = 1;
-            } else {
-                u32 angle = 0x40;
-                p->bodyDirection = angle;
-                facing = 2;
-            }
-            *facing4 = facing;
+        facing4 = &p->animationFacing4;
+        if (*facing4 <= 1) {
+            u32 angle = 0;
+            p->bodyDirection = angle;
+            facing = 1;
+        } else {
+            u32 angle = 0x40;
+            p->bodyDirection = angle;
+            facing = 2;
         }
-        {
-            s32 shifted = (p->bodyDirection + 0x70) >> 5;
-            s32 facing8 = 7;
-            facing8 &= shifted;
-            {
-                u8 *out = &p->animationFacing8;
-                *out = facing8;
-            }
-        }
-        {
-            int tracked = (s8)SceneGraphicsActor_GetTrackedPlayer(actor);
-            struct ContactPosition *position = actor->playerPositions[tracked];
-            actor->graphics.grabPosition = *position;
-        }
+        *facing4 = facing;
+        shifted = (p->bodyDirection + 0x70) >> 5;
+        facing8 = 7;
+        facing8 &= shifted;
+        out = &p->animationFacing8;
+        *out = facing8;
+        position = actor->playerPositions[((s8)SceneGraphicsActor_GetTrackedPlayer(actor))];
+        actor->graphics.grabPosition = *position;
         slot = (s8)SceneGraphicsActor_GetTrackedPlayer(actor);
         Player_BeginPositionRequest(gPlayers[slot], &actor->animation.position, 0, 0, 0, 0, 1, 0,
                                     2);
@@ -116,7 +117,7 @@ void SceneActorAnimation_UpdatePlayerGrab(struct StateActor *p, int tick)
 
     updated = p->actionTryUpdate(p);
     if (updated) {
-        slot = (s8)SceneGraphicsActor_GetTrackedPlayer(actor);
+        slot = actor->graphics.trackedPlayer;
         Player_ApplyPositionRequest(gPlayers[slot], &actor->graphics.grabPosition, 50,
                                     actor->body.direction, 50, 0, 0, 0);
         return;
@@ -124,7 +125,7 @@ void SceneActorAnimation_UpdatePlayerGrab(struct StateActor *p, int tick)
 
     reset = p->actionReset(p);
     if (reset) {
-        slot = (s8)SceneGraphicsActor_GetTrackedPlayer(actor);
+        slot = actor->graphics.trackedPlayer;
         Player_ApplyPositionRequest(gPlayers[slot], &actor->graphics.grabPosition, 50,
                                     actor->body.direction, 50, 0, 0, 0);
         return;
@@ -136,15 +137,12 @@ void SceneActorAnimation_UpdatePlayerGrab(struct StateActor *p, int tick)
         struct Player **players;
         struct Player *player;
         s8 *tracked = &actor->graphics.trackedPlayer;
-        slot = *tracked;
-        {
-            u32 offset = slot * 4;
-            struct Player **list = ((struct SceneGraphicsActor *)p)->players;
-            player = *(struct Player **)((u8 *)list + offset);
-            facing = player->facingChangeEffects;
-            last = actor->graphics.grabLastFacing;
-            players = list;
-        }
+        offset = (*tracked) * 4;
+        list = ((struct SceneGraphicsActor *)p)->players;
+        player = *(struct Player **)((u8 *)list + offset);
+        facing = player->facingChangeEffects;
+        last = actor->graphics.grabLastFacing;
+        players = list;
         if (last != facing) {
             actor->graphics.grabLastFacing = facing;
             actor->graphics.grabFacingChanges++;
@@ -173,14 +171,10 @@ void SceneActorAnimation_UpdatePlayerGrab(struct StateActor *p, int tick)
             Sound_PlaySongChecked(844);
         }
 
-        slot = (s8)SceneGraphicsActor_GetTrackedPlayer(actor);
-        {
-            struct Player *target = players[slot];
-            s32 previous = actor->graphics.grabStartFacing;
-            s32 current = target->facingChangeEffects;
-            if (SceneGraphicsActor_FacingDelta(current, previous) > 15)
-                actor->graphics.trackedPlayerEscaped = 1;
-        }
+        target = players[actor->graphics.trackedPlayer];
+        previous = actor->graphics.grabStartFacing;
+        if (SceneGraphicsActor_FacingDelta(target->facingChangeEffects, previous) > 15)
+            actor->graphics.trackedPlayerEscaped = 1;
         if (actor->animation.status & 2) {
             if (PlayerSlot_ReadStatus(0, 4) || actor->graphics.trackedPlayerEscaped || tick > 120)
                 p->actionFinished = 1;

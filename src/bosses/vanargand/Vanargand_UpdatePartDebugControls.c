@@ -49,7 +49,7 @@ void Vanargand_UpdatePartDebugControls(struct VanargandPairAttack *p)
         case 3:
             if (p->timer == 0) {
                 u32 one = 1;
-                Anim_SetSequence(&part->sequence, part->sequenceResource, one, 0, 0);
+                Anim_SetSequence(&part->sequence, part->sequenceResource, 1, 0, 0);
                 part->animation = one;
                 part->sequenceId = 0;
                 p->timer++;

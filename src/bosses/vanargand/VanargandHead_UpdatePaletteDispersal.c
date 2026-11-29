@@ -18,6 +18,8 @@ void VanargandHead_UpdatePaletteDispersal(struct DepartureActor *input)
 {
     struct DepartureActor *actor = input;
     s32 i;
+    u8 *left;
+    u8 *right;
     if (input->entered) {
         input->entered = 0;
         input->unknown394 |= 0x20000;
@@ -29,12 +31,10 @@ void VanargandHead_UpdatePaletteDispersal(struct DepartureActor *input)
     switch (actor->motionState) {
         case 0: {
             actor->fadeFrame++;
-            {
-                u8 *left = gPaletteBankData + 0x60;
-                u8 *right = gPaletteBankData + 0x3EC0;
-                Palette_InterpolateBanks(actor->foregroundPalette, left, right, actor->fadeFrame,
-                                         actor->fadeShift);
-            }
+            left = gPaletteBankData + 0x60;
+            right = gPaletteBankData + 0x3EC0;
+            Palette_InterpolateBanks(actor->foregroundPalette, left, right, actor->fadeFrame,
+                                     actor->fadeShift);
             actor->foregroundGraphics.paletteData = actor->foregroundPalette;
             {
                 u8 *left = gPaletteBankData + 0x40;

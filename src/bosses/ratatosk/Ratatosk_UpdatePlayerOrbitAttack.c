@@ -4,9 +4,6 @@
 #include "player/player.h"
 #include "engine/ram.h"
 
-struct RatatoskOrbitPoint {
-    u32 xy, z;
-};
 extern const s16 gUnk_086149C4[];
 struct SceneVec *Player_GetEffectivePosition(s32);
 s32 Div(s32, s32);
@@ -117,9 +114,7 @@ void Ratatosk_UpdatePlayerOrbitAttack(struct Ratatosk *p)
                 amount -= wrapped;
             } else
                 amount -= prev;
-            if (amount > p->angleLimit) {
-                if (p->ended)
-                    goto finish;
+            if (amount > p->angleLimit && !p->ended) {
                 Player_EndState25(gPlayers[0]);
                 p->ended = 1;
                 Sound_StopSong(0x569);
@@ -146,7 +141,6 @@ void Ratatosk_UpdatePlayerOrbitAttack(struct Ratatosk *p)
                     p->particleTimer--;
                 }
             }
-        finish:
             if (q->actionFinished) {
                 Ratatosk_SetAnimation(q, 7);
                 p->waitTimer = 0;

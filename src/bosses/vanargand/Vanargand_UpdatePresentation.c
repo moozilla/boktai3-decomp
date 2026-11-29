@@ -129,13 +129,11 @@ void Vanargand_UpdatePresentation(struct VanargandPairAttack *p)
     health = &p->attackCollider;
     if (!VanargandPairAttack_TestFlags(self, 8)) {
         s32 i;
-        struct ContactCollider *c;
         Collider_SetPosition(health, &self->position, 0);
         Collider_Refresh(health);
         for (i = 0; i < 2; i++) {
-            c = &p->radialColliders[i];
-            Collider_SetPosition(c, &p->coordinates.position, 0);
-            Collider_Refresh(c);
+            Collider_SetPosition(&p->radialColliders[i], &p->coordinates.position, 0);
+            Collider_Refresh(&p->radialColliders[i]);
         }
     }
     if (p->flashTimer > 0) {
@@ -175,8 +173,7 @@ void Vanargand_UpdatePresentation(struct VanargandPairAttack *p)
         u32 angle = RandomValue();
         s32 product = gUnk_086149C4[(angle + 64) & 255] * (p->delay << 3);
         p->animation.position.x += Scale(product);
-        product = gUnk_086149C4[angle & 255] * (p->delay << 3);
-        p->animation.position.z += Scale(product);
+        p->animation.position.z += Scale(gUnk_086149C4[angle & 255] * (p->delay << 3));
         p->delay--;
     }
     if (p->mode == 1)

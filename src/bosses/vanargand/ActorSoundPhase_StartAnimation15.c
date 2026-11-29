@@ -10,15 +10,13 @@ void ActorSoundPhase_StartAnimation15(struct VanargandPairAttack *p)
     p->flags |= flag;
     Vanargand_SetPendingCue(p, 3);
     if (p->pending) {
-        void *animation;
         u32 one, two;
         p->pending = 0;
         one = 1;
         two = 2;
         p->attackParameter5B8 = one;
-        p->attackParameter5BA = two;
-        animation = &p->animation;
-        SceneActors_StartUnmirroredAnimation(p, animation, p->drawable, 15, two, 0);
-        Anim_SetFrameDurationScale(animation, 0x80);
+        p->attackParameter5BA = 2;
+        SceneActors_StartUnmirroredAnimation(p, &p->animation, p->drawable, 15, two, 0);
+        Anim_SetFrameDurationScale(&p->animation, 0x80);
     }
 }

@@ -42,6 +42,7 @@ void SabataImpact_CopyContact(struct ContactCollider *attack, struct ContactColl
     struct SabataActorImpact *boss = actor;
     u32 rewardMask;
     u32 attributes;
+    u32 one;
     Collision_CalculateDamageResponse(attack, defense);
     actor->damage = defense->cost;
     if (TestColliderFlags(attack, 0x100))
@@ -54,11 +55,9 @@ void SabataImpact_CopyContact(struct ContactCollider *attack, struct ContactColl
     attributes = attack->reactionFlags;
     boss->contactAttributes = attributes;
     PlayerStats_AddContactHundredths(attack, defense, boss->damageBonus);
-    {
-        u32 one = 1;
-        if (attack->reactionFlags & one)
-            actor->hitByLight = one;
-    }
+    one = 1;
+    if (attack->reactionFlags & one)
+        actor->hitByLight = 1;
     attributes = attack->reactionFlags;
     actor->hitAttributes = attributes;
     actor->response = attack->responseValue;
@@ -152,19 +151,18 @@ s32 ActorResource_IsBelowSelectedLimit(struct SabataActorImpact *actor, s32 valu
 s32 ActorResource_ClampDecrease(struct SabataActorImpact *actor, s32 decrease)
 {
     s32 result;
-    s32 current = actor->currentResource;
-    s32 next = current - decrease;
+    s32 next = actor->currentResource - decrease;
     if (actor->resourceSelection == 0) {
         s32 limit = actor->resourceLimits[0];
         if (next < limit) {
-            result = current + 1;
+            result = actor->currentResource + 1;
             result -= limit;
             return result;
         }
     } else if (actor->resourceSelection == 1) {
         s32 limit = actor->resourceLimits[1];
         if (next < limit) {
-            result = current + 1;
+            result = actor->currentResource + 1;
             result -= limit;
             return result;
         }
@@ -191,19 +189,19 @@ u8 SabataImpact_TestForwardPoint(struct SabataActorImpact *actor)
     u32 angle = *anglePtr;
     s32 speed = 256;
     s32 x = SabataImpact_TruncateFixed(gUnk_086149C4[(angle + 64) & 255] * 256);
+    struct ContactPosition *destination;
+    struct ContactPosition *origin;
     components->x = x;
     components->y = 0;
     components->z = SabataImpact_TruncateFixed(gUnk_086149C4[angle] * speed);
-    {
-        struct ContactPosition *destination = &point;
-        struct ContactPosition *origin = &actor->body.position;
-        destination->x += origin->x;
-        destination->y += origin->y;
-        destination->z += origin->z;
-        if ((u8)Terrain_IsSegmentBelowHeightLimit(origin, &point, 2, 256) != 0)
-            return 1;
-        return 0;
-    }
+    destination = &point;
+    origin = &actor->body.position;
+    destination->x += origin->x;
+    destination->y += origin->y;
+    destination->z += origin->z;
+    if ((u8)Terrain_IsSegmentBelowHeightLimit(origin, &point, 2, 256))
+        return 1;
+    return 0;
 }
 
 s32 AreaEffect_IsPositionCovered(void *);
@@ -236,13 +234,10 @@ void SabataImpact_FindNearbyPoint(struct SabataActorImpact *actor, struct Contac
         s32 x = SabataImpact_TruncateFixed(gUnk_086149C4[(angle + 64) & mask] * 256);
         components->x = x;
         components->y = 0;
-        {
-            s32 sample = gUnk_086149C4[angle & mask];
-            components->z = SabataImpact_TruncateFixed(sample * speed);
-            components->x += body->position.x;
-            components->y += center->y;
-            components->z += center->z;
-        }
+        components->z = SabataImpact_TruncateFixed((gUnk_086149C4[angle & mask]) * speed);
+        components->x += body->position.x;
+        components->y += center->y;
+        components->z += center->z;
         if ((u8)Terrain_IsSegmentBelowHeightLimit(center, &point, 3, 256)) {
             *out = point;
             return;

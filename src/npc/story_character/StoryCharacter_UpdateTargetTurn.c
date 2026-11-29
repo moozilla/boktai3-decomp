@@ -104,11 +104,9 @@ static inline void SetDisplayFlag(struct StateActor *p, u32 mask)
 /* Turn toward the tracked player and select the attachment on state entry. */
 void StoryCharacter_UpdateTargetTurn(struct StateActorTargetContext *ctx, struct StateActor *p)
 {
-    u32 r;
-    struct StateActorPos *target = ctx->target;
-    if (target) {
+    if (ctx->target) {
         struct StateActorPos *position = &p->position;
-        s32 desired = Math_Atan2(target->x - position->x, target->z - position->z);
+        s32 desired = Math_Atan2(ctx->target->x - position->x, ctx->target->z - position->z);
         if (*p->animationTable) {
             s32 diff = (s8)(desired - p->angle);
             if (diff > 8)
@@ -122,8 +120,7 @@ void StoryCharacter_UpdateTargetTurn(struct StateActorTargetContext *ctx, struct
     if (p->enter) {
         p->enter = 0;
         p->done = 0;
-        r = TurnAnimation(p->kind);
-        Actor_PlayAnimationEntry(p, r, 1, 0, 4);
+        Actor_PlayAnimationEntry(p, TurnAnimation(p->kind), 1, 0, 4);
         p->overlayDrawable[0].animationStarted = 1;
         p->overlayDrawable[0].savedAngle = p->angle;
         if (ctx->targetPlayer && !PlayerAllowsFacing(ctx->targetPlayer) &&
@@ -134,8 +131,7 @@ void StoryCharacter_UpdateTargetTurn(struct StateActorTargetContext *ctx, struct
                 Actor_SetAttachmentEffect(p, 3, 0, 0);
         }
     } else {
-        r = TurnAnimation(p->kind);
-        Actor_PlayAnimationEntry(p, r, 1, 0, 1);
+        Actor_PlayAnimationEntry(p, TurnAnimation(p->kind), 1, 0, 1);
     }
     SetDisplayFlag(p, 0x1000);
     if ((u8)Callback_InvokeActor(p, p->animationCallback) != 1 && sub_081C8FB0(ctx, p, 0)) {

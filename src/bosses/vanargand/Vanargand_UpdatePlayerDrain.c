@@ -43,6 +43,10 @@ void Vanargand_UpdatePlayerDrain(struct VanargandPairAttack *p)
     struct VanargandPairAttack *self = p;
     struct SceneVec initial;
     struct SceneVec position;
+    struct Player *player;
+    s32 start;
+    s32 current;
+    u32 mask;
     VanargandPairAttack_SetFlags(p, 12);
     Vanargand_SetPendingCue(p, 1);
     if (p->pending) {
@@ -56,22 +60,22 @@ void Vanargand_UpdatePlayerDrain(struct VanargandPairAttack *p)
         if (!TestFlags(&target->statusFlags, 0x40000)) {
             void *animation;
             void *drawable;
-            Player_BeginPositionRequest(gPlayers[0], &initial, 0, 0, 0, 0, one, 0, 2);
+            Player_BeginPositionRequest(gPlayers[0], &initial, 0, 0, 0, 0, 1, 0, 2);
             animation = &p->animation;
             drawable = p->drawable;
-            switch ((s32)p->player->actionMode) {
+            switch (p->player->actionMode) {
                 case 0:
-                    SceneActors_StartUnmirroredAnimation(p, animation, drawable, 12, one, 0);
+                    SceneActors_StartUnmirroredAnimation(p, animation, drawable, 12, 1, 0);
                     CpuSet((const void *)Player_GetCollisionData(), p->palettes[5], 0x4000008);
                     break;
 
                 case 1:
-                    SceneActors_StartUnmirroredAnimation(p, animation, drawable, 13, one, 0);
+                    SceneActors_StartUnmirroredAnimation(p, animation, drawable, 13, 1, 0);
                     CpuSet((const void *)Player_GetCollisionData(), p->palettes[6], 0x4000008);
                     break;
 
                 case 2:
-                    SceneActors_StartUnmirroredAnimation(p, animation, drawable, 14, one, 0);
+                    SceneActors_StartUnmirroredAnimation(p, animation, drawable, 14, 1, 0);
                     CpuSet((const void *)Player_GetCollisionData(), p->palettes[7], 0x4000008);
                     break;
             }
@@ -82,36 +86,32 @@ void Vanargand_UpdatePlayerDrain(struct VanargandPairAttack *p)
             return;
         }
     }
-    {
-        struct Player *player = p->player;
-        s32 start = self->drainStartFrame;
-        s32 current = player->facingChangeEffects;
-        start += -256;
-        if (((current - start) & 255) <= 19) {
-            if (p->animationEvent) {
-                s32 amount;
-                s32 health;
-                OffsetPosition(&position, &p->position);
-                if (!TestFlags(&p->player->statusFlags, 0x40000)) {
-                    amount = Player_BeginPositionRequest(p->player, &position, 0, 0, 0, 0, 1,
-                                                         self->drainDamage, 2);
-                    health = self->health;
-                    SceneActors_SetHealth(self, health + amount);
-                    if (health != self->health)
-                        DamageNumberDisplay_ShowWithDefaultScale(&self->damageSource, amount, 1,
-                                                                 &self->position, 1);
-                    PositionedEffect_EmitParticles(self);
-                    Sound_PlaySongChecked(0x225);
-                    {
-                        u32 mask = 4;
-                        if ((!TestFlags(&gUnk_02000560, mask)) && (p->action <= 4))
-                            return;
-                    }
-                }
-                p->finished = 1;
+    player = p->player;
+    start = self->drainStartFrame;
+    current = player->facingChangeEffects;
+    start += -256;
+    if (((current - start) & 255) <= 19) {
+        if (p->animationEvent) {
+            s32 amount;
+            s32 health;
+            OffsetPosition(&position, &p->position);
+            if (!TestFlags(&p->player->statusFlags, 0x40000)) {
+                amount = Player_BeginPositionRequest(p->player, &position, 0, 0, 0, 0, 1,
+                                                     self->drainDamage, 2);
+                health = self->health;
+                SceneActors_SetHealth(self, health + amount);
+                if (health != self->health)
+                    DamageNumberDisplay_ShowWithDefaultScale(&self->damageSource, amount, 1,
+                                                             &self->position, 1);
+                PositionedEffect_EmitParticles(self);
+                Sound_PlaySongChecked(0x225);
+                mask = 4;
+                if ((!TestFlags(&gUnk_02000560, mask)) && (p->action <= 4))
+                    return;
             }
-        } else {
             p->finished = 1;
         }
+    } else {
+        p->finished = 1;
     }
 }

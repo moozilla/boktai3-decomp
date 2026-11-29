@@ -5,7 +5,7 @@ s32 AreaEffect_IsPositionCovered(void *);
 s32 Hresvelgr_GetEnvironmentalLevel(u8 *p)
 {
     s32 r;
-    if (gPlayerEffectPendingCount != 0) {
+    if (gPlayerEffectPendingCount) {
         r = 4;
     } else if (AreaEffect_IsPositionCovered(p + 0x54) == 0) {
         r = 0;

@@ -80,6 +80,7 @@ void Otenko_DispatchCommands(struct OtenkoActor *npc)
     u32 modeBit = 2;
     u32 copyWords = 0x04000008;
     s32 i;
+    u32 angle;
     receiver = &npc->receiver;
     effect = &npc->effect;
     i = 0;
@@ -151,7 +152,7 @@ void Otenko_DispatchCommands(struct OtenkoActor *npc)
                 case 8: {
                     npc->targetAngle = (((u8 *)m)[8] + 5) << 5;
                     npc->commandFlags |= MaskedMessageFlags(((struct CmdFlags *)m)->flags, 3);
-                    if (((u16 *)m)[2] & 1)
+                    if ((m)[2] & 1)
                         npc->commandFlags |= 1;
                     SetFlaggedFacing(npc, npc->targetAngle, 3);
                     SetNpcState(npc, 0x10);
@@ -241,11 +242,9 @@ void Otenko_DispatchCommands(struct OtenkoActor *npc)
 
                 case 17:
                     npc->targetAngle = (((u8 *)m)[8] + 5) << 5;
-                    {
-                        u32 angle = npc->targetAngle + 128;
-                        angle &= 255;
-                        SetNpcFacing(npc, angle);
-                    }
+                    angle = npc->targetAngle + 128;
+                    angle &= 255;
+                    SetNpcFacing(npc, angle);
                     SetNpcSpeed(npc, m[5]);
                     SetNpcState(npc, 0x17);
                     npc->commandEntered = 1;

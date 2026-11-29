@@ -26,6 +26,8 @@ void Hresvelgr_OnSecondaryContact(struct ContactCollider *a, struct ContactColli
                                   struct Hresvelgr *actor)
 {
     struct Hresvelgr *saved = actor;
+    u32 mask;
+    u32 flags;
     if (actor->contactBlocked == 0) {
         s32 magnitude, shift;
         u32 mask;
@@ -38,14 +40,10 @@ void Hresvelgr_OnSecondaryContact(struct ContactCollider *a, struct ContactColli
             actor->contactDirection = a->direction;
         else
             actor->contactDirection = Math_Atan2(b->x - a->x, b->z - a->z);
-        {
-            u32 mask = a->statRewardFlags;
-            saved->contactMask = mask;
-        }
-        {
-            u32 flags = a->reactionFlags;
-            saved->contactFlags = flags;
-        }
+        mask = a->statRewardFlags;
+        saved->contactMask = mask;
+        flags = a->reactionFlags;
+        saved->contactFlags = flags;
         PlayerStats_AddContactHundredths(a, b, saved->contactCue);
         mask = 0x20;
         if (a->reactionFlags & mask)

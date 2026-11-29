@@ -31,35 +31,32 @@ s32 Hresvelgr_UpdateTravel(struct Actor *a)
     struct Vec *position = &a->position, *target = &a->target;
     s32 angle = Math_Atan2(target->x - position->x, target->z - position->z);
     s32 x = position->x - target->x, z = position->z - target->z;
-    s32 old, delta;
+    s32 delta;
     s32 next;
+    s32 value;
+    u32 mask;
     if (x * x + z * z <= a->speed * a->speed) {
         SetVelocity(&a->velocity, a->heading, a->speed);
         result = 1;
     }
-    old = a->heading;
-    delta = (angle - old) & 255;
+    delta = (angle - a->heading) & 255;
     if ((u32)(delta - 129) <= 124)
-        next = old - 2;
+        next = a->heading - 2;
     else {
         s32 diff = delta - 3;
         next = angle;
         if ((u32)diff <= 125)
-            next = old + 2;
+            next = a->heading + 2;
     }
     a->heading = next;
-    {
-        s32 value = (a->heading + 96) >> 6;
-        u32 mask = 3;
-        mask &= value;
-        a->facing4 = mask;
-    }
-    {
-        s32 value = (a->heading + 112) >> 5;
-        u32 mask = 7;
-        mask &= value;
-        a->facing8 = mask;
-    }
+    value = (a->heading + 96) >> 6;
+    mask = 3;
+    mask &= value;
+    a->facing4 = mask;
+    value = (a->heading + 112) >> 5;
+    mask = 7;
+    mask &= value;
+    a->facing8 = mask;
     SetVelocity(&a->velocity, next, saved->speed);
     return result;
 }

@@ -7,6 +7,7 @@ s32 ActorMotion_AdvanceTowardScreenTarget(struct DepartureActor *actor, s32 targ
 {
     struct ScenePoolVec32 *position;
     struct SceneVec *screen;
+    s32 y;
     if (target - actor->screen.x < 0 || (actor->screen.x > 60 && target <= 60))
         actor->acceleration = -128;
     else
@@ -22,10 +23,8 @@ s32 ActorMotion_AdvanceTowardScreenTarget(struct DepartureActor *actor, s32 targ
     actor->position.z = actor->fixedZ;
     screen = &actor->screen;
     screen->x = (position->x >> 12) - gSceneCamera->x;
-    {
-        s32 y = position->y;
-        screen->y = ((position->z + y) >> 12) + 96;
-    }
+    y = position->y;
+    screen->y = ((position->z + y) >> 12) + 96;
     screen->z = position->z >> 12;
     if (screen->x > 160) {
         position->x -= actor->velocity;

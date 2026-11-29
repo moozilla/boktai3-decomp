@@ -11,6 +11,8 @@ void ContactActor_UpdateReaction(struct ContactActorPool *pool, struct ContactAc
     u32 direction;
     u32 speed;
     u32 rawSpeed;
+    struct ContactPosition *position;
+    const struct ContactPosition *read;
     if (slot->enter) {
         slot->enter = 0;
         ContactCollider_SetFlags(&slot->healthCollider, 4);
@@ -23,22 +25,19 @@ void ContactActor_UpdateReaction(struct ContactActorPool *pool, struct ContactAc
     write->x = SceneActor_ChargeComponent(gUnk_086149C4[(direction + 64) & 255] * speed);
     write->y = 0;
     write->z = SceneActor_ChargeComponent(gUnk_086149C4[direction] * speed);
-    {
-        struct ContactPosition *position = &slot->position;
-        const struct ContactPosition *read = &delta;
-        position->x += read->x;
-        position->y += read->y;
-        position->z += read->z;
-    }
+    position = &slot->position;
+    read = &delta;
+    position->x += read->x;
+    position->y += read->y;
+    position->z += read->z;
     ContactActor_SetDirectionalSequence(pool, slot, 1);
     if (slot->stateFrame > 19) {
         ContactActor_EnterState(slot, 1);
         slot->sprite.flags &= ~1;
     } else {
         if (slot->stateFrame == 6) {
-            struct ContactSwarmGraphics *graphics = (struct ContactSwarmGraphics *)slot->graphics;
-            AnimData_SelectPaletteBank(graphics, k2);
-            graphics->paletteData = pool->tileData;
+            AnimData_SelectPaletteBank(slot->graphics, k2);
+            ((struct ContactSwarmGraphics *)slot->graphics)->paletteData = pool->tileData;
         }
         if ((slot->stateFrame >> 2) & 1)
             slot->sprite.flags &= ~1;

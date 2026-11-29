@@ -25,6 +25,10 @@ s32 Ratatosk_SpawnAnimatedParticle(struct RatatoskParticleConfig *config,
     struct RatatoskParticle *e;
     s32 slot;
     u32 kind;
+    struct ContactPosition *vel;
+    s32 angle;
+    s32 speed;
+    u16 type;
     if (!pool) {
         Ratatosk_CreateAnimatedParticlePool();
         return -1;
@@ -36,27 +40,22 @@ s32 Ratatosk_SpawnAnimatedParticle(struct RatatoskParticleConfig *config,
     Memory_Copy(&e->config, config, sizeof(*config));
     e->age = 0;
     e->fallSpeed = e->config.initialFallSpeed;
-    {
-        struct ContactPosition *vel = &e->velocity;
-        s32 angle = config->angle;
-        s32 speed = config->speed;
-        s32 x = Scale(gUnk_086149C4[(angle + 64) & 255] * speed);
-        vel->x = x;
-        vel->y = 0;
-        vel->z = Scale(gUnk_086149C4[angle & 255] * speed);
-    }
+    vel = &e->velocity;
+    angle = config->angle;
+    speed = config->speed;
+    vel->x = Scale(gUnk_086149C4[(angle + 64) & 255] * speed);
+    vel->y = 0;
+    vel->z = Scale(gUnk_086149C4[angle & 255] * speed);
     e->sprite.position = *position;
     e->config.appearanceFlags = 0;
     kind = RandomSample() & 3;
     if (kind == 3)
         kind = 1;
     e->config.appearanceFlags = kind;
-    {
-        u16 type = kind;
-        /* TODO: allocation-only guard; kind is always 0, 1 or 2 here. */
-        if (type >= 3 && (type & ~15))
-            return -1;
-    }
+    type = kind;
+    /* TODO: allocation-only guard; 1 is always 0, 1 or 2 here. */
+    if (type >= 3 && (type & ~15))
+        return -1;
     if ((e->config.appearanceFlags & 15) <= 1) {
         if (RandomSample() & 1) {
             Anim_SetSequence(&e->sequence, pool->sequenceResource, 1, 0, 0);

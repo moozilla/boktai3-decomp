@@ -120,7 +120,7 @@ void Hresvelgr_DispatchSceneMessages(struct Hresvelgr *p)
                     break;
 
                 case 5:
-                    p->heading = (*(u8 *)message->args + 5) << 5;
+                    p->heading = (*message->args + 5) << 5;
                     p->direction4 = SceneFacing_FourWay(p->heading);
                     p->direction8 = SceneFacing_EightWay(p->heading);
                     actor->colliderDirection = p->direction4 >> 1;

@@ -10,13 +10,12 @@ void VanargandHead_UpdatePastEdgeDeparture(struct DepartureActor *input, s32 tim
 {
     s32 completed = 0;
     struct DepartureActor *actor = input;
+    u32 sample;
     DepartureActor_EnterDisplay(actor);
     completed = SceneMover_StepPastScreenX(input, -40, 0x5000);
     gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 1023;
-    {
-        u32 sample = gUnk_086141BC[gEffectRandomTableIndex];
-        actor->jitter = sample & 1;
-    }
+    sample = gUnk_086141BC[gEffectRandomTableIndex];
+    actor->jitter = sample & 1;
     ActorDisplay_UpdateScreenAnchor(input);
     ActorDisplay_UpdateForegroundSprite(input);
     ActorDisplay_UpdateAccentSprite(input);

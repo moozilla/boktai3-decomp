@@ -32,9 +32,11 @@ s32 VanargandHead_InitFromScript(struct DepartureActor *actor, s32 id)
     s32 shared = 0;
     s32 hasShared = 0;
     struct SceneVec vec;
-    u8 *modeField, *modePtr;
+    u8 *modeField;
     u32 *flags;
     s32 i;
+    s32 fillIndex;
+    u32 mask;
 
     if (Script_SeekToKeyword(0x65))
         actor->setting = Script_GetValue();
@@ -62,12 +64,11 @@ s32 VanargandHead_InitFromScript(struct DepartureActor *actor, s32 id)
     if (gSceneCamera)
         actor->cameraActive = 1;
     else
-        actor->cameraActive = zero;
+        actor->cameraActive = 0;
     SceneActors_Initialize(owner, id, type, &vec, zero);
     owner->messageType = zero;
     SceneActors_Register(actor, type);
     owner->motionMode = Script_GetKeywordValue(0x69, 0);
-    modePtr = &owner->motionMode;
     SetResponse(sub_081F0678, &owner->response);
     SceneActors_SetHealthLimits(owner, health, health, extra);
     actor->healthSeventh = Div(health, 7);
@@ -81,19 +82,14 @@ s32 VanargandHead_InitFromScript(struct DepartureActor *actor, s32 id)
     actor->sequenceResource = ScriptProc_Start(0x922E, 0xEBF6);
     actor->effectResource = 0x2E90;
     VanargandHead_InitDisplaySprites(actor);
-    modeField = modePtr;
+    modeField = &owner->motionMode;
     /* The motion mode is 0x17 bytes above the actor flags. */
-    flags = (u32 *)(modePtr - 0x17);
-    {
-        s32 fillIndex;
-        for (fillIndex = 0; fillIndex < 16; fillIndex++)
-            actor->flashPalette[fillIndex] = 0x7FFF;
-    }
+    flags = (u32 *)(&owner->motionMode - 0x17);
+    for (fillIndex = 0; fillIndex < 16; fillIndex++)
+        actor->flashPalette[fillIndex] = 0x7FFF;
     VanargandHead_InitResources(actor);
-    {
-        u32 mask = 0x10;
-        *flags = mask | *flags;
-    }
+    mask = 0x10;
+    *flags = mask | *flags;
     if (*modeField == 0)
         DepartureActor_StartPhase(owner, 0, 0, 5);
     else {
@@ -124,7 +120,7 @@ s32 VanargandHead_InitFromScript(struct DepartureActor *actor, s32 id)
         actor->accentGraphics.paletteData = actor->accentPalette;
         actor->foregroundBank = 0x1F6;
         actor->accentBank = 0x1F5;
-        actor->foreground.mode = holdSequence;
+        actor->foreground.mode = 1;
         actor->accent.mode = holdSequence;
         if (mode == 2) {
             actor->dispersalTimer = 60;

@@ -29,10 +29,7 @@ void SceneActors_UpdateSpawnShake(struct Ratatosk *p, int tick)
     Ratatosk_SetFlags(p, 0x0200000C);
     if (!(u8)Callback_InvokeActor(p, p->actionReset)) {
         body->position = p->targetPosition;
-        {
-            int dir = tick & 3;
-            polar(&body->motion, dir << 6, tick << 3);
-        }
+        polar(&body->motion, (tick & 3) << 6, tick << 3);
         if (tick > 31)
             p->actionFinished = 1;
     }

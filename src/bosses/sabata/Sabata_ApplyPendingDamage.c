@@ -28,6 +28,7 @@ int Sabata_ApplyPendingDamage(struct SabataActorState *p)
     u32 flags;
     s16 *health;
     u32 sound;
+    u16 *hitstun;
     damage = (s16)p->lastDamage;
     specialPtr = &p->slowDown;
     special = *specialPtr;
@@ -43,21 +44,19 @@ int Sabata_ApplyPendingDamage(struct SabataActorState *p)
         sound = 0x211;
     } else
         sound = 0x13e;
-    {
-        u16 *hitstun = &p->hitstun;
-        if (*hitstun == 0) {
-            if (p->contactHoldoff == 0 && !flagsActive && SceneActors_GetEffectiveTimeStep(p)) {
-                damage = *(s16 *)(gGameState + 0x876) * 5;
-                Sabata_SpawnDestructionParticles(&p->graphics.position);
-                sound = 0x12a;
-                Sound_PlaySong(0x57a);
-                *hitstun = 60;
-                SceneActorState_SetFlags(base, 1);
-            }
-        } else
-            (*hitstun)--;
-    }
-    if (damage > 0 || ((s16)flags & 0x40)) {
+    hitstun = &p->hitstun;
+    if (*hitstun == 0) {
+        if (p->contactHoldoff == 0 && !flagsActive && SceneActors_GetEffectiveTimeStep(p)) {
+            damage = *(s16 *)(gGameState + 0x876) * 5;
+            Sabata_SpawnDestructionParticles(&p->graphics.position);
+            sound = 0x12a;
+            Sound_PlaySong(0x57a);
+            *hitstun = 60;
+            SceneActorState_SetFlags(base, 1);
+        }
+    } else
+        (*hitstun)--;
+    if (damage > 0 || (flags & 0x40)) {
         s32 knockback = 0;
         struct Packed size;
         damage = ActorResource_ClampDecrease(base, damage);
@@ -104,7 +103,7 @@ int Sabata_ApplyPendingDamage(struct SabataActorState *p)
             return 1;
         }
         if (knockback) {
-            SceneActorState_SetFlags(base, 1);
+            base->actionFlags |= 1;
             SceneActorState_StartAction(base, 1, 0, 2);
             SceneActorState_EnterAction(base, Sabata_UpdateKnockbackLanding, 0xc);
             return 1;

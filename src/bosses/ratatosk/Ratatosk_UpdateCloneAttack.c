@@ -24,6 +24,8 @@ void Player_ClearScriptToggle(void);
 void Ratatosk_UpdateCloneAttack(struct Ratatosk *p)
 {
     struct Ratatosk *q = p;
+    s32 x;
+    s32 z;
     if (Ratatosk_ConsumeActionEntry(p) == 1) {
         if (p->healthPhase > 0) {
             Ratatosk_SetAnimation(q, 10);
@@ -55,16 +57,12 @@ void Ratatosk_UpdateCloneAttack(struct Ratatosk *p)
                     p->sequence = 3;
                     Ratatosk_SetAnimation(q, 8);
                     p->duration = 128;
-                    {
-                        s32 x = 1060;
-                        x += RandomModulo(2230);
-                        p->body.position.x = x;
-                    }
-                    {
-                        s32 z = 1320;
-                        z += RandomModulo(1710);
-                        p->body.position.z = z;
-                    }
+                    x = 1060;
+                    x += RandomModulo(2230);
+                    p->body.position.x = x;
+                    z = 1320;
+                    z += RandomModulo(1710);
+                    p->body.position.z = z;
                 } else {
                     p->duration = 32;
                     p->destination = *(Mod(RANDOM_NEXT(), 9) + p->points);

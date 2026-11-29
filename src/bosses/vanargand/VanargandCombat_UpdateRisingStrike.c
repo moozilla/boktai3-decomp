@@ -108,81 +108,74 @@ void VanargandCombat_UpdateRisingStrike(struct VanargandAttackPair *boss, struct
     struct MotionTrackVector target;
     struct MotionTrackVector speed;
     u8 *enter;
-    struct MotionTrack *motion;
     u32 mask = 0x20;
+    u32 currentState;
     p->actionFlags |= mask;
     if (p->entered) {
         p->entered = 0;
         SetAnimation(p, boss, 8, 4);
         PairedSceneHalf_BeginActionPhase(p, 0);
     }
-    {
-        u32 currentState = p->actionCounters[0];
-        switch (currentState) {
-            case 0: {
-                u32 entered;
-                entered = p->actionEntered;
-                enter = &p->actionEntered;
-                motion = &p->motion;
-                if (entered) {
-                    u32 zero = 0;
-                    *enter = zero;
-                    SetVector(&rise, zero, 512, zero);
-                    {
-                        struct MotionTrackVector *origin = (void *)&p->offset;
-                        AddOffset(&rise, origin, &rise);
-                        MotionTrack_Initialize(motion, origin, &rise, 0, 4);
-                    }
-                }
-                MotionTrack_Update(motion);
-                if (MotionEnded(p)) {
-                    Vanargand_SetState(p, 1);
-                    *enter = 1;
-                }
-                break;
+    currentState = p->actionCounters[0];
+    switch (currentState) {
+        case 0: {
+            u32 entered;
+            entered = p->actionEntered;
+            enter = &p->actionEntered;
+            if (entered) {
+                u32 zero = 0;
+                *enter = 0;
+                SetVector(&rise, 0, 512, zero);
+                AddOffset(&rise, (void *)&p->offset, &rise);
+                MotionTrack_Initialize(&p->motion, &p->offset, &rise, 0, 4);
             }
-
-            case 1: {
-                u32 entered;
-                entered = p->actionEntered;
-                enter = &p->actionEntered;
-                if (entered) {
-                    *enter = 0;
-                    Sound_PlaySong(0x596);
-                    p->shake = 60;
-                }
-                if (!p->shake) {
-                    Vanargand_SetState(p, 2);
-                    *enter = currentState;
-                }
-                break;
+            MotionTrack_Update(&p->motion);
+            if (MotionEnded(p)) {
+                Vanargand_SetState(p, 1);
+                *enter = 1;
             }
-
-            case 2: {
-                u32 entered;
-                entered = p->actionEntered;
-                enter = &p->actionEntered;
-                motion = &p->motion;
-                if (entered) {
-                    u32 zero = 0;
-                    *enter = zero;
-                    targetPosition = &target;
-                    target = *(struct MotionTrackVector *)&p->offset;
-                    targetPosition->y = -p->origin->y;
-                    SetVector(&speed, zero, 64, zero);
-                    MotionTrack_Initialize(motion, &p->offset, targetPosition, &speed, 1);
-                }
-                MotionTrack_Update(motion);
-                if (MotionEnded(p)) {
-                    Vanargand_SetState(p, 3);
-                    *enter = 1;
-                }
-                break;
-            }
-
-            case 3:
-                p->finished = 1;
-                break;
+            break;
         }
+
+        case 1: {
+            u32 entered;
+            entered = p->actionEntered;
+            enter = &p->actionEntered;
+            if (entered) {
+                *enter = 0;
+                Sound_PlaySong(0x596);
+                p->shake = 60;
+            }
+            if (!p->shake) {
+                Vanargand_SetState(p, 2);
+                *enter = currentState;
+            }
+            break;
+        }
+
+        case 2: {
+            u32 entered;
+            entered = p->actionEntered;
+            enter = &p->actionEntered;
+            if (entered) {
+                u32 zero = 0;
+                *enter = 0;
+                targetPosition = &target;
+                target = *(struct MotionTrackVector *)&p->offset;
+                targetPosition->y = -p->origin->y;
+                SetVector(&speed, 0, 64, zero);
+                MotionTrack_Initialize(&p->motion, &p->offset, targetPosition, &speed, 1);
+            }
+            MotionTrack_Update(&p->motion);
+            if (MotionEnded(p)) {
+                Vanargand_SetState(p, 3);
+                *enter = 1;
+            }
+            break;
+        }
+
+        case 3:
+            p->finished = 1;
+            break;
     }
 }

@@ -5,7 +5,7 @@ void Sound_PlaySong(u32);
 void StoryCharacter_SpawnRaisedEffect(u32 a, struct SceneActor *p)
 {
     u32 *effects = (u32 *)p->unknown20;
-    if (p->animationEntered != 0) {
+    if (p->animationEntered) {
         struct ContactPosition *target;
         p->animationEntered = 0;
         p->finished = 0;

@@ -37,6 +37,8 @@ void Ratatosk_UpdateKnockbackRecovery(struct Ratatosk *p, s32 tick)
     struct SceneActorBody *body = &p->body;
     u16 *scaleX;
     u16 *scaleZ;
+    u16 old;
+    s32 current;
     if (p->actionChanged) {
         s32 angle;
         p->actionChanged = 0;
@@ -54,24 +56,20 @@ void Ratatosk_UpdateKnockbackRecovery(struct Ratatosk *p, s32 tick)
         else
             polar(&body->motion, p->savedAngle + 128, 16 - tick);
     }
-    {
-        u16 old = p2->scaleX;
-        s32 current = (s16)p2->scaleX;
-        scaleX = &p2->scaleX;
-        if (current > 23)
-            *scaleX = old - 24;
-        else
-            *scaleX = 0;
-    }
-    {
-        u16 old = p2->scaleZ;
-        s32 current = (s16)p2->scaleZ;
-        scaleZ = &p2->scaleZ;
-        if (current > 23)
-            *scaleZ = old - 24;
-        else
-            *scaleZ = 0;
-    }
+    old = p2->scaleX;
+    current = p2->scaleX;
+    scaleX = &p2->scaleX;
+    if (current > 23)
+        *scaleX = old - 24;
+    else
+        *scaleX = 0;
+    old = p2->scaleZ;
+    current = p2->scaleZ;
+    scaleZ = &p2->scaleZ;
+    if (current > 23)
+        *scaleZ = old - 24;
+    else
+        *scaleZ = 0;
     p2->phaseTimer = 8;
     p2->frameDamage = 0;
     Ratatosk_SetFlags(p, 12);
@@ -94,7 +92,7 @@ void Ratatosk_UpdateKnockbackRecovery(struct Ratatosk *p, s32 tick)
             s32 drift;
             speed = randomA() & 7;
             variant = randomA() & 1;
-            angle = (u8)randomA();
+            angle = randomA();
             drift = randomA() & 15;
             position = &spawn;
             spawn = p->body.position;

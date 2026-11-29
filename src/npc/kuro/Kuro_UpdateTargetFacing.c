@@ -62,18 +62,21 @@ void Kuro_UpdateTargetFacing(struct Context *ctx, struct Npc *p)
 {
     struct Vec *pos = &p->position;
     s32 facing;
+    s32 diff;
+    u32 mask;
+    struct Vec *target;
+    s32 radius;
+    u8 near;
     if (ctx->target) {
         struct Vec *target = ctx->target;
         s32 angle = Math_Atan2(target->x - pos->x, target->z - pos->z);
-        {
-            s32 diff = (s8)(angle - p->angle);
-            if (diff > 8)
-                TaggedNpc_SetHeading(p, p->angle + 8);
-            else if (diff < -8)
-                TaggedNpc_SetHeading(p, p->angle - 8);
-            else
-                TaggedNpc_SetHeading(p, p->angle + diff);
-        }
+        diff = (s8)(angle - p->angle);
+        if (diff > 8)
+            TaggedNpc_SetHeading(p, p->angle + 8);
+        else if (diff < -8)
+            TaggedNpc_SetHeading(p, p->angle - 8);
+        else
+            TaggedNpc_SetHeading(p, p->angle + diff);
         /* The target actor stores its heading in this byte. */
         facing = (u8)ctx->targetActor->unk2D;
     } else
@@ -90,30 +93,25 @@ void Kuro_UpdateTargetFacing(struct Context *ctx, struct Npc *p)
         }
     } else
         Kuro_PlayTaggedAnimation(p, 0, 1, 0, 1);
-    {
-        u32 mask = 0x1000;
-        p->displayFlags |= mask;
-    }
-    {
-        struct Vec *target = ctx->target;
-        s32 radius = p->interactionRadius;
-        u8 near;
-        if (((Ghoul_Abs(target->x - pos->x) < radius) && (Ghoul_Abs(target->y - pos->y) <= 255)) &&
-            (Ghoul_Abs(target->z - pos->z) < radius))
-            near = 1;
-        else
-            near = 0;
-        if (near) {
-            struct Vec *destination = ctx->target;
-            s32 direction = (s8)Math_Atan2(pos->x - destination->x, pos->z - destination->z);
-            s32 delta = facing - direction;
-            s32 oppositeFacing = (p->angle) + 128;
-            u8 opposite;
-            opposite = facing - oppositeFacing;
-            if ((Ghoul_Abs((s8)delta) <= 63) && (Ghoul_Abs((s8)opposite) <= 31)) {
-                u32 mask = 0x800;
-                p->displayFlags |= mask;
-            }
+    mask = 0x1000;
+    p->displayFlags |= mask;
+    target = ctx->target;
+    radius = p->interactionRadius;
+    if (((Ghoul_Abs(target->x - pos->x) < radius) && (Ghoul_Abs(target->y - pos->y) <= 255)) &&
+        (Ghoul_Abs(target->z - pos->z) < radius))
+        near = 1;
+    else
+        near = 0;
+    if (near) {
+        struct Vec *destination = ctx->target;
+        s32 direction = (s8)Math_Atan2(pos->x - destination->x, pos->z - destination->z);
+        s32 delta = facing - direction;
+        s32 oppositeFacing = p->angle + 128;
+        u8 opposite;
+        opposite = facing - oppositeFacing;
+        if ((Ghoul_Abs((s8)delta) <= 63) && (Ghoul_Abs((s8)opposite) <= 31)) {
+            u32 mask = 0x800;
+            p->displayFlags |= mask;
         }
     }
 }

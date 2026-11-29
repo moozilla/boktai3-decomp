@@ -29,11 +29,9 @@ static inline void Project(struct SceneVec *out, struct SceneVec *p)
 u32 Vanargand_TestProjectedHorizontalRange(struct VanargandPairAttack *boss)
 {
     struct SceneVec origin, target;
-    struct SceneVec **destination;
 
     Project(&origin, &boss->position);
-    destination = &boss->destination;
-    Project(&target, *destination);
+    Project(&target, *(&boss->destination));
     if (target.x > origin.x - 96 && target.x < origin.x + 96)
         return 1;
     return 0;

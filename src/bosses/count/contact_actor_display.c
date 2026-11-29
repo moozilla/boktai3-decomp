@@ -24,9 +24,9 @@ void ContactActor_ApplyHealthContact(struct ContactCollider *source, struct Cont
 {
     struct ContactPackedVector size;
     u32 directionMask;
-    struct ContactPosition *position;
     u32 mode;
     struct SceneGraphicsActor *actor;
+    u32 state;
     directionMask = 0x100;
     if (source->flags & directionMask)
         owner->direction = source->direction;
@@ -35,7 +35,7 @@ void ContactActor_ApplyHealthContact(struct ContactCollider *source, struct Cont
     mode = 0;
     if (owner->targetIndex >= 0) {
         owner->retargetTimer = 250;
-        owner->targetIndex = mode;
+        owner->targetIndex = 0;
     }
     Collision_CalculateDamageResponse(source, other);
     PlayerStats_AddContactHundredths(source, other, 2);
@@ -43,24 +43,18 @@ void ContactActor_ApplyHealthContact(struct ContactCollider *source, struct Cont
     if (actor) {
         u32 playerMode = gPlayers[0]->actionMode;
         if ((actor->graphics.stepTableKind == 1) && (playerMode != 2)) {
-            other->cost = mode;
+            other->cost = 0;
         }
     }
     size.x = 16;
     size.y = 0;
     size.z = 16;
-    {
-        u32 cost = other->cost;
-        position = &owner->position;
-        DamageNumberDisplay_Show(other, cost, 0, position, &size, mode = 1);
-    }
+    DamageNumberDisplay_Show(other, other->cost, 0, &owner->position, &size, mode = 1);
     SceneActors_AddHealthCost(other->cost);
-    {
-        u32 state = 5;
-        owner->state = state;
-        owner->enter = mode;
-        owner->stateFrame = 0;
-    }
+    state = 5;
+    owner->state = state;
+    owner->enter = mode;
+    owner->stateFrame = 0;
     if (!other->cost) {
         Sound_PlaySongChecked(0x211);
     } else {
@@ -114,9 +108,7 @@ u32 ContactActor_InitializeSlot(struct ContactActorPool *pool, struct ContactAct
     struct ContactPackedVector offset;
     struct ContactSwarmGraphics *graphics;
     struct DisplaySequenceSprite *sprite;
-    void *shadow;
     struct ContactCollider *collider;
-    const struct ContactPosition *position;
     u16 initialFrame[] = {0};
     slot->state = 0;
     slot->enter = 1;
@@ -130,9 +122,8 @@ u32 ContactActor_InitializeSlot(struct ContactActorPool *pool, struct ContactAct
     Sprite_Init(sprite, graphics, 1);
     sprite->priority = 2;
     ZeroFill8(SlotSpritePosition(slot));
-    shadow = slot->shadow;
-    Shadow_Initialize(shadow, &slot->sprite.position, 0);
-    ActorShadow_Disable(shadow);
+    Shadow_Initialize(slot->shadow, &slot->sprite.position, 0);
+    ActorShadow_Disable(slot->shadow);
     collider = &slot->healthCollider;
     bounds.x = 32;
     bounds.y = 240;
@@ -195,26 +186,16 @@ void ContactActorPool_HideSlots(struct ContactActorPool *pool)
     pool->state = 0;
 }
 
+#include "bosses/count/facing_flips.h"
 void ContactActor_SetDirectionalSequence(struct ContactActorPool *pool, struct ContactActor *slot,
                                          u32 index)
 {
-    u8 flip[2];
-    u32 direction = ((slot->direction + 96) >> 6) & 3;
-    u8 *first = &flip[0];
-    u8 *second = &flip[1];
-    u8 *saved;
-    u32 check;
-    check = (u8)(direction - 1);
-    saved = second;
-    if (check <= 1)
-        *first = 1;
-    else
-        *first = 0;
-    if (direction > 1)
-        *second = 1;
-    else
-        *second = 0;
-    Anim_SetSequence(&slot->sequence, pool->sequenceResource, (u16)index, flip[0], *saved);
+    u32 quadrant = ((slot->direction + 96) >> 6) & 3;
+    u8 flipX;
+    u8 flipY;
+
+    Count_GetFacingFlips(quadrant, &flipX, &flipY);
+    Anim_SetSequence(&slot->sequence, pool->sequenceResource, (u16)index, flipX, flipY);
 }
 
 void ContactActor_UpdateDisplay(struct ContactActor *owner)
@@ -243,6 +224,8 @@ void ContactActor_UpdateAdvance(struct ContactActorPool *pool, struct ContactAct
     u32 rawSpeed;
     u32 direction;
     s32 speed;
+    struct ContactPosition *position;
+    const struct ContactPosition *read;
     if (slot->enter)
         slot->enter = 0;
     rawSpeed = slot->speed;
@@ -251,18 +234,13 @@ void ContactActor_UpdateAdvance(struct ContactActorPool *pool, struct ContactAct
     speed = rawSpeed * 2;
     write->x = SceneActor_ChargeComponent(gUnk_086149C4[(direction + 64) & 255] * speed);
     write->y = 0;
-    {
-        const s16 *entry = gUnk_086149C4 + direction;
-        write->z = SceneActor_ChargeComponent(*entry * speed);
-    }
-    {
-        struct ContactPosition *position = &slot->position;
-        const struct ContactPosition *read = &delta;
-        position->x += read->x;
-        position->y += read->y;
-        position->z += read->z;
-        Collider_SetPosition(&slot->healthCollider, position, 0);
-    }
+    write->z = SceneActor_ChargeComponent(gUnk_086149C4[direction] * speed);
+    position = &slot->position;
+    read = &delta;
+    position->x += read->x;
+    position->y += read->y;
+    position->z += read->z;
+    Collider_SetPosition(&slot->healthCollider, position, 0);
     ContactActor_SetDirectionalSequence(pool, slot, 0);
     if (slot->stateFrame >= index + 2) {
         slot->state = 1;

@@ -34,6 +34,8 @@ s32 Vanargand_ApplyPendingDamage(struct VanargandPairAttack *p)
     u32 special = (p->hitFlags >> 6) & 1;
     s32 partDamage;
     u32 partSpecial;
+    s32 accumulated;
+    s32 transition;
     p->damage = 0;
     p->hitFlags = 0;
     if ((u8)p->part.flags & 6) {
@@ -56,27 +58,25 @@ s32 Vanargand_ApplyPendingDamage(struct VanargandPairAttack *p)
             VanargandPairAttack_SetFlags(p, 2);
             return 1;
         }
-        {
-            s32 accumulated = ReadAccumulatedDamage(self, &hitTotal);
-            s32 transition = self->transition;
-            if (transition > 2)
-                transition = 2;
-            if (accumulated >= self->thresholds[transition]) {
-                s32 count = ScenePair_CountPositiveCounters(self->pair);
-                if (count == 0) {
-                    mask = 1;
-                    p->flags |= mask;
-                    *hitTotal = count;
-                    return 1;
-                } else {
-                    s32 transition = self->transition;
-                    if (transition > 2)
-                        transition = 2;
-                    *hitTotal = self->thresholds[transition] - 1;
-                }
+        accumulated = ReadAccumulatedDamage(self, &hitTotal);
+        transition = self->transition;
+        if (transition > 2)
+            transition = 2;
+        if (accumulated >= self->thresholds[transition]) {
+            s32 count = ScenePair_CountPositiveCounters(self->pair);
+            if (count == 0) {
+                mask = 1;
+                p->flags |= mask;
+                *hitTotal = count;
+                return 1;
             } else {
-                self->delay += 6;
+                s32 transition = self->transition;
+                if (transition > 2)
+                    transition = 2;
+                *hitTotal = self->thresholds[transition] - 1;
             }
+        } else {
+            self->delay += 6;
         }
     }
     if (partDamage > 0 || partSpecial) {
@@ -84,8 +84,7 @@ s32 Vanargand_ApplyPendingDamage(struct VanargandPairAttack *p)
         p->health -= partDamage;
         setPosition(&pos, self->part.sprite.position.x + 64, self->part.sprite.position.y,
                     self->part.sprite.position.z + 64);
-        DamageNumberDisplay_ShowWithDefaultScale((struct DamageNumberSource *)&self->part.collider,
-                                                 partDamage, 0, &pos, 1);
+        DamageNumberDisplay_ShowWithDefaultScale(&self->part.collider, partDamage, 0, &pos, 1);
         if (p->health <= 0) {
             VanargandPairAttack_SetFlags(p, 2);
         } else if (self->part.flags & 4) {

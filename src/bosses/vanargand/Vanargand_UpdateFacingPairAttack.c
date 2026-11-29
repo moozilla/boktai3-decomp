@@ -29,14 +29,14 @@ void Vanargand_UpdateFacingPairAttack(struct VanargandPairAttack *p)
     struct VanargandPairAttack *self = p;
     s32 phase;
     u8 result;
+    u32 mask;
+    u8 next;
     if (p->mode == 1) {
         u32 mask = 0x40000;
         p->flags |= mask;
     }
-    {
-        u32 mask = 0x40;
-        p->flags |= mask;
-    }
+    mask = 0x40;
+    p->flags |= mask;
     result = Callback_InvokeActor(p, p->callback);
     if (result)
         return;
@@ -63,19 +63,17 @@ void Vanargand_UpdateFacingPairAttack(struct VanargandPairAttack *p)
             if (p->timer == 0) {
                 s32 command;
                 u32 active;
-                struct VanargandAttackPair **pp;
                 s32 bits = (RandomValue() >> 4) & 3;
                 command = 11;
                 if (bits)
                     command = 8;
-                pp = &p->pair;
-                active = PairedSceneActor_GetActiveMask(*pp);
+                active = PairedSceneActor_GetActiveMask(p->pair);
                 if (!preferSecond(p)) {
                     if (active & 1) {
-                        PairedSceneActor_ApplyToSelectedHalves(*pp, 1, command);
+                        PairedSceneActor_ApplyToSelectedHalves(p->pair, 1, command);
                         p->selectedHalf = 1;
                     } else if (active & 2) {
-                        PairedSceneActor_ApplyToSelectedHalves(*pp, 2, command);
+                        PairedSceneActor_ApplyToSelectedHalves(p->pair, 2, command);
                         p->selectedHalf = 2;
                     } else {
                         p->phase = 2;
@@ -84,10 +82,10 @@ void Vanargand_UpdateFacingPairAttack(struct VanargandPairAttack *p)
                     }
                 } else {
                     if (active & 2) {
-                        PairedSceneActor_ApplyToSelectedHalves(*pp, 2, command);
+                        PairedSceneActor_ApplyToSelectedHalves(p->pair, 2, command);
                         p->selectedHalf = 2;
                     } else if (active & 1) {
-                        PairedSceneActor_ApplyToSelectedHalves(*pp, 1, command);
+                        PairedSceneActor_ApplyToSelectedHalves(p->pair, 1, command);
                         p->selectedHalf = 1;
                     } else {
                         p->phase = 2;
@@ -99,11 +97,9 @@ void Vanargand_UpdateFacingPairAttack(struct VanargandPairAttack *p)
             }
             if (PairedSceneActor_AreSelectedHalvesFinished(self->pair)) {
                 Vanargand_SetPairedMotionParameter(self->pair, self->parameter584);
-                {
-                    u8 next = 2;
-                    p->phase = next;
-                    p->timer = 0;
-                }
+                next = 2;
+                p->phase = next;
+                p->timer = 0;
             }
             break;
         case 2:

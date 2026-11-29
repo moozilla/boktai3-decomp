@@ -6,13 +6,13 @@ void SpriteTrail_UpdatePositions(struct SpriteTrail *);
 void SpriteGroup_UpdateExpiringSlot(struct SpriteTrailPool *group, struct SpriteTrail *slot,
                                     s32 index)
 {
+    struct SpatialEntry *collider;
+    u32 one;
     if (slot->entered) {
         slot->entered = 0;
-        {
-            struct SpatialEntry *collider = (void *)slot->renderCollider;
-            u32 one = 1;
-            collider->flags |= one;
-        }
+        collider = (void *)slot->renderCollider;
+        one = 1;
+        collider->flags |= one;
     }
     SpriteTrail_UpdatePositions(slot);
     if (slot->frame > 0)

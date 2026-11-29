@@ -9,23 +9,21 @@ s32 Mod(s32, s32);
 s32 Ratatosk_UpdateParticleFallAndWander(struct RatatoskParticle *particle, s32 slot)
 {
     struct RatatoskParticleConfig *params = &particle->config;
+    u32 one;
+    u32 sample;
     particle->fallSpeed += particle->config.fallAcceleration;
     if (particle->fallSpeed > 0x2000)
         particle->fallSpeed = 0x2000;
     particle->fallDistance += particle->fallSpeed;
-    {
-        u32 one = 1;
-        particle->motionFlags |= one;
-    }
+    one = 1;
+    particle->motionFlags |= one;
     if (Mod(particle->age, 20) == 0) {
         if (--params->speed <= 0)
             params->speed = 0;
         if (params->speed <= 1) {
             gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 0x3FF;
-            {
-                u32 sample = gUnk_086141BC[gEffectRandomTableIndex];
-                params->speed = sample & 3;
-            }
+            sample = gUnk_086141BC[gEffectRandomTableIndex];
+            params->speed = sample & 3;
             gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 0x3FF;
             params->angle = gUnk_086141BC[gEffectRandomTableIndex];
         }

@@ -5,7 +5,7 @@ s32 sub_081C8FB0(void *, void *, s32);
 void StoryCharacter_StartAnimStep(void *context, struct SceneActor *p)
 {
     u32 animation;
-    if (p->animationEntered != 0) {
+    if (p->animationEntered) {
         p->animationEntered = 0;
         p->finished = 0;
         switch (p->variant) {

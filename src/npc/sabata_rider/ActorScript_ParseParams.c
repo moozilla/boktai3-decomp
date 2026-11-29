@@ -37,13 +37,12 @@ void ActorScript_ParseParams(struct RegistryActor *actor)
     struct ScriptPosition position;
     actor->control.owner = (void *)Script_GetKeywordValue('n', 0);
     if (Script_SeekToKeyword('P')) {
-        s32 a, b, c, d, e;
+        s32 a, b, c, d;
         a = Script_GetPc() ? Script_GetValue() + 12 : 12;
         b = Script_GetPc() ? Script_GetValue() + 18 : 18;
         c = Script_GetPc() ? Script_GetValue() + 6 : 6;
         d = Script_GetPc() ? Script_GetValue() : 0;
-        e = Script_GetPc() ? Script_GetValue() : 0;
-        actor->stats.state48[3] = e;
+        actor->stats.state48[3] = Script_GetPc() ? Script_GetValue() : 0;
         actor->stats.state48[0] = a;
         actor->stats.state48[2] = b;
         actor->stats.state48[1] = c;

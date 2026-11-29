@@ -13,14 +13,14 @@ void SceneCharacter_UpdateCommands(void *ctx, struct StateActor *p);
 void SceneCharacter_WaitForState0EAndResume(void *ctx, struct StateActor *p)
 {
     u32 one;
-    if (p->enterCommand != 0) {
+    if (p->enterCommand) {
         p->enterCommand = 0;
         p->done = 0;
         p->nextState = 14;
     }
-    if (p->done != 0) {
+    if (p->done) {
         one = 1;
-        p->state = one;
+        p->state = 1;
         p->timer = 0;
         p->enterCommand = one;
         Trigger_ConsumePending(p->receiver, 1);

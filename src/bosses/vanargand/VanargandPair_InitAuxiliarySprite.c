@@ -20,7 +20,7 @@ void VanargandPair_InitAuxiliarySprite(struct VanargandPairAttack *boss,
     position = &auxiliary->sprite.position;
     width = 0x33B;
     height = 0x100;
-    position->x = width;
+    position->x = 0x33B;
     position->y = height;
     position->z = width;
 }

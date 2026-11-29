@@ -11,14 +11,12 @@ void Sound_PlaySong(u32);
 void Vanargand_UpdateChargedPairAttack(struct VanargandPairAttack *p)
 {
     struct VanargandPairAttack *self = p;
-    u8 result;
     if (p->mode == 1) {
         VanargandPairAttack_SetFlags(p, 0x40000);
     }
     VanargandPairAttack_SetFlags(p, 0x40);
     Vanargand_SetPendingCue(p, 1);
-    result = Callback_InvokeActor(p, p->callback);
-    if (result)
+    if (Callback_InvokeActor(p, p->callback))
         return;
     if (p->pending) {
         p->pending = 0;
@@ -55,7 +53,7 @@ void Vanargand_UpdateChargedPairAttack(struct VanargandPairAttack *p)
                 struct VanargandAttackPair *pair;
                 u32 firstState, secondState;
                 pair = Vanargand_GetAttackPair(self);
-                firstState = Vanargand_HalfState(pair, 0);
+                firstState = pair->halves[0].requestedState;
                 secondState = Vanargand_HalfState(pair, 1);
                 if (ScenePair_CountPositiveCounters(pair) == 2 && firstState == 0xC &&
                     secondState == 0xC)

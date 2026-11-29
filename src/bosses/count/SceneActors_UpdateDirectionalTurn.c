@@ -44,7 +44,7 @@ void SceneActors_UpdateDirectionalTurn(struct StateActor *p)
     SceneGraphicsActor_ClearPendingDamage(actor);
     SceneActorState_SetFlags(p, 12);
     if (!p->actionReset(p)) {
-        int delta = (s8)(body->direction - (u8)p->savedFacing);
+        int delta = (s8)(body->direction - p->savedFacing);
         if (abs(delta) <= 7) {
             setFacing(p, p->savedFacing);
             p->actionFinished = 1;

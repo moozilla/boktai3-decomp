@@ -34,7 +34,7 @@ void sub_0817F330(struct SabataAttackActor *p)
     }
     Sabata_SetFlags(p, 0x400004);
     {
-        int delta = (s8)(body->direction - (u8)p->alternateDirection), distance = delta;
+        int delta = (s8)(body->direction - p->alternateDirection), distance = delta;
         if (distance < 0)
             distance = -distance;
         if (distance <= 7) {

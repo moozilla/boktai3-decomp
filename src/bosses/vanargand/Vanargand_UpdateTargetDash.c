@@ -89,16 +89,15 @@ void Vanargand_UpdateTargetDash(struct VanargandPairAttack *p)
                 struct Vector destination;
                 s32 dx;
                 s32 dz;
-                s16 *first;
                 SetVector(&center, 640, 768, 640);
-                first = &center.x;
 
-                dx = first[0] - target[0];
+                dx = (&center.x)[0] - target[0];
                 dz = 640 - target[2];
                 if (((dx * dx) + (dz * dz)) <= 0x100000) {
                     MotionTrack_Initialize(track, &p->position, target, 0, 3);
                 } else {
-                    SetPolar(&destination, Math_Atan2(target[0] - first[0], target[2] - 640), 1024);
+                    SetPolar(&destination, Math_Atan2(target[0] - (&center.x)[0], target[2] - 640),
+                             1024);
                     AddVectorInPlace(&destination, &center);
                     destination.y = target[1];
                     MotionTrack_Initialize(track, &p->position, &destination, 0, 3);

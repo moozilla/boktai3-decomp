@@ -39,7 +39,6 @@ void SceneActors_FireTrackingProjectileSpread(struct Ratatosk *p, struct Contact
     u8 angle;
     s32 i;
     struct ContactPosition *target;
-    struct ContactPosition *spawnPtr;
     u16 step;
 
     target = &p->shotTarget;
@@ -49,7 +48,6 @@ void SceneActors_FireTrackingProjectileSpread(struct Ratatosk *p, struct Contact
     sum(&spawn, &delta, position);
     spawn.y += 200;
     angle -= step;
-    spawnPtr = &spawn;
     for (i = 0; i < 3; i++) {
         Projectile_InitParameters(projectile);
         Projectile_SetLaunchParameters(projectile, 0, parameter, angle, 24);
@@ -57,7 +55,7 @@ void SceneActors_FireTrackingProjectileSpread(struct Ratatosk *p, struct Contact
         Projectile_SetScriptProcedure(projectile, 0x4363, 0);
         Projectile_SetTrackingTarget(projectile, (u32)&p->shotTarget);
         Projectile_SetBehaviorMode(projectile, 1);
-        Projectile_SpawnAtPosition(projectile, spawnPtr);
+        Projectile_SpawnAtPosition(projectile, &spawn);
         angle += step;
     }
     Sound_PlaySong(1384);

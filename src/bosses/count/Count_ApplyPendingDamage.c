@@ -27,17 +27,17 @@ int Count_ApplyPendingDamage(struct Count *p)
     int flaggedBit;
     s16 *hp;
     struct PackedContactVector size;
-    {
-        s32 *damagePtr = &p->pendingDamage;
-        damage = *damagePtr;
-        {
-            u8 *specialPtr = &p->pendingSpecial;
-            special = *specialPtr;
-            *damagePtr = 0;
-            p->forcedHit = 0;
-            *specialPtr = 0;
-        }
-    }
+    s32 *damagePtr;
+    u8 *specialPtr;
+    s16 *h;
+    int forced;
+    damagePtr = &p->pendingDamage;
+    damage = *damagePtr;
+    specialPtr = &p->pendingSpecial;
+    special = *specialPtr;
+    *damagePtr = 0;
+    p->forcedHit = 0;
+    *specialPtr = 0;
     flaggedBit = p->overlayCollider.costFlags >> 3;
     flaggedBit &= 1;
     if (((p->damageFlags & 1) && !p->damageGuard) && (gGameState->unk876 > 0)) {
@@ -60,20 +60,17 @@ int Count_ApplyPendingDamage(struct Count *p)
         p->effectCooldown--;
     }
     if ((damage > 0) || p->forcedHit) {
-        {
-            s16 *h = &base->health;
-            int forced;
-            *h -= damage;
-            forced = p->forcedHit;
-            hp = h;
-            if (forced) {
-                trigger = 1;
-            } else if (p->hitCount >= ((u32)p->hitThreshold)) {
-                trigger = 1;
-                p->hitCount = 0;
-            } else {
-                trigger = 0;
-            }
+        h = &base->health;
+        *h -= damage;
+        forced = p->forcedHit;
+        hp = h;
+        if (forced) {
+            trigger = 1;
+        } else if (p->hitCount >= p->hitThreshold) {
+            trigger = 1;
+            p->hitCount = 0;
+        } else {
+            trigger = 0;
         }
         p->paletteRestoreTimer = 10;
         if (special) {

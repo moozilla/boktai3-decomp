@@ -53,12 +53,11 @@ void Hresvelgr_SetRandomTravelTarget(struct BurstActor *actor)
     s32 sample = randomValue(work);
     s32 base = actor->side << 6;
     s32 offset = (sample >> 3) % 32 + 112;
+    struct ContactPosition *target;
     work = base + offset;
     work &= 255;
     polar(&actor->travelTarget, work, radius);
-    {
-        struct ContactPosition *target = saved->target;
-        add(&actor->travelTarget, target, &actor->travelTarget);
-    }
+    target = saved->target;
+    add(&actor->travelTarget, target, &actor->travelTarget);
     actor->travelTarget.y = 832;
 }

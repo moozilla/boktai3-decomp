@@ -7,11 +7,11 @@ void Sound_PlaySong(u32);
 void ActorSoundPhase_StartAnimation4(struct VanargandPairAttack *p)
 {
     u32 flag = 4;
-    p->flags |= flag;
+    p->flags |= 4;
     Vanargand_SetPendingCue(p, 3);
     if (p->pending) {
         p->pending = 0;
-        p->attackParameter5B8 = flag;
+        p->attackParameter5B8 = 4;
         p->attackParameter5BA = flag;
         SceneActors_StartUnmirroredAnimation(p, &p->animation, p->drawable, 4, 1, 0);
         Sound_PlaySong(0x586);

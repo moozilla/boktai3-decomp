@@ -52,9 +52,7 @@ void Hresvelgr_UpdateGroundSlam(struct HresvelgrTravelActor *actor)
             }
             Hresvelgr_SetCosineScaledVelocity(actor, 0x10, action->frame << 2);
             if (actor->pulse) {
-                s32 x = actor->position.x;
-                s32 z = actor->position.z;
-                SetVector(&pos, x, 0x200, z);
+                SetVector(&pos, actor->position.x, 0x200, actor->position.z);
                 HresvelgrEffectPool_CreateEntry(&pos, actor->side << 6, 10, 4, 0x20);
                 Sound_PlaySong(0x3DA);
                 ActionState_SetState(action, 3);
