@@ -1502,14 +1502,12 @@ u8 SceneActorPlacement_BeginNearbyPlayerContact(struct ChaseActor *a)
     {
         u16 *p = &a->group.common.gate.flags;
         u32 m = 4;
-        u32 v = *p;
-        m |= v;
+        m |= *p;
         *p = m;
     }
     {
         u32 m = 128;
-        u32 v = *flags;
-        m |= v;
+        m |= *flags;
         *flags = m;
     }
     {
