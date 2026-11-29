@@ -1970,3 +1970,4 @@ src/monsters/dog.c	Dog_ResetIdleControl	contrived	-	0	automatic pass removing on
 src/monsters/dog.c	Dog_UpdateShadowlessApproach	contrived	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (odd-helper,cast-noise,union-or-alias) did not come out that way
 src/monsters/mimic.c	Mimic_ConvergeAndTurn	contrived	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (parked-constant,odd-helper) did not come out that way
 src/monsters/mimic.c	Mimic_ResetExpiredTarget	contrived	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (parked-constant,pointer-temp,magic-numbers) did not come out that way
+src/monsters/mimic.c	SceneActor_ResetCollisionReaction	contrived	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (parked-constant,magic-numbers) did not come out that way

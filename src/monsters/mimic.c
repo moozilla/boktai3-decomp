@@ -832,6 +832,7 @@ void SceneActor_ResetCollisionReaction(struct ChaseActor *actor)
     struct SceneActorChaseTracking *motion;
     struct SceneActorRegistryControl *control;
     u16 *flags;
+    u32 mask;
     SceneActorTerrain_EnterState(actor, 0, 0, 0x11);
     SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
     motion = &actor->base.tracking;
@@ -840,11 +841,9 @@ void SceneActor_ResetCollisionReaction(struct ChaseActor *actor)
     actor->group.common.gate.flags = 0;
     actor->group.common.gate.counter = 0;
     flags = &actor->base.motionFlags;
-    {
-        u32 mask = ~0x380;
-        mask &= *flags;
-        *flags = mask;
-    }
+    mask = ~0x380;
+    mask &= *flags;
+    *flags = mask;
     {
         s32 mask = ~0x18;
         mask &= motion->flags;
