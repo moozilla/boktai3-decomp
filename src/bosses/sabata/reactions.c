@@ -316,15 +316,14 @@ void Sabata_UpdateTimedAnimation(struct SabataActorState *actor, s32 tick)
 
 void Sabata_UpdateTimedResponse(struct SabataActorState *actor, s32 tick)
 {
+    u32 mask;
     if (actor->changed) {
         actor->changed = 0;
         ActorAttachment_PlayEffect(actor, 2);
         SceneActors_StartEightDirectionAnimation(actor, &actor->graphics, &actor->animationResource,
                                                  0xF4, 1, 1, 4);
-        {
-            u32 mask = 0x400004;
-            actor->flags |= mask;
-        }
+        mask = 0x400004;
+        actor->flags |= mask;
     }
     if (tick > 30)
         actor->pending = 1;
