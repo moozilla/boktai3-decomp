@@ -1880,7 +1880,7 @@ void SceneActorControl_BeginHiddenDefeat(struct ChaseActor *actor)
         SceneActorAttachment_ReplaceResponseSlot(actor, 1, 127, 0);
         SceneActorAttachment_ReplaceResponseSlot(actor, 3, 127, 0);
         SceneActorEffects_AdvanceSteps(actor, 4);
-        SceneActorPlacement_PlayCategoryEventSound((void *)actor);
+        SceneActorPlacement_PlayCategoryEventSound(actor);
         {
             struct SceneActorRegistryControl *control = &actor->group.common.control;
             u32 *field;
@@ -1901,8 +1901,7 @@ void SceneActorControl_BeginHiddenDefeat(struct ChaseActor *actor)
         return;
     {
         u32 mask = 0x400;
-        u32 instant = actor->base.behaviorFlags & mask;
-        if (instant) {
+        if (actor->base.behaviorFlags & mask) {
             actor->base.stepDone = 1;
             SceneActorControl_CallContextScript(actor);
             script = (u16)actor->base.script1F8;
@@ -1928,13 +1927,10 @@ void SceneActorControl_BeginHiddenDefeat(struct ChaseActor *actor)
                     Bestiary_UnlockEntry(
                         Bestiary_GetEntryForActor(actor->base.category, actor->base.paletteOffset));
             }
-            {
 
-                u16 busy = SceneActorChase_FlagComponentBits((void *)flags, 0x4000);
-                if (!busy) {
-                    SceneActorChase_SetTypedControl(actor, SceneActorControl_OnIdle, 16);
-                    SceneActorChase_SetState(actor, 1, 0, 2);
-                }
+            if (!(SceneActorChase_FlagComponentBits((void *)flags, 0x4000))) {
+                SceneActorChase_SetTypedControl(actor, SceneActorControl_OnIdle, 16);
+                SceneActorChase_SetState(actor, 1, 0, 2);
             }
             ActorShadow_Disable(&actor->base.shadow);
             ActorStatus_SetDrawableFlags(actor, 1);
