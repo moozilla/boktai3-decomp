@@ -2761,91 +2761,91 @@ static inline u8 peek_flag(struct ChaseActor *s)
     return s->base.restart;
 }
 
-void Actor_RestoreSnapshot(struct ChaseActor *s)
+void Actor_RestoreSnapshot(struct ChaseActor *actor)
 {
-    struct Skeleton *ctx = s->base.context;
+    struct Skeleton *context = actor->base.context;
     s32 angle;
     s32 n;
     u8 saved;
     u32 keep;
-    if (SceneActorReaction_TakePrepared(s)) {
-        ActorShadow_Enable(s->base.shadow);
-        SceneActorAnimation_SelectDirectionalEntry(&s->base, 13);
+    if (SceneActorReaction_TakePrepared(actor)) {
+        ActorShadow_Enable(actor->base.shadow);
+        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 13);
         Sound_PlaySong(0x3AE);
     }
-    if (!peek_flag(s))
+    if (!peek_flag(actor))
         return;
-    s->base.colliderA.flags &= ~4;
-    s->base.colliderB.flags &= ~4;
-    ctx->bodyCollider.flags &= ~4;
-    ctx->attackCollider.flags &= ~4;
+    actor->base.colliderA.flags &= ~4;
+    actor->base.colliderB.flags &= ~4;
+    context->bodyCollider.flags &= ~4;
+    context->attackCollider.flags &= ~4;
     {
-        u16 *f = &s->base.motionFlags;
+        u16 *f = &actor->base.motionFlags;
         u32 mask = ~0x800;
         *f &= mask;
     }
-    angle = s->base.body
+    angle = actor->base.body
                 .direction; /* read as an int first: puts the flags pointer in r6 as in the ROM */
     saved = angle;
-    keep = (s->base.motionFlags & 0x4000) ? 0x4000 : 0;
-    s->base.behaviorFlags = s->base.saved.behaviorFlags;
-    s->base.statusFlags = s->base.saved.statusFlags;
-    s->base.body.direction = s->base.saved.direction;
-    s->base.state2A8 = s->base.saved.state;
-    s->base.phase2A9 = s->base.saved.phase;
-    s->base.behavior2AA = s->base.saved.behavior;
-    s->base.target = (void *)s->base.saved.control;
-    s->base.controlKind = s->base.saved.kind;
-    s->base.placementFlags = s->base.saved.motionFlags;
-    s->base.heightOffset = s->base.saved.heightOffset;
-    n = s->base.defaultHealth;
+    keep = (actor->base.motionFlags & 0x4000) ? 0x4000 : 0;
+    actor->base.behaviorFlags = actor->base.saved.behaviorFlags;
+    actor->base.statusFlags = actor->base.saved.statusFlags;
+    actor->base.body.direction = actor->base.saved.direction;
+    actor->base.state2A8 = actor->base.saved.state;
+    actor->base.phase2A9 = actor->base.saved.phase;
+    actor->base.behavior2AA = actor->base.saved.behavior;
+    actor->base.target = (void *)actor->base.saved.control;
+    actor->base.controlKind = actor->base.saved.kind;
+    actor->base.placementFlags = actor->base.saved.motionFlags;
+    actor->base.heightOffset = actor->base.saved.heightOffset;
+    n = actor->base.defaultHealth;
     if (n <= 0)
         n = 0;
-    s->base.health = n;
-    s->base.reactionFlags = 0;
-    s->base.motionFlags = 0;
-    s->base.stepDone = 0;
-    s->base.field2B1 = 1;
-    s->base.field2B2 = 1;
-    s->base.restart = 0;
-    s->base.counter304 = 0;
-    s->base.reactionDirection = 0;
-    s->base.field2C2 = 64;
-    s->base.hitAttributes = 0;
-    s->base.hitReactionFlags = 0;
-    s->base.hitOwners = 0;
-    s->base.field2E6 = 0;
-    s->base.field3CC = 0;
-    s->base.tracking.target = 0;
+    actor->base.health = n;
+    actor->base.reactionFlags = 0;
+    actor->base.motionFlags = 0;
+    actor->base.stepDone = 0;
+    actor->base.field2B1 = 1;
+    actor->base.field2B2 = 1;
+    actor->base.restart = 0;
+    actor->base.counter304 = 0;
+    actor->base.reactionDirection = 0;
+    actor->base.field2C2 = 64;
+    actor->base.hitAttributes = 0;
+    actor->base.hitReactionFlags = 0;
+    actor->base.hitOwners = 0;
+    actor->base.field2E6 = 0;
+    actor->base.field3CC = 0;
+    actor->base.tracking.target = 0;
     SceneActorPalette_ClearCompletedTransitions();
-    s->base.motionFlags |= keep;
-    s->base.body.direction = saved;
-    Skeleton_ResetRouteReaction(s);
+    actor->base.motionFlags |= keep;
+    actor->base.body.direction = saved;
+    Skeleton_ResetRouteReaction(actor);
     {
         u32 mask = 0x4000;
-        if (s->base.motionFlags & mask) {
-            s->base.state2A8 = 2;
-            s->base.phase2A9 = 0;
-            s->base.behavior2AA = 2;
-            s->base.counter2AC = 0;
-            s->base.field2B1 = 1;
+        if (actor->base.motionFlags & mask) {
+            actor->base.state2A8 = 2;
+            actor->base.phase2A9 = 0;
+            actor->base.behavior2AA = 2;
+            actor->base.counter2AC = 0;
+            actor->base.field2B1 = 1;
             {
                 long long mask1 = ~1;
                 void *control = SceneActorControl_OnIdle;
                 u32 kind = 16;
-                s->base.field2B2 = 1;
-                s->base.stepDone = 0;
-                s->base.controlKind = kind;
-                s->base.target = control;
-                s->base.field2C8 = 0;
+                actor->base.field2B2 = 1;
+                actor->base.stepDone = 0;
+                actor->base.controlKind = kind;
+                actor->base.target = control;
+                actor->base.field2C8 = 0;
                 {
-                    u32 *f = &s->base.pendingControlFlags;
+                    u32 *f = &actor->base.pendingControlFlags;
                     s32 m = mask1;
                     *f &= m;
                 }
-                s->base.pendingControl = 0;
+                actor->base.pendingControl = 0;
             }
-            Trigger_ConsumePending(s->base.receiver, 1);
+            Trigger_ConsumePending(actor->base.receiver, 1);
         }
     }
 }
