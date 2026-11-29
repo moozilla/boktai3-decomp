@@ -188,9 +188,8 @@ void Slime_RollMoveFlag(struct ChaseActor *actor)
             actor->base.reactionFlags = mask;
         } else if (roll <= 13) {
             u32 mask = 0x20;
-            u16 *flags = &actor->base.reactionFlags;
-            mask |= *flags;
-            *flags = mask;
+            mask |= actor->base.reactionFlags;
+            actor->base.reactionFlags = mask;
         }
     }
 }
