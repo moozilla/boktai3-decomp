@@ -224,27 +224,28 @@ void WorldMap_BlendTimedPalettes(struct WorldMapMenu *menu)
     u8 *extra;
     u32 flags = menu->availableEntries;
     if (flags & 0x80)
-        extra = base + 0x120;
+        extra = base + 9 * PALETTE_BANK_SIZE;
     else
         extra = 0;
     switch (menu->mode) {
         case 0:
         case 2:
             if (!extra)
-                extra = base + 0x100;
-            WorldMap_BlendPaletteBanks((u8 *)gBgPaletteBuffer, base + 0x60, base + 0xc0,
-                                       menu->elapsed, menu->shift, 2);
-            WorldMap_BlendPaletteBanks((u8 *)gBgPaletteBuffer + 0x40, base + 0xa0, extra,
-                                       menu->elapsed, menu->shift, 1);
+                extra = base + 8 * PALETTE_BANK_SIZE;
+            WorldMap_BlendPaletteBanks((u8 *)gBgPaletteBuffer, base + 3 * PALETTE_BANK_SIZE,
+                                       base + 6 * PALETTE_BANK_SIZE, menu->elapsed, menu->shift, 2);
+            WorldMap_BlendPaletteBanks((u8 *)gBgPaletteBuffer + 2 * PALETTE_BANK_SIZE,
+                                       base + 5 * PALETTE_BANK_SIZE, extra, menu->elapsed,
+                                       menu->shift, 1);
             break;
         case 1:
         case 3:
             if (!extra)
-                extra = base + 0x100;
-            WorldMap_BlendPaletteBanks((u8 *)gBgPaletteBuffer, base + 0xc0, base, menu->elapsed,
-                                       menu->shift, 2);
-            WorldMap_BlendPaletteBanks((u8 *)gBgPaletteBuffer + 0x40, extra, base + 0x40,
-                                       menu->elapsed, menu->shift, 1);
+                extra = base + 8 * PALETTE_BANK_SIZE;
+            WorldMap_BlendPaletteBanks((u8 *)gBgPaletteBuffer, base + 6 * PALETTE_BANK_SIZE, base,
+                                       menu->elapsed, menu->shift, 2);
+            WorldMap_BlendPaletteBanks((u8 *)gBgPaletteBuffer + 2 * PALETTE_BANK_SIZE, extra,
+                                       base + 2 * PALETTE_BANK_SIZE, menu->elapsed, menu->shift, 1);
             break;
     }
 }
