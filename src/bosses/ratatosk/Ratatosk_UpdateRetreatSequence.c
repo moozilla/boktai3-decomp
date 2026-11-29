@@ -41,7 +41,7 @@ void Ratatosk_UpdateRetreatSequence(struct Ratatosk *p)
         }
         p->destination = best;
         p->duration = 16;
-        Ratatosk_SetAnimation(actor, 4);
+        actor->actionAnimation = 4;
         p->sequence = 0;
     }
     switch (p->sequence) {
