@@ -17,7 +17,7 @@ s32 Ratatosk_UpdateAnimatedParticlePool(struct RatatoskParticlePool *pool)
 {
     s32 i;
     struct RatatoskParticle *e;
-    s32 last;
+    struct ContactPosition *pos;
     e = pool->particles;
     i = 0;
     do {
@@ -39,18 +39,16 @@ s32 Ratatosk_UpdateAnimatedParticlePool(struct RatatoskParticlePool *pool)
                     dst->z = Scale(gUnk_086149C4[angle & 255] * speed);
                     ClearFlags(~1, e);
                 }
-                {
-                    struct ContactPosition *pos = &sprite->position;
-                    pos->x += e->velocity.x;
-                    pos->y += velocity->y;
-                    pos->z += velocity->z;
-                    if (e->fallSpeed < 0) {
-                        s32 magnitude = ~e->fallSpeed;
-                        magnitude++;
-                        sprite->position.y += magnitude >> 12;
-                    } else
-                        sprite->position.y -= e->fallSpeed >> 12;
-                }
+                pos = &sprite->position;
+                pos->x += e->velocity.x;
+                pos->y += velocity->y;
+                pos->z += velocity->z;
+                if (e->fallSpeed < 0) {
+                    s32 magnitude = ~e->fallSpeed;
+                    magnitude++;
+                    sprite->position.y += magnitude >> 12;
+                } else
+                    sprite->position.y -= e->fallSpeed >> 12;
                 if (!(e->config.appearanceFlags & 0x200)) {
                     if (e->config.appearanceFlags & 0x100)
                         e->sequence.flags |= 4;
@@ -63,7 +61,6 @@ s32 Ratatosk_UpdateAnimatedParticlePool(struct RatatoskParticlePool *pool)
         }
         i++;
         e++;
-        last = i;
-    } while (last <= 31);
+    } while (i <= 31);
     return 0;
 }
