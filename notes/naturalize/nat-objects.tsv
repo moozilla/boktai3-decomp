@@ -3376,3 +3376,4 @@ src/monsters/axe/axe.c	SceneActorControl_InitializeHoverState	minor	-	1	pass2: p
 src/monsters/axe/axe.c	Axe_OnRender	minor	-	1	pass2: player position cast needs Player.position retyped across many users; remaining constructs are in the ROM
 src/monsters/axe/axe.c	Axe_StepCurveMotion	minor	-	1	pass2: player position cast needs Player.position retyped across many users; remaining constructs are in the ROM
 src/monsters/axe/axe.c	Axe_InitRoutePointHistory	minor	-	1	pass2: OR replaced with assignment
+src/monsters/armor/armor_motion.c	ActorController_SetAnimation	minor	-	3	pass2: temporary and default-then-override replaced
