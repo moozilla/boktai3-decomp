@@ -1050,3 +1050,4 @@ src/objects/puzzle_blocks.c	PuzzleBlock_PlayMovementEffect	contrived	-	0	unchang
 src/objects/puzzle_blocks.c	PuzzleBlock_CreateObject	contrived	-	106	second extent set by field (u16 view casts gone); callback slot pointer, position pointer and inline cell index stay (each mismatches)
 src/objects/puzzle_blocks.c	PuzzleBlock_SpawnEdgeParticles	contrived	-	8	unchanged: passing 0 directly or point fields mismatches; table register reused for the null argument
 src/objects/puzzle_blocks.c	PuzzleBlock_DropObjectsAbove	contrived	-	24	one-return callback helper replaced by a callback local; height pointers stay (direct cell reads mismatch)
+src/objects/puzzle_blocks.c	PuzzleBlock_TryStepDown	contrived	-	20	stray callback blocks gone (one callback local); unused fallCallback removed; lowMask and saved index stay (mismatch)

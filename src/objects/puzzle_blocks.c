@@ -273,11 +273,6 @@ void PuzzleBlock_NoOpUpdate(void)
 
 typedef void (*UpdateFn)(struct SceneObject *);
 
-static inline UpdateFn fallCallback(void)
-{
-    return PuzzleBlock_UpdateFallingObject;
-}
-
 void PuzzleBlock_DropObjectsAbove(struct SceneObject *object)
 {
     struct SceneObjectManager *manager = gSceneObjectManager;
@@ -660,6 +655,7 @@ s32 PuzzleBlock_TryStepDown(struct SceneObject *actor, s32 index, s32 direction)
     u8 *dynamic;
     s32 type, saved;
     u8 active = 0;
+    UpdateFn callback;
     if (gPlayerPassageState && gPlayerInteractionMode == 2)
         active = 1;
     if (active || actor->type == 1) {
@@ -712,10 +708,8 @@ s32 PuzzleBlock_TryStepDown(struct SceneObject *actor, s32 index, s32 direction)
                 if (current - next > 1) {
                     actor->targetY = next << 8;
                     actor->direction = direction;
-                    {
-                        void (*callback)(struct SceneObject *) = PuzzleBlock_UpdateObjectStep;
-                        actor->update = callback;
-                    }
+                    callback = PuzzleBlock_UpdateObjectStep;
+                    actor->update = callback;
                     actor->timer = 0;
                     actor->entered = 1;
                     actor->dx = dx;
@@ -733,10 +727,8 @@ s32 PuzzleBlock_TryStepDown(struct SceneObject *actor, s32 index, s32 direction)
                     reference->height = (reference->height & 0xF0) | remaining;
                     reference->tile = cell->tile;
                     actor->direction = direction;
-                    {
-                        void (*callback)(struct SceneObject *) = PuzzleBlock_UpdateObjectStep;
-                        actor->update = callback;
-                    }
+                    callback = PuzzleBlock_UpdateObjectStep;
+                    actor->update = callback;
                     actor->timer = 0;
                     actor->entered = 1;
                     actor->dx = dx;
