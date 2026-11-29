@@ -11,11 +11,11 @@ static inline void *ActorAttachment_GetSpriteGraphics(struct ActorAttachmentMana
 {
     switch (kind) {
         case 0:
-            return ((struct ActorAttachmentManagerResources *)manager)->graphicsA;
+            return manager->graphicsA;
         case 1:
         case 4:
         case 5:
-            return ((struct ActorAttachmentManagerResources *)manager)->graphicsB;
+            return manager->graphicsB;
         default:
             return NULL;
     }
@@ -44,7 +44,7 @@ static inline void ActorAttachment_SetupSprite(struct ActorAttachmentManagerView
     } else {
         ActorAttachment_GetActionOffset(
             slot->resourceKind, slot->action,
-            ((struct ActorAttachmentFollowView *)slot->followActor)->direction, &xOffset, &zOffset,
+            slot->followActor->direction, &xOffset, &zOffset,
             slot->source);
         slot->offset.x = xOffset;
         slot->offset.y = 0;
@@ -60,11 +60,11 @@ static inline void ActorAttachment_SetupSprite(struct ActorAttachmentManagerView
     slot->sequences[0].sequenceId = 255;
     switch (slot->kind) {
         case 0:
-            sequence = ((struct ActorAttachmentManagerResources *)manager)->sequenceA;
+            sequence = manager->sequenceA;
             break;
         case 2:
         case 3:
-            sequence = ((struct ActorAttachmentManagerResources *)manager)->sequenceB;
+            sequence = manager->sequenceB;
             break;
         case 1:
         case 4:

@@ -28,11 +28,11 @@ static inline void ActorAttachment_SetupPart(struct ActorAttachmentManagerView *
     ParticleSprite_Initialize(part, ActorAttachment_GetPartResource(manager, slot->kind), 0);
     ActorAttachment_GetActionOffset(
         slot->resourceKind, slot->action,
-        ((struct ActorAttachmentFollowView *)slot->followActor)->direction, &xOffset, &zOffset,
+        slot->followActor->direction, &xOffset, &zOffset,
         slot->source);
     Effect_SetOrigin(part, xOffset, zOffset);
     if (slot->action == 255) {
-        slot->offset = ((struct ActorAttachmentFollowView *)slot->followActor)->offset;
+        slot->offset = slot->followActor->offset;
         {
             u32 flags = part->flags;
             one = 1;
@@ -54,11 +54,11 @@ static inline void ActorAttachment_SetupPart(struct ActorAttachmentManagerView *
     slot->sequences[0].sequenceId = 255;
     switch (slot->kind) {
         case 0:
-            sequence = ((struct ActorAttachmentManagerResources *)manager)->sequenceA;
+            sequence = manager->sequenceA;
             break;
         case 2:
         case 3:
-            sequence = ((struct ActorAttachmentManagerResources *)manager)->sequenceB;
+            sequence = manager->sequenceB;
             break;
         case 1:
         case 4:
