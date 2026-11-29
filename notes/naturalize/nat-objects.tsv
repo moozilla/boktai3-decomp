@@ -3195,3 +3195,4 @@ src/bosses/hresvelgr/DirectionBurst_EmitStaggeredLine.c	DirectionBurst_EmitStagg
 src/bosses/hresvelgr/HresvelgrEffectPool_UpdateActiveEntries.c	HresvelgrEffectPool_UpdateActiveEntries	minor	-	1	pass2: tried or needs the same pointer/helper form to match; left unchanged
 src/bosses/hresvelgr/Hresvelgr_UpdateMovingProjectile.c	Hresvelgr_UpdateMovingProjectile	minor	-	1	pass2: tried or needs the same pointer/helper form to match; left unchanged
 src/monsters/bee.c	Bee_FollowAnchorRoute	minor	-	1	pass2: bare block removed
+src/monsters/centipede/tentacle_body.c	CentipedeBody_UpdateHiddenTransition	minor	-	2	pass2: unused declaration removed
