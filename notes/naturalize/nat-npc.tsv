@@ -3604,3 +3604,5 @@ src/link/wireless/packet_exchange/sub_08037B20.c	sub_08037B20	minor	-	1	padded l
 src/link/wireless/packet_exchange/WirelessPeerPanel_Initialize.c	WirelessExchange_GetPeerEntry	minor	-	1	gWirelessTradeMenu typed; raw +0xF4 offset replaced by peerEntries[i]; found pointer local stays
 src/link/wireless/result_panel/WirelessGameDisplay_UpdateStatusIcons.c	WirelessGameDisplay_UpdateStatusIcons	minor	-	1	second computation uses its own locals instead of a shadowing block; keyframes and health thresholds named; the two identical computations stay inline (a helper was not added)
 src/link/wireless/packet_exchange/WirelessExchange_SendPacket.c	WirelessExchange_SendPacket	minor	-	1	do/while replaced by a for loop; the count guard stays (unguarded for differs)
+src/link/wireless/packet_exchange/WirelessExchange_CaptureLocalResult.c	WirelessExchange_CaptureLocalResult	minor	minor	1	unchanged: separate result variable differs (14+ bytes) in four forms
+src/link/wireless/result_panel/WirelessResultPanel_Update.c	WirelessResultPanel_Update	minor	-	1	countdown stepping-pointer loop replaced by an indexed for
