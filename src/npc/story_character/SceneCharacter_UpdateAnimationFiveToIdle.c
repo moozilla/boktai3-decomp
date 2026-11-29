@@ -7,6 +7,9 @@ void SceneCharacter_UpdateAnimationFiveToIdle(u32 a, struct SceneActor *p)
         p->animationEntered = 0;
         p->finished = 0;
         switch (p->variant) {
+            case 15:
+                r = 5;
+                break;
             case 4:
             case 5:
             case 6:
@@ -18,8 +21,6 @@ void SceneCharacter_UpdateAnimationFiveToIdle(u32 a, struct SceneActor *p)
             case 12:
             case 13:
             case 14:
-                r = 0;
-                break;
             case 16:
             case 17:
             case 18:
@@ -34,11 +35,6 @@ void SceneCharacter_UpdateAnimationFiveToIdle(u32 a, struct SceneActor *p)
             case 27:
             case 28:
             case 29:
-                r = 0;
-                break;
-            case 15:
-                r = 5;
-                break;
             default:
                 r = 0;
                 break;
