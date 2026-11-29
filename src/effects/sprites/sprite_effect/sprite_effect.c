@@ -261,7 +261,8 @@ s32 SpriteEffectPool_RemoveSlots(struct SpriteEffectPool *pool)
             Shadow_Destroy(slot->shadow);
         }
     }
-    return (s32)(gSpriteEffectPool = 0);
+    gSpriteEffectPool = 0;
+    return 0;
 }
 
 s32 SpriteEffectSet_InitManager(struct SpriteEffectPool *pool)
