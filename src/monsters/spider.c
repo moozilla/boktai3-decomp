@@ -996,8 +996,8 @@ void Spider_BeginPlayerPursuit(struct ChaseActor *a)
 void Spider_ClearGroupFlag(struct ChaseActor *actor)
 {
     if (!SceneActor_ActionsBlocked(actor) && (s8)gPlayers[0]->movementAnimationState < 0) {
-        struct Spider *ctx = actor->base.context;
-        u16 *flags = &ctx->flags62C;
+        struct Spider *context = actor->base.context;
+        u16 *flags = &context->flags62C;
         u32 mask = ~2;
         *flags &= mask;
     }
