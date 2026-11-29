@@ -1446,3 +1446,4 @@ src/bosses/vanargand/Vanargand_UpdateTargetFlagTransition.c	Vanargand_UpdateTarg
 src/bosses/vanargand/Vanargand_UpdateSequencedPairAttack.c	Vanargand_UpdateSequencedPairAttack	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (pointer-temp) did not come out singly, no hand rewrite yet
 src/bosses/vanargand/Vanargand_UpdateSynchronizedPairAttack.c	Vanargand_UpdateSynchronizedPairAttack	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (pointer-temp) did not come out singly, no hand rewrite yet
 src/bosses/vanargand/Vanargand_UpdateChargedPairAttack.c	Vanargand_UpdateChargedPairAttack	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (pointer-temp,value-reuse) did not come out singly, no hand rewrite yet
+src/bosses/vanargand/sub_081AA330.c	sub_081AA330	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant,naming) did not come out singly, no hand rewrite yet
