@@ -1083,7 +1083,6 @@ s32 Mimic_Init(void *object)
     actor->base.body.direction = Script_GetKeywordValue('d', 0);
     instance->leapSpeed = Script_GetKeywordValue('s', 10);
     if (Script_SeekToKeyword('p')) {
-        s32 cell;
         actor->base.body.position.x = MonsterInit_ReadHalfword(0);
         actor->base.body.position.y = MonsterInit_ReadHalfword(0);
         actor->base.body.position.z = MonsterInit_ReadHalfword(0);
