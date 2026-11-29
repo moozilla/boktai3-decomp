@@ -376,7 +376,6 @@ void Vorn_UpdateProbeApproach(struct ChaseActor *actor)
     struct SceneActorChaseGroup *nav = &actor->group;
     struct Vorn *control = actor->base.context;
     s32 speed;
-    u32 event;
 
     if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
         Chase_SetCtl(actor, SceneActorPhase_SelectLinkedAnimation, 0x27);
@@ -397,8 +396,7 @@ void Vorn_UpdateProbeApproach(struct ChaseActor *actor)
     speed = Callback_InvokeActor(actor, actor->base.animationQuery.opaque);
     actor->base.field2C2 = 0x20;
     SceneActorTurn_ApplyActorDuration(actor);
-    event = NavMesh_ConsumeProbeEvent(nav->route);
-    if (event) {
+    if (NavMesh_ConsumeProbeEvent(nav->route)) {
         if (SceneActorBehavior_RequestDescriptorTurn(actor, nav->route, 0x20, 0x20, speed)) {
             Chase_SetBehavior(actor, 22);
             Chase_SetCtl(actor, actor->base.onStanding, 0);
@@ -409,9 +407,8 @@ void Vorn_UpdateProbeApproach(struct ChaseActor *actor)
         Chase_SetState(actor, 3, 1, 0);
         {
             u32 bit = 0x40;
-            u16 *flags = &control->flags6D4;
-            bit |= *flags;
-            *flags = bit;
+            bit |= control->flags6D4;
+            control->flags6D4 = bit;
         }
         return;
     }
