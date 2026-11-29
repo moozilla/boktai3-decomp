@@ -191,7 +191,7 @@ void ActorBehavior_TickParticipantProgress(struct ChaseActor *a)
         } else {
             {
                 u32 increment = a->base.attacks.first[0];
-                s->participantProgress = s->participantProgress + increment;
+                s->participantProgress += increment;
             }
             if (s->participantProgress > 100) {
                 if (a->base.paletteOffset == 1)
@@ -205,8 +205,7 @@ void ActorBehavior_TickParticipantProgress(struct ChaseActor *a)
     {
         s32 start = s->participantStart;
         if (gPlayers[0]->facingChangeEffects < start) {
-            s32 wrapped = WrapCounter(start);
-            delta = gPlayers[0]->facingChangeEffects - wrapped;
+            delta = gPlayers[0]->facingChangeEffects - (WrapCounter(start));
         } else
             delta = gPlayers[0]->facingChangeEffects - start;
     }
