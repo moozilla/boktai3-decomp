@@ -1346,8 +1346,7 @@ void Vorn_SelectRandomBehavior(struct ChaseActor *actor)
         n = Mod(n + 1, p->definition->pointCount);
     q->pointIndex = n;
     q->unknown3 = 0;
-    q->point =
-        (struct SceneActorRoutePoint *)Path_GetPointData((void *)q->definition) + q->pointIndex;
+    q->point = (struct SceneActorRoutePoint *)Path_GetPointData(q->definition) + q->pointIndex;
 }
 
 s32 Math_Atan2(s32, s32);
