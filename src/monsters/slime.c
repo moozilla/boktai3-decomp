@@ -937,19 +937,18 @@ void Slime_OnInterrupt(struct ChaseActor *actor)
 void Slime_ReadSplitScript(struct ChaseActor *actor)
 {
     struct Slime *context = actor->base.context;
-    s32 a = Script_SeekToKeyword('s');
-    s32 b;
-    if (a) {
+    if (Script_SeekToKeyword('s')) {
+        s32 script, parameter;
         if (Script_GetPc())
-            a = Script_GetValue();
+            script = Script_GetValue();
         else
-            a = 0;
-        context->splitScript = a;
+            script = 0;
+        context->splitScript = script;
         if (Script_GetPc())
-            b = Script_GetValue();
+            parameter = Script_GetValue();
         else
-            b = 0;
-        context->splitParameter = b;
+            parameter = 0;
+        context->splitParameter = parameter;
     } else {
         context->splitScript = 0;
         context->splitParameter = 0;
