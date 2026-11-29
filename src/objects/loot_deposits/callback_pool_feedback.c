@@ -177,12 +177,11 @@ void LootDeposit_EmitRemovalDebris(struct CallbackPoolEntry *entry)
     LootDepositCallbackPool_SpawnHitParticles(entry);
 }
 
-static inline u32 LootDepositFeedback_NextSpawnSample(const u16 *table)
+/* A point scattered up to 127 units past center. */
+static inline s32 LootDepositFeedback_Jitter(u32 sample, s32 center)
 {
-    gRandomIndex = (gRandomIndex + 1) & 0x3ff;
-    return *(u16 *)((gRandomIndex << 1) + (u32)table);
+    return center + (sample & 127);
 }
-
 void LootDepositFeedback_SetState(struct CallbackPoolEntry *entry, s32 count)
 {
     s32 values[4];
@@ -192,25 +191,13 @@ void LootDepositFeedback_SetState(struct CallbackPoolEntry *entry, s32 count)
         args.count = 4;
         args.values = values;
         for (i = 0; i < count; i++) {
-            union RandomTableView table = {gRandomTable};
-            {
-                u32 random = LootDepositFeedback_NextSpawnSample(table.samples);
-                s32 position = entry->sprite.position.x - 64;
-                random &= 127;
-                values[0] = position + random;
-            }
-            {
-                u32 random = LootDepositFeedback_NextSpawnSample(table.samples);
-                s32 position = entry->sprite.position.y - 64;
-                random &= 127;
-                values[1] = position + random;
-            }
-            {
-                u32 random = LootDepositFeedback_NextSpawnSample(table.samples);
-                s32 position = entry->sprite.position.z - 64;
-                random &= 127;
-                values[2] = position + random;
-            }
+            union ParticleRandomTableSource source = {gRandomTable};
+            values[0] = LootDepositFeedback_Jitter(ParticleRandom_ReadDirectSample(source.table),
+                                                   entry->sprite.position.x - 64);
+            values[1] = LootDepositFeedback_Jitter(ParticleRandom_ReadDirectSample(source.table),
+                                                   entry->sprite.position.y - 64);
+            values[2] = LootDepositFeedback_Jitter(ParticleRandom_ReadDirectSample(source.table),
+                                                   entry->sprite.position.z - 64);
             values[3] = entry->spawnIndex;
             Script_Call(entry->spawnScript, &args);
             entry->spawnIndex++;
