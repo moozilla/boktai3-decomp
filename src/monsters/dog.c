@@ -1299,7 +1299,7 @@ void Dog_UpdateArrivalAnimation(struct ChaseActor *a)
     saved = a->base.field2C2;
     {
         u32 mask = 0x80;
-        if (SceneActorTurn_Flags(&a->base.motionFlags, mask)) {
+        if (a->base.motionFlags & mask) {
             a->base.field2C2 = Div(0x40, 3);
         }
     }
