@@ -53,6 +53,8 @@ static inline s32 scaleOrbit(s32 value)
 
 s32 NidhoggrDuelOrb_Update(struct OrbitContactActor *actor)
 {
+    struct ContactPosition *destination;
+    const struct ContactPosition *center;
     gUnk_086059B4[actor->state](actor);
     if (actor->state) {
         struct ContactSwarmSprite *sprite = &actor->sprite;
@@ -62,15 +64,13 @@ s32 NidhoggrDuelOrb_Update(struct OrbitContactActor *actor)
         position->x = scaleOrbit(gUnk_086149C4[(angle + 64) & 255] * radius);
         position->y = 0;
         position->z = scaleOrbit(gUnk_086149C4[angle] * radius);
-        {
-            struct ContactPosition *destination = &sprite->position;
-            const struct ContactPosition *center = &actor->center;
-            sprite->position.x += actor->center.x;
-            destination->y += center->y;
-            destination->z += center->z;
-            Collider_SetPosition(&actor->collider, destination, 0);
-            Collider_Refresh(&actor->collider);
-        }
+        destination = &sprite->position;
+        center = &actor->center;
+        sprite->position.x += actor->center.x;
+        destination->y += center->y;
+        destination->z += center->z;
+        Collider_SetPosition(&actor->collider, destination, 0);
+        Collider_Refresh(&actor->collider);
     }
     return 0;
 }
@@ -84,7 +84,7 @@ s32 NidhoggrDuelOrb_Destroy(struct OrbitContactActor *actor)
 void Collider_SetAttackProperties(void *, u32, u32, u32, u32, u32);
 
 s32 NidhoggrDuelOrb_Initialize(struct OrbitContactActor *actor,
-                                 const struct ContactPosition *center, u32 resourceValue)
+                               const struct ContactPosition *center, u32 resourceValue)
 {
     struct ContactSwarmGraphics *graphics;
     struct ContactSwarmSprite *sprite;
@@ -122,7 +122,7 @@ s32 NidhoggrDuelOrb_Update(struct OrbitContactActor *);
 s32 NidhoggrDuelOrb_Destroy(struct OrbitContactActor *);
 
 struct OrbitContactActor *NidhoggrDuelOrb_Create(const struct ContactPosition *center,
-                                                   u32 resourceValue)
+                                                 u32 resourceValue)
 {
     struct OrbitContactActor *actor = Task_Create(8, sizeof(*actor));
     if (actor) {
