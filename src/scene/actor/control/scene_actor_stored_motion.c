@@ -287,16 +287,14 @@ void SceneActorControl_UpdateWanderTarget(struct ChaseActor *actor)
         SceneActorPlacement_SetFlags(0x800, &actor->base);
     }
     SceneActorControl_TickSway(actor);
-    {
-        s32 speed = Callback_InvokeActor(actor, actor->base.animationQuery.opaque);
-        if (ApproachStoredPoint(actor, (struct StoredCurve *)body->unknown3F0, speed)) {
-            if ((u8)SceneActorControl_AdvancePositionCurve(actor)) {
-                Trigger_ConsumePending(actor->base.receiver, 1);
-                SceneActorTerrain_EnterState(actor, 2, 0, 2);
-            }
-        } else {
-            actor->base.counter2AC++;
+    if (ApproachStoredPoint(actor, (struct StoredCurve *)body->unknown3F0,
+                            Callback_InvokeActor(actor, actor->base.animationQuery.opaque))) {
+        if ((u8)SceneActorControl_AdvancePositionCurve(actor)) {
+            Trigger_ConsumePending(actor->base.receiver, 1);
+            SceneActorTerrain_EnterState(actor, 2, 0, 2);
         }
+    } else {
+        actor->base.counter2AC++;
     }
 }
 

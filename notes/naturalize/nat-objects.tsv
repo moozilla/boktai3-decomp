@@ -1546,3 +1546,6 @@ src/scene/actor/attachment/ActorAttachment_CreateManager.c	ActorAttachment_Creat
 src/scene/actor/attachment/ActorAttachment_NotifySourceState.c	ActorAttachment_NotifySourceState	minor	-	2	plain comparison changes load order; SameOwner stays
 src/scene/actor/control/SceneActorControl_UpdateTimedFacing.c	SceneActorControl_UpdateTimedFacing	minor	-	3	bit clear written as ~4; collider pointer temp stays (plain member store does not match)
 src/scene/actor/control/SceneActorControl_TickRandomMotion.c	SceneActorControl_TickRandomMotion	minor	-	1	motion pointer declared with the other locals, bare block gone; zero helper stays
+src/scene/actor/control/SceneActorControl_GetTravelProfile.c	SceneActorControl_GetTravelProfile	minor	-	2	plain mask test changes load order; parked mask stays
+src/scene/actor/control/SceneActorControl_RestartPositionCurve.c	SceneActorControl_RestartPositionCurve	minor	-	0	or-ing the tracking bit directly loads the field first; helper stays
+src/scene/actor/control/scene_actor_stored_motion.c	SceneActorControl_UpdateWanderTarget	minor	-	2	callback result passed directly, bare block gone; stored curve cast stays (passing the position member changes the address code)
