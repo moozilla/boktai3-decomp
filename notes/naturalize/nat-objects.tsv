@@ -2908,3 +2908,4 @@ src/bosses/count/actor_graphics_and_basic_states.c	SceneActorGraphics_SelectReso
 src/bosses/count/SceneActorAnimation_UpdateFlashAlternatingRepeat.c	SceneActorAnimation_UpdateFlashAlternatingRepeat	minor	-	1	pass2: scope mismatches without the construct
 src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_SnapReactionPosition	minor	-	1	pass2: scope mismatches without the construct
 src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_UpdateActionController	minor	-	1	pass2: raw offset replaced by StateActor.unkA1
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorGraphics_UpdateVariant	minor	-	1	pass2: double cast replaced by SceneGraphicsActor.bodyCollider

@@ -107,7 +107,8 @@ struct SceneGraphicsActor {
     struct ContactPosition *playerPositions[4]; /* 0x110 */
     u8 unk120[0x174 - 0x120];
     u8 playerCount; /* 0x174 */
-    u8 unk175[0x1CC - 0x175];
+    u8 unk175[0x178 - 0x175];
+    struct ContactCollider bodyCollider;         /* 0x178 */
     struct ContactCollider overlayCollider;      /* 0x1CC */
     struct AnimSpriteResource animationResource; /* 0x220: keyframe resource. */
     struct AnimSprite animation;                 /* 0x240: body animation playback. */
