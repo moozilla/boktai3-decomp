@@ -22,7 +22,7 @@ void SolarBank_ApplyInterestFromScript(void)
     if (days <= 0)
         return;
     value = gGameState->unk7B0;
-    if ((u32)(value - 1) <= 9997) {
+    if (value >= 1 && value <= 9998) {
         for (i = 0; i < days; i++) {
             value = ((gGameState->solarBankRate * value) >> 6) + 1;
             if (value > 9998) {

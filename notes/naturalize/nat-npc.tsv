@@ -2021,3 +2021,4 @@ src/bosses/hresvelgr/Math_ApproachAngleArrayByEighth.c	Math_ApproachAngleArrayBy
 src/bosses/hresvelgr/Math_ApproachAngleArrayBySixteenth.c	Math_ApproachAngleArrayBySixteenth	minor	-	1	wrote the unsigned range trick as two comparisons
 src/bosses/ratatosk/Ratatosk_UpdateTimedAttack.c	Ratatosk_UpdateTimedAttack	minor	-	1	wrote the unsigned range trick as two comparisons
 src/bosses/vanargand/SceneMover_ApproachScreenX.c	SceneMover_ApproachScreenX	minor	-	1	wrote the unsigned range trick as two comparisons
+src/ui/town/solar_bank/SolarBank_ApplyInterestFromScript.c	SolarBank_ApplyInterestFromScript	minor	-	1	wrote the unsigned range trick as two comparisons
