@@ -88,8 +88,9 @@ void CentipedeBody_UpdateHiddenTransition(struct ChaseActor *actor, s32 frame, u
             struct ActorSprite *drawable = actor->base.drawable;
             drawable->flags |= mask;
         } else {
-            struct ActorSprite *drawable = actor->base.drawable;
-            struct AnimSprite *tile = &((struct SceneActorAnimationTileDrawable *)drawable)->tile;
+            struct ActorSprite *drawable;
+            struct AnimSprite *tile =
+                &((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile;
             tile->flags |= mask;
         }
         ActorShadow_Disable(actor->base.shadow);
