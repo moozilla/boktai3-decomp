@@ -131,8 +131,7 @@ void Bat_ResumeSavedTarget(struct ChaseActor *actor, s32 frame)
                                      ((struct ChaseRouteProbe *)group->route)->destination.x,
                                      ((struct ChaseRouteProbe *)group->route)->destination.z);
             SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
-            target = actor->base.onAlternateEntry;
-            SceneActorChase_SetControl(actor, target, 1);
+            SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
             SceneActorChase_SetState(actor, 0, 0, 7);
             SceneActorChase_SetActorFlags(actor, 16);
         }
