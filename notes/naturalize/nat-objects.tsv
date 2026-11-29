@@ -3961,3 +3961,4 @@ src/player/core/player_core.c	Player_IsActionBlocked	minor	-	1	pass2: comma assi
 src/player/appearance/player_visuals.c	Player_EmitQueuedEffects	minor	-	1	pass2: do loop replaced
 src/player/appearance/player_visuals.c	Player_ConfigureActionCollider	minor	-	1	pass2: collider pointer typed
 src/player/motions/Player_UpdateTerrainRecoil.c	Player_UpdateTerrainRecoil	minor	-	1	pass2: unk461[0] named recoilEffectCount
+src/player/appearance/player_visuals.c	Player_FlushQueuedEffects	minor	-	1	pass2: do loop replaced

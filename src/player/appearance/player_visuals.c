@@ -454,10 +454,9 @@ void Player_FlushQueuedEffects(struct Player *p)
     } else {
         u8 count = p->movementModifierActive;
         if (count) {
-            s32 i = count;
-            do
+            s32 i;
+            for (i = count; i != 0; i--)
                 SceneActor_StartRandomizedEffect(p);
-            while (--i);
         }
     }
 }
