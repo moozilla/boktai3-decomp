@@ -3561,3 +3561,4 @@ src/effects/particles/impact_bursts/ImpactBurst_Create.c	ImpactBurst_Create	mino
 src/effects/particles/impact_bursts/ImpactBurst_EmitChargeSparkle.c	ImpactBurst_EmitChargeSparkle	minor	-	1	pass2: position passed as a pointer
 src/effects/particles/impact_bursts/ImpactBurst_Create.c	ImpactBurst_Create	minor	-	1	pass2: flag literals named
 src/effects/screen/circle_window/CircleWindow_Update.c	CircleWindow_Update	minor	-	2	pass2: literals named
+src/effects/screen/background_flash/BackgroundFlash_LoadPalette.c	BackgroundFlash_LoadPalette	minor	-	1	pass2: raw resource offset replaced by banks[12]
