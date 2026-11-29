@@ -661,12 +661,11 @@ void Axe_UpdateWaitingAnimation(struct RoomActor *actor, s32 frame)
 {
     struct SceneActorProfileEntry *entry =
         (void *)SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 11);
-    u32 variant, flags, selection;
+    u32 variant, flags;
     if (actor->field2B2)
         actor->field2B2 = 0;
     Axe_GetDirectionalFrame(actor->body.direction, &variant, &flags);
-    selection = entry->value;
-    Select(actor, selection, variant, flags);
+    Select(actor, entry->value, variant, flags);
     if (frame <= 29)
         Flag(actor, 32);
     if (frame > 59)
