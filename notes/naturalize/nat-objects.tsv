@@ -4269,3 +4269,12 @@ src/scene/collision/body/SceneBody_GetRegistry.c	SceneBody_GetRegistry	minor	-	1
 src/scene/camera/Camera_SnapTo.c	Camera_SnapTo	minor	-	1	pass2: gActiveCamera typed as SceneCameraController; casts removed at every user
 src/scene/camera/Camera_ClampCenteredPosition.c	Camera_ClampCenteredPosition	minor	-	1	pass2: position typed as CameraPosition through the bounds functions; indexing and casts removed
 src/scene/camera/Camera_SetTargetOffset.c	Camera_SetTargetOffset	minor	-	1	pass2: offset is an embedded CameraPosition; cast copies and loose fields removed
+src/scene/collision/body/SceneBody_SetPositionOffset.c	SceneBody_SetPositionOffset	minor	-	1	pass2: skipped: setting the flag with the literal differs (shape 2)
+src/scene/camera/Camera_SetPosition.c	Camera_SetPosition	minor	-	1	pass2: skipped: global cast removed with the typed camera global; dropping the second read differs (2 hunks)
+src/scene/camera/sub_082263DC.c	sub_082263DC	minor	-	1	pass2: skipped: not attempted: placeholder function name cannot change
+src/scene/camera/sub_08226454.c	sub_08226454	minor	-	1	pass2: skipped: not attempted: placeholder function name cannot change
+src/scene/camera/sub_082264B0.c	sub_082264B0	minor	-	1	pass2: skipped: not attempted: placeholder function name cannot change
+src/scene/camera/sub_082265D8.c	sub_082265D8	minor	-	1	pass2: skipped: not attempted: placeholder function name cannot change
+src/scene/camera/Camera_DispatchCommands.c	Camera_DispatchCommands	minor	-	1	pass2: skipped: for loop differs (3 hunks); the guarded do-while is the matching form
+src/scene/camera/Camera_RunCompletionScript.c	Camera_RunCompletionScript	minor	-	1	pass2: skipped: clearing the rate once differs (2 hunks)
+src/scene/camera/Camera_UpdateShake.c	Camera_UpdateShake	minor	-	1	pass2: assignment inside the index replaced by the shared random sample
