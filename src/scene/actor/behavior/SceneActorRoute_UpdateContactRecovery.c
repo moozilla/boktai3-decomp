@@ -84,7 +84,9 @@ void SceneActorRoute_UpdateContactRecovery(struct ChaseActor *actor)
             struct SceneActorRegistryControl *control = &group->common.control;
             u32 mask = 0x200000;
             if (actor->base.behaviorFlags & mask) {
-                SceneActorChase_ClearWordFlags(&actor->base.statusFlags, 0x1000000);
+                u32 *flags = &actor->base.statusFlags;
+                u32 mask = ~0x1000000;
+                *flags &= mask;
                 {
                     u32 mask = ~0x200;
                     struct ChaseFlags40 *flags = (void *)motionFlags;
