@@ -22,6 +22,7 @@ position. The run used the source port and the worktree-local mGBA harness.
 | Armor in 3466, beehive | 78 | 3466 | 494,578 | 4,933 |
 | Spider fix, 3522 entry event | 79 | 3670 | 646,101 | 4,958 |
 | Candle shutters, red key in 3532 | 80 | 3532 | 663,284 | 4,977 |
+| 3538 blocks, 3569 hit switch, lift to Hresvelgr | 82 | 3588 | 732,936 | 5,092 |
 
 The Bronze Armor reward in scene 2803 reused storage after `Armor_Destroy`
 unregistered the body. `TerrainOverlay_Update` still had that body in its
@@ -398,3 +399,33 @@ through two candle shutters and a narrow ledge.
 sets story 80.
 Replayed with `--scenes 0 --verify --coverage`, it matched the ROM at
 frame 663,284: 4,977 of 11,384 functions executed.
+
+### Story 82: Hresvelgr's arena (3588)
+
+The door beat for 82 is 3569's CD42 lift up to 3583, whose arrival
+cutscene sets 82 and leads on to 3588. No story setter names a scene,
+so the goal now falls back to the scene of a door whose condition is
+`progress<82`. On the way:
+
+* 3538: the two pedestal blocks each belong on one trap box (proc_1062:
+  box 0x1123 waits for block 0xed83, 0x1124 for 0xefd2). `trapActors`
+  reads the boxes' actors from gTerrainMap->traps. The trap-box fill
+  plans each block onto its own box. Solved, proc_3541 lowers lift
+  0x9873. A door whose navigate finds no path (or runs out of frames)
+  tries the lift approach once more.
+* 3569 falls apart into parts. The CD42 lift stands on a level-2 island
+  that only a slope reaches, and the slope appears when the hit switch
+  at (12,11) is struck three times (script 3572, r708[0x68.2]). The
+  switch can be reached only from the CD25 side. The run had marked it
+  tried, from an arrival that could not reach it, for the whole story
+  beat. Hit switches are now tried per arrival and only when a cell in
+  line is walkable. The route planner already went round by 3718 and
+  3724 to that arrival.
+
+Replayed with `--scenes 0 --verify --coverage`, it matched the ROM at
+frame 732,936: 5,092 of 11,384 functions executed. (A movie this long
+outran the ROM harness's fixed 15-minute limit. The limit is now 4 ms a
+frame.) The run then lost to Hresvelgr five times. It came in on 36 of
+100 life with 22 level-up points unspent, no accessory worn and nothing
+in the bags that heals. The human checkpoint for the same spot has 220
+life and stat 2 (strength) at 42.
