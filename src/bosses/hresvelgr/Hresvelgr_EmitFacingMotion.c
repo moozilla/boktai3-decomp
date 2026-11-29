@@ -81,10 +81,12 @@ static inline void Normalize(struct ContactPosition *v, s32 speed)
 
 void Hresvelgr_EmitFacingMotion(struct ActorReaction *input)
 {
-    struct ActorReaction *actor = input;
-    struct ActorReaction *saved = actor;
+    struct ActorReaction *saved = input;
     struct ContactPosition position;
     struct ContactPosition velocity;
+    s32 quotient;
+    struct ContactPosition *out;
+    s32 angle;
     /* The inlined RNG retains this setup address across its first two samples. */
     u32 origin = (u32)&gHeapHead + RESOURCE_REGISTRY_ENTRIES_ADDR;
     u32 savedOrigin;
@@ -92,37 +94,28 @@ void Hresvelgr_EmitFacingMotion(struct ActorReaction *input)
     s32 side;
     s32 facing;
     s32 radius;
-    s32 direction;
     sideSample = RandomValue() >> 3;
     side = sideSample - sideSample / 2 * 2;
-    facing = actor->side;
+    facing = input->side;
     radius = RandomValue() >> 3;
-    {
-        s32 quotient;
 
-        struct ContactPosition *out;
-        s32 angle;
-        u32 index;
-        quotient = radius;
-        savedOrigin = origin;
-        if (quotient < 0)
-            quotient += 1023;
-        quotient >>= 10;
-        quotient <<= 10;
-        out = &position;
-        side <<= 7;
-        direction = facing << 6;
-        angle = side + direction;
-        angle += 64;
-        radius -= quotient;
-        out->x = Scale(gUnk_086149C4[(angle + 64) & 255] * radius);
-        out->y = 0;
-        angle &= 255;
-        index = angle << 1;
-        out->z = Scale(*(const s16 *)((u32)gUnk_086149C4 + index) * radius);
-    }
+    quotient = radius;
+    savedOrigin = origin;
+    if (quotient < 0)
+        quotient += 1023;
+    quotient >>= 10;
+    quotient <<= 10;
+    out = &position;
+    side <<= 7;
+    angle = side + (facing << 6);
+    angle += 64;
+    radius -= quotient;
+    out->x = Scale(gUnk_086149C4[(angle + 64) & 255] * radius);
+    out->y = 0;
+    angle &= 255;
+    out->z = Scale(*(const s16 *)((u32)gUnk_086149C4 + (angle << 1)) * radius);
     Add(&position, &saved->position, &position);
-    Polar(&velocity, actor->side << 6, 128);
+    Polar(&velocity, input->side << 6, 128);
 
     HresvelgrMotion_CreateWithDelta(
         &position, &velocity,
