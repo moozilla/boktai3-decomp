@@ -1966,3 +1966,4 @@ src/bosses/sabata/sub_0817FDE0.c	sub_0817FDE0	contrived	-	3	other fudges the rev
 src/bosses/nidhoggr/duel_bursts.c	NidhoggrDuelBurst_Update	contrived	-	4	collider pointer locals and the mask local stay
 src/bosses/count/actor_graphics_and_basic_states.c	SceneActorGraphics_GetResourceId	contrived	-	5	case labels stay one per jump-table entry; other reviewer items unchanged
 src/bosses/count/sub_08027214.c	sub_08027214	contrived	-	5	case labels stay one per jump-table entry; other reviewer items unchanged
+src/npc/story_character/StoryCharacter_UpdateAnimation4State.c	StoryCharacter_UpdateAnimation4State	contrived	-	5	case labels stay one per jump-table entry; other reviewer items unchanged
