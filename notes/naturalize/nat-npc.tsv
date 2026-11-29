@@ -3649,3 +3649,4 @@ src/link/wireless/battle/WirelessObj_ApplyKnockback.c	WirelessObj_ApplyKnockback
 src/link/wireless/connection/WirelessController_RebuildAvailablePeerList.c	WirelessController_RebuildAvailablePeerList	minor	minor	1	unchanged: empty DEBUG_PRINT loops are compiled-out debug output kept as written
 src/system/clock/sun_clock.c	SunClock_SetSunrise	minor	-	1	dropped the alias pointer
 src/system/clock/sun_clock.c	SunClock_SetSunset	minor	-	1	dropped the alias pointer
+src/system/clock/Clock_CheckRtcDate.c	Clock_CheckRtcDate	minor	-	1	1 written instead of reusing status
