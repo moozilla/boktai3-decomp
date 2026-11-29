@@ -891,7 +891,7 @@ void Ghost_AdvanceApproachRoute(struct ChaseActor *actor)
             target = (*(struct SceneActorChasePlayer **)gPlayers)->target.position;
         }
         Chase_Delta(&delta, &actor->base.body.position, &target);
-        route->approachDistance = Ghost_QuarterDistance(Ghost_LengthSquared(&delta));
+        route->approachDistance = Ghost_QuarterDistance(delta.x * delta.x + delta.z * delta.z);
         Ghost_MakePolarMotion(
             &route->motion,
             Ghost_OffsetHeading(Ghost_NextMotionRandom(), &actor->base.tracking.heading) & 255, 32);

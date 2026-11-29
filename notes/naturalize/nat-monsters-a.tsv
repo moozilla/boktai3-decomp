@@ -1946,3 +1946,4 @@ src/monsters/slime.c	Slime_Init	contrived	-	0	automatic pass removing one constr
 src/monsters/bee.c	Bee_UpdateFlightHeight	contrived	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (odd-helper,flag-accessor,decl-order) did not come out that way
 src/monsters/ghost.c	Ghost_UpdateEnergyDrainAnimation	contrived	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (cast-noise) did not come out that way
 src/monsters/ghost.c	Ghost_ChooseRouteDestination	contrived	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (pointer-temp,decl-order) did not come out that way
+src/monsters/ghost.c	Ghost_AdvanceApproachRoute	contrived	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (flag-accessor,odd-helper) did not come out that way
