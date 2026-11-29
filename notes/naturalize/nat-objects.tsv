@@ -1318,3 +1318,4 @@ src/objects/puzzle_blocks.c	PuzzleBlock_CheckNeighborHeight	minor	-	20	removed c
 src/objects/light_fixtures.c	LightFixture_InitSlot	minor	-	20	removed one-use locals (drawable, rawable). Anything else in the evidence stays: its plain form did not match the scripted cleanup
 src/objects/light_fixtures.c	LightFixture_Activate	minor	-	20	scripted cleanup removed one-use locals (reviewer tags magic-numbers); anything else the evidence names stays because its plain form did not match
 src/objects/interaction_prompts.c	InteractionPrompt_CheckApproach	minor	-	20	scripted cleanup removed one-use locals (reviewer tags control-flow,odd-helper); anything else the evidence names stays because its plain form did not match
+src/objects/interaction_prompts.c	InteractionPrompt_CheckInput	minor	-	20	scripted cleanup removed one-use locals (reviewer tags control-flow,odd-helper); anything else the evidence names stays because its plain form did not match
