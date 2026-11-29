@@ -1,8 +1,14 @@
 #include "global.h"
-void SpriteParticle_Create(u32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32,
-                           u32, u32, u32, u32);
-void SpriteParticle_ForwardCreate(u32 a, u32 b, u32 c, u32 d, u32 e, u32 f, u32 g, u32 h, u32 i,
-                                  u32 j, u32 k, u32 l, u32 m, u32 n, u32 o, u32 p, u32 q, u32 r)
+#include "scene/collision/contact_position.h"
+void SpriteParticle_Create(const struct ContactPosition *, s32, s32, s32, s32, u32, s32, s32, u32,
+                           u32, u32, u32, u32, u32, u32, u32, u32, u32);
+void SpriteParticle_ForwardCreate(const struct ContactPosition *position, s32 rise, s32 riseRange,
+                                  s32 speed, s32 speedRange, u32 riseDelay, s32 angle,
+                                  s32 angleRange, u32 durationScale, u32 priority, u32 paletteIndex,
+                                  u32 flags, u32 hiddenFrames, u32 graphicsId,
+                                  u32 sequenceResourceId, u32 sequenceId, u32 row, u32 paletteBank)
 {
-    SpriteParticle_Create(a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q, r);
+    SpriteParticle_Create(position, rise, riseRange, speed, speedRange, riseDelay, angle,
+                          angleRange, durationScale, priority, paletteIndex, flags, hiddenFrames,
+                          graphicsId, sequenceResourceId, sequenceId, row, paletteBank);
 }
