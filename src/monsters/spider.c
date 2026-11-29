@@ -1250,9 +1250,7 @@ void Spider_UpdateWanderGoal(struct ChaseActor *input)
     field = (void *)indexAddress;
     *(u32 *)field = index;
     {
-        u16 sample = table[index];
-        field = &input->base.body.direction;
-        heading = SelectHeading(sample, field);
+        heading = SelectHeading(table[index], &input->base.body.direction);
     }
     if (Mod(input->base.counter2AC, 30) == 0) {
         if (ctx->wanderTimer > 0)
