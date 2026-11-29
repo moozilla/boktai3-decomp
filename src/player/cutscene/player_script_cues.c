@@ -632,6 +632,11 @@ void ScriptActor_ResetActionStateFromScript(void)
         PlayerCue_ReleaseControl(player);
 }
 
+#define TIMED_CHARGE_DEFAULT_DURATION   600
+#define TIMED_CHARGE_DEFAULT_REQUIRED   720
+#define PLAYER_SEQUENCE_TIMED_CHARGE    7
+#define PLAYER_ACTION_MODE_PULSE_CHARGE 6
+
 void ScriptActor_StartTimedChargeFromScript(void)
 {
     s32 index = Script_GetActorIndex();
@@ -640,19 +645,19 @@ void ScriptActor_StartTimedChargeFromScript(void)
         if (Script_SeekToKeyword('t'))
             actor->cueRemaining = Script_GetValue();
         else
-            actor->cueRemaining = 600;
+            actor->cueRemaining = TIMED_CHARGE_DEFAULT_DURATION;
         Hud_RegisterTimer(&actor->cueRemaining);
         if (Script_SeekToKeyword('c'))
             actor->cueRequired = Script_GetValue();
         else
-            actor->cueRequired = 720;
+            actor->cueRequired = TIMED_CHARGE_DEFAULT_REQUIRED;
         actor->cueElapsed = 0;
         actor->cueParameter = ScriptActor_GetCueOptionFromScript();
         actor->facing = 4;
         Player_UpdateFacingSide(actor);
         Player_EnterKindTwo(actor);
-        ActorSequence_Begin(actor, 7, 0);
-        if (actor->actionMode == 6)
+        ActorSequence_Begin(actor, PLAYER_SEQUENCE_TIMED_CHARGE, 0);
+        if (actor->actionMode == PLAYER_ACTION_MODE_PULSE_CHARGE)
             actor->triggerAnimationCallback = PlayerCue_UpdateTimedChargePulse;
         else
             actor->triggerAnimationCallback = Player_UpdateTimedChargeAction;
