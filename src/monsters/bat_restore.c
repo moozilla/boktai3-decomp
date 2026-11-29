@@ -559,20 +559,20 @@ static inline u8 Bat_TestProbeFlags(struct Ghoul *context, u32 mask,
     return 0;
 }
 
-void Bat_UpdateProbeReaction(struct ChaseActor *a)
+void Bat_UpdateProbeReaction(struct ChaseActor *actor)
 {
-    struct Ghoul *context = a->base.context;
+    struct Ghoul *context = actor->base.context;
     struct SceneActorChaseFlags16 *flags;
-    if (SceneActorReaction_TakePrepared(a))
+    if (SceneActorReaction_TakePrepared(actor))
         return;
     if (Bat_TestProbeFlags(context, 2, &flags)) {
-        if (a->base.tracking.distance > 0xFFFF)
-            SceneActorAnimation_SelectDirectionalEntry(a, 0);
-        Ghoul_SelectRetreatRoutePoint(a);
+        if (actor->base.tracking.distance > 0xFFFF)
+            SceneActorAnimation_SelectDirectionalEntry(actor, 0);
+        Ghoul_SelectRetreatRoutePoint(actor);
         SceneActorChase_ClearFlagComponent(flags, 2);
-        Chase_SetBehavior(a, 15);
+        Chase_SetBehavior(actor, 15);
     } else
-        SceneActorAnimation_SelectDirectionalEntry(a, 1);
+        SceneActorAnimation_SelectDirectionalEntry(actor, 1);
 }
 
 /* Bat defeat state (tentative; compare SceneActorReaction_BeginHiddenDefeat): on entry it
