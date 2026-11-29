@@ -1191,7 +1191,7 @@ void Crow_ApproachPlayerThenRecoil(struct ChaseActor *actor)
     if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
         struct ContactPosition *saved;
         SceneActorChase_SetControl(actor, Crow_UpdateDirectionalPose, 0x25);
-        saved = (void *)(&body->curveSubject.position);
+        saved = (&body->curveSubject.position);
         *saved = *(struct ContactPosition *)&gPlayers[0]->position;
         ZeroFill8(&body->vectors[2]);
         Chase_Delta(&delta, &actor->base.body.position, saved);
@@ -1215,7 +1215,7 @@ void Crow_ApproachPlayerThenRecoil(struct ChaseActor *actor)
     } else {
         Callback_InvokeActor(actor, actor->base.contactQuery.opaque);
         Crow_SetAnimationSpeed(actor);
-        *(s16 *)&actor->base.heightOffset += body->vectors[2].y;
+        *&actor->base.heightOffset += body->vectors[2].y;
         if (!Mod(actor->base.counter2AC, 6))
             body->vectors[2].y = Math_ShiftTowardZero(body->vectors[2].y, 1);
         if (Crow_ApproachSavedPosition(actor, &body->curveSubject, &actor->base.body,
