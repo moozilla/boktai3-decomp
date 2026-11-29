@@ -24,8 +24,7 @@ u8 BallisticTrail_IsBelowHeightLimit(struct ParticleEmitter *p)
     s32 offset = p->heightOffset;
     if (height < ((position->z + (position->y + offset)) >> 12) + 0x70)
         return 1;
-    else
-        return 0;
+    return 0;
 }
 
 void BallisticTrail_OnStop(struct ParticleEmitter *emitter)
