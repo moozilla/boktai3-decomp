@@ -1,5 +1,4 @@
-#define GameState_GetActionDescriptionIndex SolarFruit_GetInventorySlot
-#define SceneHud_ClearWidgetFlags           PauseMenu_ClearSpriteFlags
+#define SceneHud_ClearWidgetFlags PauseMenu_ClearSpriteFlags
 #include "global.h"
 #include "ui/pause/scene_hud_display.h"
 #include "ui/town/shop_panel.h"
