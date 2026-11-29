@@ -14,7 +14,6 @@ s32 SpriteTrail_CreateMotionEffect(struct SpriteTrailPool *pool, struct TrailVec
     struct DisplaySequenceSprite *head, *tail, *sprite;
     struct TrailVector *history;
     s32 y;
-    s32 z;
     register struct TrailVector *renderOrigin;
     if (!p)
         return -1;
@@ -42,8 +41,7 @@ s32 SpriteTrail_CreateMotionEffect(struct SpriteTrailPool *pool, struct TrailVec
         Vector3_CopyComponents(history, origin);
         sprite->position.x = (p->position.x >> 12) - gSceneCamera->x;
         y = origin->y;
-        z = origin->z;
-        sprite->position.y = ((z + y) >> 12) + 96;
+        sprite->position.y = ((origin->z + y) >> 12) + 96;
         sprite->position.z = origin->z >> 12;
         sprite->flags &= ~1;
         Sprite_LinkToList(head, 0);
@@ -58,8 +56,7 @@ s32 SpriteTrail_CreateMotionEffect(struct SpriteTrailPool *pool, struct TrailVec
     for (; i >= 0;) {
         sprite->position.x = (p->position.x >> 12) - gSceneCamera->x;
         y = origin->y;
-        z = origin->z;
-        sprite->position.y = ((z + y) >> 12) + 96;
+        sprite->position.y = ((origin->z + y) >> 12) + 96;
         sprite->position.z = origin->z >> 12;
         sprite->flags &= ~1;
         Sprite_LinkToList(tail, 0);
