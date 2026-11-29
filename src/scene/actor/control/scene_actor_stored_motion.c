@@ -359,7 +359,6 @@ void SceneActorRegistry_UnlinkActor(void *);
 u32 Bat_Destroy(struct RoomActor *s)
 {
     u8 *p = s->drawable;
-    struct SceneActorBody *q;
     u32 m;
     u32 v;
     if (s->drawableKind == 0)
@@ -374,11 +373,10 @@ u32 Bat_Destroy(struct RoomActor *s)
         Shadow_Destroy(s->shadow);
     m = 0x2000000;
     v = s->statusFlags & m;
-    q = &s->body;
     if (v == 0)
-        TerrainOverlay_QueueRemoveActor(q);
+        TerrainOverlay_QueueRemoveActor(&s->body);
 
-    SceneBody_Unregister(q);
+    SceneBody_Unregister(&s->body);
     Collider_Remove(&s->colliderA);
     SceneActorRegistry_UnlinkActor(s);
     return 0;
