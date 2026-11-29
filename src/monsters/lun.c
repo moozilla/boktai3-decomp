@@ -1550,19 +1550,19 @@ static inline void SetFlags(struct RoomActor *s, u16 mask)
     s->motionFlags = mask | s->motionFlags;
 }
 
-s32 Lun_PlayResponseAndResetState(struct RoomActor *s)
+s32 Lun_PlayResponseAndResetState(struct RoomActor *actor)
 {
-    if (!s->reactionSoundVariant)
+    if (!actor->reactionSoundVariant)
         Sound_PlaySong(0x211);
     else
         Sound_PlaySong(0x13E);
-    if (s->hitReactionFlags & 0x40000)
-        SetFlags(s, 0x20);
+    if (actor->hitReactionFlags & 0x40000)
+        SetFlags(actor, 0x20);
     {
-        SceneActorChase_SetControl(s, s->onReaction, 0x12);
-        SceneActorChase_SetState(s, 3, 0, 0);
-        SceneActorChase_AndWordFlags(&s->statusFlags, 0xFEFFFFFF);
-        SceneActorPlacement_ClearFlags(&s->reactionFlags, 0xFFFFF636);
+        SceneActorChase_SetControl(actor, actor->onReaction, 0x12);
+        SceneActorChase_SetState(actor, 3, 0, 0);
+        SceneActorChase_AndWordFlags(&actor->statusFlags, 0xFEFFFFFF);
+        SceneActorPlacement_ClearFlags(&actor->reactionFlags, 0xFFFFF636);
     }
     return 1;
 }
