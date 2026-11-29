@@ -606,20 +606,20 @@ void Slime_RunDefeatScript(struct ChaseActor *actor, s32 frame)
 
 void SceneActorBehavior_CallActionScript(u8 *);
 
-void Slime_UpdateActionScript(struct ChaseActor *obj)
+void Slime_UpdateActionScript(struct ChaseActor *actor)
 {
-    struct Slime *context = obj->base.context;
+    struct Slime *context = actor->base.context;
 
-    if (SceneActorControl_TakeFlag(&obj->base.field2B1)) {
-        obj->base.body.direction = obj->base.tracking.heading;
-        SceneActorBehavior_CallActionScript((u8 *)obj);
+    if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
+        actor->base.body.direction = actor->base.tracking.heading;
+        SceneActorBehavior_CallActionScript((u8 *)actor);
     }
-    if (obj->base.stepDone) {
+    if (actor->base.stepDone) {
         u32 flag = 4;
         flag |= context->flags;
         context->flags = flag;
     } else {
-        ++obj->base.counter2AC;
+        ++actor->base.counter2AC;
     }
 }
 
