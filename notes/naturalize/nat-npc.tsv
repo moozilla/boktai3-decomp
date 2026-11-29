@@ -1976,3 +1976,4 @@ src/npc/story_character/StoryCharacter_UpdateDashAnimation13.c	StoryCharacter_Up
 src/npc/story_character/StoryCharacter_UpdateAnimation15State.c	StoryCharacter_UpdateAnimation15State	contrived	-	5	case labels stay one per jump-table entry; other reviewer items unchanged
 src/npc/story_character/StoryCharacter_UpdateAnimation16State.c	StoryCharacter_UpdateAnimation16State	contrived	-	5	case labels stay one per jump-table entry; other reviewer items unchanged
 src/npc/story_character/StoryCharacter_UpdateAnimation17State.c	StoryCharacter_UpdateAnimation17State	contrived	-	5	case labels stay one per jump-table entry; other reviewer items unchanged
+src/npc/story_character/StoryCharacter_UpdateAnimation18State.c	StoryCharacter_UpdateAnimation18State	contrived	-	5	case labels stay one per jump-table entry; other reviewer items unchanged
