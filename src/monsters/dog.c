@@ -201,9 +201,9 @@ void Dog_SelectTargetAction(struct ChaseActor *actor)
                     return;
                 }
 
-                if (Dog_HasAwarenessFlag(context, 8))
-                    return;
-                goto move;
+                if (!Dog_HasAwarenessFlag(context, 8))
+                    Dog_SelectRetreatOrChase(actor);
+                return;
             } else {
                 if (actor->base.tracking.distance < context->nearRangeSquared &&
                     !context->nearTimer) {
@@ -215,13 +215,12 @@ void Dog_SelectTargetAction(struct ChaseActor *actor)
                     Response(actor, nav, 1, 0x87);
                     return;
                 }
-                if (Dog_HasAwarenessFlag(context, 8))
-                    return;
-                goto move;
+                if (!Dog_HasAwarenessFlag(context, 8))
+                    Dog_SelectRetreatOrChase(actor);
+                return;
             }
         }
         if (!Dog_HasAwarenessFlag(context, 8)) {
-        move:
             Dog_SelectRetreatOrChase(actor);
         }
     } else {
