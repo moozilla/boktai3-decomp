@@ -319,11 +319,8 @@ void Slime_UpdateWalkTransition(struct ChaseActor *actor)
             &((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sequence, 0x40);
     }
     if (actor->base.restart != 0) {
-        u32 index = (gRandomIndex + 1) & 1023;
         s32 r;
-        gRandomIndex = index;
-        r = *(u16 *)(index * 2 + (u32)gRandomTable);
-        r &= 0x1f;
+        r = ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR) & 0x1f;
         if (r <= 0x17)
             SceneActorChase_SetControl(actor, Slime_RollMoveFlag, 0);
         else
