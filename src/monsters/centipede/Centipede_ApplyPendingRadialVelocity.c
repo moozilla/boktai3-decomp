@@ -10,7 +10,6 @@ void Centipede_ApplyPendingRadialVelocity(struct TentacleBody *body)
         s16 *v;
         u32 angle;
         u32 radius;
-        s32 value;
         s32 x;
         u32 zero;
         body->pendingImpulse = 0x7FFFFFFF;
@@ -19,13 +18,10 @@ void Centipede_ApplyPendingRadialVelocity(struct TentacleBody *body)
         v = &segment->offset.x;
         angle = *anglep;
         radius = *radiusp;
-        value = gUnk_086149C4[(angle + 0x40) & 0xFF] * radius;
-        x = SceneRoute_ScaleComponent(value);
+        x = SceneRoute_ScaleComponent(gUnk_086149C4[(angle + 0x40) & 0xFF] * radius);
         zero = 0;
         v[0] = x;
         v[1] = zero;
-        value = gUnk_086149C4[angle] * radius;
-        value = SceneRoute_ScaleComponent(value);
-        v[2] = value;
+        v[2] = SceneRoute_ScaleComponent(gUnk_086149C4[angle] * radius);
     }
 }
