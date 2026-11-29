@@ -1171,8 +1171,7 @@ void SceneActor_EndLinkedReaction(struct ChaseActor *actor)
     MonsterInit_SetStatusFlags(actor, 0x100000);
     SceneActorChase_ClearWordFlags(&state->flags, 0x11);
     {
-        struct ContactCollider *collider = &actor->base.colliderA;
-        collider->flags &= 0xFFFB;
+        (&actor->base.colliderA)->flags &= 0xFFFB;
     }
     {
         u32 mask = 0x80;
