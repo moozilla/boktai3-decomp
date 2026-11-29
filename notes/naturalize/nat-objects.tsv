@@ -2776,3 +2776,19 @@ src/ui/title/tutorial_otenko.c	TutorialOtenko_HideAuxiliarySprites	minor	-	1	pas
 src/ui/books/collection/collection.c	Collection_UpdateCountDigits	minor	-	1	pass2: entry count named; stray argument removed
 src/ui/books/forging_book/ForgingBook_IsItemDiscovered.c	ForgingBook_IsItemDiscovered	minor	-	1	pass2: masks named
 src/ui/books/forging_book/ForgingBook_IsGridPositionValid.c	ForgingBook_IsGridPositionValid	minor	-	1	pass2: cast removed
+src/ui/title/mode_menu.c	ModeMenu_Initialize	minor	-	1	pass2: removing the block changes evaluation order and the session pointer has no typed view
+src/ui/books/collection/collection.c	Collection_UpdateSelectedEntryText	minor	-	1	pass2: both text sequences are in the ROM
+src/ui/books/forging_book/ForgingBook_RefreshEntryDescription.c	ForgingBook_RefreshEntryDescription	minor	-	1	pass2: both text sequences are in the ROM
+src/ui/books/forging_book/ForgingBook_RefreshSelectedEntryText.c	ForgingBook_RefreshSelectedEntryText	minor	-	1	pass2: both text sequences are in the ROM
+src/ui/books/collection/collection.c	Collection_LoadPageBackground	minor	-	1	pass2: the layer fields are stored inside the loop in the ROM; renaming the value alone leaves the quoted construct
+src/ui/books/collection/CollectionMenu_InitGraphics.c	CollectionMenu_InitGraphics	minor	-	1	pass2: the cue helper is shared with another object and its sprite type differs; the sequence resource is reloaded each pass in the ROM
+src/ui/books/collection/CollectionMenu_Update.c	CollectionMenu_Update	minor	-	1	pass2: a void return type changes code and the repeated cursor blocks are in the ROM
+src/ui/books/collection/CollectionMenu_Init.c	CollectionMenu_Init	minor	-	1	pass2: moving the assignments out of the conditions changes the branch layout
+src/ui/books/forging_book/ForgingBook_GetCategoryEntryOffset.c	ForgingBook_GetCategoryEntryOffset	minor	-	1	pass2: ROM has the early return
+src/ui/books/forging_book/ForgingBook_SetAnimation.c	ForgingBook_SetAnimation	minor	-	1	pass2: passing the preview address directly changes registers (3 variants)
+src/ui/books/forging_book/ForgingBook_InitBackgrounds.c	ForgingBook_InitBackgrounds	minor	-	1	pass2: ROM stores 16 and then 15 to the same stack word
+src/ui/books/forging_book/ForgingBook_InitSprites.c	ForgingBook_InitSprites	minor	-	1	pass2: ROM reaches only the frame field through a pointer; both uniform forms mismatch
+src/ui/books/forging_book/Lookup_FindValueIndex.c	Lookup_FindValueIndex	minor	-	1	pass2: ROM has the range guard; the unused first parameter fixes the argument register
+src/ui/books/forging_book/CollectionBook_RefreshCompletionDigits.c	CollectionBook_RefreshCompletionDigits	minor	-	1	pass2: ROM calls Div and Mod on the constants
+src/ui/pause/menu_sequences/StatGauge_Draw.c	StatGauge_Draw	minor	-	1	pass2: ROM compares before storing
+src/ui/pause/status/sub_0816A0D0.c	sub_0816A0D0	minor	-	2	pass2: one array spelling
