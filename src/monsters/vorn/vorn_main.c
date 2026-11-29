@@ -2237,9 +2237,7 @@ void Vorn_ResumeRouteAfterReaction(void *object)
         return;
     {
         u32 mask = 4;
-        u32 value = actor->chase.base.statusFlags;
-        value |= mask;
-        actor->chase.base.statusFlags = value;
+        actor->chase.base.statusFlags |= mask;
     }
     body = actor->chase.base.context;
     gateCounter = group->common.gate.counter;
