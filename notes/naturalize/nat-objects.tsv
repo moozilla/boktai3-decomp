@@ -2037,3 +2037,10 @@ src/scene/collision/spatial_index.c	SpatialIndex_RemoveEntry	minor	-	1	literal N
 src/scene/actor/registry/SceneActorRegistry_FindNearestCategoryActor.c	SceneActorRegistry_FindNearestCategoryActor	minor	-	0	parked masks stay: literals inside the predicate or at the site change code
 src/scene/actor/behavior/SceneActorAttachment_ApplySlotCommand.c	SceneActorAttachment_ApplySlotCommand	minor	-	0	casts follow from the shared attachment prototypes' parameter types
 src/scene/actor/reaction/SceneActorReaction_BeginHiddenDefeat.c	SceneActorReaction_BeginHiddenDefeat	minor	-	0	predicate helper and duplicated sound case are in the ROM code shape
+src/objects/puzzle_blocks.c	PuzzleBlock_InitPool	minor	-	0	palette source fields are u32 in the shared manager; both quoted casts cannot go together
+src/scene/camera/Camera_SnapTo.c	Camera_SnapTo	minor	-	0	repeated camera casts stay: writing through the local changes the reload
+src/scene/collision/stimulus/sub_0822B5FC.c	sub_0822B5FC	minor	-	0	only placeholder names are quoted; renaming functions is out of scope
+src/scene/collision/stimulus/sub_0822B7E4.c	sub_0822B7E4	minor	-	0	only placeholder names are quoted; renaming functions is out of scope
+src/scene/actor/actor_emitter.c	ActorEffect_EmitOffsetPair	minor	-	0	negating the extent fields is what the ROM computes; literals differ
+src/scene/actor/motion_track.c	OrbitMotion_BeginArc	minor	-	0	arc base pointer temp stays: direct copy changes register use
+src/effects/bursts/charged_burst/sub_0823350C.c	sub_0823350C	minor	-	1	passes the sprite member; placeholder name stays

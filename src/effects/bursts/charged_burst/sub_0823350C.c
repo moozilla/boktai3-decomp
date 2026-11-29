@@ -26,7 +26,7 @@ void sub_0823350C(struct ChargedBurst *burst)
             burst->sparks[i].sprite.position.z =
                 Div(burst->sparks[i].sprite.position.z * weight + burst->core.position.z, divisor);
             if (burst->sparks[i].timer == 4)
-                SpriteDrawable_SelectTileFrame(&burst->sparks[i], burst->sparkResource, 9);
+                SpriteDrawable_SelectTileFrame(&burst->sparks[i].sprite, burst->sparkResource, 9);
         }
     }
 }
