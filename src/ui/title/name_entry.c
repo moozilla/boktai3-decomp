@@ -48,8 +48,9 @@ void TextEntry_DrawName(const void *src)
     CpuCopy32(src, text, 0x20);
     for (i = 0; i < 5; i++) {
         if (!text[i * 2] && !text[i * 2 + 1]) {
-            u8 *placeholder = Text_LookupString(
-                Script_ParseStringRef((*(const void **)gNamePlaceholderScript)) + 0x54);
+            u8 *placeholder =
+                Text_LookupString(Script_ParseStringRef(gNamePlaceholderScript.pageStrings) +
+                                  NAME_ENTRY_BLANK_STRING);
             text[i * 2] = placeholder[0];
             text[i * 2 + 1] = placeholder[1];
         }
@@ -423,9 +424,9 @@ u32 NameEntry_AppendChar(struct NameEntryTask *p)
     u32 r;
     const void *ref;
     if (p->characterPage == 0)
-        ref = gNamePlaceholderScript[0];
+        ref = gNamePlaceholderScript.pageStrings;
     else
-        ref = gNamePlaceholderScript[1];
+        ref = gNamePlaceholderScript.altPageStrings;
     src = Text_LookupString(Script_ParseStringRef(ref) + p->selection);
     dst[0] = src[0];
     dst[1] = src[1];
@@ -471,8 +472,8 @@ u8 *Text_LookupString(s32);
 s32 NameEntry_EraseCharacter(struct NameEntryTask *p)
 {
     u8 *ch = &p->name[p->position * 2];
-    u8 *placeholder =
-        Text_LookupString(Script_ParseStringRef((const void *)gNamePlaceholderScript[0]) + 0x54);
+    u8 *placeholder = Text_LookupString(Script_ParseStringRef(gNamePlaceholderScript.pageStrings) +
+                                        NAME_ENTRY_BLANK_STRING);
     s32 result = 0;
     if ((ch[0] == 0 && ch[1] == 0) || (ch[0] == placeholder[0] && ch[1] == placeholder[1])) {
         if (p->position == 0) {
@@ -580,7 +581,8 @@ void NameEntry_Update(struct NameEntryTask *p)
                     if (p->selection == 0x56) {
                         s32 count = 0;
                         u8 *str = Text_LookupString(
-                            Script_ParseStringRef((const void *)gNamePlaceholderScript[0]) + 0x54);
+                            Script_ParseStringRef(gNamePlaceholderScript.pageStrings) +
+                            NAME_ENTRY_BLANK_STRING);
                         s32 i;
                         u8 *c;
                         for (i = 8, c = p->name + 8; i >= 0; c -= 2, i -= 2) {
@@ -619,9 +621,9 @@ void NameEntry_Update(struct NameEntryTask *p)
                 p->widgets[1].flags |= 1;
                 p->widgets[0].flags |= 1;
                 if (p->result == 0) {
-                    Script_Call(gNamePlaceholderScript[3], 0);
+                    Script_Call(gNamePlaceholderScript.cancelScript, 0);
                 } else {
-                    u32 v = gNamePlaceholderScript[4];
+                    u32 v = gNamePlaceholderScript.mode;
                     if (v == 0) {
                         u16 *slot;
                         slot = &gGameState->values08[0];
@@ -633,7 +635,7 @@ void NameEntry_Update(struct NameEntryTask *p)
                         slot = &gGameState->values08[3];
                         *slot = v;
                     }
-                    Script_Call(gNamePlaceholderScript[2], 0);
+                    Script_Call(gNamePlaceholderScript.confirmScript, 0);
                 }
                 Task_Kill(p);
             }
@@ -705,7 +707,7 @@ s32 NameEntry_Initialize(struct NameEntryTask *screen)
         screen->initialName = Script_ReadString(Script_GetPc());
         Script_GetPc();
     }
-    if (gNamePlaceholderScript[4] == 1) {
+    if (gNamePlaceholderScript.mode == 1) {
         if (gNameEntrySavedState[screen->slot + 2] == 0)
             screen->selection = 0x56;
         CpuSet(PlayerName_GetBuffer(), screen->name, 8);
@@ -717,8 +719,8 @@ s32 NameEntry_Initialize(struct NameEntryTask *screen)
         CpuSet(gGameState->playerName + 16, screen->name, 8);
     }
     name = screen->name;
-    blank =
-        Text_LookupString(Script_ParseStringRef((const void *)gNamePlaceholderScript[0]) + 0x54);
+    blank = Text_LookupString(Script_ParseStringRef(gNamePlaceholderScript.pageStrings) +
+                              NAME_ENTRY_BLANK_STRING);
     for (i = 8; i >= 0; i -= 2) {
         if ((name[i] == 0 && name[i + 1] == 0) ||
             (name[i] == blank[0] && name[i + 1] == blank[1])) {
@@ -735,7 +737,7 @@ s32 NameEntry_Initialize(struct NameEntryTask *screen)
         screen->position = 4;
     }
     if (gNameEntrySavedState[screen->slot + 2] == 0) {
-        if (gNamePlaceholderScript[4])
+        if (gNamePlaceholderScript.mode)
             screen->selection = 0x56;
         gNameEntrySavedState[screen->slot + 2] = 1;
     }
@@ -797,33 +799,26 @@ s32 NameEntry_Initialize(struct NameEntryTask *screen)
     screen->widgets[5].paletteBank = 0xE010;
     TextEntry_DrawName(screen->name);
     NameEntry_UpdateCursor(screen);
-    Menu_StartFadeIn(screen->fadeShift = gNamePlaceholderScript[5]);
+    Menu_StartFadeIn(screen->fadeShift = gNamePlaceholderScript.fadeShift);
     return 0;
 }
-
-/* Parameters at 0x02000328 (meaning unknown). */
-
-struct ScreenParams328 {
-    u8 *kBlock, *hBlock;
-    s32 o, c, p, f;
-};
 
 void NameEntryParams_SetFromScript(void)
 {
     if (Script_SeekToKeyword('h'))
-        (*(struct ScreenParams328 *)gNamePlaceholderScript).hBlock = Script_GetPc();
+        gNamePlaceholderScript.altPageStrings = Script_GetPc();
     if (Script_SeekToKeyword('k'))
-        (*(struct ScreenParams328 *)gNamePlaceholderScript).kBlock = Script_GetPc();
+        gNamePlaceholderScript.pageStrings = Script_GetPc();
     if (Script_SeekToKeyword('o'))
-        (*(struct ScreenParams328 *)gNamePlaceholderScript).o = Script_GetValue();
+        gNamePlaceholderScript.confirmScript = Script_GetValue();
     if (Script_SeekToKeyword('c'))
-        (*(struct ScreenParams328 *)gNamePlaceholderScript).c = Script_GetValue();
+        gNamePlaceholderScript.cancelScript = Script_GetValue();
     if (Script_SeekToKeyword('p'))
-        (*(struct ScreenParams328 *)gNamePlaceholderScript).p = Script_GetValue();
+        gNamePlaceholderScript.mode = Script_GetValue();
     if (Script_SeekToKeyword('f'))
-        (*(struct ScreenParams328 *)gNamePlaceholderScript).f = Script_GetValue();
+        gNamePlaceholderScript.fadeShift = Script_GetValue();
     else
-        (*(struct ScreenParams328 *)gNamePlaceholderScript).f = 5;
+        gNamePlaceholderScript.fadeShift = 5;
 }
 
 void NameEntry_Update(struct NameEntryTask *);

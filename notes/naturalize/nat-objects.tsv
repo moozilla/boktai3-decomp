@@ -2690,3 +2690,17 @@ src/ui/results/challenge_menu.c	ChallengeMenu_ResetStoredRanks	minor	-	1	pass2: 
 src/ui/results/time_result.c	TimeResult_SetElapsedDigits	minor	-	1	pass2: the repeated digit load and order are literally in the ROM
 src/ui/books/monster_book/Dir_Decompose.c	Dir_Decompose	minor	-	1	pass2: the branch ladder is the compiled shape; bit-test rewrites would not match
 src/ui/books/monster_book/PaletteTransition_ResetBuffers.c	PaletteTransition_ResetBuffers	minor	-	1	pass2: copy size spelled from the buffer
+src/ui/books/monster_book/PaletteTransition_CopyBanks.c	PaletteTransition_CopyBanks	minor	-	1	pass2: direct bank arguments change registers (2 variants); ROM computes source then destination into the temps
+src/ui/books/monster_book/PaletteTransition_InitDisplays.c	PaletteTransition_InitDisplays	minor	-	1	pass2: folding the offset into the read or storing directly changes registers (3 variants); ROM loads x, y and the origin address before adding
+src/ui/books/monster_book/PaletteTransition_StartDisplay.c	PaletteTransition_StartDisplay	minor	-	1	pass2: folding the offset into the read or storing directly changes registers (3 variants); ROM loads x, y and the origin address before adding
+src/ui/books/monster_book/PaletteTransition_Restart.c	PaletteTransition_Restart	minor	-	1	pass2: folding the offset into the read or storing directly changes registers (3 variants); ROM loads x, y and the origin address before adding
+src/ui/books/monster_book/BestiaryDisplay_CreateEntryAnimations.c	BestiaryDisplay_CreateEntryAnimations	minor	-	1	pass2: folding the offset into the read or storing directly changes registers (3 variants); ROM loads x, y and the origin address before adding
+src/ui/books/monster_book/SceneDisplay_UpdateHopAnimation.c	SceneDisplay_UpdateHopAnimation	minor	-	1	pass2: post-increment and compare-then-increment forms change code (2 variants)
+src/ui/dialogue/text_sequence.c	TextSequence_UpdateFadeIn	minor	-	1	pass2: storing the quotient directly changes registers (2 variants)
+src/ui/books/monster_book/monster_book.c	MonsterBook_UpdateNavigation	minor	-	1	pass2: if/else form changes the block layout; the switch is what matches
+src/ui/books/monster_book/PaletteTransition_UpdateWobble.c	PaletteTransition_UpdateWobble	minor	-	1	pass2: helpers are the two sign-aware shifts the ROM inlines; renaming them would not remove the construct and merging adds a helper
+src/ui/books/monster_book/monster_book.c	MonsterBook_DrawEntryDetails	minor	-	1	pass2: the six-line window block per reward kind is repeated in the ROM; folding it needs a new helper
+src/ui/books/monster_book/monster_book.c	MonsterBook_UpdateDescription	minor	-	1	pass2: ROM clears bit 4 twice
+src/ui/books/monster_book/monster_book.c	MonsterBook_SetupPageBackgrounds	minor	-	1	pass2: the script block is a headered resource viewed as palette colors; naming it needs the same cast
+src/ui/books/monster_book/monster_book.c	MonsterBook_Create	minor	-	1	pass2: the shared Task_SetCallbacks prototype takes void (*)(void *)
+src/ui/title/name_entry.c	TextEntry_DrawName	minor	-	1	pass2: typed NameEntryParams replaces the array casts and the local view struct (all users)

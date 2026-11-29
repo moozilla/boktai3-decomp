@@ -4,6 +4,19 @@
 #include "ui/title/text_entry_widget.h"
 #include "engine/task.h"
 
+/* The blank glyph's offset from a keyboard page's first string. */
+#define NAME_ENTRY_BLANK_STRING 0x54
+
+/* Script parameters of the name-entry screen; the comments give the keyword of each. */
+struct NameEntryParams {
+    u8 *pageStrings;    /* 'k' */
+    u8 *altPageStrings; /* 'h' */
+    u32 confirmScript;  /* 'o' */
+    u32 cancelScript;   /* 'c' */
+    u32 mode;           /* 'p' */
+    u32 fadeShift;      /* 'f' */
+};
+
 struct NameEntryTask {
     struct Task task;
     struct TextEntryWidget widgets[6];

@@ -7,11 +7,13 @@ typedef void (*SerialIntrFunc)(void);
 
 struct SelectionPanel;
 struct MarkerPool;
+struct NameEntryParams;
 struct WorldMapMenu;
 struct SceneHudState;
 
 struct SelectionPanel;
 struct MarkerPool;
+struct NameEntryParams;
 struct WorldMapMenu;
 struct SceneHudState;
 
@@ -137,7 +139,7 @@ extern u32 gTerrainTrapSerial;
 /* 0x02000238 */
 extern void *gDirectionBurstEmitter;
 /* 0x02000328 */
-extern u32 gNamePlaceholderScript[];
+extern struct NameEntryParams gNamePlaceholderScript;
 /* 0x03001730 */
 extern u32 gSerialReceivePending;
 /* 0x0300172C */
