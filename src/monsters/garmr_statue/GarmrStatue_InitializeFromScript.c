@@ -90,8 +90,7 @@ s32 GarmrStatue_InitializeFromScript(struct GarmrStatue *p, void *parent)
         p->defeated = 1;
         Anim_SetSequence(&p->sequence, p->resource, 10, 0, 0);
     }
-    PlayerCue_StepSequenceEnded((struct ContactSwarmSprite *)(&p->sprite.display),
-                                (void *)(&p->sequence));
+    PlayerCue_StepSequenceEnded(&p->sprite.display, &p->sequence);
     if (p->defeatDelay == 0)
         GarmrStatue_InitCollider(p);
     if (p->showTerrainBody != 0) {
