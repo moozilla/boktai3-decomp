@@ -767,17 +767,18 @@ void Mummy_UpdateDefeat(struct ChaseActor *actor, s32 frame)
     u16 script;
     u16 *motionFlags;
     struct ContactCollider *collider;
+    struct SceneActorRegistryControl *control;
+    u32 test;
+    const u16 *table;
     if (SceneActorReaction_TakePrepared(actor)) {
         struct SceneActorChaseGroup *group = &actor->group;
         if (!Mummy_DisplayFlags(actor, 0x20000))
             ActorStatus_ClearDrawableFlags(actor, 1);
-        {
-            struct SceneActorRegistryControl *control = &group->common.control;
-            SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags, 0x141C0);
-            control->counter = 0;
-            control->field14 = 0;
-            control->timer = 0;
-        }
+        control = &group->common.control;
+        SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags, 0x141C0);
+        control->counter = 0;
+        control->field14 = 0;
+        control->timer = 0;
         SceneActorAnimation_SelectDirectionalEntry(&actor->base, 10);
         actor->base.restart = 0;
         StoreSpeed(actor, 0x20);
@@ -807,39 +808,35 @@ void Mummy_UpdateDefeat(struct ChaseActor *actor, s32 frame)
     if (!actor->base.restart)
         return;
     actor->base.stepDone = 1;
-    {
-        u32 test = Mummy_ActorFlags(actor, 0x400);
-        motionFlags = &actor->base.motionFlags;
-        if (!test) {
-            u8 category;
-            if (!SceneActorTurn_Flags(motionFlags, 0xA007)) {
-                SceneEffect_EmitPositionPattern(actor);
-                SceneStimulus_AddUntagged(actor->base.body.position.x, actor->base.body.position.z,
-                                          0x400, 0, 1);
-            } else {
-                rangeB.x = 80;
-                rangeB.y = 60;
-                rangeB.z = 60;
-                {
-                    const u16 *table = gRandomTable;
-                    SCENE_ACTOR_SPAWN_DEFEAT_SPARK_RING(
-                        actor, (const struct ContactPosition *)&rangeB, table, 32);
-                    SCENE_ACTOR_SPAWN_DEFEAT_SPARK_RING(
-                        actor, (const struct ContactPosition *)&rangeB, table, 64);
-                    SCENE_ACTOR_SPAWN_DEFEAT_SPARK_RING(
-                        actor, (const struct ContactPosition *)&rangeB, table, 94);
-                    SCENE_ACTOR_SPAWN_DEFEAT_SPARK_RING(
-                        actor, (const struct ContactPosition *)&rangeB, table, 128);
-                    SCENE_ACTOR_SPAWN_DEFEAT_SPARK_RING(
-                        actor, (const struct ContactPosition *)&rangeB, table, 196);
-                    SCENE_ACTOR_SPAWN_DEFEAT_SPARK_RING(
-                        actor, (const struct ContactPosition *)&rangeB, table, 240);
-                }
-                category = actor->base.category;
-                if (category == 4 || category == 1 || category == 5 || category == 7 ||
-                    category == 6 || category == 0x18 || category == 0x19)
-                    Sound_PlaySong(0xE5);
-            }
+    test = Mummy_ActorFlags(actor, 0x400);
+    motionFlags = &actor->base.motionFlags;
+    if (!test) {
+        u8 category;
+        if (!SceneActorTurn_Flags(motionFlags, 0xA007)) {
+            SceneEffect_EmitPositionPattern(actor);
+            SceneStimulus_AddUntagged(actor->base.body.position.x, actor->base.body.position.z,
+                                      0x400, 0, 1);
+        } else {
+            rangeB.x = 80;
+            rangeB.y = 60;
+            rangeB.z = 60;
+            table = gRandomTable;
+            SCENE_ACTOR_SPAWN_DEFEAT_SPARK_RING(actor, (const struct ContactPosition *)&rangeB,
+                                                table, 32);
+            SCENE_ACTOR_SPAWN_DEFEAT_SPARK_RING(actor, (const struct ContactPosition *)&rangeB,
+                                                table, 64);
+            SCENE_ACTOR_SPAWN_DEFEAT_SPARK_RING(actor, (const struct ContactPosition *)&rangeB,
+                                                table, 94);
+            SCENE_ACTOR_SPAWN_DEFEAT_SPARK_RING(actor, (const struct ContactPosition *)&rangeB,
+                                                table, 128);
+            SCENE_ACTOR_SPAWN_DEFEAT_SPARK_RING(actor, (const struct ContactPosition *)&rangeB,
+                                                table, 196);
+            SCENE_ACTOR_SPAWN_DEFEAT_SPARK_RING(actor, (const struct ContactPosition *)&rangeB,
+                                                table, 240);
+            category = actor->base.category;
+            if (category == 4 || category == 1 || category == 5 || category == 7 || category == 6 ||
+                category == 0x18 || category == 0x19)
+                Sound_PlaySong(0xE5);
         }
     }
     SceneActorBehavior_CallTerrainScript(actor);
