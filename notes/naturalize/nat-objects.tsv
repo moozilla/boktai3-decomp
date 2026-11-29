@@ -2963,3 +2963,4 @@ src/bosses/nidhoggr/EffectPool_CreateTimedEffect.c	EffectPool_CreateTimedEffect	
 src/bosses/nidhoggr/SceneEffectPool_AllocateSlot.c	SceneEffectPool_AllocateSlot	minor	-	1	pass2: same shape as sibling effect units: direct form mismatches
 src/bosses/nidhoggr/Nidhoggr_UpdateDetachedAttackEffect.c	Nidhoggr_UpdateDetachedAttackEffect	minor	-	1	pass2: same shape as sibling effect units: direct form mismatches
 src/bosses/nidhoggr/Nidhoggr_CreateAttachedAttackEffect.c	Nidhoggr_CreateAttachedAttackEffect	minor	-	1	pass2: same shape as sibling effect units: direct form mismatches
+src/bosses/hresvelgr/Hresvelgr_GetTravelTarget.c	Hresvelgr_GetTravelTarget	minor	-	2	pass2: redundant actor alias removed
