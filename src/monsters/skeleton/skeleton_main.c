@@ -1042,10 +1042,7 @@ void SceneActorReaction_ParseOptions(struct ChaseActor *actor)
     if (Script_SeekToKeyword('d')) {
         mode = NextValue();
         context->parameter6D2 = NextValue();
-        if (Script_GetPc())
-            value = Script_GetValue();
-        else
-            goto mode_flags;
+        value = Script_GetPc() ? Script_GetValue() : -1;
     } else {
         mode = 0;
         value = -1;
@@ -1054,7 +1051,6 @@ void SceneActorReaction_ParseOptions(struct ChaseActor *actor)
         SetContextFlags(context, 0x800);
         context->parameter702 = value;
     }
-mode_flags:
     if (mode) {
         u32 flags;
         switch (mode) {
