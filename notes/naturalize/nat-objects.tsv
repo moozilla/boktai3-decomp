@@ -1212,3 +1212,4 @@ src/scene/actor/reaction/SceneActorReaction_BeginHiddenDefeat.c	SceneActorReacti
 src/scene/actor/reaction/SceneActorReaction_BeginReactionSound.c	SceneActorReaction_BeginReactionSound	contrived	-	8	nothing of note
 src/scene/actor/reaction/SceneActorReaction_SettleDisplacement.c	SceneActorReaction_SettleDisplacement	contrived	-	30	repeated clears are two inlined resets in the ROM; plain or shared-interaction forms differ; u16 bits=2 orders the mask load
 src/scene/actor/reaction/SceneActorReaction_ApplyStaggerDamage.c	SceneActorReaction_ApplyStaggerDamage	contrived	-	60	health subtraction keeps the u32 damage local (plain -= reorders loads); FlagHalfword ClearHit keeps the motion-flag clear (shared clears keep the address in another register)
+src/scene/actor/reaction/SceneActorReaction_ApplyCategoryDamage.c	SceneActorReaction_ApplyCategoryDamage	contrived	-	14	health subtraction keeps the u32 damage local (plain -= reorders loads)
