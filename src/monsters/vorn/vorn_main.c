@@ -1829,11 +1829,8 @@ u32 Vorn_SelectRetreatRoute(struct ChaseActor *actor, u32 reset)
         SceneActorChase_SetBehavior(actor, 0x15);
     } else if (actor->base.tracking.distance > body->maximumDistance) {
         old = actor->base.body.direction;
-        {
-            u32 random = Vorn_RandomSample();
-            actor->base.body.direction =
-                Vorn_ScatterDirection(&actor->base.tracking.heading, random);
-        }
+        actor->base.body.direction =
+            Vorn_ScatterDirection(&actor->base.tracking.heading, Vorn_RandomSample());
         if (!actor->base.tracking.target)
             actor->base.tracking.target = &((struct SceneActorChasePlayer *)gPlayers[0])->target;
         if ((!Vorn_TryTrackedCell(actor)) && (!Vorn_SelectReachableEscapeCell(actor, old)))
@@ -1842,11 +1839,8 @@ u32 Vorn_SelectRetreatRoute(struct ChaseActor *actor, u32 reset)
         SceneActorChase_SetBehavior(actor, 0x15);
     } else {
         old = actor->base.body.direction;
-        {
-            u32 random = Vorn_RandomSample();
-            actor->base.body.direction =
-                Vorn_ScatterDirection(&actor->base.tracking.heading, random);
-        }
+        actor->base.body.direction =
+            Vorn_ScatterDirection(&actor->base.tracking.heading, Vorn_RandomSample());
         if (!actor->base.tracking.target)
             actor->base.tracking.target = &((struct SceneActorChasePlayer *)gPlayers[0])->target;
         if ((!Vorn_TryTrackedCell(actor)) && (!Vorn_SelectReachableEscapeCell(actor, old)))
