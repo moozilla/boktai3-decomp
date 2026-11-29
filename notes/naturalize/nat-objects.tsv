@@ -1051,3 +1051,5 @@ src/objects/puzzle_blocks.c	PuzzleBlock_CreateObject	contrived	-	106	second exte
 src/objects/puzzle_blocks.c	PuzzleBlock_SpawnEdgeParticles	contrived	-	8	unchanged: passing 0 directly or point fields mismatches; table register reused for the null argument
 src/objects/puzzle_blocks.c	PuzzleBlock_DropObjectsAbove	contrived	-	24	one-return callback helper replaced by a callback local; height pointers stay (direct cell reads mismatch)
 src/objects/puzzle_blocks.c	PuzzleBlock_TryStepDown	contrived	-	20	stray callback blocks gone (one callback local); unused fallCallback removed; lowMask and saved index stay (mismatch)
+src/objects/puzzle_blocks.c	PuzzleBlock_SpawnDirectionalDust	contrived	-	5	unchanged: word masking, address macro and scatter helpers (plain halfword form differs 70+ insns, first pass)
+src/objects/quest_barriers/QuestBarrier_InitializeCollider.c	QuestBarrier_InitializeCollider	contrived	-	8	both extents are PackedContactVector with plain field stores; collider typed
