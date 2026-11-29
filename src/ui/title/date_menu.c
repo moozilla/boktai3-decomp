@@ -46,13 +46,12 @@ s32 SunClock_GetBaseMinute(void);
 
 void DateMenu_LoadCurrentDate(struct DateMenu *p)
 {
-    s32 v, t;
+    s32 v;
     s32 i;
     v = SunClock_GetPackedDate() >> 16;
     p->year = ((u32)v >> 12) * 1000 + ((u32)(v & 0xf00) >> 8) * 100 + ((u32)(v & 0xf0) >> 4) * 10 +
               (v & 0xf);
-    t = SunClock_GetPackedDate() & 0xff00;
-    v = t >> 8;
+    v = (SunClock_GetPackedDate() & 0xff00) >> 8;
     p->month = ((u32)v >> 4) * 10 + (v & 0xf);
     v = SunClock_GetPackedDate() & 0xff;
     p->day = ((u32)v >> 4) * 10 + (v & 0xf);
