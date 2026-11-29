@@ -23,11 +23,8 @@ void SceneHud_LayoutAlternateActionGrid(struct SceneHudState *s)
     PauseInventory_RefreshConsumableIcons(s);
     AnimSprite_Show(&s->actionPanelWidgets[0]);
     AnimSprite_Show(&s->actionPanelWidgets[1]);
-    {
-        struct AnimSprite *w = (void *)((void *)s + 0x2680);
-        w->flags &= ~1;
-        PauseMenu_SetSpritePalette(w, 0x373);
-    }
+    AnimSprite_Show(&s->actionPanelWidgets[3]);
+    PauseMenu_SetSpritePalette(&s->actionPanelWidgets[3], 0x373);
     AnimSprite_Show(&s->actionPanelWidgets[2]);
     if (s->actionInput[0] & 0x40)
         PauseMenu_SetSpritePalette(&s->actionPanelWidgets[2], 0x373);
