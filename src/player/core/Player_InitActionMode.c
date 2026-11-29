@@ -64,6 +64,6 @@ s32 Player_InitActionMode(struct Player *p)
     p->unk432[1] = 0;
     p->historyDirectionMode = 0;
     p->actionRequestRestricted = 0;
-    p->unk461[0] = 0;
+    p->recoilEffectCount = 0;
     return 0;
 }

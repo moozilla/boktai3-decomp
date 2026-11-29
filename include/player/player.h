@@ -292,7 +292,8 @@ struct Player {
     u8 movementStatTimer;       /* 0x45E: cycles through 0..60 */
     u8 historyDirectionMode;    /* 0x45F: 1 selects direction from history */
     u8 actionRequestRestricted; /* 0x460: rejects action requests one and two */
-    u8 unk461[3];
+    u8 recoilEffectCount; /* 0x461: frames of terrain recoil effects (provisional) */
+    u8 unk462[2];
     u8 actionLatch464, actionLatch465;
     u8 colliderHeightOffset; /* 0x466: added to the spiral collider Y position. */
     u8 colliderHeightTarget,
