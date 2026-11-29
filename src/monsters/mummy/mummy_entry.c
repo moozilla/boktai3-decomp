@@ -1219,9 +1219,8 @@ void Mummy_UpdateScriptedAction(struct ChaseActor *obj)
         }
         {
             u32 flag = 0x80;
-            u16 *flags = &obj->base.motionFlags;
-            flag |= *flags;
-            *flags = flag;
+            flag |= obj->base.motionFlags;
+            obj->base.motionFlags = flag;
         }
         obj->group.common.gate.counter = obj->group.common.gate.duration;
     } else if (obj->base.stepDone) {
