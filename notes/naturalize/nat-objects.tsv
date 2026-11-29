@@ -2394,3 +2394,10 @@ src/ui/status_screen/status_screen.c	NumericDisplay_DrawPair	minor	-	1	pass2: ou
 src/ui/results/result_prompt.c	ResultPrompt_Init	minor	-	1	pass2: literal -1 changes the shared register the ROM keeps for the store and the return
 src/ui/hud/scene_indicator.c	SceneIndicators_Update	minor	-	1	pass2: bare block removed; the tile lookup repeats Initialize
 src/ui/widgets/selection_menu.c	Presentation_ShowItemDescription	minor	-	1	pass2: message tables typed as pointers; item struct passed
+src/ui/title/password.c	Password_DecodeWordList	minor	-	1	pass2: macro's do-while weights a parameter in Password_DecodeEntry; plain if flips r6/r7 and a one-user macro is a lint error
+src/ui/widgets/selection_menu.c	SelectionMenu_SetActorIcon	minor	-	1	pass2: second flag clear is in the ROM
+src/ui/widgets/selection_menu.c	SelectionMenu_PositionInventoryMarkers	minor	-	1	pass2: bound check is in the ROM; unconditional read changes the loop
+src/ui/widgets/selection_menu.c	SelectionMenu_InitIconGrid	minor	-	1	pass2: direct member address is computed after the position stores, unlike the ROM
+src/ui/widgets/selection_menu.c	SelectionMenu_DrawStatistics	minor	-	1	pass2: literal column loads r1 after the stack arguments; narrower parameter types do not move it
+src/ui/widgets/selection_menu.c	SelectionMenu_ItemAvailability	minor	-	1	pass2: ROM keeps three separate clears; a merged condition compiles differently
+src/ui/widgets/selection_menu.c	SelectionMenu_Choose	minor	-	1	pass2: buttons and sounds named; the two page cases are duplicated in the ROM

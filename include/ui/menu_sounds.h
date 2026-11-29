@@ -5,6 +5,7 @@
 #define SE_MENU_CURSOR  220
 #define SE_MENU_CONFIRM 221
 #define SE_MENU_CANCEL  222
+#define SE_MENU_DENIED  402
 #define SE_MENU_OPEN    263
 
 #endif

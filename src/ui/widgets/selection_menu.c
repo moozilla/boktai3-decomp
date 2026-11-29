@@ -3,6 +3,8 @@
 #include "engine/video/display_sequence_step.h"
 #include "script/script_utility.h"
 #include "engine/engine_pause_flags.h"
+#include "ui/menu_sounds.h"
+#include "gba/io_reg.h"
 
 void ActionRecord_CopyFromEntry(u8 *, void *);
 void Presentation_ApplyGraphicData(void *, void *);
@@ -683,11 +685,11 @@ void SelectionMenu_Choose(struct SelectionMenu *p)
         case 0:
             if (SelectionMenu_ConsumeCallbackFlag(p))
                 SelectionMenu_RefreshActorPage(p);
-            if (gPadState[0] & 4) {
-                if (gPadState[1] & 1) {
+            if (gPadState[0] & SELECT_BUTTON) {
+                if (gPadState[1] & A_BUTTON) {
                     if (++p->statisticsPage > 2)
                         p->statisticsPage = 0;
-                    Sound_PlaySong(0xdc);
+                    Sound_PlaySong(SE_MENU_CURSOR);
                 }
             } else {
                 index = SelectionMenu_NavigateGrid(p);
@@ -695,17 +697,17 @@ void SelectionMenu_Choose(struct SelectionMenu *p)
                     p->cursors[0].position.x = (index & 3) * 24 + 144;
                     p->cursors[0].position.y = (index >> 2) * 24 + 32;
                     p->selectedSlot = index;
-                    Sound_PlaySong(0xdc);
+                    Sound_PlaySong(SE_MENU_CURSOR);
                     Presentation_UpdateActorGraphic(p, 0);
                 }
-                if (gPadState[1] & 1) {
+                if (gPadState[1] & A_BUTTON) {
                     if (*Inventory_GetEquipmentEntry(p->selectedSlot) != 255 &&
                         ((1 << p->selectedSlot) & p->availableSlots))
                         SelectionMenu_StartAnimateChoice(p);
                     else
-                        Sound_PlaySong(0x192);
+                        Sound_PlaySong(SE_MENU_DENIED);
                     return;
-                } else if (gPadState[1] & 2) {
+                } else if (gPadState[1] & B_BUTTON) {
                     SelectionMenu_Back(p);
                     return;
                 }
@@ -715,11 +717,11 @@ void SelectionMenu_Choose(struct SelectionMenu *p)
         case 1:
             if (SelectionMenu_ConsumeCallbackFlag(p))
                 SelectionMenu_RefreshItemPage(p);
-            if (gPadState[0] & 4) {
-                if (gPadState[1] & 1) {
+            if (gPadState[0] & SELECT_BUTTON) {
+                if (gPadState[1] & A_BUTTON) {
                     if (++p->statisticsPage > 2)
                         p->statisticsPage = 0;
-                    Sound_PlaySong(0xdc);
+                    Sound_PlaySong(SE_MENU_CURSOR);
                 }
             } else {
                 index = SelectionMenu_NavigateGrid(p);
@@ -727,25 +729,25 @@ void SelectionMenu_Choose(struct SelectionMenu *p)
                     p->cursors[0].position.x = (index & 3) * 24 + 144;
                     p->cursors[0].position.y = (index >> 2) * 24 + 32;
                     p->selectedSlot = index;
-                    Sound_PlaySong(0xdc);
+                    Sound_PlaySong(SE_MENU_CURSOR);
                     Presentation_UpdateItemGraphic(p, 0);
                 }
 
-                if (gPadState[1] & 1) {
+                if (gPadState[1] & A_BUTTON) {
                     if (Inventory_GetConsumableId(p->selectedSlot) >= 0 &&
                         ((1 << p->selectedSlot) & p->availableSlots))
                         SelectionMenu_StartAnimateChoice(p);
                     else
-                        Sound_PlaySong(0x192);
+                        Sound_PlaySong(SE_MENU_DENIED);
                     return;
-                } else if (gPadState[1] & 2) {
+                } else if (gPadState[1] & B_BUTTON) {
                     SelectionMenu_Back(p);
                     return;
                 }
             }
             break;
     }
-    (p->frame)++;
+    p->frame++;
 }
 
 void SelectionMenu_AnimateChoice(struct SelectionMenu *p)
