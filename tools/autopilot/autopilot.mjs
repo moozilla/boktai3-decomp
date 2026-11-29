@@ -195,7 +195,9 @@ const GOALS = {
     // the room whose script raises the story to its next value instead.
     // Three arrivals there without the beat hand the choice back.
     doorAllowed = (d) => !d.cond?.length || L.conditionsAllow(d.cond);
-    let routeGoal = fixedGoal, milestone = storyGoal, storyAt = L.story(), sinceBeat = 0, stale = 0;
+    // A run resumed with --from has explored this story beat already: route
+    // to the beat at once (until the story moves on).
+    let routeGoal = fixedGoal, milestone = storyGoal, storyAt = L.story(), sinceBeat = from ? 24 : 0, stale = 0;
     const beatArrivals = new Map();
     const updateGoal = () => {
       if (fixedGoal >= 0) return;

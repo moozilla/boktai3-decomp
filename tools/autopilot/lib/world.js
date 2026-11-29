@@ -69,6 +69,7 @@ exports.cellOf = (x, z) => [x >> 8, z >> 8];
 // A* over open cells (8 neighbors; a diagonal needs both sides open). goals: a set
 // of "x,z" keys. blocked: extra "x,z" keys learned from failed moves. Returns
 // [[x, z], ...] from start to a goal, or null.
+const trapBoxesTried = new Set();  // scenes where navigate tried filling trap boxes
 exports.findPath = (grid, start, goals, blocked = new Set(), loose = false, penalty = undefined) => {
   const key = (x, z) => x + ',' + z;
   const open = (x, z) => { const c = grid.at(x, z); return c && c.open && !blocked.has(key(x, z)); };
@@ -331,6 +332,32 @@ exports.navigate = function* (target, opts = {}) {
         const r = yield* exports.push(plan[0], opts);
         if (opts.trace) opts.trace({ push: plan[0], ...r });
         if (r.done) { blocked.clear(); continue; }
+      }
+      // Trap boxes: a one-cell named box next to a block is where a script
+      // wants it (3483: proc_1062 pushes both blocks off their pedestals onto
+      // boxes 1123 and 1124, and the solved flag lowers the floor round the
+      // CD42 drop). The new terrain shows only after, so plan to fill them,
+      // once per scene, and plan the route again.
+      if (!plan && !trapBoxesTried.has(scene0)) {
+        trapBoxesTried.add(scene0);
+        const blocks = exports.blocks().filter((b) => b.kind === 0);
+        const cells = exports.boxes().filter((b) => !/^CD/.test(b.name) && b.x1 - b.x0 === 256 && b.z1 - b.z0 === 256)
+          .map((b) => [b.x0 >> 8, b.z0 >> 8]).filter(([x, z]) => grid.at(x, z)?.open &&
+            !blocks.some((k) => k.x === x && k.z === z) && blocks.some((k) => Math.abs(k.x - x) + Math.abs(k.z - z) <= 2));
+        const fill = cells.length && cells.length <= blocks.length &&
+          exports.planPushes(grid, here, new Set(cells.map((c) => c.join(','))), blocks, 200000, { occupy: true, avoidCells: traps });
+        if (opts.trace) opts.trace({ trapBoxes: cells, fill: fill && fill.map((q) => `${q.x},${q.z}>${q.dir}`) });
+        let pushed = 0;
+        for (const step of fill || []) {
+          const r = yield* exports.push(step, opts);
+          if (!r.done) break;
+          pushed++;
+        }
+        if (pushed) {
+          yield* exports.clearInterruptions(opts);
+          blocked.clear();
+          continue;
+        }
       }
     }
     if (!path && !opts.noBreak) {

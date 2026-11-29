@@ -31,6 +31,24 @@ function readVariable(match) {
   }
 }
 
+// Side-effect-free procs the conditions call. proc_1200: the index of the
+// first set flag of r708[0x6e.2]:t4(4, 0..3), else -1 (a timed phase the
+// event procs 2588-2590 and 2882 set; 3483's CD42 exists only outside 0).
+const KNOWN_CALLS = {
+  proc_1200: () => {
+    for (let i = 0; i < 4; i++) {
+      const v = readVariable(['', undefined, 'r708', '0x6e', '2', '4', String(i)]);
+      if (v === undefined) return undefined;
+      if (v === 1) return i;
+    }
+    return -1;
+  },
+};
+function knownCall(token) {
+  const m = /^\{\s*(proc_\d+)\s*\}$/.exec(token);
+  return m && KNOWN_CALLS[m[1]] ? KNOWN_CALLS[m[1]]() : undefined;
+}
+
 function condition(input) {
   const tokens = [];
   while ((input = input.trimStart())) {
@@ -39,7 +57,7 @@ function condition(input) {
     if (!op) return undefined;
     const token = op[0];
     tokens.push(v ? { value: readVariable(v) } :
-      number.test(token) ? { value: parseInt(token) } : token.startsWith('{') ? { value: undefined } : token);
+      number.test(token) ? { value: parseInt(token) } : token.startsWith('{') ? { value: knownCall(token) } : token);
     input = input.slice(token.length);
   }
   let cursor = 0;
