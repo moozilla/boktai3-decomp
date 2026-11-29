@@ -9,7 +9,7 @@ u32 MuspellHead_UpdateDefeatEffect(struct MuspellHead *head)
     if (head->initialDead == 0) {
         if (head->age <= 35) {
             struct ContactPosition position;
-            u16 *y = (u16 *)&position.y;
+            u16 *y = &position.y;
             u32 angle;
 
             position = head->sprite.position;
