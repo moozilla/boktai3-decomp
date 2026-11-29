@@ -330,11 +330,11 @@ static inline u16 ClearRotationFlag(u16 *flags, u32 mask)
 
 void SceneActorControl_FinishRotation(struct ChaseActor *actor, s32 elapsed)
 {
-    u8 *state = actor->base.context;
+    struct Axe *axe = actor->base.context;
     struct RotatingDrawable *drawable = actor->base.drawable;
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
         drawable->flags |= 2;
-        state[0xEB1] = 40;
+        axe->shakeFrames = 40;
         Sound_PlaySong(0x1E3);
         actor->base.placementFlags = ClearRotationFlag(&actor->base.placementFlags, ~0x1000);
     }
