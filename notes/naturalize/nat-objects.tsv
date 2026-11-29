@@ -3917,3 +3917,11 @@ src/player/cutscene/player_cue_commands.c	Player_ConfigureAttachmentEffect	minor
 src/player/cutscene/player_cue_commands.c	PlayerCue_ReleaseControl	minor	-	1	pass2: removing the test changes the code (shape 4)
 src/player/core/Player_ApplyLatchedActionMode.c	Player_ApplyLatchedActionMode	minor	-	1	pass2: Player::thresholdMode is s8; casts removed here and at the other readers
 src/player/cutscene/player_cue_commands.c	PlayerCue_FaceSide	minor	-	1	pass2: file-local facing helper renamed for what it sets
+src/player/cutscene/player_cue_commands.c	PlayerCue_ShakeEffect	minor	-	1	pass2: the duplicate song branches are the ROM's control flow
+src/player/cutscene/player_cue_dispatch.c	Player_SendSceneMessage	minor	-	1	pass2: positionalEffectGroup is read as u32 here but u16 elsewhere, and the packet is built in a raw Player buffer
+src/player/cutscene/player_cue_dispatch.c	Player_RegisterSceneMessageReceiver	minor	-	1	pass2: receiver cast removed in the Player_UnregisterSceneMessageReceiver commit; the u32 id read keeps its cast
+src/player/cutscene/player_cue_dispatch.c	PlayerCue_InitCollider	minor	-	1	pass2: collider categories and mask have no confirmed names
+src/player/core/Player_UpdateResetBlink.c	Player_UpdateResetBlink	minor	-	1	pass2: removing the second pointer name changes allocation (shape 0)
+src/player/core/PlayerContact_ApplySyntheticContact.c	PlayerContact_ApplySyntheticContact	minor	-	1	pass2: removing the temps changes load order (shape 2)
+src/player/core/Player_RecordInputTicks.c	Player_RecordInputTicks	minor	-	1	pass2: indexing changes address arithmetic (shape 4)
+src/player/effects/burst/PlayerTransition_InitCollider.c	PlayerTransition_InitCollider	minor	-	1	pass2: collider pointer typed; the mask cast remains
