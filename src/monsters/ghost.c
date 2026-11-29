@@ -105,27 +105,27 @@ void Ghost_NoOp(void)
 // confidence=low: contact type 1 interrupts control and starts a linked-player reaction.
 
 void Ghost_BeginContactReaction(void *unused, struct ContactCollider *contact,
-                                struct ChaseActor *input)
+                                struct ChaseActor *actor)
 {
-    if (!SceneActor_ActionsBlocked(input)) {
-        if (!SceneActorChase_QueryMotionFlagComponent(input, 0x4000) &&
+    if (!SceneActor_ActionsBlocked(actor)) {
+        if (!SceneActorChase_QueryMotionFlagComponent(actor, 0x4000) &&
             contact->contactFlags == 1) {
-            struct Ghost *p = input->base.context;
+            struct Ghost *context = actor->base.context;
             u8 linked;
-            SceneActorChase_SetControl(input, SceneActorControl_OnIdle, 0x10);
-            SceneActorChase_SetState(input, 0, 2, 0);
-            EffectCollision_Disable(&input->base.colliderB);
-            EffectCollision_Disable(&input->base.colliderA);
-            SceneActorChase_ClearBits(&input->base.reactionFlags, 0x180);
+            SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
+            SceneActorChase_SetState(actor, 0, 2, 0);
+            EffectCollision_Disable(&actor->base.colliderB);
+            EffectCollision_Disable(&actor->base.colliderA);
+            SceneActorChase_ClearBits(&actor->base.reactionFlags, 0x180);
             /* The linked flag is read here, but the result goes unused. */
-            linked = Ghost_TestFlags(p, 0x80);
+            linked = Ghost_TestFlags(context, 0x80);
             {
                 struct Player *player = gPlayers[0];
                 u32 three;
                 three = 3;
                 player->movementSpeedReduction += 3;
-                Ghost_SetFlags(p, 0x80);
-                p->revealTicks = three;
+                Ghost_SetFlags(context, 0x80);
+                context->revealTicks = three;
             }
             Sound_PlaySong(0x3CB);
         }
