@@ -522,60 +522,60 @@ inline static u16 SetAnimationFlags(struct ChaseActor *actor, u32 mask)
     return *p = mask | (*p);
 }
 
-void Lun_ApproachMovementTarget(struct ChaseActor *a, s32 frame)
+void Lun_ApproachMovementTarget(struct ChaseActor *actor, s32 frame)
 {
-    struct Lun *ctx = a->base.context;
-    if (TakeFlag(&a->base.field2B2)) {
-        SetFlag(32, (struct SceneActorReactionMotionFlags *)&a->base.motionFlags);
-        if (a->base.motionFlags & 8)
+    struct Lun *context = actor->base.context;
+    if (TakeFlag(&actor->base.field2B2)) {
+        SetFlag(32, (struct SceneActorReactionMotionFlags *)&actor->base.motionFlags);
+        if (actor->base.motionFlags & 8)
             Sound_PlaySong(0x12A);
         {
             struct ContactCollider *c;
-            (&a->base.colliderB)->flags |= 4;
+            (&actor->base.colliderB)->flags |= 4;
         }
         {
             struct ContactCollider *c;
-            (&a->base.colliderA)->flags |= 4;
+            (&actor->base.colliderA)->flags |= 4;
         }
-        SetAnimationFlags(a, 0x800);
+        SetAnimationFlags(actor, 0x800);
     }
-    if ((Mod(frame, 12) == 0) && SceneActorBehavior_MotionBits(8, a)) {
+    if ((Mod(frame, 12) == 0) && SceneActorBehavior_MotionBits(8, actor)) {
         struct ContactPackedVector range;
         range.x = 20;
         range.y = 20;
         range.z = 20;
-        SparkParticle_Spawn(&a->base.body.position, (Rand() & 3) + 1, &range,
-                            a->base.body.direction + 128, 10, 6, 2, 2);
+        SparkParticle_Spawn(&actor->base.body.position, (Rand() & 3) + 1, &range,
+                            actor->base.body.direction + 128, 10, 6, 2, 2);
     }
-    SetMotionFlags(a, 0x100000);
-    if (Move(a)) {
-        a->base.stepDone = 1;
-        ClearFlag((struct SceneActorReactionMotionFlags *)&a->base.motionFlags, ~0x120);
+    SetMotionFlags(actor, 0x100000);
+    if (Move(actor)) {
+        actor->base.stepDone = 1;
+        ClearFlag((struct SceneActorReactionMotionFlags *)&actor->base.motionFlags, ~0x120);
         {
-            SceneActorChase_ClearWordFlags(&a->base.behaviorFlags, 0x80);
+            SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags, 0x80);
         }
-        SetMotionFlags(a, 0x100000);
-        ctx->hoverPhase = 0;
+        SetMotionFlags(actor, 0x100000);
+        context->hoverPhase = 0;
         {
             u16 liftFlag = 8;
-            if (a->base.motionFlags & liftFlag) {
-                MonsterInit_SetState(a, 3, 0, 0);
-                SceneActorChase_SetControl(a, Lun_ResumeAfterLiftPenalty, 20);
-                ClearFlag((struct SceneActorReactionMotionFlags *)&a->base.motionFlags, ~8);
-                a->base.field2C2 = 64;
-            } else if (ctx->routeDelay) {
-                SetFlag(0x100, (struct SceneActorReactionMotionFlags *)&a->base.motionFlags);
-                ctx->routeDelay = ctx->field442;
-                Lun_BeginMoveToPosition(a, &gPlayers[0]->position);
-                MonsterInit_SetState(a, 0, 2, 1);
-                SceneActorControl_ResetCollisionFlags(a);
+            if (actor->base.motionFlags & liftFlag) {
+                MonsterInit_SetState(actor, 3, 0, 0);
+                SceneActorChase_SetControl(actor, Lun_ResumeAfterLiftPenalty, 20);
+                ClearFlag((struct SceneActorReactionMotionFlags *)&actor->base.motionFlags, ~8);
+                actor->base.field2C2 = 64;
+            } else if (context->routeDelay) {
+                SetFlag(0x100, (struct SceneActorReactionMotionFlags *)&actor->base.motionFlags);
+                context->routeDelay = context->field442;
+                Lun_BeginMoveToPosition(actor, &gPlayers[0]->position);
+                MonsterInit_SetState(actor, 0, 2, 1);
+                SceneActorControl_ResetCollisionFlags(actor);
             } else {
-                a->base.body.direction = a->base.tracking.heading;
-                SceneActorChase_SetControl(a, Lun_UpdateWaitingAnimation, 10);
-                MonsterInit_SetState(a, 0, 1, 1);
-                a->base.body.direction = a->base.tracking.heading;
-                a->base.field2C2 = 64;
-                SceneActorControl_ResetCollisionFlags(a);
+                actor->base.body.direction = actor->base.tracking.heading;
+                SceneActorChase_SetControl(actor, Lun_UpdateWaitingAnimation, 10);
+                MonsterInit_SetState(actor, 0, 1, 1);
+                actor->base.body.direction = actor->base.tracking.heading;
+                actor->base.field2C2 = 64;
+                SceneActorControl_ResetCollisionFlags(actor);
             }
         }
     }
