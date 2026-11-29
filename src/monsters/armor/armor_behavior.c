@@ -311,7 +311,9 @@ struct S {
     s16 a48;
     s16 a4a;
     s16 a4c;
-    u8 g0[0xB3A - 0x4E];
+    u8 g0[0xADC - 0x4E];
+    u8 trigger[0x56];
+    u8 g2[0xB3A - 0xB32];
     u8 b3a;
     u8 f1;
     u8 b3c;
@@ -339,7 +341,7 @@ void Armor_UpdateTurnTriggerCompletion(struct S *p)
         case 1:
             if (p->b40 == 0xff) {
                 p->b3d = 0xff;
-                Trigger_ConsumePending((u8 *)p + 0xB40 - 0x64, 1);
+                Trigger_ConsumePending(p->trigger, 1);
             }
             break;
     }
