@@ -1347,11 +1347,8 @@ u32 Lun_OnTargetCheck(struct ChaseActor *actor)
         distance = -distance;
     if (distance > 0x200)
         goto zero;
-    {
-        u32 *a = &actor->base.tracking.distance;
-        if (*a >= actor->base.tracking.limit)
-            goto zero;
-    }
+    if (actor->base.tracking.distance >= actor->base.tracking.limit)
+        goto zero;
     goto one;
 zero:
     return 0;
