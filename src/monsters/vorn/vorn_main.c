@@ -56,7 +56,7 @@ void Vorn_UpdateScriptedAction(struct ChaseActor *actor)
         SceneActorBehavior_CallActionScript(&actor->base);
     }
     if (actor->base.stepDone) {
-        u16 *h = (u16 *)&actor->group.common.gate.flags;
+        u16 *h = &actor->group.common.gate.flags;
         u32 flag = 4;
         flag |= *h;
         *h = flag;
@@ -1847,12 +1847,6 @@ s32 SceneActorRegistry_CountLiving(void);
 s32 SceneActorRegistry_CountLivingByCategory(s32);
 
 void SceneActorReaction_UpdateFacingAttack(void);
-
-static inline s32 RandomByte(void)
-{
-    gRandomIndex = (gRandomIndex + 1) & 0x3FF;
-    return *(const u8 *)(gRandomTable + gRandomIndex);
-}
 
 inline static s32 RandomByte_TrySoloAction(void)
 {
