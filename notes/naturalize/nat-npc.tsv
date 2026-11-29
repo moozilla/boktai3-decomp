@@ -2100,3 +2100,4 @@ src/link/player/Player_InitPrimaryAuraEffect.c	Player_InitPrimaryAuraEffect	mino
 src/link/player/Player_InitOrbitingAuraEffect.c	Player_InitOrbitingAuraEffect	minor	-	1	use the player struct instead of a padded local view
 src/link/player/Player_UpdateOrbitingAuraEffect.c	Player_UpdateOrbitingAuraEffect	minor	-	2	use the player struct instead of a padded local view; scale helper and orbit constants stay
 src/ui/books/monster_book/BestiaryDisplay_UpdateAnimations.c	BestiaryDisplay_UpdateAnimations	minor	-	1	use the bestiary display struct and its animation array instead of a local byte view
+src/link/wireless/rfu_manager/RfuManager_SetMscCallback.c	RfuManager_SetMscCallback	minor	-	1	store the callback through the link manager struct

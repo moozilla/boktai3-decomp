@@ -47,7 +47,7 @@ struct LinkRecordPanel {
     struct LinkRecordPaletteCycle paletteCycle;
     struct CharacterPreviewActor previews[2];
     void (*update)(struct LinkRecordPanel *);
-    u32 sourceScript;
+    const u8 *sourceScript;
     const u8 *contextScript;
     void *namesScript;
     u8 unknown13F8[4];

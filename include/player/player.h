@@ -194,7 +194,7 @@ struct Player {
     void
         *followTarget; /* 0x40: active movement source, reset to the player's own contact object. */
     u8 unk44[0x50 - 0x44];
-    u32 visualState;
+    u32 *visualState;
     struct AnimSprite *activeAnimation;
     u8 unk58[0x6C - 0x58];
     u8 animationData[0x20];                     /* 0x6C: keyframe resource */
