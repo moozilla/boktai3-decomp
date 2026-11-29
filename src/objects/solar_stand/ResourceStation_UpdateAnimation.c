@@ -5,7 +5,7 @@ void ResourceStation_UpdateAnimation(struct ResourceStation *station)
     struct Player *player = (void *)station->player;
     u32 mask = 64;
     if (player->statusFlags & mask) {
-        switch ((s32)((station->animationFrame >> 1) & 3)) {
+        switch ((station->animationFrame >> 1) & 3) {
             case 1:
                 AnimData_SelectPaletteBank(station->graphics, 0x1B0);
                 break;
@@ -19,18 +19,14 @@ void ResourceStation_UpdateAnimation(struct ResourceStation *station)
         }
         station->animationFrame++;
     } else {
-        u8 *frame = &station->animationFrame;
-        if (*frame > 4)
-            *frame = 4;
-        {
-            u32 value = *frame;
-            if (value) {
-                AnimData_SelectPaletteBank(station->graphics, 0x1AF);
-                (*frame)--;
-            } else {
-                AnimData_SelectPaletteBank(station->graphics, 0x1AE);
-                *frame = value;
-            }
+        if (station->animationFrame > 4)
+            station->animationFrame = 4;
+        if (station->animationFrame) {
+            AnimData_SelectPaletteBank(station->graphics, 0x1AF);
+            station->animationFrame--;
+        } else {
+            AnimData_SelectPaletteBank(station->graphics, 0x1AE);
+            station->animationFrame = 0;
         }
     }
 }
