@@ -282,12 +282,8 @@ s32 Projectile_SetEntryDirection(u8 direction, s32 index)
         return 1;
     entry = &manager->entries[index];
     params = &entry->params;
-    {
-        u16 flags = params->flags;
-        u16 lifetime = params->lifetime;
-        facing = (s8)direction;
-        Projectile_SetFlightParams(params, flags, lifetime, facing, params->speed);
-    }
+    Projectile_SetFlightParams(params, params->flags, params->lifetime, facing = (s8)direction,
+                               params->speed);
     entry->colliders[0].direction = facing;
     entry->runtime.turn = (((u16)facing + 0x70) >> 5) & 7;
     SceneVec_SetPolarXZ(&entry->velocity, params->direction, params->speed);

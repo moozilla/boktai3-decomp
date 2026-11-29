@@ -2328,3 +2328,4 @@ src/effects/projectiles/projectile/timed_effect.c	TimedEffect_DestroyManager	min
 src/effects/screen/presentation/timed_presentation.c	TimedPresentation_Initialize	minor	-	1	hex keywords replaced
 src/effects/orbits/orbit_effect/OrbitEffect_DestroyManager.c	OrbitEffect_DestroyManager	minor	-	1	assignment cast removed
 src/effects/bursts/radial_burst/CallbackGroup_UpdateActive.c	CallbackGroup_UpdateActive	minor	-	1	known-zero reuse removed
+src/effects/projectiles/projectile/projectile_config.c	Projectile_SetEntryDirection	minor	-	1	bare block and copies removed
