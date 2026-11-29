@@ -129,7 +129,7 @@ s32 VulcanCannon_InitializeFromScript(struct VulcanCannon *p, void *owner)
         s32 x = position->x >> 8;
         s32 z = position->z >> 8;
         s32 index;
-        if ((((x < 0) || (z < 0)) || (((u32)x) >= gTerrainWidth)) || (((u32)z) >= gTerrainHeight))
+        if ((((x < 0) || (z < 0)) || ((x) >= gTerrainWidth)) || ((z) >= gTerrainHeight))
             index = 0;
         else
             index = gTerrainMap->rows[z] + x;
