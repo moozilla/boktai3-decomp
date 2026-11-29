@@ -4,6 +4,8 @@
 void *SpriteEffectController_LoadSpriteResources(struct SpriteEffectController *slot,
                                                  s32 graphicsId, u32 context)
 {
-    AnimData_Load((u8 *)slot->drawable + 0x2c, graphicsId);
+    struct SpriteEffectSequenceDrawable *sprite = slot->drawable;
+
+    AnimData_Load(&sprite->resource, graphicsId);
     return ScriptProc_Start(0x922e, context);
 }
