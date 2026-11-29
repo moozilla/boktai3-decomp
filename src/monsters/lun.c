@@ -1123,9 +1123,9 @@ u8 Lun_StepCurveMotion(struct ChaseActor *actor)
 
 s32 SceneActorProfiles_FindOrAdd(u32, u32);
 
-void Lun_InitProfile(u8 *p)
+void Lun_InitProfile(struct ChaseActor *actor)
 {
-    *(u32 *)(p + 0x308) = SceneActorProfiles_FindOrAdd(0x11, 0);
+    actor->base.profileId = SceneActorProfiles_FindOrAdd(0x11, 0);
 }
 
 // confidence=low: resets movement interpolation and starts the directional animation.
@@ -1638,7 +1638,7 @@ void Memory_Clear(void *dst, s32 bytes); /* zero fill (bytes, then CpuSet words)
 
 void SceneActorRegistry_SetObjectContext(void *, void *, s32, s32);
 
-void Lun_InitProfile(u8 *p);
+void Lun_InitProfile(struct ChaseActor *actor);
 
 u32 Lun_OnUpdate(struct ChaseActor *actor);
 
