@@ -1,4 +1,5 @@
 #include "objects/tile_trigger.h"
+#include "engine/video/display_sprite_playback.h"
 #include "scene/motion/scene_actor_terrain.h"
 #include "scene/motion/scene_actor_chase.h"
 #include "engine/ram.h"
@@ -522,8 +523,6 @@ void FloorTrap_CreateFromScript(void)
     struct TileTriggerManager *manager = gTileTriggerManager;
     struct TileTrigger *trigger;
     struct SceneVec pos;
-    struct DisplaySequenceState *f;
-    const vu16 *frame;
     struct ContactSwarmSprite *sprite;
     if (!manager) {
         manager = FloorTrapPool_Create();
@@ -542,35 +541,18 @@ void FloorTrap_CreateFromScript(void)
     trigger->key = Script_GetKeywordValue('i', -1);
     trigger->pendingScript = Script_GetKeywordValue('R', 0);
     if (Script_SeekToKeyword('G')) {
-        s32 *dst = trigger->arguments;
         s32 i;
-        for (i = 5; i >= 0; i--) {
-            s32 v;
-            if (Script_GetPc())
-                v = Script_GetValue();
-            else
-                v = 0;
-            *dst++ = v;
-        }
+        for (i = 0; i < 6; i++)
+            trigger->arguments[i] = Script_GetPc() ? Script_GetValue() : 0;
     }
     trigger->oneShotScript = Script_GetKeywordValue('C', 0);
     if (Script_SeekToKeyword('A')) {
-        s32 *dst = trigger->oneShotArguments;
         s32 i;
-        for (i = 1; i >= 0; i--) {
-            s32 v;
-            if (Script_GetPc())
-                v = Script_GetValue();
-            else
-                v = 0;
-            *dst++ = v;
-        }
+        for (i = 0; i < 2; i++)
+            trigger->oneShotArguments[i] = Script_GetPc() ? Script_GetValue() : 0;
     }
-    {
-        s32 v = Script_GetKeywordValue('T', 0);
-        trigger->sequence = v;
-        trigger->sequence = (u16)v > 4 ? 4 : v;
-    }
+    trigger->sequence = Script_GetKeywordValue('T', 0);
+    trigger->sequence = trigger->sequence > 4 ? 4 : trigger->sequence;
     sprite = &trigger->sprite;
     trigger->sprite.position = *(struct ContactPosition *)&trigger->position;
     trigger->sprite.position.x -= 0x100;
@@ -584,35 +566,7 @@ void FloorTrap_CreateFromScript(void)
     }
     Sprite_Init(sprite, &manager->graphics, 0);
     Anim_SetSequence(&trigger->animation, manager->animationData, 0, (u8)trigger->sequence, 0);
-    f = &trigger->animation;
-    frame = &f->commands[f->index];
-    DisplaySequence_ApplyFrame((void *)sprite, (void *)f, (const u16 *)frame);
-    if (++f->elapsed >= f->duration) {
-        f->elapsed = 0;
-        if (f->flags & 4) {
-            u32 index = f->index;
-            if (index == 0) {
-                if (f->flags & 8) {
-                    f->elapsed = f->duration;
-                    goto next;
-                }
-                index = f->frameCount;
-            }
-            f->index = index - 1;
-        } else if (++f->index >= f->frameCount) {
-            if ((u8)(f->flags & 8)) {
-                f->elapsed = f->duration;
-                f->index = f->frameCount - 1;
-            } else
-                f->index = 0;
-        }
-    next:
-        frame = &f->commands[f->index];
-        f->frameWeight = *frame & 0xF;
-        f->duration = (f->frameWeight * f->speed) >> 6;
-        if (!f->duration)
-            f->duration = 1;
-    }
+    PlayerCue_StepSequenceEnded(sprite, &trigger->animation);
     sprite->flags |= 1;
     sprite->priority = 2;
     trigger->frame = 0;
