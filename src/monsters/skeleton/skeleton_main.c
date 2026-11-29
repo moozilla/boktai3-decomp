@@ -916,6 +916,10 @@ void Skeleton_RestorePursuitRoute(struct ChaseActor *actor)
     struct Skeleton *context = actor->base.context;
     struct SceneActorChaseGroup *group = &actor->group;
     struct ContactPosition *destination;
+    u32 mask;
+    void *payload;
+    u32 kind;
+    struct SceneActorRegistryRoute *link;
     if (MotionFlags(actor, 0x100) || context->collisionDelay)
         return;
     if (MotionFlags(actor, 0x80)) {
@@ -926,33 +930,27 @@ void Skeleton_RestorePursuitRoute(struct ChaseActor *actor)
             if (group->common.gate.counter > group->common.gate.duration)
                 group->common.gate.counter = group->common.gate.duration;
         }
-        OrFlags((u16 *)&group->common.gate.flags, 4);
+        OrFlags(&group->common.gate.flags, 4);
     } else {
         struct SceneActorReactionCommand *command;
         SceneActorTerrain_EnterState(actor, 3, 1, 0);
         SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 0xE);
-        {
-            u32 mask = 0x10;
-            actor->base.behaviorFlags |= mask;
-        }
+        mask = 0x10;
+        actor->base.behaviorFlags |= mask;
         actor->base.field2C2 = 0x20;
         command = (void *)&actor->group.saved;
-        {
-            void *payload = actor->base.onAlternateEntry;
-            u32 kind = 7;
-            command->duration = 60;
-            command->payload = payload;
-            command->first = 0;
-            command->second = 0;
-            command->kind = kind;
-        }
+        payload = actor->base.onAlternateEntry;
+        kind = 7;
+        command->duration = 60;
+        command->payload = payload;
+        command->first = 0;
+        command->second = 0;
+        command->kind = kind;
     }
     destination = group->destination;
-    {
-        struct SceneActorRegistryRoute *link = &group->homeRoute;
-        destination->x = link->point->x;
-        destination->z = link->point->z;
-    }
+    link = &group->homeRoute;
+    destination->x = link->point->x;
+    destination->z = link->point->z;
     destination->y = CellHeight(destination, CellIndex(destination));
     group->destination->pad = 0;
     if (!Chase_RestorePursuitRoute(actor, group, 0x200))
