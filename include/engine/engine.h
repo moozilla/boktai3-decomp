@@ -143,7 +143,9 @@ struct MessagePlaybackState;
 
 void TextState_Reset(struct MessagePlaybackState *state);
 
-void TextState_SetBounds(void *state, u32 left, u32 top, u32 width, u32 height);
+struct MessagePlaybackState;
+void TextState_SetBounds(struct MessagePlaybackState *state, int left, int top, int width,
+                         int height);
 
 void *TextWindow_Find(u32 id);
 

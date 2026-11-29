@@ -2414,3 +2414,4 @@ src/ui/dialogue/text_interpreter/TextState_RunSelectedProcedures.c	TextState_Run
 src/ui/dialogue/text_interpreter/TextState_ResetPlaybackMode.c	TextState_ResetPlaybackMode	minor	-	2	pass2: bare block removed
 src/ui/dialogue/text_interpreter/TextState_Init.c	TextState_Init	minor	-	1	pass2: padding names replaced
 src/ui/dialogue/text_interpreter/TextState_Reset.c	TextState_Reset	minor	-	1	pass2: typed parameter
+src/ui/dialogue/text_interpreter/TextState_SetBounds.c	TextState_SetBounds	minor	-	1	pass2: typed parameter
