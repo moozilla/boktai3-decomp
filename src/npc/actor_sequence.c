@@ -42,20 +42,20 @@ void SceneActorSequence_BeginDownwardMotion(struct SceneActorSequence *p)
 {
     struct SceneActorSequencePoint start, end;
     s16 *q = (s16 *)&start;
-    int x = 120, y = 80, zero = 0;
-    start.x = x;
+    int x = 120, y = 80;
+    s16 *r;
+    int y2;
+    start.x = 120;
     q[1] = y;
-    q[2] = zero;
-    {
-        s16 *r = (s16 *)&end;
-        int y2 = 144;
-        r[0] = x;
-        r[1] = y2;
-        r[2] = zero;
-    }
+    q[2] = 0;
+    r = (s16 *)&end;
+    y2 = 144;
+    r[0] = x;
+    r[1] = y2;
+    r[2] = 0;
     SceneTarget_BeginMove(p->actor, &start, &end, 1, 64, 128, 60);
     p->updateState = SceneActorSequence_UpdateFadeInHold;
-    p->timer = zero;
+    p->timer = 0;
 }
 
 s32 PopInSprite_GetStateResult(void *);
