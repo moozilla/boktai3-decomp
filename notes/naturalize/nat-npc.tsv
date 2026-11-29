@@ -3724,3 +3724,15 @@ src/system/save/SaveData_SetPointsFromScript.c	SaveData_SetPointsFromScript	mino
 src/system/save/PaletteSet_GetSlotForId.c	PaletteSet_GetSlotForId	minor	-	1	prototype takes the entry pointer; no u32 cast
 src/system/save/sub_082280F8.c	sub_082280F8	minor	-	1	unk666 split into s16 unk666[5]; cast gone
 src/system/save/ScreenTransition_SendCommand.c	ScreenTransition_SendCommand	minor	-	1	ScreenTransitionKind/ColorFadeCommand enums and channel bits; switch reads as the translation; matches
+src/system/inventory/Inventory_GetConsumableId.c	Inventory_GetConsumableId	minor	minor	1	unchanged: GameState table160 only matches index-first; base-plus-subscript adds in the other order
+src/system/inventory/GameState_ClearConsumableSlot.c	GameState_ClearConsumableSlot	minor	minor	1	unchanged: same index-first table160 blocker
+src/system/inventory/Inventory_SwapSlots.c	Inventory_SwapSlots	minor	minor	1	unchanged: same index-first table160/party blocker
+src/system/save/sub_08227E2C.c	sub_08227E2C	minor	minor	1	unchanged: counter87C array form only matches as (&a[0])[index]
+src/system/save/GameStats_SelectLeadingCounter.c	GameStats_SelectLeadingCounter	minor	minor	1	unchanged: index-first counters640; subscript mismatches
+src/system/save/Scene_CanOpenMenu.c	Scene_CanOpenMenu	minor	minor	1	unchanged: flag set to 1 then cleared is what the ROM does; boolean expression and switch forms differ by 4+ bytes (7 tries); bit meanings unknown
+src/system/save/SaveData_WritePlayFramesToScript.c	SaveData_WritePlayFramesToScript	minor	minor	1	unchanged: quoted cast already gone with the typed gSessionState; field is named
+src/system/save/SaveData_GetSaveRequest.c	SaveData_GetSaveRequest	minor	minor	1	unchanged: quoted cast already gone with the typed gSessionState
+src/system/save/Time_GetSavedRegion.c	Time_GetSavedRegion	minor	minor	1	unchanged: quoted cast already gone with the typed gSessionState
+src/system/save/SaveData_GetPoints.c	SaveData_GetPoints	minor	minor	1	unchanged: quoted cast already gone with the typed gSessionState
+src/system/save/SaveData_GetCounterA.c	SaveData_GetCounterA	minor	minor	1	unchanged: quoted cast already gone with the typed gSessionState
+src/system/solar/Solar_IsMeasurementReady.c	Solar_IsMeasurementReady	minor	-	1	gSolarController is struct SolarController *; no cast or temp; matches

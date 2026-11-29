@@ -19,6 +19,7 @@ struct WorldMapMenu;
 struct SceneHudState;
 struct RecoilPuffPool;
 struct AttackParticleEffect;
+struct SolarController;
 
 struct SelectionPanel;
 struct ActorAnimController;
@@ -319,7 +320,7 @@ extern u32 gForgingBook; /* forging book task (ForgingBook_*) */
 /* 0x02000470 */
 extern u32 gShadowRegistry; /* shadow registry task (ShadowRegistry_*) */
 /* 0x03002604 */
-extern u8 *gSolarController; /* solar sensor controller (Solar_*) */
+extern struct SolarController *gSolarController; /* solar sensor controller (Solar_*) */
 /* 0x030053F0 */
 extern u32 gScenePauseFlags; /* scene pause/mute flags (bit tests across effects and actors) */
 /* 0x02000060 */

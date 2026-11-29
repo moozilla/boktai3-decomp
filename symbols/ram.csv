@@ -282,7 +282,7 @@ addr,name,size,kind,decl,header,confidence,notes
 030025F8,gSceneBodyRegistry,4,object,extern struct SceneBodyRegistry *gSceneBodyRegistry;,include/scene/collision/scene_body_registry.h,high field offsets and subsystem,Scene body registry task pointer; linked-list first/last pointers at +18/+1C
 030025FC,gSceneStimulusState,4,object,extern struct SceneStimulusState *gSceneStimulusState;,include/scene/collision/scene_stimulus.h,high physical layout; provisional field semantics,Scene stimulus task pointer: eight 16-byte stimuli at +18 and sixteen exclusion-region ids at +98
 03002600,gRegionList,4,object,extern struct RegionList *gRegionList;,include/engine/ram.h,low,
-03002604,gSolarController,4,object,extern u8 *gSolarController;,include/engine/ram.h,low,solar sensor controller (Solar_*)
+03002604,gSolarController,4,object,extern struct SolarController *gSolarController;,include/engine/ram.h,low,solar sensor controller (Solar_*)
 03002608,gTransferSavedRuntimeFlag,4,object,extern u32 gTransferSavedRuntimeFlag;,include/engine/runtime.h,low,Saves 0300546C while save transfer suspends the runtime; semantic name tentative
 030035B0,gSolarMeasurementPhase,4,object,extern s32 gSolarMeasurementPhase;,include/engine/runtime.h,low,Solar timer-interrupt measurement phase
 030035B4,gSolarInterruptCounter,4,object,extern s32 gSolarInterruptCounter;,include/engine/runtime.h,low,Counter incremented during active sensor interrupts
