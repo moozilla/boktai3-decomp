@@ -3,23 +3,14 @@
 struct VanargandProjectile *
 VanargandProjectilePool_FindFreeSlot(struct VanargandProjectilePool *pool, s32 *slotIndex)
 {
-    s32 index = 0;
-    u32 one = 1;
-    u32 activeMask = pool->activeMask;
-    struct VanargandProjectile *slot = pool->slots;
-    struct VanargandProjectile *result;
-    do {
-        if (!((one << index) & activeMask)) {
-            *slotIndex = index;
-            result = slot;
-            goto end;
+    s32 i;
+    for (i = 0; i < 8; i++) {
+        if (!(pool->activeMask & (1 << i))) {
+            *slotIndex = i;
+            return &pool->slots[i];
         }
-        slot++;
-        index++;
-    } while (index <= 7);
-    result = 0;
-end:
-    return result;
+    }
+    return NULL;
 }
 
 void VanargandProjectile_OnContact(struct ContactCollider *actor, void *context,
