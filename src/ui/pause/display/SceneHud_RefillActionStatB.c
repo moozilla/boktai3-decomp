@@ -1,7 +1,6 @@
 #include "global.h"
 #include "ui/pause/scene_hud_display.h"
 #include "player/player.h"
-#define SceneHud_DrawStatRatio Hud_DrawDefaultEnergyMeter
 void Hud_SetInteractionCallback(void *, void (*)(void), int);
 void Hud_DrawDefaultEnergyMeter(void *, s32, s32, s32, s32, s32);
 s32 Div(s32, s32);
