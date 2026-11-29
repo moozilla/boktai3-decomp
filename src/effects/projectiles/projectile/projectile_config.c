@@ -202,9 +202,8 @@ void Projectile_SetDamageParams(struct Task4E01Params *params, u32 attackFlags, 
     params->damage[4] = extra;
 }
 
-void Projectile_SetCollisionSize(void *input, s32 width, s32 height, s32 depth)
+void Projectile_SetCollisionSize(struct Task4E01Params *params, s32 width, s32 height, s32 depth)
 {
-    struct Task4E01Params *params = input;
     params->bounds.x = width;
     params->bounds.y = height;
     params->bounds.z = depth;
