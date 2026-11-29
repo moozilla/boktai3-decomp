@@ -1456,3 +1456,4 @@ src/objects/wooden_crate/WoodenCrate_UpdateShake.c	WoodenCrate_UpdateShake	minor
 src/objects/sun_orb/SunOrb_InitManager.c	SunOrb_InitManager	minor	-	3	manager struct and slot array replace raw offsets and the placeholder E; do/while walk and global cast stay
 src/objects/sun_orb/SunOrb_SetEffectTimings.c	SunOrb_SetEffectTimings	minor	-	1	writes the collision extent fields; raw offsets gone
 src/objects/sun_orb/SunOrb_CreatePlayerTargeted.c	SunOrb_CreatePlayerTargeted	minor	-	1	OrbitEffectParams replaces placeholder S; kind constant stays unnamed
+src/objects/sun_orb/SunOrb_CreateSceneTargeted.c	SunOrb_CreateSceneTargeted	minor	-	1	OrbitEffectParams replaces placeholder S; kind constant stays unnamed
