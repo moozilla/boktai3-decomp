@@ -456,7 +456,7 @@ void sub_08022878(BurstVec *p)
     BurstVec pos, vel;
     center.y += 0xc8;
     for (i = 0; i < 8; i++) {
-        void *data = (void *)gRandomTable;
+        void *data = gRandomTable;
         pos.x = (s16)(p->x + gUnk_08604D84[i].x - 16) + (BurstRandom(data) & 0x1f);
         pos.y = (s16)(p->y + gUnk_08604D84[i].y - 16) + (BurstRandom(data) & 0x1f);
         pos.z = (s16)(p->z + gUnk_08604D84[i].z - 16) + (BurstRandom(data) & 0x1f);
