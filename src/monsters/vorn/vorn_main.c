@@ -1847,9 +1847,7 @@ u32 Vorn_SelectRetreatRoute(struct ChaseActor *actor, u32 reset)
     }
     {
         u32 bit = 4;
-        u32 value = actor->base.statusFlags;
-        value |= bit;
-        actor->base.statusFlags = value;
+        actor->base.statusFlags |= bit;
     }
     return 1;
 }
