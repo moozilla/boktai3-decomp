@@ -183,16 +183,16 @@ void SceneActorAttachment_ReplaceResponseSlot(u8 *, u32, u32, u32);
 
 void SceneActorBehavior_CallActionScript(u8 *);
 
-void Ghoul_UpdateScriptedAction(struct ChaseActor *obj)
+void Ghoul_UpdateScriptedAction(struct ChaseActor *actor)
 {
-    struct Ghoul *control = obj->base.context;
-    if (SceneActorControl_TakeFlag(&obj->base.field2B1)) {
+    struct Ghoul *control = actor->base.context;
+    if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
         u16 *h;
-        SceneActorChase_SetControl(obj, SceneActorReaction_PlayAnimationBUntilComplete, 10);
-        obj->base.body.direction = obj->base.tracking.heading;
-        SceneActorAttachment_ReplaceResponseSlot((u8 *)obj, 0, 0, obj->base.category);
-        SceneActorBehavior_CallActionScript((u8 *)obj);
-        h = &obj->group.common.gate.flags;
+        SceneActorChase_SetControl(actor, SceneActorReaction_PlayAnimationBUntilComplete, 10);
+        actor->base.body.direction = actor->base.tracking.heading;
+        SceneActorAttachment_ReplaceResponseSlot((u8 *)actor, 0, 0, actor->base.category);
+        SceneActorBehavior_CallActionScript((u8 *)actor);
+        h = &actor->group.common.gate.flags;
         {
             u32 flag = 4;
             flag |= *h;
@@ -200,20 +200,20 @@ void Ghoul_UpdateScriptedAction(struct ChaseActor *obj)
         }
         {
             u32 flag = 0x80;
-            flag |= obj->base.motionFlags;
-            obj->base.motionFlags = flag;
+            flag |= actor->base.motionFlags;
+            actor->base.motionFlags = flag;
         }
-        obj->group.common.gate.counter = obj->group.common.gate.duration;
+        actor->group.common.gate.counter = actor->group.common.gate.duration;
     }
-    if (obj->base.stepDone) {
-        Ghoul_EnterIdleControl(obj);
+    if (actor->base.stepDone) {
+        Ghoul_EnterIdleControl(actor);
         {
             u32 flag = 4;
             flag |= control->discFlags;
             control->discFlags = flag;
         }
     } else {
-        ++obj->base.counter2AC;
+        ++actor->base.counter2AC;
     }
 }
 
