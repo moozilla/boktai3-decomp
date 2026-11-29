@@ -1448,3 +1448,4 @@ src/objects/wooden_crate/WoodenCrate_HasFlags.c	WoodenCrate_HasFlags	minor	-	1	t
 src/objects/wooden_crate/WoodenCrate_AllocateSlot.c	WoodenCrate_AllocateSlot	minor	-	1	shared manager and crate structs replace the local E/S views and Tst helper
 src/objects/wooden_crate/WoodenCrate_UpdateToggleAnimation.c	WoodenCrate_UpdateToggleAnimation	minor	-	2	shared crate structs replace local copies; sprite cast and WoodenCrate_SetFlags calls stay (direct |= does not match)
 src/objects/wooden_crate/WoodenCrate_Update.c	WoodenCrate_Update	minor	-	1	shared crate struct replaces padded step view; unused task parameter and sprite cast stay
+src/objects/wooden_crate/WoodenCrate_InitManager.c	WoodenCrate_InitManager	minor	-	1	manager struct fields replace raw offsets
