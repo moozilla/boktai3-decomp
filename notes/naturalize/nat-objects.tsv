@@ -2673,3 +2673,20 @@ src/ui/town/storage/Storage_BeginEquipmentSpecialMove.c	Storage_BeginEquipmentSp
 src/ui/town/storage/Storage_ShowItemDescription.c	Storage_ShowItemDescription	minor	-	1	pass2: the ROM calls the string parse twice and discards the first result
 src/ui/town/storage/Storage_ShowEquipmentDescription.c	Storage_ShowEquipmentDescription	minor	-	1	pass2: direct banner field use changes registers (2 variants)
 src/ui/town/storage/Storage_InitBackground.c	Storage_InitBackground	minor	-	1	pass2: zero renamed to the fill value it supplies
+src/ui/town/dark_loan.c	DarkLoan_DrawPreview	minor	-	1	pass2: stat rename: player_script_stats.c writes the same words as s16 and u16 and a typed field mismatches there (2 variants)
+src/ui/town/dark_loan.c	DarkLoan_WaitAfterConfirm	minor	-	1	pass2: offset casts gone via the DarkLoan_ShowCompletionMessage commit (GameState.loanCount)
+src/ui/town/dark_loan.c	DarkLoan_UpdateAdjustment	minor	-	1	pass2: balance and limit are written as unsigned through pointers; typing the saved stat words mismatches in player_script_stats.c
+src/ui/town/storage/Storage_LoadDisplayResources.c	Storage_LoadDisplayResources	minor	-	1	pass2: StorageTextView overlaps the glyph pair storage; a cast is needed without a union
+src/ui/town/storage/Storage_InitTextOptions.c	Storage_InitTextOptions	minor	-	1	pass2: alias macro removed; the option field names describe script keywords whose meaning is unknown
+src/ui/town/storage/Storage_RefreshCategoryWidgets.c	Storage_RefreshCategoryWidgets	minor	-	1	pass2: direct field form changes code; the position pointer and cached kind are in the ROM
+src/ui/town/storage/Storage_BeginModeSelection.c	Storage_BeginModeSelection	minor	-	1	pass2: the shared StorageScreen has no field for the description pointer (it overlaps the glyph pair), so replacing the view needs another cast
+src/ui/town/storage/Storage_Destroy.c	Storage_Destroy	minor	-	1	pass2: the 56 widgets are five separate named arrays; walking them as one is what the ROM does
+src/ui/results/challenge_menu.c	ChallengeMenu_HideWidgets	minor	-	1	pass2: ROM unrolls the last two widgets; one loop mismatches
+src/ui/results/challenge_menu.c	ChallengeMenu_Destroy	minor	-	1	pass2: ROM unrolls the last two widgets; one loop mismatches
+src/ui/results/challenge_menu.c	ChallengeMenu_UpdateWidgets	minor	-	1	pass2: direct position fields and a void return both change code (2 variants)
+src/ui/results/time_result.c	TimeResult_ShowLabel	minor	-	1	pass2: direct field and void return both change code (3 variants)
+src/ui/results/challenge_menu.c	ChallengeMenu_SetGroupIcon	minor	-	1	pass2: ROM copies the two tables with different sequences (memcpy call vs inline block copy)
+src/ui/results/challenge_menu.c	ChallengeMenu_ResetStoredRanks	minor	-	1	pass2: ranks are nibble-packed bytes read through u8 pointers but reset as words; any retype moves the casts into the accessors
+src/ui/results/time_result.c	TimeResult_SetElapsedDigits	minor	-	1	pass2: the repeated digit load and order are literally in the ROM
+src/ui/books/monster_book/Dir_Decompose.c	Dir_Decompose	minor	-	1	pass2: the branch ladder is the compiled shape; bit-test rewrites would not match
+src/ui/books/monster_book/PaletteTransition_ResetBuffers.c	PaletteTransition_ResetBuffers	minor	-	1	pass2: copy size spelled from the buffer
