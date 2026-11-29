@@ -13,7 +13,7 @@ void ActorController_CompleteMotionTransition(struct SceneCombatActor *actor)
         Armor_SetAnimationFromStart(actor, &gUnk_0824EEF0[((actor->heading + 0x60) >> 6) & 3]);
         *state = 255;
         actor->actionReady = 1;
-        SceneCombatActor_SelectFirstCollider((struct SceneCombatActor *)(actor));
+        SceneCombatActor_SelectFirstCollider(actor);
         actor->flags &= ~0x20;
 
         switch (actor->kind) {
