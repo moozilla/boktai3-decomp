@@ -1386,15 +1386,15 @@ static inline u8 LiftFlag(struct Lun *state)
     return Test(state->flags3D4, mask);
 }
 
-void SceneActorControl_ConsumeLiftFlagPenalty(struct ChaseActor *input)
+void SceneActorControl_ConsumeLiftFlagPenalty(struct ChaseActor *actor)
 {
-    if (!LiftFlag(input->base.context))
+    if (!LiftFlag(actor->base.context))
         return;
-    if (input->base.paletteOffset == 0) {
+    if (actor->base.paletteOffset == 0) {
         gPlayers[0]->movementSpeedReduction--;
     }
     {
-        u32 *flags = &((struct Lun *)input->base.context)->flags3D4;
+        u32 *flags = &((struct Lun *)actor->base.context)->flags3D4;
         u32 clearMask = ~2;
         *flags &= clearMask;
     }
