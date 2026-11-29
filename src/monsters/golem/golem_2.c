@@ -575,16 +575,16 @@ s32 Golem_TickFacingQuadrant(struct Golem *a)
 {
     struct SceneActorBody *body = &a->chase.base.body;
     struct Golem *state = a->chase.base.context;
+    u32 quadrant;
+    u32 mask;
     if (!SceneActor_ActionsBlocked(a)) {
         if (state->countdown626)
             state->countdown626--;
     }
-    {
-        u32 quadrant = (body->direction + 0x60) >> 6;
-        u32 mask = 3;
-        mask &= quadrant;
-        a->field68C = mask;
-    }
+    quadrant = (body->direction + 0x60) >> 6;
+    mask = 3;
+    mask &= quadrant;
+    a->field68C = mask;
     a->savedDirection690 = a->direction68E;
     return 1;
 }
