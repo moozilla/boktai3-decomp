@@ -1609,3 +1609,4 @@ src/scene/actor/animation/SceneActorAnimation_SelectExplicitVariant.c	SceneActor
 src/scene/actor/animation/SceneActorAnimation_SelectDirectionalFlags.c	SceneActorAnimation_SelectDirectionalFlags	minor	-	0	entry address function returns an integer used by other categories; cast stays
 src/scene/actor/animation/SceneActorAnimation_SelectProfileEntry.c	SceneActorAnimation_SelectProfileEntry	minor	-	0	entry address function returns an integer used by other categories; cast stays
 src/scene/actor/behavior/SceneActorBehavior_CallActionScript.c	SceneActorBehavior_CallActionScript	minor	-	2	halfword truncation replaces the address cast
+src/scene/actor/behavior/SceneActorBehavior_CallTerrainScript.c	SceneActorBehavior_CallTerrainScript	minor	-	8	halfword truncation replaces the address cast; parked mask and cell helper stay
