@@ -296,15 +296,16 @@ static inline s32 Random(void)
 
 void Spider_SelectRecoveryRoute(struct ChaseActor *a, s32 frame)
 {
-    struct Spider *ctx = a->base.context;
+    struct Spider *context = a->base.context;
     struct SceneActorBody *actor = &a->base.body;
     struct SceneActorChaseGroup *group;
     SceneActorControl_TakeFlag(&a->base.field2B2);
     SceneActorAnimation_SelectDirectionalEntry(a, 14);
-    if (frame <= ctx->recoveryDelay)
+    if (frame <= context->recoveryDelay)
         return;
     group = &a->group;
-    ClearContext_SelectRecoveryRoute((struct SceneActorReactionMotionFlags *)&ctx->flags62C, ~4);
+    ClearContext_SelectRecoveryRoute((struct SceneActorReactionMotionFlags *)&context->flags62C,
+                                     ~4);
     if (a->base.paletteOffset == 0 && SceneActorControl_CreateFromPosition(actor) >= 0) {
         SceneActorDelay_Prepare((void *)&group->saved, a->base.onAlternateEntry, 7, 60);
         Chase_SetCtl(a, SceneActorReaction_RestoreAlternateAfterDelay, 14);
