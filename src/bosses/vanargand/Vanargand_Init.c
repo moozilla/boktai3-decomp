@@ -88,6 +88,7 @@ static inline void SetPosition(struct SceneVec *position, s32 x, s32 y, s32 z)
 // Initializes script parameters, palettes, paired parts and the selected starting mode.
 s32 Vanargand_Init(struct VanargandPairAttack *p, void *arg)
 {
+    struct Player **targets;
     struct VanargandPairAttack *self = p;
     struct SceneVec position;
     s32 healthParameter;
@@ -104,17 +105,15 @@ s32 Vanargand_Init(struct VanargandPairAttack *p, void *arg)
     SceneActors_Register(p, 5);
     p->targetCount = 1;
 
-    {
-        struct Player **targets = &p->player;
-        for (i = 0; i < p->targetCount; i++) {
-            struct Player *value = gPlayers[i];
-            if (value) {
-                targets[i] = value;
-                (&p->destination)[i] = &value->position;
-            } else {
-                targets[i] = 0;
-                (&p->destination)[i] = 0;
-            }
+    targets = &p->player;
+    for (i = 0; i < p->targetCount; i++) {
+        struct Player *value = gPlayers[i];
+        if (value) {
+            targets[i] = value;
+            (&p->destination)[i] = &value->position;
+        } else {
+            targets[i] = 0;
+            (&p->destination)[i] = 0;
         }
     }
     if (Script_SeekToKeyword('s')) {
