@@ -10,7 +10,7 @@ s32 sub_0820843C(struct GarmrStatue *s)
 {
     struct SceneVec *player = Player_GetEffectivePosition(0);
     struct SceneVec *position = &s->sprite.coordinates.position;
-    s32 dx = player->x - s->sprite.coordinates.position.x;
+    s32 dx = player->x - position->x;
     s32 dz = player->z - position->z;
     if (dx * dx + dz * dz < s->triggerDistanceSquared) {
         s->update = (void (*)(void))GarmrStatue_FireAimedVolley;
