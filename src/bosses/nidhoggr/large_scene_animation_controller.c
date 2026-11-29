@@ -2054,27 +2054,27 @@ void Nidhoggr_UpdatePartSequences(struct Nidhoggr *t)
                 t->dead[p]++;
                 break;
             case 2:
-                if (t->rowDoneFlag[(a + i)] != 0) {
+                if (t->rowDoneFlag[(a + i)]) {
                     Nidhoggr_ChangeCompletedPartState(t, (a + i), 3);
                     t->dead[p]++;
                 }
                 break;
             case 4:
             case 6:
-                if (t->rowCounter[(a + i)] > 0x27 && t->rowDoneFlag[(a + i)] != 0) {
+                if (t->rowCounter[(a + i)] > 0x27 && t->rowDoneFlag[(a + i)]) {
                     Nidhoggr_ChangeCompletedPartState(t, (a + i), 3);
                     t->dead[p]++;
                 }
                 break;
             case 3:
             case 7:
-                if (t->rowDoneFlag[(a + i)] != 0) {
+                if (t->rowDoneFlag[(a + i)]) {
                     Nidhoggr_ChangeCompletedPartState(t, (a + i), 2);
                     t->dead[p]++;
                 }
                 break;
             case 5:
-                if (t->rowDoneFlag[(a + i)] != 0) {
+                if (t->rowDoneFlag[(a + i)]) {
                     Nidhoggr_ChangeCompletedPartState(t, (a + i), 2);
                     if (t->mode == 4)
                         t->dead[p]++;
@@ -2083,13 +2083,13 @@ void Nidhoggr_UpdatePartSequences(struct Nidhoggr *t)
                 }
                 break;
             case 8:
-                if (t->rowCounter[(a + i)] > 0x27 && t->rowDoneFlag[(a + i)] != 0) {
+                if (t->rowCounter[(a + i)] > 0x27 && t->rowDoneFlag[(a + i)]) {
                     Nidhoggr_ChangeCompletedPartState(t, (a + i), 4);
                     t->dead[p]++;
                 }
                 break;
             case 9:
-                if (t->rowDoneFlag[(a + i)] != 0) {
+                if (t->rowDoneFlag[(a + i)]) {
                     Nidhoggr_ChangeCompletedPartState(t, (a + i), 0);
                     t->dead[p] = 0;
                 }
@@ -2105,19 +2105,19 @@ void Nidhoggr_UpdatePartSequences(struct Nidhoggr *t)
                 t->dead[p]++;
                 break;
             case 2:
-                if (t->rowCounter[(b + i)] > 0x31 && t->rowDoneFlag[(b + i)] != 0) {
+                if (t->rowCounter[(b + i)] > 0x31 && t->rowDoneFlag[(b + i)]) {
                     Nidhoggr_ChangeCompletedPartState(t, (b + i), 8);
                     t->dead[p]++;
                 }
                 break;
             case 3:
-                if (t->rowDoneFlag[(b + i)] != 0) {
+                if (t->rowDoneFlag[(b + i)]) {
                     Nidhoggr_ChangeCompletedPartState(t, (b + i), 7);
                     t->dead[p]++;
                 }
                 break;
             case 4:
-                if (t->rowCounter[(b + i)] > 0x31 && t->rowDoneFlag[(b + i)] != 0) {
+                if (t->rowCounter[(b + i)] > 0x31 && t->rowDoneFlag[(b + i)]) {
                     Nidhoggr_ChangeCompletedPartState(t, (b + i), 9);
                     t->dead[p]++;
                 }
