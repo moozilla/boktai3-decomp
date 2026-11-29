@@ -169,8 +169,7 @@ void Armor_SpawnPairedProjectiles(struct ArmorProjectileActor *p)
     u16 *out = pos;
     u16 *base = p->position;
     for (; i < 2; i++) {
-        const struct ArmorProjectileActorProjectileOffset *offset =
-            &((const struct ArmorProjectileActorProjectileOffset *)gUnk_0824EFDC)[direction + i];
+        const struct ArmorProjectileActorProjectileOffset *offset = &(gUnk_0824EFDC)[direction + i];
         out[0] = base[0] + offset->x;
         out[1] = base[1] + offset->y;
         out[2] = base[2] + offset->z;
