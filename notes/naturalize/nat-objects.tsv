@@ -1795,3 +1795,7 @@ src/objects/puzzle_blocks.c	PuzzleBlock_TryPushNeighbor	minor	-	0	direct forms c
 src/objects/puzzle_blocks.c	PuzzleBlock_Update	minor	-	0	direct forms change code; ROM has the duplicated structure
 src/objects/puzzle_blocks.c	PuzzleBlock_UpdateObjectDisappearance	minor	-	0	setter computes the draw sub-struct address; direct assignment changes the store
 src/objects/light_fixtures.c	LightFixture_OnHit	minor	-	2	context parameter is void * initializing a typed slot local; second alias removed
+src/objects/light_fixtures.c	LightFixture_InitSlot	minor	-	0	pointer temp / duplicated stores are needed to match
+src/objects/light_fixtures.c	LightFixture_Activate	minor	-	0	pointer temp / duplicated stores are needed to match
+src/objects/light_fixtures.c	LightFixture_UpdateRouteMotion	minor	-	0	result cast needed (shared prototype return type)
+src/objects/hazards/falling_objects.c	FallingObject_ReceiveHit	minor	-	5	callback context is void * initializing one typed local; alias target removed
