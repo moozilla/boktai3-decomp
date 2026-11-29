@@ -2068,3 +2068,4 @@ src/link/wireless/status_menu.c	WirelessStatusMenu_Update	minor	-	0	test the sta
 src/link/wireless/connection/Wireless_CreateController.c	Wireless_CreateController	minor	-	0	remove the bare block
 src/system/save/Save_VerifyBlock.c	Save_VerifyBlock	minor	-	0	remove the bare block
 src/link/wireless/connection/Wireless_PollParentNiSend.c	Wireless_PollParentNiSend	minor	-	1	use the send-state names and index the slot directly
+src/link/wireless/connection/Wireless_PollChildNiSend.c	Wireless_PollChildNiSend	minor	-	1	use the send-state names and index the slot directly
