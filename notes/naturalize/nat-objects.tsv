@@ -2478,3 +2478,4 @@ src/ui/town/shop/SceneInputPanel_ShowAttributeComparison.c	SceneInputPanel_ShowA
 src/ui/town/shop/SceneInputPanel_RequestAction.c	SceneInputPanel_RequestAction	minor	-	1	pass2: the fields lie past the end of every shared shop panel struct
 src/ui/town/shop/Shop_BeginBrowse.c	Shop_BeginBrowse	minor	-	1	pass2: flags named; cast removed with the callback type
 src/ui/town/shop/Shop_BeginMoveSelection.c	Shop_BeginMoveSelection	minor	-	1	pass2: flags named
+src/ui/town/shop/Shop_BeginItemSelection.c	Shop_BeginItemSelection	minor	-	1	pass2: flags named
