@@ -1,7 +1,7 @@
 #include "global.h"
+#include "link/wireless/rfu_manager.h"
 
 void RfuManager_SetEventCallback(u32 a)
 {
-    u8 *p = (u8 *)0x03005390;
-    *(u32 *)(p + 0x40) = a;
+    gRfuLinkManager.unk40 = a;
 }
