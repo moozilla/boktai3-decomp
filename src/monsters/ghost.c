@@ -225,7 +225,7 @@ void Ghost_UpdateEnergyDrainAnimation(struct RoomActor *actor)
 {
     struct Ghost *body = actor->context;
     struct SceneActorProfileEntry *entry =
-        (void *)SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
+        SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
     u32 variant, flags;
     s32 delta;
     if (SceneActorControl_TakeFlag(&actor->field2B2)) {
@@ -266,7 +266,7 @@ void Ghost_UpdateDirectionalPose(struct RoomActor *actor)
     u32 variant, flags;
     if (actor->field2B2)
         actor->field2B2 = 0;
-    entry = (void *)SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
+    entry = SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
     Ghost_GetDirectionalFrame(actor->body.direction, &variant, &flags);
     Ghost_SelectDirectionalAnimation(actor, entry->value, variant, flags);
 }
@@ -279,7 +279,7 @@ void Ghost_UpdateDirectionalPoseB(struct RoomActor *actor)
         ((struct ChaseActor *)actor)->base.field2C2 = 0x40;
     SceneActorAnimation_SelectDirectionalEntry(actor, 1);
     Ghost_GetDirectionalFrame(actor->body.direction, &variant, &flags);
-    entry = (void *)SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
+    entry = SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
     Ghost_SelectDirectionalAnimation(actor, entry->value, variant, flags);
 }
 
@@ -341,10 +341,11 @@ void Ghost_TurnTowardHeading(struct ChaseActor *actor)
             motion->direction -= 32;
         Ghost_GetDirectionalFrame(motion->direction, &variant, &flags);
         sequence->count = 0;
-        Ghost_SelectDirectionalAnimation((void *)actor,
-                                         *((u8 *)SceneActorProfiles_GetEntryAddress(
-                                             actor->base.profileId, actor->base.profileMode, 1)),
-                                         variant, flags);
+        Ghost_SelectDirectionalAnimation(
+            (void *)actor,
+            SceneActorProfiles_GetEntryAddress(actor->base.profileId, actor->base.profileMode, 1)
+                ->value,
+            variant, flags);
     }
 }
 
@@ -357,7 +358,7 @@ void Ghost_UpdateWaitingAnimation(struct RoomActor *actor, s32 frame)
     if (actor->field2B2)
         actor->field2B2 = 0;
     Ghost_GetDirectionalFrame(actor->body.direction, &variant, &flags);
-    entry = (void *)SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 11);
+    entry = SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 11);
     Ghost_SelectDirectionalAnimation(actor, entry->value, variant, flags);
     if (frame <= 29)
         SceneActorChase_SetReactionFlags(actor, 32);
@@ -2597,7 +2598,7 @@ s32 Ghost_Init(void *object)
         Ghost_InitEffectTable(a);
         MonsterInit_SetStatusFlags(a, 8);
     }
-    profile = (void *)SceneActorProfiles_GetEntryAddress(a->base.profileId, a->base.profileMode, 1);
+    profile = SceneActorProfiles_GetEntryAddress(a->base.profileId, a->base.profileMode, 1);
     Ghost_GetDirectionalFrame(a->base.body.direction, &row, &frameFlags);
     Ghost_SelectAnimation(a, profile->value, row, frameFlags);
     a->base.field2E8 = 2;

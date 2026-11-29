@@ -138,7 +138,7 @@ void Bee_UpdateTurnAnimation(struct RoomActor *actor)
     struct DisplaySequenceState *sequence;
     if (SceneActorControl_TakeFlag(&actor->field2B2)) {
         struct SceneActorProfileEntry *entry =
-            (void *)SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
+            SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
         Bee_GetDirectionalFrameAndFlip(actor->body.direction, &variant, &flags);
         sequence = &((struct SceneActorAnimationSequenceDrawable *)actor->drawable)->sequence;
         sequence->frameCount = 0;
@@ -146,7 +146,7 @@ void Bee_UpdateTurnAnimation(struct RoomActor *actor)
         body->savedFacing = actor->body.direction;
     } else if (body->savedFacing != actor->body.direction) {
         struct SceneActorProfileEntry *entry =
-            (void *)SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
+            SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
         struct DisplaySequenceState *sequence =
             &((struct SceneActorAnimationSequenceDrawable *)actor->drawable)->sequence;
         u32 frame = sequence->index, time = sequence->elapsed;
@@ -196,14 +196,14 @@ void Bee_UpdateFacingAnimation(struct RoomActor *actor)
     u32 variant, flags;
     if (SceneActorControl_TakeFlag(&actor->field2B2)) {
         struct SceneActorProfileEntry *entry =
-            (void *)SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
+            SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
         Bee_GetDirectionalFrameAndFlip(actor->tracking.heading, &variant, &flags);
         Bee_SelectAnimation(actor, entry->value, variant, flags);
         SceneActorAnimation_SelectDirectionalEntry(actor, 1);
         body->savedFacing = actor->tracking.heading;
     } else if (body->savedFacing != actor->tracking.heading) {
         struct SceneActorProfileEntry *entry =
-            (void *)SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
+            SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
         struct DisplaySequenceState *sequence =
             &((struct SceneActorAnimationSequenceDrawable *)actor->drawable)->sequence;
         u32 frame = sequence->index, time = sequence->elapsed;

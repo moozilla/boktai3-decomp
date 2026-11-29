@@ -29,8 +29,8 @@ void CentipedeBody_OnBodyContact(struct SceneActorBehaviorContactView *source,
 
 void CentipedeBody_UpdateAttackWindup(struct ChaseActor *actor)
 {
-    struct SceneActorProfileEntry *entry = (void *)SceneActorProfiles_GetEntryAddress(
-        actor->base.profileId, actor->base.profileMode, 0);
+    struct SceneActorProfileEntry *entry =
+        SceneActorProfiles_GetEntryAddress(actor->base.profileId, actor->base.profileMode, 0);
     u32 variant, flags;
     if (CentipedeSpread_Take(&actor->base.field2B2)) {
         CentipedeBody_GetDirectionFrame(actor->base.body.direction, &variant, &flags);
@@ -46,8 +46,8 @@ void CentipedeBody_UpdateAttackWindup(struct ChaseActor *actor)
 
 void CentipedeBody_ResetDirectionalPose(struct ChaseActor *actor)
 {
-    struct SceneActorProfileEntry *entry = (void *)SceneActorProfiles_GetEntryAddress(
-        actor->base.profileId, actor->base.profileMode, 0);
+    struct SceneActorProfileEntry *entry =
+        SceneActorProfiles_GetEntryAddress(actor->base.profileId, actor->base.profileMode, 0);
     u32 variant, flags;
     if (actor->base.field2B2)
         actor->base.field2B2 = 0;
@@ -423,8 +423,8 @@ void CentipedeBody_UpdateChargeSpread(struct ChaseActor *actor, s32 frame)
 void CentipedeBody_BeginDirectedAttack(struct ChaseActor *actor)
 {
     u32 mask;
-    struct SceneActorProfileEntry *entry = (void *)SceneActorProfiles_GetEntryAddress(
-        actor->base.profileId, actor->base.profileMode, 0);
+    struct SceneActorProfileEntry *entry =
+        SceneActorProfiles_GetEntryAddress(actor->base.profileId, actor->base.profileMode, 0);
     struct TentacleBody *body = actor->base.context;
     u32 variant;
     u32 flags;
@@ -465,8 +465,8 @@ void CentipedeBody_BeginDirectedAttack(struct ChaseActor *actor)
 
 void CentipedeBody_UpdateAttackRecovery(struct ChaseActor *actor, s32 frame)
 {
-    struct SceneActorProfileEntry *entry = (void *)SceneActorProfiles_GetEntryAddress(
-        actor->base.profileId, actor->base.profileMode, 0);
+    struct SceneActorProfileEntry *entry =
+        SceneActorProfiles_GetEntryAddress(actor->base.profileId, actor->base.profileMode, 0);
     u32 variant, flags;
     if (actor->base.field2B2)
         actor->base.field2B2 = 0;

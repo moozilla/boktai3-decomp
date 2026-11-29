@@ -363,8 +363,8 @@ u16 Dog_UpdateItemDrop(struct ChaseActor *actor)
 
 void SceneActor_ConfigureSecondaryProfileEntry(struct ChaseActor *actor)
 {
-    struct SceneActorProfileEntry *entry = (void *)SceneActorProfiles_GetEntryAddress(
-        actor->base.profileId, actor->base.profileMode, 0);
+    struct SceneActorProfileEntry *entry =
+        SceneActorProfiles_GetEntryAddress(actor->base.profileId, actor->base.profileMode, 0);
 
     {
         u16 v = SceneActorChase_QueryMotionFlagComponent(actor, 0x280);

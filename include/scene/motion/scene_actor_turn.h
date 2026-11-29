@@ -126,7 +126,7 @@ static inline void SceneActorTurn_SelectProfileAnimation(struct RoomActor *actor
                                                          u32 variant, u32 flags)
 {
     struct SceneActorProfileEntry *entry =
-        (void *)SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, index);
+        SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, index);
     SceneActorTurn_SelectAnimation((void *)actor, entry->value, variant, flags);
 }
 

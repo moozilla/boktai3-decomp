@@ -614,7 +614,7 @@ void Axe_UpdateTurnAnimation(struct RoomActor *actor, u32 events)
     }
     if (events & 4) {
         struct SceneActorProfileEntry *entry =
-            (void *)SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
+            SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
         u32 variant;
         u32 flags;
         SceneActorChase_SetControl(actor, actor->onEntry, 2);
@@ -639,7 +639,7 @@ static inline u16 Flag(struct RoomActor *actor, u16 mask)
 void Axe_UpdateWaitingAnimation(struct RoomActor *actor, s32 frame)
 {
     struct SceneActorProfileEntry *entry =
-        (void *)SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 11);
+        SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 11);
     u32 variant, flags;
     if (actor->field2B2)
         actor->field2B2 = 0;
