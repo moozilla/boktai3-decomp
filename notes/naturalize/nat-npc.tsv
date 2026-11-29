@@ -2032,3 +2032,4 @@ src/ui/books/monster_book/monster_book.c	MonsterBook_SetupPageBackgrounds	minor	
 src/ui/dialogue/dialogue_transition.c	DialogueTransition_UpdateHold	minor	-	0	drop the unneeded casts
 src/ui/dialogue/text_window/TextWindow_Find.c	TextWindow_Find	minor	-	0	drop the unneeded casts
 src/ui/dialogue/text_window/TextWindowManager_OnUpdate.c	TextWindowManager_OnUpdate	minor	-	0	use the field directly instead of a pointer or alias local
+src/ui/dialogue/text_window/TextWindowManager_Init.c	TextWindowManager_Init	minor	-	0	drop the unneeded casts
