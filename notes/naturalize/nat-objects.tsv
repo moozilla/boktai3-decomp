@@ -1209,3 +1209,4 @@ src/scene/actor/reaction/SceneActorReaction_TurnBackToRoute.c	SceneActorReaction
 src/scene/actor/reaction/SceneActorReaction_SinkAndRemove.c	SceneActorReaction_SinkAndRemove	contrived	-	40	u16 zeroWord feeding the s16 health store stays (s16/u16 two-step orders the two zero loads); IsControlled u8 test stays
 src/scene/actor/reaction/SceneActorReaction_PlayStaggerBurst.c	SceneActorReaction_PlayStaggerBurst	contrived	-	125	dead state = 3 / state = 0 stays: the ROM materializes a second 3 before the state store and reuses it as the random mask
 src/scene/actor/reaction/SceneActorReaction_BeginHiddenDefeat.c	SceneActorReaction_BeginHiddenDefeat	contrived	-	110	IsPrimary u8 test stays (plain compare drops the materialized bool); halfword/word flag tests go through word_flags.h
+src/scene/actor/reaction/SceneActorReaction_BeginReactionSound.c	SceneActorReaction_BeginReactionSound	contrived	-	8	nothing of note
