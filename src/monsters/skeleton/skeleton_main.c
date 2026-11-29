@@ -215,8 +215,7 @@ void Skeleton_HandleVisibilityRequest(struct ChaseActor *input, const u16 *input
         u32 *savedFlags;
         active = state->actionFlags & mask;
         savedFlags = &state->actionFlags;
-        active = SceneActorControl_TestFlags(active, ~0);
-        if (!active) {
+        if (!(SceneActorControl_TestFlags(active, ~0))) {
             if (SceneActorVisibility_IsHidden(input)) {
                 state->visibilityFrame = 0;
                 {
@@ -232,8 +231,7 @@ void Skeleton_HandleVisibilityRequest(struct ChaseActor *input, const u16 *input
         u32 *savedFlags;
         active = state->actionFlags & mask;
         savedFlags = &state->actionFlags;
-        active = SceneActorControl_TestFlags(active, ~0);
-        if (!active) {
+        if (!(SceneActorControl_TestFlags(active, ~0))) {
             u32 hidden = SceneActorVisibility_IsHidden(input);
             if (!hidden) {
                 state->visibilityFrame = hidden;
