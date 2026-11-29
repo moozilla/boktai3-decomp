@@ -1501,3 +1501,4 @@ src/npc/otenko/Otenko_UpdateBlinkPhase.c	Otenko_UpdateBlinkPhase	minor	-	0	one-a
 src/npc/otenko/Otenko_UpdateBlinkWithCallback.c	Otenko_UpdateBlinkWithCallback	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant) did not come out singly, no hand rewrite yet
 src/npc/otenko/Otenko_UpdateDescendingDash.c	Otenko_UpdateDescendingDash	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant) did not come out singly, no hand rewrite yet
 src/npc/otenko/Otenko_PlayAnimation12.c	Otenko_PlayAnimation12	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant) did not come out singly, no hand rewrite yet
+src/npc/otenko/Otenko_UpdateParticleDisappearance.c	Otenko_UpdateParticleDisappearance	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant,decl-order) did not come out singly, no hand rewrite yet
