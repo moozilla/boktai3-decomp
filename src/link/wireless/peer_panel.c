@@ -5,14 +5,13 @@
 
 void WirelessPeerMenu_InitBackground(struct WirelessPeerMenu *menu, int layer)
 {
+    struct PaletteResource *palette;
     void *resource = ScriptProc_Start(0xC091, 0xCF15);
     menu->background = resource;
     Bg_SetupLayers(1, 0, resource, 0, 0, 1, &layer);
     BgGfx_LoadTilemapSimple(2, 0, 0, 0, 0);
-    {
-        struct PaletteResource *palette = ScriptProc_Start(0x92B3, 0x26BB);
-        CpuSet(palette->banks, gBgPaletteBuffer, 256);
-    }
+    palette = ScriptProc_Start(0x92B3, 0x26BB);
+    CpuSet(palette->banks, gBgPaletteBuffer, 256);
 }
 
 int WirelessPeerPanel_Init(struct WirelessPeerMenu *owner, struct WirelessPeerPanel *panel,

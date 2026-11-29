@@ -3552,3 +3552,5 @@ src/link/session/ByteSequence_AdvanceEncodedValue.c	ByteSequence_AdvanceEncodedV
 src/link/session/LinkSession_ReceiveSelectionByte.c	LinkSession_ReceiveSelectionByte	minor	-	1	0x800/0x300 named; mask local and split shift stay (direct comparisons differ by one or two instructions); GetWord shared
 src/link/session/LinkSession_UpdateParticipantScores.c	LinkSession_UpdateParticipantScores	minor	-	1	|= 0xFFFFu replaced by = -1; results pointer stays (direct access differs 516 bytes)
 src/link/session/sub_08138664.c	sub_08138664	minor	-	1	struct S replaced by AreaEffectLinkState, struct Q by a named LinkStartData view; actorValues widened to [4]; KEYS_MASK at all slot-clear sites; start data fields 0/2 unnamed
+src/link/wireless/peer_panel.c	WirelessPeerMenu_InitBackground	minor	-	1	bare blocks removed in background init and exit update
+src/link/wireless/exit.c	WirelessExit_Update	minor	-	1	bare blocks removed in background init and exit update

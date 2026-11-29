@@ -2,15 +2,14 @@
 
 int WirelessExit_Update(struct WirelessExit *exit)
 {
+    void *exchange;
     switch (exit->state) {
         case 0:
             ScreenTransition_SendCommand(4, 0, 0, 0, 0, 65535, 0);
             Wireless_RequestDestroyController();
-            {
-                void *q = WirelessExchange_Get();
-                if (q)
-                    Task_Kill(q);
-            }
+            exchange = WirelessExchange_Get();
+            if (exchange)
+                Task_Kill(exchange);
             exit->state++;
             break;
         case 1:
