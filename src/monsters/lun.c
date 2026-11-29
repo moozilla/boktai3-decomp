@@ -341,9 +341,11 @@ void Lun_TurnTowardSavedDirection(struct ChaseActor *actor)
 {
     struct SceneActorBody *motion = &actor->base.body;
     struct DisplaySequenceState *sequence;
+    s32 k1;
+    u16 *scale;
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
-        s32 current = ((((s32)actor->base.body.direction) + 0x70) >> 5) & 7;
-        s32 target = ((((s32)actor->base.nextDirection) + 0x70) >> 5) & 7;
+        s32 current = ((actor->base.body.direction + 0x70) >> 5) & 7;
+        s32 target = ((actor->base.nextDirection + 0x70) >> 5) & 7;
         if (current == target) {
             actor->base.body.direction = actor->base.nextDirection;
             SceneActorChase_SetControl(actor, actor->base.onStanding, 0);
@@ -351,35 +353,30 @@ void Lun_TurnTowardSavedDirection(struct ChaseActor *actor)
             return;
         }
         target -= 8;
-        {
-            s32 k1 = 4;
-            if (((u8)((current - target) & 7)) <= k1) {
-                SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags, 0x10000);
-            } else {
-                SceneActorChase_SetActorFlags(actor, 0x10000);
-            }
+        k1 = 4;
+        if (((u8)((current - target) & 7)) <= k1) {
+            SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags, 0x10000);
+        } else {
+            SceneActorChase_SetActorFlags(actor, 0x10000);
         }
     }
     sequence = &((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sequence;
-    {
-        u16 *scale;
-        if (SceneActorContact_MotionFlags(actor, 0xA02F)) {
-            actor->base.field2C2 = 64;
-            scale = &actor->base.field2C2;
-        } else {
-            u16 value = actor->base.field2C2;
-            scale = &actor->base.field2C2;
-            if (!value)
-                *scale = 64;
-        }
-        if (!actor->base.drawableKind)
-            Anim_SetDurationScale(
-                &((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sequence,
-                *scale);
-        else
-            Anim_SetFrameDurationScale(
-                &((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile, *scale);
+    if (SceneActorContact_MotionFlags(actor, 0xA02F)) {
+        actor->base.field2C2 = 64;
+        scale = &actor->base.field2C2;
+    } else {
+        u16 value = actor->base.field2C2;
+        scale = &actor->base.field2C2;
+        if (!value)
+            *scale = 64;
     }
+    if (!actor->base.drawableKind)
+        Anim_SetDurationScale(
+            &((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sequence,
+            *scale);
+    else
+        Anim_SetFrameDurationScale(
+            &((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile, *scale);
     if (actor->base.frameCounter & 4) {
         u32 variant;
         u32 flags;
@@ -647,13 +644,6 @@ static inline void Polar(struct ContactPosition *out, u32 angle, s32 speed)
     out->x = Math_ShiftTowardZero(gUnk_086149C4[(angle + 64) & 255] * speed, 12);
     out->y = 0;
     out->z = Math_ShiftTowardZero(gUnk_086149C4[angle & 255] * speed, 12);
-}
-
-static inline void Add(struct ContactPosition *out, const struct ContactPosition *from)
-{
-    out->x = from->x + out->x;
-    out->y = out->y + from->y;
-    out->z = from->z + out->z;
 }
 
 void Centipede_ResetOscillation(void *);
