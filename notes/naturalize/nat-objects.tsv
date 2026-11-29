@@ -1441,3 +1441,4 @@ src/scene/actor/attachment/ActorAttachment_AllocateSlotHeader.c	ActorAttachment_
 src/scene/actor/route_sprite_actor/RouteSpritePool_TryAllocateSlot.c	RouteSpritePool_TryAllocateSlot	minor	-	10	returning the call directly drops the null test the ROM has; stays
 src/scene/actor/registry/SceneActorRegistry_SendToCategoryPaletteOffset.c	SceneActorRegistry_SendToCategoryPaletteOffset	minor	-	10	merged condition changes loop branch layout; continue stays
 src/objects/strike_traps.c	StrikeTrap_ReceiveHit	minor	-	4	merged the two flag tests into one condition, local gone; collider accessors stay because the plain member tests do not match
+src/objects/strike_traps.c	StrikeTrap_InitSlot	minor	-	2	member addresses passed directly; untyped pointer locals gone; s32 without return stays

@@ -46,21 +46,18 @@ void StrikeTrap_ReceiveHit(struct SceneCollider *collider, struct CollisionOther
 s32 StrikeTrap_InitSlot(struct CollisionManager *manager, struct CollisionSlot *slot)
 {
     struct SceneExtent scale, offset;
-    void *collider, *sprite;
     scale.x = 30;
     scale.y = 320;
     scale.z = 30;
     offset.x = 0;
     offset.y = 160;
     offset.z = 0;
-    collider = &slot->collider;
-    Collider_Init(collider, 0, 0x4020, 0, 16, &scale, &offset);
-    Collider_SetCallback(collider, StrikeTrap_ReceiveHit, slot);
-    Collider_Refresh(collider);
-    sprite = &slot->sprite;
-    ParticleSprite_Initialize(sprite, manager->graphics, 1);
-    SpriteDrawable_SelectTileFrame(sprite, manager->graphics, 12);
-    Effect_SetOrigin(sprite, -8, -8);
+    Collider_Init(&slot->collider, 0, 0x4020, 0, 16, &scale, &offset);
+    Collider_SetCallback(&slot->collider, StrikeTrap_ReceiveHit, slot);
+    Collider_Refresh(&slot->collider);
+    ParticleSprite_Initialize(&slot->sprite, manager->graphics, 1);
+    SpriteDrawable_SelectTileFrame(&slot->sprite, manager->graphics, 12);
+    Effect_SetOrigin(&slot->sprite, -8, -8);
     slot->active = 1;
 }
 
