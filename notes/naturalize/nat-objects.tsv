@@ -1770,3 +1770,4 @@ src/scene/actor/behavior/SceneActorBehavior_RequestDescriptorTurn.c	SceneActorBe
 src/scene/actor/behavior/SceneActorRoute_UpdateAdvancePhase.c	SceneActorRoute_UpdateAdvancePhase	minor	-	2	
 src/effects/bursts/charged_burst/ChargedBurst_EmitTerminalDebris.c	ChargedBurst_EmitTerminalDebris	minor	-	1	
 src/effects/screen/scene_presentation_commands.c	SceneCommands_CreateOrbitingParticles	minor	-	1	
+src/effects/bat_flock.c	BatFlockBat_UpdateAnimation	minor	-	1	sprite cast comes from the shared display sequence prototype
