@@ -15,8 +15,7 @@ void SceneActorRoute_UpdateWaitPhase(struct ChaseActor *actor)
     }
     if (!(u8)Callback_InvokeActor(actor, actor->base.contactQuery.opaque)) {
         if (!SceneActorReaction_BeginContactResponse(actor)) {
-            u32 kind = route->point->attributes >> 4;
-            if (kind == 1) {
+            if ((route->point->attributes >> 4) == 1) {
                 Chase_SetBehavior(actor, 1);
                 {
                     u32 *flags = &actor->base.statusFlags;
@@ -24,8 +23,7 @@ void SceneActorRoute_UpdateWaitPhase(struct ChaseActor *actor)
                     *flags &= mask;
                 }
             } else {
-                u8 elapsed = route->unknown3++;
-                if (elapsed >= SceneActorRoute_GetStepDuration(route))
+                if (route->unknown3++ >= SceneActorRoute_GetStepDuration(route))
                     SceneActorRoute_AdvanceActorPoint(actor, route);
                 else
                     ++actor->base.counter2AC;
