@@ -31,7 +31,7 @@ u8 SceneActorTerrain_CheckNeighborHeight(s32 direction, s32 cell, struct Contact
             SceneActorTerrain_GetCenter(cell, &center);
             break;
     }
-    if ((u32)SceneActorTerrain_GetHeight(cell, &center) > ceiling)
+    if (SceneActorTerrain_GetHeight(cell, &center) > ceiling)
         return 0;
     return 1;
 }
