@@ -121,7 +121,7 @@ void SceneActor_AdvanceOffsetApproach(struct ChaseActor *p)
 {
     struct SceneActorApproachContext *context = p->base.context;
     struct ContactPosition difference;
-    struct ContactPosition *current, *destination;
+    struct ContactPosition *current;
     if (SceneActorReaction_TakePrepared(p)) {
         context->stateED2 = 0;
         context->destination = p->base.body.position;
