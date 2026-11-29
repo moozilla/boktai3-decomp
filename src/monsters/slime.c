@@ -446,19 +446,19 @@ void Slime_ConvergeReactionMotion(struct ChaseActor *actor)
 
 void Slime_UpdateShake(struct ChaseActor *actor, s32 elapsed)
 {
-    struct Slime *q = actor->base.context;
-    struct DisplaySequenceState *st =
+    struct Slime *slime = actor->base.context;
+    struct DisplaySequenceState *sequence =
         &((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sequence;
     if (SceneActorReaction_TakePrepared(actor)) {
-        q->enrageCount = 0;
+        slime->enrageCount = 0;
         actor->base.field2C2 = 0x40;
         Anim_SetDurationScale(
             &((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sequence, 0x40);
         SceneActorAnimation_SelectProfileEntry(actor, 1);
         SceneActorReaction_EnableMotionFlags(0x100, &actor->base.motionFlags);
     }
-    st->index = 0;
-    st->elapsed = 5;
+    sequence->index = 0;
+    sequence->elapsed = 5;
     if (Mod(elapsed, 4) == 0) {
         u32 mask = 0x20;
         mask |= actor->base.reactionFlags;
