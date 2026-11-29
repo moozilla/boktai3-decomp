@@ -11,15 +11,14 @@ void SolarBank_BeginOpening(struct SolarBankPanel *);
    runs SolarBank_BeginOpening; called by SolarBank_Create (tentative). */
 u32 SolarBank_Init(struct SolarBankPanel *panel)
 {
-    u32 e;
     SpriteMenu_InitBackground(panel);
     SpriteMenu_LoadPalette(panel);
     SolarBank_InitWidgets(panel);
     SpriteMenu_InitText(panel);
-    if ((e = Script_SeekToKeyword('e')) != 0)
+    if (Script_SeekToKeyword('e'))
         panel->completionScript = Script_GetValue();
     else
-        panel->completionScript = e;
+        panel->completionScript = 0;
     SolarBank_BeginOpening(panel);
     return 0;
 }
