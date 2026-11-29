@@ -1147,3 +1147,4 @@ src/bosses/sabata/Sabata_ApplyPendingDamage.c	Sabata_ApplyPendingDamage	contrive
 src/bosses/sabata/Sabata_UpdateFrame.c	Sabata_UpdateFrame	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (pointer-temp,control-flow) did not come out singly, no hand rewrite yet
 src/bosses/sabata/Sabata_UpdatePresentation.c	Sabata_UpdatePresentation	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (pointer-temp,control-flow,decl-order) did not come out singly, no hand rewrite yet
 src/bosses/sabata/sub_0817FDE0.c	sub_0817FDE0	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (pointer-temp,value-reuse,cast-noise,control-flow) did not come out singly, no hand rewrite yet
+src/bosses/hresvelgr/sub_0819B410.c	sub_0819B410	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (control-flow,naming) did not come out singly, no hand rewrite yet

@@ -7,13 +7,11 @@ void sub_0819B410(s16 *values, const s16 *centers, const s16 *ranges, s32 count)
     const s16 *r = centers; /* the ROM ignores ranges and reads centers twice */
     while (--n >= 0) {
         s32 x = *v;
-        s32 center = *c;
-        s32 range = *r;
         s32 lim, res;
-        lim = center - range;
+        lim = (*c) - (*r);
         if (x < lim)
             goto set;
-        lim = center + range;
+        lim = (*c) + (*r);
         res = x;
         if (res > lim)
         set:
