@@ -1617,6 +1617,9 @@ src/effects/orbits/converging_effects.c	ConvergingEffects_RemoveSprites	natural	
 src/effects/orbits/converging_effects.c	ConvergingEffects_UpdateParticles	minor	pointer-temp,cast-noise	`struct ConvergingParticle *draw = e;` aliases the same particle under two names, with `(u16)e->offsetX` casts on position adds.	85a3971088c5	98f22bff27
 src/effects/orbits/homing_effect.c	EffectManager_ClearGlobal	natural			9ef0a7801454	98f22bff27
 src/effects/orbits/homing_effect.c	EffectManager_ConvertHomingToDrift	natural			f370cbcbd636	98f22bff27
+src/effects/orbits/homing_effect.c	EffectManager_Create	natural			63b57205e4fa	12eb1b1db6
+src/effects/orbits/homing_effect.c	EffectManager_DestroyManager	natural			ac214d817ec6	12eb1b1db6
+src/effects/orbits/homing_effect.c	EffectManager_Init	natural			bcac1ab2be90	12eb1b1db6
 src/effects/orbits/homing_effect.c	EffectManager_RemoveActiveEffects	natural			a7cea1e6ed93	98f22bff27
 src/effects/orbits/homing_effect.c	EffectManager_RemoveEffect	natural			c5e8f6b5ba0a	98f22bff27
 src/effects/orbits/homing_effect.c	EffectManager_SpawnParticles	contrived	control-flow,decl-order,cast-noise,pointer-temp	"The animation-frame stepping is pasted inline with `a`/`entry` temporaries, and `table = gRandomTable;` at loop end is explicitly ""Dead, but it sets table in a second block""."	4dab86eabc2e	98f22bff27
@@ -4704,6 +4707,7 @@ src/monsters/cannons/wind/WindCannon_ReadToggleSchedule.c	WindCannon_ReadToggleS
 src/monsters/cannons/wind/WindCannon_ToggleActiveState.c	WindCannon_ToggleActiveState	natural			96acd973aec8	98f22bff27
 src/monsters/cannons/wind/WindCannon_Update.c	WindCannon_Update	contrived	control-flow,pointer-temp,decl-order,cast-noise	"""if (p->dead) goto invoke;"" and ""if (p->dead != 0) goto tail;"" jump into the middle of the function, with ""*(u16 *)&p->activated == 0"" and ""struct ContactCollider *c"" duplicated in both branches."	ae54a6bee9a2	98f22bff27
 src/monsters/cannons/wind/WindCannon_UpdateActive.c	WindCannon_UpdateActive	contrived	control-flow,pointer-temp,decl-order	"""if (p->direction == 0) { s16 sample; s32 value; baseAngle = 0; ..."" is duplicated in both branches, and ""source"" is reused as ""(const u16 *)RANDOM_TABLE_ADDR"", then ""&offset"", then ""gRandomTable""."	9b4a3d54944e	98f22bff27
+src/monsters/cannons/wind/WindCannon_UpdateInactive.c	WindCannon_UpdateInactive	minor	naming,cast-noise	Uses an ad-hoc placeholder struct `struct S { u8 a[0x120]; s16 h; }` with `p->h--` instead of a real cannon type.	6c0d0c4364cf	12eb1b1db6
 src/monsters/cannons/wind/sub_082093F8.c	sub_082093F8	minor	naming,pointer-temp	"The function is still named ""sub_082093F8"" and uses ""struct ContactCollider *q = &p->collider;"" as a pointer temp."	2de574db9a11	98f22bff27
 src/monsters/centipede/ActorTrail_ApplyAngularOffsets.c	ActorTrail_ApplyAngularOffsets	minor	magic-numbers	"The one-flag helpers isActive/isHidden are written as ""u32 value = segment->flags; if (2 & value) return 1;"" and the body repeats ""trail->segments[i]"" on every line."	67ac4d7a67fc	98f22bff27
 src/monsters/centipede/ActorTrail_RemoveAllSegments.c	ActorTrail_RemoveAllSegments	minor	magic-numbers	"The helper isRemoved tests ""if (1 & value)"" on a copied status, while the site writes ""segment->animation.status |= 1"" directly."	34e798722ce1	98f22bff27
@@ -5294,8 +5298,11 @@ src/monsters/mimic.c	SceneActor_WaitForCategoryAttachment	minor	pointer-temp	`co
 src/monsters/mummy/Mummy_ResumeSavedRouteAfterAnimation.c	Mummy_ResumeSavedRouteAfterAnimation	minor	cast-noise,pointer-temp	`SceneBody_StartRoute((u8 *)body, (u32)route, ...)` and `(void *)&group->saved` use casts and a bare block with a `route` pointer temp.	bd45878554d8	98f22bff27
 src/monsters/mummy/mummy.c	Mummy_OnAttackCollision	contrived	cast-noise,odd-helper,parked-constant,flag-accessor,control-flow	Reads a field via `Mummy_ResponseAddress((u32) & ((struct ChaseActor *)0)->base.colliderA.responseValue, base)`, uses `u32 mask = ~0x800; *flags &= mask;` and `Mummy_LoadContactLatch(state, &flags, 0x800)`, and duplicates the counter304 block in both branches.	f0c084ac57d2	98f22bff27
 src/monsters/mummy/mummy.c	Mummy_OnBodyCollision	natural			b953cf9b28bc	98f22bff27
+src/monsters/mummy/mummy.c	Mummy_OnUnusedState	natural			8857dc846aa6	12eb1b1db6
 src/monsters/mummy/mummy.c	Mummy_TurnTowardRoute	contrived	flag-accessor,magic-numbers,cast-noise,pointer-temp	Many `SceneActorChase_SetActorFlags(a, 0x10000)` / `ClearWordFlags(&a->base.behaviorFlags, 0x10000)` / `SceneActorTurn_Flags(motionFlags, 0x400)` calls plus a `u16 *motionFlags` pointer temp and `(u16)Route_GetCurrentPointFacing(...)` casts.	98fe58e81206	98f22bff27
+src/monsters/mummy/mummy.c	Mummy_UpdateIdle	minor	control-flow	Guards a plain clear with `if (actor->base.field2B2 != 0) actor->base.field2B2 = 0;` where an unconditional store would read the same.	eeb718380911	12eb1b1db6
 src/monsters/mummy/mummy.c	Mummy_UpdateRecoveryWait	contrived	flag-accessor,odd-helper,magic-numbers	`StoreHalf(a, 64)` writes one field through a helper, `Div(64, 6)` stands in for a constant, and `SetMotionFlags`/`ClearMotionFlagComponent`/`SetActorFlags` wrap flag operators.	5d8fd388d8cc	98f22bff27
+src/monsters/mummy/mummy.c	Mummy_UpdateWalking	natural			3b99d2543fb8	12eb1b1db6
 src/monsters/mummy/mummy.c	SceneActor_UpdateAnimationCheckpoint	minor	flag-accessor,control-flow	`SceneActorChase_SetMotionFlags(actor, 0x100)` wraps a flag set, and `if (sequence->index > 2) { if (sequence->index == 4 && ...` is a split condition.	46c3361a9819	98f22bff27
 src/monsters/mummy/mummy.c	SceneActor_UpdateDirectionalAnimation	contrived	flag-accessor,parked-constant,control-flow	Declares an unused `u32 mask;` and uses `SetMotionFlags`, `ClearMotionFlagComponent`, `StatusFlags` and `SetActorFlags` helpers instead of direct field operators, with a split `if (index > 2) { if (index == 4 ...` condition.	4d56b25b18f2	98f22bff27
 src/monsters/mummy/mummy_entry.c	BouncingObject_RefreshNearbyHeading	contrived	parked-constant,pointer-temp	Re-fetches `struct Mummy *control = actor->base.context;` in two bare blocks and writes `u32 mask = 0x400; *flags = mask | *flags;` instead of `|=`.	19aadbdd423d	98f22bff27
@@ -9062,7 +9069,9 @@ src/script/demo_manager.c	SceneMessages_RequestAdvance	minor	cast-noise	`(struct
 src/script/demo_manager.c	SceneMessages_RunScript	contrived	control-flow,cast-noise	`do { do { *(out++) = *(in++); } while (0); remaining--; } while (remaining);` is a nested do-while with an empty-purpose inner `while (0)`, plus `(u16)SceneMessages_FindScript((u16)message->value)`.	988559f10ea1	98f22bff27
 src/script/demo_manager.c	SceneMessages_ScriptStart	contrived	pointer-temp,decl-order	`u8 *scriptCount = &controller->scriptCount; ... *scriptCount = idCount;` and `self = &controller->self` are pointer locals assigned mid-function with separate `idCount`/`procedureCount` counters.	c841703593fb	98f22bff27
 src/script/demo_manager.c	SceneMessages_Send	minor	cast-noise	`SceneMessages_Enqueue((struct SceneMessages *)gSceneEventDispatchState, message)` casts the global.	4350247a6bec	98f22bff27
+src/script/demo_manager.c	SceneMessages_SetDelay	natural			5a3557c23614	12eb1b1db6
 src/script/demo_manager.c	SceneMessages_SetPendingTrigger	natural			e545301abedb	98f22bff27
+src/script/demo_manager.c	SceneMessages_SetSignal	natural			474fe64b0575	12eb1b1db6
 src/script/demo_manager.c	SceneMessages_Stop	minor	cast-noise	`(struct SceneMessages *)gSceneEventDispatchState` cast to reach the controller.	bcfe6321c54f	98f22bff27
 src/script/demo_manager.c	SceneMessages_SwapBuffers	natural			b09bd2e26178	98f22bff27
 src/script/demo_manager.c	SceneMessages_UnlinkReceiver	natural			639d921d919d	98f22bff27
@@ -9332,6 +9341,7 @@ src/system/clock/clock_events.c	ClockEvents_RunScript	natural			401ef526f4d5	98f
 src/system/clock/clock_events.c	ClockEvents_Update	contrived	control-flow,parked-constant,value-reuse	`do { zero = 0; } while (0);` then `clock->frame = zero;` and `clock->armed[0] = zero;` use a parked zero local.	6cc3bf5a8161	98f22bff27
 src/system/clock/region_menu.c	RegionMenuParams_SetFromScript	natural			3d7ccee1f502	98f22bff27
 src/system/clock/region_menu.c	Time_CreateRegionMenu	natural			996ea10bfc52	98f22bff27
+src/system/clock/region_menu.c	Time_DestroyRegionMenu	natural			c7872f98a2e3	12eb1b1db6
 src/system/clock/region_menu.c	Time_HandleRegionKeypad	contrived	decl-order,parked-constant,magic-numbers	`s32 value = 1;` set twice, `{ s16 *p = &gDispCntShadow; s32 m = ~3; *p &= m; }` in a bare block, and bare `gPadState[1] & 0x100` key masks and song ids.	7181ee5fbfbf	98f22bff27
 src/system/clock/region_menu.c	Time_LoadRegionList	minor	cast-noise,magic-numbers	`CpuSet((u8 *)ScriptProc_Start(0x92B3, 0x204) + 0x14, ...)` and `u32 value = 3; ... &value` with bare animation ids (harsher).	84b9719b5c45	98f22bff27
 src/system/clock/region_menu.c	Time_OnLoadSave	minor	cast-noise,magic-numbers	`if (region - 1 > 52)` and `((struct TimeState *)gSessionState)->region` use an unsigned range trick and a cast to a local struct.	54137162feff	98f22bff27
