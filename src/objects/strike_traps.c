@@ -320,6 +320,7 @@ s32 StrikeTrap_ScriptCreate(void)
 
 s32 StrikeTrap_ScriptGetActiveCount(void)
 {
+    u8 reference[8];
     s32 count;
     struct CollisionManager *manager;
     s32 i;
@@ -334,11 +335,8 @@ s32 StrikeTrap_ScriptGetActiveCount(void)
             slot++;
         }
     }
-    {
-        u8 temp[8];
-        Script_ReadReference(temp);
-        Script_WriteReferenceValue(temp, 0, count);
-    }
+    Script_ReadReference(reference);
+    Script_WriteReferenceValue(reference, 0, count);
     return count;
 }
 
