@@ -77,7 +77,7 @@ void Player_UpdateSelectedAttackCharge(struct Player *p)
             if (++p->tetherFrame >= p->statModifierContext.chargeDuration) {
                 p->statModifierContext.chargeTier = 1;
                 p->contactMagnitude = 30;
-                p->actionEighteenParameter = PLAYER_CHARGE_FLASH_PALETTE;
+                p->actionEighteenParameter = PLAYER_FLASH_PALETTE;
                 p->actionEighteenDuration = 36;
                 Sound_PlaySong(SOUND_PLAYER_CHARGE_COMPLETE);
                 Player_SetActionPhase(p, 4);
@@ -95,7 +95,7 @@ void Player_UpdateSelectedAttackCharge(struct Player *p)
             if (++p->tetherFrame >= p->statModifierContext.chargeDuration) {
                 p->statModifierContext.chargeTier = 2;
                 p->contactMagnitude = 60;
-                p->actionEighteenParameter = PLAYER_CHARGE_FLASH_PALETTE;
+                p->actionEighteenParameter = PLAYER_FLASH_PALETTE;
                 p->actionEighteenDuration = 36;
                 Sound_PlaySong(SOUND_PLAYER_CHARGE_COMPLETE);
                 Player_SetActionPhase(p, 4);

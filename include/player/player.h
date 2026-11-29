@@ -185,7 +185,7 @@ struct PlayerAuxiliaryDrawable {
 #define SOUND_PLAYER_CHARGE_START 0x1F7
 #define SOUND_PLAYER_CHARGE_BUILD 0x1F8
 #define SOUND_PLAYER_CHARGE_COMPLETE 0x1F9
-#define PLAYER_CHARGE_FLASH_PALETTE 0x16E
+#define PLAYER_FLASH_PALETTE 0x16E
 
 struct Player {
     struct Task task;

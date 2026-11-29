@@ -158,15 +158,15 @@ void ScriptActor_ApplyItemFromScript(void)
 
     if (player != NULL && Script_SeekToKeyword('E')) {
         s32 itemId = Script_GetValue();
-        if (gUnk_08E61280[itemId].actionKind == 5) {
+        if (gUnk_08E61280[itemId].actionKind == SCRIPT_ITEM_ACTION_STATUS) {
             s32 timer =
                 Script_SeekToKeyword('t') ? Script_GetValue() : gUnk_08E61280[itemId].valueB * 60;
             player->sceneMode = gUnk_08E61280[itemId].valueA;
             player->active = timer;
             player->unk536 = itemId;
-            player->actionEighteenParameter = 0x16E;
-            player->actionEighteenDuration = 48;
-        } else if (gUnk_08E61280[itemId].actionKind == 1) {
+            player->actionEighteenParameter = PLAYER_FLASH_PALETTE;
+            player->actionEighteenDuration = SCRIPT_ITEM_FLASH_DURATION;
+        } else if (gUnk_08E61280[itemId].actionKind == SCRIPT_ITEM_ACTION_HEAL) {
             s32 amount = Div(player->maximumStatA * gUnk_08E61280[itemId].valueA, 100);
             s32 life = player->currentStatA + amount;
             if (life > player->maximumStatA) {
@@ -179,8 +179,8 @@ void ScriptActor_ApplyItemFromScript(void)
                 DamageNumberDisplay_Show(&player->collider, amount, 1, &player->position,
                                          &player->movementRequestTarget, 0);
             }
-            player->actionEighteenParameter = 0x16E;
-            player->actionEighteenDuration = 48;
+            player->actionEighteenParameter = PLAYER_FLASH_PALETTE;
+            player->actionEighteenDuration = SCRIPT_ITEM_FLASH_DURATION;
         }
     }
 }

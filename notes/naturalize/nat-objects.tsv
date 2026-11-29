@@ -3881,3 +3881,4 @@ src/player/state/Player_BeginPositionRequest.c	Player_BeginPositionRequest	minor
 src/player/cutscene/player_script_stats.c	ScriptActor_SetPositionFromScript	minor	-	1	pass2: script position reader takes struct SceneVec *
 src/player/cutscene/player_script_stats.c	ScriptActor_SetEnergyMaxFromScript	minor	-	1	pass2: keyword written as a character
 src/player/cutscene/player_script_stats.c	Player_AddExpFromScript	minor	-	1	pass2: keyword written as a character
+src/player/cutscene/player_script_stats.c	ScriptActor_ApplyItemFromScript	minor	-	1	pass2: action kinds, flash palette and duration named

@@ -9,6 +9,9 @@ struct PlayerScriptItem {
 struct PlayerScriptPackedPoint {
     u32 x : 16, y : 16, z : 16, pad : 16;
 };
+#define SCRIPT_ITEM_ACTION_HEAL 1
+#define SCRIPT_ITEM_ACTION_STATUS 5
+#define SCRIPT_ITEM_FLASH_DURATION 48
 extern const struct PlayerScriptItem gUnk_08E61280[];
 extern const u16 gUnk_08610E24[];
 s32 Script_GetActorIndex(void);

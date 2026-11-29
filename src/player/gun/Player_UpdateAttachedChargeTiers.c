@@ -80,7 +80,7 @@ void Player_UpdateAttachedChargeTiers(struct Player *p)
                 p, ActorVariant_GetTableValue(p->actionMode, PLAYER_ANIM_CHARGE_HOLD), 64, 1);
             if (ProjectileTask_GetKind7Value(p->statModifierContext.attachedEntry) > 1) {
                 p->contactMagnitude = 30;
-                p->actionEighteenParameter = PLAYER_CHARGE_FLASH_PALETTE;
+                p->actionEighteenParameter = PLAYER_FLASH_PALETTE;
                 p->actionEighteenDuration = 36;
                 Player_SetActionPhase(p, 3);
             }
@@ -98,7 +98,7 @@ void Player_UpdateAttachedChargeTiers(struct Player *p)
                 p, ActorVariant_GetTableValue(p->actionMode, PLAYER_ANIM_CHARGE_HOLD), 64, 1);
             if (ProjectileTask_GetKind7Value(p->statModifierContext.attachedEntry) > 2) {
                 p->contactMagnitude = 60;
-                p->actionEighteenParameter = PLAYER_CHARGE_FLASH_PALETTE;
+                p->actionEighteenParameter = PLAYER_FLASH_PALETTE;
                 p->actionEighteenDuration = 36;
                 Sound_PlaySong(SOUND_PLAYER_CHARGE_COMPLETE);
                 Player_SetActionPhase(p, 4);
