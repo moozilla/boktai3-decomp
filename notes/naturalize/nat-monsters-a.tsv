@@ -2046,3 +2046,4 @@ src/monsters/crow.c	Crow_OnIdleAnimation	minor	-	0	automatic pass removing one c
 src/monsters/crow.c	Crow_OnSpecialAnimation	minor	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (control-flow) did not come out that way
 src/monsters/spider.c	Spider_SelectActiveAnimation	minor	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (cast-noise) did not come out that way
 src/monsters/spider.c	Spider_SelectIdleAnimation	minor	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (cast-noise) did not come out that way
+src/monsters/dog.c	SceneActorCollision_InitGateColliders	minor	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (pointer-temp,parked-constant) did not come out that way

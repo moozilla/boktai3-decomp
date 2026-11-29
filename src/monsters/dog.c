@@ -405,6 +405,8 @@ void SceneActorCollision_InitExternalAttack(struct ChaseActor *, struct ContactC
 
 void SceneActorCollision_InitGateColliders(struct ChaseActor *actor)
 {
+    u32 mask;
+    struct ContactCollider *collider;
     struct ContactPackedVector bodySize, bodyOffset, attackSize, attackOffset, externalSize,
         externalOffset;
     struct Dog *context = actor->base.context;
@@ -431,12 +433,10 @@ void SceneActorCollision_InitGateColliders(struct ChaseActor *actor)
     externalOffset.z = 0;
     SceneActorCollision_InitExternalAttack(actor, &context->collider, &externalSize,
                                            &externalOffset, Dog_OnAttackContact, 1, actor);
-    {
-        u32 mask = 0x100;
-        struct ContactCollider *collider = &context->collider;
-        mask |= collider->flags;
-        collider->flags = mask;
-    }
+    mask = 0x100;
+    collider = &context->collider;
+    mask |= collider->flags;
+    collider->flags = mask;
 }
 
 // confidence=low: places forward collider and selects direction-dependent contact bounds.
