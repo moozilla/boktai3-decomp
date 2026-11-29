@@ -38,7 +38,7 @@ s32 LinkSelection_WaitForEmptySlots(struct AreaEffectLinkState *p)
     length = p->participantCount;
     while (i < length) {
         u16 slot = GetSlot(p, i);
-        if (LinkSelection_IsReady(slot, 0x3c00) && (slot & 0xff) == 0x23)
+        if (LinkSelection_IsReady(slot, LINK_SELECTION_MODE_MASK) && (slot & 0xff) == 0x23)
             count++;
         i++;
     }

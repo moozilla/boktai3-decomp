@@ -52,7 +52,7 @@ s32 LinkSelection_WaitForReadyParticipants(struct AreaEffectLinkState *p)
     count = 0;
     for (i = 0, length = p->participantCount; i < length; i++) {
         u16 slot = GetSlot(p, i);
-        if (LinkSelection_IsReady(slot, 0x3c00) && (slot & 0x3f) == 0)
+        if (LinkSelection_IsReady(slot, LINK_SELECTION_MODE_MASK) && (slot & 0x3f) == 0)
             count++;
     }
     if (count == length) {
@@ -62,5 +62,5 @@ s32 LinkSelection_WaitForReadyParticipants(struct AreaEffectLinkState *p)
         return 0;
     }
     if (p->menuElapsed > 89)
-        p->requestedMode = 0x1000;
+        p->requestedMode = LINK_SELECTION_READY;
 }

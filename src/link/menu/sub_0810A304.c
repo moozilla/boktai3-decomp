@@ -27,7 +27,7 @@ s32 sub_0810A304(struct AreaEffectLinkState *p)
         LinkSession_BeginShutdown(p, ScriptPanel_OpenTextWindow);
         return -1;
     }
-    if (LinkSelection_IsSelected(*p->selection, 0x3c00)) {
+    if (LinkSelection_IsSelected(*p->selection, LINK_SELECTION_MODE_MASK)) {
         LinkSession_SetState(p, 6, SessionMenu_WaitForSelection);
         return 0;
     }
@@ -40,7 +40,7 @@ s32 sub_0810A304(struct AreaEffectLinkState *p)
         }
     }
     if (count == p->participantCount && !p->exchangeBusy)
-        p->requestedMode = 0x1800;
+        p->requestedMode = LINK_SELECTION_SELECTED;
     if (p->menuElapsed > 3600) {
         LinkSession_BeginShutdown(p, ScriptPanel_OpenTextWindow);
         return -1;

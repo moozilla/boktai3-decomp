@@ -1,5 +1,6 @@
 #include "global.h"
 #include "scene/areas/area_effect_link.h"
+#include "link/selection/link_selection_mode.h"
 struct SceneMenuRecord {
     u8 data[0x3E];
     u16 checksum;
@@ -19,7 +20,7 @@ u8 LinkSession_ReceiveSelectionByte(struct AreaEffectLinkState *, void *, s32, s
 static inline u8 HasRecordInput(struct AreaEffectLinkState *p)
 {
     u32 value = *p->selection;
-    if ((value & 0x3C00) == 0x1800)
+    if ((value & LINK_SELECTION_MODE_MASK) == LINK_SELECTION_SELECTED)
         return 1;
     return 0;
 }
@@ -56,6 +57,6 @@ s32 SceneMenu_UpdateRecords(struct AreaEffectLinkState *p)
         }
     }
     if (completed == p->participantCount && gLinkSession && gLinkSession->localPlayer == 0) {
-        p->requestedMode = 0x1800;
+        p->requestedMode = LINK_SELECTION_SELECTED;
     }
 }

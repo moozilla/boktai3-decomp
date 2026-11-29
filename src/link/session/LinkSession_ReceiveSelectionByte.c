@@ -1,8 +1,9 @@
 #include "global.h"
 #include "scene/areas/area_effect_link.h"
+#include "link/selection/link_selection_mode.h"
 static inline u8 IsByte(u16 word)
 {
-    if ((word & 0x3C00) == 0x800)
+    if ((word & LINK_SELECTION_MODE_MASK) == 0x800)
         return 1;
     return 0;
 }

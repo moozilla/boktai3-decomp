@@ -44,13 +44,13 @@ s32 LinkMenu_ShowReadyMessage(struct AreaEffectLinkState *p)
     count = 0;
     for (i = 0; i < p->participantCount; i++) {
         u16 value = SelectionAt(p, i);
-        mask = 0x3c00;
+        mask = LINK_SELECTION_MODE_MASK;
         if (LinkSelection_IsReady(value, mask) && (value & 0xff) == 0xd)
             count++;
     }
     if (count == p->participantCount)
         LinkSession_SetState(p, 13, LinkMenu_ExchangePayload);
     else if (p->menuElapsed > 60)
-        p->requestedMode = 0x100d;
+        p->requestedMode = LINK_SELECTION_READY | 0xd;
     return 0;
 }

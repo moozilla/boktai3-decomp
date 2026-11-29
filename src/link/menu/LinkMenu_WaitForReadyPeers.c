@@ -115,9 +115,9 @@ s32 LinkMenu_WaitForReadyPeers(struct AreaEffectLinkState *p)
         other = 0;
         for (i = 0; i < 2; i++) {
             u16 value = SelectionAt(p, i);
-            if (value != 0xffff &&
-                ((LinkReady_HasMode(value, 0x3c00, 0x400) && (value & 0xff) == 0x9c) ||
-                 LinkReady_HasMode(value, 0x3c00, 0x1400))) {
+            if (value != 0xffff && ((LinkReady_HasMode(value, LINK_SELECTION_MODE_MASK, 0x400) &&
+                                     (value & 0xff) == 0x9c) ||
+                                    LinkReady_HasMode(value, LINK_SELECTION_MODE_MASK, 0x1400))) {
                 readyCount++;
                 if (p->readyFrames[i] < 255)
                     p->readyFrames[i]++;
@@ -149,7 +149,7 @@ s32 LinkMenu_WaitForReadyPeers(struct AreaEffectLinkState *p)
                 p->readyFrames[i] = 0;
             }
         }
-        if (LinkSelection_IsStart(*p->selection, 0x3c00)) {
+        if (LinkSelection_IsStart(*p->selection, LINK_SELECTION_MODE_MASK)) {
             if (gLinkSession)
                 gLinkSession->menuInputLocked = 1;
             if (p->startCountdown) {
