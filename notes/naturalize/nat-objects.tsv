@@ -2167,3 +2167,4 @@ src/effects/scene/scene_arc.c	SceneArc_UpdateSlot	minor	-	0	repeated position te
 src/effects/scene/scene_scheduled_effect.c	StateSprite_InitCollider	minor	-	0	duplicated switches and reused parameter are the ROM code shape
 src/effects/scene/scene_scheduled_effect.c	SceneScheduledEffect_Create	minor	-	0	duplicated switches and reused parameter are the ROM code shape
 src/effects/scene/sprite_notice.c	SceneAnimatedEffect_ReleaseEntry	minor	-	1	byte pointer alias removed
+src/effects/scene/scene_effect.c	SceneEffect_SetScreenEdgePosition	minor	-	1	casts removed
