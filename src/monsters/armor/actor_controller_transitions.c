@@ -110,13 +110,11 @@ void ActorController_UpdateAttackCollider(struct SceneCombatActor *actor)
         }
         case 5: {
             struct ContactCollider *collider;
-            u32 tableOffset = ((actor->heading + 0x60) >> 6) & 3;
+            u32 direction;
+            direction = ((actor->heading + 0x60) >> 6) & 3;
             collider = &actor->colliderGroup.colliders[0];
-            tableOffset *= sizeof(struct ContactPosition);
-            collider->bounds =
-                *(const struct ContactPosition *)(tableOffset + (const u8 *)gUnk_0824EC64);
-            collider->offset =
-                *(const struct ContactPosition *)(tableOffset + (const u8 *)gUnk_0824EC44);
+            collider->bounds = *(gUnk_0824EC64 + direction);
+            collider->offset = *(gUnk_0824EC44 + direction);
             if (actor->animationFrame == 0)
                 Sound_PlaySongChecked(0xBF);
             break;
