@@ -1441,28 +1441,25 @@ void Collider_SetAttackProperties(void *, s32, s32, u32, u32, s32);
 
 void Nidhoggr_InitSuspendedObject(struct Nidhoggr *t)
 {
-    struct SpriteRenderResource *anim = &t->suspendedAnim;
     struct DisplaySequenceSprite *sprite;
     u32 h;
-    struct ContactCollider *collider;
     u8 bz;
-    AnimData_Load(anim, 0xc7f0);
-    AnimData_SelectPaletteBank(anim, 0x1a3);
+    AnimData_Load(&t->suspendedAnim, 0xc7f0);
+    AnimData_SelectPaletteBank(&t->suspendedAnim, 0x1a3);
     sprite = &t->suspendedSprite;
-    Sprite_Init(sprite, anim, 0);
+    Sprite_Init(sprite, &t->suspendedAnim, 0);
     sprite->flags |= 1;
     bz = 0;
     sprite->frame = 0;
     t->suspendedSprite.position = gUnk_0824F4E4;
-    t->suspendedState = bz;
+    t->suspendedState = 0;
     t->terrainCellsRegistered = bz;
     t->suspendedTimer = 0;
     h = t->attackPower >> 1;
-    collider = &t->suspendedCollider;
-    Collider_Init(collider, t->actorId, 0x2001, 0, 16, (void *)gUnk_0824F4EC,
+    Collider_Init(&t->suspendedCollider, t->actorId, 0x2001, 0, 16, (void *)gUnk_0824F4EC,
                   (void *)gUnk_0824F4F4);
-    Collider_SetAttackProperties(collider, h, 10, 0, 0x40000, 30);
-    Collider_SetCallback(collider, NULL, NULL);
+    Collider_SetAttackProperties(&t->suspendedCollider, h, 10, 0, 0x40000, 30);
+    Collider_SetCallback(&t->suspendedCollider, NULL, NULL);
 }
 
 void Nidhoggr_DestroySuspendedObjectSprite(struct Nidhoggr *p)
