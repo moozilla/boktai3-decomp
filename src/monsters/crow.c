@@ -1334,7 +1334,7 @@ u32 Crow_Destroy(struct ChaseActor *actor)
         Shadow_Destroy(actor->base.shadow);
     if (!SceneActorPlacement_ReadFlags32(&actor->base, 0x2000000))
         TerrainOverlay_QueueRemoveActor(&actor->base.body);
-    SceneBody_Unregister((u8 *)&actor->base.body);
+    SceneBody_Unregister(&actor->base.body);
     Collider_Remove(&actor->base.colliderA);
     SceneActorRegistry_UnlinkActor(actor);
     return 0;
