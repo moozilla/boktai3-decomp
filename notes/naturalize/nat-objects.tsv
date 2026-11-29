@@ -1736,3 +1736,4 @@ src/objects/loot_deposits/LootDeposit_UpdateMemberProximity.c	LootDeposit_Update
 src/objects/loot_deposits/LootDeposit_UpdateMemberRemoval.c	LootDeposit_UpdateMemberRemoval	minor	-	0	unchanged: direct forms lose instructions (the temp or the pool entry pointer is what the ROM computes)
 src/objects/loot_deposits/LootDepositCallbackPool_UpdateEntries.c	LootDepositCallbackPool_UpdateEntries	minor	-	0	unchanged: direct forms lose instructions (the temp or the pool entry pointer is what the ROM computes)
 src/objects/sliding_doors/SlidingDoors_ScriptRaise.c	SlidingDoors_ScriptRaise	minor	-	1	variant constant helper and numeric keyword removed
+src/objects/sliding_doors/SlidingDoors_BeginLowering.c	SlidingDoors_BeginLowering	minor	-	1	variant helper removed; the two flag sets stay (both in the ROM)
