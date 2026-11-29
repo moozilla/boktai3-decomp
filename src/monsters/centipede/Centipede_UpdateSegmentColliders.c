@@ -103,7 +103,7 @@ void Centipede_UpdateSegmentColliders(struct TentacleActor *actor)
             if (range <= 0xffff) {
                 Collider_SetPosition(attackCollider, position, 0);
                 Collider_Refresh(attackCollider);
-                if (HasMotionFlag((struct TentacleActor *)(actor), 0x100)) {
+                if (HasMotionFlag(actor, 0x100)) {
                     {
                         u32 mask = 0x100;
                         ((struct ContactCollider *)(position + 0x2C))->flags &= ~mask;
