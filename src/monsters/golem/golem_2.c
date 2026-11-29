@@ -1,3 +1,4 @@
+#include "scene/motion/scene_actor_availability.h"
 #include "monsters/golem/golem.h"
 #include "scene/actor/scene_actor_behavior.h"
 #include "script/script_utility.h"
@@ -656,16 +657,6 @@ void Skeleton_ClearPendingFlag(void *);
 
 void Golem_UpdateAttackProperties(void *);
 
-static inline u8 Unavailable(struct Golem *a)
-{
-    if (a) {
-        if (SceneActorContact_MotionFlags(&a->chase, 0x40) ||
-            SceneActorChase_StatusFlags(&a->chase, 0x20000) || a->chase.base.health <= 0)
-            return 1;
-    }
-    return 0;
-}
-
 void Golem_InitActionHandlers(struct Golem *actor)
 {
     actor->chase.base.alternateBehaviorCallbacks = (void **)gUnk_08606134;
@@ -675,7 +666,7 @@ s32 Golem_TickFacingQuadrant(struct Golem *a)
 {
     struct SceneActorBody *body = &a->chase.base.body;
     struct Golem *state = a->chase.base.context;
-    if (!Unavailable(a)) {
+    if (!SceneActor_ActionsBlocked(a)) {
         if (state->countdown626)
             state->countdown626--;
     }
