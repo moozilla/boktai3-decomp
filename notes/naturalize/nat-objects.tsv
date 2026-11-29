@@ -1461,3 +1461,13 @@ src/objects/sun_orb/sub_081FE9B0.c	sub_081FE9B0	minor	-	2	reads slots[index].par
 src/objects/sun_orb/sub_081FEA04.c	sub_081FEA04	minor	-	1	reads manager->count
 src/objects/sun_orb/sub_081FEA28.c	sub_081FEA28	minor	-	2	tests activeSlots through the manager struct; two-step boolean stays
 src/objects/sun_orb/sub_081FED14.c	sub_081FED14	minor	-	1	passes the slot address from the manager struct
+src/objects/sun_orb/RisingActorConfig_Initialize.c	RisingActorConfig_Initialize	minor	-	1	SunOrb_SetUpdateCallback is a real call in the ROM (direct member store does not match); stays
+src/objects/sun_orb/RisingActorManager_BeginRaise.c	RisingActorManager_BeginRaise	minor	-	1	SunOrb_SetUpdateCallback is a real call in the ROM (direct member store does not match); stays
+src/objects/sun_orb/SlotController_RequestReset.c	SlotController_RequestReset	minor	-	1	SunOrb_SetUpdateCallback is a real call in the ROM (direct member store does not match); stays
+src/objects/sun_orb/sub_081FEC38.c	sub_081FEC38	minor	-	1	SunOrb_SetUpdateCallback is a real call in the ROM (direct member store does not match); stays
+src/objects/sun_orb/sub_081FED40.c	sub_081FED40	minor	-	1	SunOrb_SetUpdateCallback is a real call in the ROM (direct member store does not match); stays
+src/scene/terrain/TerrainModifiers_ResetState.c	TerrainModifiers_ResetState	minor	-	3	cells cast to struct TerrainGrid is forced by the shared EngineMap field type in engine/ram.h; gChoiceMenu is a shared symbol name
+src/scene/terrain/terrain.c	Terrain_SetNeighborOffsets	minor	-	3	cells cast to struct TerrainGrid is forced by the shared EngineMap field type in engine/ram.h; gChoiceMenu is a shared symbol name
+src/scene/terrain/terrain.c	Terrain_BuildRowOffsets	minor	-	3	cells cast to struct TerrainGrid is forced by the shared EngineMap field type in engine/ram.h; gChoiceMenu is a shared symbol name
+src/scene/terrain/terrain.c	Terrain_UpdateSize	minor	-	3	cells cast to struct TerrainGrid is forced by the shared EngineMap field type in engine/ram.h; gChoiceMenu is a shared symbol name
+src/objects/warp_circle/WarpCircle_IsTetherNearby.c	WarpCircle_IsTetherNearby	minor	-	1	tether actor fields replace the placeholder view casts; distance constants stay
