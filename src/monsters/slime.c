@@ -30,6 +30,7 @@
 #include "monsters/scene_actor_init_graphics.h"
 #include "scene/motion/scene_actor_terrain_reaction.h"
 #include "monsters/ghoul_disc.h"
+#include "engine/math/monster_particle_random.h"
 
 typedef char SlimeSizeCheck[sizeof(struct Slime) == 0x40C ? 1 : -1];
 
@@ -144,9 +145,7 @@ void Slime_StartWalkChoice(struct ChaseActor *actor)
     }
     if (actor->base.restart) {
         s32 r;
-        gRandomIndex = (gRandomIndex + 1) & 1023;
-        r = *(u16 *)(gRandomIndex * 2 + (u32)gRandomTable);
-        r &= 31;
+        r = ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR) & 31;
         if (r <= 23)
             SceneActorChase_SetControl(actor, Slime_RollMoveFlag, 0);
         else
