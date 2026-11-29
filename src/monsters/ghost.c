@@ -1509,24 +1509,13 @@ void Ghost_EmitAfterimage(struct ChaseActor *actor)
 void ActorContact_TickAuxiliaryTimers(struct ChaseActor *actor)
 {
     struct Ghost *context = actor->base.context;
-    struct ActorSprite *sprite = &context->visuals[0].sprite;
-    struct Ghost *entry = context;
-    u32 lifeOffset = (u32) & ((struct Ghost *)0)->visuals[0].sequence.life;
     s32 i;
-    /* Keep the life cursor independent of the sprite cursor for agbcc. */
-    i = 3;
-loop: {
-    u16 *timer = (void *)((u8 *)entry + lifeOffset);
-    if (*timer) {
-        --*timer;
-        if (*timer == 0)
-            sprite->flags |= 1;
+    for (i = 0; i < 4; i++) {
+        if (context->visuals[i].sequence.life) {
+            if (--context->visuals[i].sequence.life == 0)
+                context->visuals[i].sprite.flags |= 1;
+        }
     }
-    sprite = (void *)((u8 *)sprite + sizeof(struct GhostVisual));
-    entry = (void *)((u8 *)entry + sizeof(struct GhostVisual));
-}
-    if (--i >= 0)
-        goto loop;
 }
 
 void Ghost_RemoveAuxiliarySprites(struct Ghost *context)
