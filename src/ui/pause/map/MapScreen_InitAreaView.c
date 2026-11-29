@@ -25,7 +25,7 @@ void MapScreen_InitAreaView(struct SceneHudState *p)
     ScrollingDialogue_ClearScript();
     ScrollingDialogue_HideImmediately();
     MessageWindow_SetBounds(0, 0x12, 0x1E, 2);
-    p->navigationPages = (struct SceneHudNavigationPage *)gUnk_08611BA8[(s16)gGameState->savedX];
+    p->navigationPages = gUnk_08611BA8[(s16)gGameState->savedX];
     p->floorLocations = gUnk_08611BC0[(s16)gGameState->savedX];
     p->mapMarkers = gUnk_08611BD8[(s16)gGameState->savedX];
     PauseMenu_HideAllSprites(p);

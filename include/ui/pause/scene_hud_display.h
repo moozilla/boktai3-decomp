@@ -297,7 +297,7 @@ struct SceneHudState {
     u16 balanceLimitShown;              /* 0x48EE: over-limit message already shown */
     u32 accountCompletionScript;        /* 0x48F0: script -d, run after account confirmation */
     struct DarkLoanScreen *loanDisplay; /* 0x48F4: optional child account display */
-    struct SceneHudNavigationPage *navigationPages; /* 0x48F8 */
+    const struct SceneHudNavigationPage *navigationPages; /* 0x48F8 */
     const struct MapFloorLocation *floorLocations;  /* 0x48FC: one per floor of the area */
     struct MapMenuMarker *mapMarkers;               /* 0x4900 */
     u8 navigationPage, showAllMapLinks;
