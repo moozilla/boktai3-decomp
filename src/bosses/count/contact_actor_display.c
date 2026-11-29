@@ -108,9 +108,7 @@ u32 ContactActor_InitializeSlot(struct ContactActorPool *pool, struct ContactAct
     struct ContactPackedVector offset;
     struct ContactSwarmGraphics *graphics;
     struct DisplaySequenceSprite *sprite;
-    void *shadow;
     struct ContactCollider *collider;
-    const struct ContactPosition *position;
     u16 initialFrame[] = {0};
     slot->state = 0;
     slot->enter = 1;
@@ -124,9 +122,8 @@ u32 ContactActor_InitializeSlot(struct ContactActorPool *pool, struct ContactAct
     Sprite_Init(sprite, graphics, 1);
     sprite->priority = 2;
     ZeroFill8(SlotSpritePosition(slot));
-    shadow = slot->shadow;
-    Shadow_Initialize(shadow, &slot->sprite.position, 0);
-    ActorShadow_Disable(shadow);
+    Shadow_Initialize(slot->shadow, &slot->sprite.position, 0);
+    ActorShadow_Disable(slot->shadow);
     collider = &slot->healthCollider;
     bounds.x = 32;
     bounds.y = 240;
