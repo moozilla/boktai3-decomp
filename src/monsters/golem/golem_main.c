@@ -443,27 +443,27 @@ static inline void Golem_MarkContactPlacement(struct SceneActorChasePlacement *p
     placement->flags = flags | placement->flags;
 }
 
-void Golem_UpdateAttackProperties(struct ChaseActor *a)
+void Golem_UpdateAttackProperties(struct ChaseActor *actor)
 {
-    struct GolemChargeContext *state = a->base.context;
-    struct SceneActorRegistryControlGroup *group = &a->group.common;
-    if (SceneActor_ActionsBlocked(a))
+    struct GolemChargeContext *state = actor->base.context;
+    struct SceneActorRegistryControlGroup *group = &actor->group.common;
+    if (SceneActor_ActionsBlocked(actor))
         return;
-    if (SceneActorChase_QueryMotionFlags(a, 0xA027))
+    if (SceneActorChase_QueryMotionFlags(actor, 0xA027))
         return;
-    if (SceneActorChase_QueryMotionFlags(a, 0x10)) {
-        struct ContactCollider *c = &a->base.colliderB;
+    if (SceneActorChase_QueryMotionFlags(actor, 0x10)) {
+        struct ContactCollider *c = &actor->base.colliderB;
         c->contactFlags = 0x20;
         c->flags = 0x2001;
         {
-            u16 power = a->base.attacks.first[2];
-            u16 response = a->base.attacks.second[2];
-            u32 reaction = a->base.attacks.flags[2] | 0x200004;
-            u16 value = a->base.attacks.parameter[2];
+            u16 power = actor->base.attacks.first[2];
+            u16 response = actor->base.attacks.second[2];
+            u32 reaction = actor->base.attacks.flags[2] | 0x200004;
+            u16 value = actor->base.attacks.parameter[2];
             Collider_SetAttackProperties(c, power, response, 0, reaction, value);
         }
-        SceneActorChase_SetReactionFlags(a, 0x4000);
-    } else if (SceneActorChase_QueryMotionFlags(a, 0x100)) {
+        SceneActorChase_SetReactionFlags(actor, 0x4000);
+    } else if (SceneActorChase_QueryMotionFlags(actor, 0x100)) {
         s32 speed = state->charge.speed;
         s32 scale;
         s32 power, response;
@@ -477,30 +477,30 @@ void Golem_UpdateAttackProperties(struct ChaseActor *a)
             scale = 20;
         else if (scale < 10)
             scale = 10;
-        power = Div(a->base.attacks.first[1] * scale, 10);
-        response = Div(a->base.attacks.second[1] * (scale >> 1), 10);
-        c = &a->base.colliderB;
+        power = Div(actor->base.attacks.first[1] * scale, 10);
+        response = Div(actor->base.attacks.second[1] * (scale >> 1), 10);
+        c = &actor->base.colliderB;
         {
             u32 flags = 0x2301;
             c->flags = flags;
             c->contactFlags = 0;
         }
         {
-            u32 reaction = a->base.attacks.flags[1] | 0x40000;
-            u16 value = a->base.attacks.parameter[1];
+            u32 reaction = actor->base.attacks.flags[1] | 0x40000;
+            u16 value = actor->base.attacks.parameter[1];
             Collider_SetAttackProperties(c, power, response, 0x400, reaction, value);
         }
         Golem_MarkContactPlacement(&group->placement, 1);
-        SceneActorChase_SetReactionFlags(a, 0x4000);
+        SceneActorChase_SetReactionFlags(actor, 0x4000);
     } else {
-        struct ContactCollider *c = &a->base.colliderB;
+        struct ContactCollider *c = &actor->base.colliderB;
         c->flags = 0x2001;
         c->contactFlags = 0x10;
         {
-            u16 power = a->base.attacks.first[0];
-            u16 response = a->base.attacks.second[0];
-            u32 reaction = a->base.attacks.flags[0];
-            u16 value = a->base.attacks.parameter[0];
+            u16 power = actor->base.attacks.first[0];
+            u16 response = actor->base.attacks.second[0];
+            u32 reaction = actor->base.attacks.flags[0];
+            u16 value = actor->base.attacks.parameter[0];
             Collider_SetAttackProperties(c, power, response, 0, reaction, value);
         }
         return;
