@@ -110,8 +110,6 @@ void SceneHud_UpdateActionChoice(struct SceneHudState *p)
     }
 }
 
-#define SceneInput_SetWidgetPalette PauseMenu_SetSpritePalette
-
 s32 GameState_GetUnlockEntry(s32);
 
 s32 SolarFruit_GetInventorySlot(u32);
