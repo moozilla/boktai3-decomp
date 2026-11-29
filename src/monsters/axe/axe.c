@@ -3398,7 +3398,6 @@ void Axe_UpdateRouteDestinationPhase(struct ChaseActor *actor)
     struct AxeVec *target;
     struct AxeVec *copy;
     struct SceneActorChaseRoutePoint *point;
-    struct SceneActorRegistryRoute *link;
     if (actor->base.field2B1)
         actor->base.field2B1 = 0;
     if ((u8)Callback_InvokeActor(actor, actor->base.contactQuery.opaque))
@@ -3406,8 +3405,7 @@ void Axe_UpdateRouteDestinationPhase(struct ChaseActor *actor)
     if (((s32)actor->base.counter2AC) > 60) {
         Axe_SelectRandomRoutePoint(actor);
         target = &targetStorage;
-        link = &actor->group.homeRoute;
-        point = link->point;
+        point = (&actor->group.homeRoute)->point;
         target->x = point->x;
         target->z = point->z;
         {
