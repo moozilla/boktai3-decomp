@@ -4,9 +4,8 @@
 void StoryCharacter_StartKind5Animation6Then7(u32 ctx, struct SceneActor *p)
 {
     u32 r;
-    u32 phase;
 
-    if (p->animationEntered != 0) {
+    if (p->animationEntered) {
         p->animationEntered = 0;
         p->finished = 0;
         switch (p->variant) {
@@ -96,8 +95,7 @@ void StoryCharacter_StartKind5Animation6Then7(u32 ctx, struct SceneActor *p)
         p->animationPhase = 0;
     }
 
-    phase = p->animationPhase;
-    switch (phase) {
+    switch (p->animationPhase) {
         case 0:
             if (!DisplayAnimation_TestFinished(&p->drawable.common))
                 break;
@@ -188,7 +186,7 @@ void StoryCharacter_StartKind5Animation6Then7(u32 ctx, struct SceneActor *p)
             p->animationPhase++;
             break;
         case 1:
-            p->finished = phase;
+            p->finished = p->animationPhase;
             break;
         default:
             break;
