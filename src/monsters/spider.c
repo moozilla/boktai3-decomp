@@ -1008,34 +1008,31 @@ void Spider_ClearGroupFlag(struct ChaseActor *actor)
 s32 SceneActor_IsWithinTetherRange(struct ChaseActor *actor, s32 xRange, s32 zRange)
 {
     struct ContactPosition *target = TetherActor_GetPosition();
+    s16 delta[4];
+    s16 *p;
+    struct ContactPosition *pos;
+    s16 value;
+    s32 dx;
+    s32 dz;
     if (!target)
         return 0;
-    {
-        s16 delta[4];
-        s16 *p = delta;
-        struct ContactPosition *pos = &actor->base.body.position;
-        {
-            s16 value = target->x - pos->x;
-            *delta = value;
-        }
-        p[1] = target->y - pos->y;
-        p[2] = target->z - pos->z;
-        {
-            s32 dx = delta[0];
-            if (dx < 0)
-                dx = -dx;
-            if (dx > xRange)
-                return 0;
-        }
-        {
-            s32 dz = p[2];
-            if (dz < 0)
-                dz = -dz;
-            if (dz > zRange)
-                return 0;
-        }
-        return 1;
-    }
+    p = delta;
+    pos = &actor->base.body.position;
+    value = target->x - pos->x;
+    *delta = value;
+    p[1] = target->y - pos->y;
+    p[2] = target->z - pos->z;
+    dx = delta[0];
+    if (dx < 0)
+        dx = -dx;
+    if (dx > xRange)
+        return 0;
+    dz = p[2];
+    if (dz < 0)
+        dz = -dz;
+    if (dz > zRange)
+        return 0;
+    return 1;
 }
 
 static inline u8 Disabled(struct ChaseActor *a)
