@@ -2247,3 +2247,4 @@ src/effects/particles/trap_and_spell_effects/SpriteParticle_ForwardCreate.c	Spri
 src/effects/particles/trap_and_spell_effects/TrapSpellParticles_CreateDefaultBurst.c	TrapSpellParticles_CreateDefaultBurst	minor	-	1	parameters named and typed like SpriteParticle_Create; position is a pointer; resource ids stay literal
 src/effects/particles/trap_and_spell_effects/SpriteParticle_Create.c	SpriteParticle_Create	minor	-	2	casts or table local removed
 src/effects/sprites/sprite_effect/sprite_effect.c	SpriteEffectPool_RemoveSlots	minor	-	1	assignment cast removed
+src/effects/projectiles/timed_sprite/TimedSprite_InitCollider.c	TimedSprite_InitCollider	minor	-	1	placeholder parameter names replaced

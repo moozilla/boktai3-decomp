@@ -8,7 +8,8 @@ void Collider_SetCallback(void *, void *, void *);
 void Collider_SetPosition(void *, void *, u32);
 void sub_08127994(void);
 
-void TimedSprite_InitCollider(struct TimedSprite *sprite, u32 a, u32 b, u32 c, u32 d)
+void TimedSprite_InitCollider(struct TimedSprite *sprite, u32 damage, u32 knockback, u32 element,
+                              u32 extra)
 {
     struct PackedContactVector size, offset;
     size.x = 0x20;
@@ -18,7 +19,7 @@ void TimedSprite_InitCollider(struct TimedSprite *sprite, u32 a, u32 b, u32 c, u
     offset.y = 0;
     offset.z = 0;
     Collider_Init(&sprite->collider, 0, 0x2001, 0, 0x10, &size, &offset);
-    Collider_SetAttackProperties(&sprite->collider, a, b, 0, c, d);
+    Collider_SetAttackProperties(&sprite->collider, damage, knockback, 0, element, extra);
     Collider_SetCallback(&sprite->collider, sub_08127994, sprite);
     Collider_SetPosition(&sprite->collider, &sprite->sprite.position, 0);
 }
