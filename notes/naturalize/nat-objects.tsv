@@ -2226,3 +2226,4 @@ src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_UpdateParticles	minor	
 src/effects/particles/projectile_motes.c	ProjectileMote_CreateWithFlag	minor	-	1	pointer parameters typed; casts removed
 src/effects/particles/projectile_motes.c	ProjectileMote_CreateWithoutFlag	minor	-	1	pointer parameters typed; casts removed
 src/effects/sprites/sprite_effect/sprite_effect.c	SpriteEffect_InitCollider	minor	-	1	untyped pointer temp removed
+src/effects/sprites/sprite_effect/SpriteParticle_SpawnBatch.c	SpriteParticle_SpawnBatch	minor	-	1	unused symbol-renaming defines removed
