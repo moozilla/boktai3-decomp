@@ -26,4 +26,16 @@ enum WirelessOperation {
     WIRELESS_OP_RESET_CONTROLLER = 32,
 };
 
+/* Bits of the controller's niFlags: the roster sends over NI transfer. The roster packet
+ * has "pending" and "sent" marks, each requested, in flight, then delivered. */
+#define WIRELESS_NI_ROSTER_QUEUED     0x001
+#define WIRELESS_NI_SENDING           0x002
+#define WIRELESS_NI_ROSTER_CHANGED    0x004
+#define WIRELESS_NI_PENDING_IN_FLIGHT 0x008
+#define WIRELESS_NI_SENT_IN_FLIGHT    0x010
+#define WIRELESS_NI_PENDING_DELIVERED 0x020
+#define WIRELESS_NI_SENT_DELIVERED    0x080
+#define WIRELESS_NI_PENDING_REQUESTED 0x100
+#define WIRELESS_NI_SENT_REQUESTED    0x200
+
 #endif

@@ -4,16 +4,17 @@
 void WirelessController_PollPeerRosterSend(WirelessController *p)
 {
     int changed = 0;
-    if (p->niFlags & 2) {
+    if (p->niFlags & WIRELESS_NI_SENDING) {
         struct NIComm *s = &gRfuSlotStatusNI[p->sendSlot]->send;
         if (s->state == SLOT_STATE_SEND_SUCCESS) {
             changed = s->bmSlotOrg ^ s->bmSlot;
             rfu_clearSlot(TYPE_NI_SEND, p->sendSlot);
-            p->niFlags &= ~2;
-            if (p->niFlags & 16)
-                p->niFlags |= 128;
-            if (p->niFlags & 8)
-                p->niFlags = (p->niFlags & ~8) | 32;
+            p->niFlags &= ~WIRELESS_NI_SENDING;
+            if (p->niFlags & WIRELESS_NI_SENT_IN_FLIGHT)
+                p->niFlags |= WIRELESS_NI_SENT_DELIVERED;
+            if (p->niFlags & WIRELESS_NI_PENDING_IN_FLIGHT)
+                p->niFlags =
+                    (p->niFlags & ~WIRELESS_NI_PENDING_IN_FLIGHT) | WIRELESS_NI_PENDING_DELIVERED;
         } else if (s->state == SLOT_STATE_SEND_FAILED) {
             changed = s->bmSlotOrg ^ s->bmSlot;
             rfu_clearSlot(TYPE_NI_SEND, p->sendSlot);

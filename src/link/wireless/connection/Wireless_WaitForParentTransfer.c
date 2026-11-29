@@ -21,7 +21,7 @@ int Wireless_WaitForParentTransfer(struct Engine *p)
         p->operationEntered = 0;
         Sound_PlaySong(221);
     }
-    if (p->niFlags & 128) {
+    if (p->niFlags & WIRELESS_NI_SENT_DELIVERED) {
         InterruptsAndVideo_WaitFrames(8);
         Wireless_BeginParentNiSession(p);
     }

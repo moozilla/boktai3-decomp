@@ -15,7 +15,7 @@ void sub_08249238(void *);
 void Wireless_PollParentNiSend(struct Engine *p)
 {
     int lost = 0;
-    if (p->niFlags & 2) {
+    if (p->niFlags & WIRELESS_NI_SENDING) {
         int state = gRfuSlotStatusNI[p->sendSlot]->send.state;
         if (state == SLOT_STATE_SEND_SUCCESS) {
             if (p->onSend)
@@ -23,7 +23,7 @@ void Wireless_PollParentNiSend(struct Engine *p)
             lost = gRfuSlotStatusNI[p->sendSlot]->send.bmSlotOrg ^
                    gRfuSlotStatusNI[p->sendSlot]->send.bmSlot;
             rfu_clearSlot(4, p->sendSlot);
-            p->niFlags &= ~2;
+            p->niFlags &= ~WIRELESS_NI_SENDING;
         } else if (state == SLOT_STATE_SEND_FAILED) {
             if (p->onSendFailure)
                 sub_08249238(p->onSendFailure);

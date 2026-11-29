@@ -15,13 +15,13 @@ void sub_08249238(void *);
 void Wireless_PollChildNiSend(struct Engine *p)
 {
     int lost = 0;
-    if (p->niFlags & 2) {
+    if (p->niFlags & WIRELESS_NI_SENDING) {
         int state = gRfuSlotStatusNI[p->parentSlot]->send.state;
         if (state == SLOT_STATE_SEND_SUCCESS) {
             if (p->onSend)
                 Callback_InvokeActor(p->niSend, p->onSend);
             rfu_clearSlot(4, p->parentSlot);
-            p->niFlags &= ~2;
+            p->niFlags &= ~WIRELESS_NI_SENDING;
         } else if (state == SLOT_STATE_SEND_FAILED) {
             if (p->onSendFailure)
                 sub_08249238(p->onSendFailure);
