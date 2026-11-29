@@ -23,3 +23,7 @@ uint32_t umul3232H32(uint32_t a, uint32_t b) { return (uint32_t)(((uint64_t)a * 
 void sub_0824538C(int command, int error, void (*callback)(int, int)) { callback(command, error); }
 void sub_08245390(uint16_t command, void (*callback)(uint16_t)) { callback(command); }
 void sub_08245394(void (*callback)(void)) { callback(); }
+
+/* agbcc expands abs() inline as a builtin; the port builds with -fno-builtin, so
+ * the C library function has to exist (wraps like the GBA's neg for INT_MIN). */
+int abs(int value) { return value < 0 ? (int)(0u - (unsigned)value) : value; }

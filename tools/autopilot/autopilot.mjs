@@ -38,7 +38,24 @@ if (shots) fs.mkdirSync(path.join(out, 'shots'), { recursive: true });
 
 // --from DIR/movie.json: start where an earlier run ended (its movie is replayed).
 const from = opt('--from') ? JSON.parse(fs.readFileSync(opt('--from'), 'utf8')) : null;
-const battery = opt('--save') || from?.save || null;
+// A new --save whose header holds no usable solar baseline (SessionSave +4; the
+// bank's saves.py template carries -2, so no light ever registers: Solar_GetIntensity
+// is baseline minus reading) is copied with 230, the game's own default when it can
+// read no header (GameState_LoadSessionOrInitDefaults). EEPROM blocks are stored
+// byte-reversed: header bytes 4..7 are file bytes 3..0. The header has no checksum.
+const battery = (() => {
+  const given = opt('--save');
+  if (!given) return from?.save || null;
+  const bytes = fs.readFileSync(given), baseline = bytes.readInt32BE(0);
+  if (baseline > 0 && baseline < 256) return given;
+  const fixed = path.join(out, 'battery.sav');
+  bytes.writeInt32BE(230, 0);
+  fs.writeFileSync(fixed, bytes);
+  console.log(JSON.stringify({ skill: 'battery', baseline, fixed: path.relative(ROOT, fixed) }));
+  return fixed;
+})();
+// Title menus: a battery save is continued, otherwise a new game starts.
+const MENU_POLICY = { password: 'no', gameStart: battery ? 'continue' : 'new' };
 const s = await openSession({
   movie: from ? from.movie : undefined, solarLog: from ? from.solar : undefined,
   save: battery || undefined, render: shots, print: () => {},
@@ -150,7 +167,7 @@ const GOALS = {
     const msg = L.message();
     let named = false, seen;
     for (let idle = 0; g.frameNo < 20000;) {
-      const step = yield* L.menuStep({ password: 'no' });
+      const step = yield* L.menuStep(MENU_POLICY);
       if (step) {
         event({ skill: 'menu', ...step, scene: L.where().scene });
         if (step.menu === 'NameEntry_Update' && step.done) named = true;
@@ -742,7 +759,7 @@ const GOALS = {
     const msg = L.message(), limit = +(opt('--frames', 30000));
     let scene = L.where().scene, idle = 0;
     while (g.frameNo < limit) {
-      const step = yield* L.menuStep({});
+      const step = yield* L.menuStep(MENU_POLICY);
       if (step) { event({ skill: 'menu', ...step }); continue; }
       if (msg.open) { yield* L.advanceText(600); event({ skill: 'dialogue', string: msg.id, scene: L.where().scene }); idle = 0; continue; }
       yield 1;
@@ -934,7 +951,7 @@ function* untilControl(g, L, ready = () => true, quiet = 120, limit = 60000) {
   const msg = L.message(), end = s.frame + limit;
   let stuck = 0;
   for (let calm = 0; s.frame < end;) {
-    const step = yield* L.menuStep({});
+    const step = yield* L.menuStep(MENU_POLICY);
     if (step) { event({ skill: 'menu', ...step }); calm = 0; continue; }
     if (msg.open) { yield* L.advanceText(600); event({ skill: 'dialogue', string: msg.id, scene: L.where().scene }); calm = 0; continue; }
     yield 1;

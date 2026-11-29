@@ -478,7 +478,16 @@ while that holds.
 
 Each run starts from a battery save made with
 `tools/assets/saves.py make` from a bank checkpoint, then goes on with
-`--save`.
+`--save`. Bank saves hold no sensor baseline (SessionSave +4 is -2, so
+every reading clamps to zero sun); the autopilot now writes a copy with
+the default baseline of 230 into the run directory (`battery.sav`) and
+continues it from the title menu (GameStart: continue, not a new game).
+Rows here are separate from the table above: they start mid-game and are
+verified on the ROM from the same battery save.
+
+| Bank save | Story | Scene | Port frames | ROM functions executed |
+|---|---:|---:|---:|---:|
+| 0029 White Forest | 95 to 97 | 1928 | 95,763 | 2,805 |
 
 * 0023 "After Hresvelgr" (story 82, 3588, entrance 47) loads back into
   the fight. Hresvelgr is alive again, and the run lost it five times.
@@ -487,3 +496,7 @@ Each run starts from a battery save made with
   to CD23 fails from (12,19), first with "lost grip" (one Game Over),
   then with "no path". The searched steps then crawl for minutes per
   cell. Blocker: story 84, scene 3478, coffin drag to CD23.
+* 0029 "White Forest" (story 95) plays through the forest to story 97,
+  scene 1928, and the ROM replay matches (scene, story and position).
+  Longer runs from it stop in 2127 at story 97: no control for 30,000
+  frames with a door or enemy in view.
