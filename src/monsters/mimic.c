@@ -280,11 +280,11 @@ void SceneActor_EnterShadowlessPhase(struct RoomActor *actor)
 void SceneActor_RestoreSavedTargetOnCompletion(struct ChaseActor *actor)
 {
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
-        u32 flags = SceneActor_GetDirectionFlags(actor->base.body.direction);
         struct ContactCollider *collider;
-        SceneActorAnimation_SelectEntryFlags(actor, 0, flags);
+        SceneActorAnimation_SelectEntryFlags(
+            actor, 0, SceneActor_GetDirectionFlags(actor->base.body.direction));
         collider = &actor->base.colliderA;
-        collider->flags = 4 | collider->flags;
+        collider->flags |= 4;
     }
     {
         u32 mask = 0x10;
