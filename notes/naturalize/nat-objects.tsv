@@ -2292,3 +2292,18 @@ src/effects/bursts/large_fragment_effect.c	LargeFragmentEffect_InitCollider	mino
 src/effects/bursts/large_fragment_effect.c	FragmentSpritePool_Init	minor	-	1	takes the real pool type; second struct view removed
 src/effects/bursts/large_fragment_effect.c	FragmentSpritePool_GetOrCreate	minor	-	1	returns the pool type; casts to the init view removed; callback casts stay (return types differ)
 src/effects/bursts/large_fragment_effect.c	ScriptedColliderActor_Create	minor	-	1	manager is the pool type; manager casts removed; slot-to-actor cast stays
+src/effects/bursts/large_fragment_effect.c	LargeFragmentEffect_UpdateAnimation	minor	-	0	one object has two struct views and the step call takes a shared prototype type; casts stay
+src/effects/bursts/large_fragment_effect.c	FragmentSpritePool_UpdateTask	minor	-	0	plain bit test folds differently; boolean helper stays
+src/effects/bursts/large_fragment_effect.c	FragmentSpritePool_DestroyTask	minor	-	0	plain bit test folds differently; boolean helper stays
+src/effects/bursts/explosion.c	Explosion_CreateImmediate	minor	-	0	reaction flags and duration have no established names; literals kept
+src/effects/bursts/explosion.c	Explosion_CreateDelayed	minor	-	0	reaction flags and duration have no established names; literals kept
+src/effects/bursts/explosion.c	Explosion_CreateAt	minor	-	0	store after the null check is ROM behavior
+src/effects/orbits/converging_effects.c	ConvergingEffects_UpdateParticles	minor	-	0	alias is a real second register copy; table cast changes address load
+src/effects/orbits/converging_effects.c	ConvergingEffects_EmitNearParticle	minor	-	0	alias is a real second register copy; table cast changes address load
+src/effects/orbits/converging_effects.c	ConvergingEffects_EmitFarParticle	minor	-	0	alias is a real second register copy; table cast changes address load
+src/effects/projectiles/projectile/ProjectileTask_OnDefaultDirectionalAnimation.c	ProjectileTask_OnDefaultDirectionalAnimation	minor	-	0	literal mask is materialized at a different point; parked mask stays
+src/effects/projectiles/projectile/ProjectileTask_StartDefaultTimedAnimation.c	ProjectileTask_StartDefaultTimedAnimation	minor	-	0	direct store computes the field address in a different order
+src/effects/projectiles/projectile/ProjectileTask_StartAlternateTimedAnimation.c	ProjectileTask_StartAlternateTimedAnimation	minor	-	0	direct store computes the field address in a different order
+src/effects/projectiles/projectile/ProjectileTask_OnDefaultTimedAnimation.c	ProjectileTask_OnDefaultTimedAnimation	minor	-	0	plain |= loads the field before the constant; parked constant stays
+src/effects/projectiles/projectile/ProjectileTask_OnAlternateTimedAnimation.c	ProjectileTask_OnAlternateTimedAnimation	minor	-	0	plain |= loads the field before the constant; parked constant stays
+src/effects/projectiles/projectile/projectile_impact.c	Projectile_UpdateAnimation	minor	-	1	pointer temp removed
