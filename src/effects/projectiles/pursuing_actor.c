@@ -367,7 +367,8 @@ u32 PursuingActors_ReleaseAll(struct PursuingActorManager *manager)
             }
         }
     }
-    return (u32)(gPursuingActorManager = 0);
+    gPursuingActorManager = 0;
+    return 0;
 }
 
 s32 SlashEffect_InitManager(struct PursuingActorManager *s)

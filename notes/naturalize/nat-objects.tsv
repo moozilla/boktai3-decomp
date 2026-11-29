@@ -2263,3 +2263,11 @@ src/effects/bursts/fragment_burst/SpriteGroup_Release.c	SpriteGroup_Release	mino
 src/effects/bursts/fragment_burst/SpriteGroupPool_Destroy.c	SpriteGroupPool_Destroy	minor	-	0	placeholder field name unknown4 in a shared sprite type; renaming out of scope
 src/effects/bursts/linked_effect/ActorEffect_InitColliders.c	ActorEffect_InitColliders	minor	-	1	mixed access removed
 src/effects/bursts/linked_effect/LinkedEffect_BeginRisingTravel.c	LinkedEffect_BeginRisingTravel	minor	-	2	raw address arithmetic removed
+src/effects/bursts/fragment_burst/FragmentBurst_Create.c	FragmentBurst_Create	minor	-	0	indexed-load form changes the address arithmetic; bare block stays
+src/effects/sun_discs/SunDiscPool_UpdateFallingDisc.c	SunDiscPool_UpdateFallingDisc	minor	-	0	alias is a real second register copy
+src/effects/bursts/linked_effect/LinkedEffect_UpdateColliders.c	LinkedEffect_UpdateColliders	minor	-	0	plain &= loads the field before the mask; mask-first helper stays
+src/effects/projectiles/pursuing_actor.c	SwooshProjectile_OnPrimaryColliderContact	minor	-	0	plain |= loads the field before the constant; helper stays
+src/effects/projectiles/pursuing_actor.c	SlashEffect_OnSecondaryColliderContact	minor	-	0	plain |= loads the field before the constant; helper stays
+src/effects/projectiles/pursuing_actor.c	SlashEffect_AllocateSlot	minor	-	0	plain bit test folds differently; boolean helper stays
+src/effects/projectiles/pursuing_actor.c	TwinSpriteEffect_EmitTrail	minor	-	0	casts come from shared inline prototypes (PlayerCue_StepSequence, sprite view types)
+src/effects/projectiles/pursuing_actor.c	PursuingActors_ReleaseAll	minor	-	2	assignment cast removed
