@@ -1602,24 +1602,24 @@ void SceneActorAnimation_EmitDirectionalTrail(struct ChaseActor *actor, s32 fram
 
 void FeatherEffectPool_CreateDirectional(struct ContactPosition *, u32, u32, u32);
 
-void SceneActorAnimation_RefreshTimedAttackCollider(struct ChaseActor *a, u32 frame)
+void SceneActorAnimation_RefreshTimedAttackCollider(struct ChaseActor *actor, u32 frame)
 {
-    struct Dog *context = a->base.context;
-    if (SceneActorReaction_TakePrepared(a)) {
+    struct Dog *context = actor->base.context;
+    if (SceneActorReaction_TakePrepared(actor)) {
         u32 variant, palette;
-        SceneActorAnimation_SelectDirectionalEntry(&a->base, 17);
-        palette = a->base.paletteOffset;
+        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 17);
+        palette = actor->base.paletteOffset;
         variant = 0;
         if (palette == 1)
             variant = 1;
-        FeatherEffectPool_CreateDirectional(&a->base.body.position, a->base.body.direction, 0,
-                                            variant);
+        FeatherEffectPool_CreateDirectional(&actor->base.body.position, actor->base.body.direction,
+                                            0, variant);
         Sound_PlaySong(0x3A5);
     }
     if (frame - 13 <= 10)
         Collider_Refresh(&context->collider);
-    if (a->base.restart)
-        a->base.stepDone = 1;
+    if (actor->base.restart)
+        actor->base.stepDone = 1;
 }
 
 void Dog_LeapTowardTarget(struct ChaseActor *actor);
