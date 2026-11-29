@@ -1968,3 +1968,4 @@ src/bosses/count/actor_graphics_and_basic_states.c	SceneActorGraphics_GetResourc
 src/bosses/count/sub_08027214.c	sub_08027214	contrived	-	5	case labels stay one per jump-table entry; other reviewer items unchanged
 src/npc/story_character/StoryCharacter_UpdateAnimation4State.c	StoryCharacter_UpdateAnimation4State	contrived	-	5	case labels stay one per jump-table entry; other reviewer items unchanged
 src/npc/story_character/StoryCharacter_UpdateAnimation5State.c	StoryCharacter_UpdateAnimation5State	contrived	-	5	case labels stay one per jump-table entry; other reviewer items unchanged
+src/npc/story_character/StoryCharacter_UpdateAnimation6State.c	StoryCharacter_UpdateAnimation6State	contrived	-	5	case labels stay one per jump-table entry; other reviewer items unchanged
