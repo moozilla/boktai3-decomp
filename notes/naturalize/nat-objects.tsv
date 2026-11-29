@@ -2415,3 +2415,8 @@ src/ui/dialogue/text_interpreter/TextState_ResetPlaybackMode.c	TextState_ResetPl
 src/ui/dialogue/text_interpreter/TextState_Init.c	TextState_Init	minor	-	1	pass2: padding names replaced
 src/ui/dialogue/text_interpreter/TextState_Reset.c	TextState_Reset	minor	-	1	pass2: typed parameter
 src/ui/dialogue/text_interpreter/TextState_SetBounds.c	TextState_SetBounds	minor	-	1	pass2: typed parameter
+src/ui/dialogue/text_interpreter/TextState_SetNumber.c	TextState_SetNumber	minor	-	1	pass2: return type must stay u32 (non-void epilogue) and the string slot takes script integers
+src/ui/dialogue/text_interpreter/TextState_SetString.c	TextState_SetString	minor	-	1	pass2: return type must stay u32 (non-void epilogue) and the string slot takes script integers
+src/ui/dialogue/text_interpreter/TextState_GetNumberWidth.c	TextState_GetNumberWidth	minor	-	1	pass2: abs written as ternary, flag or builtin loses the temporary the ROM keeps
+src/ui/dialogue/text_interpreter/TextState_StepPlayback.c	TextState_StepPlayback	minor	-	1	pass2: the four stream cases are separate blocks in the ROM
+src/ui/dialogue/scrolling_dialogue/scrolling_dialogue.c	ScrollingDialogue_UpdatePlayback	minor	-	2	pass2: tag loop condition in the while; scroll masks named

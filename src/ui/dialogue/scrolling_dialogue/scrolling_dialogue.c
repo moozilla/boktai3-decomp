@@ -38,7 +38,7 @@ void ScrollingDialogue_UpdatePlayback(struct ScrollingDialogue *dialogue)
     if (dialogue->scrolling) {
         if (!dialogue->delay) {
             if (gPadState[0] & SELECT_BUTTON)
-                dialogue->ticks = (dialogue->ticks & ~3) + 4;
+                dialogue->ticks = (dialogue->ticks & ~(SCROLL_FAST_TICKS - 1)) + SCROLL_FAST_TICKS;
             else
                 dialogue->ticks++;
             advance = 1;
@@ -46,25 +46,25 @@ void ScrollingDialogue_UpdatePlayback(struct ScrollingDialogue *dialogue)
             dialogue->delay--;
         }
     } else {
-        dialogue->ticks = (dialogue->ticks & ~7) + 8;
+        dialogue->ticks = (dialogue->ticks & ~(SCROLL_COLUMN_TICKS - 1)) + SCROLL_COLUMN_TICKS;
         advance = 1;
     }
-    if (!(dialogue->ticks & 7)) {
+    if (!(dialogue->ticks & (SCROLL_COLUMN_TICKS - 1))) {
         if (dialogue->scrolling && !dialogue->delay && dialogue->blocked)
             dialogue->blocked = 0;
-        if (!dialogue->wait && !dialogue->scrolling && dialogue->column == 31 &&
-            (dialogue->ticks & 15) == 8) {
+        if (!dialogue->wait && !dialogue->scrolling && dialogue->column == SCROLL_COLUMNS - 1 &&
+            (dialogue->ticks & (SCROLL_COLUMN_TICKS * 2 - 1)) == SCROLL_COLUMN_TICKS) {
             const u8 *next = TextState_GetActiveStream(text);
 
             if (next && (s8)*next < 0) {
-                dialogue->ticks -= 8;
+                dialogue->ticks -= SCROLL_COLUMN_TICKS;
                 dialogue->scrolling = 1;
                 dialogue->blocked = 1;
             }
         }
         if (!dialogue->blocked && advance) {
-            TextWindow_BlankRect(dialogue->row, 18, 1, 2);
-            BackgroundMap_ClearTextRect(dialogue->row, 18, 1, 2);
+            TextWindow_BlankRect(dialogue->row, SCROLL_TEXT_Y, 1, 2);
+            BackgroundMap_ClearTextRect(dialogue->row, SCROLL_TEXT_Y, 1, 2);
             dialogue->row++;
             cursor = TextState_GetActiveStream(text);
             if (cursor) {
@@ -74,14 +74,14 @@ void ScrollingDialogue_UpdatePlayback(struct ScrollingDialogue *dialogue)
                         if (text->hold) {
                             cursor = TextState_GetActiveStream(text);
                             if (!text->stream && !*cursor)
-                                dialogue->wait = 8;
+                                dialogue->wait = SCROLL_TRAILING_BLANKS;
                             continue;
                         }
                     }
                     break;
                 }
                 if ((s8)*cursor >= 0) {
-                    TextState_SetBounds(&dialogue->text, dialogue->column, 18, 1, 2);
+                    TextState_SetBounds(&dialogue->text, dialogue->column, SCROLL_TEXT_Y, 1, 2);
                     dialogue->column++;
                     if (dialogue->wait > 0) {
                         TextState_DrawNarrowGlyph(text, 0);
@@ -91,10 +91,13 @@ void ScrollingDialogue_UpdatePlayback(struct ScrollingDialogue *dialogue)
                             dialogue->wait = 0;
                         }
                     } else if (TextState_StepPlayback(text)) {
-                        dialogue->wait = 8;
+                        dialogue->wait = SCROLL_TRAILING_BLANKS;
                     }
-                } else if ((!(dialogue->column & 1) && !(dialogue->ticks & 15)) ||
-                           ((dialogue->column & 1) && (dialogue->ticks & 15) == 8)) {
+                } else if ((!(dialogue->column & 1) &&
+                            !(dialogue->ticks & (SCROLL_COLUMN_TICKS * 2 - 1))) ||
+                           ((dialogue->column & 1) &&
+                            (dialogue->ticks & (SCROLL_COLUMN_TICKS * 2 - 1)) ==
+                                SCROLL_COLUMN_TICKS)) {
                     if (dialogue->wait > 0) {
                         TextState_DrawNarrowGlyph(text, 0);
                         dialogue->column++;
@@ -104,20 +107,20 @@ void ScrollingDialogue_UpdatePlayback(struct ScrollingDialogue *dialogue)
                             dialogue->wait = 0;
                         }
                     } else {
-                        TextState_SetBounds(&dialogue->text, dialogue->column, 18, 2, 2);
+                        TextState_SetBounds(&dialogue->text, dialogue->column, SCROLL_TEXT_Y, 2, 2);
                         dialogue->column += 2;
                         if (TextState_StepPlayback(text))
-                            dialogue->wait = 8;
+                            dialogue->wait = SCROLL_TRAILING_BLANKS;
                     }
                 }
             }
-            if (dialogue->column > 31) {
+            if (dialogue->column > SCROLL_COLUMNS - 1) {
                 if (!dialogue->scrolling)
                     dialogue->scrolling = 1;
-                dialogue->column -= 32;
+                dialogue->column -= SCROLL_COLUMNS;
             }
-            if (dialogue->row > 31)
-                dialogue->row -= 32;
+            if (dialogue->row > SCROLL_COLUMNS - 1)
+                dialogue->row -= SCROLL_COLUMNS;
         }
     }
     if (!dialogue->scrolling)
