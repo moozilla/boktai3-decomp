@@ -1587,11 +1587,9 @@ u32 Lun_UpdateTerrainBounce(struct ChaseActor *);
 u32 Lun_OnUpdate(u8 *p)
 {
     u32 i;
-    u32 *t;
     Lun_UpdateMovement(p);
     i = p[0x2a8];
-    t = *(u32 **)(p + 0x27c);
-    Callback_InvokeActor(p, t[i]);
+    Callback_InvokeActor(p, (*(u32 **)(p + 0x27c))[i]);
     SceneActorControl_DispatchControl(p);
     Lun_UpdateTerrainBounce(p);
     return 1;
