@@ -3559,3 +3559,4 @@ src/effects/shadows/shadow_registry.c	ShadowRegistry_SetPositionFromScript	minor
 src/effects/shadows/shadow_registry.c	ShadowRegistry_SetEntryMode	minor	-	1	pass2: assignment moved out of the condition
 src/effects/particles/impact_bursts/ImpactBurst_Create.c	ImpactBurst_Create	minor	-	1	pass2: manager global typed; casts removed
 src/effects/particles/impact_bursts/ImpactBurst_EmitChargeSparkle.c	ImpactBurst_EmitChargeSparkle	minor	-	1	pass2: position passed as a pointer
+src/effects/particles/impact_bursts/ImpactBurst_Create.c	ImpactBurst_Create	minor	-	1	pass2: flag literals named
