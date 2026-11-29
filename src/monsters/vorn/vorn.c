@@ -204,7 +204,7 @@ void SceneActorReaction_UpdateFacingAttack(struct ChaseActor *actor, s32 frame)
             actor->base.body.direction =
                 Math_Atan2(gPlayers[0]->position.x - actor->base.body.position.x,
                            gPlayers[0]->position.z - actor->base.body.position.z);
-        SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
+        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
         actor->base.heightOffset = 80;
         Sound_PlaySong(0x1CF);
     }
