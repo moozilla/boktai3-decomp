@@ -2984,3 +2984,15 @@ src/bosses/hresvelgr/Hresvelgr_BeginLinkedAnimation.c	Hresvelgr_BeginLinkedAnima
 src/bosses/hresvelgr/Hresvelgr_UpdateHazardVisit.c	Hresvelgr_UpdateHazardVisit	minor	-	1	pass2: removing the alias moves the parameter copy; a void * context would only disguise it
 src/bosses/hresvelgr/Hresvelgr_GetEnvironmentalLevel.c	Hresvelgr_GetEnvironmentalLevel	minor	-	1	pass2: raw offset replaced by HresvelgrTravelActor.position
 src/bosses/hresvelgr/Math_BlendAngleWithTableFactor.c	Math_BlendAngleWithTableFactor	minor	-	1	pass2: parameter no longer reused for the table factor
+src/bosses/hresvelgr/Hresvelgr_EmitFacingMotion.c	Hresvelgr_SetPartApproachMotion	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/hresvelgr/ColliderActor_InitBodyCollider.c	ColliderActor_InitBodyCollider	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/hresvelgr/SceneMover_SetSideTarget.c	SceneMover_SetSideTarget	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/hresvelgr/ActorAnimation_ResetSequence.c	ActorAnimation_ResetSequence	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/hresvelgr/ScalarApproach_ApplyProfileArray.c	ScalarApproach_ApplyProfileArray	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/hresvelgr/ScalarApproach_ApplyAngleProfileArray.c	ScalarApproach_ApplyAngleProfileArray	minor	-	1	pass2: scope mismatches the plain form
+src/bosses/hresvelgr/Hresvelgr_ApproachArrayHalf.c	Hresvelgr_ApproachArrayHalf	minor	-	1	pass2: the four shift variants differ only in the inline body and the ROM has all four; the three cases are separate code in the ROM
+src/bosses/hresvelgr/Hresvelgr_ApproachArrayQuarter.c	Hresvelgr_ApproachArrayQuarter	minor	-	1	pass2: the four shift variants differ only in the inline body and the ROM has all four; the three cases are separate code in the ROM
+src/bosses/hresvelgr/Hresvelgr_ApproachArrayEighth.c	Hresvelgr_ApproachArrayEighth	minor	-	1	pass2: the four shift variants differ only in the inline body and the ROM has all four; the three cases are separate code in the ROM
+src/bosses/hresvelgr/Hresvelgr_ApproachArraySixteenth.c	Hresvelgr_ApproachArraySixteenth	minor	-	1	pass2: the four shift variants differ only in the inline body and the ROM has all four; the three cases are separate code in the ROM
+src/bosses/hresvelgr/Hresvelgr_SelectPlayerAnimation.c	Hresvelgr_SelectPlayerAnimation	minor	-	1	pass2: the four shift variants differ only in the inline body and the ROM has all four; the three cases are separate code in the ROM
+src/bosses/hresvelgr/Math_ApproachAngleByFrameCount.c	Math_ApproachAngleByFrameCount	minor	-	1	pass2: thresholds are 16x fixed point with no known names; the shift helper is the signed divide the ROM does
