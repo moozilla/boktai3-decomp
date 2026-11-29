@@ -1802,3 +1802,4 @@ src/objects/hazards/falling_objects.c	FallingObject_ReceiveHit	minor	-	5	callbac
 src/objects/bouncing_bombs/BouncingBomb_HandleTimerContact.c	BouncingBomb_HandleTimerContact	minor	-	5	callback context is void * initializing one typed local; alias self removed
 src/objects/dungeon_prop/scenery.c	DungeonScenery_ApplyHitFlash	minor	-	5	callback context is void * initializing one typed local; alias prop removed
 src/effects/projectiles/sprite_projectile/SpriteProjectile_UpdateExpiry.c	SpriteProjectile_UpdateExpiry	minor	-	5	alias p removed; the parameter is used directly
+src/effects/scene/repeated_effect/RepeatedEffect_HandleContact.c	RepeatedEffect_HandleContact	minor	-	5	callback context is void * initializing one typed local; alias saved removed
