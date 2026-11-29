@@ -88,9 +88,11 @@ u8 SceneActorReaction_ResolveDamage(struct ChaseActor *actor)
             // The clear is written in both places it applies. jump2 cross-jumps the
             // two copies into one, but reload has already loaded the 0x2CC offset for
             // each, which advances its spill rotation before IsDown.
-            if (!flags)
-                SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags, 0x2000);
-            else {
+            if (!flags) {
+                u32 *flags2CC = &actor->base.behaviorFlags;
+                u32 mask = ~0x2000;
+                *flags2CC &= mask;
+            } else {
                 u32 down = SceneActorDamage_IsDown(actor, flags);
                 if (down) {
                     SceneActorDamage_MarkDown(actor, flags2D4);
@@ -102,8 +104,11 @@ u8 SceneActorReaction_ResolveDamage(struct ChaseActor *actor)
                         SceneActorDamage_ClearHitStart(flags2D4, flags);
                         flags2CC = &actor->base.behaviorFlags;
                         SceneActorDamage_AcceptHit(actor, flags2D4, flags2CC, down);
-                    } else
-                        SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags, 0x2000);
+                    } else {
+                        u32 *flags2CC = &actor->base.behaviorFlags;
+                        u32 mask = ~0x2000;
+                        *flags2CC &= mask;
+                    }
                 }
             }
             SceneActor_ClearReactionFlags(actor);
