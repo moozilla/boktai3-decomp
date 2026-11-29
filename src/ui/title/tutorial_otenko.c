@@ -8,6 +8,7 @@
 #include "engine/input.h"
 #include "engine/ram.h"
 #include "scene/collision/scene_body_api.h"
+#include "system/clock/sun_clock_state.h"
 
 // Provisional name: TutorialOtenkoPalette_BeginFade
 
@@ -411,8 +412,6 @@ void TutorialOtenko_RestoreSavedAnimationPlayback(struct ActorAnimController *p)
 
 /* Tentative role: arm the idle animation transition at its resting position. */
 
-extern u8 gSunClock[];
-
 /* Provisional name: TutorialOtenko_UpdateIdleWait */
 
 void TutorialOtenko_UpdateIdleWait(struct ActorAnimController *);
@@ -446,10 +445,11 @@ void TutorialOtenko_ArmRestIdleTransition(struct ActorAnimController *p)
         absolute(p->obj.position.y - 102) <= 9) {
         p->timer = 0;
         p->fn = TutorialOtenko_UpdateIdleWait;
-        if (gSunClock[14] == 5 || gSunClock[14] == 0 || gSunClock[14] == 4)
-            p->delay = 1800;
+        if (gSunClock.phase == SUN_PHASE_NIGHT || gSunClock.phase == SUN_PHASE_PRE_SUNRISE ||
+            gSunClock.phase == SUN_PHASE_POST_SUNSET)
+            p->delay = TUTORIAL_OTENKO_NIGHT_IDLE_DELAY;
         else
-            p->delay = 10800;
+            p->delay = TUTORIAL_OTENKO_DAY_IDLE_DELAY;
         if (p->growFlag && (s8)p->obj.palette != 127 && (p->obj.flags & 16))
             p->scaleFn = TutorialOtenko_UpdateScaleGrowth;
     } else
@@ -467,10 +467,11 @@ void TutorialOtenko_UpdateIdleWait(struct ActorAnimController *p)
 {
     if (*(s32 *)gPadState) {
         p->timer = 0;
-        if (gSunClock[14] == 5 || gSunClock[14] == 0 || gSunClock[14] == 4)
-            p->delay = 1800;
+        if (gSunClock.phase == SUN_PHASE_NIGHT || gSunClock.phase == SUN_PHASE_PRE_SUNRISE ||
+            gSunClock.phase == SUN_PHASE_POST_SUNSET)
+            p->delay = TUTORIAL_OTENKO_NIGHT_IDLE_DELAY;
         else
-            p->delay = 10800;
+            p->delay = TUTORIAL_OTENKO_DAY_IDLE_DELAY;
     }
     if (++p->timer > p->delay) {
         if (p->done) {
@@ -547,13 +548,12 @@ void TutorialOtenko_InitInteractionSoundDelay(struct ActorAnimController *p)
 
 /* Finish a delayed controller callback, selecting the time-of-day sound. */
 
-void SunClock_GetBaseHour(void);
-
 void TutorialOtenko_UpdateInteractionSoundDelay(struct ActorAnimController *p)
 {
     if (--p->delayCounter == 0) {
         p->otherFn = 0;
-        if ((u8)(gSunClock[14] - 1) <= 2)
+        if ((u8)(gSunClock.phase - SUN_PHASE_POST_SUNRISE) <=
+            SUN_PHASE_PRE_SUNSET - SUN_PHASE_POST_SUNRISE)
             Sound_PlaySong(0x120);
         else
             SunClock_GetBaseHour();
@@ -973,7 +973,8 @@ void TutorialOtenko_OnInteractionChildDelay(struct ActorAnimController *input,
     struct ActorAnimController *p = input;
     if (child_take(c)) {
         p->timer = 10;
-        if (gSunClock[14] != 5 && gSunClock[14] != 0 && gSunClock[14] != 4)
+        if (gSunClock.phase != SUN_PHASE_NIGHT && gSunClock.phase != SUN_PHASE_PRE_SUNRISE &&
+            gSunClock.phase != SUN_PHASE_POST_SUNSET)
             p->growFlag = 1;
         else
             p->growFlag = 0;
@@ -1350,7 +1351,8 @@ void TutorialOtenko_MoveAlongCurveToRest(struct ActorAnimController *p)
             p->targetX = 25;
             p->targetY = 102;
             p->targetZ = 0;
-        } else if (gSunClock[14] != 5 && gSunClock[14] != 0 && gSunClock[14] != 4) {
+        } else if (gSunClock.phase != SUN_PHASE_NIGHT && gSunClock.phase != SUN_PHASE_PRE_SUNRISE &&
+                   gSunClock.phase != SUN_PHASE_POST_SUNSET) {
             p->targetX = 25;
             p->targetY = 92;
             p->targetZ = 0;
@@ -2363,7 +2365,8 @@ void TutorialOtenko_ConfigureFromScript(void)
     if (Script_SeekToKeyword(0x63))
         g->handle = (void *)Script_GetValue();
     g->phaseSelect = Script_GetKeywordValue(0x73, 0);
-    if (gSunClock[14] != 5 && gSunClock[14] != 0 && gSunClock[14] != 4)
+    if (gSunClock.phase != SUN_PHASE_NIGHT && gSunClock.phase != SUN_PHASE_PRE_SUNRISE &&
+        gSunClock.phase != SUN_PHASE_POST_SUNSET)
         g->growFlag = 1;
     else
         g->growFlag = 0;

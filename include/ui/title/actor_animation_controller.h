@@ -59,6 +59,10 @@ struct ActorAnim {
 
 struct Player;
 
+/* Frames of idling before Otenko starts a rest action. */
+#define TUTORIAL_OTENKO_NIGHT_IDLE_DELAY (30 * 60)
+#define TUTORIAL_OTENKO_DAY_IDLE_DELAY (3 * 60 * 60)
+
 struct ActorAnimController {
     struct Task task;
     struct Player *owner;               /* 0x18: player linked to this controller */

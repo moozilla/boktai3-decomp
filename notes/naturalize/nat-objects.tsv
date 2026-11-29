@@ -2722,3 +2722,4 @@ src/ui/dialogue/script_prompt.c	ScriptPrompt_Initialize	minor	-	1	pass2: local r
 src/ui/title/game_start.c	GameStart_Destroy	minor	-	1	pass2: pointer and mask temps replaced by the existing Bg_DisableDisplay
 src/ui/title/sound_test.c	SoundTest_Destroy	minor	-	1	pass2: parked mask replaced by the existing Bg_DisableDisplay
 src/ui/title/tutorial_otenko.c	TutorialOtenko_ProjectAndClampToScreen	minor	-	1	pass2: cast removed by typing the projection source
+src/ui/title/tutorial_otenko.c	TutorialOtenko_ArmRestIdleTransition	minor	-	1	pass2: sun phase enum and idle delay constants; typed gSunClock in this unit
