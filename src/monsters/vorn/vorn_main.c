@@ -338,12 +338,6 @@ void Vorn_UpdateRouteApproach(struct ChaseActor *actor)
     actor->base.counter2AC++;
 }
 
-static inline void SetControlWords(struct ChaseActor *actor, void *control, u32 kind)
-{
-    SceneActorChase_SetControl(actor, control, kind);
-    MonsterInit_SetMotionControl(actor, actor->base.onAlternateEntry, 1);
-}
-
 // confidence=low: Ghoul_WaitForRouteResult's twin; on a route result, resets to behavior 0x13
 
 // and returns control to savedTarget with word104 = entryTarget228.
@@ -359,7 +353,8 @@ void SceneActorControl_WaitForRouteResult(struct ChaseActor *actor)
         if (!SceneActorReaction_BeginContactResponse(actor)) {
             if (actor->base.stepDone) {
                 Chase_SetBehavior(actor, 0x13);
-                SetControlWords(actor, actor->base.onStanding, 0);
+                SceneActorChase_SetControl(actor, actor->base.onStanding, 0);
+                MonsterInit_SetMotionControl(actor, actor->base.onAlternateEntry, 1);
             } else
                 actor->base.counter2AC++;
         }
