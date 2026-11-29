@@ -1250,3 +1250,4 @@ src/scene/areas/AreaEffect_HasEnabledTerrainValue.c	AreaEffect_HasEnabledTerrain
 src/scene/areas/AreaEffect_FindContainingEntry.c	AreaEffect_FindContainingEntry	contrived	-	1	goto maze replaced by an early return and a plain loop
 src/scene/areas/AreaEffect_ScaleGainAtPosition.c	AreaEffect_ScaleGainAtPosition	contrived	-	4	goto labels replaced by early returns
 src/scene/areas/AreaEffect_ScaleLinkGainAtPosition.c	AreaEffect_ScaleLinkGainAtPosition	contrived	-	4	goto labels replaced by early returns
+src/scene/areas/AreaEffect_IsLinkPlayerCovered.c	AreaEffect_IsLinkPlayerCovered	contrived	-	3	goto labels replaced by early returns
