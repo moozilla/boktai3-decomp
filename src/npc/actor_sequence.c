@@ -151,11 +151,11 @@ void SceneActorSequence_BeginFinalWaypointMotion(struct SceneActorSequence *p)
 {
     struct SceneActorSequencePoint v;
     s16 *q = (s16 *)&v;
-    int a = 0x36, b = 0x52, z = 0;
+    int a = 0x36, b = 0x52;
     v.x = a;
     q[1] = b;
-    q[2] = z;
-    SceneTarget_BeginMove(p->actor, 0, (s16 *)&v, -1, 0x1, p->finalWaypointSpeed, 0x3C);
+    q[2] = 0;
+    SceneTarget_BeginMove(p->actor, 0, &v, -1, 0x1, p->finalWaypointSpeed, 0x3C);
     p->updateState = SceneActorSequence_UpdateFinalWaypointMotion;
     p->timer = 0;
 }
