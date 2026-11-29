@@ -586,7 +586,6 @@ void Golem_ChargeOrReturnHome(struct ChaseActor *actor)
 {
     struct SceneActorChaseGroup *group = &actor->group;
     struct Golem *body = actor->base.context;
-    u8 coop;
     if (Chase_TakeArrived(actor))
         actor->base.stepDone = 0;
     if (Golem_InvokeEnabledBehavior(actor))
@@ -594,25 +593,20 @@ void Golem_ChargeOrReturnHome(struct ChaseActor *actor)
     if (actor->base.stepDone) {
         Golem_Charge(body);
         body->routeDelay -= 0x1E;
-        coop = Test(gEngineFlags, 0x4800);
-        if (coop) {
+        if (Test(gEngineFlags, 0x4800)) {
             s32 index;
             if (!actor->base.tracking.target)
                 goto check;
             index = SceneActorChase_PlayerSlot(actor->base.tracking.target);
             if (index < 0)
                 goto check;
-            {
-                struct Player *player = gPlayers[index];
-                if (!IsDazzled(player))
-                    goto check;
-            }
+            if (!IsDazzled(gPlayers[index]))
+                goto check;
             SceneActorChase_SetTypedControl(actor, Golem_UpdateChargeStop, 0x27);
             SceneActorChase_SetPhase(actor, 2, 3);
             return;
         } else {
-            struct Player *player = gPlayers[0];
-            if (!IsDazzled(player))
+            if (!IsDazzled(gPlayers[0]))
                 goto check;
             SceneActorChase_SetTypedControl(actor, Golem_UpdateChargeStop, 0x27);
             SceneActorChase_SetPhase(actor, 2, 3);
