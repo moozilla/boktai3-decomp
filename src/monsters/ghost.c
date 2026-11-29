@@ -1156,7 +1156,7 @@ void Ghost_ResetMovementState(struct ChaseActor *actor)
     ZeroFill8(&context->start);
     ZeroFill8(&context->end);
     ZeroFill8(&context->motion);
-    SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
+    SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
     {
         struct SceneActorControlMotionDrawable *drawable = actor->base.drawable;
         DisplaySequence_StepState(drawable, &drawable->sequence);
