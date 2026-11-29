@@ -1132,3 +1132,7 @@ src/objects/roaming_object.c	RoamingObjectB_OnDamage	contrived	-	6	zero offsets 
 src/objects/ship_wheel.c	FallingSceneSprite_Initialize	contrived	-	3	scratch byte buffer and cast gone: the vector clear wraps CpuFill32; stays: inline clear helper (the destination address is evaluated before the fill temp)
 src/objects/floor_traps.c	FloorTrap_CreateFromScript	contrived	-	10	shared sequence step replaces the hand-expanded one with goto; argument reads are index loops; clamp reads the field back; stays: sprite local
 src/scene/actor/actor_utilities.c	SceneActorRoute_ClampTargetToAnchor	contrived	-	40	redundant (s16)/(u16) casts on lengths and stores gone; stays: route cursor cast (SceneActorBody.currentRoute is void * in a shared header) and (u16) point reads (ldrh)
+src/scene/actor/actor_utilities.c	InventorySlot_PickRandom	contrived	-	110	unchanged: removing the identical if/else (or the goto) swaps slot and kind between r7 and r8; global-alloc priority needs the second slot reference
+src/scene/actor/actor_utilities.c	ActorParticles_SpawnBurst	contrived	-	9	unchanged: the ROM loads the unused origin literal 0x0403B714 after the first velocity store; only the captured-origin read reproduces it
+src/scene/actor/scene_actors.c	SceneActors_UpdateEffects	contrived	-	6	unchanged: a plain |= loads the flags before the constant; the shared state accessor is what orders constant first
+src/scene/actor/scene_actors.c	SceneActors_SpawnAmbientParticle	contrived	-	25	shared particle random reads replace the hand-managed cursor and cast z pointer

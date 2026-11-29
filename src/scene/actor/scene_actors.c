@@ -1,5 +1,5 @@
+#include "engine/math/monster_particle_random.h"
 #include "scene/actor/scene_actors.h"
-#include "engine/math/hit_spark_random.h"
 #include "player/player.h"
 #include "player/player_slot_status.h"
 
@@ -422,23 +422,11 @@ void SceneActors_ConfigureEffect(struct StateActor *actor, unsigned mode, int fi
 void SceneActors_SpawnAmbientParticle(struct StateActor *actor)
 {
     struct SceneActorVector position;
-    int horizontalSample;
-    u16 cursor;
-    u16 heightSample;
-    const u16 *table = gRandomTable;
-    cursor = gRandomIndex + 1;
-    cursor &= 0x3ff;
-    horizontalSample = HitSpark_Sample((u32)table, cursor) & 0x7f;
-    position.x = actor->target.x + horizontalSample;
-    cursor = (cursor + 1) & 0x3ff;
-    gRandomIndex = cursor;
-    heightSample = HitSpark_Sample((u32)table, cursor);
-    position.y = actor->target.y + (heightSample & 0x1f);
-    {
-        u16 *z = (u16 *)&actor->target.z;
-        horizontalSample -= 0x7f;
-        position.z = *z - horizontalSample;
-    }
+    s32 jitter = ParticleRandom_ReadDirectSample(gRandomTable) & 0x7f;
+
+    position.x = actor->target.x + jitter;
+    position.y = actor->target.y + (ParticleRandom_ReadDirectSample(gRandomTable) & 0x1f);
+    position.z = actor->target.z - (jitter -= 0x7f);
     ImpactBurst_EmitBurst(&position, 1, 0, 0x40, 12, 12, 4, 4);
 }
 
