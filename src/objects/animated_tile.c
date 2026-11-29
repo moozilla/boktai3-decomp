@@ -107,7 +107,7 @@ void AnimatedTile_TickAlternateAnimation(struct AnimatedTileManager *manager,
         Anim_SetSequence(&tile->animation, manager->sequences, 5, 0, tile->sequence);
         tile->entered = 0;
     }
-    if (PlayerCue_StepSequenceEnded((void *)&tile->sprite, &tile->animation)) {
+    if (PlayerCue_StepSequenceEnded(&tile->sprite, &tile->animation)) {
         tile->state = 3;
         tile->entered = 1;
     }

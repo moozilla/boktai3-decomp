@@ -1848,3 +1848,4 @@ src/objects/ship_wheel.c	SceneFade_BeginSecondMove	minor	-	1	fade positions type
 src/objects/ship_wheel.c	SceneFade_BeginFinalMove	minor	-	1	fade positions typed as struct ContactPosition; vector casts removed
 src/objects/ship_wheel.c	SceneFade_Initialize	minor	-	2	
 src/objects/items/item_container.c	Trigger_TryOpenNearby	minor	-	1	
+src/objects/animated_tile.c	AnimatedTile_TickAlternateAnimation	minor	-	1	
