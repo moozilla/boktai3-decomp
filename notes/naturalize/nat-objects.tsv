@@ -1061,3 +1061,4 @@ src/objects/solar_stand/ResourceStation_ReadDisplayCommands.c	ResourceStation_Re
 src/objects/solar_stand/ResourceStation_Tick.c	ResourceStation_Tick	contrived	-	5	typed station
 src/objects/solar_stand/ResourceStation_Destroy.c	ResourceStation_Destroy	contrived	-	5	typed station
 src/objects/solar_stand/ResourceStation_InitializeSprite.c	ResourceStation_InitializeSprite	contrived	-	20	typed sprite fields
+src/objects/solar_stand/ResourceStation_SetTriggerPosition.c	ResourceStation_SetTriggerPosition	contrived	-	10	typed positions
