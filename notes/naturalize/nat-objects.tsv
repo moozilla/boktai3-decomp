@@ -1330,3 +1330,4 @@ src/objects/coffin/tether_actor.c	TetherActor_AdjustSlopeMovement	minor	-	20	scr
 src/objects/coffin/tether_actor.c	TetherActor_AddStatusFlags	minor	-	20	scripted cleanup removed one-use locals (reviewer tags pointer-temp); anything else the evidence names stays because its plain form did not match
 src/objects/coffin/tether_actor.c	TetherActor_RemoveStatusFlags	minor	-	20	scripted cleanup removed one-use locals (reviewer tags pointer-temp); anything else the evidence names stays because its plain form did not match
 src/objects/coffin/tether_actor.c	TetherActor_InitDisplayFromScript	minor	-	20	scripted cleanup removed one-use locals (reviewer tags value-reuse); anything else the evidence names stays because its plain form did not match
+src/objects/coffin/tether_actor.c	TetherActor_TestTerrainTransition	minor	-	20	scripted cleanup removed one-use locals (reviewer tags cast-noise); anything else the evidence names stays because its plain form did not match

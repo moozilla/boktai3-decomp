@@ -1894,7 +1894,6 @@ void TetherActor_UpdateWorldPosition(struct TetherActor *actor)
 
 u32 TetherActor_TestTerrainTransition(struct TetherActor *actor)
 {
-    struct ContactPosition *position;
     s32 difference;
     u32 attributes;
     if (!actor->terrainCheckReady) {
@@ -1907,12 +1906,12 @@ u32 TetherActor_TestTerrainTransition(struct TetherActor *actor)
         return 0;
     attributes =
         ((u16 *)SceneActorTerrain_GetCell(SceneActorTerrain_GetCellIndex(&actor->position)))[1];
-    position = &actor->position;
     if (attributes & 64)
         return 1;
     if (actor->state == 1)
         return 0;
-    difference = SceneActorTerrain_GetHeight(SceneActorTerrain_GetCellIndex(position), position) -
+    difference = SceneActorTerrain_GetHeight(SceneActorTerrain_GetCellIndex(&actor->position),
+                                             &actor->position) -
                  actor->position.y;
     if (difference < 0)
         difference = -difference;
