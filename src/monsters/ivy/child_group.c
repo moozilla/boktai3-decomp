@@ -167,12 +167,12 @@ void Ivy_InitPaletteBuffers(struct IvyPaletteBuffers *p)
     }
 }
 
-void Ivy_SetSegmentFlags(u8 *p, u32 v)
+void Ivy_SetSegmentFlags(struct PhaseObject *p, u32 v)
 {
     s32 i;
 
     for (i = 3; i >= 0; i--)
-        ((struct PhaseObject *)p)->segments[i].property = v;
+        p->segments[i].property = v;
 }
 
 void Ivy_SetSegmentProperties(u8 *p, u32 b, s32 a)
