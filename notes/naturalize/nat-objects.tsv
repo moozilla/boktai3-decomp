@@ -1581,3 +1581,14 @@ src/scene/terrain/path/Trap_FindBySerial.c	Trap_FindBySerial	minor	-	0	cast from
 src/scene/terrain/path/Terrain_ExportBoxBoundsFromScript.c	Terrain_ExportBoxBoundsFromScript	minor	-	0	cast from the shared map field type, split halving helper or discarded call are as the ROM has them
 src/scene/terrain/path/sub_0821DE0C.c	sub_0821DE0C	minor	-	0	cast from the shared map field type, split halving helper or discarded call are as the ROM has them
 src/scene/actor/placement/SceneActorMovement_RequestAvailableAction.c	SceneActorMovement_RequestAvailableAction	minor	-	3	result declared with the function, bare block gone; assigned result stays (direct returns do not match)
+src/scene/actor/placement/SceneActorTerrain_ClearCollisionTimers.c	SceneActorTerrain_ClearCollisionTimers	minor	-	1	direct member store changes address materialization; pointer local stays
+src/scene/actor/behavior/SceneActor_SetContactReactionDirection.c	SceneActor_SetContactReactionDirection	minor	-	2	using the struct directly changes stack addressing; pointer locals stay
+src/scene/terrain/path/path.c	Path_SnapToNearestPoint	minor	-	0	duplicated early-out blocks, sentinel seed, casts and temp struct are in the ROM code shape; previously tried forms did not match
+src/scene/terrain/path/path.c	Path_SnapToFarthestPoint	minor	-	0	duplicated early-out blocks, sentinel seed, casts and temp struct are in the ROM code shape; previously tried forms did not match
+src/scene/terrain/path/path.c	Path_SelectPoint	minor	-	0	duplicated early-out blocks, sentinel seed, casts and temp struct are in the ROM code shape; previously tried forms did not match
+src/scene/terrain/path/path.c	Route_GetMovementTowardCurrentPoint	minor	-	0	duplicated early-out blocks, sentinel seed, casts and temp struct are in the ROM code shape; previously tried forms did not match
+src/scene/camera/Camera_ClampCenteredPosition.c	Camera_ClampCenteredPosition	minor	-	0	halfword array parameter is the shared bounds interface
+src/scene/camera/Camera_Initialize.c	Camera_Initialize	minor	-	0	the ROM updates the scroll twice
+src/scene/camera/Camera_Update.c	Camera_Update	minor	-	0	projection block matches the ROM only in this form
+src/scene/camera/PlayerName_SetFromScript.c	PlayerName_SetFromScript	minor	-	0	default name is stored byte by byte in the ROM
+src/scene/actor/animation/SceneActorScript_GetManagerField62.c	SceneActorScript_GetManagerField62	minor	-	2	returns the field or zero directly; value local gone; field name stays
