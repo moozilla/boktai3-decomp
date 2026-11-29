@@ -15,13 +15,12 @@ void SceneActorBehavior_ApplyContactReaction(struct ContactCollider *source,
                                              struct RoomActor *actor)
 {
     struct ContactCollider *primary;
-    u32 unavailable = SceneActorPlacement_IsUnavailable(actor);
-    if (unavailable)
+    if (SceneActorPlacement_IsUnavailable(actor))
         return;
     primary = &actor->colliderA;
     if (primary->responseValue) {
         if (actor->field2E6) {
-            destination->cost = unavailable;
+            destination->cost = 0;
             destination->costFlags = 0;
         }
         return;
