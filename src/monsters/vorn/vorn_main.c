@@ -919,8 +919,8 @@ done:
 
 u8 Vorn_SelectUphillTurn(void *contextIn, void *positionIn)
 {
-    struct Vorn *context = (struct Vorn *)contextIn;
-    struct ContactPosition *position = (struct ContactPosition *)positionIn;
+    struct Vorn *context = contextIn;
+    struct ContactPosition *position = positionIn;
     struct ContactPosition probe;
     s32 height, heightX, heightZ;
     s32 result;
