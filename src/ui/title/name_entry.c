@@ -696,22 +696,22 @@ s32 NameEntry_Initialize(struct NameEntryTask *screen)
     u8 *name;
     u8 *blank;
     s32 i;
-    u32 layerParam;
+    u32 fill;
     void *res;
     void *bg;
 
     count = 0;
     screen->characterPage = 0;
     screen->slot = 0;
-    if (Script_SeekToKeyword(0x62))
+    if (Script_SeekToKeyword('b'))
         screen->slot = Script_GetValue();
-    if (Script_SeekToKeyword(0x64)) {
+    if (Script_SeekToKeyword('d')) {
         screen->initialName = Script_ReadString(Script_GetPc());
         Script_GetPc();
     }
     if (gNamePlaceholderScript.mode == 1) {
         if (gNameEntrySavedState[screen->slot + 2] == 0)
-            screen->selection = 0x56;
+            screen->selection = NAME_ENTRY_KEY_END;
         CpuSet(PlayerName_GetBuffer(), screen->name, 8);
     } else if (gNameEntrySavedState[screen->slot + 2] == 0) {
         TextEntry_CopyInitialName(screen, screen->name);
@@ -740,7 +740,7 @@ s32 NameEntry_Initialize(struct NameEntryTask *screen)
     }
     if (gNameEntrySavedState[screen->slot + 2] == 0) {
         if (gNamePlaceholderScript.mode)
-            screen->selection = 0x56;
+            screen->selection = NAME_ENTRY_KEY_END;
         gNameEntrySavedState[screen->slot + 2] = 1;
     }
     screen->verticalHistory = 0;
@@ -755,8 +755,8 @@ s32 NameEntry_Initialize(struct NameEntryTask *screen)
     BgGfx_LoadTilemapSimple(3, 0, 0, 0, 0);
     bg = ScriptProc_Start(0xC091, 0x3536);
     screen->bg = bg;
-    layerParam = 0;
-    Bg_SetupLayers(2, 0, bg, 0, 0, 1, &layerParam);
+    fill = 0;
+    Bg_SetupLayers(2, 0, bg, 0, 0, 1, &fill);
     BgGfx_LoadTilemapSimple(3, 0, 0, 0, 0);
     resource = ScriptProc_Start(0x92B3, 0x204);
     CpuSet(resource->banks[0], gBgPaletteBuffer, 0x100);
@@ -801,7 +801,8 @@ s32 NameEntry_Initialize(struct NameEntryTask *screen)
     screen->widgets[5].paletteBank = 0xE010;
     TextEntry_DrawName(screen->name);
     NameEntry_UpdateCursor(screen);
-    Menu_StartFadeIn(screen->fadeShift = gNamePlaceholderScript.fadeShift);
+    screen->fadeShift = gNamePlaceholderScript.fadeShift;
+    Menu_StartFadeIn(screen->fadeShift);
     return 0;
 }
 

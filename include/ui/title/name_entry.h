@@ -17,6 +17,10 @@ struct NameEntryParams {
     u32 fadeShift;      /* 'f' */
 };
 
+/* Keyboard keys after the characters. */
+#define NAME_ENTRY_KEY_TOGGLE_PAGE 0x55
+#define NAME_ENTRY_KEY_END 0x56
+
 struct NameEntryTask {
     struct Task task;
     struct TextEntryWidget widgets[6];

@@ -2706,3 +2706,4 @@ src/ui/books/monster_book/monster_book.c	MonsterBook_Create	minor	-	1	pass2: the
 src/ui/title/name_entry.c	TextEntry_DrawName	minor	-	1	pass2: typed NameEntryParams replaces the array casts and the local view struct (all users)
 src/ui/title/name_entry.c	NameEntry_EraseCharacter	minor	-	2	pass2: goto removed
 src/ui/dialogue/screen_message.c	ScreenMessage_Initialize	minor	-	1	pass2: local renamed to the fill value it supplies
+src/ui/title/name_entry.c	NameEntry_Initialize	minor	-	2	pass2: keys and keywords named; zero renamed to the fill value
