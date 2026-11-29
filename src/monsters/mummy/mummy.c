@@ -34,15 +34,9 @@ void Mummy_OnAttackCollision(u8 *unused, struct ContactCollider *obj, u8 *input)
 {
     struct ChaseActor *base = (void *)input;
     struct Mummy *state = base->base.context;
-    u16 contactFlags;
-    u32 rawKind;
-    u32 kindIndex;
     if (SceneActor_ActionsBlocked((struct ChaseActor *)input))
         return;
-    rawKind = obj->contactFlags;
-    kindIndex = (u16)(rawKind - 1);
-    contactFlags = rawKind;
-    if (kindIndex <= 7) {
+    if (((u16)(obj->contactFlags - 1)) <= 7) {
         u16 *flags;
         if (!Mummy_LoadContactLatch(state, &flags, 0x800) &&
             SceneActorChase_Bits32(&((struct Player *)obj->owner)->statusFlags, 8))
@@ -73,7 +67,8 @@ void Mummy_OnAttackCollision(u8 *unused, struct ContactCollider *obj, u8 *input)
             base->base.colliderA.responseValue = 30;
             base->base.field2E6 = 4;
         }
-    } else if ((!SceneActor_ActionsBlocked((struct ChaseActor *)input)) && (contactFlags & 15)) {
+    } else if ((!SceneActor_ActionsBlocked((struct ChaseActor *)input)) &&
+               (obj->contactFlags & 15)) {
         ((struct ChaseActor *)input)->base.counter304 = obj->collisionId;
         SceneActorChase_ClearWordFlags(&((struct ChaseActor *)input)->base.statusFlags,
                                        ROOM_ACTOR_STATUS_INTERACTING);
