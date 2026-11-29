@@ -80,10 +80,7 @@ void SceneActorControl_RestartBehavior57(struct ChaseActor *actor)
         return;
     if (actor->base.controlKind != 0x39)
         return;
-    {
-        u32 *flags = &actor->base.saved.privateFlags;
-        *flags &= ~2;
-    }
+    actor->base.saved.privateFlags &= ~2;
     {
         u32 *flags = &actor->base.behaviorFlags;
         u32 mask = ~3;
