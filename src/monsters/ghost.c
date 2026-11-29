@@ -1754,8 +1754,7 @@ u32 Ghost_UpdateVisibility(struct ChaseActor *actor)
 {
     struct ChaseActor *saved = actor;
     struct Ghost *ctx;
-    struct ContactCollider *c = &actor->base.colliderB;
-    c->flags |= 4;
+    (&actor->base.colliderB)->flags |= 4;
     if (Ghost_ReadMotionFlags(actor, 0x4000)) {
         if (Ghost_TestFlags((void *)actor, 0x200)) {
             *((u32 *)actor->base.drawable) |= 1;
