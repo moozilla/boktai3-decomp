@@ -2379,3 +2379,4 @@ src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	SceneStatu
 src/effects/bursts/linked_effect/FragmentProjectilePool_AllocSprite.c	FragmentProjectilePool_AllocSprite	minor	-	0	null test on the address of the first member only survives through the wrapper and its prototype
 src/effects/bursts/linked_effect/ActorEffect_Spawn.c	ActorEffect_Spawn	minor	-	0	null test on the address of the first member only survives through the wrapper and its prototype
 src/ui/dialogue/choice_menu.c	ChoiceMenu_Select	minor	-	2	pass2: bare flag and sound id named
+src/ui/dialogue/choice_menu.c	ChoiceMenu_ParseTag	minor	-	2	pass2: capturing macro removed

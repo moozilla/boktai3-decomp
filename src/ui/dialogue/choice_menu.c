@@ -206,36 +206,31 @@ s32 MessageWindow_GetNumberWidth(s32);
 
 u8 *Text_FindChar(u8 *, s32);
 
-/* Reads a tag's `=N` argument from CURSOR (up to the closing '>', or past a NUL) into OUT; 0 when
-   it has none. */
-#define CHOICE_READ_TAG_VALUE(p, cursor, out)                                                      \
-    {                                                                                              \
-        s32 found = 0, length = 0;                                                                 \
-        while (*cursor != '>') {                                                                   \
-            if (!*cursor) {                                                                        \
-                cursor++;                                                                          \
-                break;                                                                             \
-            }                                                                                      \
-            if (*cursor == '=')                                                                    \
-                found = 1;                                                                         \
-            else if (found)                                                                        \
-                p->scratch[length++] = *cursor;                                                    \
-            cursor++;                                                                              \
-        }                                                                                          \
-        p->scratch[length] = 0;                                                                    \
-        if (found && length)                                                                       \
-            out = Text_ParseDecimal(p->scratch, length);                                           \
-        else                                                                                       \
-            out = 0;                                                                               \
-    }
-
 u8 *ChoiceMenu_ParseTag(struct ChoiceMenu *p, u8 *text)
 {
     u8 *cursor = text;
     s32 width;
     if (*text != '/') {
         if (!Text_ComparePrefix(text, gUnk_0824DB0C, 5)) {
-            CHOICE_READ_TAG_VALUE(p, cursor, p->explicitWidth);
+            {
+                s32 found = 0, length = 0;
+                while (*cursor != '>') {
+                    if (!*cursor) {
+                        cursor++;
+                        break;
+                    }
+                    if (*cursor == '=')
+                        found = 1;
+                    else if (found)
+                        p->scratch[length++] = *cursor;
+                    cursor++;
+                }
+                p->scratch[length] = 0;
+                if (found && length)
+                    p->explicitWidth = Text_ParseDecimal(p->scratch, length);
+                else
+                    p->explicitWidth = 0;
+            }
             cursor = Text_FindChar(cursor, '>');
             p->choices[p->count].x = (p->left + p->textX) << 3;
             p->choices[p->count].y = (p->top << 3) + (p->rows << 4);
@@ -243,14 +238,50 @@ u8 *ChoiceMenu_ParseTag(struct ChoiceMenu *p, u8 *text)
             p->width = 0;
         } else if (!Text_ComparePrefix(text, gUnk_0824DB14, 6)) {
             s32 value;
-            CHOICE_READ_TAG_VALUE(p, cursor, value);
+            {
+                s32 found = 0, length = 0;
+                while (*cursor != '>') {
+                    if (!*cursor) {
+                        cursor++;
+                        break;
+                    }
+                    if (*cursor == '=')
+                        found = 1;
+                    else if (found)
+                        p->scratch[length++] = *cursor;
+                    cursor++;
+                }
+                p->scratch[length] = 0;
+                if (found && length)
+                    value = Text_ParseDecimal(p->scratch, length);
+                else
+                    value = 0;
+            }
             width = MessageWindow_GetStringWidth(value);
             p->width += width;
             p->textX += width;
             cursor = Text_FindChar(cursor, '>');
         } else if (!Text_ComparePrefix(text, gUnk_0824DB1C, 3)) {
             s32 value;
-            CHOICE_READ_TAG_VALUE(p, cursor, value);
+            {
+                s32 found = 0, length = 0;
+                while (*cursor != '>') {
+                    if (!*cursor) {
+                        cursor++;
+                        break;
+                    }
+                    if (*cursor == '=')
+                        found = 1;
+                    else if (found)
+                        p->scratch[length++] = *cursor;
+                    cursor++;
+                }
+                p->scratch[length] = 0;
+                if (found && length)
+                    value = Text_ParseDecimal(p->scratch, length);
+                else
+                    value = 0;
+            }
             width = MessageWindow_GetNumberWidth(value);
             p->width += width;
             p->textX += width;
