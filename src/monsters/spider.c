@@ -809,7 +809,7 @@ void Spider_SelectRecoveryRoute();
 
 void Spider_UpdateIdleWander(struct ChaseActor *a)
 {
-    u8 *group = (u8 *)&a->group.common;
+    struct SceneActorChaseGroup *group = &a->group;
     struct Spider *ctx = a->base.context;
 
     if (SceneActorControl_TakeFlag(&a->base.field2B1)) {
@@ -821,7 +821,7 @@ void Spider_UpdateIdleWander(struct ChaseActor *a)
         if (SceneActorChase_Test(ctx->flags62C, four)) {
             if ((u8)SceneActor_IsWithinTetherRange(a, 0x40, 0x40)) {
                 a->base.field2C2 = 0x40;
-                Spider_SelectRandomEntry((void *)(group + 0x74));
+                Spider_SelectRandomEntry((struct SceneActorRouteCursor *)&group->homeRoute);
                 SceneActorMovement_ResolveRoutePosition(a);
                 ctx->recoveryDelay = 0;
                 Chase_SetState(a, 0, 0, 15);
@@ -830,7 +830,7 @@ void Spider_UpdateIdleWander(struct ChaseActor *a)
                 SceneActorPlacement_TriggerTetherAction(a);
             }
         } else if ((s32)a->base.counter2AC > 60) {
-            Spider_SelectRandomEntry((void *)(group + 0x74));
+            Spider_SelectRandomEntry((struct SceneActorRouteCursor *)&group->homeRoute);
             SceneActorMovement_ResolveRoutePosition(a);
             if (a->base.paletteOffset == 0) {
                 if ((ParticleRandom_ReadDirectSample(gRandomTable) & 3) != 0) {
