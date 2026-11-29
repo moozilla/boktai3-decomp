@@ -621,35 +621,30 @@ void Axe_UpdateTurnAnimation(struct RoomActor *actor, u32 events)
             }
         }
     }
+    sequence = &((struct SceneActorAnimationSequenceDrawable *)actor->drawable)->sequence;
     {
-        sequence = &((struct SceneActorAnimationSequenceDrawable *)actor->drawable)->sequence;
-        {
-            u16 *scale;
-            if (SceneActorChase_QueryMotionFlags((void *)actor, 0xA02F)) {
-                actor->field2C2 = 64;
-                scale = &actor->field2C2;
-            } else {
-                u16 *p = &actor->field2C2;
-                u16 value = *p;
-                scale = p;
-                if (!value)
-                    *scale = 64;
-            }
-            if (!actor->drawableKind)
-                Anim_SetDurationScale(
-                    &((struct SceneActorAnimationSequenceDrawable *)actor->drawable)->sequence,
-                    *scale);
-            else
-                Anim_SetFrameDurationScale(
-                    &((struct SceneActorAnimationTileDrawable *)actor->drawable)->tile, *scale);
+        u16 *scale;
+        if (SceneActorChase_QueryMotionFlags((void *)actor, 0xA02F)) {
+            actor->field2C2 = 64;
+            scale = &actor->field2C2;
+        } else {
+            u16 value = actor->field2C2;
+            scale = &actor->field2C2;
+            if (!value)
+                *scale = 64;
         }
+        if (!actor->drawableKind)
+            Anim_SetDurationScale(
+                &((struct SceneActorAnimationSequenceDrawable *)actor->drawable)->sequence, *scale);
+        else
+            Anim_SetFrameDurationScale(
+                &((struct SceneActorAnimationTileDrawable *)actor->drawable)->tile, *scale);
     }
     if (events & 4) {
         struct SceneActorProfileEntry *entry =
             (void *)SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
         u32 variant;
         u32 flags;
-        u32 selection;
         SceneActorChase_SetControl(actor, actor->onEntry, 2);
         if (Flags_MaskedWord(0x10000, &actor->behaviorFlags))
             direction[9] += 32;
@@ -657,8 +652,7 @@ void Axe_UpdateTurnAnimation(struct RoomActor *actor, u32 events)
             direction[9] -= 32;
         Axe_GetDirectionalFrame(direction[9], &variant, &flags);
         sequence->frameCount = 0;
-        selection = entry->value;
-        Select(actor, selection, variant, flags);
+        Select(actor, entry->value, variant, flags);
     }
 }
 
