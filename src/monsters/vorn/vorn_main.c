@@ -172,29 +172,29 @@ u8 SceneActorBehavior_AccelerateTowardDescriptor(void *, void *, u32, u32, s32);
 
 u8 SceneActorBehavior_RequestDescriptorTurn(void *, void *, u32, u32, s32);
 
-void Vorn_UpdateDescriptorPursuit(struct ChaseActor *a)
+void Vorn_UpdateDescriptorPursuit(struct ChaseActor *actor)
 {
-    struct SceneActorChaseGroup *group = &a->group;
-    struct Vorn *context = a->base.context;
+    struct SceneActorChaseGroup *group = &actor->group;
+    struct Vorn *context = actor->base.context;
     s32 motion;
     s32 event;
-    if (a->base.field2B1) {
-        a->base.field2B1 = 0;
+    if (actor->base.field2B1) {
+        actor->base.field2B1 = 0;
     }
-    Callback_InvokeActor(a, a->base.contactQuery.opaque);
-    motion = Callback_InvokeActor(a, a->base.animationQuery.opaque);
-    a->base.field2C2 = 32;
-    SceneActorTurn_ApplyActorDuration(a);
+    Callback_InvokeActor(actor, actor->base.contactQuery.opaque);
+    motion = Callback_InvokeActor(actor, actor->base.animationQuery.opaque);
+    actor->base.field2C2 = 32;
+    SceneActorTurn_ApplyActorDuration(actor);
     event = NavMesh_ConsumeProbeEvent(group->route);
     if (!event) {
-        if (SceneActorBehavior_AccelerateTowardDescriptor(a, group->route, 32, 32, motion)) {
+        if (SceneActorBehavior_AccelerateTowardDescriptor(actor, group->route, 32, 32, motion)) {
             {
                 u32 state = 3;
-                a->base.state2A8 = state;
-                a->base.phase2A9 = event;
-                a->base.behavior2AA = event;
-                a->base.counter2AC = event;
-                a->base.field2B1 = 1;
+                actor->base.state2A8 = state;
+                actor->base.phase2A9 = event;
+                actor->base.behavior2AA = event;
+                actor->base.counter2AC = event;
+                actor->base.field2B1 = 1;
             }
             {
                 u32 m = 2;
@@ -203,10 +203,10 @@ void Vorn_UpdateDescriptorPursuit(struct ChaseActor *a)
             return;
         }
     } else {
-        if (SceneActorBehavior_RequestDescriptorTurn(a, group->route, 32, 32, motion))
-            Chase_SetBehavior(a, 16);
+        if (SceneActorBehavior_RequestDescriptorTurn(actor, group->route, 32, 32, motion))
+            Chase_SetBehavior(actor, 16);
     }
-    a->base.counter2AC++;
+    actor->base.counter2AC++;
 }
 
 // confidence=low: completed action chooses a pursuit callback from context flag one.
