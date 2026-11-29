@@ -467,9 +467,8 @@ void Ivy_OnChildContact(struct SwordContact *source, struct SwordContact *target
         } else {
             Sword_ContactDisplacement(&displacement, (void *)target->pos, (void *)source->pos);
             if (displacement.x == 0 && displacement.z == 0) {
-                u32 *counter = &gRandomIndex;
-                *counter = (*counter + 1) & 0x3FF;
-                child->direction = ((const u16 *)RANDOM_TABLE_ADDR)[*counter];
+                gRandomIndex = (gRandomIndex + 1) & 0x3FF;
+                child->direction = ((const u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];
             } else {
                 child->direction = Math_Atan2(displacement.x, displacement.z);
             }
