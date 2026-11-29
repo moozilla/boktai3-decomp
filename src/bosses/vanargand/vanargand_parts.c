@@ -919,7 +919,6 @@ void Palette_InterpolateBanks(void *, const void *, const void *, s32, s32);
 void Vanargand_UpdatePartFlashFade(struct VanargandAttackPair *boss, struct PairedSceneHalf *p,
                                    s32 frame)
 {
-
     u32 twelve = 12;
     p->actionFlags |= twelve;
     p->actionFlags |= 0x80;
@@ -928,19 +927,16 @@ void Vanargand_UpdatePartFlashFade(struct VanargandAttackPair *boss, struct Pair
         CpuSet(p->palettes[0], p->graphics.palette, 0x04000008);
         PairedSceneHalf_BeginActionPhase(p, 0);
     }
-    {
-        switch (p->actionCounters[0]) {
-            case 0:
-                Palette_InterpolateBanks(p->graphics.palette, p->palettes[0], p->palettes[2], frame,
-                                         7);
-                if (frame & 0x80) {
-                    PairedSceneHalf_BeginActionPhase(p, 1);
-                }
-                break;
-            case 1: {
-                p->finished = 1;
-            } break;
-        }
+    switch (p->actionCounters[0]) {
+        case 0:
+            Palette_InterpolateBanks(p->graphics.palette, p->palettes[0], p->palettes[2], frame, 7);
+            if (frame & 0x80) {
+                PairedSceneHalf_BeginActionPhase(p, 1);
+            }
+            break;
+        case 1: {
+            p->finished = 1;
+        } break;
     }
 }
 
