@@ -67,29 +67,27 @@ s32 ActorEffect_StepTurn(struct SabataActorState *actor, s32 frame, s32 start, s
 s32 SabataState_BeginDepletedState(struct SabataActorState *actor)
 {
     s32 result;
+    u32 state;
+    u32 mask;
     actor->checking = 1;
     if (actor->vitality <= 0) {
         u32 mask = 2;
         actor->flags |= mask;
-        {
-            u32 state = 13;
-            actor->state = state;
-        }
+        state = 13;
+        actor->state = state;
     }
     actor->checking = 0;
-    {
-        u32 mask = 2;
-        if (!(actor->flags & mask))
-            result = 0;
-        else {
-            u32 variant = 3;
-            actor->active = 1;
-            actor->phase = 0;
-            actor->variant = variant;
-            actor->timer = 0;
-            actor->triggered = 1;
-            result = 1;
-        }
+    mask = 2;
+    if (!(actor->flags & mask))
+        result = 0;
+    else {
+        u32 variant = 3;
+        actor->active = 1;
+        actor->phase = 0;
+        actor->variant = variant;
+        actor->timer = 0;
+        actor->triggered = 1;
+        result = 1;
     }
     return result;
 }
