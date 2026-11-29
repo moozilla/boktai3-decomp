@@ -2172,9 +2172,9 @@ void Mummy_UpdateAttackCollider(struct ChaseActor *actor)
         SceneActorChase_SetReactionFlags(actor, 0x4000);
     } else if (actor->base.motionFlags & 0x100) {
         struct ContactCollider *collider;
-        (&bounds)->x = 32;
-        (&bounds)->y = 100;
-        (&bounds)->z = 32;
+        bounds.x = 32;
+        bounds.y = 100;
+        bounds.z = 32;
         collider = &actor->base.colliderB;
         collider->bounds = *(struct ContactPosition *)&bounds;
         collider->contactFlags = 16;
@@ -2182,9 +2182,9 @@ void Mummy_UpdateAttackCollider(struct ChaseActor *actor)
         ApplyAttack(actor, collider, 1, 0x20000);
     } else {
         struct ContactCollider *collider;
-        (&bounds)->x = 32;
-        (&bounds)->y = 100;
-        (&bounds)->z = 32;
+        bounds.x = 32;
+        bounds.y = 100;
+        bounds.z = 32;
         collider = &actor->base.colliderB;
         collider->bounds = *(struct ContactPosition *)&bounds;
         collider->contactFlags = 16;
