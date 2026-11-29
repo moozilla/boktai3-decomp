@@ -488,17 +488,16 @@ extern u16 gUnk_086141BC[];
 void NidhoggrDuel_UpdateTargetedAttack(struct GridAttackActor *p, int tick)
 {
     struct GridAttackActor *base = p;
+    int random;
     if (p->changed) {
         p->changed = 0;
         NidhoggrDuel_SetFacing(p, p->requestedAngles[0]);
         NidhoggrDuel_ResetAttackAnimationHistory(p);
         NidhoggrDuel_SetAnimation(p, NidhoggrDuel_SelectAttackAnimation(p), 1, 8);
         gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 1023;
-        {
-            int random = gUnk_086141BC[gEffectRandomTableIndex];
-            if (random <= 32767)
-                Sound_PlaySongChecked(1356);
-        }
+        random = gUnk_086141BC[gEffectRandomTableIndex];
+        if (random <= 32767)
+            Sound_PlaySongChecked(1356);
     }
     if (p->tryUpdate(p))
         return;
