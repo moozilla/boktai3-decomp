@@ -1083,6 +1083,7 @@ void Collider_SetAttackProperties(void *, s32, s32, s32, s32, s32);
 void SceneActor_InitLinkedReactionColliders(struct ChaseActor *actor)
 {
     union GhostColliderVector size, offset;
+    u32 flags;
     size.packed.x = 16;
     size.packed.y = 64;
     size.packed.z = 16;
@@ -1096,13 +1097,11 @@ void SceneActor_InitLinkedReactionColliders(struct ChaseActor *actor)
     offset.position.x = 0;
     offset.position.y = 0;
     offset.position.z = 0;
-    {
-        u32 flags = 0x2003;
-        Collider_Init(&actor->base.colliderB, actor->base.body.id, flags, 0, 16, &size, &offset);
-        Collider_SetAttackProperties(&actor->base.colliderB, 0, 0, 0, 0, 0);
-        Collider_SetPosition(&actor->base.colliderB, &actor->base.body.position, 0);
-        Collider_SetCallback(&actor->base.colliderB, Ghost_BeginContactReaction, actor);
-    }
+    flags = 0x2003;
+    Collider_Init(&actor->base.colliderB, actor->base.body.id, flags, 0, 16, &size, &offset);
+    Collider_SetAttackProperties(&actor->base.colliderB, 0, 0, 0, 0, 0);
+    Collider_SetPosition(&actor->base.colliderB, &actor->base.body.position, 0);
+    Collider_SetCallback(&actor->base.colliderB, Ghost_BeginContactReaction, actor);
 }
 
 s32 Ghost_GetBehaviorCode(void)
