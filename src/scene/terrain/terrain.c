@@ -817,11 +817,11 @@ s32 Terrain_IsSegmentBelowHeightLimit(struct ContactPosition *start, struct Cont
         return 0;
     stepResult = 0;
     cur = *start;
-    cell = cellIndexAt((struct Pos16 *)&cur);
+    cell = Terrain_GetCellIndex(&cur);
     for (i = 0; i < steps; i++) {
         stepResult = Terrain_StepTowardCellBoundary(&next, &cur, target, stepResult);
         if (stepResult > 1)
-            cell = cellIndexAt((struct Pos16 *)&next);
+            cell = Terrain_GetCellIndex(&next);
         if ((s32)(cellHeightAt(&next, cell) - start->y) >= maxRise)
             return 0;
         if (stepResult == 1)
