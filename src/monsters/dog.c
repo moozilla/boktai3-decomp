@@ -2110,7 +2110,7 @@ void Dog_UpdateDelayedPursuit(struct ChaseActor *actor)
     if ((s32)actor->base.counter2AC <= 60)
         goto waiting;
     group = &actor->group;
-    SceneActorAttachment_ReplaceResponseSlot((u8 *)actor, 0, 2, actor->base.category);
+    SceneActorAttachment_ReplaceResponseSlot(actor, 0, 2, actor->base.category);
     SceneActorChase_SetState(actor, 3, 1, 0);
     SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
     if (SceneActorChase_MotionFlags(actor, 0x80)) {
