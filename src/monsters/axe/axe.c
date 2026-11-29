@@ -2549,12 +2549,11 @@ void Axe_CopyAuxiliaryVector(struct ChaseActor *s, const struct ContactPosition 
     trail->auxiliarySprite.position = *src;
 }
 
-void Axe_SetAuxiliarySpriteParameters(void *object, const u16 *palette, u32 index)
+void Axe_SetAuxiliarySpriteParameters(struct ChaseActor *actor, void *palette, u32 index)
 {
-    struct ChaseActor *actor = object;
     struct Axe *axe = actor->base.context;
     axe->auxiliaryGraphics.paletteKey = index;
-    axe->auxiliaryGraphics.palette = (void *)palette;
+    axe->auxiliaryGraphics.palette = palette;
 }
 
 void ActorCollision_InitThreeAuxiliaryAttacks(struct ChaseActor *actor)
