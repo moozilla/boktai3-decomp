@@ -2267,7 +2267,7 @@ void Dog_ChasePlayer(struct ChaseActor *actor)
         anim = &((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sequence;
         if ((anim->index == 6 || anim->index == 0xC || anim->index == 0x13 ||
              anim->index == 0x19) &&
-            anim->elapsed == anim->duration - 1 && (u32)distance < context->leapRangeSquared) {
+            anim->elapsed == anim->duration - 1 && distance < context->leapRangeSquared) {
             SceneActorAttachment_ReplaceResponseSlot(actor, 0, 1, actor->base.category);
             Chase_SetBehavior(actor, 0x10);
             context->leapTarget = ((struct SceneActorChasePlayer *)gPlayers[0])->target.position;
