@@ -1541,3 +1541,4 @@ src/bosses/nidhoggr/duel_bursts.c	NidhoggrDuelBurst_UpdateContactAnimation	contr
 src/bosses/sabata/attacks.c	Sabata_UpdateImpactSlide	contrived	contrived	0	replacing the volume alias with actor and dropping the known-zero speed store differ by 17+ insns
 src/bosses/hresvelgr/Hresvelgr_InitializeCollider.c	Hresvelgr_InitializeCollider	minor	-	1	naming only; other reviewer objections unchanged
 src/bosses/ratatosk/Ratatosk_ConfigureParticle.c	Ratatosk_ConfigureParticle	minor	-	1	naming only; other reviewer objections unchanged
+src/bosses/hresvelgr/DirectionBurst_EmitConfigured.c	DirectionBurst_EmitConfigured	minor	-	1	naming only; other reviewer objections unchanged
