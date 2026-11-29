@@ -171,3 +171,26 @@ exports.equipEnergyFreeGun = function* () {
   yield g.press(0, 1);
   return { done: false, ...exports.weapon() };
 };
+
+// Frames whose shot explodes: action 10 is projectile type 9 (Player_ConfigureActionSelectionDisplay
+// sets type = action - 1), which TimedEffect_OnContact turns into Boss_FinalExplosions, and an
+// Explosion's contact carries 0x200, the flag a QuestBarrier breaks on.
+exports.explosiveFrames = () => exports.bags().frames.filter((id) => g.u8(FRAME_TABLE + id * 4) === 10);
+
+// Put frame ID in the gun (Quick Change when it is on the list, else the pause menu's
+// frame grid, replacing the weakest assigned frame when all eight are taken).
+exports.equipFrame = function* (id) {
+  const start = g.frameNo;
+  if (!exports.weapon().gun) yield* exports.quickChange({ gun: true });
+  if (exports.weapon().frame === id) return { done: true, method: 'already', frames: 0 };
+  if (!exports.gunLoadout().includes(id)) {
+    const assigned = exports.gunLoadout();
+    const worst = assigned.length === 8 ? exports.rankGunFrames(assigned, exports.weapon().lens).at(-1)?.id : undefined;
+    const session = exports.session, root = session.snapshot();
+    const done = yield* setGunLoadout(id, worst);
+    if (!done) { session.restore(root); yield g.press(0, 1); return { done: false, method: 'pause menu', frames: g.frameNo - start }; }
+    if (exports.weapon().frame === id) return { done: true, method: 'pause menu', frames: g.frameNo - start };
+  }
+  const r = yield* exports.quickChange({ gun: true, frame: id });
+  return { ...r, done: exports.weapon().frame === id, method: 'quick change', frames: g.frameNo - start };
+};

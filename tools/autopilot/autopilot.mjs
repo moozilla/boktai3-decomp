@@ -58,7 +58,7 @@ const battery = (() => {
 const MENU_POLICY = { password: 'no', gameStart: battery ? 'continue' : 'new' };
 const s = await openSession({
   movie: from ? from.movie : undefined, solarLog: from ? from.solar : undefined,
-  save: battery || undefined, render: shots, print: () => {},
+  save: battery || undefined, render: shots, print: () => {}, wasm: opt('--wasm') || undefined,
   lib: [path.join(ROOT, 'port/agent/lib'), path.join(ROOT, 'tools/autopilot/lib')],
   onBoot: (g) => g.lib.message(),
 });
@@ -281,6 +281,7 @@ const GOALS = {
       }
       return best?.id;
     };
+    const COSTLY = new Set();
     const failedKeyRooms = new Set(), bossRetries = new Map(), sealedFought = new Set();
     let accessoriesSeen = 0;
     const bossActive = () => L.fightTargets().some((target) => target.boss || target.barrier);
@@ -541,6 +542,32 @@ const GOALS = {
           if (L.where().scene === here) yield* L.quickChange({ gun: false });
         }
       }
+      // Quest barriers: walls only an explosion breaks (Trinity's in 3931: "BOOM! and bust
+      // down the wall"). Shoot them with an explosive gun frame once one is owned.
+      const barrierKey = `${here}@${arrivedAt}:quest-barrier:${L.story()}:${L.explosiveFrames().join()}`;
+      const barriersInReach = () => L.questBarriers().filter((b) => L.hitReachable(b.x >> 8, b.z >> 8, [1, 2, 3]));
+      if (L.where().scene === here && !TRIED.has(barrierKey) && barriersInReach().length) {
+        TRIED.add(barrierKey);
+        const frame = L.explosiveFrames()[0];
+        if (frame === undefined) event({ skill: 'needs', what: 'quest barrier', flag: 0x200, means: ['an explosive gun frame (action 10)'], frames: L.bags().frames });
+        else {
+          const eq = yield* L.equipFrame(frame);
+          event({ skill: 'frame', id: frame, ...eq });
+          yield* L.chargeEnergy(30);
+          for (const b of barriersInReach()) {
+            const gone = () => !L.questBarriers().some((q) => q.addr === b.addr);
+            let r = { done: false };
+            for (const dist of [2, 3, 1]) {
+              r = yield* L.hitAt(b.x >> 8, b.z >> 8, { dist, hits: 3, done: gone, avoid: stageOf(here).doors.map((d) => d.box), trace: (t) => event({ skill: 'nav', ...t }) });
+              if (gone() || L.where().scene !== here) break;
+            }
+            event({ skill: 'quest-barrier', x: b.x, z: b.z, done: gone(), frame, ...r });
+            yield* untilControl(g, L, () => true, 60, 6000);
+            if (L.where().scene !== here) break;
+          }
+          if (L.where().scene === here) yield* L.quickChange({ gun: false });
+        }
+      }
       // people: talk to each once (towns count who was heard before the story goes on).
       // The live actors (world.js people(): SceneActorManager) where they stand now, else
       // the characters the script placed (stages.json talk).
@@ -585,9 +612,20 @@ const GOALS = {
         TRIED.add(`${here}:${it.x},${it.z}`);
         const life = L.where().life;
         const tooCostly = () => L.where().life < life - Math.max(4, Math.floor(life / 10));
-        const c = yield* L.collect(it.x, it.z, { avoid: stageOf(here).doors.map((d) => d.box), stopIf: () => bossActive() || tooCostly(),
+        let c = yield* L.collect(it.x, it.z, { avoid: stageOf(here).doors.map((d) => d.box), stopIf: () => bossActive() || tooCostly(),
           trace: (e) => event({ skill: 'nav', ...e }) });
         event({ skill: 'collect', item: it.name || `${it.category}:${it.item}`, x: it.x, z: it.z, ...c });
+        // Hurt on the way (3923's chest with the explosive gun frame lies past a damaging
+        // floor): once per item, heal up and go again, stopping only near 40% of the maximum.
+        if (c.reason === 'stopped' && tooCostly() && !bossActive() && L.where().scene === here && !COSTLY.has(`${here}:${it.x},${it.z}`)) {
+          COSTLY.add(`${here}:${it.x},${it.z}`);
+          yield* heal(g, L, 1, 3, 0);
+          const max = g.$.gPlayers[0]?.maximumStatA || L.where().life;
+          c = yield* L.collect(it.x, it.z, { avoid: stageOf(here).doors.map((d) => d.box), stopIf: () => bossActive() || L.where().life < max * 0.4,
+            trace: (e) => event({ skill: 'nav', ...e }) });
+          event({ skill: 'collect', retry: true, item: it.name || `${it.category}:${it.item}`, x: it.x, z: it.z, ...c });
+          if (c.done || L.where().scene !== here) break;
+        }
         if (c.reason === 'no path' || (c.reason === 'stopped' && !tooCostly())) TRIED.delete(`${here}:${it.x},${it.z}`);
         if (L.where().scene !== here || c.reason === 'stopped' || tooCostly()) break;
       }
@@ -949,11 +987,25 @@ function* settle(g) {
 // most `limit` frames.
 function* untilControl(g, L, ready = () => true, quiet = 120, limit = 60000) {
   const msg = L.message(), end = s.frame + limit;
-  let stuck = 0;
+  let stuck = 0, same = 0, last = -1;
   for (let calm = 0; s.frame < end;) {
     const step = yield* L.menuStep(MENU_POLICY);
     if (step) { event({ skill: 'menu', ...step }); calm = 0; continue; }
-    if (msg.open) { yield* L.advanceText(600); event({ skill: 'dialogue', string: msg.id, scene: L.where().scene }); calm = 0; continue; }
+    // A window that stays open on the same string after advancing is part of a menu
+    // (the forge shows item descriptions in one): back out of the menu with B.
+    if (msg.open && same >= 2) {
+      event({ skill: 'unstick', key: 'b', string: msg.id, scene: L.where().scene });
+      for (let i = 0; i < 4 && msg.open; i++) { yield g.press('b', 2); yield g.press(0, 30); }
+      same = 0; last = -1; calm = 0; continue;
+    }
+    if (msg.open) {
+      const id = msg.id;
+      yield* L.advanceText(600);
+      same = msg.open && msg.id === id && id === last ? same + 1 : msg.open && msg.id === id ? 1 : 0;
+      last = id;
+      event({ skill: 'dialogue', string: id, scene: L.where().scene }); calm = 0; continue;
+    }
+    same = 0; last = -1;
     yield 1;
     const field = $player(g) || (L.hub() && L.hub().state === 'TownMap_UpdateSelection');
     calm = field && ready() ? calm + 1 : 0;

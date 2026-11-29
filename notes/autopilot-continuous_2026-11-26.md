@@ -513,3 +513,20 @@ verified on the ROM from the same battery save.
   item description stays in a message window; the text skill pressed A
   for 30,000 frames. A window that shows the same string after two
   rounds of advancing is now treated as a menu and backed out of with B.
+* Blocker past 0029: story 97 to 98 (Dark Castle, area 35). Trinity waits
+  in 3931 at a wall she cannot break ("BOOM! and bust down the wall in
+  one hit"). The wall is a QuestBarrier (proc_1091 at (512,512)); it
+  breaks only on a contact whose statRewardFlags carry 0x200
+  (QuestBarrier_RequestBreakOnContact), which only explosions set, and
+  breaking it runs cutscene 55 (proc 3770, story 98). The player's
+  explosion is the Bomber frame: action 10, projectile type 9, which
+  TimedEffect_OnContact turns into Boss_FinalExplosions. The bank save
+  owns frames 0, 2, 4 and 7. The Bomber is the item 3923 places at
+  (2816,512) (place_random_items from data 9942; pickup flag 79 runs
+  Otenko's cutscene 199 about it), and a mimic guards that spot when no
+  goddess statue stands there. Two tries died to it at life 220.
+  New skills for this: a quest-barrier step that equips an explosive
+  frame (gun.js explosiveFrames, equipFrame) and shoots any reachable
+  QuestBarrier, and one retry per item after a full heal when the way to
+  it costs more than a tenth of the life bar.
+

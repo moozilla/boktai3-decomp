@@ -60,3 +60,12 @@ exports.axeArmorTargets = () => {
   }
   return out;
 };
+
+// QuestBarrier_Tick tasks (struct BreakableProp): walls broken only by a contact whose
+// statRewardFlags carry 0x200 (QuestBarrier_RequestBreakOnContact), i.e. an explosion;
+// breaking one runs its script (3931's runs Trinity's cutscene 55, story 98).
+exports.questBarriers = () => exports.tasks().filter((t) => !t.dead && t.update === 'QuestBarrier_Tick').map((t) => {
+  const b = g.at(Number(t.task), 'struct BreakableProp');
+  const { x, y, z } = b.sprite.position;
+  return { addr: Number(t.task), x, y, z, script: b.scriptId, breaking: Boolean(b.destroyRequested) };
+}).filter((b) => !b.breaking);
