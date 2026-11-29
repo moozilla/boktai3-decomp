@@ -1241,14 +1241,13 @@ void Axe_InitColliders(struct ChaseActor *actor)
     bodyOff.z = 0;
     SceneActorCollision_InitBody(actor, &bodySize, &bodyOff, Axe_OnBodyContact, actor);
     for (i = 0; i < 2; i++) {
-        struct ContactCollider *c = &blk->extraBody[i];
-        Collider_Init(c, actor->base.body.id, 0x4001, 0, 16, &bodySize, &bodyOff);
-        Collider_SetBodyProperties(c, SceneActorCollision_ReadBodyField3C(actor),
+        Collider_Init(&blk->extraBody[i], actor->base.body.id, 0x4001, 0, 16, &bodySize, &bodyOff);
+        Collider_SetBodyProperties(&blk->extraBody[i], SceneActorCollision_ReadBodyField3C(actor),
                                    SceneActorCollision_ReadBodyReactionFlags(actor),
                                    SceneActorCollision_ReadBodyField34(actor));
-        Collider_SetPosition(c, &actor->base.body.position, 0);
-        Collider_SetCallback(c, Axe_OnBodyContact, actor);
-        Collider_Refresh(c);
+        Collider_SetPosition(&blk->extraBody[i], &actor->base.body.position, 0);
+        Collider_SetCallback(&blk->extraBody[i], Axe_OnBodyContact, actor);
+        Collider_Refresh(&blk->extraBody[i]);
     }
     atkSize.x = 0x18;
     atkSize.y = 0x40;
@@ -1266,14 +1265,14 @@ void Axe_InitColliders(struct ChaseActor *actor)
     Collider_SetCallback(&actor->base.colliderB, Axe_OnAttackColliderContact, actor);
     k = 0x24010000;
     for (i = 0; i < 2; i++) {
-        struct ContactCollider *c = &blk->extraAttack[i];
-        Collider_Init(c, actor->base.body.id, k >> 16, 0, 16, &atkSize, &atkOff);
-        Collider_SetAttackProperties(c, SceneActorCollision_ReadAttackField3C(actor, 0),
+        Collider_Init(&blk->extraAttack[i], actor->base.body.id, k >> 16, 0, 16, &atkSize, &atkOff);
+        Collider_SetAttackProperties(&blk->extraAttack[i],
+                                     SceneActorCollision_ReadAttackField3C(actor, 0),
                                      SceneActorCollision_ReadAttackField40(actor, 0), 0,
                                      SceneActorCollision_ReadAttackReactionFlags(actor, 0),
                                      SceneActorCollision_ReadAttackField44(actor, 0));
-        Collider_SetPosition(c, &actor->base.body.position, 0);
-        Collider_SetCallback(c, Axe_OnAttackColliderContact, actor);
+        Collider_SetPosition(&blk->extraAttack[i], &actor->base.body.position, 0);
+        Collider_SetCallback(&blk->extraAttack[i], Axe_OnAttackColliderContact, actor);
     }
 }
 
