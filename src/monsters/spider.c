@@ -1530,8 +1530,8 @@ static inline s32 Dot(struct ContactPosition *a, struct ContactPosition *b)
 
 void Spider_SelectRouteEntryAwayFromTarget(struct ChaseActor *actor)
 {
-    u8 *group = (u8 *)(&actor->group.common);
-    struct RouteCursor *route = (struct RouteCursor *)(group + 0x74);
+    struct SceneActorChaseGroup *group = &actor->group;
+    struct RouteCursor *route = (struct RouteCursor *)&group->homeRoute;
     u8 selected = 0;
     struct ContactPosition dir;
     struct ContactPosition delta;
@@ -1551,7 +1551,7 @@ void Spider_SelectRouteEntryAwayFromTarget(struct ChaseActor *actor)
         delta.z = entry[1] - actor->base.body.position.z;
         if (Dot(&dir, &delta) < 0) {
             u32 w = *((u32 *)entry);
-            if (w == **((u32 **)(group + 0x7C)))
+            if (w == *(u32 *)group->homeRoute.point)
                 continue;
             selected = i;
             found = 1;
@@ -1561,7 +1561,7 @@ void Spider_SelectRouteEntryAwayFromTarget(struct ChaseActor *actor)
     }
 
     if (!found) {
-        Spider_SelectRandomEntry((void *)(group + 0x74));
+        Spider_SelectRandomEntry((struct SceneActorRouteCursor *)&group->homeRoute);
     } else {
         route->index = selected;
         route->unk3 = 0;
