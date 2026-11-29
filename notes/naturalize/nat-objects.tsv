@@ -1216,3 +1216,7 @@ src/scene/actor/reaction/SceneActorReaction_ApplyCategoryDamage.c	SceneActorReac
 src/scene/actor/reaction/SceneActorReaction_RestoreAfterTurns.c	SceneActorReaction_RestoreAfterTurns	contrived	-	610	data reused for entry control and random table, and the table/wrap/mask loop locals: split locals only reallocate r4 (mask outranks the table)
 src/scene/actor/registry/SceneActorRegistry_AdvanceCursor.c	SceneActorRegistry_AdvanceCursor	contrived	-	11	u8 mask local stays (plain |= loads the field before the constant)
 src/scene/actor/registry/SceneActorRegistry_CountAvailable.c	SceneActorRegistry_CountAvailable	contrived	-	70	node advance repeated in both branches (a shared advance changes the ROM block layout)
+src/scene/actor/registry/SceneActorRegistry_ResetEligibleCategoryState.c	SceneActorRegistry_ResetEligibleCategoryState	contrived	-	330	goto helper returning a parked mask register stays; goto-free forms hoist 0x40 into a register instead of 0xa007
+src/scene/actor/registry/sub_08070910.c	sub_08070910	contrived	-	0	same goto availability helper as ResetEligibleCategoryState (register allocation of the hoisted masks)
+src/scene/actor/registry/SceneActorRegistry_SetMovementModesFromScript.c	SceneActorRegistry_SetMovementModesFromScript	contrived	-	0	same goto availability helper as ResetEligibleCategoryState
+src/scene/actor/registry/SceneActorRegistry_EnsureActorSubsystems.c	SceneActorRegistry_EnsureActorSubsystems	contrived	-	16	plain manager->flags |= differs; word_flags.h setters
