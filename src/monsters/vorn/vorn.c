@@ -129,7 +129,7 @@ void Vorn_BeginIdle(void *object)
     struct RoomActor *actor = object;
     if (actor->field2B2)
         actor->field2B2 = 0;
-    SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
+    SceneActorAnimation_SelectDirectionalEntry(actor, 0);
 }
 
 u16 Route_GetCurrentPointFacing(void *);
