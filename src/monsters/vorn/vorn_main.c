@@ -867,11 +867,11 @@ void SceneActor_SelectDistantRoutePoint(struct Vorn *p, struct ContactPosition *
             (struct RouteSpriteRoutePoint *)Path_GetPointData(route.resource) + i;
         *(struct ContactPosition *)&delta = *origin;
         {
-            u16 x = candidate.actor.point->x - ((struct ContactPosition *)&delta)->x;
+            u16 x = candidate.actor.point->x - (&delta)->x;
             ((u32 *)&delta)[0] = (((u32 *)&delta)[0] & 0xffff0000) | x;
         }
         {
-            u16 z = candidate.actor.point->z - ((struct ContactPosition *)&delta)->z;
+            u16 z = candidate.actor.point->z - (&delta)->z;
             ((u32 *)&delta)[1] = (((u32 *)&delta)[1] & 0xffff0000) | z;
         }
         distance = ((struct ContactPosition *)&delta)->x * ((struct ContactPosition *)&delta)->x +
