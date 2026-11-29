@@ -1078,15 +1078,9 @@ static inline void rotate(struct ActorAnimController *p)
 
 void TutorialOtenko_UpdateRotatingAnimation(struct ActorAnimController *p)
 {
-    struct DisplaySequenceSprite *o;
-    struct DisplaySequenceState *a;
-    u8 done;
     take(p);
     rotate(p);
-    o = &p->obj;
-    a = &p->anim;
-    done = DisplaySequence_StepSprite(o, a);
-    p->done = done;
+    p->done = DisplaySequence_StepSprite(&p->obj, &p->anim);
 }
 
 /* Tentative role: initialize and advance an animation with a previous-state callback.

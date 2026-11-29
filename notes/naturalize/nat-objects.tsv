@@ -2748,3 +2748,4 @@ src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginScriptedAnimationPhaseNine	mi
 src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginCompletionAnimation	minor	-	1	pass2: global typed so the cast is gone; the helper's constant-first or stays (|= and bitfield forms mismatch)
 src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateIdlePhaseRestoration	minor	-	1	pass2: ROM reads both pad words as one 32-bit load; no 32-bit view of gPadState exists
 src/ui/title/tutorial_otenko.c	TutorialOtenko_BeginCurveToPosition	minor	-	1	pass2: handle fields typed as script ids; casts removed (all users)
+src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation	minor	-	1	pass2: pointer temps removed
