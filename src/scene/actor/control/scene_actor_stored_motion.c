@@ -105,7 +105,7 @@ void SceneActorControl_UpdateStoredMotion(struct ChaseActor *actor)
 {
     struct SceneActorControlMotionState *body = actor->base.context;
     if (SceneActorControl_TakeStateEntry(actor)) {
-        SceneActorTerrain_InstallControl(actor, (void *)SceneActorControl_UpdateTimedFacing, 0x24);
+        SceneActorTerrain_InstallControl(actor, SceneActorControl_UpdateTimedFacing, 0x24);
         ZeroFill8(&body->vectors[2]);
         body->swayStep = 1;
         body->waitTimer = 0;
