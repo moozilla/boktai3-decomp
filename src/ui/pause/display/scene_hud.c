@@ -261,18 +261,16 @@ void InventoryPanel_DrawStatComparison(void *, s32, s32, s32, s32, s32);
 
 void SceneHud_FinishRandomActionReturn(struct SceneHudState *s)
 {
-    void *input;
     if (PauseMenu_UpdateSpriteMotion(s, 0)) {
         if (Inventory_GetItemId(s->actionSelection) == 31)
             Sound_PlaySong(0x123);
         s->motionWidgets[0].flags |= 1;
         SceneHud_RefreshActionIcons(s);
         Hud_SetInteractionCallback(s, SceneHud_UpdateActionSelection, 1);
-        input = s->actionInput;
-        Inventory_InitializeSelectionGrid(input, 1, 0);
+        Inventory_InitializeSelectionGrid(s->actionInput, 1, 0);
         SceneHud_GetActionIconPosition(&s->categoryWidgets[5].position, s->actionCursor);
         SceneHud_ShowActionPreview(s);
-        Hud_SaveGridSelection(input);
+        Hud_SaveGridSelection(s->actionInput);
         InventoryPanel_ShowStatusIcons(s);
         MenuDisplay_UpdateActionPrompt(s, 4);
         InventoryPanel_DrawStatComparison(s, 0, 0, 0, 1, 0);

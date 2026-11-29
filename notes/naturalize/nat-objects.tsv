@@ -2590,3 +2590,4 @@ src/ui/pause/map/MapScreen_InitAreaView.c	MapScreen_InitAreaView	minor	-	1	pass2
 src/ui/pause/display/scene_hud.c	SceneHud_BeginSelectedActionTransfer	minor	-	1	pass2: both endpoints are struct ContactPosition
 src/ui/pause/display/scene_hud.c	SceneHud_BeginRandomActionReturn	minor	-	1	pass2: both endpoints are struct ContactPosition
 src/ui/pause/menu_transition/MenuTransition_BeginSelectedWidget.c	MenuTransition_BeginSelectedWidget	minor	-	1	pass2: both endpoints are struct ContactPosition with typed prototypes
+src/ui/pause/display/scene_hud.c	SceneHud_FinishRandomActionReturn	minor	-	1	pass2: input temp removed
