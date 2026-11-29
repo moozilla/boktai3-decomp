@@ -1362,8 +1362,7 @@ void SceneCharacter_UpdateTurnState(void *unused, struct SceneActor *actor)
         actor->action = 4;
     }
     if (actor->finished) {
-        int controlled = actor->controlled;
-        if (controlled) {
+        if (actor->controlled) {
             SceneCharacter_EnterState(actor, actor->savedState);
         } else {
             SceneCharacter_EnterState(actor, 1);
