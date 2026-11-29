@@ -358,14 +358,13 @@ void *PopInSprite_CreateHidden(s32, s32);
 
 s32 SceneTransition_Initialize(struct SceneTransition *transition, void *scriptArguments)
 {
-    s32 value;
     SceneTransition_LoadBackground(transition);
     transition->scroll.x = 0x15E;
     transition->scroll.y = 0xC4;
-    if ((value = Script_SeekToKeyword('e')))
+    if (Script_SeekToKeyword('e'))
         transition->exitScript = Script_GetValue();
     else
-        transition->exitScript = value;
+        transition->exitScript = 0;
     MagicCannonDeparture_StartFadeIn(transition);
     transition->motion.position = 0;
     transition->motion.state = 0;
