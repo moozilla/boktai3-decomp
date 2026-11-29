@@ -1067,25 +1067,25 @@ static inline u8 Route(struct ChaseActor *a, void *nav, void *pos, void *target)
     return 0;
 }
 
-s32 SceneActorPlacement_TriggerTetherAction(struct ChaseActor *a)
+s32 SceneActorPlacement_TriggerTetherAction(struct ChaseActor *actor)
 {
-    struct Spider *c = a->base.context;
-    u8 *nav = (u8 *)&a->group;
+    struct Spider *context = actor->base.context;
+    u8 *nav = (u8 *)&actor->group;
     struct ContactPosition *target;
-    if (Disabled(a))
+    if (Disabled(actor))
         return 0;
     target = TetherActor_GetPosition();
     if (!target)
         return 0;
-    if (!Route(a, F(nav, 0x1fc, void *), &a->base.body.position, target))
+    if (!Route(actor, F(nav, 0x1fc, void *), &actor->base.body.position, target))
         return 0;
     {
-        struct SceneActorReactionMotionFlags *p = (void *)&c->flags62C;
+        struct SceneActorReactionMotionFlags *p = (void *)&context->flags62C;
         p->bits |= 4;
-        SceneActorChase_SetControl(a, a->base.onAlternateEntry, 1);
-        SceneActorChase_SetBehavior(a, 7);
+        SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
+        SceneActorChase_SetBehavior(actor, 7);
     }
-    a->base.field2C2 = 16;
+    actor->base.field2C2 = 16;
     return 1;
 }
 
