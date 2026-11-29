@@ -1091,7 +1091,7 @@ void Skeleton_InitVariantMotion(void *pIn)
         case 7:
             owner->distanceThresholds[0] = 102400;
             owner->distanceThresholds[1] = actor->base.tracking.range;
-            owner->nearDistance = Div((s32)actor->base.tracking.range * 6, 10);
+            owner->nearDistance = Div(actor->base.tracking.range * 6, 10);
             owner->farDistance = owner->distanceThresholds[1];
             break;
     }
