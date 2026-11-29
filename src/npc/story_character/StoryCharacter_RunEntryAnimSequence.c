@@ -2,7 +2,7 @@
 s32 DisplayAnimation_TestFinished(struct DisplayAnimation *);
 void StoryCharacter_RunEntryAnimSequence(u32 a, struct SceneActor *p, s32 a2)
 {
-    if (p->animationEntered != 0) {
+    if (p->animationEntered) {
         p->animationEntered = 0;
         p->finished = 0;
         Actor_PlayAnimationEntry(p, 0, 2, 0, 4);
@@ -54,9 +54,9 @@ void StoryCharacter_RunEntryAnimSequence(u32 a, struct SceneActor *p, s32 a2)
             break;
         }
         case 1:
-            if (DisplayAnimation_TestFinished(&p->drawable.common) != 0) {
+            if (DisplayAnimation_TestFinished(&p->drawable.common)) {
                 u32 zero = 0;
-                Actor_PlayAnimationEntry(p, zero, 2, 0, 4);
+                Actor_PlayAnimationEntry(p, 0, 2, 0, 4);
                 p->animationPhase++;
                 p->stateFrame = zero;
             }
