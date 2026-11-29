@@ -227,20 +227,20 @@ static inline void SelectPursuit(struct ChaseActor *a, void *cb, u32 mode)
     a->base.pendingControlFlags = 1;
 }
 
-void Vorn_SelectPursuitAfterAction(struct ChaseActor *a)
+void Vorn_SelectPursuitAfterAction(struct ChaseActor *actor)
 {
-    struct Vorn *context = a->base.context;
-    if (Chase_TakeArrived(a))
-        Chase_SetCtl(a, a->base.onEntry, 2);
-    Callback_InvokeActor(a, a->base.contactQuery.opaque);
-    if (a->base.stepDone) {
-        Chase_SetBehavior(a, 15);
+    struct Vorn *context = actor->base.context;
+    if (Chase_TakeArrived(actor))
+        Chase_SetCtl(actor, actor->base.onEntry, 2);
+    Callback_InvokeActor(actor, actor->base.contactQuery.opaque);
+    if (actor->base.stepDone) {
+        Chase_SetBehavior(actor, 15);
         if (Chase_Test(context->flags6D4, 1))
-            SelectPursuit(a, Vorn_UpdatePursuitWait, 0x23);
+            SelectPursuit(actor, Vorn_UpdatePursuitWait, 0x23);
         else
-            SelectPursuit(a, Vorn_UpdatePursuitDistance, 0x25);
+            SelectPursuit(actor, Vorn_UpdatePursuitDistance, 0x25);
     } else
-        a->base.counter2AC++;
+        actor->base.counter2AC++;
 }
 
 void Vorn_ClearRouteResumeFlag(struct Vorn *p);
