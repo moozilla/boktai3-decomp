@@ -42,7 +42,7 @@ void VanargandCombat_UpdateFlankingStrike(struct VanargandAttackPair *boss,
             enter = &p->actionEntered;
             if (entered) {
                 u32 zero = 0;
-                *enter = zero;
+                *enter = 0;
                 Difference(&target, Player_GetEffectivePosition(zero),
                            (struct SceneVec *)p->origin);
                 if (p->mode == 1) {
@@ -58,7 +58,7 @@ void VanargandCombat_UpdateFlankingStrike(struct VanargandAttackPair *boss,
             MotionTrack_Update(&p->motion);
             if (MotionEnded(p)) {
                 u32 next = 1;
-                p->actionCounters[0] = next;
+                p->actionCounters[0] = 1;
                 p->actionCounters[1] = 0;
                 *enter = next;
             }
@@ -71,7 +71,7 @@ void VanargandCombat_UpdateFlankingStrike(struct VanargandAttackPair *boss,
             enter = &p->actionEntered;
             if (entered) {
                 u32 zero = 0;
-                *enter = zero;
+                *enter = 0;
                 Anim_SetSequence(&p->graphics.sequence, (void *)boss->effectResource, 8,
                                  (u8)p->mode, zero);
             }
