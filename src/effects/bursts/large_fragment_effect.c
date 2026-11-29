@@ -74,8 +74,9 @@ struct ScriptedColliderActor {
     u8 unknown9a[5], entered;
 };
 
-void LargeFragmentEffect_InitCollider(struct ScriptedColliderActor *actor, u32 a, u32 b, u32 c,
-                                      u32 d, u32 unused1, u32 unused2, u32 unused3)
+void LargeFragmentEffect_InitCollider(struct ScriptedColliderActor *actor, u32 damage,
+                                      u32 knockback, u32 element, u32 extra, u32 unused1,
+                                      u32 unused2, u32 unused3)
 {
     struct PackedContactVector size, offset;
 
@@ -86,7 +87,7 @@ void LargeFragmentEffect_InitCollider(struct ScriptedColliderActor *actor, u32 a
     offset.y = 0;
     offset.z = 0;
     Collider_Init(actor->collider, 0, 0x2401, 0, 0x10, &size, &offset);
-    Collider_SetAttackProperties(actor->collider, a, b, 0, c, d);
+    Collider_SetAttackProperties(actor->collider, damage, knockback, 0, element, extra);
     Collider_SetCallback(actor->collider, LargeFragmentEffect_OnCollision, actor);
     Collider_SetPosition(actor->collider, &actor->position, 0);
 }

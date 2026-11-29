@@ -2272,3 +2272,20 @@ src/effects/projectiles/pursuing_actor.c	SlashEffect_AllocateSlot	minor	-	0	plai
 src/effects/projectiles/pursuing_actor.c	TwinSpriteEffect_EmitTrail	minor	-	0	casts come from shared inline prototypes (PlayerCue_StepSequence, sprite view types)
 src/effects/projectiles/pursuing_actor.c	PursuingActors_ReleaseAll	minor	-	2	assignment cast removed
 src/effects/projectiles/scene_projectile.c	SceneProjectile_ReleaseSlot	minor	-	1	flags-field address removed
+src/effects/projectiles/pursuing_actor.c	PursuingActor_CreateHomingSlash	minor	-	0	alias is a real second register copy; sprite cast from shared prototype
+src/effects/projectiles/pursuing_actor.c	PursuingActor_UpdateManager	minor	-	0	plain bit test folds differently; boolean helper stays
+src/effects/projectiles/scene_projectile.c	SceneProjectile_UpdateSpriteRotation	minor	-	0	dropping the redundant clear changes the emitted and/orr pair
+src/effects/projectiles/scene_projectile.c	SceneProjectile_UpdatePulse	minor	-	0	plain |= loads the field before the constant; parked mask stays
+src/effects/projectiles/scene_projectile.c	SceneProjectile_EmitPeriodicParticle	minor	-	0	plain |= loads the field before the constant; parked mask stays
+src/effects/projectiles/scene_projectile.c	SceneProjectile_UpdateHomingRotation	minor	-	0	plain |= loads the field before the constant; parked mask stays
+src/effects/projectiles/scene_projectile.c	SceneProjectile_RespondToContact	minor	-	0	params pointer is kept in a register; direct reads reload through the projectile
+src/effects/projectiles/scene_projectile.c	SceneProjectile_InitSlot	minor	-	0	CpuFill32 materializes the source address in a different order
+src/effects/bursts/fragment_effect/FragmentEffect_UpdateOrbit.c	FragmentEffect_UpdateOrbit	minor	-	0	table indexing computes the address in a different order; ldrb read stays
+src/effects/bursts/fragment_effect/FragmentEffect_ShrinkAndRemove.c	FragmentEffect_ShrinkAndRemove	minor	-	0	both timer stores are in the ROM
+src/effects/projectiles/pursuing_actor.c	SlashEffect_GetOrCreateManager	minor	-	0	casts come from callback signatures of Task_SetCallbacks (return values differ)
+src/effects/projectiles/pursuing_actor.c	PursuingActor_UpdateRetirement	minor	-	0	plain |= loads the field before the constant; helper stays
+src/effects/projectiles/pursuing_actor.c	PursuingActor_AdvanceChase	minor	-	0	swapped operands and raw cell pointer helper fix the load order; magic values are terrain encoding
+src/effects/bursts/large_fragment_effect.c	LargeFragmentEffect_IsActive	minor	-	0	global cast comes from the shared u32 declaration in engine/ram.h
+src/effects/bursts/large_fragment_effect.c	LargeFragmentEffect_StopAll	minor	-	0	global cast comes from the shared u32 declaration in engine/ram.h
+src/effects/bursts/fragment_effect/PursuingActor_RetireAll.c	PursuingActor_CreateHomingSlashFromScript	minor	-	0	using OptionalValue in either keyword group changes the branch layout; expanded blocks stay
+src/effects/bursts/large_fragment_effect.c	LargeFragmentEffect_InitCollider	minor	-	1	placeholder names replaced; unused parameters are part of the ROM call
