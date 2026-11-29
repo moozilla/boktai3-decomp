@@ -1512,3 +1512,4 @@ src/bosses/hresvelgr/sub_081A398C.c	sub_081A398C	contrived	-	0	nothing
 src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinionPool_FindInactiveActor	contrived	-	0	nothing
 src/bosses/vanargand/vanargand_projectiles.c	VanargandProjectilePool_FindFreeSlot	contrived	-	0	nothing
 src/bosses/ratatosk/Ratatosk_UpdateReactionAnimation.c	Ratatosk_UpdateReactionAnimation	contrived	-	0	q alias of p
+src/bosses/ratatosk/Ratatosk_UpdatePlayerOrbitAttack.c	Ratatosk_UpdatePlayerOrbitAttack	contrived	-	0	q alias and the scratch struct
