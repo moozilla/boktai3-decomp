@@ -3975,3 +3975,36 @@ src/player/appearance/player_visuals.c	Player_InitActionRequest	minor	-	1	pass2:
 src/player/appearance/player_visuals.c	Player_SelectRequestedActionMode	minor	-	1	pass2: cast removed in the Player_InitActionRequest commit (action request embedded in Player)
 src/player/appearance/player_visuals.c	Player_SetActionRequest	minor	-	1	pass2: cast removed in the Player_InitActionRequest commit (action request embedded in Player)
 src/player/motions/Player_UpdateChargeMotion.c	Player_UpdateChargeMotion	minor	-	1	pass2: pointer-to-int cast removed
+src/player/appearance/character_model.c	SceneMotion_PlayKindSound	minor	-	1	pass2: skipped: compare/for-loop rewrites changed codegen (scope mismatch); the helper or do loop stays
+src/player/appearance/character_model.c	GameState_SetNameFromScript	minor	-	1	pass2: skipped: compare/for-loop rewrites changed codegen (scope mismatch); the helper or do loop stays
+src/player/appearance/character_model.c	ModifierMenu_CountAppearanceModifiers	minor	-	1	pass2: skipped: compare/for-loop rewrites changed codegen (scope mismatch); the helper or do loop stays
+src/player/core/player_core.c	Player_ResetStatus	minor	-	1	pass2: skipped: inline mask tests load the field before the constant (shape 2); the shared accessor stays
+src/player/core/player_core.c	ActorDirection_ComputeRelativeCardinal	minor	-	1	pass2: skipped: repeated returns, stores and branch bodies are the ROM's control flow (tried merging the returns)
+src/player/appearance/player_visuals.c	Player_GetScaledTargetFlagBonus	minor	-	1	pass2: skipped: inline mask tests load the field before the constant (shape 2); the shared accessor stays
+src/player/appearance/player_visuals.c	Player_GetTargetFlag7Bonus	minor	-	1	pass2: skipped: inline mask tests load the field before the constant (shape 2); the shared accessor stays
+src/player/appearance/player_visuals.c	Player_GetTargetFlag8Bonus	minor	-	1	pass2: skipped: inline mask tests load the field before the constant (shape 2); the shared accessor stays
+src/player/appearance/player_visuals.c	Player_GetTargetFlag9Bonus	minor	-	1	pass2: skipped: inline mask tests load the field before the constant (shape 2); the shared accessor stays
+src/player/appearance/player_visuals.c	Player_GetTargetFlag10Bonus	minor	-	1	pass2: skipped: inline mask tests load the field before the constant (shape 2); the shared accessor stays
+src/player/appearance/player_visuals.c	Player_GetTargetFlag11Bonus	minor	-	1	pass2: skipped: inline mask tests load the field before the constant (shape 2); the shared accessor stays
+src/player/appearance/player_visuals.c	Player_BeginDescriptorAction	minor	-	1	pass2: skipped: Player_GetEquipmentValue is declared for another descriptor type in a shared header
+src/player/core/sub_08140250.c	sub_08140250	minor	-	1	pass2: skipped: removing the duplicate case changes the jump table
+src/player/movement/Player_BeginTerrainRecovery.c	Player_BeginTerrainRecovery	minor	-	1	pass2: skipped: every literal mask spelling mismatches (allocation or load order)
+src/player/movement/Player_BeginTerrainFacingAction.c	Player_BeginTerrainFacingAction	minor	-	1	pass2: skipped: every literal mask spelling mismatches (allocation or load order)
+src/player/movement/Player_BeginTerrainCellRecovery.c	Player_BeginTerrainCellRecovery	minor	-	1	pass2: skipped: every literal mask spelling mismatches (allocation or load order)
+src/player/movement/Player_ApplyDirectionalForce.c	Player_ApplyDirectionalForce	minor	-	1	pass2: skipped: inlining the null-checking helper changes branches
+src/player/movement/Player_AccumulateAction.c	Player_AccumulateAction	minor	-	1	pass2: skipped: inlining the null-checking helper changes branches
+src/player/movement/Player_IsWithinCoordinateBand.c	Player_IsWithinCoordinateBand	minor	-	1	pass2: skipped: every literal mask spelling mismatches (allocation or load order)
+src/player/interaction/Player_UpdateObjectPushRecovery.c	Player_UpdateObjectPushRecovery	minor	-	1	pass2: skipped: inlining the null-checking helper changes branches
+src/player/interaction/Player_CalculateMovementSpeed.c	Player_CalculateMovementSpeed	minor	-	1	pass2: skipped: inlining the null-checking helper changes branches
+src/player/motions/PileTrap_UpdatePlacementAction.c	PileTrap_UpdatePlacementAction	minor	-	1	pass2: skipped: merging the zero branches changes the ROM's branch layout
+src/player/motions/sub_08144F40.c	sub_08144F40	minor	-	1	pass2: skipped: placeholder function names are not renamed by this pass
+src/player/motions/Player_OnFadeMotionExit.c	Player_OnFadeMotionExit	minor	-	1	pass2: skipped: removing the pointer or flag local changes codegen
+src/player/motions/Player_UpdateScaleTransition.c	Player_UpdateScaleTransition	minor	-	1	pass2: skipped: removing the pointer or flag local changes codegen
+src/player/motions/Player_UpdateAttachmentCue.c	Player_UpdateAttachmentCue	minor	-	1	pass2: skipped: every literal mask spelling mismatches (allocation or load order)
+src/player/motions/sub_081481E4.c	sub_081481E4	minor	-	1	pass2: skipped: placeholder function names are not renamed by this pass
+src/player/motions/Player_UpdateDirectionRecovery.c	Player_UpdateDirectionRecovery	minor	-	1	pass2: skipped: removing the pointer or flag local changes codegen
+src/player/motions/sub_08148E4C.c	sub_08148E4C	minor	-	1	pass2: skipped: placeholder function names are not renamed by this pass
+src/player/attack/Player_AccumulateContactCost.c	Player_AccumulateContactCost	minor	-	1	pass2: skipped: removing the pointer or flag local changes codegen
+src/player/attack/Player_UpdateStatThreshold.c	Player_UpdateStatThreshold	minor	-	1	pass2: skipped: removing the pointer or flag local changes codegen
+src/player/attack/Player_UpdateWeaponCueCombo.c	Player_UpdateWeaponCueCombo	minor	-	1	pass2: skipped: assigning -1 directly changes the code; the helper stays
+src/player/movement/Player_PlayPositionEffect.c	Player_PlayPositionEffect	minor	-	1	pass2: opaque struct casts removed

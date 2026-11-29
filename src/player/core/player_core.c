@@ -545,8 +545,7 @@ void Player_UpdateTimedEffect(struct Player *player)
     }
 }
 
-void HiddenEffect_StartAtPosition(struct Player *player, union PlayerEffectPosition *position,
-                                  s32 alternate)
+void HiddenEffect_StartAtPosition(struct Player *player, struct SceneVec *position, s32 alternate)
 {
     struct PlayerEffectSprite *sprite = &player->visualEffects748[0].sprite;
     if (alternate)
@@ -555,7 +554,7 @@ void HiddenEffect_StartAtPosition(struct Player *player, union PlayerEffectPosit
         player->visualEffects748[0].baseFrame = 4;
     SpriteDrawable_SelectTileFrame(sprite, player->timedEffectGraphics,
                                    player->visualEffects748[0].baseFrame);
-    sprite->position = *position;
+    sprite->position.coordinates = *position;
     sprite->flags &= ~1;
     player->visualEffects748[0].active = 1;
     player->visualEffects748[0].ticks = 0;
