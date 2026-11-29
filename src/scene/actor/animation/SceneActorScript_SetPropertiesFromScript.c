@@ -29,14 +29,9 @@ void SceneActorScript_SetPropertiesFromScript(void)
     if (Script_SeekToKeyword('e')) {
         value = ReadOrMinusOne();
         if (value >= 0) {
-            u32 square;
-            u32 *firstSquare;
-            actor->range = value;
-            actor->rangeCopy = value;
-            firstSquare = &actor->rangeSquared;
-            square = (u32)actor->range * actor->range;
-            *firstSquare = square;
-            actor->rangeSquaredCopy = square;
+            actor->rangeCopy = actor->range = value;
+            actor->rangeSquared = actor->range * actor->range;
+            actor->rangeSquaredCopy = actor->rangeSquared;
         }
         value = ReadOrMinusOne();
         if (value >= 0)
