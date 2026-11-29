@@ -126,7 +126,7 @@ void Ghoul_UpdateDiscThrow(struct ChaseActor *actor)
     struct DisplaySequenceState *sequence =
         &((struct SceneActorControlMotionDrawable *)actor->base.drawable)->sequence;
     if (SceneActorControl_TakeFlag(&actor->base.field2B2))
-        SceneActorAnimation_SelectDirectionalEntry((void *)actor, 5);
+        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 5);
     if (sequence->index == 5 && sequence->elapsed == 0) {
         s32 delta =
             actor->base.body.direction - ((((actor->base.body.direction + 32) & 255) >> 6) << 6);
