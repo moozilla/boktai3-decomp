@@ -3576,3 +3576,4 @@ src/link/wireless/battle/ScenePool_StateBrake.c	ScenePool_StateBrake	minor	-	1	c
 src/link/wireless/battle/ScenePool_ScheduleSpeedControl.c	ScenePool_ScheduleSpeedControl	minor	-	1	range helper is two plain ifs with explicit bounds; speed thresholds stay literal
 src/link/wireless/battle/ScenePool_UpdateSpeedPulse.c	ScenePool_UpdateSpeedPulse	minor	-	1	range helper is two plain ifs; pulse is cleared with 0 instead of the known-zero local
 src/link/wireless/battle/ScenePool_StateLaunchShortArc.c	ScenePool_StateLaunchShortArc	minor	-	1	open-coded absolute value replaced; identical switch cases stay (merged switch differs)
+src/link/wireless/battle/ScenePool_StateEmitBursts.c	ScenePool_StateEmitBursts	minor	-	1	open-coded absolute value replaced; identical switch cases and flags stay
