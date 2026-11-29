@@ -8,6 +8,8 @@ void Task_LinkToPriorityList(struct RuntimeTask *);
 int Wireless_InitControllerFromScript(WirelessController *);
 WirelessController *Wireless_CreateController(void)
 {
+    int second;
+    u32 sample;
     WirelessController *p;
     if (gWirelessController)
         return gWirelessController;
@@ -16,11 +18,9 @@ WirelessController *Wireless_CreateController(void)
     if (!p)
         return 0;
     Memory_Clear(p, sizeof(*p));
-    {
-        int second = SunClock_GetSecond();
-        u32 sample = RANDOM_NEXT();
-        p->gameId = (gSceneEffectPalettePhase & 0xFF) | (((second + sample) & 0xFF) << 8);
-    }
+    second = SunClock_GetSecond();
+    sample = RANDOM_NEXT();
+    p->gameId = (gSceneEffectPalettePhase & 0xFF) | (((second + sample) & 0xFF) << 8);
     if (Wireless_InitControllerFromScript(p) < 0) {
         Heap_Free(p);
         return 0;
