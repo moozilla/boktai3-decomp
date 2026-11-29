@@ -291,7 +291,7 @@ extern u32 gShipWheel; /* ship wheel task (ShipWheel_*) */
 /* 0x020005A0 */
 extern u16 gInventoryUseFlags; /* inventory use-permission flags */
 /* 0x020005AC */
-extern void *gHresvelgr; /* Hresvelgr boss task (Hresvelgr_Create/Destroy) */
+extern struct HresvelgrTravelActor *gHresvelgr; /* Hresvelgr boss task (Hresvelgr_Create/Destroy) */
 /* 0x020005E4 */
 extern struct RatatoskParticlePool *gRatatoskParticlePool; /* Ratatosk animated particle pool */
 /* 0x020005E8 */
