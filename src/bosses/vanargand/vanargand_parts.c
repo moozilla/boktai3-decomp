@@ -1110,15 +1110,13 @@ void Vanargand_UpdatePartVerticalOscillation(u8 *unused, struct PairedSceneHalf 
         case 0: {
             u32 entered;
             void *motion;
-            {
-                entered = p->actionEntered;
-                enter = &p->actionEntered;
-            }
+            entered = p->actionEntered;
+            enter = &p->actionEntered;
             motion = &p->motion;
             if (entered) {
                 u32 zero = 0;
-                *enter = zero;
-                Vanargand_SetVector(&lowerTarget, zero, -256, zero);
+                *enter = 0;
+                Vanargand_SetVector(&lowerTarget, 0, -256, zero);
                 Vanargand_AddOffset(&lowerTarget, &p->offset, &lowerTarget);
                 MotionTrack_Initialize(motion, &p->offset, &lowerTarget, 0, 4);
             }
@@ -1137,10 +1135,8 @@ void Vanargand_UpdatePartVerticalOscillation(u8 *unused, struct PairedSceneHalf 
         case 2: {
             u32 entered;
             void *motion;
-            {
-                entered = p->actionEntered;
-                enter = &p->actionEntered;
-            }
+            entered = p->actionEntered;
+            enter = &p->actionEntered;
             motion = &p->motion;
             if (entered) {
                 *enter = 0;
