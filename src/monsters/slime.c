@@ -1378,6 +1378,7 @@ u32 Slime_ResolveDamageReaction(struct ChaseActor *actor)
     struct Slime *context = actor->base.context;
     u16 *motionFlags;
     u32 damage;
+    s32 random;
     if (actor->base.reactionSoundVariant == 0)
         Sound_PlaySong(0x211);
     else
@@ -1394,11 +1395,9 @@ u32 Slime_ResolveDamageReaction(struct ChaseActor *actor)
         else {
             u32 index = (gRandomIndex + 1) & 1023;
             gRandomIndex = index;
-            {
-                s32 random = *(const u8 *)(RANDOM_TABLE_ADDR + index * 2);
-                if (random <= 24)
-                    Slime_RunPendingActionScript(actor);
-            }
+            random = *(const u8 *)(RANDOM_TABLE_ADDR + index * 2);
+            if (random <= 24)
+                Slime_RunPendingActionScript(actor);
         }
     }
     if (actor->base.hitReactionFlags & 0x40000) {
@@ -1412,7 +1411,7 @@ u32 Slime_ResolveDamageReaction(struct ChaseActor *actor)
             Chase_SetCtl(actor, SceneActorControl_OnIdle, 0x10);
             Chase_SetState(actor, 0, 0, 2);
             Slime_ClearReactionBits(&actor->base.reactionFlags, ~0x980);
-        } else if ((*(u32 *)&actor->base.state2A8 & 0xffffff) != 0) {
+        } else if (*(u32 *)&actor->base.state2A8 & 0xffffff) {
             Chase_SetCtl(actor, actor->base.onStanding, 0);
             Chase_SetState(actor, 0, 0, 0);
         }

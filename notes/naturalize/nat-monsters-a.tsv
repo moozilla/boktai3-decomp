@@ -1941,3 +1941,4 @@ src/monsters/axe/axe.c	Axe_InitEffectPalettes	contrived	-	91	changed: no local c
 src/monsters/bat.c	Bat_Init	contrived	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (flag-accessor,odd-helper,cast-noise,control-flow) did not come out that way
 src/monsters/slime.c	Slime_UpdateLaunch	contrived	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (parked-constant,pointer-temp) did not come out that way
 src/monsters/slime.c	Slime_EmitDeathDebris	contrived	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (cast-noise,pointer-temp,value-reuse) did not come out that way
+src/monsters/slime.c	Slime_ResolveDamageReaction	contrived	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (flag-accessor,cast-noise,odd-helper,magic-numbers) did not come out that way
