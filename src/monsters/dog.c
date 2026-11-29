@@ -2463,17 +2463,16 @@ void Dog_BeginDelayedRouteRecovery(struct ChaseActor *actor)
         return;
     if ((u8)SceneActorReaction_BeginContactResponse(actor))
         return;
-    if ((s32)actor->base.counter2AC <= 20)
-        goto waiting;
-    SceneActorChase_ClearFlagComponent((struct SceneActorChaseFlags16 *)&group->common.gate.flags,
-                                       6);
-    SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
-    SceneActorDelay_Prepare((void *)&group->saved, group->common.gate.control, 12,
-                            group->common.gate.field41A);
-    SceneActorChase_SetState(actor, 3, 1, 0);
-    Dog_Arrive_BeginDelayedRouteRecovery(actor);
-    return;
-waiting:
+    if (!((s32)actor->base.counter2AC <= 20)) {
+        SceneActorChase_ClearFlagComponent(
+            (struct SceneActorChaseFlags16 *)&group->common.gate.flags, 6);
+        SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
+        SceneActorDelay_Prepare((void *)&group->saved, group->common.gate.control, 12,
+                                group->common.gate.field41A);
+        SceneActorChase_SetState(actor, 3, 1, 0);
+        Dog_Arrive_BeginDelayedRouteRecovery(actor);
+        return;
+    }
     actor->base.counter2AC++;
 }
 
