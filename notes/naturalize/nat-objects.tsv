@@ -998,3 +998,6 @@ src/objects/items/item_container.c	TriggerManager_Update	contrived	-	40	unchange
 src/objects/items/item_container.c	TriggerManager_Initialize	contrived	-	10	unchanged: projection address built as i*8+p+60 (&p->projected[i] strength-reduces)
 src/objects/moving_platforms/named_actor_commands.c	MovingPlatform_GetSelectedMemberId	contrived	-	5	goto maze gone: early returns; HasBit stays (plain tests unmatched)
 src/objects/moving_platforms/named_actor_commands.c	MovingPlatform_RemoveFromScript	contrived	-	12	bare block gone; MemberHasBit and index local stay (plain test shifts 22 insns, direct member->index swaps shift operands)
+src/objects/moving_platforms/named_actor_commands.c	MovingPlatformActor_ClearScriptLatch	contrived	-	22	unchanged: plain, cast and bitfield clears load the halfword before the mask; only family accessors match and add literal-param
+src/objects/moving_platforms/named_actor_commands.c	MovingPlatformActor_SetMoveModeFromScript	contrived	-	5	unchanged: every plain flag operator mismatches
+src/objects/moving_platforms/MovingPlatform_UpdatePool.c	MovingPlatform_UpdatePool	contrived	-	15	bare block and local testMask() gone (shared PlayerSlot_ReadStatus); used-mask pointer temp and isActive stay (reading manager->used directly reorders the address)
