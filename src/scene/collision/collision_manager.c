@@ -249,16 +249,21 @@ void ScriptObjectPool_ResetManager(void)
     gRegistryE7BCManager = 0;
 }
 
+static inline s16 *GameState_ResultIndexSlot(void)
+{
+    return &gGameState->unk890;
+}
+
 void GameState_SetResultIndex(s32 value)
 {
     s32 clamped;
-    (*(s16 *)(u32)&gGameState->unk890) = value;
-    clamped = (*(s16 *)(u32)&gGameState->unk890);
+    *GameState_ResultIndexSlot() = value;
+    clamped = *GameState_ResultIndexSlot();
     if (clamped > 0xb)
         clamped = 0xb;
     else if (clamped < 0)
         clamped = 0;
-    (*(s16 *)(u32)&gGameState->unk890) = clamped;
+    *GameState_ResultIndexSlot() = clamped;
 }
 
 void GameState_SetResultTimer(s32 value)

@@ -1267,3 +1267,4 @@ src/scene/camera/Camera_TrackActor.c	Camera_TrackActor	contrived	-	4	unchanged: 
 src/scene/camera/Camera_PanToActor.c	Camera_PanToActor	contrived	-	1	unchanged: same gActiveCamera u8* casts as Camera_TrackActor
 src/scene/collision/stimulus/sub_0822B5FC.c	sub_0822B5FC	contrived	-	1	goto maze replaced by an early return and a plain loop
 src/scene/collision/stimulus/sub_0822B7E4.c	sub_0822B7E4	contrived	-	1	goto maze replaced by early returns
+src/scene/collision/collision_manager.c	GameState_SetResultIndex	contrived	-	10	cast chain replaced by a field address accessor. Stays: the accessor (a plain field access forwards the stored value; the ROM reloads it)
