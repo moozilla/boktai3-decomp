@@ -127,8 +127,10 @@ void Armor_UpdateAxisAttackDecision(struct ArmorDecisionActor *p)
                 break;
 
             case 1:
-                if (p->behavior == 3)
-                    goto recover;
+                if (p->behavior == 3) {
+                    ActorController_SetBehavior(p, 4);
+                    break;
+                }
                 if ((p->behavior == 21) && (!((u16)(p->taskFlags & 4))))
                     *decision = 0;
                 if (dx == 0) {
@@ -175,7 +177,6 @@ void Armor_UpdateAxisAttackDecision(struct ArmorDecisionActor *p)
         switch (*decision) {
             case 0:
                 if (p->behavior == 3) {
-                recover:
                     ActorController_SetBehavior(p, 4);
                     break;
                 }
