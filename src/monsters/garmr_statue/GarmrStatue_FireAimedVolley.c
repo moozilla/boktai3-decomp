@@ -41,7 +41,7 @@ u32 GarmrStatue_FireAimedVolley(struct GarmrStatue *p)
         half = p->projectileSpeed >> 1;
         range = p->projectileSpeed - half;
         speed = half;
-        if (range != 0)
+        if (range)
             speed += Mod(ParticleRandom_ReadDirectSample(gRandomTable), range);
         Polar(&velocity, angle, speed);
         if (Mod(p->fireTimer, 20) == 0) {
