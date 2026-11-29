@@ -1287,12 +1287,11 @@ void RouteActor_ReflectAtRaisedTerrain(struct ChaseActor *actor)
         struct ContactPosition *p = &target;
         struct ContactPosition *position = &actor->base.body.position;
         struct ContactPosition *offset = &actor->base.secondaryMotion;
-        s32 cell, height;
+        s32 height;
         p->x = offset->x + position->x;
         p->y = offset->y + position->y;
         p->z = offset->z + position->z;
-        cell = SceneActorTerrain_GetCellIndex(&target);
-        height = Height(cell, &target);
+        height = Height(SceneActorTerrain_GetCellIndex(&target), &target);
         if (actor->base.groundHeight < height) {
             s32 zero;
             s16 *x = &actor->base.secondaryMotion.x;

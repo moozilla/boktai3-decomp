@@ -1955,3 +1955,4 @@ src/monsters/lun.c	Lun_TurnTowardSavedDirection	contrived	-	0	automatic pass rem
 src/monsters/lun.c	Lun_FollowRoute	contrived	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (cast-noise,pointer-temp,magic-numbers) did not come out that way
 src/monsters/lun.c	Lun_ChooseMovementDestination	contrived	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (pointer-temp,decl-order) did not come out that way
 src/monsters/lun.c	SceneActorControl_ResetCollisionFlags	contrived	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (parked-constant,decl-order) did not come out that way
+src/monsters/lun.c	RouteActor_ReflectAtRaisedTerrain	contrived	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (value-reuse,pointer-temp) did not come out that way
