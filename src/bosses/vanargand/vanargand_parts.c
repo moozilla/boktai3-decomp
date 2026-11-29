@@ -1330,7 +1330,6 @@ void Vanargand_UpdatePartRevealFade(struct VanargandAttackPair *boss, struct Pai
 void Vanargand_UpdatePartFadeOut(struct VanargandAttackPair *boss, struct PairedSceneHalf *p,
                                  s32 frame)
 {
-
     u32 twelve = 12;
     p->actionFlags |= twelve;
     if (p->entered) {
@@ -1338,20 +1337,17 @@ void Vanargand_UpdatePartFadeOut(struct VanargandAttackPair *boss, struct Paired
         CpuSet(p->palettes[0], p->graphics.palette, 0x04000008);
         PairedSceneHalf_BeginActionPhase(p, 0);
     }
-    {
-        switch (p->actionCounters[0]) {
-            case 0:
-                Palette_InterpolateBanks(p->graphics.palette, p->palettes[0], p->palettes[1], frame,
-                                         6);
-                if (frame > 63) {
-                    PairedSceneHalf_BeginActionPhase(p, 1);
-                }
-                break;
-            case 1: {
-                p->finished = 1;
-                VanargandCombat_Deactivate(boss, p);
-            } break;
-        }
+    switch (p->actionCounters[0]) {
+        case 0:
+            Palette_InterpolateBanks(p->graphics.palette, p->palettes[0], p->palettes[1], frame, 6);
+            if (frame > 63) {
+                PairedSceneHalf_BeginActionPhase(p, 1);
+            }
+            break;
+        case 1: {
+            p->finished = 1;
+            VanargandCombat_Deactivate(boss, p);
+        } break;
     }
 }
 
