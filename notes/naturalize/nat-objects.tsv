@@ -2020,3 +2020,17 @@ src/scene/actor/actor_emitter.c	ActorEmitter_TryEmitAnimatedPair	minor	-	1	emitt
 src/scene/terrain/path/path.c	Path_SnapToRandomPointInBox	minor	-	1	bare index block removed
 src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_SetFourDirectionAnimationEntry	minor	-	1	facing branches written consistently
 src/scene/actor/behavior/SceneActorBehavior_AccelerateTowardDescriptor.c	SceneActorBehavior_AccelerateTowardDescriptor	minor	-	1	double cast removed
+src/scene/actor/actor_pool/pooled_motion.c	MotionPool_AdjustHeading	minor	-	0	heading delta narrowing and the flag accessor are needed (combinations searched)
+src/scene/actor/actor_pool/pooled_motion.c	MotionPool_UpdateUntilDeadline	minor	-	0	flag accessor stays: plain |= loads the field first
+src/scene/areas/AreaEffect_TestPlayerCoverage.c	AreaEffect_TestPlayerCoverage	minor	-	0	split comparison keeps the u16 load and boolean materialization in the ROM
+src/scene/areas/AreaEffect_Tick.c	AreaEffect_Tick	minor	-	0	split comparison keeps the u16 load and boolean materialization in the ROM
+src/scene/actor/attachment/SceneActorAttachment_RetargetNearestPlayer.c	SceneActorAttachment_RetargetNearestPlayer	minor	-	0	parked mask / casts stay: plain mask tests load the field first
+src/scene/actor/registry/SceneActorRegistry_AdvanceCursor.c	SceneActorRegistry_AdvanceCursor	minor	-	0	parked mask / casts stay: plain mask tests load the field first
+src/scene/actor/control/SceneActorControl_ApplyContactPowerFloor.c	SceneActorControl_ApplyContactPowerFloor	minor	-	0	flag accessors and the player-array view cast follow from load order and shared types
+src/scene/actor/control/SceneActorControl_TryActivateNearby.c	SceneActorControl_TryActivateNearby	minor	-	0	flag accessors and the player-array view cast follow from load order and shared types
+src/scene/actor/control/SceneActorControl_CompleteScriptedResponse.c	SceneActorControl_CompleteScriptedResponse	minor	-	0	flag accessors and the player-array view cast follow from load order and shared types
+src/scene/actor/route_sprite_actor/RouteSpriteActor_PlanWanderPath.c	RouteSpriteActor_PlanWanderPath	minor	-	0	multiplying by the cleared vector is in the ROM
+src/scene/actor/route_sprite_actor/RouteSpriteActor_TickWandering.c	RouteSpriteActor_TickWandering	minor	-	0	raw random table address stays: the symbol form changes the address load
+src/scene/actor/registry/SceneActorRegistry_CountAvailable.c	SceneActorRegistry_CountAvailable	minor	-	0	duplicated advance is in the ROM
+src/scene/actor/animation/SceneActorScript_SetPositionFromScript.c	SceneActorScript_SetPositionFromScript	minor	-	0	late position alias and view cast stay: reading through the actor changes register use
+src/scene/actor/registry/SceneActorRegistry_FindNearestCategoryActor.c	SceneActorRegistry_FindNearestCategoryActor	minor	-	1	parked masks removed
