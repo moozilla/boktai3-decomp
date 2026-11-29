@@ -3836,3 +3836,7 @@ src/player/appearance/player_visuals.c	Player_RefreshEquipmentWithOptions	minor	
 src/player/attack/Player_CalculatePreviewActionStat.c	Player_CalculatePreviewActionStat	minor	-	1	pass2: equipment cast removed in the Player_GetMaxLife commit; the descriptor buffer is a real stack output of Inventory_GetEquipmentDescriptor
 src/player/attack/Player_CalculateBaseAttackPower.c	Player_CalculateBaseAttackPower	minor	-	1	pass2: cast removed in the Player_GetMaxLife commit (equipment state embedded in Player)
 src/player/attack/Player_GetAttackPower.c	Player_GetAttackPower	minor	-	1	pass2: u8 * parameter typed as struct Player *
+src/player/motions/Player_UpdateSpiralDisorientation.c	Player_UpdateSpiralDisorientation	minor	-	1	pass2: AnimSprite.position is ContactPosition and Player.position is SceneVec; the word copy needs the cast unless Player.position is retyped (266 uses)
+src/player/motions/Player_UpdateSpiralTrailAction.c	Player_UpdateSpiralTrailAction	minor	-	1	pass2: AnimSprite.position is ContactPosition and Player.position is SceneVec; the word copy needs the cast unless Player.position is retyped (266 uses)
+src/player/attack/Player_OnTargetMotionExit.c	Player_OnTargetMotionExit	minor	-	1	pass2: AnimSprite.position is ContactPosition and Player.position is SceneVec; the word copy needs the cast unless Player.position is retyped (266 uses)
+src/player/gun/Player_UpdateSelectedAttackCharge.c	Player_UpdateSelectedAttackCharge	minor	-	1	pass2: breaking if chain written as if/else chain

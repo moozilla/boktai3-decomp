@@ -50,23 +50,14 @@ void Player_UpdateSelectedAttackCharge(struct Player *p)
                     break;
                 }
                 p->statModifierContext.chargeSparkTimer = 15;
-                if (!(p->inputKeys[0] & 2)) {
+                if (!(p->inputKeys[0] & 2) || p->statModifierContext.actionKind == 2)
                     Player_SetActionPhase(p, 5);
-                    break;
-                }
-                if (p->statModifierContext.actionKind == 2) {
-                    Player_SetActionPhase(p, 5);
-                    break;
-                }
-                if (p->statModifierContext.actionKind != 8) {
+                else if (p->statModifierContext.actionKind != 8)
                     Player_SetActionPhase(p, 4);
-                    break;
-                }
-                if (!Player_SpawnSelectedAttackProjectile(p)) {
+                else if (!Player_SpawnSelectedAttackProjectile(p))
                     Player_SetActionPhase(p, 5);
-                    break;
-                }
-                Player_SetActionPhase(p, 2);
+                else
+                    Player_SetActionPhase(p, 2);
             }
             break;
         case 2:
