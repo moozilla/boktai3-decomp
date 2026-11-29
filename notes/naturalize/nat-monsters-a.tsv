@@ -2054,3 +2054,4 @@ src/monsters/octopus.c	Octopus_BeginReturnToRoutePoint	minor	-	0	automatic pass 
 src/monsters/vorn/vorn_main.c	SceneActor_RunPositionScript	minor	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (parked-constant) did not come out that way
 src/monsters/vorn/vorn_main.c	Vorn_ReadHiddenStartOptions	minor	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (pointer-temp) did not come out that way
 src/monsters/skeleton/skeleton_main.c	SceneActorControl_InitBehaviorColliders	minor	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (parked-constant) did not come out that way
+src/monsters/skeleton/skeleton.c	SceneActorTerrain_CompareNeighborHeight	minor	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (cast-noise) did not come out that way

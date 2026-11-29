@@ -514,6 +514,7 @@ s32 SceneActorTerrain_CompareNeighborHeight(s32 cell, s32 height, s32 direction)
 {
     s32 slope = -1;
     s32 nextHeight, kind, delta;
+    u32 flags;
     switch (direction) {
         case 0:
             ++cell;
@@ -534,13 +535,11 @@ s32 SceneActorTerrain_CompareNeighborHeight(s32 cell, s32 height, s32 direction)
     }
     nextHeight = *SceneActorTerrain_GetCell(cell) & 15;
     kind = *SceneActorTerrain_GetCell(cell) >> 4;
-    {
-        u32 flags = ((struct SceneActorChaseTerrainCell *)SceneActorTerrain_GetCell(cell))->flags;
-        if (flags & 3) {
-            if (nextHeight >= height)
-                return 1;
-            return 2;
-        }
+    flags = ((struct SceneActorChaseTerrainCell *)SceneActorTerrain_GetCell(cell))->flags;
+    if (flags & 3) {
+        if (nextHeight >= height)
+            return 1;
+        return 2;
     }
     delta = nextHeight - height;
     if (delta == 1 && kind == slope)
