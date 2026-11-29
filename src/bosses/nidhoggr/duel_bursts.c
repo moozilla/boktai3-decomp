@@ -99,14 +99,12 @@ static inline void projectPosition(struct ContactPosition *screen,
 s32 NidhoggrDuelBurst_Update(struct ContactBurst *effect)
 {
     if (effect->enabled) {
-        struct ContactPosition *screen;
         if (!effect->previousEnabled) {
             effect->fade = 1;
             Sound_PlaySong(0x3B6);
         }
         effect->sprite.flags &= ~1;
-        screen = &effect->sprite.position.vector;
-        projectPosition(screen, effect->world);
+        projectPosition(&effect->sprite.position.vector, effect->world);
         effect->sprite.position.vector.z += 50;
         if (effect->contactTimer) {
             struct ContactCollider *collider = &effect->collider;
@@ -133,16 +131,15 @@ s32 NidhoggrDuelBurst_Update(struct ContactBurst *effect)
         if (previous) {
             s32 index = 0;
             const u16 *randomTable = (const u16 *)RANDOM_TABLE_ADDR;
-            u32 *randomState = &gRandomIndex;
             do {
-                u32 sample, frame;
+                u32 sample;
                 s32 direction;
-                PARTICLE_RANDOM_DRAW(sample, randomTable, *randomState);
+                PARTICLE_RANDOM_DRAW(sample, randomTable, gRandomIndex);
                 direction = index << 5;
                 sample &= 15;
                 direction += sample;
-                frame = NidhoggrDuelBurst_RandomParticleFrame();
-                ImpactFragment_Spawn((struct DirectionalParticleSource *)effect, direction, frame);
+                ImpactFragment_Spawn((struct DirectionalParticleSource *)effect, direction,
+                                     NidhoggrDuelBurst_RandomParticleFrame());
                 ++index;
             } while (index <= 7);
             Sound_PlaySong(0x3B7);

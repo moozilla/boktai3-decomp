@@ -1077,3 +1077,4 @@ src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinion_Update	contrived	-	0	one-a
 src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinionPool_SpawnActor	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (decl-order,pointer-temp,control-flow) did not come out singly, no hand rewrite yet
 src/bosses/nidhoggr/duel_orbs.c	NidhoggrDuelOrb_Update	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (pointer-temp,decl-order) did not come out singly, no hand rewrite yet
 src/bosses/nidhoggr/duel_bursts.c	NidhoggrDuelBurst_OnContact	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant,control-flow,pointer-temp) did not come out singly, no hand rewrite yet
+src/bosses/nidhoggr/duel_bursts.c	NidhoggrDuelBurst_Update	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant,pointer-temp,magic-numbers) did not come out singly, no hand rewrite yet
