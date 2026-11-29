@@ -4,7 +4,7 @@
 struct ActorAbilityOwner;
 /* Fourth-source configuration and runtime state. Configuration meanings vary by kind. */
 struct ActorAbility {
-    void (*callback)(void);
+    s32 (*callback)(struct ActorAbility *);
     s8 id;
     u8 kind;
     u16 interval, cost, parameter, duration;
