@@ -990,17 +990,10 @@ void Lun_UpdateHoverHeight(struct ChaseActor *actor)
         SetHeightFromGround(actor);
         return;
     }
-    {
-        u32 passageActive;
-        u32 mode = gPlayerPassageState;
-        passageActive = 0;
-        if (mode != 0 && gPlayerInteractionMode == 5)
-            passageActive = 1;
-        if (passageActive || gPlayers[0]->actionMode == 4)
-            cap = 0x3c;
-        else
-            cap = 0x104;
-    }
+    if (Lun_IsPlayerFast() || gPlayers[0]->actionMode == 4)
+        cap = 0x3c;
+    else
+        cap = 0x104;
     if ((s16)actor->base.heightOffset < cap) {
         actor->base.heightOffset += Math_ShiftTowardZero(gUnk_086149C4[state->hoverPhase], 9);
         if (state->hoverPhase <= 0x3f)
