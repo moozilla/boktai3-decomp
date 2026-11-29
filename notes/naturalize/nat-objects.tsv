@@ -3972,3 +3972,6 @@ src/player/attack/ActorFlags_GetResponseBits.c	ActorFlags_GetResponseBits	minor	
 src/player/attack/Player_UpdateAttackColliderMotion.c	Player_UpdateAttackColliderMotion	minor	-	1	pass2: using one pointer or the field consistently changes allocation across the function
 src/player/attack/Player_SelectActionCue.c	Player_SelectActionCue	minor	-	1	pass2: reading the byte once or through the array changes branches
 src/player/appearance/player_visuals.c	Player_InitActionRequest	minor	-	1	pass2: Player 0x33C-0x343 is struct PlayerActionRequest; casts removed here, in SetActionRequest and SelectRequestedActionMode
+src/player/appearance/player_visuals.c	Player_SelectRequestedActionMode	minor	-	1	pass2: cast removed in the Player_InitActionRequest commit (action request embedded in Player)
+src/player/appearance/player_visuals.c	Player_SetActionRequest	minor	-	1	pass2: cast removed in the Player_InitActionRequest commit (action request embedded in Player)
+src/player/motions/Player_UpdateChargeMotion.c	Player_UpdateChargeMotion	minor	-	1	pass2: pointer-to-int cast removed

@@ -2,7 +2,7 @@
 #include "player/core/player_core.h"
 // confidence=low: charge motion pose with a countdown that shrinks the attachment descriptor.
 void Sound_PlaySong(u32);
-void *ActorAttachment_UpdateFromDescriptor(void *, void *, int, int, int, int, int, int);
+void *ActorAttachment_UpdateFromDescriptor(void *, void *, int, int, void *, int, int, int);
 s32 ActorVariant_GetTableValue(u32, s32);
 s32 Player_SetAnimation(struct Player *, s32, s32, s32);
 void Player_SetActionPhase(struct Player *, u8);
@@ -18,7 +18,7 @@ void Player_UpdateChargeMotion(struct Player *p)
         if (p->positionResetCounter) {
             p->kindTwoAttachmentDescriptor = 3;
             p->kindTwoAttachment = ActorAttachment_UpdateFromDescriptor(
-                p->kindTwoAttachment, &p->positionalEffectGroup, 3, 0, (int)&p->positionResetTimer,
+                p->kindTwoAttachment, &p->positionalEffectGroup, 3, 0, &p->positionResetTimer,
                 (s16)p->positionResetTimer, 0x96, 0xE6);
             Player_SetPendingCallback(p, Player_OnChargeMotionExit);
         }
