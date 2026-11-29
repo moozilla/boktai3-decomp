@@ -2060,3 +2060,4 @@ src/system/solar/solar_calibration_menu.c	SolarCalibration_SetParametersFromScri
 src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation7	minor	-	0	call the bob update directly
 src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation8	minor	-	0	call the bob update directly
 src/ui/title/tutorial_otenko.c	TutorialOtenko_UpdateRotatingAnimation9	minor	-	0	call the bob update directly
+src/ui/town/storage/Storage_InitSelectionGrid.c	Storage_InitSelectionGrid	minor	-	0	write the constant where it is used
