@@ -2553,3 +2553,4 @@ src/ui/pause/menu/SceneHud_RebuildTertiaryOptions.c	SceneHud_RebuildTertiaryOpti
 src/ui/pause/inventory_panel.c	InventoryPanel_CreateEntry	minor	-	2	pass2: array indexing
 src/ui/pause/menu/PauseMenu_GetEquipmentRowY.c	PauseMenu_GetEquipmentRowY	minor	-	2	pass2: parameters named
 src/ui/pause/menu/PauseMenu_BeginEquipmentSelection.c	PauseMenu_BeginEquipmentSelection	minor	-	1	pass2: typed parameter
+src/ui/pause/inventory_panel.c	InventoryPanel_UpdateSelectedUnlock	minor	-	1	pass2: value is s32; casts gone; zero passed as zero
