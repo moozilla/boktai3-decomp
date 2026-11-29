@@ -4268,3 +4268,4 @@ src/scene/lifecycle/SceneLifecycle_InitManager.c	SceneLifecycle_InitManager	mino
 src/scene/collision/body/SceneBody_GetRegistry.c	SceneBody_GetRegistry	minor	-	1	pass2: skipped: dropping the null branch differs (shape 8)
 src/scene/camera/Camera_SnapTo.c	Camera_SnapTo	minor	-	1	pass2: gActiveCamera typed as SceneCameraController; casts removed at every user
 src/scene/camera/Camera_ClampCenteredPosition.c	Camera_ClampCenteredPosition	minor	-	1	pass2: position typed as CameraPosition through the bounds functions; indexing and casts removed
+src/scene/camera/Camera_SetTargetOffset.c	Camera_SetTargetOffset	minor	-	1	pass2: offset is an embedded CameraPosition; cast copies and loose fields removed
