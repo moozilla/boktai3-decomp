@@ -3650,3 +3650,4 @@ src/link/wireless/connection/WirelessController_RebuildAvailablePeerList.c	Wirel
 src/system/clock/sun_clock.c	SunClock_SetSunrise	minor	-	1	dropped the alias pointer
 src/system/clock/sun_clock.c	SunClock_SetSunset	minor	-	1	dropped the alias pointer
 src/system/clock/Clock_CheckRtcDate.c	Clock_CheckRtcDate	minor	-	1	1 written instead of reusing status
+src/system/clock/region_menu.c	Time_OnRegionListSelect	minor	-	1	bare block removed

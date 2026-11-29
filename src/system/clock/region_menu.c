@@ -50,13 +50,13 @@ void Save_WriteHeader(void);
 
 void Time_OnRegionListSelect(struct RegionMenu *menu)
 {
+    s32 region;
+
     Time_CalculateSunriseSunset(menu->entries[menu->selected].latitude,
                                 menu->entries[menu->selected].longitude, 0);
     gSunClock.pad9 = 0;
-    {
-        s32 sel = menu->selected;
-        gSessionState->region = sel;
-    }
+    region = menu->selected;
+    gSessionState->region = region;
     Save_WriteHeader();
 }
 
