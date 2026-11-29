@@ -137,11 +137,12 @@ void Slime_ResetAnimation(struct ChaseActor *actor)
 
 void Slime_StartWalkChoice(struct ChaseActor *actor)
 {
+    struct SceneActorAnimationSequenceDrawable *drawable;
     if (SceneActorReaction_TakePrepared(actor)) {
         SceneActorAnimation_SelectProfileEntry(&actor->base, 1);
         actor->base.field2C2 = 0x40;
-        Anim_SetDurationScale(
-            &((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sequence, 0x40);
+        drawable = actor->base.drawable;
+        Anim_SetDurationScale(&drawable->sequence, 0x40);
     }
     if (actor->base.restart) {
         s32 r;
