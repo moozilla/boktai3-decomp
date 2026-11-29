@@ -7,11 +7,11 @@ void Armor_UpdatePartWaveZReturn(struct Motion0818Object *);
 
 void Armor_DampPartWaveReturn(struct Motion0818Object *p)
 {
-    u8 *parent = p->parent;
+    struct Motion0818Owner *parent = p->parent;
     p->rotation += 20;
     p->x += p->velocityX;
     p->z += p->velocityZ;
-    if (!(parent[0x5C2] & 7)) {
+    if (!(parent->tick & 7)) {
         if (p->velocityX == 0 && p->velocityZ == 0) {
             p->fieldA6 = 16;
             p->field52 = 16;
