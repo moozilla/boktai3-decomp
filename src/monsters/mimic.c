@@ -646,9 +646,8 @@ fail:
 u8 Mimic_TryPursuitRoute(struct ChaseActor *actor)
 {
     u32 output;
-    u32 result = SceneActorChase_TryRoute(actor, actor->group.route, &actor->base.body.position,
-                                          &((struct Mimic *)actor)->origin);
-    if (result)
+    if (SceneActorChase_TryRoute(actor, actor->group.route, &actor->base.body.position,
+                                 &((struct Mimic *)actor)->origin))
         output = 1;
     else {
         SceneActorChase_SetBehavior(actor, 17);
