@@ -44,16 +44,16 @@ void CentipedeBody_UpdateAttackWindup(struct ChaseActor *actor)
     }
 }
 
-void CentipedeBody_ResetDirectionalPose(struct RoomActor *actor)
+void CentipedeBody_ResetDirectionalPose(struct ChaseActor *actor)
 {
-    struct SceneActorProfileEntry *entry =
-        (void *)SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 0);
+    struct SceneActorProfileEntry *entry = (void *)SceneActorProfiles_GetEntryAddress(
+        actor->base.profileId, actor->base.profileMode, 0);
     u32 variant, flags;
-    if (actor->field2B2)
-        actor->field2B2 = 0;
-    CentipedeBody_GetDirectionFrame(actor->body.direction, &variant, &flags);
-    CentipedeBody_SelectAnimation(actor, entry[17].value, variant, flags);
-    CentipedeBody_ResetDirectionalAnimations(((struct ChaseActor *)actor)->base.context, 18);
+    if (actor->base.field2B2)
+        actor->base.field2B2 = 0;
+    CentipedeBody_GetDirectionFrame(actor->base.body.direction, &variant, &flags);
+    CentipedeBody_SelectAnimation(&actor->base, entry[17].value, variant, flags);
+    CentipedeBody_ResetDirectionalAnimations(actor->base.context, 18);
 }
 
 void CentipedeBody_OnIdleState(void)

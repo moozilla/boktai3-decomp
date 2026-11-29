@@ -71,7 +71,7 @@ void CentipedeBody_OnBodyContact(struct SceneActorBehaviorContactView *source,
                                  struct SceneActorBehaviorContactView *destination,
                                  struct ChaseActor *actor);
 void CentipedeBody_UpdateAttackWindup(struct ChaseActor *actor);
-void CentipedeBody_ResetDirectionalPose(struct RoomActor *actor);
+void CentipedeBody_ResetDirectionalPose(struct ChaseActor *actor);
 void CentipedeBody_OnIdleState(void);
 void CentipedeBody_UpdateInactiveState(void);
 void CentipedeBody_UpdateTimedAction(struct ChaseActor *p, s32 time);
