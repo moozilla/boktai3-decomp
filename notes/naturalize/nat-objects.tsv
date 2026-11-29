@@ -1289,3 +1289,4 @@ src/scene/collision/body/Obj_StepPosition.c	Obj_StepPosition	contrived	-	3	raw w
 src/scene/collision/body/sub_08225C08.c	sub_08225C08	contrived	-	3	unchanged: the heap-relative address arithmetic is in the ROM (a constant 0x02030404 moves 4-12 insns)
 src/scene/lifecycle/SceneLifecycle_ResumeScene.c	SceneLifecycle_ResumeScene	contrived	-	4	pointer local and parked mask replaced by Engine_ClearPauseFlags
 src/scene/lifecycle/SceneLifecycle_PauseScene.c	SceneLifecycle_PauseScene	contrived	-	4	pointer local and parked value replaced by Engine_SetPauseFlags
+src/scene/room_queries/sub_0806F06C.c	sub_0806F06C	contrived	-	70	nested bare blocks removed; the X rejection's own count-and-goto stays (plain continue there puts i in a high register, 23 insns)
