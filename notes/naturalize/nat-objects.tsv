@@ -3549,3 +3549,4 @@ src/monsters/centipede/ActorTrail_RemoveLastSegment.c	ActorTrail_RemoveLastSegme
 src/monsters/centipede/ActorTrail_RemoveAllSegments.c	ActorTrail_RemoveAllSegments	minor	-	1	pass2: skipped: plain operator at the site does not match; accessor or parked mask orders the load before the mask
 src/monsters/golem/golem_main.c	Skeleton_LookupAnimationEntry	minor	-	1	pass2: skipped: plain operator at the site does not match; accessor or parked mask orders the load before the mask
 src/monsters/golem/golem_main_2.c	Golem_ChargeOrApproach	minor	-	1	pass2: skipped: typing the golem context through the helpers moves allocation (6 branches differ)
+src/monsters/armor/actor_controller_requests.c	DirectionalActor_TryBeginState	minor	-	1	pass2: both bare masks named

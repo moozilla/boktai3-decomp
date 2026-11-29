@@ -10,8 +10,8 @@ s32 DirectionalActor_TryBeginState(struct SceneCombatActor *actor, u32 state)
     actor->action = state;
     actor->actionPhase = 0;
     actor->actionCounter = 0;
-    actor->colliderGroup.colliders[0].flags |= 4;
-    actor->flags &= ~2;
+    actor->colliderGroup.colliders[0].flags |= CONTACT_COLLIDER_DISABLED;
+    actor->flags &= ~SCENE_COMBAT_ACTOR_GUARDING;
     return 1;
 }
 

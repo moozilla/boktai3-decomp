@@ -66,6 +66,9 @@ struct ActorControllerVelocity {
 };
 
 /* One actor owns two loose particles, a facing marker, and nine fragments. */
+/* SceneCombatActor.flags bit set while the actor guards (tentative). */
+#define SCENE_COMBAT_ACTOR_GUARDING 2
+
 struct SceneCombatActor {
     u8 unknown0[0x18];
     struct ActorControllerNavigation navigation;
