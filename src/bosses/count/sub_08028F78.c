@@ -181,6 +181,10 @@ int sub_08028F78(struct CountInit *s, u32 id)
     s32 mode;
     u32 health;
     u32 facing;
+    u8 initialDamageFlag;
+    u32 enabledFlags;
+    u32 *flags;
+    u32 v;
 
     actorType = Script_GetKeywordValue('t', 0);
     if (actorType)
@@ -196,10 +200,9 @@ int sub_08028F78(struct CountInit *s, u32 id)
         void **dst = base->targetWords;
         /* Each entry advances one word; its position pointer shares the next slot. */
         do {
-            struct Player *q = gPlayers[i];
-            if (q) {
-                dst[0] = q;
-                dst[1] = &q->position;
+            if (gPlayers[i]) {
+                dst[0] = gPlayers[i];
+                dst[1] = &gPlayers[i]->position;
             } else {
                 dst[0] = 0;
                 dst[1] = 0;
@@ -222,9 +225,9 @@ int sub_08028F78(struct CountInit *s, u32 id)
         facing = ((Script_GetValue() << 29) + 0xA0000000) >> 24;
     } else {
         struct CountInitGameState *cfg = gGameState;
-        pos.x = (u16)cfg->x;
-        pos.y = (u16)cfg->y;
-        pos.z = (u16)cfg->z;
+        pos.x = cfg->x;
+        pos.y = cfg->y;
+        pos.z = cfg->z;
         facing = 0x40;
     }
     s->base.initialHeight = pos.y;
@@ -292,26 +295,25 @@ int sub_08028F78(struct CountInit *s, u32 id)
         switch (mode) {
             case 0:
                 CountInit_ConfigureAnimation(base, 2, 1);
-                CountInit_SetState(base, (void *)SceneActorAnimation_UpdateDirectionalCallback, 1);
+                CountInit_SetState(base, SceneActorAnimation_UpdateDirectionalCallback, 1);
                 break;
             case 1:
                 CountInit_ConfigureAnimation(base, 2, 2);
-                CountInit_SetState(base, (void *)SceneActorAnimation_UpdateEightDirectionCallback,
-                                   2);
+                CountInit_SetState(base, SceneActorAnimation_UpdateEightDirectionCallback, 2);
                 break;
             case 2:
                 CountInit_ConfigureAnimation(base, 2, 0);
-                CountInit_SetState(base, (void *)SceneActors_UpdateStationaryReaction, 26);
+                CountInit_SetState(base, SceneActors_UpdateStationaryReaction, 26);
                 break;
         }
     } else {
         CountInit_ConfigureAnimation(base, 0, 0);
-        CountInit_SetState(base, (void *)SceneActorAnimation_UpdateDirectionalCallback, 1);
+        CountInit_SetState(base, SceneActorAnimation_UpdateDirectionalCallback, 1);
     }
 
-    CountInit_SetDamageHandler(base, (void *)Count_ApplyPendingDamage);
-    CountInit_SetRequestedStateHandler(base, (void *)SceneActors_TryApplyRequestedState);
-    SceneActors_SetHealthLimits(base, (u32)health, (u32)health, s->base.colliderExtra);
+    CountInit_SetDamageHandler(base, Count_ApplyPendingDamage);
+    CountInit_SetRequestedStateHandler(base, SceneActors_TryApplyRequestedState);
+    SceneActors_SetHealthLimits(base, health, health, s->base.colliderExtra);
     SceneActorGraphics_InitializeBody(s);
     SceneActorGraphics_InitializeOverlay(s, s->base.colliderExtra);
 
@@ -353,18 +355,13 @@ int sub_08028F78(struct CountInit *s, u32 id)
 
     s->effectId = Script_GetKeywordValue('S', 0);
     s->damageFlags = 0;
-    {
-        u8 initialDamageFlag = Script_GetKeywordValue('M', 1) != 0;
-        u32 enabledFlags;
-        s->damageFlags = initialDamageFlag;
-        enabledFlags = CountInit_ForcedDamageFlag(s->damageFlags);
-        s->damageFlags = Script_GetKeywordValue('T', 1) ? (2 | enabledFlags) : initialDamageFlag;
-    }
-    {
-        u32 *flags = &s->damageFlags;
-        u32 v = *flags;
-        *flags = Script_GetKeywordValue('H', 0) ? (4 | v) : v;
-    }
+    initialDamageFlag = Script_GetKeywordValue('M', 1) != 0;
+    s->damageFlags = initialDamageFlag;
+    enabledFlags = CountInit_ForcedDamageFlag(s->damageFlags);
+    s->damageFlags = Script_GetKeywordValue('T', 1) ? (2 | enabledFlags) : initialDamageFlag;
+    flags = &s->damageFlags;
+    v = *flags;
+    *flags = Script_GetKeywordValue('H', 0) ? (4 | v) : v;
 
     ScaledShadow_Initialize(s->base.shadow, &s->base.position, 0x40, 0x40, 0x40, 0x40, 0x1900, 1, 6,
                             1, 0);
@@ -381,7 +378,7 @@ int sub_08028F78(struct CountInit *s, u32 id)
             CpuSet(palette, dst, 0x04000008);
             dst += 8;
             off += 0x20;
-        } while ((s32)--i >= 0);
+        } while (--i >= 0);
     }
     palette = gPaletteBankData + 0x6720;
     dst = (u32 *)s->paletteNormal;
@@ -416,6 +413,6 @@ int sub_08028F78(struct CountInit *s, u32 id)
     s->damageGuard = 4;
     CameraFollow_Initialize(&s->camera, base->targetWords[1], &s->base.position, 1);
     CountInit_SetCameraOrbit(&s->camera, 0, 0x8C);
-    SceneActors_SetDamageCallback(base, s->base.overlay, (void *)sub_08022B18, 0);
+    SceneActors_SetDamageCallback(base, s->base.overlay, sub_08022B18, 0);
     return 0;
 }
