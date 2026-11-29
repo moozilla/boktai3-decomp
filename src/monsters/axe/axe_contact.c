@@ -208,15 +208,15 @@ static inline s32 Axe_RandomByte(void)
 
 /* Orbit the actor and its auxiliary sprite around a moving shared center. */
 
-void Axe_UpdateOrbitAttack(struct ChaseActor *p, s32 frame)
+void Axe_UpdateOrbitAttack(struct ChaseActor *actor, s32 frame)
 {
-    struct Axe *data = p->base.context;
+    struct Axe *data = actor->base.context;
     struct ContactPosition delta;
     struct ContactPosition *position;
     u8 entered;
     s32 difference, absolute;
-    entered = SceneActorControl_TakeFlag(&p->base.field2B2);
-    position = &p->base.body.position;
+    entered = SceneActorControl_TakeFlag(&actor->base.field2B2);
+    position = &actor->base.body.position;
     if (entered) {
         data->flagsCAB |= 2;
         data->angle = 0;
@@ -231,7 +231,7 @@ void Axe_UpdateOrbitAttack(struct ChaseActor *p, s32 frame)
     }
     position->x = data->center.x +
                   Math_ShiftTowardZero(gUnk_086149C4[(data->angle + 64) & 255] * data->radius, 12);
-    p->base.body.position.z =
+    actor->base.body.position.z =
         data->center.z + Math_ShiftTowardZero(gUnk_086149C4[data->angle] * data->radius, 12);
     data->auxiliarySprite.position.x =
         data->center.x +
@@ -287,14 +287,14 @@ void Axe_UpdateOrbitAttack(struct ChaseActor *p, s32 frame)
         data->center.x += Math_ShiftTowardZero(gUnk_086149C4[(data->heading + 64) & 255] * 2, 12);
         data->center.z += Math_ShiftTowardZero(gUnk_086149C4[data->heading] * 2, 12);
         if (data->flagsCAB & 4) {
-            struct DisplaySequenceSprite *sprite = p->base.drawable;
+            struct DisplaySequenceSprite *sprite = actor->base.drawable;
             u32 previous;
             sprite->flags |= 2;
             data->auxiliarySprite.flags |= 2;
             previous = sprite->attribute;
             sprite->attribute = previous - 6;
             data->auxiliarySprite.attribute += 6;
-            if ((s32)previous < ((struct DisplaySequenceSprite *)p->base.drawable)->attribute)
+            if ((s32)previous < ((struct DisplaySequenceSprite *)actor->base.drawable)->attribute)
                 Sound_PlaySong(0x169);
             if (data->flagsCAB & 4) {
                 if (frame < 480)
@@ -311,19 +311,19 @@ void Axe_UpdateOrbitAttack(struct ChaseActor *p, s32 frame)
         }
     }
     data->angle += Math_ShiftTowardZero(data->speed * (s8)data->direction, 4);
-    Axe_UpdateAttackColliderPositions(p);
+    Axe_UpdateAttackColliderPositions(actor);
     if (data->flagsCAB & 1) {
-        SceneActorChase_SetControl(p, ActorPhase_UpdateAcceleratingTrail, 0x2E);
+        SceneActorChase_SetControl(actor, ActorPhase_UpdateAcceleratingTrail, 0x2E);
     } else if (frame > 1000) {
         s32 i;
         u32 stride = sizeof(struct ContactCollider);
         {
             struct ContactCollider *c;
-            (&p->base.colliderB)->flags |= 4;
+            (&actor->base.colliderB)->flags |= 4;
         }
         {
             struct ContactCollider *c;
-            (&p->base.colliderA)->flags |= 4;
+            (&actor->base.colliderA)->flags |= 4;
         }
         i = 0;
         do {
@@ -337,6 +337,6 @@ void Axe_UpdateOrbitAttack(struct ChaseActor *p, s32 frame)
             body->flags |= 4;
             ++i;
         } while (Axe_ContactIndex(i) <= 2);
-        SceneActorChase_SetControl(p, ActorPhase_UpdateReverseFlicker, 0x2F);
+        SceneActorChase_SetControl(actor, ActorPhase_UpdateReverseFlicker, 0x2F);
     }
 }
