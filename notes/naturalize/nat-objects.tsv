@@ -1564,3 +1564,4 @@ src/scene/actor/steering_actor/SceneSteeringActor_CreateBobbingActor.c	SceneStee
 src/scene/actor/steering_actor/SceneSteeringActor_EnsurePool.c	SceneSteeringActor_EnsurePool	minor	-	0	casts follow from shared prototypes (sprite step, task callbacks); alias stays as in the sibling
 src/scene/actor/steering_actor/sub_0806C3A0.c	sub_0806C3A0	minor	-	0	function name and sprite cast out of scope; state numbers and distance constant stay
 src/scene/camera/Camera_SnapToWithoutCompletion.c	Camera_SnapToWithoutCompletion	minor	-	1	wrapper and callee prototype use the real parameter types
+src/scene/camera/sub_082263DC.c	sub_082263DC	minor	-	1	wrapper and callee prototype use the real parameter types
