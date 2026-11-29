@@ -4,7 +4,6 @@
 
 void Memory_Clear(void *, int);
 void Bg_ClearTilemap(int);
-void Wireless_InitPacketQueue(void *);
 void Wireless_OnParentNiSessionEvent(u8);
 void Wireless_OnParentNiSendComplete(void);
 void RfuManager_SetEventCallback(void (*)(u8));
@@ -17,7 +16,7 @@ void Wireless_BeginParentNiSession(WirelessController *p)
     struct WirelessPeerRoster *roster = &p->roster;
     int i;
     Bg_ClearTilemap(0);
-    Wireless_InitPacketQueue(p->packetQueue);
+    Wireless_InitPacketQueue(&p->packetQueue);
     Memory_Clear(p->niSend, sizeof(p->niSend));
     Memory_Clear(p->niReceive, sizeof(p->niReceive));
     rfu_clearSlot(TYPE_NI_RECV, p->sendSlot);

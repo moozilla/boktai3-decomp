@@ -1,7 +1,6 @@
 #include "link/wireless/wireless_controller.h"
 #include "lib/rfu/rfu_compat.h"
 #include "engine/ram.h"
-s32 Wireless_EnqueuePacket(void *, void *);
 void Wireless_BuildParentUniPacket(WirelessController *p)
 {
     struct WirelessPeerRoster *roster = &p->roster;
@@ -14,7 +13,7 @@ void Wireless_BuildParentUniPacket(WirelessController *p)
             /* "+ 0": one more gcse insn outside i's live range, for PRE's stack-slot order (scope preorder) */
             int sequence = (u8)(packet->sequence + 0);
             int i;
-            Wireless_EnqueuePacket(p->packetQueue, packet);
+            Wireless_EnqueuePacket(&p->packetQueue, packet);
             p->sendReady = 0;
             CpuFill32(0, packet, sizeof(*packet));
             for (i = 0; i <= 3; i++) {

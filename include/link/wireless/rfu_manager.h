@@ -65,6 +65,8 @@
 #define PCSWITCH_SC_LOCK      0x08
 #define PCSWITCH_1ST_SC_START 0x01
 #define FSP_START             2
+/* Frames after boot before an adapter that never answers is given up on. */
+#define WIRELESS_ADAPTER_TIMEOUT_FRAMES 450
 
 struct RfuVBlankTimer {
     u8 active, unk01;
