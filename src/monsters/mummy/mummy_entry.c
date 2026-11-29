@@ -2161,19 +2161,16 @@ void Mummy_UpdateAttackCollider(struct ChaseActor *actor)
 {
     struct BoundsBits bounds;
 
-    u32 flags;
-
     if (SceneActor_ActionsBlocked(actor))
         return;
     if (actor->base.colliderA.responseValue)
         return;
     {
         u32 mask = 0x8000;
-        flags = actor->base.motionFlags;
-        if (mask & flags)
+        if (mask & actor->base.motionFlags)
             return;
     }
-    if (flags & 16) {
+    if (actor->base.motionFlags & 16) {
         struct ContactCollider *collider;
 
         bounds.x = 64;
@@ -2185,11 +2182,11 @@ void Mummy_UpdateAttackCollider(struct ChaseActor *actor)
         collider->flags = 0x2201;
         ApplyAttack(actor, collider, 1, 0x200004);
         SceneActorChase_SetReactionFlags(actor, 0x4000);
-    } else if (flags & 0x100) {
+    } else if (actor->base.motionFlags & 0x100) {
         struct ContactCollider *collider;
-        ((struct ContactPosition *)&bounds)->x = 32;
-        ((struct ContactPosition *)&bounds)->y = 100;
-        ((struct ContactPosition *)&bounds)->z = 32;
+        (&bounds)->x = 32;
+        (&bounds)->y = 100;
+        (&bounds)->z = 32;
         collider = &actor->base.colliderB;
         collider->bounds = *(struct ContactPosition *)&bounds;
         collider->contactFlags = 16;
@@ -2197,9 +2194,9 @@ void Mummy_UpdateAttackCollider(struct ChaseActor *actor)
         ApplyAttack(actor, collider, 1, 0x20000);
     } else {
         struct ContactCollider *collider;
-        ((struct ContactPosition *)&bounds)->x = 32;
-        ((struct ContactPosition *)&bounds)->y = 100;
-        ((struct ContactPosition *)&bounds)->z = 32;
+        (&bounds)->x = 32;
+        (&bounds)->y = 100;
+        (&bounds)->z = 32;
         collider = &actor->base.colliderB;
         collider->bounds = *(struct ContactPosition *)&bounds;
         collider->contactFlags = 16;
