@@ -12,7 +12,7 @@ s32 PileDriver_IsWithinHorizontalRadius(const struct ContactPosition *first,
 {
     s32 x = first->x - second->x;
     s32 z = first->z - second->z;
-    if (x > radius || z > radius || (s32)((u32)x * x + (u32)z * z) > (s32)((u32)radius * radius))
+    if (x > radius || z > radius || (x * x + z * z) > (radius * radius))
         return 0;
     else
         return 1;
