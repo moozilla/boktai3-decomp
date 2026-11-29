@@ -975,3 +975,4 @@ src/objects/dungeon_prop/scenery.c	DungeonScenery_UpdateFade	contrived	-	90	unch
 src/objects/dungeon_prop/scenery.c	DungeonScenery_UpdateBurst	contrived	-	16	unchanged: pointer/mask locals and Sample helpers decide what the loop hoists (logged earlier)
 src/objects/floor_switch/FloorSwitch_Create.c	FloorSwitch_Create	contrived	-	14	unchanged: a break/inline search places the found block outside the registry check (51 insns), and replacing the delta pointer block with SceneActorTerrain_Subtract in the goto form is 32 insns off
 src/objects/ice_boulders.c	IceBoulder_UpdateDamageAnimation	contrived	-	2	passes 0, not the failed behavior test
+src/objects/hazards/damage_controller.c	DamageController_Update	contrived	-	2	the aliasing struct is three separate locals (descriptors still uninitialized, as in the original)
