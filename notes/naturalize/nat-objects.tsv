@@ -2392,3 +2392,4 @@ src/ui/title/password.c	Text_CopyWithoutTags	minor	-	1	pass2: u8 character varia
 src/ui/title/password.c	Password_EncodeSymbols	minor	-	1	pass2: literal stride is not hoisted into a register as the ROM does
 src/ui/status_screen/status_screen.c	NumericDisplay_DrawPair	minor	-	1	pass2: output pointer temp fixes the address computation order
 src/ui/results/result_prompt.c	ResultPrompt_Init	minor	-	1	pass2: literal -1 changes the shared register the ROM keeps for the store and the return
+src/ui/hud/scene_indicator.c	SceneIndicators_Update	minor	-	1	pass2: bare block removed; the tile lookup repeats Initialize
