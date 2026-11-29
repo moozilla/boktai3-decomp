@@ -256,21 +256,21 @@ static inline void SetTurn(struct ChaseActor *a, u32 value)
     a->base.nextDirection = bits;
 }
 
-u8 Dog_RequestHeadingTurn(struct ChaseActor *a, s32 heading)
+u8 Dog_RequestHeadingTurn(struct ChaseActor *actor, s32 heading)
 {
-    s32 difference = heading - a->base.body.direction;
+    s32 difference = heading - actor->base.body.direction;
     if (difference > 128)
         difference -= 256;
     else if (difference < -128)
         difference += 256;
-    if (Absolute(difference) < a->base.tracking.fieldEA || a->base.controlKind == 2)
+    if (Absolute(difference) < actor->base.tracking.fieldEA || actor->base.controlKind == 2)
         return 0;
-    Chase_SetCtl(a, SceneActorControl_OnIdle, 0x10);
-    if (Motion(a, 0x80))
-        Chase_SetBehavior(a, 13);
+    Chase_SetCtl(actor, SceneActorControl_OnIdle, 0x10);
+    if (Motion(actor, 0x80))
+        Chase_SetBehavior(actor, 13);
     else
-        Chase_SetBehavior(a, 6);
-    SetTurn(a, ((u16)heading + 0x70) >> 5);
+        Chase_SetBehavior(actor, 6);
+    SetTurn(actor, ((u16)heading + 0x70) >> 5);
     return 1;
 }
 
