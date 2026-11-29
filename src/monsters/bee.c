@@ -495,7 +495,7 @@ void Bee_ResetRoute(struct ChaseActor *actor)
     actor->base.body.position = *source;
     {
         s32 x = source->x >> 8, z = source->z >> 8, index;
-        if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
+        if (x < 0 || z < 0 || x >= gTerrainWidth || z >= gTerrainHeight)
             index = 0;
         else
             index = gTerrainMap->rows[z] + x;
@@ -527,7 +527,7 @@ void Bee_ResetRoute(struct ChaseActor *actor)
     ZeroFill8(&context->start);
     ZeroFill8(&context->end);
     ZeroFill8(&context->motion);
-    SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
+    SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
     DisplaySequence_Step(actor->base.drawable);
 }
 
