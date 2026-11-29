@@ -876,7 +876,7 @@ void Axe_UpdateDefeat(struct ChaseActor *actor, s32 frame)
     u16 script;
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
         SceneActorAnimation_SelectProfileEntry(actor, 10);
-        SceneActorPlacement_PlayCategoryEventSound((void *)actor);
+        SceneActorPlacement_PlayCategoryEventSound(actor);
         {
             struct ContactCollider *c = &actor->base.colliderB;
             c->flags |= 4;
