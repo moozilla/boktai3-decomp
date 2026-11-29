@@ -1,11 +1,10 @@
 #include "global.h"
 #include "ui/pause/scene_hud_display.h"
 
-#define SceneHud_BlendPosition PauseMenu_SmoothPoint
 void Sound_PlaySong(u32);
 void Hud_SetInteractionCallback(void *, void (*)(void), int);
 void PauseMenu_AddSpriteFlags(void *, int, int);
-void SceneHud_BlendPosition(void *, void *, s32);
+void PauseMenu_SmoothPoint(void *, void *, s32);
 void MenuDisplay_SetPaletteOverrides(void *, int, int, int, int);
 void MenuDisplay_UpdateActionPrompt(void *, int);
 void Inventory_InitializeSelectionGrid(void *, int, int);
@@ -22,8 +21,8 @@ void SceneHud_FinishActionSlide(struct SceneHudState *s)
     s->actionTransferDelay++;
     if (s->actionTransferDelay <= 11) {
         s32 n = 12 - s->actionTransferDelay;
-        SceneHud_BlendPosition(&s->motionWidgets[0].position, &s->actionTargets[0], n);
-        SceneHud_BlendPosition(&s->motionWidgets[1].position, &s->actionTargets[1], n);
+        PauseMenu_SmoothPoint(&s->motionWidgets[0].position, &s->actionTargets[0], n);
+        PauseMenu_SmoothPoint(&s->motionWidgets[1].position, &s->actionTargets[1], n);
     } else {
         s->motionWidgets[0].flags |= 1;
         s->motionWidgets[1].flags |= 1;
