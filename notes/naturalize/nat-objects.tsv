@@ -1105,3 +1105,4 @@ src/objects/items/item_container.c	Trigger_TryOpenNearby	contrived	-	22	goto int
 src/objects/items/collectible/Collectible_UpdateEntry.c	Collectible_UpdateEntry	contrived	-	14	redundant camera casts gone. stays: body pointer and mask locals (ROM takes the address, then the mask, then loads; plain &= / |= load first and the word-flag helpers take the mask first)
 src/objects/items/sprite_drop/CallbackPool_InvokeActiveSmall.c	CallbackPool_InvokeActiveSmall	contrived	-	9	hand-built addresses gone: the _call_via_r1 call was an ordinary callback call; callback field typed
 src/objects/loot_deposits/LootDeposit_CreateFromScript.c	LootDeposit_CreateFromScript	contrived	-	40	optional reads written as ternaries, argument loop and script store plain, helper gone. stays: render pointer (removing grows the frame)
+src/objects/loot_deposits/LootDeposit_UpdateMemberSway.c	LootDeposit_UpdateMemberSway	contrived	-	20	one truncating shift helper replaces the three copies
