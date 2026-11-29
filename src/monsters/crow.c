@@ -599,7 +599,8 @@ void Crow_ApproachPlayer(struct ChaseActor *actor)
     struct ContactPosition delta, velocity;
     s32 limit;
     if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
-        ((struct ActorSprite *)actor->base.drawable)->flags &= ~2;
+        struct ActorSprite *drawable = actor->base.drawable;
+        drawable->flags &= ~2;
         SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
     }
     limit = actor->base.paletteOffset == 1 ? 0x18 : 0x28;
