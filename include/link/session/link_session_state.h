@@ -14,6 +14,17 @@ struct LinkSessionData {
     u8 unknown0[0x84];
     s8 playerKinds[5];
 };
+/* One exchanged record. The session data starts with ours, then one per participant. */
+struct LinkExchangeRecord {
+    u8 name[0x20];
+    u16 time;
+    u16 party;
+    s32 bestScores[5];
+    u8 unknown38[5];
+    u8 sunPhase; /* 0x3D */
+    u16 crc;
+};
+
 struct AreaEffectLinkState {
     u8 unknown0[0x10]; /* RuntimeTask header */
     u16 taskId;
@@ -96,11 +107,13 @@ struct AreaEffectLinkState {
     u8 outgoingPayload[0x20]; /* 0x1A0 */
     u32 outgoingChecksum;     /* 0x1C0 */
     u8 incomingPayload[0x48]; /* 0x1C4; observed stride 0x24 */
-    u16 exchangeValue;        /* 0x20C */
+    u8 exchangeValue[2];      /* 0x20C: [0] is the chosen selection */
     u16 exchangeText;         /* 0x20E */
     u8 outgoingChoices[4];    /* 0x210 */
     u8 incomingChoices[4];    /* 0x214 */
-    u8 unknown218[0x23C - 0x218];
+    u8 unknown218[0x234 - 0x218];
+    u16 unknown234[2];
+    u16 unknown238[2];
     u32 emptySelectionScript; /* 0x23C */
     u32 selectionScript;      /* 0x240 */
     u32 menuEventScript;      /* 0x244 */

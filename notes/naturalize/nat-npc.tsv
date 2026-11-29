@@ -3454,3 +3454,7 @@ src/system/save/Settings_LoadOrInitializeDefaults.c	Settings_LoadOrInitializeDef
 src/scene/lifecycle/SceneLifecycle_UpdateTask.c	SceneLifecycle_UpdateTask	contrived	-	1	gSessionState typed struct SessionSave *: casts and local session views replaced by fields
 src/link/handshake/sub_08108C94.c	sub_08108C94	minor	-	1	HANDSHAKE_* constants for the command words and masks; function name left (no renames)
 src/link/lobby/RecordMenu_Initialize.c	RecordMenu_Initialize	minor	-	1	gActiveRecordMenu typed struct RecordMenu * (cast gone, panel Create uses sizeof); split selection assignment stays: merging it moves the field address after the subtraction
+src/link/lobby/RecordMenu_InitializeSprites.c	RecordMenu_InitializeSprites	minor	minor	1	unchanged: ROM indexes spriteIds/states with the loop register after the loop and sprites by constant; literal 8 or all-i differ (4 forms)
+src/link/lobby/RecordMenu_PositionSprites.c	RecordMenu_PositionSprites	minor	minor	1	unchanged: ROM keeps a separate case 6 test and block; dropping or merging case 6 with default changes the compare tree
+src/link/message_panel/LinkSession_InitSessionSettings.c	LinkSession_InitSessionSettings	minor	-	1	LinkExchangeRecord in link_session_state.h (sunPhase, time, crc); ClockPanel padded views replaced by session fields; exchangeValue is a byte pair
+src/link/message_panel/ClockPanel_CaptureTime.c	ClockPanel_CaptureTime	minor	-	1	LinkExchangeRecord in link_session_state.h (sunPhase, time, crc); ClockPanel padded views replaced by session fields; exchangeValue is a byte pair
