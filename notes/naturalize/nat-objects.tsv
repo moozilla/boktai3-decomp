@@ -3841,3 +3841,20 @@ src/player/motions/Player_UpdateSpiralTrailAction.c	Player_UpdateSpiralTrailActi
 src/player/attack/Player_OnTargetMotionExit.c	Player_OnTargetMotionExit	minor	-	1	pass2: AnimSprite.position is ContactPosition and Player.position is SceneVec; the word copy needs the cast unless Player.position is retyped (266 uses)
 src/player/gun/Player_UpdateSelectedAttackCharge.c	Player_UpdateSelectedAttackCharge	minor	-	1	pass2: breaking if chain written as if/else chain
 src/player/gun/Player_UpdateAttachedChargeTiers.c	Player_UpdateAttachedChargeTiers	minor	-	1	pass2: animation, sound and flash palette ids named here and in Player_UpdateSelectedAttackCharge
+src/player/attack/Player_HasWeaponComboEntry.c	Player_HasWeaponComboEntry	minor	-	1	pass2: tried struct WeaponCueRecord phases[c + 1].kind: agbcc scales the incremented index (shape 4); ROM adds 0x10 to the scaled offset first
+src/player/gun/Player_IsStatBBelow.c	Player_IsStatBBelow	minor	-	1	pass2: tried merging the identical arms into one condition: shape 3
+src/player/gun/Player_SubtractStatB.c	Player_SubtractStatB	minor	-	1	pass2: tried merging the identical arms into one condition: shape 3
+src/player/cutscene/player_cue_actions.c	ScriptActor_CallCompletionScript	minor	-	1	pass2: tried reading the field directly: the ROM keeps the field address in a register (shape 0)
+src/player/cutscene/player_cue_actions.c	PlayerCue_UpdateRunTo	minor	-	1	pass2: tried masking in place: one branch and allocation differ
+src/player/cutscene/player_cue_actions.c	PlayerCue_UpdateKnockdownRecovery	minor	-	1	pass2: the second store of zero is in the ROM; deleting it changes the code
+src/player/motions/Player_UpdateContactKnockdown.c	Player_UpdateContactKnockdown	minor	-	1	pass2: the second store of zero is in the ROM; deleting it changes the code
+src/player/cutscene/player_cue_actions.c	Player_RestartAnimationFromSetup	minor	-	1	pass2: the cast reaches a sprite block overlaying Player 0x14C-0x177; embedding it renames about 120 uses across link/ and other areas (colliderPosition type differs too)
+src/player/cutscene/player_cue_actions.c	PlayerCue_UpdateMotionFade	minor	-	1	pass2: the cast reaches a sprite block overlaying Player 0x14C-0x177; embedding it renames about 120 uses across link/ and other areas (colliderPosition type differs too)
+src/player/cutscene/player_cue_actions.c	Player_RestartAnimationFromResource	minor	-	1	pass2: the cast reaches a sprite block overlaying Player 0x14C-0x177; embedding it renames about 120 uses across link/ and other areas (colliderPosition type differs too)
+src/player/cutscene/player_cue_actions.c	PlayerCue_UpdateSideFade	minor	-	1	pass2: the cast reaches a sprite block overlaying Player 0x14C-0x177; embedding it renames about 120 uses across link/ and other areas (colliderPosition type differs too)
+src/player/cutscene/player_cue_actions.c	PlayerCue_UpdateSpiralMotion	minor	-	1	pass2: the cast reaches a sprite block overlaying Player 0x14C-0x177; embedding it renames about 120 uses across link/ and other areas (colliderPosition type differs too)
+src/player/cutscene/player_cue_actions.c	PlayerCue_UpdateRecoilSlide	minor	-	1	pass2: the stores and calls are in the ROM; the remaining sprite cast needs the Player layout change
+src/player/cutscene/player_cue_actions.c	PlayerCue_UpdateSideRecoil	minor	-	1	pass2: the stores and calls are in the ROM; the remaining sprite cast needs the Player layout change
+src/player/cutscene/player_cue_actions.c	PlayerCue_UpdateAlternateFormChange	minor	-	1	pass2: the repeated Player_UpdateFacingSide calls are in the ROM
+src/player/cutscene/player_cue_actions.c	PlayerCue_UpdateFormChange	minor	-	1	pass2: the repeated Player_UpdateFacingSide calls are in the ROM
+src/player/cutscene/player_cue_actions.c	PlayerCue_UpdateSideDeparture	minor	-	2	pass2: near-identical one-use helper removed

@@ -1842,17 +1842,6 @@ void PlayerCue_UpdateSideWalkTarget(struct Player *player)
 
 // confidence=low: tentative player cue role; see callback body.
 
-static inline void FoldSideFacingZero(struct Player *player)
-{
-    if (player->facing > 4) {
-        player->heading = (8 - player->facing) >> 1;
-        player->side = 1;
-    } else {
-        player->heading = player->facing >> 1;
-        player->side = 0;
-    }
-}
-
 static inline void FoldSideFacing(struct Player *player, u32 phase)
 {
     if (player->facing > 4) {
@@ -1881,7 +1870,13 @@ void PlayerCue_UpdateSideDeparture(struct Player *player)
                 else
                     ScreenTransition_SendCommand(3, 3, 4, 4, 4, 0x1FFF, 1);
             }
-            FoldSideFacingZero(player);
+            if (player->facing > 4) {
+                player->heading = (8 - player->facing) >> 1;
+                player->side = 1;
+            } else {
+                player->heading = player->facing >> 1;
+                player->side = 0;
+            }
             Anim_SetSequence(&player->cueCollider.sequence, player->cueCollider.sideResource, 2,
                              player->heading, player->side);
             PlayerCue_StepSequence((struct ContactSwarmSprite *)&player->secondaryDrawFlags,
