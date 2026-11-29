@@ -2024,3 +2024,4 @@ src/bosses/vanargand/SceneMover_ApproachScreenX.c	SceneMover_ApproachScreenX	min
 src/ui/town/solar_bank/SolarBank_ApplyInterestFromScript.c	SolarBank_ApplyInterestFromScript	minor	-	1	wrote the unsigned range trick as two comparisons
 src/player/cutscene/player_script_cues.c	ScriptActor_SetModeFromScript	minor	-	1	wrote the unsigned range trick as two comparisons
 src/link/panel/link_panel.c	LinkPanel_GetConnectionStatus	minor	-	1	wrote the unsigned range trick as two comparisons
+src/bosses/hresvelgr/Hresvelgr_ReleaseShot.c	Hresvelgr_ReleaseShot	minor	-	1	write the cleared bits as a complement

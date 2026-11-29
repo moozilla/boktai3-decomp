@@ -16,6 +16,6 @@ void Hresvelgr_ReleaseShot(struct P *p)
         g->n--;
         p->fl |= 1;
         p->h = 0;
-        p->fl &= 0xFFFFF9FF;
+        p->fl &= ~0x600;
     }
 }
