@@ -114,8 +114,7 @@ void Skeleton_UpdateProbeApproach(struct Skeleton *actor)
         SceneActorChase_SetControl(actor, Skeleton_UpdateTargetTransition, 0x3B);
         {
             u32 bit = 0x200;
-            u32 *flags = &control->actionFlags;
-            *flags |= bit;
+            control->actionFlags |= bit;
         }
     }
     if (SceneActorReaction_IsRangeReady(&actor->chase)) {
@@ -138,8 +137,7 @@ void Skeleton_UpdateProbeApproach(struct Skeleton *actor)
         Skeleton_SetState(&actor->chase, 3, 1, 0);
         {
             u32 bit = 0x100;
-            u32 *flags = &control->actionFlags;
-            *flags |= bit;
+            control->actionFlags |= bit;
         }
         return;
     }
