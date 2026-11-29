@@ -635,12 +635,10 @@ void NidhoggrDuel_UpdateAnimationElevenState(struct GridAttackActor *s)
         s->changed = 0;
         NidhoggrDuel_SetAnimation(s, 11, 1, 8);
     }
-    {
-        s->damage = 0;
-        s->special = 0;
-    }
+    s->damage = 0;
+    s->special = 0;
     NidhoggrDuel_AddFlags(s, 12);
-    Callback_InvokeActor(s, (void *)s->reset);
+    Callback_InvokeActor(s, s->reset);
 }
 
 void NidhoggrDuel_UpdateAlternateIdleState(struct GridAttackActor *s)
