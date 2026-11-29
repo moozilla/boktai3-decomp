@@ -1376,3 +1376,4 @@ src/npc/kuro/Kuro_BlendPalette.c	Kuro_BlendPalette	contrived	-	0	one-at-a-time r
 src/npc/kuro/sub_081D1A8C.c	sub_081D1A8C	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (pointer-temp,value-reuse,parked-constant,decl-order,naming) did not come out singly, no hand rewrite yet
 src/npc/kuro/sub_081D1C38.c	sub_081D1C38	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (pointer-temp,value-reuse,parked-constant,decl-order,naming) did not come out singly, no hand rewrite yet
 src/npc/kuro/Kuro_UpdateJumpToTarget.c	Kuro_UpdateJumpToTarget	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (pointer-temp,decl-order) did not come out singly, no hand rewrite yet
+src/npc/kuro/Kuro_UpdateArcMove.c	Kuro_UpdateArcMove	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (pointer-temp,parked-constant,decl-order) did not come out singly, no hand rewrite yet
