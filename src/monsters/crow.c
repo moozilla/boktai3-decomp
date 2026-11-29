@@ -57,7 +57,7 @@ void Crow_OnBodyContact(struct SceneActorBehaviorContactView *source,
     u32 index;
     s32 power;
     u32 sample;
-    if (SceneActor_ActionsBlocked((u8 *)actor)) {
+    if (SceneActor_ActionsBlocked(actor)) {
         return;
     }
     if (SceneActor_MaskedHalfword(0x800, &source->flags))
