@@ -1447,7 +1447,7 @@ void SceneActorReaction_SlideBack(struct ChaseActor *actor)
                     mode = 4;
                 }
                 Anim_SetKeyframes(
-                    &((struct SceneActorAnimationTileDrawable *)(&actor->base)->drawable)->tile,
+                    &((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile,
                     actor->base.drawable, (u16)selection, 2, (u16)mode);
                 flags &= 1;
                 if (flags) {
