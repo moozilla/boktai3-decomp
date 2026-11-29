@@ -312,23 +312,23 @@ void Slime_TickWaitTimer(struct ChaseActor *actor)
 
 void Anim_SetDurationScale(void *, u32);
 
-void Slime_UpdateWalkTransition(struct ChaseActor *p)
+void Slime_UpdateWalkTransition(struct ChaseActor *actor)
 {
-    if (SceneActorReaction_TakePrepared(p)) {
-        SceneActorAnimation_SelectProfileEntry(&p->base, 0xe);
+    if (SceneActorReaction_TakePrepared(actor)) {
+        SceneActorAnimation_SelectProfileEntry(&actor->base, 0xe);
         Anim_SetDurationScale(
-            &((struct SceneActorAnimationSequenceDrawable *)p->base.drawable)->sequence, 0x40);
+            &((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sequence, 0x40);
     }
-    if (p->base.restart != 0) {
+    if (actor->base.restart != 0) {
         u32 index = (gRandomIndex + 1) & 1023;
         s32 r;
         gRandomIndex = index;
         r = *(u16 *)(index * 2 + (u32)gRandomTable);
         r &= 0x1f;
         if (r <= 0x17)
-            SceneActorChase_SetControl(p, Slime_RollMoveFlag, 0);
+            SceneActorChase_SetControl(actor, Slime_RollMoveFlag, 0);
         else
-            SceneActorChase_SetControl(p, Slime_StartWalkChoice, 0x29);
+            SceneActorChase_SetControl(actor, Slime_StartWalkChoice, 0x29);
     }
 }
 
