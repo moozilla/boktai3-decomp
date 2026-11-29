@@ -1327,7 +1327,7 @@ void SceneActorControl_InitializeHoverState(struct ChaseActor *actor)
     context->target = *(struct ContactPosition *)&gPlayers[0]->position;
     MonsterInit_ClearPosition(&zero, &context->curveStart);
     MonsterInit_ClearPosition(&zero, &context->curveEnd);
-    MonsterInit_ClearPosition(&zero, (struct ContactPosition *)context->clearF14);
+    MonsterInit_ClearPosition(&zero, context->clearF14);
     Memory_Clear(actor->group.destination, 8);
     SceneActorReaction_ResetResponseState(&actor->group.saved.control, gHoverAnimationData, 0xD4);
     SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
