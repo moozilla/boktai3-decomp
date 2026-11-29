@@ -1220,3 +1220,6 @@ src/scene/actor/registry/SceneActorRegistry_ResetEligibleCategoryState.c	SceneAc
 src/scene/actor/registry/sub_08070910.c	sub_08070910	contrived	-	0	same goto availability helper as ResetEligibleCategoryState (register allocation of the hoisted masks)
 src/scene/actor/registry/SceneActorRegistry_SetMovementModesFromScript.c	SceneActorRegistry_SetMovementModesFromScript	contrived	-	0	same goto availability helper as ResetEligibleCategoryState
 src/scene/actor/registry/SceneActorRegistry_EnsureActorSubsystems.c	SceneActorRegistry_EnsureActorSubsystems	contrived	-	16	plain manager->flags |= differs; word_flags.h setters
+src/scene/actor/registry/SceneActorRegistry_TestCategoryFlags.c	SceneActorRegistry_TestCategoryFlags	contrived	-	12	goto layout and caller-hoisted disabled/excluded masks are ROM-required; shared actions-blocked check loses the hoist
+src/scene/actor/registry/SceneActorRegistry_ScheduleAvailableActors.c	SceneActorRegistry_ScheduleAvailableActors	contrived	-	200	tick offset, zero, mask and request locals fix the hoisting order; struct-view access reorders the hoisted constants
+src/scene/actor/registry/SceneActorRegistry_RequestScriptState.c	SceneActorRegistry_RequestScriptState	contrived	-	70	motion flag set keeps a u32 mask local (plain |= and the u16 setter differ or add a literal-param warning)
