@@ -776,6 +776,11 @@ void Collider_SetAttackProperties(void *, u32, u32, u32, u32, u32);
 
 void SceneActorCollision_FireSecondaryAttack(struct ChaseActor *actor)
 {
+    struct ContactCollider *collider;
+    u16 field3C;
+    u16 field40;
+    u32 reactionFlags;
+    u16 field44;
     if (SceneActor_ActionsBlocked(actor))
         return;
     if (SceneActorChase_QueryMotionFlagComponent(actor, 0x100)) {
@@ -787,14 +792,12 @@ void SceneActorCollision_FireSecondaryAttack(struct ChaseActor *actor)
         Collider_SetAttackProperties(collider, field3C, field40, 0, reactionFlags, field44);
         return;
     }
-    {
-        struct ContactCollider *collider = &actor->base.colliderB;
-        u16 field3C = actor->base.attacks.first[0];
-        u16 field40 = actor->base.attacks.second[0];
-        u32 reactionFlags = actor->base.attacks.flags[0];
-        u16 field44 = actor->base.attacks.parameter[0];
-        Collider_SetAttackProperties(collider, field3C, field40, 0, reactionFlags, field44);
-    }
+    collider = &actor->base.colliderB;
+    field3C = actor->base.attacks.first[0];
+    field40 = actor->base.attacks.second[0];
+    reactionFlags = actor->base.attacks.flags[0];
+    field44 = actor->base.attacks.parameter[0];
+    Collider_SetAttackProperties(collider, field3C, field40, 0, reactionFlags, field44);
 }
 
 u32 Bee_OnDetectionCheck(struct ChaseActor *actor)
