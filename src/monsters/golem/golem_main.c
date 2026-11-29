@@ -387,16 +387,15 @@ u16 Skeleton_LookupAnimationEntry(struct ChaseActor *actor)
 
 void Skeleton_ClearPendingFlag(struct ChaseActor *actor)
 {
+    struct SceneActorRouteContext *context;
     if (actor->base.controlKind == 9)
         return;
     if (SceneActorChase_QueryMotionFlags(actor, 0x100))
         return;
     if ((*(const u32 *)&actor->base.state2A8 & 0x00FFFFFF) == 0x200)
         return;
-    {
-        struct SceneActorRouteContext *context = actor->base.context;
-        SceneActorChase_ClearWordFlags(&context->flags628, 0x80000);
-    }
+    context = actor->base.context;
+    SceneActorChase_ClearWordFlags(&context->flags628, 0x80000);
 }
 
 void SceneActorCollision_InitBody(u8 *, struct ContactPackedVector *, struct ContactPackedVector *,
