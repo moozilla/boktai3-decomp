@@ -4241,3 +4241,8 @@ src/scene/terrain/terrain.c	Terrain_HasHigherCorner	minor	-	1	pass2: probe typed
 src/scene/terrain/terrain.c	Terrain_GetHigherNeighborMask	minor	-	1	pass2: probes typed as ContactPosition; casts removed
 src/scene/terrain/path/Terrain_FindBoxesById.c	Terrain_FindBoxesById	minor	-	1	pass2: EngineMap.boxes typed as TerrainBoxList; casts removed here and in the trap lookup
 src/scene/terrain/terrain.c	Terrain_MovePoint	minor	-	1	pass2: surface sampling takes ContactPosition; casts removed
+src/scene/terrain/terrain.c	Terrain_GetCardinalDirectionToCell	minor	-	1	pass2: skipped: removing the redundant mask changes the loop code (shape differs, 2 hunks); bare angle expression kept
+src/scene/terrain/path/sub_0821DE0C.c	sub_0821DE0C	minor	-	1	pass2: skipped: not attempted: the placeholder function name cannot be changed
+src/scene/terrain/path/Trap_DispatchEvent.c	Trap_DispatchEvent	minor	-	1	pass2: skipped: indexed fills differ (4 hunks); the post-increment pointer is the matching form
+src/scene/terrain/path/Trap_FindBySerial.c	Trap_FindBySerial	minor	-	1	pass2: skipped: box list cast removed in the box lookup commit (EngineMap.boxes typed)
+src/scene/terrain/path/Terrain_ExportBoxBoundsFromScript.c	Terrain_ExportBoxBoundsFromScript	minor	-	1	pass2: half_shift helper removed
