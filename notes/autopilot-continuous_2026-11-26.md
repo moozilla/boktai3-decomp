@@ -16,6 +16,9 @@ position. The run used the source port and the worktree-local mGBA harness.
 | Live floor-trap routing | 51 | 3154 | 212,902 | 3,893 |
 | Count defeated, coffin escort | 57 | 3219 | 307,497 | 4,311 |
 | Pile Driver purified | 64 | 2569 | 298,259 | 4,520 |
+| Giant tree arena cleared | 70 | 2580 | 353,967 | 4,682 |
+| Purple Slime scene, 3422 | 71 | 3616 | 416,573 | 4,717 |
+| Earth lens, hit switches | 74 | 3446 | 437,560 | 4,763 |
 
 The Bronze Armor reward in scene 2803 reused storage after `Armor_Destroy`
 unregistered the body. `TerrainOverlay_Update` still had that body in its
@@ -210,3 +213,89 @@ executed, 209 more than at story 57. A fresh blank-save run with the new
 spike costs took a different route earlier on. Its 3095 armor fight
 stalled with the armor at 544 HP: the boss intro (dialogue 1925) never
 played, and the preview chose to stand still. That run was stopped.
+
+### Giant tree to story 70
+
+Story 69 stopped at the 3386 arena (two Bok ghouls and bats). The room
+seals both door boxes with numbered objects until its enemy count clears.
+Three changes got past it:
+
+* The plain weapon lost every exchange at 75 life. A crowd of four or
+  more now gets a trance: Solar Django, else Dark Django (Solar did not
+  take here). The trance gauge was full, and Dark Django cleared the
+  arena with 15 to 30 life left.
+* A target that takes no damage for 40 steps is ignored, and that ignore
+  used to last the whole visit. A Bok is invulnerable while down
+  (state 3). The last one was ignored for good, so the fight reported a
+  win while the doors stayed sealed and the Bok kept hitting the player
+  at the door. Ignores now lapse after 1,800 frames.
+* The rule that ran past rooms whose patrols had won a fight only died
+  at the sealed door, and was removed.
+
+The run went on through 3391, 3400 and 3403 to 3413, which set story 70.
+The frontier runs since the story-57 checkpoint are cuts and
+continuations of one movie, so the story-70 movie is one continuous play
+from a blank save. Replayed with `--scenes 0 --verify --coverage`, it
+matched the ROM in 2580 at frame 353,967: 4,682 of 11,384 functions
+executed.
+
+Next blocker: story 71 is set in 3422. At story 64 the town hubs 2569
+and 2553 can trade the player back and forth. Exploration rates each as
+the other's way to unvisited scenes, and the door graph does not know
+that the 6278 ride ends in 3363. A fresh continuation from c57d spent its
+room budget in that loop, while the frontier run took hub 3 after hubs
+6 to 8 failed. Later route nodes on the walk from the giant tree back to
+3422 also die to patrols at low life. Learning ride and cutscene
+destinations from observed scene changes, so routes can use them, would
+remove the town loop.
+
+### Story 71 in 3422
+
+Three changes got the run from the giant tree to 3422:
+
+* The checkpoint carried `3616:CD23`, the door into 3422, as
+  unreachable from an earlier visit. It was locked then, but the story
+  has since opened it. Unreachable marks now clear when the story
+  advances, and when no route to the goal is left without them.
+* Exploration that only re-enters known rooms (the 2569/2553 hub loop)
+  now gives way to the story beat after 6 rooms instead of 24.
+* A step blocked by an enemy waited 600 frames for a scripted event
+  while the enemy hit the player (75 to 17 life in 3373). The wait now
+  ends when life drops, and lasts 60 frames with an enemy within two cells.
+
+Doors that lead somewhere other than stages.json says (a ride, a
+cutscene exit) now add a learned copy of the door for routing. The copy
+is saved in the movie as `learned`.
+
+From the story-70 movie, the run went 3373, 3363, the town, back up the
+tree, 3616 and 3422, where Otenko's Purple Slime scene set story 71.
+Replayed with `--scenes 0 --verify --coverage`, it matched the ROM in
+3616 at frame 416,573: 4,717 of 11,384 functions executed.
+
+Story 73 is set by proc 3419. It runs when the third of three hit
+switches in 3413 (proc 1090, `HitSwitch_AddFromScript`) completes.
+
+### Earth lens and the 3413 hit switches (story 74)
+
+* `HitSwitch_ReceiveCollision` counts only hits that carry reaction flag
+  0x20, which in this game means the Earth lens. A new step reads
+  `gHitSwitchManager` and finds the owned lens that carries the flag
+  (breakers.json). It equips the lens through Quick Change or the menu
+  and hits each open switch until it completes.
+* The Earth lens is in a chest in 3425 (proc 3427, table text#9941 entry
+  8), behind three blocks. Push the first block off the ramp's foot.
+  Walk onto it from the level-2 ramp and push the second block off its
+  pillar. The block tops then form a walk to the chest.
+  `planPushes` used to treat every block as a wall. It now lets the player
+  walk across a block top level with the floor. `interact` (`collect`)
+  plans pushes when an item has no plain path.
+* After story 71, strike traps walled off 3616 (no path to 3620 or
+  3422). On foot they are now costly cells, not walls. They stay walls
+  with the coffin in tow.
+* When exploration only re-enters known rooms, the door back to the room
+  just left goes last.
+
+The run went 3425 (Earth lens), 3413 (all three switches completed, story
+73), then 3431, 3436, 3629, 3441 and 3457, which set story 74. It ended
+in 3446. Replayed with `--scenes 0 --verify --coverage`, it matched the
+ROM at frame 437,560: 4,763 of 11,384 functions executed.
