@@ -1027,3 +1027,10 @@ src/ui/pause/map/MapScreen_StepDirectionalIndicators.c	MapScreen_StepDirectional
 src/ui/pause/map/MapMenu_ClampScrollAndUpdateArrows.c	MapMenu_ClampScrollAndUpdateArrows	natural	natural	0	
 src/ui/pause/map/MapMenu_RefreshNavigationArrows.c	MapMenu_RefreshNavigationArrows	natural	natural	0	
 src/bosses/count/actor_graphics_and_basic_states.c	SceneActorGraphics_GetDefaultResourceId	contrived	-	0	nothing
+src/bosses/count/actor_graphics_and_basic_states.c	sub_08022694	contrived	contrived	0	tried plain random-draw helpers (ParticleRandom_ReadDirectSample, direct gRandomTable): loop.c then hoists the table address and reload rematerializes it twice; only the twice-set table local (table = NULL reused as the null args) keeps one load in the loop
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorGraphics_GetResourceId	contrived	contrived	0	identical switch arms are in the ROM (compare/branch on locked with the same literal); merging them changes code
+src/bosses/count/actor_graphics_and_basic_states.c	sub_08022624	contrived	contrived	0	SceneGraphicsActor_GetPlayerPosition result materialized as an inside bool is needed; plain if/else rewrite differs
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActors_SpawnAmbientParticlePair	contrived	contrived	0	ParticleRandom helpers give 15-insn order diffs; table = 3 reuse is what keeps the table load inside the loop (loop.c n_times_set)
+src/bosses/count/actor_graphics_and_basic_states.c	SceneActorGraphics_OnDamageContact	contrived	contrived	0	ContactCollider_TestFlags accessor, flags temp and the actor/victim alias each needed to keep the original load order and registers
+src/bosses/count/actor_graphics_and_basic_states.c	sub_08022790	contrived	contrived	0	struct ContactPosition *at = &pos alias: without a pointer the position stays a register-like aggregate (word ops) instead of the ROM halfword stores to the stack slot; plain pos.x/pos.z/pos.y writes differ by 31 insns
+src/bosses/count/CountBats_SetDirectionalSequence.c	CountBats_SetDirectionalSequence	contrived	-	0	(u16)index cast; helper added in include/bosses/count/facing_flips.h (copy of BatFlockBat_GetFacingFlips)
