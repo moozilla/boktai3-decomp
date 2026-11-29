@@ -1664,15 +1664,15 @@ void Ghost_TickVisibilityTransition(struct ChaseActor *input)
 
 void ActorVisibility_TickRevealDelay(struct ChaseActor *actor)
 {
-    struct Ghost *s = actor->base.context;
+    struct Ghost *context = actor->base.context;
     if (SceneActor_ActionsBlocked(actor))
         return;
     if (SceneActorChase_Test(gEngineFlags, 0x4800)) {
         DEBUG_PRINT();
     }
-    if (s->revealTicks) {
+    if (context->revealTicks) {
         ((struct ActorSprite *)actor->base.drawable)->flags &= ~1;
-        s->revealTicks--;
+        context->revealTicks--;
     }
 }
 
