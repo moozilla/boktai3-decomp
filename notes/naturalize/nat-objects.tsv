@@ -2614,3 +2614,21 @@ src/ui/pause/inventory/SceneHud_LayoutAlternateActionGrid.c	SceneHud_LayoutAlter
 src/ui/pause/display/SceneHud_LayoutActionGrid.c	SceneHud_LayoutActionGrid	minor	-	2	pass2: no raw widget offset
 src/ui/pause/inventory/MotionSequence_BeginResetPrompt.c	MotionSequence_BeginResetPrompt	minor	-	1	pass2: local view struct removed
 src/ui/pause/display/SceneHud_BeginEquipmentSelection.c	SceneHud_BeginEquipmentSelection	minor	-	1	pass2: input temp removed
+src/ui/pause/inventory/PauseInventory_InitEquipmentSelectionPage.c	PauseInventory_InitEquipmentSelectionPage	minor	-	1	pass2: direct index and combined forms change registers
+src/ui/pause/presentation.c	InventoryGrid_LayoutStatMarkers	minor	-	1	pass2: ROM computes the flags element as base plus index while the position uses index plus base; one spelling for both mismatches
+src/ui/widgets/selection_panel/scene_dialog.c	PauseMenu_SaveDisplayState	minor	-	1	pass2: the separate BG-enable clears and the shared enable-bit variable are visible in the ROM; combining or naming the masks changes registers (2 variants)
+src/ui/widgets/selection_panel/scene_dialog.c	PauseMenu_RestoreDisplayState	minor	-	1	pass2: the separate BG-enable clears and the shared enable-bit variable are visible in the ROM; combining or naming the masks changes registers (2 variants)
+src/ui/pause/display/SceneHud_TickEquipmentSwap.c	SceneHud_TickEquipmentSwap	minor	-	1	pass2: unused alias macro removed in the 'call functions by their own names' commit
+src/ui/pause/display/MotionSequence_ResolveAlternateSelection.c	MotionSequence_ResolveAlternateSelection	minor	-	1	pass2: unused alias macro removed in the 'call functions by their own names' commit
+src/ui/pause/presentation.c	Presentation_ApplyGraphicSettings	minor	-	1	pass2: ROM issues the string argument calls with the running index by hand and sets the same palette twice; both are real
+src/ui/pause/presentation.c	SceneHud_RefreshEquipmentAvailability	minor	-	1	pass2: ROM issues the string argument calls with the running index by hand and sets the same palette twice; both are real
+src/ui/pause/presentation.c	Presentation_CommitListValues	minor	-	1	pass2: baseStats pointer arithmetic and the unk42 casts mismatch when typed (tried with a statPoints field)
+src/ui/pause/presentation.c	Presentation_InitListValues	minor	-	1	pass2: baseStats pointer arithmetic and the unk42 casts mismatch when typed (tried with a statPoints field)
+src/ui/hud/display/Hud_RefreshInventoryDisplay.c	Hud_RefreshInventoryDisplay	minor	-	1	pass2: gFieldHud casts gone via the SceneHud_EnterOptionControls commit (global typed)
+src/ui/hud/display/Hud_RefreshEquipmentDisplay.c	Hud_RefreshEquipmentDisplay	minor	-	1	pass2: gFieldHud casts gone via the SceneHud_EnterOptionControls commit (global typed)
+src/ui/hud/display/SceneHud_RefreshControls.c	SceneHud_RefreshControls	minor	-	1	pass2: gFieldHud casts gone via the SceneHud_EnterOptionControls commit (global typed)
+src/ui/hud/display/Hud_BeginModeSixCue.c	Hud_BeginModeSixCue	minor	-	1	pass2: gFieldHud casts gone via the SceneHud_EnterOptionControls commit (global typed)
+src/ui/hud/display/Hud_ClearTimer.c	Hud_ClearTimer	minor	-	1	pass2: gFieldHud casts gone via the SceneHud_EnterOptionControls commit (global typed)
+src/ui/hud/display/Hud_CloseMessageFromScript.c	Hud_CloseMessageFromScript	minor	-	1	pass2: gFieldHud casts gone via the SceneHud_EnterOptionControls commit (global typed)
+src/ui/hud/display/Hud_ShowPanelFromScript.c	Hud_ShowPanelFromScript	minor	-	1	pass2: gFieldHud casts gone via the SceneHud_EnterOptionControls commit (global typed)
+src/ui/hud/display/Hud_SetMode.c	Hud_SetMode	minor	-	1	pass2: casts removed
