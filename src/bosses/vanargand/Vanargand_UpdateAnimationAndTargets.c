@@ -67,10 +67,9 @@ void Vanargand_UpdateAnimationAndTargets(struct VanargandTargets *p)
     if (i < p->targetCount) {
         struct SceneActorBody *base = &owner->sprite;
         do {
-            struct SceneVec *target = owner->targets[i];
-            if (target) {
-                s32 x = target->x - base->position.x;
-                s32 z = target->z - base->position.z;
+            if (owner->targets[i]) {
+                s32 x = owner->targets[i]->x - base->position.x;
+                s32 z = owner->targets[i]->z - base->position.z;
                 owner->bearings[i] = Math_Atan2(x, z);
                 owner->distances[i] = x * x + z * z;
             }
