@@ -2210,3 +2210,5 @@ src/effects/sprites/bike_charge_and_following_effects.c	SpriteParticle_InitManag
 src/effects/sprites/directional_sprite_effect.c	DirectionalSpriteEffect_InitSprite	minor	-	0	casts follow from shared global and position types; raw resource offset is unnamed
 src/effects/screen/background_flash/BackgroundFlash_LoadPalette.c	BackgroundFlash_LoadPalette	minor	-	0	casts follow from shared global and position types; raw resource offset is unnamed
 src/effects/screen/background_flash/BackgroundFlash_UpdateDisappearing.c	BackgroundFlash_UpdateDisappearing	minor	-	0	parked display bit fixes constant load order
+src/effects/contact_impact.c	ContactImpactEffect_ProcessMessages	minor	-	0	hand-rotated loop is the ROM code shape
+src/effects/particles/impact_fragments/ImpactFragment_Update.c	ImpactFragment_Update	minor	-	1	casts removed
