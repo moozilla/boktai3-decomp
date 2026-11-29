@@ -3721,3 +3721,4 @@ src/system/inventory/RecordEntry_AddFromScript.c	RecordEntry_AddFromScript	minor
 src/system/inventory/Inventory_ContainsFromScript.c	Inventory_ContainsFromScript	minor	minor	1	unchanged: single-default spellings mismatch (63-66%)
 src/system/save/SaveData_IsHeaderValid.c	SaveData_IsHeaderValid	minor	-	1	SESSION_SAVE_MAGIC and SESSION_POINTS_MAX at every site
 src/system/save/SaveData_SetPointsFromScript.c	SaveData_SetPointsFromScript	minor	-	1	SESSION_SAVE_MAGIC and SESSION_POINTS_MAX at every site
+src/system/save/PaletteSet_GetSlotForId.c	PaletteSet_GetSlotForId	minor	-	1	prototype takes the entry pointer; no u32 cast
