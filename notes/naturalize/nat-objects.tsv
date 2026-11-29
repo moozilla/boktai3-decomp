@@ -1571,3 +1571,4 @@ src/scene/camera/sub_082265D8.c	sub_082265D8	minor	-	1	wrapper and callee protot
 src/scene/terrain/path/Terrain_LoadBoxesResource.c	Terrain_LoadBoxesResource	minor	-	2	plain store then return 0
 src/scene/lifecycle/SceneLifecycle_RequestRestart.c	SceneLifecycle_RequestRestart	minor	-	2	named transition flag global replaces the raw address; flag value stays
 src/scene/lifecycle/SceneLifecycle_InitFrameCounterPointer.c	SceneLifecycle_InitFrameCounterPointer	minor	-	2	named session pointer replaces the raw destination address; the source address has no symbol
+src/scene/collision/stimulus/sub_0822B640.c	sub_0822B640	minor	-	2	stimulus id cleared with -1
