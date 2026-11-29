@@ -908,9 +908,9 @@ void SceneActorRoute_ResetStep(struct ChaseActor *actor)
 
 s32 SceneActorProfiles_FindOrAdd(u32, u32);
 
-void Spider_InitProfile(u8 *p)
+void Spider_InitProfile(struct ChaseActor *actor)
 {
-    *(u32 *)(p + 0x308) = SceneActorProfiles_FindOrAdd(2, 0);
+    actor->base.profileId = SceneActorProfiles_FindOrAdd(2, 0);
 }
 
 // confidence=low: targets player zero and starts the contact pursuit control.
@@ -1678,7 +1678,7 @@ void SceneActorTerrain_ReadScriptParameters(void *);
 
 u8 SceneActorRegistry_LinkActor(void *);
 
-void Spider_InitProfile(u8 *p);
+void Spider_InitProfile(struct ChaseActor *actor);
 
 u32 Spider_OnUpdate(struct ChaseActor *actor);
 
