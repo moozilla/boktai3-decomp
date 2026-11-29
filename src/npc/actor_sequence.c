@@ -280,7 +280,7 @@ s32 SceneActorSequence_InitFromScript(struct SceneActorSequence *p, void *script
     ZeroFill8(&p->layer1X);
     p->layer1X = 0xE0;
     p->layer3X = 0x140;
-    if ((e = Script_SeekToKeyword('e')) != 0)
+    if ((e = Script_SeekToKeyword('e')))
         e = Script_GetValue();
     p->completionScript = e;
     p->secondWaypointSpeed = 0x70;
