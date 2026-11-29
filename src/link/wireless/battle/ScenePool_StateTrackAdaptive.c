@@ -19,32 +19,23 @@ s32 ScenePool_StateTrackAdaptive(void *manager, struct ScenePoolActor *actor,
         return 0;
     if (ScenePool_ResumeAfterIdle(actor, entry))
         return 0;
-    ScenePoolActor_SetStateFlags(actor, 0x10);
+    ScenePoolActor_SetStateFlags(actor, SCENE_POOL_ACTOR_DRIVEN);
     ScenePool_UpdateSpeedPulse(actor, entry, gUnk_0860588C);
     if (entry->speedControlActive) {
-        if (!(actor->controlFlags & 0x200)) {
-            s32 absolute = entry->direction;
-            if (absolute < 0)
-                absolute = -absolute;
-            if (absolute > 0x1e000) {
-                s32 magnitude = entry->unknown5c;
-                if (magnitude < 0)
-                    magnitude = -magnitude;
-                if (magnitude > 0xa000) {
+        if (!(actor->controlFlags & SCENE_POOL_CONTROL_BOOST)) {
+            if (abs(entry->direction) > 0x1e000) {
+                if (abs(entry->unknown5c) > 0xa000) {
                     if (entry->unknown5c > 0)
-                        actor->controlFlags |= 0x80;
+                        actor->controlFlags |= SCENE_POOL_CONTROL_LATERAL_POSITIVE;
                     else
-                        actor->controlFlags |= 0x40;
+                        actor->controlFlags |= SCENE_POOL_CONTROL_LATERAL_NEGATIVE;
                 }
             } else {
-                s32 magnitude = entry->unknown5c;
-                if (magnitude < 0)
-                    magnitude = -magnitude;
-                if (magnitude <= 0x9fff) {
+                if (abs(entry->unknown5c) <= 0x9fff) {
                     if (entry->unknown5c > 0)
-                        actor->controlFlags |= 0x40;
+                        actor->controlFlags |= SCENE_POOL_CONTROL_LATERAL_NEGATIVE;
                     else
-                        actor->controlFlags |= 0x80;
+                        actor->controlFlags |= SCENE_POOL_CONTROL_LATERAL_POSITIVE;
                 }
             }
         }

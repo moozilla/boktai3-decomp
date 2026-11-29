@@ -29,7 +29,7 @@ struct SceneActorRegistryControl {
     struct ContactPosition targetPosition;
     u16 field14;
     u8 unknown16[2];
-    u32 counter;
+    u32 targetId; /* id of the player or stimulus being pursued; 0 when none */
 };
 
 struct SceneActorChasePlacement {

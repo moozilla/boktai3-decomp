@@ -38,7 +38,7 @@ void sub_08168850(struct SceneHudState *p)
                 rec->actionValue = (s32)e;
                 rec->icon = e->kind;
                 rec->enabled = equipmentType;
-                if (i == (s16)gs->unk50)
+                if (i == gs->itemSlot)
                     p->selection = count;
                 rec++;
                 count++;
@@ -67,7 +67,7 @@ void sub_08168850(struct SceneHudState *p)
                     rec->actionValue = noAction;
                     rec->icon = *e;
                     rec->enabled = 1;
-                    if (slotId == (s16)gs->unk50)
+                    if (slotId == gs->itemSlot)
                         p->selection = count;
                     rec++;
                     count++;
@@ -75,7 +75,7 @@ void sub_08168850(struct SceneHudState *p)
             }
         }
         if (p->selection == -1) {
-            if ((s16)(*(struct GameState **)0x02000710)->unk50 <= 7)
+            if ((*(struct GameState **)0x02000710)->itemSlot <= 7)
                 p->selection = 0;
             else
                 p->selection = p->equipmentOptionCount;

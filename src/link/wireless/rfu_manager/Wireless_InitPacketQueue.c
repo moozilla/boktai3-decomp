@@ -1,8 +1,9 @@
 #include "global.h"
+#include "gba/gba.h"
+#include "link/wireless/packet_queue.h"
 
-void Wireless_InitPacketQueue(u8 *p)
+void Wireless_InitPacketQueue(struct WirelessPacketQueue *queue)
 {
-    u32 z = 0;
-    CpuSet(&z, p, 0x05000081);
-    p[0] = 1;
+    CpuFill32(0, queue, sizeof(*queue));
+    queue->empty = TRUE;
 }

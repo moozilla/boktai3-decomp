@@ -17,11 +17,11 @@ void DirectionalEffect_Init(struct Player *);
 void LinkPlayer_InitializeActor(struct Player *p)
 {
     sub_08232264(&p->effectGroup, &p->animation.position, 0, 0, 1);
-    *(struct ContactPosition *)p->effectPosition = p->animation.position;
+    p->effectPosition = p->animation.position;
     p->resetValue6F8 = 0;
     p->resetValue6FA = 0;
     p->resetValue6FC = 0;
-    Shadow_Initialize(p->shadow, p->effectPosition, 0);
+    Shadow_Initialize(p->shadow, &p->effectPosition, 0);
     SceneParticlePool_EnsureSingleton();
     LinkPlayer_InitAnimationState(p);
     Player_InitPrimaryAuraEffect(p);

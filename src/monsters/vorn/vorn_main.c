@@ -280,7 +280,7 @@ void Vorn_RestoreRouteMovement(struct ChaseActor *actor)
                 motion->bits &= motionMask;
             }
             control->mode = 0;
-            control->counter = 0;
+            control->targetId = 0;
             control->timer = 0;
         }
         {
@@ -1988,7 +1988,7 @@ static inline void Vorn_ResetContext(struct Vorn *a)
             *flags = mask & (*flags);
         }
         control->mode = 0;
-        control->counter = 0;
+        control->targetId = 0;
         control->timer = 0;
     }
     {
@@ -2168,7 +2168,7 @@ static inline void Vorn_Resume(struct Vorn *input, struct SceneActorChaseGroup *
             Chase_ClearBits(&actor->chase.base.motionFlags, 0x200);
             {
                 control->mode = 0;
-                control->counter = 0;
+                control->targetId = 0;
                 control->timer = 0;
             }
         }

@@ -25,33 +25,33 @@ void sub_08239A20(struct LinkPlayerFade *p, s32 arg)
             s32 amount;
             p->dstSlot = index + 0x16e;
             src = (const u16 *)(gPaletteBankData + p->dstSlot * 32);
-            if (p->fadeOut <= 0x1f)
+            if (p->fadeOut < LINK_FADE_FULL)
                 amount = p->fadeOut;
-            else if (p->fadeOut <= 0x2f)
-                amount = 0x20;
-            else if (p->fadeOut <= 0x4f)
-                amount = 0x50 - p->fadeOut;
+            else if (p->fadeOut < LINK_PULSE_HOLD_END)
+                amount = LINK_FADE_FULL;
+            else if (p->fadeOut < LINK_PULSE_DOWN_END)
+                amount = LINK_PULSE_DOWN_END - p->fadeOut;
             else
                 amount = 0;
-            LinkPlayer_BlendPalette(p, src, amount, 0x20 - amount, 5);
+            LinkPlayer_BlendPalette(p, src, amount, LINK_FADE_FULL - amount, 5);
             p->fadeOut++;
-            if (p->fadeOut > 0x5f)
+            if (p->fadeOut >= LINK_PULSE_PERIOD)
                 p->fadeOut = 0;
-        } else if (p->fadeOut >= 1 && p->fadeOut <= 0x4f) {
+        } else if (p->fadeOut > 0 && p->fadeOut < LINK_PULSE_DOWN_END) {
             const u16 *src = (const u16 *)(gPaletteBankData + p->dstSlot * 32);
             s32 amount;
-            if (p->fadeOut >= 0x21 && p->fadeOut <= 0x2f)
-                p->fadeOut = 0x30;
-            if (p->fadeOut <= 0x20) {
+            if (p->fadeOut > LINK_FADE_FULL && p->fadeOut < LINK_PULSE_HOLD_END)
+                p->fadeOut = LINK_PULSE_HOLD_END;
+            if (p->fadeOut <= LINK_FADE_FULL) {
                 amount = p->fadeOut;
                 p->fadeOut = amount - 1;
             } else {
-                amount = 0x50 - p->fadeOut;
+                amount = LINK_PULSE_DOWN_END - p->fadeOut;
                 p->fadeOut++;
-                if (p->fadeOut > 0x4f)
+                if (p->fadeOut >= LINK_PULSE_DOWN_END)
                     p->fadeOut = 0;
             }
-            LinkPlayer_BlendPalette(p, src, amount, 0x20 - amount, 5);
+            LinkPlayer_BlendPalette(p, src, amount, LINK_FADE_FULL - amount, 5);
         } else {
             p->fadeOut = 0;
             if (p->alternate == 0)
@@ -61,7 +61,7 @@ void sub_08239A20(struct LinkPlayerFade *p, s32 arg)
         }
     } else {
         p->fadeOut = 0;
-        if (p->fadeIn > 0x1f) {
+        if (p->fadeIn >= LINK_FADE_FULL) {
             const u16 *src = (const u16 *)(gPaletteBankData + p->srcSlot * 32);
             if (p->alternate == 0) {
                 for (i = 0; i < 16; i++) {
@@ -75,13 +75,13 @@ void sub_08239A20(struct LinkPlayerFade *p, s32 arg)
             } else {
                 u16 *dst = p->workPalette;
 
-                for (i = 15; i >= 0; i--)
+                for (i = 0; i < 16; i++)
                     *dst++ = *src++;
                 p->target->palette = p->workPalette;
             }
         } else {
             LinkPlayer_BlendPalette(p, (const u16 *)(gPaletteBankData + p->srcSlot * 32), p->fadeIn,
-                                    0x20 - p->fadeIn, 5);
+                                    LINK_FADE_FULL - p->fadeIn, 5);
         }
         p->fadeIn--;
     }

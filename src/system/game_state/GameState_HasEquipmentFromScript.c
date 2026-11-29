@@ -8,4 +8,7 @@ s32 GameState_HasEquipmentFromScript(void)
 {
     if (Script_SeekToKeyword('m') != 0)
         return GameState_HasEquipment(Script_GetValue());
+#ifdef UBFIX
+    return 0; // the ROM falls off the end with whatever Script_SeekToKeyword left in r0
+#endif
 }

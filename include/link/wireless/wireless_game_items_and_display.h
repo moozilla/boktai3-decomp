@@ -136,4 +136,10 @@ void WirelessGameDisplay_UpdateChimeAnimation(struct WirelessGameDisplay *p);
 int WirelessGameDisplay_Update(struct WirelessGameDisplay *p);
 int WirelessGameDisplay_Destroy(struct WirelessGameDisplay *p);
 void *WirelessGameDisplay_Create(void);
+/* Health icons: three keyframes per side (full, damaged, critical), chosen by percent. */
+#define WIRELESS_HEALTH_HIGH_PERCENT      60
+#define WIRELESS_HEALTH_LOW_PERCENT       25
+#define WIRELESS_PLAYER_HEALTH_KEYFRAME   405
+#define WIRELESS_OPPONENT_HEALTH_KEYFRAME 408
+
 #endif

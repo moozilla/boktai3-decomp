@@ -13,9 +13,9 @@ int WirelessController_InitLinkCallbacks(WirelessController *p)
         p->operationEntered = 0;
     status = RfuManager_Init(WirelessController_OnLinkEvent, WirelessController_OnReceiveRequest);
     if (status) {
-        WirelessController_SetOperation(p, 27);
+        WirelessController_SetOperation(p, WIRELESS_OP_WAIT_FOR_RESET);
     } else {
-        WirelessController_SetOperation(p, 2);
+        WirelessController_SetOperation(p, WIRELESS_OP_ADAPTER_SETUP);
         p->managerReady = TRUE;
     }
     return 0;

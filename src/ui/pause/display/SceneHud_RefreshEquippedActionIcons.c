@@ -9,10 +9,10 @@ void SceneHud_RefreshEquippedActionIcons(struct SceneHudState *p)
     s32 slot, unlock, action, entry, description;
     struct AnimSprite *w;
     void *resource;
-    if ((s16)gGameState->unk50 <= 7)
+    if (gGameState->itemSlot <= 7)
         slot = 0;
     else
-        slot = (s16)gGameState->unk50 - 8;
+        slot = gGameState->itemSlot - 8;
     unlock = (&gGameState->inventory[8])[slot];
     action = *(gGameState->auxiliarySlots + gGameState->actionAuxiliarySlot);
     if (unlock == -1 || action == -1) {

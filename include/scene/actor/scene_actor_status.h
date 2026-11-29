@@ -134,7 +134,7 @@ static inline void ActorStatus_ClearInteraction(struct ChaseActor *actor,
     SceneActorChase_ClearWordFlags(&actor->base.statusFlags, ROOM_ACTOR_STATUS_INTERACTING);
     ActorStatus_ClearMotionFlags(actor, 0x200);
     control->mode = 0;
-    control->counter = 0;
+    control->targetId = 0;
     control->timer = 0;
 }
 

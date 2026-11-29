@@ -5,11 +5,10 @@
 void Solar_StartMeasurement(void);
 void Solar_ResumeMeasurement(void)
 {
-    struct SolarMeasurementTask *task = (void *)gSolarController;
-    if (task) {
-        if (task->state != 0) {
-            task->state = 1;
-            ((struct SolarMeasurementTask *)gSolarController)->count = 0;
+    if (gSolarController) {
+        if (gSolarController->measurement.state != 0) {
+            gSolarController->measurement.state = 1;
+            gSolarController->measurement.count = 0;
             Solar_StartMeasurement();
         }
         gSolarPaused = 0;

@@ -3,6 +3,18 @@
 
 #include "global.h"
 
+/* Protocol bits of a word in the byte-stream mode. */
+#define SERIAL_WORD_DATA 0x2000 /* low byte carries data */
+#define SERIAL_WORD_FULL 0x4000 /* receive ring is full: hold */
+#define SERIAL_WORD_IDLE 0x8000 /* sent instead of 0xFFFF */
+#define SERIAL_NO_WORD   0xFFFF /* nothing received from this player */
+
+/* Negative values of gSerialTransferStatus. */
+#define SERIAL_ERROR_NOT_READY  -1
+#define SERIAL_ERROR_BAD_ID     -5
+#define SERIAL_ERROR_EXTRA_PEER -7 /* players 2 and 3 must be absent */
+#define SERIAL_ERROR_HARDWARE   -8
+
 /* RAM objects; each row of symbols/ram.csv with header include/serial.h. */
 /* 0x03001690 */
 extern s32 gSerialByteReceiveWrite; /* Write cursor of the 64-byte serial receive ring */

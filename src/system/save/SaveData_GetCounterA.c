@@ -5,5 +5,5 @@
 
 u16 SaveData_GetCounterA(void)
 {
-    return ((struct SessionSave *)gSessionState)->counterA;
+    return gSessionState->counterA;
 }

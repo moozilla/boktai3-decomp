@@ -6,7 +6,7 @@ void Solar_StopMeasurement(void);
 void Solar_PauseMeasurement(void)
 {
     if (gSolarController) {
-        if (((struct SolarMeasurementTask *)gSolarController)->state)
+        if (gSolarController->measurement.state)
             Solar_StopMeasurement();
         gSolarPaused = 1;
     }

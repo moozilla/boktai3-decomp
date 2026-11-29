@@ -119,7 +119,7 @@ u32 SceneActorTarget_ApproachNearestStimulus(struct ChaseActor *actor)
     if (*timer == 0) {
         control = &group->common.control;
         SceneActorChase_AndWordFlags(&actor->base.behaviorFlags, 0xFFFEBE3F);
-        control->counter = 0;
+        control->targetId = 0;
         control->field14 = 0;
         control->timer = 0;
         *timer = 180;
@@ -139,7 +139,7 @@ u32 SceneActorTarget_ApproachNearestStimulus(struct ChaseActor *actor)
                 *value = actor->group.common.gate.duration;
         }
     }
-    group->common.control.counter = bestTag;
+    group->common.control.targetId = bestTag;
     group->common.control.field14 = 360;
     dest = group->destination;
     {

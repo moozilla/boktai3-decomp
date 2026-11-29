@@ -1,5 +1,6 @@
 #include "global.h"
 #include "scene/areas/area_effect_link.h"
+#include "link/selection/link_selection_mode.h"
 s32 LinkSession_CheckSessionReady(void *);
 void LinkSession_BeginShutdown(void *, void (*)(void));
 void LinkSession_SetState(void *, u32, void (*)(void));
@@ -9,7 +10,7 @@ void LinkMenu_WaitForReadyPeers(void);
 void LinkPanelSlots_Close(void);
 static inline u8 IsWaitForPeersMode(u16 value)
 {
-    value &= 0x3c00;
+    value &= LINK_SELECTION_MODE_MASK;
     if (value == 0x400)
         return 1;
     return 0;
@@ -18,8 +19,8 @@ static inline u8 IsWaitForPeersMode(u16 value)
 static inline u8 IsExchangeChoicesMode(struct AreaEffectLinkState **session)
 {
     u16 value = *(*session)->selection;
-    value &= 0x3c00;
-    if (value == 0x1000)
+    value &= LINK_SELECTION_MODE_MASK;
+    if (value == LINK_SELECTION_READY)
         return 1;
     return 0;
 }

@@ -20,11 +20,8 @@ int WirelessExchange_SendPacket(struct P *p, int type, const u32 *src, int count
         return -1;
     q->type = type;
     if (count > 0) {
-        dst = q->words;
-        do {
+        for (dst = q->words; count; count--)
             *dst++ = *src++;
-            count--;
-        } while (count);
     }
     r = Wireless_QueueNiPacket(q);
     if (r < 0 && q->type)

@@ -2,12 +2,6 @@
 #include "link/selection/link_selection_mode.h"
 #include "scene/areas/area_effect_link.h"
 
-/* Session data is exchanged in 0x40-byte records: ours first, then one per participant. */
-struct LinkExchangeRecord {
-    u8 data[0x3E];
-    u16 crc;
-};
-
 u8 LinkSession_ConsumeStateEntry(void *);
 void LinkSession_ClearParticipantCounters(void *);
 s32 LinkSession_CheckSessionReady(void *);
@@ -33,7 +27,7 @@ s32 sub_0810A304(struct AreaEffectLinkState *p)
         LinkSession_BeginShutdown(p, ScriptPanel_OpenTextWindow);
         return -1;
     }
-    if (LinkSelection_IsSelected(*p->selection, 0x3c00)) {
+    if (LinkSelection_IsSelected(*p->selection, LINK_SELECTION_MODE_MASK)) {
         LinkSession_SetState(p, 6, SessionMenu_WaitForSelection);
         return 0;
     }
@@ -46,7 +40,7 @@ s32 sub_0810A304(struct AreaEffectLinkState *p)
         }
     }
     if (count == p->participantCount && !p->exchangeBusy)
-        p->requestedMode = 0x1800;
+        p->requestedMode = LINK_SELECTION_SELECTED;
     if (p->menuElapsed > 3600) {
         LinkSession_BeginShutdown(p, ScriptPanel_OpenTextWindow);
         return -1;

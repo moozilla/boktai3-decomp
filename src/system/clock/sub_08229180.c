@@ -1,6 +1,6 @@
 #include "global.h"
+#include "system/clock/rtc_date_time.h"
 #include "gba/io_reg.h"
-extern u8 gRtcDateTime[];
 u8 Clock_EncodeBcd(u8);
 u8 Clock_CalculateWeekday(s32, s32, s32);
 void Solar_PauseMeasurement(void);
@@ -13,14 +13,14 @@ u32 sub_08229180(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f)
 {
     u32 result;
     int i;
-    gRtcDateTime[0] = Clock_EncodeBcd(a + 0x30);
-    gRtcDateTime[1] = Clock_EncodeBcd(b);
-    gRtcDateTime[2] = Clock_EncodeBcd(c);
-    gRtcDateTime[3] = Clock_CalculateWeekday(a, b, c);
-    gRtcDateTime[4] = Clock_EncodeBcd(d);
-    gRtcDateTime[5] = Clock_EncodeBcd(e);
-    gRtcDateTime[6] = Clock_EncodeBcd(f);
-    gRtcDateTime[7] = 0;
+    gRtcDateTime.year = Clock_EncodeBcd(a + 0x30);
+    gRtcDateTime.month = Clock_EncodeBcd(b);
+    gRtcDateTime.day = Clock_EncodeBcd(c);
+    gRtcDateTime.weekday = Clock_CalculateWeekday(a, b, c);
+    gRtcDateTime.hour = Clock_EncodeBcd(d);
+    gRtcDateTime.minute = Clock_EncodeBcd(e);
+    gRtcDateTime.second = Clock_EncodeBcd(f);
+    gRtcDateTime.status = 0;
     result = 0;
     Solar_PauseMeasurement();
     for (i = 0; i < 5; i++) {
@@ -29,7 +29,7 @@ u32 sub_08229180(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f)
         old = REG_IE;
         REG_IE = 0;
         Clock_BeginRtcAccess();
-        result = Rtc_WriteDateTime(gRtcDateTime);
+        result = Rtc_WriteDateTime(&gRtcDateTime);
         Clock_EndRtcAccess();
         REG_IE = old;
         REG_IME = 1;

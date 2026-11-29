@@ -17,9 +17,9 @@ void WirelessGameMenu_UpdateRoundHandshake(struct WirelessGameExchange *p)
         p->entered = 0;
         PaletteLevels_Reset();
         data = 0;
-        WirelessExchange_SendPacket(p, 1, &data, 1);
+        WirelessExchange_SendPacket(p, WIRELESS_PACKET_HANDSHAKE, &data, 1);
         Engine_SetPauseFlags(4);
-        WirelessGameMenu_SetStatusPanelState(p, 1);
+        WirelessGameMenu_SetStatusPanelState(p, WIRELESS_PANEL_WAITING);
         p->local.itemMode = 0;
         WirelessGameItems_StartOutgoingItems();
     }

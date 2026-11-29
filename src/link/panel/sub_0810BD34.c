@@ -1,4 +1,5 @@
 #include "global.h"
+#include "gba/io_reg.h"
 #include "engine/engine.h"
 #include "engine/ram.h"
 #include "scene/areas/area_effect_link.h"
@@ -17,7 +18,7 @@ void sub_0810BD34(struct AreaEffectLinkState *p)
     p->menuElapsed = 0;
     for (i = 0; i < 4; i++) {
         p->actorValues[i] = 0;
-        gSceneSelectionDisplaySlots[i] = 0x3ff;
+        gSceneSelectionDisplaySlots[i] = KEYS_MASK;
     }
     p->energyConsumed = 0;
     p->sendBit = 0;

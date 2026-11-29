@@ -39,8 +39,8 @@ void LinkSession_UpdateParticipantScores(struct SessionScores *session)
             session->totals[i] = total;
     }
     for (; i < 4; i++) {
-        session->points[i] |= 0xFFFFu;
-        session->totals[i] |= 0xFFFFu;
+        session->points[i] = -1;
+        session->totals[i] = -1;
     }
 }
 s32 Div(s32, s32);

@@ -43,7 +43,7 @@ static inline void Reaction_ClearMotion(struct SceneActorChaseTracking *motion, 
 static inline void Reaction_ClearRoute(u32 *flags, struct SceneActorRegistryControl *control)
 {
     Reaction_ClearWord(flags, ~0x141C0);
-    control->counter = 0;
+    control->targetId = 0;
     control->field14 = 0;
     control->timer = 0;
 }
@@ -89,7 +89,7 @@ void SceneActorReaction_UpdateTimedBurst(struct ChaseActor *actor)
             *word &= ~0x1000000;
             HalfwordFlags_And(&actor->base.motionFlags, ~0x200);
             control->mode = 0;
-            control->counter = 0;
+            control->targetId = 0;
             control->timer = 0;
         }
         HalfwordFlags_And(&actor->base.motionFlags, ~0x400);

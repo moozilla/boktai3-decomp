@@ -1,4 +1,5 @@
 #include "global.h"
+#include "link/wireless/wireless_operations.h"
 struct Engine {
     u8 pad0[0x18];
     u8 pad18, bits, pad1a, entered, flag, pad1d, state, flag1f, mode, index;
@@ -89,7 +90,7 @@ void sub_080359E4(struct Engine *p)
     RfuManager_SetMscCallback(Wireless_OnParentUniSendComplete);
     for (i = 0; i <= 3; i++) {
         if (scratch[2] & (2 << i))
-            rfu_setRecvBuffer(16, i, p->recv[i], 4);
+            rfu_setRecvBuffer(TYPE_UNI, i, p->recv[i], 4);
     }
     if ((u16)rfu_UNI_setSendData(scratch[2] >> 1, p->send, 16) == 0) {
         for (i = 0; i <= 3; i++) {
@@ -101,6 +102,6 @@ void sub_080359E4(struct Engine *p)
         p->phase = 1;
         setOperation(p, 0x13, 0);
     } else {
-        setOperation(p, 0x1B, 0);
+        setOperation(p, WIRELESS_OP_WAIT_FOR_RESET, 0);
     }
 }

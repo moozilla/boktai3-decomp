@@ -87,9 +87,9 @@ static inline s32 GetLocalPlayer(void)
 void SaveMenu_UpdateSaveDelay(struct SaveMenu *menu)
 {
     if (menu->entering != 0) {
-        TextWindow_SetScript(menu->windows[0], menu->statusScript);
-        TextWindow_Refresh(menu->windows[0], 4);
-        TextWindow_StartPlayback(menu->windows[0]);
+        TextWindow_SetScript(menu->windows[1], menu->statusScript);
+        TextWindow_Refresh(menu->windows[1], 4);
+        TextWindow_StartPlayback(menu->windows[1]);
         menu->timer = 0;
         menu->entering = 0;
     }
@@ -127,8 +127,8 @@ void SaveMenu_UpdateSlotCommit(struct SaveMenu *menu)
 void SaveMenu_UpdateExitDelay(struct SaveMenu *menu)
 {
     if (menu->entering) {
-        TextWindow_SetScript(menu->windows[0], menu->statusScript);
-        TextWindow_Refresh(menu->windows[0], 5);
+        TextWindow_SetScript(menu->windows[1], menu->statusScript);
+        TextWindow_Refresh(menu->windows[1], 5);
         Sound_PlaySong(0x2AE);
         menu->timer = 0;
         menu->entering = 0;
@@ -146,8 +146,8 @@ void SaveMenu_UpdateSaveFailure(struct SaveMenu *menu)
 {
     if (menu->entering != 0) {
         Serial_StopCommunication();
-        TextWindow_SetScript(menu->windows[0], menu->statusScript);
-        TextWindow_Refresh(menu->windows[0], 3);
+        TextWindow_SetScript(menu->windows[1], menu->statusScript);
+        TextWindow_Refresh(menu->windows[1], 3);
         Sound_PlaySong(0x192);
         menu->timer = 0;
         menu->entering = 0;
@@ -211,27 +211,27 @@ void SaveMenu_UpdateScoreReveal(struct SaveMenu *menu)
     if (menu->entering) {
         Bg_SetLayerMap(3, menu->backgroundResource, 3);
         BgGfx_LoadTilemapSimple(3, 0, 0, 0, 0);
-        TextWindow_SetScript(menu->windows[0], menu->scoreScript);
         TextWindow_SetScript(menu->windows[1], menu->scoreScript);
         TextWindow_SetScript(menu->windows[2], menu->scoreScript);
         TextWindow_SetScript(menu->windows[3], menu->scoreScript);
         TextWindow_SetScript(menu->windows[4], menu->scoreScript);
         TextWindow_SetScript(menu->windows[5], menu->scoreScript);
         TextWindow_SetScript(menu->windows[6], menu->scoreScript);
-        TextWindow_Refresh(menu->windows[0], 0);
-        TextWindow_Refresh(menu->windows[1], 1);
-        TextWindow_Refresh(menu->windows[2], 2);
-        TextWindow_Refresh(menu->windows[3], 3);
-        TextWindow_Refresh(menu->windows[4], 4);
-        TextWindow_Refresh(menu->windows[5], 5);
-        TextWindow_Refresh(menu->windows[6], 6);
-        TextWindow_StartPlayback(menu->windows[0]);
+        TextWindow_SetScript(menu->windows[7], menu->scoreScript);
+        TextWindow_Refresh(menu->windows[1], 0);
+        TextWindow_Refresh(menu->windows[2], 1);
+        TextWindow_Refresh(menu->windows[3], 2);
+        TextWindow_Refresh(menu->windows[4], 3);
+        TextWindow_Refresh(menu->windows[5], 4);
+        TextWindow_Refresh(menu->windows[6], 5);
+        TextWindow_Refresh(menu->windows[7], 6);
         TextWindow_StartPlayback(menu->windows[1]);
         TextWindow_StartPlayback(menu->windows[2]);
         TextWindow_StartPlayback(menu->windows[3]);
         TextWindow_StartPlayback(menu->windows[4]);
         TextWindow_StartPlayback(menu->windows[5]);
         TextWindow_StartPlayback(menu->windows[6]);
+        TextWindow_StartPlayback(menu->windows[7]);
         menu->timer = 0;
         menu->entering = 0;
     }

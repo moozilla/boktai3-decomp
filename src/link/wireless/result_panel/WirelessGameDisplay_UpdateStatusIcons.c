@@ -5,20 +5,22 @@ void WirelessGameDisplay_UpdateStatusIcons(struct WirelessGameDisplay *p)
 {
     int value = WirelessGame_GetRemotePlayerHealthPercent();
     int category = 0;
-    if (value <= 60) {
+    int opponentValue;
+    int opponentCategory;
+    if (value <= WIRELESS_HEALTH_HIGH_PERCENT) {
         category = 2;
-        if (value > 25)
+        if (value > WIRELESS_HEALTH_LOW_PERCENT)
             category = 1;
     }
-    Anim_LoadKeyframe(&p->extra[0], &p->extraResource, (u16)(category + 405), 0);
-    {
-        int value = WirelessGame_GetRemoteOpponentHealthPercent();
-        int category = 0;
-        if (value <= 60) {
-            category = 2;
-            if (value > 25)
-                category = 1;
-        }
-        Anim_LoadKeyframe(&p->extra[1], &p->extraResource, (u16)(category | 408), 0);
+    Anim_LoadKeyframe(&p->extra[0], &p->extraResource,
+                      (u16)(category + WIRELESS_PLAYER_HEALTH_KEYFRAME), 0);
+    opponentValue = WirelessGame_GetRemoteOpponentHealthPercent();
+    opponentCategory = 0;
+    if (opponentValue <= WIRELESS_HEALTH_HIGH_PERCENT) {
+        opponentCategory = 2;
+        if (opponentValue > WIRELESS_HEALTH_LOW_PERCENT)
+            opponentCategory = 1;
     }
+    Anim_LoadKeyframe(&p->extra[1], &p->extraResource,
+                      (u16)(opponentCategory | WIRELESS_OPPONENT_HEALTH_KEYFRAME), 0);
 }

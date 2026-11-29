@@ -14,39 +14,40 @@ void WirelessGameMenu_UpdateRoundPreparation(struct WirelessGameExchange *p)
     if (p->entered) {
         p->entered = 0;
         p->roundCount++;
-        if (p->roundCount > 98)
-            p->roundCount = 99;
-        WirelessGameMenu_SetStatusPanelState(p, 3);
+        if (p->roundCount >= WIRELESS_MAX_ROUNDS)
+            p->roundCount = WIRELESS_MAX_ROUNDS;
+        WirelessGameMenu_SetStatusPanelState(p, WIRELESS_PANEL_PREPARING);
     }
-    if (p->timer > 89) {
+    if (p->timer >= WIRELESS_PREPARATION_FRAMES) {
         WirelessGameMenu_EnterState(p, WIRELESS_MENU_ACTIVE_ROUND);
         Engine_ClearPauseFlags(4);
         WirelessGameMenu_SignalStatusPanel(p);
         switch (p->equipmentMode) {
-            case 0:
-                if (*(gGameState->slots88 + gGameState->selected) == 1) {
-                    p->equipmentMode = 2;
+            case WIRELESS_FORM_NONE:
+                if (*(gGameState->slots88 + gGameState->selected) == WIRELESS_ITEM_FIRST_FORM) {
+                    p->equipmentMode = WIRELESS_FORM_FIRST;
                     Player_EnterStateEleven();
-                } else if (*(gGameState->slots88 + gGameState->selected) == 2) {
-                    p->equipmentMode = 1;
+                } else if (*(gGameState->slots88 + gGameState->selected) ==
+                           WIRELESS_ITEM_SECOND_FORM) {
+                    p->equipmentMode = WIRELESS_FORM_SECOND;
                     Player_EnterStateTen();
                 }
                 break;
-            case 2:
-                if (*(gGameState->slots88 + gGameState->selected) == 2) {
-                    p->equipmentMode = 1;
+            case WIRELESS_FORM_FIRST:
+                if (*(gGameState->slots88 + gGameState->selected) == WIRELESS_ITEM_SECOND_FORM) {
+                    p->equipmentMode = WIRELESS_FORM_SECOND;
                     Player_EnterStateTen();
                 } else {
-                    p->equipmentMode = 0;
+                    p->equipmentMode = WIRELESS_FORM_NONE;
                     Player_EnterStateEleven();
                 }
                 break;
-            case 1:
-                if (*(gGameState->slots88 + gGameState->selected) == 1) {
-                    p->equipmentMode = 2;
+            case WIRELESS_FORM_SECOND:
+                if (*(gGameState->slots88 + gGameState->selected) == WIRELESS_ITEM_FIRST_FORM) {
+                    p->equipmentMode = WIRELESS_FORM_FIRST;
                     Player_EnterStateEleven();
                 } else {
-                    p->equipmentMode = 0;
+                    p->equipmentMode = WIRELESS_FORM_NONE;
                     Player_EnterStateTen();
                 }
                 break;

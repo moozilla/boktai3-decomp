@@ -37,9 +37,9 @@ void Inventory_SwapEquipmentEntries(s32 a, s32 b)
         }
     }
     pos = -1;
-    if ((s16)gGameState->unk50 < 8) {
+    if (gGameState->itemSlot < 8) {
         for (i = 0; i < n; i++) {
-            if (*((s16)gGameState->unk50 + gGameState->inventory) == list[i]) {
+            if (*(gGameState->itemSlot + gGameState->inventory) == list[i]) {
                 pos = i;
                 break;
             }
@@ -50,5 +50,5 @@ void Inventory_SwapEquipmentEntries(s32 a, s32 b)
     for (i = 0; i < 8; i++)
         *(i + gGameState->inventory) = list[i];
     if ((u32)pos <= 7)
-        gGameState->unk50 = pos;
+        gGameState->itemSlot = pos;
 }

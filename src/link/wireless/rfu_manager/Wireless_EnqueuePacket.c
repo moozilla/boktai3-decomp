@@ -1,17 +1,16 @@
 #include "global.h"
-struct Q {
-    u8 f0;
-    u8 f1;
-    u8 f2;
-    u8 f3;
-    u8 buf[16];
-};
-s32 Wireless_EnqueuePacket(struct Q *q, void *src)
+#include "gba/gba.h"
+#include "link/wireless/packet_queue.h"
+
+s32 Wireless_EnqueuePacket(struct WirelessPacketQueue *queue, const void *packet)
 {
-    if (q->f0 == 0 && q->f1 == q->f2)
+    if (!queue->empty && queue->readIndex == queue->writeIndex)
         return 1;
-    CpuSet(src, (u8 *)q + ((q->f2 << 4) + 4), 0x04000004);
-    q->f3 = q->f3 + 1;
-    q->f2 = (q->f2 + 1) & 0x1f;
-    q->f0 = 0;
+    CpuCopy32(packet, queue->packets[queue->writeIndex], WIRELESS_PACKET_SIZE);
+    queue->count++;
+    queue->writeIndex = (queue->writeIndex + 1) & (WIRELESS_PACKET_QUEUE_SLOTS - 1);
+    queue->empty = FALSE;
+#ifdef UBFIX
+    return 0; // the ROM falls off the end and returns whatever CpuSet left in r0
+#endif
 }

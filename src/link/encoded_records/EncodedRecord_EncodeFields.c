@@ -1,10 +1,7 @@
 #include "link/encoded_records/encoded_record.h"
 #include "engine/engine.h"
 #include "engine/runtime.h"
-struct EncodedRecordSession {
-    u8 unknown0[0x18];
-    u32 value;
-};
+#include "link/session/session_save.h"
 s32 Div(s32, s32);
 u32 Crc_ComputeIbm16(const void *, u32, u32);
 void EncodedRecord_EncodeFields(u8 *record)
@@ -23,8 +20,7 @@ void EncodedRecord_EncodeFields(u8 *record)
     EncodedRecord_WriteBits(record, 0, &bit, 2, 6);
     EncodedRecord_WriteBits(record, 1, &bit, 3, 6);
     EncodedRecord_WriteBits(record, skip, &bit, 3, 6);
-    EncodedRecord_WriteBits(record, ((struct EncodedRecordSession *)gSessionState)->value, &bit, 6,
-                            6);
+    EncodedRecord_WriteBits(record, gSessionState->region, &bit, 6, 6);
     value = (s16)gGameState->counter538 >> 3;
     if (value > 255)
         value = 255;

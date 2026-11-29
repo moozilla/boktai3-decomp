@@ -3,13 +3,6 @@
 void Memory_Clear(void *, int);
 #include "lib/rfu/rfu_compat.h"
 #include "engine/ram.h"
-static inline void setOperation(struct Engine *p, int op, int zero)
-{
-    p->operationStage = zero;
-    p->operation = op;
-    p->operationFrame = zero;
-    p->operationEntered = 1;
-}
 int WirelessController_ConsumeAdvanceRequest(struct Engine *);
 void WirelessController_ResetSession(struct Engine *);
 void Wireless_SetStatus(int);

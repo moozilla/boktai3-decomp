@@ -8,6 +8,9 @@ struct P {
     u8 state, entered;
     u8 pad1E[10];
     s16 points;
+    u8 unknown2A[6];
+    u8 digitResource[0x5F8 - 0x30]; /* 0x30 */
+    u8 digits[1];                   /* 0x5F8 */
 };
 int Mod(int, int);
 void Sound_PlaySong(int);
@@ -16,7 +19,7 @@ void Anim_DrawDecimalDigits(void *, void *, int, int, int, int, int, int, int);
 void WirelessResultPanel_UpdatePointsReveal(struct P *p)
 {
     int value;
-    u8 *drawing;
+    u8 *digits;
     if (p->entered)
         p->entered = 0;
     if (gPadState[1] & 0x30F)
@@ -30,14 +33,14 @@ void WirelessResultPanel_UpdatePointsReveal(struct P *p)
     } else {
         value = p->points;
     }
-    drawing = (u8 *)p + 0x5F8;
+    digits = p->digits;
     {
         int number = value;
         if (number > 9999)
             number = 9999;
         else if (number < 0)
             number = 0;
-        Anim_DrawDecimalDigits(drawing, (u8 *)p + 0x30, number, 4, 51, 104, 96, 8, 0);
+        Anim_DrawDecimalDigits(digits, p->digitResource, number, 4, 51, 104, 96, 8, 0);
     }
     if (p->timer > 127) {
         p->state = 4;

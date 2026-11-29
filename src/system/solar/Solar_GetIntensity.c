@@ -6,7 +6,7 @@ s32 Solar_GetIntensity(void)
 {
     s32 now = Solar_GetMeasurement();
     s32 limit;
-    if (now < 0 || now > (limit = ((struct SessionSave *)gSessionState)->solarBaseline))
+    if (now < 0 || now > (limit = gSessionState->solarBaseline))
         return 0;
     now = limit - now;
     if (now > 139)

@@ -127,3 +127,45 @@ minor and 16 contrived improved.
 Queue (not natural): 4,380 functions (was 4,509). About 5% of evidence quotes did not match the source
 exactly. One reviewer ran two shell commands against its brief (a row count and a fix-up adding the
 empty evidence field to natural rows); it read nothing outside its list.
+
+# Blind re-judge after naturalize batch 8 (2026-11-29)
+
+Integration PR 1098 landed after the table above. `blind.py chunks 80` found 293 functions whose text
+hash had changed; none were added or removed. Each was re-judged by a fresh blind Sonnet reviewer as
+before (rubric and C only; 4 chunks over two reviewers, one at a time). About 0.46M reviewer tokens.
+
+## Old verdict -> new verdict (the 293 re-judged functions)
+
+| old \ new | natural | minor | contrived |
+|---|---|---|---|
+| natural | 39 | 7 | 0 |
+| minor | 96 | 72 | 2 |
+| contrived | 1 | 14 | 62 |
+
+**Minor -> natural rate for this batch: 96 of 170 previously-minor functions (56.5%)**; 72 (42.4%)
+stayed minor and 2 (1.2%) became contrived. Of the other 123 changed functions, 7 natural became
+minor and 15 contrived improved.
+
+## Tree after the re-judge
+
+`python3 tools/review/blind.py report --against b261cbfeaf`:
+
+| category | judged | natural | minor | contrived | natural share |
+|---|---|---|---|---|---|
+| **tree** | 11512 | 7222 (+90) | 2306 (-77) | 1984 (-13) | 62.7% |
+| bosses | 1353 | 740 | 338 | 275 | 54.7% |
+| effects | 1481 | 1004 | 257 | 220 | 67.8% |
+| engine | 397 | 284 | 80 | 33 | 71.5% |
+| link | 843 | 554 (+58) | 124 (-51) | 165 (-7) | 65.7% |
+| minigames | 164 | 96 | 38 | 30 | 58.5% |
+| monsters | 1576 | 733 | 343 (-2) | 500 (+2) | 46.5% |
+| npc | 431 | 233 | 72 | 126 | 54.1% |
+| objects | 1061 | 736 | 216 | 109 | 69.4% |
+| player | 774 | 508 (+1) | 180 | 86 (-1) | 65.6% |
+| scene | 975 | 610 | 199 | 166 | 62.6% |
+| script | 232 | 150 (+1) | 65 (-1) | 17 | 64.7% |
+| system | 355 | 228 (+28) | 90 (-25) | 37 (-3) | 64.2% |
+| ui | 1870 | 1346 (+2) | 304 (+2) | 220 (-4) | 72.0% |
+
+Queue (not natural): 4,290 functions (was 4,380). About 9% of evidence quotes did not match the source
+exactly. One reviewer ran a row-count command against its brief; it read nothing outside its list.

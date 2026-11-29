@@ -5,5 +5,5 @@
 
 u32 SaveData_GetPoints(void)
 {
-    return ((struct SessionSave *)gSessionState)->points;
+    return gSessionState->points;
 }

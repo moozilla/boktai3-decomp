@@ -643,7 +643,7 @@ void Bat_UpdateDefeat(struct ChaseActor *actor, s32 frame)
         {
             struct SceneActorRegistryControl *control = &actor->group.common.control;
             SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags, 0x141C0);
-            control->counter = 0;
+            control->targetId = 0;
             control->field14 = 0;
             control->timer = 0;
         }

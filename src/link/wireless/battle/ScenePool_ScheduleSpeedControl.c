@@ -1,16 +1,13 @@
 #include "link/wireless/scene_pool.h"
 
 void ScenePool_SetSpeedControlSchedule(struct ScenePoolEntry *, s32, s32, s32);
-static inline s32 Within(s32 value, s32 limit)
+static inline s32 Within(s32 value, s32 high, s32 low)
 {
-    if (value > limit)
+    if (value > high)
         return 0;
-    {
-        s32 inside = 1;
-        if (value < -limit)
-            inside = 0;
-        return inside;
-    }
+    if (value < low)
+        return 0;
+    return 1;
 }
 void ScenePool_ScheduleSpeedControl(struct ScenePoolEntry *entry)
 {
@@ -18,8 +15,8 @@ void ScenePool_ScheduleSpeedControl(struct ScenePoolEntry *entry)
         ScenePool_SetSpeedControlSchedule(entry, 2, 4, 8);
         return;
     }
-    if (Within(entry->direction, 0x1e000)) {
-        if (Within(entry->direction, 0xf000)) {
+    if (Within(entry->direction, 0x1e000, -0x1e000)) {
+        if (Within(entry->direction, 0xf000, -0xf000)) {
             s32 random;
             gRandomIndex = (gRandomIndex + 1) & 0x3ff;
             random = *(const u8 *)(RANDOM_TABLE_ADDR + (gRandomIndex << 1));

@@ -5,6 +5,7 @@
 #include "engine/engine_globals.h"
 #include "engine/input.h"
 #include "system/game_state/game_state.h"
+#include "link/session/session_save.h"
 void System_ShutdownAndSoftReset(void);
 void SceneLifecycle_InitSceneState(void);
 void Script_ResetLocalVariables(void);
@@ -108,8 +109,8 @@ s32 SceneLifecycle_UpdateTask(struct SceneRuntimeTask *task)
         SunClock_Refresh();
         gSleepResumePending = 0;
     }
-    if (*((u32 *)gSessionState) <= 0xFFFFFFFE)
-        (*((u32 *)gSessionState))++;
+    if (gSessionState->playFrames <= 0xFFFFFFFE)
+        gSessionState->playFrames++;
     gRuntimeFrameCounter++;
     if (gPlayTimeCounterEnabled) {
         if (gGameState->unk614 <= 0x7FFFFFFE)

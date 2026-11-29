@@ -16,8 +16,8 @@ void Clock_CheckRtcDate(void)
         if (Clock_SyncFromRtc() == 1)
             gSunClock.pad9 = 0;
         else {
-            SunClock_SetDateTime(2005, 7, 28, 12, 0, 0, status);
-            gSunClock.pad9 = status;
+            SunClock_SetDateTime(2005, 7, 28, 12, 0, 0, 1);
+            gSunClock.pad9 = 1;
         }
     } else {
         SunClock_SetDateTime(2005, 7, 28, 12, 0, 0, 1);

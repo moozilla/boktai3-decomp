@@ -1,5 +1,6 @@
 #include "global.h"
 #include "engine/ram.h"
+#include "link/wireless/wireless_trade_menu.h"
 struct Blob {
     u32 w[8];
 };
@@ -115,17 +116,17 @@ struct P *WirelessPeerPanel_Create(void)
     }
     return p;
 }
-struct P *WirelessExchange_Get(void)
+struct WirelessGameExchange *WirelessExchange_Get(void)
 {
     return gWirelessTradeMenu;
 }
 void *WirelessExchange_GetPeerEntry(int i)
 {
-    struct P *p = WirelessExchange_Get();
-    void *r;
-    if (p)
-        r = (u8 *)p + 0xf4 + i * 16;
+    struct WirelessGameExchange *exchange = WirelessExchange_Get();
+    void *entry;
+    if (exchange)
+        entry = exchange->peerEntries[i];
     else
-        r = 0;
-    return r;
+        entry = 0;
+    return entry;
 }

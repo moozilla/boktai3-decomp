@@ -12,7 +12,7 @@ void WirelessGameMenu_UpdateOutcomeExchange(struct WirelessGameExchange *p)
         p->entered = 0;
         p->outcome = WirelessExchange_ResolveOutcome(p);
         data = p->outcome;
-        WirelessExchange_SendPacket(p, 5, &data, 1);
+        WirelessExchange_SendPacket(p, WIRELESS_PACKET_OUTCOME, &data, 1);
         Engine_SetPauseFlags(4);
     }
     if (WordFlags_Test(&p->exchangeFlags, WIRELESS_EXCHANGE_OUTCOME) == WIRELESS_EXCHANGE_OUTCOME) {
