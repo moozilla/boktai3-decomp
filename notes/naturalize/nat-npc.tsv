@@ -1300,3 +1300,4 @@ src/npc/sabata_rider/ActorScript_ParseParams.c	ActorScript_ParseParams	contrived
 src/npc/sabata_rider/SceneActor_DispatchCommands.c	SceneActor_DispatchCommands	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (flag-accessor,cast-noise,control-flow) did not come out singly, no hand rewrite yet
 src/npc/actor_sequence.c	SceneActorSequence_BeginDownwardMotion	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant,cast-noise,decl-order) did not come out singly, no hand rewrite yet
 src/npc/actor_sequence.c	SceneActorSequence_BeginCornerMotion	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant,cast-noise,value-reuse) did not come out singly, no hand rewrite yet
+src/npc/actor_sequence.c	SceneActorSequence_BeginSecondWaypointMotion	contrived	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant,cast-noise) did not come out singly, no hand rewrite yet

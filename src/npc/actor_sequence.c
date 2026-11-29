@@ -128,11 +128,11 @@ void SceneActorSequence_BeginSecondWaypointMotion(struct SceneActorSequence *p)
 {
     struct SceneActorSequencePoint v;
     s16 *q = (s16 *)&v;
-    int a = 0x70, b = 0x48, z = 0;
+    int a = 0x70, b = 0x48;
     v.x = a;
     q[1] = b;
-    q[2] = z;
-    SceneTarget_BeginMove(p->actor, 0, (s16 *)&v, -1, 0x10, p->firstWaypointSpeed, 0x32);
+    q[2] = 0;
+    SceneTarget_BeginMove(p->actor, 0, &v, -1, 0x10, p->firstWaypointSpeed, 0x32);
     p->updateState = SceneActorSequence_UpdateSecondWaypointMotion;
     p->timer = 0;
 }
