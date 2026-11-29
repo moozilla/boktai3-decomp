@@ -1449,24 +1449,24 @@ void Lun_RenewPlayerRoute(struct ChaseActor *actor)
 
 void ActorBehavior_TickParticipantProgress(struct ChaseActor *a);
 
-void Lun_FollowParticipantDisplacement(struct ChaseActor *a)
+void Lun_FollowParticipantDisplacement(struct ChaseActor *actor)
 {
-    struct Lun *ctx = a->base.context;
+    struct Lun *context = actor->base.context;
     struct ContactPosition delta;
-    if (TakeFlag(&a->base.field2B1)) {
-        SceneActorChase_SetControl(a, ActorBehavior_TickParticipantProgress, 0x23);
-        ctx->curveStart = *(struct ContactPosition *)&gPlayers[0]->position;
-        SceneActorControl_ResetTargetFlags(a);
+    if (TakeFlag(&actor->base.field2B1)) {
+        SceneActorChase_SetControl(actor, ActorBehavior_TickParticipantProgress, 0x23);
+        context->curveStart = *(struct ContactPosition *)&gPlayers[0]->position;
+        SceneActorControl_ResetTargetFlags(actor);
     }
-    Chase_Delta(&delta, &ctx->curveStart, (void *)&gPlayers[0]->position);
-    a->base.body.motion.x += delta.x;
-    a->base.body.motion.z += delta.z;
-    ctx->curveStart = *(struct ContactPosition *)&gPlayers[0]->position;
-    if (a->base.stepDone) {
-        SceneActorChase_SetBehavior(a, 3);
-        SceneActorChase_SetControl(a, SceneActorControl_OnIdle, 0x10);
+    Chase_Delta(&delta, &context->curveStart, (void *)&gPlayers[0]->position);
+    actor->base.body.motion.x += delta.x;
+    actor->base.body.motion.z += delta.z;
+    context->curveStart = *(struct ContactPosition *)&gPlayers[0]->position;
+    if (actor->base.stepDone) {
+        SceneActorChase_SetBehavior(actor, 3);
+        SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
     } else {
-        a->base.counter2AC++;
+        actor->base.counter2AC++;
     }
 }
 
