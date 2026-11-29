@@ -2494,3 +2494,4 @@ src/ui/town/shop/Shop_BeginAlternateItemSelection.c	Shop_BeginAlternateItemSelec
 src/ui/town/shop/Shop_BeginThirdSelection.c	Shop_BeginThirdSelection	minor	-	1	pass2: flags named
 src/ui/town/shop/Shop_BeginAlternateConsumableSelection.c	Shop_BeginAlternateConsumableSelection	minor	-	1	pass2: flags named
 src/ui/town/shop/Shop_HandleClockShortcut.c	Shop_HandleClockShortcut	minor	-	1	pass2: constants named
+src/ui/town/shop/Shop_HandlePageKeys.c	Shop_HandlePageKeys	minor	-	1	pass2: constants named

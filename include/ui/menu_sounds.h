@@ -7,6 +7,7 @@
 #define SE_MENU_CANCEL  222
 #define SE_MENU_DENIED  402
 #define SE_MENU_DENIED  402
+#define SE_MENU_PAGE 266
 #define SE_MENU_OPEN    263
 
 #endif

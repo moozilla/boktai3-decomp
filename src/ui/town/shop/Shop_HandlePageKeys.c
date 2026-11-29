@@ -1,22 +1,24 @@
 #include "ui/town/shop_control.h"
+#include "ui/menu_sounds.h"
+#include "gba/io_reg.h"
 static inline s32 Shop_TurnPage(struct ShopControlView *panel)
 {
-    Sound_PlaySong(0x10A);
-    panel->interactionFlags |= 0x40;
+    Sound_PlaySong(SE_MENU_PAGE);
+    panel->interactionFlags |= SHOP_UI_REDRAW_GRID;
     Shop_UpdateMixedCatalogCategory(panel);
     return 1;
 }
 s32 Shop_HandlePageKeys(struct ShopControlView *panel)
 {
-    if (panel->interactionFlags & 1) {
-        if (gPadState[1] & 0x200) {
+    if (panel->interactionFlags & SHOP_UI_PAGING) {
+        if (gPadState[1] & L_BUTTON) {
             u32 page = panel->page;
             if (page == 0)
                 page = panel->pageCount;
             panel->page = page - 1;
             return Shop_TurnPage(panel);
         }
-        if (gPadState[1] & 0x100) {
+        if (gPadState[1] & R_BUTTON) {
             s32 current = panel->page;
             if (current < panel->pageCount - 1)
                 panel->page = current + 1;
