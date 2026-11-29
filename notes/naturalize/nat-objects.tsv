@@ -3213,3 +3213,12 @@ src/monsters/spider.c	Spider_Destroy	minor	-	1	pass2: plain spelling of the quot
 src/monsters/centipede/CentipedeBody_ApproachWaypoint.c	CentipedeBody_ApproachWaypoint	minor	-	1	pass2: numbered local state helpers replaced
 src/monsters/centipede/CentipedeBody_UpdateRetreat.c	CentipedeBody_UpdateRetreat	minor	-	1	pass2: numbered local state helpers replaced
 src/monsters/centipede/CentipedeBody_UpdatePursuit.c	CentipedeBody_UpdatePursuit	minor	-	1	pass2: numbered local state helpers replaced
+src/monsters/centipede/Centipede_AssignSegmentPhases.c	Centipede_AssignSegmentPhases	minor	-	1	pass2: removing the flag helper changes the loop code (the ROM keeps the helper's 0/1 result) or the branch layout
+src/monsters/centipede/Centipede_ShiftSegmentTrail.c	Centipede_ShiftSegmentTrail	minor	-	1	pass2: removing the flag helper changes the loop code (the ROM keeps the helper's 0/1 result) or the branch layout
+src/monsters/centipede/CentipedeBody_UpdateSegmentMotion.c	CentipedeBody_UpdateSegmentMotion	minor	-	1	pass2: removing the flag helper changes the loop code (the ROM keeps the helper's 0/1 result) or the branch layout
+src/monsters/centipede/Centipede_UpdateSegmentHeadings.c	Centipede_UpdateSegmentHeadings	minor	-	1	pass2: removing the flag helper changes the loop code (the ROM keeps the helper's 0/1 result) or the branch layout
+src/monsters/centipede/Centipede_ActivateMarkedSegment.c	Centipede_ActivateMarkedSegment	minor	-	1	pass2: removing the flag helper changes the loop code (the ROM keeps the helper's 0/1 result) or the branch layout
+src/monsters/centipede/sub_080AA240.c	sub_080AA4B8	minor	-	1	pass2: removing the flag helper changes the loop code (the ROM keeps the helper's 0/1 result) or the branch layout
+src/monsters/centipede/CentipedeBody_UpdateSpiral.c	CentipedeBody_UpdateSpiral	minor	-	1	pass2: removing the flag helper changes the loop code (the ROM keeps the helper's 0/1 result) or the branch layout
+src/monsters/centipede/Centipede_TargetMarkedSegment.c	Centipede_TargetMarkedSegment	minor	-	1	pass2: removing the flag helper changes the loop code (the ROM keeps the helper's 0/1 result) or the branch layout
+src/monsters/centipede/CentipedeBody_ReturnToCellCenter.c	CentipedeBody_ReturnToCellCenter	minor	-	1	pass2: single-use local state helper replaced
