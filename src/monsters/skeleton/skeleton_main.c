@@ -2422,35 +2422,35 @@ static inline s32 Quarter(s32 value)
 
 void Skeleton_UpdateHomingBurst(struct ChaseActor *p, s32 tick)
 {
-    u8 *context = p->base.context;
+    struct Skeleton *skeleton = p->base.context;
     if (SceneActorReaction_TakePrepared(p)) {
         struct ContactPackedVector spawn = *(struct ContactPackedVector *)&p->base.body.position;
         struct ContactPosition delta;
         struct ContactPosition step;
-        u32 base = (u8)(Quarter((p->base.body.direction + 0x20) & 0xFF) << 6);
+        u32 heading = (u8)(Quarter((p->base.body.direction + 0x20) & 0xFF) << 6);
         s32 angle, diff;
         struct ContactPosition *dp = &delta;
         struct ContactPosition *pos = &p->base.body.position;
-        Difference(dp, ((struct ContactPosition *)(context + 0x710)), pos);
+        Difference(dp, &skeleton->capturedTargetPosition, pos);
         angle = Math_Atan2(dp->x, dp->z);
-        diff = Wrap(angle - base);
-        HeadingStep_UpdateHomingBurst(&step, base, 10);
+        diff = Wrap(angle - heading);
+        HeadingStep_UpdateHomingBurst(&step, heading, 10);
         spawn.x += step.x;
         spawn.y += 0x104;
         spawn.z += step.z;
         if (diff > 12)
-            base = (u8)(base + 12);
+            heading = (u8)(heading + 12);
         else if (diff < -12)
-            base = (u8)(base - 12);
+            heading = (u8)(heading - 12);
         else
-            base = (u8)angle;
+            heading = (u8)angle;
         {
             u32 b8, c0, d4, c8;
             b8 = p->base.attacks.first[2];
             c0 = p->base.attacks.second[2];
             d4 = p->base.attacks.flags[2];
             c8 = p->base.attacks.parameter[2];
-            MovingSprite_Create(&spawn, base, b8, c0, d4, c8, 0x2A);
+            MovingSprite_Create(&spawn, heading, b8, c0, d4, c8, 0x2A);
         }
         Sound_PlaySong(0x3A8);
     }
