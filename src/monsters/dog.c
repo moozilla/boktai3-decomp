@@ -900,12 +900,10 @@ void Dog_SelectRetreatOrChase(struct ChaseActor *a)
     {
         u32 state = 3;
         u32 phase = 1;
-        u8 *first = &a->base.state2A8;
-        u32 zero = 0;
-        *first = state;
+        a->base.state2A8 = state;
         a->base.phase2A9 = phase;
-        a->base.behavior2AA = zero;
-        a->base.counter2AC = zero;
+        a->base.behavior2AA = 0;
+        a->base.counter2AC = 0;
         a->base.field2B1 = phase;
     }
     Chase_SetCtl(a, SceneActorMotion_TestTargetTransition, 0x2B);
