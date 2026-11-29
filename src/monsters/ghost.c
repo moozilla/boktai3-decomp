@@ -1683,9 +1683,9 @@ void Ghost_EndPlayerSlowdown(struct ChaseActor *actor)
 void ActorTick_DecrementCounterAA(struct ChaseActor *actor)
 {
     if (!SceneActor_ActionsBlocked(actor)) {
-        s32 v = *((s16 *)&actor->base.attachmentTimer);
+        s16 v = actor->base.attachmentTimer;
         if (v > 0)
-            *((s16 *)&actor->base.attachmentTimer) = v - 1;
+            actor->base.attachmentTimer = v - 1;
     }
 }
 
