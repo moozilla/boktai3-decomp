@@ -1319,9 +1319,9 @@ s32 PuzzleBlock_CreateObject(u32 id, s32 type, u32 flags, struct SceneVec *posit
     Collider_SetPosition(&p->collider, pos, 0);
     Collider_SetCallback(&p->collider, PuzzleBlock_ApplyTerrainInteraction, p);
     Collider_Refresh(&p->collider);
-    ((u16 *)&size)[0] = 128;
-    ((u16 *)&size)[1] = 128;
-    ((u16 *)&size)[2] = 128;
+    size.x = 128;
+    size.y = 128;
+    size.z = 128;
     Collider_Init(&p->stepCollider, p->body.id, 0x2801, 0, 1, &size, &offset);
     Collider_SetPosition(&p->stepCollider, pos, 0);
     Collider_SetCallback(&p->stepCollider, PuzzleBlock_NoOpUpdate, p);
