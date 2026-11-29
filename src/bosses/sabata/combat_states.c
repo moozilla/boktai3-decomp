@@ -98,16 +98,15 @@ void Sabata_UpdateTurningAttackChoice(struct SabataActorStateOwner *input)
 void Sabata_FollowHazardPath(struct SabataActorState *actor)
 {
     struct SabataActorState *path = actor;
+    u32 state;
     if (SabataState_TakeEntryTrigger(actor)) {
         path->animationState = 3;
         path->animationIndex = (RandomValue() >> 8) & 3;
         path->animationDetail = Mod(RandomValue(), 5);
         Path_GetPointPositionById(&path->movementTarget, path->animationIndex,
                                   path->animationDetail);
-        {
-            u32 state = 4;
-            actor->state = state;
-        }
+        state = 4;
+        actor->state = state;
         path->attackFlags |= 2;
     }
     if (Sabata_GetAttackActivity(actor))
