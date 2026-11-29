@@ -2134,12 +2134,9 @@ void Player_ClearDirectionHistory(struct Player *p)
 
 void Player_InitEventProcedureFromScript(struct Player *p)
 {
-    s32 v;
-
-    v = Script_SeekToKeyword(0x52);
-    if (v != 0) {
+    if (Script_SeekToKeyword(0x52)) {
         p->eventProcedure = Script_GetValue();
     } else {
-        p->eventProcedure = v;
+        p->eventProcedure = 0;
     }
 }
