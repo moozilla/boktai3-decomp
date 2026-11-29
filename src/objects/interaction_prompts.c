@@ -368,9 +368,8 @@ s32 InteractionPrompt_ScriptCreate(void)
     struct DirectionalController *p;
     s32 i;
     s32 id;
-    if (!manager) {
-        goto fail;
-    }
+    if (!manager)
+        return -1;
     id = Script_GetKeywordValue('n', 0);
     p = manager->slots;
     for (i = 0; i < manager->count; i++, p++) {
@@ -429,11 +428,9 @@ s32 InteractionPrompt_ScriptCreate(void)
         }
     }
 
-    if (i != manager->count) {
-        return 0;
-    }
-fail:
-    return -1;
+    if (i == manager->count)
+        return -1;
+    return 0;
 }
 
 s32 InteractionPrompt_ScriptRelease(void)
