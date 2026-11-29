@@ -1,5 +1,6 @@
 #include "scene/actor/scene_actor_control.h"
 #include "player/player.h"
+#include "scene/motion/scene_actor_chase.h"
 struct SceneActorControlNearbyPlayer {
     u8 unknown0[0x30];
     struct ContactPosition position;
@@ -12,11 +13,6 @@ u32 TetherActor_IsStateOne(void);
 s32 TetherActor_GetParameter(void);
 void TetherActor_SetParameter(s32);
 void SceneActorRegistry_SendToCategoryPaletteOffset(u32, u32, u16 *);
-static inline s32 SignedZ(u32 value)
-{
-    s32 shifted = value << 16;
-    return shifted >> 16;
-}
 static inline u8 TryPlayer(struct SceneActorControlSlot *input,
                            struct SceneActorControlNearbyPlayer *player,
                            struct SceneActorControlNearbyPlayer **locationInput)
@@ -42,44 +38,20 @@ static inline u8 TryPlayer(struct SceneActorControlSlot *input,
     }
     return 0;
 }
-void SceneActorControl_TryActivateNearby(struct SceneActorControlSlot *input)
+void SceneActorControl_TryActivateNearby(struct SceneActorControlSlot *slot)
 {
-    struct SceneActorControlSlot *slot = input;
     struct SceneActorControlNearbyPlayer **location = gPlayers;
     struct SceneActorControlNearbyPlayer *player = *location;
     struct ContactPosition delta;
-    const struct ContactPosition *position;
-    struct ContactPosition *q;
     if (player) {
-        struct ContactPosition *initial = &delta;
-        const struct ContactPosition *source = &slot->savedPosition;
-        const struct ContactPosition *playerPosition = &player->position;
-        s32 y;
-        u32 x;
-        u32 z;
-        s32 signedZ;
-        x = (u16)player->position.x - (u16)source->x;
-        initial->x = x;
-        initial->y = playerPosition->y - source->y;
-        z = (u16)playerPosition->z - (u16)source->z;
-        initial->z = z;
-        y = initial->y;
-        if (abs(y) <= 31 && (u16)(x + 64) <= 224 && (signedZ = (s16)z) <= 160 && signedZ >= -58 &&
+        Chase_Delta(&delta, &slot->savedPosition, &player->position);
+        if (abs(delta.y) <= 31 && (u16)(delta.x + 64) <= 224 && delta.z <= 160 && delta.z >= -58 &&
             TryPlayer(slot, player, location))
             return;
-        q = &delta;
-        position = &slot->savedPosition;
-        if (TetherActor_CopyPosition(q) && TetherActor_IsStateOne()) {
-            u32 z;
-            s32 y;
-            s32 signedZ;
-            delta.x = (u16)q->x - (u16)position->x;
-            q->y -= position->y;
-            z = (u16)q->z - (u16)position->z;
-            q->z = z;
-            y = q->y;
-            if (abs(y) <= 31 && (u16)((u16)q->x + 64) <= 224 && (signedZ = SignedZ(z)) <= 160 &&
-                signedZ >= -58 && TetherActor_GetParameter() < -1) {
+        if (TetherActor_CopyPosition(&delta) && TetherActor_IsStateOne()) {
+            Chase_Delta(&delta, &slot->savedPosition, &delta);
+            if (abs(delta.y) <= 31 && (u16)(delta.x + 64) <= 224 && delta.z <= 160 &&
+                delta.z >= -58 && TetherActor_GetParameter() < -1) {
                 TetherActor_SetParameter(slot->index);
                 slot->flags |= 0x40;
                 Sound_PlaySong(0x115);
