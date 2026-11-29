@@ -417,44 +417,44 @@ static inline void Axe_DeltaFromPlayer(u8 **player, struct ContactPosition *v,
     v->z = a->z - b->z;
 }
 
-void Axe_UpdateTargetLunge(struct ChaseActor *a, s32 frame)
+void Axe_UpdateTargetLunge(struct ChaseActor *actor, s32 frame)
 {
-    struct Axe *state = a->base.context;
-    struct RotatingDrawable *sprite = a->base.drawable;
-    u8 entered = SceneActorControl_TakeFlag(&a->base.field2B2);
+    struct Axe *state = actor->base.context;
+    struct RotatingDrawable *sprite = actor->base.drawable;
+    u8 entered = SceneActorControl_TakeFlag(&actor->base.field2B2);
     s32 angle;
-    u32 *flags = &a->base.statusFlags;
+    u32 *flags = &actor->base.statusFlags;
     if (entered) {
         struct ContactPosition delta;
         sprite->flags |= 2;
         state->acceleration = 2;
-        Axe_DeltaFromPlayer(&gPlayers, &delta, &a->base.body.position);
-        if (a->base.health <= (state->healthThreshold)) {
-            a->base.secondaryMotion.x = Div(delta.x, 44);
-            a->base.secondaryMotion.y = 44;
-            a->base.secondaryMotion.z = Div(delta.z, 44);
+        Axe_DeltaFromPlayer(&gPlayers, &delta, &actor->base.body.position);
+        if (actor->base.health <= (state->healthThreshold)) {
+            actor->base.secondaryMotion.x = Div(delta.x, 44);
+            actor->base.secondaryMotion.y = 44;
+            actor->base.secondaryMotion.z = Div(delta.z, 44);
         } else {
-            a->base.secondaryMotion.x = Axe_ShiftSigned(delta.x);
-            a->base.secondaryMotion.y = 64;
-            a->base.secondaryMotion.z = Axe_ShiftSigned(delta.z);
+            actor->base.secondaryMotion.x = Axe_ShiftSigned(delta.x);
+            actor->base.secondaryMotion.y = 64;
+            actor->base.secondaryMotion.z = Axe_ShiftSigned(delta.z);
         }
         state->unknownEB3 = 0;
         {
-            u32 *entryFlags = &a->base.statusFlags;
+            u32 *entryFlags = &actor->base.statusFlags;
             u32 mask = ~0x100000;
             *entryFlags &= mask;
-            Axe_SetAuxiliarySpriteRenderState(a, state->redPalette, 0x13D);
+            Axe_SetAuxiliarySpriteRenderState(actor, state->redPalette, 0x13D);
             Sound_PlaySong(0x1E5);
             flags = entryFlags;
         }
     }
-    a->base.body.position.y += a->base.heightOffset;
+    actor->base.body.position.y += actor->base.heightOffset;
     if (NormalizeAngle(32 - state->savedAngle) < 0)
         sprite->angle += state->acceleration;
     else
         sprite->angle -= state->acceleration;
     angle = NormalizeAngle(sprite->angle);
-    Axe_EmitMotionTrail(a);
+    Axe_EmitMotionTrail(actor);
     if (frame <= 27) {
         if (!Mod(frame, 10))
             state->acceleration += 4;
@@ -469,13 +469,13 @@ void Axe_UpdateTargetLunge(struct ChaseActor *a, s32 frame)
     }
     if (Flags_MaskedWord(0x10, flags)) {
         state->lungeQueued = 1;
-        RotationPhase_Change(a, SceneActorControl_FinishRotation, 0x33);
+        RotationPhase_Change(actor, SceneActorControl_FinishRotation, 0x33);
         {
             u16 k1 = 0x800;
             state->flagsE4C &= ~k1;
         }
         state->parameterEB2 = 64;
-        Axe_SpawnHeadingBurst(a, 14);
+        Axe_SpawnHeadingBurst(actor, 14);
     }
 }
 
