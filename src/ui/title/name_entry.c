@@ -652,11 +652,7 @@ void Anim_Remove(void *);
 
 void NameEntry_Destroy(struct NameEntryTask *p)
 {
-    u16 *q;
-    u32 m;
-    q = &gDispCntShadow;
-    m = ~3;
-    *q = m & *q;
+    Bg_DisableDisplay(DISPCNT_MODE_3);
     Anim_Remove(&p->widgets[5]);
     Anim_Remove(&p->widgets[4]);
     Anim_Remove(&p->widgets[3]);

@@ -2709,3 +2709,4 @@ src/ui/dialogue/screen_message.c	ScreenMessage_Initialize	minor	-	1	pass2: local
 src/ui/title/name_entry.c	NameEntry_Initialize	minor	-	2	pass2: keys and keywords named; zero renamed to the fill value
 src/ui/title/date_menu.c	DateMenu_LoadCurrentDate	minor	-	1	pass2: scratch temp removed
 src/ui/title/password_menu.c	PasswordMenu_Update	minor	-	1	pass2: shadowing bare block removed
+src/ui/title/name_entry.c	NameEntry_Destroy	minor	-	1	pass2: pointer and mask temps replaced by the existing Bg_DisableDisplay
