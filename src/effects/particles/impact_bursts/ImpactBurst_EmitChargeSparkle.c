@@ -1,7 +1,8 @@
 #include "global.h"
 #include "effects/particles/impact_burst.h"
 void ImpactBurst_Create(u32, u32, struct AnimatedParticleConfig *);
-void ImpactBurst_EmitChargeSparkle(u32 count, u32 type, u32 flags, u32 speed, u32 position)
+void ImpactBurst_EmitChargeSparkle(u32 count, u32 type, u32 flags, u32 speed,
+                                   struct ContactPosition *position)
 {
     struct AnimatedParticleConfig config;
 
