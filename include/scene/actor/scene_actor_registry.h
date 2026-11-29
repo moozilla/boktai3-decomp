@@ -48,6 +48,18 @@ struct SceneActorRegistryMessage {
     u16 receiverId, unknown2;
     u8 *data;
 };
+/* A registry message's bytes: who receives them, then what they receive. */
+struct SceneActorDelivery {
+    u16 target; /* 1 everyone, 2 a category, 3 one actor */
+    u8 category, unknown3;
+    union {
+        u8 data[4];
+        struct {
+            u16 id;
+            u8 data[2];
+        } actor;
+    } payload;
+};
 /* Registry categories 10 and 23 have independent 32-step RGB15 transitions. */
 struct SceneActorPaletteTransition {
     u16 colors[16];
