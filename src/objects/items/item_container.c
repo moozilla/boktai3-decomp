@@ -282,6 +282,7 @@ s32 Trigger_TryOpenNearby(struct TriggerOpener *actor)
     index = actor->index;
     for (p = manager->head; p;) {
         struct Player *state;
+        s32 event;
         if ((p->flags & 1) || p->actor != -1 || p->type != 1 ||
             !nearby(&actor->position, p->position)) {
             p = p->next;
@@ -301,14 +302,11 @@ s32 Trigger_TryOpenNearby(struct TriggerOpener *actor)
             p->timer = 0;
             p->started = 0;
             Anim_SetSequence(p->animation, manager->resource, 5, 0, 0);
-            {
-                s32 event;
-                if (gEngineFlags & 2048)
-                    event = 1;
-                else
-                    event = sub_0822D490(p->id, p->kind) == 1;
-                Trigger_RunScript(p, p->startScript, event);
-            }
+            if (gEngineFlags & 2048)
+                event = 1;
+            else
+                event = sub_0822D490(p->id, p->kind) == 1;
+            Trigger_RunScript(p, p->startScript, event);
             return 1;
         }
     }
