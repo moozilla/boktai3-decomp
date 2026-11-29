@@ -28,7 +28,7 @@ void Storage_RefreshCategoryWidgets(struct StorageScreen *p)
             SceneInput_SetGlyphPair(&p->glyphs, 0, -1);
     } else {
         if (p->mode == 1) {
-            if (p->state == (u32)Storage_UpdateSwapSelection)
+            if (p->state == Storage_UpdateSwapSelection)
                 SceneInput_SetGlyphPair(&p->glyphs, 0, 3);
             else
                 SceneInput_SetGlyphPair(&p->glyphs, 0, -1);
