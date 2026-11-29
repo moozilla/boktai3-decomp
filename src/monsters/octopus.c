@@ -1505,7 +1505,7 @@ u32 Octopus_Destroy(struct ChaseActor *actor)
     if (actor->base.drawableKind == 0)
         Sprite_Remove(drawable);
     else
-        Anim_Remove(drawable + 0x20);
+        Anim_Remove(&((struct SceneActorAnimationTileDrawable *)drawable)->tile);
     Heap_Free(drawable);
     if (MonsterInit_TestMotionFlags(actor, 0x100))
         SceneMessages_UnregisterReceiver(actor->base.receiver);
