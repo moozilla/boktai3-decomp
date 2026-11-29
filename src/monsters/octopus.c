@@ -745,9 +745,9 @@ void Octopus_ReturnToRoutePoint(struct ChaseActor *actor)
             u32 kind = actor->base.drawableKind;
             bank = &actor->base.basePaletteBank;
             if (kind == 0)
-                AnimData_SelectPaletteBank((u8 *)actor->base.drawable + 0x2C, v);
+                AnimData_SelectPaletteBank(actor->base.drawable + 0x2C, v);
             else
-                *(u8 **)((u8 *)actor->base.drawable + 0x68) = gPaletteBankData + v * 32;
+                *(u8 **)(actor->base.drawable + 0x68) = gPaletteBankData + v * 32;
         }
         ActorStatus_SetBodyBit(actor, 1);
         ((struct OctopusDrawable *)actor->base.drawable)->mode = 3;
