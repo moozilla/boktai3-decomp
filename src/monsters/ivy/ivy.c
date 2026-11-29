@@ -1079,6 +1079,7 @@ s32 SceneActorControl_BeginSoundTransition(struct ChaseActor *actor)
 
 void Ivy_ReleaseCapturedPlayer(struct ChaseActor *actor)
 {
+    struct Ivy *ivy;
     struct IvyDrawable *drawable;
     if (Ivy_TestCaptureFlags(actor->base.context, IVY_CAPTURE_RELEASED))
         return;
@@ -1102,7 +1103,8 @@ void Ivy_ReleaseCapturedPlayer(struct ChaseActor *actor)
     ContactCollider_SetFlags(&actor->base.colliderA, 4);
     ContactCollider_SetFlags(&actor->base.colliderB, 4);
     HalfwordFlags_Set(0x800, &actor->base.placementFlags);
-    ((struct Ivy *)actor->base.context)->captureFlags |= IVY_CAPTURE_RELEASED;
+    ivy = actor->base.context;
+    ivy->captureFlags |= IVY_CAPTURE_RELEASED;
     actor->base.health = 0;
 }
 
