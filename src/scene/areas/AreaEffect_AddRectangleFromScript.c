@@ -7,13 +7,11 @@ void AreaEffect_AddRectangleFromScript(void)
     struct AreaEffectManager *manager = gAreaEffectManager;
     if (manager) {
         if (manager->count <= 15) {
-            u32 found = Script_SeekToKeyword(0x6E);
-            if (found) {
+            if (Script_SeekToKeyword('n'))
                 manager->entries[manager->count].tag = Script_GetValue();
-            } else {
-                manager->entries[manager->count].tag = found;
-            }
-            if (Script_SeekToKeyword(0x61)) {
+            else
+                manager->entries[manager->count].tag = 0;
+            if (Script_SeekToKeyword('a')) {
                 struct ContactPosition point;
                 manager->entries[manager->count].xMin = Script_GetValue();
                 manager->entries[manager->count].zMin = Script_GetValue();
