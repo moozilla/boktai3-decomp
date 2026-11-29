@@ -88,7 +88,7 @@ void CentipedeBody_UpdateDefeat(struct ChaseActor *actor, s32 frame)
         Select((void *)actor, entry[0x44], variant, flags);
         CentipedeBody_ResetDirectionalAnimations(actor->base.context, 18);
         actor->base.restart = 0;
-        SceneActorPlacement_PlayCategoryEventSound((void *)actor);
+        SceneActorPlacement_PlayCategoryEventSound(actor);
         {
             struct ContactCollider *c = &actor->base.colliderA;
             c->flags |= 4;
