@@ -69,10 +69,10 @@ s32 StoryCharacter_CreateFromScriptEntry(void *manager, void *name)
     fail = -1;
     npc = Actor_Allocate(name, variant);
     if (!npc)
-        return fail;
+        return -1;
     if (Actor_InitMotion(npc, name, &position, angle) < 0)
-        return fail;
-    if (Actor_InitDrawable(npc, 2, model, 0, 0) < 0)
+        return -1;
+    if (Actor_InitDrawable(npc, 2, 0xE02E, 0, 0) < 0)
         return fail;
     Actor_InitShadow(npc, npc->shadow, 1, 0, 0x40);
     SceneMessages_RegisterReceiver(npc->receiver, name, 5);
@@ -106,7 +106,7 @@ s32 StoryCharacter_CreateFromScriptEntry(void *manager, void *name)
             ten = 0xA;
             npc->field2 = 0;
             npc->field3 = 0;
-            npc->state = ten;
+            npc->state = 0xA;
             npc->timer = 0;
             npc->enterCommand = 1;
             fn = Actor_UpdateTargetFacing;
