@@ -239,13 +239,12 @@ void Actor_PlayFootstepSound(struct SceneActor *actor, u32 mode)
     else
         return;
     if (DisplayAnimation_GetFrameBoundary(&actor->drawable.common, &frame)) {
-        const struct SceneActorResourceEntry *info = actor->resourceEntry;
-        const s8 *table = info->payload.footstepFrames;
+        const s8 *table = actor->resourceEntry->payload.footstepFrames;
         const s8 *frames = table + foot;
         if (frames[0] == frame)
-            Sound_PlaySong(gUnk_086055D4[info->sound][0]);
+            Sound_PlaySong(gUnk_086055D4[actor->resourceEntry->sound][0]);
         else if (frames[1] == frame)
-            Sound_PlaySong(gUnk_086055D4[info->sound][1]);
+            Sound_PlaySong(gUnk_086055D4[actor->resourceEntry->sound][1]);
     }
 }
 
