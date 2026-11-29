@@ -57,7 +57,8 @@ void Axe_UpdateTrailFadeIn(struct ChaseActor *actor, s32 frame)
 {
     struct AxeTrailSprite *sprite;
     if (SceneActorReaction_TakePrepared(actor)) {
-        ((struct AxeTrailSprite *)actor->base.drawable)->flags |= 2;
+        struct AxeTrailSprite *sprite = actor->base.drawable;
+        sprite->flags |= 2;
     }
     Axe_EmitMotionTrail(actor);
     sprite = actor->base.drawable;
@@ -2594,6 +2595,7 @@ void Axe_UpdateTrailColliders(struct ChaseActor *actor)
     u32 fill;
     struct ContactPosition offset;
     struct ContactPosition position;
+    s32 x;
     if (context->nextTrail == 0)
         idx = 3;
     else
@@ -2621,11 +2623,11 @@ void Axe_UpdateTrailColliders(struct ChaseActor *actor)
                                         gUnk_086149C4[(entry->sprite.attribute + 64) & 255])) +
             (Scale_UpdateTrailColliders(offset.z * gUnk_086149C4[entry->sprite.attribute])) +
             position.x;
-        position.z =
-            Scale_UpdateTrailColliders(-(offset.x * gUnk_086149C4[entry->sprite.attribute])) +
-            (Scale_UpdateTrailColliders(offset.z *
-                                        gUnk_086149C4[(entry->sprite.attribute + 64) & 255])) +
-            position.z;
+        x = Scale_UpdateTrailColliders(-(offset.x * gUnk_086149C4[entry->sprite.attribute]));
+        position.z = x +
+                     (Scale_UpdateTrailColliders(
+                         offset.z * gUnk_086149C4[(entry->sprite.attribute + 64) & 255])) +
+                     position.z;
         Collider_SetPosition(&context->auxiliaryAttack[i], &position, 0);
         Collider_Refresh(&context->auxiliaryAttack[i]);
     }
