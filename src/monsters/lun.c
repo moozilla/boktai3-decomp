@@ -1486,6 +1486,7 @@ void Lun_ChooseDelayedDestination(struct ChaseActor *actor)
     struct Lun *state = actor->base.context;
     struct ContactPosition destination;
     struct ContactPosition *target, *endpoint;
+    struct ContactPosition *position;
 
     if (actor->base.field2B1)
         actor->base.field2B1 = 0;
@@ -1508,13 +1509,11 @@ void Lun_ChooseDelayedDestination(struct ChaseActor *actor)
         Lun_SetMovementEndpoints(actor, endpoint);
         Lun_StepCurveMotion(actor);
         SceneActorTerrain_EnterState(actor, 0, 0, 1);
-        {
-            struct ContactPosition *position = &actor->base.body.position;
-            target = &destination;
-            target->x -= position->x;
-            endpoint->y -= position->y;
-            endpoint->z -= position->z;
-        }
+        position = &actor->base.body.position;
+        target = &destination;
+        target->x -= position->x;
+        endpoint->y -= position->y;
+        endpoint->z -= position->z;
 
         actor->base.nextDirection = Math_Atan2(target->x, endpoint->z);
         ZeroFill8(&state->routeMotion);
