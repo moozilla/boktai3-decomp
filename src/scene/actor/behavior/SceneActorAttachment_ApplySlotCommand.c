@@ -82,7 +82,7 @@ void SceneActorAttachment_ApplySlotCommand(struct ChaseActor *actor, void *attac
                     initial = actor->base.attachmentRestart;
                     ActorAttachment_CreatePartsSlotWithCount(
                         7, &actor->base.body.position, (void *)actor->base.body.id, z, category,
-                        value, initial, count, follow, (u32)actor);
+                        value, initial, count, follow, actor);
                 }
                 break;
         }

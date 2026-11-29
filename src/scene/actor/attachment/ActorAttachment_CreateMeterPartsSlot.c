@@ -25,12 +25,10 @@ static inline void ActorAttachment_SetupMeterPart(struct ActorAttachmentManagerV
     xOffset = 0;
     part = &slot->parts[index];
     ParticleSprite_Initialize(part, ActorAttachment_GetPartResource(manager, slot->kind), 0);
-    ActorAttachment_GetActionOffset(
-        slot->resourceKind, slot->action,
-        slot->followActor->direction, &xOffset, &zOffset,
-        slot->source);
+    ActorAttachment_GetActionOffset(slot->resourceKind, slot->action, slot->followActor->direction,
+                                    &xOffset, &zOffset, slot->source);
     Effect_SetOrigin(part, xOffset, zOffset);
-    if (slot->action == 255) {
+    if (slot->action == 0xFF) {
         slot->offset = slot->followActor->offset;
     } else {
         struct ContactPosition *offset = &slot->offset;
@@ -58,11 +56,10 @@ static inline void ActorAttachment_SetupMeterPart(struct ActorAttachmentManagerV
     Anim_SetSequence(&slot->sequences[index], sequence, slot->frame, 0, 0);
 }
 struct ActorAttachmentSlotView *
-ActorAttachment_CreateMeterPartsSlot(u32 frame, struct ContactPosition *anchor, void *update, s32 z,
-                                     u32 action, s16 *value, s32 total, u32 partCount,
-                                     struct ActorAttachmentFollowView *follow, u32 sourceWord)
+ActorAttachment_CreateMeterPartsSlot(u8 frame, struct ContactPosition *anchor, void *update, s32 z,
+                                     u32 action, s16 *value, s32 total, s32 partCount,
+                                     struct ActorAttachmentFollowView *follow, void *source)
 {
-    u8 startFrame = frame;
     struct ActorAttachmentManagerView *existing;
     struct ActorAttachmentManagerView *manager;
     struct ActorAttachmentSlotView *slot;
@@ -84,7 +81,7 @@ ActorAttachment_CreateMeterPartsSlot(u32 frame, struct ContactPosition *anchor, 
     parts = slot->parts;
     if (!slot)
         return NULL;
-    slot->frame = startFrame;
+    slot->frame = frame;
     slot->action = action;
     slot->value = value;
     slot->flags31 = 1;
@@ -93,23 +90,21 @@ ActorAttachment_CreateMeterPartsSlot(u32 frame, struct ContactPosition *anchor, 
     slot->update = update;
     slot->position.y = 0;
     slot->position.z = z;
-    for (i = 0; i <= 2; i++) {
+    for (i = 0; i < 3; i++) {
         slot->status[i] = 0;
         slot->phase[i] = 0;
         slot->counters[i] = 0;
         slot->thresholds[i] = 0;
     }
     slot->timer = 0;
-    slot->jitter[0].z = 0;
-    slot->jitter[0].y = 0;
-    slot->jitter[0].x = 0;
+    slot->jitter[0].x = slot->jitter[0].y = slot->jitter[0].z = 0;
     slot->resourceKind = 3;
     slot->anchor = anchor;
     slot->partMask = 0;
     slot->active48 = 0;
-    slot->source = (void *)sourceWord;
+    slot->source = source;
     slot->followActor = follow;
-    for (partIndex = 0; partIndex < (s32)partCount; partIndex++) {
+    for (partIndex = 0; partIndex < partCount; partIndex++) {
         slot->counters[partIndex] = 17 * partIndex;
         slot->phase[partIndex] = 0;
         slot->thresholds[partIndex] = partIndex * step;
