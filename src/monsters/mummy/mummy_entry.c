@@ -2890,10 +2890,10 @@ void SceneEffect_EmitPositionPattern(struct ChaseActor *emitter)
     }
 }
 
-void Mummy_ClearInactiveActionFlags(struct ChaseActor *s)
+void Mummy_ClearInactiveActionFlags(struct ChaseActor *actor)
 {
-    if (s->base.controlKind != 0x27) {
-        struct Mummy *context = s->base.context;
+    if (actor->base.controlKind != 0x27) {
+        struct Mummy *context = actor->base.context;
         u16 *p = &context->flags6F2;
         u32 m = 0xFFFFEBFF;
         *p = *p & m;
