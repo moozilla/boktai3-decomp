@@ -473,3 +473,17 @@ Next: find what moves the boss into an area effect (the roots' active
 state, or a Solar Bomb as pending player effect). Run the fight in sun
 while that holds.
 
+
+### Past the blocker: runs from the savestate bank
+
+Each run starts from a battery save made with
+`tools/assets/saves.py make` from a bank checkpoint, then goes on with
+`--save`.
+
+* 0023 "After Hresvelgr" (story 82, 3588, entrance 47) loads back into
+  the fight. Hresvelgr is alive again, and the run lost it five times.
+* 0024 "Coffin Checkpoint" (story 84, 3472) runs the coffin escort
+  through 3466, 3457, 3472, 3634, 3645 and into 3478. In 3478 the drag
+  to CD23 fails from (12,19), first with "lost grip" (one Game Over),
+  then with "no path". The searched steps then crawl for minutes per
+  cell. Blocker: story 84, scene 3478, coffin drag to CD23.
