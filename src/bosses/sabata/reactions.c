@@ -524,6 +524,7 @@ void Sabata_UpdateDelayedFinish(struct SabataActorState *actor)
 
 void Sabata_UpdateChargePaletteSequence(struct SabataActorState *eventActor)
 {
+    u32 mask;
     if (eventActor->changed) {
         eventActor->changed = 0;
         Sabata_SetReactionDirection(eventActor, 32);
@@ -532,10 +533,8 @@ void Sabata_UpdateChargePaletteSequence(struct SabataActorState *eventActor)
         SabataPosition_SetOffsetPoint(eventActor);
         Sabata_EnterSequenceStep(eventActor, 0);
     }
-    {
-        u32 mask = 0x400004;
-        eventActor->flags |= mask;
-    }
+    mask = 0x400004;
+    eventActor->flags |= mask;
     switch (eventActor->stateReset) {
         case 0:
             if (!eventActor->pendingAction) {

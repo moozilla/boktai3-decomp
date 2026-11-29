@@ -1418,3 +1418,4 @@ src/bosses/sabata/combat_states.c	Sabata_WaitForAttackActivity	minor	-	0	one-at-
 src/bosses/sabata/reactions.c	Sabata_UpdateRemovalSequence	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant) did not come out singly, no hand rewrite yet
 src/bosses/sabata/reactions.c	Sabata_UpdateTimedAnimation	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant) did not come out singly, no hand rewrite yet
 src/bosses/sabata/reactions.c	Sabata_UpdateTimedResponse	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant) did not come out singly, no hand rewrite yet
+src/bosses/sabata/reactions.c	Sabata_UpdateChargePaletteSequence	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant) did not come out singly, no hand rewrite yet
