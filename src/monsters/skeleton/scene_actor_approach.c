@@ -206,9 +206,9 @@ void Skeleton_UpdateTargetApproach(struct ChaseActor *actor)
         SceneActorChase_SetControl(actor, group->common.gate.control, 0x1A);
         Skeleton_ApproachTargetCell(actor);
         {
-            struct Skeleton *b = actor->base.context;
+            struct Skeleton *context = actor->base.context;
             u32 mask = 0x80;
-            b->actionFlags |= mask;
+            context->actionFlags |= mask;
         }
     } else {
         struct ContactPosition diff;
