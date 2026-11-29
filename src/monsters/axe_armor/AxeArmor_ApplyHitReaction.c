@@ -9,24 +9,22 @@ void SceneHud_SetTimedState(void *, s32, s32, s32, s32, s32);
 void PlayerStats_AddContactHundredths(void *, void *, s32);
 void SparkParticle_Spawn(void *, s32, void *, s32, s32, s32, s32, s32);
 void AxeArmor_ApplyHitReaction(struct ContactCollider *sourceInput, struct ContactCollider *input,
-                                struct AxeArmor *targetInput)
+                               struct AxeArmor *targetInput)
 {
     struct {
         struct ContactPosition position;
         struct ContactPosition velocity;
     } frame;
-    struct ContactCollider *source = sourceInput;
-    struct ContactCollider *hit = input;
     struct AxeArmor *target = targetInput;
-    Collision_CalculateDamageResponse(source, hit);
-    if (hit->responseValue) {
-        hit->cost = 0;
-        hit->costFlags = 0;
+    Collision_CalculateDamageResponse(sourceInput, input);
+    if (input->responseValue) {
+        input->cost = 0;
+        input->costFlags = 0;
     } else {
-        target->pendingDamage = hit->cost;
-        target->damageType = source->contactFlags;
-        target->collider.responseValue = source->responseValue;
-        if (source->reactionFlags & 0x40) {
+        target->pendingDamage = input->cost;
+        target->damageType = sourceInput->contactFlags;
+        target->collider.responseValue = sourceInput->responseValue;
+        if (sourceInput->reactionFlags & 0x40) {
             void *hud;
             s32 health;
             s32 a, b, direction;
@@ -34,8 +32,7 @@ void AxeArmor_ApplyHitReaction(struct ContactCollider *sourceInput, struct Conta
             target->flashTimer = 8;
             Sound_PlaySong(0x211);
             DamageNumberDisplay_Show(&target->collider, target->pendingDamage, 0,
-                                     &target->collider.position,
-                                     &target->collider.offset, 1);
+                                     &target->collider.position, &target->collider.offset, 1);
             hud = target->parent;
             health = target->health;
             a = target->maxHealth;
@@ -44,17 +41,15 @@ void AxeArmor_ApplyHitReaction(struct ContactCollider *sourceInput, struct Conta
             if (target->collider.costFlags == 4)
                 direction = 1;
             SceneHud_SetTimedState(hud, health, a, b, direction, target->hudTime);
-            if (source->reactionFlags & 0x40)
+            if (sourceInput->reactionFlags & 0x40)
                 goto sparks;
         }
-        PlayerStats_AddContactHundredths(source, hit, 0);
+        PlayerStats_AddContactHundredths(sourceInput, input, 0);
     sparks:
-        if (source->reactionFlags & (u16)target->rangeB) {
+        if (sourceInput->reactionFlags & (u16)target->rangeB) {
             s32 i;
             struct ContactPosition *vel = &frame.velocity;
             struct ContactPosition *pos = &frame.position;
-            u32 *index = &gRandomIndex;
-            u32 limit = 0x3ff;
             for (i = 0; i < 3; i++) {
                 u32 random;
                 u32 value;
@@ -63,16 +58,16 @@ void AxeArmor_ApplyHitReaction(struct ContactCollider *sourceInput, struct Conta
                 frame.velocity = gUnk_0824FE54;
                 frame.position = target->sprite.position;
                 value = (u32)gRandomTable;
-                random = HitSpark_NextIndex(*index, limit);
+                random = HitSpark_NextIndex(gRandomIndex, 0x3ff);
                 sample = HitSpark_Sample(value, random);
                 x = (u16)pos->x - 0x40;
                 sample &= 0x7F;
                 x += sample;
                 pos->x = x;
-                random = HitSpark_NextIndex(random, limit);
+                random = HitSpark_NextIndex(random, 0x3ff);
                 pos->y += (u8)HitSpark_Sample(value, random);
-                random = HitSpark_NextIndex(random, limit);
-                *index = random;
+                random = HitSpark_NextIndex(random, 0x3ff);
+                gRandomIndex = random;
                 {
                     u32 last = HitSpark_Sample(value, random);
                     x = (u16)pos->z - 0x40;
