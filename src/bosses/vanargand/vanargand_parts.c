@@ -492,6 +492,10 @@ void Vanargand_UpdatePartSweepingStrike(struct VanargandAttackPair *boss, struct
 {
     u8 *enter;
     u32 entering;
+    void *motion;
+    u32 angle;
+    struct ContactPosition *player;
+    u32 baseY;
     Vanargand_SetFlags(p, 0x20);
     if (p->entered) {
         p->entered = 0;
@@ -506,11 +510,9 @@ void Vanargand_UpdatePartSweepingStrike(struct VanargandAttackPair *boss, struct
                 *enter = 0;
                 Vanargand_MakeVector(&delta, Vanargand_AimAngle(p), 256);
                 Vanargand_AddVectorReversedValue(&delta, &p->offset, &delta);
-                {
-                    void *motion = &p->motion;
-                    u32 angle = (Vanargand_GetModeShifted(7, p) + 96) & 255;
-                    OrbitMotion_BeginDistanceWave(motion, &p->offset, &delta, angle, 16);
-                }
+                motion = &p->motion;
+                angle = (Vanargand_GetModeShifted(7, p) + 96) & 255;
+                OrbitMotion_BeginDistanceWave(motion, &p->offset, &delta, angle, 16);
                 {
                     void *data = boss->effectResource;
                     u32 flip = 4;
@@ -551,11 +553,9 @@ void Vanargand_UpdatePartSweepingStrike(struct VanargandAttackPair *boss, struct
             if (entering) {
                 p->actionEntered = 0;
                 Vanargand_Difference(&p->targetPosition, Player_GetEffectivePosition(0), p->origin);
-                {
-                    struct ContactPosition *player = Player_GetEffectivePosition(0);
-                    u32 baseY = (u16)p->origin->y;
-                    p->targetPosition.y = (u16)player->y - baseY;
-                }
+                player = Player_GetEffectivePosition(0);
+                baseY = (u16)p->origin->y;
+                p->targetPosition.y = player->y - baseY;
                 OrbitMotion_BeginDistanceWave(&p->motion, &p->offset, &p->targetPosition,
                                               ((p->mode << 7) + 96) & 255, 16);
                 p->shake = 0;
@@ -584,9 +584,7 @@ void Vanargand_UpdatePartSweepingStrike(struct VanargandAttackPair *boss, struct
             enter = &p->actionEntered;
             if (entering) {
                 *enter = 0;
-                {
-                    p->bodyCollider.unknown3C = p->active;
-                }
+                p->bodyCollider.unknown3C = p->active;
             }
             v = (struct ContactPosition *)&p->motion.target;
             v->x = Vanargand_TruncateShift(v->x, 1);
