@@ -550,23 +550,14 @@ s32 PooledController_ActivateIdleSlots(struct VanargandProjectilePool *pool)
 struct VanargandAfterimage *
 VanargandAfterimagePool_FindFreeSlot(struct VanargandAfterimagePool *pool)
 {
-    s32 *slot;
-    s32 offset;
-    if (pool->count <= 7)
-        goto scan;
-    goto fail;
-found:
-    return (struct VanargandAfterimage *)((u8 *)pool->slots + offset);
-scan:
-    slot = (s32 *)pool->slots;
-    offset = 0;
-    do {
-        if (*slot <= 0)
-            goto found;
-        slot = (s32 *)((struct VanargandAfterimage *)slot + 1);
-        offset += sizeof(struct VanargandAfterimage);
-    } while ((s32)slot <= ((s32)&pool->slots[7]));
-fail:
+    s32 i;
+
+    if (pool->count > 7)
+        return 0;
+    for (i = 0; i < 8; i++) {
+        if (pool->slots[i].lifetime <= 0)
+            return &pool->slots[i];
+    }
     return 0;
 }
 
