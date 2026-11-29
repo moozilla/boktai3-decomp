@@ -35,7 +35,7 @@ void StatusPanel_BeginDetail(struct SceneHudState *p)
     p->balanceLimitShown = 0;
     p->quantityArrowTimer = 0;
     Anim_LoadKeyframe(&p->accountCursor, &p->accountResource, 0x12, 1);
-    AnimData_SelectPaletteBank((u8 *)p + 0xC54, 0x1B4);
+    AnimData_SelectPaletteBank(p->cursorPalette, 0x1B4);
     MessageWindow_ShowMessage(4);
     Hud_SetUpdateCallback(p, MenuPrompt_UpdateDetail);
 }

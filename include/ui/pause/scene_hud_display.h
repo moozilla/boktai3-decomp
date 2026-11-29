@@ -163,7 +163,8 @@ struct SceneHudState {
     const u16 *countdownValue;
     struct AnimSprite countdownDigits[3]; /* 0xB08 */
     u32 selectorFlags;                    /* 0xC28 */
-    u8 unknownC2C[0x44];
+    u8 unknownC2C[0x28];
+    u8 cursorPalette[0x1C]; /* 0xC54: palette-bank animation data of the cursor (tentative) */
     u8 primaryVisible;           /* 0xC70 */
     u8 primarySlideTimer;        /* 0xC71: remaining three-pixel slide steps */
     s8 primarySelection;         /* 0xC72 */
