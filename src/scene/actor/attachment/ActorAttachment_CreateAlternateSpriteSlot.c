@@ -1,11 +1,5 @@
 #include "scene/actor/actor_attachment_manager.h"
-static inline u8 ActorAttachment_IsAlternateMode(void)
-{
-    u32 bit = 0x80;
-    if (gGameState->flags868 & bit)
-        return TRUE;
-    return FALSE;
-}
+#include "system/game_state/game_state_flags.h"
 static inline void *ActorAttachment_GetSpriteGraphics(struct ActorAttachmentManagerView *manager,
                                                       s32 kind)
 {
@@ -19,11 +13,6 @@ static inline void *ActorAttachment_GetSpriteGraphics(struct ActorAttachmentMana
         default:
             return NULL;
     }
-}
-static inline struct ActorAttachmentFollowView *
-ActorAttachment_GetFollow(struct ActorAttachmentSlotView *slot)
-{
-    return slot->followActor;
 }
 struct ActorAttachmentSlotView *
 ActorAttachment_CreateAlternateSpriteSlot(struct ContactPosition *anchor, void *update, s32 y,
@@ -70,18 +59,18 @@ ActorAttachment_CreateAlternateSpriteSlot(struct ContactPosition *anchor, void *
     graphics = ActorAttachment_GetSpriteGraphics(manager, slot->kind);
     Sprite_Init(sprite, graphics, 0);
     if (slot->action == 255) {
-        slot->offset = ActorAttachment_GetFollow(slot)->offset;
+        slot->offset = slot->followActor->offset;
     } else {
-        ActorAttachment_GetActionOffset(
-            slot->resourceKind, slot->action,
-            slot->followActor->direction, &xOffset, &zOffset,
-            slot->source);
+        ActorAttachment_GetActionOffset(slot->resourceKind, slot->action,
+                                        slot->followActor->direction, &xOffset, &zOffset,
+                                        slot->source);
         slot->offset.x = xOffset;
         slot->offset.y = 0;
         slot->offset.z = zOffset;
     }
     sprite->flags |= 1;
-    if (ActorAttachment_IsAlternateMode())
+    // concession-ok(literal-param): the shared world flag predicate, asked about one feature bit
+    if (GameState_TestWorldFlags(0x80))
         sprite->flags |= 0x10;
     sprite->priority = 1;
     slot->sequences[0].sequenceId = 255;
@@ -101,10 +90,8 @@ ActorAttachment_CreateAlternateSpriteSlot(struct ContactPosition *anchor, void *
             break;
     }
     Anim_SetSequence(&slot->sequences[0], sequence, slot->frame, 0, 0);
-    {
-        struct ContactSwarmSprite *placed = &slot->sprite;
-        placed->position = *anchor;
-    }
+    sprite = &slot->sprite;
+    sprite->position = *anchor;
     slot->active48 = 1;
     return slot;
 }
