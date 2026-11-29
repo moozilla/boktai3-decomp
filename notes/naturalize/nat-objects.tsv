@@ -1779,3 +1779,4 @@ src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_EmitParticle	minor	-	2
 src/effects/particles/trap_and_spell_effects/SpriteParticle_Create.c	SpriteParticle_Create	minor	-	2	
 src/effects/particles/spread_shot.c	SpreadShot_Create	minor	-	0	forwarding wrappers fix argument evaluation order; direct calls differ
 src/effects/bursts/linked_effect/ActorEffect_InitColliders.c	ActorEffect_InitColliders	minor	-	1	
+src/effects/orbits/converging_effects.c	ConvergingEffects_UpdateParticles	minor	-	2	particle alias stays where its removal changes code
