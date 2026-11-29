@@ -108,6 +108,7 @@ void Ratatosk_UpdateRadialSummonAttack(struct Ratatosk *p, s32 tick)
     struct ContactPosition cloneDelta;
     struct ContactPosition cloneSpawn;
     struct Ratatosk *p2 = p;
+    struct ContactPosition *spawnPoint;
     Ratatosk_SetFacing(p, p->requestedAngle);
     if (p->actionChanged) {
         p->actionChanged = 0;
@@ -121,7 +122,7 @@ void Ratatosk_UpdateRadialSummonAttack(struct Ratatosk *p, s32 tick)
         Sound_PlaySong(0x565);
     if (tick > 56) {
         if (p->actionPhase == 3) {
-            u8 angle = (u8)randomA();
+            u8 angle = randomA();
             u16 pattern = randomB();
             s32 i;
             pattern &= 3;
@@ -141,19 +142,17 @@ void Ratatosk_UpdateRadialSummonAttack(struct Ratatosk *p, s32 tick)
                 HomingProjectile_SetPrimaryColliderParams(&projectile, p2->projectileAttack[0],
                                                           p2->projectileAttack[1],
                                                           p2->projectileAttack[2]);
-                {
-                    struct ContactPosition *spawnPoint = &positions[1];
-                    if (variant == 0)
-                        HomingProjectile_SetSecondaryColliderParams(
-                            &projectile, p2->alternateAttack[0], p2->alternateAttack[1],
-                            p2->alternateAttack[2]);
-                    else
-                        HomingProjectile_SetSecondaryColliderParams(
-                            &projectile, p2->secondaryAttack[0], p2->secondaryAttack[1],
-                            p2->secondaryAttack[2]);
-                    ClampProjectileSpawn(spawnPoint);
-                    HomingProjectile_Spawn(&projectile, spawnPoint);
-                }
+                spawnPoint = &positions[1];
+                if (variant == 0)
+                    HomingProjectile_SetSecondaryColliderParams(&projectile, p2->alternateAttack[0],
+                                                                p2->alternateAttack[1],
+                                                                p2->alternateAttack[2]);
+                else
+                    HomingProjectile_SetSecondaryColliderParams(&projectile, p2->secondaryAttack[0],
+                                                                p2->secondaryAttack[1],
+                                                                p2->secondaryAttack[2]);
+                ClampProjectileSpawn(spawnPoint);
+                HomingProjectile_Spawn(&projectile, spawnPoint);
                 switch (pattern) {
                     case 0:
                         angle += Div(256, p2->projectileCount);
