@@ -472,18 +472,18 @@ static inline u8 TestContext(struct Dog *context, u32 mask, u32 **out)
     return 0;
 }
 
-void Dog_UpdateCollisionBounds(struct ChaseActor *a)
+void Dog_UpdateCollisionBounds(struct ChaseActor *actor)
 {
     union SceneActorRegistryPackedPosition position;
     union SceneActorRegistryPackedPosition wide;
     union SceneActorRegistryPackedPosition narrow;
-    struct Dog *context = a->base.context;
+    struct Dog *context = actor->base.context;
     s32 heading;
     u32 *flags;
-    if (SceneActor_ActionsBlocked(a))
+    if (SceneActor_ActionsBlocked(actor))
         return;
-    position.position = a->base.body.position;
-    heading = Math_ShiftTowardZero((a->base.body.direction + 32) & 255, 6) << 6;
+    position.position = actor->base.body.position;
+    heading = Math_ShiftTowardZero((actor->base.body.direction + 32) & 255, 6) << 6;
     if (TestContext(context, 2, &flags)) {
         position.packed.x += Math_ShiftTowardZero(gUnk_086149C4[(heading + 64) & 255] << 9, 12);
         position.packed.z += Math_ShiftTowardZero(gUnk_086149C4[heading & 255] << 9, 12);
@@ -493,7 +493,7 @@ void Dog_UpdateCollisionBounds(struct ChaseActor *a)
     }
     Collider_SetPosition(&context->collider, &position, 0);
     context->collider.direction = heading;
-    position.position = a->base.body.position;
+    position.position = actor->base.body.position;
     switch (Math_ShiftTowardZero(heading, 6)) {
         case 0:
         case 2:
@@ -516,12 +516,12 @@ void Dog_UpdateCollisionBounds(struct ChaseActor *a)
     }
     narrow.packed.y = 100;
     {
-        struct ContactCollider *c = &a->base.colliderB;
+        struct ContactCollider *c = &actor->base.colliderB;
         c->bounds = *(struct ContactPosition *)&narrow;
         Collider_SetPosition(c, &position, 0);
     }
     {
-        struct ContactCollider *c = &a->base.colliderA;
+        struct ContactCollider *c = &actor->base.colliderA;
         c->bounds = *(struct ContactPosition *)&narrow;
         Collider_SetPosition(c, &position, 0);
     }
