@@ -447,6 +447,8 @@ void PasswordMenu_Update(struct PasswordMenu *p)
 {
     u8 text[1024];
     u8 *name;
+    u8 *nameByte;
+    s32 i;
     s32 code;
     u32 a, b;
     s32 playerValue;
@@ -524,13 +526,10 @@ void PasswordMenu_Update(struct PasswordMenu *p)
             b = gSelectionMenuParameters.NBlock;
             name = PlayerName_GetBuffer();
             code = Password_DecodeEntry(text, a, b, name);
-            {
-                u8 *name = PlayerName_GetBuffer();
-                s32 i;
-                for (i = 0; i < 10; name++, i++) {
-                    if (*name == 0 && i <= 8)
-                        name[1] = 0;
-                }
+            nameByte = PlayerName_GetBuffer();
+            for (i = 0; i < 10; nameByte++, i++) {
+                if (*nameByte == 0 && i <= 8)
+                    nameByte[1] = 0;
             }
             if (code == 0) {
                 Sound_PlaySong(0x296);
