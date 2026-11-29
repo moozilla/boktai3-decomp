@@ -1099,12 +1099,12 @@ static inline u8 HasPendingAction(struct Spider *p)
     return 0;
 }
 
-void SceneActorPlacement_UpdateTetherTimer(struct ChaseActor *p)
+void SceneActorPlacement_UpdateTetherTimer(struct ChaseActor *actor)
 {
     struct Spider *s;
-    if (p->base.paletteOffset == 1)
+    if (actor->base.paletteOffset == 1)
         return;
-    s = p->base.context;
+    s = actor->base.context;
     if (TetherActor_GetParameter() != -1 || !TetherActor_IsStateOne()) {
         s->timer62E = 300;
         {
@@ -1118,7 +1118,7 @@ void SceneActorPlacement_UpdateTetherTimer(struct ChaseActor *p)
     } else {
         s->timer62E = 300;
         if (!HasPendingAction(s))
-            SceneActorPlacement_TriggerTetherAction(p);
+            SceneActorPlacement_TriggerTetherAction(actor);
     }
 }
 
