@@ -1806,7 +1806,6 @@ void AnimData_SelectPaletteBank(void *, s32);
 void Axe_UpdatePaletteFade(struct S080FB4EC_Actor *a)
 {
     struct S080FB4EC_Ctx *ctx;
-    u8 cur;
     s32 sv;
     ctx = a->context;
     if (ctx->unkED0) {
@@ -1843,12 +1842,11 @@ void Axe_UpdatePaletteFade(struct S080FB4EC_Actor *a)
             ctx->unk90A = 0x1F;
             break;
     }
-    cur = ++ctx->unkECE;
-    if (cur > 9) {
+    if ((++ctx->unkECE) > 9) {
         if ((s8)ctx->unkECF > 5)
             ctx->unkECF = 0;
         else
-            ctx->unkECF = ctx->unkECF + 1;
+            ctx->unkECF += 1;
         ctx->unkECE = 0;
     }
 }
