@@ -27,7 +27,7 @@ void PauseInventory_RefreshConsumableDescription(struct SceneHudState *p)
         MessageWindow_Clear();
         ScrollingDialogue_ClearScript();
     } else {
-        u8 *base;
+        s32 text;
         p->actionAnimation.flags &= ~1;
         Anim_LoadKeyframe(&p->actionAnimation, &p->motionResource, 0xcf, 1);
         MessageWindow_SetDisplayMode(1);
@@ -35,7 +35,7 @@ void PauseInventory_RefreshConsumableDescription(struct SceneHudState *p)
         MessageWindow_SetBounds(2, 16, 28, 2);
         MessageWindow_ShowMessage(r);
         ScrollingDialogue_RequestShow();
-        base = Script_ParseStringRef(p->optionAScript) + 0x30;
-        ScrollingDialogue_SetScript(Text_LookupString(base + r));
+        text = Script_ParseStringRef(p->optionAScript) + 0x30;
+        ScrollingDialogue_SetScript(Text_LookupString(text + r));
     }
 }
