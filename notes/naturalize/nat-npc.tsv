@@ -2103,3 +2103,4 @@ src/ui/books/monster_book/BestiaryDisplay_UpdateAnimations.c	BestiaryDisplay_Upd
 src/link/wireless/rfu_manager/RfuManager_SetMscCallback.c	RfuManager_SetMscCallback	minor	-	1	store the callback through the link manager struct
 src/link/wireless/rfu_manager/RfuManager_SetEventCallback.c	RfuManager_SetEventCallback	minor	-	1	store the callback through the link manager struct
 src/link/records/link_record_panel.c	LinkRecordPanel_InitializeFromScript	minor	-	1	store the source script as a pointer
+src/link/player/Player_InitActionCallback.c	Player_InitActionCallback	minor	-	1	type the visual state as a pointer to the draw flags
