@@ -8,6 +8,11 @@
 void PileDriver_UpdateTimePalette(struct PileDriverEffectsView *panel)
 {
     u32 phase = SunClock_GetPhase();
+    struct PileDriverMainSprite *sprite;
+    struct PileDriverGraphics *graphics;
+    u32 bank, paletteFrame;
+    struct PileDriverGraphics *blendedGraphics;
+    u32 blendedBank, blendedFrame;
     if (panel->timePhase != phase) {
         panel->timePhase = phase;
         PileDriver_SelectTimePalette((struct PileDriver *)panel, panel->timePhase);
@@ -20,21 +25,15 @@ void PileDriver_UpdateTimePalette(struct PileDriverEffectsView *panel)
             for (i = 0; i < 16; i++)
                 CpuCopy32(&source[i * 16], panel->paletteColors[i], 32);
             panel->paletteBlendActive = 0;
-            {
-                struct PileDriverMainSprite *sprite = &panel->mainSprite;
-                if (PileDriver_IsSpriteVisible(sprite)) {
-                    sprite->paletteFrame = PileDriver_AdvancePaletteFrame(sprite);
-                    {
-                        struct PileDriverGraphics *graphics = &sprite->graphics;
-                        u32 bank;
-                        u32 paletteFrame;
-                        bank = panel->targetPalette * 4;
-                        paletteFrame = sprite->paletteFrame;
-                        paletteFrame += 0x203;
-                        bank += paletteFrame;
-                        AnimData_SelectPaletteBank(graphics, bank);
-                    }
-                }
+            sprite = &panel->mainSprite;
+            if (PileDriver_IsSpriteVisible(sprite)) {
+                sprite->paletteFrame = PileDriver_AdvancePaletteFrame(sprite);
+                blendedGraphics = &sprite->graphics;
+                blendedBank = panel->targetPalette * 4;
+                blendedFrame = sprite->paletteFrame;
+                blendedFrame += 0x203;
+                blendedBank += blendedFrame;
+                AnimData_SelectPaletteBank(blendedGraphics, blendedBank);
             }
         } else {
             s32 fromWeight = 64 - panel->paletteBlendFrame;
@@ -97,21 +96,17 @@ void PileDriver_UpdateTimePalette(struct PileDriverEffectsView *panel)
             }
         }
     } else {
-        struct PileDriverMainSprite *sprite = &panel->mainSprite;
+        sprite = &panel->mainSprite;
         if (PileDriver_IsSpriteVisible(sprite)) {
             s32 frame = PileDriver_AdvancePaletteFrame(sprite);
             if (frame != sprite->paletteFrame) {
                 sprite->paletteFrame = frame;
-                {
-                    struct PileDriverGraphics *graphics = &sprite->graphics;
-                    u32 bank;
-                    u32 paletteFrame;
-                    bank = panel->targetPalette * 4;
-                    paletteFrame = sprite->paletteFrame;
-                    paletteFrame += 0x203;
-                    bank += paletteFrame;
-                    AnimData_SelectPaletteBank(graphics, bank);
-                }
+                graphics = &sprite->graphics;
+                bank = panel->targetPalette * 4;
+                paletteFrame = sprite->paletteFrame;
+                paletteFrame += 0x203;
+                bank += paletteFrame;
+                AnimData_SelectPaletteBank(graphics, bank);
             }
         }
     }
