@@ -381,22 +381,22 @@ static inline void ActorStatus_RecoverAndRelease(void *object)
 
 s32 SceneActor_UpdateStatus(struct ChaseActor *actor)
 {
-    struct ChaseActor *arg0 = (void *)actor;
+    struct ChaseActor *arg0 = actor;
     if (ActorStatus_StatusFlags(arg0, 0x2000))
         arg0->base.field2C2 = 0x15;
     ActorStatus_TickRouteControl(&arg0->group.common.control);
     if (!ActorStatus_IsDown(arg0))
-        ActorStatus_TickAttachment((void *)actor);
+        ActorStatus_TickAttachment(actor);
     ActorStatus_CollisionGate(actor);
-    ActorStatus_EffectSelector((void *)arg0);
-    ActorStatus_Palette((void *)arg0);
-    ActorStatus_Wake((void *)actor);
-    ActorStatus_Blink((void *)arg0);
+    ActorStatus_EffectSelector(arg0);
+    ActorStatus_Palette(arg0);
+    ActorStatus_Wake(actor);
+    ActorStatus_Blink(arg0);
     ActorStatus_ReactionFlags(actor);
-    ActorStatus_Particles((void *)arg0);
+    ActorStatus_Particles(arg0);
     if (!ActorStatus_IsDown(arg0)) {
         ActorStatus_RecoverAndRelease(actor);
-        ActorStatus_FaceTarget((void *)arg0);
+        ActorStatus_FaceTarget(arg0);
     }
     arg0->base.colliderB.direction = arg0->base.body.direction;
     arg0->base.colliderA.direction = arg0->base.body.direction;
