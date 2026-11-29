@@ -144,6 +144,8 @@ void Vorn_UpdateIdleFacing(struct ChaseActor *actor)
 {
     u8 *group = (u8 *)&actor->base.body;
     void *route = &actor->group.homeRoute;
+    u32 facing;
+    u32 quadrant;
     if (SceneActorReaction_TakePrepared(actor)) {
         s32 direction;
         s32 facing;
@@ -151,7 +153,7 @@ void Vorn_UpdateIdleFacing(struct ChaseActor *actor)
         direction = ((actor->base.body.direction + 0x60) >> 6) & 3;
         if (actor->base.behavior2AA != 20 && actor->base.behavior2AA != 6 &&
             actor->base.behavior2AA != 16 && !SceneActorContact_MotionFlags(actor, 0x4080)) {
-            facing = (((u16)Route_GetCurrentPointFacing(route) + 0x70) >> 5) & 7;
+            facing = ((Route_GetCurrentPointFacing(route) + 0x70) >> 5) & 7;
             actor->base.nextDirection = facing;
         } else
             facing = actor->base.nextDirection;
@@ -167,12 +169,10 @@ void Vorn_UpdateIdleFacing(struct ChaseActor *actor)
     if (actor->base.restart) {
         group[9] = (actor->base.nextDirection + 5) << 5;
         actor->base.stepDone = 1;
-        {
-            u32 facing = (actor->base.body.direction + 0x60) >> 6;
-            u32 quadrant = 3;
-            quadrant &= facing;
-            actor->base.body.direction = (quadrant << 6) - 64;
-        }
+        facing = (actor->base.body.direction + 0x60) >> 6;
+        quadrant = 3;
+        quadrant &= facing;
+        actor->base.body.direction = (quadrant << 6) - 64;
         SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
     }
 }
