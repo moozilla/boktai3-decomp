@@ -54,20 +54,18 @@ s32 VulcanCannon_UpdateDamageState(struct VulcanCannon *p)
             struct ContactPosition center, smoke;
             s32 explosionFrame = 0;
             struct ContactPackedVector velocity, spread;
-            const u16 *table;
             p->dead = 1;
             if (p->terrainEnabled)
                 TerrainModifiers_UnregisterCell(p->terrain);
             VulcanCannon_GetEffectPosition(&center, p);
             velocity.x = -4;
-            table = gRandomTable;
-            velocity.y = CannonRandom(table) & 7;
+            velocity.y = CannonRandom(gRandomTable) & 7;
             velocity.z = -4;
             spread.x = 24;
-            spread.y = (CannonRandom(table) & 7) + 3;
+            spread.y = (CannonRandom(gRandomTable) & 7) + 3;
             spread.z = 24;
-            ImpactParticleGroup_SpawnBouncing((CannonRandom(table) & 3) + 4, 13, &center, &velocity,
-                                              &spread, 15, 15);
+            ImpactParticleGroup_SpawnBouncing((CannonRandom(gRandomTable) & 3) + 4, 13, &center,
+                                              &velocity, &spread, 15, 15);
             VulcanCannon_GetEffectPosition(&smoke, p);
             Explosion_CreateAt(&smoke, 16, 0, 0, 0, 60, 0, 0);
             smoke.x += 128;
