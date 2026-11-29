@@ -12,7 +12,6 @@ void ActorEffect_InitColliders(struct LinkedEffect *effect, s32 attackPower, s32
 {
     struct PackedContactVector size, offset;
     struct ContactCollider *attack, *body;
-    struct ContactPosition *position;
 
     size.x = 64;
     size.y = 128;
@@ -25,8 +24,7 @@ void ActorEffect_InitColliders(struct LinkedEffect *effect, s32 attackPower, s32
     Collider_SetAttackProperties(attack, attackPower, knockbackPower, 0, attributes,
                                  invincibilityFrames);
     Collider_SetCallback(attack, ActorEffect_OrientFromPositions, effect);
-    position = &effect->sprite.position;
-    Collider_SetPosition(attack, position, 0);
+    Collider_SetPosition(attack, &effect->sprite.position, 0);
     size.x = 92;
     size.y = 128;
     size.z = 92;
@@ -34,6 +32,6 @@ void ActorEffect_InitColliders(struct LinkedEffect *effect, s32 attackPower, s32
     Collider_Init(body, 0, 0x4005, 0, 16, &size, &offset);
     Collider_SetBodyProperties(body, 0, 0, 0);
     Collider_SetCallback(body, LinkedEffect_ApplyVariant, effect);
-    Collider_SetPosition(body, position, 0);
+    Collider_SetPosition(body, &effect->sprite.position, 0);
     effect->colliders[1].responseValue = 60;
 }
