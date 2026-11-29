@@ -2344,7 +2344,6 @@ void ActorPhase_SelectDistantWaypoint(struct ChaseActor *actor, struct ContactPo
     s32 i;
     s32 distance;
     unsigned long long wide;
-    u16 *entry;
     s32 bestIndex;
     Route_Start((void *)(&route), ((struct Axe *)actor->base.context)->routeId, 0, 0);
     bestDistance = 0;
@@ -2373,11 +2372,9 @@ void ActorPhase_SelectDistantWaypoint(struct ChaseActor *actor, struct ContactPo
     route.mode = 0;
     route.entry = (u16 *)Path_GetPointData(route.data);
     route.entry = (u16 *)(((u8 *)route.entry) + (route.index * 8));
-    wide = route.entry[0];
-    out->x = wide;
+    out->x = route.entry[0];
     out->y = actor->base.groundHeight;
-    entry = route.entry;
-    out->z = entry[1];
+    out->z = route.entry[1];
 }
 
 static inline s32 Burst080FC094_Scale(s32 value)
