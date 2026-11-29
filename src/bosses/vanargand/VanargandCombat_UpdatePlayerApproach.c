@@ -135,7 +135,8 @@ void VanargandCombat_UpdatePlayerApproach(struct VanargandAttackPair *boss,
             mask = 0x10;
             flags = &p->actionFlags;
             *flags |= mask;
-            goto finished;
+            p->finished = 1;
+            break;
         case 3: {
             u32 entered;
             entered = p->actionEntered;
@@ -156,7 +157,6 @@ void VanargandCombat_UpdatePlayerApproach(struct VanargandAttackPair *boss,
             break;
         }
         case 4:
-        finished:
             p->finished = 1;
             break;
     }

@@ -1952,3 +1952,4 @@ src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_RestoreFirstPart
 src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_RestoreSecondPartRanges	contrived	-	6	other fudges the reviewer named stay
 src/bosses/hresvelgr/sub_081A14FC.c	sub_081A14FC	contrived	-	6	other fudges the reviewer named stay
 src/bosses/hresvelgr/Hresvelgr_ApplyContactDamage.c	Hresvelgr_ApplyContactDamage	contrived	-	6	other fudges the reviewer named stay
+src/bosses/vanargand/VanargandCombat_UpdatePlayerApproach.c	VanargandCombat_UpdatePlayerApproach	contrived	-	6	other fudges the reviewer named stay
