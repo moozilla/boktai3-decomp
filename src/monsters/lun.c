@@ -1599,10 +1599,10 @@ u32 Lun_OnUpdate(u8 *p)
 
 void SceneActor_UpdateActiveCallbacks(u8 *);
 
-u32 Lun_OnPlayerTargetInit(u8 *p)
+u32 Lun_OnPlayerTargetInit(struct RoomActor *actor)
 {
-    *(u8 **)(p + 0xdc) = (*(u8 **)gPlayers) + 0x24;
-    SceneActor_UpdateActiveCallbacks(p);
+    actor->tracking.target = &((struct SceneActorChasePlayer *)gPlayers[0])->target;
+    SceneActor_UpdateActiveCallbacks(actor);
     return 0;
 }
 
@@ -1687,7 +1687,7 @@ u32 Lun_OnTargetCheck(struct ChaseActor *actor);
 
 void SceneActorScript_OnCommand(void *actor, const u16 *command);
 
-u32 Lun_OnPlayerTargetInit(u8 *p);
+u32 Lun_OnPlayerTargetInit(struct RoomActor *actor);
 
 u32 Lun_Destroy(struct ChaseActor *s);
 
