@@ -3459,3 +3459,4 @@ src/link/lobby/RecordMenu_PositionSprites.c	RecordMenu_PositionSprites	minor	min
 src/link/message_panel/LinkSession_InitSessionSettings.c	LinkSession_InitSessionSettings	minor	-	1	LinkExchangeRecord in link_session_state.h (sunPhase, time, crc); ClockPanel padded views replaced by session fields; exchangeValue is a byte pair
 src/link/message_panel/ClockPanel_CaptureTime.c	ClockPanel_CaptureTime	minor	-	1	LinkExchangeRecord in link_session_state.h (sunPhase, time, crc); ClockPanel padded views replaced by session fields; exchangeValue is a byte pair
 src/link/message_panel/message_panel.c	MessagePanel_RunOutcomeScript	minor	-	1	GameState linkResultFlags field replaces the byte array cast
+src/link/panel/LinkPanelSlots_InitBackgroundResources.c	LinkPanelSlots_InitBackgroundResources	minor	-	1	palette resource typed instead of cast; layerMaps[0] = 2 stays: an initializer moves the store before the first call
