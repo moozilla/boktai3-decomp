@@ -2227,3 +2227,5 @@ src/effects/particles/projectile_motes.c	ProjectileMote_CreateWithFlag	minor	-	1
 src/effects/particles/projectile_motes.c	ProjectileMote_CreateWithoutFlag	minor	-	1	pointer parameters typed; casts removed
 src/effects/sprites/sprite_effect/sprite_effect.c	SpriteEffect_InitCollider	minor	-	1	untyped pointer temp removed
 src/effects/sprites/sprite_effect/SpriteParticle_SpawnBatch.c	SpriteParticle_SpawnBatch	minor	-	1	unused symbol-renaming defines removed
+src/effects/sprites/sprite_effect/SpriteEffectSet_LoadResources.c	SpriteEffectSet_LoadResources	minor	-	1	pool pointer typed; raw offsets became fields
+src/effects/sprites/sprite_effect/SceneSpriteBurst_InitManager.c	SceneSpriteBurst_InitManager	minor	-	1	takes the pool pointer instead of s32
