@@ -15,8 +15,10 @@ void VanargandPair_AdvanceConditionalPairState(struct VanargandPairState *panel)
                 panel->state = 6;
             break;
         case 4:
-            if (ScenePair_CountPositiveCounters(panel->pair) != 2)
-                goto reset;
+            if (ScenePair_CountPositiveCounters(panel->pair) != 2) {
+                panel->state = 3;
+                break;
+            }
             t = panel->gauge;
             if (t <= 42)
                 panel->state = 8;
@@ -24,14 +26,18 @@ void VanargandPair_AdvanceConditionalPairState(struct VanargandPairState *panel)
                 panel->state = 7;
             break;
         case 6:
-            if (ScenePair_CountPositiveCounters(panel->pair))
-                goto reset;
+            if (ScenePair_CountPositiveCounters(panel->pair)) {
+                panel->state = 3;
+                break;
+            }
             panel->state = 12;
             break;
         case 7:
         case 8:
-            if (ScenePair_CountPositiveCounters(panel->pair) != 2)
-                goto reset;
+            if (ScenePair_CountPositiveCounters(panel->pair) != 2) {
+                panel->state = 3;
+                break;
+            }
             panel->state = 5;
             break;
         case 11:
@@ -42,7 +48,6 @@ void VanargandPair_AdvanceConditionalPairState(struct VanargandPairState *panel)
         case 10:
         case 12:
         default:
-        reset:
             panel->state = 3;
             break;
     }
