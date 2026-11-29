@@ -1333,8 +1333,9 @@ u32 Lun_OnTargetCheck(struct ChaseActor *actor)
 {
     struct SceneActorChaseTracking *p;
     s32 distance;
-    if (!SceneActorChase_TrackingFlags(&actor->base.tracking, 2))
-        goto zero;
+    if (!SceneActorChase_TrackingFlags(&actor->base.tracking, 2)) {
+        return 0;
+    }
     p = &actor->base.tracking;
     {
         s32 mask = -3;
@@ -1347,8 +1348,9 @@ u32 Lun_OnTargetCheck(struct ChaseActor *actor)
         distance = -distance;
     if (distance > 0x200)
         goto zero;
-    if (actor->base.tracking.distance >= actor->base.tracking.limit)
-        goto zero;
+    if (actor->base.tracking.distance >= actor->base.tracking.limit) {
+        return 0;
+    }
     goto one;
 zero:
     return 0;
