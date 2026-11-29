@@ -821,6 +821,7 @@ void Vanargand_UpdatePartImpact(struct VanargandAttackPair *boss, struct PairedS
 {
     u8 *enter;
     u32 entering;
+    u32 zero;
     Vanargand_SetFlags(p, 0x20);
     if (p->entered) {
         p->entered = 0;
@@ -831,14 +832,11 @@ void Vanargand_UpdatePartImpact(struct VanargandAttackPair *boss, struct PairedS
             entering = p->actionEntered;
             enter = &p->actionEntered;
             if (entering) {
-                {
-                    u32 zero = 0;
-                    *enter = zero;
-                    Anim_SetSequence(&p->graphics.sequence, boss->effectResource, 8, (u8)p->mode,
-                                     zero);
-                }
+                zero = 0;
+                *enter = 0;
+                Anim_SetSequence(&p->graphics.sequence, boss->effectResource, 8, (u8)p->mode, zero);
             }
-            if (Vanargand_StepSequenceEnded(p)) {
+            if (PlayerCue_StepSequenceEnded(&p->sprite, &p->graphics.sequence)) {
                 Vanargand_SetState(p, 1);
                 *enter = 1;
             }
