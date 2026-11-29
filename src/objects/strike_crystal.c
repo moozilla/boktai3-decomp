@@ -90,10 +90,8 @@ u32 StrikeCrystal_Destroy(struct StrikeCrystal *object)
 
 s32 StrikeCrystal_Initialize(struct StrikeCrystal *object, u32 id, u32 unused)
 {
-    struct SceneExtent position, size, offset;
-    struct SceneCollider *collision;
-    struct SceneAnimation *resource;
-    struct EmitterSprite *sprite;
+    struct EmitterVec position;
+    struct SceneExtent size, offset;
     object->id = id;
     object->maximum = Script_GetKeywordValue(108, 200);
     object->health = 1;
@@ -114,7 +112,7 @@ s32 StrikeCrystal_Initialize(struct StrikeCrystal *object, u32 id, u32 unused)
     }
     object->scene = Region_FindContaining(&position);
     object->rising = 0;
-    object->baseY = ((struct EmitterVec *)&position)->y;
+    object->baseY = position.y;
     object->offset = 0;
     size.x = 30;
     size.y = 320;
@@ -122,18 +120,15 @@ s32 StrikeCrystal_Initialize(struct StrikeCrystal *object, u32 id, u32 unused)
     offset.x = 0;
     offset.y = 160;
     offset.z = 0;
-    collision = &object->collider;
-    Collider_Init(collision, 0, 0x4001, 0, 16, &size, &offset);
-    Collider_SetCallback(collision, StrikeCrystal_ReceiveHit, object);
-    Collider_SetPosition(collision, (struct SceneVec *)&position, 0);
-    Collider_Refresh(collision);
-    resource = &object->resource;
-    AnimData_Load(resource, 1642);
-    sprite = &object->sprite;
-    Sprite_Init(sprite, resource, 0);
-    sprite->frame = 0;
-    AnimData_SelectPaletteBank(resource, 486);
-    object->sprite.position = *(struct EmitterVec *)&position;
+    Collider_Init(&object->collider, 0, 0x4001, 0, 16, &size, &offset);
+    Collider_SetCallback(&object->collider, StrikeCrystal_ReceiveHit, object);
+    Collider_SetPosition(&object->collider, &position, 0);
+    Collider_Refresh(&object->collider);
+    AnimData_Load(&object->resource, 1642);
+    Sprite_Init(&object->sprite, &object->resource, 0);
+    setFrame(&object->sprite, 0);
+    AnimData_SelectPaletteBank(&object->resource, 486);
+    object->sprite.position = position;
     Shadow_Initialize(object->shadow, &object->sprite.position, 0);
     return 0;
 }
