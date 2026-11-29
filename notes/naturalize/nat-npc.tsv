@@ -1505,3 +1505,4 @@ src/npc/otenko/Otenko_UpdateParticleDisappearance.c	Otenko_UpdateParticleDisappe
 src/npc/otenko/Otenko_UpdateRisingToTerrain.c	Otenko_UpdateRisingToTerrain	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant) did not come out singly, no hand rewrite yet
 src/npc/otenko/Otenko_UpdateProjectedVisible.c	Otenko_UpdateProjectedVisible	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant) did not come out singly, no hand rewrite yet
 src/npc/otenko/Otenko_StopFromScript.c	Otenko_StopFromScript	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant) did not come out singly, no hand rewrite yet
+src/npc/otenko/Otenko_SetBehaviorTwoFromScript.c	Otenko_SetBehaviorTwoFromScript	minor	-	0	one-at-a-time removal pass; remaining reviewer objections (parked-constant) did not come out singly, no hand rewrite yet
