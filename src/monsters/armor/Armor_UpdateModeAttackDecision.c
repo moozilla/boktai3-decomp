@@ -49,7 +49,7 @@ static inline u8 Armor_FacingValue(struct ArmorDecisionActor *actor)
 // Selects axis attacks and recovery behavior while updating the current mode timers.
 void Armor_UpdateModeAttackDecision(struct ArmorDecisionActor *p)
 {
-    s32 playerX, actorX, playerZ, actorZ;
+    s32 playerX, actorX, playerZ;
     s32 dx, dz, absX, absZ, distance, direction;
     u32 mode;
     u16 timer;
@@ -93,8 +93,7 @@ void Armor_UpdateModeAttackDecision(struct ArmorDecisionActor *p)
     actorX = p->body.position.x;
     ARMOR_CAPTURE_COMPONENT_DELTA(dx, playerX, actorX);
     playerZ = gGameState->positionZ;
-    actorZ = p->body.position.z;
-    ARMOR_CAPTURE_COMPONENT_DELTA(dz, playerZ, actorZ);
+    ARMOR_CAPTURE_COMPONENT_DELTA(dz, playerZ, p->body.position.z);
     ARMOR_ROUND_GRID_COMPONENT(dx);
     ARMOR_ROUND_GRID_COMPONENT(dz);
     absX = dx;
@@ -131,7 +130,7 @@ void Armor_UpdateModeAttackDecision(struct ArmorDecisionActor *p)
                     p->decision = 0;
                     break;
                 }
-                direction = Math_Atan2(playerX - actorX, playerZ - actorZ);
+                direction = Math_Atan2(playerX - actorX, playerZ - p->body.position.z);
                 direction = (direction + 32) & 192;
                 if (Armor_FacingValue(p) == direction && distance <= 1)
                     goto attack;
@@ -188,7 +187,7 @@ void Armor_UpdateModeAttackDecision(struct ArmorDecisionActor *p)
                     ActorController_SetBehavior(p, 30);
                     break;
                 }
-                direction = Math_Atan2(playerX - actorX, playerZ - actorZ);
+                direction = Math_Atan2(playerX - actorX, playerZ - p->body.position.z);
                 direction = (direction + 32) & 192;
                 if (Armor_FacingValue(p) == direction) {
                     s32 alignedDistance = absX + absZ;
