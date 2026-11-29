@@ -281,14 +281,13 @@ void Bat_RestoreSavedState(struct ChaseActor *);
 
 void Ghoul_UpdateHiddenRecovery(struct ChaseActor *actor, s32 frame, u32 unused)
 {
-    u32 queued = SceneActorReaction_TakePrepared(actor);
-    if (queued) {
+    if (SceneActorReaction_TakePrepared(actor)) {
         ActorStatus_SetBodyBit(actor, 1);
         ActorShadow_Disable(actor->base.shadow);
     } else if (frame > 0x1A) {
         SceneActorAnimation_SelectDirectionalEntry((void *)actor, 9);
         SceneActorChase_SetControl(actor, Bat_RestoreSavedState, 0xD);
     } else {
-        actor->base.restart = queued;
+        actor->base.restart = 0;
     }
 }
