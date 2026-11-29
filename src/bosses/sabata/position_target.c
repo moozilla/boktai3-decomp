@@ -9,18 +9,18 @@ static inline s32 SabataPosition_CellIndex(s32 x, s32 z)
 
 s32 ActorMovement_CanReachTarget(struct SabataActorState *actor)
 {
-    s32 targetCell, actorCell;
+    s32 targetCell;
     struct ContactPosition *position;
+    struct ContactPosition *view;
+    s32 x;
+    s32 z;
     targetCell =
         SabataPosition_CellIndex(actor->selectedPoint->x >> 8, actor->selectedPoint->z >> 8);
-    {
-        struct ContactPosition *view = &actor->body.position;
-        s32 x = view->x >> 8;
-        s32 z = view->z >> 8;
-        position = view;
-        actorCell = SabataPosition_CellIndex(x, z);
-    }
-    if (targetCell == actorCell)
+    view = &actor->body.position;
+    x = view->x >> 8;
+    z = view->z >> 8;
+    position = view;
+    if (targetCell == SabataPosition_CellIndex(x, z))
         return 1;
     if (((actor->requestedDirection - actor->body.direction) & 255) + 0x30U > 0x60)
         return 0;
