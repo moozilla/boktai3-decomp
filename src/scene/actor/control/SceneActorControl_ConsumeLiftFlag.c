@@ -1,21 +1,14 @@
+#include "scene/motion/scene_actor_chase_shared.h"
+#include "scene/actor/scene_actor_control_helpers.h"
 #include "scene/motion/scene_actor_terrain_reaction.h"
 #include "scene/motion/scene_actor_availability.h"
 #include "scene/actor/scene_actor_control_motion.h"
 #include "player/player.h"
-static inline u8 Test(u32 value, u32 mask)
-{
-    if (value & mask)
-        return 1;
-    return 0;
-}
 static inline u8 LiftFlag(struct SceneActorControlMotionState *state)
 {
     u32 mask = 2;
-    return Test(state->flags3D4, mask);
+    return SceneActorControl_TestFlags(state->flags3D4, mask);
 }
-struct LiftHalfBits {
-    u16 bits : 16;
-};
 void SceneActorControl_ConsumeLiftFlag(struct ChaseActor *actor)
 {
     struct SceneActorControlMotionState *state;
@@ -35,11 +28,7 @@ void SceneActorControl_ConsumeLiftFlag(struct ChaseActor *actor)
             u8 bit = 8;
             tracking->flags = bit | tracking->flags;
         }
-        {
-            u32 bit = 0x100;
-            struct LiftHalfBits *f = (void *)&actor->base.motionFlags;
-            f->bits = bit | f->bits;
-        }
+        SceneActorChase_SetMotionFlags(actor, 0x100);
         SceneActorTerrain_EnterState(actor, 0, 0, 3);
     }
 }
