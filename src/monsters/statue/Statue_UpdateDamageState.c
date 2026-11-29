@@ -22,7 +22,6 @@ void Statue_UpdateDeath(void);
 /* Tentative species identity: applies damage, starts defeat effects, and advances animation. */
 u32 Statue_UpdateDamageState(struct Statue *statue)
 {
-    u16 amount;
     if (Engine_PauseBits(0x400) || Flags_MaskedWord(4, &gPlayerSlotStatus[0]))
         return 0;
     Callback_InvokeActor(statue, statue->update);
@@ -37,9 +36,8 @@ u32 Statue_UpdateDamageState(struct Statue *statue)
 
         collider->flags |= 4;
     }
-    amount = statue->damage;
     if (statue->damage > 0 && !statue->dead) {
-        statue->hp -= amount;
+        statue->hp -= statue->damage;
         statue->hitFlags = statue->colliderHitFlags;
         Sound_PlaySong(0x13e);
         if (statue->damage > 0) {
