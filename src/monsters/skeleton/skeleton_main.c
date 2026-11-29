@@ -448,7 +448,8 @@ void SceneActorReaction_TryStartContact(u8 *source, u16 *contact, struct ChaseAc
 
 void SceneActor_TryForward(void *a, void *b, struct ChaseActor *actor);
 
-void Skeleton_OnAttackCollision(u8 *unused, u8 *obj, u8 *ctx);
+void Skeleton_OnAttackCollision(u8 *unused, struct ContactCollider *contact,
+                                struct ChaseActor *actor);
 
 void Skeleton_OnContactEvent(u8 *unused, struct ContactCollider *collider,
                              struct ChaseActor *actor);
@@ -1760,13 +1761,6 @@ s32 Skeleton_UpdateActionFlags(struct Skeleton *p)
 
 /* Skeleton_OnAttackCollision: records the hit unless the actor is unavailable */
 
-static inline u8 Unavailable_OnAttackCollision(u8 *c)
-{
-    if (c && (Flag(c, 0x40, 0x2D4) || Flag(c, 0x20000, 0x2D0) || *(s16 *)(c + 0x9C) <= 0))
-        return 1;
-    return 0;
-}
-
 static inline u8 Test(u32 value, u32 mask)
 {
     if (value & mask)
@@ -1776,32 +1770,33 @@ static inline u8 Test(u32 value, u32 mask)
 
 // confidence=low: records a collision target unless the Skeleton is unavailable.
 
-void Skeleton_OnAttackCollision(u8 *unused, u8 *obj, u8 *ctx)
+void Skeleton_OnAttackCollision(u8 *unused, struct ContactCollider *contact,
+                                struct ChaseActor *actor)
 {
     int mask;
     u32 *flags;
-    u8 *base = ctx;
-    struct Skeleton *context = ((struct ChaseActor *)ctx)->base.context;
-    if (Unavailable_OnAttackCollision(ctx))
+    struct RoomActor *base = &actor->base;
+    struct Skeleton *skeleton = actor->base.context;
+    if (SceneActor_ActionsBlocked(actor))
         return;
     {
         u32 bit = 0x10;
         u32 *held;
         u32 v;
-        v = context->actionFlags & bit;
-        held = &context->actionFlags;
+        v = skeleton->actionFlags & bit;
+        held = &skeleton->actionFlags;
         if (Test(v, ~0)) {
             u32 bit = 0x800;
             if (Test(*held, bit)) {
-                *(u16 *)(base + 0x2EC) = 0;
-                *(u16 *)(base + 0x2F0) = 0;
+                base->secondaryMotion.x = 0;
+                base->secondaryMotion.z = 0;
             }
             return;
         }
     }
-    if ((Unavailable_OnAttackCollision(ctx) == 0) && ((*((u16 *)(obj + 0xA))) & 0xF)) {
-        *((u32 *)(ctx + 0x304)) = *((u16 *)(obj + 4));
-        flags = (u32 *)(ctx + 0x2D0);
+    if (!SceneActor_ActionsBlocked(actor) && (contact->contactFlags & 0xF)) {
+        actor->base.counter304 = contact->collisionId;
+        flags = &actor->base.statusFlags;
         mask = 0xFEFFFFFF;
         *flags &= mask;
     }
