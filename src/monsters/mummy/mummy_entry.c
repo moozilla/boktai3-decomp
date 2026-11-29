@@ -1797,14 +1797,7 @@ u8 SceneActorPath_FaceAndCheckStraightPath(struct ChaseActor *actor)
     struct ContactPosition delta;
     u8 result;
 
-    {
-        struct ContactPosition *d = &delta;
-        struct ContactPosition *from = &actor->base.body.position;
-        struct ContactPosition *to = &target->target.position;
-        d->x = to->x - from->x;
-        d->y = to->y - from->y;
-        d->z = to->z - from->z;
-    }
+    Chase_Delta(&delta, &actor->base.body.position, &target->target.position);
     actor->base.body.direction = Math_Atan2(delta.x, delta.z);
     if (goal == actor->base.terrainCell)
         result = 1;
