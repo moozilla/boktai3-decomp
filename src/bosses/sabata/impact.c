@@ -234,13 +234,10 @@ void SabataImpact_FindNearbyPoint(struct SabataActorImpact *actor, struct Contac
         s32 x = SabataImpact_TruncateFixed(gUnk_086149C4[(angle + 64) & mask] * 256);
         components->x = x;
         components->y = 0;
-        {
-            s32 sample = gUnk_086149C4[angle & mask];
-            components->z = SabataImpact_TruncateFixed(sample * speed);
-            components->x += body->position.x;
-            components->y += center->y;
-            components->z += center->z;
-        }
+        components->z = SabataImpact_TruncateFixed((gUnk_086149C4[angle & mask]) * speed);
+        components->x += body->position.x;
+        components->y += center->y;
+        components->z += center->z;
         if ((u8)Terrain_IsSegmentBelowHeightLimit(center, &point, 3, 256)) {
             *out = point;
             return;
