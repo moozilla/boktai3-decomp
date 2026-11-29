@@ -92,8 +92,10 @@ void Armor_UpdateAxisAttackDecision(struct ArmorDecisionActor *p)
                     ActorController_SetBehavior(p, 12);
                     break;
                 }
-                if ((p->behavior != 20) || (!(p->taskFlags & 4)))
-                    goto idle;
+                if ((p->behavior != 20) || (!(p->taskFlags & 4))) {
+                    ActorController_SetBehaviorIfFinished(p, 20);
+                    break;
+                }
                 if (dx == 0) {
                     ARMOR_BRANCH_FACING_Z(p, zDelta, aligned0, idle);
                 aligned0:
@@ -112,14 +114,22 @@ void Armor_UpdateAxisAttackDecision(struct ArmorDecisionActor *p)
                             goto aligned1;
                     } else if (p->facing == 0)
                         goto aligned1;
-                    goto idle;
+                    {
+                        ActorController_SetBehaviorIfFinished(p, 20);
+                        break;
+                    }
                 aligned1:
                     if ((ay <= 127) && (ax <= 1)) {
                         p->decision = 1;
-                        goto attack;
+                        {
+                            ActorController_SetBehavior(p, 3);
+                            break;
+                        }
                     }
-                    if (ax > 3)
-                        goto idle;
+                    if (ax > 3) {
+                        ActorController_SetBehaviorIfFinished(p, 20);
+                        break;
+                    }
                 } else
                     goto idle;
                 p->decision = 1;
@@ -146,8 +156,10 @@ void Armor_UpdateAxisAttackDecision(struct ArmorDecisionActor *p)
                         goto aligned3;
                     goto reset;
                 aligned3:
-                    if ((ay <= 127) && (ax <= 1))
-                        goto attack;
+                    if ((ay <= 127) && (ax <= 1)) {
+                        ActorController_SetBehavior(p, 3);
+                        break;
+                    }
                 } else
                     goto reset;
                 ActorController_SetBehaviorIfFinished(p, 21);
