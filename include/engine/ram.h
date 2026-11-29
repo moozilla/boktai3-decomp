@@ -236,7 +236,7 @@ extern struct Snapshot gSnapshot;
 /* 0x02000054 */
 extern struct TerrainShadowManager *gShadowManager; /* shadow task singleton (Shadow_*) */
 /* 0x02000058 */
-extern u32 gScaledShadowManager; /* scaled shadow manager singleton (ScaledShadow_*) */
+extern struct ScaledShadowManager *gScaledShadowManager; /* scaled shadow manager singleton (ScaledShadow_*) */
 /* 0x0200005C */
 extern void *gSceneActorEffectsManager; /* scene actor effects manager (SceneActorEffects_*) */
 /* 0x02000064 */
