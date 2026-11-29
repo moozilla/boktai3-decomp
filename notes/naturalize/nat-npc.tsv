@@ -3493,3 +3493,16 @@ src/link/player/Player_BeginSlashAction.c	Player_BeginSlashAction	minor	-	1	wind
 src/link/player/Player_UpdateRecoil.c	Player_UpdateRecoil	minor	-	1	cellProps typed: probe casts and byte indexing replaced by cell fields
 src/link/player/Player_UpdateFlinch.c	Player_UpdateFlinch	minor	-	1	cellProps typed: probe casts and byte indexing replaced by cell fields
 src/link/player/Player_IsTerrainStepBlocked.c	Player_IsTerrainStepBlocked	minor	-	1	cellProps typed: probe casts and byte indexing replaced by cell fields
+src/link/player/sub_0823A060.c	sub_0823A060	minor	minor	1	unchanged: needs Player 0x14C..0x178 retyped as struct ContactSwarmSprite, whose ContactPosition position clashes with the SceneVec colliderPosition users
+src/link/player/Player_UpdateChargeSpin.c	Player_UpdateChargeSpin	minor	minor	1	unchanged: needs Player 0x14C..0x178 retyped as struct ContactSwarmSprite, whose ContactPosition position clashes with the SceneVec colliderPosition users
+src/link/player/Player_RestartAnimation.c	Player_RestartAnimation	minor	minor	1	unchanged: needs Player 0x14C..0x178 retyped as struct ContactSwarmSprite, whose ContactPosition position clashes with the SceneVec colliderPosition users
+src/link/player/Player_BeginWalk.c	Player_BeginWalk	minor	minor	1	unchanged: needs Player 0x14C..0x178 retyped as struct ContactSwarmSprite, whose ContactPosition position clashes with the SceneVec colliderPosition users
+src/link/player/PlayerCue_UpdateOffsetBurst.c	PlayerCue_UpdateOffsetBurst	minor	minor	1	unchanged: needs Player 0x14C..0x178 retyped as struct ContactSwarmSprite, whose ContactPosition position clashes with the SceneVec colliderPosition users
+src/link/player/PlayerCue_UpdatePoseRecovery.c	PlayerCue_UpdatePoseRecovery	minor	minor	1	unchanged: needs Player 0x14C..0x178 retyped as struct ContactSwarmSprite, whose ContactPosition position clashes with the SceneVec colliderPosition users
+src/link/player/PlayerCue_UpdateTerrainSlide.c	PlayerCue_UpdateTerrainSlide	minor	minor	1	unchanged: needs Player 0x14C..0x178 retyped as struct ContactSwarmSprite, whose ContactPosition position clashes with the SceneVec colliderPosition users
+src/link/player/Player_UpdateSlashAction.c	Player_UpdateSlashAction	minor	minor	1	unchanged: literal 0x40 instead of the speed local differs (583 bytes)
+src/link/player/Player_UpdateThrowArc.c	Player_UpdateThrowArc	minor	minor	1	unchanged: literal radius differs (201 bytes) and using q for the collider differs (90 bytes)
+src/link/player/Player_UpdateChargedTetherStrike.c	Player_UpdateChargedTetherStrike	minor	minor	1	unchanged: reading contactMagnitude directly differs (71 bytes)
+src/link/player/Player_UpdateKnockback.c	Player_UpdateKnockback	minor	minor	1	unchanged: the redundant zero store is in the ROM (dropping it differs)
+src/link/player/Terrain_ClassifyOffsetHeight.c	Terrain_ClassifyOffsetHeight	minor	minor	1	unchanged: casts come from SceneVec/ContactPosition mix and the u8 * cell override return used by ~200 sites
+src/link/player/Player_UpdateActionPhase.c	Player_UpdateActionPhase	minor	-	1	(void *) cast on triggerAnimationCallback removed; lockedVelocity copy cast stays (velocity is three s16 fields)
