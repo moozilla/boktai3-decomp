@@ -2148,3 +2148,21 @@ src/effects/shadows/scaled_shadow.c	ScaledShadow_Update	minor	-	0	nibble express
 src/effects/shadows/scaled_shadow.c	ScaledShadow_Initialize	minor	-	0	sprite pointer for Sprite_Init and field access for priority are both needed
 src/effects/shadows/scaled_shadow.c	ScaledShadow_SetGraphic	minor	-	2	removes single-use pointer locals that match
 src/effects/scene/ground_effect.c	GroundEffect_Initialize	minor	-	1	removes the quoted constructs that match
+src/effects/particles/impact_bursts/ImpactBurstManager_Update.c	ImpactBurstManager_Update	minor	-	0	both particle pointers and the duplicated timer step are real in the ROM code shape
+src/effects/shadows/shadow_registry.c	ShadowRegistry_Create	minor	-	0	entry position pointer local fixes address materialization
+src/effects/particles/impact_bursts/ImpactBurstManager_Initialize.c	ImpactBurstManager_Initialize	minor	-	0	zero position local is stored by struct copy in the ROM
+src/effects/scene/scene_arc.c	SceneArc_Create	minor	-	0	nested y temp fixes load order
+src/effects/scene/scene_scheduled_effect.c	AnimatedBodyPool_Destroy	minor	-	0	bit-test helper / scoped sprite-data temp stay: plain forms differ
+src/effects/scene/sprite_notice.c	SequencedSprite_StepAnimation	minor	-	0	bit-test helper / scoped sprite-data temp stay: plain forms differ
+src/effects/shadows/shadow_registry.c	ShadowRegistry_CreateTask	minor	-	0	callback and position casts follow from shared prototypes and global types
+src/effects/shadows/shadow_registry.c	ShadowRegistry_CreateFromScript	minor	-	0	callback and position casts follow from shared prototypes and global types
+src/effects/shadows/shadow_registry.c	ShadowRegistry_SetPositionFromScript	minor	-	0	callback and position casts follow from shared prototypes and global types
+src/effects/particles/impact_bursts/ImpactBurst_Create.c	ImpactBurst_Create	minor	-	0	callback and position casts follow from shared prototypes and global types
+src/effects/particles/impact_bursts/ImpactBurst_EmitChargeSparkle.c	ImpactBurst_EmitChargeSparkle	minor	-	0	callback and position casts follow from shared prototypes and global types
+src/effects/shadows/shadow_registry.c	ShadowRegistry_SetEntryMode	minor	-	0	assignment in the condition and byte casts are the ROM code shape
+src/effects/particles/impact_bursts/ImpactBurst_EmitOffset.c	ImpactBurst_EmitOffset	minor	-	0	raw random-table byte read keeps the load order; scale helper is the ROM shape
+src/effects/screen/circle_window/CircleWindow_Update.c	CircleWindow_Update	minor	-	0	literal task kinds and bounds are the plain values; duplicated branches are in the ROM
+src/effects/screen/circle_window/CircleWindow_Create.c	CircleWindow_Create	minor	-	0	literal task kinds and bounds are the plain values; duplicated branches are in the ROM
+src/effects/scene/scene_arc.c	SceneArc_UpdateSlot	minor	-	0	repeated position temps follow the ROM address materialization
+src/effects/scene/scene_scheduled_effect.c	StateSprite_InitCollider	minor	-	0	duplicated switches and reused parameter are the ROM code shape
+src/effects/scene/scene_scheduled_effect.c	SceneScheduledEffect_Create	minor	-	0	duplicated switches and reused parameter are the ROM code shape
