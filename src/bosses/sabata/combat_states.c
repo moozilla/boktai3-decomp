@@ -71,8 +71,7 @@ void Sabata_UpdateTurningAttackChoice(struct SabataActorStateOwner *input)
     s32 result;
     actor = input;
     if (GetPulseTrigger(input, &trigger)) {
-        actor = (struct SabataActorStateOwner *)(trigger -
-                                                 ((u8 *)&input->actor.triggered - (u8 *)input));
+        actor = (struct SabataActorStateOwner *)(trigger - (&input->actor.triggered - (u8 *)input));
         actor->actor.triggered = 0;
         input->actor.pending = 0;
     }
