@@ -3,7 +3,7 @@
 #include "ui/pause/scene_hud_display.h"
 void Hud_UpdateCountdownDisplay(s32 value, s32 limit, u32 effect)
 {
-    struct SceneHudState *hud = (struct SceneHudState *)gFieldHud;
+    struct SceneHudState *hud = gFieldHud;
     if (hud && !hud->controlMode) {
         if (value < 0)
             hud->secondaryGaugeValue = 0;

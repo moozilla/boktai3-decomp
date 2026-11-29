@@ -6,7 +6,7 @@
    HUD element 0 (tentative). */
 void Hud_ShowPanelFromScript(void)
 {
-    struct SceneHudState *hud = (struct SceneHudState *)gFieldHud;
+    struct SceneHudState *hud = gFieldHud;
     if (hud) {
         Hud_DrawHealthLabel(hud, 0, 1);
         Hud_DrawHealthMeter(hud, 0, 4, 1, 1);

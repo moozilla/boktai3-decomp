@@ -7,9 +7,11 @@ typedef void (*SerialIntrFunc)(void);
 
 struct SelectionPanel;
 struct MarkerPool;
+struct SceneHudState;
 
 struct SelectionPanel;
 struct MarkerPool;
+struct SceneHudState;
 
 /* RAM objects; each row of symbols/ram.csv with header include/ram.h. */
 /* 0x020004BC */
@@ -25,7 +27,7 @@ extern s32 gSerialTransferStatus;
 /* 0x02000208 */
 extern u8 *gScriptRecordTable;
 /* 0x02000214 */
-extern u8 *gFieldHud;
+extern struct SceneHudState *gFieldHud;
 /* 0x020005EC */
 extern u8 *gSlotController;
 /* 0x02000420 */

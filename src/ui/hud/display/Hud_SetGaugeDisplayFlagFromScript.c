@@ -4,7 +4,7 @@
 #include "ui/pause/scene_hud_display.h"
 void Hud_SetGaugeDisplayFlagFromScript(void)
 {
-    struct SceneHudState *hud = (struct SceneHudState *)gFieldHud;
+    struct SceneHudState *hud = gFieldHud;
     if (hud) {
         if (Script_SeekToKeyword('f'))
             hud->playerValueEnabled = Script_GetValue();

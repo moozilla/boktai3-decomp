@@ -15,7 +15,7 @@ void PauseMenu_RefreshStatusPanel(struct SceneHudState *);
    the participant and time widgets again. */
 void Hud_SetMode(u32 mode)
 {
-    struct SceneHudState *hud = (struct SceneHudState *)gFieldHud;
+    struct SceneHudState *hud = gFieldHud;
     s32 i;
     struct AnimSprite *sprite;
     if (!hud)

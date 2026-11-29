@@ -31,6 +31,6 @@ s32 SceneHud_InitializeOwner(struct SceneHudState *hud)
     hud->previousCueGroup = 255;
     hud->previousCueSelection = -1;
     hud->previousPage = -1;
-    gFieldHud = (u8 *)hud;
+    gFieldHud = hud;
     return 0;
 }
