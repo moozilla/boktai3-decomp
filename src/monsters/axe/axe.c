@@ -3038,16 +3038,16 @@ static inline u16 Mask16(u16 *p, u32 m)
 void SceneActorControl_EndExtendedPhase(struct ChaseActor *actor)
 {
     struct Axe *context = actor->base.context;
+    u32 *flags;
+    u32 mask;
     if (SceneActorControl_TakeFlag(&actor->base.field2B1))
         context->lungeQueued = 1;
     if (actor->base.stepDone) {
         Axe_SetAuxiliarySpriteRenderState(actor, context->blackPalette, 0x13C);
         actor->base.motionFlags = Mask16(&actor->base.motionFlags, ~0x100);
-        {
-            u32 *flags = &context->flagsE4C;
-            u32 mask = ~0x1000;
-            *flags &= mask;
-        }
+        flags = &context->flagsE4C;
+        mask = ~0x1000;
+        *flags &= mask;
         Chase_SetBehavior(actor, 3);
     } else {
         ++actor->base.counter2AC;
