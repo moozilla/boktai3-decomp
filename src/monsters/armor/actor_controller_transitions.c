@@ -88,7 +88,7 @@ void ActorController_UpdateAttackCollider(struct SceneCombatActor *actor)
     switch (actor->animationEvent) {
         case 4: {
             struct ContactCollider *collider;
-            u32 tableOffset;
+            u32 direction;
             actor->colliderGroup.colliders[0].flags &= ~4;
             {
                 struct ContactCollider *attackCollider = &actor->colliderGroup.colliders[0];
@@ -98,13 +98,10 @@ void ActorController_UpdateAttackCollider(struct SceneCombatActor *actor)
             Collider_SetAttackPowerAndForce(&actor->colliderGroup.colliders[0],
                                             (u16)ActorController_HalfAttack((s16)actor->attack),
                                             50);
-            tableOffset = ((actor->heading + 0x60) >> 6) & 3;
+            direction = ((actor->heading + 0x60) >> 6) & 3;
             collider = &actor->colliderGroup.colliders[0];
-            tableOffset *= sizeof(struct ContactPosition);
-            collider->bounds =
-                *(const struct ContactPosition *)(tableOffset + (const u8 *)gUnk_0824EC24);
-            collider->offset =
-                *(const struct ContactPosition *)(tableOffset + (const u8 *)gUnk_0824EC04);
+            collider->bounds = *(gUnk_0824EC24 + direction);
+            collider->offset = *(gUnk_0824EC04 + direction);
             actor->colliderGroup.colliders[0].direction = actor->heading;
             break;
         }
