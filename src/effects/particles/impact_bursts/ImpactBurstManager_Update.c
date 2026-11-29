@@ -24,7 +24,7 @@ s32 ImpactBurstManager_Update(struct AnimatedParticleManager *manager)
         struct AnimatedParticle *cursor = &manager->pieces[i];
 
         if (cursor->active) {
-            struct AnimatedParticle *particle = cursor;
+            struct AnimatedParticle *particle = &manager->pieces[i];
             struct DisplaySequenceSprite *sprite = &particle->sprite;
 
             if (particle->timer >= particle->horizontalStart) {
