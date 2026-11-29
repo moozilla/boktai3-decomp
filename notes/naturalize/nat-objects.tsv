@@ -2802,5 +2802,15 @@ src/ui/town/shop/sub_0805F904.c	sub_0805F904	minor	-	1	pass2: the equipment defi
 src/ui/town/storage/sub_081BE730.c	sub_081BE730	minor	-	1	pass2: the ROM stores the zero positions field by field
 src/ui/town/storage/sub_081BEBE0.c	sub_081BEBE0	minor	-	1	pass2: itemText overlaps the glyph pair; naming it in StorageScreen needs a union
 src/ui/title/password_menu.c	PasswordDisplay_Initialize	minor	-	1	pass2: indexing the window array directly changes registers (2 variants)
-src/bosses/nidhoggr/duel_minions.c	NidhoggrDuelMinion_UpdateAppearing	minor	-	1	pass2: helper calls written at the site
 src/bosses/ratatosk/sub_081F348C.c	sub_081F348C	minor	-	1	pass2: helper calls written at the site
+src/bosses/hresvelgr/Math_ApproachAngleByHalf.c	Math_ApproachAngleByHalf	minor	-	1	pass2: already rewritten since the blind review (another worker)
+src/bosses/hresvelgr/Math_ApproachAngleByQuarter.c	Math_ApproachAngleByQuarter	minor	-	1	pass2: already rewritten since the blind review (another worker)
+src/bosses/hresvelgr/Math_ApproachAngleByEighth.c	Math_ApproachAngleByEighth	minor	-	1	pass2: already rewritten since the blind review (another worker)
+src/bosses/hresvelgr/Math_ApproachAngleBySixteenth.c	Math_ApproachAngleBySixteenth	minor	-	1	pass2: already rewritten since the blind review (another worker)
+src/bosses/hresvelgr/Math_ApproachShortArrayByQuarter.c	Math_ApproachShortArrayByQuarter	minor	-	1	pass2: already rewritten since the blind review (another worker)
+src/bosses/hresvelgr/Math_ApproachShortArrayByEighth.c	Math_ApproachShortArrayByEighth	minor	-	1	pass2: already rewritten since the blind review (another worker)
+src/bosses/hresvelgr/Math_ApproachShortArrayBySixteenth.c	Math_ApproachShortArrayBySixteenth	minor	-	1	pass2: already rewritten since the blind review (another worker)
+src/bosses/hresvelgr/Math_ApproachAngleArrayByHalf.c	Math_ApproachAngleArrayByHalf	minor	-	1	pass2: range test already rewritten; the array helper holds the counted loop that matches
+src/bosses/hresvelgr/Math_ApproachAngleArrayByQuarter.c	Math_ApproachAngleArrayByQuarter	minor	-	1	pass2: range test already rewritten; the array helper holds the counted loop that matches
+src/bosses/hresvelgr/Math_ApproachAngleArrayByEighth.c	Math_ApproachAngleArrayByEighth	minor	-	1	pass2: range test already rewritten; the array helper holds the counted loop that matches
+src/bosses/hresvelgr/Math_ApproachAngleArrayBySixteenth.c	Math_ApproachAngleArrayBySixteenth	minor	-	1	pass2: range test already rewritten; the array helper holds the counted loop that matches
