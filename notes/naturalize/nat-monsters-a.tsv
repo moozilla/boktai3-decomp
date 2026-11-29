@@ -2048,3 +2048,4 @@ src/monsters/spider.c	Spider_SelectActiveAnimation	minor	-	0	automatic pass remo
 src/monsters/spider.c	Spider_SelectIdleAnimation	minor	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (cast-noise) did not come out that way
 src/monsters/dog.c	SceneActorCollision_InitGateColliders	minor	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (pointer-temp,parked-constant) did not come out that way
 src/monsters/dog.c	Dog_UpdateScriptedAction	minor	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (parked-constant,flag-accessor) did not come out that way
+src/monsters/dog.c	SceneActor_StartFlaggedAnimationPhase	minor	-	0	automatic pass removing one construct at a time, diff reviewed; whatever else the reviewer tagged (cast-noise,parked-constant) did not come out that way
