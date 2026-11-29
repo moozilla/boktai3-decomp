@@ -140,7 +140,7 @@ s32 SceneActorMotion_Update(struct ChaseActor *object)
         Obj_StepPosition(&actor->base.body);
     actor->base.previousTerrainCell = actor->base.terrainCell;
     actor->base.terrainCell = SceneActorTerrain_GetCellIndex(position);
-    SceneActorMovement_UpdateHeight((void *)actor);
+    SceneActorMovement_UpdateHeight(actor);
     if (SceneActorPlacement_TestFlags(flags, 0x2000)) {
         u16 cellFlags;
         u16 *currentCell;
@@ -154,14 +154,12 @@ s32 SceneActorMotion_Update(struct ChaseActor *object)
         if (*currentCell != actor->base.previousTerrainCell) {
             if ((cellFlags & 0x40) && actor->base.body.position.y + (s16)actor->base.heightOffset <=
                                           actor->base.groundHeight) {
-                void *sink;
                 if (SceneActorPlacement_IsUnavailable((void *)actor))
                     goto done;
-                sink = actor->base.sinkCallback;
-                if (!sink)
+                if (!actor->base.sinkCallback)
                     SceneActorTerrain_InstallControl(actor, SceneActorReaction_SinkAndRemove, 0x16);
                 else
-                    SceneActorTerrain_InstallControl(actor, sink, 0x16);
+                    SceneActorTerrain_InstallControl(actor, actor->base.sinkCallback, 0x16);
                 SceneActorTerrain_EnterState(actor, 3, 0, 0);
                 MonsterInit_SetStatusFlags(actor, 0x20000);
                 goto done;
