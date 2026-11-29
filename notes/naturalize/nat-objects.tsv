@@ -2401,3 +2401,4 @@ src/ui/widgets/selection_menu.c	SelectionMenu_InitIconGrid	minor	-	1	pass2: dire
 src/ui/widgets/selection_menu.c	SelectionMenu_DrawStatistics	minor	-	1	pass2: literal column loads r1 after the stack arguments; narrower parameter types do not move it
 src/ui/widgets/selection_menu.c	SelectionMenu_ItemAvailability	minor	-	1	pass2: ROM keeps three separate clears; a merged condition compiles differently
 src/ui/widgets/selection_menu.c	SelectionMenu_Choose	minor	-	1	pass2: buttons and sounds named; the two page cases are duplicated in the ROM
+src/ui/widgets/selection_menu.c	SelectionMenu_ReviewChoice	minor	-	1	pass2: bare block removed; buttons and sounds named

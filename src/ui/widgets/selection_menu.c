@@ -777,6 +777,7 @@ void SelectionMenu_AnimateChoice(struct SelectionMenu *p)
 void SelectionMenu_ReviewChoice(struct SelectionMenu *p)
 {
     struct AnimSprite *g;
+    struct SelectionMenuActor *actor;
     if (SelectionMenu_ConsumeCallbackFlag(p)) {
         g = &p->icons[18];
         Anim_LoadKeyframe(&p->cursors[0], &p->panelResource, 0x4d, 0);
@@ -790,27 +791,25 @@ void SelectionMenu_ReviewChoice(struct SelectionMenu *p)
         p->cursors[2].flags &= ~1;
         MessageWindow_SetBounds(0, 16, 30, 2);
         MessageWindow_SetMessageTable(p->promptMessages);
-        {
-            struct SelectionMenuActor *actor = &gUnk_08E6092C[p->result[0]];
-            if (gGameState->level >= actor->level || Inventory_HasItem(0x29))
-                MessageWindow_ShowMessage(1);
-            else
-                MessageWindow_ShowMessage(2);
-        }
+        actor = &gUnk_08E6092C[p->result[0]];
+        if (gGameState->level >= actor->level || Inventory_HasItem(0x29))
+            MessageWindow_ShowMessage(1);
+        else
+            MessageWindow_ShowMessage(2);
         AnimSprite_Hide(&p->highlight);
         ScrollingDialogue_ClearScript();
     }
-    if (gPadState[0] & 4) {
-        if (gPadState[1] & 1) {
+    if (gPadState[0] & SELECT_BUTTON) {
+        if (gPadState[1] & A_BUTTON) {
             if (++p->statisticsPage > 2)
                 p->statisticsPage = 0;
-            Sound_PlaySong(0xdc);
+            Sound_PlaySong(SE_MENU_CURSOR);
         }
     } else {
         SelectionMenu_HandleHorizontalInput(p);
-        if (gPadState[1] & 1) {
+        if (gPadState[1] & A_BUTTON) {
             if (!p->horizontalChoice) {
-                Sound_PlaySong(0xdd);
+                Sound_PlaySong(SE_MENU_CONFIRM);
                 SelectionMenu_SetCallback(p, SelectionMenu_Confirm);
                 return;
             }
@@ -818,14 +817,14 @@ void SelectionMenu_ReviewChoice(struct SelectionMenu *p)
             p->cursors[2].flags |= 1;
             SelectionMenu_Back(p);
             return;
-        } else if (gPadState[1] & 2) {
+        } else if (gPadState[1] & B_BUTTON) {
             AnimSprite_Hide(&p->icons[18]);
             p->cursors[2].flags |= 1;
             SelectionMenu_Back(p);
             return;
         }
     }
-    (p->frame)++;
+    p->frame++;
 }
 
 void SelectionMenu_Close(struct SelectionMenu *p)
