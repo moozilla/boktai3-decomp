@@ -6,7 +6,7 @@
 
 void ActionRecord_CopyFromEntry(u8 *, void *);
 void Presentation_ApplyGraphicData(void *, void *);
-void Presentation_ApplyGraphicSettings(u8 *, u32);
+void Presentation_ApplyGraphicSettings(u8 *, const u8 *);
 u32 Presentation_SelectGraphicResource(u8 *);
 void MessageWindow_Clear(void);
 void ScrollingDialogue_ClearScript(void);
@@ -32,15 +32,15 @@ void ScrollingDialogue_RequestShow(void);
 
 u8 *Inventory_GetEquipmentEntry(u32);
 int Inventory_GetConsumableId(u32);
-void ScrollingDialogue_SetScript(u32);
-void MessageWindow_SetMessageTable(u32);
+void ScrollingDialogue_SetScript(const u8 *);
+void MessageWindow_SetMessageTable(const void *);
 void MessageWindow_ShowMessage(u32);
 void SelectionMenu_InitPanel(struct SelectionMenu *);
 void SelectionMenu_InitCursors(struct SelectionMenu *);
 void SelectionMenu_InitMarkers(struct SelectionMenu *);
 void SelectionMenu_InitIconGrid(struct SelectionMenu *);
 int SelectionMenu_NavigateGrid(struct SelectionMenu *);
-u32 Script_GetTextSourcePc(void);
+const u8 *Script_GetTextSourcePc(void);
 
 u8 *SelectionMenu_GetIconPalette(s32 i);
 void Presentation_SetActorIconFrame(struct SelectionMenu *p, struct AnimSprite *q, u8 *r);
@@ -48,9 +48,9 @@ void SelectionMenu_SetActorIcon(struct SelectionMenu *p, struct AnimSprite *q, u
 void Presentation_SetItemGraphic(struct SelectionMenu *p, struct AnimSprite *q, u32 item);
 void SelectionMenu_SetCallback(struct SelectionMenu *p, void (*v)(struct SelectionMenu *));
 u32 SelectionMenu_ConsumeCallbackFlag(struct SelectionMenu *p);
-void Presentation_UpdateActorGraphic(struct SelectionMenu *p, u32 fallback);
-void Presentation_ShowItemDescription(u8 *p, u32 q);
-void Presentation_UpdateItemGraphic(struct SelectionMenu *p, u32 fallback);
+void Presentation_UpdateActorGraphic(struct SelectionMenu *p, const u8 *fallback);
+void Presentation_ShowItemDescription(struct SelectionMenuItem *item, const u8 *messages);
+void Presentation_UpdateItemGraphic(struct SelectionMenu *p, const u8 *fallback);
 void SelectionMenu_CallConfirmScript(struct SelectionMenu *p);
 void SelectionMenu_PlaySelectionSound(void *p, int selection);
 int SelectionMenu_ConfigureLayers(int value, int mode);
@@ -137,7 +137,7 @@ u32 SelectionMenu_ConsumeCallbackFlag(struct SelectionMenu *p)
     return 0;
 }
 
-void Presentation_UpdateActorGraphic(struct SelectionMenu *p, u32 fallback)
+void Presentation_UpdateActorGraphic(struct SelectionMenu *p, const u8 *fallback)
 {
     u8 *actor = Inventory_GetEquipmentEntry(p->selectedSlot);
     u8 data[32];
@@ -160,17 +160,17 @@ void Presentation_UpdateActorGraphic(struct SelectionMenu *p, u32 fallback)
     }
 }
 
-void Presentation_ShowItemDescription(u8 *p, u32 q)
+void Presentation_ShowItemDescription(struct SelectionMenuItem *item, const u8 *messages)
 {
-    u32 s = Script_ParseStringRef((void *)q) + 0x30;
-    MessageWindow_SetMessageTable(q);
-    MessageWindow_ShowMessage(*p);
+    s32 descriptions = Script_ParseStringRef(messages) + 0x30;
+    MessageWindow_SetMessageTable(messages);
+    MessageWindow_ShowMessage(item->graphic);
     ScrollingDialogue_SetNumberArgument(0, 0);
     ScrollingDialogue_SetNumberArgument(1, 999);
-    ScrollingDialogue_SetScript((u32)Text_LookupString(s + *p));
+    ScrollingDialogue_SetScript(Text_LookupString(descriptions + item->graphic));
 }
 
-void Presentation_UpdateItemGraphic(struct SelectionMenu *p, u32 fallback)
+void Presentation_UpdateItemGraphic(struct SelectionMenu *p, const u8 *fallback)
 {
     int index = Inventory_GetConsumableId(p->selectedSlot);
     if (index >= 0) {
@@ -603,8 +603,7 @@ void SelectionMenu_RefreshActorPage(struct SelectionMenu *p)
     SelectionMenu_ActorAvailability(p);
     SelectionMenu_PositionInventoryMarkers(p);
     SelectionMenu_PopulateActors(p);
-    Presentation_UpdateActorGraphic(
-        p, (u32)Text_LookupString(Script_ParseStringRef((void *)p->promptMessages)));
+    Presentation_UpdateActorGraphic(p, Text_LookupString(Script_ParseStringRef(p->promptMessages)));
 }
 
 void SelectionMenu_RefreshItemPage(struct SelectionMenu *p)
@@ -612,8 +611,7 @@ void SelectionMenu_RefreshItemPage(struct SelectionMenu *p)
     SelectionMenu_ItemAvailability(p);
     SelectionMenu_PositionEquipmentMarkers(p);
     SelectionMenu_PopulateItems(p);
-    Presentation_UpdateItemGraphic(
-        p, (u32)Text_LookupString(Script_ParseStringRef((void *)p->promptMessages)));
+    Presentation_UpdateItemGraphic(p, Text_LookupString(Script_ParseStringRef(p->promptMessages)));
 }
 
 int SelectionMenu_NavigateGrid(struct SelectionMenu *p)

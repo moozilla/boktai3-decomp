@@ -2393,3 +2393,4 @@ src/ui/title/password.c	Password_EncodeSymbols	minor	-	1	pass2: literal stride i
 src/ui/status_screen/status_screen.c	NumericDisplay_DrawPair	minor	-	1	pass2: output pointer temp fixes the address computation order
 src/ui/results/result_prompt.c	ResultPrompt_Init	minor	-	1	pass2: literal -1 changes the shared register the ROM keeps for the store and the return
 src/ui/hud/scene_indicator.c	SceneIndicators_Update	minor	-	1	pass2: bare block removed; the tile lookup repeats Initialize
+src/ui/widgets/selection_menu.c	Presentation_ShowItemDescription	minor	-	1	pass2: message tables typed as pointers; item struct passed
