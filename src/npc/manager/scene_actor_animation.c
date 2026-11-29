@@ -1008,9 +1008,8 @@ void Actor_UpdateTargetFacing(struct SceneActorManager *manager, struct SceneAct
         actor->savedAnimationAngle = actor->body.direction;
         if (manager->player && !TargetAllowsInteraction(manager->player) &&
             !(gEngineFlags & 0x200) && actor->enabled) {
-            struct Player *player = manager->player;
             u8 tether;
-            if (player->tetherMode == 6 && TetherActor_GetPosition())
+            if (manager->player->tetherMode == 6 && TetherActor_GetPosition())
                 tether = 1;
             else
                 tether = 0;
