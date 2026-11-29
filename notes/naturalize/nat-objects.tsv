@@ -2710,3 +2710,4 @@ src/ui/title/name_entry.c	NameEntry_Initialize	minor	-	2	pass2: keys and keyword
 src/ui/title/date_menu.c	DateMenu_LoadCurrentDate	minor	-	1	pass2: scratch temp removed
 src/ui/title/password_menu.c	PasswordMenu_Update	minor	-	1	pass2: shadowing bare block removed
 src/ui/title/name_entry.c	NameEntry_Destroy	minor	-	1	pass2: pointer and mask temps replaced by the existing Bg_DisableDisplay
+src/ui/title/password_menu.c	PasswordMenu_Destroy	minor	-	1	pass2: pointer and mask temps replaced by the existing Bg_DisableDisplay

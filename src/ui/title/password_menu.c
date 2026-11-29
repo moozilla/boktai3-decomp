@@ -572,11 +572,7 @@ void PasswordMenu_Update(struct PasswordMenu *p)
 
 void PasswordMenu_Destroy(struct PasswordMenu *p)
 {
-    u16 *q;
-    u32 m;
-    q = &gDispCntShadow;
-    m = ~3;
-    *q = m & *q;
+    Bg_DisableDisplay(DISPCNT_MODE_3);
     Anim_Remove(&p->widgets[5].sprite);
     Anim_Remove(&p->widgets[4].sprite);
     Anim_Remove(&p->widgets[2].sprite);
