@@ -1376,20 +1376,19 @@ s32 Ivy_FindAdjacentTarget(struct ChaseActor *actor, s32 mode)
         return 0;
     cell = CellIndex(&target->position);
     if (mode == 1) {
-        u32 here = actor->base.terrainCell;
-        if (here + 1 == cell) {
+        if (actor->base.terrainCell + 1 == cell) {
             actor->base.body.direction = 0;
             return Keep(actor, target);
         }
-        if (here - 1 == cell) {
+        if (actor->base.terrainCell - 1 == cell) {
             actor->base.body.direction = 0x80;
             return Keep(actor, target);
         }
-        if (here + MAP_WIDTH == cell) {
+        if (actor->base.terrainCell + MAP_WIDTH == cell) {
             actor->base.body.direction = 0x40;
             return Keep(actor, target);
         }
-        if (here - MAP_WIDTH == cell) {
+        if (actor->base.terrainCell - MAP_WIDTH == cell) {
             actor->base.body.direction = 0xC0;
             return Keep(actor, target);
         }
