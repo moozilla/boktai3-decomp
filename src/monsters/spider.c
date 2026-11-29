@@ -1191,9 +1191,7 @@ void SceneActorPlacement_UpdateMovementSlowdown(struct ChaseActor *a)
                 Chase_SetBehavior(a, 7);
                 Chase_SetCtl(a, a->base.onAlternateEntry, 1);
                 {
-                    u32 v = *flags;
-                    u32 m = 8;
-                    m |= v;
+                    u32 m = (*flags) | 8;
                     *flags = m;
                 }
             }
