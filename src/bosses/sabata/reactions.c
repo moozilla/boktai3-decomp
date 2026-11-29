@@ -8,6 +8,7 @@ static inline u16 RandomSample(void)
 
 void Sabata_UpdateHitJitter(struct SabataActorState *eventActor)
 {
+    u32 flags;
     if (eventActor->changed) {
         eventActor->changed = 0;
         SceneActors_StartDirectionalAnimation(eventActor, &eventActor->graphics,
@@ -18,15 +19,11 @@ void Sabata_UpdateHitJitter(struct SabataActorState *eventActor)
         s32 random = RandomSample();
         eventActor->randomOffset = random >> 8;
         eventActor->jitterTicks--;
-        {
-            u32 flags = 0x20000;
-            eventActor->flags |= flags;
-        }
-    }
-    {
-        u32 flags = 0x400005;
+        flags = 0x20000;
         eventActor->flags |= flags;
     }
+    flags = 0x400005;
+    eventActor->flags |= flags;
     eventActor->flags |= 0x40;
     Callback_InvokeActor(eventActor, eventActor->callback);
 }
