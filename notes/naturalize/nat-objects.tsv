@@ -2601,3 +2601,4 @@ src/ui/pause/display/MotionSequence_AdvanceAfterDelay.c	MotionSequence_AdvanceAf
 src/ui/pause/inventory/MotionSequence_ResolveSelection.c	MotionSequence_ResolveSelection	minor	-	1	pass2: unused alias macro removed in the 'call functions by their own names' commit
 src/ui/pause/inventory/PauseInventory_BeginConsumableSortConfirmation.c	PauseInventory_BeginConsumableSortConfirmation	minor	-	1	pass2: const prototype; cast gone
 src/ui/pause/display/SceneHud_UpdateTimedMessage.c	SceneHud_UpdateTimedMessage	minor	-	2	pass2: plain indexing
+src/ui/pause/display/PauseMenu_OnSwapSelectionUpdate.c	PauseMenu_OnSwapSelectionUpdate	minor	-	1	pass2: position pointer temps removed
