@@ -57,17 +57,15 @@ void Armor_BindPaletteBanks(struct SceneCombatActor *actor)
 {
     struct ArmorPaletteController *controller = &actor->paletteController;
     u32 index = actor->kind;
-    u32 resource;
     void *source;
     u32 tag;
     u32 bank, otherBank;
 
     if (actor->flags & 0x200)
         index += 4;
-    resource = gUnk_0824E8A8[index];
-    if (resource != 0) {
-        source = (u8 *)ScriptProc_Start(0x92b3, resource) + 0x14;
-        tag = 0xf000 | resource;
+    if (gUnk_0824E8A8[index] != 0) {
+        source = ScriptProc_Start(0x92b3, gUnk_0824E8A8[index]) + 0x14;
+        tag = 0xf000 | gUnk_0824E8A8[index];
     } else {
         source = gPaletteBankData + 0x41e0;
         tag = 0xf20f;
