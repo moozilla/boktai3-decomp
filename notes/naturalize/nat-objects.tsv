@@ -2492,3 +2492,4 @@ src/ui/town/shop/Shop_ClassifyItemAction.c	Shop_ClassifyItemAction	minor	-	1	pas
 src/ui/town/shop/Shop_BeginAlternateSelection.c	Shop_BeginAlternateSelection	minor	-	1	pass2: flags named
 src/ui/town/shop/Shop_BeginAlternateItemSelection.c	Shop_BeginAlternateItemSelection	minor	-	1	pass2: flags named
 src/ui/town/shop/Shop_BeginThirdSelection.c	Shop_BeginThirdSelection	minor	-	1	pass2: flags named
+src/ui/town/shop/Shop_BeginAlternateConsumableSelection.c	Shop_BeginAlternateConsumableSelection	minor	-	1	pass2: flags named
