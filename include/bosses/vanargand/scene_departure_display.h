@@ -9,6 +9,10 @@
 #include "ui/hud/damage_number_display.h"
 #include "bosses/state_actor_action_entry.h"
 
+/* Screen offsets of the head's foreground sprite from the actor's screen position. */
+#define DEPARTURE_FOREGROUND_X 42
+#define DEPARTURE_FOREGROUND_Y 74
+
 struct DepartureDrawable {
     struct ContactSwarmSprite sprite;
     struct DisplaySequenceState sequence;
