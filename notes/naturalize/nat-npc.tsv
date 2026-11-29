@@ -1931,3 +1931,4 @@ src/npc/kuro/Kuro_UpdateMode22.c	Kuro_UpdateMode22	minor	-	0	automatic one-remov
 src/npc/kuro/Kuro_UpdateMode25.c	Kuro_UpdateMode25	minor	-	0	automatic one-removal search found no matching simplification; two-removal search stopped at its time or variant limit; not rewritten by hand (reviewer tags: parked-constant)
 src/npc/kuro/Kuro_TurnTowardAngle.c	Kuro_TurnTowardAngle	minor	-	0	automatic one- and two-removal search found no matching simplification; not rewritten by hand (reviewer tags: control-flow)
 src/npc/kuro/Kuro_TickStateAndPalette.c	Kuro_TickStateAndPalette	minor	-	0	automatic one- and two-removal search found no matching simplification; not rewritten by hand (reviewer tags: cast-noise)
+src/bosses/nidhoggr/large_scene_animation_controller.c	Nidhoggr_RestoreFirstPartRanges	follow-up	-	1	restore the mask variable (the literal argument added a lint warning)
