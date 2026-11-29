@@ -2307,7 +2307,7 @@ static inline s32 Half(s32 value)
     return value >= 0 ? value >> 1 : -((-value) >> 1);
 }
 
-void Skeleton_TickDecayingLunge(struct ChaseActor *p, s32 tick_)
+void Skeleton_TickDecayingLunge(struct ChaseActor *actor, s32 tick_)
 {
     struct Skeleton *context;
     struct {
@@ -2317,21 +2317,21 @@ void Skeleton_TickDecayingLunge(struct ChaseActor *p, s32 tick_)
     struct ContactPosition jitter;
     struct ContactPosition empty;
     struct ContactPosition *np;
-    context = p->base.context;
-    if (SceneActorReaction_TakePrepared(p)) {
-        SceneActorAnimation_SelectDirectionalEntry(&p->base, 0x15);
+    context = actor->base.context;
+    if (SceneActorReaction_TakePrepared(actor)) {
+        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0x15);
         context->unknown6D1 = 0x48;
     }
-    HeadingStep_TickDecayingLunge(&p->base.body.direction, &context->unknown6D1, &scratch.step);
+    HeadingStep_TickDecayingLunge(&actor->base.body.direction, &context->unknown6D1, &scratch.step);
     {
         struct ContactPosition *v = &scratch.step;
-        p->base.body.motion.x += v->x;
-        v = &p->base.body.motion;
+        actor->base.body.motion.x += v->x;
+        v = &actor->base.body.motion;
         AddZ(&v->z, &scratch.step);
     }
     {
         u32 mask = 0x2000;
-        p->base.behaviorFlags |= mask;
+        actor->base.behaviorFlags |= mask;
     }
     if (Mod(tick_, 4) == 0) {
         context->unknown6D1 = Half(context->unknown6D1);
@@ -2341,11 +2341,11 @@ void Skeleton_TickDecayingLunge(struct ChaseActor *p, s32 tick_)
         np = &empty;
         scratch.zero = 0;
         Clear(&scratch.zero, np, 0x05000002);
-        SceneParticleBurst_CreateWithPause(&p->base.body.position, np, &jitter, 1, 2, 4);
+        SceneParticleBurst_CreateWithPause(&actor->base.body.position, np, &jitter, 1, 2, 4);
     }
     Collider_Refresh(&context->attackCollider);
-    if (p->base.restart && context->unknown6D1 == 0)
-        SceneActorChase_SetControl(p, Skeleton_UpdateAlternateAttackRecovery, 0x2A);
+    if (actor->base.restart && context->unknown6D1 == 0)
+        SceneActorChase_SetControl(actor, Skeleton_UpdateAlternateAttackRecovery, 0x2A);
 }
 
 void Skeleton_UpdateAlternateAttackRecovery(struct ChaseActor *p)
