@@ -1979,3 +1979,4 @@ src/objects/pile_driver/control_and_lifecycle.c	PileDriver_InitPaletteSprite	min
 src/objects/pile_driver/PileDriverSubject_ApplyContact.c	PileDriverSubject_ApplyContact	minor	-	0	no matching form found for the quoted construct
 src/objects/wooden_crate/WoodenCrate_DestroyManager.c	WoodenCrate_DestroyManager	minor	-	1	assignment no longer folded into the return
 src/objects/wooden_crate/WoodenCrate_UpdateShake.c	WoodenCrate_UpdateShake	minor	-	2	index update lifted out of the subscript
+src/objects/floor_switch/FloorSwitch_AllocateSlot.c	FloorSwitch_AllocateSlot	minor	-	2	removes the quoted constructs that still match

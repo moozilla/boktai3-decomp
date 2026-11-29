@@ -13,10 +13,10 @@ static inline u8 Tst(u32 *m, s32 i)
 struct FloorSwitch *FloorSwitch_AllocateSlot(struct FloorSwitchManager *manager)
 {
     s32 i;
+    struct FloorSwitch *floorSwitch;
 
     for (i = 0; i < 8; i++) {
         if (!Tst(&manager->used, i)) {
-            struct FloorSwitch *floorSwitch;
             manager->used |= 1 << i;
             floorSwitch = &manager->switches[i];
             floorSwitch->slot = i;
