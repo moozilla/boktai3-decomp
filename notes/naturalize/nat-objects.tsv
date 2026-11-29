@@ -2898,3 +2898,4 @@ src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_UpdateAction2
 src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_UpdateAction21Recovery	minor	-	1	pass2: with the typed local used everywhere only allocation or tail merging differs; the recast keeps a separate pseudo (param/void * typings tried)
 src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_SelectReactionPhase	minor	-	2	pass2: duplicated returns merged
 src/bosses/count/SceneActorAnimation_UpdateImpactHazard.c	SceneActorAnimation_UpdateImpactHazard	minor	-	1	pass2: recast replaced by typed StateActor.players/playerPositions
+src/bosses/count/SceneActors_UpdateRouteProjectileAttack.c	SceneActors_UpdateRouteProjectileAttack	minor	-	2	pass2: recasts replaced by typed fields
