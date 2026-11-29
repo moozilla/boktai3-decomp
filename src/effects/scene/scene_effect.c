@@ -160,18 +160,18 @@ static inline void UnprojectPosition(struct ContactPosition *out, struct Contact
 
 void SceneEffect_SetScreenEdgePosition(struct SceneEffectActor *actor)
 {
-    struct SceneEffectPackedPosition position;
+    struct ContactPosition position;
     struct ContactPosition screen;
     ShadowActor_UpdateTransition(actor);
     position.x = gGameState->positionX;
     position.y = gGameState->positionY;
     position.z = gGameState->positionZ;
-    ProjectPosition(&screen, (struct ContactPosition *)&position);
+    ProjectPosition(&screen, &position);
     if (actor->animation.flags & 4)
         screen.x = 0xe0;
     else
         screen.x = 0x10;
-    UnprojectPosition((struct ContactPosition *)&position, &screen, gGameState->positionY);
+    UnprojectPosition(&position, &screen, gGameState->positionY);
     actor->animation.position.x = position.x;
     actor->animation.position.y = position.y;
     actor->animation.position.z = position.z;
@@ -376,13 +376,12 @@ void SceneEffect_UpdateRecoil(struct SceneEffectActor *actor)
     }
 }
 
-extern const u8 gUnk_0824F67C[];
+extern void *const gUnk_0824F67C[];
 
 void SceneEffect_UpdateActor(void *arg)
 {
     struct SceneEffectActor *actor = arg;
-    const u32 *callbacks = (const u32 *)gUnk_0824F67C;
-    Callback_InvokeActor(actor, (void *)callbacks[actor->state]);
+    Callback_InvokeActor(actor, gUnk_0824F67C[actor->state]);
     Collider_Refresh(&actor->collider);
     Collider_SetPosition(&actor->collider, &actor->animation.position, 0);
 }

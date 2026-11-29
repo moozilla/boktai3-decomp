@@ -11,20 +11,20 @@ void TetherRing_EmitParticle(struct ProximityEmitter *emitter, void *resource)
     s32 sampleUp;
 
     SpriteDrawable_SelectTileFrame(particle, resource, 2);
-    particle->flags &= ~1;
+    particle->sprite.flags &= ~1;
     random = (const u16 *)RANDOM_TABLE_ADDR;
     index = gRandomIndex + 1;
     index &= 1023;
     sampleX = random[index];
-    particle->position.x = emitter->position.x + ((sampleX >> 4) & 255) - 127;
+    particle->sprite.position.x = emitter->position.x + ((sampleX >> 4) & 255) - 127;
     index++;
     index &= 1023;
     sampleY = random[index];
-    particle->position.y = emitter->position.y + (sampleY & 63);
+    particle->sprite.position.y = emitter->position.y + (sampleY & 63);
     index++;
     index &= 1023;
     sampleZ = random[index];
-    particle->position.z = emitter->position.z + ((sampleZ >> 4) & 255) - 127;
+    particle->sprite.position.z = emitter->position.z + ((sampleZ >> 4) & 255) - 127;
     particle->velocityX = 0;
     index++;
     index &= 1023;

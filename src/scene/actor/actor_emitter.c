@@ -1,47 +1,6 @@
 #include "global.h"
 #include "scene/collision/contact_position.h"
 
-struct O {
-    u8 pad[0x54];
-    u8 a;
-    u8 pad2[2];
-    u8 c;
-    u16 h;
-};
-
-u8 Modifier_IsFirstSourceReady(struct O *o)
-{
-    if (o->a != 0 && o->h == 0 && o->c != 1)
-        return 1;
-    return 0;
-}
-
-struct CallbackList {
-    u8 pad0[0x58];
-    s16 value;
-};
-
-struct CallbackReduction {
-    u8 pad0[8];
-    u16 amount;
-};
-
-s32 CallbackList_RunMatchingState(struct CallbackList *, s32, s32);
-
-void CallbackList_SubtractClampedValue(struct CallbackList *list,
-                                       struct CallbackReduction *reduction, s32 amount)
-{
-    if (amount <= 0) {
-        amount = reduction->amount;
-        amount = CallbackList_RunMatchingState(list, amount, 9);
-    }
-    list->value -= amount;
-    if (list->value < 0)
-        list->value = 0;
-}
-
-#define ActorEmitter_CanEmit Modifier_IsFirstSourceReady
-
 struct EmitterVector {
     s32 x, y, z;
     u32 : 32;
@@ -85,7 +44,7 @@ struct ActorEmitter {
     u8 pad12[2];
     u8 collision[0x40];
     u8 unknown54, entered;
-    u8 pad56[2];
+    u8 unknown56, unknown57;
     u16 timer;
     u8 pad5A[2];
     u16 animation;
@@ -93,12 +52,29 @@ struct ActorEmitter {
     struct EmitterOwner *owner;
 };
 
-u8 Modifier_IsFirstSourceReady();
+u8 Modifier_IsFirstSourceReady(struct ActorEmitter *emitter)
+{
+    if (emitter->unknown54 != 0 && emitter->timer == 0 && emitter->unknown57 != 1)
+        return 1;
+    return 0;
+}
+
+s32 CallbackList_RunMatchingState(struct EmitterActor *, s32, s32);
+
+void CallbackList_SubtractClampedValue(struct EmitterActor *actor, struct ActorEmitter *emitter,
+                                       s32 amount)
+{
+    if (amount <= 0) {
+        amount = emitter->id;
+        amount = CallbackList_RunMatchingState(actor, amount, 9);
+    }
+    actor->energy -= amount;
+    if (actor->energy < 0)
+        actor->energy = 0;
+}
 
 s32 ProjectileEffect_CreateFromProfile(struct EmitterVector *, s32, struct EmitterVector *, void *,
                                        s32, s32, s32, s32);
-
-void CallbackList_SubtractClampedValue();
 
 s32 ActorEmitter_TryEmit(struct ActorEmitter *emitter)
 {
@@ -127,10 +103,6 @@ s32 ActorEmitter_TryEmit(struct ActorEmitter *emitter)
     return 0;
 }
 
-u8 Modifier_IsFirstSourceReady();
-
-void CallbackList_SubtractClampedValue();
-
 s32 ActorEmitter_TryEmitLow(struct ActorEmitter *emitter)
 {
     struct EmitterOwner *owner;
@@ -158,10 +130,6 @@ s32 ActorEmitter_TryEmitLow(struct ActorEmitter *emitter)
     }
     return 0;
 }
-
-u8 Modifier_IsFirstSourceReady();
-
-void CallbackList_SubtractClampedValue();
 
 void Anim_SetKeyframes(void *, void *, u32, u32, u32);
 
@@ -208,10 +176,6 @@ s32 ActorEmitter_UpdateAnimation(struct ActorEmitter *emitter)
     return 1;
 }
 
-u8 Modifier_IsFirstSourceReady();
-
-void CallbackList_SubtractClampedValue();
-
 s32 ActorEmitter_TryEmitPair(struct ActorEmitter *emitter)
 {
     struct EmitterOwner *owner;
@@ -242,10 +206,6 @@ s32 ActorEmitter_TryEmitPair(struct ActorEmitter *emitter)
     }
     return 0;
 }
-
-u8 Modifier_IsFirstSourceReady();
-
-void CallbackList_SubtractClampedValue();
 
 s32 ActorEmitter_TryEmitAnimatedPair(struct ActorEmitter *emitter)
 {

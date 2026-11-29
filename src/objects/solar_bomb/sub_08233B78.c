@@ -14,11 +14,11 @@ void sub_08233B78(struct SolarBomb *bomb)
         }
         bomb->sprite.flags &= ~1;
     } else {
-        s32 n = 32 - bomb->age;
-        s32 d = n + 1;
+        s32 remaining = 32 - bomb->age;
+        s32 previous = remaining + 1;
         for (i = 0; i < 8; i++) {
             bomb->particles[i].angle = (bomb->particles[i].angle + 4) & 255;
-            bomb->particles[i].radius = Div(bomb->particles[i].radius * n, d);
+            bomb->particles[i].radius = Div(bomb->particles[i].radius * remaining, previous);
             bomb->particles[i].position.x =
                 bomb->source.x +
                 SceneVec_TruncateComponent(bomb->particles[i].radius *

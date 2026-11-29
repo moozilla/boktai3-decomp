@@ -114,7 +114,7 @@ void SceneTransition_StartCompletionDelay(struct SceneFade *fade)
     }
 }
 
-static inline void SetVec(struct SceneFadePosition *v, s32 x, s32 y, s32 z)
+static inline void SetVec(struct ContactPosition *v, s32 x, s32 y, s32 z)
 {
     v->x = x;
     v->y = y;
@@ -125,7 +125,7 @@ static inline void SetVec(struct SceneFadePosition *v, s32 x, s32 y, s32 z)
 
 void SceneFade_BeginSoundFade(struct SceneFade *fade)
 {
-    struct SceneFadePosition offset;
+    struct ContactPosition offset;
     SetVec(&offset, 0x868, 0x276, 0x868);
     Camera_SetOffset(0x3c, &offset);
     ScreenTransition_SendCommand(0, 4, 0x1f, 0x1f, 0x1f, 0xffff, 0);
@@ -140,10 +140,9 @@ void SceneFade_BeginSoundFade(struct SceneFade *fade)
 
 void SceneFade_BeginTargetMove(struct SceneFade *fade)
 {
-    struct SceneFadePosition to, offset;
+    struct ContactPosition to, offset;
     SetVec(&to, 0x500, 0x200, 0x868);
-    SceneTarget_BeginMove(fade->target, (struct ContactPosition *)&fade->from,
-                          (struct ContactPosition *)&to, 0x30, 0x20, fade->firstDuration, 0x40);
+    SceneTarget_BeginMove(fade->target, &fade->from, &to, 0x30, 0x20, fade->firstDuration, 0x40);
     SetVec(&offset, 0x768, 0x276, 0x868);
     Camera_SetOffset(0xb4, &offset);
     fade->update = MoveSequence_UpdateFirstMovement;
@@ -163,10 +162,9 @@ void SceneTransition_StartChildTransition(struct SceneFade *fade)
 
 void SceneFade_BeginSecondMove(struct SceneFade *fade)
 {
-    struct SceneFadePosition to;
+    struct ContactPosition to;
     SetVec(&to, 0x668, 0x200, 0x768);
-    SceneTarget_BeginMove(fade->target, 0, (struct ContactPosition *)&to, 0x20, 0xc,
-                          fade->secondDuration, 0x3c);
+    SceneTarget_BeginMove(fade->target, 0, &to, 0x20, 0xc, fade->secondDuration, 0x3c);
     fade->update = MoveSequence_UpdateSecondMovement;
     fade->timer = 0;
 }
@@ -177,10 +175,9 @@ void SceneFade_BeginSecondMove(struct SceneFade *fade)
 
 void SceneFade_BeginFinalMove(struct SceneFade *fade)
 {
-    struct SceneFadePosition to;
+    struct ContactPosition to;
     SetVec(&to, 0x580, 0x200, 0x868);
-    SceneTarget_BeginMove(fade->target, 0, (struct ContactPosition *)&to, 0xc, 1,
-                          fade->finalDuration, 0x3c);
+    SceneTarget_BeginMove(fade->target, 0, &to, 0xc, 1, fade->finalDuration, 0x3c);
     fade->update = MoveSequence_UpdateFinalMovement;
     fade->timer = 0;
 }
@@ -244,7 +241,8 @@ void MoveSequence_Destroy(void *fade)
 
 s32 SceneFade_Initialize(struct SceneFade *fade)
 {
-    struct SceneFadePosition from, to;
+    struct ContactPosition from, to;
+    s32 wait, exitScript;
     if (Script_SeekToKeyword('s')) {
         from.x = Script_GetValue();
         from.y = Script_GetValue();
@@ -259,18 +257,14 @@ s32 SceneFade_Initialize(struct SceneFade *fade)
     } else {
         SetVec(&to, 0x580, 0x200, 0x780);
     }
-    {
-        s32 v = Script_SeekToKeyword('w');
-        if (v)
-            v = Script_GetValue();
-        fade->wait = v;
-    }
-    {
-        s32 v = Script_SeekToKeyword('e');
-        if (v)
-            v = Script_GetValue();
-        fade->exitScript = v;
-    }
+    wait = Script_SeekToKeyword('w');
+    if (wait)
+        wait = Script_GetValue();
+    fade->wait = wait;
+    exitScript = Script_SeekToKeyword('e');
+    if (exitScript)
+        exitScript = Script_GetValue();
+    fade->exitScript = exitScript;
     fade->target = PopInSprite_CreateHidden(3, 1);
     fade->from = from;
     fade->to = to;
@@ -422,7 +416,7 @@ void SceneMessageSprite_Destroy(struct FallingSceneSprite *actor)
     Anim_Remove(&actor->animation);
 }
 
-static inline void ClearVector(struct SceneFadePosition *vector)
+static inline void ClearVector(struct ContactPosition *vector)
 {
     CpuFill32(0, vector, sizeof(*vector));
 }
@@ -430,7 +424,7 @@ static inline void ClearVector(struct SceneFadePosition *vector)
 s32 FallingSceneSprite_Initialize(struct FallingSceneSprite *actor, u32 id)
 {
     struct ProjectedDisplayResource *resource = ScriptProc_Start(0xCB05, 0x35E3);
-    struct SceneFadePosition position;
+    struct ContactPosition position;
     if (!resource)
         return -1;
     actor->resource = *resource;

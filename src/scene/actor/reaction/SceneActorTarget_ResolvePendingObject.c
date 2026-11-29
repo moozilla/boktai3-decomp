@@ -40,7 +40,7 @@ s32 SceneActorTarget_ResolvePendingObject(struct ChaseActor *actor)
             x = object->position.x >> 8;
             z = object->position.z >> 8;
         }
-        if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
+        if (x < 0 || z < 0 || x >= gTerrainWidth || z >= gTerrainHeight)
             cell = 0;
         else
             cell = gTerrainMap->rows[z] + x;

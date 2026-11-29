@@ -55,15 +55,15 @@ s32 TimedPresentation_Initialize(struct TimedPresentation *presentation)
     presentation->minShift = 4;
     presentation->fadeShift = 4;
     presentation->duration = 300;
-    if (Script_SeekToKeyword(0x66)) {
+    if (Script_SeekToKeyword('f')) {
         presentation->minShift = Script_GetValue();
         presentation->fadeShift = Script_GetValue();
     }
-    if (Script_SeekToKeyword(0x64))
+    if (Script_SeekToKeyword('d'))
         presentation->duration = Script_GetValue();
-    if (Script_SeekToKeyword(0x74))
+    if (Script_SeekToKeyword('t'))
         presentation->tileLayer = Script_GetValue();
-    if (Script_SeekToKeyword(0x65))
+    if (Script_SeekToKeyword('e'))
         presentation->exitScript = Script_GetValue();
     Bg_ClearTilemap(0);
     BgGfx_LoadTilemapSimple(0, 0, 0, 0, 0);

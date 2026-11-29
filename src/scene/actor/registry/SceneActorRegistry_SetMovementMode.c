@@ -10,11 +10,9 @@ void SceneActorRegistry_SetMovementMode(struct ChaseActor *actor, s32 mode)
 {
     struct SceneActorChaseGroup *group = &actor->group;
     u16 *motionFlags;
-    {
-        u32 *flags = &actor->base.statusFlags;
-        u32 mask = ~4;
-        *flags &= mask;
-    }
+    u32 *flags = &actor->base.statusFlags;
+    u32 mask = ~4;
+    *flags &= mask;
     motionFlags = &actor->base.motionFlags;
     {
         u32 mask = ~0x4000;
@@ -24,10 +22,8 @@ void SceneActorRegistry_SetMovementMode(struct ChaseActor *actor, s32 mode)
         case 0: {
             struct ContactPosition target;
             u32 *savedFlags;
-            {
-                u32 mask = 0x10;
-                actor->base.behaviorFlags |= mask;
-            }
+            u32 mask = 0x10;
+            actor->base.behaviorFlags |= mask;
             {
                 struct ContactPosition *p = &target;
                 struct SceneActorRegistryRoute *home = &group->homeRoute;
@@ -45,17 +41,13 @@ void SceneActorRegistry_SetMovementMode(struct ChaseActor *actor, s32 mode)
             SceneActorTerrain_RequestPath(actor, group->route, &actor->base.body.position, &target);
             group->destination->pad = 1;
             if (!SceneActorAttachment_TestPositionWindow(actor, &target, 32, 32)) {
-                {
-                    u32 mask = ~0xc0;
-                    *savedFlags &= mask;
-                }
+                u32 mask = ~0xc0;
+                *savedFlags &= mask;
                 SceneActorTerrain_EnterState(actor, 0, 0, 7);
                 SceneActorTerrain_InstallControl(actor, actor->base.onAlternateEntry, 1);
             } else {
-                {
-                    u32 mask = ~0xd0;
-                    *savedFlags &= mask;
-                }
+                u32 mask = ~0xd0;
+                *savedFlags &= mask;
                 SceneActorTerrain_EnterState(actor, 0, 0, 0);
                 SceneActorTerrain_InstallControl(actor, actor->base.onStanding, 0);
             }
@@ -68,12 +60,10 @@ void SceneActorRegistry_SetMovementMode(struct ChaseActor *actor, s32 mode)
             struct ContactPosition *position;
             struct ContactPosition *target;
             s32 result;
-            {
-                u16 *flags = (u16 *)&group->common.gate.flags;
-                u32 mask = 4;
-                mask |= *flags;
-                *flags = mask;
-            }
+            u16 *flags = (u16 *)&group->common.gate.flags;
+            u32 mask = 4;
+            mask |= *flags;
+            *flags = mask;
             {
                 u32 mask = 0x80;
                 mask |= *motionFlags;

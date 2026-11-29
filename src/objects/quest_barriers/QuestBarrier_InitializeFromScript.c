@@ -2,7 +2,7 @@
 #include "scene/motion/scene_actor_terrain.h"
 s32 QuestBarrier_InitializeFromScript(struct BreakableProp *prop, u32 id, u32 unused)
 {
-    struct ContactPackedVector packet;
+    struct ContactPosition packet;
     struct ContactPosition *position;
     u32 height;
     if (Script_SeekToKeyword('p')) {
@@ -14,10 +14,10 @@ s32 QuestBarrier_InitializeFromScript(struct BreakableProp *prop, u32 id, u32 un
         packet.y = 0;
         packet.z = 0;
     }
-    position = (void *)&packet;
+    position = &packet;
     height = SceneActorTerrain_GetHeight(SceneActorTerrain_GetCellIndex(position), position);
     packet.y = height;
-    prop->cell = SceneActorTerrain_GetCellIndex((void *)&packet);
+    prop->cell = SceneActorTerrain_GetCellIndex(&packet);
     prop->height = (packet.y >> 8) + 1;
     TerrainModifiers_RegisterCell(prop->terrainRegistration, prop->cell, 0, prop->height, 255,
                                   0x103);

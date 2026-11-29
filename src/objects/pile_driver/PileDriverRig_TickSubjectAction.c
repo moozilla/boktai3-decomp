@@ -5,7 +5,7 @@ void PileDriverRig_TickSubjectAction(struct PileDriverRig *rig)
     if (PileDriverRig_IsSubjectState(rig, rig->selectedSubject, 4)) {
         if (((((s32)ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR)) >> 3) & 3) ==
             0)
-            SparkParticle_Spawn(&rig->position, 1, rig->payloadA, 0, 0, 0, 1, 2);
+            SparkParticle_Spawn(&rig->position, 1, &rig->payloadA, 0, 0, 0, 1, 2);
         if (++rig->stateFrame > 89) {
             PileDriverRig_SetSubjectState(rig, rig->selectedSubject, 5);
             PileDriverRig_RandomizeMovement(rig);

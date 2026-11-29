@@ -33,15 +33,13 @@ void Effect_Remove(void *);
 void SceneAnimatedEffect_ReleaseEntry(struct SpriteNoticeManager *manager,
                                       struct SpriteNotice *notice)
 {
-    u8 *indexByte;
     s32 index;
     Effect_Remove(notice);
     notice->state = 0;
-    indexByte = (u8 *)&notice->index;
-    index = *(s8 *)indexByte;
+    index = notice->index;
     manager->occupied &= ~(1 << index);
     Memory_Clear(notice, sizeof(*notice));
-    *indexByte = 0xff;
+    notice->index = -1;
 }
 
 static inline u8 SpriteNotice_IsOccupied(u32 *mask, s32 i)

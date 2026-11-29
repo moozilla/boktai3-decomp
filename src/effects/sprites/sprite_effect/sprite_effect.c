@@ -12,18 +12,16 @@ void SpriteEffect_InitCollider(struct SpriteEffect *effect, s32 damage, s32 knoc
                                s32 extra)
 {
     union SpriteEffectVector size, offset;
-    void *c;
     size.packed.x = 16;
     size.packed.y = 16;
     size.packed.z = 16;
     offset.packed.x = 0;
     offset.packed.y = 0;
     offset.packed.z = 0;
-    c = &effect->collider;
-    Collider_Init(c, 0, 0x2001, 0, 16, &size, &offset);
-    Collider_SetAttackProperties(c, damage, knockback, 0, element, extra);
-    Collider_SetPosition(c, &effect->position, 0);
-    Collider_SetCallback(c, SpriteEffectSet_OnColliderContact, effect);
+    Collider_Init(&effect->collider, 0, 0x2001, 0, 16, &size, &offset);
+    Collider_SetAttackProperties(&effect->collider, damage, knockback, 0, element, extra);
+    Collider_SetPosition(&effect->collider, &effect->position, 0);
+    Collider_SetCallback(&effect->collider, SpriteEffectSet_OnColliderContact, effect);
 }
 
 static inline u8 IsUsed(struct SpriteEffectPool *pool, u32 index)
@@ -263,7 +261,8 @@ s32 SpriteEffectPool_RemoveSlots(struct SpriteEffectPool *pool)
             Shadow_Destroy(slot->shadow);
         }
     }
-    return (s32)(gSpriteEffectPool = 0);
+    gSpriteEffectPool = 0;
+    return 0;
 }
 
 s32 SpriteEffectSet_InitManager(struct SpriteEffectPool *pool)

@@ -1,12 +1,11 @@
 #include "objects/pile_driver/pile_driver_effects.h"
 s32 PileDriver_AdvancePaletteFrame(struct PileDriverMainSprite *sprite)
 {
-    u16 *counter = &sprite->phaseCounter;
     u32 frame;
-    (*counter)++;
-    if (*counter > 129)
-        *counter = 0;
-    frame = *counter;
+    sprite->phaseCounter++;
+    if (sprite->phaseCounter > 129)
+        sprite->phaseCounter = 0;
+    frame = sprite->phaseCounter;
     if (frame <= 29)
         return 0;
     if (frame <= 39)

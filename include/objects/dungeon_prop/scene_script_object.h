@@ -33,7 +33,7 @@ void DungeonScenery_UpdateFade(struct SceneScriptObject *);
 void DungeonScenery_UpdateBurst(struct SceneScriptObject *);
 void DungeonScenery_Update(struct SceneScriptObject *);
 void DungeonProp_Destroy(struct SceneScriptObject *);
-void DungeonScenery_ApplyHitFlash(struct ContactCollider *, void *, struct SceneScriptObject *);
+void DungeonScenery_ApplyHitFlash(struct ContactCollider *, void *, void *);
 void DungeonScenery_InitHitCollider(struct SceneScriptObject *);
 s32 DungeonScenery_Initialize(struct SceneScriptObject *, u32);
 #endif

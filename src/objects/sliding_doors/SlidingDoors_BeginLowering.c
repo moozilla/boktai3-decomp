@@ -7,8 +7,9 @@ void SlidingDoors_BeginLowering(struct SceneObjSlot *s)
     s->poseFrame = 0;
     s->terrain->cell.flags |= 2;
     s->terrain->cell.flags |= 3;
-    s->variant = SceneObjSlot_LiftMotionVariant(SCENE_OBJ_LIFT_LOWERED);
-    s->terrain->cell.shapeAndHeight = (s->terrain->cell.shapeAndHeight & 0xf0) | (s->cellHeight + 1);
+    s->variant = SCENE_OBJ_DEACTIVATING;
+    s->terrain->cell.shapeAndHeight =
+        (s->terrain->cell.shapeAndHeight & 0xf0) | (s->cellHeight + 1);
     s->terrain->flags &= ~1;
     s->callback = SlidingDoors_UpdateLowering;
 }

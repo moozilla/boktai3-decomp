@@ -1,10 +1,9 @@
 #include "effects/scene/repeated_effect.h"
 #include "engine/word_flags.h"
 void RepeatedEffect_HandleContact(struct RepeatedEffectCollider *contact,
-                                  struct RepeatedEffectCollider *other,
-                                  struct RepeatedEffect *effect)
+                                  struct RepeatedEffectCollider *other, void *context)
 {
-    struct RepeatedEffect *saved = effect;
+    struct RepeatedEffect *effect = context;
     if (!other->cooldown) {
         if (!Flags_MaskedWord(4, &contact->responseFlags))
             return;
@@ -19,8 +18,8 @@ void RepeatedEffect_HandleContact(struct RepeatedEffectCollider *contact,
             if (effect->state == 0)
                 RepeatedEffect_SetState(effect, 1, RepeatedEffect_TickLowerTransition);
             other->cooldown = 30;
-        } else if (saved->state == 0) {
-            saved->request = 1;
+        } else if (effect->state == 0) {
+            effect->request = 1;
         }
     }
 }

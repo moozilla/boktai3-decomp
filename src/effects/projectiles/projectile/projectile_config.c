@@ -192,14 +192,14 @@ void Projectile_SetVerticalMotion(struct Task4E01Params *params, u16 tracking, u
     params->turnSpeed = turnSpeed;
 }
 
-void Projectile_SetDamageParams(struct Task4E01Params *params, u32 mode, u32 contactFlags,
-                                u32 resource, u32 cost, u32 options)
+void Projectile_SetDamageParams(struct Task4E01Params *params, u32 attackFlags, u32 element,
+                                u32 damage, u32 knockback, u32 extra)
 {
-    params->damage[0] = mode;
-    params->damage[1] = contactFlags;
-    params->damage[2] = resource;
-    params->damage[3] = cost;
-    params->damage[4] = options;
+    params->damage[0] = attackFlags;
+    params->damage[1] = element;
+    params->damage[2] = damage;
+    params->damage[3] = knockback;
+    params->damage[4] = extra;
 }
 
 void Projectile_SetCollisionSize(void *input, s32 width, s32 height, s32 depth)
@@ -282,12 +282,8 @@ s32 Projectile_SetEntryDirection(u8 direction, s32 index)
         return 1;
     entry = &manager->entries[index];
     params = &entry->params;
-    {
-        u16 flags = params->flags;
-        u16 lifetime = params->lifetime;
-        facing = (s8)direction;
-        Projectile_SetFlightParams(params, flags, lifetime, facing, params->speed);
-    }
+    Projectile_SetFlightParams(params, params->flags, params->lifetime, facing = (s8)direction,
+                               params->speed);
     entry->colliders[0].direction = facing;
     entry->runtime.turn = (((u16)facing + 0x70) >> 5) & 7;
     SceneVec_SetPolarXZ(&entry->velocity, params->direction, params->speed);

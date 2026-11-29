@@ -224,7 +224,6 @@ src/objects/dungeon_prop/scenery_motion.c	SceneryMotion_UpdateAbsoluteSines	natu
 src/objects/dungeon_prop/scenery_motion.c	SceneryMotion_InterpolatePosition	natural	natural	0	
 src/objects/dungeon_prop/scenery_motion.c	SceneryMotion_CalculateArcCenter	natural	natural	0	
 src/objects/dungeon_prop/scenery_motion.c	SceneryMotion_UpdateCrossedSines	minor	minor	1	destination x pointer in the projection helper keeps the store address order
-src/objects/floor_switch/FloorSwitch_AllocateSlot.c	FloorSwitch_AllocateSlot	contrived	natural	1	Tst() helper kept
 src/objects/floor_switch/FloorSwitch_UpdateRegionVisibility.c	FloorSwitch_UpdateRegionVisibility	contrived	natural	8	u8 Eq() helper and region local keep the compare order
 src/objects/floor_switch/FloorSwitch_Release.c	FloorSwitch_Release	contrived	natural	1	
 src/objects/floor_switch/SpriteSlots_UpdateActive.c	SpriteSlots_UpdateActive	contrived	natural	8	switches base local
@@ -1452,7 +1451,6 @@ src/objects/wooden_crate/WoodenCrate_InitManager.c	WoodenCrate_InitManager	minor
 src/objects/wooden_crate/WoodenCrate_GetFlagsFromScript.c	WoodenCrate_GetFlagsFromScript	minor	-	1	crate struct field and keyword character
 src/objects/wooden_crate/WoodenCrate_Create.c	WoodenCrate_Create	minor	-	2	shared struct replaces padded view; timer is the collider response value; helper and accessors stay (direct |= does not match)
 src/objects/wooden_crate/WoodenCrate_ClearTriggerFlagFromScript.c	WoodenCrate_ClearTriggerFlagFromScript	minor	-	2	crate pointer typed; keyword character; ClearFlags accessor stays (direct &= does not match)
-src/objects/wooden_crate/WoodenCrate_UpdateShake.c	WoodenCrate_UpdateShake	minor	-	3	shared crate struct replaces local position view; index macro gone; assignment inside the index stays (RANDOM_NEXT does not match)
 src/objects/sun_orb/SunOrb_InitManager.c	SunOrb_InitManager	minor	-	3	manager struct and slot array replace raw offsets and the placeholder E; do/while walk and global cast stay
 src/objects/sun_orb/SunOrb_SetEffectTimings.c	SunOrb_SetEffectTimings	minor	-	1	writes the collision extent fields; raw offsets gone
 src/objects/sun_orb/SunOrb_CreatePlayerTargeted.c	SunOrb_CreatePlayerTargeted	minor	-	1	OrbitEffectParams replaces placeholder S; kind constant stays unnamed
@@ -1708,3 +1706,675 @@ src/scene/actor/reaction/SceneActorReaction_ResolveDamage.c	SceneActorReaction_R
 src/scene/actor/reaction/SceneActorReaction_SetMotionMode.c	SceneActorReaction_SetMotionMode	contrived	-	300	removed bare blocks, casts or one-use locals with plain forms only; parked masks stay because their plain operator forms did not match (the earlier commit that swapped them for accessor calls is reverted)
 src/scene/actor/placement/SceneActorMovement_UpdateAnimationAndTerrain.c	SceneActorMovement_UpdateAnimationAndTerrain	contrived	-	120	removed the sink callback temp and a cast; flag pointer blocks, parked masks and helper calls stay because their plain forms did not match
 src/scene/actor/behavior/SceneActorMotion_Update.c	SceneActorMotion_Update	contrived	-	120	removed the sink callback temp and a cast; flag pointer blocks, parked masks and helper calls stay because their plain forms did not match
+src/scene/actor/behavior/SceneActorBehavior_RecordDefeat.c	SceneActorBehavior_RecordDefeat	contrived	-	20	unchanged: parked mask blocks and the actor alias stay; plain operators load the field before the mask
+src/scene/actor/behavior/SceneActorReaction_BeginContactResponse.c	SceneActorReaction_BeginContactResponse	contrived	-	170	success label and bare block removed (one fail label stays inside the no-contact branch, where the ROM places the shared return); parked 0x80, 4 and 0x800 masks stay because plain operators load the field first
+src/scene/actor/reaction/SceneActorReaction_ResolvePlacementDamage.c	SceneActorReaction_ResolvePlacementDamage	contrived	-	500	scripted cleanup (plain operator first, then an existing flag accessor) removed casts, one-use locals; anything else the evidence names stays because its plain form did not match
+src/scene/actor/reaction/SceneActorTarget_ResolvePendingObject.c	SceneActorTarget_ResolvePendingObject	contrived	-	500	scripted cleanup (plain operator first, then an existing flag accessor) removed casts; anything else the evidence names stays because its plain form did not match
+src/scene/actor/registry/SceneActorRegistry_UpdateActors.c	SceneActorRegistry_UpdateActors	contrived	-	500	scripted cleanup (plain operator first, then an existing flag accessor) removed casts; anything else the evidence names stays because its plain form did not match
+src/scene/actor/reaction/SceneActorReaction_UpdateTimedBurst.c	SceneActorReaction_UpdateTimedBurst	contrived	-	500	scripted cleanup (plain operator first, then an existing flag accessor) removed casts, one-use locals; anything else the evidence names stays because its plain form did not match
+src/scene/lifecycle/SceneLifecycle_UpdateTask.c	SceneLifecycle_UpdateTask	contrived	-	500	scripted cleanup (plain operator first, then an existing flag accessor) removed casts, one-use locals; anything else the evidence names stays because its plain form did not match
+src/scene/actor/reaction/SceneActorReaction_TryBeginControl29.c	SceneActorReaction_TryBeginControl29	contrived	-	500	scripted cleanup (plain operator first, then an existing flag accessor) removed bare blocks, one-use locals; anything else the evidence names stays because its plain form did not match
+src/scene/actor/registry/SceneActorRegistry_DefeatActorsFromScript.c	SceneActorRegistry_DefeatActorsFromScript	contrived	-	500	scripted cleanup (plain operator first, then an existing flag accessor) removed casts, bare blocks; anything else the evidence names stays because its plain form did not match
+src/scene/actor/registry/SceneActorRegistry_SetMovementMode.c	SceneActorRegistry_SetMovementMode	contrived	-	500	scripted cleanup (plain operator first, then an existing flag accessor) removed bare blocks; anything else the evidence names stays because its plain form did not match
+src/scene/actor/reaction/SceneActorTarget_ResetContactResponse.c	SceneActorTarget_ResetContactResponse	contrived	-	80	unchanged: removing the remaining blocks raises lint warnings, and plain operators for the parked masks load the field before the constant
+src/scene/actor/reaction/SceneActorTarget_TryStimulusRoute.c	SceneActorTarget_TryStimulusRoute	contrived	-	41	unchanged: parked flag-set masks stay; plain |= loads the field before the constant
+src/scene/actor/registry/SceneActorRegistry_CountLivingByCategoryAndField.c	SceneActorRegistry_CountLivingByCategoryAndField	contrived	-	11	unchanged: offset arithmetic and mask local stay; plain field reads hoist the mask and reload the offset
+src/scene/actor/attachment/SceneActorAttachment_BeginReturnResponse.c	SceneActorAttachment_BeginReturnResponse	contrived	-	3	unchanged: route inlines stay; plain calls change jump sharing and register copies
+src/objects/deck_cannons/sub_08199BD8.c	sub_08199BD8	minor	-	0	unchanged: the ROM loads the constant before the field address (state store); only a named local gives that order
+src/objects/deck_cannons/CallbackSlot_BeginPaletteTransition.c	CallbackSlot_BeginPaletteTransition	minor	-	0	unchanged: the ROM loads the constant before the field address (state store); only a named local gives that order
+src/objects/items/collectible/Collectible_OnPickup.c	Collectible_OnPickup	minor	-	0	unchanged: plain |= and & load the field before the constant; the mask local fixes the order
+src/objects/items/collectible/Collectible_OnContact.c	Collectible_OnContact	minor	-	0	unchanged: plain |= and & load the field before the constant; the mask local fixes the order
+src/objects/loot_deposits/sub_08104748.c	sub_08104748	minor	-	0	unchanged: the ROM copies the entry pointer at entry; dropping the alias loses that copy
+src/objects/loot_deposits/LootDeposit_CreateFromScript.c	LootDeposit_CreateFromScript	minor	-	2	local names for the script collider values; the two shadow calls stay (the ROM has both) and the HUD id cast stays
+src/objects/loot_deposits/LootDepositCallbackPool_DestroyEntries.c	LootDepositCallbackPool_DestroyEntries	minor	-	1	raw member offsets replaced by fields
+src/objects/loot_deposits/LootDeposit_UpdateMemberFall.c	LootDeposit_UpdateMemberFall	minor	-	0	unchanged: CpuFill32 at the site stores the zero before computing the destination; the ROM computes the destination first (only a helper or pointer temp gives that)
+src/objects/loot_deposits/callback_pool_feedback.c	LootDepositCallbackPool_ApplyDamage	minor	-	0	unchanged: CpuFill32 at the site stores the zero before computing the destination; the ROM computes the destination first (only a helper or pointer temp gives that)
+src/objects/loot_deposits/callback_pool_feedback.c	LootDepositCallbackPool_SpawnHitParticles	minor	-	0	unchanged: CpuFill32 at the site stores the zero before computing the destination; the ROM computes the destination first (only a helper or pointer temp gives that)
+src/objects/loot_deposits/LootDeposit_UpdateMemberProximity.c	LootDeposit_UpdateMemberProximity	minor	-	0	unchanged: CpuFill32 at the site stores the zero before computing the destination; the ROM computes the destination first (only a helper or pointer temp gives that)
+src/objects/loot_deposits/LootDeposit_UpdateMemberRemoval.c	LootDeposit_UpdateMemberRemoval	minor	-	0	unchanged: direct forms lose instructions (the temp or the pool entry pointer is what the ROM computes)
+src/objects/loot_deposits/LootDepositCallbackPool_UpdateEntries.c	LootDepositCallbackPool_UpdateEntries	minor	-	0	unchanged: direct forms lose instructions (the temp or the pool entry pointer is what the ROM computes)
+src/objects/sliding_doors/SlidingDoors_ScriptRaise.c	SlidingDoors_ScriptRaise	minor	-	1	variant constant helper and numeric keyword removed
+src/objects/sliding_doors/SlidingDoors_BeginLowering.c	SlidingDoors_BeginLowering	minor	-	1	variant helper removed; the two flag sets stay (both in the ROM)
+src/objects/moving_platforms/MovingPlatform_UpdatePool.c	MovingPlatform_UpdatePool	minor	-	0	plain bit test changes the instruction order or drops the materialized boolean; pointer temp / mask predicate stays
+src/objects/moving_platforms/MovingPlatform_Destroy.c	MovingPlatform_Destroy	minor	-	0	plain bit test changes the instruction order or drops the materialized boolean; pointer temp / mask predicate stays
+src/objects/moving_platforms/named_actor_commands.c	MovingPlatform_GetSelectedMemberId	minor	-	0	plain bit test changes the instruction order or drops the materialized boolean; pointer temp / mask predicate stays
+src/objects/moving_platforms/named_actor_commands.c	MovingPlatform_RemoveFromScript	minor	-	0	plain bit test changes the instruction order or drops the materialized boolean; pointer temp / mask predicate stays
+src/objects/moving_platforms/named_actor_commands.c	MovingPlatformActor_SetFlag20FromScript	minor	-	0	plain flags operator does not match (s16 field: constant and load order); mask-argument accessor stays
+src/objects/moving_platforms/named_actor_commands.c	MovingPlatformActor_ClearScriptLatch	minor	-	0	plain flags operator does not match (s16 field: constant and load order); mask-argument accessor stays
+src/objects/moving_platforms/named_actor_commands.c	MovingPlatform_PlayAdjacentExitSound	minor	-	0	neighbor checks combined or inlined change branch layout; PlayExit helper stays
+src/objects/moving_platforms/named_actor_commands.c	MovingPlatformActor_SetRouteFromScript	minor	-	0	repeated point store and optionalByte helper both needed: removing them changes code
+src/objects/deck_cannons/DeckCannon_InitCannon.c	DeckCannon_InitCannon	minor	-	0	callback-local removal did not match
+src/objects/items/collectible/sub_08115AC8.c	sub_08115AC8	minor	-	0	no plain form matched
+src/objects/loot_deposits/callback_pool_feedback.c	LootDepositFeedback_SetState	minor	-	0	no plain form matched
+src/objects/moving_platforms/MovingPlatformActor_PlayMovementSound.c	MovingPlatformActor_PlayMovementSound	minor	-	0	no plain form matched
+src/objects/moving_platforms/sub_0810103C.c	sub_0810103C	minor	-	0	no plain form matched
+src/objects/moving_platforms/MovingPlatform_UpdateMovementSound.c	MovingPlatform_UpdateMovementSound	minor	-	0	no plain form matched
+src/objects/items/collectible/Collectible_IsNearPlayer.c	Collectible_IsNearPlayer	minor	-	0	removing the helper duplicates code
+src/objects/loot_deposits/LootDepositPool_AddStatusFlags.c	LootDepositPool_AddStatusFlags	minor	-	0	the function itself is the mask-argument helper; nothing to remove at this site
+src/objects/loot_deposits/LootDepositPool_RemoveStatusFlags.c	LootDepositPool_RemoveStatusFlags	minor	-	0	the function itself is the mask-argument helper; nothing to remove at this site
+src/objects/loot_deposits/LootDepositPool_TestStatusFlags.c	LootDepositPool_TestStatusFlags	minor	-	0	the function itself is the mask-argument helper; nothing to remove at this site
+src/objects/sun_orb/sub_081FEA28.c	sub_081FEA28	minor	-	1	
+src/objects/solar_bomb/sub_08233B78.c	sub_08233B78	minor	-	2	per-iteration state change is what the ROM does
+src/objects/sun_orb/RisingActorConfig_Initialize.c	RisingActorConfig_Initialize	minor	-	0	SunOrb_SetUpdateCallback is a real function the ROM calls
+src/objects/sun_orb/RisingActorManager_BeginRaise.c	RisingActorManager_BeginRaise	minor	-	0	SunOrb_SetUpdateCallback is a real function the ROM calls
+src/objects/sun_orb/SlotController_RequestReset.c	SlotController_RequestReset	minor	-	0	SunOrb_SetUpdateCallback is a real function the ROM calls
+src/objects/sun_orb/SlotController_SetSlotFlag2.c	SlotController_SetSlotFlag2	minor	-	0	plain flags operator changes load order
+src/objects/sun_orb/SunOrb_SetTargetSource.c	SunOrb_SetTargetSource	minor	-	0	casts come from shared u8* position getters
+src/objects/sun_orb/sub_081FEC38.c	sub_081FEC38	minor	-	0	function rename out of scope; bare song id has no known name
+src/objects/sun_orb/sub_081FED40.c	sub_081FED40	minor	-	0	function rename out of scope; bare song id has no known name
+src/objects/solar_bomb/sub_08233CAC.c	sub_08233CAC	minor	-	0	source pointer temp needed for register order; cell flags read as second halfword
+src/objects/puzzle_blocks.c	PuzzleBlock_CanEnterNeighborCell	minor	-	1	height reference pointer stays
+src/scene/actor/behavior/SceneActorBehavior_RequestDescriptorTurn.c	SceneActorBehavior_RequestDescriptorTurn	minor	-	1	
+src/scene/actor/behavior/SceneActorRoute_UpdateAdvancePhase.c	SceneActorRoute_UpdateAdvancePhase	minor	-	2	
+src/effects/bursts/charged_burst/ChargedBurst_EmitTerminalDebris.c	ChargedBurst_EmitTerminalDebris	minor	-	1	
+src/effects/screen/scene_presentation_commands.c	SceneCommands_CreateOrbitingParticles	minor	-	1	
+src/effects/bat_flock.c	BatFlockBat_UpdateAnimation	minor	-	1	sprite cast comes from the shared display sequence prototype
+src/effects/sprites/staged_effect.c	StagedEffect_BlendAndShake	minor	-	1	
+src/effects/sprites/ballistic_trail.c	BallisticTrail_IsBelowHeightLimit	minor	-	2	
+src/effects/screen/background_flash/BackgroundFlash_Initialize.c	BackgroundFlash_Initialize	minor	-	1	
+src/effects/sprites/projectile_effects.c	ProjectileEffect_InitThresholdSprite	minor	-	1	
+src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_EmitParticle	minor	-	2	screen projection helpers stay
+src/effects/particles/trap_and_spell_effects/SpriteParticle_Create.c	SpriteParticle_Create	minor	-	2	
+src/effects/particles/spread_shot.c	SpreadShot_Create	minor	-	0	forwarding wrappers fix argument evaluation order; direct calls differ
+src/effects/bursts/linked_effect/ActorEffect_InitColliders.c	ActorEffect_InitColliders	minor	-	1	
+src/effects/orbits/converging_effects.c	ConvergingEffects_UpdateParticles	minor	-	2	particle alias stays where its removal changes code
+src/effects/projectiles/pursuing_actor.c	TwinSpriteEffect_EmitTrail	minor	-	1	sprite view cast comes from the shared prototype
+src/effects/orbits/screen_orbit_effect/ScreenOrbitEffect_InitSlot.c	ScreenOrbitEffect_InitSlot	minor	-	1	
+src/effects/sprites/timed_character_effects/PlayerOrbitEffect_InitMovingParticle.c	PlayerOrbitEffect_InitMovingParticle	minor	-	1	
+src/objects/puzzle_blocks.c	PuzzleBlock_ApplyTerrainInteraction	minor	-	4	context parameter is void * and initializes the typed actor local at its declaration; applied initialized at declaration
+src/objects/puzzle_blocks.c	PuzzleBlock_UpdateObjectIdle	minor	-	0	callback temp needed: the ROM loads the function address before the field address
+src/objects/puzzle_blocks.c	PuzzleBlock_UpdateFallingObject	minor	-	0	callback temp needed: the ROM loads the function address before the field address
+src/objects/puzzle_blocks.c	PuzzleBlock_UpdateObjectFlash	minor	-	0	callback temp needed: the ROM loads the function address before the field address
+src/objects/puzzle_blocks.c	PuzzleBlock_CheckNeighborHeight	minor	-	0	direct forms change code; ROM has the duplicated structure
+src/objects/puzzle_blocks.c	PuzzleBlock_PlayPushSound	minor	-	0	direct forms change code; ROM has the duplicated structure
+src/objects/puzzle_blocks.c	PuzzleBlock_StopSelectedObject	minor	-	0	direct forms change code; ROM has the duplicated structure
+src/objects/puzzle_blocks.c	PuzzleBlock_CreateFromScript	minor	-	0	direct forms change code; ROM has the duplicated structure
+src/objects/puzzle_blocks.c	PuzzleBlock_TryPushNeighbor	minor	-	0	direct forms change code; ROM has the duplicated structure
+src/objects/puzzle_blocks.c	PuzzleBlock_Update	minor	-	0	direct forms change code; ROM has the duplicated structure
+src/objects/puzzle_blocks.c	PuzzleBlock_UpdateObjectDisappearance	minor	-	0	setter computes the draw sub-struct address; direct assignment changes the store
+src/objects/light_fixtures.c	LightFixture_OnHit	minor	-	2	context parameter is void * initializing a typed slot local; second alias removed
+src/objects/light_fixtures.c	LightFixture_InitSlot	minor	-	0	pointer temp / duplicated stores are needed to match
+src/objects/light_fixtures.c	LightFixture_Activate	minor	-	0	pointer temp / duplicated stores are needed to match
+src/objects/light_fixtures.c	LightFixture_UpdateRouteMotion	minor	-	0	result cast needed (shared prototype return type)
+src/objects/hazards/falling_objects.c	FallingObject_ReceiveHit	minor	-	5	callback context is void * initializing one typed local; alias target removed
+src/objects/bouncing_bombs/BouncingBomb_HandleTimerContact.c	BouncingBomb_HandleTimerContact	minor	-	5	callback context is void * initializing one typed local; alias self removed
+src/objects/dungeon_prop/scenery.c	DungeonScenery_ApplyHitFlash	minor	-	5	callback context is void * initializing one typed local; alias prop removed
+src/effects/projectiles/sprite_projectile/SpriteProjectile_UpdateExpiry.c	SpriteProjectile_UpdateExpiry	minor	-	5	alias p removed; the parameter is used directly
+src/effects/scene/repeated_effect/RepeatedEffect_HandleContact.c	RepeatedEffect_HandleContact	minor	-	5	callback context is void * initializing one typed local; alias saved removed
+src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	BouncingParticle_Update	minor	-	5	callback context is void * initializing one typed local; alias sprite removed
+src/effects/projectiles/sprite_projectile/SpriteProjectile_UpdateExpiry.c	SpriteProjectile_UpdateExpiry	minor	-	6	reverted: only one of the two aliases can go; the sprite view alias and cast are needed
+src/objects/floor_traps.c	FloorTrap_StepHold	minor	-	0	the second name is a real register copy: removing it changes code
+src/objects/floor_traps.c	FloorTrap_StepActivation	minor	-	0	the second name is a real register copy: removing it changes code
+src/objects/floor_traps.c	FloorTrap_StepRelease	minor	-	0	the second name is a real register copy: removing it changes code
+src/scene/actor/steering_actor/SceneSteeringActor_CreateTravelActor.c	SceneSteeringActor_CreateTravelActor	minor	-	0	the second name is a real register copy: removing it changes code
+src/scene/actor/steering_actor/SceneSteeringActor_CreateBobbingActor.c	SceneSteeringActor_CreateBobbingActor	minor	-	0	the second name is a real register copy: removing it changes code
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_CreateControllerFromScript	minor	-	0	the second name is a real register copy: removing it changes code
+src/effects/projectiles/pursuing_actor.c	PursuingActor_CreateHomingSlash	minor	-	0	the second name is a real register copy: removing it changes code
+src/objects/animated_tile.c	AnimatedTile_CreateFromScript	minor	-	0	the second name is a real register copy: removing it changes code
+src/objects/pile_driver/PileDriverRig_TickPrimarySprites.c	PileDriverRig_TickPrimarySprites	minor	-	0	the second name is a real register copy: removing it changes code
+src/scene/actor/behavior/SceneActor_UpdateStatus.c	SceneActor_UpdateStatus	minor	-	0	the second name is a real register copy: removing it changes code
+src/effects/sprites/sprite_effect/sprite_effect.c	SpriteEffect_UpdateBlinkAndExpire	minor	-	0	the second name is a real register copy: removing it changes code
+src/effects/projectiles/timed_sprite/TimedSprite_BlinkAndRemove.c	TimedSprite_BlinkAndRemove	minor	-	0	the second name is a real register copy: removing it changes code
+src/effects/sun_discs/SunDiscPool_UpdateFallingDisc.c	SunDiscPool_UpdateFallingDisc	minor	-	0	the second name is a real register copy: removing it changes code
+src/objects/interaction_prompts.c	InteractionPrompt_ScriptCreate	minor	-	0	plain forms change the generated code (mask-first helper, setter, pointer temp or cast stays)
+src/objects/strike_traps.c	StrikeTrap_ReceiveHit	minor	-	0	plain forms change the generated code (mask-first helper, setter, pointer temp or cast stays)
+src/objects/strike_traps.c	StrikeTrap_UpdateIdleAnimation	minor	-	0	plain forms change the generated code (mask-first helper, setter, pointer temp or cast stays)
+src/objects/strike_traps.c	StrikeTrap_UpdateHitAnimation	minor	-	0	plain forms change the generated code (mask-first helper, setter, pointer temp or cast stays)
+src/objects/strike_traps.c	StrikeTrap_DestroyManager	minor	-	0	plain forms change the generated code (mask-first helper, setter, pointer temp or cast stays)
+src/objects/strike_crystal.c	StrikeCrystal_ReceiveHit	minor	-	0	plain forms change the generated code (mask-first helper, setter, pointer temp or cast stays)
+src/objects/strike_crystal.c	StrikeCrystal_Update	minor	-	0	plain forms change the generated code (mask-first helper, setter, pointer temp or cast stays)
+src/objects/roaming_object.c	RoamingObject_OnDamage	minor	-	0	plain forms change the generated code (mask-first helper, setter, pointer temp or cast stays)
+src/objects/roaming_object.c	RoamingObjectB_OnDamage	minor	-	0	plain forms change the generated code (mask-first helper, setter, pointer temp or cast stays)
+src/objects/roaming_object.c	RoamingObject_ApplyImpulse	minor	-	0	plain forms change the generated code (mask-first helper, setter, pointer temp or cast stays)
+src/objects/roaming_object.c	RoamingObjectB_ApplyImpulse	minor	-	0	plain forms change the generated code (mask-first helper, setter, pointer temp or cast stays)
+src/objects/roaming_object.c	RoamingObject_InitializePosition	minor	-	0	plain forms change the generated code (mask-first helper, setter, pointer temp or cast stays)
+src/objects/roaming_object.c	RoamingObjectB_InitializePosition	minor	-	0	plain forms change the generated code (mask-first helper, setter, pointer temp or cast stays)
+src/objects/roaming_object.c	RoamingObject_SetState	minor	-	0	local initialized from the ROM table is how the table copy compiles
+src/objects/roaming_object.c	RoamingObjectB_SetState	minor	-	0	local initialized from the ROM table is how the table copy compiles
+src/objects/hit_switch.c	HitSwitch_ReceiveCollision	minor	-	0	mask literal costs one instruction at the store; local stays
+src/objects/floor_traps.c	FloorTrap_SetStateFromScript	minor	-	1	
+src/objects/animated_tile.c	AnimatedTile_CreateFromScript	minor	-	1	
+src/objects/ice_boulders.c	IceBoulderPool_Allocate	minor	-	0	plain forms change the generated code (mask predicate, sprite pointer or parked constant stays)
+src/objects/ice_boulders.c	IceBoulder_UpdateBehaviorAnimation	minor	-	0	plain forms change the generated code (mask predicate, sprite pointer or parked constant stays)
+src/objects/ice_boulders.c	IceBoulder_UpdateDamageAnimation	minor	-	0	plain forms change the generated code (mask predicate, sprite pointer or parked constant stays)
+src/objects/floor_traps.c	FloorTrap_EmitParticles	minor	-	0	plain forms change the generated code (mask predicate, sprite pointer or parked constant stays)
+src/objects/floor_traps.c	FloorTrap_TickManager	minor	-	0	plain forms change the generated code (mask predicate, sprite pointer or parked constant stays)
+src/objects/floor_traps.c	FloorTrap_CreateFromScript	minor	-	0	plain forms change the generated code (mask predicate, sprite pointer or parked constant stays)
+src/objects/floor_traps.c	FloorTrap_TickIdle	minor	-	0	plain forms change the generated code (mask predicate, sprite pointer or parked constant stays)
+src/objects/ship_wheel.c	SceneFade_BeginTargetMove	minor	-	1	fade positions typed as struct ContactPosition; vector casts removed
+src/objects/ship_wheel.c	SceneFade_BeginSecondMove	minor	-	1	fade positions typed as struct ContactPosition; vector casts removed
+src/objects/ship_wheel.c	SceneFade_BeginFinalMove	minor	-	1	fade positions typed as struct ContactPosition; vector casts removed
+src/objects/ship_wheel.c	SceneFade_Initialize	minor	-	2	
+src/objects/items/item_container.c	Trigger_TryOpenNearby	minor	-	1	
+src/objects/animated_tile.c	AnimatedTile_TickAlternateAnimation	minor	-	1	
+src/objects/ship_wheel.c	SceneMessageSprite_EnterHiddenState	minor	-	0	setter or helper fixes the store order; direct assignment changes code
+src/objects/ship_wheel.c	SceneMessageSprite_StartVisibilityFlicker	minor	-	0	setter or helper fixes the store order; direct assignment changes code
+src/objects/ship_wheel.c	SceneMessageSprite_StartLandingAnimation	minor	-	0	setter or helper fixes the store order; direct assignment changes code
+src/objects/ship_wheel.c	SceneMessageSprite_StartFalling	minor	-	0	setter or helper fixes the store order; direct assignment changes code
+src/objects/ship_wheel.c	SceneMessageSprite_UpdateHiddenState	minor	-	0	setter or helper fixes the store order; direct assignment changes code
+src/objects/ship_wheel.c	FallingSceneSprite_ProcessMessages	minor	-	0	setter or helper fixes the store order; direct assignment changes code
+src/objects/ship_wheel.c	FallingSceneSprite_Initialize	minor	-	0	setter or helper fixes the store order; direct assignment changes code
+src/objects/items/item_container.c	Trigger_RunScript	minor	-	0	both branches are in the ROM
+src/objects/items/item_container.c	Trigger_UpdateBobbingAnimation	minor	-	1	container draw object typed as struct ContactSwarmSprite and vectors as ContactPosition; casts removed
+src/objects/items/item_container.c	Trigger_UpdateIdleAnimation	minor	-	1	container draw object typed as struct ContactSwarmSprite and vectors as ContactPosition; casts removed
+src/objects/items/item_container.c	Trigger_UpdateOpeningAnimation	minor	-	1	container draw object typed as struct ContactSwarmSprite and vectors as ContactPosition; casts removed
+src/objects/items/item_container.c	Trigger_UpdateActivation	minor	-	1	container draw object typed as struct ContactSwarmSprite and vectors as ContactPosition; casts removed
+src/objects/items/item_container.c	Trigger_UpdateLockedPause	minor	-	1	container draw object typed as struct ContactSwarmSprite and vectors as ContactPosition; casts removed
+src/objects/items/item_container.c	Trigger_UpdateLockedRecovery	minor	-	1	container draw object typed as struct ContactSwarmSprite and vectors as ContactPosition; casts removed
+src/objects/items/item_container.c	Trigger_MoveDropsByItemFromScript	minor	-	1	container draw object typed as struct ContactSwarmSprite and vectors as ContactPosition; casts removed
+src/objects/items/item_container.c	Trigger_CreateDrop	minor	-	0	zero stores after the clear are in the ROM
+src/objects/items/item_container.c	Trigger_CreateContainer	minor	-	0	zero stores after the clear are in the ROM
+src/objects/bat_curtain/breakable_barrier.c	BreakableBarrier_UpdateSprite	minor	-	1	
+src/objects/bat_curtain/breakable_barrier.c	BreakableBarriers_Destroy	minor	-	1	
+src/objects/sliding_doors/SlidingDoors_ScriptReadPosition.c	SlidingDoors_ScriptReadPosition	minor	-	1	
+src/objects/bat_curtain/breakable_barrier.c	BreakableBarrier_Hide	minor	-	0	plain forms change the generated code
+src/objects/bat_curtain/breakable_barrier.c	BreakableBarrier_Update	minor	-	0	plain forms change the generated code
+src/objects/bat_curtain/breakable_barrier.c	BreakableBarrier_UpdateBroken	minor	-	0	plain forms change the generated code
+src/objects/hazards/animated_hazard.c	AnimatedHazard_Initialize	minor	-	0	plain forms change the generated code
+src/objects/sliding_doors/SlidingDoors_InitPlacement.c	SlidingDoors_InitPlacement	minor	-	0	plain forms change the generated code
+src/objects/sliding_doors/SlidingDoors_AnimateInactive.c	SlidingDoors_AnimateInactive	minor	-	0	plain forms change the generated code
+src/objects/sliding_doors/SlidingDoors_ScriptLower.c	SlidingDoors_ScriptLower	minor	-	0	plain forms change the generated code
+src/objects/hazards/falling_objects.c	FallingObject_Destroy	minor	-	0	unchanged: the ROM structure or callback prototypes force it
+src/objects/hazards/falling_objects.c	FallingObject_Create	minor	-	0	unchanged: the ROM structure or callback prototypes force it
+src/objects/bat_curtain/breakable_barrier.c	BreakableBarrier_SetPosition	minor	-	0	unchanged: the ROM structure or callback prototypes force it
+src/objects/bat_curtain/breakable_barrier.c	BatCurtain_Create	minor	-	0	unchanged: the ROM structure or callback prototypes force it
+src/objects/sliding_doors/SlidingDoors_Append.c	SlidingDoors_Append	minor	-	0	unchanged: the ROM structure or callback prototypes force it
+src/objects/sliding_doors/SlidingDoors_AnimateActive.c	SlidingDoors_AnimateActive	minor	-	0	plain forms change the generated code
+src/objects/sliding_doors/SlidingDoors_UpdateRaised.c	SlidingDoors_UpdateRaised	minor	-	0	plain forms change the generated code
+src/objects/sliding_doors/SlidingDoors_UpdateLowered.c	SlidingDoors_UpdateLowered	minor	-	0	plain forms change the generated code
+src/objects/coffin/tether_actor.c	TetherActor_EmitRandomEffect	minor	-	0	plain forms change the generated code
+src/objects/coffin/tether_actor.c	TetherActor_EmitRingEffects	minor	-	0	plain forms change the generated code
+src/objects/coffin/tether_actor.c	TetherActor_SelectInteractionState	minor	-	0	plain forms change the generated code
+src/objects/coffin/tether_actor.c	TetherActor_ClearExternalStatus	minor	-	0	plain forms change the generated code
+src/objects/coffin/tether_actor.c	TetherActor_AdjustSlopeMovement	minor	-	0	plain forms change the generated code
+src/objects/coffin/tether_actor.c	TetherActor_StartInteractionEffect	minor	-	0	plain forms change the generated code
+src/objects/sliding_doors/SlidingDoors_BeginRaising.c	SlidingDoors_BeginRaising	minor	-	0	plain forms change the generated code
+src/objects/sliding_doors/SlidingDoors_UpdateRaising.c	SlidingDoors_UpdateRaising	minor	-	0	plain forms change the generated code
+src/objects/sliding_doors/SlidingDoors_UpdateLowering.c	SlidingDoors_UpdateLowering	minor	-	0	plain forms change the generated code
+src/objects/sliding_doors/SlidingDoors_Destroy.c	SlidingDoors_Destroy	minor	-	0	plain forms change the generated code
+src/objects/sliding_doors/SlidingDoors_Init.c	SlidingDoors_Init	minor	-	0	plain forms change the generated code
+src/objects/coffin/tether_actor.c	TetherActor_TestStepDelta	minor	-	1	
+src/objects/coffin/tether_actor.c	TetherActor_InitDisplayFromScript	minor	-	1	
+src/objects/coffin/tether_actor.c	TetherActor_UpdateGlow	minor	-	0	plain forms change the generated code
+src/objects/coffin/tether_actor.c	TetherActor_UpdateLockedShake	minor	-	0	plain forms change the generated code
+src/objects/coffin/tether_actor.c	TetherActor_UpdateRoamingState	minor	-	0	plain forms change the generated code
+src/objects/coffin/tether_presentation.c	TetherActor_IsNearRequestTerrain	minor	-	0	plain forms change the generated code
+src/objects/solar_stand/ResourceStation_CheckInteraction.c	ResourceStation_CheckInteraction	minor	-	0	plain forms change the generated code
+src/objects/coffin/tether_actor.c	TetherActor_BeginDisplayPositionState	minor	-	0	ROM structure, shared prototype casts, or raw cell halfword
+src/objects/coffin/tether_actor.c	TetherActor_SetTransformFromScript	minor	-	0	ROM structure, shared prototype casts, or raw cell halfword
+src/objects/coffin/tether_actor.c	TetherActor_InitBodyFromScript	minor	-	0	ROM structure, shared prototype casts, or raw cell halfword
+src/objects/coffin/tether_actor.c	TetherActor_HandleFlaggedCell	minor	-	0	ROM structure, shared prototype casts, or raw cell halfword
+src/objects/coffin/tether_actor.c	TetherActor_BlockPlayerAcrossTerrain	minor	-	0	ROM structure, shared prototype casts, or raw cell halfword
+src/objects/coffin/tether_actor.c	TetherActor_LimitPlayerDistance	minor	-	0	ROM structure, shared prototype casts, or raw cell halfword
+src/objects/coffin/tether_actor.c	TetherActor_UpdateWanderingState	minor	-	0	ROM structure, shared prototype casts, or raw cell halfword
+src/objects/coffin/tether_actor.c	TetherActor_UpdateDisplayReturn	minor	-	0	ROM structure, shared prototype casts, or raw cell halfword
+src/objects/coffin/tether_actor.c	TetherActor_UpdateBounceReturn	minor	-	0	ROM structure, shared prototype casts, or raw cell halfword
+src/objects/coffin/tether_actor.c	TetherActor_UpdateReverseDirectedState	minor	-	0	ROM structure, shared prototype casts, or raw cell halfword
+src/objects/coffin/tether_actor.c	TetherActor_UpdateRoamingState	minor	-	0	heading mask local only changes registers; stays
+src/objects/warp_circle/WarpCircle_LowerLift.c	WarpCircle_LowerLift	minor	-	2	
+src/objects/quest_barriers/QuestBarrier_Tick.c	QuestBarrier_Tick	minor	-	1	
+src/objects/quest_barriers/QuestBarrier_Tick.c	QuestBarrier_Tick	minor	-	0	plain forms change the generated code
+src/objects/solar_stand/ResourceStation_UpdateAnimation.c	ResourceStation_UpdateAnimation	minor	-	0	plain forms change the generated code
+src/objects/solar_stand/ResourceStation_UpdateDigits.c	ResourceStation_UpdateDigits	minor	-	0	plain forms change the generated code
+src/objects/passage_barriers/PassageBarrier_UpdateForcedDirection.c	PassageBarrier_UpdateForcedDirection	minor	-	0	plain forms change the generated code
+src/objects/quest_barriers/QuestBarrier_RequestBreakOnContact.c	QuestBarrier_RequestBreakOnContact	minor	-	0	plain forms change the generated code
+src/objects/quest_barriers/QuestBarrier_EmitBreakParticles.c	QuestBarrier_EmitBreakParticles	minor	-	0	plain forms change the generated code
+src/objects/warp_circle/WarpCircle_ConsumeTriggers.c	WarpCircle_ConsumeTriggers	minor	-	0	plain forms change the generated code
+src/objects/warp_circle/WarpCircle_InitParticles.c	WarpCircle_InitParticles	minor	-	0	plain forms change the generated code
+src/objects/solar_stand/ResourceStation_InitializeSprite.c	ResourceStation_InitializeSprite	minor	-	0	ROM value reuse or player struct casts
+src/objects/solar_stand/ResourceStation_Initialize.c	ResourceStation_Initialize	minor	-	0	ROM value reuse or player struct casts
+src/objects/passage_barriers/PassageBarrier_TestPlayerCell.c	PassageBarrier_TestPlayerCell	minor	-	0	ROM value reuse or player struct casts
+src/objects/passage_barriers/PassageBarrier_InitializeFromScript.c	PassageBarrier_InitializeFromScript	minor	-	1	
+src/objects/quest_barriers/QuestBarrier_InitializeFromScript.c	QuestBarrier_InitializeFromScript	minor	-	2	
+src/objects/pile_driver/PileDriver_SetEffectState.c	PileDriver_SetEffectState	minor	-	0	needs merging struct PileDriverEffectsView into struct PileDriver (type merge, left for a layout pass)
+src/objects/pile_driver/PileDriver_CallPendingScript.c	PileDriver_CallPendingScript	minor	-	0	needs merging struct PileDriverEffectsView into struct PileDriver (type merge, left for a layout pass)
+src/objects/pile_driver/PileDriver_UpdateParticles.c	PileDriver_UpdateParticles	minor	-	0	needs merging struct PileDriverEffectsView into struct PileDriver (type merge, left for a layout pass)
+src/objects/pile_driver/PileDriver_AddParticle.c	PileDriver_AddParticle	minor	-	0	needs merging struct PileDriverEffectsView into struct PileDriver (type merge, left for a layout pass)
+src/objects/pile_driver/PileDriver_DestroyParticles.c	PileDriver_DestroyParticles	minor	-	0	needs merging struct PileDriverEffectsView into struct PileDriver (type merge, left for a layout pass)
+src/objects/pile_driver/PileDriver_InitParticles.c	PileDriver_InitParticles	minor	-	0	needs merging struct PileDriverEffectsView into struct PileDriver (type merge, left for a layout pass)
+src/objects/pile_driver/PileDriver_SelectTimePalette.c	PileDriver_SelectTimePalette	minor	-	0	needs merging struct PileDriverEffectsView into struct PileDriver (type merge, left for a layout pass)
+src/objects/pile_driver/PileDriver_UpdatePaletteState.c	PileDriver_UpdatePaletteState	minor	-	0	needs merging struct PileDriverEffectsView into struct PileDriver (type merge, left for a layout pass)
+src/objects/pile_driver/PileDriver_SetPresentationMode.c	PileDriver_SetPresentationMode	minor	-	0	bare state number / projected macros / camera global typed as shared
+src/objects/pile_driver/PileDriver_DrawOverlay.c	PileDriver_DrawOverlay	minor	-	0	bare state number / projected macros / camera global typed as shared
+src/objects/pile_driver/PileDriver_DrawBackgroundLayers.c	PileDriver_DrawBackgroundLayers	minor	-	0	bare state number / projected macros / camera global typed as shared
+src/objects/pile_driver/PileDriver_AdvancePaletteFrame.c	PileDriver_AdvancePaletteFrame	minor	-	1	
+src/objects/markers/interaction/InteractionMarker_TickIdle.c	InteractionMarker_TickIdle	minor	-	0	plain forms change the generated code
+src/objects/markers/saved_position/SavedPositionMarker_TickIdle.c	SavedPositionMarker_TickIdle	minor	-	0	plain forms change the generated code
+src/objects/pile_driver/PileDriver_InitBackground.c	PileDriver_InitBackground	minor	-	0	plain forms change the generated code
+src/objects/markers/proximity_icon.c	ProximityIcon_InitFromScript	minor	-	0	plain forms change the generated code
+src/objects/pile_driver/PileDriver_RunScheduledAction.c	PileDriver_RunScheduledAction	minor	-	0	needs merging the schedule view struct into struct PileDriver (type merge, left for a layout pass)
+src/objects/pile_driver/PileDriver_TickHazardSpawner.c	PileDriver_TickHazardSpawner	minor	-	0	needs merging the schedule view struct into struct PileDriver (type merge, left for a layout pass)
+src/objects/pile_driver/PileDriver_TickAngleBurst.c	PileDriver_TickAngleBurst	minor	-	0	needs merging the schedule view struct into struct PileDriver (type merge, left for a layout pass)
+src/objects/pile_driver/PileDriver_TickHandlePosition.c	PileDriver_TickHandlePosition	minor	-	0	needs merging the schedule view struct into struct PileDriver (type merge, left for a layout pass)
+src/objects/pile_driver/PileDriver_TickHandleActionA.c	PileDriver_TickHandleActionA	minor	-	0	needs merging the schedule view struct into struct PileDriver (type merge, left for a layout pass)
+src/objects/pile_driver/PileDriver_TickHandleActionB.c	PileDriver_TickHandleActionB	minor	-	0	needs merging the schedule view struct into struct PileDriver (type merge, left for a layout pass)
+src/objects/pile_driver/PileDriver_InitScheduledAction.c	PileDriver_InitScheduledAction	minor	-	0	needs merging the schedule view struct into struct PileDriver (type merge, left for a layout pass)
+src/objects/pile_driver/PileDriverRig_TickResourceDrain.c	PileDriverRig_TickResourceDrain	minor	-	1	
+src/objects/pile_driver/PileDriverRig_TickHideBurst.c	PileDriverRig_TickHideBurst	minor	-	1	
+src/objects/pile_driver/PileDriverRig_GetParentMode.c	PileDriverRig_GetParentMode	minor	-	1	
+src/objects/pile_driver/PileDriverRig_CheckContactTransition.c	PileDriverRig_CheckContactTransition	minor	-	0	plain forms change the generated code
+src/objects/pile_driver/PileDriverRig_TickPrimarySprites.c	PileDriverRig_TickPrimarySprites	minor	-	0	plain forms change the generated code
+src/objects/pile_driver/PileDriverRig_InitSecondarySprites.c	PileDriverRig_InitSecondarySprites	minor	-	0	plain forms change the generated code
+src/objects/pile_driver/PileDriverRig_TickSprites.c	PileDriverRig_TickSprites	minor	-	0	plain forms change the generated code
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_CanAcceptPlayer	minor	-	1	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_AdvanceSubjectDeparture	minor	-	1	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_InitScriptProperty	minor	-	1	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_InitResourceConfiguration	minor	-	3	literal defaults stored directly; s32 *resource pointer temp stays (address materialization)
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_InitializeInteraction	minor	-	2	literal 1 stored directly; tetherState pointer temp stays
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_IsPresent	minor	-	1	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_InitializeLifecycle	minor	-	6	literal 0 stored directly; bare blocks stay
+src/objects/pile_driver/PileDriverSubject_Update.c	PileDriverSubject_Update	minor	-	1	
+src/objects/bouncing_bombs/BouncingBomb_IsActive.c	BouncingBomb_IsActive	minor	-	5	callback context is void * initializing one typed local; alias object removed
+src/objects/bouncing_bombs/BouncingBomb_EnsurePool.c	BouncingBomb_EnsurePool	minor	-	1	casts removed
+src/objects/bouncing_bombs/BouncingBomb_ApplyContactImpulse.c	BouncingBomb_ApplyContactImpulse	minor	-	0	single-use out/from pointers: passing &delta and &b->position directly swaps the argument-address registers; componentwise subtraction differs
+src/objects/bouncing_bombs/BouncingBomb_Allocate.c	BouncingBomb_Allocate	minor	-	0	Occupied bool helper stays: testing the mask at the site loses the materialized boolean
+src/objects/bouncing_bombs/BouncingBomb_GetNearbyHeading.c	BouncingBomb_GetNearbyHeading	minor	-	0	Occupied bool helper stays: testing the mask at the site loses the materialized boolean
+src/objects/bouncing_bombs/BouncingBomb_UpdatePool.c	BouncingBomb_UpdatePool	minor	-	0	parked mask 4 stays (plain & loads the field first); Occupied bool helper stays
+src/objects/bouncing_bombs/BouncingBomb_Spawn.c	BouncingBomb_Spawn	minor	-	0	self is a real second register copy of object after the position store
+src/objects/bouncing_bombs/BouncingBomb_SpawnFromScript.c	BouncingBomb_SpawnFromScript	minor	-	0	CpuFill32 wrapper is needed for the stack-pointer setup order; field stores differ
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_WaitTetherReturn	minor	-	0	no matching form found for the quoted construct
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_InitPaletteSprite	minor	-	0	no matching form found for the quoted construct
+src/objects/pile_driver/PileDriverSubject_ApplyContact.c	PileDriverSubject_ApplyContact	minor	-	0	no matching form found for the quoted construct
+src/objects/wooden_crate/WoodenCrate_DestroyManager.c	WoodenCrate_DestroyManager	minor	-	1	assignment no longer folded into the return
+src/objects/floor_switch/SpriteSlots_UpdateActive.c	SpriteSlots_UpdateActive	minor	-	3	removes the quoted constructs that still match
+src/objects/items/sprite_drop/CallbackPool_RemoveSmallSprites.c	CallbackPool_RemoveSmallSprites	minor	-	1	assignment no longer folded into a cast return
+src/objects/floor_switch/FloorSwitch_AllocateSlot.c	FloorSwitch_AllocateSlot	contrived	natural	1	Tst() helper kept
+src/objects/wooden_crate/WoodenCrate_UpdateShake.c	WoodenCrate_UpdateShake	minor	-	3	shared crate struct replaces local position view; index macro gone; assignment inside the index stays (RANDOM_NEXT does not match)
+src/objects/wooden_crate/WoodenCrate_UpdateShake.c	WoodenCrate_UpdateShake	minor	-	0	index update stays inside the subscript: splitting it onto its own line differs
+src/objects/floor_switch/FloorSwitch_AllocateSlot.c	FloorSwitch_AllocateSlot	minor	-	0	Tst bool helper stays: the mask test at the site loses the materialized boolean
+src/objects/floor_switch/FloorSwitch_OnManagerDestroy.c	FloorSwitch_OnManagerDestroy	minor	-	0	Tst bool helper stays: the mask test at the site loses the materialized boolean
+src/objects/wooden_crate/WoodenCrate_Create.c	WoodenCrate_Create	minor	-	0	no local crate view left; flag calls are real functions, not accessors that can be inlined
+src/objects/wooden_crate/WoodenCrate_ClearTriggerFlagFromScript.c	WoodenCrate_ClearTriggerFlagFromScript	minor	-	0	no local crate view left; flag calls are real functions, not accessors that can be inlined
+src/objects/solar_roots/AnimatedMarker_BeginActive.c	AnimatedMarker_BeginActive	minor	-	0	mask-first order: plain operator on the collider field loads the field before the constant, so the accessor or pointer temp stays
+src/objects/solar_roots/SolarRoot_UpdateIdle.c	SolarRoot_UpdateIdle	minor	-	0	mask-first order: plain operator on the collider field loads the field before the constant, so the accessor or pointer temp stays
+src/objects/solar_roots/SolarRoot_UpdateCooldown.c	SolarRoot_UpdateCooldown	minor	-	0	mask-first order: plain operator on the collider field loads the field before the constant, so the accessor or pointer temp stays
+src/objects/solar_roots/SolarRoot_RevealWhenCellVacant.c	SolarRoot_RevealWhenCellVacant	minor	-	0	mask-first order: plain operator on the collider field loads the field before the constant, so the accessor or pointer temp stays
+src/objects/dungeon_prop/scenery.c	DungeonScenery_ApplyHitFlash	minor	-	0	the quoted parameter alias is already gone; the 4-byte scratch frame is required
+src/objects/dungeon_prop/scenery.c	DungeonScenery_Initialize	minor	-	0	parked CpuSet mode stays: the literal at the call moves the constant load
+src/objects/dungeon_prop/scenery_motion.c	SceneryMotion_SteerXZ	minor	-	0	no single spelling of base/position matches; the aliases are real register copies (combinations searched)
+src/objects/dungeon_prop/scenery_motion.c	SceneryMotion_SteerXY	minor	-	0	no single spelling of base/position matches; the aliases are real register copies (combinations searched)
+src/objects/dungeon_prop/scenery_motion.c	SceneryMotion_UpdateCrossedSines	minor	-	0	x pointer and s16 narrowing differ in register use when removed (combinations searched)
+src/objects/hazards/timed_hazard/TimedHazard_OnDamageContact.c	TimedHazard_OnDamageContact	minor	-	0	parked literal stays: storing the literal reorders the constant load against the field accesses
+src/objects/hazards/timed_hazard/TimedHazard_UpdateActivationDelay.c	TimedHazard_UpdateActivationDelay	minor	-	0	parked literal stays: storing the literal reorders the constant load against the field accesses
+src/objects/floor_switch/FloorSwitch_UpdateOccupancy.c	FloorSwitch_UpdateOccupancy	minor	-	3	switch coordinates typed as ContactPosition so the cast goes; guarded clear of field8A stays (unconditional store differs)
+src/objects/items/sprite_drop/SpriteDrop_IsNearPlayer.c	SpriteDrop_IsNearPlayer	minor	-	0	duplicated range test and unconditional-return forms differ
+src/objects/floor_switch/FloorSwitch_UpdateRegionVisibility.c	FloorSwitch_UpdateRegionVisibility	minor	-	0	Eq bool helper and region copy stay: comparing at the site loses the materialized boolean
+src/objects/floor_switch/FloorSwitch_RunStateScript.c	FloorSwitch_RunStateScript	minor	-	0	merging the two branches into one call differs; duplication is in the ROM
+src/objects/floor_switch/SpriteSlots_UpdateActive.c	SpriteSlots_UpdateActive	minor	-	0	bit-test helper stays: testing the mask at the site loses the materialized boolean
+src/objects/wooden_crate/SlotPool_UpdateActiveSlots.c	SlotPool_UpdateActiveSlots	minor	-	0	one-use wrapper stays: direct handler call changes register choice
+src/objects/pile_driver/PileDriverRig_InitPayloadVectors.c	PileDriverRig_InitPayloadVectors	minor	-	1	payload vectors typed as ContactPosition in PileDriverRig; the view struct is removed
+src/objects/quest_barriers/QuestBarrier_InitializeSprite.c	QuestBarrier_InitializeSprite	minor	-	1	typed position parameter; the flag literal stays as the plain operator
+src/scene/camera/sub_08226CF8.c	sub_08226CF8	minor	-	0	private packed target struct stays: ContactPosition changes register use
+src/scene/actor/steering_actor/sub_0806CCC8.c	sub_0806CCC8	minor	-	0	only the placeholder name is quoted; renaming functions is out of scope
+src/scene/camera/Camera_SetPosition.c	Camera_SetPosition	minor	-	0	second read of the active camera and the casts follow from the shared global's type
+src/objects/moving_platforms/MovingPlatform_FindNearPosition.c	MovingPlatform_FindNearPosition	minor	-	0	Occupied bool helper / flag helpers stay: plain tests change register use
+src/objects/moving_platforms/MovingPlatform_AllocateSlot.c	MovingPlatform_AllocateSlot	minor	-	0	Occupied bool helper / flag helpers stay: plain tests change register use
+src/objects/moving_platforms/MovingPlatform_ClearAttachmentFlag.c	MovingPlatform_ClearAttachmentFlag	minor	-	0	Occupied bool helper / flag helpers stay: plain tests change register use
+src/objects/moving_platforms/MovingPlatform_MoveAttachedTether.c	MovingPlatform_MoveAttachedTether	minor	-	0	Occupied bool helper / flag helpers stay: plain tests change register use
+src/objects/moving_platforms/MovingPlatform_EmitMovementTrail.c	MovingPlatform_EmitMovementTrail	minor	-	0	duplicated position setup per trail phase is in the ROM
+src/objects/moving_platforms/MovingPlatform_IsPlayerWithinContactBounds.c	MovingPlatform_IsPlayerWithinContactBounds	minor	-	0	local difference helper and view stay: the shared subtract changes code
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_AdvanceTetherAcquisition	minor	-	0	temporaries and byte casts fix operand load order
+src/objects/pile_driver/PileDriver_InitRig.c	PileDriver_InitRig	minor	-	0	discarded random read and manual index step are in the ROM
+src/scene/actor/actor_emitter.c	ActorEmitter_UpdateAnimation	minor	-	1	emitter readiness and cost helpers take the real emitter types; unprototyped declarations and private views removed
+src/scene/actor/actor_emitter.c	ActorEmitter_TryEmitAnimatedPair	minor	-	1	emitter readiness and cost helpers take the real emitter types; unprototyped declarations and private views removed
+src/scene/terrain/path/path.c	Path_SnapToRandomPointInBox	minor	-	1	bare index block removed
+src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_SetFourDirectionAnimationEntry	minor	-	1	facing branches written consistently
+src/scene/actor/behavior/SceneActorBehavior_AccelerateTowardDescriptor.c	SceneActorBehavior_AccelerateTowardDescriptor	minor	-	1	double cast removed
+src/scene/actor/actor_pool/pooled_motion.c	MotionPool_AdjustHeading	minor	-	0	heading delta narrowing and the flag accessor are needed (combinations searched)
+src/scene/actor/actor_pool/pooled_motion.c	MotionPool_UpdateUntilDeadline	minor	-	0	flag accessor stays: plain |= loads the field first
+src/scene/areas/AreaEffect_TestPlayerCoverage.c	AreaEffect_TestPlayerCoverage	minor	-	0	split comparison keeps the u16 load and boolean materialization in the ROM
+src/scene/areas/AreaEffect_Tick.c	AreaEffect_Tick	minor	-	0	split comparison keeps the u16 load and boolean materialization in the ROM
+src/scene/actor/attachment/SceneActorAttachment_RetargetNearestPlayer.c	SceneActorAttachment_RetargetNearestPlayer	minor	-	0	parked mask / casts stay: plain mask tests load the field first
+src/scene/actor/registry/SceneActorRegistry_AdvanceCursor.c	SceneActorRegistry_AdvanceCursor	minor	-	0	parked mask / casts stay: plain mask tests load the field first
+src/scene/actor/control/SceneActorControl_ApplyContactPowerFloor.c	SceneActorControl_ApplyContactPowerFloor	minor	-	0	flag accessors and the player-array view cast follow from load order and shared types
+src/scene/actor/control/SceneActorControl_TryActivateNearby.c	SceneActorControl_TryActivateNearby	minor	-	0	flag accessors and the player-array view cast follow from load order and shared types
+src/scene/actor/control/SceneActorControl_CompleteScriptedResponse.c	SceneActorControl_CompleteScriptedResponse	minor	-	0	flag accessors and the player-array view cast follow from load order and shared types
+src/scene/actor/route_sprite_actor/RouteSpriteActor_PlanWanderPath.c	RouteSpriteActor_PlanWanderPath	minor	-	0	multiplying by the cleared vector is in the ROM
+src/scene/actor/route_sprite_actor/RouteSpriteActor_TickWandering.c	RouteSpriteActor_TickWandering	minor	-	0	raw random table address stays: the symbol form changes the address load
+src/scene/actor/registry/SceneActorRegistry_CountAvailable.c	SceneActorRegistry_CountAvailable	minor	-	0	duplicated advance is in the ROM
+src/scene/actor/animation/SceneActorScript_SetPositionFromScript.c	SceneActorScript_SetPositionFromScript	minor	-	0	late position alias and view cast stay: reading through the actor changes register use
+src/scene/collision/spatial_index.c	SpatialIndex_RemoveEntry	minor	-	1	literal NULL stored
+src/scene/actor/registry/SceneActorRegistry_FindNearestCategoryActor.c	SceneActorRegistry_FindNearestCategoryActor	minor	-	0	parked masks stay: literals inside the predicate or at the site change code
+src/scene/actor/behavior/SceneActorAttachment_ApplySlotCommand.c	SceneActorAttachment_ApplySlotCommand	minor	-	0	casts follow from the shared attachment prototypes' parameter types
+src/scene/actor/reaction/SceneActorReaction_BeginHiddenDefeat.c	SceneActorReaction_BeginHiddenDefeat	minor	-	0	predicate helper and duplicated sound case are in the ROM code shape
+src/objects/puzzle_blocks.c	PuzzleBlock_InitPool	minor	-	0	palette source fields are u32 in the shared manager; both quoted casts cannot go together
+src/scene/camera/Camera_SnapTo.c	Camera_SnapTo	minor	-	0	repeated camera casts stay: writing through the local changes the reload
+src/scene/collision/stimulus/sub_0822B5FC.c	sub_0822B5FC	minor	-	0	only placeholder names are quoted; renaming functions is out of scope
+src/scene/collision/stimulus/sub_0822B7E4.c	sub_0822B7E4	minor	-	0	only placeholder names are quoted; renaming functions is out of scope
+src/scene/actor/actor_emitter.c	ActorEffect_EmitOffsetPair	minor	-	0	negating the extent fields is what the ROM computes; literals differ
+src/scene/actor/motion_track.c	OrbitMotion_BeginArc	minor	-	0	arc base pointer temp stays: direct copy changes register use
+src/effects/bursts/charged_burst/sub_0823350C.c	sub_0823350C	minor	-	1	passes the sprite member; placeholder name stays
+src/effects/directional_effect/sub_08238FE0.c	sub_08238FE0	minor	-	1	mixed pointer paths removed
+src/effects/healing/HealthRestoreEffect_InitParticlePool.c	HealthRestoreEffect_InitParticlePool	minor	-	2	mixed particle paths removed
+src/effects/healing/HealthBurstEffect_InitParticlePool.c	HealthBurstEffect_InitParticlePool	minor	-	2	mixed particle paths removed
+src/effects/healing/HealthBurstEffect_Create.c	HealthBurstEffect_Create	minor	-	1	initializer takes the mode as the u32 its caller passes; one prototype in the header; callback casts follow from Task_SetCallbacks
+src/effects/directional_effect/DirectionalEffect_Init.c	DirectionalEffect_Init	minor	-	0	casts follow from Player using SceneVec while the sprite uses another position type
+src/effects/healing/HealthBurstEffect_InitSprites.c	HealthBurstEffect_InitSprites	minor	-	0	casts follow from Player using SceneVec while the sprite uses another position type
+src/effects/healing/sub_082359CC.c	sub_082359CC	minor	-	0	offset icon frame arithmetic is in the ROM
+src/effects/healing/sub_08235B34.c	sub_08235B34	minor	-	0	attack-flag local assigned in both branches matches the ROM; single use form differs
+src/effects/projectiles/projectile_pool/sub_08202F48.c	sub_08202F48	minor	-	0	parked one and signed-angle temp are needed for the register order
+src/effects/projectiles/projectile_pool/TimedSpriteEffect_InitSlot.c	TimedSpriteEffect_InitSlot	minor	-	1	untyped single-purpose pointers removed
+src/effects/projectiles/projectile_pool/ProximitySequence_TestPlayerDistance.c	ProximitySequence_TestPlayerDistance	minor	-	2	mixed position access removed
+src/effects/projectiles/projectile_pool/ProximitySequence_EmitBurst.c	ProximitySequence_EmitBurst	minor	-	3	removes the quoted constructs that match
+src/effects/scene/actor_effects/EffectGroup_Unlink.c	EffectGroup_Unlink	minor	-	1	assignment no longer folded into the return
+src/effects/projectiles/projectile_pool/TimedSpriteEffect_UpdateDefault.c	TimedSpriteEffect_UpdateDefault	minor	-	0	parked mask stays: plain |= loads the field first
+src/effects/projectiles/projectile_pool/Projectile_SpawnFromConfig.c	Projectile_SpawnFromConfig	minor	-	0	second sprite name and cast are needed for register order; PlayerCue prototype uses another sprite type
+src/effects/projectiles/sprite_projectile/sub_081274F4.c	sub_081274F4	minor	-	0	only placeholder parameter names are quoted
+src/effects/projectiles/sprite_projectile/SpriteProjectilePool_AllocateSlot.c	SpriteProjectilePool_AllocateSlot	minor	-	0	bit-test helper stays: testing the mask at the site loses the materialized boolean
+src/effects/projectiles/sprite_projectile/SpriteProjectile_DestroyPool.c	SpriteProjectile_DestroyPool	minor	-	0	bit-test helper stays: testing the mask at the site loses the materialized boolean
+src/effects/scene/collider_effect/sub_08121848.c	sub_08121848	minor	-	0	bit-test helper stays: testing the mask at the site loses the materialized boolean
+src/effects/scene/actor_effects/sub_08232264.c	sub_08232264	minor	-	0	repeated global casts are reloads in the ROM
+src/effects/scene/collider_effect/SceneEffect_UpdateBlink.c	SceneEffect_UpdateBlink	minor	-	0	alias is a real register copy
+src/effects/scene/collider_effect/SceneColliderEffect_DestroyPool.c	SceneColliderEffect_DestroyPool	minor	-	2	assignment no longer folded into the return
+src/effects/weather/Weather_UpdateTilemapScroll.c	Weather_UpdateTilemapScroll	minor	-	1	split scroll updates merged
+src/effects/scene/collider_effect/SceneColliderEffect_AllocateSprite.c	SceneColliderEffect_AllocateSprite	minor	-	0	wrapper-member address return is needed for the null path
+src/effects/weather/sub_08017684.c	sub_08017684	minor	-	0	sprite pointer local fixes address materialization
+src/effects/weather/Weather_ClearEffects.c	Weather_ClearEffects	minor	-	0	sprite pointer local fixes address materialization
+src/effects/weather/WeatherParticles_Update.c	WeatherParticles_Update	minor	-	0	sprite pointer local fixes address materialization
+src/effects/weather/Weather_SpawnTerrainParticles.c	Weather_SpawnTerrainParticles	minor	-	0	sprite pointer local fixes address materialization
+src/effects/weather/Weather_TestFlags.c	Weather_TestFlags	minor	-	0	Weather_TestFlags is a real out-of-line function
+src/effects/weather/Weather_StormEnd.c	Weather_StormEnd	minor	-	0	parked mask / pointer temps stay: plain operators load the field first
+src/effects/weather/Weather_Update.c	Weather_Update	minor	-	0	parked mask / pointer temps stay: plain operators load the field first
+src/effects/screen/background_controller.c	Background_Update	minor	-	0	per-branch mask and dead store are in the ROM code shape
+src/effects/screen/background_controller.c	Background_Initialize	minor	-	0	per-branch mask and dead store are in the ROM code shape
+src/effects/screen/background_controller.c	Background_CreateFromScript	minor	-	0	integer-typed script pointer helper is needed for register use
+src/effects/weather/Weather_GetTypeFromScript.c	Weather_GetTypeFromScript	minor	-	0	forwarding wrapper is a real function with the callers' signature
+src/effects/screen/background_controller.c	Background_QueueCommandFromScript	minor	-	1	hex keywords replaced
+src/effects/screen/background_controller.c	ScrollingBackground_QueueCommandFromScript	minor	-	1	hex keywords replaced
+src/effects/screen/scene_presentation_commands.c	SceneCommands_TaskInit	minor	-	1	assignment no longer folded into the return
+src/effects/screen/background_controller.c	Background_LoadMapFromScript	minor	-	1	bare block removed
+src/effects/screen/scanline_presentation.c	ScanlinePresentation_UpdateNoise	minor	-	0	pointer temp fixes the address load order
+src/effects/screen/scanline_presentation.c	ScanlinePresentation_Destroy	minor	-	0	loop forms do not reproduce the unrolled calls
+src/effects/screen/scene_presentation_commands.c	SceneCommands_Fade	minor	-	0	bare mode-selection block materializes the argument before the constant; direct forms differ
+src/effects/screen/scene_presentation_commands.c	SceneCommands_FadePalette	minor	-	0	bare mode-selection block materializes the argument before the constant; direct forms differ
+src/effects/screen/scene_presentation_commands.c	SceneCommands_BlendPalette	minor	-	0	bare mode-selection block materializes the argument before the constant; direct forms differ
+src/effects/screen/magic_cannon_departure.c	SceneTransition_SpawnFlyingParticle	minor	-	0	position pointer and two-step flag build are needed for register order
+src/effects/screen/magic_cannon_departure.c	MagicCannonDeparture_UpdateSecondScrollTransition	minor	-	0	materialized boolean is in the ROM; a direct test differs
+src/effects/screen/magic_cannon_departure.c	MagicCannonDeparture_UpdateFirstScrollTransition	minor	-	0	materialized boolean is in the ROM; a direct test differs
+src/effects/screen/background_controller.c	ScrollingBackground_ClearSlots	minor	-	0	fill helper reproduces the descending store loop
+src/effects/screen/scene_presentation_commands.c	SceneCommands_CreateOrbitingParticles	minor	-	0	casts follow from the position type of the callee
+src/effects/screen/background_controller.c	ScrollingBackground_CreateFromScript	minor	-	0	integer-typed script pointer helpers are needed for register use
+src/effects/screen/background_controller.c	Background_LoadMapsFromScript	minor	-	0	rebasing the copied map offsets and the missing return are in the ROM
+src/effects/screen/magic_cannon_departure.c	SceneTransition_Initialize	minor	-	1	bare block removed; the assignment-in-condition stays
+src/effects/palette/palette_set.c	PaletteSet_Initialize	minor	-	1	decimal keywords replaced; the second slot store is in the ROM
+src/effects/palette/palette_controller.c	Palette_SetPendingFlags	minor	-	0	real out-of-line one-line functions; the evidence is the function itself
+src/effects/palette/palette_controller.c	Palette_ClearPendingFlags	minor	-	0	real out-of-line one-line functions; the evidence is the function itself
+src/effects/palette/palette_controller.c	Palette_TestPendingFlags	minor	-	0	real out-of-line one-line functions; the evidence is the function itself
+src/effects/palette/palette_controller.c	Palette_ApplyOverlayBlend	minor	-	0	real out-of-line one-line functions; the evidence is the function itself
+src/effects/palette/palette_controller.c	Palette_InitializeFromScript	minor	-	0	one-use blend predicate materializes a u16; direct test differs
+src/effects/palette/palette_controller.c	Palette_SetBrightnessMode	minor	-	0	pointer local fixes the field address materialization
+src/effects/palette/palette_controller.c	Palette_GetBrightness	minor	-	0	pointer local fixes the field address materialization
+src/effects/screen/magic_cannon_departure.c	SceneTransition_UpdateShakingBackground	minor	-	0	hand-inlined random read keeps the index address in a register
+src/effects/palette/palette_set.c	PaletteSet_Create	minor	-	0	callback casts follow from the Task_SetCallbacks prototype
+src/effects/palette/palette_level_transitions.c	PaletteLevels_Create	minor	-	0	callback casts follow from the Task_SetCallbacks prototype
+src/effects/palette/palette_cycle.c	PaletteCycle_Create	minor	-	0	callback casts follow from the Task_SetCallbacks prototype
+src/effects/palette/palette_cycle.c	PaletteCycle_Initialize	minor	-	0	global is declared u32 in shared engine/ram.h
+src/effects/palette/palette_level_transitions.c	PaletteLevels_Update	minor	-	0	no return value in the ROM; per-branch assignments are the ROM code shape
+src/effects/palette/palette_cycle.c	PaletteCycle_UpdateEntry	minor	-	0	no return value in the ROM; per-branch assignments are the ROM code shape
+src/effects/palette/palette_fade.c	PaletteFade_StartScrollFromScript	minor	-	1	hex keywords replaced
+src/effects/palette/palette_effect.c	PaletteEffect_Create	minor	-	1	literal stores replace the known-null pointer
+src/effects/bat_flock.c	BatFlockBat_ApproachTarget	minor	-	2	mixed position access removed
+src/effects/bat_flock.c	BatFlockBat_ConvergeOnTarget	minor	-	2	mixed position access removed
+src/effects/bat_flock.c	BatFlockBat_HomeToTarget	minor	-	2	mixed position access removed
+src/effects/palette/palette_cycle.c	PaletteBlend_AddFromScript	minor	-	0	palette index casts follow from the buffer's shared type; no return value in the ROM
+src/effects/palette/palette_frames.c	PaletteFrames_Create	minor	-	0	callback casts follow from the Task_SetCallbacks prototype
+src/effects/palette/palette_fade.c	PaletteFade_CreateFromScript	minor	-	0	callback casts follow from the Task_SetCallbacks prototype
+src/effects/palette/palette_fade.c	ScanlineScroll_AdvancePhases	minor	-	0	per-iteration speed reload is the ROM code shape
+src/effects/palette/palette_fade.c	PaletteFade_SetupBackground	minor	-	0	address-taken layer local is required by the callee; unused parameters are part of the signature
+src/effects/palette/palette_effect.c	PaletteEffect_ApplyBufferedPalette	minor	-	0	tagged-pointer decode is what the ROM computes
+src/effects/palette/palette_effect.c	PaletteEffect_Destroy	minor	-	0	tagged-pointer decode is what the ROM computes
+src/effects/palette/palette_effect.c	PaletteEffect_UpdateSharedOverride	minor	-	0	split resource/colors locals fix register order
+src/effects/palette/palette_effect.c	PaletteEffect_UpdateRedPulse	minor	-	0	two loops are separate in the ROM
+src/effects/bat_flock.c	BatFlockBat_Initialize	minor	-	0	zero through an array initializer is needed for the load order
+src/effects/bat_flock.c	BatFlockBat_UpdateAnimation	minor	-	0	casts follow from shared prototypes
+src/effects/floating_item_effect.c	FloatingItemEffect_UpdateFlight	minor	-	0	index temp fixes load order
+src/effects/shadows/terrain_shadow.c	Shadow_UpdateTerrain	minor	-	2	split shift replaced by the high-nibble extraction
+src/effects/contact_impact.c	ContactImpactEffect_UpdateBlinkFrame	minor	-	0	one-assignment frame helper is needed for register order
+src/effects/contact_impact.c	SpriteController_AnimateGrowing	minor	-	0	parked duration literal is needed for the compare order
+src/effects/contact_impact.c	SpriteController_AnimateShrinking	minor	-	0	parked duration literal is needed for the compare order
+src/effects/contact_impact.c	PopInSprite_CreateHidden	minor	-	0	motion pointer (and registry pointer) locals fix address materialization
+src/effects/contact_impact.c	PopInSprite_Create	minor	-	0	motion pointer (and registry pointer) locals fix address materialization
+src/effects/contact_impact.c	ContactImpactEffect_UpdateShakingPosition	minor	-	0	offset helper and masked index are the ROM code shape
+src/effects/floating_item_effect.c	LinkedWidgetSet_Init	minor	-	0	zero position local is passed to the initializer in the ROM
+src/effects/link_effect.c	LinkEffect_UpdateProjectileBurst	minor	-	0	pointer/integer casts follow from shared prototypes and global types
+src/effects/link_effect.c	SceneBurstEmitter_Init	minor	-	0	pointer/integer casts follow from shared prototypes and global types
+src/effects/link_effect.c	SceneEffect_CreateEntryTask	minor	-	0	pointer/integer casts follow from shared prototypes and global types
+src/effects/link_effect.c	SceneEffect_CreateMovingTask	minor	-	0	pointer/integer casts follow from shared prototypes and global types
+src/effects/shadows/terrain_shadow.c	ShadowTask_Create	minor	-	0	pointer/integer casts follow from shared prototypes and global types
+src/effects/shadows/scaled_shadow.c	ScaledShadowManager_Init	minor	-	0	pointer/integer casts follow from shared prototypes and global types
+src/effects/shadows/scaled_shadow.c	ScaledShadowManager_Create	minor	-	0	pointer/integer casts follow from shared prototypes and global types
+src/effects/shadows/terrain_shadow.c	Shadow_Initialize	minor	-	0	pointer/integer casts follow from shared prototypes and global types
+src/effects/shadows/scaled_shadow.c	ScaledShadow_Update	minor	-	0	nibble expression already the plain form; named locals stay
+src/effects/shadows/scaled_shadow.c	ScaledShadow_Initialize	minor	-	0	sprite pointer for Sprite_Init and field access for priority are both needed
+src/effects/shadows/scaled_shadow.c	ScaledShadow_SetGraphic	minor	-	2	removes single-use pointer locals that match
+src/effects/scene/ground_effect.c	GroundEffect_Initialize	minor	-	1	removes the quoted constructs that match
+src/effects/particles/impact_bursts/ImpactBurstManager_Update.c	ImpactBurstManager_Update	minor	-	0	both particle pointers and the duplicated timer step are real in the ROM code shape
+src/effects/shadows/shadow_registry.c	ShadowRegistry_Create	minor	-	0	entry position pointer local fixes address materialization
+src/effects/particles/impact_bursts/ImpactBurstManager_Initialize.c	ImpactBurstManager_Initialize	minor	-	0	zero position local is stored by struct copy in the ROM
+src/effects/scene/scene_arc.c	SceneArc_Create	minor	-	0	nested y temp fixes load order
+src/effects/scene/scene_scheduled_effect.c	AnimatedBodyPool_Destroy	minor	-	0	bit-test helper / scoped sprite-data temp stay: plain forms differ
+src/effects/scene/sprite_notice.c	SequencedSprite_StepAnimation	minor	-	0	bit-test helper / scoped sprite-data temp stay: plain forms differ
+src/effects/shadows/shadow_registry.c	ShadowRegistry_CreateTask	minor	-	0	callback and position casts follow from shared prototypes and global types
+src/effects/shadows/shadow_registry.c	ShadowRegistry_CreateFromScript	minor	-	0	callback and position casts follow from shared prototypes and global types
+src/effects/shadows/shadow_registry.c	ShadowRegistry_SetPositionFromScript	minor	-	0	callback and position casts follow from shared prototypes and global types
+src/effects/particles/impact_bursts/ImpactBurst_Create.c	ImpactBurst_Create	minor	-	0	callback and position casts follow from shared prototypes and global types
+src/effects/particles/impact_bursts/ImpactBurst_EmitChargeSparkle.c	ImpactBurst_EmitChargeSparkle	minor	-	0	callback and position casts follow from shared prototypes and global types
+src/effects/shadows/shadow_registry.c	ShadowRegistry_SetEntryMode	minor	-	0	assignment in the condition and byte casts are the ROM code shape
+src/effects/particles/impact_bursts/ImpactBurst_EmitOffset.c	ImpactBurst_EmitOffset	minor	-	0	raw random-table byte read keeps the load order; scale helper is the ROM shape
+src/effects/screen/circle_window/CircleWindow_Update.c	CircleWindow_Update	minor	-	0	literal task kinds and bounds are the plain values; duplicated branches are in the ROM
+src/effects/screen/circle_window/CircleWindow_Create.c	CircleWindow_Create	minor	-	0	literal task kinds and bounds are the plain values; duplicated branches are in the ROM
+src/effects/scene/scene_arc.c	SceneArc_UpdateSlot	minor	-	0	repeated position temps follow the ROM address materialization
+src/effects/scene/scene_scheduled_effect.c	StateSprite_InitCollider	minor	-	0	duplicated switches and reused parameter are the ROM code shape
+src/effects/scene/scene_scheduled_effect.c	SceneScheduledEffect_Create	minor	-	0	duplicated switches and reused parameter are the ROM code shape
+src/effects/scene/sprite_notice.c	SceneAnimatedEffect_ReleaseEntry	minor	-	1	byte pointer alias removed
+src/effects/scene/scene_effect.c	SceneEffect_SetScreenEdgePosition	minor	-	1	casts removed
+src/effects/scene/scene_effect.c	SceneEffect_UpdateActor	minor	-	1	table casts removed
+src/effects/sprites/projectile_effects.c	SpriteEffect_RemoveWithBurst	minor	-	1	cast removed
+src/effects/sprites/staged_effect.c	StagedEffect_Tick	minor	-	2	bare block removed
+src/effects/scene/sprite_notice.c	SpriteNotice_Create	minor	-	0	parked zero is needed for the argument load order
+src/effects/scene/scene_effect.c	SceneEffect_UpdateRingSpawn	minor	-	0	both branches' projection locals are the ROM code shape
+src/effects/scene/scene_effect.c	SceneEffect_AllocateActor	minor	-	0	one-iteration loops are in the ROM code shape
+src/effects/scene/scene_effect_queue.c	SceneEffectQueue_UpdateEffects	minor	-	0	one-iteration loops are in the ROM code shape
+src/effects/scene/scene_effect_queue.c	SceneEffectQueue_QueueTypeZeroEffect	minor	-	0	union view and projection macro are needed for the packed store order
+src/effects/scene/scene_effect_queue.c	SceneEffectQueue_QueueTypeOneEffect	minor	-	0	union view and projection macro are needed for the packed store order
+src/effects/scene/scene_effect_queue.c	SceneEffectQueue_QueueTypeTwoEffect	minor	-	0	union view and projection macro are needed for the packed store order
+src/effects/sprites/projected_display.c	ProjectedDisplay_Initialize	minor	-	0	second world store is in the ROM
+src/effects/sprites/temporary_animation_pool.c	TemporaryAnimationPool_CreateEntry	minor	-	0	two calls are separate in the ROM
+src/effects/sprites/staged_effect.c	StagedEffect_MarkOuterSprites	minor	-	0	identical twin functions exist in the ROM; renaming is out of scope
+src/effects/sprites/staged_effect.c	StagedEffect_MarkOuterSpritesAlternate	minor	-	0	identical twin functions exist in the ROM; renaming is out of scope
+src/effects/sprites/staged_effect.c	StagedEffect_CheckScriptCompletion	minor	-	0	loop-local dispatch pointer fixes load order
+src/effects/sprites/staged_effect.c	StagedEffect_BlendAndShake	minor	-	0	frame local and direct reads follow the ROM reloads
+src/effects/sprites/projectile_effects.c	ActorEffect_SpawnAtActorPos	minor	-	0	pointer to the projected local fixes address materialization
+src/effects/sprites/projectile_effects.c	ActorParticles_CreateAtOffset	minor	-	0	pointer to the projected local fixes address materialization
+src/effects/sprites/projectile_effects.c	SpriteEffect_CreateAtPosition	minor	-	0	pointer to the projected local fixes address materialization
+src/effects/sprites/projectile_effects.c	SceneGroundEffect_IsBelowGround	minor	-	0	stepwise height temps fix register order (orderings searched)
+src/effects/sprites/ballistic_trail.c	BallisticTrail_IsBelowHeightLimit	minor	-	2	if/else boolean removed
+src/effects/sprites/ability_scatter.c	SpritePool_StartEntry	minor	-	1	reassigned key input removed
+src/effects/sprites/bike_charge_and_following_effects.c	SpritePairPool_StartEntry	minor	-	1	reassigned key input removed
+src/effects/sprites/bike_charge_and_following_effects.c	FollowingSpriteEffect_DestroyManager	minor	-	1	removes the quoted constructs that match
+src/effects/sprites/transient_sprite_effects/TransientSpriteEffects_Destroy.c	TransientSpriteEffects_Destroy	minor	-	1	removes the quoted constructs that match
+src/effects/sprites/transient_sprite_effects/TransientSpriteEffects_Spawn.c	TransientSpriteEffects_Spawn	minor	-	1	hand-rolled loop removed
+src/effects/sprites/projectile_effects.c	ProjectileEffect_OnColliderExpire	minor	-	1	pool callbacks take the callback signature; every cast to it removed
+src/effects/sprites/projectile_effects.c	ProjectileEffect_OnColliderImpact	minor	-	1	pool callbacks take the callback signature; every cast to it removed
+src/effects/sprites/projectile_effects.c	EffectPool_CheckCapacity	minor	-	0	odd widening of the group byte is the ROM code shape
+src/effects/sprites/projectile_effects.c	ProjectileEffect_InitThresholdSprite	minor	-	0	the quoted construct is already gone
+src/effects/screen/background_flash/BackgroundFlash_Initialize.c	BackgroundFlash_Initialize	minor	-	0	the quoted construct is already gone
+src/effects/sprites/ballistic_trail.c	BallisticTrail_UpdateScatterTrail	minor	-	0	repeated literals are plain argument values; no named meaning known
+src/effects/sprites/ability_scatter.c	SpriteEffect_HideWithScatterBurst	minor	-	0	repeated literals are plain argument values; no named meaning known
+src/effects/sprites/directional_sprite_effect.c	DirectionalSpriteEffect_LaunchFromFacing	minor	-	0	repeated literals are plain argument values; no named meaning known
+src/effects/sprites/directional_sprite_effect.c	DirectionalSpriteEffect_PlaceOppositeAngle	minor	-	0	repeated literals are plain argument values; no named meaning known
+src/effects/sprites/ability_scatter.c	AbilityScatter_UpdateFalling	minor	-	0	projection block, position pointer and forwarding helper fix register order
+src/effects/sprites/bike_charge_and_following_effects.c	FollowingSpriteEffect_UpdateFollowing	minor	-	0	projection block, position pointer and forwarding helper fix register order
+src/effects/sprites/glyph_trail.c	ActorGlyphTrail_UpdateAnchor	minor	-	0	projection block, position pointer and forwarding helper fix register order
+src/effects/sprites/bike_charge_and_following_effects.c	SpriteParticle_InitManager	minor	-	0	casts follow from shared global and position types; raw resource offset is unnamed
+src/effects/sprites/directional_sprite_effect.c	DirectionalSpriteEffect_InitSprite	minor	-	0	casts follow from shared global and position types; raw resource offset is unnamed
+src/effects/screen/background_flash/BackgroundFlash_LoadPalette.c	BackgroundFlash_LoadPalette	minor	-	0	casts follow from shared global and position types; raw resource offset is unnamed
+src/effects/screen/background_flash/BackgroundFlash_UpdateDisappearing.c	BackgroundFlash_UpdateDisappearing	minor	-	0	parked display bit fixes constant load order
+src/effects/contact_impact.c	ContactImpactEffect_ProcessMessages	minor	-	0	hand-rotated loop is the ROM code shape
+src/effects/particles/impact_fragments/ImpactFragment_Update.c	ImpactFragment_Update	minor	-	1	casts removed
+src/effects/scene/repeated_effect/RepeatedEffect_TickEntry.c	RepeatedEffect_TickEntry	minor	-	1	known-zero local no longer stored
+src/effects/sprites/display_track/DisplayTrack_SetScaleTrackFromScript.c	DisplayTrack_SetScaleTrackFromScript	minor	-	2	bare block removed
+src/effects/sprites/display_track/DisplayTrack_SetSequenceFromScript.c	DisplayTrack_SetSequenceFromScript	minor	-	2	known-zero local no longer stored
+src/effects/particles/tether_rings/TetherRing_InitializeParticles.c	TetherRing_InitializeParticles	minor	-	2	particle struct now embeds SpriteDrawable; second view and cast removed
+src/effects/sprites/display_track/DisplayTrack_CreateManagerFromScript.c	DisplayTrack_CreateManagerFromScript	minor	-	1	bare block removed
+src/effects/sprites/sprite_effect_controller/SpriteEffectController_LoadSpriteResources.c	SpriteEffectController_LoadSpriteResources	minor	-	1	raw byte offset removed
+src/effects/particles/linear_motes.c	LinearMote_Remove	minor	-	1	bare block removed
+src/effects/particles/scene_debris.c	SceneDebris_Create	minor	-	0	case 0 duplicates default; removing or merging the label changes the compare chain agbcc emits
+src/effects/particles/projectile_motes.c	ProjectileMote_CreateBatch	minor	-	0	plain flag test folds differently; boolean-returning helper with parked mask stays
+src/effects/particles/debris_motes.c	EffectSlot_Release	minor	-	0	casts come from u32 global in shared engine/ram.h
+src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_UpdateParticles	minor	-	0	emitter->count-- inline changes address reuse of emitter; helper stays
+src/effects/particles/projectile_motes.c	ProjectileMote_CreateWithFlag	minor	-	1	pointer parameters typed; casts removed
+src/effects/particles/projectile_motes.c	ProjectileMote_CreateWithoutFlag	minor	-	1	pointer parameters typed; casts removed
+src/effects/sprites/sprite_effect/sprite_effect.c	SpriteEffect_InitCollider	minor	-	1	untyped pointer temp removed
+src/effects/sprites/sprite_effect/SpriteParticle_SpawnBatch.c	SpriteParticle_SpawnBatch	minor	-	1	unused symbol-renaming defines removed
+src/effects/sprites/sprite_effect/SpriteEffectSet_LoadResources.c	SpriteEffectSet_LoadResources	minor	-	1	pool pointer typed; raw offsets became fields
+src/effects/sprites/sprite_effect/SceneSpriteBurst_InitManager.c	SceneSpriteBurst_InitManager	minor	-	1	takes the pool pointer instead of s32
+src/effects/particles/spread_shot.c	SpreadShot_Create	minor	-	0	inlining either forwarding wrapper changes agbcc argument setup; only one of four call sites can go
+src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_EmitParticle	minor	-	0	RNG sample casts force arithmetic shift of the u16-table read
+src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_ProcessMessages	minor	-	0	direct store loads the callback address in a different order; wrappers stay
+src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_Initialize	minor	-	0	direct store loads the callback address in a different order; wrappers stay
+src/effects/particles/cutscene_sparkles.c	CutsceneSparkle_StopEmitting	minor	-	0	direct store loads the callback address in a different order; wrappers stay
+src/effects/particles/sabata_frost.c	SceneNpc_SetSpecialModeFromScript	minor	-	0	literal store materializes the constant after the earlier stores; local stays
+src/effects/particles/sabata_frost.c	SabataFrost_StartEmission	minor	-	0	direct callback store orders the address load differently; temp stays
+src/effects/sprites/sprite_effect/SpriteGroup_RemoveEntry.c	SpriteGroup_RemoveEntry	minor	-	0	slot local forces the load order of the signed slot byte; block stays
+src/effects/sprites/sprite_effect/SpriteParticle_ClaimEffectSlot.c	SpriteParticle_ClaimEffectSlot	minor	-	0	plain bit test folds differently; boolean helper stays
+src/effects/sprites/sprite_effect/SpriteGroup_RemoveSprites.c	SpriteGroup_RemoveSprites	minor	-	0	plain bit test folds differently; boolean helper stays
+src/effects/sprites/sprite_effect/sprite_effect.c	SpriteEffectPool_AllocateSlot	minor	-	0	plain bit test folds differently; boolean helper stays
+src/effects/sprites/sprite_effect/sprite_effect.c	SpriteEffect_UpdateBlinkAndExpire	minor	-	0	alias is a real register copy; removing it changes allocation
+src/effects/sprites/sprite_effect/sprite_effect.c	SpriteEffectPool_Update	minor	-	0	array indexing swaps the add operands; manual address arithmetic stays
+src/effects/particles/trap_and_spell_effects/TrapSpellParticles_CreateBurst.c	TrapSpellParticles_CreateBurst	minor	-	1	parameters named and typed like SpriteParticle_Create; position is a pointer; resource ids stay literal
+src/effects/particles/trap_and_spell_effects/SpriteParticle_ForwardCreate.c	SpriteParticle_ForwardCreate	minor	-	1	parameters named and typed like SpriteParticle_Create; position is a pointer; resource ids stay literal
+src/effects/particles/trap_and_spell_effects/TrapSpellParticles_CreateDefaultBurst.c	TrapSpellParticles_CreateDefaultBurst	minor	-	1	parameters named and typed like SpriteParticle_Create; position is a pointer; resource ids stay literal
+src/effects/particles/trap_and_spell_effects/SpriteParticle_Create.c	SpriteParticle_Create	minor	-	2	casts or table local removed
+src/effects/sprites/sprite_effect/sprite_effect.c	SpriteEffectPool_RemoveSlots	minor	-	1	assignment cast removed
+src/effects/projectiles/timed_sprite/TimedSprite_InitCollider.c	TimedSprite_InitCollider	minor	-	1	placeholder parameter names replaced
+src/effects/projectiles/timed_sprite/MovingSprite_Create.c	MovingSprite_Create	minor	-	1	cast and placeholder names removed
+src/effects/sprites/sprite_effect/sprite_effect.c	SpriteEffectSet_UpdateAnimState	minor	-	0	slot temp keeps the signed-byte load order; frame/song ids are unnamed data
+src/effects/particles/trap_and_spell_effects/DriftingSprite_Update.c	DriftingSprite_Update	minor	-	0	dropping the sprite temp changes the address materialization in the step call
+src/effects/projectiles/timed_sprite/TimedSprite_BlinkAndRemove.c	TimedSprite_BlinkAndRemove	minor	-	0	alias is a real second register copy
+src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	EffectPool_ReleaseSlot	minor	-	0	placeholder-named reset field and EffectPool prefix; renaming out of scope
+src/effects/sun_discs/EffectPoolA_AllocateSlot.c	EffectPoolA_AllocateSlot	minor	-	3	takes struct SunDiscPool; cast and private view structs removed; mask helper stays (bit test needs the boolean helper)
+src/effects/sun_discs/SunDiscPool_Init.c	SunDiscPool_Init	minor	-	1	pool typed; raw offsets became fields
+src/effects/sun_discs/SunDiscPool_AllocSprite.c	SunDiscPool_AllocSprite	minor	-	0	a bare return folds away the null test; address-of-first-member view stays
+src/effects/bursts/fragment_burst/FragmentBurst_UpdateImpactAnimation.c	FragmentBurst_UpdateImpactAnimation	minor	-	0	cast comes from the PlayerCue_StepSequence parameter type in a shared player header
+src/effects/sun_discs/SunDiscSprite_Update.c	SunDiscSprite_Update	minor	-	0	cast comes from the PlayerCue_StepSequence parameter type in a shared player header
+src/effects/sun_discs/SunDiscEffect_Update.c	SunDiscEffect_Update	minor	-	0	cast comes from the PlayerCue_StepSequence parameter type in a shared player header
+src/effects/bursts/fragment_burst/SpriteGroup_Release.c	SpriteGroup_Release	minor	-	0	placeholder field name unknown4 in a shared sprite type; renaming out of scope
+src/effects/bursts/fragment_burst/SpriteGroupPool_Destroy.c	SpriteGroupPool_Destroy	minor	-	0	placeholder field name unknown4 in a shared sprite type; renaming out of scope
+src/effects/bursts/linked_effect/ActorEffect_InitColliders.c	ActorEffect_InitColliders	minor	-	1	mixed access removed
+src/effects/bursts/linked_effect/LinkedEffect_BeginRisingTravel.c	LinkedEffect_BeginRisingTravel	minor	-	2	raw address arithmetic removed
+src/effects/bursts/fragment_burst/FragmentBurst_Create.c	FragmentBurst_Create	minor	-	0	indexed-load form changes the address arithmetic; bare block stays
+src/effects/sun_discs/SunDiscPool_UpdateFallingDisc.c	SunDiscPool_UpdateFallingDisc	minor	-	0	alias is a real second register copy
+src/effects/bursts/linked_effect/LinkedEffect_UpdateColliders.c	LinkedEffect_UpdateColliders	minor	-	0	plain &= loads the field before the mask; mask-first helper stays
+src/effects/projectiles/pursuing_actor.c	SwooshProjectile_OnPrimaryColliderContact	minor	-	0	plain |= loads the field before the constant; helper stays
+src/effects/projectiles/pursuing_actor.c	SlashEffect_OnSecondaryColliderContact	minor	-	0	plain |= loads the field before the constant; helper stays
+src/effects/projectiles/pursuing_actor.c	SlashEffect_AllocateSlot	minor	-	0	plain bit test folds differently; boolean helper stays
+src/effects/projectiles/pursuing_actor.c	TwinSpriteEffect_EmitTrail	minor	-	0	casts come from shared inline prototypes (PlayerCue_StepSequence, sprite view types)
+src/effects/projectiles/pursuing_actor.c	PursuingActors_ReleaseAll	minor	-	2	assignment cast removed
+src/effects/projectiles/scene_projectile.c	SceneProjectile_ReleaseSlot	minor	-	1	flags-field address removed
+src/effects/projectiles/pursuing_actor.c	PursuingActor_CreateHomingSlash	minor	-	0	alias is a real second register copy; sprite cast from shared prototype
+src/effects/projectiles/pursuing_actor.c	PursuingActor_UpdateManager	minor	-	0	plain bit test folds differently; boolean helper stays
+src/effects/projectiles/scene_projectile.c	SceneProjectile_UpdateSpriteRotation	minor	-	0	dropping the redundant clear changes the emitted and/orr pair
+src/effects/projectiles/scene_projectile.c	SceneProjectile_UpdatePulse	minor	-	0	plain |= loads the field before the constant; parked mask stays
+src/effects/projectiles/scene_projectile.c	SceneProjectile_EmitPeriodicParticle	minor	-	0	plain |= loads the field before the constant; parked mask stays
+src/effects/projectiles/scene_projectile.c	SceneProjectile_UpdateHomingRotation	minor	-	0	plain |= loads the field before the constant; parked mask stays
+src/effects/projectiles/scene_projectile.c	SceneProjectile_RespondToContact	minor	-	0	params pointer is kept in a register; direct reads reload through the projectile
+src/effects/projectiles/scene_projectile.c	SceneProjectile_InitSlot	minor	-	0	CpuFill32 materializes the source address in a different order
+src/effects/bursts/fragment_effect/FragmentEffect_UpdateOrbit.c	FragmentEffect_UpdateOrbit	minor	-	0	table indexing computes the address in a different order; ldrb read stays
+src/effects/bursts/fragment_effect/FragmentEffect_ShrinkAndRemove.c	FragmentEffect_ShrinkAndRemove	minor	-	0	both timer stores are in the ROM
+src/effects/projectiles/pursuing_actor.c	SlashEffect_GetOrCreateManager	minor	-	0	casts come from callback signatures of Task_SetCallbacks (return values differ)
+src/effects/projectiles/pursuing_actor.c	PursuingActor_UpdateRetirement	minor	-	0	plain |= loads the field before the constant; helper stays
+src/effects/projectiles/pursuing_actor.c	PursuingActor_AdvanceChase	minor	-	0	swapped operands and raw cell pointer helper fix the load order; magic values are terrain encoding
+src/effects/bursts/large_fragment_effect.c	LargeFragmentEffect_IsActive	minor	-	0	global cast comes from the shared u32 declaration in engine/ram.h
+src/effects/bursts/large_fragment_effect.c	LargeFragmentEffect_StopAll	minor	-	0	global cast comes from the shared u32 declaration in engine/ram.h
+src/effects/bursts/fragment_effect/PursuingActor_RetireAll.c	PursuingActor_CreateHomingSlashFromScript	minor	-	0	using OptionalValue in either keyword group changes the branch layout; expanded blocks stay
+src/effects/bursts/large_fragment_effect.c	LargeFragmentEffect_InitCollider	minor	-	1	placeholder names replaced; unused parameters are part of the ROM call
+src/effects/bursts/large_fragment_effect.c	FragmentSpritePool_Init	minor	-	1	takes the real pool type; second struct view removed
+src/effects/bursts/large_fragment_effect.c	FragmentSpritePool_GetOrCreate	minor	-	1	returns the pool type; casts to the init view removed; callback casts stay (return types differ)
+src/effects/bursts/large_fragment_effect.c	ScriptedColliderActor_Create	minor	-	1	manager is the pool type; manager casts removed; slot-to-actor cast stays
+src/effects/bursts/large_fragment_effect.c	LargeFragmentEffect_UpdateAnimation	minor	-	0	one object has two struct views and the step call takes a shared prototype type; casts stay
+src/effects/bursts/large_fragment_effect.c	FragmentSpritePool_UpdateTask	minor	-	0	plain bit test folds differently; boolean helper stays
+src/effects/bursts/large_fragment_effect.c	FragmentSpritePool_DestroyTask	minor	-	0	plain bit test folds differently; boolean helper stays
+src/effects/bursts/explosion.c	Explosion_CreateImmediate	minor	-	0	reaction flags and duration have no established names; literals kept
+src/effects/bursts/explosion.c	Explosion_CreateDelayed	minor	-	0	reaction flags and duration have no established names; literals kept
+src/effects/bursts/explosion.c	Explosion_CreateAt	minor	-	0	store after the null check is ROM behavior
+src/effects/orbits/converging_effects.c	ConvergingEffects_UpdateParticles	minor	-	0	alias is a real second register copy; table cast changes address load
+src/effects/orbits/converging_effects.c	ConvergingEffects_EmitNearParticle	minor	-	0	alias is a real second register copy; table cast changes address load
+src/effects/orbits/converging_effects.c	ConvergingEffects_EmitFarParticle	minor	-	0	alias is a real second register copy; table cast changes address load
+src/effects/projectiles/projectile/ProjectileTask_OnDefaultDirectionalAnimation.c	ProjectileTask_OnDefaultDirectionalAnimation	minor	-	0	literal mask is materialized at a different point; parked mask stays
+src/effects/projectiles/projectile/ProjectileTask_StartDefaultTimedAnimation.c	ProjectileTask_StartDefaultTimedAnimation	minor	-	0	direct store computes the field address in a different order
+src/effects/projectiles/projectile/ProjectileTask_StartAlternateTimedAnimation.c	ProjectileTask_StartAlternateTimedAnimation	minor	-	0	direct store computes the field address in a different order
+src/effects/projectiles/projectile/ProjectileTask_OnDefaultTimedAnimation.c	ProjectileTask_OnDefaultTimedAnimation	minor	-	0	plain |= loads the field before the constant; parked constant stays
+src/effects/projectiles/projectile/ProjectileTask_OnAlternateTimedAnimation.c	ProjectileTask_OnAlternateTimedAnimation	minor	-	0	plain |= loads the field before the constant; parked constant stays
+src/effects/projectiles/projectile/projectile_impact.c	Projectile_UpdateAnimation	minor	-	1	pointer temp removed
+src/effects/projectiles/projectile/ProjectileTask_StepTimedSequence.c	ProjectileTask_StepTimedSequence	minor	-	0	plain flag op loads the field before the constant; parked constant stays
+src/effects/projectiles/projectile/ProjectileTask_UpdateTimedSprite.c	ProjectileTask_UpdateTimedSprite	minor	-	0	plain flag op loads the field before the constant; parked constant stays
+src/effects/projectiles/projectile/ProjectileTask_UpdateGrowingImpact.c	ProjectileTask_UpdateGrowingImpact	minor	-	0	plain flag op loads the field before the constant; parked constant stays
+src/effects/projectiles/projectile/TimedEffect_TestDuration.c	TimedEffect_TestDuration	minor	-	0	plain flag op loads the field before the constant; parked constant stays
+src/effects/projectiles/projectile/Projectile_InitArcFlight.c	Projectile_InitArcFlight	minor	-	0	plain flag op loads the field before the constant; parked constant stays
+src/effects/projectiles/projectile/projectile_impact.c	Projectile_UpdateResetDelay	minor	-	0	plain flag op loads the field before the constant; parked constant stays
+src/effects/projectiles/projectile/Projectile_UpdateTimedRemoval.c	Projectile_UpdateTimedRemoval	minor	-	0	plain flag op loads the field before the constant; parked constant stays
+src/effects/projectiles/projectile/Projectile_UpdateSecondaryExpiry.c	Projectile_UpdateSecondaryExpiry	minor	-	0	plain flag op loads the field before the constant; parked constant stays
+src/effects/projectiles/projectile/SpriteSequence_BeginStageAnimation.c	SpriteSequence_BeginStageAnimation	minor	-	0	direct store computes the field address in a different order; pointer temp stays
+src/effects/projectiles/projectile/ProjectileTask_StartType4TimedAnimation.c	ProjectileTask_StartType4TimedAnimation	minor	-	0	direct store computes the field address in a different order; pointer temp stays
+src/effects/projectiles/projectile/Projectile_InitAlternatingExpiry.c	Projectile_InitAlternatingExpiry	minor	-	0	direct store computes the field address in a different order; pointer temp stays
+src/effects/projectiles/projectile/Projectile_InitSecondaryExpiry.c	Projectile_InitSecondaryExpiry	minor	-	0	direct store computes the field address in a different order; pointer temp stays
+src/effects/projectiles/projectile/ProjectileTask_StartTimedImpact.c	ProjectileTask_StartTimedImpact	minor	-	0	direct bounds copy computes addresses in a different order; block stays
+src/effects/projectiles/projectile/TimedEffect_BeginPhase26.c	TimedEffect_BeginPhase26	minor	-	0	literal store materializes the constant later; block stays
+src/effects/projectiles/projectile/ProjectileTask_OnType8DirectionalAnimation.c	ProjectileTask_OnType8DirectionalAnimation	minor	-	0	literal mask is materialized at a different point; parked mask stays
+src/effects/projectiles/projectile/ProjectileTask_OnType7DirectionalAnimation.c	ProjectileTask_OnType7DirectionalAnimation	minor	-	0	literal mask is materialized at a different point; parked mask stays
+src/effects/projectiles/projectile/Boss_FinalExplosions.c	Boss_FinalExplosions	minor	-	0	second pointer is a real register copy used for the stores
+src/effects/projectiles/projectile/timed_effect.c	TimedEffect_DestroyManager	minor	-	2	countdown do-while replaced
+src/effects/screen/presentation/timed_presentation.c	TimedPresentation_Initialize	minor	-	1	hex keywords replaced
+src/effects/orbits/orbit_effect/OrbitEffect_DestroyManager.c	OrbitEffect_DestroyManager	minor	-	1	assignment cast removed
+src/effects/bursts/radial_burst/CallbackGroup_UpdateActive.c	CallbackGroup_UpdateActive	minor	-	1	known-zero reuse removed
+src/effects/projectiles/projectile/projectile_config.c	Projectile_SetEntryDirection	minor	-	1	bare block and copies removed
+src/effects/bursts/spiral_burst/SpiralBurst_InitCollider.c	SpiralBurst_InitCollider	minor	-	1	collider is struct ContactCollider
+src/effects/sprites/timed_character_effects/SpritePulseEffect_OnAnimationEvent.c	SpritePulseEffect_OnAnimationEvent	minor	-	1	placeholder struct replaced by struct TimedSpriteEffect
+src/effects/sprites/timed_character_effects/TimedSpriteEffect_Destroy.c	TimedSpriteEffect_Destroy	minor	-	1	typed task struct; raw offset removed
+src/effects/sprites/timed_character_effects/TimedSpriteEffect_Create.c	TimedSpriteEffect_Create	minor	-	1	typed task struct; parameters named; size from sizeof
+src/effects/projectiles/projectile/projectile_config.c	Projectile_SetDamageParams	minor	-	1	misleading names replaced
+src/effects/bursts/radial_burst/CallbackGroup_EmitAtPosition.c	CallbackGroup_EmitAtPosition	minor	-	0	direct params access changes address reuse; cached emitter and mixed access stay
+src/effects/bursts/radial_burst/RadialBurstEffect_EmitOrbitParticle.c	RadialBurstEffect_EmitOrbitParticle	minor	-	0	direct params access changes address reuse; cached emitter and mixed access stay
+src/effects/bursts/radial_burst/RadialBurstEffect_BlendSpritePalette.c	RadialBurstEffect_BlendSpritePalette	minor	-	0	plain forms of the channel extraction change the shifts; parked mask stays
+src/effects/orbits/screen_orbit_effect/TransientSprite_Spawn.c	TransientSprite_Spawn	minor	-	0	passing the condition as an argument changes the branch layout
+src/effects/orbits/orbit_effect/OrbitEffect_InitTrailSprites.c	OrbitEffect_InitTrailSprites	minor	-	0	duplicated call is present in both ROM branches
+src/effects/particles/enemy_attacks/EnemyAttackParticle_Emit.c	EnemyAttackParticle_Emit	minor	-	0	direct store computes the field address in a different order; duplicate mode branches are in the ROM
+src/effects/particles/enemy_attacks/EnemyAttackParticle_UpdateLifetime.c	EnemyAttackParticle_UpdateLifetime	minor	-	0	plain flag op loads the field before the constant; parked constant stays
+src/effects/projectiles/projectile/scene_projectile_config.c	Projectile_AdjustHeading	minor	-	0	plain flag op loads the field before the constant; parked constant stays
+src/effects/orbits/orbit_effect/OrbitEffect_SpawnInwardParticle.c	OrbitEffect_SpawnInwardParticle	minor	-	0	second pointer is a real register copy
+src/effects/screen/presentation/timed_presentation.c	TimedPresentation_Destroy	minor	-	0	plain &= loads the register before the mask; parked mask stays
+src/effects/projectiles/projectile/projectile_config.c	SceneEntry_SetPosition	minor	-	0	block-scoped entry pointer fixes the index computation order
+src/effects/orbits/orbit_effect/OrbitEffect_InitSlot.c	OrbitEffect_InitSlot	minor	-	0	zero-source CpuSet matches only through the helper; CpuFill32 orders differently
+src/effects/projectiles/homing_projectile/HomingProjectile_InitializeSlot.c	HomingProjectile_InitializeSlot	minor	-	0	zero-source CpuSet matches only through the helper; CpuFill32 orders differently
+src/effects/projectiles/homing_projectile/HomingProjectile_UpdateDefaultBehavior.c	HomingProjectile_UpdateDefaultBehavior	minor	-	0	real out-of-line one-line function in the ROM
+src/effects/particles/enemy_attacks/EnemyAttackParticle_AddFlags.c	EnemyAttackParticle_AddFlags	minor	-	0	real out-of-line one-line function in the ROM
+src/effects/particles/enemy_attacks/SceneOverlayEntry_Init.c	SceneOverlayEntry_Init	minor	-	0	placeholder name or placeholder field; renaming out of scope
+src/effects/orbits/screen_orbit_effect/TransientSpritePool_Destroy.c	TransientSpritePool_Destroy	minor	-	0	placeholder name or placeholder field; renaming out of scope
+src/effects/orbits/screen_orbit_effect/ExplosionEffect_Create.c	ExplosionEffect_Create	minor	-	0	reaction flags and duration have no established names; literals kept
+src/effects/orbits/screen_orbit_effect/ExplosionEffect_CreateDelayed.c	ExplosionEffect_CreateDelayed	minor	-	0	reaction flags and duration have no established names; literals kept
+src/effects/projectiles/projectile/projectile_impact.c	Projectile_InitFromType	minor	-	0	type pre-check before the switch is in the ROM compare chain
+src/effects/projectiles/projectile/projectile_config.c	Projectile_SetCollisionSize	minor	-	0	callers pass differing param views; typing the parameter spreads casts into other areas
+src/effects/projectiles/projectile/projectile_config.c	Projectile_SetUpdateCallback	minor	-	0	callers pass differing param views; typing the parameter spreads casts into other areas
+src/effects/scene/repeated_effect/RepeatedEffect_AddFromScript.c	RepeatedEffect_AddFromScript	minor	-	1	cast removed
+src/effects/particles/spark_explosions/SparkExplosion_UpdatePool.c	SparkExplosion_UpdatePool	minor	-	1	state table typed as callbacks; cast removed; bit-test helper stays
+src/effects/scene/repeated_effect/RepeatedEffect_TickNeutral.c	RepeatedEffect_TickNeutral	minor	-	0	balance updates are duplicated in the ROM branches
+src/effects/screen/orbit_background/OrbitBackground_UpdatePosition.c	OrbitBackground_UpdatePosition	minor	-	0	camera and player blend copies are in the ROM; merging them changes codegen
+src/effects/screen/orbit_background/OrbitBackground_Tick.c	OrbitBackground_Tick	minor	-	0	passing the unoffset values reorders the arithmetic; offset temps stay
+src/effects/screen/orbit_background/OrbitBackground_Create.c	OrbitBackground_Create	minor	-	0	casts come from Task_SetCallbacks callback types (return values differ)
+src/effects/particles/tether_rings/TetherRing_InitializeFromScript.c	TetherRing_InitializeFromScript	minor	-	0	both nearby tests are in the ROM; sprite locals are real register copies
+src/effects/particles/hit_effects/SceneParticleBurst_UpdateSlot.c	SceneParticleBurst_UpdateSlot	minor	-	0	temps copy index and graphics before the call; inlining reorders the loads
+src/effects/particles/hit_effects/SceneParticle_UpdateSlot.c	SceneParticle_UpdateSlot	minor	-	0	temps copy index and graphics before the call; inlining reorders the loads
+src/effects/particles/hit_effects/SceneParticleBurst_AllocateSlot.c	SceneParticleBurst_AllocateSlot	minor	-	0	plain bit test folds differently; boolean helper stays
+src/effects/particles/hit_effects/SceneParticle_AllocateSlot.c	SceneParticle_AllocateSlot	minor	-	0	plain bit test folds differently; boolean helper stays
+src/effects/particles/hit_effects/SceneParticlePool_Destroy.c	SceneParticlePool_Destroy	minor	-	0	plain bit test folds differently; boolean helper stays
+src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	BlinkingEffect_DestroyPool	minor	-	0	plain bit test folds differently; boolean helper stays
+src/effects/projectiles/timed_sprite/DirectionalProjectile_AllocateSlot.c	DirectionalProjectile_AllocateSlot	minor	-	0	plain bit test folds differently; boolean helper stays
+src/effects/projectiles/timed_sprite/TimedSpritePool_UpdateActive.c	TimedSpritePool_UpdateActive	minor	-	0	plain bit test folds differently; boolean helper stays
+src/effects/projectiles/timed_sprite/DirectionalProjectile_DestroyPool.c	DirectionalProjectile_DestroyPool	minor	-	0	plain bit test folds differently; boolean helper stays
+src/effects/sprites/sprite_effect_controller/SpriteEffectController_AllocateSlot.c	SpriteEffectController_AllocateSlot	minor	-	0	plain bit test folds differently; boolean helper stays
+src/effects/particles/spark_explosions/SparkExplosion_EmitFrame.c	SparkExplosion_EmitFrame	minor	-	0	literal argument is materialized differently; parked kind stays
+src/effects/particles/scene_debris.c	SceneDebris_ReleaseSprite	minor	-	0	placeholder field name unknown4 in a shared sprite type; renaming out of scope
+src/effects/particles/trap_and_spell_effects/scene_status_indicator.c	SceneStatusIndicator_Create	minor	-	0	word-pair copy into the position union needs the cast; vector copy would change the load width
+src/effects/bursts/linked_effect/FragmentProjectilePool_AllocSprite.c	FragmentProjectilePool_AllocSprite	minor	-	0	null test on the address of the first member only survives through the wrapper and its prototype
+src/effects/bursts/linked_effect/ActorEffect_Spawn.c	ActorEffect_Spawn	minor	-	0	null test on the address of the first member only survives through the wrapper and its prototype

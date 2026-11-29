@@ -7,7 +7,7 @@ s32 BackgroundFlash_Initialize(struct BackgroundFlashController *controller, voi
 {
     u8 *resource = sub_08216E54(0xEA77);
     void *map = Video_GetBackgroundMap(1);
-    u32 offset;
+    s32 offset;
     controller->effectSourceA = sourceA;
     controller->effectSourceB = sourceB;
     controller->xOffsets[0] = 0;
@@ -18,16 +18,14 @@ s32 BackgroundFlash_Initialize(struct BackgroundFlashController *controller, voi
     if (resource[0] == 'M' && resource[1] == 'P') {
         offset = 0;
         Bg_SetPriority(1, 1);
-        Bg_SetupLayers(3, 1, resource, 0, 0, 1, (s32 *)&offset);
+        Bg_SetupLayers(3, 1, resource, 0, 0, 1, &offset);
     } else {
         Bg_SetupLayer(1, 1, resource, 0, 0, 0, 1, map);
     }
     BackgroundFlash_LoadPalette();
-    {
-        controller->retargetTimer = (ParticleRandom_ReadDirectSample(gRandomTable) & 127) + 128;
-        controller->speed = (ParticleRandom_ReadDirectSample(gRandomTable) & 7) - 4;
-        controller->targetSpeed = (ParticleRandom_ReadDirectSample(gRandomTable) & 7) - 4;
-    }
+    controller->retargetTimer = (ParticleRandom_ReadDirectSample(gRandomTable) & 127) + 128;
+    controller->speed = (ParticleRandom_ReadDirectSample(gRandomTable) & 7) - 4;
+    controller->targetSpeed = (ParticleRandom_ReadDirectSample(gRandomTable) & 7) - 4;
     BackgroundFlash_HideLayer();
     BackgroundFlash_SetState(controller, 0);
     return 0;

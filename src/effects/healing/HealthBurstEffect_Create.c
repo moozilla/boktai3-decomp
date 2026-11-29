@@ -1,9 +1,6 @@
 #include "effects/healing/healing_effect.h"
 #include "engine/engine.h"
 
-/* The initializer takes the mode as a u16; this caller passes the word through. */
-s32 sub_08235C30(struct HealthBurstEffect *, struct Player *, u32);
-
 struct HealthBurstEffect *HealthBurstEffect_Create(struct Player *owner, u32 mode)
 {
     struct HealthBurstEffect *effect = Task_Create(11, sizeof(*effect));

@@ -207,19 +207,18 @@ void DungeonProp_Destroy(struct SceneScriptObject *object)
         Shadow_Destroy(object->shadow);
 }
 
-void DungeonScenery_ApplyHitFlash(struct ContactCollider *source, void *unused,
-                                  struct SceneScriptObject *object)
+void DungeonScenery_ApplyHitFlash(struct ContactCollider *source, void *unused, void *context)
 {
+    struct SceneScriptObject *object = context;
     u8 scratch[4]; /* unused; the original reserves a 4-byte frame */
-    struct SceneScriptObject *prop = object;
 
     if (!(source->reactionFlags & 0x40))
-        --prop->lifetime;
-    if (prop->lifetime > 0) {
-        prop->fadeTimer = 6;
-        prop->holdTimer = 15;
-        prop->resource.paletteIndex = 0x192;
-        CpuSet(gPaletteBankData + 0x3240, prop->resource.palette, 0x04000008);
+        --object->lifetime;
+    if (object->lifetime > 0) {
+        object->fadeTimer = 6;
+        object->holdTimer = 15;
+        object->resource.paletteIndex = 0x192;
+        CpuSet(gPaletteBankData + 0x3240, object->resource.palette, 0x04000008);
         Sound_PlaySong(0x13E);
     }
 }

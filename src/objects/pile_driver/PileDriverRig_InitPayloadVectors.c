@@ -1,11 +1,10 @@
 #include "objects/pile_driver/pile_driver_rig_setup.h"
 void PileDriverRig_InitPayloadVectors(struct PileDriverRig *rig)
 {
-    struct SceneRigPayloadView *view = (void *)rig;
-    view->firstX = 160;
-    view->firstY = 160;
-    view->firstZ = 160;
-    view->secondX = 64;
-    view->secondY = 32;
-    view->secondZ = 64;
+    rig->payloadA.x = 160;
+    rig->payloadA.y = 160;
+    rig->payloadA.z = 160;
+    rig->payloadB.x = 64;
+    rig->payloadB.y = 32;
+    rig->payloadB.z = 64;
 }

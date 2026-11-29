@@ -20,7 +20,7 @@ struct BurstEmitterPool {
 };
 /* 0x02000160 */
 extern struct BurstEmitterPool *gBurstEmitterPool;
-extern void *gUnk_08605B78[];
+extern void (*const gUnk_08605B78[])(struct BurstEmitterPool *, struct BurstEmitter *);
 void SparkExplosion_EmitFrame(struct BurstEmitter *);
 void SparkExplosion_PlayAmbientSound(struct BurstEmitter *);
 void SparkExplosion_InitCollider(struct BurstEmitter *, s32, s32, s32, s32);

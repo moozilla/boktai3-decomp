@@ -12,8 +12,7 @@ s32 SparkExplosion_UpdatePool(struct BurstEmitterPool *pool)
         for (i = 0; i <= 4; i++) {
             if (SparkExplosion_IsOccupied(pool, i)) {
                 struct BurstEmitter *emitter = &pool->slots[i];
-                ((void (*)(struct BurstEmitterPool *,
-                           struct BurstEmitter *))gUnk_08605B78[emitter->state])(pool, emitter);
+                gUnk_08605B78[emitter->state](pool, emitter);
             }
         }
     }

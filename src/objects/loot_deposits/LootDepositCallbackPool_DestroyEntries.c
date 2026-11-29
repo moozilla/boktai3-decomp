@@ -10,9 +10,9 @@ s32 LootDepositCallbackPool_DestroyEntries(struct CallbackPool *pool)
     for (i = 0; i < 4; i++) {
         if (LootDepositCallbackPool_IsActive(&pool->activeMask, i)) {
             Sprite_Remove(&pool->entries[i]);
-            Collider_Remove((u8 *)&pool->entries[i] + 0x58);
+            Collider_Remove(&pool->entries[i].collider);
             if (pool->entries[i].effectIndex != -1) {
-                ScaledShadow_Destroy((u8 *)&pool->entries[i] + 0xac);
+                ScaledShadow_Destroy(&pool->entries[i].shadow);
                 pool->entries[i].effectIndex = -1;
             }
         }

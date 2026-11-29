@@ -18,7 +18,7 @@ struct CallbackPoolEntry {
     struct ContactPosition swayRadius; /* 0x128 */
     s32 previousDistanceSquared, distanceSquared, triggerDistanceSquared;
     u32 spawnScript;
-    void *healthDisplay;
+    u32 healthDisplay; /* id the health display and the collider are keyed by */
     u16 damageThreshold;
     u8 spawnIndex, spawnTarget;
     u16 ground;
@@ -70,7 +70,8 @@ static inline u8 LootDepositCallbackPool_IsActive(u32 *mask, s32 i)
     return FALSE;
 }
 static inline void LootDepositCallbackPool_Subtract(struct ContactPosition *out,
-                                         const struct ContactPosition *b, const struct SceneVec *a)
+                                                    const struct ContactPosition *b,
+                                                    const struct SceneVec *a)
 {
     out->x = a->x - b->x;
     out->y = a->y - b->y;

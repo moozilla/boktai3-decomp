@@ -1,15 +1,5 @@
 #include "global.h"
-
-struct EffectPoolSlot {
-    u8 unknown[0xF3];
-    u8 index;
-    u8 tail[8];
-};
-struct EffectPool {
-    u8 unknown[0x38];
-    u32 used;
-    struct EffectPoolSlot slots[12];
-};
+#include "effects/sun_discs/sun_disc.h"
 void Memory_Clear(void *, u32);
 static inline u8 EffectPool_IsUsed(u32 *used, u32 mask)
 {
@@ -17,16 +7,15 @@ static inline u8 EffectPool_IsUsed(u32 *used, u32 mask)
         return TRUE;
     return FALSE;
 }
-struct EffectPoolSlot *EffectPoolA_AllocateSlot(u8 *poolArg)
+struct SunDiscSprite *EffectPoolA_AllocateSlot(struct SunDiscPool *pool)
 {
-    struct EffectPool *pool = (void *)poolArg;
     s32 i;
     for (i = 0; i < 12; i++) {
         if (!EffectPool_IsUsed(&pool->used, 1U << i)) {
-            struct EffectPoolSlot *slot = &pool->slots[i];
+            struct SunDiscSprite *slot = &pool->sprites[i];
             Memory_Clear(slot, sizeof(*slot));
             pool->used |= 1U << i;
-            slot->index = i;
+            slot->slot = i;
             return slot;
         }
     }

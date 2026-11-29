@@ -170,14 +170,11 @@ void StagedEffect_BlendAndShake(struct StagedEffect *effect)
 {
     effect->shakeX = StagedEffect_ShakeOffset(ParticleRandom_ReadDirectSample(gRandomTable));
     effect->shakeZ = StagedEffect_ShakeOffset(ParticleRandom_ReadDirectSample(gRandomTable));
-    {
-        u32 frame = effect->frame;
-        if (frame <= 3) {
-            Camera_RequestShake(40);
-            StagedEffect_BlendPalette(effect, 10, 8, effect->frame << 4);
-        } else
-            StagedEffect_BlendPalette(effect, 8, 10, (frame - 4) << 4);
-    }
+    if (effect->frame <= 3) {
+        Camera_RequestShake(40);
+        StagedEffect_BlendPalette(effect, 10, 8, effect->frame << 4);
+    } else
+        StagedEffect_BlendPalette(effect, 8, 10, (effect->frame - 4) << 4);
     if (effect->frame > 7) {
         effect->shakeX = 0;
         effect->shakeZ = 0;
@@ -238,11 +235,7 @@ s32 StagedEffect_Tick(struct StagedEffect *effect)
             switch (i) {
                 case 0:
                     sprite->position.y += effect->travel;
-                    {
-                        u32 scale = effect->scale >> 4;
-                        sprite->palette = scale;
-                        sprite->paletteVariant = scale;
-                    }
+                    sprite->paletteVariant = sprite->palette = effect->scale >> 4;
                     break;
                 case 1:
                     sprite->position.x -= spread;

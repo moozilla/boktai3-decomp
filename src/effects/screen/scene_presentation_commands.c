@@ -34,10 +34,10 @@ void SceneCommands_CreateOrbitingParticles(struct ScenePresentation *presentatio
     struct ScenePresentationPosition position;
     struct SceneBody *body = SceneBody_GetById(message->arguments[0]);
     if (body != 0) {
-        position.x = (u16)body->position.x;
-        position.y = (u16)body->position.y;
-        position.z = (u16)body->position.z;
-        OrbitingParticles_Create((void *)&position, message->arguments[1], message->arguments[2],
+        position.x = body->position.x;
+        position.y = body->position.y;
+        position.z = body->position.z;
+        OrbitingParticles_Create(&position, message->arguments[1], message->arguments[2],
                                  message->arguments[3], message->arguments[4]);
     }
 }
@@ -255,7 +255,8 @@ u32 SceneCommands_TaskDestroy(struct ScenePresentation *presentation)
 s32 SceneCommands_TaskInit(struct ScenePresentation *presentation, u32 receiverId)
 {
     SceneMessages_RegisterReceiver(&presentation->receiver, receiverId, 7);
-    return (u32)(presentation->effect = 0);
+    presentation->effect = 0;
+    return 0;
 }
 
 struct ScenePresentation *SceneCommands_StartTask(u32 receiverId)

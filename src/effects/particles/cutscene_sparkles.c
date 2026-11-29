@@ -107,7 +107,7 @@ void CutsceneSparkle_EmitParticle(struct SparkleEmitter *emitter)
         return;
     emitter->count++;
     particle->sprite.flags &= ~1;
-    angle = (s32)ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR);
+    angle = ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR);
     base = emitter->angle;
     angle = ((angle >> 4) & 63) + base;
     circle((angle + 128) & 255, &screen, 150);

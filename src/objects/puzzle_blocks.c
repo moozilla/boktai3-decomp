@@ -68,13 +68,13 @@ u8 PuzzleBlock_CanEnterNeighborCell(struct SceneObject *object, s32 index, s32 d
     if (!cell)
         return 0;
     if (!(cell->height >> 4)) {
-        if ((u32)(cell->height & 15) < (u32)(*reference & 15))
+        if ((cell->height & 15) < (*reference & 15))
             return 0;
         if (cell->flags & 8)
             return 0;
         return 1;
     }
-    if ((u32)(cell->height & 15) >= (u32)(*reference & 15))
+    if ((cell->height & 15) >= (*reference & 15))
         return 1;
     return 0;
 }
@@ -214,13 +214,10 @@ void PuzzleBlock_PlayPushSound(s32 type)
 
 void ImpactBurst_EmitBurst(struct SceneVec *, s32, s32, s32, s32, s32, s32, s32);
 
-void PuzzleBlock_ApplyTerrainInteraction(struct SceneCollider *contact, void *unused,
-                                         struct SceneObject *object)
+void PuzzleBlock_ApplyTerrainInteraction(struct SceneCollider *contact, void *unused, void *context)
 {
-    s32 applied;
-    struct SceneObject *actor;
-    applied = 0;
-    actor = object;
+    s32 applied = 0;
+    struct SceneObject *actor = context;
     if (actor->type == 0) {
         if (SceneCollider_ReadContactFlags(contact, 0x17)) {
             if (SceneCollider_ReadReactionFlags(contact, 0x10)) {

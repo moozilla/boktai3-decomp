@@ -96,7 +96,7 @@ s32 FallingObject_Create(u16 id, s32 type, u32 flags, u32 parameter, u32 speed, 
                          u32 power, u32 force, struct FallingVec *position);
 s32 FallingObject_CreateFromScript(void);
 s32 FallingObject_SpawnFinishParticles(struct FallingObject *object);
-void FallingObject_ReceiveHit(struct FallingHit *hit, u32 unused, struct FallingObject *object);
+void FallingObject_ReceiveHit(struct FallingHit *hit, u32 unused, void *);
 void FallingObject_ReceiveAttackHit(void);
 u32 FallingObjectManager_AddObject(struct FallingObjectManager *manager,
                                    struct FallingObject *object);
