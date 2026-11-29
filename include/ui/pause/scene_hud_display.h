@@ -78,14 +78,14 @@ struct MapMenuMarker {
 /* Scene HUD owner: offsets established by 081651B0, 081658C8 and its initializer 08178FC8. */
 struct SceneHudState {
     struct Task task;
-    u32 panelResource; /* 0x18: passed to panel initialization */
-    u32 resource1C;
-    void *mapLayerMap;      /* 0x20: tilemaps of the area map screens */
-    void *accountLayerMap;  /* 0x24: selection/detail background map */
-    u32 largePanelResource; /* 0x28: background used in HUD mode eight */
-    u32 panelConfig;        /* 0x2C: passed to panel initialization */
-    u32 config30, config34;
-    u32 largePanelConfig;                /* 0x38 */
+    void *panelResource; /* 0x18: passed to panel initialization */
+    void *resource1C;
+    void *mapLayerMap;        /* 0x20: tilemaps of the area map screens */
+    void *accountLayerMap;    /* 0x24: selection/detail background map */
+    void *largePanelResource; /* 0x28: background used in HUD mode eight */
+    const u16 *panelConfig;   /* 0x2C: passed to panel initialization */
+    const u16 *config30, *config34;
+    const u16 *largePanelConfig;         /* 0x38 */
     const void *actionTextScript;        /* 0x3C */
     const u8 *timedMessageScript;        /* 0x40 */
     const void *optionAScript;           /* 0x44: -a script pointer, meaning tentative */
@@ -97,13 +97,13 @@ struct SceneHudState {
     const void *optionUpperEScript;              /* 0x5C: -E */
     s32 optionEValue;                            /* 0x60: -e */
     struct AnimSpriteResource widgetResource[2]; /* 0x64 */
-    struct AnimSpriteResource motionResource; /* 0xA4: keyframe resource */
+    struct AnimSpriteResource motionResource;    /* 0xA4: keyframe resource */
     struct AnimSpriteResource accountResource;   /* 0xC4: account prompt glyphs and keyframes */
     struct AnimSpriteResource unknownE4;
-    struct AnimSpriteResource actionResultResources[2];    /* 0x104: normal and bonus keyframes */
+    struct AnimSpriteResource actionResultResources[2]; /* 0x104: normal and bonus keyframes */
     struct AnimSpriteResource controlAnimationResource; /* 0x144 */
     struct AnimSpriteResource comparisonResource;       /* 0x164 */
-    struct ContactSwarmSprite promptSprite;                /* 0x184 */
+    struct ContactSwarmSprite promptSprite;             /* 0x184 */
     u8 unknown1B0[0x1C];
     struct DisplaySequenceState promptSequence; /* 0x1CC */
     const void *promptSequenceResource;         /* 0x1DC */

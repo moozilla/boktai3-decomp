@@ -1,4 +1,5 @@
 #include "global.h"
+#include "engine/video/palette_resource.h"
 #include "ui/pause/scene_hud_display.h"
 void Hud_SetupBackgroundLayer(void *, u32, int, int, u32);
 void Hud_InitializePanelTransition(struct SceneHudState *);
@@ -7,9 +8,11 @@ void SceneHud_InitActionIcons(struct SceneHudState *);
 void SceneHud_InitGameplayResources(struct SceneHudState *hud)
 {
     struct AnimSpriteResource *resource;
+    struct PaletteResource *palette;
     hud->controlMode = 0;
-    hud->panelResource = (u32)ScriptProc_Start(0xC091, 0xA597);
-    hud->panelConfig = (u32)ScriptProc_Start(0x92B3, 0xEFDA) + 0x1B4;
+    hud->panelResource = ScriptProc_Start(0xC091, 0xA597);
+    palette = ScriptProc_Start(0x92B3, 0xEFDA);
+    hud->panelConfig = palette->banks[13];
     Hud_SetupBackgroundLayer(hud, hud->panelResource, 0, 0, hud->panelConfig);
     hud->panelInitialized = 0;
     resource = ScriptProc_Start(0xCB05, 0x5D04);
