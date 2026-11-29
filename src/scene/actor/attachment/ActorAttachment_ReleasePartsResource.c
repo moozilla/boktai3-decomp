@@ -6,7 +6,10 @@ ActorAttachment_ReleasePartsResource(struct ActorAttachmentSlotView *slot, u32 r
 {
     struct ActorAttachmentManagerView *manager;
     struct ActorAttachmentPartSprite *parts;
-    if (!slot || !(manager = gActorAttachmentManager))
+    if (!slot)
+        return NULL;
+    manager = gActorAttachmentManager;
+    if (!manager)
         return NULL;
     parts = slot->parts;
     if (slot->slotId < 0 || slot->update != update)

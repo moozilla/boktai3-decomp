@@ -1421,3 +1421,4 @@ src/objects/pile_driver/control_and_lifecycle.c	PileDriver_UpdateActiveSubjects	
 src/scene/actor/actor_pool/pooled_actor_controller.c	Actor_TryStartPendingAction	minor	-	5	returns 0/1 directly; result locals gone
 src/objects/moving_platforms/named_actor_commands.c	MovingPlatform_SetPaletteFromScript	minor	-	5	assignment moved out of the condition
 src/objects/loot_deposits/LootDepositPool_InitManager.c	LootDepositPool_InitManager	minor	-	5	plain store then return 0
+src/scene/actor/attachment/ActorAttachment_ReleasePartsResource.c	ActorAttachment_ReleasePartsResource	minor	-	5	assignment split out of the combined condition
