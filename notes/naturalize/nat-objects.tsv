@@ -2129,3 +2129,21 @@ src/effects/bat_flock.c	BatFlockBat_Initialize	minor	-	0	zero through an array i
 src/effects/bat_flock.c	BatFlockBat_UpdateAnimation	minor	-	0	casts follow from shared prototypes
 src/effects/floating_item_effect.c	FloatingItemEffect_UpdateFlight	minor	-	0	index temp fixes load order
 src/effects/shadows/terrain_shadow.c	Shadow_UpdateTerrain	minor	-	2	split shift replaced by the high-nibble extraction
+src/effects/contact_impact.c	ContactImpactEffect_UpdateBlinkFrame	minor	-	0	one-assignment frame helper is needed for register order
+src/effects/contact_impact.c	SpriteController_AnimateGrowing	minor	-	0	parked duration literal is needed for the compare order
+src/effects/contact_impact.c	SpriteController_AnimateShrinking	minor	-	0	parked duration literal is needed for the compare order
+src/effects/contact_impact.c	PopInSprite_CreateHidden	minor	-	0	motion pointer (and registry pointer) locals fix address materialization
+src/effects/contact_impact.c	PopInSprite_Create	minor	-	0	motion pointer (and registry pointer) locals fix address materialization
+src/effects/contact_impact.c	ContactImpactEffect_UpdateShakingPosition	minor	-	0	offset helper and masked index are the ROM code shape
+src/effects/floating_item_effect.c	LinkedWidgetSet_Init	minor	-	0	zero position local is passed to the initializer in the ROM
+src/effects/link_effect.c	LinkEffect_UpdateProjectileBurst	minor	-	0	pointer/integer casts follow from shared prototypes and global types
+src/effects/link_effect.c	SceneBurstEmitter_Init	minor	-	0	pointer/integer casts follow from shared prototypes and global types
+src/effects/link_effect.c	SceneEffect_CreateEntryTask	minor	-	0	pointer/integer casts follow from shared prototypes and global types
+src/effects/link_effect.c	SceneEffect_CreateMovingTask	minor	-	0	pointer/integer casts follow from shared prototypes and global types
+src/effects/shadows/terrain_shadow.c	ShadowTask_Create	minor	-	0	pointer/integer casts follow from shared prototypes and global types
+src/effects/shadows/scaled_shadow.c	ScaledShadowManager_Init	minor	-	0	pointer/integer casts follow from shared prototypes and global types
+src/effects/shadows/scaled_shadow.c	ScaledShadowManager_Create	minor	-	0	pointer/integer casts follow from shared prototypes and global types
+src/effects/shadows/terrain_shadow.c	Shadow_Initialize	minor	-	0	pointer/integer casts follow from shared prototypes and global types
+src/effects/shadows/scaled_shadow.c	ScaledShadow_Update	minor	-	0	nibble expression already the plain form; named locals stay
+src/effects/shadows/scaled_shadow.c	ScaledShadow_Initialize	minor	-	0	sprite pointer for Sprite_Init and field access for priority are both needed
+src/effects/shadows/scaled_shadow.c	ScaledShadow_SetGraphic	minor	-	2	removes single-use pointer locals that match
