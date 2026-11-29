@@ -8,12 +8,12 @@ s32 Script_GetActorIndex(void)
     return 0;
 }
 
-s32 Script_ReadPositionOption(s16 *position)
+s32 Script_ReadPositionOption(struct SceneVec *position)
 {
     if (Script_SeekToKeyword('p')) {
-        position[0] = Script_GetValue();
-        position[1] = Script_GetValue();
-        position[2] = Script_GetValue();
+        position->x = Script_GetValue();
+        position->y = Script_GetValue();
+        position->z = Script_GetValue();
         return 1;
     }
     return 0;
@@ -23,7 +23,7 @@ void ScriptActor_SetPositionFromScript(void)
 {
     s32 index = Script_GetActorIndex();
     struct Player *player = gPlayers[index];
-    if (player && Script_ReadPositionOption((s16 *)&player->position)) {
+    if (player && Script_ReadPositionOption(&player->position)) {
         if (Script_SeekToKeyword('d')) {
             player->facing = Script_GetValue();
             if (player->facing > 4) {

@@ -12,7 +12,7 @@ struct PlayerScriptPackedPoint {
 extern const struct PlayerScriptItem gUnk_08E61280[];
 extern const u16 gUnk_08610E24[];
 s32 Script_GetActorIndex(void);
-s32 Script_ReadPositionOption(s16 *);
+s32 Script_ReadPositionOption(struct SceneVec *);
 void CellObject_Init(void *, void *);
 void ActorSequence_Begin(struct Player *, s32, s32);
 void Player_StopActionSounds(struct Player *);
