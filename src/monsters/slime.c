@@ -296,16 +296,16 @@ void Slime_PlayWaitAnimation(struct ChaseActor *actor)
 
 void Slime_TickWaitTimer(struct ChaseActor *actor)
 {
-    struct Slime *q = actor->base.context;
+    struct Slime *context = actor->base.context;
     if (SceneActorReaction_TakePrepared(actor)) {
         u32 index = (gRandomIndex + 1) & 1023;
         u32 random;
         gRandomIndex = index;
         random = *(u16 *)(index * 2 + (u32)gRandomTable);
-        q->waitTimer = (random & 63) + 0x40;
+        context->waitTimer = (random & 63) + 0x40;
     }
-    if (q->waitTimer)
-        q->waitTimer--;
+    if (context->waitTimer)
+        context->waitTimer--;
     else if (actor->base.restart)
         SceneActorChase_SetControl(actor, Slime_UpdateRandomWait, 0x22);
 }
