@@ -727,16 +727,16 @@ void NidhoggrDuel_RunStateIfUnpaused(u32 a)
         SceneActors_RunStateCallback(a);
 }
 
-extern const u32 gUnk_08604FA8[];
+extern void (*const gUnk_08604FA8[])(void *);
 
 u32 NidhoggrDuel_ApplyRequestedState(struct GridAttackActor *p)
 {
-    u32 v;
-    if ((u8)(p->requested - 1) > 0x11)
+    void (*callback)(void *);
+    if (p->requested == 0 || p->requested > 18)
         return 0;
-    v = gUnk_08604FA8[p->requested];
+    callback = gUnk_08604FA8[p->requested];
     p->state = p->requested;
-    p->callback = (void (*)(void *))v;
+    p->callback = callback;
     p->timer = 0;
     p->changed = 1;
     p->stateReset = 0;

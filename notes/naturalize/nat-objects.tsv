@@ -2917,3 +2917,4 @@ src/bosses/count/actor_graphics_and_basic_states.c	SceneActorAnimation_UpdateDir
 src/bosses/count/SceneActorAnimation_TransitionVariant.c	SceneActorAnimation_TransitionVariant	minor	-	1	pass2: the duplicated or aliased construct is in the ROM code; merging it mismatches
 src/bosses/count/actor_graphics_and_basic_states.c	SceneActorState_WaitForFlagRelease	minor	-	1	pass2: the duplicated or aliased construct is in the ROM code; merging it mismatches
 src/bosses/nidhoggr/duel.c	NidhoggrDuel_GetGridPosition	minor	-	1	pass2: parameter typed struct SceneVec *
+src/bosses/nidhoggr/duel.c	NidhoggrDuel_ApplyRequestedState	minor	-	1	pass2: callback cast removed; table typed as function pointers
