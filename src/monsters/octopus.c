@@ -1102,7 +1102,7 @@ void SceneActorReaction_WaitForAdjacentTarget(struct ChaseActor *a)
     found = SceneActorReaction_FindAdjacentTarget(a, 1);
     if (!found) {
         if (ctx->targetMissFrames > ctx->targetMissLimit)
-            ResetState(a, found);
+            ResetState(a, 0);
         else
             ctx->targetMissFrames++;
     } else
