@@ -250,6 +250,9 @@ void Vanargand_UpdatePartGroundStrike(struct VanargandAttackPair *boss, struct P
                                       u32 tick)
 {
     u8 *enter;
+    struct ContactPosition *player;
+    u32 baseY;
+    u32 mask;
     register u32 entering;
     Vanargand_SetFlags(p, 0x20);
     if (p->entered) {
@@ -307,11 +310,9 @@ void Vanargand_UpdatePartGroundStrike(struct VanargandAttackPair *boss, struct P
             if (entering) {
                 p->actionEntered = 0;
                 Vanargand_Difference(&p->targetPosition, Player_GetEffectivePosition(0), p->origin);
-                {
-                    struct ContactPosition *player = Player_GetEffectivePosition(0);
-                    u32 baseY = (u16)p->origin->y;
-                    p->targetPosition.y = (u16)player->y - baseY;
-                }
+                player = Player_GetEffectivePosition(0);
+                baseY = (u16)p->origin->y;
+                p->targetPosition.y = player->y - baseY;
                 MotionTrack_Initialize(&p->motion, &p->offset, &p->targetPosition, 0, 1);
                 p->shake = 0;
             }
@@ -345,17 +346,13 @@ void Vanargand_UpdatePartGroundStrike(struct VanargandAttackPair *boss, struct P
 
             if (entering) {
                 *enter = 0;
-                {
-                    p->bodyCollider.unknown3C = p->active;
-                }
+                p->bodyCollider.unknown3C = p->active;
                 p->shake = 8;
             }
             if (!(p->actionCounters[1] & 15) && p->actionCounters[1] <= 44)
                 ImpactBurst_EmitBurst(&p->sprite.position, (s16)p->fieldB0, 0, 64, 4, 4, 4, 4);
-            {
-                u32 mask = 128;
-                *flags |= mask;
-            }
+            mask = 128;
+            *flags |= mask;
             if (++p->actionCounters[1] > 89) {
                 Vanargand_SetState(p, 5);
                 *enter = 1;
