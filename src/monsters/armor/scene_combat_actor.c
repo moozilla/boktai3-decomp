@@ -30,7 +30,7 @@ static inline void SetAttackCategories(struct ContactCollider *c)
 void SceneCombatActor_ResetAttackMode(struct SceneCombatActor *actor)
 {
     struct SceneCombatState saved = actor->state;
-    struct ContactCollider *a, *b, *c;
+    struct ContactCollider *a, *b;
     actor->state.common.savedAttack = saved.common.savedAttack;
     actor->state.common.savedDefense = saved.common.savedDefense;
     actor->state.common.phase = 0;
@@ -50,8 +50,7 @@ void SceneCombatActor_ResetAttackMode(struct SceneCombatActor *actor)
         b = &actor->colliderGroup.colliders[0];
         b->reactionFlags &= mask;
     }
-    c = &actor->colliderGroup.colliders[2];
-    SetAttackCategories(c);
+    SetAttackCategories(&actor->colliderGroup.colliders[2]);
     b->reactionFlags |= 8;
     a->reactionFlags |= 8;
     actor->flags |= 0x200;
