@@ -8,11 +8,11 @@ void AxeArmor_ReadScriptValueList(struct AxeArmor *p)
 
     Script_SetPc(p->attackSchedule);
     i = 0;
-    if (Script_GetPc() != 0) {
+    if (Script_GetPc()) {
         p->attackCount = Script_GetValue();
         if (p->attackCount > 8)
             p->attackCount = 8;
-        if (p->attackCount != 0) {
+        if (p->attackCount) {
             for (; i < p->attackCount; i++)
                 p->attackTimes[i] = Script_GetValue();
         }
