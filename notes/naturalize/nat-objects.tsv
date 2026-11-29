@@ -2998,3 +2998,4 @@ src/bosses/hresvelgr/Hresvelgr_SelectPlayerAnimation.c	Hresvelgr_SelectPlayerAni
 src/bosses/hresvelgr/Math_ApproachAngleByFrameCount.c	Math_ApproachAngleByFrameCount	minor	-	1	pass2: thresholds are 16x fixed point with no known names; the shift helper is the signed divide the ROM does
 src/bosses/hresvelgr/Hresvelgr_OnHomingShotCollision.c	Hresvelgr_OnHomingShotCollision	minor	-	1	pass2: raw offset replaced by HresvelgrEffectEntry.delay
 src/bosses/hresvelgr/HresvelgrEffectPool_FindIdleActiveEntry.c	HresvelgrEffectPool_FindIdleActiveEntry	minor	-	1	pass2: repeated casts replaced by HresvelgrEffectManager
+src/bosses/hresvelgr/Hresvelgr_ReleaseShot.c	Hresvelgr_ReleaseShot	minor	-	1	pass2: placeholder structs replaced by HresvelgrShot/HresvelgrShotPool
