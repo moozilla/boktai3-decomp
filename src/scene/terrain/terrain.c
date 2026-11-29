@@ -552,10 +552,10 @@ u32 Terrain_AreCellsConnected(struct ContactPosition *, struct ContactPosition *
     Terrain_SampleSurface(track, pos, &corner);
 
 #define TEST_FOOTPRINT_AXES(xSign, zSign)                                                          \
-    probeX = *(struct TerrainProbe *)pos;                                                          \
+    probeX = *pos;                                                                                 \
     probeX.x += OFFSET(delta->x, stepX, xSign);                                                    \
     openX = Terrain_AreCellsConnected(pos, &probeX, flag);                                         \
-    probeZ = *(struct TerrainProbe *)pos;                                                          \
+    probeZ = *pos;                                                                                 \
     probeZ.z += OFFSET(delta->z, stepZ, zSign);                                                    \
     openZ = Terrain_AreCellsConnected(pos, &probeZ, flag);
 
@@ -600,7 +600,7 @@ u32 Terrain_AreCellsConnected(struct ContactPosition *, struct ContactPosition *
             track->blocked = 1;                                                                    \
             return;                                                                                \
         } else {                                                                                   \
-            struct TerrainProbe probeX, probeZ;                                                    \
+            struct ContactPosition probeX, probeZ;                                                 \
             u32 openX, openZ;                                                                      \
             TEST_FOOTPRINT_AXES(xSign, zSign);                                                     \
             if (openX && openZ) {                                                                  \
@@ -627,7 +627,7 @@ void Terrain_MoveFootprint(struct SurfaceTrack *track, struct ContactPosition *p
 {
     u32 mode = 0;
     s32 tileX, tileZ, cell;
-    struct TerrainProbe destination, corner;
+    struct ContactPosition destination, corner;
     if (delta->x > 0)
         mode = 0x10;
     else if (delta->x < 0)
@@ -646,7 +646,7 @@ void Terrain_MoveFootprint(struct SurfaceTrack *track, struct ContactPosition *p
     destination.x = pos->x + delta->x;
     destination.y = pos->y + delta->y;
     destination.z = pos->z + delta->z;
-    destination.w = 0x10;
+    destination.pad = 0x10;
     track->blocked = 0;
     switch (mode) {
         case 0:
