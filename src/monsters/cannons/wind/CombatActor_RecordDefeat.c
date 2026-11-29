@@ -16,8 +16,7 @@ void CombatActor_RecordDefeat(struct FanCannon *p)
 {
     s32 values[8];
     struct ScriptUtilityArguments arguments;
-    u32 script = p->f13c;
-    if (script) {
+    if (p->f13c) {
         values[0] = p->sprite.position.x;
         values[1] = p->sprite.position.y;
         values[2] = p->sprite.position.z;
@@ -28,7 +27,7 @@ void CombatActor_RecordDefeat(struct FanCannon *p)
         values[7] = p->name;
         arguments.count = 8;
         arguments.values = values;
-        Script_Call(script, &arguments);
+        Script_Call(p->f13c, &arguments);
     }
     Bestiary_UnlockEntry(34);
     if (p->f158 & 1) {
