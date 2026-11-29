@@ -511,7 +511,7 @@ void PileDriver_InitResourceConfiguration(struct PileDriver *parent)
         gGameState->unk61C = Script_GetValue();
     } else {
         s32 *resource;
-        parent->resourceIndex = found;
+        parent->resourceIndex = 0;
         resource = &gGameState->unk618;
         *resource = 6000;
         gGameState->unk61C = 6000;

@@ -1961,3 +1961,4 @@ src/objects/pile_driver/PileDriverRig_TickSprites.c	PileDriverRig_TickSprites	mi
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_CanAcceptPlayer	minor	-	1	
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_AdvanceSubjectDeparture	minor	-	1	
 src/objects/pile_driver/control_and_lifecycle.c	PileDriver_InitScriptProperty	minor	-	1	
+src/objects/pile_driver/control_and_lifecycle.c	PileDriver_InitResourceConfiguration	minor	-	3	
