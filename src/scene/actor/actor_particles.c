@@ -229,25 +229,30 @@ struct State {
 
 s32 Div(s32, s32);
 
-void Character_SetLowResourceColorEffect(u8 *p, struct State *s)
+/* Blink settings chosen from the remaining resource (provisional field names). */
+struct LowResourceColorEffect {
+    u8 interval, unknown1, speed, enabled;
+};
+
+void Character_SetLowResourceColorEffect(struct LowResourceColorEffect *effect, struct State *s)
 {
     s32 highThreshold = Div(s->limit * 6, 10);
     s32 middleThreshold = Div(s->limit * 4, 10);
     s32 lowThreshold = Div(s->limit * 2, 10);
     if (s->value <= lowThreshold) {
-        p[0] = 20;
-        p[2] = 2;
-        p[3] = 1;
+        effect->interval = 20;
+        effect->speed = 2;
+        effect->enabled = 1;
     } else if (s->value <= middleThreshold) {
-        p[0] = 40;
-        p[2] = 2;
-        p[3] = 1;
+        effect->interval = 40;
+        effect->speed = 2;
+        effect->enabled = 1;
     } else if (s->value <= highThreshold) {
-        p[0] = 60;
-        p[2] = 1;
-        p[3] = 1;
+        effect->interval = 60;
+        effect->speed = 1;
+        effect->enabled = 1;
     } else
-        p[3] = 0;
+        effect->enabled = 0;
 }
 
 /* tentative: counts a held charge, spawning particles, and fires the callback on release */

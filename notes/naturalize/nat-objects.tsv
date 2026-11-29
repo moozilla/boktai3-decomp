@@ -4177,3 +4177,12 @@ src/scene/actor/control/SceneActorControl_ApplyContactPowerFloor.c	SceneActorCon
 src/scene/actor/control/SceneActorControl_UpdateTimedFacing.c	SceneActorControl_UpdateTimedFacing	minor	-	1	pass2: skipped: clearing the collider flag directly mismatches
 src/scene/collision/spatial_index.c	Collider_SetFixedPositionWithYOffset	minor	-	1	pass2: pointer cast removed
 src/scene/actor/control/scene_actor_stored_motion.c	SceneActorControl_WanderAroundPlayer	minor	-	1	pass2: SceneActorStoredCurve embedded at 0x3F0; cast removed for all three callers
+src/scene/actor/control/SceneActorControl_CompleteScriptedResponse.c	SceneActorControl_CompleteScriptedResponse	minor	-	1	pass2: skipped: setting the collider flag directly mismatches (shape 6)
+src/scene/actor/control/SceneActorControl_UpdateShadowReturnPhase.c	SceneActorControl_UpdateShadowReturnPhase	minor	-	1	pass2: skipped: clearing the status bit directly mismatches (shape 2)
+src/scene/actor/control/SceneActorControl_GetTravelProfile.c	SceneActorControl_GetTravelProfile	minor	-	1	pass2: skipped: testing the motion bit directly mismatches
+src/scene/actor/control/SceneActorControl_RestartPositionCurve.c	SceneActorControl_RestartPositionCurve	minor	-	1	pass2: skipped: setting the tracking bit directly mismatches (shape 6)
+src/scene/actor/control/scene_actor_stored_motion.c	SceneActorControl_StartStoredCurve	minor	-	1	pass2: skipped: not attempted: advancing the random index is a real store in the ROM
+src/scene/actor/control/scene_actor_stored_motion.c	SceneActorControl_UpdateWanderTarget	minor	-	1	pass2: skipped: cast removed in the SceneActorControl_WanderAroundPlayer commit; removing the second context name mismatches
+src/scene/collision/collision_manager.c	ScriptObjectPool_SetFlags	minor	-	1	pass2: skipped: not attempted: the function is a real ROM function
+src/scene/collision/collision_manager.c	ScriptObjectPool_ClearFlags	minor	-	1	pass2: skipped: not attempted: the function is a real ROM function
+src/scene/actor/actor_particles.c	Character_SetLowResourceColorEffect	minor	-	1	pass2: byte pointer replaced by a settings struct
