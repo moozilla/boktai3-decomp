@@ -2416,12 +2416,12 @@ void Camera_RequestShake(u8);
 
 void Axe_UpdateScreenShake(struct ChaseActor *actor)
 {
-    struct Axe *q = actor->base.context;
+    struct Axe *context = actor->base.context;
     u32 m = 0x40;
     if (!(actor->base.motionFlags & m)) {
-        if (q->shakeFrames) {
-            Camera_RequestShake(q->parameterEB2);
-            q->shakeFrames--;
+        if (context->shakeFrames) {
+            Camera_RequestShake(context->parameterEB2);
+            context->shakeFrames--;
         }
     }
 }
