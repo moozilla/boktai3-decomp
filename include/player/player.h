@@ -418,7 +418,7 @@ struct Player {
     struct DirectionalSpriteEffect directionalEffect[1]; /* 0x7FC */
     void *directionalEffectCallback;                     /* 0x864 */
     u8 unk868[8];
-    struct PlayerParticleSlot particleSlots[6]; /* 0x870 */
+    struct PlayerParticleSlot particleSlots[6];     /* 0x870 */
     struct ConvergingEffectState convergingEffects; /* 0x9A8 */
     struct SceneVec actionOrigin;                   /* 0xA80: offset copy of position (tentative) */
     u32 unkA88[1]; /* cue particle pool handle; array keeps existing storage users */
