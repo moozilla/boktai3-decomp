@@ -1304,3 +1304,6 @@ src/scene/terrain/path/path.c	Path_SnapToRandomPointInBox	contrived	-	11	indexes
 src/scene/terrain/grid/sub_0806EB70.c	sub_0806EB70	contrived	-	20	goto done stays (return 1 there loses cross-jumping of the *out store); first = result chains stay (either split order changes allocation)
 src/scene/terrain/grid/SceneGrid_ScanTerrainDirection.c	SceneGrid_ScanTerrainDirection	contrived	-	6	stop test returns the flag bit directly. Stays: the ROM has four whole copies of the scan loop (one per direction), the cell-stop inline
 src/objects/puzzle_blocks.c	PuzzleBlock_UpdateObjectIdle	minor	-	8	stores 1 and tests the type directly. Stays: the callback local (assigning the function directly moves the load)
+src/objects/puzzle_blocks.c	PuzzleBlock_PlayPushSound	minor	-	3	default repeating case 0's sound stays: merging the labels changes the switch's code
+src/objects/puzzle_blocks.c	PuzzleBlock_StopSelectedObject	minor	-	4	repeated p++; continue stays: a for-step increment or one condition changes the loop code
+src/objects/strike_traps.c	StrikeTrap_FindFreeSlot	minor	-	4	counted for loop over the slot array

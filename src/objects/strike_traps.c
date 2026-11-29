@@ -17,14 +17,10 @@ void StrikeTrap_ClearGlobal(void)
 
 struct CollisionSlot *StrikeTrap_FindFreeSlot(struct CollisionManager *manager)
 {
-    s32 i = 0;
-    struct CollisionSlot *slot = manager->slots;
-    while (i <= 15) {
-        if (slot->active == 0) {
-            return slot;
-        }
-        slot++;
-        i++;
+    s32 i;
+    for (i = 0; i < 16; i++) {
+        if (!manager->slots[i].active)
+            return &manager->slots[i];
     }
     return 0;
 }
