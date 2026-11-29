@@ -593,7 +593,7 @@ s32 Golem_UpdateEffectsAndContacts(struct Golem *actor)
 {
     struct Golem *state = actor->chase.base.context;
     if (!(SceneActorChase_QueryMotionFlags(&actor->chase, 0x40))) {
-        if (state->shakeTimer != 0) {
+        if (state->shakeTimer) {
             Camera_RequestShake(state->shakeStrength);
             state->shakeTimer--;
         }
