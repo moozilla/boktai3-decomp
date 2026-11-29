@@ -4008,3 +4008,4 @@ src/player/attack/Player_AccumulateContactCost.c	Player_AccumulateContactCost	mi
 src/player/attack/Player_UpdateStatThreshold.c	Player_UpdateStatThreshold	minor	-	1	pass2: skipped: removing the pointer or flag local changes codegen
 src/player/attack/Player_UpdateWeaponCueCombo.c	Player_UpdateWeaponCueCombo	minor	-	1	pass2: skipped: assigning -1 directly changes the code; the helper stays
 src/player/movement/Player_PlayPositionEffect.c	Player_PlayPositionEffect	minor	-	1	pass2: opaque struct casts removed
+src/player/attack/Player_UpdateSelectedSpinAttack.c	Player_UpdateSelectedSpinAttack	minor	-	1	pass2: phases, animations, sounds, palette and button named
