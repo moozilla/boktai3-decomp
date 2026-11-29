@@ -18,10 +18,12 @@ SceneActorRegistry_FindNearestCategoryActor(const struct ContactPosition *positi
     s32 bestDistance = 10000000;
     struct ChaseActor *best = NULL;
     if (actor) {
+        u32 disabled = 0x40;
+        u32 excluded = 0x20000;
         struct ContactPosition difference;
         do {
             u32 category = actor->base.category;
-            if (!IsUnavailable(actor, 0x40, 0x20000) &&
+            if (!IsUnavailable(actor, disabled, excluded) &&
                 (category == MONSTER_CATEGORY_GHOUL || category == MONSTER_CATEGORY_MUMMY ||
                  category == MONSTER_CATEGORY_GOLEM) &&
                 actor->base.controlKind != 21) {

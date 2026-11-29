@@ -2033,5 +2033,4 @@ src/scene/actor/route_sprite_actor/RouteSpriteActor_PlanWanderPath.c	RouteSprite
 src/scene/actor/route_sprite_actor/RouteSpriteActor_TickWandering.c	RouteSpriteActor_TickWandering	minor	-	0	raw random table address stays: the symbol form changes the address load
 src/scene/actor/registry/SceneActorRegistry_CountAvailable.c	SceneActorRegistry_CountAvailable	minor	-	0	duplicated advance is in the ROM
 src/scene/actor/animation/SceneActorScript_SetPositionFromScript.c	SceneActorScript_SetPositionFromScript	minor	-	0	late position alias and view cast stay: reading through the actor changes register use
-src/scene/actor/registry/SceneActorRegistry_FindNearestCategoryActor.c	SceneActorRegistry_FindNearestCategoryActor	minor	-	1	parked masks removed
 src/scene/collision/spatial_index.c	SpatialIndex_RemoveEntry	minor	-	1	literal NULL stored
