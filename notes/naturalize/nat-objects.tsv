@@ -3116,3 +3116,4 @@ src/bosses/vanargand/VanargandHead_InitSecondaryCollider.c	VanargandHead_InitSec
 src/bosses/vanargand/VanargandHead_InitDisplaySprites.c	VanargandHead_InitDisplaySprites	minor	-	1	pass2: StepPlayback wrapper removed
 src/bosses/ratatosk/SceneActor_UpdateAnimation15Cycle.c	SceneActor_UpdateAnimation15Cycle	minor	-	2	pass2: cast removed
 src/bosses/ratatosk/Ratatosk_UpdateScriptedState.c	Ratatosk_UpdateScriptedState	minor	-	1	pass2: placeholder struct removed
+src/bosses/ratatosk/Ratatosk_PlayAttachmentEffect.c	Ratatosk_PlayAttachmentEffect	minor	-	1	pass2: pointer parameter; cast removed
