@@ -11,26 +11,26 @@ Without concessions: **99.992%**. With concessions (register pins, asm barriers 
 | `single-use-macro` | 1 |
 | `volatile` | 2 (+17 excused) |
 | `cflags` | 0 (+50 excused) |
-| `goto` (tracked, not scored) | 1,158 |
+| `goto` (tracked, not scored) | 851 |
 
 | Warnings (`python3 tools/concessions.py`; not scored) | |
 |---|---:|
 | `dead-code` | 11 (+1 excused) |
 | `proved-zero` | 14 |
-| `once-loop` | 53 (+1 excused) |
+| `once-loop` | 51 (+1 excused) |
 | `stmt-expr` | 1 |
-| `const-local` | 525 (+12 excused) |
-| `literal-local` | 1,977 (+32 excused) |
+| `const-local` | 414 (+12 excused) |
+| `literal-local` | 1,718 (+32 excused) |
 | `addr-deref` | 9 |
 | `subtract-negative` | 1 |
 | `duplicate-branches` | 18 (+6 excused) |
-| `local-union` | 56 (+2 excused) |
-| `literal-param` | 2,827 (+190 excused) |
-| total | 5,492 |
+| `local-union` | 54 (+2 excused) |
+| `literal-param` | 2,873 (+204 excused) |
+| total | 5,164 |
 
-Steering debt (parked constant uses and unresolved inline constant arguments): **5,329**.
+Steering debt (parked constant uses and unresolved inline constant arguments): **5,005**.
 
-Source files with no warning: **4,773** of 6,041.
+Source files with no warning: **4,801** of 6,041.
 
 Nonmatching drafts (`#ifdef NONMATCHING`, not counted above): **0 functions**, 0.000% of code, mean fuzzy match 0.0%.
 
