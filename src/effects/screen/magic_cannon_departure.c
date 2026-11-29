@@ -362,17 +362,15 @@ s32 SceneTransition_Initialize(struct SceneTransition *transition, void *scriptA
     SceneTransition_LoadBackground(transition);
     transition->scroll.x = 0x15E;
     transition->scroll.y = 0xC4;
-    if ((value = Script_SeekToKeyword(0x65)))
+    if ((value = Script_SeekToKeyword('e')))
         transition->exitScript = Script_GetValue();
     else
         transition->exitScript = value;
     MagicCannonDeparture_StartFadeIn(transition);
-    {
-        transition->motion.position = 0;
-        transition->motion.state = 0;
-        transition->motion.mode = 0;
-        transition->motion.timer = 0;
-    }
+    transition->motion.position = 0;
+    transition->motion.state = 0;
+    transition->motion.mode = 0;
+    transition->motion.timer = 0;
     transition->target = PopInSprite_CreateHidden(2, 0);
     transition->particleFlags = 1;
 #ifdef UBFIX
